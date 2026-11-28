@@ -31,6 +31,7 @@ import { isWavesOrder } from '../pools/waves';
 import { normalizeRankingFilterKeys, type RankingFilterKey } from '../ranking/rankingFilters';
 import type { RapieresTableauMode } from '../rapieres/tableauQualifiers';
 import { isLegacyRapieres, legacyRapieresFormula } from './rapieresFormula';
+import type { TeamEntryRankingRule } from '../teams/teamEntryRanking';
 import {
   isTableauDrawBound,
   tableauDrawModeOf,
@@ -207,6 +208,12 @@ export interface FormulaV2 {
      * avec la règle des réglages d'épreuve et une poule unique.
      */
     teamMatch?: TeamMatchRule;
+    /**
+     * Rang calculé d'une équipe sans rang saisi (ADR-0044, amendée le 2026-11-28) : `'bpm'`
+     * (absent : somme des classements des titulaires, règle de G0), `'ffe'` (RS FFE 9.2.1 :
+     * total des trois meilleurs numéros de série) ou `'entered'` (FIE : pas de rang calculé).
+     */
+    teamEntryRanking?: TeamEntryRankingRule;
   };
   name?: string;
   notes?: string;

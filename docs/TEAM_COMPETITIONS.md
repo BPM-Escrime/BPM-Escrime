@@ -104,7 +104,19 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 équipes » ouvre la phase Équipes. Chaque phase propose « Exporter PDF ».
 
 1. **Équipes** : créer les équipes, affecter les tireurs (position 1..`minTeamSize`
-   pour les titulaires, jusqu'à `teamReserveCount` réservistes).
+   pour les titulaires, jusqu'à `teamReserveCount` réservistes). Rang d'entrée : le rang
+   saisi ou importé ; à défaut, un rang calculé selon la règle de la formule (« Rang calculé
+   des équipes », `general.teamEntryRanking`, [ADR-0044](adr/0044-equipes-formule-v2.md)) :
+   - **somme des classements des titulaires** (`bpm`, défaut), tous classés ;
+   - **FFE** (`ffe`, RS FFE 9.2.1) : numéro de série par tireur (classé national : 1000 +
+     rang ; non classé : numéro du dernier engagé + 1) ; l'équipe totalise ses trois meilleurs
+     numéros, remplaçants compris ; plus petit total devant ; égalité : meilleur numéro, puis
+     tirage au sort (graine du tableau sans poule). Le rang FIE (top 64 FIE ou CEE : 935 +
+     rang FIE) n'est pas encore porté par le tireur : seul le classement national sert ;
+   - **FIE** (`entered`) : pas de rang calculé ; sans rang saisi, l'équipe est non classée et
+     tirée au sort.
+
+   Les rangs saisis passent toujours devant les rangs calculés.
 2. **Poule** : « Générer la poule » tire les rencontres (commande `generateTeamPools`),
    toutes les équipes devant être complètes, avec leurs relais. La saisie se fait relais
    par relais (bouton « Scorer ») : seul le relais en cours se saisit ; « + » / « − »
@@ -218,7 +230,7 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
   commande) pour l'équipe au score supérieur des **relais terminés** (enregistrer d'abord le
   relais en cours), à égalité pour l'équipe au meilleur classement : rang du tableau (classement
   après les poules, qui est aussi le « tableau en cours » de la FFE dès M15) ; en poule, rang
-  d'entrée de l'équipe (rang saisi ou importé, sinon somme des classements des titulaires, ADR-0044). Rencontre déjà
+  d'entrée de l'équipe (rang saisi ou importé, sinon rang calculé selon la règle de la formule, ADR-0044). Rencontre déjà
   tirée jusqu'au bout : noir P accepté s'il confirme le résultat (ou s'il départage une égalité
   de poule), refusé sinon (`match_finished`). Stockage : `team_match_cards`, `team_id` NULL,
   `type` `p_yellow` / `p_red` / `p_black` (migration 49) ; bloc `teams` : `passivityCards`.

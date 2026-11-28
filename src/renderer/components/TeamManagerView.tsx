@@ -32,7 +32,11 @@ import {
   relayRuleOf,
   teamFormatOf,
 } from '../../shared/domain/teams/relay';
-import { hasTeamPools, teamFormulaOf } from '../../shared/domain/teams/teamMatchRule';
+import {
+  hasTeamPools,
+  teamEntryRuleOf,
+  teamFormulaOf,
+} from '../../shared/domain/teams/teamMatchRule';
 import { hasPassivityCards } from '../../shared/domain/teams/passivityCards';
 import TeamPoolView, { CardHandlers, CardTarget, RelayHandlers } from './TeamPoolView';
 import TeamTableauView from './TeamTableauView';
@@ -924,13 +928,16 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           }}
           group={null}
           size={calculateTableSize(bracketSeeding.length)}
-          entrants={teamDrawEntries(teams, teamSize, id => fencerById.get(id)?.ranking ?? null).map(
-            e => ({
-              ...e,
-              name: teamById.get(e.id)?.name ?? e.id,
-              affiliation: teamById.get(e.id)?.club ?? null,
-            })
-          )}
+          entrants={teamDrawEntries(
+            teams,
+            teamSize,
+            id => fencerById.get(id)?.ranking ?? null,
+            teamEntryRuleOf(competition)
+          ).map(e => ({
+            ...e,
+            name: teamById.get(e.id)?.name ?? e.id,
+            affiliation: teamById.get(e.id)?.club ?? null,
+          }))}
           emplacements={Object.fromEntries(tableauPlacement.map((id, k) => [id, k + 1]))}
           byEntryRank={!!teamFormula && !teamPools}
           refreshKey={tableauMatches}

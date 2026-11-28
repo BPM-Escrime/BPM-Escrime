@@ -65,6 +65,10 @@ import { FormulaSimulationPreview } from './FormulaSimulationPreview';
 import { SplitPhaseEditor } from './SplitPhaseEditor';
 import { FormulaTeamMatchFields } from './FormulaTeamMatchFields';
 import {
+  TEAM_ENTRY_RANKING_RULES,
+  type TeamEntryRankingRule,
+} from '../../../shared/domain/teams/teamEntryRanking';
+import {
   TEAM_QUALIFICATIONS,
   teamBrickAllowed,
   teamMatchRuleOf,
@@ -987,6 +991,34 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 rule={generalRule}
                 onChange={rule => patchGeneral({ teamMatch: { ...generalRule, ...rule } })}
               />
+            )}
+            {/* Rang calculé des équipes sans rang saisi (ADR-0044 amendée le 2026-11-28) */}
+            {teamRelay && (
+              <div className="form-group">
+                <label htmlFor="formula-team-entry-ranking" className="form-label">
+                  {t('formulaEditor.team_entry_ranking')}
+                </label>
+                <select
+                  id="formula-team-entry-ranking"
+                  className="form-input form-select"
+                  value={formula.general.teamEntryRanking ?? 'bpm'}
+                  onChange={e => {
+                    const rule = e.target.value as TeamEntryRankingRule;
+                    const { teamEntryRanking: _old, ...general } = formula.general;
+                    onChange({
+                      ...formula,
+                      general: rule === 'bpm' ? general : { ...general, teamEntryRanking: rule },
+                    });
+                  }}
+                >
+                  {TEAM_ENTRY_RANKING_RULES.map(rule => (
+                    <option key={rule} value={rule}>
+                      {t(`formulaEditor.team_entry_ranking_${rule}`)}
+                    </option>
+                  ))}
+                </select>
+                <small className="u-hint">{t('formulaEditor.team_entry_ranking_hint')}</small>
+              </div>
             )}
             {renderGeneral()}
             {renderCoherence()}

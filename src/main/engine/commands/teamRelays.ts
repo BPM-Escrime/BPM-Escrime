@@ -40,6 +40,7 @@ import {
 } from '../../../shared/domain/teams/teamClassification';
 import {
   relayPairsOf,
+  teamEntryRuleOf,
   teamFormulaOf,
   teamPoolRoundOf,
   teamTableauOf,
@@ -318,7 +319,12 @@ export function generateTeamTableau(
   const seed = input.seed ?? randomInt(0, 2 ** 32);
   const drawn = drawTableau(
     byEntryRank
-      ? teamDrawEntries(qualified, teamRuleOf(comp).starters, fencerRankingOf(ctx, comp.id))
+      ? teamDrawEntries(
+          qualified,
+          teamRuleOf(comp).starters,
+          fencerRankingOf(ctx, comp.id),
+          teamEntryRuleOf(comp)
+        )
       : qualified.map((t, i) => ({ id: t.id, entryRank: i + 1 })),
     { mode, seed, byEntryRank, ...bounds }
   );

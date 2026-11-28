@@ -20,7 +20,9 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import type { CommandContext } from './context';
-import { teamStateView } from './teams';
+import { entryRankedTeams, teamStateView } from './teams';
+import type { TeamRow } from '../../../shared/domain/teams/team.types';
+import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
 import { matchRelayRule } from './teamRelays';
 import { invoke } from '../api/engine';
 import {
@@ -1579,6 +1581,79 @@ d('Tirage du tableau d’équipes (docs/adr/0045 ; ADR-0044 amendée le 2026-11-
       expect(placement.slice(0, 4)).toEqual(ids.slice(0, 4));
       placement.forEach((id, k) => expect(Math.floor(k / 2)).toBe(Math.floor(ids.indexOf(id) / 2)));
     }
+  });
+
+  it('règle ffe (RS FFE 9.2.1) : total des trois meilleurs numéros, remplaçants compris ; ex aequo tirés avec la graine', async () => {
+    const formula = teamFormula({ pool: null });
+    const comp = competition(Weapon.FOIL, {
+      formula: { ...formula, general: { ...formula.general, teamEntryRanking: 'ffe' } },
+    });
+    // Alpha : 1001 + 1002 + 1003 (remplaçant 1003 meilleur que le 3e titulaire) = 3006
+    // Bravo et Charlie : 1004 + 1005 + 1006 = 3015, même meilleur numéro : tirage
+    // Delta : titulaires non classés (dernier engagé 1050 + 1) sauf un
+    const [a, b, c, dd] = await teamsRegistered(comp.id, [
+      { name: 'Alpha', fencerRanks: [1, 2, 50, 3] },
+      { name: 'Bravo', fencerRanks: [4, 5, 6] },
+      { name: 'Charlie', fencerRanks: [4, 5, 6] },
+      { name: 'Delta', fencerRanks: [7] },
+    ]);
+    const orders = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      await call('generateTeamTableau', { competitionId: comp.id, seed, replace: true });
+      const order: string[] = (await stateOf(comp.id)).tableauDraw.order;
+      expect(order[0]).toBe(a);
+      expect(new Set(order.slice(1, 3))).toEqual(new Set([b, c]));
+      expect(order[3]).toBe(dd);
+      orders.add(order.join());
+    }
+    expect(orders.size).toBe(2);
+  });
+
+  it('règle entered (FIE) : pas de rang calculé, équipes sans rang saisi tirées au sort', async () => {
+    const formula = teamFormula({ pool: null });
+    const comp = competition(Weapon.FOIL, {
+      formula: { ...formula, general: { ...formula.general, teamEntryRanking: 'entered' } },
+    });
+    const [a, b, c] = await teamsRegistered(comp.id, [
+      { name: 'Alpha', fencerRanks: [1, 2, 3] },
+      { name: 'Bravo', fencerRanks: [90, 91, 92] },
+      { name: 'Charlie', ranking: 5 },
+    ]);
+    const orders = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      await call('generateTeamTableau', { competitionId: comp.id, seed, replace: true });
+      const order: string[] = (await stateOf(comp.id)).tableauDraw.order;
+      expect(order[0]).toBe(c);
+      expect(new Set(order.slice(1))).toEqual(new Set([a, b]));
+      orders.add(order.join());
+    }
+    expect(orders.size).toBe(2);
+  });
+
+  it('règle ffe aux poules : serpentin au total FFE ; ex aequo tirés par le hasard injecté (sans hasard : au nom)', async () => {
+    const formula = teamFormula();
+    const comp = competition(Weapon.FOIL, {
+      formula: { ...formula, general: { ...formula.general, teamEntryRanking: 'ffe' } },
+    });
+    await teamsRegistered(comp.id, [
+      { name: 'Delta', fencerRanks: [10, 11, 12] },
+      { name: 'Charlie', fencerRanks: [10, 11, 12] },
+      { name: 'Bravo', fencerRanks: [1, 2, 3] },
+      { name: 'Alpha', fencerRanks: [20, 21, 22] },
+    ]);
+    const c = db.getCompetition(comp.id)!;
+    const teams = db.teams.getTeamsByCompetition(comp.id) as TeamRow[];
+    const names = (random?: () => number) =>
+      entryRankedTeams(ctx, c, teams, 3, random).map(t => t.name);
+    expect(names()).toEqual(['Bravo', 'Charlie', 'Delta', 'Alpha']);
+    const orders = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const order = names(mulberry32(seed));
+      expect(order[0]).toBe('Bravo');
+      expect(order[3]).toBe('Alpha');
+      orders.add(order.join());
+    }
+    expect(orders.size).toBe(2);
   });
 
   it('sans poule : rang effectif égal et sans rang tirés au sort avec la graine, pas au nom', async () => {

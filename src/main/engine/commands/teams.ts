@@ -26,6 +26,7 @@ import { calculateTeamOverallRanking } from '../../../shared/domain/teams/teamCa
 import { teamEntryRanking } from '../../../shared/domain/teams/teamEntryRanking';
 import {
   relayPairsOf,
+  teamEntryRuleOf,
   teamFormulaOf,
   teamPoolRoundOf,
   teamMatchRuleOf,
@@ -192,16 +193,22 @@ export function fencerRankingOf(ctx: CommandContext, competitionId: string) {
 }
 
 /**
- * Équipes de l'épreuve dans l'ordre d'entrée effectif (docs/adr/0044) : rang saisi, somme des
- * classements des `starters` titulaires, puis le nom
+ * Équipes de l'épreuve dans l'ordre d'entrée effectif (docs/adr/0044) : rang saisi, rang calculé
+ * selon la règle de la formule (`teamEntryRanking` : bpm, ffe, entered), puis le nom
  */
 export function entryRankedTeams<T extends TeamRow>(
   ctx: CommandContext,
   comp: Competition,
   teams: readonly T[],
-  starters: number
+  starters: number,
+  /** Hasard injecté : ex aequo de la règle FFE tirés au sort (absent : au nom, lecture) */
+  random?: () => number
 ): T[] {
-  return teamEntryRanking(teams, starters, fencerRankingOf(ctx, comp.id));
+  // Règle du rang calculé de la formule (ADR-0044 amendée le 2026-11-28)
+  return teamEntryRanking(teams, starters, fencerRankingOf(ctx, comp.id), {
+    rule: teamEntryRuleOf(comp),
+    ...(random ? { random } : {}),
+  });
 }
 
 export function unregisterTeam(
@@ -355,7 +362,7 @@ export function generateTeamPools(
   const rule = teamRuleOf(comp, { kind: 'pool', round: 0 });
   const draw = teamPoolsDraw(comp, teams, rule, input.poolCount, random);
   // Formule : serpentin au rang d'entrée effectif ; sans formule : ordre des noms (inchangé)
-  const ordered = draw ? entryRankedTeams(ctx, comp, teams, rule.starters) : teams;
+  const ordered = draw ? entryRankedTeams(ctx, comp, teams, rule.starters, random) : teams;
   const plan = planTeamPools(comp.id, ordered, comp.weapon, comp.settings, draw);
   if (isTeamPoolsRefusal(plan)) {
     if (plan.code === 'team_incomplete') {

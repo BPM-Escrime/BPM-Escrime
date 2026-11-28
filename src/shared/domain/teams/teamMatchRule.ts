@@ -7,6 +7,7 @@
  * FIE. Briques admises et bornes : `teamFormulaIssues`. Domaine pur.
  * Licensed under GPL-3.0
  */
+import { teamEntryRankingRuleOf, type TeamEntryRankingRule } from './teamEntryRanking';
 import { Weapon, type AdvancementRule, type CompetitionSettings } from '../../types';
 import {
   phaseSettings,
@@ -117,6 +118,17 @@ export function teamFormulaOf(comp: {
   if (!comp.isTeamEvent || teamFormatOf(comp.settings) !== 'fie-relay') return undefined;
   const f = readableFormulaOf(comp.settings ?? undefined);
   return f?.general.teamMatch ? f : undefined;
+}
+
+/**
+ * Règle du rang calculé d'une équipe (ADR-0044, amendée le 2026-11-28) : celle de la formule
+ * d'équipe ; sans formule d'équipe ou sans réglage : bpm (règle de G0, rejeu identique)
+ */
+export function teamEntryRuleOf(comp: {
+  isTeamEvent?: boolean;
+  settings?: Partial<CompetitionSettings> | null;
+}): TeamEntryRankingRule {
+  return teamEntryRankingRuleOf(teamFormulaOf(comp)?.general.teamEntryRanking);
 }
 
 /**

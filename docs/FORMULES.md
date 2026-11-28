@@ -237,7 +237,7 @@ Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il al
 
 Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'est une **préférence du poste**, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
 
-**Niveau simple** : tours de poules, tableau complet, réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements).
+**Niveau simple** : tours de poules, tableau complet, réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements ; épreuve par équipes : règle de rencontre et **rang calculé des équipes**, somme des classements des titulaires, FFE ou FIE, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)).
 
 **Le mode expert montre en plus :**
 

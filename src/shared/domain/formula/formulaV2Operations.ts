@@ -52,6 +52,7 @@ import {
 import { tiesIssue } from '../ranking/advancement';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
+import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
 import type { TeamFormat } from '../teams/relay';
 import {
   isTableauDrawBound,
@@ -464,6 +465,7 @@ const GENERAL_FIELDS = [
   'rankingFilters',
   'tieBreakByVictory',
   'teamMatch',
+  'teamEntryRanking',
 ] as const;
 
 /**
@@ -812,9 +814,28 @@ export function applyOperationsV2(
         rankingFilters,
         tieBreakByVictory,
         teamMatch,
+        teamEntryRanking,
         ...rest
       } = o.settings as Partial<FormulaV2['general']>;
       f = { ...f, general: { ...f.general, ...rest } };
+      if ('teamEntryRanking' in o.settings) {
+        // null ou « bpm » : clé absente (règle de G0) ; ffe ou entered (ADR-0044 amendée)
+        const { teamEntryRanking: _old, ...general } = f.general;
+        if (
+          teamEntryRanking != null &&
+          !(TEAM_ENTRY_RANKING_RULES as readonly unknown[]).includes(teamEntryRanking)
+        )
+          throw new FormulaOperationError(
+            `${where} : « teamEntryRanking » attend ${TEAM_ENTRY_RANKING_RULES.join(' | ')}`
+          );
+        f = {
+          ...f,
+          general:
+            teamEntryRanking && teamEntryRanking !== 'bpm'
+              ? { ...general, teamEntryRanking }
+              : general,
+        };
+      }
       if ('teamMatch' in o.settings) {
         // null : règle retirée (réglages d'épreuve) ; sinon un objet, bornes jugées par
         // formulaV2Issues (ADR-0044)
@@ -998,6 +1019,19 @@ function formulaIssues(
   // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28)
   const boundsIssue = tableau ? drawBoundsIssue(tableau) : null;
   if (boundsIssue) out.push(remark('invalid_draw_bounds', 'tableau', `tableau : ${boundsIssue}`));
+  // Rang calculé des équipes (ADR-0044 amendée le 2026-11-28) : bpm, ffe ou entered
+  const entryRule = f.general.teamEntryRanking;
+  if (
+    entryRule !== undefined &&
+    !(TEAM_ENTRY_RANKING_RULES as readonly unknown[]).includes(entryRule)
+  )
+    out.push(
+      remark(
+        'invalid_team_entry_ranking',
+        null,
+        `rang calculé des équipes : ${TEAM_ENTRY_RANKING_RULES.join(', ')} attendu`
+      )
+    );
   if (pools.length > MAX_POOL_ROUNDS)
     out.push(remark('too_many_pool_rounds', null, `${MAX_POOL_ROUNDS} tours de poules au plus`));
   // Ex aequo à la barre (ADR-0040) : 'barrage' attend le lot F1b
