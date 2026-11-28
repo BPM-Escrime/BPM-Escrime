@@ -16,6 +16,7 @@ import type { TeamMatchRow, TeamRow } from '../../../shared/domain/teams/team.ty
 import {
   canRecordRelay,
   planSubstitution,
+  type PastSubstitution,
   relayMaxScore,
   relayRuleOf,
   relayScoreAboveMax,
@@ -59,7 +60,7 @@ import { relayPenaltyTouches } from '../../../shared/domain/teams/teamCards';
 import { involvesWithdrawn } from '../../../shared/domain/teams/teamWithdrawal';
 import type { NewJournalEvent } from '../../../database/repos/eventLogRepo';
 import { CommandError, type CommandContext } from './context';
-import { EVENT, recordEvents } from './eventLog';
+import { EVENT, readJournal, recordEvents } from './eventLog';
 import {
   bracketMatchesOf,
   byTable,
@@ -611,7 +612,41 @@ const SUBSTITUTION_REFUSAL = {
   reserve_used: ['reserve_used', 'Remplaçant déjà entré dans la rencontre'],
   no_later_relay: ['no_later_relay', 'Plus aucun relais à tirer pour ce tireur'],
   not_in_match: ['fencer_not_found', 'Tireur absent de la rencontre pour cette équipe'],
+  medical_final: [
+    'substitution_final',
+    'Remplacement pour raison médicale définitif : le tireur remplacé ne revient pas (o.99.6.b)',
+  ],
+  return_used: ['return_used', 'Tireur remplacé déjà revenu dans la rencontre (o.99.5.a)'],
+  not_replaced_fencer: [
+    'invalid_composition',
+    'Seul le tireur remplacé revient à la place de son remplaçant (o.99.5.a)',
+  ],
 } as const;
+
+/**
+ * Remplacements déjà faits dans la rencontre pour l'équipe, dans l'ordre du journal
+ * (TeamFencerSubstituted) : tireur sortant, entrant, raison médicale
+ */
+function pastSubstitutions(
+  ctx: CommandContext,
+  competitionId: string,
+  matchId: string,
+  teamId: string
+): PastSubstitution[] {
+  return readJournal(ctx, competitionId).flatMap(e =>
+    e.type === EVENT.teamFencerSubstituted &&
+    e.payload.matchId === matchId &&
+    e.payload.teamId === teamId
+      ? [
+          {
+            outFencerId: e.payload.outFencerId,
+            inFencerId: e.payload.inFencerId,
+            ...(e.payload.medical ? { medical: true } : {}),
+          },
+        ]
+      : []
+  );
+}
 
 export function substituteTeamFencer(
   ctx: CommandContext,
@@ -622,6 +657,8 @@ export function substituteTeamFencer(
     outFencerId: string;
     /** Remplaçant choisi (docs/adr/0044) ; absent : le premier remplaçant */
     inFencerId?: string;
+    /** Remplacement pour raison médicale : définitif, sans retour (o.99.6.b) ; défaut : faux */
+    medical?: boolean;
     dryRun?: boolean;
   },
   now: Date = new Date()
@@ -638,8 +675,16 @@ export function substituteTeamFencer(
   const pool = team ? reserves(team).slice(0, allowed) : [];
   const key = side === 'A' ? 'fencerAId' : 'fencerBId';
   const reserveUsed = pool.some(id => m.bouts.some(b => b[key] === id));
+  // Retour du tireur remplacé (o.99.5.a) : le remplaçant entré sort, jugé par planSubstitution
+  const past = pastSubstitutions(ctx, comp.id, m.id, input.teamId);
+  const returning = past.some(p => p.inFencerId === input.outFencerId);
   // Remplaçant choisi : un remplaçant de l'équipe admis par la règle de la phase
-  if (input.inFencerId !== undefined && !reserveUsed && !pool.includes(input.inFencerId)) {
+  if (
+    input.inFencerId !== undefined &&
+    !returning &&
+    !reserveUsed &&
+    !pool.includes(input.inFencerId)
+  ) {
     throw new CommandError(
       'invalid_composition',
       `Pas un remplaçant de l’équipe pour cette rencontre : ${input.inFencerId}`
@@ -656,20 +701,24 @@ export function substituteTeamFencer(
     })),
     side,
     input.outFencerId,
-    chosen,
-    reserveUsed
+    // Retour : le tireur remplacé (désigné ou non), pas le premier remplaçant
+    returning ? (input.inFencerId ?? null) : chosen,
+    reserveUsed,
+    past
   );
   if (!plan.ok) {
     const [code, message] = SUBSTITUTION_REFUSAL[plan.reason];
     throw new CommandError(code, message);
   }
-  const inFencerId = chosen!;
+  const inFencerId = plan.inFencerId;
   const out = {
     matchId: m.id,
     teamId: input.teamId,
     outFencerId: input.outFencerId,
     inFencerId,
     relayIds: plan.relayIds,
+    // Raison médicale : portée au journal (booléen), le retour est alors refusé (o.99.6.b)
+    ...(input.medical ? { medical: true } : {}),
   };
   if (input.dryRun) return { dryRun: true, ...out };
 

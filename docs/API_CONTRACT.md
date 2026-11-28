@@ -116,6 +116,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `no_reserve` | rule | Équipe sans remplaçant |
 | `reserve_used` | rule | Remplaçant déjà entré dans la rencontre |
 | `no_later_relay` | rule | Plus aucun relais à tirer pour ce tireur dans la rencontre |
+| `substitution_final` | rule | Remplacement pour raison médicale définitif : le tireur remplacé ne revient pas (o.99.6.b) |
+| `return_used` | rule | Tireur remplacé déjà revenu dans la rencontre (o.99.5.a) |
 | `invalid_pool_count` | rule | Nombre de poules invalide |
 | `invalid_pool_size` | rule | Taille de poule invalide |
 | `invalid_wave` | rule | Vague invalide |

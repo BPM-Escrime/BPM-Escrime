@@ -410,26 +410,69 @@ export interface RelaySlot {
 }
 
 export type SubstitutionResult =
-  | { ok: true; side: 'A' | 'B'; relayIds: string[] }
-  | { ok: false; reason: 'no_reserve' | 'reserve_used' | 'no_later_relay' | 'not_in_match' };
+  | { ok: true; side: 'A' | 'B'; relayIds: string[]; inFencerId: string; returning: boolean }
+  | {
+      ok: false;
+      reason:
+        | 'no_reserve'
+        | 'reserve_used'
+        | 'no_later_relay'
+        | 'not_in_match'
+        | 'medical_final'
+        | 'return_used'
+        | 'not_replaced_fencer';
+    };
+
+/** Remplacement déjà fait dans la rencontre pour l'équipe (journal), dans l'ordre */
+export interface PastSubstitution {
+  outFencerId: string;
+  inFencerId: string;
+  /** Remplacement pour raison médicale : définitif (FIE o.99.6.b) */
+  medical?: boolean;
+}
 
 /**
  * Remplacement du tireur `outFencerId` par le remplaçant `inFencerId` de son équipe : il prend
  * sa place dans les relais non tirés. Un seul remplaçant par équipe et par rencontre
  * (`reserveUsed` : un relais de cette équipe porte déjà un remplaçant).
+ *
+ * Retour du tireur remplacé (FIE o.99.5.a, ADR-0044 et ADR-0024 amendées le 2026-11-28) : quand
+ * `outFencerId` est le remplaçant entré (`past`), le tireur qu'il a remplacé revient à sa place,
+ * une fois dans la rencontre ; jamais après un remplacement médical, définitif (o.99.6.b).
+ * `inFencerId` : absent, ou le tireur remplacé.
  */
 export function planSubstitution(
   relays: readonly RelaySlot[],
   side: 'A' | 'B',
   outFencerId: string,
   inFencerId: string | null,
-  reserveUsed: boolean
+  reserveUsed: boolean,
+  past: readonly PastSubstitution[] = []
 ): SubstitutionResult {
+  const of = (r: RelaySlot) => (side === 'A' ? r.fencerAId : r.fencerBId);
+  const laterOf = (id: string) => relays.filter(r => !r.finished && of(r) === id);
+  // Retour : le remplaçant sort, le tireur qu'il a remplacé revient
+  const entry = past.find(p => p.inFencerId === outFencerId);
+  if (entry) {
+    if (entry.medical) return { ok: false, reason: 'medical_final' };
+    if (past.some(p => p.inFencerId === entry.outFencerId))
+      return { ok: false, reason: 'return_used' };
+    if (inFencerId && inFencerId !== entry.outFencerId)
+      return { ok: false, reason: 'not_replaced_fencer' };
+    const later = laterOf(outFencerId);
+    if (later.length === 0) return { ok: false, reason: 'no_later_relay' };
+    return {
+      ok: true,
+      side,
+      relayIds: later.map(r => r.relayId),
+      inFencerId: entry.outFencerId,
+      returning: true,
+    };
+  }
   if (!inFencerId) return { ok: false, reason: 'no_reserve' };
   if (reserveUsed) return { ok: false, reason: 'reserve_used' };
-  const of = (r: RelaySlot) => (side === 'A' ? r.fencerAId : r.fencerBId);
   if (!relays.some(r => of(r) === outFencerId)) return { ok: false, reason: 'not_in_match' };
-  const later = relays.filter(r => !r.finished && of(r) === outFencerId);
+  const later = laterOf(outFencerId);
   if (later.length === 0) return { ok: false, reason: 'no_later_relay' };
-  return { ok: true, side, relayIds: later.map(r => r.relayId) };
+  return { ok: true, side, relayIds: later.map(r => r.relayId), inFencerId, returning: false };
 }

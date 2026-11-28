@@ -510,4 +510,43 @@ describe('TeamManagerView — remplaçant choisi (inFencerId, docs/adr/0044)', (
       })
     );
   });
+
+  it('case « Raison médicale » : medical envoyé (o.99.6.b) ; remplaçant sortant : retour sans entrant choisi', async () => {
+    data.poolMatches = [
+      {
+        id: 'm1',
+        poolNumber: 1,
+        teamAId: 'ta',
+        teamBId: 'tb',
+        scoreBoutsA: 0,
+        scoreBoutsB: 0,
+        status: 'in_progress',
+        winnerId: null,
+        currentBoutIndex: 0,
+        bouts: [bout('m1', 1, 'ta3', 'tb3'), bout('m1', 2, 'ta4', 'tb2')],
+      },
+    ];
+    show('pool');
+    fireEvent.click(screen.getByRole('button', { name: frT('teams.score') }));
+    const outSelect = screen.getByLabelText(frT('teams.substituteOut', { team: 'Alpha' }));
+    fireEvent.change(outSelect, { target: { value: 'ta3' } });
+    fireEvent.click(screen.getByLabelText(frT('teams.substituteMedical', { team: 'Alpha' })));
+    fireEvent.click(
+      screen.getAllByRole('button', { name: new RegExp(frT('teams.substitute')) })[0]
+    );
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith('substituteTeamFencer', {
+        competitionId: 'c1',
+        matchId: 'm1',
+        teamId: 'ta',
+        outFencerId: 'ta3',
+        medical: true,
+      })
+    );
+    // Remplaçant entré qui sort (retour du tireur remplacé, o.99.5.a) : pas de choix d'entrant
+    fireEvent.change(outSelect, { target: { value: 'ta4' } });
+    expect(
+      screen.queryByLabelText(frT('teams.substituteIn', { team: 'Alpha' }))
+    ).not.toBeInTheDocument();
+  });
 });

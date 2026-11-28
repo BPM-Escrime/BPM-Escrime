@@ -334,13 +334,15 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         ?.bouts.find(b => b.id === pendingTie.boutId);
       if (bout) void endRelay(pendingTie.matchId, bout, pendingTie.draft, winner);
     },
-    onSubstitute: (matchId, teamId, outFencerId, inFencerId) =>
+    onSubstitute: (matchId, teamId, outFencerId, inFencerId, medical) =>
       void run('substituteTeamFencer', {
         competitionId,
         matchId,
         teamId,
         outFencerId,
         ...(inFencerId ? { inFencerId } : {}),
+        // Raison médicale : remplacement définitif (o.99.6.b, ADR-0044 amendée)
+        ...(medical ? { medical: true } : {}),
       }),
     onWithdrawTeam: (matchId, teamId) => void handleWithdrawTeam(matchId, teamId),
   };

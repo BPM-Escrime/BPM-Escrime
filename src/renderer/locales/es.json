@@ -801,6 +801,9 @@
     "passivityCardGiven": "Tarjeta P dada",
     "passivityMatchDecided": "Negra P: {{team}} gana el encuentro",
     "substituteIn": "-- suplente que entra ({{team}}) --",
+    "substituteMedicalShort": "Motivo médico",
+    "substituteMedical": "Motivo médico ({{team}})",
+    "substituteMedicalHint": "Sustitución definitiva: el tirador sustituido no vuelve (o.99.6.b). Si no, puede volver una vez en lugar de su suplente (o.99.5.a): elegir al suplente como tirador saliente.",
     "classificationPlaces": "Puestos {{first}} a {{last}}"
   },
   "kiosk": {

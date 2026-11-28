@@ -165,7 +165,11 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 **Les deux formats :**
 
 - Remplacement en cours de match : le remplaçant choisi entre (sinon le premier remplaçant de
-  l'équipe), un seul par équipe et par rencontre (o.99.5, o.99.6).
+  l'équipe), un seul par équipe et par rencontre (o.99.5, o.99.6). Le tireur remplacé peut
+  revenir une fois dans la rencontre, à la place de son remplaçant (o.99.5.a) : choisir le
+  remplaçant comme tireur sortant. Case « Raison médicale » (`medical`) : le remplacement est
+  définitif, sans retour (o.99.6.b, refus `substitution_final` ; retour déjà fait :
+  `return_used`), [ADR-0044](adr/0044-equipes-formule-v2.md).
 - Passage au moteur en cours ([ADR-0024](adr/0024-tableaux-separes-equipes-moteur.md)) :
   inscription des équipes, composition et tirage des poules existent comme commandes du
   contrat (`registerTeam`, `assignTeamFencer`, `generateTeamPools`, outil MCP

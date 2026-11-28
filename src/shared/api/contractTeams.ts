@@ -425,8 +425,9 @@ export const teamRelayOperations = {
   substituteTeamFencer: command({
     description:
       'Épreuve par équipes : le remplaçant de l’équipe prend la place du tireur sortant dans les relais non terminés de la rencontre (o.99.5, o.99.6). Un seul remplaçant par équipe et par rencontre. ' +
+      'Retour du tireur remplacé (o.99.5.a) : « outFencerId » = le remplaçant entré ; le tireur qu’il a remplacé revient à sa place, une fois dans la rencontre, sauf après un remplacement pour raison médicale, définitif (« medical », facultatif, faux par défaut, o.99.6.b ; docs/adr/0044). ' +
       'Remplaçant choisi par « inFencerId » (facultatif ; absent : le premier remplaçant ; remplaçants admis par la règle de rencontre de la phase, docs/adr/0044). ' +
-      'Refus : rencontre inconnue (match_not_found), équipe absente de la rencontre (team_not_found), tireur absent de la rencontre (fencer_not_found), pas de remplaçant (no_reserve), « inFencerId » qui n’est pas un remplaçant de l’équipe (invalid_composition), remplaçant déjà entré (reserve_used), plus aucun relais à tirer pour ce tireur (no_later_relay). ' +
+      'Refus : rencontre inconnue (match_not_found), équipe absente de la rencontre (team_not_found), tireur absent de la rencontre (fencer_not_found), pas de remplaçant (no_reserve), « inFencerId » qui n’est pas un remplaçant de l’équipe (invalid_composition), remplaçant déjà entré (reserve_used), plus aucun relais à tirer pour ce tireur (no_later_relay), retour après un remplacement médical (substitution_final), tireur remplacé déjà revenu (return_used), retour d’un autre tireur que le remplacé (invalid_composition). ' +
       'Journal : TeamFencerSubstituted.',
     input: z.object({
       competitionId: CompetitionId,
@@ -434,8 +435,14 @@ export const teamRelayOperations = {
       teamId: Id.describe('Équipe du tireur sortant'),
       outFencerId: Id.describe('Tireur sortant'),
       inFencerId: Id.optional().describe(
-        'Remplaçant qui entre (défaut : le premier remplaçant de l’équipe, docs/adr/0044)'
+        'Remplaçant qui entre (défaut : le premier remplaçant de l’équipe, docs/adr/0044) ; retour : le tireur remplacé'
       ),
+      medical: z
+        .boolean()
+        .optional()
+        .describe(
+          'Remplacement pour raison médicale : définitif, le tireur remplacé ne revient pas (o.99.6.b ; défaut : faux)'
+        ),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
       commandId: CommandId,
@@ -447,6 +454,7 @@ export const teamRelayOperations = {
       outFencerId: z.string(),
       inFencerId: z.string(),
       relayIds: z.array(z.string()),
+      medical: z.boolean().optional(),
       revision: Revision,
     }),
     permission: 'score:write',

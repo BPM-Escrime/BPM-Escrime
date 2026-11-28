@@ -801,6 +801,9 @@
     "passivityCardGiven": "Карточка P выдана",
     "passivityMatchDecided": "Чёрная P: {{team}} выигрывает встречу",
     "substituteIn": "-- входящий запасной ({{team}}) --",
+    "substituteMedicalShort": "По медицинским причинам",
+    "substituteMedical": "По медицинским причинам ({{team}})",
+    "substituteMedicalHint": "Окончательная замена: заменённый спортсмен не возвращается (o.99.6.b). Иначе он может вернуться один раз вместо запасного (o.99.5.a): выберите запасного как выходящего.",
     "classificationPlaces": "Места с {{first}} по {{last}}"
   },
   "kiosk": {

@@ -801,6 +801,9 @@
     "passivityCardGiven": "已給予 P 牌",
     "passivityMatchDecided": "黑 P：{{team}} 勝出本場",
     "substituteIn": "-- 入替後備（{{team}}）--",
+    "substituteMedicalShort": "醫療原因",
+    "substituteMedical": "醫療原因（{{team}}）",
+    "substituteMedicalHint": "永久替換：被替換的劍手不會回場（o.99.6.b）。否則可回場一次，取代其後備（o.99.5.a）：選擇後備為離場劍手。",
     "classificationPlaces": "第 {{first}} 至 {{last}} 名"
   },
   "kiosk": {

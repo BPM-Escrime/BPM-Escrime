@@ -109,6 +109,11 @@ export const ERRORS = {
   no_reserve: e('rule', 'Équipe sans remplaçant'),
   reserve_used: e('rule', 'Remplaçant déjà entré dans la rencontre'),
   no_later_relay: e('rule', 'Plus aucun relais à tirer pour ce tireur dans la rencontre'),
+  substitution_final: e(
+    'rule',
+    'Remplacement pour raison médicale définitif : le tireur remplacé ne revient pas (o.99.6.b)'
+  ),
+  return_used: e('rule', 'Tireur remplacé déjà revenu dans la rencontre (o.99.5.a)'),
   invalid_pool_count: e('rule', 'Nombre de poules invalide'),
   invalid_pool_size: e('rule', 'Taille de poule invalide'),
   invalid_wave: e('rule', 'Vague invalide'),
