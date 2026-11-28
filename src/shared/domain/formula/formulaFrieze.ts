@@ -26,6 +26,7 @@ import {
   removePoolRound,
   setQuest,
 } from './formulaDraft';
+import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 
 /** Phase de la frise (hors appel et classement final, implicites) */
 export type FriezePhase =
@@ -292,10 +293,12 @@ export function draftToSimulationFormula(d: FormulaDraft, weapon: Weapon): Custo
   if (d.hasDirectElimination) {
     // 0 = touches illimitées : la durée s'estime alors sur 15 touches
     const maxScore = d.tableMaxScore || 15;
-    const config: CustomDEConfig = {
+    const config: CustomDEConfig & SimulationTableauPlaces = {
       maxScore,
       timerSeconds: d.tableTimerSeconds,
       thirdPlaceMatch: d.thirdPlaceMatch,
+      // « Toutes les places » : tableaux de classement comptés par la simulation (ADR-0046)
+      ...(d.playAllPositions ? { allPlaces: true } : {}),
       placesToFence: [],
       scoring: { type: 'standard', maxScore },
     };

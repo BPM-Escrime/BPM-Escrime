@@ -50,6 +50,7 @@ import {
   splitTakeIssues,
 } from './formulaStructure';
 import { tiesIssue } from '../ranking/advancement';
+import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
@@ -1390,7 +1391,27 @@ export function summarizeFormulaV2(f: FormulaV2): FormulaSummaryPart[] {
   return parts;
 }
 
-/** Formule v2 pour la simulation existante (effectifs, poules, matchs, durée) */
+/**
+ * Formule v2 pour la simulation existante (effectifs, poules, matchs, durée) : chaque tableau
+ * porte en plus ses places tirées (« toutes les places », `placesUpTo`, docs/adr/0046), lues par
+ * la simulation seule pour compter les tableaux de classement ; jamais enregistré
+ */
 export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
-  return customFormulaOf(f);
+  const custom = customFormulaOf(f);
+  const tableaux = new Map<string, TableauPhase>();
+  const played = playedTableauOf(f);
+  if (played) tableaux.set(played.id, played);
+  for (const p of f.phases) if (p.kind === 'tableau') tableaux.set(p.id, p);
+  return {
+    ...custom,
+    phases: custom.phases.map(node => {
+      const t = node.type === 'direct_elimination' ? tableaux.get(node.id) : undefined;
+      if (!t?.allPlaces) return node;
+      const places: SimulationTableauPlaces = {
+        allPlaces: true,
+        ...(t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}),
+      };
+      return { ...node, config: { ...node.config, ...places } };
+    }),
+  };
 }

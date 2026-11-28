@@ -22,6 +22,10 @@ import { FencerStatus } from '../types';
 import { calculateFencerPoolStats } from './poolCalculations';
 import { referenceDuration, type DurationSources } from '../domain/durations/matchDurations';
 import { POOL_ROUNDS_WARNING } from '../domain/formula/formulaDraft';
+import {
+  tableauMatchCount,
+  type SimulationTableauPlaces,
+} from '../domain/tableau/tableauMatchCount';
 
 // ============================================================================
 // Comparateur dynamique
@@ -365,7 +369,7 @@ export function simulateFormula(
       totalMinutes += phaseMinutes;
       currentFencers = advancingCount;
     } else if (node.type === 'direct_elimination') {
-      const cfg = node.config as CustomDEConfig;
+      const cfg = node.config as CustomDEConfig & SimulationTableauPlaces;
       const bracketSize = calcBracketSize(currentFencers, cfg.bracketSizeOverride);
       const byes = bracketSize - currentFencers;
 
@@ -376,8 +380,13 @@ export function simulateFormula(
         );
       }
 
-      // Matchs réels = bracketSize - 1 (tournoi simple élimination) - byes
-      const realMatchCount = bracketSize - 1 - byes;
+      // Matchs réels : élimination directe sans les exempts (tireurs − 1), petite finale,
+      // tableaux de classement de « toutes les places » jusqu'à placesUpTo (docs/adr/0046)
+      const realMatchCount = tableauMatchCount(currentFencers, {
+        thirdPlace: !!cfg.thirdPlaceMatch,
+        allPlaces: !!cfg.allPlaces,
+        ...(cfg.placesUpTo !== undefined ? { placesUpTo: cfg.placesUpTo } : {}),
+      });
       const minutesPerMatch = estimateMatchDuration(
         weapon,
         'tableau',

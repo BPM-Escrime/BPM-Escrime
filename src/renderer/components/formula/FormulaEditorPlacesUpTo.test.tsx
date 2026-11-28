@@ -2,7 +2,8 @@
 /**
  * Éditeur de formule : liste « Places tirées jusqu'à » sous « toutes les places » (docs/adr/0046),
  * « toutes » par défaut, en individuel et en équipes ; verrou S6 de la borne d'un tableau tiré à
- * l'écran (ADR-0041 amendée le 2026-11-28).
+ * l'écran (ADR-0041 amendée le 2026-11-28). Aperçu de simulation : matchs de la petite finale
+ * et des tableaux de classement comptés.
  */
 
 import '@testing-library/jest-dom';
@@ -132,6 +133,29 @@ describe('liste « Places tirées jusqu’à » (ADR-0046)', () => {
     fireEvent.click(screen.getByText('properties.all_places'));
     fireEvent.change(placesSelect()!, { target: { value: '8' } });
     expect(tableauOf(last!)).toMatchObject({ allPlaces: true, placesUpTo: 8 });
+  });
+});
+
+describe('aperçu de simulation : petite finale et tableaux de classement comptés (ADR-0046)', () => {
+  const totalMatches = () =>
+    Number(
+      screen.getByTestId('formula-simulation').querySelector('.simulation-totals strong')!
+        .textContent
+    );
+
+  it('tableau seul de 16 : 15 (+ 3e place), toutes les places 32, jusqu’à 8 : 20', () => {
+    const f: FormulaV2 = { ...base(), phases: base().phases.filter(p => p.kind === 'tableau') };
+    render(<Harness initial={f} />);
+    const count = screen
+      .getByTestId('formula-simulation')
+      .querySelector('input[type="number"]') as HTMLInputElement;
+    fireEvent.change(count, { target: { value: '16' } });
+    expect(totalMatches()).toBe(15 + (tableauOf(f).thirdPlace ? 1 : 0));
+    fireEvent.click(screen.getByTestId('formula-step-tableau'));
+    fireEvent.click(screen.getByText('properties.all_places'));
+    expect(totalMatches()).toBe(32);
+    fireEvent.change(placesSelect()!, { target: { value: '8' } });
+    expect(totalMatches()).toBe(15 + 1 + 4);
   });
 });
 
