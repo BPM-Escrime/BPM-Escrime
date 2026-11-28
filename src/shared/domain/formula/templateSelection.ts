@@ -1,0 +1,160 @@
+/**
+ * BPM - Escrime - Modèle proposé à la création (#1948 lot 5, docs/adr/0047)
+ * `suggestTemplates` classe les modèles compatibles avec le contexte de l'épreuve (arme,
+ * catégorie, type, sexe, effectif connu, en-tête fédéral). Score : critères satisfaits, du plus
+ * fort au plus faible (championnat, domaine, sexe, tranche d'effectif, catégorie et arme
+ * explicites, modèle validé, saison la plus récente). Raisons : critères satisfaits, affichés par
+ * l'écran. Sans en-tête fédéral : le standard actuel en tête (ADR-0033). Domaine pur.
+ * Licensed under GPL-3.0
+ */
+
+import type { Category, FederalCompetitionInfo, Gender, Weapon } from '../../types';
+import {
+  entriesContrary,
+  genderContrary,
+  standardTemplate,
+  templateMatches,
+  type FormulaTemplate,
+  type TemplateContext,
+} from './formulaTemplate';
+
+/** Contexte de l'épreuve : arme, catégorie, type, sexe, effectif connu, en-tête fédéral */
+export interface SuggestionContext extends TemplateContext {
+  federal?: FederalCompetitionInfo | null;
+}
+
+/** Critère satisfait, dans l'ordre d'affichage (docs/adr/0047, « Raison ») */
+export type TemplateReason =
+  | { criterion: 'championship'; value: string }
+  | { criterion: 'domain'; value: string }
+  | { criterion: 'gender'; value: Gender }
+  | { criterion: 'entries'; min?: number; max?: number }
+  | { criterion: 'team'; value: boolean }
+  | { criterion: 'category'; value: Category }
+  | { criterion: 'weapon'; value: Weapon }
+  | { criterion: 'validated' }
+  | { criterion: 'season'; value: string };
+
+export interface TemplateSuggestion {
+  template: FormulaTemplate;
+  score: number;
+  reasons: TemplateReason[];
+}
+
+/**
+ * Poids des critères, du plus fort au plus faible (docs/adr/0047) : chacun pèse plus que tous
+ * les suivants réunis, le score se lit donc comme un classement lexicographique.
+ */
+export const SUGGESTION_WEIGHTS = {
+  championship: 64,
+  domains: 32,
+  genders: 16,
+  entries: 8,
+  explicit: 4,
+  validated: 2,
+  season: 1,
+} as const;
+
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+/**
+ * Alternative du motif `championship` trouvée dans le champ « Championnat » (sans casse ni
+ * accents, mot entier : « N1 » ne prend pas « N12 ») ; undefined : aucune
+ */
+export function championshipMatch(pattern: string | undefined, field: string | undefined) {
+  if (!pattern || !field) return undefined;
+  const text = ` ${fold(field).replace(/[^a-z0-9]+/g, ' ')} `;
+  return pattern
+    .split('|')
+    .map(a => a.trim())
+    .find(a => {
+      const words = fold(a)
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      return words.length > 0 && text.includes(` ${words} `);
+    });
+}
+
+/** Source d'un modèle fourni (« fie », « ffe », « asl »…) : préfixe de son identifiant */
+const sourceOf = (t: FormulaTemplate) => t.id.split(/[-/]/)[0];
+
+/**
+ * Score et raisons d'un modèle compatible ; `latest` : saison la plus récente des candidats de
+ * la même source (deux saisons d'un même règlement : la plus récente passe devant)
+ */
+function scoreOf(t: FormulaTemplate, ctx: SuggestionContext, latest?: string): TemplateSuggestion {
+  const a = t.applies ?? {};
+  const federal = ctx.federal ?? undefined;
+  const reasons: TemplateReason[] = [];
+  let score = 0;
+  const champ = championshipMatch(a.championship, federal?.championship);
+  if (champ) {
+    score += SUGGESTION_WEIGHTS.championship;
+    reasons.push({ criterion: 'championship', value: champ });
+  }
+  const domain = federal?.domain?.trim().toUpperCase();
+  if (a.domains && domain && a.domains.includes(domain)) {
+    score += SUGGESTION_WEIGHTS.domains;
+    reasons.push({ criterion: 'domain', value: domain });
+  }
+  // Sexe et effectif : contraires, le modèle est déjà écarté ; inconnus, ils ne comptent pas
+  if (a.genders && ctx.gender && !genderContrary(a.genders, ctx.gender)) {
+    score += SUGGESTION_WEIGHTS.genders;
+    reasons.push({ criterion: 'gender', value: ctx.gender });
+  }
+  if (a.entries && ctx.fencerCount !== undefined && !entriesContrary(a.entries, ctx.fencerCount)) {
+    score += SUGGESTION_WEIGHTS.entries;
+    reasons.push({ criterion: 'entries', ...a.entries });
+  }
+  if (a.team !== undefined) reasons.push({ criterion: 'team', value: a.team });
+  const category = a.categories?.length && ctx.category ? ctx.category : undefined;
+  const weapon = a.weapons?.length ? ctx.weapon : undefined;
+  if (category && weapon) score += SUGGESTION_WEIGHTS.explicit;
+  if (category) reasons.push({ criterion: 'category', value: category });
+  if (weapon) reasons.push({ criterion: 'weapon', value: weapon });
+  if (t.validation?.status === 'validated') {
+    score += SUGGESTION_WEIGHTS.validated;
+    reasons.push({ criterion: 'validated' });
+  }
+  if (t.season && latest && t.season === latest) {
+    score += SUGGESTION_WEIGHTS.season;
+    reasons.push({ criterion: 'season', value: t.season });
+  }
+  return { template: t, score, reasons };
+}
+
+/** Le sexe connu : celui du contexte, sinon celui de l'en-tête fédéral (M / F / X) */
+function genderOf(ctx: SuggestionContext): Gender | undefined {
+  if (ctx.gender) return ctx.gender;
+  const g = ctx.federal?.gender?.trim().toUpperCase();
+  return g === 'M' || g === 'F' || g === 'X' ? (g as Gender) : undefined;
+}
+
+/**
+ * Modèles compatibles avec le contexte, du mieux classé au moins bien classé (docs/adr/0047).
+ * Incompatible (arme, catégorie, type, sexe ou tranche d'effectif contraires) : écarté. À score
+ * égal, l'ordre du catalogue. Sans en-tête fédéral : le standard actuel en tête (ADR-0033).
+ */
+export function suggestTemplates(
+  templates: readonly FormulaTemplate[],
+  context: SuggestionContext
+): TemplateSuggestion[] {
+  const ctx: SuggestionContext = { ...context, gender: genderOf(context) };
+  const candidates = templates.filter(t => templateMatches(t, ctx));
+  const latest = new Map<string, string>();
+  for (const t of candidates) {
+    const max = latest.get(sourceOf(t));
+    if (t.season && (!max || t.season > max)) latest.set(sourceOf(t), t.season);
+  }
+  const ranked = candidates
+    .map((t, index) => ({ s: scoreOf(t, ctx, latest.get(sourceOf(t))), index }))
+    .sort((x, y) => y.s.score - x.s.score || x.index - y.index)
+    .map(x => x.s);
+  if (ctx.federal) return ranked;
+  const standard = standardTemplate(candidates, ctx);
+  if (!standard) return ranked;
+  return [
+    ...ranked.filter(s => s.template === standard),
+    ...ranked.filter(s => s.template !== standard),
+  ];
+}
