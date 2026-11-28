@@ -23,6 +23,7 @@ import './styles/competition-list.css';
 import './styles/tokens.css';
 import './styles/theme.css';
 import './styles/pool.css';
+import './styles/ranking-criteria.css';
 import './styles/tableau.css';
 import './styles/strips.css';
 import './styles/training.css';
