@@ -2276,7 +2276,12 @@
     "go_tableau_winners": "Tabellone ({{n}} vincitori) →",
     "go_tableau": "Passa al tabellone →",
     "frozen": "Tabellone sorteggiato: classifica bloccata. Per correggere un risultato, usa la scheda Gironi.",
-    "see_tableau": "Vedi il tabellone →"
+    "see_tableau": "Vedi il tabellone →",
+    "criteria_button": "Criteri di classifica",
+    "criteria_title": "Ordine di classifica applicato",
+    "criteria_quest_victories": "Vittorie per quotazione (V4, V3, V2, V1)",
+    "criteria_tie": "Parità: spareggio o sorteggio se tutti i criteri sono uguali",
+    "criteria_close": "Chiudi"
   },
   "poolMatrix": {
     "not_fenced": "Incontro non disputato (medico/rinuncia)",

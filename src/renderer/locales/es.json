@@ -2276,7 +2276,12 @@
     "go_tableau_winners": "Cuadro ({{n}} ganadores) →",
     "go_tableau": "Pasar al cuadro →",
     "frozen": "Cuadro sorteado: clasificación bloqueada. Para corregir un resultado, use la pestaña Poules.",
-    "see_tableau": "Ver el cuadro →"
+    "see_tableau": "Ver el cuadro →",
+    "criteria_button": "Criterios de clasificación",
+    "criteria_title": "Orden de clasificación aplicado",
+    "criteria_quest_victories": "Victorias por cotización (V4, V3, V2, V1)",
+    "criteria_tie": "Empate: barrage o sorteo si todos los criterios son iguales",
+    "criteria_close": "Cerrar"
   },
   "poolMatrix": {
     "not_fenced": "Combate no disputado (médico/forfait)",

@@ -2276,7 +2276,12 @@
     "go_tableau_winners": "Tableau ({{n}} Sieger) →",
     "go_tableau": "Zum Tableau →",
     "frozen": "Tableau ausgelost: Rangliste gesperrt. Ergebnisse über den Reiter Pools korrigieren.",
-    "see_tableau": "Tableau anzeigen →"
+    "see_tableau": "Tableau anzeigen →",
+    "criteria_button": "Wertungskriterien",
+    "criteria_title": "Angewandte Rangfolge",
+    "criteria_quest_victories": "Siege nach Wertungsstufe (V4, V3, V2, V1)",
+    "criteria_tie": "Gleichstand: Barrage oder Losentscheid, wenn alle Kriterien gleich sind",
+    "criteria_close": "Schließen"
   },
   "poolMatrix": {
     "not_fenced": "Gefecht nicht ausgetragen (medizinisch/Forfait)",

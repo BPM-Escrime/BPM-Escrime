@@ -2276,7 +2276,12 @@
     "go_tableau_winners": "Tableau ({{n}} vainqueurs) →",
     "go_tableau": "Passer au tableau →",
     "frozen": "Tableau tiré : classement figé. Pour corriger un résultat, passez par l'onglet Poules.",
-    "see_tableau": "Voir le tableau →"
+    "see_tableau": "Voir le tableau →",
+    "criteria_button": "Critères de classement",
+    "criteria_title": "Ordre de classement appliqué",
+    "criteria_quest_victories": "Victoires par cotation (V4, V3, V2, V1)",
+    "criteria_tie": "Ex aequo : barrage ou tirage au sort si tous les critères sont égaux",
+    "criteria_close": "Fermer"
   },
   "poolMatrix": {
     "not_fenced": "Match non disputé (médical/forfait)",

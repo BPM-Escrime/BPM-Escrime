@@ -2276,7 +2276,12 @@
     "go_tableau_winners": "Taolenn ({{n}} gounezer) →",
     "go_tableau": "Mont d’an daolenn →",
     "frozen": "Taolenn tennet : renkadur stank. Evit reizhañ un disoc'h, implijit an ivinell Poulloù.",
-    "see_tableau": "Gwelet an daolenn →"
+    "see_tableau": "Gwelet an daolenn →",
+    "criteria_button": "Kriterioù renkadur",
+    "criteria_title": "Urzh renkadur arloet",
+    "criteria_quest_victories": "Trec'hioù dre skor (V4, V3, V2, V1)",
+    "criteria_tie": "Kevatalded: barraj pe lodenn ma vez kevatal an holl kriterioù",
+    "criteria_close": "Serriñ"
   },
   "poolMatrix": {
     "not_fenced": "Emgann n'eo ket bet c'hoariet (yec'hed/forfed)",
