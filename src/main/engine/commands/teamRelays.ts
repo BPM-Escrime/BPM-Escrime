@@ -612,9 +612,9 @@ const SUBSTITUTION_REFUSAL = {
   reserve_used: ['reserve_used', 'Remplaçant déjà entré dans la rencontre'],
   no_later_relay: ['no_later_relay', 'Plus aucun relais à tirer pour ce tireur'],
   not_in_match: ['fencer_not_found', 'Tireur absent de la rencontre pour cette équipe'],
-  medical_final: [
+  final_substitution: [
     'substitution_final',
-    'Remplacement pour raison médicale définitif : le tireur remplacé ne revient pas (o.99.6.b)',
+    'Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b)',
   ],
   return_used: ['return_used', 'Tireur remplacé déjà revenu dans la rencontre (o.99.5.a)'],
   not_replaced_fencer: [
@@ -625,7 +625,7 @@ const SUBSTITUTION_REFUSAL = {
 
 /**
  * Remplacements déjà faits dans la rencontre pour l'équipe, dans l'ordre du journal
- * (TeamFencerSubstituted) : tireur sortant, entrant, raison médicale
+ * (TeamFencerSubstituted) : tireur sortant, entrant, remplacement définitif
  */
 function pastSubstitutions(
   ctx: CommandContext,
@@ -641,7 +641,7 @@ function pastSubstitutions(
           {
             outFencerId: e.payload.outFencerId,
             inFencerId: e.payload.inFencerId,
-            ...(e.payload.medical ? { medical: true } : {}),
+            ...(e.payload.final ? { final: true } : {}),
           },
         ]
       : []
@@ -657,8 +657,8 @@ export function substituteTeamFencer(
     outFencerId: string;
     /** Remplaçant choisi (docs/adr/0044) ; absent : le premier remplaçant */
     inFencerId?: string;
-    /** Remplacement pour raison médicale : définitif, sans retour (o.99.6.b) ; défaut : faux */
-    medical?: boolean;
+    /** Remplacement définitif : sans retour du tireur remplacé (o.99.6.b) ; défaut : faux */
+    final?: boolean;
     dryRun?: boolean;
   },
   now: Date = new Date()
@@ -717,8 +717,8 @@ export function substituteTeamFencer(
     outFencerId: input.outFencerId,
     inFencerId,
     relayIds: plan.relayIds,
-    // Raison médicale : portée au journal (booléen), le retour est alors refusé (o.99.6.b)
-    ...(input.medical ? { medical: true } : {}),
+    // Définitif : porté au journal (booléen), le retour est alors refusé (o.99.6.b)
+    ...(input.final ? { final: true } : {}),
   };
   if (input.dryRun) return { dryRun: true, ...out };
 

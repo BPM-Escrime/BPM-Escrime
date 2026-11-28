@@ -801,9 +801,9 @@
     "passivityCardGiven": "Karten P roet",
     "passivityMatchDecided": "Du P : {{team}} a c’hounez an emgav",
     "substituteIn": "-- erlec'hiad o tont e-barzh ({{team}}) --",
-    "substituteMedicalShort": "Abeg mezegel",
-    "substituteMedical": "Abeg mezegel ({{team}})",
-    "substituteMedicalHint": "Erlec'hiadur difin : an tenner erlec'hiet ne zistro ket (o.99.6.b). A-hend-all, e c'hall distreiñ ur wech e-lec'h e eilour (o.99.5.a) : dibab an eilour evel tenner o vont kuit.",
+    "substituteFinalShort": "Erlec'hiadur difin (abeg mezegel)",
+    "substituteFinal": "Erlec'hiadur difin (abeg mezegel) ({{team}})",
+    "substituteFinalHint": "Erlec'hiadur difin : an tenner erlec'hiet ne zistro ket (o.99.6.b). A-hend-all, e c'hall distreiñ ur wech e-lec'h e eilour (o.99.5.a) : dibab an eilour evel tenner o vont kuit.",
     "classificationPlaces": "Plasoù {{first}} da {{last}}"
   },
   "kiosk": {

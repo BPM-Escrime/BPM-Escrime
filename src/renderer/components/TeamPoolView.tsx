@@ -63,7 +63,7 @@ export interface RelayHandlers {
     teamId: string,
     outFencerId: string,
     inFencerId?: string,
-    medical?: boolean
+    final?: boolean
   ) => void;
   /** Équipe incomplète sans remplaçant qui abandonne (withdrawTeam, o.99.7.a) ; relais FIE */
   onWithdrawTeam?: (matchId: string, teamId: string) => void;
@@ -515,8 +515,8 @@ const TeamPoolView: React.FC<Props> = ({
                             ),
                           ]}
                           fencerName={fencerName}
-                          onSubstitute={(out, inId, medical) =>
-                            relay.onSubstitute(m.id, team.id, out, inId, medical)
+                          onSubstitute={(out, inId, final) =>
+                            relay.onSubstitute(m.id, team.id, out, inId, final)
                           }
                         />
                       ) : (
@@ -651,7 +651,7 @@ const RelayCardBadge: React.FC<{ card: RelayCardDTO; onCancel?: () => void }> = 
 /**
  * Remplacement : tireur sortant choisi parmi ceux des relais à tirer de l'équipe ; plusieurs
  * remplaçants : celui qui entre se choisit (inFencerId, docs/adr/0044). Le remplaçant entré qui
- * sort rend sa place au tireur remplacé, une fois (o.99.5.a) ; case « Raison médicale » : le
+ * sort rend sa place au tireur remplacé, une fois (o.99.5.a) ; case « Remplacement définitif (raison médicale) » : le
  * remplacement est définitif, sans retour (o.99.6.b, ADR-0044 amendée le 2026-11-28).
  */
 export const SubstitutePicker: React.FC<{
@@ -659,13 +659,13 @@ export const SubstitutePicker: React.FC<{
   team: TeamRow;
   fencerIds: string[];
   fencerName: (id: string) => string;
-  onSubstitute: (outFencerId: string, inFencerId?: string, medical?: boolean) => void;
+  onSubstitute: (outFencerId: string, inFencerId?: string, final?: boolean) => void;
 }> = ({ side, team, fencerIds, fencerName, onSubstitute }) => {
   const { t } = useTranslation();
   const [out, setOut] = useState('');
   const reserves = team.fencers.filter(f => f.isReserve).map(f => f.fencerId);
   const [inId, setInId] = useState('');
-  const [medical, setMedical] = useState(false);
+  const [final, setFinal] = useState(false);
   // Remplaçant qui sort : retour du tireur remplacé, pas de choix de l'entrant
   const returning = reserves.includes(out);
   return (
@@ -698,22 +698,22 @@ export const SubstitutePicker: React.FC<{
           ))}
         </select>
       )}
-      <label className="u-row cursor-pointer" title={t('teams.substituteMedicalHint')}>
+      <label className="u-row cursor-pointer" title={t('teams.substituteFinalHint')}>
         <input
           type="checkbox"
-          checked={medical}
-          onChange={e => setMedical(e.target.checked)}
-          aria-label={t('teams.substituteMedical', { team: team.name })}
+          checked={final}
+          onChange={e => setFinal(e.target.checked)}
+          aria-label={t('teams.substituteFinal', { team: team.name })}
         />
-        <span>{t('teams.substituteMedicalShort')}</span>
+        <span>{t('teams.substituteFinalShort')}</span>
       </label>
       <button
         onClick={() => {
           if (!out) return;
-          onSubstitute(out, returning ? undefined : inId || undefined, medical || undefined);
+          onSubstitute(out, returning ? undefined : inId || undefined, final || undefined);
           setOut('');
           setInId('');
-          setMedical(false);
+          setFinal(false);
         }}
         disabled={!out}
         className="px-2 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-40"

@@ -801,9 +801,9 @@
     "passivityCardGiven": "P card given",
     "passivityMatchDecided": "Black P: {{team}} wins the match",
     "substituteIn": "-- incoming reserve ({{team}}) --",
-    "substituteMedicalShort": "Medical reason",
-    "substituteMedical": "Medical reason ({{team}})",
-    "substituteMedicalHint": "Final substitution: the replaced fencer does not come back (o.99.6.b). Otherwise, they may come back once in place of their substitute (o.99.5.a): pick the substitute as the outgoing fencer.",
+    "substituteFinalShort": "Final substitution (medical reason)",
+    "substituteFinal": "Final substitution (medical reason) ({{team}})",
+    "substituteFinalHint": "Final substitution: the replaced fencer does not come back (o.99.6.b). Otherwise, they may come back once in place of their substitute (o.99.5.a): pick the substitute as the outgoing fencer.",
     "classificationPlaces": "Places {{first}} to {{last}}"
   },
   "kiosk": {

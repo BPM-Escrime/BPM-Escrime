@@ -296,8 +296,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       outFencerId: Id,
       inFencerId: Id,
       relayIds: z.array(Id),
-      /** Remplacement pour raison médicale, définitif (o.99.6.b, ADR-0044) ; absent : non */
-      medical: z.boolean().optional(),
+      /** Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b, ADR-0044) ; absent : non */
+      final: z.boolean().optional(),
     })
   ),
   // Cartons des épreuves par équipes (docs/adr/0028) : identifiants et codes seulement ;

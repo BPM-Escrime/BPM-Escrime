@@ -801,9 +801,9 @@
     "passivityCardGiven": "Cartão P dado",
     "passivityMatchDecided": "Preto P: {{team}} ganha o encontro",
     "substituteIn": "-- suplente que entra ({{team}}) --",
-    "substituteMedicalShort": "Motivo médico",
-    "substituteMedical": "Motivo médico ({{team}})",
-    "substituteMedicalHint": "Substituição definitiva: o atirador substituído não volta (o.99.6.b). Caso contrário, pode voltar uma vez no lugar do seu suplente (o.99.5.a): escolher o suplente como atirador que sai.",
+    "substituteFinalShort": "Substituição definitiva (motivo médico)",
+    "substituteFinal": "Substituição definitiva (motivo médico) ({{team}})",
+    "substituteFinalHint": "Substituição definitiva: o atirador substituído não volta (o.99.6.b). Caso contrário, pode voltar uma vez no lugar do seu suplente (o.99.5.a): escolher o suplente como atirador que sai.",
     "classificationPlaces": "Lugares {{first}} a {{last}}"
   },
   "kiosk": {

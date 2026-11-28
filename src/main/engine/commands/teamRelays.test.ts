@@ -439,13 +439,13 @@ d(
       expect(ok.inFencerId).toBe(a3);
     });
 
-    it('remplacement pour raison médicale : définitif, journal porte medical, retour refusé', async () => {
+    it('remplacement définitif : journal porte final, retour refusé', async () => {
       const { comp, a3, reserve, sub } = await started();
-      const out = await call('substituteTeamFencer', { ...sub, outFencerId: a3, medical: true });
-      expect(out.medical).toBe(true);
+      const out = await call('substituteTeamFencer', { ...sub, outFencerId: a3, final: true });
+      expect(out.final).toBe(true);
       expect(events(comp.id).pop()).toMatchObject({
         type: 'TeamFencerSubstituted',
-        payload: { outFencerId: a3, inFencerId: reserve, medical: true },
+        payload: { outFencerId: a3, inFencerId: reserve, final: true },
       });
       expect(divergences(comp.id)).toEqual([]);
       await reject('substituteTeamFencer', { ...sub, outFencerId: reserve }).toMatchObject({
@@ -453,10 +453,10 @@ d(
       });
     });
 
-    it('medical facultatif, faux par défaut : absent du journal', async () => {
+    it('final facultatif, faux par défaut : absent du journal', async () => {
       const { comp, a3, sub } = await started();
       await call('substituteTeamFencer', { ...sub, outFencerId: a3 });
-      expect(events(comp.id).pop()?.payload).not.toHaveProperty('medical');
+      expect(events(comp.id).pop()?.payload).not.toHaveProperty('final');
     });
   }
 );

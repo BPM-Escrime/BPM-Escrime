@@ -252,10 +252,10 @@ describe('relay : retour du tireur remplacé (o.99.5.a, o.99.6.b ; ADR-0044, ADR
     });
   });
 
-  it('jamais après un remplacement médical, définitif (o.99.6.b)', () => {
+  it('jamais après un remplacement définitif (o.99.6.b)', () => {
     expect(
-      planSubstitution(slots, 'A', 'AR', null, true, [{ ...past[0], medical: true }])
-    ).toMatchObject({ ok: false, reason: 'medical_final' });
+      planSubstitution(slots, 'A', 'AR', null, true, [{ ...past[0], final: true }])
+    ).toMatchObject({ ok: false, reason: 'final_substitution' });
   });
 
   it('autre tireur que le remplacé refusé ; plus aucun relais à tirer refusé', () => {

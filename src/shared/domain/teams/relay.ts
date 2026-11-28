@@ -418,7 +418,7 @@ export type SubstitutionResult =
         | 'reserve_used'
         | 'no_later_relay'
         | 'not_in_match'
-        | 'medical_final'
+        | 'final_substitution'
         | 'return_used'
         | 'not_replaced_fencer';
     };
@@ -427,8 +427,8 @@ export type SubstitutionResult =
 export interface PastSubstitution {
   outFencerId: string;
   inFencerId: string;
-  /** Remplacement pour raison médicale : définitif (FIE o.99.6.b) */
-  medical?: boolean;
+  /** Remplacement définitif : le tireur remplacé ne revient pas (FIE o.99.6.b) */
+  final?: boolean;
 }
 
 /**
@@ -438,7 +438,7 @@ export interface PastSubstitution {
  *
  * Retour du tireur remplacé (FIE o.99.5.a, ADR-0044 et ADR-0024 amendées le 2026-11-28) : quand
  * `outFencerId` est le remplaçant entré (`past`), le tireur qu'il a remplacé revient à sa place,
- * une fois dans la rencontre ; jamais après un remplacement médical, définitif (o.99.6.b).
+ * une fois dans la rencontre ; jamais après un remplacement définitif (o.99.6.b).
  * `inFencerId` : absent, ou le tireur remplacé.
  */
 export function planSubstitution(
@@ -454,7 +454,7 @@ export function planSubstitution(
   // Retour : le remplaçant sort, le tireur qu'il a remplacé revient
   const entry = past.find(p => p.inFencerId === outFencerId);
   if (entry) {
-    if (entry.medical) return { ok: false, reason: 'medical_final' };
+    if (entry.final) return { ok: false, reason: 'final_substitution' };
     if (past.some(p => p.inFencerId === entry.outFencerId))
       return { ok: false, reason: 'return_used' };
     if (inFencerId && inFencerId !== entry.outFencerId)

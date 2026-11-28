@@ -801,9 +801,9 @@
     "passivityCardGiven": "P-Karte gegeben",
     "passivityMatchDecided": "Schwarz P: {{team}} gewinnt die Begegnung",
     "substituteIn": "-- einwechselnder Ersatz ({{team}}) --",
-    "substituteMedicalShort": "Medizinischer Grund",
-    "substituteMedical": "Medizinischer Grund ({{team}})",
-    "substituteMedicalHint": "Endgültige Auswechslung: Der ausgewechselte Fechter kehrt nicht zurück (o.99.6.b). Sonst kann er einmal anstelle seines Ersatzfechters zurückkehren (o.99.5.a): den Ersatzfechter als ausscheidenden Fechter wählen.",
+    "substituteFinalShort": "Endgültige Auswechslung (medizinischer Grund)",
+    "substituteFinal": "Endgültige Auswechslung (medizinischer Grund) ({{team}})",
+    "substituteFinalHint": "Endgültige Auswechslung: Der ausgewechselte Fechter kehrt nicht zurück (o.99.6.b). Sonst kann er einmal anstelle seines Ersatzfechters zurückkehren (o.99.5.a): den Ersatzfechter als ausscheidenden Fechter wählen.",
     "classificationPlaces": "Plätze {{first}} bis {{last}}"
   },
   "kiosk": {
