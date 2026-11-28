@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 170 | 1508 |
 | `src/renderer/services/` | 14 | 70 |
 | `src/renderer/hooks/` | 44 | 237 |
-| `src/renderer/components/` | 149 | 873 |
+| `src/renderer/components/` | 150 | 878 |
 | E2E Playwright (`e2e/`) | 23 | 58 |
 | `src/remote/` | 60 | 444 |
 | `src/renderer/api/` | 10 | 46 |
@@ -119,11 +119,11 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 66 | 868 |
+| `src/shared/domain/` | 67 | 877 |
 | `src/shared/platform/` | 3 | 32 |
-| **Total** | **685** | **5581** |
+| **Total** | **687** | **5595** |
 
-Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 664 fichiers, 5537 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7109,6 +7109,18 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/__tests__/RankingCriteriaInfo.test.tsx</code> — 5 tests</summary>
+
+- **RankingCriteriaInfo (#2363)**
+  - est fermé par défaut, puis s’ouvre au clic
+  - épée / fleuret / sabre : V/M, indice, touches données, sans Quest
+  - sabre laser : points Quest/match et victoires par cotation
+  - se ferme avec Échap et rend le focus au bouton
+  - se ferme avec le bouton Fermer
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 8 tests</summary>
 
 - **Gestion des arbitres par les commandes du contrat (docs/adr/0018)**
@@ -10519,6 +10531,24 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - écran (critères + rang) et moteur (distribution) : même tirage
   - rapières : la répartition par le rang du mode spécial et par le niveau du tireur est la même
   - serpentin : distribution absente ou « serpentine » = tirage par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/rankingCriteria.test.ts</code> — 9 tests</summary>
+
+- **rankingCriteriaFor**
+  - épée / fleuret / sabre : V/M, indice, touches données
+  - sabre laser : V/M, points Quest/match, indice, victoires par cotation
+- **critères standard : chaque critère de la liste départage réellement**
+  - V/M prime sur tout le reste
+  - à V/M égal, l’indice départage
+  - à V/M et indice égaux, les touches données départagent
+  - tous critères égaux : ex aequo (même rang)
+- **critères Sabre Laser : même ordre que le tri appliqué**
+  - chaque critère a un cas qui ne se départage que par lui
+  - la liste reproduit compareQuestRanking sur des paires variées
+  - la liste standard n’inclut pas les points Quest
 
 </details>
 
