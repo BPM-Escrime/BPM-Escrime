@@ -102,6 +102,12 @@ export interface TableauPhase {
   timerSeconds: number;
   thirdPlace: boolean;
   allPlaces: boolean;
+  /**
+   * Dernière place tirée en « toutes les places » (docs/adr/0046) : 4, 8, 16… 256 ; lue avec
+   * `allPlaces` seulement. Absente : toutes les places. Réglage de structure, figé une fois le
+   * tableau tiré (S6). Aucun réglage plat ne la porte.
+   */
+  placesUpTo?: number;
   scoring?: CustomScoringConfig;
   /** Étape D : tableau arrêté quand il reste N tireurs (tableau intercalé) */
   stopAt?: number;
@@ -567,6 +573,29 @@ export function tableauDrawOf(settings: Partial<CompetitionSettings> | undefined
   return tableauDrawModeOf(f ? playedTableauOf(f)?.draw : undefined);
 }
 
+/** Valeurs admises de `placesUpTo` (docs/adr/0046) */
+export const TABLEAU_PLACES_UP_TO = [4, 8, 16, 32, 64, 128, 256] as const;
+
+/**
+ * Dernière place tirée d'une phase tableau (docs/adr/0046) : `placesUpTo` avec « toutes les
+ * places » seulement ; undefined : toutes les places (ou pas de « toutes les places »)
+ */
+export function placesUpToOfPhase(t: TableauPhase | undefined): number | undefined {
+  return t?.allPlaces && t.placesUpTo ? t.placesUpTo : undefined;
+}
+
+/**
+ * Dernière place tirée du tableau joué (docs/adr/0046) : celle de la formule enregistrée ;
+ * undefined sans formule, sans « toutes les places » ou sans borne. Même lecture à l'écran et
+ * au moteur.
+ */
+export function tableauPlacesUpToOf(
+  settings: Partial<CompetitionSettings> | undefined
+): number | undefined {
+  const f = readableFormulaOf(settings);
+  return placesUpToOfPhase(f ? playedTableauOf(f) : undefined);
+}
+
 /** Filtres du classement final de l'épreuve : ceux de la formule, aucun par défaut (docs/adr/0043, F4d) */
 export function rankingFiltersOf(f: FormulaV2 | undefined): RankingFilterKey[] {
   return normalizeRankingFilterKeys(f?.general.rankingFilters);
@@ -654,7 +683,12 @@ export function withFlatSettings(
   };
   const replaced = new Map<FormulaPhaseV2, FormulaPhaseV2>();
   for (const pool of poolList) replaced.set(pool, set(pool, POOL));
-  if (tableau) replaced.set(tableau, set(tableau, TABLEAU));
+  if (tableau) {
+    const next = set(tableau, TABLEAU);
+    // Borne des places tirées lue avec « toutes les places » seulement (docs/adr/0046)
+    if (!next.allPlaces) delete next.placesUpTo;
+    replaced.set(tableau, next);
+  }
   const mapPhases = (list: FormulaPhaseV2[]): FormulaPhaseV2[] =>
     list.map(p => {
       const r = replaced.get(p);

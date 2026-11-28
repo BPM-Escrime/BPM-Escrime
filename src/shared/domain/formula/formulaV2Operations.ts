@@ -28,6 +28,7 @@ import {
   formulaOf,
   isCoupledSplit,
   playedTableauOf,
+  TABLEAU_PLACES_UP_TO,
   uncoupledFormula,
   type FormulaPhaseV2,
   type FormulaV2,
@@ -408,11 +409,24 @@ const TABLEAU_FIELDS = [
   'timerSeconds',
   'thirdPlace',
   'allPlaces',
+  'placesUpTo',
   'scoring',
   'stopAt',
   'draw',
   'teamMatch',
 ] as const;
+
+/**
+ * Places tirées (docs/adr/0046) : `placesUpTo` parmi 4, 8… 256, et avec « toutes les places »
+ * seulement ; null : réglage admis ou absent
+ */
+export function placesUpToIssue(t: TableauPhase): string | null {
+  if (t.placesUpTo === undefined) return null;
+  if (!(TABLEAU_PLACES_UP_TO as readonly number[]).includes(t.placesUpTo))
+    return `places tirées jusqu’à ${t.placesUpTo} : ${TABLEAU_PLACES_UP_TO.join(', ')} attendu`;
+  if (!t.allPlaces) return 'places tirées jusqu’à N : avec « toutes les places » seulement';
+  return null;
+}
 
 /** Arrêt du tableau : puissance de 2, de 2 à 128 tireurs restants (ADR-0037) */
 export const TABLEAU_STOP_AT = [2, 4, 8, 16, 32, 64, 128] as const;
@@ -539,7 +553,7 @@ function setPool(
 function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string): TableauPhase {
   const s = renamed(raw, TABLEAU_ALIASES);
   checkFields(s, TABLEAU_FIELDS, where);
-  const { stopAt, draw, ...rest } = s;
+  const { stopAt, draw, placesUpTo, ...rest } = s;
   const next: TableauPhase = withTeamMatchOverride(
     { ...p, ...(rest as Partial<TableauPhase>) },
     rest,
@@ -553,6 +567,15 @@ function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string
         `${where} : « draw » attend ${TABLEAU_DRAW_MODES.join(' | ')}`
       );
     else next.draw = draw as TableauDrawMode;
+  }
+  if (placesUpTo !== undefined) {
+    // null : toutes les places (clé absente) ; valeur jugée par les remarques (docs/adr/0046)
+    if (placesUpTo === null) delete next.placesUpTo;
+    else if (typeof placesUpTo !== 'number' || !Number.isInteger(placesUpTo))
+      throw new FormulaOperationError(
+        `${where} : « placesUpTo » attend ${TABLEAU_PLACES_UP_TO.join(', ')} (ou null : toutes)`
+      );
+    else next.placesUpTo = placesUpTo;
   }
   if (stopAt !== undefined) {
     // null ou 0 : tableau jusqu'à la finale
@@ -938,6 +961,9 @@ function formulaIssues(
       )
     );
   }
+  // Places tirées (docs/adr/0046) : valeur admise, avec « toutes les places » seulement
+  const placesIssue = tableau ? placesUpToIssue(tableau) : null;
+  if (placesIssue) out.push(remark('invalid_places_up_to', 'tableau', `tableau : ${placesIssue}`));
   if (pools.length > MAX_POOL_ROUNDS)
     out.push(remark('too_many_pool_rounds', null, `${MAX_POOL_ROUNDS} tours de poules au plus`));
   // Ex aequo à la barre (ADR-0040) : 'barrage' attend le lot F1b
@@ -1071,6 +1097,7 @@ export function splitIssues(split: SplitPhase, scope: FormulaScope): FormulaRema
         t.allPlaces,
         t.scoring ?? null,
         t.draw ?? 'strict',
+        t.placesUpTo ?? null,
       ])
     );
   if (new Set(kept).size > 1)
@@ -1167,6 +1194,7 @@ const TABLEAU_DIFF = [
   'timerSeconds',
   'thirdPlace',
   'allPlaces',
+  'placesUpTo',
   'scoring',
   'stopAt',
   'draw',

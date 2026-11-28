@@ -16,6 +16,7 @@ import {
 } from './formulaRemarks';
 import {
   isCoupledSplit,
+  placesUpToOfPhase,
   type FormulaPhaseV2,
   type FormulaV2,
   type SplitPhase,
@@ -253,8 +254,9 @@ function lockedQualificationIssues(
 
 /**
  * Mode du tableau tiré (docs/adr/0043, F4b ; ADR-0041 S6 amendée le 2026-11-28) : petite
- * finale, « toutes les places » et mode de tirage (docs/adr/0045) sont modifiables tant que le
- * tableau n'est pas tiré ; ensuite, ceux de la formule enregistrée.
+ * finale, « toutes les places » et sa borne `placesUpTo` (docs/adr/0046), mode de tirage
+ * (docs/adr/0045) sont modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la
+ * formule enregistrée.
  */
 const tableauAt = (p: FormulaPhaseV2 | undefined): TableauPhase | undefined => {
   if (p?.kind === 'tableau') return p;
@@ -277,14 +279,16 @@ function lockedTableauModeIssues(
     if (
       !!was.thirdPlace === !!now.thirdPlace &&
       !!was.allPlaces === !!now.allPlaces &&
-      (was.draw ?? 'strict') === (now.draw ?? 'strict')
+      (was.draw ?? 'strict') === (now.draw ?? 'strict') &&
+      // Borne des places tirées (docs/adr/0046, ADR-0041 S6 amendée le 2026-11-28)
+      placesUpToOfPhase(was) === placesUpToOfPhase(now)
     )
       continue;
     out.push(
       remark(
         'started_tableau_mode_changed',
         keys[i],
-        'tableau déjà tiré : la petite finale, « toutes les places » et le mode de tirage ne changent plus'
+        'tableau déjà tiré : la petite finale, « toutes les places » et sa borne, et le mode de tirage ne changent plus'
       )
     );
   }

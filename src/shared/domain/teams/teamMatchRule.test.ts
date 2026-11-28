@@ -218,7 +218,7 @@ describe('Contrôles d’une épreuve par équipes en relais FIE (ADR-0044)', ()
     expect(codes(formula([tableau({ thirdPlace: true })], { teamMatch: RULE }))).toEqual([]);
   });
 
-  it('team_brick_unsupported : Quest, scission, vagues, têtes de poule, binômes, 2 tours, toutes les places', () => {
+  it('team_brick_unsupported : Quest, scission, vagues, têtes de poule, binômes, 2 tours, tableau arrêté', () => {
     const quest = { kind: 'quest', id: 'q', config: { enabled: true } } as never;
     const split = { kind: 'split', id: 's', criterion: 'rank', branches: [] } as never;
     expect(codes(formula([pool(), quest, tableau()]))).toContain('team_brick_unsupported@quest');
@@ -233,13 +233,23 @@ describe('Contrôles d’une épreuve par équipes en relais FIE (ADR-0044)', ()
       codes(formula([tableau()], { entry: { kind: 'team', size: 2, levels: ['A'] } }))
     ).toEqual(['team_brick_unsupported@null']);
     expect(codes(formula([pool(), pool(), tableau()]))).toEqual(['team_brick_unsupported@pool-1']);
-    expect(codes(formula([pool(), tableau({ allPlaces: true })]))).toEqual([
-      'team_brick_unsupported@tableau',
-    ]);
+    expect(codes(formula([pool(), tableau({ stopAt: 4 })]))).toContain(
+      'team_brick_unsupported@tableau'
+    );
     expect(codes(formula([pool()]))).toEqual(['team_brick_unsupported@null']);
     expect(codes(formula([pool({ qualification: { mode: 'pool_winner' } }), tableau()]))).toEqual([
       'team_brick_unsupported@pool-0',
     ]);
+  });
+
+  it('ADR-0044 amendée le 2026-11-28 (ADR-0046) : « toutes les places » admis, avec sa borne ; seul stopAt refusé', () => {
+    expect(codes(formula([pool(), tableau({ allPlaces: true })], { teamMatch: RULE }))).toEqual([]);
+    expect(
+      codes(formula([tableau({ allPlaces: true, placesUpTo: 8 })], { teamMatch: RULE }))
+    ).toEqual([]);
+    expect(codes(formula([pool(), tableau({ allPlaces: true, stopAt: 4 })]))).toContain(
+      'team_brick_unsupported@tableau'
+    );
   });
 
   it('arène Sabre Laser et épreuve individuelle : aucune remarque d’équipe', () => {

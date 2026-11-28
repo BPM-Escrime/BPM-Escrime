@@ -323,7 +323,8 @@ export function teamFormulaIssues(
       else if (!TEAM_QUALIFICATIONS.includes(p.qualification.mode))
         brick(key, 'qualification : tous, nombre ou pourcentage');
     } else if (p.kind === 'tableau') {
-      if (p.allPlaces) brick(key, 'toutes les places refusées (lot G2)');
+      // « Toutes les places » admis, avec sa borne placesUpTo (docs/adr/0046) ; seul le
+      // tableau arrêté reste refusé (ADR-0044 amendée le 2026-11-28)
       if (p.stopAt) brick(key, 'tableau arrêté refusé');
       if (i !== f.phases.length - 1) brick(key, 'le tableau termine la formule');
     }
