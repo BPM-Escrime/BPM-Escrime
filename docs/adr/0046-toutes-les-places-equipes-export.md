@@ -1,6 +1,6 @@
 # ADR-0046 — Toutes les places en équipes (tableaux de classement créés par le moteur), places tirées bornées, export XML à une `SuiteDeTableaux` par tableau
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (refus `team_brick_unsupported` précisé à la phase tableau, validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts en individuel, ex aequo en équipes ; validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts aussi en équipes, FIE o.98.3 ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (refus `team_brick_unsupported` précisé à la phase tableau, validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts en individuel, ex aequo en équipes ; validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts aussi en équipes, FIE o.98.3 ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (phrases restées en place alignées sur les rangs distincts en équipes ; validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 2, étape G2 ; formules E1, E3, I8) ; précise [ADR-0044](0044-equipes-formule-v2.md) (« toutes les places » refusé en équipes jusqu'à G2), [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0041](0041-controles-structure-mode-expert.md) (S6), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0024](0024-tableaux-separes-equipes-moteur.md)
 
@@ -50,8 +50,8 @@
   dernière place tirée : 4, 8, 16, 32, 64, 128 ou 256. Il n'est lu qu'avec `allPlaces`. Absent :
   toutes les places sont tirées, comme aujourd'hui.
 - Un tableau de classement n'est créé que si sa première place est inférieure ou égale à
-  `placesUpTo`. Les places au-delà sont classées comme sans « toutes les places » : par tour
-  atteint, puis par rang d'entrée, avec des rangs distincts, en individuel comme en équipes
+  `placesUpTo`. Les places au-delà sont classées par tour atteint, puis par rang d'entrée,
+  avec des rangs distincts, en individuel comme en équipes
   (FIE o.98.3 : « à partir de la 17e place, les équipes sont classées, par tour du tableau, par
   leur place d'entrée » ; o.119.2.b). _(Amendé le 2026-11-28 : remplace « par tour atteint,
   puis par rang d'entrée (ex aequo par tour). » ; amendé à nouveau le 2026-11-28 : remplace
@@ -100,7 +100,11 @@
   La projection range la rencontre par ce champ.
 - **Classement final** (`teamFinalRanking`) :
   - les places tirées sont lues dans les tableaux de classement ;
-  - au-delà de `placesUpTo`, le classement par tour et rang d'entrée reste celui d'aujourd'hui ;
+  - au-delà de `placesUpTo`, les équipes sont classées par tour, puis par place d'entrée, avec
+    des rangs distincts (FIE o.98.3) _(amendé le 2026-11-28 : remplace « au-delà de
+    `placesUpTo`, le classement par tour et rang d'entrée reste celui d'aujourd'hui » ; et,
+    plus haut, « classées comme sans « toutes les places » : » est retiré, en équipes sans
+    toutes les places les perdants restent ex aequo)_ ;
   - le résultat est servi par `getCompetitionState.teams`, qu'utilisent l'écran, les PDF, les
     exports et le MCP.
 

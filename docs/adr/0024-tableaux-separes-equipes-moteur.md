@@ -1,6 +1,6 @@
 # ADR-0024 — Tableaux séparés et épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (champs facultatifs `draw` de `TeamTableauGenerated` et `table` de `TeamMatchScheduled`, ADR-0045 et ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (retour du tireur remplacé, o.99.5.a et o.99.6.b ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (champs facultatifs `draw` de `TeamTableauGenerated` et `table` de `TeamMatchScheduled`, ADR-0045 et ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (retour du tireur remplacé, o.99.5.a et o.99.6.b ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (`final` de `substituteTeamFencer` et de `TeamFencerSubstituted` ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100, #1980, #1981 (épique #1978)
 
@@ -135,7 +135,7 @@ le reste.
 - **Remplaçant** (o.99.5, o.99.6) : le remplaçant prend la place du tireur sortant dans les
   relais non tirés de la rencontre. Un seul remplaçant par équipe et par rencontre ; le tireur
   remplacé peut revenir une fois, à la place de son remplaçant (o.99.5.a), sauf après un
-  remplacement médical (o.99.6.b, `medical`, ADR-0044) _(amendé le 2026-11-28 : ajoute le
+  remplacement médical, définitif (o.99.6.b, `final`, ADR-0044) _(amendé le 2026-11-28 : ajoute le
   retour du tireur remplacé)_. Règle reprise
   de `substituteRelayFencer`.
 - **Identifiants déterministes** pour les rencontres créées par le moteur :
@@ -159,7 +159,7 @@ le reste.
 | `generateTeamTableau`                    | Placement au classement d'entrée du tableau : classement de poule coupé par la qualification, ou rang d'entrée sans poule (ADR-0044), selon le mode de tirage de la formule, graine `seed`, sortie `draw` ([ADR-0045](0045-tirage-du-tableau.md)) ; évitement de revanche en arène ; rencontres du premier tour _(amendé le 2026-11-27 : remplace « Placement du classement de poule » ; amendé le 2026-11-28 : ajoute le mode de tirage, `seed` et `draw`)_ | `TeamTableauGenerated`, `TeamMatchScheduled`                                       |
 | `recordRelayScore`                       | `{ competitionId, matchId, relay, scoreA, scoreB, winner?, expectedRevision?, commandId? }`. Termine le relais. Si la rencontre se termine : vainqueur, puis, au tableau, rencontre suivante créée dès que ses deux équipes sont connues                                                                                                                                                                                                                     | `RelayScoreRecorded`, puis `TeamMatchDecided` et `TeamMatchScheduled` selon le cas |
 | `reopenRelay`                            | Rouvre le dernier relais terminé pour correction (PREV de l'appareil, remise à zéro de l'écran). Refus si une rencontre suivante du tableau a commencé (`next_match_played`)                                                                                                                                                                                                                                                                                 | `RelayReopened`                                                                    |
-| `substituteTeamFencer`                   | `{ competitionId, matchId, teamId, outFencerId, inFencerId? }` (remplaçant choisi, absent : le premier, ADR-0044) _(amendé le 2026-11-27 : remplace « `{ competitionId, matchId, teamId, outFencerId }` » ; ajoute `inFencerId`)_                                                                                                                                                                                                                            | `TeamFencerSubstituted`                                                            |
+| `substituteTeamFencer`                   | `{ competitionId, matchId, teamId, outFencerId, inFencerId?, final? }` (remplaçant choisi, absent : le premier, ADR-0044 ; `final` : remplacement définitif, o.99.6.b) _(amendé le 2026-11-27 : remplace « `{ competitionId, matchId, teamId, outFencerId }` » ; ajoute `inFencerId` ; amendé le 2026-11-28 : ajoute `final`)_                                                                                                                               | `TeamFencerSubstituted`                                                            |
 
 `generatePools`, `recordScore` et `generateTableau` gardent `unsupported_format` pour une épreuve
 par équipes, avec un message qui nomme la commande d'équipe. Outils MCP : mêmes noms en
@@ -173,7 +173,7 @@ snake_case (`generate_team_pools`, `record_relay_score`…), droit d'écriture s
 - `RelayScoreRecorded { matchId, relayId, scoreA, scoreB }` ;
 - `RelayReopened { matchId, relayId }` ;
 - `TeamMatchDecided { matchId, winnerTeamId }` ;
-- `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds }`.
+- `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds, final? }` : il gagne un champ facultatif `final`, remplacement définitif (ADR-0044) _(amendé le 2026-11-28 : remplace « `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds }` »)_.
 
 Les dérivés ne sont pas journalisés : cumul, classement de poule d'équipes, avancement du
 tableau. `projectCompetition` rend un bloc `teams` (poules, rencontres, relais, tableau,
