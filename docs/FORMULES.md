@@ -25,6 +25,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
 - [Le mode expert](#le-mode-expert)
 - [Le relevé de cohérence et la simulation](#le-relevé-de-cohérence-et-la-simulation)
 - [Exemples](#exemples)
+- [Rangs, classements et numéros de série (FFE, FIE)](#rangs-classements-et-numéros-de-série-ffe-fie)
 - [Référence technique](#référence-technique)
 
 ## Les principes
@@ -355,6 +356,43 @@ Le **mode de tableau** est un réglage de la formule, modifiable tant que le tab
 | Demi-finales | Têtes de poule, 4 qualifiés, et match pour la 3ᵉ place |
 
 Une épreuve de rapières enregistrée avant ces formules se rejoue et s'affiche à l'identique.
+
+## Rangs, classements et numéros de série (FFE, FIE)
+
+Cette section garde la règle et ses sources : d'où vient le champ de rang d'un tireur, ce qu'en font les règlements, ce qu'en fait BPM.
+
+### Le numéro de série FFE
+
+Règlement sportif FFE 2025-2026, fleuret §9.1.2 et §9.2.1 (p. 12-14) ; le texte est identique dans le règlement de l'épée ([RS 2025-2026 épée](https://www.ffescrime.fr/wp-content/uploads/2025/09/RS2025-2026-EPEE-MAJ-08-09-2025.pdf)).
+
+- Tireur **classé national** : numéro de série = 1000 + son rang national.
+- Tireur du **top 64 FIE ou CEE** : numéro de 936 à 999. Le règlement se contredit sur le numéro du n°2 : 937 au §9.2.1, 935 au §9.2.3.
+- **Non classé**, en individuel : dernier du classement national + 1. En équipe : dernier engagé + 1.
+- Le numéro de série est publié avec la liste des engagés (§5.7). Il sert au placement : poules en serpentin, tableau.
+
+### Les fichiers de l'extranet FFE
+
+- L'attribut `Classement` d'un tireur est son numéro de série. Constaté sur les exports fournis : 1001 à 1504, décroissant avec `Points` ; vide : non classé.
+- Le guide FIE du format XML (p. 14, 18) définit `Classement` comme « official FIE or national ranking before the competition », omis si non classé. Sa signification dépend donc de la fédération qui produit le fichier : numéro de série FFE pour l'extranet, rang FIE ou national ailleurs.
+
+### Le classement FIE
+
+Règlement d'organisation FIE (août 2026), o.108 et o.109. Il sert au placement des épreuves FIE : serpentin des poules (o.68), exemptés, tableaux. Les non classés sont tirés au sort.
+
+### Ce que fait BPM
+
+- Le `ranking` du tireur est le numéro de série ou le rang importé, **tel quel**. Plus petit = meilleur. Non classé = vide.
+- Pas de champ de rang FIE. Un tireur du top 64 FIE dans une épreuve FFE se saisit à la main, entre 936 et 999, comme le permet BellePoule.
+- Équipes : le rang d'entrée est le rang saisi ou importé ; à défaut, la règle de la formule (`general.teamEntryRanking`, [ADR-0044](adr/0044-equipes-formule-v2.md)) :
+  - `bpm` (défaut) : somme des classements des titulaires, tous classés ;
+  - `ffe` : numéro de série de chaque tireur pris tel quel ; non classé = plus grand numéro des engagés + 1 ; l'équipe totalise ses 3 meilleurs numéros, remplaçants compris, un tireur manquant comptant comme non classé ; plus petit total devant ; à égalité, l'équipe au meilleur numéro, puis tirage au sort ;
+  - `entered` (FIE) : pas de rang calculé ; sans rang saisi, l'équipe est non classée et tirée au sort.
+
+### Comparaison avec d'autres logiciels
+
+- **BellePoule** ([source](https://github.com/Oryon/bellepoule), [manuel](http://betton.escrime.free.fr/documents/BellePoule/user_manual.pdf)) : un seul champ `ranking` ; non classé = 0, trié en dernier ; équipe = somme des 3 meilleurs, non classé = 9999. Le manuel (p. 4) dit « éditer les numéros de série, afin d'intercaler des tireurs étrangers ».
+- **Engarde** ([source](https://fencing.ca/?p=721)) : placement sur le « fencer number ».
+- **Ophardt** ([source](https://docs.ophardt.online/index.php/Touch_Fencing:Manual/Seeding)) : priorité au classement FIE, puis au classement national.
 
 ## Référence technique
 

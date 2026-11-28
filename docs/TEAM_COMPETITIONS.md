@@ -108,11 +108,13 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
    saisi ou importé ; à défaut, un rang calculé selon la règle de la formule (« Rang calculé
    des équipes », `general.teamEntryRanking`, [ADR-0044](adr/0044-equipes-formule-v2.md)) :
    - **somme des classements des titulaires** (`bpm`, défaut), tous classés ;
-   - **FFE** (`ffe`, RS FFE 9.2.1) : numéro de série par tireur (classé national : 1000 +
-     rang ; non classé : numéro du dernier engagé + 1) ; l'équipe totalise ses trois meilleurs
-     numéros, remplaçants compris ; plus petit total devant ; égalité : meilleur numéro, puis
-     tirage au sort (graine du tableau sans poule). Le rang FIE (top 64 FIE ou CEE : 935 +
-     rang FIE) n'est pas encore porté par le tireur : seul le classement national sert ;
+   - **FFE** (`ffe`, RS FFE 9.2.1) : le classement du tireur est son numéro de série FFE,
+     pris tel quel (attribut `Classement` de l'extranet : 1000 + rang national ; 936 à 999
+     pour le top 64 FIE ou CEE, saisi à la main) ; non classé : plus grand numéro des
+     engagés + 1. L'équipe totalise ses trois meilleurs numéros, remplaçants compris ; plus
+     petit total devant ; égalité : meilleur numéro, puis tirage au sort (graine du tableau
+     sans poule). Pas de champ de rang FIE ; sources dans
+     [FORMULES.md](FORMULES.md#rangs-classements-et-numéros-de-série-ffe-fie) ;
    - **FIE** (`entered`) : pas de rang calculé ; sans rang saisi, l'équipe est non classée et
      tirée au sort.
 
