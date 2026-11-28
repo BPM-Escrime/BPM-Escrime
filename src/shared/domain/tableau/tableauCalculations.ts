@@ -16,7 +16,12 @@ import {
   TableauSpecialStatusType,
 } from './tableauTypes';
 import { isTableauEligible } from '../fencers/fencerStatus';
-import { drawTableau, type TableauDrawMode, type TableauDrawResult } from './tableauDraw';
+import {
+  drawTableau,
+  type TableauDrawBounds,
+  type TableauDrawMode,
+  type TableauDrawResult,
+} from './tableauDraw';
 
 /** Tirage aléatoire injecté (domaine pur, docs/adr/0002) : Math.random côté écran, graine en test */
 export type RandomSource = () => number;
@@ -1002,6 +1007,8 @@ export const mainTableauSize = (fencerCount: number, playAllPositions: boolean):
 export interface PlanTableauDraw {
   mode: TableauDrawMode;
   seed: number;
+  /** Bornes du tirage par paires (`drawHeads`, `drawUpTo`, ADR-0045 amendée le 2026-11-28) */
+  bounds?: TableauDrawBounds;
   /**
    * Tableau au rang d'entrée (sans poule) : rang d'entrée de chaque qualifié (null : non
    * classé) ; ex aequo et non classés tirés au sort, rangs renumérotés dans l'ordre tiré
@@ -1043,7 +1050,7 @@ export function planTableau(
       id: r.fencer.id,
       entryRank: draw.entryRankOf ? draw.entryRankOf(r) : r.rank,
     })),
-    { mode: draw.mode, seed: draw.seed, byEntryRank }
+    { mode: draw.mode, seed: draw.seed, byEntryRank, ...draw.bounds }
   );
   const byId = new Map(eligible.map(r => [r.fencer.id, r]));
   // Rang d'entrée : ordre tiré au rang d'entrée (ex aequo, non classés), sinon rang du classement

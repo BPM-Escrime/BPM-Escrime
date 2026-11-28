@@ -46,6 +46,7 @@ import {
 } from '../../../shared/domain/teams/teamMatchRule';
 import {
   phaseSettings,
+  tableauDrawBoundsOf,
   tableauDrawOf,
   type PhaseRef,
 } from '../../../shared/domain/formula/formulaV2';
@@ -312,12 +313,14 @@ export function generateTeamTableau(
   const mode: TableauDrawMode =
     teamFormatOf(comp.settings) === 'laser-arena' ? 'strict' : tableauDrawOf(comp.settings);
   const byEntryRank = !!formula && !teamPoolRoundOf(formula);
+  // Paires bornées par drawHeads et drawUpTo (docs/adr/0045, amendée le 2026-11-28)
+  const bounds = mode === 'pairs' ? tableauDrawBoundsOf(comp.settings) : {};
   const seed = input.seed ?? randomInt(0, 2 ** 32);
   const drawn = drawTableau(
     byEntryRank
       ? teamDrawEntries(qualified, teamRuleOf(comp).starters, fencerRankingOf(ctx, comp.id))
       : qualified.map((t, i) => ({ id: t.id, entryRank: i + 1 })),
-    { mode, seed, byEntryRank }
+    { mode, seed, byEntryRank, ...bounds }
   );
   const byId = new Map(qualified.map(t => [t.id, t]));
   const tableau = planTeamTableau(drawn.slots.map(id => byId.get(id)!));

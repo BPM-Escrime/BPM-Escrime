@@ -142,16 +142,38 @@ function entryOrder(entries: readonly TableauDrawEntry[], rng: () => number): Ta
 }
 
 /**
- * Groupes d'emplacements tirés ensemble (indices 0 à n − 1), selon le mode :
- * strict, aucun ; paires 1-2, 3-4… ; groupes 3-4, 5-8, 9-16… (1 et 2 placés) ; intégral, tous.
- * Les emplacements au-delà de n (byes) ne sont jamais tirés.
+ * Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : `heads`, nombre de rangs
+ * placés avant les paires (0 par défaut ; les paires commencent au rang heads + 1) ; `upTo`,
+ * dernier rang tiré par paires (au-delà, placement strict ; absent : jusqu'au dernier qualifié).
+ * Lues avec le mode `'pairs'` seulement.
  */
-export function drawBlocks(mode: TableauDrawMode, n: number): number[][] {
+export interface TableauDrawBounds {
+  heads?: number;
+  upTo?: number;
+}
+
+/** Borne valide : entier ≥ 0 */
+export const isTableauDrawBound = (n: unknown): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 0;
+
+/**
+ * Groupes d'emplacements tirés ensemble (indices 0 à n − 1), selon le mode :
+ * strict, aucun ; paires 1-2, 3-4… (bornées par `heads` et `upTo`) ; groupes 3-4, 5-8, 9-16…
+ * (1 et 2 placés) ; intégral, tous. Les emplacements au-delà de n (byes) ne sont jamais tirés.
+ */
+export function drawBlocks(
+  mode: TableauDrawMode,
+  n: number,
+  bounds: TableauDrawBounds = {}
+): number[][] {
   const range = (from: number, to: number) =>
     Array.from({ length: Math.max(0, Math.min(to, n) - from) }, (_, k) => from + k);
   const blocks: number[][] = [];
-  if (mode === 'pairs') for (let k = 0; k < n; k += 2) blocks.push(range(k, k + 2));
-  else if (mode === 'groups') for (let lo = 2; lo < n; lo *= 2) blocks.push(range(lo, lo * 2));
+  if (mode === 'pairs') {
+    const from = isTableauDrawBound(bounds.heads) ? bounds.heads : 0;
+    const to = isTableauDrawBound(bounds.upTo) ? Math.min(bounds.upTo, n) : n;
+    for (let k = from; k < to; k += 2) blocks.push(range(k, Math.min(k + 2, to)));
+  } else if (mode === 'groups') for (let lo = 2; lo < n; lo *= 2) blocks.push(range(lo, lo * 2));
   else if (mode === 'random') blocks.push(range(0, n));
   return blocks.filter(b => b.length > 1);
 }
@@ -159,17 +181,19 @@ export function drawBlocks(mode: TableauDrawMode, n: number): number[][] {
 /**
  * Tirage du tableau (ADR-0045). `entries` : qualifiés dans l'ordre d'entrée ; `byEntryRank` :
  * tableau au rang d'entrée (sans poule) : ex aequo et non classés tirés d'abord, avec la même
- * graine, quel que soit le mode (`'strict'` compris). Puis les emplacements selon le mode.
+ * graine, quel que soit le mode (`'strict'` compris). Puis les emplacements selon le mode
+ * (paires bornées par `heads` et `upTo`).
  */
 export function drawTableau(
   entries: readonly TableauDrawEntry[],
-  options: { mode: TableauDrawMode; seed: number; byEntryRank?: boolean }
+  options: { mode: TableauDrawMode; seed: number; byEntryRank?: boolean } & TableauDrawBounds
 ): TableauDrawResult {
   const rng = mulberry32(options.seed);
   const ordered = options.byEntryRank ? entryOrder(entries, rng) : [...entries];
   const order = ordered.map(e => e.id);
   const slots = [...order];
-  for (const block of drawBlocks(options.mode, order.length)) {
+  const bounds = { heads: options.heads, upTo: options.upTo };
+  for (const block of drawBlocks(options.mode, order.length, bounds)) {
     const drawn = shuffled(
       block.map(k => order[k]),
       rng

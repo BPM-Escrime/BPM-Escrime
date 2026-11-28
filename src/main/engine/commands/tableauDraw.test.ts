@@ -163,6 +163,58 @@ d('generateTableau : tirage du mode de la formule (ADR-0045)', () => {
     expect(state.tableauDraw).toMatchObject({ mode: 'pairs', seed: out.draw.seed });
   });
 
+  it('paires bornées (ADR-0045 amendée) : drawHeads placés, paires jusqu’à drawUpTo, strict au-delà', async () => {
+    const comp = await poolsPlayed(16);
+    await call('updateCompetitionFormula', {
+      competitionId: comp.id,
+      operations: [
+        {
+          op: 'setPhase',
+          phase: 'tableau',
+          settings: { draw: 'pairs', drawHeads: 2, drawUpTo: 8 },
+        },
+      ],
+    });
+    for (const seed of [1, 2, 3, 4, 5]) {
+      await call('generateTableau', { competitionId: comp.id, seed, replace: true });
+      const s = session(comp.id);
+      // Rang d'entrée : position dans l'ordre d'entrée (ex aequo de poule départagés)
+      const order: string[] = s.tableauDraw.order;
+      for (const [id, k] of Object.entries(tableauEmplacements(s.tableauMatches))) {
+        const r = order.indexOf(id) + 1;
+        if (r <= 2 || r > 8) expect(k).toBe(r);
+        else expect(Math.ceil(k / 2)).toBe(Math.ceil(r / 2));
+      }
+    }
+    // Bornes figées une fois le tableau tiré (S6)
+    await expect(
+      call('updateCompetitionFormula', {
+        competitionId: comp.id,
+        operations: [{ op: 'setPhase', phase: 'tableau', settings: { drawUpTo: 16 } }],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+  });
+
+  it('bornes sans tirage par paires : formule refusée (invalid_settings)', async () => {
+    const comp = setup(8);
+    await expect(
+      call('updateCompetitionFormula', {
+        competitionId: comp.id,
+        operations: [
+          { op: 'setPhase', phase: 'tableau', settings: { draw: 'random', drawHeads: 2 } },
+        ],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    await expect(
+      call('updateCompetitionFormula', {
+        competitionId: comp.id,
+        operations: [
+          { op: 'setPhase', phase: 'tableau', settings: { draw: 'pairs', drawUpTo: -1 } },
+        ],
+      })
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+  });
+
   it('aperçu puis tirage avec la graine de l’aperçu : même tableau ; même graine, même tirage', async () => {
     const comp = await poolsPlayed(12);
     await setDraw(comp.id, 'random');

@@ -53,7 +53,11 @@ import { tiesIssue } from '../ranking/advancement';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 import type { TeamFormat } from '../teams/relay';
-import { TABLEAU_DRAW_MODES, type TableauDrawMode } from '../tableau/tableauDraw';
+import {
+  isTableauDrawBound,
+  TABLEAU_DRAW_MODES,
+  type TableauDrawMode,
+} from '../tableau/tableauDraw';
 export { tiesIssue };
 
 const isPool = (p: FormulaPhaseV2): p is PoolRoundPhase => p.kind === 'pool';
@@ -413,6 +417,8 @@ const TABLEAU_FIELDS = [
   'scoring',
   'stopAt',
   'draw',
+  'drawHeads',
+  'drawUpTo',
   'teamMatch',
 ] as const;
 
@@ -425,6 +431,19 @@ export function placesUpToIssue(t: TableauPhase): string | null {
   if (!(TABLEAU_PLACES_UP_TO as readonly number[]).includes(t.placesUpTo))
     return `places tirées jusqu’à ${t.placesUpTo} : ${TABLEAU_PLACES_UP_TO.join(', ')} attendu`;
   if (!t.allPlaces) return 'places tirées jusqu’à N : avec « toutes les places » seulement';
+  return null;
+}
+
+/**
+ * Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : `drawHeads` et
+ * `drawUpTo` entiers ≥ 0, lus avec `draw: 'pairs'` seulement ; null : réglage admis ou absent
+ */
+export function drawBoundsIssue(t: TableauPhase): string | null {
+  const set = (['drawHeads', 'drawUpTo'] as const).filter(k => t[k] !== undefined);
+  if (set.length === 0) return null;
+  const bad = set.find(k => !isTableauDrawBound(t[k]));
+  if (bad) return `« ${bad} » : entier ≥ 0 attendu (${String(t[bad])})`;
+  if (t.draw !== 'pairs') return `« ${set.join(' », « ')} » : avec le tirage par paires seulement`;
   return null;
 }
 
@@ -553,7 +572,7 @@ function setPool(
 function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string): TableauPhase {
   const s = renamed(raw, TABLEAU_ALIASES);
   checkFields(s, TABLEAU_FIELDS, where);
-  const { stopAt, draw, placesUpTo, ...rest } = s;
+  const { stopAt, draw, placesUpTo, drawHeads, drawUpTo, ...rest } = s;
   const next: TableauPhase = withTeamMatchOverride(
     { ...p, ...(rest as Partial<TableauPhase>) },
     rest,
@@ -567,6 +586,18 @@ function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string
         `${where} : « draw » attend ${TABLEAU_DRAW_MODES.join(' | ')}`
       );
     else next.draw = draw as TableauDrawMode;
+  }
+  // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : null retire la clé ;
+  // entier exigé ici, borne et mode jugés par les remarques (drawBoundsIssue)
+  for (const [key, value] of [
+    ['drawHeads', drawHeads],
+    ['drawUpTo', drawUpTo],
+  ] as const) {
+    if (value === undefined) continue;
+    if (value === null) delete next[key];
+    else if (typeof value !== 'number' || !Number.isInteger(value))
+      throw new FormulaOperationError(`${where} : « ${key} » attend un entier ≥ 0 (ou null)`);
+    else next[key] = value;
   }
   if (placesUpTo !== undefined) {
     // null : toutes les places (clé absente) ; valeur jugée par les remarques (docs/adr/0046)
@@ -964,6 +995,9 @@ function formulaIssues(
   // Places tirées (docs/adr/0046) : valeur admise, avec « toutes les places » seulement
   const placesIssue = tableau ? placesUpToIssue(tableau) : null;
   if (placesIssue) out.push(remark('invalid_places_up_to', 'tableau', `tableau : ${placesIssue}`));
+  // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28)
+  const boundsIssue = tableau ? drawBoundsIssue(tableau) : null;
+  if (boundsIssue) out.push(remark('invalid_draw_bounds', 'tableau', `tableau : ${boundsIssue}`));
   if (pools.length > MAX_POOL_ROUNDS)
     out.push(remark('too_many_pool_rounds', null, `${MAX_POOL_ROUNDS} tours de poules au plus`));
   // Ex aequo à la barre (ADR-0040) : 'barrage' attend le lot F1b
@@ -1097,6 +1131,8 @@ export function splitIssues(split: SplitPhase, scope: FormulaScope): FormulaRema
         t.allPlaces,
         t.scoring ?? null,
         t.draw ?? 'strict',
+        t.drawHeads ?? null,
+        t.drawUpTo ?? null,
         t.placesUpTo ?? null,
       ])
     );
@@ -1198,6 +1234,8 @@ const TABLEAU_DIFF = [
   'scoring',
   'stopAt',
   'draw',
+  'drawHeads',
+  'drawUpTo',
 ] as const;
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 function changed(from: object, to: object, keys: readonly string[]) {

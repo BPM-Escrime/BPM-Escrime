@@ -16,6 +16,7 @@ import {
 } from './formulaRemarks';
 import {
   isCoupledSplit,
+  drawBoundsOfPhase,
   placesUpToOfPhase,
   type FormulaPhaseV2,
   type FormulaV2,
@@ -255,7 +256,7 @@ function lockedQualificationIssues(
 /**
  * Mode du tableau tiré (docs/adr/0043, F4b ; ADR-0041 S6 amendée le 2026-11-28) : petite
  * finale, « toutes les places » et sa borne `placesUpTo` (docs/adr/0046), mode de tirage
- * (docs/adr/0045) sont modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la
+ * (docs/adr/0045) et ses bornes `drawHeads` / `drawUpTo` sont modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la
  * formule enregistrée.
  */
 const tableauAt = (p: FormulaPhaseV2 | undefined): TableauPhase | undefined => {
@@ -280,6 +281,8 @@ function lockedTableauModeIssues(
       !!was.thirdPlace === !!now.thirdPlace &&
       !!was.allPlaces === !!now.allPlaces &&
       (was.draw ?? 'strict') === (now.draw ?? 'strict') &&
+      // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28), figées comme draw
+      JSON.stringify(drawBoundsOfPhase(was)) === JSON.stringify(drawBoundsOfPhase(now)) &&
       // Borne des places tirées (docs/adr/0046, ADR-0041 S6 amendée le 2026-11-28)
       placesUpToOfPhase(was) === placesUpToOfPhase(now)
     )

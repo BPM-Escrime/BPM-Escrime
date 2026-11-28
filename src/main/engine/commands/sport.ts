@@ -1027,7 +1027,7 @@ export function buildBracket(
   if (options.composition) assertScoreSupported(comp);
   else assertSupported(comp);
   // Tirage (docs/adr/0045) : mode, tableau au rang d'entrée, graine ; composition refusée
-  const { mode, byEntryRank, seed } = tableauDrawSetup(comp, session, options);
+  const { mode, bounds, byEntryRank, seed } = tableauDrawSetup(comp, session, options);
   const group = assertTableauGroup(comp, session, options.group);
   const eff = effectiveSettings(comp);
   if (!eff.hasDirectElimination) {
@@ -1110,6 +1110,7 @@ export function buildBracket(
       {
         mode,
         seed,
+        bounds,
         ...(entryRanks
           ? { entryRankOf: r => validEntryRank(entryRanks.get(r.fencer.id) ?? r.fencer.ranking) }
           : {}),

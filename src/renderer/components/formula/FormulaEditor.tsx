@@ -570,7 +570,11 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
               value={tableau.draw ?? 'strict'}
               onChange={e => {
                 const draw = e.target.value as TableauDrawMode;
-                set({ draw: draw === 'strict' ? undefined : draw });
+                // Bornes lues avec les paires seulement : retirées avec elles (ADR-0045 amendée)
+                set({
+                  draw: draw === 'strict' ? undefined : draw,
+                  ...(draw === 'pairs' ? {} : { drawHeads: undefined, drawUpTo: undefined }),
+                });
               }}
             >
               {TABLEAU_DRAW_MODES.map(mode => (
@@ -581,6 +585,29 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             </select>
             <small className="u-hint">{t('tableauDraw.placement_hint')}</small>
           </div>
+          {/* Paires bornées (docs/adr/0045, amendée le 2026-11-28) : rangs placés avant les
+              paires, dernier rang tiré par paires ; vide : 0 et jusqu'au dernier qualifié */}
+          {tableau.draw === 'pairs' && (
+            <div className="formula-editor__grid">
+              {(['drawHeads', 'drawUpTo'] as const).map(key => (
+                <div className="form-group" key={key}>
+                  <label htmlFor={`tableau-${key}`}>{t(`tableauDraw.${key}`)}</label>
+                  <input
+                    id={`tableau-${key}`}
+                    type="number"
+                    className="form-input"
+                    min={0}
+                    value={tableau[key] ?? ''}
+                    onChange={e => {
+                      const v = e.target.value === '' ? undefined : int(e.target.value, 0);
+                      set({ [key]: v === undefined ? undefined : Math.max(0, v) });
+                    }}
+                  />
+                  <small className="u-hint">{t(`tableauDraw.${key}_hint`)}</small>
+                </div>
+              ))}
+            </div>
+          )}
         </fieldset>
         {teamRelay && ownTableau && (
           <FormulaTeamMatchFields

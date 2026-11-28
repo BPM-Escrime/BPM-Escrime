@@ -1565,6 +1565,22 @@ d('Tirage du tableau d’équipes (docs/adr/0045 ; ADR-0044 amendée le 2026-11-
     expect(divergencesWithDraw(comp.id)).toEqual([]);
   });
 
+  it('tableau sans poule par paires borné : drawHeads placés (o.102.1), paires ensuite', async () => {
+    const comp = competition(Weapon.SABRE, {
+      formula: teamFormula({ pool: null, tableau: { draw: 'pairs', drawHeads: 4 } }),
+    });
+    const ids = await teamsRegistered(
+      comp.id,
+      ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((name, i) => ({ name, ranking: i + 1 }))
+    );
+    for (const seed of [1, 2, 3, 4, 5]) {
+      await call('generateTeamTableau', { competitionId: comp.id, seed, replace: true });
+      const placement: string[] = (await stateOf(comp.id)).teams.tableauPlacement;
+      expect(placement.slice(0, 4)).toEqual(ids.slice(0, 4));
+      placement.forEach((id, k) => expect(Math.floor(k / 2)).toBe(Math.floor(ids.indexOf(id) / 2)));
+    }
+  });
+
   it('sans poule : rang effectif égal et sans rang tirés au sort avec la graine, pas au nom', async () => {
     const comp = competition(Weapon.SABRE, { formula: teamFormula({ pool: null }) });
     const [a, b, c, dd, e] = await teamsRegistered(comp.id, [

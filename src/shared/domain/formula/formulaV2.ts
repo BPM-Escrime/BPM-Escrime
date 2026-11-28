@@ -31,7 +31,12 @@ import { isWavesOrder } from '../pools/waves';
 import { normalizeRankingFilterKeys, type RankingFilterKey } from '../ranking/rankingFilters';
 import type { RapieresTableauMode } from '../rapieres/tableauQualifiers';
 import { isLegacyRapieres, legacyRapieresFormula } from './rapieresFormula';
-import { tableauDrawModeOf, type TableauDrawMode } from '../tableau/tableauDraw';
+import {
+  isTableauDrawBound,
+  tableauDrawModeOf,
+  type TableauDrawBounds,
+  type TableauDrawMode,
+} from '../tableau/tableauDraw';
 
 /** Réglages v1 non exécutés, gardés pour l'aller-retour avec `customFormula` (retirés à la 3.0) */
 export type LegacyPoolSettings = Pick<
@@ -117,6 +122,18 @@ export interface TableauPhase {
    * le porte.
    */
   draw?: TableauDrawMode;
+  /**
+   * Tirage par paires (docs/adr/0045, amendée le 2026-11-28) : nombre de rangs placés avant les
+   * paires (0 par défaut ; 4 pour la Coupe du monde par équipes, o.102.1). Lu avec
+   * `draw: 'pairs'` seulement ; figé une fois le tableau tiré (S6).
+   */
+  drawHeads?: number;
+  /**
+   * Tirage par paires : dernier rang tiré par paires, placement strict au-delà (16 pour le
+   * tableau de 64, o.87.2) ; absent : jusqu'au dernier qualifié. Lu avec `draw: 'pairs'`
+   * seulement ; figé une fois le tableau tiré (S6).
+   */
+  drawUpTo?: number;
   /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
   teamMatch?: Partial<TeamMatchRule>;
   legacy?: LegacyTableauSettings;
@@ -571,6 +588,26 @@ export function tieBreakByVictoryOf(
 export function tableauDrawOf(settings: Partial<CompetitionSettings> | undefined): TableauDrawMode {
   const f = readableFormulaOf(settings);
   return tableauDrawModeOf(f ? playedTableauOf(f)?.draw : undefined);
+}
+
+/**
+ * Bornes du tirage par paires d'une phase tableau (docs/adr/0045, amendée le 2026-11-28) :
+ * `drawHeads` et `drawUpTo`, lus avec `draw: 'pairs'` seulement ; valeur invalide ignorée
+ */
+export function drawBoundsOfPhase(t: TableauPhase | undefined): TableauDrawBounds {
+  if (!t || t.draw !== 'pairs') return {};
+  return {
+    ...(isTableauDrawBound(t.drawHeads) && t.drawHeads > 0 ? { heads: t.drawHeads } : {}),
+    ...(isTableauDrawBound(t.drawUpTo) ? { upTo: t.drawUpTo } : {}),
+  };
+}
+
+/** Bornes du tirage par paires du tableau joué : celles de la formule enregistrée */
+export function tableauDrawBoundsOf(
+  settings: Partial<CompetitionSettings> | undefined
+): TableauDrawBounds {
+  const f = readableFormulaOf(settings);
+  return drawBoundsOfPhase(f ? playedTableauOf(f) : undefined);
 }
 
 /** Valeurs admises de `placesUpTo` (docs/adr/0046) */

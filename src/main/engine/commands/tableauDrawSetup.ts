@@ -7,17 +7,18 @@
  */
 import { randomInt } from 'crypto';
 import type { Competition } from '../../../shared/types';
-import { tableauDrawOf } from '../../../shared/domain/formula/formulaV2';
+import { tableauDrawBoundsOf, tableauDrawOf } from '../../../shared/domain/formula/formulaV2';
 import { tableauEmplacements } from '../../../shared/domain/tableau/tableauCalculations';
 import {
   engineDrawRequired,
+  type TableauDrawBounds,
   type TableauDrawMode,
 } from '../../../shared/domain/tableau/tableauDraw';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { CommandError } from './context';
 
 /**
- * Réglages du tirage : mode de la formule (strict sans formule), tableau au rang d'entrée
+ * Réglages du tirage : mode de la formule (strict sans formule), bornes des paires, tableau au rang d'entrée
  * (`skipPools`), graine (0 à 2³² − 1). Le moteur tire, l'écran ne place plus : une composition
  * est refusée pour un mode autre que strict ou un tableau au rang d'entrée (invalid_composition).
  */
@@ -25,7 +26,7 @@ export function tableauDrawSetup(
   comp: Competition,
   session: Record<string, unknown>,
   options: { composition?: unknown; seed?: number }
-): { mode: TableauDrawMode; byEntryRank: boolean; seed: number } {
+): { mode: TableauDrawMode; bounds: TableauDrawBounds; byEntryRank: boolean; seed: number } {
   const mode = tableauDrawOf(comp.settings);
   const byEntryRank = session.skipPoolPhase === true;
   if (options.composition && engineDrawRequired(mode, byEntryRank)) {
@@ -36,7 +37,9 @@ export function tableauDrawSetup(
         : 'Tableau au rang d’entrée : ex aequo et non classés tirés par le moteur, sans « composition »'
     );
   }
-  return { mode, byEntryRank, seed: options.seed ?? randomInt(0, 2 ** 32) };
+  // Paires bornées par drawHeads et drawUpTo (docs/adr/0045, amendée le 2026-11-28)
+  const bounds = tableauDrawBoundsOf(comp.settings);
+  return { mode, bounds, byEntryRank, seed: options.seed ?? randomInt(0, 2 ** 32) };
 }
 
 /** Rang d'entrée d'un tireur (classement saisi) ; absent ou ≤ 0 : non classé */
