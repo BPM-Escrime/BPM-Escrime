@@ -1,6 +1,6 @@
 # ADR-0044 — Les épreuves par équipes (relais FIE) suivent la formule v2 : règle de rencontre par phase, poules d'équipes, rang d'entrée (migration 55)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-27) ; amendée le 2026-11-27 (formule d'équipe reconnue par `general.teamMatch`, rangs saisis devant les rangs calculés, classement de poules au ratio V/M, remplaçant choisi ; validé par le mainteneur) ; amendée le 2026-11-27 (ordre FIE imposé à 3 titulaires en épée, fleuret et sabre, o.99.3 ; validé par le mainteneur) ; amendée le 2026-11-27 (réglage plat de structure refusé pour une formule d'équipe ; validé par le mainteneur) ; amendée le 2026-11-28 (tableau sans poule : rang égal et sans rang tirés au sort, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (commandes et rejeu : `seed` et `draw` du tirage, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (« toutes les places » admis en équipes, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (classement final : places tirées lues dans les tableaux de classement, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rejeu : champ facultatif `table` de `TeamMatchScheduled`, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rang calculé selon la règle de la formule `teamEntryRanking` (bpm, ffe, entered), retour du tireur remplacé, places au-delà de la borne, Sabre Laser sans règlement d'équipes ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (remplacement définitif `final`, neutre, au lieu de `medical` ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-27) ; amendée le 2026-11-27 (formule d'équipe reconnue par `general.teamMatch`, rangs saisis devant les rangs calculés, classement de poules au ratio V/M, remplaçant choisi ; validé par le mainteneur) ; amendée le 2026-11-27 (ordre FIE imposé à 3 titulaires en épée, fleuret et sabre, o.99.3 ; validé par le mainteneur) ; amendée le 2026-11-27 (réglage plat de structure refusé pour une formule d'équipe ; validé par le mainteneur) ; amendée le 2026-11-28 (tableau sans poule : rang égal et sans rang tirés au sort, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (commandes et rejeu : `seed` et `draw` du tirage, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (« toutes les places » admis en équipes, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (classement final : places tirées lues dans les tableaux de classement, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rejeu : champ facultatif `table` de `TeamMatchScheduled`, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rang calculé selon la règle de la formule `teamEntryRanking` (bpm, ffe, entered), retour du tireur remplacé, places au-delà de la borne, Sabre Laser sans règlement d'équipes ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (remplacement définitif `final`, neutre, au lieu de `medical` ; validé par le mainteneur) ; amendée le 2026-11-28 (règle `ffe` : numéro de série importé tel quel, sans champ de rang FIE ; validé par le mainteneur)
 - **Date** : 2026-11-27
 - **Tickets** : #1948 (lot 0, étape G0), #1043 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0024](0024-tableaux-separes-equipes-moteur.md) (équipes par le moteur), [ADR-0040](0040-ex-aequo-a-la-barre.md) (coupe), [ADR-0041](0041-controles-structure-mode-expert.md) (contrôles) ; s'appuie sur [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0028](0028-cartons-equipe-moteur.md)
 
@@ -160,11 +160,16 @@
   2. à défaut, un rang calculé selon la règle de la formule, `general.teamEntryRanking` :
      - `'bpm'` (absent : règle de G0, épreuves existantes rejouées à l'identique) : la somme des
        classements des titulaires, à condition que chacun en ait un ;
-     - `'ffe'` (RS FFE 9.2.1) : chaque tireur a un numéro de série (top 64 FIE ou CEE : 935 +
-       rang FIE ; classé national : 1000 + rang national ; non classé : numéro du dernier
-       engagé + 1) ; l'équipe totalise ses trois meilleurs numéros, remplaçants compris ; le
-       plus petit total passe devant ; à égalité, l'équipe qui a le meilleur numéro, puis le
-       tirage au sort ;
+     - `'ffe'` (RS FFE 9.2.1) : le classement du tireur (`ranking`) est son numéro de série
+       FFE, pris tel quel : c'est l'attribut `Classement` des fichiers de l'extranet (1000 +
+       rang national ; 936 à 999 pour le top 64 FIE ou CEE, saisi à la main au besoin, comme
+       dans BellePoule). Un non classé vaut le plus grand numéro des tireurs engagés + 1.
+       L'équipe totalise ses trois meilleurs numéros, remplaçants compris ; le plus petit total
+       passe devant ; à égalité, l'équipe qui a le meilleur numéro, puis le tirage au sort. Pas
+       de champ de rang FIE. La règle et ses sources sont décrites dans `docs/FORMULES.md`.
+       _(Amendé le 2026-11-28 : remplace « chaque tireur a un numéro de série (top 64 FIE ou
+       CEE : 935 + rang FIE ; classé national : 1000 + rang national ; non classé : numéro du
+       dernier engagé + 1) ; » : l'extranet fournit déjà le numéro de série.)_ ;
      - `'entered'` (FIE o.98.2, o.102.1) : pas de rang calculé ; une équipe sans rang saisi est
        non classée, et tirée au sort ;
   3. puis le nom.
