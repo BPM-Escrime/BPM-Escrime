@@ -149,6 +149,45 @@ export function roundLosers(
   return { losers, complete };
 }
 
+/** Case d'un tour : exempt (équipe et côté d'où elle vient), case vide, rencontre ou attente */
+export interface BracketRoundSlot {
+  position: number;
+  /** Équipe exempte de la case (avance sans rencontre) ; null sinon */
+  byeTeamId: string | null;
+  /** Côté de l'exempt dans la case (A : emplacement pair) */
+  byeSide: 'A' | 'B' | null;
+  teamAId: string | null;
+  teamBId: string | null;
+}
+
+/** Cases du tour `round` d'un tableau (export, affichage), même règle que l'avancement */
+export function bracketRoundSlots(
+  table: TeamBracketTable,
+  matches: TeamMatchesByTable,
+  round: number
+): BracketRoundSlot[] {
+  const slotAt = resolver(table, matches);
+  const first = round === table.size / 2;
+  // Côté d'une équipe exempte : branche gauche (A) ou droite (B) de la case
+  const sideOf = (teamId: string, position: number): 'A' | 'B' => {
+    if (first) return table.placement[position * 2] === teamId ? 'A' : 'B';
+    const left = slotAt(round * 2, position * 2);
+    const fromLeft = left.isBye ? left.team?.id === teamId : left.match?.winnerId === teamId;
+    return fromLeft ? 'A' : 'B';
+  };
+  return Array.from({ length: round }, (_, position) => {
+    const slot = slotAt(round, position);
+    const bye = slot.isBye ? (slot.team?.id ?? null) : null;
+    return {
+      position,
+      byeTeamId: bye,
+      byeSide: bye ? sideOf(bye, position) : null,
+      teamAId: slot.teamA?.id ?? null,
+      teamBId: slot.teamB?.id ?? null,
+    };
+  });
+}
+
 /**
  * Tableaux de classement tirés (docs/adr/0046) : ceux dont le tour d'origine est fini et dont la
  * première place est ≤ `placesUpTo`, dans l'ordre de création de la règle (pour chaque tableau,

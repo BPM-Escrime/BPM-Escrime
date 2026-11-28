@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Structure de SH_M17_Demi-finale_par_équipe_Tarbes_anonymise.xml (Engarde 10.25, CompetitionParEquipes 3.3) : suites, tableaux, destinations des éliminés et cases (exempt ou rencontre), sans équipe, tireur ni arbitre (docs/adr/0046) -->
+<PhaseDeTableaux PhaseID="PhaseTableaux1" ID="1">
+  <SuiteDeTableaux ID="SuiteTab_A" Titre="Tableau principal" NbDeTableaux="5">
+   <Tableau ID="A32" Titre="Tableau de 32" Taille="32">
+    <Match Exempt="1"/>
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match Exempt="1"/>
+    <Match/>
+    <Match/>
+    <Match Exempt="1"/>
+    <Match Exempt="1"/>
+    <Match/>
+    <Match/>
+    <Match Exempt="1"/>
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match Exempt="1"/>
+   </Tableau>
+   <Tableau ID="A16" Titre="Tableau de 16" Taille="16" DestinationDesElimines="SuiteTab_B">
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="A8" Titre="Tableau de 8" Taille="8" DestinationDesElimines="SuiteTab_F">
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="A4" Titre="Demi-finales" Taille="4" DestinationDesElimines="SuiteTab_H">
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="A2" Titre="Finale" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_B" Titre="Tableau pour la 9e place" NbDeTableaux="3">
+   <Tableau ID="B8" Titre="Tableau 9-16 de 8" Taille="8" DestinationDesElimines="SuiteTab_C">
+    <Match/>
+    <Match/>
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="B4" Titre="Tableau 9-16 de 4" Taille="4" DestinationDesElimines="SuiteTab_E">
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="B2" Titre="9e place" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_C" Titre="Tableau pour la 13e place" NbDeTableaux="2">
+   <Tableau ID="C4" Titre="Tableau 13-16 de 4" Taille="4" DestinationDesElimines="SuiteTab_D">
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="C2" Titre="13e place" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_D" Titre="Match pour la 15e place" NbDeTableaux="1">
+   <Tableau ID="D2" Titre="15e place" Taille="2">
+    <Match NonJoue="1"/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_E" Titre="Match pour la 11e place" NbDeTableaux="1">
+   <Tableau ID="E2" Titre="11e place" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_F" Titre="Tableau pour la 5e place" NbDeTableaux="2">
+   <Tableau ID="F4" Titre="Tableau 5-8 de 4" Taille="4" DestinationDesElimines="SuiteTab_G">
+    <Match/>
+    <Match/>
+   </Tableau>
+   <Tableau ID="F2" Titre="5e place" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_G" Titre="Match pour la 7e place" NbDeTableaux="1">
+   <Tableau ID="G2" Titre="7e place" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+  <SuiteDeTableaux ID="SuiteTab_H" Titre="Match pour la 3e place" NbDeTableaux="1">
+   <Tableau ID="H2" Titre="Troisième place" Taille="2">
+    <Match/>
+   </Tableau>
+  </SuiteDeTableaux>
+</PhaseDeTableaux>

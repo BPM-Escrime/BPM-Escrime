@@ -471,7 +471,11 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         eliminatedAt: r.eliminatedAt,
       })),
       pools,
-      tableauMatches
+      tableauMatches,
+      undefined,
+      undefined,
+      // Tableaux de classement : une suite chacun (docs/adr/0046)
+      consolationBrackets
     );
 
     const blob = new Blob([xmlContent], { type: 'application/xml' });

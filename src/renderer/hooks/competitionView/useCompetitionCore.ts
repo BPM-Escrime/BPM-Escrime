@@ -356,6 +356,7 @@ export function useCompetitionCore(ctx: Ctx) {
     competition,
     showToast,
     tableauMatches,
+    consolationBrackets,
     fencers,
     referees,
   });

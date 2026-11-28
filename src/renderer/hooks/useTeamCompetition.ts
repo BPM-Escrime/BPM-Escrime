@@ -54,6 +54,18 @@ export interface TeamCompetitionData {
   tableauSeeds: string[];
   /** Équipes du tableau tiré par emplacement (docs/adr/0045) : placement affiché et PDF */
   tableauPlacement: string[];
+  /** Tableaux de classement du moteur (« toutes les places », docs/adr/0046), rencontres comprises */
+  classificationTables: TeamClassificationTableView[];
+}
+
+/** Tableau de classement au format des vues : rencontres au format TeamMatchRow */
+export interface TeamClassificationTableView {
+  id: string;
+  firstPlace: number;
+  size: number;
+  placement: (string | null)[];
+  source: { tableId: string; round: number };
+  matches: TeamMatchRow[];
 }
 
 const EMPTY: TeamCompetitionData = {
@@ -68,11 +80,13 @@ const EMPTY: TeamCompetitionData = {
   finalRanking: { rows: [], provisional: true },
   tableauSeeds: [],
   tableauPlacement: [],
+  classificationTables: [],
 };
 
 /** Bloc « teams » au format de l'écran */
 function fromBlock(block: TeamsStateDTO): TeamCompetitionData {
-  const all = [...block.poolMatches, ...block.tableauMatches];
+  const tables = block.classificationTables ?? [];
+  const all = [...block.poolMatches, ...block.tableauMatches, ...tables.flatMap(t => t.matches)];
   return {
     teams: block.teams.map(team => ({ ...team, fencers: team.fencers.map(f => ({ ...f })) })),
     poolMatches: block.poolMatches.map(toRow),
@@ -85,6 +99,7 @@ function fromBlock(block: TeamsStateDTO): TeamCompetitionData {
     finalRanking: block.finalRanking ?? EMPTY.finalRanking,
     tableauSeeds: block.tableauSeeds ?? EMPTY.tableauSeeds,
     tableauPlacement: block.tableauPlacement ?? block.tableauSeeds ?? EMPTY.tableauPlacement,
+    classificationTables: tables.map(t => ({ ...t, matches: t.matches.map(toRow) })),
   };
 }
 

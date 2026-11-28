@@ -35,24 +35,27 @@ export interface ExportResultsOptions {
 
 /** XML BPM - Escrime/FFE des résultats, depuis l'état en base (export, publication GREG / FTP) */
 export function resultsXml(data: ReturnType<typeof resultsData>): string {
+  const forXml = (m: (typeof data.tableauMatches)[number]) => ({
+    round: m.round,
+    fencerA: m.fencerA ? { ref: m.fencerA.ref } : null,
+    fencerB: m.fencerB ? { ref: m.fencerB.ref } : null,
+    scoreA: m.scoreA,
+    scoreB: m.scoreB,
+    isBye: m.isBye,
+    arena: m.arena ?? null,
+    referee: m.referee ? { id: m.referee.id } : null,
+    referees: m.referees?.map(r => ({ id: r.id })),
+  });
   return exportResultsXMLFFE(
     data.competition as Competition,
     data.overallRanking,
     data.finalResults,
     data.pools,
-    data.tableauMatches.map(m => ({
-      round: m.round,
-      fencerA: m.fencerA ? { ref: m.fencerA.ref } : null,
-      fencerB: m.fencerB ? { ref: m.fencerB.ref } : null,
-      scoreA: m.scoreA,
-      scoreB: m.scoreB,
-      isBye: m.isBye,
-      arena: m.arena ?? null,
-      referee: m.referee ? { id: m.referee.id } : null,
-      referees: m.referees?.map(r => ({ id: r.id })),
-    })),
+    data.tableauMatches.map(forXml),
     data.fencers,
-    data.referees
+    data.referees,
+    // Tableaux de classement : une suite chacun (docs/adr/0046)
+    data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) }))
   );
 }
 

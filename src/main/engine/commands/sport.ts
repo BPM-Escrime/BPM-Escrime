@@ -1456,6 +1456,8 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
     pools: sessionPools(session),
     overallRanking: origin.ranking,
     tableauMatches: slots.flatMap(s => s.matches),
+    // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
+    consolationBrackets: slots.flatMap(s => s.brackets),
     finalResults,
     // Classement final complet, règle unique avec l'écran (docs/adr/0043, F4d) : le tableau, puis
     // les non-qualifiés dans l'ordre des poules ; un exclu au bas sans rang, les autres renumérotés

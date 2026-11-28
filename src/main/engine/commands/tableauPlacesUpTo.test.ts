@@ -11,7 +11,8 @@ import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCo
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
 import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
 import type { CommandContext } from './context';
-import { listMatches } from './sport';
+import { listMatches, resultsData } from './sport';
+import { resultsXml } from './exportResults';
 import { invoke } from '../api/engine';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -116,6 +117,13 @@ d('settleBracket : places tirées jusqu’à placesUpTo (ADR-0046)', () => {
     const ranks = (s.finalResults as Array<{ rank: number }>).map(r => r.rank);
     expect(ranks).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
     expect(divergences(comp.id)).toEqual([]);
+    // Export XML (docs/adr/0046) : une suite par tableau tiré, ni 9-16 ni 17-32
+    const xml = resultsXml(resultsData(ctx, comp.id));
+    expect(xml).toContain('Titre="Tableau pour la 5e place"');
+    expect(xml).toContain('Titre="Match pour la 7e place"');
+    expect(xml).toContain('Titre="Match pour la 3e place"');
+    expect(xml).not.toContain('pour la 9e place');
+    expect(xml).not.toContain('ID="A3"');
   });
 
   it('sans borne : tous les tableaux de classement (épreuve existante rejouée à l’identique)', async () => {

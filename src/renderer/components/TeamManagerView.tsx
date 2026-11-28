@@ -44,7 +44,7 @@ import {
 import { useConfirm } from './ConfirmDialog';
 import { useToast } from './Toast';
 import { useTranslation } from '../hooks/useTranslation';
-import { useTeamCompetition } from '../hooks/useTeamCompetition';
+import { useTeamCompetition, type TeamClassificationTableView } from '../hooks/useTeamCompetition';
 import { ipcErrorText } from '../services/ipcError';
 import { Button } from './common/Button';
 import { TriangleAlert, Users } from 'lucide-react';
@@ -73,6 +73,9 @@ const parseRank = (v: string): number | undefined => {
 
 /** Score du relais en cours, compté à l'écran jusqu'à la fin du relais */
 type Draft = { scoreA: number; scoreB: number };
+
+/** Aucun tableau de classement (« toutes les places », docs/adr/0046) */
+const NO_TABLES: TeamClassificationTableView[] = [];
 
 const relayScoresOf = (m: TeamMatchRow) =>
   m.bouts.map(b => ({
@@ -120,6 +123,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     finalRanking,
     tableauSeeds,
     tableauPlacement: placementIds,
+    classificationTables = NO_TABLES,
     loading,
     run,
   } = useTeamCompetition(competitionId);
@@ -155,7 +159,11 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   const [cardTarget, setCardTarget] = useState<CardTarget | null>(null);
   const [selectedReason, setSelectedReason] = useState<CardReason | ''>('');
 
-  const allMatches = useMemo(() => [...matches, ...tableauMatches], [matches, tableauMatches]);
+  // Rencontres des tableaux de classement (docs/adr/0046) : même saisie que le tableau
+  const allMatches = useMemo(
+    () => [...matches, ...tableauMatches, ...classificationTables.flatMap(c => c.matches)],
+    [matches, tableauMatches, classificationTables]
+  );
   const teamName = (id: string) => teams.find(team => team.id === id)?.name ?? '—';
 
   // Relais terminés ou rouverts par le moteur : leur compteur local tombe
@@ -504,6 +512,9 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     }
   };
 
+  /** Rencontre de tableau au format du XML : case toujours posée au tableau */
+  const xmlMatch = (m: TeamMatchRow) => ({ ...m, round: m.round ?? 0, position: m.position ?? 0 });
+
   // Résultats pour la fédération (#1949) : classement final, noms d'équipe et licences conservés
   const handleExportFederal = async (kind: 'fff' | 'xml') => {
     try {
@@ -513,6 +524,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       ]);
       // Classement final lu dans l'état (teamFinalRanking du moteur, docs/adr/0044)
       const results = finalRows.map(r => ({
+        id: r.team.id,
         rank: r.rank,
         name: r.team.name,
         club: r.team.club,
@@ -528,7 +540,18 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
               { type: 'text/plain;charset=windows-1252' }
             )
           : new Blob(
-              [xml.exportTeamResultsXMLFFE(competition, results, competition.referees ?? [])],
+              [
+                // Phases : tableau, petite finale et tableaux de classement (docs/adr/0046)
+                xml.exportTeamResultsXMLFFE(competition, results, competition.referees ?? [], {
+                  placement: tableauPlacement,
+                  seeds: tableauSeeds,
+                  matches: tableauMatches.map(xmlMatch),
+                  classificationTables: classificationTables.map(c => ({
+                    ...c,
+                    matches: c.matches.map(xmlMatch),
+                  })),
+                }),
+              ],
               { type: 'application/xml' }
             );
       const url = URL.createObjectURL(blob);
