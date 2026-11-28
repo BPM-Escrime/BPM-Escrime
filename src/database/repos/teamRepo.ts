@@ -245,7 +245,10 @@ export class TeamRepo {
     );
   }
 
-  /** Rencontre de tableau à l'identifiant donné (tableau unique : table_id = épreuve) */
+  /**
+   * Rencontre de tableau à l'identifiant donné : table_id = épreuve au tableau principal, ou
+   * celui du tableau de classement (`<épreuve>-c<première place>`, docs/adr/0046)
+   */
   public insertTeamTableauMatch(m: {
     id: string;
     competitionId: string;
@@ -254,6 +257,7 @@ export class TeamRepo {
     teamAId: string;
     teamBId: string;
     createdAt: string;
+    tableId?: string;
   }): void {
     if (!this.sql.db) throw new Error('Database not open');
     this.sql.run(
@@ -264,7 +268,7 @@ export class TeamRepo {
         m.competitionId,
         m.teamAId,
         m.teamBId,
-        m.competitionId,
+        m.tableId ?? m.competitionId,
         m.round,
         m.position,
         m.createdAt,
@@ -435,6 +439,28 @@ export class TeamRepo {
         })),
       };
     });
+  }
+
+  /**
+   * Rencontres des tableaux de classement (« toutes les places », docs/adr/0046) : table_id
+   * posé et différent de l'épreuve, avec leur tableau
+   */
+  public getTeamClassificationMatches(
+    competitionId: string
+  ): Array<ReturnType<TeamRepo['getTeamTableauMatches']>[number] & { tableId: string }> {
+    if (!this.sql.db) return [];
+    const tables = this.sql.queryAll<SqlRow>(
+      `SELECT table_id, MIN(created_at) AS first_at FROM team_matches
+       WHERE competition_id = ? AND table_id IS NOT NULL AND table_id <> competition_id
+       GROUP BY table_id ORDER BY first_at, table_id`,
+      [competitionId]
+    );
+    return tables.flatMap(t =>
+      this.getTeamTableauMatches(competitionId, t.table_id as string).map(m => ({
+        ...m,
+        tableId: t.table_id as string,
+      }))
+    );
   }
 
   public getTeamMatchesByCompetition(competitionId: string): Array<{

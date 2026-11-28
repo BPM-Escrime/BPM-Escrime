@@ -64,13 +64,17 @@ export interface Given {
   newId?: () => string;
 }
 
-/** Rencontres de l'épreuve dans leur ordre : poules (calendrier), puis tableau par tour */
+/**
+ * Rencontres de l'épreuve dans leur ordre : poules (calendrier), puis tableau par tour, puis
+ * tableaux de classement (« toutes les places », docs/adr/0046) dans leur ordre de création
+ */
 function orderedMatches(ctx: CommandContext, comp: Competition) {
   const pools = ctx.db.teams.getTeamMatchesByCompetition(comp.id) as TeamMatchRow[];
   const tableau = (ctx.db.teams.getTeamTableauMatches(comp.id, comp.id) as TeamMatchRow[])
     .slice()
     .sort((a, b) => (b.round ?? 0) - (a.round ?? 0));
-  return [...pools, ...tableau];
+  const classification = ctx.db.teams.getTeamClassificationMatches(comp.id) as TeamMatchRow[];
+  return [...pools, ...tableau, ...classification];
 }
 
 function assertTeamActive(ctx: CommandContext, comp: Competition, teamId: string) {

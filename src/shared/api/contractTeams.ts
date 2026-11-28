@@ -138,9 +138,27 @@ export const TeamsStateSchema = z.object({
    */
   tableauPlacement: z.array(z.string()),
   /**
+   * Tableaux de classement (« toutes les places », docs/adr/0046), dans l'ordre de la règle :
+   * table_id `<épreuve>-c<première place>`, taille, équipes par emplacement (null : exempt),
+   * tableau et tour d'origine de leurs perdants, rencontres créées par le moteur
+   */
+  classificationTables: z
+    .array(
+      z.object({
+        id: z.string(),
+        firstPlace: z.number().int(),
+        size: z.number().int(),
+        placement: z.array(z.string().nullable()),
+        source: z.object({ tableId: z.string(), round: z.number().int() }),
+        matches: z.array(TeamMatchSchema),
+      })
+    )
+    .optional(),
+  /**
    * Classement final (teamFinalRanking, docs/adr/0044) : perdants ex aequo par tour, départagés
-   * par le classement d'entrée du tableau ; petite finale ; éliminées à l'issue des poules
-   * ensuite. provisional : tableau pas terminé (ou pas encore tiré).
+   * par le classement d'entrée du tableau ; petite finale ; places tirées lues dans les
+   * tableaux de classement (docs/adr/0046) ; éliminées à l'issue des poules ensuite.
+   * provisional : tableau ou tableaux de classement pas terminés (ou pas encore tirés).
    */
   finalRanking: z.object({
     rows: z.array(z.object({ teamId: z.string(), rank: z.number().int() })),

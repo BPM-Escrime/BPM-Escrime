@@ -251,8 +251,10 @@ export function tableOfMatch(m: {
 }): string {
   if (m.table) return m.table;
   const id = m.matchId ?? m.id ?? '';
-  const suffix = `-t${m.round}-${m.position}`;
-  return id.endsWith(suffix) ? id.slice(0, -suffix.length) : id;
+  const suffix = `t${m.round}-${m.position}`;
+  if (!id.endsWith(suffix)) return id;
+  const head = id.slice(0, -suffix.length);
+  return head.endsWith('-') ? head.slice(0, -1) : head;
 }
 
 /**

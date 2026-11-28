@@ -66,6 +66,8 @@ export interface TeamStateView {
     pool: number | null;
     round: number | null;
     position: number | null;
+    /** Tableau de classement (docs/adr/0046) ; absent : tableau principal ou poule */
+    table?: string | null;
     /** Rencontre terminée et son vainqueur (lot E2) */
     finished: boolean;
     winnerId: string | null;
@@ -364,6 +366,7 @@ function compareTeams(
       pool: number | null;
       round: number | null;
       position: number | null;
+      table?: string | null;
       relays: Array<{ order: number; fencerAId: string; fencerBId: string }>;
     },
     ids: string[]
@@ -373,6 +376,8 @@ function compareTeams(
     pool: m.pool,
     round: m.round,
     position: m.position,
+    // Tableau de classement (docs/adr/0046) : absent des anciens événements, tableau principal
+    table: m.table ?? null,
     relays: m.relays.map((r, i) => [ids[i], r.order, r.fencerAId, r.fencerBId]),
   });
   for (const mf of fact?.matches ?? []) {

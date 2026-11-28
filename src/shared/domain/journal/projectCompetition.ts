@@ -81,6 +81,8 @@ export interface TeamMatchFact {
   round: number | null;
   position: number | null;
   relays: Array<{ relayId: string; order: number; fencerAId: string; fencerBId: string }>;
+  /** Tableau de classement (docs/adr/0046) ; absent : tableau principal ou poule */
+  table?: string;
   /** Rencontre créée après le premier carton du journal (docs/adr/0028 § 10) */
   afterCards?: boolean;
 }

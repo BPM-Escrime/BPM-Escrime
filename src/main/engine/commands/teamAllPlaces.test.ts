@@ -1,0 +1,350 @@
+/**
+ * « Toutes les places » en équipes par le moteur (docs/adr/0046) : rencontres de classement
+ * créées au fil des scores (table_id `-c<première place>`), journal (TeamMatchScheduled.table)
+ * et projection sans écart, réouverture, borne placesUpTo, classement final de
+ * getCompetitionState, contrôles de formule et verrou S6. Base SQLite réelle.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
+import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
+import { type FormulaV2, type TeamMatchRule } from '../../../shared/domain/formula/formulaV2';
+import type { CommandContext } from './context';
+import { teamStateView } from './teams';
+import { invoke } from '../api/engine';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+
+let db: DatabaseManager;
+let ctx: CommandContext;
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  ctx = { db, emitChange: () => {} };
+});
+afterEach(() => db.close());
+
+const call = (op: string, input: Record<string, unknown>) =>
+  invoke(ctx, op as never, input as never) as Promise<any>;
+const reject = (op: string, input: Record<string, unknown>) => expect(call(op, input)).rejects;
+const events = (id: string) => db.eventLog.getSince(id);
+const stateOf = async (id: string) =>
+  (await call('getCompetitionState', { competitionId: id })).state;
+const match = (id: string) => db.teams.getTeamMatch(id)!;
+
+const RULE: TeamMatchRule = { starters: 3, reserves: 1, relayStep: 5, relayOrder: 'fie' };
+
+function competition(weapon = Weapon.EPEE, settings: Record<string, unknown> = {}) {
+  return db.createCompetition({
+    title: 'Coupe par équipes',
+    date: new Date('2026-12-06'),
+    location: 'Gymnase',
+    weapon,
+    gender: Gender.MIXED,
+    category: Category.SENIOR,
+    isTeamEvent: true,
+    settings: {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
+      minTeamSize: 3,
+      ...settings,
+    } as never,
+  });
+}
+
+/** Formule d'équipe : un tour de poules (facultatif) puis un tableau */
+function teamFormula(
+  opts: {
+    pool?: Record<string, unknown> | null;
+    tableau?: Record<string, unknown>;
+    rule?: Partial<TeamMatchRule>;
+  } = {}
+): FormulaV2 {
+  const phases: FormulaV2['phases'] = [];
+  if (opts.pool !== null)
+    phases.push({
+      kind: 'pool',
+      id: 'pool-1',
+      sizeMin: 3,
+      sizeMax: 4,
+      // Bornes du tour de poules (1 à 15) ; la cible d'une rencontre vient de la règle
+      maxScore: 15,
+      timerSeconds: 180,
+      qualification: { mode: 'all' },
+      seeding: 'previous_round',
+      boutOrder: 'fie',
+      ...(opts.pool ?? {}),
+    } as never);
+  phases.push({
+    kind: 'tableau',
+    id: 'tableau',
+    maxScore: 45,
+    timerSeconds: 180,
+    thirdPlace: false,
+    allPlaces: false,
+    ...(opts.tableau ?? {}),
+  } as never);
+  return { version: 2, phases, general: { teamMatch: { ...RULE, ...opts.rule } } };
+}
+
+let fencerSeq = 0;
+const fencer = (competitionId: string, name: string, ranking?: number) =>
+  db.addFencer(competitionId, {
+    lastName: name,
+    firstName: `P${fencerSeq++}`,
+    gender: Gender.MALE,
+    status: FencerStatus.CHECKED_IN,
+    ...(ranking !== undefined ? { ranking } : {}),
+  } as never).id;
+
+/** Équipes inscrites : `titulars` titulaires et `reserves` remplaçant(s) chacune */
+async function teamsRegistered(
+  competitionId: string,
+  teams: Array<string | { name: string; ranking?: number; club?: string; fencerRanks?: number[] }>,
+  titulars = 3,
+  reserves = 1
+) {
+  const ids: string[] = [];
+  for (const t of teams) {
+    const spec = typeof t === 'string' ? { name: t } : t;
+    const { team } = await call('registerTeam', {
+      competitionId,
+      name: spec.name,
+      ...(spec.club ? { club: spec.club } : {}),
+      ...(spec.ranking ? { ranking: spec.ranking } : {}),
+    });
+    ids.push(team.id);
+    for (let k = 1; k <= titulars + reserves; k++) {
+      await call('assignTeamFencer', {
+        competitionId,
+        teamId: team.id,
+        fencerId: fencer(competitionId, `${spec.name}${k}`, spec.fencerRanks?.[k - 1]),
+        teamOrder: k,
+        isReserve: k > titulars,
+      });
+    }
+  }
+  return ids;
+}
+
+/** Journal rejoué comparé aux tables des équipes */
+function divergences(competitionId: string) {
+  const facts = projectCompetition(events(competitionId));
+  const comp = db.getCompetition(competitionId)!;
+  const statuses = Object.fromEntries(
+    db.getFencersByCompetition(competitionId).map(f => [f.id, f.status as string])
+  );
+  return compareWithState(
+    facts,
+    { ...stateView({}, comp.settings), teams: teamStateView(ctx, comp) },
+    statuses
+  );
+}
+
+/** Rencontre jouée en entier : l'équipe A gagne chaque relais de `marginA` touches */
+async function playMatch(competitionId: string, matchId: string, winner: 'A' | 'B' = 'A') {
+  const n = match(matchId).bouts.length;
+  for (let relay = 1; relay <= n; relay++)
+    await call('recordRelayScore', {
+      competitionId,
+      matchId,
+      relay,
+      scoreA: winner === 'A' && relay === 1 ? 5 : 0,
+      scoreB: winner === 'B' && relay === 1 ? 5 : 0,
+    });
+}
+
+type MatchDTO = {
+  id: string;
+  status: string;
+  teamAId: string;
+  teamBId: string;
+  winnerId: string | null;
+};
+type TableDTO = {
+  id: string;
+  firstPlace: number;
+  size: number;
+  placement: (string | null)[];
+  matches: MatchDTO[];
+};
+
+/** Rencontres de tableau (principal et classement) pas encore terminées */
+async function pending(competitionId: string): Promise<MatchDTO[]> {
+  const teams = (await stateOf(competitionId)).teams;
+  return [
+    ...teams.tableauMatches,
+    ...(teams.classificationTables ?? []).flatMap((t: TableDTO) => t.matches),
+  ].filter((m: MatchDTO) => m.status !== 'finished');
+}
+
+/** Tableau joué jusqu'au bout : l'équipe A gagne chaque rencontre */
+async function playOut(competitionId: string) {
+  for (let guard = 0; guard < 100; guard++) {
+    const todo = await pending(competitionId);
+    if (todo.length === 0) return;
+    for (const m of todo) await playMatch(competitionId, m.id, 'A');
+  }
+}
+
+async function allPlacesCompetition(n: number, tableau: Record<string, unknown> = {}) {
+  const comp = competition(Weapon.EPEE, {
+    formula: teamFormula({ pool: null, tableau: { allPlaces: true, ...tableau } }),
+  });
+  const ids = await teamsRegistered(
+    comp.id,
+    Array.from({ length: n }, (_, i) => ({ name: `T${i + 1}`, ranking: i + 1 }))
+  );
+  await call('generateTeamTableau', { competitionId: comp.id });
+  return { comp, ids };
+}
+
+d('« toutes les places » en équipes : rencontres de classement par le moteur (ADR-0046)', () => {
+  it('8 équipes : tableau 5-8 créé à la fin des quarts, identifiants -c5, journal et projection', async () => {
+    const { comp, ids } = await allPlacesCompetition(8);
+    const quarters = await pending(comp.id);
+    expect(quarters.map(m => m.id)).toEqual([0, 1, 2, 3].map(p => `${comp.id}-t4-${p}`));
+    for (const m of quarters.slice(0, 3)) await playMatch(comp.id, m.id, 'A');
+    expect((await stateOf(comp.id)).teams.classificationTables).toEqual([]);
+    await playMatch(comp.id, quarters[3].id, 'B');
+    const state = (await stateOf(comp.id)).teams;
+    const c5 = state.classificationTables[0] as TableDTO;
+    expect(c5).toMatchObject({ id: `${comp.id}-c5`, firstPlace: 5, size: 4 });
+    expect(c5.matches.map(m => m.id)).toEqual([`${comp.id}-c5-t2-0`, `${comp.id}-c5-t2-1`]);
+    expect(db.teams.getTeamMatch(`${comp.id}-c5-t2-0`)!.tableId).toBe(`${comp.id}-c5`);
+    // Journal : TeamMatchScheduled porte `table` pour une rencontre de classement seulement
+    const scheduled = events(comp.id).filter(e => e.type === 'TeamMatchScheduled') as any[];
+    const c5Event = scheduled.find(e => e.payload.matchId === `${comp.id}-c5-t2-0`);
+    expect(c5Event.payload.table).toBe(`${comp.id}-c5`);
+    expect(scheduled.find(e => e.payload.matchId === `${comp.id}-t4-0`).payload).not.toHaveProperty(
+      'table'
+    );
+    expect(divergences(comp.id)).toEqual([]);
+    const facts = projectCompetition(events(comp.id));
+    expect(facts.teams?.matches.find(m => m.matchId === `${comp.id}-c5-t2-1`)?.table).toBe(
+      `${comp.id}-c5`
+    );
+
+    await playOut(comp.id);
+    const end = (await stateOf(comp.id)).teams;
+    expect(end.classificationTables.map((t: TableDTO) => t.id)).toEqual([
+      `${comp.id}-c5`,
+      `${comp.id}-c7`,
+    ]);
+    expect(end.tableauMatches.some((m: MatchDTO) => m.id === `${comp.id}-t1-1`)).toBe(true);
+    expect(end.finalRanking.provisional).toBe(false);
+    expect(end.finalRanking.rows.map((r: { rank: number }) => r.rank)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ]);
+    expect(new Set(end.finalRanking.rows.map((r: { teamId: string }) => r.teamId))).toEqual(
+      new Set(ids)
+    );
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('placesUpTo 4 : petite finale seule, perdants des quarts 5es ex aequo', async () => {
+    const { comp } = await allPlacesCompetition(8, { placesUpTo: 4 });
+    await playOut(comp.id);
+    const end = (await stateOf(comp.id)).teams;
+    expect(end.classificationTables).toEqual([]);
+    expect(end.finalRanking.rows.map((r: { rank: number }) => r.rank)).toEqual([
+      1, 2, 3, 4, 5, 5, 5, 5,
+    ]);
+    expect(end.finalRanking.provisional).toBe(false);
+  });
+
+  it('5 équipes (exempts) : une seule perdante des quarts, exempte dans son tableau, 5e', async () => {
+    const { comp } = await allPlacesCompetition(5);
+    await playOut(comp.id);
+    const end = (await stateOf(comp.id)).teams;
+    const c5 = end.classificationTables[0] as TableDTO;
+    expect(c5.placement.filter(Boolean)).toHaveLength(1);
+    expect(c5.matches).toEqual([]);
+    expect(end.finalRanking.rows.map((r: { rank: number }) => r.rank)).toEqual([1, 2, 3, 4, 5]);
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('réouverture d’un quart : demi-finale et tableau 5-8 retirés ; refusée si une rencontre de classement est jouée', async () => {
+    const { comp } = await allPlacesCompetition(8);
+    const quarters = await pending(comp.id);
+    for (const m of quarters) await playMatch(comp.id, m.id, 'A');
+    expect((await stateOf(comp.id)).teams.classificationTables).toHaveLength(1);
+    const out = await call('reopenRelay', { competitionId: comp.id, matchId: quarters[0].id });
+    expect([...out.removedMatchIds].sort()).toEqual(
+      [`${comp.id}-t2-0`, `${comp.id}-c5-t2-0`, `${comp.id}-c5-t2-1`].sort()
+    );
+    expect((await stateOf(comp.id)).teams.classificationTables).toEqual([]);
+    expect(divergences(comp.id)).toEqual([]);
+    // Rejouée : le tableau 5-8 revient ; une rencontre de classement commencée bloque
+    await call('recordRelayScore', {
+      competitionId: comp.id,
+      matchId: quarters[0].id,
+      relay: out.relay,
+      scoreA: 0,
+      scoreB: 0,
+    });
+    expect((await stateOf(comp.id)).teams.classificationTables).toHaveLength(1);
+    await call('recordRelayScore', {
+      competitionId: comp.id,
+      matchId: `${comp.id}-c5-t2-0`,
+      relay: 1,
+      scoreA: 5,
+      scoreB: 0,
+    });
+    await reject('reopenRelay', { competitionId: comp.id, matchId: quarters[1].id }).toMatchObject({
+      code: 'next_match_played',
+    });
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('sans « toutes les places » : ni tableau de classement ni champ `table` (épreuve existante)', async () => {
+    const comp = competition(Weapon.EPEE, { formula: teamFormula({ pool: null }) });
+    await teamsRegistered(
+      comp.id,
+      Array.from({ length: 8 }, (_, i) => ({ name: `T${i + 1}`, ranking: i + 1 }))
+    );
+    await call('generateTeamTableau', { competitionId: comp.id });
+    await playOut(comp.id);
+    const end = (await stateOf(comp.id)).teams;
+    expect(end.classificationTables).toEqual([]);
+    expect(end.finalRanking.rows.map((r: { rank: number }) => r.rank)).toEqual([
+      1, 2, 3, 3, 5, 5, 5, 5,
+    ]);
+    const scheduled = events(comp.id).filter(e => e.type === 'TeamMatchScheduled') as any[];
+    expect(scheduled.every(e => !('table' in e.payload))).toBe(true);
+  });
+});
+
+d(
+  'formule d’équipe : « toutes les places » admis, borne verrouillée au tirage (ADR-0044, ADR-0041 amendées)',
+  () => {
+    it('allPlaces et placesUpTo acceptés ; stopAt refusé ; placesUpTo figé une fois le tableau tiré', async () => {
+      const comp = competition(Weapon.EPEE, { formula: teamFormula({ pool: null }) });
+      await teamsRegistered(
+        comp.id,
+        Array.from({ length: 4 }, (_, i) => ({ name: `T${i + 1}`, ranking: i + 1 }))
+      );
+      const setTableau = (settings: Record<string, unknown>) =>
+        call('updateCompetitionFormula', {
+          competitionId: comp.id,
+          operations: [{ op: 'setPhase', phase: 'tableau', settings }],
+        });
+      await setTableau({ allPlaces: true, placesUpTo: 8 });
+      await expect(setTableau({ stopAt: 2 })).rejects.toMatchObject({
+        message: expect.stringContaining('tableau arrêté refusé'),
+      });
+      await call('generateTeamTableau', { competitionId: comp.id });
+      await expect(setTableau({ placesUpTo: 16 })).rejects.toMatchObject({
+        code: 'invalid_settings',
+        message: expect.stringContaining('sa borne'),
+      });
+    });
+  }
+);

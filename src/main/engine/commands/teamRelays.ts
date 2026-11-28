@@ -28,16 +28,16 @@ import {
   type RelayScore,
 } from '../../../shared/domain/teams/relay';
 import {
-  isThirdPlaceSlot,
-  nextTableauSlot,
   planTeamTableau,
-  planTeamTableauMatches,
   tableauSeedIds,
-  THIRD_PLACE_SLOT,
-  type TeamTableauMatchPlan,
   type TeamTableauMatchState,
-  type TeamTableauOptions,
 } from '../../../shared/domain/teams/teamTableau';
+import {
+  dependentTeamMatches,
+  planTeamBracketMatches,
+  type TeamAllPlacesOptions,
+  type TeamBracketMatchPlan,
+} from '../../../shared/domain/teams/teamClassification';
 import {
   relayPairsOf,
   teamFormulaOf,
@@ -59,11 +59,14 @@ import type { NewJournalEvent } from '../../../database/repos/eventLogRepo';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, recordEvents } from './eventLog';
 import {
+  bracketMatchesOf,
+  byTable,
   changed,
   fencerRankingOf,
   rankable,
   tableauEntryOf,
   tableauOf,
+  teamAllPlacesOf,
   teamCompetitionOrThrow,
   teamRuleOf,
   withdrawnTeams,
@@ -109,24 +112,29 @@ const phaseOfMatch = (m: MatchRow): PhaseRef =>
 /**
  * Règle de rencontre du tableau (docs/adr/0044) : titulaires, ordre des relais et palier de la
  * phase, petite finale de la formule d'équipe ; épreuve sans formule d'équipe : réglages
- * d'épreuve, sans petite finale (inchangé). Petite finale d'un tableau tiré : celle du tirage,
- * la formule ne pouvant plus la changer (verrou S6, docs/adr/0041 : storedProgress lit les
- * rencontres d'équipe, teamFormulaProgress).
+ * d'épreuve, sans petite finale (inchangé). « Toutes les places » et sa borne `placesUpTo`
+ * (docs/adr/0046) : tableaux de classement, petite finale comprise. Mode d'un tableau tiré :
+ * celui du tirage, la formule ne pouvant plus le changer (verrou S6, docs/adr/0041 :
+ * storedProgress lit les rencontres d'équipe, teamFormulaProgress).
  */
 export function tableauSetup(comp: Competition): {
   teamSize: number;
   maxScore: number;
-  options: TeamTableauOptions;
+  options: TeamAllPlacesOptions;
 } {
   const rule = teamRuleOf(comp, { kind: 'tableau' });
   const formula = teamFormulaOf(comp);
   const arena = teamFormatOf(comp.settings) === 'laser-arena';
+  const phase = formula ? phaseSettings(formula, { kind: 'tableau' }) : undefined;
+  const { allPlaces, placesUpTo } = teamAllPlacesOf(comp);
   return {
     teamSize: arena ? teamSizeOf(comp.settings) : rule.starters,
     maxScore: arena ? relayMaxScore(comp.weapon, comp.settings) : rule.relayStep,
     options: {
       ...(arena ? {} : { pairs: relayPairsOf(rule) }),
-      thirdPlace: !!(formula && phaseSettings(formula, { kind: 'tableau' })?.thirdPlace),
+      thirdPlace: !!phase?.thirdPlace,
+      ...(allPlaces ? { allPlaces } : {}),
+      ...(placesUpTo ? { placesUpTo } : {}),
     },
   };
 }
@@ -156,6 +164,32 @@ const tableauMatchesOf = (ctx: CommandContext, comp: Competition) =>
     TeamMatchRow & TeamTableauMatchState
   >;
 
+/**
+ * Rencontres à créer après la décision de `decided` (tableau et tableaux de classement,
+ * docs/adr/0046) : avancement dérivé du tableau tiré et des résultats
+ */
+function plansAfter(
+  ctx: CommandContext,
+  comp: Competition,
+  decided: { id: string; winnerId: string }
+): TeamBracketMatchPlan[] {
+  const rows = bracketMatchesOf(ctx, comp).map(x =>
+    x.id === decided.id ? { ...x, status: 'finished', winnerId: decided.winnerId } : x
+  );
+  const setup = tableauSetup(comp);
+  const tableau = tableauOf(ctx, comp);
+  return planTeamBracketMatches(
+    comp.id,
+    tableau,
+    tableauSeedIds(tableau),
+    byTable(rows),
+    teamsOf(ctx, comp),
+    setup.teamSize,
+    comp.weapon,
+    setup.options
+  );
+}
+
 /** Équipes du tableau tiré, dans l'ordre d'entrée (têtes de série, fait du journal) */
 export function tableauSeeds(ctx: CommandContext, comp: Competition): TeamRow[] {
   const byId = new Map(teamsOf(ctx, comp).map(t => [t.id, t]));
@@ -174,7 +208,7 @@ export function assertNoWithdrawnTeam(ctx: CommandContext, comp: Competition, m:
 function insertTableauMatches(
   ctx: CommandContext,
   comp: Competition,
-  plans: TeamTableauMatchPlan[],
+  plans: TeamBracketMatchPlan[],
   now: Date
 ): NewJournalEvent[] {
   const { maxScore, teamSize } = tableauSetup(comp);
@@ -195,6 +229,8 @@ function insertTableauMatches(
       teamAId: m.teamAId,
       teamBId: m.teamBId,
       createdAt,
+      // Tableau de classement (docs/adr/0046) ; absent : tableau principal
+      ...(m.table ? { tableId: m.table } : {}),
     });
     for (const r of m.relays) {
       ctx.db.teams.insertTeamBout({ ...r, id: r.relayId, matchId: m.matchId, maxScore, createdAt });
@@ -209,6 +245,8 @@ function insertTableauMatches(
         round: m.round,
         position: m.position,
         relays: m.relays,
+        // Tableau de classement (docs/adr/0046) ; absent : tableau principal
+        ...(m.table ? { table: m.table } : {}),
       },
     };
   });
@@ -283,10 +321,11 @@ export function generateTeamTableau(
   );
   const byId = new Map(qualified.map(t => [t.id, t]));
   const tableau = planTeamTableau(drawn.slots.map(id => byId.get(id)!));
-  const plans = planTeamTableauMatches(
+  const plans = planTeamBracketMatches(
     comp.id,
     tableau,
-    [],
+    drawn.order,
+    new Map(),
     teams,
     teamSize,
     comp.weapon,
@@ -339,22 +378,7 @@ export function decideTeamMatch(
   now: Date,
   dryRun = false
 ): { events: NewJournalEvent[]; scheduledMatchIds: string[] } {
-  let plans: TeamTableauMatchPlan[] = [];
-  if (isTableau(m)) {
-    const existing = tableauMatchesOf(ctx, comp).map(x =>
-      x.id === m.id ? { ...x, status: 'finished', winnerId: winnerTeamId } : x
-    );
-    const setup = tableauSetup(comp);
-    plans = planTeamTableauMatches(
-      comp.id,
-      tableauOf(ctx, comp),
-      existing,
-      teamsOf(ctx, comp),
-      setup.teamSize,
-      comp.weapon,
-      setup.options
-    );
-  }
+  const plans = isTableau(m) ? plansAfter(ctx, comp, { id: m.id, winnerId: winnerTeamId }) : [];
   const scheduledMatchIds = plans.map(p => p.matchId);
   if (dryRun) return { events: [], scheduledMatchIds };
   const scores = relayScores(m);
@@ -454,22 +478,10 @@ export function recordRelayScore(
     outcome.winner === 'A' ? m.teamAId : outcome.winner === 'B' ? m.teamBId : null;
 
   // Tableau : rencontres formées par ce vainqueur (avancement, dérivé du tableau tiré)
-  let plans: TeamTableauMatchPlan[] = [];
-  if (outcome.finished && tableau && winnerTeamId) {
-    const existing = tableauMatchesOf(ctx, comp).map(x =>
-      x.id === m.id ? { ...x, status: 'finished', winnerId: winnerTeamId } : x
-    );
-    const setup = tableauSetup(comp);
-    plans = planTeamTableauMatches(
-      comp.id,
-      tableauOf(ctx, comp),
-      existing,
-      teamsOf(ctx, comp),
-      setup.teamSize,
-      comp.weapon,
-      setup.options
-    );
-  }
+  const plans =
+    outcome.finished && tableau && winnerTeamId
+      ? plansAfter(ctx, comp, { id: m.id, winnerId: winnerTeamId })
+      : [];
   const out = {
     matchId: m.id,
     relayId: bout.id,
@@ -525,25 +537,24 @@ export function reopenRelay(
   if (!last) {
     throw new CommandError('relay_out_of_order', 'Aucun relais terminé à rouvrir');
   }
-  // Tableau : la rencontre suivante, formée avec le vainqueur, ne doit pas avoir commencé
+  // Tableau : les rencontres formées par son résultat ne doivent pas avoir commencé : case
+  // suivante, petite finale d'une demi-finale (docs/adr/0044), tableau de classement de ses
+  // perdants (docs/adr/0046)
   const removed: string[] = [];
-  const next =
-    isTableau(m) && m.status === 'finished' && !isThirdPlaceSlot(m)
-      ? nextTableauSlot(m.round!, m.position!)
-      : null;
-  // Demi-finale : la petite finale, formée avec son perdant, suit aussi (docs/adr/0044)
-  const slots = next ? [next, ...(m.round === 2 ? [THIRD_PLACE_SLOT] : [])] : [];
-  for (const slot of slots) {
-    const following = tableauMatchesOf(ctx, comp).find(
-      x => x.round === slot.round && x.position === slot.position
-    );
-    if (following && played(following)) {
-      throw new CommandError(
-        'next_match_played',
-        `Rencontre suivante déjà commencée : ${following.id}`
-      );
+  const following =
+    isTableau(m) && m.status === 'finished'
+      ? dependentTeamMatches(
+          comp.id,
+          { round: m.round!, position: m.position!, table: m.tableId! },
+          bracketMatchesOf(ctx, comp),
+          x => x.table
+        )
+      : [];
+  for (const x of following) {
+    if (played(x)) {
+      throw new CommandError('next_match_played', `Rencontre suivante déjà commencée : ${x.id}`);
     }
-    if (following) removed.push(following.id);
+    removed.push(x.id);
   }
   const out = {
     matchId: m.id,

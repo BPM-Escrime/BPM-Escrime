@@ -358,6 +358,26 @@ describe('projectCompetition : relais et tableau d’équipes (docs/adr/0024, lo
     expect(again.teams?.matches).toHaveLength(2);
   });
 
+  it('ADR-0046 : `table` rangé avec la rencontre de classement ; ancien événement sans `table` = tableau principal', () => {
+    const c5 = {
+      ...tableauMatch('c-c5-t1-0', 1, 0, 'B', 'D'),
+    };
+    (c5.payload as Record<string, unknown>).table = 'c-c5';
+    const facts = projectCompetition([...start, c5]);
+    expect(facts.teams?.matches.find(m => m.matchId === 'c-c5-t1-0')?.table).toBe('c-c5');
+    expect(facts.teams?.matches.find(m => m.matchId === 't2-0')).not.toHaveProperty('table');
+    // Réouverture d'une demi-finale du principal : finale et petite finale retirées, pas la
+    // rencontre de classement de même case (tableau différent)
+    const reopened = projectCompetition([
+      ...start,
+      ...decideFirst,
+      tableauMatch('t1-1', 1, 1, 'D', 'B'),
+      c5,
+      ev('RelayReopened', { matchId: 't2-1', relayId: 't2-1-r2' }),
+    ]);
+    expect(reopened.teams?.matches.map(m => m.matchId)).toEqual(['t2-0', 't2-1', 'c-c5-t1-0']);
+  });
+
   it('remplaçant : tireur changé dans les relais nommés ; nouveau tableau remplace le précédent', () => {
     const facts = projectCompetition([
       ...start,

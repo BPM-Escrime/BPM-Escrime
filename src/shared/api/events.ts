@@ -250,6 +250,11 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       relays: z.array(
         z.object({ relayId: Id, order: z.number().int(), fencerAId: Id, fencerBId: Id })
       ),
+      /**
+       * Tableau de classement de la rencontre (`<épreuve>-c<première place>`, docs/adr/0046) ;
+       * absent : tableau principal (ou poule)
+       */
+      table: Id.optional(),
     })
   ),
   // Tableau d'équipes (lot E2) : placement complet du premier tour, exemptés compris ;
