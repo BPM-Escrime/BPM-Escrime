@@ -144,7 +144,7 @@ describe('lecture : avec « toutes les places » seulement, aucun réglage plat 
   it('reliquats placesToFence et fifthPlaceMatch (legacy) : non lus', () => {
     const f = withTableau(base(), {
       allPlaces: true,
-      legacy: { placesToFence: 8, fifthPlaceMatch: true } as TableauPhase['legacy'],
+      legacy: { placesToFence: [1, 2, 3, 4, 5, 6, 7, 8], fifthPlaceMatch: true },
     });
     expect(tableauPlacesUpToOf({ ...settings, formula: f })).toBeUndefined();
     expect(placesUpToOfPhase(tableauOf(f))).toBeUndefined();

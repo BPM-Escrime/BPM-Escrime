@@ -11,6 +11,7 @@ import {
   formulaOf,
   pendingSplitOf,
   tableauDrawOf,
+  tableauPlacesUpToOf,
   poolBoutOrderOfRound,
   poolDistributionOfRound,
   rankingFiltersOf,
@@ -778,6 +779,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             closedStage={!!closedStage}
             // Tirage par le moteur (docs/adr/0045) : mode de la formule, ou tableau sans poule
             engineDraw={engineDrawRequired(tableauDrawOf(competition.settings), skipPoolPhase)}
+            // Places tirées (docs/adr/0046) : même borne qu'au moteur (settleBracket)
+            placesUpTo={tableauPlacesUpToOf(competition.settings)}
             byEntryRank={skipPoolPhase}
             competitionInfo={{
               title: competition.title,

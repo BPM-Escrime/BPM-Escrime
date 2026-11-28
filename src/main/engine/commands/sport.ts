@@ -48,6 +48,7 @@ import {
   placeBarrageWinners,
   syncConsolationBrackets,
   buildCombinedResults,
+  allPlacesDone,
 } from '../../../shared/domain/tableau/tableauCalculations';
 import {
   deriveFirstRound,
@@ -94,6 +95,7 @@ import {
   poolBoutOrderOfRound,
   poolDistributionOfRound,
   tableauQualificationOf,
+  tableauPlacesUpToOf,
 } from '../../../shared/domain/formula/formulaV2';
 import { entryOrderOfComposition, tableauDrawSetup, validEntryRank } from './tableauDrawSetup';
 import type { TableauDrawMode, TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
@@ -1220,19 +1222,17 @@ export function settleBracket(
     propagateWinners(matches, size);
     if (playAll) placeBarrageWinners(matches, size);
   }
+  // Places tirées (docs/adr/0046) : borne de la formule, même lecture qu'à l'écran
+  const placesUpTo = tableauPlacesUpToOf(comp.settings);
   if (playAll) {
     // Perdants des tours terminés versés dans les tableaux de classement (useTableauViewScoring)
-    brackets = syncConsolationBrackets(matches, brackets, size, ranking).brackets;
+    brackets = syncConsolationBrackets(matches, brackets, size, ranking, placesUpTo).brackets;
     // Tableau de groupe : tableaux de classement préfixés, uniques dans l'épreuve
     if (slot.group && !slot.atRoot) brackets = prefixBrackets(brackets, slot.group);
   }
-  const mainDone = isTableauDone(matches);
-  const hasBarrages = matches.some(x => x.round === size * 2);
   const done = playAll
-    ? mainDone &&
-      !((size >= 8 || hasBarrages) && brackets.length === 0) &&
-      brackets.every(b => b.isComplete)
-    : mainDone;
+    ? allPlacesDone(matches, brackets, size, placesUpTo)
+    : isTableauDone(matches);
   const finalResults = done
     ? playAll
       ? buildCombinedResults(matches, brackets, ranking)

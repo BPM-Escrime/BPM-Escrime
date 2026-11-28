@@ -56,6 +56,8 @@ interface TableauPhaseProps {
   tableMaxScore: number;
   thirdPlaceMatch: boolean;
   playAllPositions: boolean;
+  /** Dernière place tirée en « toutes les places » (docs/adr/0046) ; absente : toutes */
+  placesUpTo?: number;
   remoteArenaCount: number;
   remoteStripStart: number;
   isRemoteActive: boolean;
@@ -110,6 +112,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
   tableMaxScore,
   thirdPlaceMatch,
   playAllPositions,
+  placesUpTo,
   remoteArenaCount,
   remoteStripStart,
   isRemoteActive,
@@ -260,6 +263,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         maxScore={tableMaxScore === 0 ? 999 : tableMaxScore}
         thirdPlaceMatch={thirdPlaceMatch}
         playAllPositions={playAllPositions}
+        placesUpTo={placesUpTo}
         arenaCount={remoteArenaCount}
         stripStart={remoteStripStart}
         readOnly={closedStage || (finalResults.length > 0 && !tableauEditUnlocked)}

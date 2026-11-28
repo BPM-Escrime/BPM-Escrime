@@ -34,6 +34,8 @@ export interface TableauViewProps {
   onBlackCard?: (fencerId: string) => void;
   thirdPlaceMatch?: boolean;
   playAllPositions?: boolean;
+  /** Dernière place tirée en « toutes les places » (docs/adr/0046) ; absente : toutes */
+  placesUpTo?: number;
   arenaCount?: number;
   /** Première piste de l'intervalle (1 par défaut) */
   stripStart?: number;

@@ -12,6 +12,7 @@ import {
   ConsolationBracket,
   propagateWinners,
   isBracketComplete,
+  deriveFirstRound,
   TableauSpecialStatusType,
 } from './tableauTypes';
 import { isTableauEligible } from '../fencers/fencerStatus';
@@ -448,13 +449,22 @@ export const placeBarrageWinners = (matchList: TableauMatch[], tableauSize: numb
   return placed;
 };
 
+/**
+ * Places tirées (docs/adr/0046) : un tableau de classement n'est créé que si sa première place
+ * est inférieure ou égale à `placesUpTo` ; absent : toutes les places
+ */
+export const drawsPlace = (firstPlace: number, placesUpTo?: number): boolean =>
+  placesUpTo === undefined || firstPlace <= placesUpTo;
+
 // Mode « toutes les places » : crée les brackets de consolation (barrages, rounds du
-// tableau principal, sous-brackets) et marque les brackets terminés.
+// tableau principal, sous-brackets) et marque les brackets terminés. `placesUpTo` borne les
+// places tirées (docs/adr/0046) : même fonction à l'écran et au moteur.
 export const syncConsolationBrackets = (
   matchList: TableauMatch[],
   brackets: ConsolationBracket[],
   tableauSize: number,
-  ranking: PoolRanking[]
+  ranking: PoolRanking[],
+  placesUpTo?: number
 ): { brackets: ConsolationBracket[]; changed: boolean } => {
   const updated = [...brackets];
   let changed = false;
@@ -466,7 +476,7 @@ export const syncConsolationBrackets = (
     const alreadyExists = updated.some(
       b => b.sourceRound === barrageRound && b.parentBracketId === 'main'
     );
-    if (!alreadyExists) {
+    if (!alreadyExists && drawsPlace(tableauSize + 1, placesUpTo)) {
       const losers = getRoundLosers(matchList, barrageRound, ranking);
       if (losers.length > 0) {
         // bracket pour les dernières places
@@ -489,7 +499,7 @@ export const syncConsolationBrackets = (
     const alreadyExists = updated.some(
       b => b.sourceRound === round && b.parentBracketId === 'main'
     );
-    if (alreadyExists) continue;
+    if (alreadyExists || !drawsPlace(consolationFirstPlace(1, round), placesUpTo)) continue;
     const losers = getRoundLosers(matchList, round, ranking);
     if (losers.length === 0) continue;
     updated.push(buildConsolationBracket(losers, consolationFirstPlace(1, round), round, 'main'));
@@ -510,10 +520,10 @@ export const syncConsolationBrackets = (
       const alreadyExists = updated.some(
         b => b.sourceRound === round && b.parentBracketId === bracket.id
       );
-      if (alreadyExists) continue;
+      const fp = consolationFirstPlace(bracket.firstPlace, round);
+      if (alreadyExists || !drawsPlace(fp, placesUpTo)) continue;
       const losers = getRoundLosers(bracket.matches, round, ranking);
       if (losers.length === 0) continue;
-      const fp = consolationFirstPlace(bracket.firstPlace, round);
       updated.push(buildConsolationBracket(losers, fp, round, bracket.id));
       changed = true;
     }
@@ -535,7 +545,9 @@ export const autoFillAllPositions = (
   effectiveMax: number,
   tableauSize: number,
   ranking: PoolRanking[],
-  env: { random: RandomSource }
+  env: { random: RandomSource },
+  /** Dernière place tirée (docs/adr/0046) ; absente : toutes */
+  placesUpTo?: number
 ): {
   updatedMatches: TableauMatch[];
   updatedBrackets: ConsolationBracket[];
@@ -556,7 +568,13 @@ export const autoFillAllPositions = (
   // Brackets de consolation : création → remplissage, jusqu'à stabilité
   let updatedBrackets = brackets;
   for (;;) {
-    const sync = syncConsolationBrackets(updatedMatches, updatedBrackets, tableauSize, ranking);
+    const sync = syncConsolationBrackets(
+      updatedMatches,
+      updatedBrackets,
+      tableauSize,
+      ranking,
+      placesUpTo
+    );
     updatedBrackets = sync.brackets;
     let filledHere = 0;
     updatedBrackets = updatedBrackets.map(bracket => {
@@ -576,6 +594,27 @@ export const autoFillAllPositions = (
   }
 
   return { updatedMatches, updatedBrackets, filledCount };
+};
+
+/**
+ * « Toutes les places » terminé (écran et moteur, docs/adr/0046) : tableau principal fini,
+ * chaque tableau de classement attendu créé (tours du principal au-delà des demi-finales et
+ * barrages, première place ≤ `placesUpTo`) et terminé
+ */
+export const allPlacesDone = (
+  matches: TableauMatch[],
+  brackets: ConsolationBracket[],
+  tableauSize: number,
+  placesUpTo?: number
+): boolean => {
+  if (!isTableauDone(matches)) return false;
+  const expected: number[] = [];
+  if (matches.some(m => m.round === tableauSize * 2) && drawsPlace(tableauSize + 1, placesUpTo))
+    expected.push(tableauSize * 2);
+  for (let r = tableauSize; r > 4; r /= 2)
+    if (drawsPlace(consolationFirstPlace(1, r), placesUpTo)) expected.push(r);
+  const made = new Set(brackets.filter(b => b.parentBracketId === 'main').map(b => b.sourceRound));
+  return expected.every(r => made.has(r)) && brackets.every(b => b.isComplete);
 };
 
 // Helper: calculer les touches marquées par un tireur dans tous les matchs de tableau
@@ -880,11 +919,58 @@ export const buildCombinedResults = (
     }
   }
 
+  results.push(...beyondPlaces(mainMatches, ranking, results));
   return annotateSpecialStatus(
     results.sort((a, b) => a.rank - b.rank),
     [...mainMatches, ...consolBrackets.flatMap(b => b.matches)]
   );
 };
+
+/**
+ * Places non tirées (docs/adr/0046, au-delà de `placesUpTo`) : classées comme sans « toutes
+ * les places », par tour atteint (tour du principal, puis barrages), puis par rang d'entrée
+ * (`seedA` / `seedB`, sinon rang du classement). Le tour de N tireurs ouvre à la place N/2 + 1,
+ * les barrages à la place taille + 1.
+ */
+function beyondPlaces(
+  mainMatches: TableauMatch[],
+  ranking: PoolRanking[],
+  placed: FinalResult[]
+): FinalResult[] {
+  const done = new Set(placed.map(r => r.fencer.id));
+  const size = deriveFirstRound(mainMatches);
+  const seeds = tableauSeedRanks(mainMatches);
+  const entry = (id: string) =>
+    seeds?.get(id) ?? ranking.find(r => r.fencer.id === id)?.rank ?? 9999;
+  const byRound = new Map<number, Fencer[]>();
+  for (const m of mainMatches) {
+    if (m.round === 3 || !m.winner || !m.fencerA || !m.fencerB) continue;
+    const loser = m.fencerA.id === m.winner.id ? m.fencerB : m.fencerA;
+    if (done.has(loser.id)) continue;
+    done.add(loser.id);
+    byRound.set(m.round, [...(byRound.get(m.round) ?? []), loser]);
+  }
+  const out: FinalResult[] = [];
+  for (const round of [...byRound.keys()].sort((a, b) => a - b)) {
+    const first = round > size ? size + 1 : round / 2 + 1;
+    byRound
+      .get(round)!
+      .sort((a, b) => entry(a.id) - entry(b.id))
+      .forEach((fencer, i) => {
+        const poolTouches = getPoolTouches(fencer.id, ranking);
+        const tableTouches = getTableTouches(fencer.id, mainMatches);
+        out.push({
+          rank: first + i,
+          fencer,
+          eliminatedAt: getRoundName(round),
+          poolTouches,
+          tableTouches,
+          totalTouches: poolTouches + tableTouches,
+        });
+      });
+  }
+  return out;
+}
 
 /**
  * Rangs figés au tirage du tableau (#1996), par tireur ; null pour un tableau tiré avant
