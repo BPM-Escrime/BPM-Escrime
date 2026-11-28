@@ -101,7 +101,7 @@ Réglages courants : **touches** (0 = sans limite), **durée**, **match pour la 
 
 Le tirage n'attribue que des emplacements : le rang d'entrée (classement des éliminés d'un même tour) reste celui du classement ; taille, exemptions et barrages ne changent pas. Le moteur tire une graine (affichée sur l'écran du tableau avec le mode) ; la même graine redonne le même tableau. Le bouton **Imprimer le PV de tirage** édite le procès-verbal : épreuve, tableau, date et heure, mode, graine, et pour chaque qualifié son rang d'entrée, son club, son emplacement. Le placement vaut aussi pour une branche de scission et pour un tableau d'équipes. Une fois le tableau tiré, il ne change plus (S6). Sans formule enregistrée : strict.
 
-Réglage avancé : **tous les classements** (les perdants de chaque tour forment un tableau de classement). Cette case reste visible hors mode expert.
+Réglage avancé : **tous les classements** (les perdants de chaque tour forment un tableau de classement). Cette case reste visible hors mode expert, en individuel comme en équipes. Dessous, la liste **Places tirées jusqu'à** (« toutes » par défaut, sinon 4, 8, 16, 32, 64, 128 ou 256) borne les places tirées : un tableau de classement n'est créé que si sa première place ne dépasse pas la borne ; les places au-delà se classent par tour atteint, puis par rang d'entrée. La taille du tableau, les barrages (individuel) et les exempts (équipes) ne changent pas. Une fois le tableau tiré, la borne ne change plus (S6). Voir [ADR-0046](adr/0046-toutes-les-places-equipes-export.md).
 
 Une formule contient un seul tableau. Pour poursuivre l'épreuve après lui, il faut l'[arrêter à N](#tableau-arrêté-à-n).
 
@@ -222,7 +222,7 @@ Ces contrôles tournent à chaque changement dans l'éditeur. Un contrôle **blo
 | **S3** | Quand la qualification fixe un nombre, il suffit à la phase suivante : au moins la taille minimale d'une poule, au moins 2 pour un tableau, plus de N pour un tableau arrêté à N. | « tour 1 : 3 qualifié(s) pour des poules de 4 tireurs au moins » |
 | **S4** | Ce nombre est compatible avec la phase suivante : il se répartit en poules de la taille voulue. Dans une scission par rang, la somme des parts reste sous l'effectif. Avec « têtes de poule », il y a au plus autant de poules que de qualifiés. | « tour 1 : 8 qualifiés ne se répartissent pas en poules de 6 à 7 tireurs » |
 | **S5** | Chaque branche d'une scission se termine par une phase qui classe : un tour de poules ou un tableau complet, jamais un tableau arrêté. | « se termine par un tableau arrêté à 8 : finir par un tour de poules ou un tableau complet » |
-| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places », placement) ne change plus. | « phase déjà commencée (tableau) : elle ne se retire pas » |
+| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places » et ses places tirées, placement) ne change plus. | « phase déjà commencée (tableau) : elle ne se retire pas » |
 
 Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.
 
@@ -363,6 +363,7 @@ Pour le code, les contrats et les décisions :
 - [ADR-0036](adr/0036-formule-v2-arbre-par-phase.md) : le modèle de formule (arbre de phases, lecture par phase, stockage).
 - [ADR-0037](adr/0037-deroule-genere-par-la-formule.md) : déroulé généré par la formule, zéro tour de poules, tableau arrêté à N.
 - [ADR-0039](adr/0039-scission-competitions-filles.md) : scission, compétitions filles, compétition couplée, catégorie du tireur.
+- [ADR-0046](adr/0046-toutes-les-places-equipes-export.md) : toutes les places en équipes, places tirées bornées, export XML à une suite par tableau.
 - [ADR-0040](adr/0040-ex-aequo-a-la-barre.md) : ex aequo à la barre (`all`, `initial_ranking`, `draw` ; barrage reporté).
 - [ADR-0041](adr/0041-controles-structure-mode-expert.md) : contrôles S1 à S6 et mode expert.
 - [ADR-0042](adr/0042-moteur-formules-multi-tours.md) : le moteur pilote les formules à plusieurs tours.

@@ -120,9 +120,19 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 3. **Tableau** : rien n'est créé à l'ouverture. Les poules terminées, « Générer le
    tableau » le tire (`generateTeamTableau`, têtes de série = classement de poule coupé par la qualification de la formule, ou rang d'entrée sans poule, [ADR-0044](adr/0044-equipes-formule-v2.md) ; placement selon le mode de tirage de la formule, avec graine et PV de tirage, et, sans poule, équipes à rang égal et sans rang tirées au sort, [ADR-0045](adr/0045-tirage-du-tableau.md)). Les
    tours suivants se créent dans le moteur au fur et à mesure des résultats ; « Tirer de
-   nouveau le tableau » le refait tant qu'aucun relais n'y est joué.
+   nouveau le tableau » le refait tant qu'aucun relais n'y est joué. **Toutes les places**
+   (formule, avec la borne « Places tirées jusqu'à », [ADR-0046](adr/0046-toutes-les-places-equipes-export.md)) :
+   petite finale, puis les perdants d'un tour de k rencontres jouent les places k + 1 à 2k
+   dans un tableau de classement de taille k (rang d'entrée, exempts), lui-même suivi des
+   siens. Le moteur crée ces rencontres dès le tour d'origine fini (`table_id`
+   `<épreuve>-c<première place>`, rencontres `-c<place>-t<tour>-<position>`, champ `table`
+   de `TeamMatchScheduled`) ; l'écran et le PDF les affichent sous le tableau.
 4. **Classement** : classement des équipes (victoires, relais individuels
-   gagnés/perdus, touches cumulées), exportable en CSV et PDF.
+   gagnés/perdus, touches cumulées), exportable en CSV et PDF. Places tirées lues dans les
+   tableaux de classement ; au-delà de la borne, par tour atteint (ex aequo) et rang
+   d'entrée. L'export XML fédéral écrit `<Phases>` : une `PhaseDeTableaux` et une
+   `SuiteDeTableaux` par tableau (forme de l'export réel Engarde) ; le tour de poules
+   d'équipes n'y est pas encore (#2366).
 
 ## Limites connues
 
