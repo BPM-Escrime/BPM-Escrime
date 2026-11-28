@@ -1,6 +1,6 @@
 # ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 5, étape G3) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -109,8 +109,11 @@
   et un modèle de championnat ne doit pas l'emporter sur le seul sexe. _(Amendé le 2026-11-28 :
   ajoute cette phrase.)_
 
-  À score égal, l'ordre du catalogue décide. Sans en-tête fédéral, le premier modèle est le
-  « standard » actuel (ADR-0033, inchangé).
+  Le classement se fait à l'intérieur de chaque groupe : les modèles fournis d'abord, puis les
+  modèles personnels (ADR-0033, « Fournis puis personnels »). À score égal, l'ordre du catalogue
+  décide. Sans en-tête fédéral, le premier modèle est le « standard » actuel (ADR-0033,
+  inchangé). _(Amendé le 2026-11-29 : remplace « À score égal, l'ordre du catalogue décide. » ;
+  le score ne fait pas passer un modèle personnel devant un modèle fourni.)_
 
 - **Raison** : chaque modèle proposé porte la liste des critères satisfaits. L'écran l'affiche,
   par exemple « Championnat N1 · domaine national · équipes · épée ».
@@ -181,8 +184,11 @@
   Le DT garde la main.
 - Le catalogue fédéral grandit au rythme des règlements fournis. Tant qu'aucun document n'est
   fourni, seul le mécanisme est livré : sélection, raison, statut et test du catalogue.
-- Les modèles « bpm » ne changent pas. Une épreuve existante garde son `formulaOrigin`, et son
-  badge ne change pas.
+- G3 ne change pas les modèles « bpm ». Ceux que G0 a retirés (épreuves par équipes en épée,
+  fleuret et sabre : « 2 tours » et « poules seules », formules refusées par l'ADR-0044) restent
+  connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
+  garde son `formulaOrigin`, et son badge ne change pas. _(Amendé le 2026-11-29 : remplace
+  « Les modèles « bpm » ne changent pas. ».)_
 - Aucune migration de schéma.
 - **Revue de saison** : un nouveau fichier par saison. L'ancien reste lisible pour les épreuves
   qui le citent.
