@@ -1,6 +1,6 @@
 # ADR-0024 — Tableaux séparés et épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (champs facultatifs `draw` de `TeamTableauGenerated` et `table` de `TeamMatchScheduled`, ADR-0045 et ADR-0046 ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (champs facultatifs `draw` de `TeamTableauGenerated` et `table` de `TeamMatchScheduled`, ADR-0045 et ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (retour du tireur remplacé, o.99.5.a et o.99.6.b ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL, texte à valider)
 - **Date** : 2026-11-23
 - **Tickets** : #2100, #1980, #1981 (épique #1978)
 
@@ -133,7 +133,10 @@ le reste.
   Égalité à la fin du dernier relais : le vainqueur est donné en entrée (minute avec priorité),
   comme `winner` de `recordScore`.
 - **Remplaçant** (o.99.5, o.99.6) : le remplaçant prend la place du tireur sortant dans les
-  relais non tirés de la rencontre. Un seul remplaçant par équipe et par rencontre. Règle reprise
+  relais non tirés de la rencontre. Un seul remplaçant par équipe et par rencontre ; le tireur
+  remplacé peut revenir une fois, à la place de son remplaçant (o.99.5.a), sauf après un
+  remplacement médical (o.99.6.b, `medical`, ADR-0044) _(amendé le 2026-11-28 : ajoute le
+  retour du tireur remplacé)_. Règle reprise
   de `substituteRelayFencer`.
 - **Identifiants déterministes** pour les rencontres créées par le moteur :
   `${competitionId}-t${tour}-${position}` au tableau,

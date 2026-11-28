@@ -1,6 +1,6 @@
 # ADR-0045 — Le tableau se tire selon un mode réglé dans la formule (strict, par paires, par groupes, intégral), avec une graine enregistrée et un PV de tirage
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (sources réglementaires du tirage par paires, réglages `drawHeads` et `drawUpTo`, mode « par groupes » sans source ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL, texte à valider)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 1, étape G1 ; séparation : #2362 ; formule E1, mode « tableau sans poule ») ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0037](0037-deroule-genere-par-la-formule.md) (D1 : 0 tour, « les modes de tirage relèvent de #1948, lot 1 »), [ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes au rang d'entrée ; amendée le 2026-11-28 : rang égal et sans rang tirés au sort), [ADR-0041](0041-controles-structure-mode-expert.md) (S6, amendée le 2026-11-28) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0021](0021-services-plateforme.md)
 
@@ -22,8 +22,23 @@
 - Le format **E1** (championnat national N1 par équipes) n'est pas réalisable : pas de poule,
   placement au classement, **tirage par paires**. L'épique veut un tirage **reproductible**
   (graine), **affichable** et **imprimable** (PV), le seul moyen de répondre à une contestation.
-- Règlement FIE (o.97 à o.102, équipes) : placement au classement FIE, équipes non classées
-  tirées au sort à la suite.
+- Règlements (vérifiés le 2026-11-28) :
+  - FIE, Règlement d'organisation d'août 2026 : placement strict au classement FIE aux
+    Championnats du monde par équipes, non classées tirées au sort à la suite (o.98.2) ; en
+    Coupe du monde et en zone, les 4 premières placées, puis les autres équipes classées
+    « tirées au sort par groupes de 2 » (o.102.1) ; au tableau de 64 individuel, places 1 à 16
+    « par tirage au sort par tranches de 2 » (o.87.2) ; pas de protection de nationalité au
+    tableau (o.76) ;
+  - FFE, règlement sportif fleuret 2025-2026 : championnats de France seniors N1 par équipes,
+    « tirage au sort par groupes de 2 » (25.1) ;
+  - Engarde nomme ce mode « draw at random by group of 2 ». Le mainteneur en précise l'effet :
+    sur 16 équipes classées, on tire au sort si le 1 rencontre le 15 ou le 16 (le 2 prend
+    l'autre), si le 3 rencontre le 13 ou le 14 (le 4 prend l'autre), et ainsi de suite. Le but
+    est qu'on ne sache pas, à partir de son rang, quelle équipe on rencontrera.
+
+  _(Amendé le 2026-11-28 : remplace « Règlement FIE (o.97 à o.102, équipes) : placement au
+  classement FIE, équipes non classées tirées au sort à la suite. ».)_
+
 - Arbitrage du mainteneur, 2026-11-28 :
   - la séparation club / nation au tirage est **reportée** à un ticket ;
   - la graine est tirée par le moteur, rendue dès l'aperçu, et **rejouable** ;
@@ -37,11 +52,27 @@
 
 - On ajoute à la phase tableau de la formule v2 le réglage `draw` (`TableauPhase.draw`) :
   - `'strict'` : placement au rang, comme aujourd'hui ; absent vaut `'strict'` ;
-  - `'pairs'` : par paires. Les rangs 1-2, 3-4, 5-6… forment des paires. Les deux membres
-    d'une paire sont tirés au sort sur les deux emplacements de leur paire dans la grille ;
+  - `'pairs'` : par paires, le « tirage au sort par groupes de 2 » de la FIE (o.87.2, o.102.1),
+    de la FFE (25.1) et d'Engarde. Les rangs 1-2, 3-4, 5-6… forment des paires. Les deux
+    membres d'une paire sont tirés au sort sur les deux emplacements de leur paire dans la
+    grille. Deux réglages facultatifs le bornent :
+    - `drawHeads` : nombre de rangs placés avant les paires (0 par défaut ; 4 pour la Coupe du
+      monde par équipes, o.102.1). Les paires commencent au rang `drawHeads + 1` ;
+    - `drawUpTo` : dernier rang tiré par paires. Au-delà, le placement est strict (16 pour le
+      tableau de 64, o.87.2). Absent : jusqu'au dernier qualifié.
+
+    Les non classés restent tirés au sort à la suite (ci-dessous) ;
+
   - `'groups'` : par groupes. Les rangs 1 et 2 sont placés. Puis les rangs 3-4, 5-8, 9-16…
-    sont tirés au sort sur les emplacements de leur groupe dans la grille ;
+    sont tirés au sort sur les emplacements de leur groupe dans la grille. Ce mode n'a pas de
+    source dans les règlements FIE et FFE vérifiés : c'est une convention du logiciel, pour les
+    épreuves libres, et aucun modèle fédéral ne l'emploie ;
+
+  _(Amendé le 2026-11-28 : remplace la définition de `'pairs'` « par paires. Les rangs 1-2,
+  3-4, 5-6… forment des paires. Les deux membres d'une paire sont tirés au sort sur les deux
+  emplacements de leur paire dans la grille » et ajoute à `'groups'` l'absence de source.)_
   - `'random'` : intégral. Tous les qualifiés sont tirés au sort sur les emplacements 1 à N.
+
 - Le réglage vaut pour tout tableau de la formule : après des poules ou sans poule, en
   individuel ou en équipes, dans une branche de scission comme à la racine. Il ne touche ni la
   coupe (qualification, ex aequo à la barre, ADR-0040) ni la taille du tableau, ni les byes,

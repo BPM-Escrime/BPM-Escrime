@@ -1,6 +1,6 @@
 # ADR-0046 — Toutes les places en équipes (tableaux de classement créés par le moteur), places tirées bornées, export XML à une `SuiteDeTableaux` par tableau
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (refus `team_brick_unsupported` précisé à la phase tableau, validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts en individuel, ex aequo en équipes ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (refus `team_brick_unsupported` précisé à la phase tableau, validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts en individuel, ex aequo en équipes ; validé par le mainteneur) ; amendée le 2026-11-28 (places au-delà de la borne : rangs distincts aussi en équipes, FIE o.98.3 ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL, texte à valider)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 2, étape G2 ; formules E1, E3, I8) ; précise [ADR-0044](0044-equipes-formule-v2.md) (« toutes les places » refusé en équipes jusqu'à G2), [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0041](0041-controles-structure-mode-expert.md) (S6), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0024](0024-tableaux-separes-equipes-moteur.md)
 
@@ -51,10 +51,12 @@
   toutes les places sont tirées, comme aujourd'hui.
 - Un tableau de classement n'est créé que si sa première place est inférieure ou égale à
   `placesUpTo`. Les places au-delà sont classées comme sans « toutes les places » : par tour
-  atteint, puis par rang d'entrée ; en individuel, rangs distincts dans le tour, au rang
-  d'entrée ; en équipes, ex aequo par tour. _(Amendé le 2026-11-28 : remplace « par tour
-  atteint, puis par rang d'entrée (ex aequo par tour). » ; chaque format garde sa règle
-  actuelle.)_
+  atteint, puis par rang d'entrée, avec des rangs distincts, en individuel comme en équipes
+  (FIE o.98.3 : « à partir de la 17e place, les équipes sont classées, par tour du tableau, par
+  leur place d'entrée » ; o.119.2.b). _(Amendé le 2026-11-28 : remplace « par tour atteint,
+  puis par rang d'entrée (ex aequo par tour). » ; amendé à nouveau le 2026-11-28 : remplace
+  « en individuel, rangs distincts dans le tour, au rang d'entrée ; en équipes, ex aequo par
+  tour », contraire au règlement FIE.)_
 - Le réglage vaut en individuel et en équipes. Il ne change ni la taille du tableau principal, ni
   les barrages (individuel), ni les exempts (équipes).
 - `placesToFence` et `fifthPlaceMatch` restent des reliquats non lus (`legacy`). Une formule

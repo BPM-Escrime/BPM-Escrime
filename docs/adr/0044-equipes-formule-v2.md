@@ -1,6 +1,6 @@
 # ADR-0044 — Les épreuves par équipes (relais FIE) suivent la formule v2 : règle de rencontre par phase, poules d'équipes, rang d'entrée (migration 55)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-27) ; amendée le 2026-11-27 (formule d'équipe reconnue par `general.teamMatch`, rangs saisis devant les rangs calculés, classement de poules au ratio V/M, remplaçant choisi ; validé par le mainteneur) ; amendée le 2026-11-27 (ordre FIE imposé à 3 titulaires en épée, fleuret et sabre, o.99.3 ; validé par le mainteneur) ; amendée le 2026-11-27 (réglage plat de structure refusé pour une formule d'équipe ; validé par le mainteneur) ; amendée le 2026-11-28 (tableau sans poule : rang égal et sans rang tirés au sort, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (commandes et rejeu : `seed` et `draw` du tirage, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (« toutes les places » admis en équipes, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (classement final : places tirées lues dans les tableaux de classement, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rejeu : champ facultatif `table` de `TeamMatchScheduled`, ADR-0046 ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-27) ; amendée le 2026-11-27 (formule d'équipe reconnue par `general.teamMatch`, rangs saisis devant les rangs calculés, classement de poules au ratio V/M, remplaçant choisi ; validé par le mainteneur) ; amendée le 2026-11-27 (ordre FIE imposé à 3 titulaires en épée, fleuret et sabre, o.99.3 ; validé par le mainteneur) ; amendée le 2026-11-27 (réglage plat de structure refusé pour une formule d'équipe ; validé par le mainteneur) ; amendée le 2026-11-28 (tableau sans poule : rang égal et sans rang tirés au sort, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (commandes et rejeu : `seed` et `draw` du tirage, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (« toutes les places » admis en équipes, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (classement final : places tirées lues dans les tableaux de classement, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rejeu : champ facultatif `table` de `TeamMatchScheduled`, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rang calculé selon la règle de la formule `teamEntryRanking` (bpm, ffe, entered), retour du tireur remplacé, places au-delà de la borne, Sabre Laser sans règlement d'équipes ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL, texte à valider)
 - **Date** : 2026-11-27
 - **Tickets** : #1948 (lot 0, étape G0), #1043 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0024](0024-tableaux-separes-equipes-moteur.md) (équipes par le moteur), [ADR-0040](0040-ex-aequo-a-la-barre.md) (coupe), [ADR-0041](0041-controles-structure-mode-expert.md) (contrôles) ; s'appuie sur [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0028](0028-cartons-equipe-moteur.md)
 
@@ -57,7 +57,9 @@
   - `relayOrder` : `'fie'` (o.99.3, 3 titulaires seulement) ou `'rotation'`. À 3 titulaires en
     épée, fleuret et sabre, l'ordre FIE est imposé et la rotation refusée (o.99.3 : ordre
     impératif dans les trois armes) ; la rotation reste possible pour le Sabre Laser, l'arme
-    « Autre » et les équipes de 2 ou 4. _(Amendé le 2026-11-27 : remplace « `'fie'` (o.99.3, 3
+    « Autre » et les équipes de 2 ou 4. Pour le Sabre Laser, c'est une convention du
+    logiciel : le règlement ASL 2026-2027 ne décrit pas encore de compétition par équipes
+    (livret 2, XII, « à venir ») _(amendé le 2026-11-28 : ajoute cette précision)_. _(Amendé le 2026-11-27 : remplace « `'fie'` (o.99.3, 3
     titulaires seulement) ou `'rotation'`. » seule.)_
 
   La cible d'une rencontre reste `relayStep × starters²`.
@@ -92,7 +94,11 @@
 - **Rôle du moteur** : il contrôle les remplaçants (`reserves`) à l'inscription
   (`assignTeamFencer`) et au remplacement (`substituteTeamFencer`). Aujourd'hui, seul l'écran le
   fait. Le remplaçant qui entre se choisit (`inFencerId`, facultatif ; absent : le premier
-  remplaçant). _(Amendé le 2026-11-27 : ajoute le choix du remplaçant.)_
+  remplaçant). _(Amendé le 2026-11-27 : ajoute le choix du remplaçant.)_ Le tireur remplacé
+  peut revenir une fois dans la rencontre, à la place de son remplaçant (FIE o.99.5.a), sauf
+  après un remplacement pour raison médicale, qui est définitif (o.99.6.b) :
+  `substituteTeamFencer` reçoit `medical` (facultatif, faux par défaut). _(Amendé le
+  2026-11-28 : ajoute le retour du tireur remplacé.)_
 
 **Phases d'une épreuve par équipes**
 
@@ -148,8 +154,20 @@
   - il s'importe quand le fichier fédéral le porte.
 - **Rang effectif**, calculé par le domaine (`teamEntryRanking`) :
   1. `ranking` saisi ;
-  2. à défaut, la somme des classements des titulaires, à condition que chacun en ait un ;
+  2. à défaut, un rang calculé selon la règle de la formule, `general.teamEntryRanking` :
+     - `'bpm'` (absent : règle de G0, épreuves existantes rejouées à l'identique) : la somme des
+       classements des titulaires, à condition que chacun en ait un ;
+     - `'ffe'` (RS FFE 9.2.1) : chaque tireur a un numéro de série (top 64 FIE ou CEE : 935 +
+       rang FIE ; classé national : 1000 + rang national ; non classé : numéro du dernier
+       engagé + 1) ; l'équipe totalise ses trois meilleurs numéros, remplaçants compris ; le
+       plus petit total passe devant ; à égalité, l'équipe qui a le meilleur numéro, puis le
+       tirage au sort ;
+     - `'entered'` (FIE o.98.2, o.102.1) : pas de rang calculé ; une équipe sans rang saisi est
+       non classée, et tirée au sort ;
   3. puis le nom.
+
+  _(Amendé le 2026-11-28 : remplace « 2. à défaut, la somme des classements des titulaires, à
+  condition que chacun en ait un ; » ; la FFE et la FIE ont chacune leur règle.)_
 
   Les équipes au rang saisi passent devant celles au rang calculé, chacune dans l'ordre de son
   rang ; puis les équipes sans rang, au nom. Les deux échelles ne se mélangent pas. _(Amendé le
@@ -169,9 +187,12 @@
   - S3 et S4 sur l'effectif d'équipes : nombre de qualifiés suffisant, poules réalisables.
 - Le classement final des équipes passe dans le domaine (`teamFinalRanking`, depuis
   `computeTeamFinalRanking`) et dans `getCompetitionState.teams`, pour l'écran, les PDF, les
-  exports et le MCP. Sans « toutes les places », et au-delà de `placesUpTo`, le résultat reste
-  celui d'aujourd'hui (perdants ex aequo par tour, départagés par le classement d'entrée du
-  tableau) ; les places tirées se lisent dans les tableaux de classement
+  exports et le MCP. Sans « toutes les places », le résultat reste celui d'aujourd'hui
+  (perdants ex aequo par tour, départagés par le classement d'entrée du tableau) ; au-delà de
+  `placesUpTo`, les équipes sont classées par tour, puis par place d'entrée, avec des rangs
+  distincts (FIE o.98.3, amendé le 2026-11-28 : remplace « Sans « toutes les places », et
+  au-delà de `placesUpTo`, le résultat reste celui d'aujourd'hui ») ; les places tirées se
+  lisent dans les tableaux de classement
   ([ADR-0046](0046-toutes-les-places-equipes-export.md)). _(Amendé le 2026-11-28 : remplace
   « Le résultat reste celui d'aujourd'hui : perdants ex aequo par tour, départagés par le
   classement d'entrée du tableau. ».)_
@@ -195,7 +216,8 @@
   formule ou avec une formule « individuelle » enregistrée, sont relues avec la règle de leurs
   réglages et une poule unique. Un test sur une épreuve réelle le prouve.
 - Restent hors G0 :
-  - le tirage du tableau sans poule par paires ou par groupes FIE (G1) ;
+  - le tirage du tableau sans poule par paires (G1) _(amendé le 2026-11-28 : remplace « par
+    paires ou par groupes FIE » ; la FIE ne tire que par groupes de 2)_ ;
   - toutes les places en équipes (G2, ADR-0046 ; _amendé le 2026-11-28 : remplace « toutes les
     places en équipes (G2) ; »_) ;
   - plusieurs tours de poules d'équipes ;
