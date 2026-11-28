@@ -1,6 +1,6 @@
 # ADR-0046 — Toutes les places en équipes (tableaux de classement créés par le moteur), places tirées bornées, export XML à une `SuiteDeTableaux` par tableau
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 2, étape G2 ; formules E1, E3, I8) ; précise [ADR-0044](0044-equipes-formule-v2.md) (« toutes les places » refusé en équipes jusqu'à G2), [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0041](0041-controles-structure-mode-expert.md) (S6), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0024](0024-tableaux-separes-equipes-moteur.md)
 
@@ -58,14 +58,14 @@
   existante se rejoue à l'identique.
 - Contrôle de formule : `placesUpTo` hors des valeurs admises, ou présent sans `allPlaces`, est
   refusé (`invalid_settings`).
-- Une fois le tableau tiré, `placesUpTo` ne change plus (S6, comme « toutes les places »). Cette
-  phrase demande un amendement de l'ADR-0041, soumis au mainteneur avec cette ADR.
+- Une fois le tableau tiré, `placesUpTo` ne change plus (S6, comme « toutes les places »). (ADR-0041
+  amendée le 2026-11-28).
 
 **Toutes les places en équipes**
 
 - On admet `allPlaces` dans une formule d'équipe. Le refus `team_brick_unsupported` ne vaut plus
-  que pour un tableau arrêté (`stopAt`). Cette phrase demande un amendement de l'ADR-0044, soumis
-  au mainteneur avec cette ADR.
+  que pour un tableau arrêté (`stopAt`). (ADR-0044 amendée le
+  2026-11-28).
 - Le tableau principal reste un tableau englobant avec exempts.
 - **Tableaux de classement**, construits par une fonction pure du domaine
   (`shared/domain/teams/teamClassification.ts`), qui reprend la règle de l'individuel :
