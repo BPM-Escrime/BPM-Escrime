@@ -24,6 +24,11 @@ import {
   splitForfeit,
 } from './poolForfeit';
 import { calculateFencerPoolStats } from './poolStats';
+import {
+  compareByCriteria,
+  QUEST_OVERALL_CRITERIA,
+  STANDARD_OVERALL_CRITERIA,
+} from './rankingCriteria';
 
 /** Assigne les rangs en gérant les ex aequo (V/M + [Q/M + cotations + cartons] + indice + TD identiques) */
 function assignRanks(rankings: PoolRanking[], useQuest = true): void {
@@ -260,7 +265,7 @@ export function calculateOverallRankingQuest(pools: Pool[]): PoolRanking[] {
   );
 
   // Égalité parfaite : l'ordre est conservé (barrage si besoin)
-  mergedRankings.sort(compareQuestRanking);
+  mergedRankings.sort(compareByCriteria(QUEST_OVERALL_CRITERIA));
 
   assignRanks(mergedRankings);
   appendForfeitFencers(mergedRankings, forfeit);
@@ -324,22 +329,8 @@ export function calculateOverallRanking(pools: Pool[]): PoolRanking[] {
 
   const { active, forfeit } = splitForfeit(mergedRankings, forfeitIds);
 
-  active.sort((a, b) => {
-    // 1. Ratio de victoires V/M
-    if (a.ratio !== b.ratio) {
-      return b.ratio - a.ratio;
-    }
-    // 2. Indice TD-TR (critère officiel FIE/FFE)
-    if (a.index !== b.index) {
-      return b.index - a.index;
-    }
-    // 3. Touches données
-    if (a.touchesScored !== b.touchesScored) {
-      return b.touchesScored - a.touchesScored;
-    }
-    // 4. Égalité parfaite - ex aequo (tirage au sort manuel)
-    return 0;
-  });
+  // Égalité parfaite (aucun critère ne départage) : ex aequo, barrage ou tirage manuel
+  active.sort(compareByCriteria(STANDARD_OVERALL_CRITERIA));
 
   assignRanks(active, false);
   appendForfeitFencers(active, forfeit);

@@ -2276,7 +2276,12 @@
     "go_tableau_winners": "淘汰賽（{{n}} 名勝方）→",
     "go_tableau": "前往淘汰賽 →",
     "frozen": "淘汰賽表已抽籤：排名已鎖定。如需更正結果，請在「分組」分頁進行。",
-    "see_tableau": "查看淘汰賽表 →"
+    "see_tableau": "查看淘汰賽表 →",
+    "criteria_button": "排名準則",
+    "criteria_title": "適用排名次序",
+    "criteria_quest_victories": "按分值勝場（V4、V3、V2、V1）",
+    "criteria_tie": "同分：如所有準則相同，以加賽或抽籤決定",
+    "criteria_close": "關閉"
   },
   "poolMatrix": {
     "not_fenced": "比賽未進行（傷病／棄權）",
