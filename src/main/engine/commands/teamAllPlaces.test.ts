@@ -249,14 +249,21 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
     expect(divergences(comp.id)).toEqual([]);
   });
 
-  it('placesUpTo 4 : petite finale seule, perdants des quarts 5es ex aequo', async () => {
+  it('placesUpTo 4 : petite finale seule, perdants des quarts 5e à 8e, rangs distincts par place d’entrée (FIE o.98.3)', async () => {
     const { comp } = await allPlacesCompetition(8, { placesUpTo: 4 });
     await playOut(comp.id);
     const end = (await stateOf(comp.id)).teams;
     expect(end.classificationTables).toEqual([]);
     expect(end.finalRanking.rows.map((r: { rank: number }) => r.rank)).toEqual([
-      1, 2, 3, 4, 5, 5, 5, 5,
+      1, 2, 3, 4, 5, 6, 7, 8,
     ]);
+    // Au-delà de la borne : dans l'ordre d'entrée du tableau
+    const seeds: string[] = end.tableauSeeds;
+    const beyond = end.finalRanking.rows
+      .slice(4)
+      .map((r: { teamId: string }) => seeds.indexOf(r.teamId));
+    expect(beyond.every((i: number) => i >= 0)).toBe(true);
+    expect(beyond).toEqual([...beyond].sort((a, b) => a - b));
     expect(end.finalRanking.provisional).toBe(false);
   });
 

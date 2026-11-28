@@ -729,7 +729,9 @@ function finalRankingOf(
   }
   const seeds = tableauSeedIds(fact).flatMap(id => byId.get(id) ?? []);
   const inTableau = new Set(seeds.map(t => t.id));
-  // Placement tiré (docs/adr/0045) et tableaux de classement (docs/adr/0046)
+  // Placement tiré (docs/adr/0045) et tableaux de classement (docs/adr/0046) ; au-delà de la
+  // borne des places tirées, rangs distincts (FIE o.98.3, ADR-0046 amendée le 2026-11-28)
+  const { placesUpTo } = teamAllPlacesOf(comp);
   return teamFinalRanking(
     seeds,
     tableau,
@@ -737,6 +739,7 @@ function finalRankingOf(
     {
       placement: mainBracketTable(comp.id, fact).placement,
       ...(classification.tables.length > 0 ? { classification } : {}),
+      ...(placesUpTo !== undefined ? { placesUpTo } : {}),
     }
   );
 }

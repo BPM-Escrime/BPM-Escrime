@@ -5,8 +5,9 @@
  * du tableau. Petite finale jouée (case t1-1) : son vainqueur 3e, son perdant 4e. Équipes
  * éliminées à l'issue des poules (coupe à la barre) : après celles du tableau, dans l'ordre du
  * classement de poule. « Toutes les places » (docs/adr/0046) : les places tirées sont lues dans
- * les tableaux de classement ; au-delà de `placesUpTo`, le classement par tour et rang d'entrée
- * reste le même. Domaine pur.
+ * les tableaux de classement ; au-delà de `placesUpTo`, les équipes sont classées par tour, puis
+ * par place d'entrée, avec des rangs distincts (FIE o.98.3, ADR-0046 amendée le 2026-11-28).
+ * Sans « toutes les places », perdants ex aequo par tour, comme avant. Domaine pur.
  * Licensed under GPL-3.0
  */
 import type { TeamMatchRow, TeamRow } from './team.types';
@@ -26,6 +27,12 @@ export interface TeamFinalRankingOptions {
   placement?: readonly (string | null)[];
   /** Tableaux de classement tirés (teamClassificationTables) et leurs rencontres par table_id */
   classification?: { tables: readonly TeamBracketTable[]; matches: TeamMatchesByTable };
+  /**
+   * Dernière place tirée (« toutes les places » bornée, docs/adr/0046) : au-delà, rangs
+   * distincts par tour puis place d'entrée (FIE o.98.3) ; absente : places du tableau (ex aequo
+   * par tour sans « toutes les places »)
+   */
+  placesUpTo?: number;
 }
 
 export interface TeamFinalRankingRow<T extends TeamRow = TeamRow> {
@@ -111,7 +118,12 @@ export function teamFinalRanking<T extends TeamRow>(
   const sorted = [...rankedTeams].sort(
     (a, b) => key(a) - key(b) || (seed.get(a.id) ?? 0) - (seed.get(b.id) ?? 0)
   );
-  const rows = sorted.map((team, i) => ({ rank: place.get(team.id) ?? i + 1, team }));
+  // Au-delà de la borne (FIE o.98.3) : rang distinct, au tour puis à la place d'entrée (tri)
+  const beyond = options.placesUpTo;
+  const rows = sorted.map((team, i) => {
+    const p = place.get(team.id);
+    return { rank: p !== undefined && (beyond === undefined || p <= beyond) ? p : i + 1, team };
+  });
   return { rows: after(rows), provisional: championId === null || inPlay.size > 0 };
 }
 

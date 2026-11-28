@@ -129,8 +129,9 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
    de `TeamMatchScheduled`) ; l'écran et le PDF les affichent sous le tableau.
 4. **Classement** : classement des équipes (victoires, relais individuels
    gagnés/perdus, touches cumulées), exportable en CSV et PDF. Places tirées lues dans les
-   tableaux de classement ; au-delà de la borne, par tour atteint (ex aequo) et rang
-   d'entrée. L'export XML fédéral écrit `<Phases>` : une `PhaseDeTableaux` et une
+   tableaux de classement ; au-delà de la borne, par tour atteint puis place d'entrée, avec
+   des rangs distincts (FIE o.98.3, [ADR-0046](adr/0046-toutes-les-places-equipes-export.md)) ;
+   sans « toutes les places », perdants ex aequo par tour. L'export XML fédéral écrit `<Phases>` : une `PhaseDeTableaux` et une
    `SuiteDeTableaux` par tableau (forme de l'export réel Engarde) ; le tour de poules
    d'équipes n'y est pas encore (#2366).
 
