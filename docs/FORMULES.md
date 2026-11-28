@@ -10,6 +10,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
 
 - [Les principes](#les-principes)
 - [Les modèles](#les-modèles)
+  - [Catalogue fédéral](#catalogue-fédéral)
 - [Les briques](#les-briques)
   - [Tour de poules](#tour-de-poules)
   - [Tour Quest](#tour-quest)
@@ -44,6 +45,7 @@ Modèles fournis :
 
 - Épée, fleuret, sabre, Sabre Laser : **Standard**, **2 tours de poules + tableau**, **Poules seules**, pour chaque catégorie, en individuel et en équipes.
 - Arme « Autre » : **Standard** et **Tournoi des rapières** (voir [exemple H](#h--le-tournoi-des-rapières)).
+- Modèles fédéraux FIE, FFE et ASL, par saison : voir [Catalogue fédéral](#catalogue-fédéral).
 
 Un modèle fourni ne se modifie jamais. On le charge, on l'ajuste, puis **Enregistrer comme modèle** crée une copie personnelle. Les modèles personnels se renomment et se suppriment.
 
@@ -54,6 +56,59 @@ Un badge dit où vous en êtes :
 | **Standard** | La formule est celle du modèle. |
 | **Adaptée · N écart(s)** | Vous êtes parti d'un modèle et avez changé N réglages. **Revenir au standard** annule les écarts. |
 | **Libre** | Formule composée à la main, sans modèle. |
+
+### Catalogue fédéral
+
+Les modèles fédéraux reprennent les formules des règlements fournis, un fichier par source et saison (saison du document). Chacun cite ses articles. Tous portent le badge **À valider** : ils restent utilisables, mais attendent la relecture d'un arbitre ou d'un DT avant de passer « validés ».
+
+**Modèle proposé à la création.** À l'import d'un XML de l'extranet dans **Nouvelle compétition**, le modèle le mieux adapté est choisi d'office, avec sa raison (par exemple « Championnat N2 · domaine national · dames · individuel · M17 · Fleuret »). Le classement retient, dans l'ordre : le championnat, le domaine (international, national, régional, ligue, entre clubs), le sexe, l'effectif importé, la catégorie et l'arme précises, un modèle validé, la saison la plus récente. Un modèle d'un autre sexe, ou hors de sa tranche d'effectif, n'est pas proposé. Sans XML, le **Standard** reste proposé. Vous pouvez choisir un autre modèle ou composer une formule libre. Si vous changez l'arme, la catégorie, le type ou le sexe, la formule revient au standard.
+
+Points communs :
+
+- touches et chronos : valeurs par défaut de BPM (les règles du jeu ne sont pas fournies) ;
+- quand un article dit « jusqu'à N % d'éliminés » ou laisse le nombre d'éliminés au DT, le modèle prend N % (20 % pour la FIE) : **à régler par le DT** ;
+- séparation dans les poules : par club puis par région (défaut du tirage) ; pour la FIE, activez le critère **Nation** au tirage (o.68.2) ;
+- le libellé du champ « Championnat » de l'extranet n'est donné par aucun règlement : les motifs sont à confirmer sur des XML réels.
+
+**FIE, saison 2026-2027** (Règlement d'organisation, août 2026) :
+
+| Modèle | Formule | Articles | Statut |
+|---|---|---|---|
+| Mixte B · Mondiaux et Coupe du monde M17 / M20 | Poules de 7 et 6, 20 % d'éliminés (DT), tableau intégral sans 3e place | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
+| Mixte B · Championnats de zone (M17, M20, seniors) | Idem | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
+| Vétérans individuel | Poules de 7 et 6 sans éliminé (poule unique sous 10), tableau en 10 touches | o.67, o.118 | À valider |
+| Équipes · Championnats du monde (M20, seniors) | Tableau seul, 3 + 1 remplaçant, relais FIE, tirage strict, non classées tirées au sort, places jusqu'à la 16e | o.97-o.99, annexe B | À valider |
+| Équipes · Coupe du monde (M20, seniors) | Idem, 4 têtes placées puis tirage par paires | o.100-o.102.1 | À valider |
+| Équipes vétérans | Tableau seul, 3 + 2 remplaçants, relais à 45 touches, 3e place, places jusqu'à la 16e, rang saisi | o.119.2, annexe B | À valider |
+
+**FFE fleuret, saison 2025-2026** (règlement sportif fleuret, 01-09-2025). Quand la formule d'un même championnat diffère entre dames et hommes, il y a un modèle par sexe.
+
+| Modèle | Formule | Articles | Statut |
+|---|---|---|---|
+| Épreuve nationale sur 1 jour, Semaine du fleuret (M17, M20, seniors) | Poules de 7 ou 6, jusqu'à 30 % d'éliminés, tableau | 18.3, 19.1.2, 19.2.2, 23.1 (province) | À valider |
+| CdF M17 / M20 N1 ; N2 hommes | Poules de 6 ou 5, sans éliminé, tableau | 21.1, 21.2 | À valider |
+| CdF M17 / M20 N2 dames ; N3 hommes | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau | 21.3, 21.4 | À valider |
+| CdF seniors N1 ; N2 hommes | Tableau sans poule | 24.1, 24.2 | À valider |
+| CdF seniors N2 dames | Poules de 7 ou 6, sans éliminée, tableau | 24.3 | À valider |
+| CdF seniors N3 hommes | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau | 24.4 | À valider |
+| Challenge de France M13 | Poules de 7 ou 6, sans éliminé, tableau (4 et 8 touches) | 16.1, 16.2 | À valider |
+| Fête des Jeunes M15, ½ finale et finale | Poules de 7 ou 6, sans éliminé, tableau | 17.1.3, 17.1.4 | À valider |
+| Équipes seniors N1 ; N2 hommes | Tableau seul, tirage par paires, toutes les places, rang saisi | 25.1, 9.2.2 | À valider |
+| Équipes seniors N2 dames ; N3 hommes | Tableau seul, 3e place et places 5 à 8, numéros de série | 25.2, 25.3, 9.2.1 | À valider |
+| Équipes M17 / M20, ½ finale | Tableau seul, toutes les places jusqu'à la 16e, numéros de série | 20, 9.2.1 | À valider |
+| Équipes M17 / M20, CdF N1 et N2 | Tableau de 8, 3e place et places 5 à 8, numéros de série | 21.5.1, 9.2.1 | À valider |
+| Équipes M17 / M20, CdF N3 | Tableau seul, 3e place, numéros de série | 21.5.2, 21.5.3, 9.2.1 | À valider |
+
+**ASL (Sabre Laser), saison 2026-2027** (livret 2 « Combat sportif », septembre 2026), individuel seulement, pratique mixte :
+
+| Modèle | Formule | Articles | Statut |
+|---|---|---|---|
+| Épreuve nationale senior | ASL Compétition : poules de 8 au plus (5 à 8, DT), 15 points en 3 minutes, 64 qualifiés, tableau avec 3e place | X.2, IX.2.2-IX.2.4, IX.5 | À valider |
+| Épreuve internationale senior | Idem | X.3, IX | À valider |
+| Championnat de France senior (CFSL) | Version CFSL : 40 qualifiés | X.4, IX | À valider |
+| Championnat de France M17 (CFSL) | ASL Compétition | XI.2, IX | À valider |
+
+Non livrés, faute de brique ou de source : FIE mixte A (exemptés, tableau préliminaire), équipes de zone, Jeux olympiques ; FFE épreuves sur 1,5 jour avec qualificative, M23 et vétérans (catégories absentes), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes, épée et sabre (règlements non fournis) ; ASL formule Quest, pré-tournoi, équipes.
 
 ## Les briques
 
@@ -406,6 +461,7 @@ Pour le code, les contrats et les décisions :
 - [ADR-0041](adr/0041-controles-structure-mode-expert.md) : contrôles S1 à S6 et mode expert.
 - [ADR-0042](adr/0042-moteur-formules-multi-tours.md) : le moteur pilote les formules à plusieurs tours.
 - [ADR-0043](adr/0043-rapieres-briques-generiques.md) : tour en vagues, têtes de poule, binômes, classements filtrés, fin du mode spécial.
+- [ADR-0047](adr/0047-modeles-federaux-selection.md) : modèles fédéraux par saison, statut « à valider », modèle proposé à la création (`suggestTemplates`, `listFormulaTemplates` avec `federal`).
 - [API_CONTRACT.md](API_CONTRACT.md) et [MCP.md](MCP.md) : commandes et outils de l'agent (`updateCompetitionFormula`, `splitCompetition`, `closeTableauStage`, `launchPoolWave`…).
 
 Le code de référence est dans `src/shared/domain/formula/` (règles) et `src/renderer/components/formula/` (éditeur).
