@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "給予黑 P",
     "passivityCardGiven": "已給予 P 牌",
     "passivityMatchDecided": "黑 P：{{team}} 勝出本場",
-    "substituteIn": "-- 入替後備（{{team}}）--"
+    "substituteIn": "-- 入替後備（{{team}}）--",
+    "classificationPlaces": "第 {{first}} 至 {{last}} 名"
   },
   "kiosk": {
     "tbd": "待定",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "未有計劃練習",
     "club_plan_notes": "備註",
     "col_level": "級別",
-    "handicap": "殘障"
+    "handicap": "殘障",
+    "team_places": "第 {{first}} 至 {{last}} 名"
   },
   "rsm": {
     "strip_plan": "劍道圖",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "FIE 次序（o.99.3）",
     "team_relay_order_rotation": "輪換",
     "team_relay_order_general": "一般規則",
-    "arena_read_only": "光劍競技場：固定範本賽制，不可修改。"
+    "arena_read_only": "光劍競技場：固定範本賽制，不可修改。",
+    "places_up_to": "決定名次至",
+    "places_up_to_all": "全部",
+    "places_up_to_n": "第 {{n}} 名",
+    "places_up_to_hint": "之後的名次按到達輪次及入場排名；抽籤後鎖定"
   },
   "formulaHelp": {
     "open": "說明：{{topic}}",

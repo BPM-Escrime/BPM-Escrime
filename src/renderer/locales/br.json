@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Reiñ an du P",
     "passivityCardGiven": "Karten P roet",
     "passivityMatchDecided": "Du P : {{team}} a c’hounez an emgav",
-    "substituteIn": "-- erlec'hiad o tont e-barzh ({{team}}) --"
+    "substituteIn": "-- erlec'hiad o tont e-barzh ({{team}}) --",
+    "classificationPlaces": "Plasoù {{first}} da {{last}}"
   },
   "kiosk": {
     "tbd": "Da benn-diviz",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "Poelladenn ebet rakwelet",
     "club_plan_notes": "Notennoù",
     "col_level": "Live",
-    "handicap": "Handi"
+    "handicap": "Handi",
+    "team_places": "Plasoù {{first}} da {{last}}"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "Urzh FIE (o.99.3)",
     "team_relay_order_rotation": "Treiñ",
     "team_relay_order_general": "Reolenn hollek",
-    "arena_read_only": "Tachenn Sabrenn Laser : formulenn ur patrom start, n'haller ket kemmañ anezhi."
+    "arena_read_only": "Tachenn Sabrenn Laser : formulenn ur patrom start, n'haller ket kemmañ anezhi.",
+    "places_up_to": "Plasoù c’hoariet betek",
+    "places_up_to_all": "An holl",
+    "places_up_to_n": "{{n}}vet plas",
+    "places_up_to_hint": "Pelloc’h, plasoù hervez an dro tizhet ha renk an enmont ; prennet goude tennadeg an daolenn"
   },
   "formulaHelp": {
     "open": "Skoazell : {{topic}}",

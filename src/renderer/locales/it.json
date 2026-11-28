@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Dare il nero P",
     "passivityCardGiven": "Cartellino P dato",
     "passivityMatchDecided": "Nero P: {{team}} vince l’incontro",
-    "substituteIn": "-- riserva entrante ({{team}}) --"
+    "substituteIn": "-- riserva entrante ({{team}}) --",
+    "classificationPlaces": "Posti dal {{first}} al {{last}}"
   },
   "kiosk": {
     "tbd": "Da definire",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "Nessun esercizio previsto",
     "club_plan_notes": "Note",
     "col_level": "Livello",
-    "handicap": "Para"
+    "handicap": "Para",
+    "team_places": "Posti dal {{first}} al {{last}}"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "Ordine FIE (o.99.3)",
     "team_relay_order_rotation": "Rotazione",
     "team_relay_order_general": "Regola generale",
-    "arena_read_only": "Arena Sciabola Laser: formula di un modello fisso, non modificabile."
+    "arena_read_only": "Arena Sciabola Laser: formula di un modello fisso, non modificabile.",
+    "places_up_to": "Posti disputati fino al",
+    "places_up_to_all": "Tutti",
+    "places_up_to_n": "{{n}}º posto",
+    "places_up_to_hint": "Oltre, posti per turno raggiunto poi rango d’ingresso; bloccato una volta sorteggiato il tabellone"
   },
   "formulaHelp": {
     "open": "Aiuto: {{topic}}",

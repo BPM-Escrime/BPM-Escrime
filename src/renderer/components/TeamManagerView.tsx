@@ -487,7 +487,12 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       const opts = { title: competition.title, teams, fencerName, isLaserArena };
       if (view === 'pool') await pdf.exportTeamPoolsToPDF(opts, matches);
       else if (view === 'tableau')
-        await pdf.exportTeamTableauToPDF(opts, bracketSeeding, tableauMatches);
+        await pdf.exportTeamTableauToPDF(
+          opts,
+          bracketSeeding,
+          tableauMatches,
+          classificationTables
+        );
       // Classement final de l'état (teamFinalRanking du moteur, docs/adr/0044)
       else await pdf.exportTeamRankingToPDF(opts, finalRankingView);
     } catch (e) {
@@ -505,7 +510,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         bracketSeeding,
         tableauMatches,
         finalRankingView,
-        order
+        order,
+        classificationTables
       );
     } catch (e) {
       showToast(`${t('teams.pdfError')} : ${(e as Error).message}`, 'error');
@@ -958,6 +964,11 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           cards={cardHandlers}
           withdrawn={withdrawn}
           onAssignArena={handleAssignArena}
+          // Tableaux de classement (« toutes les places », docs/adr/0046)
+          classificationTables={classificationTables.map(c => ({
+            ...c,
+            matches: withDrafts(c.matches),
+          }))}
         />
       )}
 

@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Дать чёрную P",
     "passivityCardGiven": "Карточка P выдана",
     "passivityMatchDecided": "Чёрная P: {{team}} выигрывает встречу",
-    "substituteIn": "-- входящий запасной ({{team}}) --"
+    "substituteIn": "-- входящий запасной ({{team}}) --",
+    "classificationPlaces": "Места с {{first}} по {{last}}"
   },
   "kiosk": {
     "ranking": "Рейтинг",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "Упражнения не запланированы",
     "club_plan_notes": "Заметки",
     "col_level": "Уровень",
-    "handicap": "Пара"
+    "handicap": "Пара",
+    "team_places": "Места с {{first}} по {{last}}"
   },
   "rsm": {
     "strip_plan": "План дорожек",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "Порядок FIE (o.99.3)",
     "team_relay_order_rotation": "Ротация",
     "team_relay_order_general": "Общее правило",
-    "arena_read_only": "Арена светового меча: формула фиксированного шаблона, изменить нельзя."
+    "arena_read_only": "Арена светового меча: формула фиксированного шаблона, изменить нельзя.",
+    "places_up_to": "Места разыгрываются до",
+    "places_up_to_all": "Все",
+    "places_up_to_n": "{{n}}-е место",
+    "places_up_to_hint": "Дальше места по достигнутому туру, затем по рейтингу входа; фиксируется после жеребьёвки таблицы"
   },
   "formulaHelp": {
     "open": "Справка: {{topic}}",

@@ -159,9 +159,9 @@ describe('Éditeur de formule, épreuve par équipes en relais FIE (docs/adr/004
     // Formule : ni entrée en binômes, ni compétition couplée
     expect(screen.queryByLabelText('formulaEditor.entry')).toBeNull();
     expect(screen.queryByLabelText('properties.coupled')).toBeNull();
-    // Tableau : ni toutes les places, ni tableau arrêté
+    // Tableau : pas de tableau arrêté ; « toutes les places » admis (ADR-0044 amendée, ADR-0046)
     fireEvent.click(screen.getByTestId('formula-step-tableau'));
-    expect(screen.queryByText('properties.all_places')).toBeNull();
+    expect(screen.getByText('properties.all_places')).toBeInTheDocument();
     expect(screen.queryByLabelText('formulaEditor.stop_at')).toBeNull();
   });
 

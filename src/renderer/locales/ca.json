@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Donar la negra P",
     "passivityCardGiven": "Targeta P donada",
     "passivityMatchDecided": "Negra P: {{team}} guanya l’encontre",
-    "substituteIn": "-- suplent que entra ({{team}}) --"
+    "substituteIn": "-- suplent que entra ({{team}}) --",
+    "classificationPlaces": "Llocs {{first}} a {{last}}"
   },
   "kiosk": {
     "tbd": "Per determinar",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "Cap exercici previst",
     "club_plan_notes": "Notes",
     "col_level": "Nivell",
-    "handicap": "Handi"
+    "handicap": "Handi",
+    "team_places": "Llocs {{first}} a {{last}}"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "Ordre FIE (o.99.3)",
     "team_relay_order_rotation": "Rotació",
     "team_relay_order_general": "Regla general",
-    "arena_read_only": "Arena Sabre Làser: fórmula d'un model fix, no modificable."
+    "arena_read_only": "Arena Sabre Làser: fórmula d'un model fix, no modificable.",
+    "places_up_to": "Llocs disputats fins al",
+    "places_up_to_all": "Tots",
+    "places_up_to_n": "{{n}}è lloc",
+    "places_up_to_hint": "Més enllà, llocs per ronda assolida i després rang d’entrada; fixat un cop sortejat el quadre"
   },
   "formulaHelp": {
     "open": "Ajuda: {{topic}}",

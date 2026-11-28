@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Give black P",
     "passivityCardGiven": "P card given",
     "passivityMatchDecided": "Black P: {{team}} wins the match",
-    "substituteIn": "-- incoming reserve ({{team}}) --"
+    "substituteIn": "-- incoming reserve ({{team}}) --",
+    "classificationPlaces": "Places {{first}} to {{last}}"
   },
   "kiosk": {
     "ranking": "Ranking",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "No exercise planned",
     "club_plan_notes": "Notes",
     "col_level": "Level",
-    "handicap": "Para"
+    "handicap": "Para",
+    "team_places": "Places {{first}} to {{last}}"
   },
   "rsm": {
     "strip_plan": "Strip map",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "FIE order (o.99.3)",
     "team_relay_order_rotation": "Rotation",
     "team_relay_order_general": "General rule",
-    "arena_read_only": "Lightsaber arena: fixed-template formula, cannot be changed."
+    "arena_read_only": "Lightsaber arena: fixed-template formula, cannot be changed.",
+    "places_up_to": "Places fenced up to",
+    "places_up_to_all": "All",
+    "places_up_to_n": "{{n}}th place",
+    "places_up_to_hint": "Beyond, places by round reached then entry rank; locked once the bracket is drawn"
   },
   "formulaHelp": {
     "open": "Help: {{topic}}",

@@ -236,3 +236,41 @@ describe('teamPdf', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('PDF du tableau d’équipes : petite finale et tableaux de classement (docs/adr/0046)', () => {
+  const teams = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(team);
+  const opts8 = { title: 'Coupe', teams, fencerName: (id: string) => id };
+
+  it('petite finale (case t1-1) imprimée après la finale', () => {
+    const html = generateTeamTableauHTML(opts8, teams.slice(0, 4), [
+      match('A', 'D', { round: 2, position: 0 }),
+      match('C', 'B', { round: 2, position: 1 }),
+      match('A', 'C', { round: 1, position: 0 }),
+      match('D', 'B', { id: 'third', round: 1, position: 1 }),
+    ]);
+    expect(html).toContain('Petite finale');
+    expect(html.indexOf('Petite finale')).toBeGreaterThan(html.indexOf('Finale'));
+    expect(html).toContain('Équipe D');
+  });
+
+  it('tableaux de classement titrés par leurs places, rencontres et exempts', () => {
+    const html = generateTeamTableauHTML(
+      opts8,
+      teams,
+      [],
+      [
+        {
+          firstPlace: 5,
+          size: 4,
+          placement: ['E', 'H', 'G', null],
+          matches: [match('E', 'H', { round: 2, position: 0 })],
+        },
+        { firstPlace: 7, size: 2, placement: ['H', null], matches: [] },
+      ]
+    );
+    expect(html).toContain('Places 5 à 8');
+    expect(html).toContain('Places 7 à 8');
+    expect(html).toContain('Équipe G — exempt');
+    expect(html).toMatch(/Équipe E[\s\S]*Équipe H/);
+  });
+});

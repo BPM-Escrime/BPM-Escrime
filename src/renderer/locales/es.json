@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Dar la negra P",
     "passivityCardGiven": "Tarjeta P dada",
     "passivityMatchDecided": "Negra P: {{team}} gana el encuentro",
-    "substituteIn": "-- suplente que entra ({{team}}) --"
+    "substituteIn": "-- suplente que entra ({{team}}) --",
+    "classificationPlaces": "Puestos {{first}} a {{last}}"
   },
   "kiosk": {
     "tbd": "Por determinar",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "Ningún ejercicio previsto",
     "club_plan_notes": "Notas",
     "col_level": "Nivel",
-    "handicap": "Adaptado"
+    "handicap": "Adaptado",
+    "team_places": "Puestos {{first}} a {{last}}"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "Orden FIE (o.99.3)",
     "team_relay_order_rotation": "Rotación",
     "team_relay_order_general": "Regla general",
-    "arena_read_only": "Arena Sable Láser: fórmula de un modelo fijo, no modificable."
+    "arena_read_only": "Arena Sable Láser: fórmula de un modelo fijo, no modificable.",
+    "places_up_to": "Puestos disputados hasta",
+    "places_up_to_all": "Todos",
+    "places_up_to_n": "{{n}}.º puesto",
+    "places_up_to_hint": "Más allá, puestos por ronda alcanzada y luego rango de entrada; fijado una vez sorteado el cuadro"
   },
   "formulaHelp": {
     "open": "Ayuda: {{topic}}",

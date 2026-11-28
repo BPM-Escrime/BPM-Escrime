@@ -27,6 +27,7 @@ import {
   isCoupledSplit,
   playedTableauOf,
   splitOf,
+  TABLEAU_PLACES_UP_TO,
   uncoupledFormula,
   type FormulaV2,
   type PoolRoundPhase,
@@ -590,51 +591,81 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             onChange={rule => set({ teamMatch: Object.keys(rule).length ? rule : undefined })}
           />
         )}
-        {/* Épreuve par équipes : toutes les places (lot G2) et tableau arrêté refusés (ADR-0044) */}
-        {!teamRelay && (
-          <details className="properties-expert">
-            <summary>{t('properties.expert_settings')}</summary>
-            <label className="u-row cursor-pointer">
-              <input
-                type="checkbox"
-                checked={tableau.allPlaces}
-                onChange={e => set({ allPlaces: e.target.checked })}
+        {/* Toutes les places et sa borne : individuel et équipes (docs/adr/0046) ; tableau arrêté
+            et barème refusés en équipes (ADR-0044) */}
+        <details className="properties-expert">
+          <summary>{t('properties.expert_settings')}</summary>
+          <label className="u-row cursor-pointer">
+            <input
+              type="checkbox"
+              checked={tableau.allPlaces}
+              onChange={e =>
+                // Borne lue avec « toutes les places » seulement : retirée avec elle
+                set(
+                  e.target.checked
+                    ? { allPlaces: true }
+                    : { allPlaces: false, placesUpTo: undefined }
+                )
+              }
+            />
+            <span>{t('properties.all_places')}</span>
+          </label>
+          <small className="u-hint">{t('properties.all_places_hint')}</small>
+          {tableau.allPlaces && (
+            <div className="form-group">
+              <label htmlFor="tableau-places-up-to" className="form-label">
+                {t('formulaEditor.places_up_to')}
+              </label>
+              <select
+                id="tableau-places-up-to"
+                className="form-input form-select"
+                value={tableau.placesUpTo ?? 0}
+                onChange={e => {
+                  const n = Number(e.target.value);
+                  set({ placesUpTo: n > 0 ? n : undefined });
+                }}
+              >
+                <option value={0}>{t('formulaEditor.places_up_to_all')}</option>
+                {TABLEAU_PLACES_UP_TO.map(n => (
+                  <option key={n} value={n}>
+                    {t('formulaEditor.places_up_to_n', { n })}
+                  </option>
+                ))}
+              </select>
+              <small className="u-hint">{t('formulaEditor.places_up_to_hint')}</small>
+            </div>
+          )}
+          {!teamRelay && expert && ownTableau && !formula.phases.some(x => x.kind === 'quest') && (
+            <div className="form-group">
+              <label htmlFor="tableau-stop-at" className="form-label">
+                {t('formulaEditor.stop_at')}
+              </label>
+              <select
+                id="tableau-stop-at"
+                className="form-input form-select"
+                value={tableau.stopAt ?? 0}
+                onChange={e => setStopAt(Number(e.target.value))}
+              >
+                <option value={0}>{t('formulaEditor.stop_at_none')}</option>
+                {TABLEAU_STOP_AT.map(n => (
+                  <option key={n} value={n}>
+                    {t('formulaEditor.stop_at_n', { n })}
+                  </option>
+                ))}
+              </select>
+              <small className="u-hint">{t('formulaEditor.stop_at_hint')}</small>
+            </div>
+          )}
+          {!teamRelay && expert && isOther && (
+            <div className="form-group">
+              <label className="form-label">{t('formulaPhase.scoring')}</label>
+              <ScoringZoneEditor
+                scoring={tableau.scoring ?? { type: 'standard', maxScore: tableau.maxScore }}
+                onChange={(s: CustomScoringConfig) => set({ scoring: s })}
               />
-              <span>{t('properties.all_places')}</span>
-            </label>
-            <small className="u-hint">{t('properties.all_places_hint')}</small>
-            {expert && ownTableau && !formula.phases.some(x => x.kind === 'quest') && (
-              <div className="form-group">
-                <label htmlFor="tableau-stop-at" className="form-label">
-                  {t('formulaEditor.stop_at')}
-                </label>
-                <select
-                  id="tableau-stop-at"
-                  className="form-input form-select"
-                  value={tableau.stopAt ?? 0}
-                  onChange={e => setStopAt(Number(e.target.value))}
-                >
-                  <option value={0}>{t('formulaEditor.stop_at_none')}</option>
-                  {TABLEAU_STOP_AT.map(n => (
-                    <option key={n} value={n}>
-                      {t('formulaEditor.stop_at_n', { n })}
-                    </option>
-                  ))}
-                </select>
-                <small className="u-hint">{t('formulaEditor.stop_at_hint')}</small>
-              </div>
-            )}
-            {expert && isOther && (
-              <div className="form-group">
-                <label className="form-label">{t('formulaPhase.scoring')}</label>
-                <ScoringZoneEditor
-                  scoring={tableau.scoring ?? { type: 'standard', maxScore: tableau.maxScore }}
-                  onChange={(s: CustomScoringConfig) => set({ scoring: s })}
-                />
-              </div>
-            )}
-          </details>
-        )}
+            </div>
+          )}
+        </details>
       </>
     );
   }

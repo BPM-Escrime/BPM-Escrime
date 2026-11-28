@@ -7,7 +7,8 @@
  * moteur (generateTeamTableau, recordRelayScore) : le tableau se tire par le bouton, jamais à
  * l'ouverture (docs/adr/0024, lot E3) ; exempts et cases en attente affichés d'après le
  * placement du classement de poule. Petite finale (case round 1, position 1, docs/adr/0044)
- * affichée après la finale.
+ * affichée après la finale, puis les tableaux de classement (« toutes les places »,
+ * docs/adr/0046), titrés par leurs places, avec leurs exempts.
  * Licensed under GPL-3.0
  */
 
@@ -57,6 +58,14 @@ interface Props {
   cards?: CardHandlers;
   withdrawn?: Record<string, TeamWithdrawalDTO>;
   onAssignArena?: (matchId: string, arenaId: string) => void;
+  /** Tableaux de classement du moteur (docs/adr/0046) */
+  classificationTables?: Array<{
+    id: string;
+    firstPlace: number;
+    size: number;
+    placement: (string | null)[];
+    matches: TeamMatchRow[];
+  }>;
 }
 
 const ROUND_LABEL_KEYS: Record<number, string> = {
@@ -95,6 +104,7 @@ const TeamTableauView: React.FC<Props> = ({
   cards,
   withdrawn,
   onAssignArena,
+  classificationTables = [],
 }) => {
   const { t } = useTranslation();
 
@@ -120,9 +130,6 @@ const TeamTableauView: React.FC<Props> = ({
   const placements = placeRankedTeamsInTable(rankedTeams, tableSize);
   const teamById = new Map(teams.map(team => [team.id, team]));
   const matchesByKey = new Map(tableauMatches.map(m => [`${m.round}-${m.position}`, m]));
-
-  const rounds: number[] = [];
-  for (let r = tableSize / 2; r >= 1; r /= 2) rounds.push(r);
 
   /** Rencontre réelle du tableau : saisie par la vue des rencontres (TeamPoolView) */
   const renderMatch = (match: TeamMatchRow) => (
@@ -155,6 +162,52 @@ const TeamTableauView: React.FC<Props> = ({
       onAssignArena={onAssignArena}
     />
   );
+  /**
+   * Tours d'un tableau (principal ou de classement) : rencontres saisissables, exempts et cases
+   * en attente, d'après le placement et les rencontres du moteur
+   */
+  const renderRounds = (
+    size: number,
+    slotTeams: (TeamRow | null)[],
+    byKey: Map<string, TeamMatchRow>,
+    keyPrefix: string,
+    label: (round: number) => string
+  ) => {
+    const list: number[] = [];
+    for (let r = size / 2; r >= 1; r /= 2) list.push(r);
+    return list.map(round => (
+      <div key={`${keyPrefix}-${round}`}>
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">{label(round)}</h3>
+        <div className="space-y-3">
+          {Array.from({ length: round }, (_, position) => {
+            const slot = resolveTeamTableauSlot(round, position, size, slotTeams, byKey, teamById);
+            if (slot.isBye) {
+              return (
+                <div
+                  key={position}
+                  className="text-xs text-gray-500 px-3 py-2 bg-gray-50 border border-gray-200 rounded"
+                >
+                  {t('teams.bye', { team: slot.team?.name ?? '—' })}
+                </div>
+              );
+            }
+            if (!slot.match) {
+              return (
+                <div
+                  key={position}
+                  className="text-xs text-gray-400 italic px-3 py-2 border border-dashed border-gray-200 rounded"
+                >
+                  {t('teams.waitingPrevious')}
+                </div>
+              );
+            }
+            return renderMatch(slot.match);
+          })}
+        </div>
+      </div>
+    ));
+  };
+
   // Petite finale (docs/adr/0044) : case round 1, position 1, tirée par le moteur
   const thirdPlace = matchesByKey.get('1-1');
 
@@ -168,51 +221,11 @@ const TeamTableauView: React.FC<Props> = ({
           ↻ {t('teams.tableauRegenerate')}
         </button>
       </div>
-      {rounds.map(round => (
-        <div key={round}>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">
-            {ROUND_LABEL_KEYS[round]
-              ? t(ROUND_LABEL_KEYS[round])
-              : t('teams.roundGeneric', { count: round })}
-          </h3>
-          <div className="space-y-3">
-            {Array.from({ length: round }, (_, position) => {
-              const slot = resolveTeamTableauSlot(
-                round,
-                position,
-                tableSize,
-                placements,
-                matchesByKey,
-                teamById
-              );
-
-              if (slot.isBye) {
-                return (
-                  <div
-                    key={position}
-                    className="text-xs text-gray-500 px-3 py-2 bg-gray-50 border border-gray-200 rounded"
-                  >
-                    {t('teams.bye', { team: slot.team?.name ?? '—' })}
-                  </div>
-                );
-              }
-
-              if (!slot.match) {
-                return (
-                  <div
-                    key={position}
-                    className="text-xs text-gray-400 italic px-3 py-2 border border-dashed border-gray-200 rounded"
-                  >
-                    {t('teams.waitingPrevious')}
-                  </div>
-                );
-              }
-
-              return renderMatch(slot.match);
-            })}
-          </div>
-        </div>
-      ))}
+      {renderRounds(tableSize, placements, matchesByKey, 'main', round =>
+        ROUND_LABEL_KEYS[round]
+          ? t(ROUND_LABEL_KEYS[round])
+          : t('teams.roundGeneric', { count: round })
+      )}
       {thirdPlace && (
         <div data-testid="team-third-place">
           <h3 className="text-sm font-semibold text-gray-700 mb-2">
@@ -221,6 +234,29 @@ const TeamTableauView: React.FC<Props> = ({
           {renderMatch(thirdPlace)}
         </div>
       )}
+      {classificationTables.map(c => {
+        const places = t('teams.classificationPlaces', {
+          first: c.firstPlace,
+          last: c.firstPlace + c.size - 1,
+        });
+        return (
+          <div key={c.id} data-testid="team-classification-table" className="space-y-6">
+            <h3 className="text-sm font-semibold text-gray-800">{places}</h3>
+            {renderRounds(
+              c.size,
+              c.placement.map(id => (id && teamById.get(id)) || null),
+              new Map(c.matches.map(m => [`${m.round}-${m.position}`, m])),
+              c.id,
+              round =>
+                c.size === 2
+                  ? places
+                  : ROUND_LABEL_KEYS[round]
+                    ? t(ROUND_LABEL_KEYS[round])
+                    : t('teams.roundGeneric', { count: round })
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };

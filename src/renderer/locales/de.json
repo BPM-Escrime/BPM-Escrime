@@ -800,7 +800,8 @@
     "passivityBlackConfirm": "Schwarz P geben",
     "passivityCardGiven": "P-Karte gegeben",
     "passivityMatchDecided": "Schwarz P: {{team}} gewinnt die Begegnung",
-    "substituteIn": "-- einwechselnder Ersatz ({{team}}) --"
+    "substituteIn": "-- einwechselnder Ersatz ({{team}}) --",
+    "classificationPlaces": "Plätze {{first}} bis {{last}}"
   },
   "kiosk": {
     "ranking": "Rangliste",
@@ -1421,7 +1422,8 @@
     "club_plan_empty": "Keine Übung geplant",
     "club_plan_notes": "Notizen",
     "col_level": "Niveau",
-    "handicap": "Para"
+    "handicap": "Para",
+    "team_places": "Plätze {{first}} bis {{last}}"
   },
   "rsm": {
     "strip_plan": "Bahnplan",
@@ -4753,7 +4755,11 @@
     "team_relay_order_fie": "FIE-Reihenfolge (o.99.3)",
     "team_relay_order_rotation": "Rotation",
     "team_relay_order_general": "Allgemeine Regel",
-    "arena_read_only": "Lichtschwert-Arena: Formel einer festen Vorlage, nicht änderbar."
+    "arena_read_only": "Lichtschwert-Arena: Formel einer festen Vorlage, nicht änderbar.",
+    "places_up_to": "Plätze ausgefochten bis",
+    "places_up_to_all": "Alle",
+    "places_up_to_n": "{{n}}. Platz",
+    "places_up_to_hint": "Darüber hinaus Plätze nach erreichter Runde, dann Setzrang; nach der Auslosung des Tableaus gesperrt"
   },
   "formulaHelp": {
     "open": "Hilfe: {{topic}}",
