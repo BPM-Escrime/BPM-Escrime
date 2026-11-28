@@ -1,6 +1,6 @@
 # ADR-0024 — Tableaux séparés et épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (champs facultatifs `draw` de `TeamTableauGenerated` et `table` de `TeamMatchScheduled`, ADR-0045 et ADR-0046 ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100, #1980, #1981 (épique #1978)
 
@@ -165,8 +165,8 @@ snake_case (`generate_team_pools`, `record_relay_score`…), droit d'écriture s
 **Événements** :
 
 - `TeamPoolsGenerated { pools: [{ number, teamIds }] }` ;
-- `TeamTableauGenerated { size, slots: [{ round, position, teamAId | null, teamBId | null, isBye }] }` ;
-- `TeamMatchScheduled { matchId, teamAId, teamBId, pool | null, round | null, position | null, relays: [{ relayId, order, fencerAId, fencerBId }] }` ;
+- `TeamTableauGenerated { size, slots: [{ round, position, teamAId | null, teamBId | null, isBye }], draw? }` : il gagne un champ facultatif `draw { mode, seed, order }` ([ADR-0045](0045-tirage-du-tableau.md)) _(amendé le 2026-11-28 : remplace « `TeamTableauGenerated { size, slots: [{ round, position, teamAId | null, teamBId | null, isBye }] }` »)_ ;
+- `TeamMatchScheduled { matchId, teamAId, teamBId, pool | null, round | null, position | null, relays: [{ relayId, order, fencerAId, fencerBId }], table? }` : il gagne un champ facultatif `table`, identifiant du tableau de classement ; absent, c'est le tableau principal ([ADR-0046](0046-toutes-les-places-equipes-export.md)) _(amendé le 2026-11-28 : remplace « `TeamMatchScheduled { matchId, teamAId, teamBId, pool | null, round | null, position | null, relays: [{ relayId, order, fencerAId, fencerBId }] }` »)_ ;
 - `RelayScoreRecorded { matchId, relayId, scoreA, scoreB }` ;
 - `RelayReopened { matchId, relayId }` ;
 - `TeamMatchDecided { matchId, winnerTeamId }` ;
