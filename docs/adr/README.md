@@ -58,6 +58,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0044](0044-equipes-formule-v2.md)                  | Les épreuves par équipes (relais FIE) suivent la formule v2 : règle de rencontre par phase, poules d'équipes, rang d'entrée (migration 55)                                                | Acceptée (amendée)  |
 | [0045](0045-tirage-du-tableau.md)                   | Le tableau se tire selon un mode réglé dans la formule (strict, par paires, par groupes, intégral), graine enregistrée et rejouable, PV de tirage                                         | Acceptée (amendée)  |
 | [0046](0046-toutes-les-places-equipes-export.md)    | Toutes les places en équipes (tableaux de classement créés par le moteur), places tirées bornées (`placesUpTo`), export XML à une `SuiteDeTableaux` par tableau                           | Acceptée (amendée)  |
+| [0047](0047-modeles-federaux-selection.md)          | Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut « à valider », modèle proposé à la création selon l'en-tête fédéral (score et raison)                                      | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
