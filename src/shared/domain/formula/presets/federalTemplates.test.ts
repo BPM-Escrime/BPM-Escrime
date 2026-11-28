@@ -2,7 +2,8 @@
  * Catalogue fédéral (docs/adr/0047, « Test de chaque modèle fourni ») : chaque modèle fourni
  * sans remarque bloquante (formulaV2Issues, teamFormulaIssues) ; pour chaque modèle fédéral,
  * poules, tableau et matchs sur des effectifs donnés (simulation existante), valeurs attendues
- * tirées de l'article cité. Fichiers par source et saison, saison du document, référence,
+ * tirées de l'article cité. Les matchs comptent la petite finale et les tableaux de classement
+ * (« toutes les places », borne placesUpTo) que le modèle fait tirer (tableauMatchCount). Fichiers par source et saison, saison du document, référence,
  * statut « à valider ».
  */
 import { describe, expect, it } from 'vitest';
@@ -16,7 +17,12 @@ import {
 } from '../formulaTemplate';
 import { formulaV2Issues, simulationFormulaOf, type FormulaScope } from '../formulaV2Operations';
 import { teamFormulaIssues } from '../../teams/teamMatchRule';
-import type { FormulaV2, PoolRoundPhase, TableauPhase } from '../formulaV2';
+import {
+  customFormulaOf,
+  type FormulaV2,
+  type PoolRoundPhase,
+  type TableauPhase,
+} from '../formulaV2';
 import { FEDERAL_TEMPLATES, providedTemplates } from './bpmTemplates';
 import { FIE_2026_2027 } from './fie-2026-2027';
 import { FFE_2025_2026 } from './ffe-2025-2026';
@@ -143,6 +149,27 @@ describe('chaque modèle fourni : aucune remarque bloquante (docs/adr/0047)', ()
   });
 });
 
+describe('simulation : places tirées du modèle (docs/adr/0046)', () => {
+  it('simulationFormulaOf porte « toutes les places » et placesUpTo ; customFormulaOf non', () => {
+    const f = formulaOfTemplate(byId('fie-2026-2027/eq-veterans'));
+    const de = (c: ReturnType<typeof customFormulaOf>) =>
+      c.phases.find(p => p.type === 'direct_elimination')!.config as unknown as Record<
+        string,
+        unknown
+      >;
+    expect(de(simulationFormulaOf(f))).toMatchObject({
+      thirdPlaceMatch: true,
+      allPlaces: true,
+      placesUpTo: 16,
+    });
+    expect(de(customFormulaOf(f))).not.toHaveProperty('allPlaces');
+    expect(de(customFormulaOf(f))).not.toHaveProperty('placesUpTo');
+    // Sans « toutes les places » : configuration inchangée
+    const n3 = formulaOfTemplate(byId('ffe-2025-2026/fleuret-eq-m17-m20-n3'));
+    expect(simulationFormulaOf(n3)).toEqual(customFormulaOf(n3));
+  });
+});
+
 describe('FIE 2026-2027 : formules et simulation (Règlement d’organisation, août 2026)', () => {
   it('mixte B (o.67, o.72, o.89-o.94) : poules de 7 et 6, éliminés réglés par le DT, tableau sans 3e place', () => {
     for (const id of [
@@ -197,16 +224,18 @@ describe('FIE 2026-2027 : formules et simulation (Règlement d’organisation, a
     expect(f.general.teamEntryRanking).toBe('entered');
     expect(tab(f)).toMatchObject({ allPlaces: true, placesUpTo: 16 });
     expect(tab(f).draw).toBeUndefined();
-    // 16 équipes : tableau de 16, 15 rencontres du tableau principal (annexe B)
+    // 16 équipes : tableau de 16 (annexe B), 15 rencontres, 3e place et toutes les places
+    // jusqu'à la 16e (o.98.3) : places 9-16 (12 rencontres) et 5-8 (4), soit 32
     expect(simulate('fie-2026-2027/eq-championnats-du-monde', 16)).toMatchObject({
       pools: 0,
       bracket: 16,
-      matches: 15,
+      matches: 15 + 1 + 12 + 4,
     });
-    // 24 équipes : tableau incomplet de 32 (o.98.1), 23 rencontres
+    // 24 équipes : tableau incomplet de 32 (o.98.1), 23 rencontres ; 3e place, places 9-16 (12)
+    // et 5-8 (4) ; places 17-24 non tirées (o.98.3)
     expect(simulate('fie-2026-2027/eq-championnats-du-monde', 24)).toMatchObject({
       bracket: 32,
-      matches: 23,
+      matches: 23 + 1 + 12 + 4,
     });
   });
 
@@ -214,9 +243,11 @@ describe('FIE 2026-2027 : formules et simulation (Règlement d’organisation, a
     const f = formulaOfTemplate(byId('fie-2026-2027/eq-coupe-du-monde'));
     expect(tab(f)).toMatchObject({ draw: 'pairs', drawHeads: 4, allPlaces: true, placesUpTo: 16 });
     expect(f.general.teamEntryRanking).toBe('entered');
+    // 20 équipes : tableau de 32, 19 rencontres ; règles des Championnats du monde (o.100) :
+    // 3e place, places 9-16 (12) et 5-8 (4), places 17-20 non tirées (o.98.3)
     expect(simulate('fie-2026-2027/eq-coupe-du-monde', 20)).toMatchObject({
       bracket: 32,
-      matches: 19,
+      matches: 19 + 1 + 12 + 4,
     });
   });
 
@@ -226,7 +257,12 @@ describe('FIE 2026-2027 : formules et simulation (Règlement d’organisation, a
     expect(f.general.teamMatch!.relayStep * 9).toBe(45);
     expect(tab(f)).toMatchObject({ thirdPlace: true, allPlaces: true, placesUpTo: 16 });
     expect(f.general.teamEntryRanking).toBe('entered');
-    expect(simulate('fie-2026-2027/eq-veterans', 12)).toMatchObject({ bracket: 16, matches: 11 });
+    // 12 équipes : tableau de 16 (4 exempts, 4 rencontres au premier tour), 11 rencontres ;
+    // 3e place, tableau B (places 9-12 : 4 perdants, 4 rencontres) et C (5-8 : 4), o.119.2
+    expect(simulate('fie-2026-2027/eq-veterans', 12)).toMatchObject({
+      bracket: 16,
+      matches: 11 + 1 + 4 + 4,
+    });
   });
 });
 
@@ -257,6 +293,17 @@ describe('FFE fleuret 2025-2026 : formules et simulation (RS fleuret, 01-09-2025
       bracket: 64,
       matches: 90 + 35,
     });
+    // N2 hommes (21.2) : 32 tireurs et jusqu'à 4 wild cards. 36 : 6 poules de 6 (90), tous au
+    // tableau de 64 sans repêchage (35)
+    expect(simulate('ffe-2025-2026/fleuret-ind-m17-m20-n2-hommes', 36)).toMatchObject({
+      pools: 6,
+      bracket: 64,
+      matches: 90 + 35,
+    });
+    // 33 (une wild card) : 3 poules de 6 et 3 de 5 (45 + 30), tableau de 64 (32)
+    const n2 = simulate('ffe-2025-2026/fleuret-ind-m17-m20-n2-hommes', 33);
+    expect(n2).toMatchObject({ pools: 6, bracket: 64, matches: 45 + 30 + 32 });
+    expect([...n2.sizes].sort()).toEqual([5, 5, 5, 6, 6, 6]);
   });
 
   it('CdF M17 / M20 N2 dames et N3 hommes (21.3-21.4) : 7 ou 6, jusqu’à 20 % d’éliminés', () => {
@@ -287,6 +334,18 @@ describe('FFE fleuret 2025-2026 : formules et simulation (RS fleuret, 01-09-2025
       pools: 0,
       bracket: 64,
       matches: 35,
+    });
+    // N2 hommes (24.2) : 32 tireurs et jusqu'à 4 wild cards, tableau sans repêchage.
+    // 36 : tableau de 64, 35 matchs ; 32 (aucune wild card) : tableau de 32, 31 matchs
+    expect(simulate('ffe-2025-2026/fleuret-ind-seniors-n2-hommes', 36)).toMatchObject({
+      pools: 0,
+      bracket: 64,
+      matches: 35,
+    });
+    expect(simulate('ffe-2025-2026/fleuret-ind-seniors-n2-hommes', 32)).toMatchObject({
+      pools: 0,
+      bracket: 32,
+      matches: 31,
     });
   });
 
@@ -335,11 +394,17 @@ describe('FFE fleuret 2025-2026 : formules et simulation (RS fleuret, 01-09-2025
       expect(f.general.teamEntryRanking).toBe('entered');
       expect(f.general.teamMatch).toMatchObject({ starters: 3, relayOrder: 'fie' });
     }
-    // 16 équipes (25.1) : tableau de 16, 15 rencontres du tableau principal
-    expect(simulate('ffe-2025-2026/fleuret-eq-seniors-n1', 16)).toMatchObject({
-      bracket: 16,
-      matches: 15,
-    });
+    // 16 équipes (25.1, effectifs N1 et N2 hommes) : tableau de 16, toutes les places tirées :
+    // principal 15, 3e place 1, places 9-16 (12), places 5-8 (4), soit 32 (16 × 4 / 2)
+    for (const id of [
+      'ffe-2025-2026/fleuret-eq-seniors-n1',
+      'ffe-2025-2026/fleuret-eq-seniors-n2-hommes',
+    ])
+      expect(simulate(id, 16), id).toMatchObject({
+        pools: 0,
+        bracket: 16,
+        matches: 15 + 1 + 12 + 4,
+      });
   });
 
   it('équipes seniors N2 dames et N3 hommes (25.2-25.3) : 3e place et places 5 à 8, numéros de série', () => {
@@ -351,10 +416,18 @@ describe('FFE fleuret 2025-2026 : formules et simulation (RS fleuret, 01-09-2025
       expect(tab(f)).toMatchObject({ thirdPlace: true, allPlaces: true, placesUpTo: 8 });
       expect(f.general.teamEntryRanking).toBe('ffe');
     }
-    // 32 équipes (25.3) : tableau de 32, 31 rencontres du tableau principal
+    // 32 équipes (25.3) : tableau de 32, 31 rencontres, 3e place, tableau de classement de 5 à 8
+    // (4 rencontres : demi-finales, places 5-6 et 7-8)
     expect(simulate('ffe-2025-2026/fleuret-eq-seniors-n3-hommes', 32)).toMatchObject({
       bracket: 32,
-      matches: 31,
+      matches: 31 + 1 + 4,
+    });
+    // N2 dames (25.2, open) : 12 équipes, tableau de 16 (4 exempts, 4 rencontres au premier
+    // tour), 11 rencontres, 3e place, classement de 5 à 8 (4) ; places 9-12 non tirées
+    expect(simulate('ffe-2025-2026/fleuret-eq-seniors-n2-dames', 12)).toMatchObject({
+      pools: 0,
+      bracket: 16,
+      matches: 11 + 1 + 4,
     });
   });
 
@@ -366,15 +439,29 @@ describe('FFE fleuret 2025-2026 : formules et simulation (RS fleuret, 01-09-2025
     const n3 = formulaOfTemplate(byId('ffe-2025-2026/fleuret-eq-m17-m20-n3'));
     expect(tab(n3)).toMatchObject({ thirdPlace: true, allPlaces: false });
     for (const f of [demi, finale, n3]) expect(f.general.teamEntryRanking).toBe('ffe');
-    // Finale : les 8 premières de la ½ finale (21.5.1), tableau de 8, 7 rencontres
+    // Finale : les 8 premières de la ½ finale (21.5.1), tableau de 8, 7 rencontres, 3e place ;
+    // perdants des quarts : ½ finales de N2 (places 5 à 8, 4 rencontres)
     expect(simulate('ffe-2025-2026/fleuret-eq-m17-m20-finale-n1-n2', 8)).toMatchObject({
       bracket: 8,
-      matches: 7,
+      matches: 7 + 1 + 4,
     });
-    // N3 hommes : jusqu'à 32 équipes (21.5.3), tableau de 32, 31 rencontres
+    // N3 hommes : jusqu'à 32 équipes (21.5.3), tableau de 32, 31 rencontres, 3e place
     expect(simulate('ffe-2025-2026/fleuret-eq-m17-m20-n3', 32)).toMatchObject({
       bracket: 32,
-      matches: 31,
+      matches: 31 + 1,
+    });
+    // ½ finale (20, open, 2 équipes par club au plus) : toutes les places à partir du T16.
+    // 24 équipes : tableau de 32, 23 rencontres, 3e place, places 9-16 (12) et 5-8 (4) ;
+    // perdants du T32 (places 17-24) non tirés
+    expect(simulate('ffe-2025-2026/fleuret-eq-m17-m20-demi-finale', 24)).toMatchObject({
+      pools: 0,
+      bracket: 32,
+      matches: 23 + 1 + 12 + 4,
+    });
+    // 16 équipes : tableau de 16, toutes les places (32)
+    expect(simulate('ffe-2025-2026/fleuret-eq-m17-m20-demi-finale', 16)).toMatchObject({
+      bracket: 16,
+      matches: 15 + 1 + 12 + 4,
     });
   });
 });
@@ -393,16 +480,18 @@ describe('ASL 2026-2027 : formule « ASL Compétition » (livret 2, IX à XI)', 
     expect(simulate('asl-2026-2027/ind-epreuve-nationale', 64)).toMatchObject({
       pools: 8,
       bracket: 64,
-      matches: 8 * 28 + 63,
+      // 63 matchs du tableau de 64 et match pour la 3e place (IX.2.3-IX.2.4, IX.5)
+      matches: 8 * 28 + 63 + 1,
     });
   });
 
   it('épreuve internationale (X.3) : open, 64 qualifiés', () => {
     // 90 combattants : 6 poules de 8 et 6 de 7 (294 matchs), 64 qualifiés, tableau de 64 (63)
+    // et 3e place (IX.2.3-IX.2.4, IX.5)
     expect(simulate('asl-2026-2027/ind-epreuve-internationale', 90)).toMatchObject({
       pools: 12,
       bracket: 64,
-      matches: 294 + 63,
+      matches: 294 + 63 + 1,
     });
   });
 
@@ -410,7 +499,8 @@ describe('ASL 2026-2027 : formule « ASL Compétition » (livret 2, IX à XI)', 
     const cfsl = formulaOfTemplate(byId('asl-2026-2027/ind-cfsl-senior'));
     expect(pool(cfsl)!.qualification).toEqual({ mode: 'fixed_count', count: 40 });
     for (const id of ['asl-2026-2027/ind-cfsl-senior', 'asl-2026-2027/ind-cfsl-m17'])
-      expect(simulate(id, 40)).toMatchObject({ pools: 5, bracket: 64, matches: 5 * 28 + 39 });
+      // Tableau de 64 à 40 : 39 matchs (24 exempts) et 3e place (IX.2.3-IX.2.4, IX.5)
+      expect(simulate(id, 40)).toMatchObject({ pools: 5, bracket: 64, matches: 5 * 28 + 39 + 1 });
   });
 });
 
