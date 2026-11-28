@@ -4759,7 +4759,7 @@
     "team_entry_ranking_bpm": "Soma das classificações dos titulares",
     "team_entry_ranking_ffe": "FFE (os três melhores números de série)",
     "team_entry_ranking_entered": "FIE (apenas a posição introduzida)",
-    "team_entry_ranking_hint": "Para uma equipa sem posição introduzida. FFE: 1000 + classificação nacional, sem classificação com o número do último inscrito + 1; a equipa soma os seus três melhores números, suplentes incluídos. FIE: sem posição introduzida, a equipa fica sem classificação e é sorteada.",
+    "team_entry_ranking_hint": "Para uma equipa sem posição introduzida. FFE: a classificação do atirador é o seu número de série FFE (Classement da extranet), sem classificação com o número do último inscrito + 1; a equipa soma os seus três melhores números, suplentes incluídos. FIE: sem posição introduzida, a equipa fica sem classificação e é sorteada.",
     "team_relay_order_fie": "Ordem FIE (o.99.3)",
     "team_relay_order_rotation": "Rotação",
     "team_relay_order_general": "Regra geral",

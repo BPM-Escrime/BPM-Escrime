@@ -4759,7 +4759,7 @@
     "team_entry_ranking_bpm": "Somma delle classifiche dei titolari",
     "team_entry_ranking_ffe": "FFE (i tre migliori numeri di serie)",
     "team_entry_ranking_entered": "FIE (solo la posizione inserita)",
-    "team_entry_ranking_hint": "Per una squadra senza posizione inserita. FFE: 1000 + classifica nazionale, non classificati al numero dell'ultimo iscritto + 1; la squadra somma i suoi tre migliori numeri, riserve comprese. FIE: senza posizione inserita, la squadra non è classificata ed è sorteggiata.",
+    "team_entry_ranking_hint": "Per una squadra senza posizione inserita. FFE: la classifica dello schermidore è il suo numero di serie FFE (Classement dell'extranet), non classificati al numero dell'ultimo iscritto + 1; la squadra somma i suoi tre migliori numeri, riserve comprese. FIE: senza posizione inserita, la squadra non è classificata ed è sorteggiata.",
     "team_relay_order_fie": "Ordine FIE (o.99.3)",
     "team_relay_order_rotation": "Rotazione",
     "team_relay_order_general": "Regola generale",
