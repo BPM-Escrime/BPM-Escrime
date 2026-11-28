@@ -1,6 +1,6 @@
 # ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 5, étape G3) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -104,7 +104,10 @@
   7. saison la plus récente.
 
   Un critère `genders` ou `entries` contraire au contexte connu écarte le modèle ; inconnu, il
-  ne compte pas.
+  ne compte pas. Un modèle qui porte un motif `championship` non reconnu par l'en-tête ne
+  gagne pas de point sur `genders` : les fichiers de l'extranet portent `Championnat="FFE"`,
+  et un modèle de championnat ne doit pas l'emporter sur le seul sexe. _(Amendé le 2026-11-28 :
+  ajoute cette phrase.)_
 
   À score égal, l'ordre du catalogue décide. Sans en-tête fédéral, le premier modèle est le
   « standard » actuel (ADR-0033, inchangé).
