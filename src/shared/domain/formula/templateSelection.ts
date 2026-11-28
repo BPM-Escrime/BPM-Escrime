@@ -2,7 +2,7 @@
  * BPM - Escrime - Modèle proposé à la création (#1948 lot 5, docs/adr/0047)
  * `suggestTemplates` classe les modèles compatibles avec le contexte de l'épreuve (arme,
  * catégorie, type, sexe, effectif connu, en-tête fédéral). Score : critères satisfaits, du plus
- * fort au plus faible (championnat, domaine, sexe, tranche d'effectif, catégorie et arme
+ * fort au plus faible (championnat, domaine, sexe sauf championnat non reconnu, tranche d'effectif, catégorie et arme
  * explicites, modèle validé, saison la plus récente). Raisons : critères satisfaits, affichés par
  * l'écran. Sans en-tête fédéral : le standard actuel en tête (ADR-0033). Domaine pur.
  * Licensed under GPL-3.0
@@ -97,8 +97,11 @@ function scoreOf(t: FormulaTemplate, ctx: SuggestionContext, latest?: string): T
     score += SUGGESTION_WEIGHTS.domains;
     reasons.push({ criterion: 'domain', value: domain });
   }
-  // Sexe et effectif : contraires, le modèle est déjà écarté ; inconnus, ils ne comptent pas
-  if (a.genders && ctx.gender && !genderContrary(a.genders, ctx.gender)) {
+  // Sexe et effectif : contraires, le modèle est déjà écarté ; inconnus, ils ne comptent pas.
+  // Un modèle de championnat non reconnu par l'en-tête ne gagne pas de point sur le sexe
+  // (docs/adr/0047, amendée le 2026-11-28) : « Championnat="FFE" » ne désigne aucun championnat
+  const unrecognized = !!a.championship && !champ;
+  if (a.genders && ctx.gender && !unrecognized && !genderContrary(a.genders, ctx.gender)) {
     score += SUGGESTION_WEIGHTS.genders;
     reasons.push({ criterion: 'gender', value: ctx.gender });
   }

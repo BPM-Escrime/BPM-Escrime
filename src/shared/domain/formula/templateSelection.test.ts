@@ -204,6 +204,93 @@ describe('suggestTemplates : score dans l’ordre des critères (docs/adr/0047)'
   });
 });
 
+describe('suggestTemplates : sexe et championnat non reconnu (docs/adr/0047, amendée le 2026-11-28)', () => {
+  const dames = { ...ctx, gender: Gender.FEMALE, federal: header({ domain: 'N' }) };
+  const base = tpl('base', { domains: ['N'] });
+  const champDames = tpl('champ-dames', {
+    championship: 'N2|Nationale 2',
+    domains: ['N'],
+    genders: [Gender.FEMALE],
+  });
+
+  it('championnat non reconnu : pas de point sur le sexe, ni raison « gender »', () => {
+    const ranked = suggestTemplates([champDames, base], {
+      ...dames,
+      federal: header({ championship: 'FFE', domain: 'N' }),
+    });
+    expect(ids(ranked)).toEqual(['champ-dames', 'base']);
+    expect(ranked[0].score).toBe(SUGGESTION_WEIGHTS.domains + SUGGESTION_WEIGHTS.explicit);
+    expect(ranked[0].score).toBe(ranked[1].score);
+    expect(ranked[0].reasons.some(r => r.criterion === 'gender')).toBe(false);
+    expect(ranked[0].reasons.some(r => r.criterion === 'championship')).toBe(false);
+  });
+
+  it('modèle plus loin dans le catalogue : il passe devant le modèle de championnat', () => {
+    const ranked = suggestTemplates([champDames, base], {
+      ...dames,
+      federal: header({ championship: 'FFE', domain: 'N' }),
+    });
+    // à score égal, l'ordre du catalogue ; inversé, le modèle sans championnat passe devant
+    expect(
+      ids(
+        suggestTemplates([base, champDames], {
+          ...dames,
+          federal: header({ championship: 'FFE', domain: 'N' }),
+        })
+      )
+    ).toEqual(['base', 'champ-dames']);
+    expect(ranked).toHaveLength(2);
+  });
+
+  it('championnat reconnu : le sexe compte à nouveau', () => {
+    const ranked = suggestTemplates([champDames, base], {
+      ...dames,
+      federal: header({ championship: 'Championnat de France N2', domain: 'N' }),
+    });
+    expect(ids(ranked)).toEqual(['champ-dames', 'base']);
+    const w = SUGGESTION_WEIGHTS;
+    expect(ranked[0].score).toBe(w.championship + w.domains + w.genders + w.explicit);
+    expect(ranked[0].reasons.map(r => r.criterion)).toContain('gender');
+  });
+
+  it('modèle sans motif championship : le sexe compte, avec ou sans championnat dans l’en-tête', () => {
+    const sexe = tpl('sexe', { genders: [Gender.FEMALE] });
+    for (const championship of ['FFE', undefined]) {
+      const [s] = suggestTemplates([sexe], { ...dames, federal: header({ championship }) });
+      expect(s.reasons.map(r => r.criterion)).toContain('gender');
+    }
+  });
+
+  it('catalogue FFE, en-tête Championnat="FFE", fleuret seniors dames, domaine N : nationale sur 1 jour devant CdF N2 dames', () => {
+    const all = providedTemplates();
+    const federal = header({ championship: 'FFE', domain: 'N' });
+    const ranked = suggestTemplates(all, {
+      weapon: Weapon.FOIL,
+      category: Category.SENIOR,
+      isTeamEvent: false,
+      gender: Gender.FEMALE,
+      federal,
+    });
+    const rank = (id: string) => ranked.findIndex(s => s.template.id === id);
+    const nationale = 'ffe-2025-2026/fleuret-ind-nationale-1-jour';
+    const n2Dames = 'ffe-2025-2026/fleuret-ind-seniors-n2-dames';
+    expect(ranked[0].template.id).toBe(nationale);
+    expect(rank(nationale)).toBeLessThan(rank(n2Dames));
+    // le modèle de championnat reste proposé, sans point de championnat ni de sexe
+    expect(ranked[rank(n2Dames)].reasons.map(r => r.criterion)).not.toContain('gender');
+    // championnat reconnu : le sexe compte à nouveau
+    const [n2] = suggestTemplates(all, {
+      weapon: Weapon.FOIL,
+      category: Category.SENIOR,
+      isTeamEvent: false,
+      gender: Gender.FEMALE,
+      federal: header({ championship: 'N2', domain: 'N' }),
+    });
+    expect(n2.template.id).toBe(n2Dames);
+    expect(n2.reasons.map(r => r.criterion)).toContain('gender');
+  });
+});
+
 describe('championshipMatch : motif comparé sans casse au champ « Championnat »', () => {
   it('alternatives, casse et accents ignorés, mot entier', () => {
     expect(championshipMatch('N1|Nationale 1', 'Championnat de France N1')).toBe('N1');
