@@ -1,6 +1,6 @@
 # ADR-0046 — Toutes les places en équipes (tableaux de classement créés par le moteur), places tirées bornées, export XML à une `SuiteDeTableaux` par tableau
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (refus `team_brick_unsupported` précisé à la phase tableau, validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 2, étape G2 ; formules E1, E3, I8) ; précise [ADR-0044](0044-equipes-formule-v2.md) (« toutes les places » refusé en équipes jusqu'à G2), [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0041](0041-controles-structure-mode-expert.md) (S6), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0024](0024-tableaux-separes-equipes-moteur.md)
 
@@ -63,9 +63,11 @@
 
 **Toutes les places en équipes**
 
-- On admet `allPlaces` dans une formule d'équipe. Le refus `team_brick_unsupported` ne vaut plus
-  que pour un tableau arrêté (`stopAt`). (ADR-0044 amendée le
-  2026-11-28).
+- On admet `allPlaces` dans une formule d'équipe. Sur la phase tableau, le refus
+  `team_brick_unsupported` ne vaut plus que pour un tableau arrêté (`stopAt`) ; le Tour Quest, la
+  scission, le tour en vagues, les têtes de poule et l'entrée en binômes restent refusés
+  (ADR-0044 amendée le 2026-11-28). _(Amendé le 2026-11-28 : remplace « Le refus
+  `team_brick_unsupported` ne vaut plus que pour un tableau arrêté (`stopAt`). »)_
 - Le tableau principal reste un tableau englobant avec exempts.
 - **Tableaux de classement**, construits par une fonction pure du domaine
   (`shared/domain/teams/teamClassification.ts`), qui reprend la règle de l'individuel :
