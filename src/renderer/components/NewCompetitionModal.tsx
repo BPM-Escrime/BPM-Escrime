@@ -31,6 +31,7 @@ import {
   type FormulaTemplateBody,
 } from '../../shared/domain/formula/formulaTemplate';
 import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
+import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 
 interface NewCompetitionModalProps {
   onClose: () => void;
@@ -81,6 +82,22 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     settings?: Competition['settings'];
   } | null>(null);
 
+  // Effectif connu : fichier d'inscrits importé (tranche d'effectif des modèles, ADR-0047)
+  const importedCount = federalImport.payload
+    ? isTeamEvent
+      ? federalImport.payload.teams.length
+      : federalImport.payload.fencers.length
+    : 0;
+  const templates = useFormulaTemplates({
+    weapon,
+    category,
+    isTeamEvent,
+    gender,
+    fencerCount: importedCount > 0 ? importedCount : undefined,
+    federal: header?.federal ?? null,
+  });
+  const reasons = Object.fromEntries(templates.suggestions.map(x => [x.template.id, x.reasons]));
+
   // Fichiers de l'extranet lus : pré-remplissage du formulaire (#1938)
   useEffect(() => {
     const imp = federalImport.result;
@@ -106,7 +123,26 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       setTeamSize(Math.min(3, largest));
       setTeamReserveCount(Math.max(0, largest - 3));
     }
+    // Modèle proposé à la création (docs/adr/0047) : le mieux classé pour l'en-tête fédéral,
+    // choisi par défaut ; le DT peut en choisir un autre, ou une formule libre
+    if (imp.header) {
+      const team = fields?.isTeamEvent ?? isTeamEvent;
+      const count = team ? imp.teams.length : imp.xmlFencers.length || imp.fffFencers.length;
+      const [best] = suggestTemplates(templates.all, {
+        weapon: w ?? weapon,
+        category: c ?? category,
+        isTeamEvent: team,
+        gender: g ?? gender,
+        fencerCount: count > 0 ? count : undefined,
+        federal: imp.header.federal,
+      });
+      if (best) {
+        setTemplateId(best.template.id);
+        setPersonalFormula(null);
+      }
+    }
     setUnlocked(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul import ; le contexte et le catalogue sont lus à ce moment-là
   }, [federalImport.result]);
 
   // Champs fédéraux verrouillés : présents dans l'en-tête XML, non déverrouillés
@@ -144,17 +180,16 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   // Modèle de départ (docs/adr/0033) : standard de l'arme × catégorie × type tant que rien
   // n'est choisi ni personnalisé ; changer de contexte revient au standard du nouveau (Q21)
-  const templates = useFormulaTemplates({ weapon, category, isTeamEvent });
   const personalized = personalFormula !== null;
   const chosen = templateId ? templates.all.find(x => x.id === templateId) : undefined;
   useEffect(() => {
     if (personalized || !chosen) return;
-    if (templateMatches(chosen, { weapon, category, isTeamEvent })) return;
-    // Modèle choisi hors du nouveau contexte : retour au standard
+    if (templateMatches(chosen, { weapon, category, isTeamEvent, gender })) return;
+    // Modèle choisi (ou proposé, ADR-0047) hors du nouveau contexte : retour au standard (Q21)
     setTemplateId(null);
     setCustomFormula(createDefaultCustomFormula());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul changement de contexte ; chosen et personalized sont lus à ce moment-là
-  }, [weapon, category, isTeamEvent]);
+  }, [weapon, category, isTeamEvent, gender]);
   const isOtherWeapon = weapon === Weapon.CUSTOM;
   const activeTemplate = chosen ?? templates.standard;
 
@@ -560,6 +595,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     })(),
                     onReset: activeTemplate ? () => selectTemplate(activeTemplate) : undefined,
                     onSaveAs: templates.available ? saveAsTemplate : undefined,
+                    ...(header ? { reasons } : {}),
                   }}
                 />
               )}

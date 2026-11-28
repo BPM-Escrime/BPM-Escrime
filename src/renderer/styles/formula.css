@@ -972,6 +972,23 @@ button.formula-frieze__step {
   border-color: var(--color-warning);
   color: var(--color-warning);
 }
+/* Modèle fédéral à valider, raison de la proposition (docs/adr/0047) */
+.formula-collapsed__badge.is-to-validate {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+  border-style: dashed;
+}
+.formula-picker__reason {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.formula-picker__reference {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 12rem;
+}
 .formula-editor__settings {
   min-width: 0;
 }

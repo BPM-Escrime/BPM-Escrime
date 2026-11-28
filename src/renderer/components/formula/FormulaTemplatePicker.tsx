@@ -1,7 +1,8 @@
 /**
  * BPM - Escrime - Sélecteur de modèle de formule (#2013 étape B2, docs/adr/0033)
  * Recherche, modèles fournis (lecture seule) et personnels, état Standard / Adaptée / Libre
- * calculé, « Revenir au modèle », « Enregistrer comme modèle » (copie personnelle).
+ * calculé, « Revenir au modèle », « Enregistrer comme modèle » (copie personnelle). Modèle
+ * fédéral : badge « À valider » et raison de la proposition (docs/adr/0047).
  * Licensed under GPL-3.0
  */
 
@@ -12,6 +13,8 @@ import type {
   FormulaState,
   FormulaTemplate,
 } from '../../../shared/domain/formula/formulaTemplate';
+import type { TemplateReason } from '../../../shared/domain/formula/templateSelection';
+import { categoryLabel, weaponLabel } from '../../../shared/utils/categoryLabel';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
 
@@ -21,6 +24,40 @@ type Translate = (key: string, params?: { [key: string]: string | number }) => s
 export function templateLabel(t: FormulaTemplate, tr: Translate): string {
   return t.source === 'provided' && t.code ? tr(`formulaTemplates.name_${t.code}`) : t.name;
 }
+
+/** Modèle fédéral « à valider » (docs/adr/0047) : badge, il reste utilisable */
+export const isToValidate = (t: FormulaTemplate | undefined): boolean =>
+  t?.validation?.status === 'to_validate';
+
+const DOMAINS = new Set(['I', 'N', 'R', 'L', 'C']);
+
+/** Un critère satisfait, en clair (« Championnat N1 », « domaine national »…) */
+export function reasonLabel(r: TemplateReason, tr: Translate): string {
+  switch (r.criterion) {
+    case 'championship':
+      return tr('formulaTemplates.reason_championship', { value: r.value });
+    case 'domain':
+      return DOMAINS.has(r.value) ? tr(`formulaTemplates.reason_domain_${r.value}`) : r.value;
+    case 'gender':
+      return tr(`formulaTemplates.reason_gender_${r.value}`);
+    case 'entries':
+      return tr('formulaTemplates.reason_entries');
+    case 'team':
+      return tr(r.value ? 'formulaTemplates.reason_team' : 'formulaTemplates.reason_individual');
+    case 'category':
+      return categoryLabel(r.value, tr);
+    case 'weapon':
+      return weaponLabel(r.value, tr);
+    case 'validated':
+      return tr('formulaTemplates.reason_validated');
+    case 'season':
+      return tr('formulaTemplates.reason_season', { value: r.value });
+  }
+}
+
+/** Raison d'une proposition : critères satisfaits, séparés par « · » */
+export const reasonsText = (reasons: TemplateReason[], tr: Translate): string =>
+  reasons.map(r => reasonLabel(r, tr)).join(' · ');
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -33,6 +70,8 @@ interface Props {
   onReset?: () => void;
   /** Enregistre la formule courante comme modèle personnel ; absent : hors poste */
   onSaveAs?: (name: string) => Promise<void>;
+  /** Raisons de la proposition par modèle (suggestTemplates, docs/adr/0047) */
+  reasons?: Record<string, TemplateReason[]>;
 }
 
 export const FormulaTemplatePicker: React.FC<Props> = ({
@@ -43,6 +82,7 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   deviations,
   onReset,
   onSaveAs,
+  reasons,
 }) => {
   const { t } = useTranslation();
   const searchId = useId();
@@ -58,6 +98,8 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   const options = selected && !shown.includes(selected) ? [selected, ...shown] : shown;
   const provided = options.filter(o => o.source === 'provided');
   const personal = options.filter(o => o.source === 'personal');
+  const toValidate = t('formulaTemplates.to_validate');
+  const reason = selected && reasons?.[selected.id]?.length ? reasons[selected.id] : undefined;
 
   const badge =
     state === 'standard'
@@ -108,7 +150,7 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
             <optgroup label={t('formulaTemplates.provided')}>
               {provided.map(o => (
                 <option key={o.id} value={o.id}>
-                  {templateLabel(o, t)}
+                  {isToValidate(o) ? `${templateLabel(o, t)} · ${toValidate}` : templateLabel(o, t)}
                 </option>
               ))}
             </optgroup>
@@ -130,12 +172,35 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
         >
           {badge}
         </span>
+        {isToValidate(selected) && (
+          <span
+            className="formula-collapsed__badge is-to-validate"
+            data-testid="formula-to-validate"
+            title={t('formulaTemplates.to_validate_title')}
+          >
+            {toValidate}
+          </span>
+        )}
         {state === 'adapted' && onReset && (
           <Button type="button" variant="ghost" onClick={onReset}>
             {t('formulaTemplates.reset')}
           </Button>
         )}
       </div>
+      {(reason || selected?.reference) && (
+        <div className="formula-picker__row formula-picker__reason" data-testid="formula-reason">
+          {reason && (
+            <span>
+              {t('formulaTemplates.reason_label')} {reasonsText(reason, t)}
+            </span>
+          )}
+          {selected?.reference && (
+            <span className="formula-picker__reference" title={selected.reference}>
+              {selected.reference}
+            </span>
+          )}
+        </div>
+      )}
       {onSaveAs && (
         <div className="formula-picker__row">
           {saving === null ? (

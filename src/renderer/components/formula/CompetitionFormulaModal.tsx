@@ -107,11 +107,19 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
   }, [client, competition.id, competition.isTeamEvent]);
   // Modèle d'origine (docs/adr/0033) : gardé tant qu'on n'en choisit pas un autre
   const [origin, setOrigin] = useState(competition.settings?.formulaOrigin);
+  // Sexe et en-tête fédéral de l'épreuve : modèles classés, raison et badge « À valider »
+  // (docs/adr/0047)
+  const federal = competition.settings?.federal ?? null;
   const templates = useFormulaTemplates({
     weapon,
     category,
     isTeamEvent: !!competition.isTeamEvent,
+    gender: competition.gender,
+    federal,
   });
+  const reasons = federal
+    ? Object.fromEntries(templates.suggestions.map(x => [x.template.id, x.reasons]))
+    : undefined;
 
   // Jugement en direct (ADR-0041) : mêmes fonctions que le moteur, qui reste le dernier rempart
   const knownFencerCount = competition.fencerCount || undefined;
@@ -231,6 +239,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
           deviations={deviations}
           onReset={selected ? () => selectTemplate(selected) : undefined}
           onSaveAs={templates.available ? saveAs : undefined}
+          reasons={reasons}
         />
       )}
       <FormulaEditor

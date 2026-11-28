@@ -123,11 +123,19 @@ function scoreOf(t: FormulaTemplate, ctx: SuggestionContext, latest?: string): T
   return { template: t, score, reasons };
 }
 
-/** Le sexe connu : celui du contexte, sinon celui de l'en-tête fédéral (M / F / X) */
+/** Code « Sexe » de l'extranet : M ou H, F ou D, X */
+const FEDERAL_GENDERS: Record<string, Gender> = {
+  M: 'M' as Gender,
+  H: 'M' as Gender,
+  F: 'F' as Gender,
+  D: 'F' as Gender,
+  X: 'X' as Gender,
+};
+
+/** Le sexe connu : celui du contexte, sinon celui de l'en-tête fédéral */
 function genderOf(ctx: SuggestionContext): Gender | undefined {
   if (ctx.gender) return ctx.gender;
-  const g = ctx.federal?.gender?.trim().toUpperCase();
-  return g === 'M' || g === 'F' || g === 'X' ? (g as Gender) : undefined;
+  return FEDERAL_GENDERS[ctx.federal?.gender?.trim().toUpperCase() ?? ''];
 }
 
 /**

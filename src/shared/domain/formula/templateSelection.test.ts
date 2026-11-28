@@ -168,6 +168,12 @@ describe('suggestTemplates : score dans l’ordre des critères (docs/adr/0047)'
     expect(ids(suggestTemplates(list, { ...ctx, federal: header({ gender: 'F' }) }))).toEqual([
       'dames',
     ]);
+    expect(ids(suggestTemplates(list, { ...ctx, federal: header({ gender: 'D' }) }))).toEqual([
+      'dames',
+    ]);
+    expect(ids(suggestTemplates(list, { ...ctx, federal: header({ gender: 'H' }) }))).toEqual([
+      'hommes',
+    ]);
   });
 });
 
