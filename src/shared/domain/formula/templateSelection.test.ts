@@ -76,6 +76,33 @@ describe('suggestTemplates : écartement (docs/adr/0047)', () => {
   });
 });
 
+describe('suggestTemplates : fournis puis personnels (docs/adr/0033)', () => {
+  const list = [
+    tpl('perso/precis', { championship: 'N1' }, { source: 'personal' }),
+    tpl('fourni/a', {}),
+    tpl('fourni/n1', { championship: 'N1' }),
+  ];
+  const fed = header({ championship: 'N1' });
+
+  it('un personnel mieux classé reste après les fournis, chaque groupe classé par score', () => {
+    const ranked = suggestTemplates(list, { ...ctx, federal: fed });
+    expect(ids(ranked)).toEqual(['fourni/n1', 'fourni/a', 'perso/precis']);
+    expect(ranked[2].score).toBeGreaterThan(ranked[1].score);
+  });
+
+  it('sans en-tête fédéral : fournis d’abord aussi', () => {
+    expect(ids(suggestTemplates(list, ctx))).toEqual(['fourni/a', 'fourni/n1', 'perso/precis']);
+  });
+
+  it('seuls des personnels : classés entre eux', () => {
+    const only = [
+      tpl('perso/a', {}, { source: 'personal' }),
+      tpl('perso/n1', { championship: 'N1' }, { source: 'personal' }),
+    ];
+    expect(ids(suggestTemplates(only, { ...ctx, federal: fed }))).toEqual(['perso/n1', 'perso/a']);
+  });
+});
+
 describe('suggestTemplates : score dans l’ordre des critères (docs/adr/0047)', () => {
   const fed = header({ championship: 'Nationale 1', domain: 'N' });
   const full: SuggestionContext = { ...ctx, gender: Gender.FEMALE, fencerCount: 40, federal: fed };

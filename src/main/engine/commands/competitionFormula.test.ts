@@ -129,6 +129,42 @@ d('modèles de formule (docs/adr/0033)', () => {
     expect(none.templates.every((t: { score: number }) => t.score === 0)).toBe(true);
   });
 
+  it('un modèle personnel plus précis reste après les fournis (docs/adr/0033)', async () => {
+    const federal = { championship: 'N2', domain: 'N', gender: 'F', type: 'I' };
+    const first = await op('listFormulaTemplates', { weapon: 'F', category: 'U17', federal });
+    const best = first.templates[0];
+    const { template } = await op('saveFormulaTemplate', {
+      name: 'Mon N2 dames',
+      applies: {
+        weapons: ['F'],
+        categories: ['U17'],
+        team: false,
+        championship: 'N2',
+        domains: ['N'],
+        genders: ['F'],
+      },
+      body: best.body,
+    });
+    const r = await op('listFormulaTemplates', { weapon: 'F', category: 'U17', federal });
+    const sources = r.templates.map((t: { source: string }) => t.source);
+    expect(sources.lastIndexOf('provided')).toBeLessThan(sources.indexOf('personal'));
+    expect(r.templates.at(-1).id).toBe(template.id);
+    // Le modèle personnel est mieux classé par score que des fournis, et reste pourtant derrière
+    const perso = r.templates.at(-1);
+    expect(
+      r.templates.some(
+        (t: { source: string; score: number }) => t.source === 'provided' && t.score < perso.score
+      )
+    ).toBe(true);
+    expect(r.templates[0].id).toBe(best.id);
+    // Sans en-tête : même règle ; standardId : le premier fourni compatible
+    const plain = await op('listFormulaTemplates', { weapon: 'F', category: 'U17' });
+    const plainSources = plain.templates.map((t: { source: string }) => t.source);
+    expect(plainSources.lastIndexOf('provided')).toBeLessThan(plainSources.indexOf('personal'));
+    expect(plain.standardId).toBe('bpm/F/U17/ind/standard');
+    expect(r.standardId).toBe('bpm/F/U17/ind/standard');
+  });
+
   it('en-tête fédéral hors schéma refusé à l’entrée', async () => {
     await expect(
       op('listFormulaTemplates', { weapon: 'F', federal: { inconnu: 'x' } })

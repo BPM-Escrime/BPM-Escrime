@@ -65,6 +65,8 @@ interface Props {
   templates: FormulaTemplate[];
   selectedId: string | null;
   onSelect: (template: FormulaTemplate) => void;
+  /** Choix de l'option « Libre » (aucun modèle) ; absent : « Libre » seulement sans modèle choisi */
+  onSelectFree?: () => void;
   state: FormulaState;
   deviations: FormulaDeviation[];
   onReset?: () => void;
@@ -78,6 +80,7 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   templates,
   selectedId,
   onSelect,
+  onSelectFree,
   state,
   deviations,
   onReset,
@@ -141,11 +144,17 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
           data-testid="formula-template-select"
           value={selectedId ?? ''}
           onChange={e => {
+            if (e.target.value === '') {
+              onSelectFree?.();
+              return;
+            }
             const tpl = templates.find(x => x.id === e.target.value);
             if (tpl) onSelect(tpl);
           }}
         >
-          {!selected && <option value="">{t('formulaTemplates.state_free')}</option>}
+          {(!selected || onSelectFree) && (
+            <option value="">{t('formulaTemplates.state_free')}</option>
+          )}
           {provided.length > 0 && (
             <optgroup label={t('formulaTemplates.provided')}>
               {provided.map(o => (

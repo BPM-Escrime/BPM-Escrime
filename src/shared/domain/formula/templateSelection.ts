@@ -139,7 +139,8 @@ function genderOf(ctx: SuggestionContext): Gender | undefined {
 }
 
 /**
- * Modèles compatibles avec le contexte, du mieux classé au moins bien classé (docs/adr/0047).
+ * Modèles compatibles avec le contexte, du mieux classé au moins bien classé (docs/adr/0047) :
+ * les modèles fournis d'abord, puis les personnels, chaque groupe classé de même (ADR-0033).
  * Incompatible (arme, catégorie, type, sexe ou tranche d'effectif contraires) : écarté. À score
  * égal, l'ordre du catalogue. Sans en-tête fédéral : le standard actuel en tête (ADR-0033).
  */
@@ -154,10 +155,16 @@ export function suggestTemplates(
     const max = latest.get(sourceOf(t));
     if (t.season && (!max || t.season > max)) latest.set(sourceOf(t), t.season);
   }
-  const ranked = candidates
+  const byScore = candidates
     .map((t, index) => ({ s: scoreOf(t, ctx, latest.get(sourceOf(t))), index }))
     .sort((x, y) => y.s.score - x.s.score || x.index - y.index)
     .map(x => x.s);
+  // Fournis d'abord, personnels ensuite, chaque groupe classé par score (ADR-0033 : « fournis
+  // puis personnels ») ; la proposition par défaut est donc le mieux classé des fournis
+  const ranked = [
+    ...byScore.filter(s => s.template.source === 'provided'),
+    ...byScore.filter(s => s.template.source !== 'provided'),
+  ];
   if (ctx.federal) return ranked;
   const standard = standardTemplate(candidates, ctx);
   if (!standard) return ranked;

@@ -66,6 +66,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   // Formule v2 personnalisée (ADR-0036) ; null : celle du modèle choisi ou standard
   const [personalFormula, setPersonalFormula] = useState<FormulaV2 | null>(null);
   const [templateId, setTemplateId] = useState<string | null>(null);
+  // Formule libre choisie par le DT (docs/adr/0047) : aucun modèle, aucune origine écrite
+  const [freeFormula, setFreeFormula] = useState(false);
   const [isTeamEvent, setIsTeamEvent] = useState(false);
   const [teamSize, setTeamSize] = useState(3);
   const [teamReserveCount, setTeamReserveCount] = useState(1);
@@ -138,6 +140,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       });
       if (best) {
         setTemplateId(best.template.id);
+        setFreeFormula(false);
         setPersonalFormula(null);
       }
     }
@@ -191,7 +194,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul changement de contexte ; chosen et personalized sont lus à ce moment-là
   }, [weapon, category, isTeamEvent, gender]);
   const isOtherWeapon = weapon === Weapon.CUSTOM;
-  const activeTemplate = chosen ?? templates.standard;
+  const activeTemplate = freeFormula ? undefined : (chosen ?? templates.standard);
 
   const originOf = (tpl: FormulaTemplate | undefined) =>
     tpl ? { templateId: tpl.id, ...(tpl.season ? { season: tpl.season } : {}) } : undefined;
@@ -226,6 +229,14 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   const selectTemplate = (tpl: FormulaTemplate) => {
     setTemplateId(tpl.id);
+    setFreeFormula(false);
+    setPersonalFormula(null);
+  };
+
+  // « Libre » : formule par défaut de l'arme, sans modèle ni formulaOrigin
+  const selectFree = () => {
+    setTemplateId(null);
+    setFreeFormula(true);
     setPersonalFormula(null);
   };
 
@@ -246,6 +257,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     const { template } = await templates.save({ name, body, ...(origin ? { origin } : {}) });
     templates.reload();
     setTemplateId(template.id);
+    setFreeFormula(false);
     setPersonalFormula(null);
   };
 
@@ -589,6 +601,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     templates: templates.templates,
                     selectedId: activeTemplate?.id ?? null,
                     onSelect: selectTemplate,
+                    onSelectFree: selectFree,
                     ...(() => {
                       const { state, deviations } = formulaState();
                       return { state, deviations };

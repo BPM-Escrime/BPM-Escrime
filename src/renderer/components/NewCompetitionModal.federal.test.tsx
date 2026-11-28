@@ -2,7 +2,7 @@
 /**
  * Nouvelle compétition, import d'un XML fédéral (docs/adr/0047, « Écran ») : le modèle le mieux
  * classé est choisi par défaut, avec sa raison et le badge « À valider » ; le DT peut en
- * choisir un autre ; le retour au standard quand le contexte change (Q21) vaut aussi pour la
+ * choisir un autre, ou une formule libre ; le retour au standard quand le contexte change (Q21) vaut aussi pour la
  * proposition fédérale.
  */
 import '@testing-library/jest-dom';
@@ -95,6 +95,23 @@ describe('NewCompetitionModal : modèle proposé à l’import fédéral (docs/a
     expect(onCreate.mock.calls[0][0].settings.formulaOrigin.templateId).toBe(
       'bpm/F/U17/ind/standard'
     );
+  });
+
+  it('le DT peut choisir une formule libre : épreuve créée sans formulaOrigin', async () => {
+    const { onCreate, container } = await importXml(
+      'Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"'
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('formula-template-select')).toHaveValue(N2_DAMES)
+    );
+    fireEvent.change(screen.getByTestId('formula-template-select'), { target: { value: '' } });
+    expect(screen.getByTestId('formula-template-select')).toHaveValue('');
+    expect(screen.getByTestId('formula-state')).toHaveTextContent('formulaTemplates.state_free');
+    expect(screen.queryByTestId('formula-to-validate')).toBeNull();
+    fireEvent.submit(container.querySelector('form')!);
+    const data = onCreate.mock.calls[0][0];
+    expect(data.settings.formulaOrigin).toBeUndefined();
+    expect(data.gender).toBe(Gender.FEMALE);
   });
 
   it('contexte changé (sexe) : retour au standard (Q21)', async () => {
