@@ -1,6 +1,6 @@
 # ADR-0045 — Le tableau se tire selon un mode réglé dans la formule (strict, par paires, par groupes, intégral), avec une graine enregistrée et un PV de tirage
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (sources réglementaires du tirage par paires, réglages `drawHeads` et `drawUpTo`, mode « par groupes » sans source ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (sources réglementaires du tirage par paires, réglages `drawHeads` et `drawUpTo`, mode « par groupes » sans source ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-29 (tirage manuel saisi par le DT, `manualOrder` ; champ « Graine » et « Rejouer avec cette graine » à l'écran ; validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 1, étape G1 ; séparation : #2362 ; formule E1, mode « tableau sans poule ») ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0037](0037-deroule-genere-par-la-formule.md) (D1 : 0 tour, « les modes de tirage relèvent de #1948, lot 1 »), [ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes au rang d'entrée ; amendée le 2026-11-28 : rang égal et sans rang tirés au sort), [ADR-0041](0041-controles-structure-mode-expert.md) (S6, amendée le 2026-11-28) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0021](0021-services-plateforme.md)
 
@@ -128,6 +128,33 @@
   rangé avec le tableau de son groupe. Il est effacé avec le tableau (`clearTableau`). Un
   nouveau tirage tire une nouvelle graine, sauf si on lui en passe une.
 
+**Tirage manuel** _(ajout du 2026-11-29)_
+
+- Le DT peut faire le tirage lui-même (pile ou face, chapeau) et en saisir le résultat, au lieu
+  du générateur. `generateTableau` et `generateTeamTableau` acceptent l'entrée facultative
+  `manualOrder` : les identifiants des qualifiés dans l'ordre d'entrée tiré, comme `order`.
+  Elle exclut `seed` (`invalid_draw` sinon).
+- Le moteur contrôle la saisie, avec les blocs du mode (`drawBlocks`) : chaque qualifié reste
+  dans sa paire ou son groupe, les rangs placés (`drawHeads`, rangs 1 et 2 de `'groups'`, mode
+  `'strict'`) et les rangs au-delà de `drawUpTo` gardent leur place, et les non classés et ex
+  aequo d'entrée restent dans leur bloc. Une saisie qui sort d'un bloc, oublie ou répète un
+  qualifié est refusée (`invalid_draw`, code ajouté au catalogue, catégorie validation).
+- Un tirage manuel n'a pas de graine : le journal porte `draw: { mode, manual: true, order }`,
+  l'état `tableauDraw: { mode, manual: true, at, order }`. Le PV porte « tirage manuel » à la
+  place de la graine.
+- **Écran** : avant de valider le tableau, le DT choisit « tirage par la machine » ou « tirage
+  manuel ». En manuel, chaque paire est listée avec ses deux emplacements : un clic désigne qui
+  prend l'emplacement du haut. Pour un groupe, le DT choisit l'emplacement de chacun. Les non
+  classés et ex aequo se rangent de la même façon.
+
+**Graine à l'écran** _(ajout du 2026-11-29)_
+
+- Avant un tirage par la machine, l'écran propose un champ facultatif « Graine » : vide, le
+  moteur la tire ; rempli, elle est passée en `seed`.
+- Sur un tableau tiré par la machine, un bouton « Rejouer avec cette graine » refait le même
+  tirage (`seed` du tirage enregistré). Si des matchs du tableau sont joués, il demande une
+  confirmation explicite et passe `replace` (`bracket_has_scores` sinon, comme aujourd'hui).
+
 **Affichage et PV de tirage**
 
 - L'écran du tableau affiche le mode et la graine d'un tableau tiré.
@@ -135,7 +162,8 @@
   par une fonction du domaine (`tableauDrawReport`), à partir de l'état et des inscrits, et
   l'heure est injectée. Il porte :
   - l'épreuve, le tableau (et son groupe), la date et l'heure du tirage ;
-  - le mode et la graine ;
+  - le mode et la graine, ou « tirage manuel » _(amendé le 2026-11-29 : remplace « le mode et la
+    graine ; »)_ ;
   - pour chaque qualifié : rang d'entrée, nom, club (ou nation), emplacement, et la mention
     « non classé · tiré au sort » ou « départagé par tirage » le cas échéant.
 
