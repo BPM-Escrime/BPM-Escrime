@@ -422,8 +422,12 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
     );
     expect(poolMatch(comp.id).bouts.some(b => b.fencerAId === reserve.fencerId)).toBe(true);
 
-    // Second remplacement refusé : code du catalogue traduit dans un toast
-    fireEvent.change(picker, { target: { value: reserve.fencerId } });
+    // Second remplacement d'un autre titulaire refusé : code du catalogue traduit dans un toast
+    // (le remplaçant qui sort serait, lui, le retour du tireur remplacé, o.99.5.a)
+    const other = poolMatch(comp.id).bouts.find(
+      b => b.status !== 'finished' && b.fencerAId !== reserve.fencerId
+    )!.fencerAId;
+    fireEvent.change(picker, { target: { value: other } });
     fireEvent.click(within(picker.parentElement!).getByRole('button'));
     expect(await screen.findByText('Remplaçant déjà entré dans la rencontre')).toBeInTheDocument();
 
