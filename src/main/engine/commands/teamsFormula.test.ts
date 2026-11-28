@@ -1588,9 +1588,10 @@ d('Tirage du tableau d’équipes (docs/adr/0045 ; ADR-0044 amendée le 2026-11-
     const comp = competition(Weapon.FOIL, {
       formula: { ...formula, general: { ...formula.general, teamEntryRanking: 'ffe' } },
     });
-    // Alpha : 1001 + 1002 + 1003 (remplaçant 1003 meilleur que le 3e titulaire) = 3006
-    // Bravo et Charlie : 1004 + 1005 + 1006 = 3015, même meilleur numéro : tirage
-    // Delta : titulaires non classés (dernier engagé 1050 + 1) sauf un
+    // `ranking` = numéro de série, tel quel.
+    // Alpha : 1 + 2 + 3 (remplaçant 3 meilleur que le 3e titulaire) = 6
+    // Bravo et Charlie : 4 + 5 + 6 = 15, même meilleur numéro : tirage
+    // Delta : un seul classé (7), deux manquants non classés (plus grand engagé 50 + 1)
     const [a, b, c, dd] = await teamsRegistered(comp.id, [
       { name: 'Alpha', fencerRanks: [1, 2, 50, 3] },
       { name: 'Bravo', fencerRanks: [4, 5, 6] },

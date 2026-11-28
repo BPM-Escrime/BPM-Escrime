@@ -3,10 +3,11 @@
  * à défaut, un rang calculé selon la règle de la formule (`general.teamEntryRanking`, ADR-0044
  * amendée le 2026-11-28) ; puis le nom.
  * - `'bpm'` (absent : règle de G0) : somme des classements des titulaires, tous classés ;
- * - `'ffe'` (RS FFE 9.2.1) : numéro de série par tireur (classé national : 1000 + rang ; non
- *   classé : numéro du dernier engagé + 1) ; l'équipe totalise ses trois meilleurs numéros,
- *   remplaçants compris ; plus petit total devant ; égalité : meilleur numéro, puis tirage au
- *   sort ;
+ * - `'ffe'` (RS FFE 9.2.1) : le `ranking` du tireur est son numéro de série FFE, pris tel quel
+ *   (attribut `Classement` de l'extranet : 1000 + rang national, ou 936 à 999 pour le top 64
+ *   FIE / CEE saisi à la main) ; non classé : plus grand numéro des engagés + 1 ; l'équipe
+ *   totalise ses trois meilleurs numéros, remplaçants compris ; plus petit total devant ;
+ *   égalité : meilleur numéro, puis tirage au sort ;
  * - `'entered'` (FIE o.98.2, o.102.1) : pas de rang calculé ; sans rang saisi, non classée.
  * Les équipes au rang saisi passent devant celles au rang calculé, chacune dans l'ordre de son
  * rang ; puis les équipes sans rang, au nom. Les deux échelles ne se mélangent pas. Sert au
@@ -38,8 +39,6 @@ export function teamEntryRankingRuleOf(value: unknown): TeamEntryRankingRule {
     : 'bpm';
 }
 
-/** RS FFE 9.2.1 : numéro de série d'un classé national (1000 + rang national) */
-export const FFE_NATIONAL_BASE = 1000;
 /** RS FFE 9.2.1 : nombre de numéros totalisés par équipe (remplaçants compris) */
 export const FFE_COUNTED_FENCERS = 3;
 /** Clé d'un rang FFE : total d'abord, meilleur numéro ensuite (deux nombres, une clé) */
@@ -59,18 +58,19 @@ function bpmKey(team: EntryTeam, starters: number, fencerRanking: FencerRankingO
 }
 
 /**
- * Numéros de série FFE (RS 9.2.1) : classé national, 1000 + rang ; non classé, numéro du
- * dernier engagé + 1 (le plus grand numéro des classés engagés, plus un). Le rang FIE (top 64
- * FIE ou CEE : 935 + rang FIE) n'est pas porté par le tireur : seul le classement national sert.
+ * Numéros de série FFE (RS 9.2.1) : le `ranking` du tireur, tel quel (numéro de série de
+ * l'extranet ; un top 64 FIE ou CEE se saisit à la main entre 936 et 999, pas de champ de rang
+ * FIE) ; non classé, le plus grand numéro des tireurs engagés + 1 (1 si aucun n'est classé :
+ * tous égaux).
  */
 function ffeNumbers(teams: readonly EntryTeam[], fencerRanking: FencerRankingOf) {
   const numberOf = new Map<string, number>();
   for (const t of teams)
     for (const f of t.fencers) {
       const r = fencerRanking(f.fencerId);
-      if (ranked(r)) numberOf.set(f.fencerId, FFE_NATIONAL_BASE + r);
+      if (ranked(r)) numberOf.set(f.fencerId, r);
     }
-  const unranked = Math.max(FFE_NATIONAL_BASE, ...numberOf.values()) + 1;
+  const unranked = Math.max(0, ...numberOf.values()) + 1;
   return { numberOf: (fencerId: string) => numberOf.get(fencerId) ?? unranked, unranked };
 }
 
