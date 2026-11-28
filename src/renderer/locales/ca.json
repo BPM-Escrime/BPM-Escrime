@@ -4785,7 +4785,9 @@
   },
   "formulaTemplates": {
     "template": "Model de fórmula",
-    "search_ph": "Cerca un model",
+    "pick_ph": "Tria o cerca un model",
+    "open_list": "Obre la llista de models",
+    "none": "Cap model",
     "provided": "Proporcionats per l'aplicació",
     "personal": "Els meus models",
     "name_standard": "Estàndard",

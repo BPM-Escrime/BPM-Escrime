@@ -57,7 +57,7 @@ describe('Organisation ▸ Formule : modèle fédéral (docs/adr/0047)', () => {
         onClose={vi.fn()}
       />
     );
-    expect(screen.getByTestId('formula-template-select')).toHaveValue(ZONE);
+    expect(screen.getByTestId('formula-template-select')).toHaveAttribute('data-value', ZONE);
     expect(screen.getByTestId('formula-to-validate')).toBeInTheDocument();
     expect(screen.getByTestId('formula-state')).toHaveTextContent('formulaEditor.state_standard');
     expect(screen.getByTestId('formula-reason')).toHaveTextContent(

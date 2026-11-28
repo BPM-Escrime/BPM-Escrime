@@ -4785,7 +4785,9 @@
   },
   "formulaTemplates": {
     "template": "賽制範本",
-    "search_ph": "搜尋範本",
+    "pick_ph": "選擇或搜尋範本",
+    "open_list": "開啟範本清單",
+    "none": "沒有範本",
     "provided": "應用程式提供",
     "personal": "我的範本",
     "name_standard": "標準",

@@ -54,13 +54,19 @@ async function importXml(attrs: string) {
 
 const N2_DAMES = 'ffe-2025-2026/fleuret-ind-m17-m20-n2-dames';
 
+/** Ouvre la liste du sélecteur de modèle et choisit l'entrée d'identifiant `id` ('' : « Libre ») */
+const pickTemplate = (id: string) => {
+  fireEvent.click(screen.getByTestId('formula-template-toggle'));
+  fireEvent.click(document.querySelector(`[role="option"][data-value="${id}"]`)!);
+};
+
 describe('NewCompetitionModal : modèle proposé à l’import fédéral (docs/adr/0047)', () => {
   it('le mieux classé est choisi par défaut, avec sa raison et le badge « À valider »', async () => {
     const { onCreate, container } = await importXml(
       'Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"'
     );
     await waitFor(() =>
-      expect(screen.getByTestId('formula-template-select')).toHaveValue(N2_DAMES)
+      expect(screen.getByTestId('formula-template-select')).toHaveAttribute('data-value', N2_DAMES)
     );
     expect(screen.getByTestId('formula-to-validate')).toBeInTheDocument();
     expect(screen.getByTestId('formula-reason')).toHaveTextContent(
@@ -85,11 +91,9 @@ describe('NewCompetitionModal : modèle proposé à l’import fédéral (docs/a
       'Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"'
     );
     await waitFor(() =>
-      expect(screen.getByTestId('formula-template-select')).toHaveValue(N2_DAMES)
+      expect(screen.getByTestId('formula-template-select')).toHaveAttribute('data-value', N2_DAMES)
     );
-    fireEvent.change(screen.getByTestId('formula-template-select'), {
-      target: { value: 'bpm/F/U17/ind/standard' },
-    });
+    pickTemplate('bpm/F/U17/ind/standard');
     expect(screen.queryByTestId('formula-to-validate')).toBeNull();
     fireEvent.submit(container.querySelector('form')!);
     expect(onCreate.mock.calls[0][0].settings.formulaOrigin.templateId).toBe(
@@ -102,10 +106,10 @@ describe('NewCompetitionModal : modèle proposé à l’import fédéral (docs/a
       'Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"'
     );
     await waitFor(() =>
-      expect(screen.getByTestId('formula-template-select')).toHaveValue(N2_DAMES)
+      expect(screen.getByTestId('formula-template-select')).toHaveAttribute('data-value', N2_DAMES)
     );
-    fireEvent.change(screen.getByTestId('formula-template-select'), { target: { value: '' } });
-    expect(screen.getByTestId('formula-template-select')).toHaveValue('');
+    pickTemplate('');
+    expect(screen.getByTestId('formula-template-select')).toHaveAttribute('data-value', '');
     expect(screen.getByTestId('formula-state')).toHaveTextContent('formulaTemplates.state_free');
     expect(screen.queryByTestId('formula-to-validate')).toBeNull();
     fireEvent.submit(container.querySelector('form')!);
@@ -117,14 +121,17 @@ describe('NewCompetitionModal : modèle proposé à l’import fédéral (docs/a
   it('contexte changé (sexe) : retour au standard (Q21)', async () => {
     await importXml('Categorie="M17" Domaine="N" Sexe="F" Arme="F" Championnat="N2"');
     await waitFor(() =>
-      expect(screen.getByTestId('formula-template-select')).toHaveValue(N2_DAMES)
+      expect(screen.getByTestId('formula-template-select')).toHaveAttribute('data-value', N2_DAMES)
     );
     fireEvent.click(screen.getByText('federalImport.unlock'));
     fireEvent.change(document.getElementById('new-competition-gender')!, {
       target: { value: Gender.MALE },
     });
     await waitFor(() =>
-      expect(screen.getByTestId('formula-template-select')).toHaveValue('bpm/F/U17/ind/standard')
+      expect(screen.getByTestId('formula-template-select')).toHaveAttribute(
+        'data-value',
+        'bpm/F/U17/ind/standard'
+      )
     );
   });
 });

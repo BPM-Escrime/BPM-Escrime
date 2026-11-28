@@ -64,7 +64,7 @@ test.describe('Formule : interface actuelle et aperçu (application Electron)', 
     await win.getByTestId('formula-save-name').fill('E2E Mon modèle');
     await win.getByTestId('formula-save-confirm').click();
     await expect(win.getByTestId('formula-save-status')).toHaveText('Modèle enregistré');
-    await expect(win.getByTestId('formula-template-select')).toContainText('E2E Mon modèle');
+    await expect(win.getByTestId('formula-template-select')).toHaveValue('E2E Mon modèle');
     await expect(win.getByTestId('formula-state')).toHaveText('Standard');
 
     // Retirer le tableau puis enregistrer : la frise rouverte n'a plus de tableau

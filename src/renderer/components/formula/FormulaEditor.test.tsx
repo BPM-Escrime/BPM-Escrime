@@ -333,6 +333,12 @@ describe('Organisation ▸ Formule : réglages affichés après enregistrement',
   });
 });
 
+/** Ouvre la liste du sélecteur de modèle et choisit l'entrée d'identifiant `id` ('' : « Libre ») */
+const pickTemplate = (id: string) => {
+  fireEvent.click(screen.getByTestId('formula-template-toggle'));
+  fireEvent.click(document.querySelector(`[role="option"][data-value="${id}"]`)!);
+};
+
 describe('Création : formule repliée (aperçu)', () => {
   const setup = () => {
     const onCreate = vi.fn();
@@ -349,7 +355,10 @@ describe('Création : formule repliée (aperçu)', () => {
   it('sans personnaliser : mêmes réglages qu’aujourd’hui, plus l’origine standard', () => {
     const { onCreate, submit } = setup();
     expect(screen.getByTestId('formula-state')).toHaveTextContent('formulaEditor.state_standard');
-    expect(screen.getByTestId('formula-template-select')).toHaveValue('bpm/E/SEN/ind/standard');
+    expect(screen.getByTestId('formula-template-select')).toHaveAttribute(
+      'data-value',
+      'bpm/E/SEN/ind/standard'
+    );
     submit();
     const expected = buildDefaultCompetitionSettings({
       weapon: Weapon.EPEE,
@@ -366,15 +375,16 @@ describe('Création : formule repliée (aperçu)', () => {
     fireEvent.change(document.getElementById('new-competition-category')!, {
       target: { value: Category.U13 },
     });
-    expect(screen.getByTestId('formula-template-select')).toHaveValue('bpm/E/U13/ind/standard');
+    expect(screen.getByTestId('formula-template-select')).toHaveAttribute(
+      'data-value',
+      'bpm/E/U13/ind/standard'
+    );
     expect(screen.getByTestId('formula-summary')).toHaveTextContent('formulaEditor.summary_pools');
   });
 
   it('choisir un autre modèle fourni : appliqué et enregistré avec son origine', () => {
     const { onCreate, submit } = setup();
-    fireEvent.change(screen.getByTestId('formula-template-select'), {
-      target: { value: 'bpm/E/SEN/ind/two_rounds' },
-    });
+    pickTemplate('bpm/E/SEN/ind/two_rounds');
     expect(screen.getByTestId('formula-state')).toHaveTextContent('formulaEditor.state_standard');
     submit();
     const settings = onCreate.mock.calls[0][0].settings;
@@ -387,9 +397,7 @@ describe('Création : formule repliée (aperçu)', () => {
     fireEvent.change(document.getElementById('new-competition-weapon')!, {
       target: { value: Weapon.CUSTOM },
     });
-    fireEvent.change(screen.getByTestId('formula-template-select'), {
-      target: { value: 'bpm/C/rapieres' },
-    });
+    pickTemplate('bpm/C/rapieres');
     submit();
     const settings = onCreate.mock.calls[0][0].settings;
     expect(settings.specialMode).toBeUndefined();

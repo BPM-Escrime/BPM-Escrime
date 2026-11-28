@@ -4785,7 +4785,9 @@
   },
   "formulaTemplates": {
     "template": "Patrom furmulenn",
-    "search_ph": "Klask ur patrom",
+    "pick_ph": "Dibab pe klask ur patrom",
+    "open_list": "Digeriñ roll ar patromoù",
+    "none": "Patrom ebet",
     "provided": "Pourchaset gant an arload",
     "personal": "Ma fatromoù",
     "name_standard": "Standard",

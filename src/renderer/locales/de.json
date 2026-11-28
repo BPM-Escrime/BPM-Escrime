@@ -4785,7 +4785,9 @@
   },
   "formulaTemplates": {
     "template": "Formelvorlage",
-    "search_ph": "Vorlage suchen",
+    "pick_ph": "Vorlage wählen oder suchen",
+    "open_list": "Vorlagenliste öffnen",
+    "none": "Keine Vorlage",
     "provided": "Von der Anwendung bereitgestellt",
     "personal": "Meine Vorlagen",
     "name_standard": "Standard",

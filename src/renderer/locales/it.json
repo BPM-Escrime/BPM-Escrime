@@ -4785,7 +4785,9 @@
   },
   "formulaTemplates": {
     "template": "Modello di formula",
-    "search_ph": "Cerca un modello",
+    "pick_ph": "Scegli o cerca un modello",
+    "open_list": "Apri l'elenco dei modelli",
+    "none": "Nessun modello",
     "provided": "Forniti dall'applicazione",
     "personal": "I miei modelli",
     "name_standard": "Standard",

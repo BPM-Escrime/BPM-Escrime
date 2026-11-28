@@ -1,13 +1,14 @@
 /**
  * BPM - Escrime - Sélecteur de modèle de formule (#2013 étape B2, docs/adr/0033)
- * Recherche, modèles fournis (lecture seule) et personnels, état Standard / Adaptée / Libre
- * calculé, « Revenir au modèle », « Enregistrer comme modèle » (copie personnelle). Modèle
- * fédéral : badge « À valider » et raison de la proposition (docs/adr/0047).
+ * Un seul champ : recherche et liste déroulante (combobox ARIA). Modèles fournis (lecture seule)
+ * et personnels, état Standard / Adaptée / Libre calculé, « Revenir au modèle », « Enregistrer
+ * comme modèle » (copie personnelle). Modèle fédéral : badge « À valider » et raison de la
+ * proposition (docs/adr/0047).
  * Licensed under GPL-3.0
  */
 
-import React, { useId, useState } from 'react';
-import { Search } from 'lucide-react';
+import React, { useId, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type {
   FormulaDeviation,
   FormulaState,
@@ -61,6 +62,25 @@ export const reasonsText = (reasons: TemplateReason[], tr: Translate): string =>
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+/** Source d'un modèle fourni d'après son identifiant (« ffe-2025-2026/… » → « ffe », « bpm/… » → « bpm ») */
+const sourceOf = (tpl: FormulaTemplate): string =>
+  tpl.source === 'provided' ? tpl.id.split(/[-/]/)[0] : '';
+
+/** Le texte saisi (tous ses mots) se retrouve-t-il dans le nom, le code, la source, la saison ou la référence ? */
+export function matchesTemplate(tpl: FormulaTemplate, query: string, tr: Translate): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const hay = fold(
+    [templateLabel(tpl, tr), tpl.code, sourceOf(tpl), tpl.season, tpl.reference]
+      .filter(Boolean)
+      .join(' ')
+  );
+  return words.every(w => hay.includes(w));
+}
+
+/** Entrée de la liste : « Libre » ou un modèle */
+type Option = { kind: 'free' } | { kind: 'template'; template: FormulaTemplate };
+
 interface Props {
   templates: FormulaTemplate[];
   selectedId: string | null;
@@ -88,21 +108,83 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   reasons,
 }) => {
   const { t } = useTranslation();
-  const searchId = useId();
-  const selectId = useId();
-  const [text, setText] = useState('');
+  const listId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  // Texte tapé ; null : le champ montre le nom du choix courant
+  const [query, setQuery] = useState<string | null>(null);
+  const [active, setActive] = useState(-1);
   const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const shown = text.trim()
-    ? templates.filter(tpl => fold(templateLabel(tpl, t)).includes(fold(text)))
-    : templates;
   const selected = templates.find(tpl => tpl.id === selectedId);
-  const options = selected && !shown.includes(selected) ? [selected, ...shown] : shown;
-  const provided = options.filter(o => o.source === 'provided');
-  const personal = options.filter(o => o.source === 'personal');
+  const freeLabel = t('formulaTemplates.state_free');
+  const currentLabel = selected ? templateLabel(selected, t) : freeLabel;
+  const filter = query ?? '';
+  const withFree = !selected || !!onSelectFree;
+  const matching = templates.filter(tpl => matchesTemplate(tpl, filter, t));
+  const provided = matching.filter(o => o.source === 'provided');
+  const personal = matching.filter(o => o.source === 'personal');
+  const freeShown = withFree && fold(freeLabel).includes(fold(filter.trim()));
+  // Ordre d'affichage : « Libre », fournis, personnels (ordre reçu dans chaque groupe)
+  const options: Option[] = [
+    ...(freeShown ? [{ kind: 'free' } as Option] : []),
+    ...[...provided, ...personal].map(template => ({ kind: 'template', template }) as Option),
+  ];
+  const indexOfSelected = options.findIndex(o =>
+    o.kind === 'free' ? !selected : o.template.id === selected?.id
+  );
   const toValidate = t('formulaTemplates.to_validate');
   const reason = selected && reasons?.[selected.id]?.length ? reasons[selected.id] : undefined;
+
+  const openList = () => {
+    setQuery(null);
+    setActive(indexOfSelected);
+    setOpen(true);
+  };
+  const close = () => {
+    setOpen(false);
+    setQuery(null);
+    setActive(-1);
+  };
+  const choose = (o: Option) => {
+    if (o.kind === 'free') onSelectFree?.();
+    else onSelect(o.template);
+    close();
+  };
+  const move = (delta: number) => {
+    if (!open) {
+      openList();
+      return;
+    }
+    if (options.length === 0) return;
+    const next = active < 0 ? (delta > 0 ? 0 : options.length - 1) : active + delta;
+    const idx = (next + options.length) % options.length;
+    setActive(idx);
+    document.getElementById(`${listId}-${idx}`)?.scrollIntoView?.({ block: 'nearest' });
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      move(1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      move(-1);
+    } else if (e.key === 'Enter') {
+      // Jamais de soumission du formulaire depuis ce champ
+      e.preventDefault();
+      if (!open) openList();
+      else if (active >= 0 && options[active]) choose(options[active]);
+    } else if (e.key === 'Escape') {
+      if (open) {
+        e.stopPropagation();
+        close();
+      }
+    } else if (e.key === 'Tab') {
+      close();
+    }
+  };
 
   const badge =
     state === 'standard'
@@ -125,55 +207,118 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   return (
     <div className="formula-picker" data-testid="formula-picker">
       <div className="formula-picker__row">
-        <label className="formula-picker__search" htmlFor={searchId}>
-          <Search size={14} aria-hidden="true" />
-          <input
-            id={searchId}
-            type="search"
-            className="form-input"
-            value={text}
-            placeholder={t('formulaTemplates.search_ph')}
-            aria-label={t('formulaTemplates.search_ph')}
-            onChange={e => setText(e.target.value)}
-          />
-        </label>
-        <select
-          id={selectId}
-          className="form-input form-select formula-picker__select"
-          aria-label={t('formulaTemplates.template')}
-          data-testid="formula-template-select"
-          value={selectedId ?? ''}
-          onChange={e => {
-            if (e.target.value === '') {
-              onSelectFree?.();
-              return;
-            }
-            const tpl = templates.find(x => x.id === e.target.value);
-            if (tpl) onSelect(tpl);
+        <div
+          className="formula-combo"
+          onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
           }}
         >
-          {(!selected || onSelectFree) && (
-            <option value="">{t('formulaTemplates.state_free')}</option>
+          <input
+            ref={inputRef}
+            type="text"
+            className="form-input formula-combo__input"
+            role="combobox"
+            aria-label={t('formulaTemplates.template')}
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
+            data-testid="formula-template-select"
+            data-value={selectedId ?? ''}
+            autoComplete="off"
+            spellCheck={false}
+            value={query ?? currentLabel}
+            placeholder={t('formulaTemplates.pick_ph')}
+            onFocus={e => e.currentTarget.select()}
+            onClick={() => {
+              if (!open) openList();
+            }}
+            onChange={e => {
+              const text = e.target.value;
+              setQuery(text);
+              setOpen(true);
+              setActive(text.trim() ? 0 : indexOfSelected);
+            }}
+            onKeyDown={onKeyDown}
+          />
+          <button
+            type="button"
+            className="formula-combo__toggle"
+            tabIndex={-1}
+            aria-label={t('formulaTemplates.open_list')}
+            data-testid="formula-template-toggle"
+            // Garde le focus dans le champ
+            onMouseDown={e => e.preventDefault()}
+            onClick={() => {
+              inputRef.current?.focus();
+              if (open) close();
+              else openList();
+            }}
+          >
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          {open && (
+            <ul
+              id={listId}
+              className="formula-combo__list"
+              role="listbox"
+              aria-label={t('formulaTemplates.template')}
+              data-testid="formula-template-list"
+            >
+              {options.length === 0 && (
+                <li className="formula-combo__empty" role="presentation">
+                  {t('formulaTemplates.none')}
+                </li>
+              )}
+              {options.map((o, i) => {
+                const prevKind = i > 0 ? options[i - 1] : undefined;
+                const group =
+                  o.kind === 'template' &&
+                  (!prevKind ||
+                    prevKind.kind === 'free' ||
+                    prevKind.template.source !== o.template.source)
+                    ? t(
+                        o.template.source === 'provided'
+                          ? 'formulaTemplates.provided'
+                          : 'formulaTemplates.personal'
+                      )
+                    : null;
+                const tpl = o.kind === 'template' ? o.template : null;
+                const why = tpl && reasons?.[tpl.id]?.length ? reasonsText(reasons[tpl.id], t) : '';
+                const isSelected = tpl ? tpl.id === selected?.id : !selected;
+                return (
+                  <React.Fragment key={tpl ? tpl.id : 'free'}>
+                    {group && (
+                      <li className="formula-combo__group" role="presentation">
+                        {group}
+                      </li>
+                    )}
+                    <li
+                      id={`${listId}-${i}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      data-value={tpl ? tpl.id : ''}
+                      className={`formula-combo__option${i === active ? ' is-active' : ''}${isSelected ? ' is-selected' : ''}`}
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => choose(o)}
+                    >
+                      <span className="formula-combo__name">
+                        {tpl ? templateLabel(tpl, t) : freeLabel}
+                        {tpl && isToValidate(tpl) && (
+                          <span className="formula-collapsed__badge is-to-validate">
+                            {toValidate}
+                          </span>
+                        )}
+                      </span>
+                      {why && <small className="formula-combo__why">{why}</small>}
+                    </li>
+                  </React.Fragment>
+                );
+              })}
+            </ul>
           )}
-          {provided.length > 0 && (
-            <optgroup label={t('formulaTemplates.provided')}>
-              {provided.map(o => (
-                <option key={o.id} value={o.id}>
-                  {isToValidate(o) ? `${templateLabel(o, t)} · ${toValidate}` : templateLabel(o, t)}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          {personal.length > 0 && (
-            <optgroup label={t('formulaTemplates.personal')}>
-              {personal.map(o => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </optgroup>
-          )}
-        </select>
+        </div>
         <span
           className={`formula-collapsed__badge is-${state}`}
           data-testid="formula-state"

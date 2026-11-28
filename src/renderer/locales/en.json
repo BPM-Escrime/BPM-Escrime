@@ -4785,7 +4785,9 @@
   },
   "formulaTemplates": {
     "template": "Formula template",
-    "search_ph": "Search templates",
+    "pick_ph": "Choose or search a template",
+    "open_list": "Open the template list",
+    "none": "No template",
     "provided": "Provided by the application",
     "personal": "My templates",
     "name_standard": "Standard",

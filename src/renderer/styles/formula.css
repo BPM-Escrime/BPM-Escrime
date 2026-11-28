@@ -944,17 +944,79 @@ button.formula-frieze__step {
   align-items: center;
   gap: 0.5rem;
 }
-.formula-picker__search {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--color-text-muted);
-  flex: 1 1 10rem;
+.formula-combo {
+  position: relative;
+  flex: 2 1 16rem;
   min-width: 0;
 }
-.formula-picker__select {
-  flex: 2 1 14rem;
-  min-width: 0;
+.formula-combo__input {
+  width: 100%;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+}
+.formula-combo__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.formula-combo__list {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  max-height: 20rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+.formula-combo__group {
+  padding: 0.35rem 0.6rem 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.formula-combo__option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+}
+.formula-combo__option.is-active,
+.formula-combo__option:hover {
+  background: var(--color-surface-2);
+}
+.formula-combo__option.is-selected .formula-combo__name {
+  font-weight: 600;
+}
+.formula-combo__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.formula-combo__why,
+.formula-combo__empty {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+.formula-combo__empty {
+  padding: 0.4rem 0.6rem;
 }
 .formula-picker__name {
   flex: 1 1 12rem;
