@@ -17,7 +17,12 @@ import {
   writePendingUpdate,
 } from './pendingUpdate';
 import { parseSha256Digest, isTrustedDownloadUrl, verifyFileSha256 } from './updateIntegrity';
-import { parseReleaseBuild, pickLatestRelease, type ReleaseLike } from './updateReleases';
+import {
+  isNewerRelease,
+  parseReleaseBuild,
+  pickLatestRelease,
+  type ReleaseLike,
+} from './updateReleases';
 import { downloadToFile, getJson } from './updateHttp';
 import {
   cleanupReplacedExecutable,
@@ -44,7 +49,7 @@ function pendingVersionLabel(info: { latestVersion: string; latestBuild: number 
   return `${info.latestVersion} (Build #${info.latestBuild})`;
 }
 
-const GITHUB_API = 'https://api.github.com/repos/BellePoule-Modern/bellepoule-modern';
+const GITHUB_API = 'https://api.github.com/repos/BPM-Escrime/BPM-Escrime';
 
 /**
  * Page de release reconstruite sur la base constante (jamais l'URL renvoyée par
@@ -52,11 +57,11 @@ const GITHUB_API = 'https://api.github.com/repos/BellePoule-Modern/bellepoule-mo
  */
 function releasePageUrl(build: number): string {
   return Number.isInteger(build) && build > 0
-    ? `https://github.com/BellePoule-Modern/bellepoule-modern/releases?q=${build}`
+    ? `https://github.com/BPM-Escrime/BPM-Escrime/releases?q=${build}`
     : RELEASES_URL;
 }
 
-const RELEASES_URL = 'https://github.com/BellePoule-Modern/bellepoule-modern/releases/latest';
+const RELEASES_URL = 'https://github.com/BPM-Escrime/BPM-Escrime/releases/latest';
 
 /** Release GitHub telle que lue par l'API (champs utilisés par la mise à jour). */
 interface GitHubRelease extends ReleaseLike {
@@ -231,7 +236,7 @@ export class AutoUpdater {
   /**
    * Canal de mise à jour choisi par l'utilisateur (persisté).
    * stable → releases `main` uniquement ; dev → pré-releases `dev` incluses.
-   * Pas de retour en arrière : seul un build plus récent que l'installé est proposé.
+   * Pas de retour en arrière : seule une version plus récente (X.Y.Z puis build) est proposée.
    */
   setChannel(channel: UpdateChannel): void {
     const userData = app.getPath('userData');
@@ -275,8 +280,9 @@ export class AutoUpdater {
         latestVersion = versionMatch[1];
       }
 
-      // Comparer les builds uniquement (betaChannel ne sert qu'à filtrer les releases)
-      const hasUpdate = latestBuild > currentInfo.build;
+      // Version X.Y.Z puis build : un correctif de maintenance 2.0.1 au build plus
+      // élevé n'est pas proposé à un 3.0.0-dev (betaChannel ne filtre que les releases)
+      const hasUpdate = isNewerRelease(release, currentInfo);
 
       this.updateInfo = {
         hasUpdate,
@@ -285,7 +291,7 @@ export class AutoUpdater {
         latestVersion,
         downloadUrl:
           release.html_url ||
-          `https://github.com/BellePoule-Modern/bellepoule-modern/releases/tag/v${latestVersion}`,
+          `https://github.com/BPM-Escrime/BPM-Escrime/releases/tag/v${latestVersion}`,
         releaseNotes: release.body || '',
         assets: release.assets || [],
       };
@@ -323,7 +329,7 @@ export class AutoUpdater {
         return {
           name: latestTag.name,
           tag_name: latestTag.name,
-          html_url: `https://github.com/BellePoule-Modern/bellepoule-modern/releases/tag/${latestTag.name}`,
+          html_url: `https://github.com/BPM-Escrime/BPM-Escrime/releases/tag/${latestTag.name}`,
           body: `Release: ${latestTag.name}`,
           prerelease: false,
           assets: [],
