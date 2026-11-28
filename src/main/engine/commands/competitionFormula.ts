@@ -124,10 +124,12 @@ export function applyFormulaTemplate(
     isTeamEvent: !!comp.isTeamEvent,
   });
   const patch = templateToSettings(template, comp.weapon, comp.settings);
+  // Modèle en formule v2 (modèles fédéraux, docs/adr/0047) : sa formule telle quelle ; sinon,
+  // formule relue depuis les réglages plats du modèle
   const formula = formulaOf({
     weapon: comp.weapon,
     category: comp.category,
-    settings: { ...comp.settings, ...patch, formula: undefined },
+    settings: { ...comp.settings, formula: undefined, ...patch },
   });
   return writeFormula(ctx, comp, formula, patch, input.dryRun);
 }

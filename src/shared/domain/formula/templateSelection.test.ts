@@ -121,7 +121,10 @@ describe('suggestTemplates : score dans l’ordre des critères (docs/adr/0047)'
     ];
     const ranked = suggestTemplates(list, full);
     expect(ids(ranked)).toEqual(['ffe-2026-2027/x', 'ffe-2025-2026/x']);
-    expect(ranked[0].reasons.at(-1)).toEqual({ criterion: 'season', value: '2026-2027' });
+    expect(ranked[0].reasons[ranked[0].reasons.length - 1]).toEqual({
+      criterion: 'season',
+      value: '2026-2027',
+    });
   });
 
   it('domaine contraire : ne compte pas, sans écarter le modèle', () => {

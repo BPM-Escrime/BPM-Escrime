@@ -11,6 +11,7 @@ import {
   type FormulaTemplate,
 } from '../../../shared/domain/formula/formulaTemplate';
 import { providedTemplates } from '../../../shared/domain/formula/presets/bpmTemplates';
+import { suggestTemplates } from '../../../shared/domain/formula/templateSelection';
 import { CommandError, type CommandContext } from './context';
 import { refuse, type StationHandler } from './stationSupport';
 
@@ -27,13 +28,22 @@ const isProvided = (id: string) => providedTemplates().some(t => t.id === id);
 type TemplateOps = 'listFormulaTemplates' | 'saveFormulaTemplate' | 'deleteFormulaTemplate';
 
 export const formulaTemplateHandlers: { [N in TemplateOps]: StationHandler<N> } = {
-  listFormulaTemplates: (ctx, { weapon, category, isTeamEvent, text }) =>
+  listFormulaTemplates: (ctx, { weapon, category, isTeamEvent, text, federal }) =>
     refuse(() => {
       const all = allFormulaTemplates(ctx);
-      const templates = filterTemplates(all, { weapon, category, isTeamEvent, text });
+      const filtered = filterTemplates(all, { weapon, category, isTeamEvent, text });
       const standard = weapon
         ? standardTemplate(all, { weapon, category, isTeamEvent })
         : undefined;
+      // Arme donnée : classement de suggestTemplates, avec score et raisons (docs/adr/0047) ;
+      // sans arme, aucun contexte : ordre du filtre, score nul
+      const templates = weapon
+        ? suggestTemplates(filtered, { weapon, category, isTeamEvent, federal }).map(s => ({
+            ...s.template,
+            score: s.score,
+            reasons: s.reasons,
+          }))
+        : filtered.map(t => ({ ...t, score: 0, reasons: [] }));
       return { templates, standardId: standard?.id ?? null };
     }),
   saveFormulaTemplate: (ctx, input) => {
