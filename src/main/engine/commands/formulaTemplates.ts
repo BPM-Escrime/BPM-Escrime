@@ -10,7 +10,10 @@ import {
   standardTemplate,
   type FormulaTemplate,
 } from '../../../shared/domain/formula/formulaTemplate';
-import { providedTemplates } from '../../../shared/domain/formula/presets/bpmTemplates';
+import {
+  providedTemplates,
+  withRetiredTemplates,
+} from '../../../shared/domain/formula/presets/bpmTemplates';
 import { suggestTemplates } from '../../../shared/domain/formula/templateSelection';
 import { CommandError, type CommandContext } from './context';
 import { refuse, type StationHandler } from './stationSupport';
@@ -21,6 +24,14 @@ const personalOf = (ctx: CommandContext): FormulaTemplate[] =>
 /** Tous les modèles : fournis puis personnels */
 export function allFormulaTemplates(ctx: CommandContext): FormulaTemplate[] {
   return [...providedTemplates(), ...personalOf(ctx)];
+}
+
+/**
+ * Modèles où résoudre l'origine d'une épreuve : tous, puis les « bpm » retirés de l'offre
+ * (docs/adr/0047) ; jamais pour lister ni appliquer
+ */
+export function originFormulaTemplates(ctx: CommandContext): FormulaTemplate[] {
+  return withRetiredTemplates(allFormulaTemplates(ctx));
 }
 
 const isProvided = (id: string) => providedTemplates().some(t => t.id === id);

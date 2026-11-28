@@ -31,6 +31,7 @@ import {
   type FormulaTemplateBody,
 } from '../../shared/domain/formula/formulaTemplate';
 import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
+import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
 import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 
 interface NewCompetitionModalProps {
@@ -243,7 +244,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   const formulaState = () =>
     formulaDeviations(
       { weapon, category, settings: { ...buildSettings(), ...formulaSettings() } },
-      templates.all
+      withRetiredTemplates(templates.all)
     );
 
   const saveAsTemplate = async (name: string) => {

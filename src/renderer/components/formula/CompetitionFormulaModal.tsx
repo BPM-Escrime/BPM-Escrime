@@ -25,6 +25,10 @@ import {
   type FormulaTemplate,
   type FormulaTemplateBody,
 } from '../../../shared/domain/formula/formulaTemplate';
+import {
+  templateForOrigin,
+  withRetiredTemplates,
+} from '../../../shared/domain/formula/presets/bpmTemplates';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useFormulaTemplates } from '../../hooks/useFormulaTemplates';
 import { useBpmClient } from '../../api/BpmClientContext';
@@ -148,9 +152,9 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
   });
   const { state, deviations } = formulaDeviations(
     { weapon, category, settings: nextSettings() },
-    templates.all
+    withRetiredTemplates(templates.all)
   );
-  const selected = origin ? templates.all.find(x => x.id === origin.templateId) : undefined;
+  const selected = templateForOrigin(origin?.templateId, templates.all);
 
   /** Formule v2 d'un modèle appliqué aux réglages actuels de l'épreuve */
   const formulaOfTemplate = (tpl: FormulaTemplate) =>

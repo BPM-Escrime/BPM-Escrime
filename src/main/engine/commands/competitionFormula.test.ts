@@ -12,6 +12,8 @@ import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { effectiveSettings } from './sport';
 import { tieBreakByVictoryOf } from '../../../shared/domain/formula/formulaV2';
+import { templateToSettings } from '../../../shared/domain/formula/formulaTemplate';
+import { retiredTemplates } from '../../../shared/domain/formula/presets/bpmTemplates';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -222,6 +224,99 @@ d('modèles de formule (docs/adr/0033)', () => {
       teamEntryRanking: 'entered',
     });
     expect((await op('getCompetitionFormula', { competitionId: teamId })).state).toBe('standard');
+  });
+
+  describe('modèles « bpm » retirés en G0 (docs/adr/0047, « Les modèles « bpm » ne changent pas »)', () => {
+    const retiredId = 'bpm/E/SEN/team/two_rounds';
+    const teamWith = (settings: Record<string, unknown>) =>
+      db.createCompetition({
+        title: 'Équipes',
+        date: new Date('2026-12-06'),
+        weapon: Weapon.EPEE,
+        gender: Gender.MALE,
+        category: Category.SENIOR,
+        isTeamEvent: true,
+        settings: settings as never,
+      }).id;
+    const retired = () => retiredTemplates().find(t => t.id === retiredId)!;
+    /** Réglages d'une épreuve par équipes épée dont la formule est celle du modèle retiré */
+    const retiredSettings = () => {
+      const base = buildDefaultCompetitionSettings({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+        isTeamEvent: true,
+      });
+      return { ...base, ...templateToSettings(retired(), Weapon.EPEE, base) };
+    };
+
+    it('connus : 2 tours et poules seules des équipes relais FIE, épée, fleuret et sabre', () => {
+      const ids = retiredTemplates().map(t => t.id);
+      expect(ids).toContain(retiredId);
+      expect(ids).toContain('bpm/F/U17/team/pools_only');
+      expect(ids).toContain('bpm/S/SEN/team/two_rounds');
+      expect(
+        ids.every(id => /^bpm\/[EFS]\/[A-Z0-9]+\/team\/(two_rounds|pools_only)$/.test(id))
+      ).toBe(true);
+    });
+
+    it('épreuve d’origine retirée : « Standard » tant que la formule est celle du modèle, « Adaptée » si elle diffère', async () => {
+      const id = teamWith(retiredSettings());
+      const f = await op('getCompetitionFormula', { competitionId: id });
+      expect(f.origin).toEqual({ templateId: retiredId });
+      expect(f.originName).toBe(retired().name);
+      expect(f.state).toBe('standard');
+      expect(f.deviations).toEqual([]);
+
+      // Formule qui diffère du modèle (ici le standard par équipes, un seul tour de poules) :
+      // « Adaptée », l'origine reste le modèle retiré
+      const base = buildDefaultCompetitionSettings({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+        isTeamEvent: true,
+      });
+      const other = teamWith({ ...base, formulaOrigin: { templateId: retiredId } });
+      const adapted = await op('getCompetitionFormula', { competitionId: other });
+      expect(adapted.state).toBe('adapted');
+      expect(adapted.deviations.length).toBeGreaterThan(0);
+      expect(adapted.origin).toEqual({ templateId: retiredId });
+      // Origine réellement inconnue : « Libre »
+      const unknown = teamWith({
+        ...base,
+        formulaOrigin: { templateId: 'bpm/E/SEN/team/inconnu' },
+      });
+      expect((await op('getCompetitionFormula', { competitionId: unknown })).state).toBe('free');
+    });
+
+    it('jamais proposés : absents de la liste, avec ou sans contexte', async () => {
+      const all = (await op('listFormulaTemplates', {})).templates as Array<{ id: string }>;
+      expect(all.some(t => t.id === retiredId)).toBe(false);
+      const team = (
+        await op('listFormulaTemplates', { weapon: 'E', category: 'SEN', isTeamEvent: true })
+      ).templates as Array<{ id: string }>;
+      expect(team.map(t => t.id)).toContain('bpm/E/SEN/team/standard');
+      expect(team.some(t => t.id === retiredId)).toBe(false);
+    });
+
+    it('jamais appliqués : formula_template_not_found, comme pour un identifiant inconnu', async () => {
+      const id = teamWith(retiredSettings());
+      await expect(
+        op('applyFormulaTemplate', { competitionId: id, templateId: retiredId })
+      ).rejects.toMatchObject({ code: 'formula_template_not_found' });
+      await expect(
+        op('applyFormulaTemplate', { competitionId: id, templateId: 'bpm/E/SEN/team/inconnu' })
+      ).rejects.toMatchObject({ code: 'formula_template_not_found' });
+      expect(
+        await op('createCompetition', {
+          title: 'X',
+          date: '2026-12-13',
+          weapon: 'E',
+          gender: 'M',
+          category: 'SEN',
+          isTeamEvent: true,
+          templateId: retiredId,
+        }).catch((e: { code?: string }) => e.code)
+      ).toBe('formula_template_not_found');
+    });
   });
 
   it('MCP : liste en lecture, aucun outil d’écriture des modèles', () => {

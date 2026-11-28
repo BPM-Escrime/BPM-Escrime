@@ -50,8 +50,14 @@ const CODE_NAMES: Record<string, string> = {
   pools_only: 'Poules seules',
 };
 
-function draftTemplates(): FormulaTemplate[] {
-  const out: FormulaTemplate[] = [];
+/**
+ * Modèles « bpm » par brouillon : proposés (`offered`) ou retirés de l'offre. Les retirés
+ * (équipes en relais FIE : ni 2 tours, ni poules seules, G0 #1948, docs/adr/0044) restent connus
+ * pour l'origine des épreuves existantes (docs/adr/0047, « Les modèles « bpm » ne changent pas »)
+ */
+function draftTemplates(): { offered: FormulaTemplate[]; retired: FormulaTemplate[] } {
+  const offered: FormulaTemplate[] = [];
+  const retired: FormulaTemplate[] = [];
   for (const weapon of [Weapon.EPEE, Weapon.FOIL, Weapon.SABRE, Weapon.LASER]) {
     for (const team of [false, true]) {
       for (const category of Object.values(Category)) {
@@ -68,9 +74,9 @@ function draftTemplates(): FormulaTemplate[] {
         };
         // Épreuve par équipes en relais FIE (épée, fleuret, sabre) : un tour de poules puis un
         // tableau, ou un tableau seul (docs/adr/0044) ; ni 2 tours, ni poules seules
-        const offered = team && weapon !== Weapon.LASER ? { standard } : variants;
-        for (const [code, draft] of Object.entries(offered)) {
-          out.push({
+        const relay = team && weapon !== Weapon.LASER;
+        for (const [code, draft] of Object.entries(variants)) {
+          (relay && code !== 'standard' ? retired : offered).push({
             id: `bpm/${weapon}/${category}/${team ? 'team' : 'ind'}/${code}`,
             source: 'provided',
             code,
@@ -84,7 +90,7 @@ function draftTemplates(): FormulaTemplate[] {
       }
     }
   }
-  return out;
+  return { offered, retired };
 }
 
 function otherTemplates(): FormulaTemplate[] {
@@ -117,6 +123,7 @@ function otherTemplates(): FormulaTemplate[] {
 }
 
 let catalogue: FormulaTemplate[] | null = null;
+let retired: FormulaTemplate[] | null = null;
 
 /** Modèles fédéraux, un fichier par source et saison (docs/adr/0047) */
 export const FEDERAL_TEMPLATES: readonly FormulaTemplate[] = [
@@ -128,9 +135,36 @@ export const FEDERAL_TEMPLATES: readonly FormulaTemplate[] = [
 /** Modèles fournis, calculés une fois (lecture seule) : « bpm » puis fédéraux */
 export function providedTemplates(): FormulaTemplate[] {
   catalogue ??= Object.freeze([
-    ...draftTemplates(),
+    ...draftTemplates().offered,
     ...otherTemplates(),
     ...FEDERAL_TEMPLATES,
   ]) as FormulaTemplate[];
   return catalogue;
+}
+
+/**
+ * Modèles « bpm » retirés de l'offre (équipes en relais FIE : `…/team/two_rounds` et
+ * `…/team/pools_only`), jamais proposés ni appliqués : ils ne servent qu'à résoudre l'origine
+ * d'une épreuve existante, pour son badge Standard / Adaptée / Libre (docs/adr/0047)
+ */
+export function retiredTemplates(): FormulaTemplate[] {
+  retired ??= Object.freeze(draftTemplates().retired) as FormulaTemplate[];
+  return retired;
+}
+
+/**
+ * Modèles où chercher l'origine d'une épreuve : ceux donnés (fournis et personnels) puis les
+ * retirés. Pour `formulaDeviations` et l'affichage de l'origine, jamais pour proposer ou appliquer.
+ */
+export function withRetiredTemplates(templates: readonly FormulaTemplate[]): FormulaTemplate[] {
+  const known = new Set(templates.map(t => t.id));
+  return [...templates, ...retiredTemplates().filter(t => !known.has(t.id))];
+}
+
+/** Modèle d'origine d'une épreuve : fournis, personnels puis retirés ; undefined : inconnu */
+export function templateForOrigin(
+  id: string | undefined,
+  templates: readonly FormulaTemplate[]
+): FormulaTemplate | undefined {
+  return id ? withRetiredTemplates(templates).find(t => t.id === id) : undefined;
 }

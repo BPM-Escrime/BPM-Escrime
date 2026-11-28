@@ -38,7 +38,7 @@ import { updateCompetitionSettings } from './competitionSetup';
 import { progressIssues } from '../../../shared/domain/formula/formulaStructure';
 import { readSession } from './sessionView';
 import { PHASE } from './sport';
-import { allFormulaTemplates } from './formulaTemplates';
+import { allFormulaTemplates, originFormulaTemplates } from './formulaTemplates';
 import { teamFormulaProgress } from '../../../shared/domain/teams/teamFormulaProgress';
 import { isArenaTeamEvent, withTeamMatch } from '../../../shared/domain/teams/teamMatchRule';
 import { teamFormatOf } from '../../../shared/domain/teams/relay';
@@ -97,7 +97,7 @@ export function getCompetitionFormula(ctx: CommandContext, input: { competitionI
   const view = { ...legacy, ...v2 };
   const { state, template, deviations } = formulaDeviations(
     { weapon: comp.weapon, category: comp.category, settings: comp.settings },
-    allFormulaTemplates(ctx)
+    originFormulaTemplates(ctx)
   );
   return {
     competitionId: comp.id,
