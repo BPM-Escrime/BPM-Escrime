@@ -304,6 +304,26 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
     expect(divergences(comp.id)).toEqual([]);
   });
 
+  it('rencontre de classement : remplaçant et cartons par les mêmes commandes, rejeu sans écart', async () => {
+    const { comp } = await allPlacesCompetition(8);
+    for (const m of await pending(comp.id)) await playMatch(comp.id, m.id, 'A');
+    const id = `${comp.id}-c5-t2-0`;
+    const m = db.teams.getTeamMatch(id)!;
+    const team = db.getTeamsByCompetition(comp.id).find(t => t.id === m.teamAId)!;
+    const out = await call('substituteTeamFencer', {
+      competitionId: comp.id,
+      matchId: id,
+      teamId: team.id,
+      outFencerId: m.bouts[0].fencerAId,
+    });
+    expect(out.relayIds.length).toBeGreaterThan(0);
+    const card = await call('givePassivityCard', { competitionId: comp.id, matchId: id });
+    expect(card).toBeTruthy();
+    await playMatch(comp.id, id, 'A');
+    expect(db.teams.getTeamMatch(id)!.status).toBe('finished');
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
   it('sans « toutes les places » : ni tableau de classement ni champ `table` (épreuve existante)', async () => {
     const comp = competition(Weapon.EPEE, { formula: teamFormula({ pool: null }) });
     await teamsRegistered(
