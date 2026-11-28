@@ -1,7 +1,8 @@
 /**
  * BPM - Escrime - Modèles fournis par l'application (docs/adr/0033), lecture seule
- * Source « bpm » : les réglages par défaut de l'application, sans prétention réglementaire
- * (les modèles FFE / FIE versionnés par saison viendront avec #1948, lot 5).
+ * Source « bpm » : les réglages par défaut de l'application, sans prétention réglementaire.
+ * Les modèles fédéraux (FIE, FFE, ASL), un fichier par source et saison, sont assemblés ici
+ * dans `providedTemplates()` (docs/adr/0047).
  * - standard : réglages de la fenêtre « Nouvelle compétition » pour l'arme, la catégorie et
  *   le type d'épreuve (buildDefaultCompetitionSettings) : aucun changement de comportement ;
  * - two_rounds : 2 tours de poules (tous qualifiés) puis le tableau ;
@@ -18,6 +19,9 @@ import { createDefaultCustomFormula } from '../../../utils/tournamentTemplates';
 import { draftFromSettings } from '../formulaDraft';
 import { normalizeCustomFormula } from '../formulaFrieze';
 import type { FormulaTemplate } from '../formulaTemplate';
+import { FIE_2026_2027 } from './fie-2026-2027';
+import { FFE_2025_2026 } from './ffe-2025-2026';
+import { ASL_2026_2027 } from './asl-2026-2027';
 
 const WEAPON_NAMES: Record<string, string> = {
   [Weapon.EPEE]: 'Épée',
@@ -114,8 +118,19 @@ function otherTemplates(): FormulaTemplate[] {
 
 let catalogue: FormulaTemplate[] | null = null;
 
-/** Modèles fournis, calculés une fois (lecture seule) */
+/** Modèles fédéraux, un fichier par source et saison (docs/adr/0047) */
+export const FEDERAL_TEMPLATES: readonly FormulaTemplate[] = [
+  ...FIE_2026_2027,
+  ...FFE_2025_2026,
+  ...ASL_2026_2027,
+];
+
+/** Modèles fournis, calculés une fois (lecture seule) : « bpm » puis fédéraux */
 export function providedTemplates(): FormulaTemplate[] {
-  catalogue ??= Object.freeze([...draftTemplates(), ...otherTemplates()]) as FormulaTemplate[];
+  catalogue ??= Object.freeze([
+    ...draftTemplates(),
+    ...otherTemplates(),
+    ...FEDERAL_TEMPLATES,
+  ]) as FormulaTemplate[];
   return catalogue;
 }
