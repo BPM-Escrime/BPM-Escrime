@@ -4,7 +4,9 @@
  * tour de N rencontres classés N+1 ex æquo (3e, 5e, 9e…), départagés par le classement d'entrée
  * du tableau. Petite finale jouée (case t1-1) : son vainqueur 3e, son perdant 4e. Équipes
  * éliminées à l'issue des poules (coupe à la barre) : après celles du tableau, dans l'ordre du
- * classement de poule. Domaine pur.
+ * classement de poule. « Toutes les places » (docs/adr/0046) : les places tirées sont lues dans
+ * les tableaux de classement ; au-delà de `placesUpTo`, le classement par tour et rang d'entrée
+ * reste le même. Domaine pur.
  * Licensed under GPL-3.0
  */
 import type { TeamMatchRow, TeamRow } from './team.types';
@@ -13,6 +15,18 @@ import {
   placeRankedTeamsInTable,
   resolveTeamTableauSlot,
 } from './teamCalculations';
+import { roundLosers, type TeamBracketTable, type TeamMatchesByTable } from './teamClassification';
+
+/** Placement tiré et tableaux de classement (docs/adr/0045, 0046) */
+export interface TeamFinalRankingOptions {
+  /**
+   * Équipes du tableau tiré par emplacement (null : exempt) ; absent : placement strict de
+   * `rankedTeams` (table de placement)
+   */
+  placement?: readonly (string | null)[];
+  /** Tableaux de classement tirés (teamClassificationTables) et leurs rencontres par table_id */
+  classification?: { tables: readonly TeamBracketTable[]; matches: TeamMatchesByTable };
+}
 
 export interface TeamFinalRankingRow<T extends TeamRow = TeamRow> {
   rank: number;
@@ -27,7 +41,8 @@ export interface TeamFinalRankingRow<T extends TeamRow = TeamRow> {
 export function teamFinalRanking<T extends TeamRow>(
   rankedTeams: T[],
   tableauMatches: TeamMatchRow[],
-  eliminated: T[] = []
+  eliminated: T[] = [],
+  options: TeamFinalRankingOptions = {}
 ): { rows: TeamFinalRankingRow<T>[]; provisional: boolean } {
   const after = (rows: TeamFinalRankingRow<T>[]) => [
     ...rows,
@@ -39,9 +54,11 @@ export function teamFinalRanking<T extends TeamRow>(
       provisional: tableauMatches.length === 0 && rankedTeams.length >= 2,
     };
   }
-  const tableSize = calculateTableSize(rankedTeams.length);
-  const placements = placeRankedTeamsInTable(rankedTeams, tableSize);
   const teamById = new Map(rankedTeams.map(t => [t.id, t]));
+  const tableSize = options.placement?.length ?? calculateTableSize(rankedTeams.length);
+  const placements = options.placement
+    ? options.placement.map(id => (id && teamById.get(id)) || null)
+    : placeRankedTeamsInTable(rankedTeams, tableSize);
   const matchesByKey = new Map(tableauMatches.map(m => [`${m.round}-${m.position}`, m]));
   const eliminatedAt = new Map<string, number>();
   let championId: string | null = null;
@@ -65,27 +82,73 @@ export function teamFinalRanking<T extends TeamRow>(
     }
   }
 
-  // Petite finale jouée : vainqueur 3e (clé 2), perdant 4e (clé 3)
-  const thirdKey = new Map<string, number>();
+  // Place finale (ex aequo possible) : champion 1, perdant au tour de N rencontres N + 1
+  const place = new Map<string, number>();
+  if (championId) place.set(championId, 1);
+  for (const [id, round] of eliminatedAt) place.set(id, round + 1);
+  // Petite finale jouée : vainqueur 3e, perdant 4e
   const third = matchesByKey.get('1-1');
   if (third?.status === 'finished' && third.winnerId) {
     const loserId = third.winnerId === third.teamAId ? third.teamBId : third.teamAId;
-    thirdKey.set(third.winnerId, 2);
-    thirdKey.set(loserId, 3);
+    place.set(third.winnerId, 3);
+    place.set(loserId, 4);
+  }
+  // Tableaux de classement (docs/adr/0046), chacun après son tableau d'origine : le plus
+  // profond fait foi ; une équipe encore en lice y est classée provisoirement
+  const inPlay = new Map<string, number>();
+  for (const t of options.classification?.tables ?? []) {
+    classify(t, options.classification!.matches, place, inPlay);
   }
 
   const seed = new Map(rankedTeams.map((t, i) => [t.id, i]));
-  // Clé : champion 0, encore en lice 0.5, éliminé au tour de N rencontres → N
-  const key = (t: TeamRow) =>
-    t.id === championId
-      ? 0
-      : (thirdKey.get(t.id) ?? eliminatedAt.get(t.id) ?? (championId ? Infinity : 0.5));
+  // Clé de tri : place − 1 ; encore en lice : avant la première place de son tableau de
+  // classement, sinon 0.5 (tableau en cours) ou après tout (Infinity)
+  const key = (t: TeamRow) => {
+    const p = place.get(t.id);
+    if (p !== undefined) return p - 1;
+    return inPlay.get(t.id) ?? (championId ? Infinity : 0.5);
+  };
   const sorted = [...rankedTeams].sort(
     (a, b) => key(a) - key(b) || (seed.get(a.id) ?? 0) - (seed.get(b.id) ?? 0)
   );
-  const rows = sorted.map((team, i) => {
-    const elim = thirdKey.get(team.id) ?? eliminatedAt.get(team.id);
-    return { rank: team.id === championId ? 1 : elim !== undefined ? elim + 1 : i + 1, team };
-  });
-  return { rows: after(rows), provisional: championId === null };
+  const rows = sorted.map((team, i) => ({ rank: place.get(team.id) ?? i + 1, team }));
+  return { rows: after(rows), provisional: championId === null || inPlay.size > 0 };
+}
+
+/**
+ * Places d'un tableau de classement : vainqueur à sa première place, finaliste à la suivante,
+ * perdants d'un tour de k rencontres à première place + k (ex aequo, départagés par le rang
+ * d'entrée ; leur propre tableau de classement, s'il est tiré, fait foi ensuite)
+ */
+function classify(
+  t: TeamBracketTable,
+  matches: TeamMatchesByTable,
+  place: Map<string, number>,
+  inPlay: Map<string, number>
+): void {
+  const decided = new Set<string>();
+  for (let k = t.size / 2; k >= 1; k /= 2) {
+    for (const id of roundLosers(t, matches, k).losers) {
+      place.set(id, t.firstPlace + k);
+      inPlay.delete(id);
+      decided.add(id);
+    }
+  }
+  const final = (matches.get(t.id) ?? []).find(m => m.round === 1 && m.position === 0);
+  const entrants = t.placement.filter((id): id is string => !!id);
+  const champion =
+    final?.status === 'finished' && final.winnerId
+      ? final.winnerId
+      : entrants.length === 1
+        ? entrants[0]
+        : null;
+  for (const id of entrants) {
+    if (id === champion) {
+      place.set(id, t.firstPlace);
+      inPlay.delete(id);
+    } else if (!decided.has(id)) {
+      place.delete(id);
+      inPlay.set(id, t.firstPlace - 1.5);
+    }
+  }
 }
