@@ -3287,7 +3287,7 @@
 <li><strong>CSS plain</strong> — fichiers <code>.css</code> uniquement. Ne pas introduire Tailwind CSS ni d'autres frameworks CSS.</li>
 <li><strong>Nommage</strong> — camelCase pour les variables/fonctions, PascalCase pour les composants et types.</li>
 <li><strong>Tests</strong> — toute nouvelle logique métier doit être couverte par des tests Vitest (<code>src/shared/utils/*.test.ts</code>).</li>
-<li><strong>Commits</strong> — messages en anglais, au présent (<code>Fix crash when…</code>, <code>Add export for…</code>).</li>
+<li><strong>Commits</strong> — messages en français ou en anglais, qui disent ce qui change. Les commits <code>🔖 Dev Build #…</code> sont réservés à la CI.</li>
 </ul>
 <h2 id="écrire-la-documentation">Écrire la documentation<a class="headerlink" href="#écrire-la-documentation" title="Permanent link">&para;</a></h2>
 <p>La documentation est publiée sur <a href="https://bpm-escrime.github.io/BPM-Escrime/">bpm-escrime.github.io/BPM-Escrime</a> (versions stable et dev). Elle se construit à partir des fichiers Markdown du dépôt.</p>
@@ -3304,7 +3304,7 @@
 <h2 id="pour-les-développeurs">Pour les développeurs<a class="headerlink" href="#pour-les-développeurs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Technologies et versions</strong> : <a href="../stack-technique/">Stack technique et dépendances</a>. Architecture : <a href="../architecture/">BPM - Escrime (Base de Poules et Management) — Architecture</a>.</li>
-<li><strong>Installer depuis les sources</strong> (cloner, <code>npm install</code>, <code>npm start</code>, <code>npm run dev</code>, vérifications) : <a href="../guide/">Development Guide</a>.</li>
+<li><strong>Installer depuis les sources</strong> (cloner, <code>npm install</code>, <code>npm start</code>, <code>npm run dev</code>, vérifications) : <a href="../guide/">Guide du développeur</a>.</li>
 <li><strong>Builds automatiques, branches <code>dev</code> et <code>main</code>, pré-releases</strong> : <a href="../versionnage/">Règles de versionnage</a>.</li>
 <li><strong>Générer ses propres exécutables</strong> : lancer <code>npm run build</code>, puis <code>npm run package</code> (ou <code>package:win</code>, <code>package:mac</code>, <code>package:linux</code> pour une seule plateforme). Les fichiers sont écrits dans <code>release/</code>. Détails : <a href="../../demarrer/installation/">Installation</a>.</li>
 </ul>
