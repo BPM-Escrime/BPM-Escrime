@@ -855,6 +855,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               closedTableaux={resultsClosedTableaux}
               consolationBrackets={consolationBrackets}
               isLaserSabre={isLaserSabre}
+              tableMaxScore={tableMaxScore}
               appelFencers={appelFencers.length > 0 ? appelFencers : undefined}
               appelHistory={appelHistory}
               appelVisibleColumns={appelVisibleColumns.length > 0 ? appelVisibleColumns : undefined}

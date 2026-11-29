@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   exportRankingCSV,
   exportResultsXMLFFE,
+  withTableauMaxScore,
+  type TableauMatchForXML,
   exportDetailedStatsCSV,
   describeMatchEvent,
   exportMatchTimelineJSON,
@@ -815,6 +817,59 @@ describe('exportResultsXMLFFE — FIE 3.3 (#1957)', () => {
     ];
     const xml = exportResultsXMLFFE(makeCompetition(), [], [], undefined, tableauMatches);
     expect(xml).toContain('<Match ID="1" Date="15.03.2026" Heure="09:05">');
+  });
+
+  describe('statuts abandon / forfait / exclusion en tableau (#1957, lot 2)', () => {
+    const match = (specialStatus: TableauMatchForXML['specialStatus'], scoreA = 3, scoreB = 5) => [
+      {
+        round: 2,
+        fencerA: { ref: 1, id: 'a' },
+        fencerB: { ref: 2, id: 'b' },
+        scoreA,
+        scoreB,
+        isBye: false,
+        specialStatus,
+      },
+    ];
+    const xmlOf = (m: TableauMatchForXML[]) =>
+      exportResultsXMLFFE(makeCompetition(), [], [], undefined, m);
+
+    it.each([
+      ['abandon', 'A'],
+      ['forfait', 'F'],
+      ['exclusion', 'E'],
+    ] as const)('%s du tireur A : « %s », adversaire « V »', (status, code) => {
+      const xml = xmlOf(match({ fencerId: 'a', status }));
+      expect(xml).toContain(`<Tireur REF="1" Score="3" Statut="${code}"/>`);
+      expect(xml).toContain('<Tireur REF="2" Score="5" Statut="V"/>');
+    });
+
+    it('statut du tireur B : le code va au bon côté, même si son score est le plus haut', () => {
+      const xml = xmlOf(match({ fencerId: 'b', status: 'forfait' }, 5, 3));
+      expect(xml).toContain('<Tireur REF="1" Score="5" Statut="V"/>');
+      expect(xml).toContain('<Tireur REF="2" Score="3" Statut="F"/>');
+    });
+
+    it('sans statut spécial (ou tireur inconnu du match) : V / D selon le score', () => {
+      for (const special of [null, { fencerId: 'x', status: 'abandon' as const }]) {
+        const xml = xmlOf(match(special, 15, 7));
+        expect(xml).toContain('<Tireur REF="1" Score="15" Statut="V"/>');
+        expect(xml).toContain('<Tireur REF="2" Score="7" Statut="D"/>');
+      }
+    });
+  });
+
+  it('withTableauMaxScore : score cible posé sur les matchs qui n’en ont pas, ScoreMax écrit', () => {
+    const base = { round: 2, fencerA: { ref: 1 }, fencerB: { ref: 2 }, scoreA: 10, scoreB: 4 };
+    const matches = withTableauMaxScore<TableauMatchForXML>([{ ...base, isBye: false }], 10);
+    expect(matches?.[0].maxScore).toBe(10);
+    expect(withTableauMaxScore([{ ...base, isBye: false, maxScore: 5 }], 10)?.[0].maxScore).toBe(5);
+    expect(
+      withTableauMaxScore<TableauMatchForXML>([{ ...base, isBye: false }], 0)?.[0].maxScore
+    ).toBeUndefined();
+    expect(exportResultsXMLFFE(makeCompetition(), [], [], undefined, matches)).toContain(
+      '<PhaseDeTableaux PhaseID="3" ScoreMax="10">'
+    );
   });
 });
 

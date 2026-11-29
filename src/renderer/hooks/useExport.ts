@@ -19,6 +19,7 @@ import {
   exportRankingCSV,
   exportResultsXMLFFE,
   exportDetailedStatsCSV,
+  withTableauMaxScore,
   type TableauMatchForXML,
 } from '../../shared/utils/multiFormatExport';
 
@@ -79,6 +80,8 @@ interface UseExportProps {
   tableauMatches?: TableauMatchForXML[];
   /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
   consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
+  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
+  tableMaxScore?: number;
   /** Tireurs courants : statut / carton noir à jour pour le classement du XML (#1418) */
   fencers?: Fencer[];
   /** Arbitres courants : liste + affectations publiées sur GREG (#1328) */
@@ -90,6 +93,7 @@ export const useExport = ({
   showToast,
   tableauMatches,
   consolationBrackets,
+  tableMaxScore,
   fencers,
   referees,
 }: UseExportProps) => {
@@ -389,10 +393,13 @@ export const useExport = ({
           poolRanking,
           finalResults,
           pools,
-          tableauMatches,
+          withTableauMaxScore(tableauMatches, tableMaxScore),
           fencers,
           referees,
-          consolationBrackets
+          consolationBrackets?.map(b => ({
+            ...b,
+            matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
+          }))
         );
         // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
         const saved = await platform.saveFile({
@@ -418,6 +425,7 @@ export const useExport = ({
       showToast,
       tableauMatches,
       consolationBrackets,
+      tableMaxScore,
       fencers,
       referees,
     ]

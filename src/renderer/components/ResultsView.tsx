@@ -10,7 +10,7 @@ import type { Pool } from '../../shared/types';
 import { useToast } from './Toast';
 import { exportBlackCardReport, isBlackCardExclusion } from '../services/blackCardReport';
 import { useTranslation } from '../hooks/useTranslation';
-import { exportResultsXMLFFE } from '../../shared/utils/multiFormatExport';
+import { exportResultsXMLFFE, withTableauMaxScore } from '../../shared/utils/multiFormatExport';
 import { encodeFFFWin1252, exportResultsToFFF } from '../../shared/utils/fencerExport';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import type { TableauMatchForPDF, FinalResultForPDF } from '../../shared/utils/pdfExport';
@@ -74,6 +74,8 @@ interface ResultsViewProps {
    */
   closedTableaux?: Array<{ id: string; name: string; matches: TableauMatch[] }>;
   isLaserSabre?: boolean;
+  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
+  tableMaxScore?: number;
   /** Tireurs triés/filtrés tels qu'affichés dans l'appel */
   appelFencers?: Fencer[];
   /** Appel figé de chaque tour de poules terminé (#1051) */
@@ -333,6 +335,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   consolationBrackets,
   closedTableaux,
   isLaserSabre,
+  tableMaxScore,
   appelFencers,
   appelHistory,
   appelVisibleColumns,
@@ -480,11 +483,14 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         eliminatedAt: r.eliminatedAt,
       })),
       pools,
-      tableauMatches,
+      withTableauMaxScore(tableauMatches, tableMaxScore),
       undefined,
       undefined,
       // Tableaux de classement : une suite chacun (docs/adr/0046)
-      consolationBrackets
+      consolationBrackets?.map(b => ({
+        ...b,
+        matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
+      }))
     );
 
     const blob = new Blob([xmlContent], { type: 'application/xml' });
