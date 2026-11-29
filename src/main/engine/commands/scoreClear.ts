@@ -5,6 +5,7 @@
  * règles que l'écran (resetTableauMatch). Journal : ScoreCleared.
  * Licensed under GPL-3.0
  */
+import { clearBarrageScore } from './barrage';
 import { MatchStatus, type Pool } from '../../../shared/types';
 import {
   computeOverallRankingAllRoundsFor,
@@ -42,6 +43,9 @@ export function clearScore(
   const session = readSession(ctx, comp.id);
   const pools = sessionPools(session);
   const poolIndex = pools.findIndex(p => p.matches.some(m => m.id === input.matchId));
+  // Match d'un barrage (docs/adr/0049) : barrage clos rouvert
+  const barrage = clearBarrageScore(ctx, comp, session, input);
+  if (barrage) return barrage;
 
   if (poolIndex >= 0) {
     if (allTableauMatches(session).length > 0) {

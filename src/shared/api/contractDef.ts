@@ -94,13 +94,24 @@ export const TiesAtBarInput = z
   .enum(['all', 'initial_ranking', 'draw', 'barrage'])
   .optional()
   .describe(
-    'Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f) ; barrage pas encore disponible (refus invalid_settings)'
+    'Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049)'
   );
 /** Ex aequo à la barre au-delà du quota, rendus par la simulation (docs/adr/0040) */
 export const TiedAtBarSchema = z.object({
   rank: z.number().int(),
   fencerIds: z.array(z.string()),
   places: z.number().int(),
+});
+/**
+ * Barrage à jouer avant la coupe (docs/adr/0049) : phase coupée, rang de la barre, ex aequo,
+ * places ; `entry` : borne d'une entrée directe. Rendu par la simulation des commandes de coupe.
+ */
+export const PendingBarrageSchema = z.object({
+  phase: z.string(),
+  bar: z.number().int(),
+  places: z.number().int(),
+  fencerIds: z.array(z.string()),
+  entry: z.boolean().optional(),
 });
 export const ExpectedRevision = z
   .number()

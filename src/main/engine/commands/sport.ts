@@ -71,6 +71,9 @@ import {
   prefixTableau,
 } from '../../../shared/domain/ranking/splitGroups';
 import { CommandError, type CommandContext } from './context';
+import { scoreAudit } from './scoreAudit';
+import { appliedBarragePatch, assertBarrage, barrageOrderFor, tableauBarrage } from './barrage';
+import { tableauCutPhase, recordBarrageScore, barrageMatchItems } from './barrage';
 import { getCompetitionOrThrow } from './competitions';
 import {
   allTableauxDone,
@@ -509,7 +512,7 @@ export function generatePools(
 
 export interface MatchListItem {
   matchId: string;
-  kind: 'pool' | 'bracket';
+  kind: 'pool' | 'bracket' | 'barrage';
   poolNumber: number | null;
   round: number | null;
   fencerA: ReturnType<typeof fencerRef>;
@@ -552,6 +555,7 @@ export function listMatches(
     }
   }
   if (filter.poolNumber === undefined) {
+    out.push(...barrageMatchItems(session)); // Barrage des ex aequo (docs/adr/0049)
     // Tableau unique ou tableaux des groupes (docs/adr/0024)
     const slots = tableauSlots(comp, session);
     for (const m of slots.flatMap(s => s.matches)) {
@@ -630,6 +634,8 @@ export function recordScore(ctx: CommandContext, competitionId: string, input: R
   const pools = sessionPools(session);
   const poolIndex = pools.findIndex(p => p.matches?.some(m => m.id === input.matchId));
   if (poolIndex >= 0) return recordPoolScore(ctx, comp, session, pools, poolIndex, input);
+  const barrage = recordBarrageScore(ctx, comp, session, input); // docs/adr/0049
+  if (barrage) return barrage;
   // Le match désigne son tableau : unique, ou celui de son groupe (docs/adr/0024)
   const slot = slotOfMatch(comp, session, input.matchId);
   if (slot) {
@@ -869,44 +875,6 @@ function recordPoolScore(
 }
 
 /**
- * Auteur au journal des scores (score_audit_log), selon l'origine de la commande : mêmes
- * valeurs qu'avant le passage par recordScore (écran « ui », tablette « referee » ou nom de
- * l'arbitre, appareil de piste « device », agent « mcp »).
- */
-function scoreAudit(ctx: CommandContext): {
-  changedBy: string;
-  reason?: string;
-  refereeId?: string;
-  refereeName?: string;
-  ipAddress?: string;
-} {
-  const base = scoreAuditBase(ctx);
-  const extra = ctx.scoreAudit;
-  return {
-    ...base,
-    ...extra,
-    // Nom de l'arbitre au journal des scores comme avant ; le journal d'épreuve n'a que l'id
-    changedBy: extra?.refereeName || base.changedBy,
-    reason: extra?.reason ?? base.reason,
-  };
-}
-
-function scoreAuditBase(ctx: CommandContext): { changedBy: string; reason?: string } {
-  const by = ctx.actor;
-  switch (by?.source) {
-    case 'screen':
-      return { changedBy: 'ui' };
-    case 'tablet':
-      return { changedBy: 'referee', reason: 'arena_finish' };
-    case 'cyrano':
-    case 'opp2':
-      return { changedBy: 'device', reason: 'arena_finish' };
-    default:
-      return { changedBy: 'mcp', reason: 'mcp_entry' };
-  }
-}
-
-/**
  * Classement d'entrée du tableau, comme l'écran (vainqueurs de poule, formule) ; tableaux
  * séparés : tireurs du groupe, rangs renumérotés (docs/adr/0024)
  */
@@ -942,6 +910,7 @@ export function tableauRankingCut(
     ties,
     // Tirage au sort des ex aequo (ADR-0040) : hasard de la coupe, figé par TableauGenerated
     random: Math.random,
+    barrageOrder: barrageOrderFor(session, tableauCutPhase(comp, session)), // ADR-0049
     postPoolSplitCriteria: undefined,
     activeSplitGroup: null,
     splitOffCompetitionIds: undefined,
@@ -1136,6 +1105,15 @@ export function buildBracket(
     order = plan.qualified.map(r => r.fencer.id);
     if (group) matches = prefixTableau(matches, group);
   }
+  // Barrage en attente (docs/adr/0049) : coupe de qualification ou borne d'une entrée directe
+  const barrage = tableauBarrage(
+    ctx,
+    comp,
+    session,
+    ties,
+    options.composition ? tableauRankingCut(comp, session, group, ties).tiedAtBar : tiedAtBar
+  );
+  assertBarrage(barrage, options.dryRun);
   const kind = drawKind(setup);
   const draw: TableauDrawState = { mode, ...kind, at: now.toISOString(), order };
   if (qualified.length < 2) {
@@ -1146,6 +1124,7 @@ export function buildBracket(
     size,
     qualified: qualified.length,
     tiedAtBar,
+    barrage,
     thirdPlaceMatch: thirdPlace,
     firstRound: matches
       .filter(m => m.round === size)
@@ -1169,6 +1148,7 @@ export function buildBracket(
       tableauDraw: draw,
     };
     writeSession(ctx, competitionId, {
+      ...appliedBarragePatch(session, tableauCutPhase(comp, session)),
       currentPhase: PHASE.tableau,
       ...frozenAt(order), // ordre d'entrée figé avant le tirage, sinon celui du tirage (ADR-0048)
       // Groupe : rangé dans groupTableaux ; un tableau repris du même groupe quitte la racine

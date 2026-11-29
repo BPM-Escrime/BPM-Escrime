@@ -12,6 +12,7 @@ import {
   ExpectedRevision,
   Revision,
   TiedAtBarSchema,
+  PendingBarrageSchema,
   TiesAtBarInput,
 } from './contractDef';
 
@@ -42,9 +43,40 @@ export const poolRoundOperations = {
       qualified: z.number().int(),
       eliminated: z.number().int(),
       tiedAtBar: TiedAtBarSchema.nullable(),
+      barrage: PendingBarrageSchema.nullable(),
       revision: Revision,
     }),
     permission: 'score:write',
     mcp: { name: 'close_pool_round', title: 'Clore le tour de poules', destructive: true },
+  }),
+
+  generateBarrage: command({
+    description:
+      'Barrage des ex aequo à une barre (docs/adr/0049) : poule de barrage en 5 touches des ex aequo d’une coupe en attente, désignée par « at » (phase coupée et rang de la barre, champ « barrage » de la simulation de close_pool_round, generate_tableau ou split_competition, refus barrage_pending). Deux ex aequo : un match ; trois ou plus : tous contre tous, ordre FIE. Scores par record_score et clear_score (list_matches, kind « barrage ») ; le dernier score clôt le barrage (classement V/M, TD-TR, TD, égalité absolue tirée au sort) ; relancer ensuite la coupe. Ses matchs ne comptent pas dans les poules. Refusé en épreuve par équipes.',
+    input: z.object({
+      competitionId: CompetitionId,
+      at: z.object({
+        phase: z.string().min(1).max(100).describe('Phase dont le classement est coupé'),
+        bar: z.number().int().min(1).describe('Rang de la barre'),
+      }),
+      dryRun: DryRun,
+      expectedRevision: ExpectedRevision,
+      commandId: CommandId,
+    }),
+    output: z.object({
+      dryRun: z.boolean(),
+      barrageId: z.string(),
+      phase: z.string(),
+      bar: z.number().int(),
+      places: z.number().int(),
+      fencerIds: z.array(z.string()),
+      matches: z.array(
+        z.object({ matchId: z.string(), fencerAId: z.string(), fencerBId: z.string() })
+      ),
+      maxScore: z.number().int(),
+      revision: Revision,
+    }),
+    permission: 'score:write',
+    mcp: { name: 'generate_barrage', title: 'Lancer le barrage' },
   }),
 };

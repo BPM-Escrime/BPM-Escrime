@@ -20,6 +20,8 @@ import {
 import { isTableauEligible } from '../fencers/fencerStatus';
 import { drawByEntryRank, sortByEntryRank } from '../tableau/tableauDraw';
 import { roundRanking } from '../pools/roundSeeding';
+import { cutAtBar } from '../ranking/advancement';
+import type { BarrageState, PendingBarrage } from '../ranking/barrage';
 import { entrySeeds, rankingAfterStage, type TableauStageRecord } from '../tableau/tableauStage';
 import type { TableauMatch } from '../tableau/tableauTypes';
 
@@ -104,6 +106,8 @@ export interface EntryContext {
   /** Classement d'une phase jouée (index dans `f.phases`) ; null : pas encore jouée */
   phaseRanking: (index: number) => PoolRanking[] | null;
   present: (id: string) => boolean;
+  /** Barrage en cours ou clos (docs/adr/0049) : ordre appliqué à la borne d'une entrée */
+  barrage?: BarrageState | null;
 }
 
 /**
@@ -117,6 +121,7 @@ export function entryContextOf(input: {
   rounds: readonly Pool[][];
   stages: readonly TableauStageRecord[];
   isLaserSabre: boolean;
+  barrage?: BarrageState | null;
 }): EntryContext {
   const byId = new Map(input.fencers.map(f => [f.id, f]));
   const initial = initialEntryOrder(input.fencers, input.entryOrder)
@@ -142,7 +147,12 @@ export function entryContextOf(input: {
     cache.set(index, out);
     return out;
   };
-  return { initial, phaseRanking, present: id => isPresentFencer(byId.get(id)) };
+  return {
+    initial,
+    phaseRanking,
+    present: id => isPresentFencer(byId.get(id)),
+    barrage: input.barrage ?? null,
+  };
 }
 
 /**
@@ -176,10 +186,73 @@ export function entryRows(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): 
         : null;
   if (!source) return [];
   const from = Math.max(0, entry.ranks.from - 1);
+  const bounded = boundaryCut(entry, source, ctx);
+  if (bounded) return bounded.qualified.slice(from);
   return source.slice(
     from,
     entry.ranks.to === undefined ? undefined : Math.max(from, entry.ranks.to)
   );
+}
+
+/**
+ * Coupe à la borne de fin d'une entrée `from: <phase>` réglée par `ties` (docs/adr/0049) :
+ * 'initial_ranking' (rang d'entrée), 'barrage' (ordre du barrage clos ; sans lui, tous les ex
+ * aequo restent et le barrage est en attente). 'draw' n'est pas figé hors d'une coupe écrite :
+ * coupe par position. null : coupe par position.
+ */
+function boundaryCut(entry: DirectEntry, source: PoolRanking[], ctx: EntryContext) {
+  const to = entry.ranks.to;
+  if (entry.from === ENTRY_FROM_INITIAL || to === undefined) return null;
+  if (entry.ties !== 'initial_ranking' && entry.ties !== 'barrage') return null;
+  const state = ctx.barrage;
+  const order = state?.order && state.phase === entry.from ? state.order : undefined;
+  return cutAtBar(source, to, entry.ties, undefined, undefined, order);
+}
+
+/**
+ * Barrage en attente à la borne d'une entrée directe (docs/adr/0049) : ex aequo au-delà des
+ * places, sans barrage clos qui les départage ; null : rien à départager
+ */
+export function entryBarrage(
+  f: FormulaV2,
+  entry: DirectEntry,
+  ctx: EntryContext
+): PendingBarrage | null {
+  if (entry.ties !== 'barrage') return null;
+  const k = sourceIndex(f, entry);
+  const source = k >= 0 ? ctx.phaseRanking(k) : null;
+  const cut = source ? boundaryCut(entry, source, ctx) : null;
+  const tied = cut?.tiedAtBar;
+  if (!tied) return null;
+  const state = ctx.barrage;
+  const resolved =
+    state?.order &&
+    state.phase === entry.from &&
+    state.bar === tied.rank &&
+    tied.fencerIds.every(id => state.order!.includes(id));
+  return resolved
+    ? null
+    : {
+        phase: entry.from,
+        bar: tied.rank,
+        places: tied.places,
+        fencerIds: tied.fencerIds,
+        entry: true,
+      };
+}
+
+/** Premier barrage en attente aux bornes des entrées directes de la formule ; null : aucun */
+export function pendingEntryBarrage(
+  f: FormulaV2 | undefined,
+  ctx: EntryContext
+): PendingBarrage | null {
+  if (!f) return null;
+  for (const p of f.phases)
+    for (const entry of entriesOf(p)) {
+      const pending = entryBarrage(f, entry, ctx);
+      if (pending) return pending;
+    }
+  return null;
 }
 
 /** Entrants d'une phase, hors qualifiés de la phase précédente */

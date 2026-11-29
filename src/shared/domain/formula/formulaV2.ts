@@ -80,6 +80,11 @@ export type FormulaEntry = { kind: 'individual' } | { kind: 'team'; size: 2; lev
 export interface DirectEntry {
   from: string;
   ranks: { from: number; to?: number };
+  /**
+   * Entrée `from: <phase>` (docs/adr/0049) : départage des ex aequo à cheval sur la borne de fin
+   * (`ranks.to`) ; absent : coupe par position
+   */
+  ties?: 'initial_ranking' | 'draw' | 'barrage';
 }
 
 /** Source « rang d'entrée de l'épreuve » d'une entrée directe (docs/adr/0048) */

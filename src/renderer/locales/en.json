@@ -4766,10 +4766,21 @@
     "all": "All qualify",
     "initial_ranking": "Split by entry ranking",
     "draw": "Random draw",
+    "barrage": "Barrage to 5 touches",
     "keep": "As set in the formula",
     "notice": "{{n}} fencers tied in place {{rank}} for {{places}} spot(s): {{names}}",
     "choose": "What should happen to these tied fencers for this cut?",
     "formula": "{{label}} (formula)"
+  },
+  "barrage": {
+    "title": "Barrage for tied fencers",
+    "places": "{{n}} tied fencers for {{places}} place(s), bouts to {{max}} touches. Barrage bouts do not count in the pools.",
+    "score_of": "Touches of {{name}}",
+    "save": "Save",
+    "closed": "Barrage closed. Run the cut again (next round, table or split).",
+    "closed_drawn": "Barrage closed, absolute tie drawn by lot. Run the cut again (next round, table or split).",
+    "launch_confirm": "These tied fencers are separated by a barrage to 5 touches. Start the barrage?",
+    "launched": "Barrage started: enter its bouts, then run the cut again."
   },
   "teamEntry": {
     "team_name": "Team name",

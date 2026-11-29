@@ -4766,10 +4766,21 @@
     "all": "Todos qualificados",
     "initial_ranking": "Desempate pela classificação de entrada",
     "draw": "Sorteio",
+    "barrage": "Desempate a 5 toques",
     "keep": "Conforme a fórmula",
     "notice": "{{n}} atiradores empatados no {{rank}}º lugar para {{places}} vaga(s): {{names}}",
     "choose": "O que fazer com estes empates neste corte?",
     "formula": "{{label}} (fórmula)"
+  },
+  "barrage": {
+    "title": "Desempate dos empatados",
+    "places": "{{n}} empatados para {{places}} lugar(es), assaltos a {{max}} toques. Os assaltos do desempate não contam nas poules.",
+    "score_of": "Toques de {{name}}",
+    "save": "Guardar",
+    "closed": "Desempate concluído. Volte a lançar o corte (ronda seguinte, quadro ou divisão).",
+    "closed_drawn": "Desempate concluído, empate absoluto sorteado. Volte a lançar o corte (ronda seguinte, quadro ou divisão).",
+    "launch_confirm": "Estes empatados são separados por um desempate a 5 toques. Lançar o desempate?",
+    "launched": "Desempate lançado: introduza os assaltos e volte a lançar o corte."
   },
   "teamEntry": {
     "team_name": "Nome da equipa",

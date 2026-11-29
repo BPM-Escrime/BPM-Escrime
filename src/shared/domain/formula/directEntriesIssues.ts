@@ -34,6 +34,13 @@ export function entryShapeIssue(e: unknown): string | null {
     return `plage « ranks.from » : entier ≥ 1 attendu (${x.from})`;
   if (r.to !== undefined && !isInt(r.to, r.from))
     return `plage « ranks.to » : entier ≥ ${r.from} attendu, ou absent (${x.from})`;
+  // Départage à la borne de fin (docs/adr/0049) : entrée d'une phase bornée seulement
+  if (x.ties !== undefined) {
+    if (!['initial_ranking', 'draw', 'barrage'].includes(x.ties as string))
+      return `ex aequo à la borne : initial_ranking, draw ou barrage attendu (${x.from})`;
+    if (x.from === ENTRY_FROM_INITIAL || r.to === undefined)
+      return `ex aequo à la borne : entrée d'une phase avec « ranks.to » seulement (${x.from})`;
+  }
   return null;
 }
 

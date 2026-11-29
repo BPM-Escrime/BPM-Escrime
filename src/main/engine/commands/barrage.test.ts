@@ -1,0 +1,340 @@
+/**
+ * Barrage des ex aequo à une barre (docs/adr/0049) : coupe de qualification (closePoolRound,
+ * generateTableau) et borne d'une entrée directe (mixte A, o.86.2), deux et trois ex aequo,
+ * refus barrage_pending, generateBarrage, scores par recordScore / clearScore, clôture
+ * (BarrageCompleted, tirage d'une égalité absolue), coupe relancée, statistiques des poules
+ * inchangées, journal et projection, MCP, refus en équipes. Base SQLite réelle.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import {
+  Category,
+  CompetitionSettings,
+  FencerStatus,
+  Gender,
+  Weapon,
+  type PoolRanking,
+} from '../../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { flatSettingsOf, type FormulaV2 } from '../../../shared/domain/formula/formulaV2';
+import {
+  formulaV2,
+  poolRound,
+  tableau,
+} from '../../../shared/domain/formula/presets/presetBuilders';
+import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
+import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
+import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
+import type { CommandContext } from './context';
+import { invoke } from '../api/engine';
+import { listMatches } from './sport';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+
+let db: DatabaseManager;
+let ctx: CommandContext;
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  ctx = { db, emitChange: () => {} };
+});
+afterEach(() => db.close());
+
+const call = (op: string, input: Record<string, unknown>) =>
+  invoke(ctx, op as never, input as never) as Promise<any>;
+const events = (id: string) => db.eventLog.getSince(id);
+const session = (id: string) => (db.getSessionState(id) ?? {}) as Record<string, any>;
+const gaps = (id: string) => {
+  const statuses = Object.fromEntries(
+    db.getFencersByCompetition(id).map(f => [f.id, f.status as string])
+  );
+  return compareWithState(projectCompetition(events(id)), stateView(session(id)), statuses);
+};
+
+const weapon = Weapon.EPEE;
+const base = buildDefaultCompetitionSettings({
+  weapon,
+  category: Category.SENIOR,
+}) as CompetitionSettings;
+const pools = (qualification: Record<string, unknown>, id = 'poules') => ({
+  ...poolRound({ sizeMin: 3, sizeMax: 6, maxScore: 5, qualification: qualification as never }),
+  id,
+});
+
+function competition(f: FormulaV2, count = 6, team = false) {
+  const comp = db.createCompetition({
+    title: 'Barrage',
+    date: new Date('2026-12-06'),
+    weapon,
+    gender: Gender.MIXED,
+    category: Category.SENIOR,
+    ...(team ? { isTeamEvent: true } : {}),
+    settings: { ...base, ...flatSettingsOf(f, weapon), formula: f } as never,
+  });
+  for (let i = 0; i < count; i++) {
+    db.addFencer(comp.id, {
+      lastName: `NOM${i + 1}`,
+      firstName: `P${i + 1}`,
+      gender: Gender.MALE,
+      club: `Club${i}`,
+      ranking: i + 1,
+      status: FencerStatus.CHECKED_IN,
+    });
+  }
+  const ids = db
+    .getFencersByCompetition(comp.id)
+    .sort((a, b) => a.ranking! - b.ranking!)
+    .map(f => f.id);
+  return { comp, ids };
+}
+
+/** Poules imposées : `wins[i]` = [vainqueur, battu, touches du battu], scores en 5 touches */
+async function play(
+  competitionId: string,
+  groups: string[][],
+  result: (a: string, b: string) => [string, number]
+) {
+  const composition = groups.map((g, p) => {
+    const matches: Array<{ matchId: string; fencerAId: string; fencerBId: string }> = [];
+    g.forEach((a, i) =>
+      g
+        .slice(i + 1)
+        .forEach((b, j) =>
+          matches.push({ matchId: `${competitionId}-p${p}-${i}-${j}`, fencerAId: a, fencerBId: b })
+        )
+    );
+    return { poolId: `${competitionId}-p${p}`, number: p + 1, fencerIds: g, matches };
+  });
+  await call('generatePools', { competitionId, composition });
+  for (const pool of composition)
+    for (const m of pool.matches) {
+      const [winner, loserScore] = result(m.fencerAId, m.fencerBId);
+      const aWins = winner === m.fencerAId;
+      await call('recordScore', {
+        competitionId,
+        matchId: m.matchId,
+        scoreA: aWins ? 5 : loserScore,
+        scoreB: aWins ? loserScore : 5,
+      });
+    }
+}
+
+/** Deux poules de 3 identiques (le premier placé bat les suivants, 5-0) : ex aequo deux à deux */
+const twinPools = (ids: string[]) => ({
+  groups: [
+    [ids[0], ids[1], ids[2]],
+    [ids[3], ids[4], ids[5]],
+  ],
+  result: (a: string, b: string): [string, number] => {
+    const rank = (x: string) => ids.indexOf(x) % 3;
+    return [rank(a) < rank(b) ? a : b, 0];
+  },
+});
+
+d('barrage des ex aequo (docs/adr/0049)', () => {
+  it('coupe du tour (2 ex aequo) : simulation, barrage_pending, generateBarrage, score, coupe relancée', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 5, ties: 'barrage' }),
+      pools({ mode: 'all' }, 'tour-2'),
+      tableau({ maxScore: 15 }),
+    ]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    // Rang 5 : NOM3 et NOM6 ex aequo pour une place
+    const sim = await call('closePoolRound', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toMatchObject({ phase: 'poules', bar: 5, places: 1 });
+    expect([...sim.barrage.fencerIds].sort()).toEqual([ids[2], ids[5]].sort());
+    await expect(call('closePoolRound', { competitionId: comp.id })).rejects.toMatchObject({
+      code: 'barrage_pending',
+    });
+    expect(events(comp.id).some(e => e.type === 'PoolRoundClosed')).toBe(false);
+
+    const statsBefore = JSON.stringify(session(comp.id).overallRanking);
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 5 },
+    });
+    expect(g.matches).toHaveLength(1);
+    expect(g.maxScore).toBe(5);
+    expect(events(comp.id).filter(e => e.type === 'BarrageGenerated')).toHaveLength(1);
+    const [match] = listMatches(ctx, comp.id).filter(m => m.kind === 'barrage');
+    expect(match.matchId).toBe(g.matches[0].matchId);
+    // 5 touches : au-delà refusé
+    await expect(
+      call('recordScore', { competitionId: comp.id, matchId: match.matchId, scoreA: 6, scoreB: 2 })
+    ).rejects.toMatchObject({ code: 'score_above_max' });
+    // NOM6 gagne le barrage
+    const fencerB = g.matches[0].fencerBId;
+    const aIsNom5 = g.matches[0].fencerAId === ids[5];
+    const out = await call('recordScore', {
+      competitionId: comp.id,
+      matchId: match.matchId,
+      scoreA: aIsNom5 ? 5 : 3,
+      scoreB: aIsNom5 ? 3 : 5,
+    });
+    expect(out).toMatchObject({ kind: 'barrage', completed: true });
+    expect(out.order[0]).toBe(ids[5]);
+    expect(fencerB).toBeDefined();
+    const completed = events(comp.id).find(e => e.type === 'BarrageCompleted')!.payload as any;
+    expect(completed).toMatchObject({ order: [ids[5], ids[2]], drawn: false });
+    // Statistiques des poules inchangées par le barrage
+    expect(JSON.stringify(session(comp.id).overallRanking)).toBe(statsBefore);
+    expect(gaps(comp.id)).toEqual([]);
+
+    await call('closePoolRound', { competitionId: comp.id });
+    const closed = events(comp.id).find(e => e.type === 'PoolRoundClosed')!.payload as any;
+    expect([...closed.qualifiedIds].sort()).toEqual(
+      [ids[0], ids[1], ids[3], ids[4], ids[5]].sort()
+    );
+    // Barrage appliqué : état effacé ; projection sans écart
+    expect(session(comp.id).barrage).toBeUndefined();
+    expect(gaps(comp.id)).toEqual([]);
+  });
+
+  it('tableau (3 ex aequo, égalité absolue tirée au sort), réouverture par clearScore', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 2, ties: 'barrage' }),
+      tableau({ maxScore: 15 }),
+    ]);
+    const { comp, ids } = competition(f);
+    const [x, y, z, a, b, c] = ids;
+    // Poule 1 : X bat Y et Z, Y bat Z 5-1 ; poule 2 : cercle A > B > C > A (5-0)
+    const circle: Record<string, string> = { [a]: b, [b]: c, [c]: a };
+    await play(
+      comp.id,
+      [
+        [x, y, z],
+        [a, b, c],
+      ],
+      (p, q) => {
+        if (circle[p] === q) return [p, 0];
+        if (circle[q] === p) return [q, 0];
+        if (p === x || q === x) return [x, 0];
+        return [y, 1];
+      }
+    );
+    await expect(call('generateTableau', { competitionId: comp.id })).rejects.toMatchObject({
+      code: 'barrage_pending',
+    });
+    const sim = await call('generateTableau', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toMatchObject({ bar: 2, places: 1 });
+    expect([...sim.barrage.fencerIds].sort()).toEqual([a, b, c].sort());
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 2 },
+    });
+    expect(g.matches).toHaveLength(3);
+    // Chacun gagne un match 5-0 : égalité absolue, tirée au sort
+    const wins: Record<string, string> = { [a]: b, [b]: c, [c]: a };
+    for (const m of g.matches) {
+      const aWins = wins[m.fencerAId] === m.fencerBId;
+      await call('recordScore', {
+        competitionId: comp.id,
+        matchId: m.matchId,
+        scoreA: aWins ? 5 : 0,
+        scoreB: aWins ? 0 : 5,
+      });
+    }
+    const done = events(comp.id).find(e => e.type === 'BarrageCompleted')!.payload as any;
+    expect(done.drawn).toBe(true);
+    expect([...done.order].sort()).toEqual([a, b, c].sort());
+    // clearScore rouvre le barrage clos ; le score rejoué le clôt de nouveau
+    await call('clearScore', { competitionId: comp.id, matchId: g.matches[0].matchId });
+    expect(session(comp.id).barrage.order).toBeUndefined();
+    expect(gaps(comp.id)).toEqual([]);
+    const m0 = g.matches[0];
+    const aWins = wins[m0.fencerAId] === m0.fencerBId;
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: m0.matchId,
+      scoreA: aWins ? 5 : 0,
+      scoreB: aWins ? 0 : 5,
+    });
+    const order = session(comp.id).barrage.order as string[];
+    const out = await call('generateTableau', { competitionId: comp.id });
+    expect(out.qualified).toBe(2);
+    const generated = events(comp.id).find(e => e.type === 'TableauGenerated')!.payload as any;
+    const placed = new Set(generated.matches.flatMap((s: any) => [s.fencerAId, s.fencerBId]));
+    expect(placed.has(x) && placed.has(order[0])).toBe(true);
+    expect(session(comp.id).barrage).toBeUndefined();
+    expect(gaps(comp.id)).toEqual([]);
+  });
+
+  it('borne d’une entrée directe (mixte A, o.86.2) : préliminaire refusé avant le barrage, ordre gardé', async () => {
+    const f = formulaV2([
+      pools({ mode: 'all' }),
+      tableau({ id: 'preliminaire', maxScore: 15, stopAt: 2 }),
+      tableau({
+        id: 'principal',
+        maxScore: 15,
+        entries: [{ from: 'poules', ranks: { from: 1, to: 1 }, ties: 'barrage' }],
+      }),
+    ]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    // NOM1 et NOM4 ex aequo à la 1re place : une seule entrée directe
+    const sim = await call('generateTableau', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toMatchObject({ phase: 'poules', bar: 1, places: 1, entry: true });
+    await expect(call('generateTableau', { competitionId: comp.id })).rejects.toMatchObject({
+      code: 'barrage_pending',
+    });
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 1 },
+    });
+    const m = g.matches[0];
+    const aIsNom4 = m.fencerAId === ids[3];
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: m.matchId,
+      scoreA: aIsNom4 ? 5 : 2,
+      scoreB: aIsNom4 ? 2 : 5,
+    });
+    await call('generateTableau', { competitionId: comp.id });
+    const prelim = events(comp.id).find(e => e.type === 'TableauGenerated')!.payload as any;
+    const inPrelim = new Set(prelim.matches.flatMap((s: any) => [s.fencerAId, s.fencerBId]));
+    // NOM4 gagne : entrée directe, hors du préliminaire ; NOM1 le joue
+    expect(inPrelim.has(ids[3])).toBe(false);
+    expect(inPrelim.has(ids[0])).toBe(true);
+    // Barrage d'une borne d'entrée : gardé, la plage est relue au tableau suivant
+    expect(session(comp.id).barrage.order[0]).toBe(ids[3]);
+    expect(gaps(comp.id)).toEqual([]);
+  });
+
+  it('refus : aucun barrage en attente ; formule d’équipe ; MCP generate_barrage', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 3, ties: 'barrage' }),
+      tableau({ maxScore: 15 }),
+    ]);
+    const { comp } = competition(f);
+    await expect(
+      call('generateBarrage', { competitionId: comp.id, at: { phase: 'poules', bar: 3 } })
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    expect(CONTRACT_MCP_TOOLS.write.some(t => t.name === 'generate_barrage')).toBe(true);
+    const team = competition(f, 0, true);
+    await expect(
+      call('generateBarrage', { competitionId: team.comp.id, at: { phase: 'poules', bar: 3 } })
+    ).rejects.toMatchObject({ code: 'unsupported_format' });
+  });
+
+  it('sans « barrage » : épreuve rejouée comme avant (tous les ex aequo passent)', async () => {
+    const f = formulaV2([pools({ mode: 'fixed_count', count: 3 }), tableau({ maxScore: 15 })]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    const out = await call('generateTableau', { competitionId: comp.id });
+    expect(out.qualified).toBe(4);
+    expect(out.barrage).toBeNull();
+    expect(events(comp.id).some(e => e.type === 'BarrageGenerated')).toBe(false);
+    const ranking = session(comp.id).overallRanking as PoolRanking[];
+    expect(ranking.length).toBe(6);
+  });
+});

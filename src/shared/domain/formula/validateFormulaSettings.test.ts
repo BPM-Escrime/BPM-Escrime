@@ -103,7 +103,7 @@ describe('validateFormulaSettings', () => {
       });
     expect(v1('initial_ranking')).toEqual([]);
     expect(v1('all')).toEqual([]);
-    expect(v1('barrage')).toEqual(['customFormula.phases[0].config.advancementRule.ties']);
+    expect(v1('barrage')).toEqual([]);
     expect(v1('tirage')).toEqual(['customFormula.phases[0].config.advancementRule.ties']);
   });
 

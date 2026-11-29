@@ -4766,10 +4766,21 @@
     "all": "Alle qualifiziert",
     "initial_ranking": "Nach Setzliste entschieden",
     "draw": "Auslosung",
+    "barrage": "Stichkampf auf 5 Treffer",
     "keep": "Laut Formel",
     "notice": "{{n}} Fechter gleichauf auf Platz {{rank}} für {{places}} Platz/Plätze: {{names}}",
     "choose": "Wie soll dieser Gleichstand bei diesem Schnitt behandelt werden?",
     "formula": "{{label}} (Formel)"
+  },
+  "barrage": {
+    "title": "Stichkampf der Gleichplatzierten",
+    "places": "{{n}} Gleichplatzierte für {{places}} Platz/Plätze, Gefechte auf {{max}} Treffer. Die Stichkampfgefechte zählen nicht in den Runden.",
+    "score_of": "Treffer von {{name}}",
+    "save": "Speichern",
+    "closed": "Stichkampf beendet. Den Schnitt erneut ausführen (nächste Runde, Tableau oder Teilung).",
+    "closed_drawn": "Stichkampf beendet, absoluter Gleichstand ausgelost. Den Schnitt erneut ausführen (nächste Runde, Tableau oder Teilung).",
+    "launch_confirm": "Diese Gleichplatzierten werden durch einen Stichkampf auf 5 Treffer getrennt. Stichkampf starten?",
+    "launched": "Stichkampf gestartet: Gefechte eingeben, dann den Schnitt erneut ausführen."
   },
   "teamEntry": {
     "team_name": "Teamname",

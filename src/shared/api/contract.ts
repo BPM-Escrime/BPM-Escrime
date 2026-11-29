@@ -16,6 +16,7 @@ import {
   ExpectedRevision,
   TiesAtBarInput,
   TiedAtBarSchema,
+  PendingBarrageSchema,
   Id,
   query,
   Revision,
@@ -51,6 +52,7 @@ import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } fr
 import { formulaOperations, TemplateId } from './contractFormula';
 import type { ConsolationBracket, FinalResult, TableauMatch } from '../domain/tableau/tableauTypes';
 import type { TableauStageRecord } from '../domain/tableau/tableauStage';
+import type { BarrageState } from '../domain/ranking/barrage';
 import type { RapieresLegacyState, RapieresSession } from '../domain/rapieres/rapieres.types';
 import type { GroupTableau } from '../domain/ranking/splitGroups';
 import type { TableauDrawState } from '../domain/tableau/tableauDraw';
@@ -220,6 +222,8 @@ const CompetitionStateSchema = z.object({
   stageHistory: z.array(z.custom<TableauStageRecord>()).optional(),
   /** Rang d'entrée figé au premier tirage : entrées directes par rang d'entrée (docs/adr/0048) */
   entryOrder: z.array(z.string()).optional(),
+  /** Barrage des ex aequo en cours ou clos, pas encore appliqué (docs/adr/0049) */
+  barrage: z.custom<BarrageState>().optional(),
   splitHistory: SplitHistorySchema.optional(), // Scission faite : filles (docs/adr/0039)
   /** Tableaux séparés après les poules : un tableau par groupe (docs/adr/0024) */
   groupTableaux: z.record(z.string(), z.custom<GroupTableau>()).optional(),
@@ -325,7 +329,7 @@ export const contract = {
     }),
     output: z.looseObject({
       dryRun: z.boolean(),
-      kind: z.enum(['pool', 'bracket']),
+      kind: z.enum(['pool', 'bracket', 'barrage']),
       revision: Revision,
     }),
     permission: 'score:write',
@@ -476,6 +480,7 @@ export const contract = {
       size: z.number().int(),
       qualified: z.number().int(),
       tiedAtBar: TiedAtBarSchema.nullable(),
+      barrage: PendingBarrageSchema.nullable(),
       thirdPlaceMatch: z.boolean(),
       draw: TableauDrawSummary,
       firstRound: z.array(
@@ -512,7 +517,7 @@ export const contract = {
     }),
     output: z.object({
       dryRun: z.boolean(),
-      kind: z.enum(['pool', 'bracket']),
+      kind: z.enum(['pool', 'bracket', 'barrage']),
       matchId: z.string(),
       revision: Revision,
     }),

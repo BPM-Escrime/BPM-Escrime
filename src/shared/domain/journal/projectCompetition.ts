@@ -192,6 +192,21 @@ export interface CompetitionFacts {
   strips: { start: number | null; available: Record<number, boolean> } | null;
   /** Révision du dernier événement rejoué */
   revision: number;
+  /** Dernier barrage des ex aequo (docs/adr/0049) ; absent : aucun */
+  barrage?: BarrageFact | null;
+}
+
+/** Barrage des ex aequo à une barre (BarrageGenerated, scores, BarrageCompleted) */
+export interface BarrageFact {
+  barrageId: string;
+  phase: string;
+  bar: number;
+  places: number;
+  fencerIds: string[];
+  matches: PoolMatchFact[];
+  /** Clos : ordre des ex aequo ; null : en cours */
+  order: string[] | null;
+  drawn: boolean;
 }
 
 type ReplayEvent = JournalEventBody & { revision?: number };
@@ -330,8 +345,35 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
       case JOURNAL_EVENT.poolsSkipped:
         facts.skippedPoolsFencerIds = [...event.payload.fencerIds];
         break;
+      case JOURNAL_EVENT.barrageGenerated: {
+        const p = event.payload;
+        facts.barrage = {
+          barrageId: p.barrageId,
+          phase: p.phase,
+          bar: p.bar,
+          places: p.places,
+          fencerIds: [...p.fencerIds],
+          matches: p.matches.map(m => ({ ...m, result: null })),
+          order: null,
+          drawn: false,
+        };
+        break;
+      }
+      case JOURNAL_EVENT.barrageCompleted:
+        if (facts.barrage?.barrageId === event.payload.barrageId) {
+          facts.barrage.order = [...event.payload.order];
+          facts.barrage.drawn = event.payload.drawn;
+        }
+        break;
       case JOURNAL_EVENT.scoreRecorded: {
         const p = event.payload;
+        const inBarrage = p.barrageId
+          ? facts.barrage?.matches.find(m => m.matchId === p.matchId)
+          : undefined;
+        if (inBarrage) {
+          inBarrage.result = { scoreA: p.scoreA, scoreB: p.scoreB, winnerId: p.winnerId };
+          break;
+        }
         const result: MatchFact = p.specialStatus
           ? { loserId: p.fencerId ?? undefined }
           : { scoreA: p.scoreA, scoreB: p.scoreB, winnerId: p.winnerId };
@@ -357,6 +399,16 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         break;
       }
       case JOURNAL_EVENT.scoreCleared: {
+        const inBarrage = event.payload.barrageId
+          ? facts.barrage?.matches.find(m => m.matchId === event.payload.matchId)
+          : undefined;
+        if (inBarrage && facts.barrage) {
+          // Barrage clos rouvert (docs/adr/0049)
+          inBarrage.result = null;
+          facts.barrage.order = null;
+          facts.barrage.drawn = false;
+          break;
+        }
         const inPool = poolMatch(event.payload.matchId);
         if (inPool) inPool.result = null;
         else delete facts.bracketResults[event.payload.matchId];

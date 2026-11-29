@@ -33,6 +33,7 @@ import { assignMatches } from '../commands/assignments';
 import { adjustRanking, clearTableau, skipPools } from '../commands/ranking';
 import { splitOffGroup } from '../commands/splitOff';
 import { splitCompetition } from '../commands/splitCompetition';
+import { generateBarrage } from '../commands/barrage';
 import { teamHandlers, teamsState } from '../commands/teams';
 import { teamRelayHandlers } from '../commands/teamRelays';
 import { teamCardHandlers } from '../commands/teamCards';
@@ -139,6 +140,13 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   // Scission de la formule en compétitions filles (docs/adr/0039)
   splitCompetition: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     splitCompetition(ctx, input),
+  // Barrage des ex aequo à une barre (docs/adr/0049) : coupe désignée par les simulations
+  generateBarrage: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    generateBarrage(ctx, input, [
+      id => closePoolRound(ctx, { competitionId: id, dryRun: true }).barrage,
+      id => buildBracket(ctx, id, { dryRun: true }).barrage,
+      id => splitCompetition(ctx, { competitionId: id, dryRun: true }).barrage,
+    ]),
   rebuildCompetitionState: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     rebuildCompetitionState(ctx, input),
   createCompetition: (ctx, { commandId: _c, ...input }) => createCompetition(ctx, input),

@@ -15,6 +15,7 @@ import {
   ExpectedRevision,
   Revision,
   TiedAtBarSchema,
+  PendingBarrageSchema,
   TiesAtBarInput,
 } from './contractDef';
 
@@ -104,6 +105,8 @@ export const splitOperations = {
       missing: z.array(SplitFencer),
       /** Par rang : ex aequo à une borne au-delà du nombre de la branche (docs/adr/0040) */
       tiedAtBar: z.array(TiedAtBarSchema),
+      /** Barrage à jouer avant la coupe (docs/adr/0049) */
+      barrage: PendingBarrageSchema.nullable(),
       /** Classement d'entrée de la scission, dans l'ordre (répartition manuelle) */
       entrants: z.array(
         SplitFencer.extend({

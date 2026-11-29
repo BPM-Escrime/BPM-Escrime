@@ -9,8 +9,8 @@ import type { TiesAtBar } from '../../../shared/types';
 import type { TiedAtBar } from '../../../shared/domain/ranking/advancement';
 import { useTranslation } from '../../hooks/useTranslation';
 
-/** Choix offerts (F1, F1c) ; « barrage » reporté (docs/adr/0040) */
-export const TIES_CHOICES = ['all', 'initial_ranking', 'draw'] as const;
+/** Choix offerts (F1, F1c) ; « barrage » : poule de barrage avant la coupe (docs/adr/0049) */
+export const TIES_CHOICES = ['all', 'initial_ranking', 'draw', 'barrage'] as const;
 export type TiesChoice = (typeof TIES_CHOICES)[number];
 
 type T = (key: string, params?: Record<string, string | number>) => string;
@@ -44,7 +44,7 @@ export const TiesAtBarSelect: React.FC<SelectProps> = ({
   disabled,
 }) => {
   const { t } = useTranslation();
-  const current = value === 'barrage' ? 'all' : (value ?? (allowKeep ? '' : 'all'));
+  const current = value ?? (allowKeep ? '' : 'all');
   return (
     <label className="ties-at-bar">
       <span>{t('tiesAtBar.label')}</span>

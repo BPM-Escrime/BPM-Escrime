@@ -78,7 +78,8 @@ function byRank(
   ranking: PoolRanking[],
   branches: SplitBranch[],
   ties: TiesAtBar | undefined,
-  random: (() => number) | undefined
+  random: (() => number) | undefined,
+  barrageOrder?: readonly string[]
 ): { rows: PoolRanking[][]; tiedAtBar: TiedAtBar[] } {
   const total = ranking.length;
   let left = ranking;
@@ -86,7 +87,7 @@ function byRank(
   const rows = branches.map((b, i) => {
     if (i === branches.length - 1) return left;
     const count = Math.min(getAdvancementCount(total, b.take) ?? left.length, left.length);
-    const cut = cutAtBar(left, count, ties ?? b.take?.ties, undefined, random);
+    const cut = cutAtBar(left, count, ties ?? b.take?.ties, undefined, random, barrageOrder);
     if (cut.tiedAtBar) tiedAtBar.push(cut.tiedAtBar);
     left = cut.eliminated;
     return cut.qualified;
@@ -104,11 +105,13 @@ export function planSplit(
   assignments: readonly SplitAssignment[] = [],
   ties?: TiesAtBar,
   /** Hasard injecté pour le tirage au sort des ex aequo ('draw') */
-  random?: () => number
+  random?: () => number,
+  /** Ordre du barrage clos (docs/adr/0049) */
+  barrageOrder?: readonly string[]
 ): SplitPlan {
   const ordered = [...ranking].sort((a, b) => a.rank - b.rank);
   if (split.criterion === 'rank') {
-    const { rows, tiedAtBar } = byRank(ordered, split.branches, ties, random);
+    const { rows, tiedAtBar } = byRank(ordered, split.branches, ties, random, barrageOrder);
     return {
       branches: rows.map((r, i) => ({ label: split.branches[i].label, rows: renumberRanks(r) })),
       missing: [],

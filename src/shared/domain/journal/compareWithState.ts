@@ -17,6 +17,7 @@ import type {
 import { sessionGroupTableaux } from '../ranking/splitGroups';
 import { tableauDrawStateOf, type TableauDrawState } from '../tableau/tableauDraw';
 import { poolWavesOf } from '../pools/waves';
+import { barrageStateOf, type BarrageState } from '../ranking/barrage';
 
 export type DivergenceKind =
   | 'fencer_status'
@@ -43,7 +44,8 @@ export type DivergenceKind =
   | 'team_match_result'
   | 'team_cards'
   | 'strip_plan'
-  | 'split_history';
+  | 'split_history'
+  | 'barrage';
 
 export interface Divergence {
   kind: DivergenceKind;
@@ -131,6 +133,8 @@ export interface CompetitionStateView {
   splitHistory?: Array<{ label: string; competitionId: string; fencerIds: string[] }>;
   /** Épreuve par équipes : tables des rencontres ; undefined : non comparées */
   teams?: TeamStateView;
+  /** Barrage des ex aequo (docs/adr/0049) : comparé quand l'état en porte un */
+  barrage?: BarrageState | null;
   /** Plan des pistes en base (docs/adr/0015) ; undefined : non comparé */
   strips?: { start: number; unavailable: number[] };
 }
@@ -246,6 +250,8 @@ export function compareWithState(
   if (facts.skippedPoolsFencerIds && !state.skipPoolPhase) {
     out.push({ kind: 'pools_skipped', id: 'pools', expected: true, actual: false });
   }
+
+  compareBarrage(facts, state.barrage ?? null, out);
 
   // Tableau unique, puis tableau de chaque groupe (docs/adr/0024)
   const groups = state.groupTableaux ?? {};
@@ -562,7 +568,31 @@ export function stateView(
     ...(Array.isArray(session.splitHistory)
       ? { splitHistory: session.splitHistory as CompetitionStateView['splitHistory'] }
       : {}),
+    barrage: barrageStateOf(session.barrage),
   };
+}
+
+/**
+ * Barrage de l'état (docs/adr/0049) face au dernier BarrageGenerated : mêmes ex aequo, mêmes
+ * scores, même ordre clos. Un état sans barrage n'est pas comparé (effacé par la coupe).
+ */
+function compareBarrage(facts: CompetitionFacts, state: BarrageState | null, out: Divergence[]) {
+  if (!state) return;
+  const fact = facts.barrage;
+  if (!fact || fact.barrageId !== state.barrageId) {
+    out.push({ kind: 'barrage', id: state.barrageId, expected: fact?.barrageId ?? null });
+    return;
+  }
+  for (const mf of fact.matches) {
+    const m = state.pool.matches.find(x => x.id === mf.matchId);
+    const actual =
+      m && m.status === MatchStatus.FINISHED ? [m.scoreA?.value, m.scoreB?.value] : null;
+    const expected = mf.result ? [mf.result.scoreA, mf.result.scoreB] : null;
+    if (JSON.stringify(actual) !== JSON.stringify(expected))
+      out.push({ kind: 'barrage', id: mf.matchId, expected, actual });
+  }
+  if (JSON.stringify(fact.order) !== JSON.stringify(state.order ?? null))
+    out.push({ kind: 'barrage', id: state.barrageId, expected: fact.order, actual: state.order });
 }
 
 /**

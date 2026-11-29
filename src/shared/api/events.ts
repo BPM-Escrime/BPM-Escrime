@@ -71,6 +71,9 @@ export const JOURNAL_EVENT = {
   teamWithdrawn: 'TeamWithdrawn',
   stripStartChanged: 'StripStartChanged',
   stripAvailabilityChanged: 'StripAvailabilityChanged',
+  // Barrage des ex aequo à une barre (docs/adr/0049)
+  barrageGenerated: 'BarrageGenerated',
+  barrageCompleted: 'BarrageCompleted',
 } as const;
 
 const member = <T extends string, P extends z.ZodType>(type: T, payload: P) =>
@@ -86,6 +89,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       matchId: Id,
       /** Match de poule ; absent au tableau */
       poolId: Id.optional(),
+      /** Match d'une poule de barrage (docs/adr/0049) */
+      barrageId: Id.optional(),
       scoreA: z.number(),
       scoreB: z.number(),
       winnerId: Id.nullable(),
@@ -199,7 +204,30 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   ),
   member(JOURNAL_EVENT.rapieresWavesEnded, z.object({ ended: z.boolean() })),
   // Score annulé : match de poule remis à jouer, ou match de tableau rouvert
-  member(JOURNAL_EVENT.scoreCleared, z.object({ matchId: Id, poolId: Id.optional() })),
+  member(
+    JOURNAL_EVENT.scoreCleared,
+    z.object({ matchId: Id, poolId: Id.optional(), barrageId: Id.optional() })
+  ),
+  // Barrage des ex aequo à une barre (docs/adr/0049) : poule de barrage, ordre du barrage clos
+  member(
+    JOURNAL_EVENT.barrageGenerated,
+    z.object({
+      barrageId: Id,
+      /** Phase dont le classement est coupé (identifiant de la formule) */
+      phase: z.string(),
+      /** Rang de la barre */
+      bar: z.number().int(),
+      /** Places à attribuer parmi les ex aequo */
+      places: z.number().int(),
+      fencerIds: z.array(Id),
+      matches: z.array(z.object({ matchId: Id, fencerAId: Id, fencerBId: Id })),
+      maxScore: z.number().int(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.barrageCompleted,
+    z.object({ barrageId: Id, order: z.array(Id), drawn: z.boolean() })
+  ),
   // Classement ajusté par le DT (ou recalculé) ; épreuve sans poules ; tableau retiré
   member(
     JOURNAL_EVENT.rankingAdjusted,

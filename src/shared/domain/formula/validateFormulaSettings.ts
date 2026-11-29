@@ -93,7 +93,7 @@ function checkPhase(out: FormulaIssue[], node: FormulaPhaseNode, i: number, size
       ) {
         range(out, `${at}.config.advancementRule.count`, rule.count, { min: 1 });
       }
-      // Ex aequo à la barre (ADR-0040) : 'barrage' attend le lot F1b
+      // Ex aequo à la barre (ADR-0040, 'barrage' : ADR-0049)
       const ties = tiesIssue((rule as { ties?: unknown }).ties);
       if (ties) out.push({ field: `${at}.config.advancementRule.ties`, message: ties });
     }
