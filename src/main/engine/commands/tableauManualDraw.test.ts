@@ -12,7 +12,11 @@ import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
 import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
-import { tableauEmplacements } from '../../../shared/domain/tableau/tableauCalculations';
+import {
+  planTableau,
+  tableauEmplacements,
+} from '../../../shared/domain/tableau/tableauCalculations';
+import { tableauComposition } from '../../../shared/domain/tableau/tableauComposition';
 import type { PoolRanking } from '../../../shared/types';
 import type { CommandContext } from './context';
 import { listMatches } from './sport';
@@ -166,6 +170,21 @@ d('generateTableau : tirage manuel (ADR-0045 amendée le 2026-11-29)', () => {
         call('generateTableau', { competitionId: comp.id, ...input })
       ).rejects.toMatchObject({ code: 'invalid_draw' });
     }
+    expect(generated(comp.id)).toEqual([]);
+  });
+
+  it('refus invalid_draw : manualOrder avec une composition de l’écran (strict après poules) ; rien d’écrit', async () => {
+    const comp = await poolsPlayed(8);
+    const ids = rankedIds(comp.id);
+    const ranking = session(comp.id).overallRanking as PoolRanking[];
+    const { matches } = planTableau(ranking, { playAllPositions: false, thirdPlaceMatch: false });
+    await expect(
+      call('generateTableau', {
+        competitionId: comp.id,
+        composition: tableauComposition(matches),
+        manualOrder: ids,
+      })
+    ).rejects.toMatchObject({ code: 'invalid_draw' });
     expect(generated(comp.id)).toEqual([]);
   });
 
