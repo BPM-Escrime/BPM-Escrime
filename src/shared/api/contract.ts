@@ -223,7 +223,7 @@ const CompetitionStateSchema = z.object({
   /** Rang d'entrée figé au premier tirage : entrées directes par rang d'entrée (docs/adr/0048) */
   entryOrder: z.array(z.string()).optional(),
   /** Barrage des ex aequo en cours ou clos, pas encore appliqué (docs/adr/0049) */
-  barrage: z.custom<BarrageState>().optional(),
+  barrages: z.custom<BarrageState[]>().optional(),
   splitHistory: SplitHistorySchema.optional(), // Scission faite : filles (docs/adr/0039)
   /** Tableaux séparés après les poules : un tableau par groupe (docs/adr/0024) */
   groupTableaux: z.record(z.string(), z.custom<GroupTableau>()).optional(),

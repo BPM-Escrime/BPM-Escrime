@@ -13,7 +13,7 @@ import {
   cutBarrage,
   cutPhaseOf,
   entryBarragePending,
-  flagBarrage,
+  simulatedTiedAtBar,
 } from './barrage';
 import { FencerStatus, type Fencer, type Pool, type TiesAtBar } from '../../../shared/types';
 import { assertTies } from './ties';
@@ -103,7 +103,7 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
     cutBarrage(ties, cut.tiedAtBar, phase, session) ?? entryBarragePending(ctx, comp, session);
   assertBarrage(barrage, input.dryRun);
   const { qualified } = cut;
-  const tiedAtBar = cut.tiedAtBar ? flagBarrage(cut.tiedAtBar, barrage) : null;
+  const tiedAtBar = simulatedTiedAtBar(cut.tiedAtBar, barrage);
   // Tireurs qui rejoignent directement une phase ultérieure : jamais éliminés par la coupe
   const eliminated = cut.eliminated.filter(f => !entries.kept.has(f.id));
   if (qualified.length + entries.direct < MIN_ROUND_QUALIFIERS) {

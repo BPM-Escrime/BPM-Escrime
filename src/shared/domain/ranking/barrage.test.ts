@@ -12,6 +12,12 @@ import {
   barrageComplete,
   rankBarrage,
   BARRAGE_MAX_SCORE,
+  barrageResolves,
+  barragesStateOf,
+  closedBarrageOrder,
+  openBarrage,
+  withBarrage,
+  type BarrageState,
 } from './barrage';
 import { cutAtBar, tiesIssue } from './advancement';
 import { entryShapeIssue } from '../formula/directEntriesIssues';
@@ -119,5 +125,41 @@ describe('poule de barrage (docs/adr/0049)', () => {
     ]);
     const codes = teamFormulaIssues(f, { weapon: Weapon.EPEE, isTeamEvent: true }).map(r => r.code);
     expect(codes).toContain('team_brick_unsupported');
+  });
+});
+
+describe('barrages de l’état : un par coupe (ADR-0049, amendée le 2026-11-29)', () => {
+  const state = (barrageId: string, phase: string, bar: number, order?: string[]) =>
+    ({
+      barrageId,
+      phase,
+      bar,
+      places: 1,
+      fencerIds: order ?? ['x', 'y'],
+      pool: barragePool({ barrageId, fencers: [], matches: [], now }),
+      maxScore: 5,
+      ...(order ? { order } : {}),
+    }) as BarrageState;
+
+  it('liste relue, ancien emplacement unique relu, barrage en cours, barrage d’un match', () => {
+    const a = state('a', 'poules', 1, ['p', 'q']);
+    expect(barragesStateOf({ barrages: [a, { bad: 1 }] })).toEqual([a]);
+    expect(barragesStateOf({ barrage: a })).toEqual([a]);
+    expect(barragesStateOf({})).toEqual([]);
+    const open = state('b', 'poules', 3);
+    expect(openBarrage([a, open])).toBe(open);
+    expect(openBarrage([a])).toBeNull();
+    expect(withBarrage([a, open], 'b', null)).toEqual([a]);
+    expect(withBarrage([a], 'b', open)).toEqual([a, open]);
+  });
+
+  it('ordres d’une phase mis bout à bout ; résolution par phase et barre', () => {
+    const entry = state('a', 'poules', 1, ['p', 'q']);
+    const cut = state('b', 'poules', 3, ['s', 'r']);
+    const other = state('c', 'tour2', 1, ['z', 'w']);
+    expect(closedBarrageOrder([entry, cut, other], 'poules')).toEqual(['p', 'q', 's', 'r']);
+    expect(closedBarrageOrder([other], 'poules')).toBeUndefined();
+    expect(barrageResolves([entry, cut], 'poules', { rank: 3, fencerIds: ['r', 's'] })).toBe(true);
+    expect(barrageResolves([entry], 'poules', { rank: 3, fencerIds: ['r', 's'] })).toBe(false);
   });
 });

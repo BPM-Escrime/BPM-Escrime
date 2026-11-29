@@ -17,7 +17,7 @@ import type {
 import { sessionGroupTableaux } from '../ranking/splitGroups';
 import { tableauDrawStateOf, type TableauDrawState } from '../tableau/tableauDraw';
 import { poolWavesOf } from '../pools/waves';
-import { barrageStateOf, type BarrageState } from '../ranking/barrage';
+import { barragesStateOf, type BarrageState } from '../ranking/barrage';
 
 export type DivergenceKind =
   | 'fencer_status'
@@ -133,8 +133,8 @@ export interface CompetitionStateView {
   splitHistory?: Array<{ label: string; competitionId: string; fencerIds: string[] }>;
   /** Épreuve par équipes : tables des rencontres ; undefined : non comparées */
   teams?: TeamStateView;
-  /** Barrage des ex aequo (docs/adr/0049) : comparé quand l'état en porte un */
-  barrage?: BarrageState | null;
+  /** Barrages des ex aequo (docs/adr/0049) : chacun comparé à son BarrageGenerated */
+  barrages?: BarrageState[];
   /** Plan des pistes en base (docs/adr/0015) ; undefined : non comparé */
   strips?: { start: number; unavailable: number[] };
 }
@@ -251,7 +251,7 @@ export function compareWithState(
     out.push({ kind: 'pools_skipped', id: 'pools', expected: true, actual: false });
   }
 
-  compareBarrage(facts, state.barrage ?? null, out);
+  for (const b of state.barrages ?? []) compareBarrage(facts, b, out);
 
   // Tableau unique, puis tableau de chaque groupe (docs/adr/0024)
   const groups = state.groupTableaux ?? {};
@@ -568,19 +568,19 @@ export function stateView(
     ...(Array.isArray(session.splitHistory)
       ? { splitHistory: session.splitHistory as CompetitionStateView['splitHistory'] }
       : {}),
-    barrage: barrageStateOf(session.barrage),
+    barrages: barragesStateOf(session),
   };
 }
 
 /**
- * Barrage de l'état (docs/adr/0049) face au dernier BarrageGenerated : mêmes ex aequo, mêmes
- * scores, même ordre clos. Un état sans barrage n'est pas comparé (effacé par la coupe).
+ * Barrage de l'état (docs/adr/0049) face à son BarrageGenerated : mêmes ex aequo, mêmes
+ * scores, même ordre clos. Un barrage absent de l'état n'est pas comparé (effacé par la coupe) ;
+ * rebuildCompetitionState reconstruit la liste.
  */
-function compareBarrage(facts: CompetitionFacts, state: BarrageState | null, out: Divergence[]) {
-  if (!state) return;
-  const fact = facts.barrage;
-  if (!fact || fact.barrageId !== state.barrageId) {
-    out.push({ kind: 'barrage', id: state.barrageId, expected: fact?.barrageId ?? null });
+function compareBarrage(facts: CompetitionFacts, state: BarrageState, out: Divergence[]) {
+  const fact = facts.barrages.find(b => b.barrageId === state.barrageId);
+  if (!fact) {
+    out.push({ kind: 'barrage', id: state.barrageId, expected: null });
     return;
   }
   for (const mf of fact.matches) {

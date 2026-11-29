@@ -21,7 +21,12 @@ import { isTableauEligible } from '../fencers/fencerStatus';
 import { drawByEntryRank, sortByEntryRank } from '../tableau/tableauDraw';
 import { roundRanking } from '../pools/roundSeeding';
 import { cutAtBar } from '../ranking/advancement';
-import type { BarrageState, PendingBarrage } from '../ranking/barrage';
+import {
+  barrageResolves,
+  closedBarrageOrder,
+  type BarrageState,
+  type PendingBarrage,
+} from '../ranking/barrage';
 import { entrySeeds, rankingAfterStage, type TableauStageRecord } from '../tableau/tableauStage';
 import type { TableauMatch } from '../tableau/tableauTypes';
 
@@ -106,8 +111,8 @@ export interface EntryContext {
   /** Classement d'une phase jouée (index dans `f.phases`) ; null : pas encore jouée */
   phaseRanking: (index: number) => PoolRanking[] | null;
   present: (id: string) => boolean;
-  /** Barrage en cours ou clos (docs/adr/0049) : ordre appliqué à la borne d'une entrée */
-  barrage?: BarrageState | null;
+  /** Barrages en cours ou clos (docs/adr/0049) : ordre appliqué à la borne d'une entrée */
+  barrages?: readonly BarrageState[];
 }
 
 /**
@@ -121,7 +126,7 @@ export function entryContextOf(input: {
   rounds: readonly Pool[][];
   stages: readonly TableauStageRecord[];
   isLaserSabre: boolean;
-  barrage?: BarrageState | null;
+  barrages?: readonly BarrageState[];
 }): EntryContext {
   const byId = new Map(input.fencers.map(f => [f.id, f]));
   const initial = initialEntryOrder(input.fencers, input.entryOrder)
@@ -151,7 +156,7 @@ export function entryContextOf(input: {
     initial,
     phaseRanking,
     present: id => isPresentFencer(byId.get(id)),
-    barrage: input.barrage ?? null,
+    barrages: input.barrages ?? [],
   };
 }
 
@@ -203,8 +208,7 @@ function boundaryCut(entry: DirectEntry, source: PoolRanking[], ctx: EntryContex
   const to = entry.ranks.to;
   if (entry.from === ENTRY_FROM_INITIAL || to === undefined) return null;
   if (entry.ties !== 'initial_ranking' && entry.ties !== 'barrage') return null;
-  const state = ctx.barrage;
-  const order = state?.order && state.phase === entry.from ? state.order : undefined;
+  const order = closedBarrageOrder(ctx.barrages ?? [], entry.from);
   return cutAtBar(source, to, entry.ties, undefined, undefined, order);
 }
 
@@ -223,13 +227,7 @@ export function entryBarrage(
   const cut = source ? boundaryCut(entry, source, ctx) : null;
   const tied = cut?.tiedAtBar;
   if (!tied) return null;
-  const state = ctx.barrage;
-  const resolved =
-    state?.order &&
-    state.phase === entry.from &&
-    state.bar === tied.rank &&
-    tied.fencerIds.every(id => state.order!.includes(id));
-  return resolved
+  return barrageResolves(ctx.barrages ?? [], entry.from, tied)
     ? null
     : {
         phase: entry.from,

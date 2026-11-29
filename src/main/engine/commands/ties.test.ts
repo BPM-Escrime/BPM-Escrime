@@ -344,7 +344,7 @@ d('ex aequo à la barre (docs/adr/0040)', () => {
         .sort()
     ).toEqual(['NOM3', 'NOM4', 'NOM5', 'NOM6']);
     // Barrage d'une coupe de qualification : effacé une fois la scission faite
-    expect((db.getSessionState(comp.id) as Record<string, unknown>).barrage).toBeUndefined();
+    expect((db.getSessionState(comp.id) as Record<string, unknown>).barrages).toBeUndefined();
   });
 
   it('2e tour : rang d’entrée = place au tour précédent, pas le classement initial', async () => {

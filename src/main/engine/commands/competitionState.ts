@@ -13,7 +13,7 @@ import { sessionGroupTableaux } from '../../../shared/domain/ranking/splitGroups
 import { poolWavesOf } from '../../../shared/domain/pools/waves';
 import { groupTableauxView } from './groupTableaux';
 import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
-import { barrageStateOf } from '../../../shared/domain/ranking/barrage';
+import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const isString = (v: unknown): v is string => typeof v === 'string';
@@ -84,8 +84,8 @@ export function competitionState(
     ...(Array.isArray(session.entryOrder)
       ? { entryOrder: (session.entryOrder as unknown[]).filter(isString) }
       : {}),
-    // Barrage des ex aequo (docs/adr/0049) : poule de barrage affichée par l'écran
-    ...(barrageStateOf(session.barrage) ? { barrage: barrageStateOf(session.barrage)! } : {}),
+    // Barrages des ex aequo (docs/adr/0049) : un par coupe, poules de barrage affichées par l'écran
+    ...(barragesStateOf(session).length > 0 ? { barrages: barragesStateOf(session) } : {}),
     // Scission de la formule (docs/adr/0039) : compétitions filles créées par splitCompetition
     ...(splitHistoryOf(session.splitHistory).length > 0
       ? { splitHistory: splitHistoryOf(session.splitHistory) }

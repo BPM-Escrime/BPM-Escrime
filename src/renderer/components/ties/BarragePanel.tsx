@@ -1,6 +1,7 @@
 /**
  * BPM - Escrime - Poule de barrage des ex aequo à l'écran (docs/adr/0049)
- * Affichée tant que l'état porte un barrage, comme une poule : grille (PoolScoreMatrix, lecture
+ * Affiche le barrage en cours, sinon le dernier barrage clos dont la coupe n'est pas encore
+ * appliquée (un barrage par coupe dans l'état, `barrages`), comme une poule : grille (PoolScoreMatrix, lecture
  * seule) et matchs en 5 touches, saisie par
  * recordScore (comme un match de poule), classement une fois clos ; la coupe se relance ensuite
  * (Tour suivant, Générer le tableau, Scinder). Lit l'état par getCompetitionState.
@@ -22,6 +23,11 @@ interface Props {
 }
 
 const noop = () => undefined;
+
+/** Barrage montré : celui en cours, sinon le dernier clos non appliqué ; null : aucun */
+export function shownBarrage(list: readonly BarrageState[]): BarrageState | null {
+  return list.find(b => !b.order) ?? [...list].reverse().find(b => !b.applied) ?? null;
+}
 const name = (f: Fencer | null) => (f ? `${f.lastName} ${f.firstName}`.trim() : '—');
 
 export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
@@ -33,7 +39,7 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
   const reload = useCallback(() => {
     void client
       .query('getCompetitionState', { competitionId })
-      .then(r => setBarrage(r.state?.barrage ?? null))
+      .then(r => setBarrage(shownBarrage(r.state?.barrages ?? [])))
       .catch(() => setBarrage(null));
   }, [client, competitionId]);
   useEffect(reload, [reload]);

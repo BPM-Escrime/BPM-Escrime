@@ -2,20 +2,30 @@
  * BPM - Escrime - Barrage des ex aequo à une barre (docs/adr/0049)
  * Coupe en attente (`barrage_pending`), poule de barrage (`generateBarrage`, BarrageGenerated),
  * scores par recordScore / clearScore (un fait, un chemin, ADR-0005), clôture (BarrageCompleted),
- * ordre appliqué par la coupe relancée puis état effacé. Les règles sont dans le domaine
- * (shared/domain/ranking/barrage) ; l'état de session `barrage` est un cache du journal.
+ * ordre appliqué par la coupe relancée. L'état de session `barrages` (un barrage par coupe,
+ * phase et barre ; un seul en cours) est un cache du journal ; les règles sont dans le domaine
+ * (shared/domain/ranking/barrage).
  * Licensed under GPL-3.0
  */
 import { v4 as uuidv4 } from 'uuid';
-import { MatchStatus, type Competition, type TiesAtBar } from '../../../shared/types';
+import { MatchStatus, type Competition, type Fencer, type TiesAtBar } from '../../../shared/types';
+import type {
+  BarrageFact,
+  CompetitionFacts,
+} from '../../../shared/domain/journal/projectCompetition';
 import type { TiedAtBar } from '../../../shared/domain/ranking/advancement';
 import {
   BARRAGE_MAX_SCORE,
   barrageBouts,
   barrageComplete,
+  barrageOfMatch,
   barragePool,
-  barrageStateOf,
+  barrageResolves,
+  barragesStateOf,
+  closedBarrageOrder,
+  openBarrage,
   rankBarrage,
+  withBarrage,
   type BarrageAt,
   type BarrageState,
   type PendingBarrage,
@@ -39,9 +49,8 @@ import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2
 
 type Session = Record<string, unknown>;
 
-/** Barrage en cours ou clos de l'épreuve */
-export const sessionBarrage = (session: Session): BarrageState | null =>
-  barrageStateOf(session.barrage);
+/** Barrages en cours ou clos de l'épreuve (un par coupe) */
+export const sessionBarrages = (session: Session): BarrageState[] => barragesStateOf(session);
 
 /**
  * Phase dont le classement est coupé (identifiant de la formule) : le tour de poules `round` ;
@@ -53,10 +62,12 @@ export function cutPhaseOf(comp: Competition, round: number): string {
   return i >= 0 ? f!.phases[i].id : `pool-${round}`;
 }
 
-/** Ordre clos du barrage pour la phase coupée (la coupe vérifie qu'il couvre les ex aequo) */
+/**
+ * Ordre des barrages clos de la phase coupée (la coupe vérifie qu'il couvre ses ex aequo ; deux
+ * barres d'une même phase ont des ex aequo disjoints)
+ */
 export function barrageOrderFor(session: Session, phase: string): string[] | undefined {
-  const s = sessionBarrage(session);
-  return s?.order && s.phase === phase ? s.order : undefined;
+  return closedBarrageOrder(sessionBarrages(session), phase);
 }
 
 /**
@@ -70,13 +81,7 @@ export function cutBarrage(
   session: Session
 ): PendingBarrage | null {
   if (ties !== 'barrage' || !tied) return null;
-  const s = sessionBarrage(session);
-  const resolved =
-    !!s?.order &&
-    s.phase === phase &&
-    s.bar === tied.rank &&
-    tied.fencerIds.every(id => s.order!.includes(id));
-  return resolved
+  return barrageResolves(sessionBarrages(session), phase, tied)
     ? null
     : { phase, bar: tied.rank, places: tied.places, fencerIds: tied.fencerIds };
 }
@@ -144,15 +149,46 @@ export function flagBarrage<T extends TiedAtBar>(
 }
 
 /**
+ * Ex aequo rendus par la simulation (docs/adr/0049) : ceux de la coupe de qualification, sinon,
+ * pour un barrage à la borne d'une entrée directe, ceux de la borne, marqués `barrage: true`
+ */
+export function simulatedTiedAtBar(
+  tied: TiedAtBar | null,
+  pending: PendingBarrage | null
+): (TiedAtBar & { barrage?: true }) | null {
+  if (tied) return flagBarrage(tied, pending);
+  return pending?.entry
+    ? { rank: pending.bar, fencerIds: pending.fencerIds, places: pending.places, barrage: true }
+    : null;
+}
+
+/**
  * État à effacer une fois la coupe appliquée : barrage clos d'une coupe de qualification de la
  * phase (un barrage de borne d'entrée reste lu tant que l'épreuve lit la plage)
  */
 export function appliedBarragePatch(session: Session, phase: string): Session {
-  const s = sessionBarrage(session);
-  if (!s?.order || s.phase !== phase) return {};
-  // Borne d'entrée : gardé (son ordre resservira), marqué appliqué (plus de réouverture)
-  return s.entry ? (s.applied ? {} : { barrage: { ...s, applied: true } }) : { barrage: undefined };
+  const list = sessionBarrages(session);
+  let changed = false;
+  const next = list.flatMap(b => {
+    if (!b.order || b.phase !== phase) return [b];
+    // Borne d'entrée : gardé (son ordre resservira), marqué appliqué (plus de réouverture)
+    if (b.entry) {
+      if (b.applied) return [b];
+      changed = true;
+      return [{ ...b, applied: true }];
+    }
+    // Coupe de qualification de la phase : effacé une fois la coupe appliquée
+    changed = true;
+    return [];
+  });
+  return changed ? barragesPatch(next) : {};
 }
+
+/** Écriture de la liste (l'ancien emplacement unique `barrage` est retiré) */
+export const barragesPatch = (list: BarrageState[]): Session => ({
+  barrages: list.length > 0 ? list : undefined,
+  barrage: undefined,
+});
 
 /**
  * Simulation d'une commande de coupe (closePoolRound, generateTableau, splitCompetition) : son
@@ -203,9 +239,16 @@ export function generateBarrage(
     );
   }
   const session = readSession(ctx, comp.id);
-  const current = sessionBarrage(session);
-  if (current && !current.order) {
-    throw new CommandError('barrage_pending', 'Un barrage est déjà en cours : le jouer d’abord');
+  const barrages = sessionBarrages(session);
+  // Un seul barrage en cours à la fois (docs/adr/0049, amendée le 2026-11-29)
+  const current = openBarrage(barrages);
+  if (current) {
+    throw new CommandError('barrage_pending', 'Un barrage est déjà en cours : le jouer d’abord', {
+      phase: current.phase,
+      bar: current.bar,
+      places: current.places,
+      fencerIds: current.fencerIds,
+    });
   }
   const pending = findPending(ctx, comp, session, input.at, sources);
   if (!pending) {
@@ -252,7 +295,7 @@ export function generateBarrage(
     ...(pending.entry ? { entry: true } : {}),
   };
   ctx.db.transaction(() => {
-    writeBarrage(ctx, comp.id, state);
+    writeSession(ctx, comp.id, barragesPatch(withBarrage(barrages, barrageId, state)));
     recordEvents(ctx, comp.id, [
       {
         type: EVENT.barrageGenerated,
@@ -309,8 +352,18 @@ export function barrageTimerSeconds(comp: Competition, phase: string): number {
   return comp.settings?.defaultPoolTimerSeconds ?? 180;
 }
 
-function writeBarrage(ctx: CommandContext, competitionId: string, state: BarrageState | null) {
-  writeSession(ctx, competitionId, { barrage: state ?? undefined });
+/** Barrage remplacé dans la liste de l'état */
+function writeBarrage(
+  ctx: CommandContext,
+  competitionId: string,
+  session: Session,
+  state: BarrageState
+) {
+  writeSession(
+    ctx,
+    competitionId,
+    barragesPatch(withBarrage(sessionBarrages(session), state.barrageId, state))
+  );
 }
 
 export interface BarrageScoreInput {
@@ -335,7 +388,7 @@ export function recordBarrageScore(
   input: BarrageScoreInput,
   random: () => number = Math.random
 ) {
-  const state = sessionBarrage(session);
+  const state = barrageOfMatch(sessionBarrages(session), input.matchId);
   const index = state?.pool.matches.findIndex(m => m.id === input.matchId) ?? -1;
   if (!state || index < 0) return null;
   if (state.order) {
@@ -384,7 +437,7 @@ export function recordBarrageScore(
   };
   if (input.dryRun) return report;
   ctx.db.transaction(() => {
-    writeBarrage(ctx, comp.id, next);
+    writeBarrage(ctx, comp.id, session, next);
     recordEvents(ctx, comp.id, [
       {
         type: EVENT.scoreRecorded,
@@ -421,7 +474,7 @@ export function clearBarrageScore(
   input: { matchId: string; dryRun?: boolean },
   now: Date = new Date()
 ) {
-  const state = sessionBarrage(session);
+  const state = barrageOfMatch(sessionBarrages(session), input.matchId);
   const index = state?.pool.matches.findIndex(m => m.id === input.matchId) ?? -1;
   if (!state || index < 0) return null;
   // Coupe déjà appliquée (borne d'entrée, phase tirée) : le barrage ne se rouvre plus
@@ -446,7 +499,7 @@ export function clearBarrageScore(
   pool.ranking = computePoolRankingFor(pool, false);
   const { order: _o, drawn: _d, ...open } = state;
   ctx.db.transaction(() => {
-    writeBarrage(ctx, comp.id, { ...open, pool });
+    writeBarrage(ctx, comp.id, session, { ...open, pool });
     recordEvents(ctx, comp.id, [
       {
         type: EVENT.scoreCleared,
@@ -460,18 +513,104 @@ export function clearBarrageScore(
 
 /** Matchs du barrage pour listMatches (`kind: 'barrage'`) */
 export function barrageMatchItems(session: Session) {
-  const state = sessionBarrage(session);
-  if (!state) return [];
-  return state.pool.matches.map(m => ({
-    matchId: m.id,
-    kind: 'barrage' as const,
-    poolNumber: null,
-    round: null,
-    fencerA: fencerRef(m.fencerA),
-    fencerB: fencerRef(m.fencerB),
-    scoreA: m.scoreA?.value ?? null,
-    scoreB: m.scoreB?.value ?? null,
-    state: (m.status === MatchStatus.FINISHED ? 'done' : 'ready') as 'done' | 'ready',
-    strip: null,
-  }));
+  return sessionBarrages(session).flatMap(state =>
+    state.pool.matches.map(m => ({
+      matchId: m.id,
+      kind: 'barrage' as const,
+      poolNumber: null,
+      round: null,
+      fencerA: fencerRef(m.fencerA),
+      fencerB: fencerRef(m.fencerB),
+      scoreA: m.scoreA?.value ?? null,
+      scoreB: m.scoreB?.value ?? null,
+      state: (m.status === MatchStatus.FINISHED ? 'done' : 'ready') as 'done' | 'ready',
+      strip: null,
+    }))
+  );
 }
+
+/**
+ * Barrage d'une borne d'entrée directe (ADR-0048) : ex aequo à cheval sur la borne de fin d'une
+ * entrée `from: <phase>` réglée en barrage (sinon : coupe de qualification)
+ */
+function isEntryBarrage(comp: Competition, fact: BarrageFact): boolean {
+  const n = fact.fencerIds.length;
+  return (comp.settings?.formula?.phases ?? []).some(
+    p =>
+      (p.kind === 'pool' || p.kind === 'tableau') &&
+      (p.entries ?? []).some(
+        e =>
+          e.from === fact.phase &&
+          e.ties === 'barrage' &&
+          e.ranks.to !== undefined &&
+          fact.bar <= e.ranks.to &&
+          e.ranks.to < fact.bar + n - 1
+      )
+  );
+}
+
+/**
+ * Barrages de l'état reconstruits d'après le journal (rebuildCompetitionState, docs/adr/0049) :
+ * en cours, clos non appliqués, et barrages de borne d'entrée (gardés, `applied` déduit du
+ * journal : coupe ou tirage écrit après BarrageCompleted) ; un barrage de coupe de
+ * qualification appliqué n'est plus dans l'état
+ */
+export function barragesFromFacts(
+  comp: Competition,
+  facts: CompetitionFacts,
+  fencers: readonly Fencer[],
+  now: Date = new Date()
+): BarrageState[] {
+  return facts.barrages.flatMap(fact => {
+    const entry = isEntryBarrage(comp, fact);
+    if (fact.order && fact.applied && !entry) return [];
+    let pool = barragePool({
+      barrageId: fact.barrageId,
+      fencers: fact.fencerIds
+        .map(id => fencers.find(f => f.id === id))
+        .filter((f): f is Fencer => !!f),
+      matches: fact.matches,
+      now,
+    });
+    for (const mf of fact.matches) {
+      const r = mf.result;
+      if (!r || r.scoreA === undefined || r.scoreB === undefined) continue;
+      const index = pool.matches.findIndex(m => m.id === mf.matchId);
+      const winner =
+        r.scoreA === r.scoreB && r.winnerId
+          ? r.winnerId === mf.fencerAId
+            ? ('A' as const)
+            : ('B' as const)
+          : undefined;
+      pool = applyScoreToPool(pool, index, buildMatchScores(r.scoreA, r.scoreB, winner), false);
+    }
+    const state: BarrageState = {
+      barrageId: fact.barrageId,
+      phase: fact.phase,
+      bar: fact.bar,
+      places: fact.places,
+      fencerIds: [...fact.fencerIds],
+      pool: { ...pool, isComplete: barrageComplete(pool) },
+      maxScore: BARRAGE_MAX_SCORE,
+      timerSeconds: barrageTimerSeconds(comp, fact.phase),
+      ...(fact.order ? { order: [...fact.order], drawn: fact.drawn } : {}),
+      ...(entry ? { entry: true } : {}),
+      ...(entry && fact.order && fact.applied ? { applied: true } : {}),
+    };
+    return [state];
+  });
+}
+
+/** Empreinte comparée par rebuildCompetitionState : barrages, scores, ordre, application */
+export const barragesKey = (list: readonly BarrageState[]): string =>
+  JSON.stringify(
+    list.map(b => ({
+      id: b.barrageId,
+      scores: b.pool.matches.map(m =>
+        m.status === MatchStatus.FINISHED ? [m.scoreA?.value, m.scoreB?.value] : null
+      ),
+      order: b.order ?? null,
+      entry: !!b.entry,
+      applied: !!b.applied,
+    }))
+  );

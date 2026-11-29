@@ -129,20 +129,71 @@ export function rankBarrage(pool: Pool, random: () => number): { order: string[]
   return { order, drawn };
 }
 
-/** Ordre clos du barrage pour une coupe donnée ; undefined : pas de barrage clos ici */
-export function barrageOrderAt(
-  state: BarrageState | null | undefined,
-  at: BarrageAt
-): string[] | undefined {
-  return state && state.order && state.phase === at.phase && state.bar === at.bar
-    ? state.order
-    : undefined;
-}
-
-/** Lecture tolérante de l'état de session `barrage` */
+/** Lecture tolérante d'un barrage de l'état de session */
 export function barrageStateOf(value: unknown): BarrageState | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Partial<BarrageState>;
   if (typeof v.barrageId !== 'string' || typeof v.phase !== 'string' || !v.pool) return null;
   return v as BarrageState;
+}
+
+/**
+ * Barrages de l'état de session (docs/adr/0049, amendée le 2026-11-29) : un par coupe (phase et
+ * barre), liste `barrages` ; un état écrit avant la liste (objet unique `barrage`) est relu
+ */
+export function barragesStateOf(session: {
+  barrages?: unknown;
+  barrage?: unknown;
+}): BarrageState[] {
+  if (Array.isArray(session.barrages)) {
+    return session.barrages.map(barrageStateOf).filter((b): b is BarrageState => !!b);
+  }
+  const legacy = barrageStateOf(session.barrage);
+  return legacy ? [legacy] : [];
+}
+
+/** Barrage en cours (pas encore clos) ; un seul à la fois */
+export const openBarrage = (list: readonly BarrageState[]): BarrageState | null =>
+  list.find(b => !b.order) ?? null;
+
+/** Barrage dont la poule contient le match ; null : aucun */
+export const barrageOfMatch = (
+  list: readonly BarrageState[],
+  matchId: string
+): BarrageState | null => list.find(b => b.pool.matches.some(m => m.id === matchId)) ?? null;
+
+/**
+ * Ordre des barrages clos d'une phase, mis bout à bout (les ex aequo de deux barres sont
+ * disjoints : l'ordre relatif de chaque bloc est gardé) ; undefined : aucun
+ */
+export function closedBarrageOrder(
+  list: readonly BarrageState[],
+  phase: string
+): string[] | undefined {
+  const order = list.filter(b => b.order && b.phase === phase).flatMap(b => b.order!);
+  return order.length > 0 ? order : undefined;
+}
+
+/** Un barrage clos de la phase et de la barre départage-t-il tous ces ex aequo ? */
+export const barrageResolves = (
+  list: readonly BarrageState[],
+  phase: string,
+  tied: { rank: number; fencerIds: readonly string[] }
+): boolean =>
+  list.some(
+    b =>
+      !!b.order &&
+      b.phase === phase &&
+      b.bar === tied.rank &&
+      tied.fencerIds.every(id => b.order!.includes(id))
+  );
+
+/** Liste avec ce barrage remplacé (même identifiant) ou ajouté ; null : retiré */
+export function withBarrage(
+  list: readonly BarrageState[],
+  barrageId: string,
+  next: BarrageState | null
+): BarrageState[] {
+  const others = list.filter(b => b.barrageId !== barrageId);
+  return next ? [...others, next] : others;
 }

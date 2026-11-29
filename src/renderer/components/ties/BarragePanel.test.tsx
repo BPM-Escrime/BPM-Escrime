@@ -37,7 +37,7 @@ const state = (order?: string[]): BarrageState => ({
 
 const mount = (barrage: BarrageState | undefined) => {
   const call = vi.fn(async () => ({ kind: 'barrage' }));
-  const query = vi.fn(async () => ({ state: barrage ? { barrage } : {} }));
+  const query = vi.fn(async () => ({ state: barrage ? { barrages: [barrage] } : {} }));
   const subscribe = vi.fn(() => () => undefined);
   render(
     <BpmClientProvider client={{ call, query, subscribe } as unknown as BpmClient}>

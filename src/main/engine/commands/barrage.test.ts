@@ -202,7 +202,7 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
       [ids[0], ids[1], ids[3], ids[4], ids[5]].sort()
     );
     // Barrage appliqué : état effacé ; projection sans écart
-    expect(session(comp.id).barrage).toBeUndefined();
+    expect(session(comp.id).barrages).toBeUndefined();
     expect(gaps(comp.id)).toEqual([]);
   });
 
@@ -259,7 +259,7 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     expect([...done.order].sort()).toEqual([a, b, c].sort());
     // clearScore rouvre le barrage clos ; le score rejoué le clôt de nouveau
     await call('clearScore', { competitionId: comp.id, matchId: g.matches[0].matchId });
-    expect(session(comp.id).barrage.order).toBeUndefined();
+    expect(session(comp.id).barrages[0].order).toBeUndefined();
     expect(gaps(comp.id)).toEqual([]);
     const m0 = g.matches[0];
     const aWins = wins[m0.fencerAId] === m0.fencerBId;
@@ -269,13 +269,13 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
       scoreA: aWins ? 5 : 0,
       scoreB: aWins ? 0 : 5,
     });
-    const order = session(comp.id).barrage.order as string[];
+    const order = session(comp.id).barrages[0].order as string[];
     const out = await call('generateTableau', { competitionId: comp.id });
     expect(out.qualified).toBe(2);
     const generated = events(comp.id).find(e => e.type === 'TableauGenerated')!.payload as any;
     const placed = new Set(generated.matches.flatMap((s: any) => [s.fencerAId, s.fencerBId]));
     expect(placed.has(x) && placed.has(order[0])).toBe(true);
-    expect(session(comp.id).barrage).toBeUndefined();
+    expect(session(comp.id).barrages).toBeUndefined();
     expect(gaps(comp.id)).toEqual([]);
   });
 
@@ -295,6 +295,8 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     // NOM1 et NOM4 ex aequo à la 1re place : une seule entrée directe
     const sim = await call('generateTableau', { competitionId: comp.id, dryRun: true });
     expect(sim.barrage).toMatchObject({ phase: 'poules', bar: 1, places: 1, entry: true });
+    // Simulation : ex aequo de la borne marqués barrage (docs/adr/0049)
+    expect(sim.tiedAtBar).toMatchObject({ rank: 1, places: 1, barrage: true });
     await expect(call('generateTableau', { competitionId: comp.id })).rejects.toMatchObject({
       code: 'barrage_pending',
     });
@@ -317,7 +319,7 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     expect(inPrelim.has(ids[3])).toBe(false);
     expect(inPrelim.has(ids[0])).toBe(true);
     // Barrage d'une borne d'entrée : gardé, la plage est relue au tableau suivant
-    expect(session(comp.id).barrage.order[0]).toBe(ids[3]);
+    expect(session(comp.id).barrages[0].order[0]).toBe(ids[3]);
     expect(gaps(comp.id)).toEqual([]);
   });
 
@@ -363,7 +365,7 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     const timer = (f.phases[0] as { timerSeconds: number }).timerSeconds;
     expect(g.timerSeconds).toBe(timer);
     expect(sent[0].matches[0].timerSeconds).toBe(timer);
-    expect(session(comp.id).barrage.timerSeconds).toBe(timer);
+    expect(session(comp.id).barrages[0].timerSeconds).toBe(timer);
   });
 
   it('sans « barrage » : épreuve rejouée comme avant (tous les ex aequo passent)', async () => {
@@ -502,7 +504,87 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     // Nouveau tirage du tableau principal : même entrée directe
     await call('generateTableau', { competitionId: comp.id, replace: true });
     expect(seedOne()).toBe(ids[3]);
-    expect(session(comp.id).barrage.order[0]).toBe(ids[3]);
+    expect(session(comp.id).barrages[0].order[0]).toBe(ids[3]);
     expect(gaps(comp.id)).toEqual([]);
+    // Cache perdu : rebuildCompetitionState reconstruit les barrages d'après le journal
+    const { barrages: _lost, ...rest } = session(comp.id);
+    db.saveSessionState(comp.id, rest as never);
+    const rebuilt = await call('rebuildCompetitionState', { competitionId: comp.id });
+    expect(rebuilt.repaired.some((x: any) => x.kind === 'barrage')).toBe(true);
+    expect(session(comp.id).barrages).toHaveLength(1);
+    expect(session(comp.id).barrages[0]).toMatchObject({ entry: true, applied: true });
+    expect(session(comp.id).barrages[0].order[0]).toBe(ids[3]);
+    await expect(
+      call('clearScore', { competitionId: comp.id, matchId: m.matchId })
+    ).rejects.toMatchObject({ code: 'round_closed' });
+    expect(
+      (await call('rebuildCompetitionState', { competitionId: comp.id, dryRun: true })).divergences
+    ).toEqual([]);
+  });
+
+  it('deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 3, ties: 'barrage' }),
+      tableau({ id: 'preliminaire', maxScore: 15, stopAt: 2 }),
+      tableau({
+        id: 'principal',
+        maxScore: 15,
+        entries: [{ from: 'poules', ranks: { from: 1, to: 1 }, ties: 'barrage' }],
+      }),
+    ]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    // Borne d'entrée : NOM1 et NOM4 ex aequo à la 1re place
+    const entry = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 1 },
+    });
+    // Un seul barrage en cours : la coupe attend
+    const sim = await call('generateTableau', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toBeTruthy();
+    expect(sim.barrage.entry).toBeFalsy();
+    const cutAt = { phase: 'poules', bar: sim.barrage.bar };
+    expect(cutAt.bar).not.toBe(1);
+    await expect(
+      call('generateBarrage', { competitionId: comp.id, at: cutAt })
+    ).rejects.toMatchObject({ code: 'barrage_pending' });
+    const em = entry.matches[0];
+    const aIsNom4 = em.fencerAId === ids[3];
+    await call('recordScore', {
+      competitionId: comp.id,
+      matchId: em.matchId,
+      scoreA: aIsNom4 ? 5 : 2,
+      scoreB: aIsNom4 ? 2 : 5,
+    });
+    // Second barrage : celui de la coupe de qualification, à côté du barrage d'entrée clos
+    const pending = (await call('generateTableau', { competitionId: comp.id, dryRun: true }))
+      .barrage;
+    expect(pending).toBeTruthy();
+    expect(pending.entry).toBeFalsy();
+    const cut = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: pending.phase, bar: pending.bar },
+    });
+    expect(session(comp.id).barrages).toHaveLength(2);
+    for (const [i, x] of cut.matches.entries())
+      await call('recordScore', {
+        competitionId: comp.id,
+        matchId: x.matchId,
+        scoreA: 5,
+        scoreB: i,
+      });
+    await call('generateTableau', { competitionId: comp.id });
+    // Coupe appliquée : barrage de coupe effacé, barrage d'entrée gardé (appliqué)
+    const left = session(comp.id).barrages;
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatchObject({ barrageId: entry.barrageId, entry: true, applied: true });
+    const prelim = events(comp.id).find(e => e.type === 'TableauGenerated')!.payload as any;
+    const inPrelim = new Set(prelim.matches.flatMap((s: any) => [s.fencerAId, s.fencerBId]));
+    expect(inPrelim.has(ids[3])).toBe(false);
+    expect(gaps(comp.id)).toEqual([]);
+    expect(
+      (await call('rebuildCompetitionState', { competitionId: comp.id, dryRun: true })).divergences
+    ).toEqual([]);
   });
 });
