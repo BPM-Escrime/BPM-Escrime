@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 177 | 1645 |
+| `src/main/` | 177 | 1646 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 46 | 255 |
 | `src/renderer/components/` | 165 | 988 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 89 | 1156 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **737** | **6176** |
+| **Total** | **737** | **6177** |
 
-Unitaires : 714 fichiers, 6117 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 714 fichiers, 6118 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4404,11 +4404,12 @@ Unitaires : 714 fichiers, 6117 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpWriteTools.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/mcp/mcpWriteTools.test.ts</code> — 6 tests</summary>
 
 - **outils d’écriture MCP**
   - écriture non autorisée : outil refusé et absent de tools/list
   - create\_competition : dryRun sans écriture, puis création avec réglages par défaut
+  - create\_competition : Sabre Laser et arme « Autre » acceptés, templateId transmis (docs/adr/0033)
   - check\_in : pointe par id ou dossard, laisse les abandons
   - import\_fencers : doublons ignorés, dryRun, chemin et extension contrôlés
 - **import\_day (#1880)**
