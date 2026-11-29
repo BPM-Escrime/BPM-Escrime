@@ -32,6 +32,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
     "type-check": "node node_modules/typescript7/bin/tsc --noEmit",
     "check:i18n": "node scripts/check-i18n-completeness.js",
+    "find:unused-i18n": "node scripts/find-unused-i18n.js",
     "check:bundle-size": "node scripts/check-bundle-size.js",
     "check:tests-doc": "node scripts/generate-tests-doc.js --check",
     "check:i18n-doc": "node scripts/generate-i18n-doc.js --check",
