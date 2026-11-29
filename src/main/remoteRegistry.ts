@@ -20,15 +20,8 @@ export const remoteServers = new Map<
   }
 >();
 export const usedPorts = new Set<number>();
-const BASE_REMOTE_PORT = 8066;
 
-export function findAvailablePort(preferred?: number): number {
-  if (preferred && !usedPorts.has(preferred)) return preferred;
-  const start = preferred ? preferred + 1 : BASE_REMOTE_PORT;
-  let port = start;
-  while (usedPorts.has(port)) port++;
-  return port;
-}
+// Port libre à partir de 8066 : sondage du poste dans remote/portProbe.ts (#2423)
 
 export function stopRemoteServer(competitionId: string): boolean {
   const entry = remoteServers.get(competitionId);

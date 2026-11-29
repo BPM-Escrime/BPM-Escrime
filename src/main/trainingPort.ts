@@ -9,6 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { BrowserWindow } from 'electron';
+import { ApiError } from '../shared/api/client';
 import type { DatabaseManager } from '../database';
 import type { TrainingServerInfo } from '../shared/types/training';
 import { CommandError, type TrainingPort } from './engine/commands/context';
@@ -16,7 +17,8 @@ import { ensureCert } from './certManager';
 import { closeDemoScreens, openDemoScreens } from './demoScreens';
 import { setSharedMainWindow } from './mainWindowRef';
 import { applyTrainingTheme } from './remote/trainingTheme';
-import { findAvailablePort, remoteServers, usedPorts } from './remoteRegistry';
+import { remoteServers, usedPorts } from './remoteRegistry';
+import { findFreePort } from './remote/portProbe';
 import { RemoteScoreServer } from './remoteScoreServer';
 import {
   bindTrainingToMainWindow,
@@ -56,8 +58,12 @@ export function createTrainingPort({
       if (remoteServers.has(TRAINING_ID)) {
         throw new CommandError('training_already_started', 'Serveur d’entraînement déjà démarré');
       }
-      const effectivePort = findAvailablePort(port);
       const effectiveHost = host ?? '0.0.0.0';
+      // Libre pour BPM et sur le poste (127.0.0.1, ::1 compris), comme la saisie distante (#2423)
+      const effectivePort = await findFreePort(port, effectiveHost, p => usedPorts.has(p));
+      if (effectivePort === undefined) {
+        throw new ApiError('port_in_use', `Le port ${port ?? ''} est déjà utilisé`, { port });
+      }
       let tlsOptions: { cert: string; key: string } | undefined;
       let certFingerprint: string | undefined;
       if (useHttps) {
@@ -73,6 +79,16 @@ export function createTrainingPort({
       try {
         await server.start();
       } catch (startError) {
+        try {
+          server.stop();
+        } catch {
+          /* écoute jamais ouverte : rien d'autre à libérer */
+        }
+        if ((startError as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE') {
+          throw new ApiError('port_in_use', `Le port ${effectivePort} est déjà utilisé`, {
+            port: effectivePort,
+          });
+        }
         throw new CommandError(
           'remote_refused',
           (startError as { message?: string } | null)?.message ?? 'Port indisponible'

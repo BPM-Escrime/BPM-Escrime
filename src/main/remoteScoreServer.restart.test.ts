@@ -63,3 +63,18 @@ describe('RemoteScoreServer.restart', () => {
     expect(server.getArenaCount()).toBe(3);
   });
 });
+
+describe('RemoteScoreServer.start : port tenu par un autre programme (#2423)', () => {
+  it('127.0.0.1 tenu, écoute sur 0.0.0.0 : EADDRINUSE puis stop() sans erreur', async () => {
+    const blocker = net.createServer();
+    await new Promise<void>(r => blocker.listen(0, '127.0.0.1', () => r()));
+    const busy = (blocker.address() as net.AddressInfo).port;
+    try {
+      server = new RemoteScoreServer(db, busy, '0.0.0.0');
+      await expect(server.start()).rejects.toMatchObject({ code: 'EADDRINUSE' });
+      expect(() => server!.stop()).not.toThrow();
+    } finally {
+      await new Promise<void>(r => blocker.close(() => r()));
+    }
+  });
+});
