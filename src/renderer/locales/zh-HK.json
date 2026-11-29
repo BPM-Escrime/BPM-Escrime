@@ -2232,22 +2232,6 @@
     "default_strip": "預設劍道（劍道 {{n}}）",
     "strip_n": "劍道 {{n}}"
   },
-  "planning": {
-    "title": "賽程規劃助手",
-    "strips": "可用劍道數目",
-    "finish": "預計完結：",
-    "ready": "可進行比賽：",
-    "waiting": "等候中：",
-    "useful": "所需劍道：",
-    "no_issue": "此設定未發現需要注意的地方。",
-    "rest": "估算：每名劍手兩場比賽之間休息 {{n}} 分鐘。",
-    "computing": "計算中…",
-    "error": "無法計算：{{error}}",
-    "remaining": "餘下比賽：",
-    "wait": "兩場比賽之間的等候（最大小組，官方次序）：平均 {{avg}} 分鐘，最長 {{max}} 分鐘",
-    "planned_end": "計劃完結時間：{{time}}",
-    "set_planned_end": "設為計劃完結時間"
-  },
   "scoreAudit": {
     "title": "分數紀錄",
     "all_phases": "所有階段",

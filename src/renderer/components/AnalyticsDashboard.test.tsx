@@ -42,4 +42,25 @@ describe('AnalyticsDashboard', () => {
     rerender(<AnalyticsDashboard {...props} matches={[{ id: 'm', status: 'x' }]} />);
     expect(lastUpdateText()).not.toBe(first);
   });
+
+  it("ouvre l'onglet demandé (raccourci « Planning » → Organisation, #1817)", () => {
+    const props: any = {
+      competition: { id: 'c1' },
+      pools: [],
+      fencers: [],
+      matches: [],
+      onClose: () => {},
+    };
+    const { unmount } = render(<AnalyticsDashboard {...props} />);
+    expect(screen.getByRole('tab', { name: 'analytics.tab_performance' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    unmount();
+    render(<AnalyticsDashboard {...props} initialTab="organisation" />);
+    expect(screen.getByRole('tab', { name: 'analytics.tab_organisation' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  });
 });

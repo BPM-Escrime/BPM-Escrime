@@ -2232,22 +2232,6 @@
     "default_strip": "Tachenn dre ziouer (Tachenn {{n}})",
     "strip_n": "Tachenn {{n}}"
   },
-  "planning": {
-    "title": "Skoazeller steuñvañ",
-    "strips": "Niver a dachennoù vak",
-    "finish": "Fin diouzh an tamm-muiañ :",
-    "ready": "Emgannoù prest :",
-    "waiting": "o c'hortoz :",
-    "useful": "Tachennoù talvoudus :",
-    "no_issue": "Poent evezh ebet kavet gant ar c'hefluniadur-mañ.",
-    "rest": "Istimadur : {{n}} munut diskuizh etre daou emgann ur c'hleizeier.",
-    "computing": "O jediñ…",
-    "error": "N'haller ket jediñ : {{error}}",
-    "remaining": "Emgannoù a chom :",
-    "wait": "Gortoz etre daou emgann (poulenn vrasañ, urzh ofisiel) : keitat {{avg}} munut, uhelañ {{max}} munut",
-    "planned_end": "Fin steuñvet : {{time}}",
-    "set_planned_end": "Mirout evel fin steuñvet"
-  },
   "scoreAudit": {
     "title": "Istor ar skorioù",
     "all_phases": "An holl brantadoù",

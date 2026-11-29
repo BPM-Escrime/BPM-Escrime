@@ -2232,22 +2232,6 @@
     "default_strip": "Standardbahn (Bahn {{n}})",
     "strip_n": "Bahn {{n}}"
   },
-  "planning": {
-    "title": "Planungsassistent",
-    "strips": "Anzahl verfügbarer Bahnen",
-    "finish": "Voraussichtliches Ende:",
-    "ready": "Bereite Gefechte:",
-    "waiting": "wartend:",
-    "useful": "Nützliche Bahnen:",
-    "no_issue": "Bei dieser Konfiguration wurden keine Auffälligkeiten erkannt.",
-    "rest": "Schätzung: {{n}} Min. Pause zwischen zwei Gefechten eines Fechters.",
-    "computing": "Wird berechnet…",
-    "error": "Berechnung nicht möglich: {{error}}",
-    "remaining": "Verbleibende Gefechte:",
-    "wait": "Wartezeit zwischen zwei Gefechten (größter Pool, offizielle Reihenfolge): Ø {{avg}} Min., max. {{max}} Min.",
-    "planned_end": "Geplantes Ende: {{time}}",
-    "set_planned_end": "Als geplantes Ende übernehmen"
-  },
   "scoreAudit": {
     "title": "Ergebnisverlauf",
     "all_phases": "Alle Phasen",

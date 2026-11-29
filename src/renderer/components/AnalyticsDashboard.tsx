@@ -85,6 +85,9 @@ interface PoolProgress {
   total: number;
 }
 
+export type AnalyticsTab =
+  'performance' | 'stats' | 'charts' | 'organisation' | 'journal' | 'referees';
+
 export interface AnalyticsDashboardProps {
   competition: Competition;
   pools: Pool[];
@@ -98,6 +101,8 @@ export interface AnalyticsDashboardProps {
   overallRanking?: PoolRanking[];
   /** Classement final après tableaux */
   finalResults?: Array<{ rank: number; fencer: { id: string } }>;
+  /** Onglet affiché à l'ouverture (raccourci « Planning » → Organisation, #1817) */
+  initialTab?: AnalyticsTab;
   className?: string;
   onClose?: () => void;
 }
@@ -318,13 +323,13 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
   consolationBrackets = [],
   overallRanking = [],
   finalResults = [],
+  initialTab = 'performance',
   className = '',
   onClose,
 }) => {
   const { t } = useTranslation();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
-  type AnalyticsTab = 'performance' | 'stats' | 'charts' | 'organisation' | 'journal' | 'referees';
-  const [activeTab, setActiveTab] = useState<AnalyticsTab>('performance');
+  const [activeTab, setActiveTab] = useState<AnalyticsTab>(initialTab);
   const [fencerStats, setFencerStats] = useState<FencerCompetitionStats[]>([]);
   const [refereeStats, setRefereeStats] = useState<
     Array<{

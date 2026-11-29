@@ -2232,22 +2232,6 @@
     "default_strip": "Default strip (Strip {{n}})",
     "strip_n": "Strip {{n}}"
   },
-  "planning": {
-    "title": "Planning assistant",
-    "strips": "Number of available strips",
-    "finish": "Estimated end:",
-    "ready": "Bouts ready:",
-    "waiting": "waiting:",
-    "useful": "Useful strips:",
-    "no_issue": "No issues detected with this configuration.",
-    "rest": "Estimate: {{n}} min rest between two bouts of a fencer.",
-    "computing": "Computing…",
-    "error": "Calculation failed: {{error}}",
-    "remaining": "Remaining bouts:",
-    "wait": "Wait between two bouts (largest pool, official order): average {{avg}} min, max {{max}} min",
-    "planned_end": "Planned end kept: {{time}}",
-    "set_planned_end": "Keep as planned end"
-  },
   "scoreAudit": {
     "title": "Score history",
     "all_phases": "All phases",

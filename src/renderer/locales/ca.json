@@ -2232,22 +2232,6 @@
     "default_strip": "Pista per defecte (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },
-  "planning": {
-    "title": "Assistent de planificació",
-    "strips": "Nombre de pistes disponibles",
-    "finish": "Fi estimada:",
-    "ready": "Combats a punt:",
-    "waiting": "en espera:",
-    "useful": "Pistes útils:",
-    "no_issue": "No s'ha detectat cap punt d'atenció amb aquesta configuració.",
-    "rest": "Estimació: {{n}} min de descans entre dos combats d'un tirador.",
-    "computing": "S'està calculant…",
-    "error": "Càlcul impossible: {{error}}",
-    "remaining": "Combats restants:",
-    "wait": "Espera entre dos combats (poule més gran, ordre oficial): mitjana {{avg}} min, màx. {{max}} min",
-    "planned_end": "Final planificat: {{time}}",
-    "set_planned_end": "Fixar com a final planificat"
-  },
   "scoreAudit": {
     "title": "Historial de resultats",
     "all_phases": "Totes les fases",

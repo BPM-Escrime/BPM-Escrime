@@ -61,7 +61,7 @@ bpm-escrime/
 │   │   │   ├── analytics/        # AnalyticsCharts, TouchZoneHeatmap
 │   │   │   ├── common/           # CollapseToggle, NumericKeypad
 │   │   │   ├── competition/      # CompetitionHeader, CompetitionNav, ExportCenterModal,
-│   │   │   │                     # KioskScoreEntry, PlanningAssistant
+│   │   │   │                     # KioskScoreEntry
 │   │   │   ├── formula/          # FormulaBuilder, FormulaPhaseCard, AdvancementRuleEditor,
 │   │   │   │                     # RankingCriteriaEditor, ScoringZoneEditor, ...
 │   │   │   ├── pool/             # PoolMatchList, PoolScoreMatrix, PoolMatchOrderModal, ...
@@ -91,7 +91,7 @@ bpm-escrime/
 │   ├── shared/                   # Code commun main/renderer
 │   │   ├── types/                # index.ts (domaine), remote.ts, preload.ts, pdfTemplate.types.ts
 │   │   ├── services/             # errorService, ffeConnect, logger,
-│   │   │                         # notification, performance, refereeManager, tournamentFlow
+│   │   │                         # notification, performance, refereeManager
 │   │   └── utils/
 │   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,
 │   │       │                     # rankingParser, common
