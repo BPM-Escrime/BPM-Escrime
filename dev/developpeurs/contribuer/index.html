@@ -2940,6 +2940,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#écrire-la-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Écrire la documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pour-les-développeurs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3182,6 +3193,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#écrire-la-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Écrire la documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pour-les-développeurs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3266,6 +3288,18 @@
 <li><strong>Nommage</strong> — camelCase pour les variables/fonctions, PascalCase pour les composants et types.</li>
 <li><strong>Tests</strong> — toute nouvelle logique métier doit être couverte par des tests Vitest (<code>src/shared/utils/*.test.ts</code>).</li>
 <li><strong>Commits</strong> — messages en anglais, au présent (<code>Fix crash when…</code>, <code>Add export for…</code>).</li>
+</ul>
+<h2 id="écrire-la-documentation">Écrire la documentation<a class="headerlink" href="#écrire-la-documentation" title="Permanent link">&para;</a></h2>
+<p>La documentation est publiée sur <a href="https://bpm-escrime.github.io/BPM-Escrime/">bpm-escrime.github.io/BPM-Escrime</a> (versions stable et dev). Elle se construit à partir des fichiers Markdown du dépôt.</p>
+<ul>
+<li><strong>Une page, un public.</strong> Les guides (onglets Démarrer et Guides du site) s'adressent aux organisateurs, arbitres et responsables de club, bénévoles et non informaticiens. Le détail technique va dans une page de référence à part (<code>docs/&lt;NOM&gt;_TECHNIQUE.md</code>, <code>docs/CYRANO.md</code>…), liée en tête du guide.</li>
+<li><strong>Dans un guide, jamais</strong> de numéro d'issue, de référence ADR, de chemin de code, de nom de table ou de commande interne, ni de version ou de build en dur. <code>npm run check:docs</code> le vérifie, et la CI aussi sur chaque PR qui touche la doc.</li>
+<li><strong>En français</strong>, phrases courtes, étapes numérotées. Pas d'emoji décoratif.</li>
+<li><strong>Libellés exacts</strong> : un bouton, un menu ou un onglet cité en <strong>gras</strong> reprend mot pour mot le texte de l'application (<code>src/renderer/locales/fr.json</code>, <code>src/remote/i18n/fr.js</code>, <code>src/main/menuLabels.ts</code>). <code>npm run check:docs -- --labels</code> liste les textes en gras introuvables.</li>
+<li><strong>Rien d'invérifiable</strong> : ne décrire que ce qui existe dans le code. Une fonction prévue va dans <a href="../../projet/feuille-de-route/">Roadmap BPM - Escrime (Base de Poules et Management)</a>, pas dans un guide.</li>
+<li><strong>Captures plutôt que croquis</strong> : <code>npm run docs:screenshots</code> (après <code>npm run build</code> ; <code>xvfb-run -a</code> sous Linux) regénère <code>docs/screenshots/</code>. Une nouvelle capture s'ajoute dans <code>scripts/capture-screenshots.js</code> et dans <code>docs/SCREENSHOTS.md</code>.</li>
+<li><strong>Nouvelle page</strong> : lui donner une adresse dans <code>website/pages.mjs</code> et une place dans le menu (<code>website/mkdocs.yml</code>). Une page déplacée garde une redirection (<code>MOVED</code>).</li>
+<li><strong>Vérifier en local</strong> : <code>node website/prepare.mjs &amp;&amp; zensical serve -f website/mkdocs.yml</code> (Zensical : <code>pip install zensical</code>).</li>
 </ul>
 <h2 id="pour-les-développeurs">Pour les développeurs<a class="headerlink" href="#pour-les-développeurs" title="Permanent link">&para;</a></h2>
 <ul>
