@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (formule)"
   },
   "barrage": {
+    "launch": "Lancer le barrage",
     "title": "Barrage des ex aequo",
     "places": "{{n}} ex aequo pour {{places}} place(s), matchs en {{max}} touches. Les matchs du barrage ne comptent pas dans les poules.",
     "score_of": "Touches de {{name}}",

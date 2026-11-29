@@ -4773,6 +4773,7 @@
     "formula": "{{label}}（賽制）"
   },
   "barrage": {
+    "launch": "開始加賽",
     "title": "同分劍手加賽",
     "places": "{{n}} 名同分劍手爭 {{places}} 個名額，比賽至 {{max}} 劍。加賽成績不計入分組賽。",
     "score_of": "{{name}} 的得分",

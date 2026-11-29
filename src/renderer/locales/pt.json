@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (fórmula)"
   },
   "barrage": {
+    "launch": "Iniciar o desempate",
     "title": "Desempate dos empatados",
     "places": "{{n}} empatados para {{places}} lugar(es), assaltos a {{max}} toques. Os assaltos do desempate não contam nas poules.",
     "score_of": "Toques de {{name}}",

@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (fórmula)"
   },
   "barrage": {
+    "launch": "Iniciar el desempat",
     "title": "Desempat dels empatats",
     "places": "{{n}} empatats per a {{places}} lloc(s), assalts a {{max}} tocats. Els assalts del desempat no compten a les poules.",
     "score_of": "Tocats de {{name}}",

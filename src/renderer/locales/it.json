@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (formula)"
   },
   "barrage": {
+    "launch": "Avvia lo spareggio",
     "title": "Spareggio dei pari merito",
     "places": "{{n}} pari merito per {{places}} posto/i, assalti a {{max}} stoccate. Gli assalti dello spareggio non contano nei gironi.",
     "score_of": "Stoccate di {{name}}",

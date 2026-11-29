@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (formulenn)"
   },
   "barrage": {
+    "launch": "Loc'hañ ar genstrivadeg",
     "title": "Kenstrivadeg ar re gevatal",
     "places": "{{n}} kevatal evit {{places}} lec'h, emgannoù da {{max}} taol. Emgannoù ar genstrivadeg ne gontont ket er poulloù.",
     "score_of": "Taolioù {{name}}",

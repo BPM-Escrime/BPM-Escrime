@@ -1,6 +1,6 @@
 /**
  * Ex aequo à la barre dans la formule (docs/adr/0040) : réglage `ties` de la règle de
- * qualification du tour et du `take` d'une branche de scission ; « barrage » attend F1b.
+ * qualification du tour et du `take` d'une branche de scission ; « barrage » accepté (docs/adr/0049).
  */
 import { describe, expect, it } from 'vitest';
 import { Category, CompetitionSettings, Weapon } from '../../types';

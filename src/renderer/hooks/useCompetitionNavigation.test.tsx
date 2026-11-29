@@ -176,6 +176,45 @@ describe('passage au tableau des rapières : plus de fenêtre de mode (docs/adr/
   });
 });
 
+describe('passage au tableau : barrage à la borne d’une entrée directe (docs/adr/0049)', () => {
+  // Formule mixte A : 1 entrée directe des poules au tableau principal, réglée en barrage
+  const formula = {
+    version: 2,
+    general: {},
+    phases: [
+      { kind: 'pool', id: 'poules', qualification: { mode: 'all' } },
+      { kind: 'tableau', id: 'preliminaire', stopAt: 2 },
+      {
+        kind: 'tableau',
+        id: 'principal',
+        entries: [{ from: 'poules', ranks: { from: 1, to: 1 }, ties: 'barrage' }],
+      },
+    ],
+  };
+
+  it('« Générer le tableau » : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, tableau suspendu', async () => {
+    confirmMock.mockReset();
+    confirmMock.mockResolvedValueOnce(true);
+    const barrage = { phase: 'poules', bar: 1, places: 1, fencerIds: ['f1', 'f2'], entry: true };
+    const call = vi.fn(async (name: string) =>
+      name === 'generateBarrage' ? { barrageId: 'b1' } : { dryRun: true, barrage, tiedAtBar: null }
+    );
+    const s = setup([], false, false, { call } as unknown as BpmClient, {
+      competition: { id: 'c', settings: { formula } },
+    });
+    s.go();
+    await vi.waitFor(() =>
+      expect(call).toHaveBeenCalledWith('generateBarrage', {
+        competitionId: 'c',
+        at: { phase: 'poules', bar: 1 },
+      })
+    );
+    expect(call).toHaveBeenCalledWith('generateTableau', { competitionId: 'c', dryRun: true });
+    expect(confirmMock.mock.calls[0][0]).toContain('barrage.launch_confirm');
+    expect(s.setCurrentPhase).not.toHaveBeenCalledWith('tableau');
+  });
+});
+
 describe('passage au tableau : ex aequo à la barre (ADR-0040)', () => {
   // Formule : un tour, 1 qualifié pour le tableau ; deux tireurs ex aequo à la 1re place
   const formula = {

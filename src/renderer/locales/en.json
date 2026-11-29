@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (formula)"
   },
   "barrage": {
+    "launch": "Start the barrage",
     "title": "Barrage for tied fencers",
     "places": "{{n}} tied fencers for {{places}} place(s), bouts to {{max}} touches. Barrage bouts do not count in the pools.",
     "score_of": "Touches of {{name}}",

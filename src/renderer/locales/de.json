@@ -4773,6 +4773,7 @@
     "formula": "{{label}} (Formel)"
   },
   "barrage": {
+    "launch": "Stichkampf starten",
     "title": "Stichkampf der Gleichplatzierten",
     "places": "{{n}} Gleichplatzierte für {{places}} Platz/Plätze, Gefechte auf {{max}} Treffer. Die Stichkampfgefechte zählen nicht in den Runden.",
     "score_of": "Treffer von {{name}}",

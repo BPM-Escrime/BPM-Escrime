@@ -85,7 +85,7 @@ describe('validateFormulaSettings', () => {
     ]);
   });
 
-  it('formule à la carte : ex aequo à la barre (ADR-0040), « barrage » refusé jusqu’à F1b', () => {
+  it('formule à la carte : ex aequo à la barre (ADR-0040), « barrage » accepté (ADR-0049)', () => {
     const v1 = (ties: string) =>
       fields({
         ...base(),
