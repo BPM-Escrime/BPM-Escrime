@@ -2,7 +2,7 @@
 
 This comprehensive guide is for contributors who want to develop, extend, or maintain BPM - Escrime (Base de Poules et Management).
 
-## 📋 Table of Contents
+## Table of Contents
 
 1. [Installer depuis les sources](#installer-depuis-les-sources)
 2. [Architecture Overview](#architecture-overview)
@@ -115,7 +115,7 @@ sudo dnf install gtk3 libnotify nss libXtst Xvfb at-spi2-core libdrm libXcomposi
 
 Configuration de l'éditeur et scripts de développement : voir [Development Environment Setup](#development-environment-setup).
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 BPM - Escrime is built using modern web technologies wrapped in an Electron desktop application.
 
@@ -185,7 +185,7 @@ Full list: [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Detailed architec
 5. **Cross-Platform**: Single codebase, multiple targets
 6. **Extensibility**: Plugin-friendly architecture
 
-## 🛠️ Development Environment Setup
+## Development Environment Setup
 
 ### Prerequisites
 
@@ -323,7 +323,7 @@ npm start
 }
 ```
 
-## 📝 Code Style and Conventions
+## Code Style and Conventions
 
 ### TypeScript Configuration
 
@@ -671,7 +671,7 @@ export class CompetitionRepository {
 }
 ```
 
-## 🧪 Testing Procedures
+## Testing Procedures
 
 ### Testing Framework Setup
 
@@ -923,7 +923,7 @@ test.describe('Competition Management', () => {
 }
 ```
 
-## 🏗️ Build and Deployment
+## Build and Deployment
 
 ### Build Process
 
@@ -988,7 +988,7 @@ npm run version:bump -- patch   # minor | major | X.Y.Z
 
 Règles complètes (SemVer, canaux, tags, nommage) : [docs/VERSIONING.md](docs/VERSIONING.md).
 
-## 🤝 Contributing Guidelines
+## Contributing Guidelines
 
 ### Code Review Process
 
@@ -1073,7 +1073,7 @@ test(fileparser): add mixed format tests
 refactor(remote): extract server logic to separate module
 ```
 
-## 📁 Code Structure
+## Code Structure
 
 ### Directory Organization
 
@@ -1206,7 +1206,7 @@ export interface Competition {
 }
 ```
 
-## 📡 API Documentation
+## API Documentation
 
 ### IPC Communication
 
@@ -1313,7 +1313,7 @@ version number; never edit an existing migration.
 
 ---
 
-## 🎯 Development Best Practices
+## Development Best Practices
 
 ### Performance Optimization
 
