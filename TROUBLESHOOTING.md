@@ -301,4 +301,4 @@ Indiquez :
 
 Ne joignez pas de fichier `.bpm` ni de liste de tireurs : ils contiennent des données personnelles. Décrivez le contenu à la place, ou fournissez un fichier d'exemple anonymisé.
 
-Pour comprendre une fonction plutôt que dépanner : [USER_MANUAL.md](USER_MANUAL.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md), [FILE_FORMATS.md](FILE_FORMATS.md).
+Pour comprendre une fonction plutôt que dépanner : [Ma première compétition](docs/PREMIERE_COMPETITION.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md), [FILE_FORMATS.md](FILE_FORMATS.md).

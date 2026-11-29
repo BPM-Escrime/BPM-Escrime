@@ -93,9 +93,9 @@ nav:
   - Démarrer:
       - Présentation: demarrer/presentation.md
       - Installer: demarrer/installation.md
+      - Ma première compétition: demarrer/premiere-competition.md
       - Version macOS: demarrer/macos.md
       - Captures d'écran: demarrer/captures.md
-      - Manuel utilisateur: demarrer/manuel.md
       - Passer de BellePoule: demarrer/passer-de-bellepoule.md
       - Dépannage: demarrer/depannage.md
   - Guides:
@@ -131,6 +131,7 @@ nav:
       - Compétitions par équipes: reference/equipes.md
       - Journée multi-épreuves: reference/journee-multi-epreuves.md
       - Saisie distante (API, sécurité): reference/saisie-distante.md
+      - Formats de fichiers: reference/formats.md
       - Protocole Cyrano: reference/cyrano.md
       - Protocole OPP2: reference/opp2.md
       - Mode Club: reference/mode-club.md

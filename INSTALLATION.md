@@ -158,4 +158,4 @@ Pour supprimer aussi toutes vos données, effacez ensuite le dossier indiqué da
 
 ## En cas de problème
 
-Consultez le [guide de dépannage](TROUBLESHOOTING.md). Pour demander de l'aide ou signaler une erreur, ouvrez une demande sur la [page des problèmes](https://github.com/BPM-Escrime/BPM-Escrime/issues). Ensuite, le [manuel utilisateur](USER_MANUAL.md) explique comment créer et gérer une compétition.
+Consultez le [guide de dépannage](TROUBLESHOOTING.md). Pour demander de l'aide ou signaler une erreur, ouvrez une demande sur la [page des problèmes](https://github.com/BPM-Escrime/BPM-Escrime/issues). Ensuite, le guide [Ma première compétition](docs/PREMIERE_COMPETITION.md) explique comment créer et gérer une compétition.

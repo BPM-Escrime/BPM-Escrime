@@ -57,8 +57,8 @@ BPM - Escrime is a complete rewrite of legendary fencing tournament software, br
 
 ### For New Users
 
-1. **[Download](INSTALLATION.md#-quick-install-recommended)** latest version for your platform
-2. **[Install](INSTALLATION.md#step-2-install)** following platform-specific instructions  
+1. **[Download](INSTALLATION.md#choisir-sa-version)** latest version for your platform
+2. **[Install](INSTALLATION.md#windows)** following platform-specific instructions  
 3. **[Create](docs/PREMIERE_COMPETITION.md#1-créer-la-compétition)** your first competition
 4. **[Import fencers](docs/PREMIERE_COMPETITION.md#2-inscrire-les-tireurs)** from FFF/CSV files
 5. **[Generate pools](docs/PREMIERE_COMPETITION.md#4-préparer-et-tirer-les-poules)** automatically

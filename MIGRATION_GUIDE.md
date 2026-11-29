@@ -86,5 +86,5 @@ Les deux logiciels ne partagent aucune donnée en cours de compétition. Si vous
 
 - [Formats de fichiers](FILE_FORMATS.md) : quel fichier pour quoi.
 - [Référence technique des formats](docs/FORMATS_TECHNIQUE.md) : colonnes, encodages et règles de lecture.
-- [Manuel utilisateur](USER_MANUAL.md)
+- [Ma première compétition](docs/PREMIERE_COMPETITION.md)
 - [Dépannage](TROUBLESHOOTING.md)
