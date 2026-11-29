@@ -54,17 +54,17 @@ This guide covers how to download, install, and run BPM - Escrime (Base de Poule
 
    ```bash
    # Make executable
-   chmod +x BPM - Escrime\ Modern-*.AppImage
+   chmod +x BPM-Escrime-*-linux-*.AppImage
 
    # Run directly
-   ./BPM - Escrime\ Modern-*.AppImage
+   ./BPM-Escrime-*-linux-*.AppImage
    ```
 
 2. **Packages**:
 
    ```bash
-   sudo apt install ./BPM - Escrime\ Modern-*.deb    # Debian / Ubuntu
-   sudo dnf install ./BPM - Escrime\ Modern-*.rpm    # Fedora / RHEL
+   sudo apt install ./BPM-Escrime-*-linux-*.deb    # Debian / Ubuntu
+   sudo dnf install ./BPM-Escrime-*-linux-*.rpm    # Fedora / RHEL
    ```
 
 ## 🔧 Advanced Installation
@@ -284,7 +284,7 @@ For remote scoring functionality, you need additional devices:
 
 **"Permission denied"**
 
-- Make the AppImage executable: `chmod +x BPM - Escrime.Modern.AppImage`
+- Make the AppImage executable: `chmod +x BPM-Escrime-*-linux-*.AppImage`
 - Check file permissions with `ls -la`
 
 **Ubuntu 24.04+ : "FATAL ... SUID sandbox helper binary"** (`npm start` ou binaire Electron)

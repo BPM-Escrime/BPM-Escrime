@@ -70,12 +70,7 @@ Matchs
    - Bouton "Exporter toutes les poules" dans la vue de compétition
 
 2. **Via le Menu Fichier**
-   - `Fichier > Exporter > Poule actuelle`
-   - `Fichier > Exporter > Toutes les poules`
-
-3. **Via Raccourcis Clavier**
-   - `Ctrl+E` - Exporter la poule actuelle
-   - `Ctrl+Shift+E` - Exporter toutes les poules
+   - `Fichier > Exporter > Exporter en PDF`
 
 ### Options Avancées
 ```

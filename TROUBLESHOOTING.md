@@ -689,10 +689,10 @@ sudo pacman -S gtk3 libnotify nss libxtst xorg-server-xvfb at-spi2-core libdrm l
 
 ```bash
 # Make executable
-chmod +x BPM - Escrime.Modern.AppImage
+chmod +x BPM-Escrime-*-linux-*.AppImage
 
 # Fix ownership
-sudo chown $USER:$USER BPM - Escrime.Modern.AppImage
+sudo chown $USER:$USER BPM-Escrime-*-linux-*.AppImage
 ```
 
 ### Issue: Update fails to install
@@ -941,16 +941,16 @@ For persistent issues:
 
 ```bash
 # Make executable
-chmod +x BPM - Escrime.Modern.AppImage
+chmod +x BPM-Escrime-*-linux-*.AppImage
 
 # Try running from terminal
-./BPM - Escrime.Modern.AppImage
+./BPM-Escrime-*-linux-*.AppImage
 
 # Check dependencies
-ldd BPM - Escrime.Modern.AppImage
+ldd BPM-Escrime-*-linux-*.AppImage
 
 # Install missing libraries
-sudo apt install $(ldd BPM - Escrime.Modern.AppImage | grep "not found" | awk '{print $1}')
+sudo apt install $(ldd BPM-Escrime-*-linux-*.AppImage | grep "not found" | awk '{print $1}')
 ```
 
 #### Issue: Wayland Compatibility
@@ -965,7 +965,7 @@ sudo apt install $(ldd BPM - Escrime.Modern.AppImage | grep "not found" | awk '{
 
 ```bash
 # Run with XWayland
-GDK_BACKEND=x11 ./BPM - Escrime.Modern.AppImage
+GDK_BACKEND=x11 ./BPM-Escrime-*-linux-*.AppImage
 
 # Or disable Wayland for specific session
 # Edit /etc/gdm3/custom.conf

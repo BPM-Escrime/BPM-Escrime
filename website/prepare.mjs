@@ -34,8 +34,19 @@ const ROOT_PAGES = [
 ];
 const RENAMED = { 'README.md': 'presentation.md' };
 const DIRS = ['docs', 'wiki'];
-// Non publiés : notes internes, maquettes.
-const EXCLUDED = ['docs/PRD.md', 'docs/merch'];
+// Non publiés : notes internes, maquettes, pages générées pour l'équipe, travaux non livrés.
+// Les liens vers ces pages mènent à GitHub.
+const EXCLUDED = [
+  'docs/PRD.md',
+  'docs/merch',
+  'docs/README.md', // index pour GitHub, doublon de la navigation du site
+  'docs/TESTS.md', // généré à chaque build (11 000 lignes)
+  'docs/I18N.md', // généré, état des traductions
+  'docs/UX_IMPROVEMENTS.md', // idées non engagées
+  'docs/PDF_EXPORT_OPTIMIZATION.md', // compte rendu de refactor
+  'wiki/PERFORMANCE_OPTIMIZATIONS.md', // notes de la version 2.1
+  'docs/escrime-artistique', // notation non livrée
+];
 
 /** Chemin publié (relatif à src/) d'un fichier du dépôt, ou null s'il n'est pas publié. */
 function publishedPath(rel) {

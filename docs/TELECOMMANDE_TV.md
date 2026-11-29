@@ -32,7 +32,7 @@ PC organisateur
 | `/arene1`, `/arene2`, … | Affichage d'arène (match en cours, score, chrono) |
 | `/kiosk` | Écran public rotatif (classements, poules, tableau) |
 | `/lobby` | Page d'attente neutre — la TV attend son affectation |
-| `/` | Classement en direct |
+| `/` | Redirige vers `/lobby` (accueil des écrans) |
 
 ### Page Lobby (`/lobby`)
 

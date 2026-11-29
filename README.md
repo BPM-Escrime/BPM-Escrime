@@ -50,7 +50,7 @@ Tous les écrans : **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)**.
 
 > ⚠️ **Version de test** : Contient les dernières fonctionnalités mais peut être instable
 
-## 🆕 Nouveautés de la version 2.0
+## 🆕 Nouveautés depuis la version 2.0
 
 > ⚠️ **Version majeure.** Au premier lancement, la base locale est **chiffrée** (SQLCipher) et
 > migrée vers le nouveau schéma : elle ne pourra plus être ouverte par une version 1.x.
@@ -324,8 +324,8 @@ Apple Silicon (M1+, MacBook Neo) : prendre le `.dmg` **arm64** ; Intel : **x64**
 #### **Linux**
 
 1. Télécharger le fichier `.AppImage` (ou `.deb` / `.rpm`)
-2. Rendre le fichier exécutable : `chmod +x BPM - Escrime.Modern-*.AppImage`
-3. Lancer avec : `./BPM - Escrime.Modern-*.AppImage`
+2. Rendre le fichier exécutable : `chmod +x BPM-Escrime-*-linux-*.AppImage`
+3. Lancer avec : `./BPM-Escrime-*-linux-*.AppImage`
 
 Ubuntu 24.04+ : le sandbox Chromium peut être indisponible (restriction AppArmor des user namespaces). Détails et risques : [docs/SECURITE_ELECTRON.md](docs/SECURITE_ELECTRON.md#sandbox-chromium-sous-linux-ubuntu-2404-1715).
 
@@ -362,7 +362,7 @@ Pour vérifier la version installée :
 
 - **Menu** : `Aide > À propos`
 - **Raccourci** : `F1`
-- **Ligne de commande** : `BPM - Escrime.Modern.exe --version`
+- **Ligne de commande** : `"BPM - Escrime.exe" --version`
 
 La version s'affiche sous la forme `X.Y.Z` (stable) ou `X.Y.Z-dev.N` (dev) — règles : [docs/VERSIONING.md](docs/VERSIONING.md)
 

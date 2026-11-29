@@ -73,7 +73,7 @@ relais FIE :
   de touches déclenchant automatiquement le passage au relais suivant,
   boutons cartons E, minuteur 3 min).
 
-Fichiers clés : `src/features/teams/utils/laserArenaCalculations.ts`
+Fichiers clés : `src/shared/domain/teams/laserArenaCalculations.ts`
 (score/plafond/classement), `laserArenaPoolSchedules.ts` (calendriers
 figés), `laserArenaBracketRules.ts` (évitement de revanche),
 `teamCardEscalation.ts` (échelle blanc→jaune), `src/remote/teamArena.html` /

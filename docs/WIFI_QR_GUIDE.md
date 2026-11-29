@@ -2,12 +2,12 @@
 
 ## Présentation
 
-Le bouton **🔧 Outils** dans la barre de navigation de compétition donne accès à un générateur de QR code WiFi. Il permet aux arbitres de connecter leurs tablettes au réseau local en un scan, sans saisir manuellement le mot de passe.
+Le menu **🔧 Outils**, dans l'en-tête de l'application, donne accès à un générateur de QR code WiFi. Il permet aux arbitres de connecter leurs tablettes au réseau local en un scan, sans saisir manuellement le mot de passe.
 
 ## Accès
 
 1. Ouvrir une compétition
-2. Dans la barre de navigation, cliquer sur **🔧 Outils**
+2. Dans l'en-tête de l'application, cliquer sur **🔧 Outils**
 3. Sélectionner **📶 QR Code WiFi**
 
 ## Champs du formulaire
@@ -47,4 +47,4 @@ Les caractères spéciaux dans le SSID ou le mot de passe (`\ ; , " :`) sont aut
 ## Fichiers source
 
 - `src/renderer/components/WifiQRModal.tsx` — composant modal
-- `src/renderer/components/competition/CompetitionNav.tsx` — intégration bouton Outils
+- `src/renderer/components/app/ToolsMenu.tsx` — menu Outils
