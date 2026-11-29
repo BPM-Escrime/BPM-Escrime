@@ -43,9 +43,12 @@ export function poolRound(o: {
   };
 }
 
-/** Tableau d'élimination directe ; tirage strict, sans petite finale, sauf réglage contraire */
+/**
+ * Tableau d'élimination directe ; tirage strict, sans petite finale, sauf réglage contraire ;
+ * `id` : identifiant de la phase (« tableau » par défaut ; plusieurs tableaux, docs/adr/0048)
+ */
 export function tableau(
-  o: { maxScore: number } & Partial<Omit<TableauPhase, 'kind' | 'id'>>
+  o: { maxScore: number } & Partial<Omit<TableauPhase, 'kind'>>
 ): TableauPhase {
   return {
     kind: 'tableau',

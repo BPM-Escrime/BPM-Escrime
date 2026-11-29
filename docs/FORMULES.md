@@ -75,6 +75,7 @@ Points communs :
 
 | Modèle | Formule | Articles | Statut |
 |---|---|---|---|
+| Mixte A · Championnats du monde, Coupe du monde et Grand Prix seniors | 16 exemptés (rang d'entrée 1 à 16), poules de 7 et 6, 30 % d'éliminés (DT, 20 à 30 %), tableau préliminaire jusqu'à 32 sans les 16 premiers des poules, tableau de 64 en trois blocs (exemptés tirés par paires, `drawUpTo` 16), sans 3e place ; barrage de la 16e place non géré (départage à la coupe) | o.67, o.68, o.72, o.73, o.83-o.88 | À valider |
 | Mixte B · Mondiaux et Coupe du monde M17 / M20 | Poules de 7 et 6, 20 % d'éliminés (DT), tableau intégral sans 3e place | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
 | Mixte B · Championnats de zone (M17, M20, seniors) | Idem | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
 | Vétérans individuel | Poules de 7 et 6 sans éliminé (poule unique sous 10), tableau en 10 touches | o.67, o.118 | À valider |
@@ -87,6 +88,8 @@ Points communs :
 | Modèle | Formule | Articles | Statut |
 |---|---|---|---|
 | Épreuve nationale sur 1 jour, Semaine du fleuret (M17, M20, seniors) | Poules de 7 ou 6, jusqu'à 30 % d'éliminés, tableau | 18.3, 19.1.2, 19.2.2, 23.1 (province) | À valider |
+| Épreuve nationale M17 dames sur 1,5 jour | Qualificative : poules de 7 ou 6, jusqu'à 30 % d'éliminées, 17 directes, tableau jusqu'à 32 ; nationale de 49 (effectif cible) en poules de 7, 42 qualifiées, tableau ; barrage non géré (départage à la coupe) | 19.1.1 | À valider |
+| Épreuve nationale M17 / M20 hommes sur 1,5 jour | Qualificative : poules de 7 ou 6, jusqu'à 30 % d'éliminés, 34 directs, tableau jusqu'à 64 ; nationale de 98 placés selon la qualificative, poules de 7, 88 qualifiés, tableau ; barrage non géré (départage à la coupe) | 19.2.1 | À valider |
 | CdF M17 / M20 N1 ; N2 hommes | Poules de 6 ou 5, sans éliminé, tableau | 21.1, 21.2 | À valider |
 | CdF M17 / M20 N2 dames ; N3 hommes | Poules de 7 ou 6, jusqu'à 20 % d'éliminés, tableau | 21.3, 21.4 | À valider |
 | CdF seniors N1 ; N2 hommes | Tableau sans poule | 24.1, 24.2 | À valider |
@@ -109,7 +112,7 @@ Points communs :
 | Championnat de France senior (CFSL) | Version CFSL : 40 qualifiés | X.4, IX | À valider |
 | Championnat de France M17 (CFSL) | ASL Compétition | XI.2, IX | À valider |
 
-Non livrés, faute de brique ou de source : FIE mixte A (exemptés, tableau préliminaire), équipes de zone, Jeux olympiques ; FFE épreuves sur 1,5 jour avec qualificative, M23 et vétérans (catégories absentes), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes, épée et sabre (règlements non fournis) ; ASL formule Quest, pré-tournoi, équipes.
+Non livrés, faute de brique ou de source : FIE équipes de zone, Jeux olympiques ; FFE seniors sur 1,5 jour (23.1 Île-de-France, 23.2 : entrées par les classements FIE et FFE, non par une plage du rang d'entrée), M23 et vétérans (catégories absentes), Fête des Jeunes M15 par équipes, M13 mixte par équipes, vétérans par équipes, épée et sabre (règlements non fournis) ; ASL formule Quest, pré-tournoi, équipes.
 
 ## Les briques
 

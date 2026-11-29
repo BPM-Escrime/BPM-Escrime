@@ -9,8 +9,12 @@
  * - sexe (`genders`) : quand la formule d'un même championnat diffère entre dames et hommes,
  *   un modèle par sexe ;
  * - motifs de championnat : à confirmer sur des XML réels de l'extranet.
- * Non livré : épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1 Île-de-France,
- * 23.2), M23 et vétérans (catégories absentes, #2371), Fête des Jeunes M15 par équipes, M13
+ * - épreuves nationales M17 / M20 sur 1,5 jour (19.1.1, 19.2.1) : qualificative et nationale dans
+ *   la même épreuve, entrées directes et effectif cible (docs/adr/0048) ; ex aequo à la coupe :
+ *   départage d'ADR-0040, barrage hors G5.
+ * Non livré : seniors sur 1,5 jour (23.1 Île-de-France, 23.2 : entrées par le classement FIE et
+ * le classement FFE, non par une plage du rang d'entrée, et nombre X de qualifiés des poules
+ * variable), M23 et vétérans (catégories absentes, #2371), Fête des Jeunes M15 par équipes, M13
  * mixte par équipes, vétérans par équipes.
  * Licensed under GPL-3.0
  */
@@ -54,6 +58,40 @@ const poolsThenTableau = (
 const SIX_SEVEN = { sizeMin: 6, sizeMax: 7 };
 const FIVE_SIX = { sizeMin: 5, sizeMax: 6 };
 
+/**
+ * Épreuve nationale sur 1,5 jour (19.1.1, 19.2.1 ; docs/adr/0048) : qualificative (tour de poules
+ * à 7 ou 6, jusqu'à 30 % d'éliminés), `direct` premiers des poules qualifiés directement, tableau
+ * qui qualifie `stopAt` tireurs ; nationale de `target` tireurs (directs puis issus du tableau,
+ * placés selon la qualificative) en poules de 7, `qualified` qualifiés, tableau sans repêchage
+ */
+const nationalOnePointFive = (o: {
+  direct: number;
+  stopAt: number;
+  target: number;
+  qualified: number;
+}) =>
+  formulaV2([
+    {
+      ...poolRound({ ...SIX_SEVEN, maxScore: 5, qualification: UP_TO_30 }),
+      id: 'qualificative',
+    },
+    tableau({ id: 'tableau-qualificatif', maxScore: 15, stopAt: o.stopAt }),
+    {
+      ...poolRound({
+        sizeMin: 7,
+        sizeMax: 7,
+        maxScore: 5,
+        qualification: { mode: 'fixed_count', count: o.qualified },
+      }),
+      id: 'nationale',
+      entries: [{ from: 'qualificative', ranks: { from: 1, to: o.direct } }],
+      target: o.target,
+    },
+    tableau({ id: 'tableau-national', maxScore: 15 }),
+  ]);
+const ONE_POINT_FIVE =
+  'ex aequo à la coupe : départage d’ADR-0040 (barrage hors G5) ; jusqu’à 30 % d’éliminés : 30 % par défaut, à régler par le DT';
+
 /** Équipes : tableau seul, relais FIE (3 titulaires, 1 remplaçant, 45 touches) */
 const teamTableau = (t: Partial<TableauPhase>, teamEntryRanking: TeamEntryRankingRule) =>
   formulaV2([tableau({ maxScore: RELAY_TARGET, ...t })], {
@@ -94,6 +132,20 @@ export const FFE_2025_2026: readonly FormulaTemplate[] = [
     { categories: [Category.U17, Category.U20, Category.SENIOR], team: false },
     '18.3, 19.1.2, 19.2.2, 23.1 (province) — 1 tour de poules à 7 ou 6, décalage par club, jusqu’à 30 % d’éliminés (30 % par défaut, à régler par le DT) ; tableau sans repêchage',
     poolsThenTableau(SIX_SEVEN, UP_TO_30)
+  ),
+  ffe(
+    'ind-nationale-m17-dames-1-5-jour',
+    'Épreuve nationale M17 dames sur 1,5 jour',
+    { categories: [Category.U17], team: false, genders: [Gender.FEMALE] },
+    `19.1.1 — qualificative : 1 tour de poules à 7 ou 6, décalage par club, 17 qualifiées pour la nationale à l’issue des poules, tableau qui qualifie 32 tireuses ; nationale de 49 : tour de poules à 7, décalage par club, 42 qualifiées, tableau sans repêchage ; ${ONE_POINT_FIVE}`,
+    nationalOnePointFive({ direct: 17, stopAt: 32, target: 49, qualified: 42 })
+  ),
+  ffe(
+    'ind-nationale-m17-m20-hommes-1-5-jour',
+    'Épreuve nationale M17 / M20 hommes sur 1,5 jour',
+    { categories: M17_M20, team: false, genders: [Gender.MALE] },
+    `19.2.1 — qualificative : 1 tour de poules à 7 ou 6, décalage par club, 34 qualifiés pour la nationale à l’issue des poules, tableau qui qualifie 64 tireurs ; nationale de 98 : tour de poules à 7, décalage par club, 88 qualifiés, tableau sans repêchage, tireurs placés dans les poules selon la qualificative ; abandon pendant le tour de poules d’un tireur issu de la qualificative classé dernier : non géré ; ${ONE_POINT_FIVE}`,
+    nationalOnePointFive({ direct: 34, stopAt: 64, target: 98, qualified: 88 })
   ),
   ffe(
     'ind-m17-m20-n1',

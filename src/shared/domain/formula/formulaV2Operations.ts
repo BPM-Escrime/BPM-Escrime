@@ -61,6 +61,7 @@ import {
 } from './formulaStructure';
 import { tiesIssue } from '../ranking/advancement';
 import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
+import type { SimulationPhaseEntries } from '../../utils/customRankingCalculator';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
@@ -1384,7 +1385,8 @@ export function summarizeFormulaV2(f: FormulaV2): FormulaSummaryPart[] {
 /**
  * Formule v2 pour la simulation existante (effectifs, poules, matchs, durée) : chaque tableau
  * porte en plus ses places tirées (« toutes les places », `placesUpTo`, docs/adr/0046), lues par
- * la simulation seule pour compter les tableaux de classement ; jamais enregistré
+ * la simulation seule pour compter les tableaux de classement ; tableau arrêté, entrées directes
+ * et effectif cible (ADR-0037, docs/adr/0048) ; jamais enregistré
  */
 export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
   const custom = customFormulaOf(f);
@@ -1392,16 +1394,26 @@ export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
   const played = playedTableauOf(f);
   if (played) tableaux.set(played.id, played);
   for (const p of f.phases) if (p.kind === 'tableau') tableaux.set(p.id, p);
+  // Arrêt du tableau, entrées directes, effectif cible (ADR-0037, docs/adr/0048)
+  const byId = new Map(f.phases.map(p => [p.id, p]));
   return {
     ...custom,
     phases: custom.phases.map(node => {
+      const phase = byId.get(node.id);
+      const entrySim: SimulationPhaseEntries =
+        phase?.kind === 'pool' || phase?.kind === 'tableau'
+          ? {
+              ...(phase.kind === 'tableau' && phase.stopAt ? { stopAt: phase.stopAt } : {}),
+              ...(phase.entries?.length ? { entries: phase.entries } : {}),
+              ...(phase.target !== undefined ? { target: phase.target } : {}),
+            }
+          : {};
       const t = node.type === 'direct_elimination' ? tableaux.get(node.id) : undefined;
-      if (!t?.allPlaces) return node;
-      const places: SimulationTableauPlaces = {
-        allPlaces: true,
-        ...(t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}),
-      };
-      return { ...node, config: { ...node.config, ...places } };
+      const places: SimulationTableauPlaces = t?.allPlaces
+        ? { allPlaces: true, ...(t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}) }
+        : {};
+      if (Object.keys(entrySim).length === 0 && !t?.allPlaces) return node;
+      return { ...node, config: { ...node.config, ...places, ...entrySim } };
     }),
   };
 }
