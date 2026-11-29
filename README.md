@@ -20,11 +20,11 @@ Merci pour votre soutien ! / Thank you for your support!
 |---|---|
 | Aperçu | **[Captures d'écran des menus](docs/SCREENSHOTS.md)** |
 | Organisateur | [Manuel utilisateur](USER_MANUAL.md) · [Installation](INSTALLATION.md) · [Saisie distante](REMOTE_SCORE_GUIDE.md) · [Démarrage express](REMOTE_SCORE_GUIDE.md#démarrage-express) · **[Journée multi-épreuves](docs/JOURNEE_MULTI_EPREUVES.md)** |
-| Arbitre | **[Interface d'arbitrage](docs/ARBITRAGE.md)** · **[Scénarios de match](docs/SCENARIOS_MATCH.md)** · **[Appareils de piste Cyrano](docs/CYRANO.md)** · **[OPP2 / MQTT](docs/OPP2.md)** |
+| Arbitre | **[Interface d'arbitrage](docs/ARBITRAGE.md)** · **[Scénarios de match](docs/SCENARIOS_MATCH.md)** · **[Appareils de piste](docs/APPAREILS_DE_PISTE.md)** |
 | Club | **[Mode Club](docs/MODE_CLUB.md)** |
 | Équipes | [Compétitions par équipes](docs/TEAM_COMPETITIONS.md) · [Sabre Laser](docs/PROCEDURE_SABRE_LASER.md) |
 | Exports | [Guide export PDF](docs/USER_GUIDE_PDF_EXPORT.md) · [Formats de fichiers](FILE_FORMATS.md) |
-| Données | **[RGPD et données personnelles](docs/RGPD.md)** · **[Agent IA (MCP)](docs/MCP.md)** |
+| Données | **[RGPD et données personnelles](docs/RGPD.md)** · **[Piloter avec un agent IA](docs/AGENT_IA.md)** |
 | Développeur | [Architecture](ARCHITECTURE.md) · **[Stack technique et versions](docs/STACK_TECHNIQUE.md)** · [Guide de développement](DEVELOPMENT_GUIDE.md) · [Versionnage](docs/VERSIONING.md) · [Contribuer](CONTRIBUTING.md) |
 | Divers | [Dépannage](TROUBLESHOOTING.md) · [Mises à jour](UPDATE_SYSTEM.md) · **[Commandes Ctrl+K](docs/COMMANDES.md)** · [Sécurité saisie distante](docs/SECURITE_SAISIE_DISTANTE.md) · [Politique de sécurité](SECURITY.md) · [Index complet](docs/README.md) |
 
@@ -72,7 +72,7 @@ Voir [docs/JOURNEE_MULTI_EPREUVES.md](docs/JOURNEE_MULTI_EPREUVES.md).
 - Relais par équipes (FIE) piloté depuis l'appareil de piste
 - Simulateur et télécommande web pour tester sans matériel (`npm run cyrano:sim`, `npm run cyrano:remote`)
 
-Voir [docs/CYRANO.md](docs/CYRANO.md).
+Guide : [docs/APPAREILS_DE_PISTE.md](docs/APPAREILS_DE_PISTE.md). Référence technique : [docs/CYRANO.md](docs/CYRANO.md).
 
 ### 🛡️ **Mode Club**
 
@@ -97,7 +97,7 @@ Voir [docs/RGPD.md](docs/RGPD.md).
 - Lecture de l'état d'une journée ou d'une salle (retards, pistes libres, arbitres, tablettes) ; écriture sur autorisation (pointage, poules, scores, imports)
 - Mode `--headless` et import par manifeste (`--batch-import`), plugin Claude Code fourni
 
-Voir [docs/MCP.md](docs/MCP.md).
+Voir [docs/AGENT_IA.md](docs/AGENT_IA.md) (guide) et [docs/MCP.md](docs/MCP.md) (référence des outils).
 
 ### ✨ **Et aussi**
 

@@ -1191,8 +1191,8 @@ Referee tablets talk to `RemoteScoreServer` through:
 - **REST** — `POST /api/matches/:id/score` (intermediate save), `POST /api/matches/:id/finish`
   (final result), `POST /api/auth/login/:arenaId` (arena password → cookie).
 
-Reference: [REMOTE_SCORE_GUIDE.md §7](REMOTE_SCORE_GUIDE.md#7-api-référence) and
-[docs/ARBITRAGE.md §7](docs/ARBITRAGE.md#7-protocole-référence-technique).
+Reference: [docs/SAISIE_DISTANTE_TECHNIQUE.md](docs/SAISIE_DISTANTE_TECHNIQUE.md) (REST API,
+Socket.IO, `arena_control` protocol).
 Types: `src/shared/types/remote.ts`.
 
 ### Database Schema

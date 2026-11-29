@@ -1,6 +1,6 @@
 # Guide des formules de compétition
 
-Guide de l'organisateur. Il décrit ce que l'application fait aujourd'hui, rien de plus.
+Guide de l'organisateur. Il décrit ce que l'application fait aujourd'hui, rien de plus. Détail des contrôles de l'éditeur, mode expert et renvois vers le code : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md).
 
 La formule dit comment se déroule une épreuve : combien de tours de poules, où placer le tableau, comment passer d'une phase à la suivante, si l'épreuve se scinde en plusieurs.
 
@@ -9,6 +9,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
 ## Sommaire
 
 - [Les principes](#les-principes)
+- [Exemples](#exemples)
 - [Les modèles](#les-modèles)
 - [Les briques](#les-briques)
   - [Tour de poules](#tour-de-poules)
@@ -21,19 +22,114 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
   - [Entrée en équipes (binômes)](#entrée-en-équipes-binômes)
   - [Classements filtrés](#classements-filtrés)
 - [La qualification entre deux phases](#la-qualification-entre-deux-phases)
-- [Les contrôles de structure](#les-contrôles-de-structure)
+- [Les vérifications de l'éditeur](#les-vérifications-de-léditeur)
 - [Le mode expert](#le-mode-expert)
 - [Le relevé de cohérence et la simulation](#le-relevé-de-cohérence-et-la-simulation)
-- [Exemples](#exemples)
-- [Référence technique](#référence-technique)
 
 ## Les principes
 
 - La formule est une **suite de phases** entre l'**Appel** et le **Classement final**. L'Appel et le Classement final sont toujours là : on ne les ajoute pas.
 - L'éditeur affiche une **frise** : Appel, vos phases, Classement final. Entre deux cases, un bouton « + » propose seulement les briques permises à cet endroit. On ne peut donc pas construire une formule absurde.
 - Chaque phase porte **ses propres réglages** : touches, durée, taille des poules. Le tour 2 peut avoir d'autres touches que le tour 1.
-- Une phase **commencée** est protégée : voir [S6](#les-contrôles-de-structure).
+- Une phase **commencée** est protégée : on ne peut ni la retirer, ni changer sa nature, ni insérer une phase avant elle. La règle de qualification qui en sort ne change plus non plus.
 - Une épreuve créée avant ces formules se déroule à l'identique. Rien n'est réécrit tant que vous ne modifiez pas sa formule.
+
+## Exemples
+
+Les exemples A à D se construisent sans mode expert. E à G demandent le mode expert. Chaque exemple montre l'enchaînement des phases dans la frise, puis comment l'obtenir.
+
+### A : Standard
+
+Un tour de poules, puis le tableau.
+
+```
+Appel → Poules (80 % de qualifiés) → Tableau → Classement final
+```
+
+Réglez la qualification du tour de poules sur **Top %**, 80.
+
+### B : deux tours de poules
+
+```
+Appel → Poules tour 1 (tous qualifiés) → Poules tour 2 (24 qualifiés) → Tableau → Classement final
+```
+
+Ajoutez un tour de poules avec « + », puis réglez la qualification du tour 2 sur **Nombre fixe**, 24. L'éditeur vérifie que 24 qualifiés se répartissent dans la taille de poule du tour 2.
+
+### C : poules seules
+
+```
+Appel → Poules → Classement final
+```
+
+Retirez le tableau. Le classement final est celui des poules.
+
+### D : tableau direct
+
+```
+Appel → Tableau (placement au classement d'entrée) → Classement final
+```
+
+Retirez le tour de poules. À la sortie de l'Appel, le tableau est placé d'après le classement d'entrée, sans poules.
+
+### E : tableau intercalé, poule finale
+
+```
+Appel → Poules → Tableau arrêté à 8 → Poule finale de 8 → Classement final
+```
+
+Mode expert. Réglez le tableau sur **Quand il reste 8 tireurs** : un tour de poules est ajouté après. Réglez sa taille de poule sur 8. Les 8 restants se classent dans la poule finale, puis viennent les éliminés du tableau, puis ceux des poules.
+
+### F : scission par rang, tableaux A et B
+
+```
+Appel → Poules (tous qualifiés) → Scission par rang
+                                    ├─ Tableau A : rangs 1 à 16, tableau 15 touches
+                                    └─ Tableau B : le reste, tableau 10 touches
+```
+
+Mode expert. Critère **rang**, branche A à 16 tireurs, branche B « le reste ». Chaque branche devient une compétition fille classée à part : classement A de 1 à 16, classement B numéroté depuis 1.
+
+### G : scission par sexe
+
+```
+Appel → Poules mixtes → Scission par sexe
+                          ├─ Hommes : tableau
+                          └─ Dames : tableau
+```
+
+Mode expert. Deux façons de la jouer :
+
+- **Compétition couplée** : cochez **Rester dans l'épreuve**. Les deux tableaux se jouent dans la même épreuve, avec un classement par sexe.
+- **Compétitions filles** : sans cette case, chaque sexe devient une compétition fille.
+
+### H : le Tournoi des rapières
+
+Modèle fourni avec l'arme « Autre ». Il se choisit à la création comme n'importe quel modèle.
+
+```
+Appel → Tour en vagues (binômes, par niveau) → Tableau → Classement final
+```
+
+Ce que contient le modèle :
+
+- **règles modernes** ;
+- **un tour en vagues**, poules de 2 à 10, répartition **par niveau**, 5 touches et 180 secondes par défaut ;
+- **entrée en binômes**, niveaux Débutant, Intermédiaire, Expert ;
+- tous les binômes sont qualifiés pour le **tableau** (15 touches, 180 secondes, match pour la 3ᵉ place) ;
+- **filtres du classement** : catégorie, sexe, niveau, HANDI ;
+- départage d'une égalité en fin de temps par la victoire.
+
+Le **mode de tableau** est un réglage de la formule, modifiable tant que le tableau n'est pas tiré :
+
+| Mode | Réglage dans la formule |
+|---|---|
+| Normal | Tous qualifiés |
+| 3ᵉ place | Match pour la 3ᵉ place |
+| Toutes les places | Tous les classements |
+| Demi-finales | Têtes de poule, 4 qualifiés, et match pour la 3ᵉ place |
+
+Une épreuve de rapières enregistrée avant ces formules se rejoue et s'affiche à l'identique.
 
 ## Les modèles
 
@@ -194,28 +290,17 @@ Quand plusieurs tireurs sont à égalité à la dernière place qualificative, l
 |---|---|
 | **Tous qualifiés** (défaut) | Tous les ex aequo passent, quitte à dépasser le quota. |
 | **Départagés au classement d'entrée** | Le quota est tenu. Les ex aequo sont départagés par leur rang d'entrée dans le tour : classement initial au premier tour, place au tour précédent ensuite. |
-| **Tirage au sort** | Le quota est tenu. Le tirage départage les ex aequo (FIE o.73.2.f). Il est fait une fois, au moment de la coupe, et n'est jamais retiré. |
+| **Tirage au sort** | Le quota est tenu. Le tirage départage les ex aequo (FIE o.73.2.f). Il est fait une fois, au moment de la coupe, et n'est jamais refait. |
 
 Au moment de couper, l'écran liste les ex aequo avant de confirmer. Vous gardez le réglage de la formule, ou vous en choisissez un autre pour cette coupe seulement. La coupe retenue est ensuite figée.
 
-Le **barrage** n'existe pas dans cette version : il est reporté. La règle FIE par défaut est « tous qualifiés » (o.73.3). Le barrage en 5 touches de la FIE (o.86.2) concerne la 16ᵉ place exemptée du tableau préliminaire, et le livret 2 du Sabre Laser n'en fixe ni le format ni le score.
+Le **barrage** n'existe pas encore dans l'application. La règle FIE par défaut est « tous qualifiés » (o.73.3).
 
-## Les contrôles de structure
+## Les vérifications de l'éditeur
 
-Ces contrôles tournent à chaque changement dans l'éditeur. Un contrôle **bloquant** s'affiche sur la carte de la phase fautive et grise **Enregistrer**. Le moteur refuse aussi la formule si elle est enregistrée autrement (agent MCP, par exemple), avec le même message.
+L'éditeur vérifie la formule à chaque changement et signale ce qui ne va pas sur la carte de la phase concernée. Tant qu'une erreur reste, **Enregistrer** est grisé. Le message dit ce qu'il faut corriger, par exemple « au moins une phase de combat (tour de poules, Tour Quest ou tableau) ». La liste détaillée des contrôles est dans [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#les-contrôles-de-structure).
 
-| Contrôle | Règle en clair | Exemple de message |
-|---|---|---|
-| **S1** | Il faut au moins une phase de combat (tour de poules, Tour Quest ou tableau), dans la formule et dans chaque branche d'une scission. | « au moins une phase de combat (tour de poules, Tour Quest ou tableau) » |
-| **S2** | Une phase ne suit un tableau que si ce tableau s'arrête avant la finale. Un tableau arrêté doit être suivi d'un tour de poules ou d'une scission, précédé d'un tour de poules, et sans Tour Quest. La scission reste en dernier. | « tours de poules après le tableau : arrêter le tableau à N tireurs » |
-| **S3** | Quand la qualification fixe un nombre, il suffit à la phase suivante : au moins la taille minimale d'une poule, au moins 2 pour un tableau, plus de N pour un tableau arrêté à N. | « tour 1 : 3 qualifié(s) pour des poules de 4 tireurs au moins » |
-| **S4** | Ce nombre est compatible avec la phase suivante : il se répartit en poules de la taille voulue. Dans une scission par rang, la somme des parts reste sous l'effectif. Avec « têtes de poule », il y a au plus autant de poules que de qualifiés. | « tour 1 : 8 qualifiés ne se répartissent pas en poules de 6 à 7 tireurs » |
-| **S5** | Chaque branche d'une scission se termine par une phase qui classe : un tour de poules ou un tableau complet, jamais un tableau arrêté. | « se termine par un tableau arrêté à 8 : finir par un tour de poules ou un tableau complet » |
-| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. | « phase déjà commencée (tableau) : elle ne se retire pas » |
-
-Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.
-
-**Avertissements** (non bloquants, dans l'aperçu à droite de l'éditeur) :
+Des **avertissements** ne bloquent pas l'enregistrement. Ils apparaissent dans l'aperçu à droite de l'éditeur :
 
 - plus de la moitié d'exempts au premier tour du tableau ;
 - poules de moins de 4 tireurs ;
@@ -224,138 +309,16 @@ Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il al
 
 ## Le mode expert
 
-Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'est une **préférence du poste**, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
+La case **Mode expert**, en haut de l'éditeur, affiche des briques et des réglages avancés. C'est une préférence du poste, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
 
-**Niveau simple** : tours de poules, tableau complet, réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements).
+Sans mode expert : tours de poules, tableau complet et réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements). Avec le mode expert : Scission, Tour Quest, tableau arrêté à N, têtes de poule, ex aequo à la barre, ordre des matchs en vagues, répartition par niveau, compétition couplée, entrée en équipes et filtres du classement final.
 
-**Le mode expert montre en plus :**
+Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert le temps de l'édition. La case est alors grisée.
 
-- les briques **Scission** et **Tour Quest** au bouton « + » ;
-- le **tableau arrêté à N** ;
-- la qualification **têtes de poule** ;
-- **ex aequo à la barre** ;
-- dans un tour de poules : répartition par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;
-- dans le tableau : barème à zones (arme « Autre ») ;
-- dans les réglages généraux : **compétition couplée**, **entrée en équipes**, **filtres du classement final**.
-
-Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert pour la durée de l'édition, même si votre préférence est éteinte. La case est alors grisée. Votre préférence ne change pas.
-
-Ne confondez pas avec le réglage « mode expert » de l'épreuve, qui règle les pistes et les arbitres.
+Ne confondez pas avec le réglage « mode expert » de l'épreuve, qui règle les pistes et les arbitres. Liste complète : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#le-mode-expert).
 
 ## Le relevé de cohérence et la simulation
 
 **Relevé de cohérence.** Pour toutes les armes sauf « Autre », l'éditeur compare les touches de chaque phase à un référentiel par arme et catégorie. Un écart est signalé avec la valeur attendue, et **Appliquer** la met en place. Le relevé ne bloque jamais l'enregistrement.
 
 **Simulation.** À droite de l'éditeur, saisissez un nombre de **tireurs simulés**. L'aperçu montre, phase par phase, les poules, les matchs, les qualifiés, la durée estimée et les avertissements.
-
-## Exemples
-
-Les exemples A à G viennent de la conception de la formule (#2013). A à D se construisent sans mode expert. E à G demandent le mode expert.
-
-### A : Standard
-
-Un tour de poules, puis le tableau.
-
-```
-Appel → Poules (80 % de qualifiés) → Tableau → Classement final
-```
-
-Réglez la qualification du tour de poules sur **Top %**, 80.
-
-### B : deux tours de poules
-
-```
-Appel → Poules tour 1 (tous qualifiés) → Poules tour 2 (24 qualifiés) → Tableau → Classement final
-```
-
-Ajoutez un tour de poules avec « + », puis réglez la qualification du tour 2 sur **Nombre fixe**, 24. Les contrôles S3 et S4 vérifient que 24 qualifiés se répartissent dans la taille de poule du tour 2.
-
-### C : poules seules
-
-```
-Appel → Poules → Classement final
-```
-
-Retirez le tableau. Le classement final est celui des poules.
-
-### D : tableau direct
-
-```
-Appel → Tableau (placement au classement d'entrée) → Classement final
-```
-
-Retirez le tour de poules. À la sortie de l'Appel, le tableau est placé d'après le classement d'entrée, sans poules.
-
-### E : tableau intercalé, poule finale
-
-```
-Appel → Poules → Tableau arrêté à 8 → Poule finale de 8 → Classement final
-```
-
-Mode expert. Réglez le tableau sur **Quand il reste 8 tireurs** : un tour de poules est ajouté après. Réglez sa taille de poule sur 8. Les 8 restants se classent dans la poule finale, puis viennent les éliminés du tableau, puis ceux des poules.
-
-### F : scission par rang, tableaux A et B
-
-```
-Appel → Poules (tous qualifiés) → Scission par rang
-                                    ├─ Tableau A : rangs 1 à 16, tableau 15 touches
-                                    └─ Tableau B : le reste, tableau 10 touches
-```
-
-Mode expert. Critère **rang**, branche A à 16 tireurs, branche B « le reste ». Chaque branche devient une compétition fille classée à part : classement A de 1 à 16, classement B numéroté depuis 1.
-
-### G : scission par sexe
-
-```
-Appel → Poules mixtes → Scission par sexe
-                          ├─ Hommes : tableau
-                          └─ Dames : tableau
-```
-
-Mode expert. Deux façons de la jouer :
-
-- **Compétition couplée** : cochez **Rester dans l'épreuve**. Les deux tableaux se jouent dans la même épreuve, avec un classement par sexe.
-- **Compétitions filles** : sans cette case, chaque sexe devient une compétition fille.
-
-### H : le Tournoi des rapières
-
-Modèle fourni `bpm/C/rapieres`, arme « Autre ». Il se choisit à la création comme n'importe quel modèle.
-
-```
-Appel → Tour en vagues (binômes, par niveau) → Tableau → Classement final
-```
-
-Ce que contient le modèle :
-
-- **règles modernes** ;
-- **un tour en vagues**, poules de 2 à 10, répartition **par niveau**, 5 touches et 180 secondes par défaut ;
-- **entrée en binômes**, niveaux Débutant, Intermédiaire, Expert ;
-- tous les binômes sont qualifiés pour le **tableau** (15 touches, 180 secondes, match pour la 3ᵉ place) ;
-- **filtres du classement** : catégorie, sexe, niveau, HANDI ;
-- départage d'une égalité en fin de temps par la victoire.
-
-Le **mode de tableau** est un réglage de la formule, modifiable tant que le tableau n'est pas tiré :
-
-| Mode | Réglage dans la formule |
-|---|---|
-| Normal | Tous qualifiés |
-| 3ᵉ place | Match pour la 3ᵉ place |
-| Toutes les places | Tous les classements |
-| Demi-finales | Têtes de poule, 4 qualifiés, et match pour la 3ᵉ place |
-
-Une épreuve de rapières enregistrée avant ces formules se rejoue et s'affiche à l'identique.
-
-## Référence technique
-
-Pour le code, les contrats et les décisions :
-
-- [ADR-0036](adr/0036-formule-v2-arbre-par-phase.md) : le modèle de formule (arbre de phases, lecture par phase, stockage).
-- [ADR-0037](adr/0037-deroule-genere-par-la-formule.md) : déroulé généré par la formule, zéro tour de poules, tableau arrêté à N.
-- [ADR-0039](adr/0039-scission-competitions-filles.md) : scission, compétitions filles, compétition couplée, catégorie du tireur.
-- [ADR-0040](adr/0040-ex-aequo-a-la-barre.md) : ex aequo à la barre (`all`, `initial_ranking`, `draw` ; barrage reporté).
-- [ADR-0041](adr/0041-controles-structure-mode-expert.md) : contrôles S1 à S6 et mode expert.
-- [ADR-0042](adr/0042-moteur-formules-multi-tours.md) : le moteur pilote les formules à plusieurs tours.
-- [ADR-0043](adr/0043-rapieres-briques-generiques.md) : tour en vagues, têtes de poule, binômes, classements filtrés, fin du mode spécial.
-- [API_CONTRACT.md](API_CONTRACT.md) et [MCP.md](MCP.md) : commandes et outils de l'agent (`updateCompetitionFormula`, `splitCompetition`, `closeTableauStage`, `launchPoolWave`…).
-
-Le code de référence est dans `src/shared/domain/formula/` (règles) et `src/renderer/components/formula/` (éditeur).

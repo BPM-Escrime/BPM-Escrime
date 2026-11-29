@@ -39,7 +39,7 @@
 Vérifier la veille :
 - Le pare-feu du poste autorise le port **8066** (ou le port libre suivant).
 - Les tablettes acceptent le certificat auto-signé (test à blanc conseillé, voir §5).
-- QR Wi-Fi prêt : **🔧 Outils → 📶 QR Code WiFi** ([WIFI_QR_GUIDE.md](WIFI_QR_GUIDE.md)).
+- QR Wi-Fi prêt : **🔧 Outils → 📶 QR Code WiFi** ([connecter les tablettes par QR code](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)).
 
 ---
 

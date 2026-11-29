@@ -95,7 +95,7 @@ export function openDatabaseFile(file: string, key: Buffer | null): Database.Dat
   return openEncryptedDatabase(file, key);
 }
 
-/** Écrase le contenu d'un fichier de zéros avant suppression (best effort, cf. docs/RGPD.md) */
+/** Écrase le contenu d'un fichier de zéros avant suppression (best effort, cf. docs/RGPD_TECHNIQUE.md) */
 export function shredFile(file: string): void {
   let fd: number;
   try {
