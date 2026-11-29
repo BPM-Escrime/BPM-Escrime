@@ -27,10 +27,12 @@ import type { TrainingServerInfo } from '../../../shared/types/training';
 import type { TrainingTheme } from '../../../shared/utils/trainingThemes';
 import type {
   CyranoFrameLog,
+  CyranoHelloMode,
   CyranoStatus,
   Opp2Status,
   EffectiveStripDevice,
   StripDeviceAction,
+  StripDeviceAlert,
   StripDeviceLink,
   StripDeviceOptions,
   StripLastSend,
@@ -232,7 +234,7 @@ export interface DevicesPort {
   cyrano: {
     running(): boolean;
     /** Démarre le serveur UDP ; refuse par CommandError (interface invalide, port pris) */
-    start(options: { port?: number; host?: string }): Promise<number>;
+    start(options: { port?: number; host?: string; hello?: CyranoHelloMode }): Promise<number>;
     stop(): Promise<void>;
     status(): CyranoStatus;
     log(): CyranoFrameLog[];
@@ -257,6 +259,8 @@ export interface DevicesPort {
     activeArenas(): { competitionId: string; arenas: number[] }[];
     /** Liaison d'une piste chargée dans le pilote ; null : pilote arrêté ou appareil non chargé */
     link(device: EffectiveStripDevice): StripDeviceLink | null;
+    /** Alerte de la piste (BAD MATCH : l'appareil affiche un autre match) ; null : aucune */
+    alert(piste: string): StripDeviceAlert | null;
     /** Affichage libre envoyé ; false : piste inconnue du pilote */
     send(target: StripControlTarget, panel: StripPanel): boolean;
     /** Dernier envoi à la piste ; `match` : seulement s'il visait cette piste de cette salle */

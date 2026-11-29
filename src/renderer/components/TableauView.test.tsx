@@ -187,4 +187,38 @@ describe('TableauView', () => {
     render(<Host ranking={rankingOf(8)} playAllPositions onBracketsSpy={brackets} />);
     await waitFor(() => expect(brackets).toHaveBeenCalled());
   });
+
+  it('tableau à tirer par le moteur, sans poule : taille prévue et « Classement d’entrée »', async () => {
+    const onGenerateTableau = vi.fn();
+    render(
+      <ToastProvider>
+        <ConfirmProvider>
+          <TableauView
+            ranking={rankingOf(10)}
+            matches={[]}
+            onMatchesChange={vi.fn()}
+            maxScore={15}
+            engineDraw
+            byEntryRank
+            onGenerateTableau={onGenerateTableau}
+          />
+        </ConfirmProvider>
+      </ToastProvider>
+    );
+    expect(await screen.findByRole('heading', { name: /Tableau de 16/ })).toHaveTextContent(
+      '10 qualifiés'
+    );
+    expect(screen.queryByText(/Tableau de 0/)).toBeNull();
+    expect(screen.getByRole('heading', { name: /Classement d'entrée/ })).toBeInTheDocument();
+    expect(screen.queryByText('Classement après poules')).toBeNull();
+    // Rien n'est tiré à l'ouverture : le DT choisit le tirage d'abord (ADR-0045 amendée)
+    expect(onGenerateTableau).not.toHaveBeenCalled();
+  });
+
+  it('après des poules : titre « Classement après poules » inchangé', async () => {
+    render(<Host ranking={rankingOf(6)} />);
+    expect(
+      await screen.findByRole('heading', { name: /Classement après poules/ })
+    ).toBeInTheDocument();
+  });
 });

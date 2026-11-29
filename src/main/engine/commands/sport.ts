@@ -22,6 +22,7 @@ import {
   type Fencer,
   type Pool,
   type PoolRanking,
+  type TiesAtBar,
 } from '../../../shared/types';
 import {
   applyScoreToPool,
@@ -47,6 +48,7 @@ import {
   placeBarrageWinners,
   syncConsolationBrackets,
   buildCombinedResults,
+  allPlacesDone,
 } from '../../../shared/domain/tableau/tableauCalculations';
 import {
   deriveFirstRound,
@@ -58,7 +60,10 @@ import {
   type TableauMatch,
 } from '../../../shared/domain/tableau/tableauTypes';
 import type { RapieresSession } from '../../../shared/domain/rapieres/rapieres.types';
-import { computeEffectiveTableauRanking } from '../../../shared/domain/ranking/tableauRanking';
+import { rapieresLevelNumber } from '../../../shared/domain/rapieres/rapieresEntry';
+import { rankingOfDrawnTableau, tableauCut } from '../../../shared/domain/ranking/tableauRanking';
+import type { TiedAtBar } from '../../../shared/domain/ranking/advancement';
+import { assertTies } from './ties';
 import {
   allTableauMatches,
   filterSplitGroup,
@@ -69,6 +74,7 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import {
   allTableauxDone,
+  assertTableauGroup,
   cloneSlot,
   slotOfGroup,
   slotOfMatch,
@@ -82,6 +88,43 @@ import { EVENT, recordEvents } from './eventLog';
 import { resolveSetting } from './settings';
 import { bracketMatchView, fencerRef, readSession, summarizePool } from './sessionView';
 import { areAllPoolsComplete, isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
+import { clearActiveWave, pushActiveWave } from './wavesRemote';
+import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/waves';
+import {
+  phaseSettings,
+  isWavesRound,
+  poolBoutOrderOfRound,
+  poolDistributionOfRound,
+  tableauQualificationOf,
+  tableauPlacesUpToOf,
+} from '../../../shared/domain/formula/formulaV2';
+import {
+  drawKind,
+  entryOrderOfComposition,
+  tableauDrawSetup,
+  validEntryRank,
+  withManualDraw,
+} from './tableauDrawSetup';
+import type { TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
+import type { ManualDrawBlock } from '../../../shared/domain/tableau/tableauManualDraw';
+import { legacyRapieresRead } from '../../../shared/domain/formula/rapieresFormula';
+import { stoppedTableauOf } from '../../../shared/domain/formula/formulaSteps';
+import { drawnEntryRanking, isEntryTableau } from '../../../shared/domain/formula/directEntries';
+import {
+  closedStagesOf,
+  currentTableauPhase,
+  readDrawSession,
+  sessionLaterIds,
+  sessionPoolEntrants,
+  sessionTableauEntries,
+} from './directEntries';
+import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
+import { finalRanking } from '../../../shared/domain/ranking/finalRanking';
+import {
+  seedRankingForNextRound,
+  tableauStagesOf,
+} from '../../../shared/domain/tableau/tableauStage';
+import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import type { PoolSeparation } from '../../../shared/domain/pools/poolDraw';
 import {
   composePools,
@@ -99,6 +142,7 @@ export const PHASE = {
   poolprep: 1,
   pools: 2,
   ranking: 3,
+  quest: 4,
   tableau: 5,
   results: 6,
 } as const;
@@ -113,15 +157,24 @@ const PHASE_LABEL: Record<number, string> = {
 
 export const isLaser = (c: Competition) => c.weapon === Weapon.LASER;
 
+/** Tour de poules en cours (1 = 1er) d'après l'état de session */
+export const sessionRound = (session: Record<string, unknown>): number =>
+  Math.max(1, Number(session.currentPoolRound ?? 1) || 1);
+
 /**
  * Réglages effectifs, comme l'écran (useCompetitionCore) : formule personnalisée prioritaire,
  * scores max par défaut selon arme et catégorie (Sabre Laser : 25 / 25, #2208). 0 = illimité.
  */
-export function effectiveSettings(comp: Competition) {
+export function effectiveSettings(comp: Competition, round = 1) {
   const eff = resolveCompetitionSettings(comp.weapon, comp.settings);
   const defaults = getDefaultMaxScores(comp.weapon, comp.category);
+  // Formule enregistrée : score max du tour `round` (ADR-0036), sinon réglage commun
+  const formula = comp.settings?.formula;
+  const roundPool = formula?.phases.some(p => p.kind === 'pool')
+    ? phaseSettings(formula, { kind: 'pool', round: round - 1 })
+    : undefined;
   return {
-    poolMaxScore: eff?.defaultPoolMaxScore ?? defaults.pool,
+    poolMaxScore: roundPool?.maxScore ?? eff?.defaultPoolMaxScore ?? defaults.pool,
     tableMaxScore: eff?.defaultTableMaxScore ?? defaults.table,
     poolRounds: eff?.poolRounds ?? 1,
     hasDirectElimination: eff?.hasDirectElimination ?? true,
@@ -131,20 +184,14 @@ export function effectiveSettings(comp: Competition) {
   };
 }
 
-/** Formats non pilotables hors écran : erreur explicite */
-export function assertSupported(comp: Competition, session: Record<string, unknown>): void {
+/**
+ * Formats non pilotables hors écran : erreur explicite. Seules restent refusées les épreuves par
+ * équipes (commandes d'équipe, ADR-0024) ; les formules à plusieurs tours (ADR-0042) et le tour en
+ * vagues des rapières (ADR-0043, F4e) sont pilotés par le moteur.
+ */
+export function assertSupported(comp: Competition): void {
   if (comp.isTeamEvent) {
     throw new CommandError('unsupported_format', 'Épreuve par équipes : à piloter à l’écran');
-  }
-  if (comp.settings?.specialMode) {
-    throw new CommandError('unsupported_format', 'Mode spécial (rapières) : à piloter à l’écran');
-  }
-  if (
-    effectiveSettings(comp).poolRounds > 1 ||
-    Number(session.currentPoolRound ?? 1) > 1 ||
-    (Array.isArray(session.poolHistory) && session.poolHistory.length > 0)
-  ) {
-    throw new CommandError('unsupported_format', 'Plusieurs tours de poules : à piloter à l’écran');
   }
 }
 
@@ -185,6 +232,21 @@ export function writeSession(
 export const emitSession = (ctx: CommandContext, competitionId: string) =>
   ctx.emitChange?.({ scope: 'session', competitionIds: [competitionId] });
 
+/**
+ * Équipes d'une épreuve enregistrée en mode spécial rapières : leur niveau n'est que dans l'état
+ * de session (`rapieres.teams`, avant la migration 54), lu en alias du niveau du tireur
+ * (docs/adr/0043, F4e) pour le tirage « par niveau ».
+ */
+function withLegacyTeamLevels(fencers: Fencer[], session: Record<string, unknown>): Fencer[] {
+  const teams = (session.rapieres as Partial<RapieresSession> | undefined)?.teams;
+  if (!teams) return fencers;
+  return fencers.map(f =>
+    f.level === undefined && teams[f.id]
+      ? { ...f, level: rapieresLevelNumber(teams[f.id].level) }
+      : f
+  );
+}
+
 export const sessionPools = (session: Record<string, unknown>): Pool[] =>
   Array.isArray(session.pools) ? (session.pools as Pool[]) : [];
 export const sessionTableau = (session: Record<string, unknown>): TableauMatch[] =>
@@ -195,7 +257,6 @@ export const sessionConsolation = (session: Record<string, unknown>): Consolatio
     : [];
 export const sessionPoolHistory = (session: Record<string, unknown>): Pool[][] =>
   Array.isArray(session.poolHistory) ? (session.poolHistory as Pool[][]) : [];
-const isRapieres = (comp: Competition) => comp.settings?.specialMode === 'rapieres';
 
 // ─── Poules ──────────────────────────────────────────────────────────────────
 
@@ -241,7 +302,7 @@ export function generatePools(
   options: GeneratePoolsOptions = {}
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const session = readSession(ctx, competitionId);
+  const { session, frozen } = readDrawSession(ctx, competitionId, 'pools');
   // Épreuve par équipes : la commande d'équipe tire les poules (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(
@@ -250,7 +311,7 @@ export function generatePools(
     );
   }
   if (options.composition) assertScoreSupported(comp);
-  else assertSupported(comp, session);
+  else assertSupported(comp);
   const existing = sessionPools(session);
   const played = existing.some(p => p.matches?.some(m => m.status === MatchStatus.FINISHED));
   if (played && !options.replace) {
@@ -264,14 +325,25 @@ export function generatePools(
   }
   const round = Math.max(1, Number(session.currentPoolRound ?? 1) || 1);
   const poolHistory = sessionPoolHistory(session);
-  const min = options.minPerPool ?? 5;
-  const max = options.maxPerPool ?? 7;
+  // Tour suivant (ADR-0042) : tailles du tour lues dans la formule, comme l'écran (ADR-0036)
+  const roundPool =
+    round > 1 && comp.settings?.formula?.phases.some(p => p.kind === 'pool')
+      ? phaseSettings(comp.settings.formula, { kind: 'pool', round: round - 1 })
+      : undefined;
+  const min =
+    options.minPerPool ??
+    (round > 1 ? (roundPool?.sizeMin ?? comp.settings?.poolSizeMin) : undefined) ??
+    5;
+  const max =
+    options.maxPerPool ??
+    (round > 1 ? (roundPool?.sizeMax ?? comp.settings?.poolSizeMax) : undefined) ??
+    7;
   let pools: Pool[];
   let fencers: Fencer[];
+  const all = ctx.db.getFencersByCompetition(competitionId);
   if (options.composition) {
-    const all = ctx.db.getFencersByCompetition(competitionId);
     const composed = composePools(options.composition, new Map(all.map(f => [f.id, f])), {
-      poolMaxScore: effectiveSettings(comp).poolMaxScore,
+      poolMaxScore: effectiveSettings(comp, round).poolMaxScore,
       round,
       now: new Date(),
     });
@@ -284,23 +356,45 @@ export function generatePools(
     pools = composed.pools;
     fencers = pools.flatMap(p => p.fencers);
   } else {
-    fencers = ctx.db
-      .getFencersByCompetition(competitionId)
-      .filter(f => f.status === FencerStatus.CHECKED_IN);
+    fencers = all.filter(f => f.status === FencerStatus.CHECKED_IN);
+    // Tour suivant : répartition par le classement du tour précédent, ou par le rang d'entrée au
+    // tableau après un tableau arrêté (Q5, ADR-0037) ; mêmes fonctions que l'écran (ADR-0042)
+    const seed =
+      round > 1 && poolHistory.length > 0
+        ? seedRankingForNextRound({
+            formula: comp.settings?.formula,
+            history: poolHistory,
+            stages: tableauStagesOf(session.stageHistory),
+            isLaserSabre: isLaser(comp),
+          })
+        : null;
+    // Entrées directes (ADR-0048) : en tête du serpentin ; réservés d'une phase ultérieure écartés
+    fencers =
+      sessionPoolEntrants(comp, session, round, fencers, all, seed) ??
+      (seed ? seedFencersFromRanking(fencers, seed) : fencers);
     if (min > max) throw new CommandError('invalid_pool_size', 'minPerPool > maxPerPool');
-    if (options.poolCount !== undefined && options.poolCount > Math.floor(fencers.length / 3)) {
+    // Tour en vagues : poules de 2 tireurs au moins (docs/adr/0043) ; sinon 3
+    const wavesRound = isWavesRound(comp.settings, round);
+    if (
+      options.poolCount !== undefined &&
+      options.poolCount > Math.floor(fencers.length / (wavesRound ? 2 : 3))
+    ) {
       throw new CommandError(
         'invalid_pool_count',
         'Trop de poules pour le nombre de tireurs pointés'
       );
     }
     try {
-      pools = buildPools(fencers, {
-        poolMaxScore: effectiveSettings(comp).poolMaxScore,
+      pools = buildPools(withLegacyTeamLevels(fencers, session), {
+        poolMaxScore: effectiveSettings(comp, round).poolMaxScore,
+        round,
         poolCount: options.poolCount,
         minPerPool: min,
         maxPerPool: max,
-        boutOrder: comp.settings?.poolBoutOrder,
+        // Ordre des matchs du tour tiré (formule), comme l'écran (ADR-0042)
+        boutOrder: poolBoutOrderOfRound(comp.settings, round),
+        // Répartition du tour (formule) : par niveau pour l'entrée en équipes (docs/adr/0043)
+        distribution: poolDistributionOfRound(comp.settings, round),
         separation: options.separation,
         newId: uuidv4,
       });
@@ -348,21 +442,29 @@ export function generatePools(
       }
       if (pool.strip) ctx.db.updatePool(pool);
     }
-    // Rapières : vagues remises à zéro par un nouveau tirage (resetRapieresWaves de l'écran)
+    // Vagues du tour remises à zéro par un nouveau tirage (docs/adr/0043) ; ancienne clé des
+    // rapières (épreuve enregistrée avant F4a) remise à zéro aussi tant qu'elle existe (alias de `waves`)
     const rapieres = session.rapieres as Record<string, unknown> | undefined;
     writeSession(ctx, competitionId, {
       currentPhase: PHASE.pools,
       currentPoolRound: round,
+      // Ordre d'entrée figé au premier tirage (ADR-0048), lu par le tirage ci-dessus
+      ...frozen,
       pools,
       poolHistory,
       overallRanking,
-      ...(isRapieres(comp) && rapieres
+      ...(isWavesRound(comp.settings, round) || session.waves
+        ? { waves: { launched: 0, ended: false } }
+        : {}),
+      ...(rapieres && ('launchedWave' in rapieres || 'wavesEnded' in rapieres)
         ? { rapieres: { ...rapieres, launchedWave: 0, wavesEnded: false } }
         : {}),
       tableauMatches: [],
       finalResults: [],
       consolationBrackets: [],
       groupTableaux: {},
+      // Tirage effacé avec le tableau (docs/adr/0045)
+      tableauDraw: undefined,
       skipPoolPhase: false,
       poolsLaunched: true,
       // Composition de l'écran : bornes de taille choisies à la préparation conservées
@@ -396,6 +498,10 @@ export function generatePools(
     ]);
   });
   emitSession(ctx, competitionId);
+  // Tablettes : vagues remises à zéro par le tirage (docs/adr/0043)
+  if (isWavesRound(comp.settings, round))
+    pushActiveWave(ctx, competitionId, readSession(ctx, competitionId));
+  else if (session.waves) clearActiveWave(ctx, competitionId);
   return summary;
 }
 
@@ -526,7 +632,20 @@ export function recordScore(ctx: CommandContext, competitionId: string, input: R
   if (poolIndex >= 0) return recordPoolScore(ctx, comp, session, pools, poolIndex, input);
   // Le match désigne son tableau : unique, ou celui de son groupe (docs/adr/0024)
   const slot = slotOfMatch(comp, session, input.matchId);
-  if (slot) return recordBracketScore(ctx, comp, session, slot, input);
+  if (slot) {
+    // Tableau arrêté à N (ADR-0037) : seuls les tours où il reste plus de N tireurs se jouent
+    const stopped = comp.settings?.formula
+      ? stoppedTableauOf(comp.settings.formula, closedStagesOf(session))
+      : null;
+    const round = slot.matches.find(m => m.id === input.matchId)?.round;
+    if (stopped?.stopAt && round !== undefined && round <= stopped.stopAt) {
+      throw new CommandError(
+        'tableau_round_after_stop',
+        `Tableau arrêté à ${stopped.stopAt} tireurs : ce tour ne se tire pas`
+      );
+    }
+    return recordBracketScore(ctx, comp, session, slot, input);
+  }
   if (
     sessionPoolHistory(session).some(r => r.some(p => p.matches?.some(m => m.id === input.matchId)))
   ) {
@@ -560,7 +679,7 @@ function recordPoolScore(
   const error = validatePoolScore({
     scoreA: input.scoreA,
     scoreB: input.scoreB,
-    maxScore: effectiveSettings(comp).poolMaxScore,
+    maxScore: effectiveSettings(comp, sessionRound(session)).poolMaxScore,
     winner: input.winner,
     priority: input.priority,
     specialStatus: input.specialStatus,
@@ -685,7 +804,13 @@ function recordPoolScore(
         overallRanking,
         // Tableau retiré : refait sur le classement corrigé à l'ouverture de l'onglet Tableau
         ...(correction?.rebuildTableau
-          ? { tableauMatches: [], consolationBrackets: [], finalResults: [], groupTableaux: {} }
+          ? {
+              tableauMatches: [],
+              consolationBrackets: [],
+              finalResults: [],
+              groupTableaux: {},
+              tableauDraw: undefined,
+            }
           : {}),
       });
       recordEvents(ctx, comp.id, [
@@ -788,32 +913,54 @@ function scoreAuditBase(ctx: CommandContext): { changedBy: string; reason?: stri
 export function tableauRanking(
   comp: Competition,
   session: Record<string, unknown>,
-  group: string | null = null
+  group: string | null = null,
+  ties?: TiesAtBar
 ): PoolRanking[] {
+  return tableauRankingCut(comp, session, group, ties).ranking;
+}
+
+/** Classement d'entrée du tableau et ex aequo à la barre au-delà du quota (docs/adr/0040) */
+export function tableauRankingCut(
+  comp: Competition,
+  session: Record<string, unknown>,
+  group: string | null = null,
+  ties?: TiesAtBar,
+  /** Tireurs de l'épreuve : entrées directes du tableau (ADR-0048) */
+  fencers?: Fencer[]
+): { ranking: PoolRanking[]; tiedAtBar: TiedAtBar | null } {
   const overall = Array.isArray(session.overallRanking)
     ? (session.overallRanking as PoolRanking[])
     : [];
-  const rapieres = session.rapieres as Partial<RapieresSession> | undefined;
-  const ranking = computeEffectiveTableauRanking(overall, sessionPools(session), {
-    isRapieres: isRapieres(comp),
-    rapieresTableauMode: isRapieres(comp) ? rapieres?.tableauMode : undefined,
+  const { ranking, tiedAtBar } = tableauCut(overall, sessionPools(session), {
+    legacyRapieres: legacyRapieresRead(comp.settings, session as { rapieres?: RapieresSession }),
     poolWinnersOnly: effectiveSettings(comp).poolWinnersOnly,
     customFormula: getActiveFormula(comp.weapon, comp.settings),
+    tableauQualification: comp.settings?.formula
+      ? tableauQualificationOf(comp.settings.formula, closedStagesOf(session))
+      : undefined,
+    entries: fencers ? sessionTableauEntries(comp, session, fencers) : undefined,
+    ties,
+    // Tirage au sort des ex aequo (ADR-0040) : hasard de la coupe, figé par TableauGenerated
+    random: Math.random,
     postPoolSplitCriteria: undefined,
     activeSplitGroup: null,
     splitOffCompetitionIds: undefined,
   });
-  return group ? filterSplitGroup(ranking, splitCriteria(comp), group, undefined) : ranking;
+  return {
+    ranking: group ? filterSplitGroup(ranking, splitCriteria(comp), group, undefined) : ranking,
+    tiedAtBar,
+  };
 }
 
 export function persistTableau(
   ctx: CommandContext,
   comp: Competition,
-  matches: TableauMatch[]
+  matches: TableauMatch[],
+  /** Score maximum du tableau (tableau qui suit un tableau arrêté : le sien, ADR-0048) */
+  maxScore = effectiveSettings(comp).tableMaxScore
 ): void {
   const { changedBy, reason } = scoreAudit(ctx);
   const audit = { changedBy, reason: reason ?? 'tableau_entry' };
-  const maxScore = effectiveSettings(comp).tableMaxScore;
   ctx.db.upsertMultipleTableauMatches(
     comp.id,
     matches.map(m => ({
@@ -834,36 +981,8 @@ export function persistTableau(
   );
 }
 
-/**
- * Tableaux séparés après les poules (docs/adr/0024) : groupe exigé avec le réglage, refusé
- * sans ; groupe inconnu ou extrait dans une épreuve séparée : split_group_not_found.
- */
-export function assertTableauGroup(
-  comp: Competition,
-  session: Record<string, unknown>,
-  group: string | undefined
-): string | null {
-  if (!splitCriteria(comp)) {
-    if (group !== undefined) {
-      throw new CommandError('invalid_input', 'group : épreuve sans tableaux séparés');
-    }
-    return null;
-  }
-  if (group === undefined) {
-    throw new CommandError('invalid_input', 'group exigé : épreuve à tableaux séparés');
-  }
-  const known = splitGroups(comp, session);
-  if (
-    !known.includes(group) &&
-    !tableauSlots(comp, session).some(s => s.group === group && s.matches.length > 0)
-  ) {
-    throw new CommandError(
-      'split_group_not_found',
-      `Groupe inconnu ou extrait : ${group} (groupes : ${known.join(', ') || 'aucun'})`
-    );
-  }
-  return group;
-}
+/** Groupe du tableau exigé ou refusé selon les tableaux séparés (docs/adr/0024) */
+export { assertTableauGroup } from './groupTableaux';
 
 /**
  * Tableau d'élimination directe depuis le classement après poules (tireurs éliminés,
@@ -883,14 +1002,20 @@ export function buildBracket(
      * tableaux séparés après les poules.
      */
     composition?: TableauMatchInput[];
-    /** Tournoi des rapières : mode de tableau choisi au passage au tableau (#1441) */
-    rapieresTableauMode?: 'normal' | 'third' | 'all' | 'semis';
     /** Tableaux séparés après les poules : groupe du tableau (docs/adr/0024) */
     group?: string;
-  } = {}
+    /** Ex aequo à la barre pour ce tableau, prime sur la formule (docs/adr/0040) */
+    ties?: TiesAtBar;
+    /** Graine du tirage (docs/adr/0045) ; absente : tirée par le moteur */
+    seed?: number;
+    /** Tirage manuel saisi par le DT : qualifiés par emplacement (exclut `seed`) */
+    manualOrder?: string[];
+  } = {},
+  /** Heure du tirage (état `tableauDraw.at`) */
+  now: Date = new Date()
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const session = readSession(ctx, competitionId);
+  const { session, frozenAt } = readDrawSession(ctx, competitionId);
   // Épreuve par équipes : le tableau d'équipes a sa commande (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(
@@ -899,17 +1024,24 @@ export function buildBracket(
     );
   }
   if (options.composition) assertScoreSupported(comp);
-  else assertSupported(comp, session);
+  else assertSupported(comp);
+  // Tirage (docs/adr/0045) : mode, tableau au rang d'entrée, graine ; composition refusée
+  const setup = tableauDrawSetup(comp, session, options);
+  const { mode, bounds, byEntryRank, seed, manualOrder } = setup;
   const group = assertTableauGroup(comp, session, options.group);
-  if (!options.composition && comp.settings?.playAllPositions) {
-    throw new CommandError(
-      'unsupported_format',
-      '« Tirer toutes les places » : à piloter à l’écran'
-    );
-  }
   const eff = effectiveSettings(comp);
   if (!eff.hasDirectElimination) {
     throw new CommandError('no_direct_elimination', 'Épreuve sans élimination directe');
+  }
+  // Après un tableau arrêté clos : le tableau suivant de la formule (ADR-0048), sinon les tours
+  // de poules qui suivent terminent l'épreuve (ADR-0037, ADR-0042), placement de l'écran compris
+  const stages = closedStagesOf(session);
+  const next = currentTableauPhase(comp, session);
+  if (stages > 0 && !next) {
+    throw new CommandError(
+      'no_direct_elimination',
+      'Tableau arrêté déjà clos : les tours de poules qui suivent terminent l’épreuve'
+    );
   }
   const pools = sessionPools(session);
   // Épreuve séparée (docs/adr/0024, lot A3) : classement après poules importé, sans poules
@@ -918,7 +1050,11 @@ export function buildBracket(
     !options.composition &&
     !session.skipPoolPhase &&
     !imported &&
-    (pools.length === 0 || !areAllPoolsComplete(pools))
+    !isPoolRoundFinished(
+      pools,
+      poolWavesOf(session as Parameters<typeof poolWavesOf>[0]),
+      isWavesRound(comp.settings, sessionRound(session))
+    )
   ) {
     throw new CommandError('pools_not_complete', 'Toutes les poules doivent être terminées');
   }
@@ -931,11 +1067,21 @@ export function buildBracket(
   }
   // Statuts à jour (abandon, exclusion après les poules)
   // Statuts du classement (comme l'écran) : un décompte différent ferait régénérer le tableau
-  const thirdPlace = options.thirdPlaceMatch ?? eff.thirdPlaceMatch;
+  // « Tirer toutes les places » : petite finale imposée, comme à l'écran (#2013, F4g) ; tableau
+  // qui suit un tableau arrêté : ses propres réglages (ADR-0048)
+  const playAll = next ? next.allPlaces : !!comp.settings?.playAllPositions;
+  const formulaThird = next ? next.thirdPlace : eff.thirdPlaceMatch;
+  const thirdPlace = playAll || (options.thirdPlaceMatch ?? formulaThird);
   // Génération unique écran / moteur (#1979, lot 4) ; ou placement de l'écran, contrôlé
   let qualified: { length: number };
   let size: number;
   let matches: TableauMatch[];
+  let tiedAtBar: TiedAtBar | null = null;
+  // Ordre d'entrée retenu (journal, état) : ordre tiré, ou rang du placement de l'écran
+  let order: string[];
+  // Blocs de la saisie manuelle (aperçu, écran du tirage manuel)
+  let blocks: ManualDrawBlock[] = [];
+  const ties = assertTies(options.ties);
   if (options.composition) {
     const all = ctx.db.getFencersByCompetition(competitionId);
     const composed = composeTableau(options.composition, new Map(all.map(f => [f.id, f])));
@@ -954,13 +1100,44 @@ export function buildBracket(
         .filter(Boolean)
     );
     qualified = { length: placed.size };
+    order = entryOrderOfComposition(matches, size);
   } else {
-    ({ qualified, size, matches } = planTableau(tableauRanking(comp, session, group), {
-      playAllPositions: false,
-      thirdPlaceMatch: thirdPlace,
-    }));
+    const cut = tableauRankingCut(
+      comp,
+      session,
+      group,
+      ties,
+      ctx.db.getFencersByCompetition(comp.id)
+    );
+    tiedAtBar = cut.tiedAtBar;
+    // Rang d'entrée du tableau sans poule : classement saisi du tireur (non classé : null)
+    const entryRanks = byEntryRank
+      ? new Map(ctx.db.getFencersByCompetition(competitionId).map(f => [f.id, f.ranking]))
+      : null;
+    // Même planification que l'écran, « toutes les places » comprise (barrages, #2013, F4g) ;
+    // tirage du mode de la formule sur la grille unique (docs/adr/0045)
+    const plan = withManualDraw(() =>
+      planTableau(
+        cut.ranking,
+        { playAllPositions: playAll, thirdPlaceMatch: thirdPlace },
+        {
+          mode,
+          seed,
+          bounds,
+          manualOrder,
+          ...(entryRanks
+            ? { entryRankOf: r => validEntryRank(entryRanks.get(r.fencer.id) ?? r.fencer.ranking) }
+            : {}),
+        }
+      )
+    );
+    ({ qualified, size, matches } = plan);
+    blocks = plan.blocks ?? [];
+    order = plan.qualified.map(r => r.fencer.id);
     if (group) matches = prefixTableau(matches, group);
   }
+  const kind = drawKind(setup);
+  const draw: TableauDrawState = { mode, ...kind, at: now.toISOString(), order };
   if (qualified.length < 2) {
     throw new CommandError('not_enough_fencers', 'Moins de 2 tireurs qualifiés pour le tableau');
   }
@@ -968,36 +1145,46 @@ export function buildBracket(
     dryRun: !!options.dryRun,
     size,
     qualified: qualified.length,
+    tiedAtBar,
     thirdPlaceMatch: thirdPlace,
     firstRound: matches
       .filter(m => m.round === size)
       .map(bracketMatchView)
       .sort((a, b) => a.position - b.position),
+    // Rejouer la commande avec cette graine donne ce tableau (docs/adr/0045) ; blocs du tirage manuel
+    draw: { mode, ...kind, blocks },
   };
   if (options.dryRun) return summary;
   ctx.db.transaction(() => {
-    if (thirdPlace !== eff.thirdPlaceMatch) {
+    if (!next && thirdPlace !== eff.thirdPlaceMatch) {
       ctx.db.updateCompetition(comp.id, {
         settings: { ...comp.settings, thirdPlaceMatch: thirdPlace } as Competition['settings'],
       });
     }
-    persistTableau(ctx, comp, matches);
-    const rapieres = session.rapieres as Record<string, unknown> | undefined;
-    const fresh = { tableauMatches: matches, finalResults: [], consolationBrackets: [] };
+    persistTableau(ctx, comp, matches, next?.maxScore);
+    const fresh = {
+      tableauMatches: matches,
+      finalResults: [],
+      consolationBrackets: [],
+      tableauDraw: draw,
+    };
     writeSession(ctx, competitionId, {
       currentPhase: PHASE.tableau,
+      ...frozenAt(order), // ordre d'entrée figé avant le tirage, sinon celui du tirage (ADR-0048)
       // Groupe : rangé dans groupTableaux ; un tableau repris du même groupe quitte la racine
       ...(group
         ? {
             ...slotPatch(session, { group, atRoot: false }, fresh),
             ...(previous.atRoot
-              ? { tableauMatches: [], consolationBrackets: [], finalResults: [] }
+              ? {
+                  tableauMatches: [],
+                  consolationBrackets: [],
+                  finalResults: [],
+                  tableauDraw: undefined,
+                }
               : {}),
           }
         : fresh),
-      ...(options.rapieresTableauMode && isRapieres(comp)
-        ? { rapieres: { ...(rapieres ?? {}), tableauMode: options.rapieresTableauMode } }
-        : {}),
     });
     recordEvents(ctx, competitionId, [
       {
@@ -1006,21 +1193,20 @@ export function buildBracket(
           ...(group ? { group } : {}),
           size,
           thirdPlaceMatch: thirdPlace,
-          playAllPositions: !!comp.settings?.playAllPositions,
-          ...(options.rapieresTableauMode
-            ? { rapieresTableauMode: options.rapieresTableauMode }
-            : {}),
+          playAllPositions: playAll,
           matches: tableauComposition(matches).map(m => ({
             ...m,
             seedA: m.seedA ?? null,
             seedB: m.seedB ?? null,
           })),
+          // Tirage (docs/adr/0045) : identifiants et nombres seulement
+          draw: { mode, ...kind, order },
         },
       },
     ]);
   });
   emitSession(ctx, competitionId);
-  if (thirdPlace !== eff.thirdPlaceMatch) {
+  if (!next && thirdPlace !== eff.thirdPlaceMatch) {
     ctx.emitChange?.({ scope: 'competitions', competitionIds: [comp.id] });
   }
   return summary;
@@ -1044,26 +1230,30 @@ export function settleBracket(
   done: boolean;
   finalResults: ReturnType<typeof calculateFinalResults>;
 } {
-  const playAll = !!comp.settings?.playAllPositions;
+  const next = currentTableauPhase(comp, session);
+  const playAll = next ? next.allPlaces : !!comp.settings?.playAllPositions;
   const size = deriveFirstRound(matches);
-  const ranking = tableauRanking(comp, session, slot.group);
+  // Coupe figée par le tableau tiré (docs/adr/0040), quel que soit le choix des ex aequo ;
+  // entrées directes : ordre d'entrée relu sur les matchs (seedA, seedB, ADR-0048)
+  const cut = tableauRankingCut(comp, session, slot.group, 'all');
+  const ranking = isEntryTableau(comp.settings?.formula, closedStagesOf(session))
+    ? drawnEntryRanking(matches, cut.ranking)
+    : rankingOfDrawnTableau(cut, matches);
   if (mainChanged) {
     propagateWinners(matches, size);
     if (playAll) placeBarrageWinners(matches, size);
   }
+  // Places tirées (docs/adr/0046) : borne de la formule, même lecture qu'à l'écran
+  const placesUpTo = tableauPlacesUpToOf(comp.settings, closedStagesOf(session));
   if (playAll) {
     // Perdants des tours terminés versés dans les tableaux de classement (useTableauViewScoring)
-    brackets = syncConsolationBrackets(matches, brackets, size, ranking).brackets;
+    brackets = syncConsolationBrackets(matches, brackets, size, ranking, placesUpTo).brackets;
     // Tableau de groupe : tableaux de classement préfixés, uniques dans l'épreuve
     if (slot.group && !slot.atRoot) brackets = prefixBrackets(brackets, slot.group);
   }
-  const mainDone = isTableauDone(matches);
-  const hasBarrages = matches.some(x => x.round === size * 2);
   const done = playAll
-    ? mainDone &&
-      !((size >= 8 || hasBarrages) && brackets.length === 0) &&
-      brackets.every(b => b.isComplete)
-    : mainDone;
+    ? allPlacesDone(matches, brackets, size, placesUpTo)
+    : isTableauDone(matches);
   const finalResults = done
     ? playAll
       ? buildCombinedResults(matches, brackets, ranking)
@@ -1130,7 +1320,8 @@ function recordBracketScore(
   if (![scoreA, scoreB].every(s => Number.isInteger(s) && s >= 0)) {
     throw new CommandError('score_invalid', 'Score refusé : score_invalid');
   }
-  const max = effectiveSettings(comp).tableMaxScore;
+  // Tableau qui suit un tableau arrêté : son score maximum (ADR-0048)
+  const max = currentTableauPhase(comp, session)?.maxScore ?? effectiveSettings(comp).tableMaxScore;
   // Sabre Laser compris : réglage de l'épreuve, 25 par défaut (provisoire, #2208)
   if (!input.specialStatus && max > 0 && (scoreA > max || scoreB > max)) {
     throw new CommandError('score_above_max', `Score refusé : ${max} touches maximum`);
@@ -1186,7 +1377,7 @@ function recordBracketScore(
     ctx.db.transaction(() => {
       // Journal des scores : écrit par l'upsert (auteur « mcp ») ; les tableaux de
       // classement ne vivent que dans l'état de session, comme à l'écran
-      persistTableau(ctx, comp, matches);
+      persistTableau(ctx, comp, matches, max);
       // Retrait du perdant : même règle que withdrawFencer (docs/adr/0016)
       const withdrawn = input.specialStatus && !isWithdrawn(ctx.db.getFencer(loser.id));
       if (input.specialStatus && withdrawn) {
@@ -1271,17 +1462,38 @@ export function resultsData(ctx: CommandContext, competitionId: string) {
   const slots = [...tableauSlots(comp, session)].sort((a, b) =>
     (a.group ?? '').localeCompare(b.group ?? '')
   );
+  // Classement final de l'origine (ADR-0039 ; Q5 d'ADR-0037) : sans les tireurs partis dans
+  // une branche, éliminés du tableau arrêté avant ceux des poules ; inchangé sinon
+  const origin = originFinalRanking(
+    Array.isArray(session.overallRanking) ? (session.overallRanking as PoolRanking[]) : [],
+    tableauStagesOf(session.stageHistory),
+    splitHistoryOf(session.splitHistory),
+    sessionLaterIds(comp, session, fencers)
+  );
+  const finalResults = slots.flatMap(
+    s => s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
+  );
+  const live = new Map(fencers.map(f => [f.id, f]));
   return {
     competition: { ...comp, fencers, referees: ctx.db.getRefereesByCompetition(competitionId) },
     pools: sessionPools(session),
-    overallRanking: Array.isArray(session.overallRanking)
-      ? (session.overallRanking as PoolRanking[])
-      : [],
+    overallRanking: origin.ranking,
     tableauMatches: slots.flatMap(s => s.matches),
-    finalResults: slots.flatMap(
-      s =>
-        s.finalResults as unknown as Array<{ rank: number; fencer: Fencer; eliminatedAt: string }>
-    ),
+    // Tableaux de classement (« toutes les places ») : suites du XML (docs/adr/0046)
+    consolationBrackets: slots.flatMap(s => s.brackets),
+    finalResults,
+    // Classement final complet, règle unique avec l'écran (docs/adr/0043, F4d) : le tableau, puis
+    // les non-qualifiés dans l'ordre des poules ; un exclu au bas sans rang, les autres renumérotés
+    finalRanking: finalRanking({
+      finalResults,
+      poolRanking: origin.ranking,
+      stageEliminatedAt: origin.eliminatedAt,
+      // Statut courant du tireur (exclusion après le calcul du classement)
+      refresh: f => {
+        const l = live.get(f.id);
+        return l ? { ...f, status: l.status, exclusionReason: l.exclusionReason } : f;
+      },
+    }),
     fencers,
     referees: ctx.db.getRefereesByCompetition(competitionId),
   };

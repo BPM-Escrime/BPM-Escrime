@@ -21,7 +21,12 @@ import {
   type FormulaTemplate,
 } from './formulaTemplate';
 import { applyFormulaOperations, formulaOperationsBetween, formulaView } from './formulaOperations';
-import { providedTemplates } from './presets/bpmTemplates';
+import {
+  providedTemplates,
+  retiredTemplates,
+  templateForOrigin,
+  withRetiredTemplates,
+} from './presets/bpmTemplates';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
   buildDefaultCompetitionSettings({ weapon, category, isTeamEvent }) as CompetitionSettings;
@@ -65,13 +70,56 @@ describe('catalogue fourni (docs/adr/0033)', () => {
     expect(other.map(t => t.code)).toEqual(['standard', 'rapieres']);
     const rap = other[1];
     const s = templateToSettings(rap, Weapon.CUSTOM, undefined);
-    expect(s.specialMode).toBe('rapieres');
+    // Formule en briques, plus de mode spécial (docs/adr/0043, F4e)
+    expect(s.specialMode).toBeUndefined();
     expect(s.customFormula?.phases.map(p => p.type)).toEqual(['pool_round', 'direct_elimination']);
+    expect(s.formula?.phases.map(p => p.kind)).toEqual(['pool', 'tableau']);
+    expect(s.poolBoutOrder).toBe('waves');
+    expect(s.formula?.general.entry).toMatchObject({ kind: 'team', size: 2 });
   });
 
   it('recherche sans accents ni casse', () => {
     const r = filterTemplates(all, { text: 'RAPIERES' });
     expect(r.map(t => t.id)).toEqual(['bpm/C/rapieres']);
+  });
+});
+
+describe('modèles « bpm » retirés en G0 : connus pour l’origine, jamais proposés (docs/adr/0047)', () => {
+  const retired = retiredTemplates();
+  const provided = providedTemplates();
+
+  it('retirés : équipes relais FIE, 2 tours et poules seules ; absents du catalogue proposé', () => {
+    expect(retired.length).toBeGreaterThan(0);
+    for (const t of retired) {
+      expect(t.id).toMatch(/^bpm\/[EFS]\/\w+\/team\/(two_rounds|pools_only)$/);
+      expect(provided.some(p => p.id === t.id)).toBe(false);
+    }
+    // 3 armes × 11 catégories × 2 variantes
+    expect(retired).toHaveLength(66);
+  });
+
+  it('templateForOrigin : fournis, personnels, puis retirés ; withRetiredTemplates sans doublon', () => {
+    const id = 'bpm/E/SEN/team/two_rounds';
+    expect(templateForOrigin(id, provided)?.id).toBe(id);
+    expect(templateForOrigin('bpm/E/SEN/team/standard', provided)?.id).toBe(
+      'bpm/E/SEN/team/standard'
+    );
+    expect(templateForOrigin('inconnu', provided)).toBeUndefined();
+    expect(templateForOrigin(undefined, provided)).toBeUndefined();
+    expect(withRetiredTemplates(provided)).toHaveLength(provided.length + retired.length);
+    expect(withRetiredTemplates(withRetiredTemplates(provided))).toHaveLength(
+      provided.length + retired.length
+    );
+  });
+
+  it('formulaDeviations : origine retirée = Standard ; sans les retirés, Libre', () => {
+    const id = 'bpm/E/SEN/team/pools_only';
+    const t = retired.find(x => x.id === id)!;
+    const base = defaults(Weapon.EPEE, Category.SENIOR, true);
+    const settings = { ...base, ...templateToSettings(t, Weapon.EPEE, base) };
+    const comp = { weapon: Weapon.EPEE, category: Category.SENIOR, settings };
+    expect(formulaDeviations(comp, withRetiredTemplates(provided)).state).toBe('standard');
+    expect(formulaDeviations(comp, provided).state).toBe('free');
   });
 });
 

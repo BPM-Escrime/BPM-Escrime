@@ -38,8 +38,16 @@ function fakePort() {
       stop: vi.fn(async () => {
         cyrano = false;
       }),
-      status: () => ({ running: cyrano, port: 50100, pistes: [] }),
-      log: () => [],
+      status: () => ({ running: cyrano, port: 50100, hello: 'device' as const, pistes: [] }),
+      log: () =>
+        [1, 2, 3].map(ts => ({
+          ts,
+          dir: 'in' as const,
+          ip: '10.0.0.1',
+          port: 50100,
+          piste: '1',
+          raw: '',
+        })),
     },
     opp2: {
       running: () => false,
@@ -54,6 +62,7 @@ function fakePort() {
       watchVenue: vi.fn(),
       activeArenas: vi.fn((): { competitionId: string; arenas: number[] }[] => []),
       link: vi.fn((): string | null => 'online'),
+      alert: vi.fn(() => null),
       send: vi.fn(() => true),
       last: vi.fn(() => null),
     },
@@ -227,6 +236,7 @@ d('pilotes Cyrano et OPP2', () => {
       await op('startCyranoServer', { port: 50102, host: '', competitionId: comp.id })
     ).toEqual({ port: 50102 });
     expect(port.reload).toHaveBeenLastCalledWith(comp.id);
+    expect(port.cyrano.start).toHaveBeenLastCalledWith({ port: 50102, host: '', hello: undefined });
     expect(await op('startCyranoServer', {})).toEqual({ port: 50100 });
     expect(port.cyrano.start).toHaveBeenCalledTimes(1);
     await op('stopCyranoServer');
@@ -234,6 +244,18 @@ d('pilotes Cyrano et OPP2', () => {
     expect(await op('startOpp2Broker', { competitionId: comp.id })).toEqual({ port: 1883 });
     await op('stopOpp2Broker');
     expect(port.opp2.stop).toHaveBeenCalled();
+  });
+
+  it('envoi des HELLO choisi au démarrage (ADR-0038) ; valeur inconnue refusée', async () => {
+    await op('startCyranoServer', { hello: 'never' });
+    expect(port.cyrano.start).toHaveBeenLastCalledWith({
+      port: undefined,
+      host: undefined,
+      hello: 'never',
+    });
+    expect((await refusal(op('startCyranoServer', { hello: 'parfois' }))).code).toBe(
+      'invalid_input'
+    );
   });
 
   it('refus du pilote : device_refused (message pour l’opérateur)', async () => {
@@ -245,7 +267,8 @@ d('pilotes Cyrano et OPP2', () => {
   it('état, routes, options, secours', async () => {
     expect(await op('getCyranoStatus')).toMatchObject({ running: false, pistes: [] });
     expect(await op('getOpp2Status')).toMatchObject({ clients: 0 });
-    expect(await op('listCyranoLog')).toEqual([]);
+    expect(await op('listCyranoLog')).toHaveLength(3);
+    expect(await op('listCyranoLog', { limit: 2 })).toMatchObject([{ ts: 2 }, { ts: 3 }]);
     expect(await op('listStripDeviceRoutes')).toEqual({ '1': 'c1' });
     await op('setStripDeviceOptions', { nameLength: 15, natSource: 'club' });
     expect(port.setOptions).toHaveBeenCalledWith({ nameLength: 15, natSource: 'club' });

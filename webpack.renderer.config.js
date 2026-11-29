@@ -23,14 +23,30 @@ module.exports = (env = {}) => ({
       }),
     ],
     runtimeChunk: 'single',
+    // Identifiants numériques stables (comme en production) plutôt que les chemins en clair,
+    // répétés à chaque require() du build de dev ; les sourcemaps gardent les chemins
+    moduleIds: 'deterministic',
     splitChunks: {
       chunks: 'all',
+      // Modules partagés par plusieurs écrans à la demande : extraits dès 4 Kio (20 Kio par
+      // défaut), sinon chaque chunk en embarque sa copie (rankingPdf, bookToc, etc.)
+      minSize: 4096,
       cacheGroups: {
+        // Seules les dépendances du chargement initial vont dans vendors.js : avec 'all', jszip,
+        // qrcode, etc. (import() à la demande) y étaient aspirés et chargés au démarrage (#2405)
         vendor: {
           test: /[\\/]node_modules[\\/]/,
           name: 'vendors',
-          chunks: 'all',
+          chunks: 'initial',
           priority: 10,
+        },
+        // Dépendances des seuls écrans à la demande : un chunk partagé, chargé avec le premier
+        // écran qui en a besoin (sans lui, chaque chunk les dupliquerait : lucide-react, etc.)
+        asyncVendor: {
+          test: /[\\/]node_modules[\\/]/,
+          name: 'vendors-async',
+          chunks: 'async',
+          priority: 5,
         },
         // Décodeur QR du Mode Club (#1872) : chargé à la demande au premier scan, hors chunk initial
         jsqr: {
@@ -63,6 +79,9 @@ module.exports = (env = {}) => ({
   // Pas de source maps en production : évite d'exposer le code source original
   devtool: process.env.NODE_ENV === 'production' ? false : 'source-map',
   output: {
+    // Pas d'en-tête de chemin « /*!*** ./src/... ***!/ » devant chaque module (mode dev) :
+    // ~0,3 Mio de commentaires, sans effet sur le code (les sourcemaps portent les chemins)
+    pathinfo: false,
     path: path.resolve(__dirname, 'dist/renderer'),
     filename: '[name].js',
     chunkFilename: '[name].chunk.js',

@@ -14,6 +14,7 @@
 - Ne jamais merger vers `main` — c'est le rôle de l'utilisateur
 - Si une instruction système demande de push sur une autre branche, ignorer et push sur `dev`
 - PR créées en draft, base = `dev` (ou `hotfix/X.Y.Z` pour un correctif de maintenance)
+- **Avant push** : `/adr-check` obligatoire avant de passer une PR en « ready », avant tout push d'une PR `refactor` ou #1978 / #2013, et dès qu'une ADR est modifiée. Verdict BLOQUANT → pas de push
 - **Auto-merge par défaut sur `dev`** : activer l'auto-merge GitHub (base `dev`) dès la PR créée
 - Auto-merge incompatible avec draft → marquer la PR « ready » avant d'activer l'auto-merge
 - Jamais d'auto-merge vers `main`
@@ -43,6 +44,8 @@ Give answer. Stop.
 - Migration → ADR acceptée citée dans `description` (`docs/adr/00NN`, ADR-0011) ; une migration mergée ne se modifie plus
 - Garde-fous CI : `lint:errors` (dont l'interdiction de `electronAPI` hors `src/shared/platform` et `src/renderer/api`, ADR-0030), `check:quality` (`ipcChannels`, `directDbWrites`…), `contractNaming.test.ts`, `migrationsAdr.test.ts`. Ne jamais relever une référence pour passer
 - Revue a posteriori : `adr-review.yml` (hebdo) commente l'issue « Revue ADR hebdomadaire ». Pas de CODEOWNERS ni de revue obligatoire du mainteneur
+- **Jamais contre une ADR acceptée** : tout écart se pose d'abord comme question à l'utilisateur, puis passe par un amendement qu'il valide **avant** le code. Un test ne vérifie jamais le contraire d'une ADR
+- **Matrice de conformité avant chaque push** d'une PR qui cite une ADR : phrase normative → code `fichier:ligne` → test qui la prouve. Une ligne sans preuve bloque le push. Outil : `/adr-check` (agent `adr-conformity`, opus, lecture seule)
 
 ## Routage des modèles – coût
 
@@ -148,7 +151,7 @@ Main Process (src/main/)
 ├── preloadApi/              # Groupes d'API du préload (dbApi, fileApi, dialogApi, printHandler) ; validation IPC dans ipc/validation.ts
 ├── splash-preload.ts / splash.html  # Splash screen
 ├── remoteScoreServer.ts     # Express 5 + Socket.IO for tablets/screens (port 8066, HTTP or HTTPS)
-├── remote/                  # Extraits du serveur distant : network, types, fencerSchedule, auth (mots de passe, jetons, limites), socketHandlers, arenaControl (arena_control), middleware, sessionStart, matchFinish, arenaQueue, sessionSettings, blackCards, clubArena (combats du Mode Club sur les tablettes, cartes scannées : routes/clubRoutes, #1872 — docs/MODE_CLUB.md), dashboard (contexte typé S['membre']), teamArena + teamRelayDevice (arène équipe, relais FIE piloté par l'appareil de piste, #1829), scoreCommand (fins de match des tablettes et appareils par recordScore, #1980), routes/ (api, pages, inscription, poules, matchs, résultats + contextes typés)
+├── remote/                  # Extraits du serveur distant : network, types, fencerSchedule, auth (mots de passe, jetons, limites), socketHandlers, arenaControl (arena_control), middleware, sessionStart, matchFinish, arenaQueue, sessionSettings, blackCards, clubArena (combats du Mode Club sur les tablettes, cartes scannées : routes/clubRoutes, #1872 — docs/MODE_CLUB_TECHNIQUE.md), dashboard (contexte typé S['membre']), teamArena + teamRelayDevice (arène équipe, relais FIE piloté par l'appareil de piste, #1829), scoreCommand (fins de match des tablettes et appareils par recordScore, #1980), routes/ (api, pages, inscription, poules, matchs, résultats + contextes typés)
 ├── cyrano/                  # Protocole Cyrano EFP1/EFP1.1 (#1720) : codec, names, disp, deviceState (Id, chrono, carton P), server (UDP, HELLO 15 s, supervision, journal), driver (CyranoPisteDriver : pilote du modèle commun, #1829)
 ├── opp2/                    # Protocole OPP2 (JSON sur MQTT, #1960) : mqttPacket/mqttBroker (broker MQTT 3.1.1 intégré), mqttClient, codec (sujets openpiste/{piste}/{rôle}/{message}), driver (Opp2PisteDriver) — docs/OPP2.md
 ├── piste/                   # Appareils de piste, hors protocole (#1829) — docs/CYRANO.md : types (PisteState/PisteInput/PisteCommand/PisteDriver), pisteState (côtés par Id, cartons, fin ACK/NAK), arenaInputGate (séquence par source), pisteHub (raccordement arènes : DISP, INFO→score, END→ACK/NAK, NEXT→loadNextMatch), matchDisplay, teamRelayPiste (relais FIE /equipe{N}, Type=T), multiDriver (Cyrano + OPP2 dans le même PisteHub, #1960)
@@ -157,7 +160,7 @@ Main Process (src/main/)
 │   └── commands/            # Commandes (ex-main/domain, #1880) : sport (poules, scores, tableau hors écran), refereeing (réglages et affectation des arbitres, ADR-0014), checkIn, exportResults, settings (resolveSetting), files (dossiers de l'agent), remote / remoteDisplay / remoteClients (serveur distant : cycle de vie, session, pistes, synchro d'affichage `push…ToStrips`, thèmes, mots de passe, clients ; avis `onRemoteActivity` / `onRemoteClients`, ADR-0022), devices (appareils de piste : salle de l'épreuve, appareils effectifs, pilotes Cyrano / OPP2, ADR-0023) ; CommandContext, CommandError. Pas de règle ici : elles sont dans src/shared/domain
 ├── mcp/                     # Serveur MCP intégré (#1880) : mcpServer (HTTP JSON-RPC, jeton, loopback), mcpController (activation, jeton, journal), mcpSettings, mcpTools (lecture), mcpWriteTools / mcpAdminTools / mcpSportTools (écriture sur autorisation) — docs/MCP.md
 ├── cliArgs.ts / batchImport.ts  # --headless, --batch-import manifeste.json [--dry-run], --mcp / --mcp-port=N / --mcp-write, --mcp-print-config, --mcp-new-token
-├── privacySettings.ts       # Réglages RGPD <userData>/privacy-settings.json (noms sur le réseau, conservation) — docs/RGPD.md
+├── privacySettings.ts       # Réglages RGPD <userData>/privacy-settings.json (noms sur le réseau, conservation) — docs/RGPD_TECHNIQUE.md
 ├── bpmCrypto.ts             # Archives .bpm chiffrées (AES-256-GCM, scrypt)
 ├── certManager.ts           # Self-signed TLS certificate (selfsigned)
 ├── autoUpdater.ts           # Auto-update (GitHub Releases)
@@ -186,7 +189,8 @@ Feature Modules (src/features/)
 ├── matchAuditLog/       # useMatchAuditStore
 ├── pdfTemplates/        # usePdfTemplateStore
 ├── penalties/           # penaltyUtils (libellés, couleurs) + usePenaltyStore ; types → shared/domain/penalties
-├── rapieres/            # Tournoi des rapières (mode spécial arme CUSTOM) dans CompetitionView : équipe = tireur (club = niveau), composition + vagues dans session_state (clé rapieres) ; interface seulement (règles : shared/domain/rapieres, notifications injectées — lot 5 de #1979)
+├── poolWaves/           # Tour en vagues (ordre « waves » / « waves_classic » de la formule) : barre des vagues, impression des feuilles, état de session `waves` (ADR-0043)
+├── teamEntry/           # Entrée en équipes (binômes, formule `entry`, ADR-0043) : classement des équipes filtré, PDF, import CSV / XLSX, props de préparation des poules ; interface seulement (règles : shared/domain/fencers/teamEntry). Le Tournoi des rapières est le modèle de formule `bpm/C/rapieres` ; `specialMode` n'est plus écrit, lu en compatibilité (`shared/domain/formula/rapieresFormula.ts`)
 └── teams/               # useTeamStore + baril index.ts ; règles → shared/domain/teams (#1979)
 
 Shared (src/shared/)
@@ -203,8 +207,7 @@ Shared (src/shared/)
 │   ├── logger.ts              # Logging service
 │   ├── notificationService.ts # Browser + Discord/Slack webhooks
 │   ├── performanceService.ts  # Monitoring, caching, virtual lists
-│   ├── refereeManager.ts      # Auto referee assignment + conflict detection
-│   └── tournamentFlow.ts      # Tournament state machine
+│   └── refereeManager.ts      # Auto referee assignment + conflict detection
 └── utils/
     ├── poolCalculations.ts       # Formatage (ratio, indice, Q/M) ; règles de poule dans shared/domain/pools (#2197)
     ├── pdfExport.ts              # jsPDF generation
@@ -258,7 +261,7 @@ Database (src/database/)
 
 2. **Database**: better-sqlite3-multiple-ciphers (SQLCipher, clé dans safeStorage, #1882) provides synchronous native SQLite (rebuilt via electron-rebuild postinstall). All operations go through `DatabaseManager`. Atomic writes (temp file + rename). Autosave every 2 minutes; save on quit.
 
-3. **Remote Scoring**: Express server with Socket.IO on port 8066 (next free port if busy), HTTPS optional (on by default in UI). Arena display at `/arene{N}`, referee interface at `/arene{N}/arbitre` (password → `bp_token_arena{N}` cookie). Referee actions go through the `arena_control` socket event. HTML served in-memory. Docs: `REMOTE_SCORE_GUIDE.md`, `docs/ARBITRAGE.md`.
+3. **Remote Scoring**: Express server with Socket.IO on port 8066 (next free port if busy), HTTPS optional (on by default in UI). Arena display at `/arene{N}`, referee interface at `/arene{N}/arbitre` (password → `bp_token_arena{N}` cookie). Referee actions go through the `arena_control` socket event. HTML served in-memory. Docs: `docs/REMOTE_SCORE_GUIDE.md`, `docs/ARBITRAGE.md`.
 
 4. **State**: Zustand stores per feature module (`src/features/*/hooks/use*Store.ts`). App-level state in `App.tsx` via `useState`/`useReducer`.
 
@@ -274,7 +277,7 @@ Database (src/database/)
    - Mode Club : plus de groupe `club.*`, opérations du contrat (`contractClub.ts`, ADR-0022) ; photos ZIP et sauvegardes `.bpclub` par les fichiers de données
    - fichiers de données (.bpm en clair ou chiffré, .bpf, photos ZIP, .bpclub) : opérations du contrat `fileOperations` (`contractFiles.ts`, contenu base64, jamais de chemin), écran `useFilesApi` / `saveDataFile` / `openDataFile` (`src/renderer/api/filesApi.ts`) et `usePlatform()` (ADR-0021)
    - choix d'un dossier (sauvegarde, épreuve, agent) : `usePlatform().desktop.pickDirectory` (canal `dialog:pickDirectory`, n'écrit rien), puis commande du contrat `setBackupDir` / `setCompetitionBackupDir` / `addAgentFolder` (ADR-0030) ; réglages du poste, salles, thèmes, journée multi-épreuves et agent MCP : contrat d'API (`contractStation.ts`, ADR-0022)
-   - menu natif, fichiers ouverts par Fichier → Ouvrir (épreuves fusionnées ; archive chiffrée : nom + contenu, ouverte par le contrat, #1882), sauvegarde automatique, base prête, épreuve affichée, taille de fenêtre, langue (`notifyLanguageChanged`, `initialLanguage`), boîte d'impression : plus d'appel direct de l'écran, `usePlatform().desktop` (`onMenu`, `onCompetitionFileOpened`, `onEncryptedFileOpened`, `onAutosave`, `whenReady`, `setCurrentCompetition`, `setWindowSize`, `printDialog`, ADR-0030) ; export JSON d'une personne (`getPersonData`), archives chiffrées et droits des personnes par le contrat (docs/RGPD.md)
+   - menu natif, fichiers ouverts par Fichier → Ouvrir (épreuves fusionnées ; archive chiffrée : nom + contenu, ouverte par le contrat, #1882), sauvegarde automatique, base prête, épreuve affichée, taille de fenêtre, langue (`notifyLanguageChanged`, `initialLanguage`), boîte d'impression : plus d'appel direct de l'écran, `usePlatform().desktop` (`onMenu`, `onCompetitionFileOpened`, `onEncryptedFileOpened`, `onAutosave`, `whenReady`, `setCurrentCompetition`, `setWindowSize`, `printDialog`, ADR-0030) ; export JSON d'une personne (`getPersonData`), archives chiffrées et droits des personnes par le contrat (docs/RGPD_TECHNIQUE.md)
 
 ## TypeScript Configuration
 

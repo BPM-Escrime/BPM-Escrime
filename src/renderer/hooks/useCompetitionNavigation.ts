@@ -3,28 +3,35 @@
  * tour suivant, 3e place) (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
+import { sortByEntryRank } from '../../shared/domain/tableau/tableauDraw';
+import { legacyRapieresRead } from '../../shared/domain/formula/rapieresFormula';
 import { useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { FencerStatus } from '../../shared/types';
-import type { Competition, Fencer, Pool, PoolRanking, QuestPhaseConfig } from '../../shared/types';
-import { generateInitialRanking } from '../../shared/domain/pools/poolRanking';
-import { getRoundQualifierCount, selectNextRoundFencers } from '../../shared/utils/poolRounds';
-import {
-  getAdvancementCount,
-  getPoolRoundAdvancement,
-} from '../../shared/utils/customFormulaSettings';
-import type { getActiveFormula } from '../../shared/utils/customFormulaSettings';
-import {
-  rapieresSemifinalists,
-  rapieresTableauSettings,
-} from '../../shared/domain/rapieres/rapieresCalculations';
+import { FencerStatus, Weapon } from '../../shared/types';
+import { nextRoundPlan } from '../../shared/domain/pools/roundSeeding';
 import type {
-  RapieresTableauMode,
-  RapieresSession,
-} from '../../shared/domain/rapieres/rapieres.types';
+  Competition,
+  Fencer,
+  Pool,
+  PoolRanking,
+  QuestPhaseConfig,
+  TiesAtBar,
+} from '../../shared/types';
+import { generateInitialRanking } from '../../shared/domain/pools/poolRanking';
+import { selectNextRoundFencers } from '../../shared/utils/poolRounds';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
 import { useConfirm } from '../components/ConfirmDialog';
+import { TIES_CHOICES, tiesNotice, type TiesChoice } from '../components/ties/TiesAtBar';
+import { setTableauTies } from './tableauTiesChoice';
+import { tableauQualificationOf } from '../../shared/domain/formula/formulaV2';
+import type { TiedAtBar } from '../../shared/domain/ranking/advancement';
+import {
+  getActiveFormula,
+  getTableauAdvancement,
+  resolveCompetitionSettings,
+} from '../../shared/utils/customFormulaSettings';
+import { tableauCut } from '../../shared/domain/ranking/tableauRanking';
 import { useToast } from '../components/Toast';
 import type { Phase } from './useCompetitionSession';
 import type { useFencerManagement } from './useFencerManagement';
@@ -44,6 +51,8 @@ interface UseCompetitionNavigationParams {
   updateFencers: ReturnType<typeof useFencerManagement>['updateFencers'];
   getCheckedInFencers: () => Fencer[];
   pools: Pool[];
+  /** Tours de poules terminés (cumul des tours, Q4) */
+  poolHistory?: Pool[][];
   setPools: Setter<Pool[]>;
   overallRanking: PoolRanking[];
   setOverallRanking: Setter<PoolRanking[]>;
@@ -56,9 +65,6 @@ interface UseCompetitionNavigationParams {
   hasDirectElimination: boolean;
   thirdPlaceMatch: boolean;
   playAllPositions: boolean;
-  isRapieres: boolean;
-  updateRapieres: (patch: Partial<RapieresSession>) => void;
-  setShowRapieresTableauDialog: Setter<boolean>;
   setPoolsLaunched: Setter<boolean>;
   setViewedPoolRound: Setter<number | null>;
   setRankingValidated: Setter<boolean>;
@@ -76,7 +82,7 @@ interface UseCompetitionNavigationParams {
   showSplitGroup: (group: string | null) => void;
 }
 
-/** Transitions entre phases : classement, tableau (3e place, rapières), tour de poules suivant. */
+/** Transitions entre phases : classement, tableau (3e place), tour de poules suivant. */
 export function useCompetitionNavigation({
   competition,
   onUpdate,
@@ -85,6 +91,7 @@ export function useCompetitionNavigation({
   updateFencers,
   getCheckedInFencers,
   pools,
+  poolHistory,
   setPools,
   overallRanking,
   setOverallRanking,
@@ -92,13 +99,8 @@ export function useCompetitionNavigation({
   nextPoolRound,
   currentPoolRound,
   currentAppelFencers,
-  poolRoundQualifiers,
-  customFormula,
   thirdPlaceMatch,
   playAllPositions,
-  isRapieres,
-  updateRapieres,
-  setShowRapieresTableauDialog,
   setPoolsLaunched,
   setViewedPoolRound,
   setRankingValidated,
@@ -115,7 +117,7 @@ export function useCompetitionNavigation({
 }: UseCompetitionNavigationParams) {
   const client = useBpmClient();
   const { showToast } = useToast();
-  const { confirm } = useConfirm();
+  const { confirm, choose } = useConfirm();
   const { t } = useTranslation();
 
   const handleQuestConfigUpdate = useCallback(
@@ -185,7 +187,8 @@ export function useCompetitionNavigation({
 
   const handleSkipToRanking = async () => {
     const checkedIn = getCheckedInFencers();
-    // Épreuve sans poules par le moteur (PoolsSkipped) ; l'écran relit l'état
+    // Épreuve sans poules par le moteur (PoolsSkipped) ; l'écran relit l'état. Le moteur range
+    // par rang puis nom, le tirage du tableau départage (docs/adr/0045) : `fencerIds` choisit
     const outcome = await runCommand('skipPools', { fencerIds: checkedIn.map(f => f.id) });
     if (outcome === 'refused') return;
     if (outcome === 'recorded') {
@@ -193,7 +196,8 @@ export function useCompetitionNavigation({
       setCurrentPhase('ranking');
       return;
     }
-    const initialRanking = generateInitialRanking(checkedIn);
+    // Hors moteur : même ordre que skipPools (rang d'entrée, puis nom)
+    const initialRanking = generateInitialRanking(sortByEntryRank(checkedIn));
     setOverallRanking(initialRanking);
     setSkipPoolPhase(true);
     setPools([]);
@@ -227,30 +231,77 @@ export function useCompetitionNavigation({
       showToast("Le classement a changé. Le tableau d'élimination va être régénéré.", 'warning');
     }
 
-    // Rapières : mode de tableau demandé à chaque passage au tableau (#1441)
-    if (isRapieres) {
-      setShowRapieresTableauDialog(true);
+    // Rapières comme les autres épreuves : mode de tableau (tous, 3e place, toutes les places,
+    // demi-finales) décidé dans la formule, plus de fenêtre au passage (docs/adr/0043, F4b)
+    const draw = () => {
+      // Tirer toutes les places → 3ème place implicite, pas de question
+      if (playAllPositions) {
+        handleThirdPlaceDecision(true, undefined, group);
+        return;
+      }
+      // 3ème place décidée dans la formule (#1125, #2013) : plus de question au lancement
+      handleThirdPlaceDecision(thirdPlaceMatch, undefined, group);
+    };
+    // Ex aequo à la barre de qualification (docs/adr/0040) : listés et choix pour ce tableau,
+    // avant sa génération ; le tableau est tiré avec le classement retenu
+    const tied = tableauTiedAtBar();
+    if (!tied) {
+      setTableauTies(competition.id, undefined);
+      draw();
       return;
     }
-    // Tirer toutes les places → 3ème place implicite, pas de question
-    if (playAllPositions) {
-      handleThirdPlaceDecision(true, undefined, group);
-      return;
-    }
-    // 3ème place décidée dans la formule (#1125, #2013) : plus de question au lancement
-    handleThirdPlaceDecision(thirdPlaceMatch, undefined, group);
+    void chooseTies(tied, tableauFormulaRule()?.ties).then(ties => {
+      if (!ties) return;
+      setTableauTies(competition.id, ties);
+      draw();
+    });
   };
 
-  /** Rapières : mode de tableau choisi dans la popup (#1441) */
-  const handleRapieresTableauMode = (mode: RapieresTableauMode) => {
-    if (mode === 'semis' && !rapieresSemifinalists(pools, overallRanking)) {
-      showToast(t('rapieres.semis_unavailable'), 'error');
-      return;
-    }
-    updateRapieres({ tableauMode: mode });
-    setShowRapieresTableauDialog(false);
-    const { thirdPlaceMatch, ...extra } = rapieresTableauSettings(mode); // toutes places (#1441)
-    handleThirdPlaceDecision(thirdPlaceMatch, extra);
+  /** Règle de qualification vers le tableau : formule « Autre » (v1), sinon formule v2 */
+  const tableauFormulaRule = () => {
+    const custom = getActiveFormula(competition.weapon, competition.settings);
+    if (custom) return getTableauAdvancement(custom);
+    const formula = competition.settings?.formula;
+    return formula ? tableauQualificationOf(formula) : undefined;
+  };
+
+  /** Ex aequo à la barre du tableau selon la formule (comme le moteur, tableauCut) */
+  const tableauTiedAtBar = () => {
+    const formula = competition.settings?.formula;
+    // Même coupe que le classement du tableau (useCompetitionPhaseFlow) et que le moteur
+    return tableauCut(overallRanking, pools, {
+      // Épreuve enregistrée en mode spécial : lue comme avant (docs/adr/0043, F4e)
+      legacyRapieres: legacyRapieresRead(competition.settings, undefined),
+      poolWinnersOnly: !!resolveCompetitionSettings(competition.weapon, competition.settings)
+        .poolWinnersOnly,
+      customFormula: getActiveFormula(competition.weapon, competition.settings),
+      tableauQualification: formula ? tableauQualificationOf(formula) : undefined,
+      postPoolSplitCriteria: undefined,
+      activeSplitGroup: null,
+      splitOffCompetitionIds: undefined,
+    }).tiedAtBar;
+  };
+
+  /** Ex aequo listés, choix pour cette coupe ; null : annulé */
+  const chooseTies = async (
+    tied: TiedAtBar,
+    formulaTies: TiesAtBar | undefined
+  ): Promise<TiesChoice | null> => {
+    const nameOf = (id: string) => {
+      const f = fencers.find(x => x.id === id);
+      return f ? `${f.lastName} ${f.firstName}` : id;
+    };
+    const picked = await choose({
+      message: `${tiesNotice(t, tied, nameOf)}\n${t('tiesAtBar.choose')}`,
+      choices: TIES_CHOICES.map(c => ({
+        value: c,
+        label:
+          c === (formulaTies ?? 'all')
+            ? t('tiesAtBar.formula', { label: t(`tiesAtBar.${c}`) })
+            : t(`tiesAtBar.${c}`),
+      })),
+    });
+    return (picked as TiesChoice | null) ?? null;
   };
 
   const handleThirdPlaceDecision = (
@@ -288,10 +339,30 @@ export function useCompetitionNavigation({
    */
   const closeRoundByCommand = async (): Promise<'recorded' | 'local' | 'refused'> => {
     try {
-      const sim = await client.call('closePoolRound', {
+      let sim = await client.call('closePoolRound', {
         competitionId: competition.id,
         dryRun: true,
       });
+      // Ex aequo à la barre au-delà du quota (docs/adr/0040) : choix pour cette coupe
+      let ties: TiesChoice | undefined;
+      if (sim.tiedAtBar) {
+        const formulaTies = nextRoundPlan({
+          weapon: competition.weapon,
+          settings: competition.settings,
+          round: currentPoolRound,
+          pools,
+          history: poolHistory ?? [],
+          isLaserSabre: competition.weapon === Weapon.LASER,
+        }).ties;
+        const picked = await chooseTies(sim.tiedAtBar, formulaTies);
+        if (!picked) return 'refused';
+        ties = picked as TiesChoice;
+        sim = await client.call('closePoolRound', {
+          competitionId: competition.id,
+          dryRun: true,
+          ties,
+        });
+      }
       const ok = await confirm(
         t('pools.next_round_confirm', {
           n: sim.nextRound,
@@ -300,7 +371,10 @@ export function useCompetitionNavigation({
         })
       );
       if (!ok) return 'refused';
-      await client.call('closePoolRound', { competitionId: competition.id });
+      await client.call('closePoolRound', {
+        competitionId: competition.id,
+        ...(ties ? { ties } : {}),
+      });
       afterRoundClosed(sim.nextRound);
       return 'recorded';
     } catch (e) {
@@ -318,16 +392,23 @@ export function useCompetitionNavigation({
   const handleNextPoolRound = async () => {
     if ((await closeRoundByCommand()) !== 'local') return;
     const nextRound = currentPoolRound + 1;
-    const qualifierCount = customFormula
-      ? getAdvancementCount(
-          computeOverallRanking(pools).length,
-          getPoolRoundAdvancement(customFormula, currentPoolRound - 1)
-        )
-      : getRoundQualifierCount(poolRoundQualifiers, nextRound);
-    const { qualified, eliminated } = selectNextRoundFencers(
-      computeOverallRanking(pools),
-      qualifierCount
-    );
+    // Même plan que le moteur (classement du tour ou cumul, qualifiés de la formule, ADR-0036)
+    const plan = nextRoundPlan({
+      weapon: competition.weapon,
+      settings: competition.settings,
+      round: currentPoolRound,
+      pools,
+      history: poolHistory ?? [],
+      isLaserSabre: competition.weapon === Weapon.LASER,
+    });
+    let cut = selectNextRoundFencers(plan.ranking, plan.qualifierCount, plan.ties);
+    // Ex aequo à la barre (docs/adr/0040) : listés et choix pour cette coupe, comme le moteur
+    if (cut.tiedAtBar) {
+      const ties = await chooseTies(cut.tiedAtBar, plan.ties);
+      if (!ties) return;
+      cut = selectNextRoundFencers(plan.ranking, plan.qualifierCount, ties, Math.random);
+    }
+    const { qualified, eliminated } = cut;
     if (qualified.length < 4) {
       showToast('Il faut au moins 4 qualifiés pour un nouveau tour de poules.', 'warning');
       return;
@@ -364,7 +445,6 @@ export function useCompetitionNavigation({
     handleGoToRanking,
     handleSkipToRanking,
     handleGoToTableau,
-    handleRapieresTableauMode,
     handleThirdPlaceDecision,
     handleNextPoolRound,
   };

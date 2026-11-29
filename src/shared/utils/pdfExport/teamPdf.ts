@@ -15,6 +15,10 @@ import {
   calculateLaserArenaMatchScore,
   calculateLaserArenaPoolRanking,
 } from '../../domain/teams/laserArenaCalculations';
+import {
+  teamFinalRanking,
+  type TeamFinalRankingRow as DomainTeamFinalRankingRow,
+} from '../../domain/teams/teamFinalRanking';
 import { savePDF, BASE_CSS, pdfLang, pdfT } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { exportBookPDF, type BookItem } from './bookPdf';
@@ -28,10 +32,7 @@ export interface TeamPdfOptions {
   isLaserArena?: boolean;
 }
 
-export interface TeamFinalRankingRow {
-  rank: number;
-  team: TeamRow;
-}
+export type TeamFinalRankingRow = DomainTeamFinalRankingRow<TeamRow>;
 
 const esc = (s: string | number | null | undefined) =>
   String(s ?? '')
@@ -72,58 +73,14 @@ export function groupTeamPools(
 }
 
 /**
- * Classement final : vainqueur du tableau 1er, finaliste 2e, perdants d'un tour de N matchs
- * classés N+1 ex æquo (3e, 5e, 9e…), départage par ordre de tête de série. Équipes encore
- * en lice en tête (classement provisoire). Sans tableau : ordre de poule.
+ * Classement final des équipes : domaine (`teamFinalRanking`, docs/adr/0044), même résultat
+ * qu'avant. Les PDF ne l'appellent plus : ils lisent le classement de l'état (teams.finalRanking).
  */
 export function computeTeamFinalRanking(
   rankedTeams: TeamRow[],
   tableauMatches: TeamMatchRow[]
 ): { rows: TeamFinalRankingRow[]; provisional: boolean } {
-  if (tableauMatches.length === 0 || rankedTeams.length < 2) {
-    return {
-      rows: rankedTeams.map((team, i) => ({ rank: i + 1, team })),
-      provisional: tableauMatches.length === 0 && rankedTeams.length >= 2,
-    };
-  }
-  const tableSize = calculateTableSize(rankedTeams.length);
-  const placements = placeRankedTeamsInTable(rankedTeams, tableSize);
-  const teamById = new Map(rankedTeams.map(t => [t.id, t]));
-  const matchesByKey = new Map(tableauMatches.map(m => [`${m.round}-${m.position}`, m]));
-  const eliminatedAt = new Map<string, number>();
-  let championId: string | null = null;
-
-  for (let round = tableSize / 2; round >= 1; round /= 2) {
-    for (let position = 0; position < round; position++) {
-      const slot = resolveTeamTableauSlot(
-        round,
-        position,
-        tableSize,
-        placements,
-        matchesByKey,
-        teamById
-      );
-      if (round === 1 && slot.isBye && slot.team) championId = slot.team.id;
-      const m = slot.match;
-      if (!m || m.status !== 'finished' || !m.winnerId || !slot.teamA || !slot.teamB) continue;
-      const loser = m.winnerId === slot.teamA.id ? slot.teamB : slot.teamA;
-      eliminatedAt.set(loser.id, round);
-      if (round === 1) championId = m.winnerId;
-    }
-  }
-
-  const seed = new Map(rankedTeams.map((t, i) => [t.id, i]));
-  // Clé : champion 0, encore en lice 0.5, éliminé au tour de N matchs → N
-  const key = (t: TeamRow) =>
-    t.id === championId ? 0 : (eliminatedAt.get(t.id) ?? (championId ? Infinity : 0.5));
-  const sorted = [...rankedTeams].sort(
-    (a, b) => key(a) - key(b) || (seed.get(a.id) ?? 0) - (seed.get(b.id) ?? 0)
-  );
-  const rows = sorted.map((team, i) => {
-    const elim = eliminatedAt.get(team.id);
-    return { rank: team.id === championId ? 1 : elim !== undefined ? elim + 1 : i + 1, team };
-  });
-  return { rows, provisional: championId === null };
+  return teamFinalRanking(rankedTeams, tableauMatches);
 }
 
 // ─── HTML ─────────────────────────────────────────────────────────────────────
@@ -284,14 +241,24 @@ export function generateTeamPoolsHTML(opts: TeamPdfOptions, matches: TeamMatchRo
   );
 }
 
-export function generateTeamTableauHTML(
+/** Tableau de classement d'équipes (« toutes les places », docs/adr/0046), tel que l'état le rend */
+export interface TeamClassificationTablePdf {
+  firstPlace: number;
+  size: number;
+  /** Équipes par emplacement (null : exempt) */
+  placement: (string | null)[];
+  matches: TeamMatchRow[];
+}
+
+/** Tours d'un tableau (principal ou de classement) : rencontres, exempts, cases en attente */
+function bracketSections(
   opts: TeamPdfOptions,
-  rankedTeams: TeamRow[],
-  tableauMatches: TeamMatchRow[]
-): string {
+  tableSize: number,
+  placements: (TeamRow | null)[],
+  tableauMatches: TeamMatchRow[],
+  label: (round: number) => string
+): string[] {
   const teamById = new Map(opts.teams.map(t => [t.id, t]));
-  const tableSize = calculateTableSize(Math.max(rankedTeams.length, 2));
-  const placements = placeRankedTeamsInTable(rankedTeams, tableSize);
   const matchesByKey = new Map(tableauMatches.map(m => [`${m.round}-${m.position}`, m]));
   const sections: string[] = [];
   for (let round = tableSize / 2; round >= 1; round /= 2) {
@@ -312,7 +279,43 @@ export function generateTeamTableauHTML(
         return `<p class="muted">${esc(slot.teamA.name)} – ${esc(slot.teamB.name)} : ${pdfT('to_play', 'À jouer')}</p>`;
       return `<p class="muted">${pdfT('waiting_previous_round', 'En attente du tour précédent')}</p>`;
     }).join('');
-    sections.push(`<div class="section"><h2>${esc(roundLabel(round))}</h2>${items}</div>`);
+    sections.push(`<div class="section"><h2>${esc(label(round))}</h2>${items}</div>`);
+  }
+  return sections;
+}
+
+/**
+ * Tableau d'équipes : tours du principal, petite finale (case t1-1, docs/adr/0044) et
+ * tableaux de classement (« toutes les places », docs/adr/0046), chacun titré par ses places
+ */
+export function generateTeamTableauHTML(
+  opts: TeamPdfOptions,
+  rankedTeams: TeamRow[],
+  tableauMatches: TeamMatchRow[],
+  classification: TeamClassificationTablePdf[] = []
+): string {
+  const teamById = new Map(opts.teams.map(t => [t.id, t]));
+  const tableSize = calculateTableSize(Math.max(rankedTeams.length, 2));
+  const placements = placeRankedTeamsInTable(rankedTeams, tableSize);
+  const sections = bracketSections(opts, tableSize, placements, tableauMatches, roundLabel);
+  // Petite finale : case t1-1, créée par le moteur à la fin des demi-finales
+  const third = tableauMatches.find(m => m.round === 1 && m.position === 1);
+  if (third)
+    sections.push(
+      `<div class="section"><h2>${esc(pdfT('round_third_place', 'Petite finale'))}</h2>${matchTable(third, teamById, opts.fencerName, opts.isLaserArena)}</div>`
+    );
+  for (const c of classification) {
+    const last = c.firstPlace + c.size - 1;
+    const places = pdfT('team_places', 'Places {{first}} à {{last}}', {
+      first: c.firstPlace,
+      last,
+    });
+    const rows = c.placement.map(id => (id && teamById.get(id)) || null);
+    sections.push(
+      ...bracketSections(opts, c.size, rows, c.matches, round =>
+        c.size === 2 ? places : `${places} — ${roundLabel(round)}`
+      )
+    );
   }
   return wrapDocument(
     opts.title,
@@ -322,12 +325,18 @@ export function generateTeamTableauHTML(
   );
 }
 
+/** Classement final des équipes tel que le moteur le rend (teams.finalRanking, docs/adr/0044) */
+export interface TeamFinalRankingView {
+  rows: TeamFinalRankingRow[];
+  provisional: boolean;
+}
+
+/** Classement final : lu dans l'état (teamFinalRanking du moteur), jamais recalculé ici */
 export function generateTeamRankingHTML(
   opts: TeamPdfOptions,
-  rankedTeams: TeamRow[],
-  tableauMatches: TeamMatchRow[]
+  ranking: TeamFinalRankingView
 ): string {
-  const { rows, provisional } = computeTeamFinalRanking(rankedTeams, tableauMatches);
+  const { rows, provisional } = ranking;
   const body = `
   <table>
     <thead><tr><th style="width:12mm">${pdfT('col_rank', 'Rg')}</th><th style="text-align:left">${pdfT('col_team', 'Équipe')}</th><th style="text-align:left">${pdfT('col_club', 'Club')}</th><th style="text-align:left">${pdfT('fencers', 'Tireurs')}</th></tr></thead>
@@ -369,31 +378,38 @@ export async function exportTeamPoolsToPDF(
 export async function exportTeamTableauToPDF(
   opts: TeamPdfOptions,
   rankedTeams: TeamRow[],
-  tableauMatches: TeamMatchRow[]
+  tableauMatches: TeamMatchRow[],
+  classification: TeamClassificationTablePdf[] = []
 ): Promise<void> {
   if (rankedTeams.length < 2) throw new Error(pdfT('team_min_two', 'Au moins 2 équipes requises'));
-  await savePDF(generateTeamTableauHTML(opts, rankedTeams, tableauMatches), 'tableau-equipes.pdf');
+  await savePDF(
+    generateTeamTableauHTML(opts, rankedTeams, tableauMatches, classification),
+    'tableau-equipes.pdf'
+  );
 }
 
 export async function exportTeamRankingToPDF(
   opts: TeamPdfOptions,
-  rankedTeams: TeamRow[],
-  tableauMatches: TeamMatchRow[]
+  ranking: TeamFinalRankingView
 ): Promise<void> {
-  if (rankedTeams.length === 0) throw new Error(pdfT('team_none', 'Aucune équipe'));
-  await savePDF(
-    generateTeamRankingHTML(opts, rankedTeams, tableauMatches),
-    'classement-equipes.pdf'
-  );
+  if (ranking.rows.length === 0) throw new Error(pdfT('team_none', 'Aucune équipe'));
+  await savePDF(generateTeamRankingHTML(opts, ranking), 'classement-equipes.pdf');
 }
 
-/** Dossier équipes : page de garde, sommaire, poules, tableau, classement (#1325) */
+/**
+ * Dossier équipes : page de garde, sommaire, poules, tableau, classement (#1325). `rankedTeams` :
+ * têtes de série du tableau tiré (teams.tableauSeeds) ; `ranking` : classement final de l'état
+ * (teams.finalRanking), docs/adr/0044.
+ */
 export async function exportTeamBookToPDF(
   opts: TeamPdfOptions,
   matches: TeamMatchRow[],
   rankedTeams: TeamRow[],
   tableauMatches: TeamMatchRow[],
-  sectionOrder?: BookSectionKind[]
+  ranking: TeamFinalRankingView,
+  sectionOrder?: BookSectionKind[],
+  /** Tableaux de classement (docs/adr/0046) */
+  classification: TeamClassificationTablePdf[] = []
 ): Promise<void> {
   const items: BookItem[] = [];
   if (matches.length > 0)
@@ -406,13 +422,13 @@ export async function exportTeamBookToPDF(
     items.push({
       kind: 'teamTableau',
       title: pdfT('team_tableau_title', 'Tableau équipes'),
-      html: generateTeamTableauHTML(opts, rankedTeams, tableauMatches),
+      html: generateTeamTableauHTML(opts, rankedTeams, tableauMatches, classification),
     });
-  if (rankedTeams.length > 0)
+  if (ranking.rows.length > 0)
     items.push({
       kind: 'teamRanking',
       title: pdfT('team_ranking_title', 'Classement équipes'),
-      html: generateTeamRankingHTML(opts, rankedTeams, tableauMatches),
+      html: generateTeamRankingHTML(opts, ranking),
     });
   await exportBookPDF({
     items,

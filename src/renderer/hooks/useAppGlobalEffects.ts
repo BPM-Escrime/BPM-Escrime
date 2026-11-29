@@ -10,7 +10,7 @@ import { logger, LogCategory } from '@shared/services/logger';
 import type { Competition } from '../../shared/types';
 import { installAppSettingsMirror } from '../services/appSettingsMirror';
 import type { OpenCompetition } from './useAppState';
-import { defaultBpmClient } from '../api/IpcClient';
+import { useBpmClient } from '../api/BpmClientContext';
 import { loadCompetition } from '../api/competitionMapping';
 import { stationApi, stationAvailable } from '../api/stationApi';
 import { usePlatform } from '../platform/PlatformContext';
@@ -28,33 +28,37 @@ export function useAppGlobalEffects(params: AppGlobalEffectsParams): void {
   const ref = useRef(params);
   ref.current = params;
 
-  // Écriture hors de l'écran (agent MCP, #1880) : liste rechargée ; une épreuve ouverte dont
-  // les réglages ont changé reprend la version en base (sinon l'écran régénérerait par
-  // exemple le tableau avec l'ancien choix de petite finale)
+  // Écriture hors de l'écran (agent MCP, #1880) ou par l'éditeur : liste rechargée ; une
+  // épreuve ouverte dont les réglages ont changé (formule comprise, updateCompetitionFormula)
+  // reprend la version en base (sinon l'écran garderait par exemple l'ancienne formule ou
+  // l'ancien choix de petite finale jusqu'à sa réouverture)
+  const client = useBpmClient();
   useEffect(() => {
     try {
-      return defaultBpmClient.subscribe('onCompetitionEvents', {}, event => {
+      return client.subscribe('onCompetitionEvents', {}, event => {
         if (event.type !== 'competitions:changed') return;
         void ref.current.loadCompetitions();
         const id = event.competitionId;
         if (!id) return;
-        void loadCompetition(defaultBpmClient, id).then(fresh => {
-          if (!fresh) return;
-          const merge = (c: Competition): Competition =>
-            c.id === id ? { ...c, ...fresh, fencers: c.fencers, referees: c.referees } : c;
-          ref.current.setCurrentCompetition?.(prev => (prev ? merge(prev) : prev));
-          ref.current.setOpenCompetitions?.(prev =>
-            prev.map(o =>
-              o.competition.id === id ? { ...o, competition: merge(o.competition) } : o
-            )
-          );
-        });
+        void loadCompetition(client, id)
+          .catch(() => null)
+          .then(fresh => {
+            if (!fresh) return;
+            const merge = (c: Competition): Competition =>
+              c.id === id ? { ...c, ...fresh, fencers: c.fencers, referees: c.referees } : c;
+            ref.current.setCurrentCompetition?.(prev => (prev ? merge(prev) : prev));
+            ref.current.setOpenCompetitions?.(prev =>
+              prev.map(o =>
+                o.competition.id === id ? { ...o, competition: merge(o.competition) } : o
+              )
+            );
+          });
       });
     } catch {
       // Contrat indisponible (navigateur sans poste, tests sans pont)
       return undefined;
     }
-  }, []);
+  }, [client]);
 
   // Chargement des compétitions au montage : sur le bureau, une fois la base ouverte
   // (whenReady, résolue tout de suite si c'est déjà fait, ADR-0030)

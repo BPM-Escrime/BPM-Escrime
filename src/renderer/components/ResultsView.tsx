@@ -10,12 +10,11 @@ import type { Pool } from '../../shared/types';
 import { useToast } from './Toast';
 import { exportBlackCardReport, isBlackCardExclusion } from '../services/blackCardReport';
 import { useTranslation } from '../hooks/useTranslation';
-import { applyBlackCardRanking } from '../../shared/utils/blackCardRanking';
-import { exportResultsXMLFFE } from '../../shared/utils/multiFormatExport';
+import { exportResultsXMLFFE, withTableauMaxScore } from '../../shared/utils/multiFormatExport';
 import { encodeFFFWin1252, exportResultsToFFF } from '../../shared/utils/fencerExport';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import type { TableauMatchForPDF, FinalResultForPDF } from '../../shared/utils/pdfExport';
-import { statusCode, finalRankLabel, poolEliminatedAt } from '../../shared/utils/forfeit';
+import { statusCode, finalRankLabel } from '../../shared/utils/forfeit';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import BookSectionsModal from './BookSectionsModal';
@@ -31,6 +30,27 @@ import {
   loadExportState,
   loadExportTableauSignatures,
 } from './results/resultsExportData';
+import type { SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
+import {
+  entryOf,
+  rankingFiltersOf,
+  readableFormulaOf,
+} from '../../shared/domain/formula/formulaV2';
+import { DEFAULT_TEAM_LEVELS } from '../../shared/domain/fencers/teamEntry';
+import { finalRanking } from '../../shared/domain/ranking/finalRanking';
+import {
+  filterRanking,
+  restrictRankingFilter,
+  subjectOfFencer,
+  type RankingFilter,
+} from '../../shared/domain/ranking/rankingFilters';
+import RankingFilterBar from './results/RankingFilterBar';
+import { rankingFilterLabels, rankingFilterOptions } from './results/rankingFilterOptions';
+
+// Bloc « Branches » chargé à la demande (épreuve scindée seulement, budget du bundle)
+const SplitBranchesPanel = React.lazy(() =>
+  import('./results/SplitBranchesPanel').then(m => ({ default: m.SplitBranchesPanel }))
+);
 
 interface FinalResult {
   rank: number;
@@ -42,17 +62,30 @@ interface ResultsViewProps {
   competition: Competition;
   poolRanking: PoolRanking[];
   finalResults: FinalResult[];
+  /** Éliminés d'un tableau arrêté (docs/adr/0037) : « Tableau de N » au lieu de « Poules » */
+  stageEliminatedAt?: Map<string, string>;
   fencers?: Fencer[];
   pools?: Pool[];
   tableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
+  /**
+   * Tableaux arrêtés clos à côté du tableau des résultats (tableau préliminaire suivi d'un
+   * tableau, ADR-0037 amendée le 2026-11-29) : repris par le livret et les PDF des tableaux
+   */
+  closedTableaux?: Array<{ id: string; name: string; matches: TableauMatch[] }>;
   isLaserSabre?: boolean;
+  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
+  tableMaxScore?: number;
   /** Tireurs triés/filtrés tels qu'affichés dans l'appel */
   appelFencers?: Fencer[];
   /** Appel figé de chaque tour de poules terminé (#1051) */
   appelHistory?: Fencer[][];
   /** Colonnes visibles telles que configurées dans l'appel */
   appelVisibleColumns?: string[];
+  /** Épreuve scindée (docs/adr/0039) : branches parties en compétitions filles */
+  splitBranches?: readonly SplitHistoryEntry[];
+  /** Ouvre une compétition fille */
+  onOpenCompetition?: (competitionId: string) => void;
 }
 
 // ─── Static style constants ───────────────────────────────────────────────────
@@ -295,14 +328,19 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   competition,
   poolRanking,
   finalResults,
+  stageEliminatedAt,
   fencers,
   pools,
   tableauMatches,
   consolationBrackets,
+  closedTableaux,
   isLaserSabre,
+  tableMaxScore,
   appelFencers,
   appelHistory,
   appelVisibleColumns,
+  splitBranches,
+  onOpenCompetition,
 }) => {
   const { showToast } = useToast();
   const client = useBpmClient();
@@ -314,6 +352,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   const [isExportMenuOpen, setIsExportMenuOpen] = React.useState(false);
   const [isBookModalOpen, setIsBookModalOpen] = React.useState(false);
   const exportMenuRef = React.useRef<HTMLDivElement>(null);
+  const [filterValues, setFilterValues] = React.useState<RankingFilter>({});
 
   React.useEffect(() => {
     if (!isExportMenuOpen) return;
@@ -348,33 +387,26 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     return live ? { ...f, status: live.status, exclusionReason: live.exclusionReason } : f;
   };
 
-  const baseResults = (() => {
-    if (finalResults.length === 0) {
-      return poolRanking.map((pr, idx) => {
-        const fencer = freshFencer(pr.fencer);
-        return { rank: idx + 1, fencer, eliminatedAt: poolEliminatedAt(fencer) };
-      });
-    }
-    const tableauIds = new Set(finalResults.map(r => r.fencer.id));
-    const poolEliminated = poolRanking
-      .filter(pr => !tableauIds.has(pr.fencer.id))
-      .map((pr, idx) => {
-        const fencer = freshFencer(pr.fencer);
-        return {
-          rank: finalResults.length + idx + 1,
-          fencer,
-          eliminatedAt: poolEliminatedAt(fencer),
-        };
-      });
-    return [...finalResults.map(r => ({ ...r, fencer: freshFencer(r.fencer) })), ...poolEliminated];
-  })();
+  // Classement final complet (domaine, docs/adr/0043 F4d) : XML, FFF et livre complet le gardent
+  const fullResults = finalRanking({
+    finalResults,
+    poolRanking,
+    stageEliminatedAt,
+    refresh: freshFencer,
+  });
 
-  // Carton noir (#1418) : rang perdu (« - »), en bas de liste, les suivants remontent ;
-  // ex aequo départagés par le classement de composition du tableau (rang de poules)
-  const resultsToDisplay = applyBlackCardRanking(
-    baseResults,
-    new Map(poolRanking.map(pr => [pr.fencer.id, pr.rank]))
-  );
+  // Classement filtré (réglage `rankingFilters` de la formule) : affichage, CSV, PDF, impression
+  const filterKeys = rankingFiltersOf(readableFormulaOf(competition.settings));
+  const subjectOf = (r: { fencer: Fencer }) =>
+    subjectOfFencer(fencerById.get(r.fencer.id) ?? r.fencer);
+  const filter = restrictRankingFilter(filterValues, filterKeys);
+  const resultsToDisplay = filterRanking(fullResults, subjectOf, filter);
+  const entry = entryOf(readableFormulaOf(competition.settings));
+  const levels = entry.kind === 'team' ? entry.levels : DEFAULT_TEAM_LEVELS;
+  const filterOptions = rankingFilterOptions(fullResults.map(subjectOf), levels, t);
+  // Sous-titre des PDF : critères retenus, ex. « Résultats — Épreuve — Féminin · HANDI »
+  const filterSuffix = rankingFilterLabels(filter, levels, t).join(' · ');
+  const pdfTitle = `Résultats — ${competition.title}${filterSuffix ? ` — ${filterSuffix}` : ''}`;
 
   // Export CSV
   const exportCSV = () => {
@@ -409,7 +441,10 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   const hasBlackCard = (fencers ?? []).some(isBlackCardExclusion);
   const exportBlackCardReportPdf = async () => {
     try {
-      await exportBlackCardReport(competition, fencers ?? [], pools ?? [], tableauMatches ?? []);
+      await exportBlackCardReport(competition, fencers ?? [], pools ?? [], [
+        ...(closedTableaux ?? []).flatMap(b => b.matches),
+        ...(tableauMatches ?? []),
+      ]);
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -420,12 +455,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     try {
       const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
       const { exportResultsToPDF } = await import('../../shared/utils/pdfExport');
-      await exportResultsToPDF(
-        resultsToDisplay,
-        `Résultats — ${competition.title}`,
-        logo,
-        rankingTemplate
-      );
+      await exportResultsToPDF(resultsToDisplay, pdfTitle, logo, rankingTemplate);
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -436,12 +466,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     try {
       const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
       const { printResultsHTML } = await import('../../shared/utils/pdfExport');
-      await printResultsHTML(
-        resultsToDisplay,
-        `Résultats — ${competition.title}`,
-        logo,
-        rankingTemplate
-      );
+      await printResultsHTML(resultsToDisplay, pdfTitle, logo, rankingTemplate);
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -452,13 +477,20 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     const xmlContent = exportResultsXMLFFE(
       competition,
       poolRanking,
-      resultsToDisplay.map(r => ({
+      fullResults.map(r => ({
         rank: r.rank,
         fencer: r.fencer,
         eliminatedAt: r.eliminatedAt,
       })),
       pools,
-      tableauMatches
+      withTableauMaxScore(tableauMatches, tableMaxScore),
+      undefined,
+      undefined,
+      // Tableaux de classement : une suite chacun (docs/adr/0046)
+      consolationBrackets?.map(b => ({
+        ...b,
+        matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
+      }))
     );
 
     const blob = new Blob([xmlContent], { type: 'application/xml' });
@@ -473,7 +505,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   const exportFFF = () => {
     const content = exportResultsToFFF(
       competition,
-      resultsToDisplay.map(r => ({ rank: r.rank, fencer: r.fencer, eliminatedAt: r.eliminatedAt }))
+      fullResults.map(r => ({ rank: r.rank, fencer: r.fencer, eliminatedAt: r.eliminatedAt }))
     );
     const blob = new Blob([encodeFFFWin1252(content) as BlobPart], {
       type: 'text/plain;charset=windows-1252',
@@ -484,6 +516,12 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     link.click();
     showToast('Export FFF réussi !', 'success');
   };
+
+  // Livret et PDF des tableaux : tableaux clos d'abord, puis tableaux de classement (ADR-0037)
+  const bookBrackets: Array<{ id: string; name: string; matches: TableauMatch[] }> = [
+    ...(closedTableaux ?? []),
+    ...(consolationBrackets ?? []),
+  ];
 
   const exportFullPDF = async (sectionOrder?: BookSectionKind[]) => {
     setIsExportingFull(true);
@@ -508,7 +546,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
       const poolSignatures = await loadExportPoolSignatures(client, effectivePools);
       const allTableauMatches = [
         ...(effectiveTableauMatches as TableauMatchForPDF[]),
-        ...(consolationBrackets ?? []).flatMap(b => b.matches as TableauMatchForPDF[]),
+        ...bookBrackets.flatMap(b => b.matches as TableauMatchForPDF[]),
       ];
       const tableauSignatures = await loadExportTableauSignatures(
         client,
@@ -523,12 +561,12 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         pools: effectivePools,
         overallRanking: poolRanking,
         tableauMatches: effectiveTableauMatches as TableauMatchForPDF[],
-        consolationBrackets: (consolationBrackets ?? []).map(b => ({
+        consolationBrackets: bookBrackets.map(b => ({
           id: b.id,
           name: b.name,
           matches: b.matches as TableauMatchForPDF[],
         })),
-        finalResults: resultsToDisplay as FinalResultForPDF[],
+        finalResults: fullResults as FinalResultForPDF[],
         competitionTitle: competition.title,
         isLaserSabre,
         template: rankingTemplate,
@@ -559,7 +597,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
       await exportPoolsAndTableauxNoSignaturePDF({
         pools: effectivePools,
         tableauMatches: effectiveTableauMatches as TableauMatchForPDF[],
-        consolationBrackets: (consolationBrackets ?? []).map(b => ({
+        consolationBrackets: bookBrackets.map(b => ({
           id: b.id,
           name: b.name,
           matches: b.matches as TableauMatchForPDF[],
@@ -575,7 +613,11 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     }
   };
 
-  const champion = resultsToDisplay.find(r => r.rank === 1);
+  // Épreuve scindée (ADR-0039) : bloc « Branches ». Toutes les branches parties (pas de
+  // résultats finals) : vainqueurs dans les filles, ni champion ni podium ici
+  const split = (splitBranches?.length ?? 0) > 0;
+  const noWinnerHere = split && finalResults.length === 0;
+  const champion = noWinnerHere ? undefined : fullResults.find(r => r.rank === 1);
 
   return (
     <div style={RV_STYLES.wrapper}>
@@ -584,6 +626,11 @@ const ResultsView: React.FC<ResultsViewProps> = ({
           <div style={RV_STYLES.overlaySpinner} />
           <div style={RV_STYLES.overlayText}>{t('resultsView.generating_pdf')}</div>
         </div>
+      )}
+      {split && (
+        <React.Suspense fallback={null}>
+          <SplitBranchesPanel branches={splitBranches!} onOpenCompetition={onOpenCompetition} />
+        </React.Suspense>
       )}
       {/* En-tête avec le champion */}
       {champion && (
@@ -600,95 +647,107 @@ const ResultsView: React.FC<ResultsViewProps> = ({
       )}
 
       {/* Podium visuel */}
-      <div style={RV_STYLES.podiumRow}>
-        {/* 2ème place */}
-        {resultsToDisplay[1] && (
-          <div style={RV_STYLES.podium2}>
-            <div style={RV_STYLES.podium2Medal}>
-              <Icon icon={Medal} className="medal-silver" />
+      {!noWinnerHere && (
+        <div style={RV_STYLES.podiumRow}>
+          {/* 2ème place */}
+          {fullResults[1] && (
+            <div style={RV_STYLES.podium2}>
+              <div style={RV_STYLES.podium2Medal}>
+                <Icon icon={Medal} className="medal-silver" />
+              </div>
+              <div style={RV_STYLES.podium2Name}>{fullResults[1].fencer.lastName}</div>
+              <div style={RV_STYLES.podium2Place}>{t('resultsView.second')}</div>
             </div>
-            <div style={RV_STYLES.podium2Name}>{resultsToDisplay[1].fencer.lastName}</div>
-            <div style={RV_STYLES.podium2Place}>{t('resultsView.second')}</div>
-          </div>
-        )}
+          )}
 
-        {/* 1ère place */}
-        {resultsToDisplay[0] && (
-          <div style={RV_STYLES.podium1}>
-            <div style={RV_STYLES.podium1Medal}>
-              <Icon icon={Medal} className="medal-gold" />
+          {/* 1ère place */}
+          {fullResults[0] && (
+            <div style={RV_STYLES.podium1}>
+              <div style={RV_STYLES.podium1Medal}>
+                <Icon icon={Medal} className="medal-gold" />
+              </div>
+              <div style={RV_STYLES.podium1Name}>{fullResults[0].fencer.lastName}</div>
+              <div style={RV_STYLES.podium1Place}>{t('resultsView.first')}</div>
             </div>
-            <div style={RV_STYLES.podium1Name}>{resultsToDisplay[0].fencer.lastName}</div>
-            <div style={RV_STYLES.podium1Place}>{t('resultsView.first')}</div>
-          </div>
-        )}
+          )}
 
-        {/* 3ème place */}
-        {resultsToDisplay[2] && (
-          <div style={RV_STYLES.podium3}>
-            <div style={RV_STYLES.podium3Medal}>
-              <Icon icon={Medal} className="medal-bronze" />
+          {/* 3ème place */}
+          {fullResults[2] && (
+            <div style={RV_STYLES.podium3}>
+              <div style={RV_STYLES.podium3Medal}>
+                <Icon icon={Medal} className="medal-bronze" />
+              </div>
+              <div style={RV_STYLES.podium3Name}>{fullResults[2].fencer.lastName}</div>
+              <div style={RV_STYLES.podium3Place}>{t('resultsView.third')}</div>
             </div>
-            <div style={RV_STYLES.podium3Name}>{resultsToDisplay[2].fencer.lastName}</div>
-            <div style={RV_STYLES.podium3Place}>{t('resultsView.third')}</div>
-          </div>
-        )}
-      </div>
-
-      {/* Tableau complet des résultats */}
-      <div style={RV_STYLES.tableWrapper}>
-        <div style={RV_STYLES.tableHeader}>
-          {t('resultsView.final_title', { n: resultsToDisplay.length })}
+          )}
         </div>
+      )}
 
-        <table style={RV_STYLES.table}>
-          <thead>
-            <tr style={RV_STYLES.thead}>
-              <th style={RV_STYLES.thRank}>{t('resultsView.rank')}</th>
-              <th style={RV_STYLES.thLeft}>{t('resultsView.fencer')}</th>
-              <th style={RV_STYLES.thLeft}>{t('resultsView.club')}</th>
-              <th style={RV_STYLES.thCenter}>{t('resultsView.eliminated_in')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {resultsToDisplay.map(result => (
-              <tr
-                key={result.fencer.id}
-                style={{
-                  ...getRowStyle(result.rank),
-                  borderBottom: '1px solid var(--color-border)',
-                }}
-              >
-                <td style={RV_STYLES.tdPad}>
-                  <span style={RV_STYLES.tdMedalSpan}>
-                    <RankMedal rank={result.rank} />
-                  </span>
-                  {finalRankLabel(result.rank, result.fencer, result.eliminatedAt)}
-                </td>
-                <td style={RV_STYLES.tdPad}>
-                  {result.fencer.firstName} {result.fencer.lastName}
-                  {(result.fencer.status === FencerStatus.ABANDONED ||
-                    result.fencer.status === FencerStatus.FORFAIT) &&
-                    ` (${statusCode(result.fencer.status)})`}
-                  {result.fencer.status === FencerStatus.EXCLUDED &&
-                    (result.fencer.exclusionReason === 'black_card' ? (
-                      <span
-                        title={t('resultsView.black_card')}
-                        aria-label={t('resultsView.black_card')}
-                        data-testid="black-card-icon"
-                        style={RV_STYLES.blackCard}
-                      />
-                    ) : (
-                      ' (X)'
-                    ))}
-                </td>
-                <td style={RV_STYLES.tdClub}>{result.fencer.club || '-'}</td>
-                <td style={RV_STYLES.tdElim}>{result.eliminatedAt || '-'}</td>
+      {/* Tableau complet des résultats : masqué si l'épreuve scindée ne classe personne */}
+      {!(split && fullResults.length === 0) && filterKeys.length > 0 && (
+        <RankingFilterBar
+          keys={filterKeys}
+          value={filter}
+          onChange={setFilterValues}
+          options={filterOptions}
+        />
+      )}
+      {!(split && fullResults.length === 0) && (
+        <div style={RV_STYLES.tableWrapper}>
+          <div style={RV_STYLES.tableHeader}>
+            {t('resultsView.final_title', { n: resultsToDisplay.length })}
+          </div>
+
+          <table style={RV_STYLES.table}>
+            <thead>
+              <tr style={RV_STYLES.thead}>
+                <th style={RV_STYLES.thRank}>{t('resultsView.rank')}</th>
+                <th style={RV_STYLES.thLeft}>{t('resultsView.fencer')}</th>
+                <th style={RV_STYLES.thLeft}>{t('resultsView.club')}</th>
+                <th style={RV_STYLES.thCenter}>{t('resultsView.eliminated_in')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {resultsToDisplay.map(result => (
+                <tr
+                  key={result.fencer.id}
+                  style={{
+                    ...getRowStyle(result.rank),
+                    borderBottom: '1px solid var(--color-border)',
+                  }}
+                >
+                  <td style={RV_STYLES.tdPad}>
+                    <span style={RV_STYLES.tdMedalSpan}>
+                      <RankMedal rank={result.rank} />
+                    </span>
+                    {finalRankLabel(result.rank, result.fencer, result.eliminatedAt)}
+                  </td>
+                  <td style={RV_STYLES.tdPad}>
+                    {result.fencer.firstName} {result.fencer.lastName}
+                    {(result.fencer.status === FencerStatus.ABANDONED ||
+                      result.fencer.status === FencerStatus.FORFAIT) &&
+                      ` (${statusCode(result.fencer.status)})`}
+                    {result.fencer.status === FencerStatus.EXCLUDED &&
+                      (result.fencer.exclusionReason === 'black_card' ? (
+                        <span
+                          title={t('resultsView.black_card')}
+                          aria-label={t('resultsView.black_card')}
+                          data-testid="black-card-icon"
+                          style={RV_STYLES.blackCard}
+                        />
+                      ) : (
+                        ' (X)'
+                      ))}
+                  </td>
+                  <td style={RV_STYLES.tdClub}>{result.fencer.club || '-'}</td>
+                  <td style={RV_STYLES.tdElim}>{result.eliminatedAt || '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* Boutons d'export */}
       <div style={RV_STYLES.exportRow}>

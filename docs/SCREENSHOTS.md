@@ -1,6 +1,6 @@
 # Captures d'écran
 
-Aperçu des principaux écrans et menus de BPM - Escrime, sur une compétition de démonstration (épée senior, 18 tireurs, 3 poules, tableau de 32), une journée à deux épreuves et un club de démonstration.
+Aperçu des principaux écrans et menus de BPM - Escrime, sur une compétition de démonstration (épée senior, 18 tireurs, 3 poules, tableau de 32), une journée à deux épreuves et un club de démonstration. Les captures 27 à 31 sont des pages web servies par la saisie distante (HTTPS, sans mot de passe), photographiées avec un navigateur Chromium à côté de l'application.
 
 > Captures générées automatiquement : `npm run build && npm run docs:screenshots` (sous Linux sans écran : `xvfb-run -a npm run docs:screenshots`). Script : [`scripts/capture-screenshots.js`](../scripts/capture-screenshots.js).
 
@@ -32,6 +32,13 @@ Aperçu des principaux écrans et menus de BPM - Escrime, sur une compétition d
 24. [Mode Club : statistiques](#mode-club--statistiques)
 25. [Appareils d'une salle (déclaration en masse)](#appareils-dune-salle-déclaration-en-masse)
 26. [Pilotage de la salle](#pilotage-de-la-salle)
+27. [Tablette d'arbitre : match](#tablette-darbitre--match)
+28. [Tablette d'arbitre : liste des matchs](#tablette-darbitre--liste-des-matchs)
+29. [Écran d'arène](#écran-darène)
+30. [Accueil des écrans (lobby)](#accueil-des-écrans-lobby)
+31. [Résultats publics (téléphone)](#résultats-publics-téléphone)
+32. [QR code Wi-Fi](#qr-code-wi-fi)
+33. [Centre d'export](#centre-dexport)
 
 ## Accueil
 
@@ -89,7 +96,7 @@ Phase **Résultats** : podium et classement final.
 
 ## Saisie distante
 
-Bouton **Saisie distante / Piste** du bandeau de la compétition : serveur démarré, volets **Basique** / **Expert**, pistes (intervalle, plan, mots de passe), kiosque, thème global, écrans connectés. Voir [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+Bouton **Saisie distante / Piste** du bandeau de la compétition : serveur démarré, volets **Basique** / **Expert**, pistes (intervalle, plan, mots de passe), kiosque, thème global, écrans connectés. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 
 ![Saisie distante](screenshots/10-saisie-distante.png)
 
@@ -107,7 +114,7 @@ Bouton **⋯** de l'en-tête : comparaisons, analytics, partage, kiosque public,
 
 ## Menu Outils
 
-Barre supérieure : **QR Code WiFi** ([WIFI_QR_GUIDE.md](WIFI_QR_GUIDE.md)), **Télécommande TV** ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
+Barre supérieure : **QR Code WiFi** ([guide de saisie distante](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)), **Télécommande TV** ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
 
 ![Menu Outils](screenshots/13-menu-outils.png)
 
@@ -131,19 +138,19 @@ Arme, nombre de pistes, durée du combat, interface réseau.
 
 ## Appareils de piste (saisie distante)
 
-Saisie distante, onglet **Expert**, volet des appareils : salle de l'épreuve, appareils Cyrano et OPP2 déclarés sur la salle (lecture seule), liaison de chaque piste, case **Manuel** qui passe une piste en saisie sur tablette pour cette épreuve, pilotes Cyrano (UDP) et OPP2 (MQTT), journal des trames. Voir [CYRANO.md](CYRANO.md).
+Saisie distante, bloc **Pistes**, dès qu'un pilote tourne : salle de l'épreuve, appareils Cyrano et OPP2 des pistes de l'épreuve (lecture seule), liaison de chaque piste, case **Manuel** qui passe une piste en saisie sur tablette pour cette épreuve, secours. Pilotes et journal des trames : Paramètres → Salles et pistes. Voir [CYRANO.md](CYRANO.md).
 
 ![Appareils de piste](screenshots/17-appareils-piste.png)
 
 ## Tableau de bord analytique
 
-Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi.
+Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi. Le bouton **Planning** des onglets Poules et Tableau ouvre directement ce tableau de bord sur l'onglet **Organisation** (fin estimée, pause entre poules et tableau, écart au planning).
 
 ![Tableau de bord analytique](screenshots/18-analytics.png)
 
 ## Salles et pistes
 
-Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle ([ADR-0023](adr/0023-appareils-de-piste-salle.md)).
+Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle. Voir [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
 
 ![Salles et pistes](screenshots/19-salles-pistes.png)
 
@@ -188,3 +195,45 @@ Salles et pistes → bouton **Appareils** d'une salle → **Déclaration en mass
 Même panneau, **Pilotage de la salle**, sans compétition ouverte : grille des pistes (protocole, liaison, épreuve qui occupe la piste, dernier envoi et accusé), sélection de plusieurs pistes, envoi en une fois de l'arme, des noms et des nations, remise à blanc. Résultat par piste : envoyé puis **Reçu** quand l'appareil renvoie l'affichage, refusé si la piste est occupée par une épreuve en cours, hors ligne. Voir [CYRANO.md](CYRANO.md#pilotage-de-la-salle-hors-compétition-2117).
 
 ![Pilotage de la salle](screenshots/26-pilotage-salle.png)
+
+## Tablette d'arbitre : match
+
+Page web servie par la saisie distante (`/arene{N}/arbitre`), ici en épée sur une tablette : tireurs rouge et vert, score (le point s'ajoute au toucher de la case score), cartons P, J et R, chrono, **Reprendre** et **Terminer**, sorties, **Annuler**. Piste en saisie manuelle : la tablette saisit. Voir [ARBITRAGE.md](ARBITRAGE.md).
+
+![Tablette d'arbitre : match](screenshots/27-tablette-arbitre.png)
+
+## Tablette d'arbitre : liste des matchs
+
+Premier écran de la tablette : matchs de la poule affectés à la piste, recherche par tireur, badge **À jouer** ou **En cours**, **Match précédent**. Toucher une carte ouvre l'écran de match. Voir [ARBITRAGE.md](ARBITRAGE.md#2-écran--liste-des-matchs-).
+
+![Tablette d'arbitre : liste des matchs](screenshots/28-tablette-matchs.png)
+
+## Écran d'arène
+
+Page `/arene{N}` affichée sur la TV de la piste : noms, score, chrono et cartons du match en cours (capture en 1920×1080). Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
+
+![Écran d'arène](screenshots/29-ecran-arene.png)
+
+## Accueil des écrans (lobby)
+
+Page `/lobby` : une TV non encore affectée attend sa piste, puis l'organisateur l'affecte depuis la télécommande TV. Voir [TELECOMMANDE_TV.md](TELECOMMANDE_TV.md).
+
+![Accueil des écrans](screenshots/30-accueil-ecrans.png)
+
+## Résultats publics (téléphone)
+
+Page `/competition/:id/results`, atteinte par le QR code de **⋯**, **Partager** : classement final, tableau, poules, fiche d'un tireur. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#5-les-résultats-sur-les-téléphones-des-spectateurs).
+
+![Résultats publics](screenshots/31-resultats-publics.png)
+
+## QR code Wi-Fi
+
+Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau masqué ; les tablettes scannent le QR code pour rejoindre le réseau sans saisir le mot de passe. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code).
+
+![QR code Wi-Fi](screenshots/32-qr-wifi.png)
+
+## Centre d'export
+
+**⋯** (Actions) → **Exporter** : sauvegarde `.bpm`, listes de tireurs, poules, classement (CSV, JSON, **Envoyer à la FFE**), résultats finaux, publication GREG et serveur FTP. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#depuis-le-centre-dexport).
+
+![Centre d'export](screenshots/33-centre-export.png)

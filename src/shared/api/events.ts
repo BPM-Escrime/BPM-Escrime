@@ -17,6 +17,17 @@ const SpecialStatus = z.enum(['abandon', 'forfait', 'exclusion']);
 const TeamCardType = z.enum(['white', 'yellow', 'red', 'black']);
 /** Carton individuel (CardType) */
 const RelayCardType = z.enum(['WHITE', 'YELLOW', 'RED', 'BLACK']);
+/**
+ * Tirage d'un tableau (docs/adr/0045) : mode, graine, identifiants dans l'ordre d'entrée tiré.
+ * Tirage manuel saisi par le DT : `manual: true`, sans graine (amendée le 2026-11-29).
+ * Absent : tableau tiré avant (placement strict, ordre du placement)
+ */
+export const TableauDrawPayload = z.object({
+  mode: z.enum(['strict', 'pairs', 'groups', 'random']),
+  seed: z.number().int().min(0).max(0xffffffff).optional(),
+  manual: z.literal(true).optional(),
+  order: z.array(Id),
+});
 
 /** Types d'événements écrits par le moteur */
 export const JOURNAL_EVENT = {
@@ -31,7 +42,11 @@ export const JOURNAL_EVENT = {
   poolsGenerated: 'PoolsGenerated',
   poolFencerAdded: 'PoolFencerAdded',
   poolRoundClosed: 'PoolRoundClosed',
+  tableauStageClosed: 'TableauStageClosed',
   tableauGenerated: 'TableauGenerated',
+  // Tour en vagues (docs/adr/0043, F4a) ; les anciens noms Rapieres* restent lus au rejeu
+  poolWaveLaunched: 'PoolWaveLaunched',
+  poolWavesEnded: 'PoolWavesEnded',
   rapieresWaveLaunched: 'RapieresWaveLaunched',
   rapieresWavesEnded: 'RapieresWavesEnded',
   scoreCleared: 'ScoreCleared',
@@ -135,7 +150,17 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       eliminatedIds: z.array(Id),
     })
   ),
-  // Tableau généré : placement complet (barrages, exemptions, rangs de sortie de poules)
+  // Tableau arrêté à N (docs/adr/0037) : restants par rang d'entrée, éliminés classés (Q5)
+  member(
+    JOURNAL_EVENT.tableauStageClosed,
+    z.object({
+      stopAt: z.number().int(),
+      qualifiedIds: z.array(Id),
+      eliminatedIds: z.array(Id),
+    })
+  ),
+  // Tableau généré : placement complet (barrages, exemptions, rangs de sortie de poules) ;
+  // tirage (mode, graine, ordre d'entrée tiré, docs/adr/0045)
   member(
     JOURNAL_EVENT.tableauGenerated,
     z.object({
@@ -158,9 +183,16 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
           seedB: z.number().nullable(),
         })
       ),
+      draw: TableauDrawPayload.optional(),
     })
   ),
-  // Tournoi des rapières : vague lancée (0 = aucune), vagues arrêtées ou reprises
+  // Tour en vagues : vague lancée (0 = aucune), vagues arrêtées ou reprises (docs/adr/0043)
+  member(
+    JOURNAL_EVENT.poolWaveLaunched,
+    z.object({ wave: z.number().int(), matchIds: z.array(Id) })
+  ),
+  member(JOURNAL_EVENT.poolWavesEnded, z.object({ ended: z.boolean() })),
+  // Anciens événements des rapières : plus écrits, toujours lus au rejeu des épreuves enregistrées (docs/adr/0043, F4e)
   member(
     JOURNAL_EVENT.rapieresWaveLaunched,
     z.object({ wave: z.number().int(), matchIds: z.array(Id) })
@@ -220,10 +252,15 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       relays: z.array(
         z.object({ relayId: Id, order: z.number().int(), fencerAId: Id, fencerBId: Id })
       ),
+      /**
+       * Tableau de classement de la rencontre (`<épreuve>-c<première place>`, docs/adr/0046) ;
+       * absent : tableau principal (ou poule)
+       */
+      table: Id.optional(),
     })
   ),
   // Tableau d'équipes (lot E2) : placement complet du premier tour, exemptés compris ;
-  // tour = nombre de rencontres du tour (taille / 2 au premier, 1 en finale)
+  // tour = nombre de rencontres du tour (taille / 2 au premier, 1 en finale) ; tirage (ADR-0045)
   member(
     JOURNAL_EVENT.teamTableauGenerated,
     z.object({
@@ -237,6 +274,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
           isBye: z.boolean(),
         })
       ),
+      draw: TableauDrawPayload.optional(),
     })
   ),
   // Relais : le fait est le score du relais, pas le cumul (calculé)
@@ -260,6 +298,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       outFencerId: Id,
       inFencerId: Id,
       relayIds: z.array(Id),
+      /** Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b, ADR-0044) ; absent : non */
+      final: z.boolean().optional(),
     })
   ),
   // Cartons des épreuves par équipes (docs/adr/0028) : identifiants et codes seulement ;

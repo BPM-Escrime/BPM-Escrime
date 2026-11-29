@@ -5,14 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
-import {
-  Competition,
-  CompetitionSpecialMode,
-  CustomFormulaConfig,
-  Weapon,
-  Gender,
-  Category,
-} from '../../shared/types';
+import { Competition, CustomFormulaConfig, Weapon, Gender, Category } from '../../shared/types';
 import { useTranslation } from '../hooks/useTranslation';
 import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
 import { FormulaBuilder } from './formula/FormulaBuilder';
@@ -28,20 +21,18 @@ import { TimeInput } from './common/TimeInput';
 import { PlaceSearchField } from './common/PlaceSearchField';
 import { useFormulaPreview } from '../hooks/useFormulaPreview';
 import { FormulaCreationSection } from './formula/FormulaCreationSection';
-import {
-  FormulaDraft,
-  draftFromSettings,
-  draftToSettings,
-} from '../../shared/domain/formula/formulaDraft';
+import { formulaOf, flatSettingsOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
 import { normalizeCustomFormula } from '../../shared/domain/formula/formulaFrieze';
-import { deriveSettingsFromFormula } from '../../shared/utils/customFormulaSettings';
 import {
   formulaDeviations,
   templateMatches,
+  templateToSettings,
   type FormulaTemplate,
   type FormulaTemplateBody,
 } from '../../shared/domain/formula/formulaTemplate';
 import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
+import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
+import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 
 interface NewCompetitionModalProps {
   onClose: () => void;
@@ -70,13 +61,14 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(
     createDefaultCustomFormula()
   );
-  const [specialMode, setSpecialMode] = useState<CompetitionSpecialMode | undefined>(undefined);
   // Nouvelle interface de formule (aperçu, docs/adr/0032) : formule repliée pour toutes les
   // armes ; standard de l'arme et de la catégorie tant qu'elle n'est pas personnalisée (Q21)
   const formulaPreview = useFormulaPreview();
-  const [personalDraft, setPersonalDraft] = useState<FormulaDraft | null>(null);
-  const [customPersonalized, setCustomPersonalized] = useState(false);
+  // Formule v2 personnalisée (ADR-0036) ; null : celle du modèle choisi ou standard
+  const [personalFormula, setPersonalFormula] = useState<FormulaV2 | null>(null);
   const [templateId, setTemplateId] = useState<string | null>(null);
+  // Formule libre choisie par le DT (docs/adr/0047) : aucun modèle, aucune origine écrite
+  const [freeFormula, setFreeFormula] = useState(false);
   const [isTeamEvent, setIsTeamEvent] = useState(false);
   const [teamSize, setTeamSize] = useState(3);
   const [teamReserveCount, setTeamReserveCount] = useState(1);
@@ -92,6 +84,22 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     organizer?: string;
     settings?: Competition['settings'];
   } | null>(null);
+
+  // Effectif connu : fichier d'inscrits importé (tranche d'effectif des modèles, ADR-0047)
+  const importedCount = federalImport.payload
+    ? isTeamEvent
+      ? federalImport.payload.teams.length
+      : federalImport.payload.fencers.length
+    : 0;
+  const templates = useFormulaTemplates({
+    weapon,
+    category,
+    isTeamEvent,
+    gender,
+    fencerCount: importedCount > 0 ? importedCount : undefined,
+    federal: header?.federal ?? null,
+  });
+  const reasons = Object.fromEntries(templates.suggestions.map(x => [x.template.id, x.reasons]));
 
   // Fichiers de l'extranet lus : pré-remplissage du formulaire (#1938)
   useEffect(() => {
@@ -118,7 +126,27 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       setTeamSize(Math.min(3, largest));
       setTeamReserveCount(Math.max(0, largest - 3));
     }
+    // Modèle proposé à la création (docs/adr/0047) : le mieux classé pour l'en-tête fédéral,
+    // choisi par défaut ; le DT peut en choisir un autre, ou une formule libre
+    if (imp.header) {
+      const team = fields?.isTeamEvent ?? isTeamEvent;
+      const count = team ? imp.teams.length : imp.xmlFencers.length || imp.fffFencers.length;
+      const [best] = suggestTemplates(templates.all, {
+        weapon: w ?? weapon,
+        category: c ?? category,
+        isTeamEvent: team,
+        gender: g ?? gender,
+        fencerCount: count > 0 ? count : undefined,
+        federal: imp.header.federal,
+      });
+      if (best) {
+        setTemplateId(best.template.id);
+        setFreeFormula(false);
+        setPersonalFormula(null);
+      }
+    }
     setUnlocked(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul import ; le contexte et le catalogue sont lus à ce moment-là
   }, [federalImport.result]);
 
   // Champs fédéraux verrouillés : présents dans l'en-tête XML, non déverrouillés
@@ -136,6 +164,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     federalImport.result && date < today ? [{ code: 'pastDate' }] : [];
 
   const handleWeaponChange = (w: Weapon) => {
+    // Passage de « Autre » à une autre arme (ou l'inverse) : modèles de formule différents
+    if ((w === Weapon.CUSTOM) !== (weapon === Weapon.CUSTOM)) setPersonalFormula(null);
     setWeapon(w);
     if (w === Weapon.LASER) setGender(Gender.MIXED);
   };
@@ -150,80 +180,86 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       laserTeamMode,
       teamFormat,
       customFormula: formulaPreview ? normalizeCustomFormula(customFormula) : customFormula,
-      specialMode,
     });
 
   // Modèle de départ (docs/adr/0033) : standard de l'arme × catégorie × type tant que rien
   // n'est choisi ni personnalisé ; changer de contexte revient au standard du nouveau (Q21)
-  const templates = useFormulaTemplates({ weapon, category, isTeamEvent });
-  const personalized = personalDraft !== null || customPersonalized;
+  const personalized = personalFormula !== null;
   const chosen = templateId ? templates.all.find(x => x.id === templateId) : undefined;
   useEffect(() => {
     if (personalized || !chosen) return;
-    if (templateMatches(chosen, { weapon, category, isTeamEvent })) return;
-    // Modèle choisi hors du nouveau contexte : retour au standard, mode spécial compris
+    if (templateMatches(chosen, { weapon, category, isTeamEvent, gender })) return;
+    // Modèle choisi (ou proposé, ADR-0047) hors du nouveau contexte : retour au standard (Q21)
     setTemplateId(null);
-    setSpecialMode(undefined);
     setCustomFormula(createDefaultCustomFormula());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul changement de contexte ; chosen et personalized sont lus à ce moment-là
-  }, [weapon, category, isTeamEvent]);
-  const activeTemplate = chosen ?? templates.standard;
+  }, [weapon, category, isTeamEvent, gender]);
+  const isOtherWeapon = weapon === Weapon.CUSTOM;
+  const activeTemplate = freeFormula ? undefined : (chosen ?? templates.standard);
 
-  const standardDraft = () => draftFromSettings(weapon, category, buildSettings());
-  const baseDraft = () =>
-    activeTemplate?.body.kind === 'draft' ? activeTemplate.body.draft : standardDraft();
-  const currentDraft = () => personalDraft ?? baseDraft();
   const originOf = (tpl: FormulaTemplate | undefined) =>
     tpl ? { templateId: tpl.id, ...(tpl.season ? { season: tpl.season } : {}) } : undefined;
+  /** Formule du modèle choisi (ou standard), en v2 */
+  const baseFormula = (): FormulaV2 => {
+    const built = buildSettings();
+    return formulaOf({
+      weapon,
+      category,
+      settings: {
+        ...built,
+        formula: undefined,
+        ...(activeTemplate ? templateToSettings(activeTemplate, weapon, built) : {}),
+      },
+    });
+  };
+  const currentFormula = () => personalFormula ?? baseFormula();
 
   // Réglages de la formule de la nouvelle interface, appliqués par-dessus les réglages de base
   // (et par-dessus un brouillon de Propriétés plus ancien). Standard non personnalisé : seule
-  // l'origine s'ajoute, les réglages restent ceux d'aujourd'hui.
+  // l'origine s'ajoute, les réglages restent ceux d'aujourd'hui. Sinon : formule v2 et réglages
+  // plats dérivés (ADR-0036).
   const formulaSettings = (): Partial<Competition['settings']> => {
     if (!formulaPreview) return {};
     const formulaOrigin = originOf(activeTemplate);
     const origin = formulaOrigin ? { formulaOrigin } : {};
-    if (weapon === Weapon.CUSTOM) {
-      const norm = normalizeCustomFormula(customFormula);
-      return { customFormula: norm, ...deriveSettingsFromFormula(norm), ...origin };
-    }
-    if (!personalDraft && activeTemplate && activeTemplate.id === templates.standard?.id)
+    if (!personalFormula && activeTemplate && activeTemplate.id === templates.standard?.id)
       return origin;
-    return { ...draftToSettings(currentDraft(), weapon, buildSettings()?.questConfig), ...origin };
+    const formula = currentFormula();
+    return { ...flatSettingsOf(formula, weapon), formula, ...origin };
   };
 
   const selectTemplate = (tpl: FormulaTemplate) => {
     setTemplateId(tpl.id);
-    setPersonalDraft(null);
-    setCustomPersonalized(false);
-    if (tpl.body.kind === 'custom') {
-      setCustomFormula(tpl.body.formula);
-      setSpecialMode(tpl.body.specialMode);
-    }
+    setFreeFormula(false);
+    setPersonalFormula(null);
+  };
+
+  // « Libre » : formule par défaut de l'arme, sans modèle ni formulaOrigin
+  const selectFree = () => {
+    setTemplateId(null);
+    setFreeFormula(true);
+    setPersonalFormula(null);
   };
 
   const formulaState = () =>
     formulaDeviations(
       { weapon, category, settings: { ...buildSettings(), ...formulaSettings() } },
-      templates.all
+      withRetiredTemplates(templates.all)
     );
 
   const saveAsTemplate = async (name: string) => {
-    const body: FormulaTemplateBody =
-      weapon === Weapon.CUSTOM
-        ? {
-            kind: 'custom',
-            formula: normalizeCustomFormula(customFormula),
-            ...(specialMode ? { specialMode } : {}),
-          }
-        : { kind: 'draft', draft: currentDraft() };
+    const body: FormulaTemplateBody = {
+      kind: 'formula',
+      formula: currentFormula(),
+      ...(isOtherWeapon ? { other: true } : {}),
+    };
     const origin =
       activeTemplate?.source === 'provided' ? originOf(activeTemplate) : activeTemplate?.origin;
     const { template } = await templates.save({ name, body, ...(origin ? { origin } : {}) });
     templates.reload();
     setTemplateId(template.id);
-    setPersonalDraft(null);
-    setCustomPersonalized(false);
+    setFreeFormula(false);
+    setPersonalFormula(null);
   };
 
   // Réglages initiaux : défauts du formulaire + niveau GREG proposé à l'import (fichier
@@ -290,8 +326,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
         location,
         ...(organizer ? { organizer } : {}),
         color: getRandomColor(),
-        // Tournoi des rapières : binômes gérés par le mode spécial, pas par les équipes classiques
-        isTeamEvent: isTeamEvent && !(weapon === Weapon.CUSTOM && specialMode),
+        isTeamEvent,
         ...(settings ? { settings } : {}),
       },
       payload
@@ -322,7 +357,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
         <div
           ref={modalRef}
           className="modal"
-          style={isCustom && !formulaPreview ? { maxWidth: '92vw', width: '1100px' } : undefined}
+          style={isCustom || formulaPreview ? { maxWidth: '94vw', width: '1200px' } : undefined}
           onClick={e => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
@@ -561,27 +596,21 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                 <FormulaCreationSection
                   weapon={weapon}
                   category={category}
-                  draft={currentDraft()}
-                  onDraftChange={patch =>
-                    setPersonalDraft(prev => ({ ...(prev ?? baseDraft()), ...patch }))
-                  }
-                  customFormula={customFormula}
-                  onCustomChange={f => {
-                    setCustomFormula(f);
-                    setCustomPersonalized(true);
-                  }}
-                  specialMode={isCustom ? specialMode : undefined}
-                  onSpecialModeChange={isCustom ? setSpecialMode : undefined}
+                  formula={currentFormula()}
+                  onChange={setPersonalFormula}
                   picker={{
                     templates: templates.templates,
                     selectedId: activeTemplate?.id ?? null,
                     onSelect: selectTemplate,
+                    onSelectFree: selectFree,
                     ...(() => {
                       const { state, deviations } = formulaState();
                       return { state, deviations };
                     })(),
                     onReset: activeTemplate ? () => selectTemplate(activeTemplate) : undefined,
                     onSaveAs: templates.available ? saveAsTemplate : undefined,
+                    ...(header ? { reasons } : {}),
+                    weapon,
                   }}
                 />
               )}
@@ -596,8 +625,6 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     formula={customFormula}
                     fencerCount={32}
                     onChange={setCustomFormula}
-                    specialMode={specialMode}
-                    onSpecialModeChange={setSpecialMode}
                   />
                 </div>
               )}

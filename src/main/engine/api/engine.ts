@@ -25,12 +25,14 @@ import { checkInFencers } from '../commands/checkIn';
 import { reinstateFencer, withdrawFencer } from '../commands/withdrawal';
 import { addPoolFencer } from '../commands/poolComposition';
 import { closePoolRound } from '../commands/poolRound';
-import { endRapieresWaves, launchRapieresWave, setRapieresTeams } from '../commands/rapieres';
+import { closeTableauStage } from '../commands/tableauStage';
+import { endPoolWaves, launchPoolWave } from '../commands/poolWaves';
 import { getArenaPlan, saveArenaPlan } from '../commands/arenaPlan';
 import { clearScore } from '../commands/scoreClear';
 import { assignMatches } from '../commands/assignments';
 import { adjustRanking, clearTableau, skipPools } from '../commands/ranking';
 import { splitOffGroup } from '../commands/splitOff';
+import { splitCompetition } from '../commands/splitCompetition';
 import { teamHandlers, teamsState } from '../commands/teams';
 import { teamRelayHandlers } from '../commands/teamRelays';
 import { teamCardHandlers } from '../commands/teamCards';
@@ -120,12 +122,10 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     closePoolRound(ctx, input),
   generateTableau: (ctx, { competitionId, expectedRevision: _r, commandId: _c, ...options }) =>
     buildBracket(ctx, competitionId, options),
-  launchRapieresWave: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
-    launchRapieresWave(ctx, input),
-  setRapieresTeams: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
-    setRapieresTeams(ctx, input),
-  endRapieresWaves: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
-    endRapieresWaves(ctx, input),
+  launchPoolWave: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    launchPoolWave(ctx, input),
+  endPoolWaves: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    endPoolWaves(ctx, input),
   clearScore: (ctx, { expectedRevision: _r, commandId: _c, ...input }) => clearScore(ctx, input),
   assignMatches: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     assignMatches(ctx, input),
@@ -136,6 +136,9 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     clearTableau(ctx, input),
   splitOffGroup: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     splitOffGroup(ctx, input),
+  // Scission de la formule en compétitions filles (docs/adr/0039)
+  splitCompetition: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    splitCompetition(ctx, input),
   rebuildCompetitionState: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     rebuildCompetitionState(ctx, input),
   createCompetition: (ctx, { commandId: _c, ...input }) => createCompetition(ctx, input),
@@ -151,6 +154,9 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     applyFormulaTemplate(ctx, input),
   updateCompetitionFormula: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     updateCompetitionFormula(ctx, input),
+  // Tableau arrêté à N tireurs (docs/adr/0037)
+  closeTableauStage: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    closeTableauStage(ctx, input),
   deleteCompetition: (ctx, { commandId: _c, ...input }) => deleteCompetition(ctx, input),
   configureDtView: (ctx, { commandId: _c, ...input }) => configureDtView(ctx, input),
   getDtViewStatus: (ctx, input) => getDtViewStatus(ctx, input),

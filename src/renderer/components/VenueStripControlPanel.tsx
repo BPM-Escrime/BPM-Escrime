@@ -2,19 +2,19 @@
  * BPM - Escrime - Pilotage de la salle hors compétition (#2117, docs/adr/0023)
  * Grille des pistes de la salle (protocole, liaison, épreuve en cours, dernier envoi et son
  * accusé), sélection de plusieurs pistes ou de toutes, envoi en une fois de l'arme, des noms
- * et des nationalités (ou clubs), remise à blanc. Pilotes Cyrano / OPP2 démarrables d'ici.
+ * et des nationalités (ou clubs), remise à blanc ; alerte BAD MATCH et secours ACK / Resynchroniser
+ * par piste. Pilotes Cyrano / OPP2 : StripDriversPanel.
  * Tout passe par le contrat (useDevicesApi) : ordres d'affichage, aucun fait d'épreuve.
  * Licensed under GPL-3.0
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Circle, Eraser, Play, Send, Wifi, WifiOff } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Circle, Eraser, Send, Wifi, WifiOff } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { useDevicesApi, type StripDisplayRequest } from '../api/devicesApi';
-import { readHost, readOpp2Port, readPort } from './remote/cyranoSettings';
 import { formatTime } from '../../shared/utils/localeFormat';
 import {
   STRIP_PANEL_WEAPONS,
@@ -36,6 +36,7 @@ const ACK_BADGE: Record<string, string> = {
   pending: 'badge badge-info',
   acked: 'badge badge-success',
   refused: 'badge badge-danger',
+  mismatch: 'badge badge-warning',
   no_response: 'badge badge-warning',
 };
 
@@ -46,6 +47,9 @@ const OUTCOME_BADGE: Record<StripSendOutcome, string> = {
   not_declared: 'badge',
   unavailable: 'badge badge-warning',
 };
+
+/** Secours proposés depuis la salle : propres à l'appareil, quelle que soit l'épreuve (#1829) */
+const RESCUE_ACTIONS = ['ack', 'resync'] as const;
 
 /** Rafraîchissement de la liaison tant que la grille est ouverte */
 const POLL_MS = 4000;
@@ -113,7 +117,6 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
   }, [api, reload]);
 
   const declared = useMemo(() => grid?.strips.filter(s => s.protocol) ?? [], [grid]);
-  const needs = (p: 'cyrano' | 'opp2') => declared.some(s => s.protocol === p);
   const allSelected = declared.length > 0 && declared.every(s => selected.has(s.strip));
 
   const toggle = (strip: number) =>
@@ -124,13 +127,14 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
       return next;
     });
 
-  const start = async (p: 'cyrano' | 'opp2') => {
+  /** Secours sur une piste chargée dans le pilote : ACK forcé, renvoi de l'affichage */
+  const rescue = async (piste: string, action: (typeof RESCUE_ACTIONS)[number]) => {
     try {
-      if (p === 'cyrano') await api.cyrano.start({ port: readPort(), host: readHost() });
-      else await api.opp2.start({ port: readOpp2Port() });
+      const done = await api.action(piste, action);
+      if (!done) showToast(t('stripControl.failed'), 'error');
       await reload();
     } catch {
-      showToast(t('stripControl.start_failed'), 'error');
+      showToast(t('stripControl.failed'), 'error');
     }
   };
 
@@ -171,6 +175,11 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
         <span className="cyrano-muted">{formatTime(row.last.at)}</span>
         {row.last.clear && <span className="cyrano-muted">{t('stripControl.last_clear')}</span>}
         <span className={ACK_BADGE[row.last.ack]}>{t(`stripControl.ack_${row.last.ack}`)}</span>
+        {row.last.ack === 'mismatch' && row.last.diff && row.last.diff.length > 0 && (
+          <span className="cyrano-muted">
+            {row.last.diff.map(f => t(`stripControl.${f}`)).join(', ')}
+          </span>
+        )}
       </span>
     );
   };
@@ -179,17 +188,6 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
     <section className="strip-control" aria-label={t('stripControl.title')}>
       <h4 className="strip-control-title">{t('stripControl.title')}</h4>
       <p className="cyrano-muted cyrano-small">{t('stripControl.hint')}</p>
-
-      {(['cyrano', 'opp2'] as const)
-        .filter(p => needs(p) && !(p === 'cyrano' ? grid.cyranoRunning : grid.opp2Running))
-        .map(p => (
-          <div key={p} className="strip-control-driver" role="status">
-            <span>{t(`stripControl.driver_stopped_${p}`)}</span>
-            <Button size="sm" icon={<Icon icon={Play} />} onClick={() => void start(p)}>
-              {t(`stripControl.start_${p}`)}
-            </Button>
-          </div>
-        ))}
 
       {declared.length === 0 ? (
         <p className="cyrano-muted">{t('stripControl.no_devices')}</p>
@@ -215,6 +213,7 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                   <th>{t('stripControl.col_use')}</th>
                   <th>{t('stripControl.col_last')}</th>
                   <th>{t('stripControl.col_result')}</th>
+                  <th>{t('rsm.cyrano_actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -241,6 +240,16 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                           (row.link ? (
                             <span className="strip-control-link">
                               {LINK_ICON[row.link]} {t(`stripControl.link_${row.link}`)}
+                              {row.alert?.kind === 'bad_match' && (
+                                <span
+                                  className="cyrano-alert"
+                                  title={t('rsm.cyrano_bad_match_hint', {
+                                    device: row.alert.device,
+                                  })}
+                                >
+                                  <Icon icon={AlertTriangle} /> {t('rsm.cyrano_bad_match')}
+                                </span>
+                              )}
                             </span>
                           ) : (
                             <span className="cyrano-muted">{t('stripControl.link_none')}</span>
@@ -264,6 +273,24 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                           </span>
                         )}
                       </td>
+                      <td>
+                        {/* Secours : piste chargée dans un pilote démarré */}
+                        {row.piste && row.link && (
+                          <span className="cyrano-inline">
+                            {RESCUE_ACTIONS.map(action => (
+                              <Button
+                                key={action}
+                                size="sm"
+                                title={t(`rsm.cyrano_action_${action}_title`)}
+                                aria-label={`${t(`rsm.cyrano_action_${action}`)} ${row.strip}`}
+                                onClick={() => void rescue(row.piste!, action)}
+                              >
+                                {t(`rsm.cyrano_action_${action}`)}
+                              </Button>
+                            ))}
+                          </span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -271,8 +298,9 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
             </table>
           </div>
 
-          <div className="strip-control-form">
-            <label className="cyrano-option">
+          <div className="strip-control-form strip-control-send">
+            {/* Arme seule sur sa ligne, puis gauche et droite côte à côte */}
+            <label className="cyrano-option strip-control-weapon">
               {t('stripControl.weapon')}
               <select
                 className="form-select"
@@ -289,32 +317,34 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                 ))}
               </select>
             </label>
-            {(['left', 'right'] as const).map(side => (
-              <fieldset key={side} className="strip-control-side">
-                <legend>{t(`stripControl.${side}`)}</legend>
-                <input
-                  type="text"
-                  className="form-input"
-                  maxLength={40}
-                  value={form[`${side}Name`]}
-                  placeholder={t('stripControl.name')}
-                  aria-label={t(`stripControl.${side}_name`)}
-                  onChange={e => setForm({ ...form, [`${side}Name`]: e.target.value })}
-                />
-                <input
-                  type="text"
-                  className="form-input strip-control-nat"
-                  maxLength={20}
-                  value={form[`${side}Nat`]}
-                  placeholder={t('stripControl.nat')}
-                  aria-label={t(`stripControl.${side}_nat`)}
-                  onChange={e => setForm({ ...form, [`${side}Nat`]: e.target.value })}
-                />
-              </fieldset>
-            ))}
+            <div className="strip-control-sides">
+              {(['left', 'right'] as const).map(side => (
+                <fieldset key={side} className="strip-control-side">
+                  <legend>{t(`stripControl.${side}`)}</legend>
+                  <input
+                    type="text"
+                    className="form-input"
+                    maxLength={40}
+                    value={form[`${side}Name`]}
+                    placeholder={t('stripControl.name')}
+                    aria-label={t(`stripControl.${side}_name`)}
+                    onChange={e => setForm({ ...form, [`${side}Name`]: e.target.value })}
+                  />
+                  <input
+                    type="text"
+                    className="form-input strip-control-nat"
+                    maxLength={20}
+                    value={form[`${side}Nat`]}
+                    placeholder={t('stripControl.nat')}
+                    aria-label={t(`stripControl.${side}_nat`)}
+                    onChange={e => setForm({ ...form, [`${side}Nat`]: e.target.value })}
+                  />
+                </fieldset>
+              ))}
+            </div>
           </div>
           <p className="cyrano-muted cyrano-small">{t('stripControl.fields_hint')}</p>
-          <div className="u-row">
+          <div className="u-row strip-control-actions">
             <Button
               variant="primary"
               size="sm"

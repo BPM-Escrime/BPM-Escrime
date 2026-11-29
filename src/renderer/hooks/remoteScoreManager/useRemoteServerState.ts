@@ -395,10 +395,13 @@ export function useRemoteServerState(ctx: Ctx) {
         await startSession(result.serverInfo.url, effectivePending);
       } else {
         showToast(`Erreur: ${ipcErrorText(t, result, 'Échec du démarrage')}`, 'error');
+        // Pas de serveur : l'écran ne reste pas « actif » (#2423) ; déjà démarré : il l'est bien
+        if (result.error !== 'remote_already_started') onStopRemote();
       }
     } catch (error) {
       logger.error(LogCategory.UI, 'Failed to start remote server', error as Error);
       showToast('Impossible de démarrer le serveur distant', 'error');
+      onStopRemote();
     } finally {
       setIsLoading(false);
     }

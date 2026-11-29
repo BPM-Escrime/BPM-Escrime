@@ -34,6 +34,8 @@ export interface TableauViewProps {
   onBlackCard?: (fencerId: string) => void;
   thirdPlaceMatch?: boolean;
   playAllPositions?: boolean;
+  /** Dernière place tirée en « toutes les places » (docs/adr/0046) ; absente : toutes */
+  placesUpTo?: number;
   arenaCount?: number;
   /** Première piste de l'intervalle (1 par défaut) */
   stripStart?: number;
@@ -55,11 +57,23 @@ export interface TableauViewProps {
     scoreB: number;
     winner?: 'A' | 'B';
   }) => Promise<RecordScoreOutcome>;
-  /** Tableau généré écrit par le moteur (generateTableau, docs/adr/0017) */
+  /**
+   * Tableau généré écrit par le moteur (generateTableau, docs/adr/0017) ; `matches` null : tirage
+   * par le moteur, sans placement de l'écran (docs/adr/0045)
+   */
   onGenerateTableau?: (
-    matches: TableauMatch[],
-    thirdPlaceMatch: boolean
+    matches: TableauMatch[] | null,
+    thirdPlaceMatch: boolean,
+    /** Tirage par le moteur : graine saisie, saisie manuelle, remplacement (ADR-0045) */
+    draw?: TableauDrawCommandInput
   ) => Promise<RecordScoreOutcome>;
+  /**
+   * Le moteur tire le tableau (mode de tirage autre que strict, ou tableau au rang d'entrée,
+   * docs/adr/0045) : l'écran ne place ni ne régénère, il relit l'état
+   */
+  engineDraw?: boolean;
+  /** Tableau au rang d'entrée (sans poule) : « Classement d'entrée » au lieu d'« après poules » */
+  byEntryRank?: boolean;
   /** Score annulé par clearScore (docs/adr/0017) */
   onClearScore?: (matchId: string) => Promise<RecordScoreOutcome>;
   /** Retrait d'un tireur par withdrawFencer (docs/adr/0016) : même issue que onRecordScore */
@@ -195,3 +209,13 @@ export const TV_STYLES = {
     flexWrap: 'wrap' as const,
   } satisfies React.CSSProperties,
 } satisfies Record<string, React.CSSProperties>;
+
+/**
+ * Tirage demandé au moteur par l'écran (docs/adr/0045 amendée le 2026-11-29) : graine saisie ou
+ * rejouée, saisie manuelle (`manualOrder`, exclusive de `seed`), remplacement d'un tableau joué
+ */
+export interface TableauDrawCommandInput {
+  seed?: number;
+  manualOrder?: string[];
+  replace?: boolean;
+}

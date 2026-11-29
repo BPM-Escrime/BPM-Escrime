@@ -535,6 +535,7 @@ class RefereeAppBase {
 
     this.socket.on('server:command', cmd => {
       if (cmd.type === 'refresh') {
+        if (this.signMatch) return; // signature en cours : pas de rechargement
         location.reload();
         return;
       }
@@ -893,14 +894,21 @@ class RefereeAppBase {
     return true;
   }
 
+  // Carton avant le premier départ du chrono : le match s'ouvre chrono arrêté, les touches de
+  // pénalité comptent ; « Démarrer » lance ensuite le chrono, quelle que soit l'arme (#2300)
+  _openMatchBeforeTimer() {
+    this.matchStatus = 'in_progress';
+    this._fightReset();
+    this.updateMatchStatus();
+    this.updateControlButtons();
+    this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'start' });
+  }
+
   addCard(fencer, cardType) {
     if (!this.currentMatch) return;
     if (this.cyranoCardLocked()) return;
-    if (this.matchStatus === 'not_started') {
-      this.showNotification(window.T('referee.start_first'));
-      return;
-    }
     if (this.matchStatus === 'finished') return;
+    if (this.matchStatus === 'not_started') this._openMatchBeforeTimer();
     // Olympique : pas de carton chrono en marche (#1826) ; Sabre Laser : le combat continue (#2254)
     if (this.timerRunning && this.isModernFencing) return;
 
@@ -1123,7 +1131,9 @@ class RefereeAppBase {
           ? 'referee.card_white_short'
           : preview === 'yellow'
             ? 'referee.card_yellow_short'
-            : 'referee.card_red_short'
+            : preview === 'black'
+              ? 'referee.black_card_title'
+              : 'referee.card_red_short'
       );
       const titleEl = document.createElement('div');
       titleEl.className = 'reason-group-title';
@@ -1153,6 +1163,12 @@ class RefereeAppBase {
       return;
     }
     const cardType = this.determineCardFromGroup(group, fencer);
+    if (cardType === 'black') {
+      // Sabre Laser, récidive du 3e groupe (#2209) : noir, confirmé comme le bouton N
+      document.getElementById('reason-selector-overlay').classList.remove('open');
+      this._openRecidiveBlackCard(fencer, reason);
+      return;
+    }
     const history = fencer === 'A' ? this.faultHistoryA : this.faultHistoryB;
     const prevCount = history[group] || 0;
 
@@ -1212,6 +1228,19 @@ class RefereeAppBase {
     document.getElementById('black-card-fencer-name').textContent = fencerName;
     document.getElementById('black-card-cause').innerHTML =
       `<strong>${escHtml(window.T('referee.black_card_direct'))}</strong>`;
+    document.getElementById('black-card-modal').classList.add('active');
+  }
+
+  // Noir de récidive (fencer = position effective) : même confirmation que le noir direct
+  _openRecidiveBlackCard(fencer, reason) {
+    if (this.matchStatus === 'finished') return;
+    this._pendingBlackCardFencer = fencer;
+    const displayPos = this._effectiveFencer(fencer);
+    const nameEl = document.getElementById(`fencer-${displayPos.toLowerCase()}-name`);
+    document.getElementById('black-card-fencer-name').textContent = nameEl
+      ? nameEl.textContent.trim()
+      : window.T('referee.fencer_default', { pos: fencer });
+    document.getElementById('black-card-cause').innerHTML = `<strong>${escHtml(reason)}</strong>`;
     document.getElementById('black-card-modal').classList.add('active');
   }
 

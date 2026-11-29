@@ -401,10 +401,9 @@
         align-items: center;
         backdrop-filter: blur(10px);
         flex-shrink: 0;
-        position: fixed;
-        top: 52px;
-        left: 0;
-        right: 0;
+        /* Dans le flux (sous le bandeau numéro fixe de 52px, cf. padding du body) : les cadres des tireurs
+           démarrent sous ce bandeau, quelle que soit sa hauteur ou son retour à la ligne (#2402) */
+        position: relative;
         z-index: 100;
         transition: transform 0.4s ease, opacity 0.4s ease;
       }
@@ -678,7 +677,7 @@
 
       .score-big {
         font-family: 'DSEG7Classic', monospace;
-        font-size: var(--score-font-size, clamp(7rem, 23vw, 44vh));
+        font-size: var(--score-font-size, clamp(5rem, 23vw, calc((100vh - 200px) * 0.46)));
         font-weight: bold;
         line-height: 1.1;
         letter-spacing: 0.02em;
@@ -732,7 +731,7 @@
         background: var(--timer-bg);
         padding: 0.4rem 1rem;
         border-radius: 0.5rem;
-        font-size: var(--timer-font-size, clamp(3.5rem, 11vw, 18vh));
+        font-size: var(--timer-font-size, clamp(2.5rem, 11vw, calc((100vh - 200px) * 0.2)));
         font-weight: bold;
         font-family: 'DSEG7Classic', monospace;
         color: var(--timer-color);

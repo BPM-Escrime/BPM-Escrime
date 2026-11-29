@@ -9,6 +9,9 @@ import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
+// Onglet Formule des Propriétés : ancienne interface, réglage formulaPreview désactivé
+// (activé par défaut depuis #2397, ADR-0032 amendée ; les deux interfaces restent couvertes)
+vi.mock('../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => false }));
 import CompetitionPropertiesModal from './CompetitionPropertiesModal';
 import { Weapon, Gender, Category, type Competition } from '../../shared/types';
 import { stationElectron } from '../testUtils/stationBridge';

@@ -81,6 +81,16 @@ describe('refereeLists.js gabarit', () => {
     expect(html).toContain('data-args="[&quot;m1&quot;]"');
   });
 
+  it('badge de statut hors du bloc des noms (rogné sinon, #2401)', () => {
+    const html = L.renderNextMatchesHtml([m('m1', 'Dupont', 'Martin', 'not_started')], ctx);
+    const names = html.split('next-match-card-names">')[1].split('</div>')[0];
+    expect(names).toContain('Dupont');
+    expect(names).not.toContain('background:var(--blue-500)');
+    expect(html.indexOf('[referee.status_to_play]')).toBeGreaterThan(
+      html.indexOf('next-match-card-names"')
+    );
+  });
+
   it('tireur inconnu : « ? » ; XSS échappé (noms, clubs, id)', () => {
     const evil = '<img src=x onerror=alert(1)>';
     const html = L.renderNextMatchesHtml(

@@ -235,11 +235,22 @@ export interface BaseEntity {
 // black_card : exclusion (carton noir) ; dns : forfait à l'appel, aucun match de poule commencé (#1256)
 export type ExclusionReason = 'black_card' | 'dns';
 
+/** Membre d'une équipe (entrée en binômes, docs/adr/0043) : donnée personnelle du tireur-équipe */
+export interface FencerMember {
+  lastName: string;
+  firstName: string;
+  gender?: 'M' | 'F';
+  /** AAAA-MM-JJ : sert à la catégorie de l'équipe */
+  birthDate?: string;
+}
+
 export interface Fencer extends BaseEntity {
   ref: number; // Numéro de référence unique dans la compétition
   lastName: string; // Nom
   firstName: string; // Prénom
   birthDate?: Date; // Date de naissance
+  /** Catégorie d'âge du tireur (import, calcul ou saisie ; scission par catégorie, docs/adr/0039) */
+  category?: Category;
   gender: Gender; // Sexe
   nationality: string; // Nation (code ISO)
   region?: string; // Région
@@ -253,6 +264,12 @@ export interface Fencer extends BaseEntity {
   seedNumber?: number; // Tête de série
   initialRanking?: number; // Classement initial
   finalRanking?: number; // Classement final
+  /** Entrée en équipes : les membres de l'équipe (nom du tireur = nom d'équipe, docs/adr/0043) */
+  members?: FencerMember[];
+  /** Entrée en équipes : niveau : indice (dès 1) dans les libellés de la formule, du plus faible au plus fort */
+  level?: number;
+  /** Marqueur « HANDI » de l'équipe, distinct de la catégorie (docs/adr/0043) */
+  handicap?: boolean;
 
   // Stats calculées dans les poules
   poolStats?: PoolStats;
@@ -509,8 +526,13 @@ export interface RankingCriterion {
   enabled: boolean;
 }
 
+/**
+ * `pool_heads` (docs/adr/0043, F4b) : têtes de poule, puis suivants, jusqu'à `count` — premiers de
+ * chaque poule, puis deuxièmes, etc. Ordre d'entrée : au moins deux rangs de poule pris en entier,
+ * rang par rang dans l'ordre des poules ; sinon classement général.
+ */
 export type AdvancementMode =
-  'all' | 'percentage' | 'fixed_count' | 'fixed_bracket' | 'pool_winner';
+  'all' | 'percentage' | 'fixed_count' | 'fixed_bracket' | 'pool_winner' | 'pool_heads';
 
 // Critère de séparation post-poules en deux tableaux distincts (compétition couplée)
 export type PostPoolSplitCriteria = 'gender';
@@ -518,8 +540,13 @@ export type PostPoolSplitCriteria = 'gender';
 export interface AdvancementRule {
   mode: AdvancementMode;
   percentage?: number; // 0-100, utilisé si mode === 'percentage'
-  count?: number; // utilisé si mode === 'fixed_count' ou 'fixed_bracket'
+  count?: number; // utilisé si mode === 'fixed_count', 'fixed_bracket' ou 'pool_heads'
+  /** Ex aequo à la barre (docs/adr/0040) : absent = 'all' */
+  ties?: TiesAtBar;
 }
+
+/** Ex aequo à la barre de qualification (docs/adr/0040) ; 'draw' : tirage au sort ; 'barrage' : reporté */
+export type TiesAtBar = 'all' | 'initial_ranking' | 'draw' | 'barrage';
 
 export interface CustomTouchZone {
   id: string;
@@ -561,6 +588,14 @@ export interface FormulaPhaseNode {
 
 /** Modes spéciaux de l'arme « À la carte » (#1118) */
 export type CompetitionSpecialMode = 'rapieres';
+
+/**
+ * Ordre des matchs d'une poule : règlement FIE (défaut), rondes de Berger sans placement
+ * (« free », #1964), vagues (« waves » : toutes rondes, un tour en vagues) ou vagues
+ * classiques (« waves_classic » : tables fixes des poules de 10 à 15, sinon « waves »)
+ * (docs/adr/0043, F4a).
+ */
+export type PoolBoutOrder = 'fie' | 'free' | 'waves' | 'waves_classic';
 
 export interface CustomFormulaConfig {
   version: 1;
@@ -771,6 +806,11 @@ export interface CompetitionSettings {
    * libre. L'état Standard / Adaptée est calculé en comparant la formule à ce modèle.
    */
   formulaOrigin?: { templateId: string; season?: string };
+  /**
+   * Formule v2, commune à toutes les armes (docs/adr/0036) : arbre de phases lu par phase. Absente
+   * d'une épreuve existante tant que sa formule n'a pas été modifiée (construite à la lecture).
+   */
+  formula?: import('../domain/formula/formulaV2').FormulaV2;
   playAllPositions?: boolean; // Jouer toutes les places (tableaux de classement)
   expertMode?: boolean; // Mode expert : édition avancée des pistes et arbitres (actif par défaut)
   maxRefereesPerPool?: number; // Nombre max d'arbitres par poule (mode expert)
@@ -783,7 +823,7 @@ export interface CompetitionSettings {
   federal?: FederalCompetitionInfo; // Données de l'extranet fédéral (#1938)
   schedule?: CompetitionSchedule; // Horaires appel / scratch / début (#1938)
   gregLevel?: 'L' | 'Z' | 'CN' | 'A' | 'F' | 'IE' | 'X'; // Niveau GREG (publication, #1328) ; absent = X (Autre)
-  poolBoutOrder?: 'fie' | 'free'; // Ordre des matchs de poule : FIE o.69/o.70 (défaut) ou libre, rondes de Berger (#1964)
+  poolBoutOrder?: PoolBoutOrder; // Ordre des matchs de poule : FIE o.69/o.70 (défaut), libre (rondes de Berger, #1964) ou vagues (docs/adr/0043)
   manualStrips?: number[]; // Pistes de la salle dont l'appareil est ignoré pour cette épreuve (docs/adr/0023)
   /** Notes et retours de l'organisation, tenus tout le long de l'épreuve (shared/domain/organizerNotes) */
   organizerNotes?: OrganizerNote[];

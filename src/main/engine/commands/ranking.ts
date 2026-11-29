@@ -9,6 +9,7 @@
 import { FencerStatus, type Pool, type PoolRanking } from '../../../shared/types';
 import { generateInitialRanking } from '../../../shared/domain/pools/poolRanking';
 import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
+import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
@@ -82,7 +83,11 @@ export function adjustRanking(
   return report;
 }
 
-/** Épreuve sans poules : classement initial sur les tireurs pointés, ordre de l'appel seedé */
+/**
+ * Épreuve sans poules : classement initial sur les tireurs pointés (ou choisis par
+ * `fencerIds`), rangés par rang d'entrée puis par nom (docs/adr/0045). Le départage des ex
+ * aequo et l'ordre des non classés reviennent au tirage du tableau, avec sa graine.
+ */
 export function skipPools(
   ctx: CommandContext,
   input: { competitionId: string; fencerIds?: string[]; dryRun?: boolean }
@@ -95,16 +100,15 @@ export function skipPools(
   }
   const all = ctx.db.getFencersByCompetition(comp.id);
   const byId = new Map(all.map(f => [f.id, f]));
-  // Ordre fourni par l'écran (tireurs pointés seedés) ; sinon pointés dans l'ordre du classement
-  const ordered = input.fencerIds
-    ? input.fencerIds.map(id => {
+  // `fencerIds` choisit les tireurs (l'ordre fourni ne compte plus) ; sinon tous les pointés
+  const chosen = input.fencerIds
+    ? [...new Set(input.fencerIds)].map(id => {
         const f = byId.get(id);
         if (!f) throw new CommandError('fencer_not_found', `Tireur introuvable : ${id}`);
         return f;
       })
-    : all
-        .filter(f => f.status === FencerStatus.CHECKED_IN)
-        .sort((a, b) => (a.ranking ?? 9999) - (b.ranking ?? 9999));
+    : all.filter(f => f.status === FencerStatus.CHECKED_IN);
+  const ordered = sortByEntryRank(chosen);
   if (ordered.length < 2) {
     throw new CommandError('not_enough_fencers', 'Moins de 2 tireurs pointés');
   }
@@ -141,14 +145,26 @@ export function clearTableau(
   const slot = slotOfGroup(comp, session, group);
   const had = slot.matches.length;
   const report = { dryRun: !!input.dryRun, cleared: had };
-  if (input.dryRun || had === 0) return report;
+  // Mode de tableau hérité des rapières (`rapieres.tableauMode`) : effacé avec le tableau, la
+  // formule décide ensuite (docs/adr/0043, F4b)
+  const { tableauMode, ...rapieres } = (session.rapieres ?? {}) as Record<string, unknown>;
+  const legacyMode = tableauMode !== undefined;
+  if (input.dryRun || (had === 0 && !legacyMode)) return report;
   ctx.db.transaction(() => {
-    writeSession(
-      ctx,
-      comp.id,
-      slotPatch(session, slot, { tableauMatches: [], consolationBrackets: [], finalResults: [] })
-    );
-    recordEvents(ctx, comp.id, [{ type: EVENT.tableauCleared, payload: group ? { group } : {} }]);
+    writeSession(ctx, comp.id, {
+      ...(had > 0
+        ? slotPatch(session, slot, {
+            tableauMatches: [],
+            consolationBrackets: [],
+            finalResults: [],
+            // Tirage effacé avec le tableau (docs/adr/0045) : un nouveau tirage tire une graine
+            tableauDraw: null,
+          })
+        : {}),
+      ...(legacyMode ? { rapieres } : {}),
+    });
+    if (had > 0)
+      recordEvents(ctx, comp.id, [{ type: EVENT.tableauCleared, payload: group ? { group } : {} }]);
   });
   emitSession(ctx, comp.id);
   return report;

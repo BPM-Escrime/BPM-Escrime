@@ -23,7 +23,7 @@ import {
   QuestFight,
   OpponentConstraint,
 } from '../../shared/utils/questScheduler';
-import { calculatePoolRankingQuest } from '../../shared/domain/pools/poolRanking';
+import { calculateQuestRoundRanking } from '../../shared/domain/pools/poolRanking';
 import { formatRatio } from '../../shared/utils/poolCalculations';
 import PoolView from './PoolView';
 import {
@@ -210,7 +210,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
     const allComplete = pools.every(p => p.isComplete);
     const questPool = pools[0] ?? null;
     const ranking =
-      allComplete && questPool ? calculatePoolRankingQuest(questPool, cardCounts) : null;
+      allComplete && questPool ? calculateQuestRoundRanking(questPool, cardCounts) : null;
 
     const addCard = (fencerId: string) =>
       setCardCounts(prev => ({ ...prev, [fencerId]: (prev[fencerId] ?? 0) + 1 }));

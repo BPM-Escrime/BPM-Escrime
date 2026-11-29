@@ -15,6 +15,8 @@ import {
   usesModernRules,
 } from '../../shared/utils/customFormulaSettings';
 import type { RemoteScoreServer } from '../remoteScoreServer';
+import { currentTableauRef, phaseSettings } from '../../shared/domain/formula/formulaV2';
+import { tableauStagesOf } from '../../shared/domain/tableau/tableauStage';
 
 type S = RemoteScoreServer;
 
@@ -142,10 +144,25 @@ export function applyCompetitionSettings(
   competition: Competition
 ): void {
   const settings = resolveCompetitionSettings(competition.weapon, competition.settings);
-  ctx.sessionPoolTimerSeconds = settings?.defaultPoolTimerSeconds ?? 180;
-  ctx.sessionTableTimerSeconds = settings?.defaultTableTimerSeconds ?? 180;
-  ctx.sessionPoolMaxScore = settings?.defaultPoolMaxScore ?? null;
-  ctx.sessionTableMaxScore = settings?.defaultTableMaxScore ?? null;
+  // Formule enregistrée : chrono et score max du tour de poules en cours (ADR-0036)
+  const formula = competition.settings?.formula;
+  const state = formula ? ctx.db.getSessionState(competition.id) : null;
+  const round = Math.max(
+    1,
+    Number((state as { currentPoolRound?: unknown } | null)?.currentPoolRound ?? 1) || 1
+  );
+  const roundPool = formula?.phases.some(p => p.kind === 'pool')
+    ? phaseSettings(formula, { kind: 'pool', round: round - 1 })
+    : undefined;
+  // Tableau qui suit un tableau arrêté clos : son chrono et son score max (ADR-0036, ADR-0048)
+  const stages = tableauStagesOf((state as { stageHistory?: unknown } | null)?.stageHistory).length;
+  const stageTableau =
+    formula && stages > 0 ? phaseSettings(formula, currentTableauRef(stages)) : undefined;
+  ctx.sessionPoolTimerSeconds = roundPool?.timerSeconds ?? settings?.defaultPoolTimerSeconds ?? 180;
+  ctx.sessionTableTimerSeconds =
+    stageTableau?.timerSeconds ?? settings?.defaultTableTimerSeconds ?? 180;
+  ctx.sessionPoolMaxScore = roundPool?.maxScore ?? settings?.defaultPoolMaxScore ?? null;
+  ctx.sessionTableMaxScore = stageTableau?.maxScore ?? settings?.defaultTableMaxScore ?? null;
   ctx.sessionRestSeconds = Math.max(0, settings?.restTimeSeconds ?? 60);
   ctx.sessionModernRules = usesModernRules(competition.weapon, competition.settings);
   ctx.sessionCategory = competition.category ?? null;

@@ -3,6 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { JournalEventBody } from '../../api/events';
+import { FencerStatus } from '../../types';
 import { projectCompetition } from './projectCompetition';
 
 const ev = <T extends JournalEventBody['type']>(
@@ -53,6 +54,17 @@ describe('projectCompetition', () => {
     expect(projectCompetition([ev('ScoreRecorded', score('x', 5, 1)), drawn(1)]).complete).toBe(
       false
     );
+  });
+
+  it('tableau arrêté clos (ADR-0037) : éliminés sortis, tableau archivé', () => {
+    const facts = projectCompetition([
+      drawn(1),
+      tableau,
+      ev('TableauStageClosed', { stopAt: 1, qualifiedIds: ['a'], eliminatedIds: ['b'] }),
+    ]);
+    expect(facts.tableau).toBeNull();
+    expect(facts.fencerStatus.b).toBe(FencerStatus.ELIMINATED);
+    expect(facts.fencerStatus.a).toBeUndefined();
   });
 
   it('tirage refait sur le même tour : il remplace le précédent', () => {
@@ -122,20 +134,26 @@ describe('projectCompetition', () => {
     expect(reopened.fencerStatus.b).toBe('Q');
   });
 
-  it('rapières : vague, arrêt, remise à zéro au tirage suivant', () => {
+  it('tour en vagues : vague, arrêt, remise à zéro au tirage suivant (anciens et nouveaux noms)', () => {
     const facts = projectCompetition([
+      drawn(1),
+      ev('PoolWaveLaunched', { wave: 2, matchIds: [] }),
+      ev('PoolWavesEnded', { ended: true }),
+    ]);
+    expect(facts.waves).toEqual({ wave: 2, ended: true });
+    expect(
+      projectCompetition([drawn(1), ev('PoolWaveLaunched', { wave: 2, matchIds: [] }), drawn(2)])
+        .waves
+    ).toEqual({ wave: 0, ended: false });
+    // Journal d'avant F4a : événements Rapieres*, puis nouveaux, rejoués sans divergence
+    const mixed = projectCompetition([
       drawn(1),
       ev('RapieresWaveLaunched', { wave: 2, matchIds: [] }),
       ev('RapieresWavesEnded', { ended: true }),
+      ev('RapieresWavesEnded', { ended: false }),
+      ev('PoolWaveLaunched', { wave: 3, matchIds: [] }),
     ]);
-    expect(facts.rapieres).toEqual({ wave: 2, ended: true });
-    expect(
-      projectCompetition([
-        drawn(1),
-        ev('RapieresWaveLaunched', { wave: 2, matchIds: [] }),
-        drawn(2),
-      ]).rapieres
-    ).toEqual({ wave: 0, ended: false });
+    expect(mixed.waves).toEqual({ wave: 3, ended: false });
   });
 });
 
@@ -340,6 +358,26 @@ describe('projectCompetition : relais et tableau d’équipes (docs/adr/0024, lo
     expect(again.teams?.matches).toHaveLength(2);
   });
 
+  it('ADR-0046 : `table` rangé avec la rencontre de classement ; ancien événement sans `table` = tableau principal', () => {
+    const c5 = {
+      ...tableauMatch('c-c5-t1-0', 1, 0, 'B', 'D'),
+    };
+    (c5.payload as Record<string, unknown>).table = 'c-c5';
+    const facts = projectCompetition([...start, c5]);
+    expect(facts.teams?.matches.find(m => m.matchId === 'c-c5-t1-0')?.table).toBe('c-c5');
+    expect(facts.teams?.matches.find(m => m.matchId === 't2-0')).not.toHaveProperty('table');
+    // Réouverture d'une demi-finale du principal : finale et petite finale retirées, pas la
+    // rencontre de classement de même case (tableau différent)
+    const reopened = projectCompetition([
+      ...start,
+      ...decideFirst,
+      tableauMatch('t1-1', 1, 1, 'D', 'B'),
+      c5,
+      ev('RelayReopened', { matchId: 't2-1', relayId: 't2-1-r2' }),
+    ]);
+    expect(reopened.teams?.matches.map(m => m.matchId)).toEqual(['t2-0', 't2-1', 'c-c5-t1-0']);
+  });
+
   it('remplaçant : tireur changé dans les relais nommés ; nouveau tableau remplace le précédent', () => {
     const facts = projectCompetition([
       ...start,
@@ -361,5 +399,27 @@ describe('projectCompetition : relais et tableau d’équipes (docs/adr/0024, lo
     expect(redrawn.teams?.matches).toEqual([]);
     expect(redrawn.teams?.relayResults).toEqual({});
     expect(redrawn.teams?.decisions).toEqual({});
+  });
+
+  it('tirage du tableau (ADR-0045) : rejoué ; événement antérieur sans draw lisible', () => {
+    const draw = { mode: 'pairs' as const, seed: 42, order: ['a', 'b'] };
+    const withDraw = ev('TableauGenerated', {
+      ...(tableau.payload as Extract<JournalEventBody, { type: 'TableauGenerated' }>['payload']),
+      draw,
+    });
+    expect(projectCompetition([drawn(1), withDraw]).tableau?.draw).toEqual(draw);
+    const old = projectCompetition([drawn(1), tableau]).tableau;
+    expect(old?.slots).toHaveLength(1);
+    expect(old).not.toHaveProperty('draw');
+    const team = ev('TeamTableauGenerated', {
+      size: 2,
+      slots: [{ round: 1, position: 0, teamAId: 'a', teamBId: 'b', isBye: false }],
+      draw: { mode: 'random', seed: 7, order: ['b', 'a'] },
+    });
+    expect(projectCompetition([team]).teams?.tableau?.draw).toEqual({
+      mode: 'random',
+      seed: 7,
+      order: ['b', 'a'],
+    });
   });
 });

@@ -139,6 +139,7 @@ describe('relay : tirage des poules d’équipes', () => {
     expect(planTeamPools('c', [team('A'), team('B', 2)], Weapon.EPEE)).toEqual({
       code: 'team_incomplete',
       teamIds: ['B'],
+      teamSize: 3,
     });
   });
 });
@@ -192,6 +193,8 @@ describe('relay : remplaçant (o.99.5, o.99.6)', () => {
       ok: true,
       side: 'A',
       relayIds: ['r3'],
+      inFencerId: 'AR',
+      returning: false,
     });
   });
 
@@ -208,6 +211,62 @@ describe('relay : remplaçant (o.99.5, o.99.6)', () => {
     });
     expect(planSubstitution(slots, 'A', 'B1', 'AR', false)).toMatchObject({
       reason: 'not_in_match',
+    });
+  });
+});
+
+describe('relay : retour du tireur remplacé (o.99.5.a, o.99.6.b ; ADR-0044, ADR-0024 amendées)', () => {
+  // A1 remplacé par AR après le relais 1 : AR tire les relais 4 et 7
+  const slots = [
+    { relayId: 'r1', order: 1, fencerAId: 'A1', fencerBId: 'B1', finished: true },
+    { relayId: 'r4', order: 4, fencerAId: 'AR', fencerBId: 'B2', finished: true },
+    { relayId: 'r7', order: 7, fencerAId: 'AR', fencerBId: 'B3', finished: false },
+  ];
+  const past = [{ outFencerId: 'A1', inFencerId: 'AR' }];
+
+  it('le remplaçant sort, le tireur remplacé revient à sa place dans les relais non tirés', () => {
+    expect(planSubstitution(slots, 'A', 'AR', null, true, past)).toEqual({
+      ok: true,
+      side: 'A',
+      relayIds: ['r7'],
+      inFencerId: 'A1',
+      returning: true,
+    });
+    // Tireur remplacé désigné : même retour
+    expect(planSubstitution(slots, 'A', 'AR', 'A1', true, past)).toMatchObject({
+      ok: true,
+      inFencerId: 'A1',
+    });
+  });
+
+  it('une fois seulement dans la rencontre', () => {
+    const returned = [...past, { outFencerId: 'AR', inFencerId: 'A1' }];
+    expect(planSubstitution(slots, 'A', 'AR', null, true, returned)).toMatchObject({
+      ok: false,
+      reason: 'return_used',
+    });
+    // Le tireur revenu ne ressort pas au profit du remplaçant (un seul remplaçant)
+    expect(planSubstitution(slots, 'A', 'A1', 'AR', true, returned)).toMatchObject({
+      ok: false,
+      reason: 'return_used',
+    });
+  });
+
+  it('jamais après un remplacement définitif (o.99.6.b)', () => {
+    expect(
+      planSubstitution(slots, 'A', 'AR', null, true, [{ ...past[0], final: true }])
+    ).toMatchObject({ ok: false, reason: 'final_substitution' });
+  });
+
+  it('autre tireur que le remplacé refusé ; plus aucun relais à tirer refusé', () => {
+    expect(planSubstitution(slots, 'A', 'AR', 'A2', true, past)).toMatchObject({
+      ok: false,
+      reason: 'not_replaced_fencer',
+    });
+    const done = slots.map(x => ({ ...x, finished: true }));
+    expect(planSubstitution(done, 'A', 'AR', null, true, past)).toMatchObject({
+      ok: false,
+      reason: 'no_later_relay',
     });
   });
 });

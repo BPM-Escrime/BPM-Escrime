@@ -5,11 +5,15 @@
  * Licensed under GPL-3.0
  */
 import type { Competition } from '../../../shared/types';
-import { exportRankingCSV, exportResultsXMLFFE } from '../../../shared/utils/multiFormatExport';
+import {
+  exportRankingCSV,
+  exportResultsXMLFFE,
+  type TableauMatchForXML,
+} from '../../../shared/utils/multiFormatExport';
 import { encodeFFFWin1252, exportResultsToFFF } from '../../../shared/utils/fencerExport';
 import { generateResultsHTML } from '../../../shared/utils/pdfExport/resultsPdf';
 import { CommandError, type CommandContext } from './context';
-import { resultsData } from './sport';
+import { effectiveSettings, resultsData } from './sport';
 import { resolveOutputPath, writeOutputFile } from './files';
 
 export type ResultsFormat = 'xml' | 'fff' | 'csv' | 'html' | 'pdf';
@@ -34,25 +38,42 @@ export interface ExportResultsOptions {
 }
 
 /** XML BPM - Escrime/FFE des résultats, depuis l'état en base (export, publication GREG / FTP) */
-export function resultsXml(data: ReturnType<typeof resultsData>): string {
+export function resultsXml(
+  data: ReturnType<typeof resultsData>,
+  /** Score cible et heure de début des matchs de tableau, par identifiant en base (#1957) */
+  meta: ReturnType<CommandContext['db']['getTableauMatchMeta']> = new Map()
+): string {
+  const competitionId = data.competition.id;
+  const forXml = (m: (typeof data.tableauMatches)[number]): TableauMatchForXML => {
+    // Score cible et heure de début enregistrés du match (#1957), sinon le score cible du tableau
+    const row = meta.get(`${competitionId}-${m.id}`);
+    const maxScore =
+      row?.maxScore ?? effectiveSettings(data.competition as Competition).tableMaxScore;
+    return {
+      round: m.round,
+      fencerA: m.fencerA ? { ref: m.fencerA.ref, id: m.fencerA.id } : null,
+      fencerB: m.fencerB ? { ref: m.fencerB.ref, id: m.fencerB.id } : null,
+      scoreA: m.scoreA,
+      scoreB: m.scoreB,
+      isBye: m.isBye,
+      specialStatus: m.specialStatus ?? null,
+      arena: m.arena ?? null,
+      referee: m.referee ? { id: m.referee.id } : null,
+      referees: m.referees?.map(r => ({ id: r.id })),
+      ...(maxScore > 0 ? { maxScore } : {}),
+      ...(row?.startTime ? { startTime: row.startTime } : {}),
+    };
+  };
   return exportResultsXMLFFE(
     data.competition as Competition,
     data.overallRanking,
     data.finalResults,
     data.pools,
-    data.tableauMatches.map(m => ({
-      round: m.round,
-      fencerA: m.fencerA ? { ref: m.fencerA.ref } : null,
-      fencerB: m.fencerB ? { ref: m.fencerB.ref } : null,
-      scoreA: m.scoreA,
-      scoreB: m.scoreB,
-      isBye: m.isBye,
-      arena: m.arena ?? null,
-      referee: m.referee ? { id: m.referee.id } : null,
-      referees: m.referees?.map(r => ({ id: r.id })),
-    })),
+    data.tableauMatches.map(forXml),
     data.fencers,
-    data.referees
+    data.referees,
+    // Tableaux de classement : une suite chacun (docs/adr/0046)
+    data.consolationBrackets.map(b => ({ ...b, matches: b.matches.map(forXml) }))
   );
 }
 
@@ -82,10 +103,10 @@ export async function exportResults(
   let content: string | Uint8Array;
   switch (options.format) {
     case 'xml':
-      content = resultsXml(data);
+      content = resultsXml(data, ctx.db.getTableauMatchMeta(competitionId));
       break;
     case 'fff':
-      content = encodeFFFWin1252(exportResultsToFFF(competition, data.finalResults));
+      content = encodeFFFWin1252(exportResultsToFFF(competition, data.finalRanking));
       break;
     case 'csv':
       content = exportRankingCSV(data.overallRanking);
@@ -93,7 +114,7 @@ export async function exportResults(
     case 'html':
     case 'pdf': {
       const html = generateResultsHTML(
-        data.finalResults,
+        data.finalRanking,
         competition.title,
         options.logo ?? undefined
       );

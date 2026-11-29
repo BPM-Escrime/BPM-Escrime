@@ -158,6 +158,7 @@ Nix de \`flake.nix\`. Ce n'est pas une dépendance des builds par plateforme.
 |---|---|---|
 | Typage | \`npm run type-check\` | erreur TypeScript (\`tsc --noEmit\`, mode strict) |
 | i18n | \`npm run check:i18n\` | clé manquante / en trop vs \`fr.json\`, ou vs \`src/remote/i18n/fr.js\` pour les pages distantes (paramètres \`{{x}}\` compris) ; avertit sans échouer des libellés > 1,6x le français (\`scripts/check-i18n-completeness.js\`) |
+| Clés i18n inutilisées | \`npm run find:unused-i18n\` (\`-- --check\` : échec s'il en reste ; contrôlé aussi par \`src/renderer/locales/unusedKeys.test.ts\`) | clé de \`fr.json\` sans référence dans \`src/\` (pluriels, préfixes dynamiques, \`errors.<code>\` et \`pdfT\` pris en compte) ; \`-- --write\` la retire des 10 locales (#2219) |
 | Doc i18n | \`npm run check:i18n-doc\` | \`docs/I18N.md\` pas à jour, ou clé \`data-i18n\` d'une page distante absente de \`src/remote/i18n.js\` |
 | Doc Socket.IO | \`npm run check:socket-doc\` | \`docs/SOCKET_EVENTS.md\` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans \`npm run test:run\` (\`src/main/mcp/mcpDoc.test.ts\`) ; seul : \`npm run check:mcp-doc\` | référence des outils de \`docs/MCP.md\` pas à jour vs leurs schémas (\`npm run docs:mcp\` pour régénérer, #1880) |
@@ -177,6 +178,8 @@ ou sort de la fenêtre ; captures + \`report.json\` dans \`test-results/i18n-cap
 Sécurité : \`.github/workflows/codeql.yml\` (CodeQL JS/TS, PR vers \`dev\` + hebdo) et \`security.yml\` (\`npm audit --omit=dev\` non bloquant + SBOM CycloneDX), Dependabot (\`.github/dependabot.yml\`).
 
 Revue ADR : \`.github/workflows/adr-review.yml\` (lundi 6 h UTC, non bloquant) publie \`scripts/adr-review-report.js\` en commentaire de l'issue « Revue ADR hebdomadaire » (label \`revue-adr\`) : références du cliquet relevées, fichiers garde-fous modifiés, migrations et ADR citée, lignes apparues à vérifier (\`eslint-disable\`, \`any\`, écritures directes en base dans \`src/main/remote\` et \`src/main/mcp\`, canaux IPC, \`window.electronAPI\`).
+
+Site de documentation : \`.github/workflows/docs-site.yml\`, job \`check\` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages \`demarrer/\` et \`guides/\` de \`website/pages.mjs\`) contient un numéro d'issue, une référence ADR, un chemin \`src/\` ou un build en dur (\`npm run check:docs\`, \`scripts/check-docs.mjs\` ; \`-- --labels\` liste aussi les textes en gras absents de l'interface, pour information), si une page publiée n'a pas d'adresse (\`node website/prepare.mjs --strict\`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur \`dev\` et \`main\`, le job \`deploy\` publie le site (mike).
 
 Revue de code automatique : \`.github/workflows/claude-code-review.yml\` sur les PR.
 

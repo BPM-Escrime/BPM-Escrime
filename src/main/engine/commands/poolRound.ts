@@ -6,18 +6,13 @@
  * Écritures dans la transaction de runCommand : tireurs, état de session, PoolRoundClosed.
  * Licensed under GPL-3.0
  */
-import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
-import { getRoundQualifierCount, selectNextRoundFencers } from '../../../shared/utils/poolRounds';
-import {
-  getActiveFormula,
-  getAdvancementCount,
-  getPoolRoundAdvancement,
-} from '../../../shared/utils/customFormulaSettings';
-import {
-  computeOverallRankingAllRoundsFor,
-  computeOverallRankingFor,
-} from '../../../shared/utils/poolOrchestration';
-import { areAllPoolsComplete } from '../../../shared/domain/pools/poolCompletion';
+import { FencerStatus, type Fencer, type Pool, type TiesAtBar } from '../../../shared/types';
+import { assertTies } from './ties';
+import { selectNextRoundFencers } from '../../../shared/utils/poolRounds';
+import { computeOverallRankingAllRoundsFor } from '../../../shared/utils/poolOrchestration';
+import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/waves';
+import { isWavesRound } from '../../../shared/domain/formula/formulaV2';
+import { nextRoundPlan } from '../../../shared/domain/pools/roundSeeding';
 import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
@@ -33,6 +28,7 @@ import {
   writeSession,
 } from './sport';
 import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
+import { nextPhaseEntries } from './directEntries';
 
 /** Au moins 4 qualifiés pour un nouveau tour (règle de l'écran) */
 export const MIN_ROUND_QUALIFIERS = 4;
@@ -41,6 +37,8 @@ export interface ClosePoolRoundInput {
   competitionId: string;
   /** Nombre de qualifiés imposé (défaut : formule, puis réglage poolRoundQualifiers) */
   qualifierCount?: number;
+  /** Ex aequo à la barre pour cette coupe (docs/adr/0040), prime sur la formule */
+  ties?: TiesAtBar;
   dryRun?: boolean;
 }
 
@@ -52,28 +50,50 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
   if (allTableauMatches(session).length > 0) {
     throw new CommandError('bracket_exists', 'Tableau déjà tiré : plus de tour de poules');
   }
-  if (pools.length === 0 || !areAllPoolsComplete(pools)) {
+  const round = Math.max(1, Number(session.currentPoolRound ?? 1) || 1);
+  // Tour en vagues : vagues arrêtées = tour terminé (docs/adr/0043)
+  if (
+    !isPoolRoundFinished(
+      pools,
+      poolWavesOf(session as Parameters<typeof poolWavesOf>[0]),
+      isWavesRound(comp.settings, round)
+    )
+  ) {
     throw new CommandError(
       'pools_not_complete',
       'Toutes les poules du tour doivent être terminées'
     );
   }
-  const round = Math.max(1, Number(session.currentPoolRound ?? 1) || 1);
-  const ranking = computeOverallRankingFor(pools, isLaser(comp));
-  const formula = getActiveFormula(comp.weapon, comp.settings);
-  const qualifierCount =
-    input.qualifierCount ??
-    (formula
-      ? getAdvancementCount(ranking.length, getPoolRoundAdvancement(formula, round - 1))
-      : getRoundQualifierCount(comp.settings?.poolRoundQualifiers, round + 1));
-  const { qualified, eliminated } = selectNextRoundFencers(ranking, qualifierCount);
-  if (qualified.length < MIN_ROUND_QUALIFIERS) {
+  // Classement du tour ou cumul des tours (Q4), qualifiés de la formule (ADR-0036)
+  const plan = nextRoundPlan({
+    weapon: comp.weapon,
+    settings: comp.settings,
+    round,
+    pools,
+    history: sessionPoolHistory(session),
+    isLaserSabre: isLaser(comp),
+  });
+  const fencers = ctx.db.getFencersByCompetition(comp.id);
+  // Entrées directes (ADR-0048) : effectif cible de la phase suivante, tireurs qui la rejoignent
+  const entries = nextPhaseEntries(comp, session, round, fencers);
+  const ranking = entries.ranking(plan.ranking);
+  const qualifierCount = input.qualifierCount ?? entries.qualifierCount ?? plan.qualifierCount;
+  const cut = selectNextRoundFencers(
+    ranking,
+    qualifierCount,
+    assertTies(input.ties) ?? plan.ties,
+    // Tirage au sort des ex aequo (ADR-0040) : hasard de la coupe, figé par PoolRoundClosed
+    Math.random
+  );
+  const { qualified, tiedAtBar } = cut;
+  // Tireurs qui rejoignent directement une phase ultérieure : jamais éliminés par la coupe
+  const eliminated = cut.eliminated.filter(f => !entries.kept.has(f.id));
+  if (qualified.length + entries.direct < MIN_ROUND_QUALIFIERS) {
     throw new CommandError(
       'not_enough_qualifiers',
       `Il faut au moins ${MIN_ROUND_QUALIFIERS} qualifiés pour un nouveau tour de poules`
     );
   }
-  const fencers = ctx.db.getFencersByCompetition(comp.id);
   const byId = new Map(fencers.map(f => [f.id, f]));
   // Retirés (abandon, forfait, exclusion) : statut conservé, seuls les actifs sont éliminés
   const toEliminate = eliminated.filter(f => {
@@ -87,6 +107,7 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
     qualifierCount: qualifierCount ?? null,
     qualified: qualified.length,
     eliminated: toEliminate.length,
+    tiedAtBar,
   };
   if (input.dryRun) return report;
 
@@ -114,6 +135,8 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
       overallRanking: computeOverallRankingAllRoundsFor([], history, isLaser(comp)),
       poolsLaunched: false,
     });
+    // Tablettes : chrono et score max du nouveau tour (formule lue par phase, ADR-0036)
+    if (comp.settings?.formula) ctx.remote?.settingsChanged(comp.id, {});
     recordEvents(ctx, comp.id, [
       {
         type: EVENT.poolRoundClosed,

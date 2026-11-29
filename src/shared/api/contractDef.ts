@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
+import { FENCER_CATEGORIES } from '../domain/fencers/fencerCategory';
 
 /** Droits (utilisés par le sous-ticket 4, rôles et permissions) */
 export type Permission =
@@ -88,6 +89,19 @@ export const SplitGroup = z
     'Tableaux séparés après les poules : groupe du tableau (« F », « M »), exigé pour ce format'
   );
 export const DryRun = z.boolean().optional().describe('Décrit le résultat sans rien écrire');
+/** Ex aequo à la barre pour cette coupe seulement (docs/adr/0040) ; prime sur la formule */
+export const TiesAtBarInput = z
+  .enum(['all', 'initial_ranking', 'draw', 'barrage'])
+  .optional()
+  .describe(
+    'Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f) ; barrage pas encore disponible (refus invalid_settings)'
+  );
+/** Ex aequo à la barre au-delà du quota, rendus par la simulation (docs/adr/0040) */
+export const TiedAtBarSchema = z.object({
+  rank: z.number().int(),
+  fencerIds: z.array(z.string()),
+  places: z.number().int(),
+});
 export const ExpectedRevision = z
   .number()
   .int()
@@ -109,12 +123,58 @@ export const CommandId = z
   );
 
 /** Tireur exposé par le contrat (listFencers, dates en ISO 8601) */
+/** Catégorie d'âge du tireur (docs/adr/0039) : entrée des commandes d'inscription */
+export const FencerCategoryField = z
+  .enum(FENCER_CATEGORIES)
+  .nullable()
+  .optional()
+  .describe('Catégorie d’âge (U9 … U20, SEN, V1 … V4 ; null : effacée, docs/adr/0039)');
+
+/** Membre d'une équipe (entrée en binômes, docs/adr/0043) */
+export const FencerMemberSchema = z.object({
+  lastName: z.string().trim().max(200),
+  firstName: z.string().trim().max(200),
+  gender: z.enum(['M', 'F']).optional(),
+  birthDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .describe('AAAA-MM-JJ'),
+});
+
+/** Membre lu (sortie) : indulgent sur la date, qui peut venir d'un import ancien */
+const FencerMemberOutSchema = FencerMemberSchema.extend({ birthDate: z.string().optional() });
+
+/** Entrée en équipes (docs/adr/0043) : champs optionnels des commandes d'inscription */
+export const FencerTeamEntryShape = {
+  members: z
+    .array(FencerMemberSchema)
+    .max(10)
+    .nullable()
+    .optional()
+    .describe(
+      'Équipe (binôme) : membres de l’équipe, le tireur porte le nom d’équipe ; null : effacés. Catégorie (moyenne des années de naissance) et sexe de l’équipe déduits quand ils ne sont pas donnés (docs/adr/0043)'
+    ),
+  level: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .nullable()
+    .optional()
+    .describe(
+      'Niveau de l’équipe : indice (dès 1) dans les niveaux de la formule, du plus faible au plus fort'
+    ),
+  handicap: z.boolean().nullable().optional().describe('Marqueur « HANDI » de l’équipe'),
+};
+
 export const FencerSchema = z.object({
   id: z.string(),
   ref: z.number(),
   lastName: z.string(),
   firstName: z.string(),
   birthDate: z.string().nullable(),
+  category: z.string().nullable(),
   gender: z.string(),
   nationality: z.string(),
   region: z.string().nullable(),
@@ -128,5 +188,44 @@ export const FencerSchema = z.object({
   seedNumber: z.number().nullable(),
   initialRanking: z.number().nullable(),
   finalRanking: z.number().nullable(),
+  members: z.array(FencerMemberOutSchema).nullable(),
+  level: z.number().nullable(),
+  handicap: z.boolean().nullable(),
   photo: z.string().nullable(),
+});
+
+/** Graine du tirage du tableau (docs/adr/0045) ; absente : tirée par le moteur */
+export const TableauDrawSeed = z
+  .number()
+  .int()
+  .min(0)
+  .max(0xffffffff)
+  .optional()
+  .describe('Graine du tirage (0 à 2³² − 1) ; absente : tirée par le moteur');
+/**
+ * Tirage manuel saisi par le DT (docs/adr/0045 amendée le 2026-11-29) : qualifiés par
+ * emplacement, exclusif de « seed » (invalid_draw)
+ */
+export const TableauManualOrder = z
+  .array(Id)
+  .min(2)
+  .max(1024)
+  .optional()
+  .describe(
+    'Tirage manuel saisi par le DT : identifiants de tous les qualifiés dans l’ordre tiré, emplacement 1 d’abord (manualOrder[k − 1] occupe l’emplacement k). Chacun reste dans son bloc (« draw.blocks » de l’aperçu) : paire ou groupe du mode, rangs placés et au-delà de drawUpTo fixes, ex aequo et non classés d’entrée dans leur bloc. Exclut « seed ». Refus : invalid_draw'
+  );
+/** Tirage rendu par generateTableau / generateTeamTableau, aperçu compris (docs/adr/0045) */
+export const TableauDrawSummary = z.object({
+  mode: z.enum(['strict', 'pairs', 'groups', 'random']),
+  seed: z
+    .number()
+    .int()
+    .optional()
+    .describe('Graine du tirage par la machine ; absente : tirage manuel'),
+  manual: z.literal(true).optional().describe('Tirage manuel saisi par le DT, sans graine'),
+  blocks: z
+    .array(z.object({ emplacements: z.array(z.number().int()), ids: z.array(z.string()) }))
+    .describe(
+      'Blocs de la saisie manuelle : emplacements (1 à N) et qualifiés qui se les partagent, dans l’ordre du placement strict ; couvrent tous les emplacements, un bloc d’un qualifié est fixe'
+    ),
 });

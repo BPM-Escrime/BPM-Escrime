@@ -376,6 +376,91 @@ d('reopenRelay et substituteTeamFencer (docs/adr/0024, lot E2)', () => {
   });
 });
 
+d(
+  'retour du tireur remplacé (o.99.5.a, o.99.6.b ; ADR-0044 et ADR-0024 amendées le 2026-11-28)',
+  () => {
+    /** Rencontre A contre B au sabre, relais 1 joué : A3 tire ensuite les relais 5 et 9 */
+    async function started() {
+      const comp = competition(Weapon.SABRE);
+      const [a] = await teamsRegistered(comp.id, ['A', 'B']);
+      await call('generateTeamPools', { competitionId: comp.id });
+      const id = `${comp.id}-p1-1`;
+      const relay = (n: number) =>
+        call('recordRelayScore', {
+          competitionId: comp.id,
+          matchId: id,
+          relay: n,
+          scoreA: 5,
+          scoreB: 1,
+        });
+      await relay(1);
+      const teamA = db.getTeamsByCompetition(comp.id).find(t => t.id === a)!;
+      const [a1, , a3, reserve] = teamA.fencers.map(f => f.fencerId);
+      const sub = { competitionId: comp.id, matchId: id, teamId: a };
+      return { comp, id, a1, a3, reserve, sub, relay };
+    }
+
+    it('le remplaçant sort, le tireur remplacé revient à sa place, une fois ; journal et rejeu', async () => {
+      const { comp, id, a1, a3, reserve, sub, relay } = await started();
+      await call('substituteTeamFencer', { ...sub, outFencerId: a3 });
+      for (const n of [2, 3, 4, 5]) await relay(n);
+      // Relais 5 tiré par le remplaçant ; il sort : A3 revient au relais 9
+      const back = await call('substituteTeamFencer', { ...sub, outFencerId: reserve });
+      expect(back).toMatchObject({ outFencerId: reserve, inFencerId: a3, relayIds: [`${id}-r9`] });
+      const bouts = match(id).bouts;
+      expect([bouts[4].fencerAId, bouts[8].fencerAId]).toEqual([reserve, a3]);
+      expect(events(comp.id).pop()).toMatchObject({
+        type: 'TeamFencerSubstituted',
+        payload: { outFencerId: reserve, inFencerId: a3, relayIds: [`${id}-r9`] },
+      });
+      expect(divergences(comp.id)).toEqual([]);
+      // Une fois : le remplaçant ne rentre plus, A3 ne ressort pas à son profit
+      await reject('substituteTeamFencer', { ...sub, outFencerId: a3 }).toMatchObject({
+        code: 'return_used',
+      });
+      await reject('substituteTeamFencer', { ...sub, outFencerId: a1 }).toMatchObject({
+        code: 'reserve_used',
+      });
+    });
+
+    it('retour : seul le tireur remplacé revient (invalid_composition sinon)', async () => {
+      const { a1, a3, reserve, sub } = await started();
+      await call('substituteTeamFencer', { ...sub, outFencerId: a3 });
+      await reject('substituteTeamFencer', {
+        ...sub,
+        outFencerId: reserve,
+        inFencerId: a1,
+      }).toMatchObject({ code: 'invalid_composition' });
+      const ok = await call('substituteTeamFencer', {
+        ...sub,
+        outFencerId: reserve,
+        inFencerId: a3,
+      });
+      expect(ok.inFencerId).toBe(a3);
+    });
+
+    it('remplacement définitif : journal porte final, retour refusé', async () => {
+      const { comp, a3, reserve, sub } = await started();
+      const out = await call('substituteTeamFencer', { ...sub, outFencerId: a3, final: true });
+      expect(out.final).toBe(true);
+      expect(events(comp.id).pop()).toMatchObject({
+        type: 'TeamFencerSubstituted',
+        payload: { outFencerId: a3, inFencerId: reserve, final: true },
+      });
+      expect(divergences(comp.id)).toEqual([]);
+      await reject('substituteTeamFencer', { ...sub, outFencerId: reserve }).toMatchObject({
+        code: 'substitution_final',
+      });
+    });
+
+    it('final facultatif, faux par défaut : absent du journal', async () => {
+      const { comp, a3, sub } = await started();
+      await call('substituteTeamFencer', { ...sub, outFencerId: a3 });
+      expect(events(comp.id).pop()?.payload).not.toHaveProperty('final');
+    });
+  }
+);
+
 d('generateTeamTableau : tableau d’équipes jusqu’à la finale (docs/adr/0024, lot E2)', () => {
   /** 4 équipes de 2 titulaires (4 relais) ; poule jouée : A > B > C > D */
   async function poolsPlayed() {
@@ -440,7 +525,8 @@ d('generateTeamTableau : tableau d’équipes jusqu’à la finale (docs/adr/002
     }
     const last = { competitionId: comp.id, matchId: t(2, 1), relay: 4, scoreA: 4, scoreB: 4 };
     await reject('recordRelayScore', last).toMatchObject({ code: 'draw_needs_winner' });
-    await reject('generateTeamTableau', { competitionId: comp.id, replace: true }).toMatchObject({
+    // Relais joués : sans « replace », refus (avec « replace » : tableau refait, ADR-0045)
+    await reject('generateTeamTableau', { competitionId: comp.id }).toMatchObject({
       code: 'bracket_has_scores',
     });
     const decided = await call('recordRelayScore', { ...last, winner: 'B' });

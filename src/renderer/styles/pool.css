@@ -773,6 +773,17 @@ button.pv-pill {
 .pool-prep-card-title {
   min-width: 0;
   flex: 1 1 auto;
+  flex-wrap: wrap;
+}
+/* Ordre des matchs (« Coéquipiers placés », « Ordre quatuor ») sous le titre (#2300) */
+.pool-prep-card-subtitle {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.pool-prep-card-subtitle .pool-prep-badge-order {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
 }
 .pool-prep-card-meta {
   flex-shrink: 0;
@@ -974,6 +985,19 @@ button.pv-pill {
 /* Tableau non conforme après corrections de poule cumulées (#1996) */
 .tableau-drift {
   margin-bottom: 0.75rem;
+}
+.tableau-stage {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-notice-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-surface-2);
+}
+.tableau-stage p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
 }
 .tableau-drift .tableau-drift-actions {
   justify-content: space-between;

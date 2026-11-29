@@ -24,8 +24,13 @@ describe('timerFormat.js', () => {
     expect(formatTimer(9.99)).toEqual({ main: '00:09', tenth: '99' });
     expect(formatTimer(0.01)).toEqual({ main: '00:00', tenth: '01' });
     expect(formatTimer(0)).toEqual({ main: '00:00', tenth: '00' });
-    expect(formatTimer(10.1)).toEqual({ main: '00:11', tenth: '' });
+    expect(formatTimer(10.1)).toEqual({ main: '00:10', tenth: '' });
     expect(formatTimer(65)).toEqual({ main: '01:05', tenth: '' });
+  });
+
+  it("écrans et tablette affichent la même seconde (#2388) : pas de décalage d'1 s au-dessus de 10 s", () => {
+    expect(formatTimer(178.95, { alwaysTenths: true }).main).toBe('02:58');
+    expect(formatTimer(178.95)).toEqual({ main: '02:58', tenth: '' });
   });
 
   it('valeurs invalides ou négatives : 00:00', () => {

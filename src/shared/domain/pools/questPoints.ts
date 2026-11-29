@@ -37,6 +37,20 @@ export function compareQuestRanking(a: PoolRanking, b: PoolRanking): number {
 }
 
 /**
+ * Tri du Tour Quest (formule Quest, livret 2 ASL 2026-2027, VIII.5) :
+ * 1. Somme des points Quest  2. Nombre de victoires
+ * 3. Victoires à la cotation la plus haute (V4, puis V3, V2, V1)
+ * (L'ordre V/M → Q/M → indice de compareQuestRanking est celui d'ASL Compétition, IX.5.)
+ */
+export function compareQuestRoundRanking(a: PoolRanking, b: PoolRanking): number {
+  const aPts = a.questPoints ?? 0;
+  const bPts = b.questPoints ?? 0;
+  if (aPts !== bPts) return bPts - aPts;
+  if (a.victories !== b.victories) return b.victories - a.victories;
+  return compareQuestVictories(a, b);
+}
+
+/**
  * Calcule les points Quest pour une victoire selon l'écart de score
  * @param winnerScore Score du vainqueur
  * @param loserScore Score du perdant

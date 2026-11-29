@@ -30,7 +30,10 @@ export interface RemotePortOptions {
 }
 
 /** Refus du démarrage (codes historiques du lancement → catalogue du contrat) */
-function startRefusal(error: string): CommandError {
+function startRefusal(error: string, port?: number): Error {
+  if (error === 'port_in_use') {
+    return new ApiError('port_in_use', `Le port ${port ?? ''} est déjà utilisé`, { port });
+  }
   if (error === 'remote_already_started') {
     return new CommandError('remote_already_running', 'Saisie distante déjà démarrée');
   }
@@ -46,10 +49,7 @@ function reloadRefusal(error: string, port?: number): Error {
     return new CommandError('remote_not_running', 'Saisie distante de l’épreuve non démarrée');
   }
   if (error === 'port_invalid') return new ApiError('invalid_input', 'Port invalide (1–65535)');
-  if (error === 'port_in_use') {
-    return new ApiError('port_in_use', `Le port ${port ?? ''} est déjà utilisé`, { port });
-  }
-  return startRefusal(error);
+  return startRefusal(error, port);
 }
 
 export function createRemoteAdminPort(opts: RemotePortOptions): RemoteAdminPort {
@@ -59,7 +59,7 @@ export function createRemoteAdminPort(opts: RemotePortOptions): RemoteAdminPort 
     start: async (competitionId, { port, host, useHttps }) => {
       const result = await startRemoteServer(opts.lifecycle, competitionId, port, host, useHttps);
       if (result.success) return result.serverInfo;
-      throw startRefusal(result.error);
+      throw startRefusal(result.error, result.port);
     },
     reload: async (competitionId, options) => {
       const result = await reloadRemoteServer(competitionId, options);

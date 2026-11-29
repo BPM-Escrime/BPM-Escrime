@@ -1,0 +1,191 @@
+# ADR-0036 — Formule v2 : un arbre de phases pour toutes les armes, lu par phase par le moteur, sans migration de schéma
+
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé `settings.formula`) ; amendée le 2026-11-26 (forme de `SplitPhase.branches` : `SplitBranch[]` d'[ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; `phaseSettings` lit le second tableau par `index` ; validé par le mainteneur)
+- **Date** : 2026-11-25
+- **Tickets** : #2013 (étape C ; questions Q3, Q4, Q19), #1948 (ex-lot 0) ; complète [ADR-0012](0012-formule-domaine.md), [ADR-0032](0032-formule-interface-unique-apercu.md) et [ADR-0033](0033-modeles-de-formule.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
+
+## Contexte
+
+- Deux modèles de formule coexistent (ADR-0032) :
+  - `FormulaDraft`, réécrit en réglages plats (`poolRounds`, `defaultPoolMaxScore`…), pour
+    l'épée, le fleuret, le sabre et le Sabre Laser ;
+  - `CustomFormulaConfig` v1 (`customFormula`), pour l'arme « Autre », réduite en réglages
+    plats par `deriveSettingsFromFormula`.
+- Le moteur, les tablettes et les exports ne lisent que les réglages plats : **un seul jeu de
+  touches, de chrono et de taille de poule pour tous les tours**. Les réglages du tour 2 et
+  suivants sont masqués dans la nouvelle interface (ADR-0032, bridage P2).
+- Les écrans et l'agent modifient déjà la formule par des opérations de frise
+  (`updateCompetitionFormula`, ADR-0033) : c'est le seul endroit à adapter côté écriture.
+- Arbitrages du 2026-11-25 :
+  - **arbre** plutôt que graphe (Q3) ;
+  - **sans migration de schéma** : la formule vit dans les réglages JSON de l'épreuve ;
+  - **répartition du tour suivant** : réglage avancé du tour, défaut inchangé (Q4).
+
+## Décision
+
+**Modèle v2** (`src/shared/domain/formula/formulaV2.ts`, domaine pur)
+
+```ts
+interface FormulaV2 {
+  version: 2;
+  phases: FormulaPhaseV2[]; // dans l'ordre ; l'appel et le classement final sont implicites
+  general: { restTimeSeconds: number; ruleSet?: 'modern' | 'laser' }; // ruleSet : arme « Autre »
+}
+
+type FormulaPhaseV2 = PoolRoundPhase | QuestPhase | TableauPhase | SplitPhase;
+
+interface PoolRoundPhase {
+  kind: 'pool';
+  id: string;
+  label?: string;
+  sizeMin: number;
+  sizeMax: number;
+  maxScore: number;
+  timerSeconds: number;
+  scoring?: CustomScoringConfig; // barème à zones, arme « Autre »
+  qualification: AdvancementRule; // vers la phase suivante : all, percentage, fixed_count, pool_winner…
+  seeding: 'previous_round' | 'cumulative'; // Q4 : défaut previous_round (comportement actuel)
+  boutOrder: 'fie' | 'free';
+}
+
+interface QuestPhase {
+  kind: 'quest';
+  id: string;
+  hasPreliminaryPools: boolean;
+  qualifiersCount?: number; /* … QuestPhaseConfig */
+}
+
+interface TableauPhase {
+  kind: 'tableau';
+  id: string;
+  label?: string;
+  maxScore: number;
+  timerSeconds: number;
+  thirdPlace: boolean;
+  allPlaces: boolean;
+  scoring?: CustomScoringConfig;
+  stopAt?: number; // étape D : tableau arrêté à N tireurs (tableau intercalé)
+}
+
+interface SplitPhase {
+  kind: 'split';
+  id: string;
+  criterion: 'gender' | 'category' | 'rank' | 'manual';
+  branches: SplitBranch[]; // forme : ADR-0039 (label, phases, gender, categories, take…)
+} // étape E
+```
+
+_(Amendé le 2026-11-26 : `branches: SplitBranch[]` remplace
+« `branches: { label: string; phases: FormulaPhaseV2[] }[]` » ; `SplitBranch` est décrite par
+[ADR-0039](0039-scission-competitions-filles.md).)_
+
+Un tour de poules et un tableau peuvent aussi recevoir des entrées directes (`entries` : places
+dans l'ordre d'entrée de l'épreuve, ou plage du classement d'une phase antérieure) et un effectif
+cible (`target`) ; ces tireurs sautent les phases d'avant
+([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)). _(Amendé le 2026-11-29 : ajoute les
+entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase précédente. Amendé
+à nouveau le 2026-11-29 : remplace « plage du rang d'entrée », comme l'ADR-0048.)_
+
+- **Arbre** : une suite de phases ; une scission porte ses branches, chacune suite de phases.
+  Les exemptés de #1948 sont des entrées directes d'une phase (`entries`), et le tableau
+  préliminaire un tableau arrêté suivi d'un tableau (ADR-0048) ; il n'y a toujours pas d'arêtes.
+  _(Amendé le 2026-11-29 : remplace « Les exemptés et le tableau préliminaire de #1948 seront
+  des réglages du tableau, pas des arêtes. »)_ `quest`, `stopAt` et `split` sont déclarés ici mais n'entrent dans la grammaire de
+  la frise qu'aux étapes D et E.
+- **Grammaire** : celle de la frise (ADR-0032), désormais définie sur `FormulaV2`. Les
+  opérations de `updateCompetitionFormula` (ADR-0033) ne changent pas de forme ; `setPhase`
+  accepte les réglages **de chaque tour**, plus seulement du premier.
+
+**Stockage, sans migration de schéma**
+
+- Nouvelle clé **`CompetitionSettings.formula`** (`FormulaV2`). Une seule clé pour toutes les
+  armes : `customFormula` (v1) n'est plus écrite, seulement lue pour la conversion.
+  - Choix validé le 2026-11-25 à la place de « customFormula, version 2 » : garder une clé dont
+    le contenu change de forme selon la version obligerait chaque lecteur à tester la version,
+    et `customFormula` laisse croire à une formule réservée à l'arme « Autre ».
+- **Lecture** : `formulaOf(competition)` rend `settings.formula` (une formule enregistrée avant
+  l'étape E3 avec `postPoolSplitCriteria = 'gender'` est relue avec sa scission par sexe,
+  [ADR-0039](0039-scission-competitions-filles.md)), sinon la construit depuis les réglages
+  plats (épée… Sabre Laser) ou depuis `customFormula` v1 (arme « Autre »). Fonction pure,
+  testée sur des sauvegardes réelles : **une épreuve existante se déroule à l'identique**.
+  _(Amendé le 2026-11-26 : remplace « **Lecture** : `formulaOf(competition)` rend
+  `settings.formula`, sinon la construit depuis les réglages plats (épée… Sabre Laser) ou depuis
+  `customFormula` v1 (arme « Autre ») ».)_
+- **Écriture** : toute commande qui modifie la formule écrit `formula` **et** les réglages
+  plats dérivés (`flatSettingsOf(formula)`, valeurs du premier tour et du tableau), tant que
+  des lecteurs plats existent. Une version antérieure de l'application qui ouvre la base
+  continue donc de fonctionner. Un réglage plat écrit sans `formula` (`updateCompetitionSettings`)
+  qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules de tous les
+  tours, petite finale, toutes les places) est reporté dans la formule enregistrée, gardée
+  (`withFlatSettings`) ; un réglage de structure (tours, qualification, tableau, Tour Quest) ou
+  un changement d'arme la retire, et elle est relue depuis les réglages plats. Exceptions
+  ([ADR-0044](0044-equipes-formule-v2.md)) : formule d'une épreuve par équipes en relais FIE, où un
+  réglage de structure qui la retirerait est refusé ; formule figée d'une épreuve en arène Sabre
+  Laser, ni reportée ni retirée. _(Amendé le 2026-11-27 : remplace « Une version antérieure de
+  l'application qui ouvre la base continue donc de fonctionner. » seule ; jusque-là, tout réglage
+  plat retirait la formule, perdant qualification, binômes et filtres, ADR-0041 S6. Amendé le
+  2026-11-27, puis le 2026-11-28 : remplace « un changement d'arme la retire, et elle est relue
+  depuis les réglages plats. » ; exceptions des formules d'équipe et de l'arène, ADR-0044.)_
+- Une épreuve existante ne reçoit `formula` qu'à sa prochaine modification de formule. Aucune
+  réécriture de masse.
+
+**Lecture par phase dans le moteur**
+
+- Une seule entrée pour les lecteurs : `phaseSettings(formula, ref)` avec `ref` =
+  `{ kind: 'pool', round }` ou `{ kind: 'tableau', index? }` (`index` : rang du tableau dans la
+  formule, 0 par défaut ; 1 pour le tableau qui suit un tableau arrêté, ADR-0048 ; _amendé le
+  2026-11-29 : remplace « `{ kind: 'tableau' }` »_). Elle rend touches, chrono, barème, taille
+  de poule, qualification et répartition de la phase.
+- Les lecteurs qui ont besoin du tour (feuilles de poule, tablettes, arène, préparation des
+  poules, clôture du tour) le prennent dans l'état de session (`currentPoolRound`), déjà tenu
+  par le moteur (`poolRound.ts`). Les lecteurs qui ne connaissent pas le tour gardent les
+  réglages plats (valeurs du premier tour) jusqu'à leur passage à `phaseSettings`.
+- Points d'entrée à faire passer par `phaseSettings` (recensement du 2026-11-25, hors
+  tests) ; les autres lecteurs en dépendent :
+  - moteur : `effectiveSettings` (`engine/commands/sport.ts`), qui appelle
+    `resolveCompetitionSettings` (`shared/utils/customFormulaSettings.ts`), et la clôture du
+    tour (`engine/commands/poolRound.ts`, qualifiés par tour) ;
+  - tablettes et arène : `main/remote/sessionSettings.ts`, seul lecteur côté serveur distant
+    (les pages `src/remote` ne lisent pas la formule) ;
+  - écran : `useCompetitionCore` (`renderer/hooks/competitionView`), qui alimente la
+    navigation, les poules et le tableau ;
+  - appareils de piste : `main/cyrano/matchCoords.ts` (nombre de tours).
+- Le bridage (ADR-0032) se lève **réglage par réglage**, une fois que tous ses lecteurs
+  passent par `phaseSettings` ; un test liste les lecteurs plats restants (cliquet).
+  - Levé le 2026-11-25 (#2013 R1) : qualification du dernier tour vers le tableau
+    (pourcentage, nombre, taille de tableau) pour toutes les armes. Seul lecteur :
+    `computeEffectiveTableauRanking` (écran et moteur), par `tableauQualificationOf`. Épreuve
+    sans formule v2 : inchangée (vainqueurs de poule ou tous).
+
+**Modèles de formule** (ADR-0033) : nouveau corps `{ kind: 'formula'; formula: FormulaV2 }`.
+Les corps `draft` et `custom` restent lisibles et sont convertis à la lecture ; les modèles
+fournis sont réécrits en v2.
+
+## Conséquences
+
+- Découpage en trois PR, chacune en draft sans auto-merge :
+  1. **Modèle v2 et conversion** dans le domaine (`formulaV2.ts`, `formulaOf`,
+     `flatSettingsOf`, `phaseSettings`), tests de non-régression sur des sauvegardes réelles.
+     Aucun effet visible.
+  2. **Moteur** : écriture de `formula` + plats par les commandes de formule ; lecteurs du
+     moteur, des tablettes et de la préparation des poules par `phaseSettings`.
+  3. **Écran (aperçu) et MCP** : réglages par tour ouverts dans la frise et dans `setPhase`,
+     répartition du tour suivant (Q4) en réglage avancé.
+- `FormulaDraft` et la frise sur deux modèles (ADR-0032) disparaissent à la fin de la PR 2 ; la
+  frise ne connaît plus que `FormulaV2`.
+- `getCompetitionFormula` rend `formula` ; ses champs `draft` / `customFormula` restent une
+  version pour la compatibilité de l'agent, puis disparaissent à la 3.0.
+- `docs/MCP.md` et `docs/API_CONTRACT.md` régénérés à chaque PR qui touche le contrat.
+
+## Alternatives écartées
+
+- **Graphe à arêtes** (#1948 d'origine) : plus général (consolante, repêchage), mais la frise
+  deviendrait un éditeur de graphe et les contrôles S1 à S6 se compliquent ; les cas visés
+  s'expriment comme réglages de phase dans un arbre.
+- **Migration de schéma** réécrivant toutes les épreuves en v2 : irréversible une fois
+  mergée, risquée sur des sauvegardes anciennes, inutile puisque la formule se construit à la
+  lecture.
+- **Réutiliser `customFormula` avec `version: 2`** : un même champ à deux formes, et un nom
+  trompeur pour une formule commune à toutes les armes.
+- **Ne plus écrire les réglages plats** : casserait les lecteurs non migrés et les versions
+  antérieures de l'application.

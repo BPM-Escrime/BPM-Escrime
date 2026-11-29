@@ -1,5 +1,7 @@
 # Appareils de piste OPP2 (JSON sur MQTT) — #1960
 
+Guide d'utilisation : [Appareils de piste](APPAREILS_DE_PISTE.md). Cette page est la référence technique.
+
 OPP2 (OpenPiste Protocol, niveau 2) : protocole ouvert, JSON sur MQTT 3.1.1.
 Spécification : <https://github.com/OpenPiste/protocols> (`docs/level2.md`, version `1.0`).
 Le pilote OPP2 s'ajoute au pilote Cyrano ([CYRANO.md](CYRANO.md)) : mêmes arènes, même

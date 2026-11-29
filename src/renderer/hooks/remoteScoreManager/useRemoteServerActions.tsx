@@ -154,7 +154,9 @@ export function useRemoteServerActions(ctx: Ctx) {
     setIsLoading(true);
     try {
       const result = await remote.stopServer(competition.id);
-      if (result.success) {
+      // Serveur déjà absent (démarrage échoué, arrêt par un autre poste) : l'écran revient à
+      // l'état arrêté au lieu de rester bloqué sur « actif » (#2423)
+      if (result.success || result.error === 'remote_not_started') {
         setSession(null);
         showToast('Saisie distante arrêtée', 'success');
         onStopRemote();

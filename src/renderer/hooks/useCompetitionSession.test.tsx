@@ -46,6 +46,26 @@ describe('restoreState', () => {
     expect(result.current.restoredState!.pools).toHaveLength(1);
     expect(getSessionState).not.toHaveBeenCalled();
   });
+
+  it('ordre d’entrée figé par le moteur (entryOrder) repris de l’état ; absent : non inventé', async () => {
+    const { BpmClientProvider } = await import('../api/BpmClientContext');
+    const restore = async (state: Record<string, unknown>) => {
+      const query = vi.fn(async () => ({ revision: 0, sessionRevision: 0, state }));
+      const client = { call: vi.fn(), query, subscribe: vi.fn(() => () => undefined) };
+      const { result } = renderHook(() => useCompetitionSession(baseProps()), {
+        wrapper: ({ children }) => (
+          <BpmClientProvider client={client as never}>{children}</BpmClientProvider>
+        ),
+      });
+      await waitFor(() => expect(result.current.restoredState).not.toBeNull());
+      return result.current.restoredState!;
+    };
+    expect((await restore({ currentPhase: 2, entryOrder: ['b', 'a'] })).entryOrder).toEqual([
+      'b',
+      'a',
+    ]);
+    expect((await restore({ currentPhase: 2 })).entryOrder).toBeUndefined();
+  });
 });
 
 describe('projection du moteur (docs/adr/0017, étape 4a)', () => {

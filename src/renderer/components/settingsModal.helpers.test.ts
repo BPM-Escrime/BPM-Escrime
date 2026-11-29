@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readInputModes, SIMPLIFIED_INPUT_KEY, CHAINED_INPUT_KEY } from './settingsModal.helpers';
+import {
+  readInputModes,
+  SIMPLIFIED_INPUT_KEY,
+  CHAINED_INPUT_KEY,
+  SETTINGS_SECTIONS,
+} from './settingsModal.helpers';
 
 const storageOf = (entries: Record<string, string>) => ({
   getItem: (key: string) => (key in entries ? entries[key] : null),
@@ -34,5 +39,14 @@ describe('readInputModes (saisie simplifiée / enchaînée exclusives)', () => {
         expect(modes.simplified !== modes.chained).toBe(true);
       }
     }
+  });
+});
+
+describe('réglage formulaPreview (docs/adr/0032)', () => {
+  it('rubrique de Paramètres ▸ Système, avec le libellé « Nouvelle interface de formule »', () => {
+    const owners = SETTINGS_SECTIONS.filter(s => s.items.some(i => i.id === 'formula_preview'));
+    expect(owners.map(s => s.id)).toEqual(['system']);
+    const item = owners[0].items.find(i => i.id === 'formula_preview')!;
+    expect(item.keys).toContain('settings.formula_preview_title');
   });
 });

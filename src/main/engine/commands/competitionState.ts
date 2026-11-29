@@ -4,13 +4,18 @@
  * relit quand le journal avance au lieu de relire le bloc par sa propre API.
  * Licensed under GPL-3.0
  */
+import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
+import { splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
 import type { CompetitionStateDTO } from '../../../shared/api/contract';
 import type { Competition } from '../../../shared/types';
 import type { TeamsStateDTO } from '../../../shared/api/contractTeams';
 import { sessionGroupTableaux } from '../../../shared/domain/ranking/splitGroups';
+import { poolWavesOf } from '../../../shared/domain/pools/waves';
 import { groupTableauxView } from './groupTableaux';
+import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const isString = (v: unknown): v is string => typeof v === 'string';
 
 /** Numéros des phases d'une épreuve par équipes (useCompetitionSession, jamais renumérotés) */
 const TEAM_PHASE = { checkin: 0, teams: 10, teampool: 11, teamtableau: 12 } as const;
@@ -68,13 +73,30 @@ export function competitionState(
       ? { remoteArenaCount: session.remoteArenaCount }
       : {}),
     ...(session.rapieres ? { rapieres: session.rapieres as CompetitionStateDTO['rapieres'] } : {}),
+    ...(session.waves ? { waves: poolWavesOf(session as Parameters<typeof poolWavesOf>[0]) } : {}),
     ...(prep ? { poolPrepParams: prep } : {}),
+    // Étapes closes (tableau arrêté, docs/adr/0037) : classement final de l'écran
+    ...(Array.isArray(session.stageHistory) && session.stageHistory.length > 0
+      ? { stageHistory: tableauStagesOf(session.stageHistory) }
+      : {}),
+    // Ordre d'entrée figé au premier tirage (entrées directes par rang d'entrée, docs/adr/0048)
+    ...(Array.isArray(session.entryOrder)
+      ? { entryOrder: (session.entryOrder as unknown[]).filter(isString) }
+      : {}),
+    // Scission de la formule (docs/adr/0039) : compétitions filles créées par splitCompetition
+    ...(splitHistoryOf(session.splitHistory).length > 0
+      ? { splitHistory: splitHistoryOf(session.splitHistory) }
+      : {}),
     // Tableaux séparés après les poules (docs/adr/0024) : onglets de l'écran (lot A2)
     ...(groups
       ? { groupTableaux: groups }
       : session.groupTableaux && Object.keys(sessionGroupTableaux(session)).length > 0
         ? { groupTableaux: sessionGroupTableaux(session) }
         : {}),
+    // Tirage du tableau unique ou du tableau d'équipes (docs/adr/0045) ; groupes : groupTableaux
+    ...(tableauDrawStateOf(session.tableauDraw) && !rootMoved
+      ? { tableauDraw: tableauDrawStateOf(session.tableauDraw)! }
+      : {}),
     // Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle
     ...(teams !== undefined ? { teams } : {}),
   };

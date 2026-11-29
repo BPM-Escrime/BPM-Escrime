@@ -12,6 +12,10 @@ import {
 } from '../domain/durations/matchDurations';
 import { validatePersonalTemplates, type FormulaTemplate } from '../domain/formula/formulaTemplate';
 
+// Constantes légères dans appSettingsLegacy.ts : l'écran les lit au démarrage sans charger le
+// domaine des formules (budget check:bundle-size, #2405). Réexportées ici pour les autres appelants.
+export { LEGACY_LOCAL_STORAGE_KEYS, MAX_LOGO_LIBRARY, MAX_LOGO_NAME } from './appSettingsLegacy';
+
 /** Paramètres du poste, clé → type de la valeur */
 export interface AppSettings {
   /** Langue de l'interface (fr, en, de, zh-HK…) */
@@ -33,9 +37,17 @@ export interface AppSettings {
   inkSaving: boolean;
   /**
    * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : lu par l'écran seulement,
-   * jamais par le moteur ni le MCP. Retiré à la sortie de la 3.0.
+   * jamais par le moteur ni le MCP. Activé par défaut depuis le 2026-11-29 (#2397, ADR-0032
+   * amendée) ; le désactiver rend l'ancienne interface. Retiré à la sortie de la 3.0.
    */
   formulaPreview: boolean;
+  /**
+   * Mode expert de l'éditeur de formule (#2013 F2, docs/adr/0041) : scission, Tour Quest, tableau
+   * arrêté et réglages avancés. Éteint par défaut ; ne change que ce que l'éditeur propose (une
+   * formule reste valide quel que soit le mode). Distinct du réglage d'épreuve `expertMode`
+   * (pistes, arbitres).
+   */
+  formulaExpert: boolean;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;
   /**
@@ -56,7 +68,8 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   remoteInterface: '0.0.0.0',
   agentFolders: [],
   inkSaving: false,
-  formulaPreview: false,
+  formulaPreview: true,
+  formulaExpert: false,
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],
 });
@@ -65,11 +78,6 @@ export const APP_SETTING_KEYS = Object.keys(APP_SETTINGS_DEFAULTS) as AppSetting
 
 /** Taille max du logo (data URL), alignée sur l'import de logo des Paramètres */
 export const MAX_LOGO_CHARS = 4 * 1024 * 1024;
-
-/** Logos de la bibliothèque du poste (<userData>/logos.json), le logo actif compris */
-export const MAX_LOGO_LIBRARY = 20;
-/** Nom d'un logo de la bibliothèque (caractères) */
-export const MAX_LOGO_NAME = 80;
 
 /** Logo de la bibliothèque du poste : le logo actif est `AppSettings.logo` (docs/adr/0022) */
 export interface LogoLibraryEntry {
@@ -117,6 +125,7 @@ export function validateAppSetting<K extends AppSettingKey>(
       return value as AppSettings[K];
     case 'inkSaving':
     case 'formulaPreview':
+    case 'formulaExpert':
       if (typeof value !== 'boolean') fail('booléen');
       return value as AppSettings[K];
     case 'matchDurations':
@@ -145,15 +154,6 @@ export function validateAppSetting<K extends AppSettingKey>(
       throw new Error(`Paramètre inconnu : ${String(key)}`);
   }
 }
-
-/** Clés localStorage historiques du renderer → paramètre en base (reprise douce) */
-export const LEGACY_LOCAL_STORAGE_KEYS: Readonly<Record<string, AppSettingKey>> = Object.freeze({
-  'bellepoule-language': 'language',
-  'bellepoule-theme': 'theme',
-  'bellepoule-logo': 'logo',
-  'bellepoule-remote-https': 'remoteHttps',
-  'bellepoule-remote-interface': 'remoteInterface',
-});
 
 /** Convertit une valeur brute de localStorage vers le type du paramètre (null = ignorée) */
 export function fromLegacyStorage(key: AppSettingKey, raw: string | null): unknown {

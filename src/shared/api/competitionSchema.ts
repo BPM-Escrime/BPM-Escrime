@@ -14,6 +14,7 @@ import {
   type CompetitionSettings,
   type CustomFormulaConfig,
 } from '../types';
+import type { FormulaV2 } from '../domain/formula/formulaV2';
 
 const Count = z.number().int().min(0);
 const Text = z.string().max(500);
@@ -41,7 +42,8 @@ const QuestConfigSchema = z.strictObject({
   opponentConstraint: z.enum(['none', 'club', 'region', 'nation']),
 });
 
-const FederalSchema = z.strictObject({
+/** En-tête fédéral (#1938) : aussi entrée de listFormulaTemplates (docs/adr/0047) */
+export const FederalSchema = z.strictObject({
   id: Text.optional(),
   season: Text.optional(),
   championship: Text.optional(),
@@ -114,6 +116,13 @@ export const CompetitionSettingsSchema = z.strictObject({
   trainerCommentsEnabled: z.boolean().optional(),
   customFormula: CustomFormulaSchema.optional(),
   specialMode: z.enum(['rapieres']).optional(),
+  /** Formule v2 (docs/adr/0036) : forme jugée par le domaine à l'écriture */
+  formula: z
+    .custom<FormulaV2>(
+      v => typeof v === 'object' && v !== null && (v as { version?: unknown }).version === 2,
+      'Formule invalide (version 2 attendue)'
+    )
+    .optional(),
   /** Modèle d'origine de la formule (docs/adr/0033) */
   formulaOrigin: z
     .strictObject({ templateId: z.string().min(1).max(200), season: z.string().max(40).optional() })
@@ -129,7 +138,7 @@ export const CompetitionSettingsSchema = z.strictObject({
   federal: FederalSchema.optional(),
   schedule: ScheduleSchema.optional(),
   gregLevel: z.enum(['L', 'Z', 'CN', 'A', 'F', 'IE', 'X']).optional(),
-  poolBoutOrder: z.enum(['fie', 'free']).optional(),
+  poolBoutOrder: z.enum(['fie', 'free', 'waves', 'waves_classic']).optional(),
   /** Pistes dont l'appareil est ignoré pour cette épreuve (docs/adr/0023) */
   manualStrips: z.array(z.number().int().min(1).max(100)).max(100).optional(),
   organizerNotes: z.array(OrganizerNoteSchema).max(500).optional(),

@@ -12,8 +12,10 @@ import type {
   FinalResult,
   TableauMatch,
 } from '../../shared/domain/tableau/tableauTypes';
+import type { SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
+import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
 import { inferPoolsLaunched } from '../components/poolLaunchState';
-import type { useRapieresSessionState } from '../../features/rapieres/useRapieresSessionState';
+import type { useWavesSessionState } from '../../features/poolWaves/useWavesSessionState';
 import { useCompetitionSession, phaseFromNumber, phaseNumber } from './useCompetitionSession';
 import { readPoolDraft, readPosteUiState, tabToRestore, writePosteUiState } from './posteUiState';
 import type { Phase, SessionState } from './useCompetitionSession';
@@ -46,12 +48,19 @@ interface UseCompetitionRestoreParams {
   setRemoteArenaCount: Setter<number>;
   /** Piste de départ du plan des pistes, lue par le contrat (docs/adr/0015) */
   remoteStripStart: number;
-  setRapieresState: ReturnType<typeof useRapieresSessionState>['setRapieresState'];
+  setRapieresState: ReturnType<typeof useWavesSessionState>['setRapieresState'];
+  setWavesState: ReturnType<typeof useWavesSessionState>['setWavesState'];
   minFencersPerPool: number;
   maxFencersPerPool: number;
   setMinFencersPerPool: Setter<number>;
   setMaxFencersPerPool: Setter<number>;
   setPoolsLaunched: Setter<boolean>;
+  /** Étapes closes (tableau arrêté, docs/adr/0037) */
+  setStageHistory?: Setter<TableauStageRecord[]>;
+  /** Scission faite (docs/adr/0039) */
+  setSplitHistory?: Setter<SplitHistoryEntry[]>;
+  /** Rang d'entrée figé au premier tirage (docs/adr/0048) */
+  setEntryOrder?: Setter<string[] | undefined>;
 }
 
 /** Relit l'état de l'épreuve (phase, poules, tableau…) et l'applique à l'écran. */
@@ -75,11 +84,15 @@ export function useCompetitionRestore({
   setRemoteArenaCount,
   remoteStripStart,
   setRapieresState,
+  setWavesState,
   minFencersPerPool,
   maxFencersPerPool,
   setMinFencersPerPool,
   setMaxFencersPerPool,
   setPoolsLaunched,
+  setStageHistory,
+  setSplitHistory,
+  setEntryOrder,
 }: UseCompetitionRestoreParams) {
   // État de l'épreuve relu (getCompetitionState), écrit par le moteur seul
   const { isLoaded, restoredState, preparedPools } = useCompetitionSession({ competitionId });
@@ -154,6 +167,10 @@ export function useCompetitionRestore({
         if (arenas != null) setRemoteArenaCount(arenas);
       }
       if (restoredState.rapieres) setRapieresState(restoredState.rapieres);
+      setWavesState(restoredState.waves);
+      setStageHistory?.(restoredState.stageHistory ?? []);
+      setEntryOrder?.(restoredState.entryOrder);
+      setSplitHistory?.(restoredState.splitHistory ?? []);
     }
   }, [restoredState, isLoaded]);
 

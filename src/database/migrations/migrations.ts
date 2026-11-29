@@ -1382,4 +1382,47 @@ export const ALL_MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    version: 53,
+    description: 'Catégorie d’âge du tireur, fencers.category (docs/adr/0039)',
+    up(db) {
+      // Codes de Category (U9 … SEN, V1 … V4) ; NULL = inconnue
+      try {
+        db.run(`ALTER TABLE fencers ADD COLUMN category TEXT`);
+      } catch {
+        /* colonne déjà présente */
+      }
+    },
+  },
+  {
+    version: 54,
+    description:
+      'Entrée en équipes (binômes) : fencers.members, fencers.level, fencers.handicap (docs/adr/0043)',
+    up(db) {
+      // Colonnes sans valeur par défaut : NULL = tireur individuel, niveau et HANDI inconnus
+      //  - members : JSON [{ lastName, firstName, gender?, birthDate? }]
+      //  - level : indice (dès 1) dans les libellés de la formule, le plus grand est le plus fort
+      //  - handicap : 0 ou 1 (marqueur « HANDI », distinct de la catégorie)
+      for (const col of ['members TEXT', 'level INTEGER', 'handicap INTEGER']) {
+        try {
+          db.run(`ALTER TABLE fencers ADD COLUMN ${col}`);
+        } catch {
+          /* colonne déjà présente */
+        }
+      }
+    },
+  },
+  {
+    version: 55,
+    description: 'Rang d’entrée d’une équipe, teams.ranking (docs/adr/0044)',
+    up(db) {
+      // Rang d'entrée saisi ou importé (1 = le meilleur) ; NULL = non classée, rang calculé
+      // par le domaine (teamEntryRanking)
+      try {
+        db.run(`ALTER TABLE teams ADD COLUMN ranking INTEGER`);
+      } catch {
+        /* colonne déjà présente */
+      }
+    },
+  },
 ];

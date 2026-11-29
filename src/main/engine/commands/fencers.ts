@@ -5,7 +5,14 @@
  * précède le tirage, où le journal commence (docs/adr/0017).
  * Licensed under GPL-3.0
  */
-import { FencerStatus, Gender, type Fencer } from '../../../shared/types';
+import {
+  FencerStatus,
+  Gender,
+  type Category,
+  type Fencer,
+  type FencerMember,
+} from '../../../shared/types';
+import { teamCategory, teamGender } from '../../../shared/domain/fencers/teamEntry';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
@@ -18,6 +25,8 @@ export interface FencerDetailsInput {
   firstName?: string;
   /** ISO 8601 (AAAA-MM-JJ) ; null : effacée */
   birthDate?: string | null;
+  /** Code de Category (docs/adr/0039) ; null : effacée */
+  category?: `${Category}` | null;
   gender?: 'M' | 'F' | 'X';
   nationality?: string;
   region?: string | null;
@@ -26,6 +35,10 @@ export interface FencerDetailsInput {
   license?: string | null;
   handedness?: 'R' | 'L';
   photo?: string | null;
+  /** Entrée en équipes (docs/adr/0043) : membres, niveau (1 = le plus fort), marqueur HANDI ; null : effacé */
+  members?: FencerMember[] | null;
+  level?: number | null;
+  handicap?: boolean | null;
 }
 
 export interface RegisterFencerInput extends FencerDetailsInput {
@@ -44,6 +57,7 @@ export function fencerDTO(f: Fencer) {
     lastName: f.lastName,
     firstName: f.firstName,
     birthDate: f.birthDate ? new Date(f.birthDate).toISOString() : null,
+    category: f.category ?? null,
     gender: f.gender,
     nationality: f.nationality,
     region: f.region ?? null,
@@ -52,6 +66,9 @@ export function fencerDTO(f: Fencer) {
     license: f.license ?? null,
     ranking: f.ranking ?? null,
     handedness: f.handedness ?? null,
+    members: f.members ?? null,
+    level: f.level ?? null,
+    handicap: f.handicap ?? null,
     status: f.status,
     exclusionReason: f.exclusionReason ?? null,
     seedNumber: f.seedNumber ?? null,
@@ -61,8 +78,13 @@ export function fencerDTO(f: Fencer) {
   };
 }
 
-/** Poules tirées, épreuve sans poules ou tableau généré : l'inscription est close */
+/**
+ * Poules tirées, épreuve sans poules ou tableau généré, rencontres d'équipe comprises :
+ * l'inscription est close
+ */
 export function drawDone(ctx: CommandContext, competitionId: string): boolean {
+  // Épreuve par équipes : rencontres de poule ou de tableau créées (docs/adr/0024, ADR-0044)
+  if (ctx.db.teams.countTeamMatches(competitionId) > 0) return true;
   const session = readSession(ctx, competitionId);
   return (
     sessionPools(session).length > 0 ||
@@ -71,8 +93,13 @@ export function drawDone(ctx: CommandContext, competitionId: string): boolean {
   );
 }
 
-/** Champs d'identité → patch de la base (undefined : inchangé, null : effacé) */
-function detailsPatch(d: FencerDetailsInput): Partial<Fencer> {
+/**
+ * Champs d'identité → patch de la base (undefined : inchangé, null : effacé). Avec des membres
+ * (équipe, docs/adr/0043), la catégorie (moyenne des années de naissance, saison de l'épreuve)
+ * et le sexe de l'équipe sont déduits quand l'appelant ne les donne pas ; restent modifiables
+ * à la main.
+ */
+function detailsPatch(d: FencerDetailsInput, seasonDate: Date): Partial<Fencer> {
   const patch: Record<string, unknown> = {};
   const set = (k: keyof FencerDetailsInput, v: unknown) => {
     if (d[k] !== undefined) patch[k] = v;
@@ -80,6 +107,7 @@ function detailsPatch(d: FencerDetailsInput): Partial<Fencer> {
   set('lastName', d.lastName?.trim());
   set('firstName', d.firstName?.trim());
   set('birthDate', d.birthDate ? new Date(d.birthDate) : undefined);
+  set('category', (d.category ?? undefined) as Category | undefined);
   set('gender', d.gender);
   set('nationality', d.nationality?.trim().toUpperCase());
   set('region', d.region ?? undefined);
@@ -88,8 +116,23 @@ function detailsPatch(d: FencerDetailsInput): Partial<Fencer> {
   set('license', d.license ?? undefined);
   set('handedness', d.handedness);
   set('photo', d.photo ?? undefined);
+  if (d.members !== undefined) {
+    patch.members = d.members && d.members.length > 0 ? d.members : null;
+    if (d.members && d.members.length > 0) {
+      const category = d.category === undefined ? teamCategory(d.members, seasonDate) : undefined;
+      if (category) patch.category = category;
+      const gender = d.gender === undefined ? teamGender(d.members) : undefined;
+      if (gender) patch.gender = gender;
+    }
+  }
+  if (d.level !== undefined) patch.level = d.level;
+  if (d.handicap !== undefined) patch.handicap = d.handicap;
   return patch as Partial<Fencer>;
 }
+
+/** Date de référence de la saison : celle de l'épreuve (domaine pur, date injectée) */
+const seasonDateOf = (comp: { date?: Date | string }): Date =>
+  comp.date ? new Date(comp.date) : new Date();
 
 const norm = (s: string | undefined | null) =>
   (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase();
@@ -123,7 +166,7 @@ export function registerFencers(
         ctx.db.addFencer(comp.id, {
           gender: Gender.MALE,
           nationality: 'FRA',
-          ...detailsPatch(f),
+          ...detailsPatch(f, seasonDateOf(comp)),
           ranking: f.ranking ?? undefined,
           status: f.status === 'P' ? FencerStatus.CHECKED_IN : FencerStatus.NOT_CHECKED_IN,
         })
@@ -148,7 +191,7 @@ export function updateFencerDetails(
 ) {
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const f = fencerOf(ctx, comp.id, input.fencerId);
-  const patch = detailsPatch(input.details);
+  const patch = detailsPatch(input.details, seasonDateOf(comp));
   if (patch.lastName === '' || patch.firstName === '') {
     throw new CommandError('invalid_name', 'Nom et prénom ne peuvent pas être vides');
   }

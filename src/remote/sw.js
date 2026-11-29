@@ -40,6 +40,7 @@ const ASSETS = [
   '/js/refereeUpdate.js',
   '/js/timerFormat.js',
   '/fonts.css',
+  '/refereeInline.css',
   '/refereeBar.css',
   '/refereePhone.css',
   '/passivityCards.css',

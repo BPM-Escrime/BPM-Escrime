@@ -274,7 +274,7 @@ export class RemoteScoreServer {
   private sessionModernRules = false; // Règles armes modernes (E/F/S ou formule personnalisée, #1125)
   private sessionCategory: string | null = null; // Catégorie d'âge (noir P : FFE dès M15, #2214)
   private sessionMatches: SessionMatch[] = []; // Matches passés depuis le renderer
-  private activeWaveMatchIds: Set<string> | null = null; // Rapières : matchs de la vague active (#1118), null = pas de filtre
+  private activeWaveMatchIds: Set<string> | null = null; // Tour en vagues : matchs de la vague active (#1118, docs/adr/0043), null = pas de filtre
   /** Rapières : vagues terminées, plus aucun match de poule proposé aux tablettes (#1118) */
   private poolsClosed = false;
   private arenaSlots = new slots.ArenaSlotRegistry();
@@ -844,7 +844,7 @@ export class RemoteScoreServer {
   }
 
   /**
-   * Définit les matchs de la vague active (`null` : tous les matchs, hors mode rapières).
+   * Définit les matchs de la vague active (`null` : tous les matchs, hors tour en vagues).
    * `poolsClosed` : vagues terminées, les matchs de poule restants ne sont plus joués (#1118).
    */
   public setActiveWaveMatchIds(ids: string[] | null, poolsClosed = false): void {
@@ -867,17 +867,10 @@ export class RemoteScoreServer {
     dropPendingPoolMatches(this.ctx<ArenaSetupContext>(ARENA_SETUP_CONTEXT_KEYS));
   }
 
-  /** Sous-piste attribuée à une tablette arbitre pendant les vagues, sinon la piste (#1118) */
+  /** Sous-piste d'une tablette arbitre : vagues d'un tour en vagues (#1118, docs/adr/0043), piste de poule (#2300) */
   public claimArenaSlot(arenaId: string, deviceKey: string, current?: string): string {
-    const base = slots.baseArenaId(arenaId.startsWith('arena') ? arenaId : `arena${arenaId}`);
-    if (this.activeWaveMatchIds === null || !deviceKey) return base;
-    const create = (parent: Arena, slot: number) => {
-      const arena = slots.createSlotArena(parent, slot);
-      this.arenas.set(arena.id, arena);
-      this.arenaMatchQueue.set(arena.id, []);
-      return arena;
-    };
-    return this.arenaSlots.claim(this.arenas, base, deviceKey, create, current) ?? base;
+    const ctx = this.ctx<slots.SlotClaimContext>(slots.SLOT_CLAIM_CONTEXT_KEYS);
+    return slots.claimArenaSlot(ctx, { arenaId, deviceKey, current });
   }
 
   private isMatchPlayable(m: Match | ArenaMatch): boolean {
@@ -975,8 +968,9 @@ export class RemoteScoreServer {
   /** Poule propre de la piste, même si un match réassigné d'une autre poule y est chargé */
   private arenaHomePoolId(arena: Arena): string | undefined {
     const cur = arena.currentMatch;
-    // Vagues des rapières : la piste et ses sous-pistes gardent la poule de la piste (#1118)
-    if (!cur?.poolId && this.activeWaveMatchIds !== null) return this.wavePoolId(arena);
+    // Vagues des rapières (#1118), piste partagée en sous-pistes (#2300) : poule de la piste
+    const shared = slots.siblingArenas(this.arenas, arena.id).length > 0;
+    if (!cur?.poolId && (this.activeWaveMatchIds !== null || shared)) return this.wavePoolId(arena);
     if (!cur?.poolId) return undefined;
     if (arena.activePoolId && this.poolMatchArenaOverrides.has(cur.id)) return arena.activePoolId;
     return cur.poolId;

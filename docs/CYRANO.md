@@ -1,5 +1,7 @@
 # Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)
 
+Guide d'utilisation : [Appareils de piste](APPAREILS_DE_PISTE.md). Cette page est la référence technique.
+
 > État (#1720, #1829) : codec, serveur UDP, supervision, simulateur, panneau de configuration,
 > raccordement aux arènes, **modes par piste** (appareil maître, afficheur, manuel), bascule en
 > manuel si l'appareil tombe, notification BAD MATCH, reprise des arènes au redémarrage (chrono
@@ -132,31 +134,51 @@ EFP1 / EFP1.1 / auto, identifiant OPP2, mode, arène — par défaut le numéro 
   numérique, configuration invalide, conflit avec une piste déclarée) sont listées au journal de
   diagnostic au démarrage. `cyrano_pistes` reste en lecture seule jusqu'à la 3.0.
 
-### Panneau des appareils (saisie distante)
+### Pilotes des appareils (Paramètres → Salles et pistes)
+
+Bouton **Appareils** d'une salle, cadre **Pilotes des appareils** (`StripDriversPanel`). Réglages
+du poste, valables pour toutes les épreuves : les boutons **Démarrer** / **Arrêter** restent
+affichés, pilote en marche ou non.
 
 | Réglage / action                 | Effet                                                                                                                                                                                                                                                                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Salle de l'épreuve               | salle propre de l'épreuve, ou « salle de la journée ou par défaut » (`setCompetitionVenue`)                                                                                                                                                                                                                   |
-| Tableau des appareils            | appareils effectifs de la salle (lecture seule : aucune adresse éditée ici), liaison, protocole détecté, BAD MATCH, épreuve suivie par la piste                                                                                                                                                               |
-| Manuel (par piste)               | passe la piste en manuel **pour cette épreuve** (`manualStrips`)                                                                                                                                                                                                                                              |
+| Cyrano : port                    | port UDP d'écoute (50100 par défaut) ; prise en compte au démarrage                                                                                                                                                                                                                                           |
+| Cyrano : HELLO                   | envoi des HELLO, choisi au démarrage ([ADR-0038](adr/0038-cyrano-sans-hello-saint-george.md)) : **selon l'appareil** (déclaration `hello: false` = aucun, profil Saint-George), **toujours** (spécification § 3 : l'appareil suit la machine à états, BEGIN avant le chrono), **jamais** (mode autonome)      |
 | Interface d'écoute               | adresse IP locale (ou toutes les interfaces) ; prise en compte au démarrage. Une interface IPv4 choisie écoute en réalité sur toutes les interfaces (sinon les diffusions `x.x.x.255` ne sont pas reçues sous Linux / macOS) : les trames d'IP non déclarées hors de son sous-réseau sont ignorées sans trace |
+| Démarrer avec la saisie distante | pilotes démarrés à chaque lancement de séance, si la salle de l'épreuve déclare un appareil du protocole (réglages ci-dessus, HELLO compris)                                                                                                                                                                  |
 | OPP2 (MQTT)                      | port et démarrage du broker intégré ([OPP2.md](OPP2.md))                                                                                                                                                                                                                                                      |
-| Démarrer avec la saisie distante | pilotes démarrés à chaque lancement de séance, si la salle de l'épreuve déclare un appareil du protocole                                                                                                                                                                                                      |
-| Secours `ACK`                    | ACK forcé : débloque un appareil resté en attente d'acquittement                                                                                                                                                                                                                                              |
-| Secours `NEXT`                   | même effet que la touche NEXT de l'appareil (mêmes garde-fous)                                                                                                                                                                                                                                                |
-| Secours `PREV`                   | même effet que la touche PREVIOUS de l'appareil : rappel du dernier match terminé (§ 2 bis)                                                                                                                                                                                                                   |
-| Secours « Resynchroniser »       | oublie l'état connu de la piste et renvoie le match de l'arène (ou un affichage vide)                                                                                                                                                                                                                         |
-| Journal des trames               | 200 dernières trames ; export texte, une trame par ligne : `horodatage ⇥ IN/OUT ⇥ ip:port ⇥ piste ⇥ trame [⇥ rejet]`                                                                                                                                                                                          |
+| Noms, nation, international      | longueur des noms, source du champ nation (pays, club, ligue), option internationale ; appliqués aussitôt si un pilote tourne                                                                                                                                                                                 |
+| Journal des trames               | trames de **toutes** les pistes du poste ; 200 dernières affichées ; export texte, une trame par ligne : `horodatage ⇥ IN/OUT ⇥ ip:port ⇥ piste ⇥ trame [⇥ rejet]`                                                                                                                                            |
 
-Port, interface, port MQTT, options de noms et démarrage automatique restent mémorisés dans le
-navigateur de l'application (`localStorage`). Contrat : `startCyranoServer`, `stopCyranoServer`,
-`getCyranoStatus`, `listCyranoLog`, `startOpp2Broker`, `stopOpp2Broker`, `getOpp2Status`,
-`listStripDeviceRoutes`, `setStripDeviceOptions`, `runStripDeviceAction` (ex-canaux `cyrano:*`,
-`opp2:*`).
+Port, interface, HELLO, port MQTT, options de noms et démarrage automatique restent mémorisés dans
+le navigateur de l'application (`localStorage`). Contrat : `startCyranoServer` (`hello`),
+`stopCyranoServer`, `getCyranoStatus` (`hello` en vigueur), `listCyranoLog`, `startOpp2Broker`,
+`stopOpp2Broker`, `getOpp2Status`, `setStripDeviceOptions` (ex-canaux `cyrano:*`, `opp2:*`).
 
-Disposition : le journal des trames
-défile jusqu'aux dernières trames (sauf si on remonte pour lire) dans son propre cadre, sans élargir
-la page ; l'export contient les 200 dernières trames et se rejoue dans le simulateur (§ 3).
+Disposition : le journal des trames défile jusqu'aux dernières trames (sauf si on remonte pour
+lire) dans son propre cadre, sans élargir la page ; l'export contient tout le journal gardé et se
+rejoue dans le simulateur (§ 3).
+
+### Appareils de l'épreuve (saisie distante, bloc Pistes)
+
+Affiché dans le bloc **Pistes** de la saisie distante (séance lancée ou non, tous modes) **dès
+qu'un pilote Cyrano ou OPP2 tourne** (`StripDevicesCard`). Seules les pistes de l'épreuve
+(arènes de la première à la dernière piste choisie) sont listées, pas toute la salle.
+
+| Réglage / action           | Effet                                                                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Salle de l'épreuve         | salle propre de l'épreuve, ou « salle de la journée ou par défaut » (`setCompetitionVenue`)                                                    |
+| Tableau des appareils      | appareils effectifs des pistes de l'épreuve (lecture seule : aucune adresse éditée ici), liaison, protocole détecté, BAD MATCH, épreuve suivie |
+| Manuel (par piste)         | passe la piste en manuel **pour cette épreuve** (`manualStrips`)                                                                               |
+| Secours `ACK`              | ACK forcé : débloque un appareil resté en attente d'acquittement                                                                               |
+| Secours `NEXT`             | même effet que la touche NEXT de l'appareil (mêmes garde-fous)                                                                                 |
+| Secours `PREV`             | même effet que la touche PREVIOUS de l'appareil : rappel du dernier match terminé (§ 2 bis)                                                    |
+| Secours « Resynchroniser » | oublie l'état connu de la piste et renvoie le match de l'arène (ou un affichage vide)                                                          |
+
+Contrat : `getCompetitionStripDevices`, `setCompetitionVenue`, `updateCompetitionSettings`
+(`manualStrips`), `listStripDeviceRoutes`, `runStripDeviceAction`. Le lien appareil → score passe
+par l'arène de la séance de saisie distante : sans séance lancée, l'état des appareils s'affiche
+mais aucun score n'est enregistré.
 
 ### Pilotage de la salle (hors compétition, #2117)
 
@@ -166,8 +188,14 @@ externe qui envoyait les ordres aux appareils). Capture : [26-pilotage-salle](sc
 
 - **Grille** : n° et libellé, protocole, liaison (en ligne, incertain, hors ligne, jamais vu ;
   « pilote arrêté » si le pilote du protocole ne tourne pas), épreuve en cours qui occupe la
-  piste, dernier envoi et son accusé. Pilote arrêté : bouton pour le démarrer
-  (`startCyranoServer` / `startOpp2Broker`, port et interface mémorisés du panneau). Ouvrir la
+  piste, dernier envoi et son accusé, alerte **BAD MATCH** (l'appareil affiche un autre match que
+  celui de l'arène de l'épreuve).
+- **Secours par piste** (piste chargée dans un pilote démarré) : **ACK** forcé (appareil resté en
+  attente d'acquittement) et **Resynchroniser** (état oublié, match de l'arène ou affichage libre
+  renvoyé), mêmes commandes que dans la saisie distante (`runStripDeviceAction`). NEXT / PREV
+  restent dans la saisie distante : ils agissent sur la file des matchs de l'épreuve.
+- Pilotes : cadre **Pilotes des appareils** juste au-dessus
+  (démarrage et arrêt, HELLO, journal). Ouvrir la
   grille charge les appareils de la salle dans les pilotes, après ceux des épreuves suivies
   (une piste du pilote commune aux deux reste à l'épreuve).
 - **Envoi en masse** : pistes cochées (ou toutes), puis un seul envoi de l'**arme** (épée,
@@ -186,7 +214,7 @@ externe qui envoyait les ordres aux appareils). Capture : [26-pilotage-salle](sc
   épreuve reprend la main.
 - **Accusé de réception** : Cyrano n'acquitte pas un `DISP` (seule la fin de match a ACK /
   NAK). Le pilote envoie un `HELLO` juste derrière le `DISP` : l'appareil répond par un `INFO`
-  complet. **Reçu** quand un `INFO` renvoie les noms envoyés et l'arme ; **refusé** quand
+  complet (appareil sans `HELLO`, ADR-0038 : son prochain `INFO` spontané en tient lieu). **Reçu** quand un `INFO` renvoie les noms envoyés et l'arme ; **refusé** quand
   l'appareil est en plein combat (`F`, `H`, `P`, `E`) sans les afficher (un appareil conforme
   ignore un `DISP` en état actif, § 4) ; un `INFO` croisé au repos est ignoré. OPP2 : l'écho
   `apparatus/fencers` (noms) fait foi, `apparatus/state` actif vaut refus ; l'arme n'est pas
@@ -197,7 +225,7 @@ externe qui envoyait les ordres aux appareils). Capture : [26-pilotage-salle](sc
   que des identifiants.
 - **Déclaration en masse** : ajout en lot (première piste, nombre, protocole, IP de la première
   piste incrémentée, port, version, profil constructeur Standard / EFP1.1 / Saint-George, dont
-  l'IP `192.168.1.(100 + piste)`), export et import JSON des appareils de la salle (format
+  l'IP `192.168.1.(100 + piste)` et `hello: false`), export et import JSON des appareils de la salle (format
   `bellepoule-strip-devices` version 1 ; l'ancien export du panneau Cyrano est relu). Le fichier
   circule par contenu (`usePlatform`), jamais par chemin. Import contrôlé d'abord : une ligne
   invalide et rien n'est écrit, erreurs rendues ligne par ligne. Capture :
@@ -392,6 +420,14 @@ depuis 50101 en **diffusion** vers `192.168.1.255:50100` toutes les 2 à 4 s (au
 à régler sur l'appareil). Côté poste : port UDP 50100, IP dans `192.168.1.0/24` hors 101 à 112,
 profil `Saint-George`, numéro de piste BPM - Escrime = numéro de l'appareil. La télécommande n'agit que
 si elle est appairée à l'appareil (socle de charge) ; BEGIN fait passer de `W` à `H` (spéc. § 4).
+Le bip de la télécommande accuse seulement la réception de la touche.
+
+**Aucun HELLO** : un seul `HELLO` reçu sur 50101 (venu du port 50100) bloque le chrono du SG32 —
+BEGIN / STOP / GO bipent sans effet jusqu'au redémarrage de l'appareil. Un `DISP`, vide ou avec un
+match, ne bloque rien. Le profil `Saint-George` déclare donc `hello: false` ([ADR-0038](adr/0038-cyrano-sans-hello-saint-george.md)) :
+le pilote n'envoie jamais de `HELLO` à ces pistes, la supervision repose sur les `INFO` spontanés.
+Une salle déclarée avant ce correctif : la redéclarer avec le profil (ajout en lot), puis
+redémarrer les appareils.
 
 ### Pare-feu
 
@@ -409,7 +445,7 @@ validation à l'écran avec quatre appareils simulés.
 | Point de la spécification                                        | État                                                                                                                                                        |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | § 2 UDP, port 50100 modifiable, IP fixes, table IP ↔ piste       | conforme                                                                                                                                                    |
-| § 3 HELLO toutes les 15 s, champs obligatoires seuls             | conforme                                                                                                                                                    |
+| § 3 HELLO toutes les 15 s, champs obligatoires seuls             | conforme ; sauf appareil déclaré `hello: false` (Saint-George SG31 / SG32 : un `HELLO` bloque son chrono jusqu'au redémarrage, ADR-0038)                    |
 | § 3 Champ Compe (obligatoire)                                    | conforme : épreuve suivie par la piste (8 premiers caractères de son identifiant), reprise par les HELLO / ACK / NAK qui suivent le DISP                    |
 | § 3 Champ Phase                                                  | conforme : tour de poules en cours ; tableau = dernier tour de poules + 1                                                                                   |
 | § 3 Chrono (champ 10)                                            | conforme : centièmes obligatoires sous 10 s en EFP1.1, absents en EFP1                                                                                      |
@@ -532,8 +568,9 @@ Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et
       `192.168.1.255:50100` ; le poste reçoit (piste « en ligne », pastille verte), le DISP arrive
       bien sur 50101. Piste « jamais vue » : pare-feu, interface d'écoute, IP de la table.
 - [ ] **Version EFP1.1** : la version détectée affichée à côté de la piste est `EFP1.1` (champ 12 des
-      zones tireur présent) ; en `auto`, le HELLO alterne EFP1.1 / EFP1 tant que l'appareil n'a rien
-      répondu.
+      zones tireur présent), déduite des INFO spontanés (aucun HELLO, ADR-0038).
+- [ ] **Aucun HELLO** : journal sans `OUT … HELLO` vers les SG32 ; GO de la télécommande lance
+      le chrono, pilote démarré.
 - [ ] **Rythme des INFO** : un INFO toutes les 2 à 4 s à l'arrêt, au plus 1 par seconde chrono en
       marche ; aucune trame collée perdue (datagramme de plusieurs trames : la dernière fait foi).
 

@@ -22,6 +22,7 @@ import type {
   StripSendResult,
   VenueStripControl,
 } from '../types/stripDevice';
+import { CYRANO_HELLO_MODES } from '../types/stripDevice';
 
 const Nothing = z.void();
 const VenueId = Id.describe('Identifiant de la salle (listVenues)');
@@ -37,6 +38,12 @@ export const StripDeviceSchema = z.discriminatedUnion('protocol', [
     ip: z.string().trim().min(1).max(64),
     port: Port.optional(),
     version: z.enum(['auto', 'EFP1', 'EFP1.1']).optional(),
+    hello: z
+      .boolean()
+      .optional()
+      .describe(
+        'false : aucun HELLO vers l’appareil (Saint-George SG31 / SG32 : un HELLO bloque son chrono, ADR-0038). Absent : HELLO toutes les 15 s'
+      ),
     mode: Mode,
     arena: Arena,
   }),
@@ -97,10 +104,11 @@ export const devicesOperations = {
   // ── Pilote Cyrano (UDP) ──
   startCyranoServer: command({
     description:
-      'Démarre le serveur Cyrano (UDP, 50100 par défaut) sur l’interface `host` (vide : toutes) ; charge les appareils Cyrano des salles des épreuves suivies (`competitionId` et épreuves en saisie distante). Déjà démarré : renvoie son port. Refus (port pris, interface invalide) : device_refused.',
+      'Démarre le serveur Cyrano (UDP, 50100 par défaut) sur l’interface `host` (vide : toutes) ; charge les appareils Cyrano des salles des épreuves suivies (`competitionId` et épreuves en saisie distante). `hello` : envoi des HELLO (`device` par défaut : selon la déclaration de chaque appareil ; `always` : à tous, spécification Cyrano ; `never` : à aucun, ADR-0038). Déjà démarré : renvoie son port, réglages inchangés. Refus (port pris, interface invalide) : device_refused.',
     input: z.strictObject({
       port: Port.optional(),
       host: z.string().trim().max(64).optional(),
+      hello: z.enum(CYRANO_HELLO_MODES).optional(),
       competitionId: CompetitionId.optional(),
     }),
     output: StartedPort,
@@ -120,8 +128,9 @@ export const devicesOperations = {
     permission: 'remote:admin',
   }),
   listCyranoLog: query({
-    description: 'Journal des trames Cyrano reçues et envoyées (les plus récentes en dernier).',
-    input: z.strictObject({}),
+    description:
+      'Journal des trames Cyrano reçues et envoyées (les plus récentes en dernier). `limit` : les N dernières seulement (affichage) ; sans limite : tout le journal gardé (export).',
+    input: z.strictObject({ limit: z.number().int().positive().optional() }),
     output: z.custom<CyranoFrameLog[]>(),
     permission: 'remote:admin',
   }),
@@ -181,7 +190,7 @@ export const devicesOperations = {
   // ── Pilotage de la salle hors compétition (#2117) ──
   listVenueStripControl: query({
     description:
-      'Grille du pilotage de la salle : pour chaque piste, protocole, liaison (null : pilote arrêté), épreuve en cours qui l’occupe, dernier affichage libre envoyé et son accusé (pending, acked, refused, no_response). Charge les appareils de la salle dans les pilotes. Salle inconnue : venue_not_found.',
+      'Grille du pilotage de la salle : pour chaque piste, protocole, liaison (null : pilote arrêté), alerte BAD MATCH (null : aucune), épreuve en cours qui l’occupe, dernier affichage libre envoyé et son accusé (pending, acked, refused, mismatch avec les champs différents, no_response). Charge les appareils de la salle dans les pilotes. Salle inconnue : venue_not_found.',
     input: z.strictObject({ venueId: VenueId }),
     output: z.custom<VenueStripControl>(),
     permission: 'remote:admin',

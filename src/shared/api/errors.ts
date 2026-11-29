@@ -94,7 +94,14 @@ export const ERRORS = {
   not_enough_qualifiers: e('rule', 'Pas assez de qualifiés'),
   fencer_already_in_pool: e('rule', 'Tireur déjà dans une poule'),
   tableau_complete: e('rule', 'Tableau terminé'),
+  tableau_stage_not_complete: e('rule', 'Tableau : matchs avant l’arrêt à N tireurs non terminés'),
+  tableau_round_after_stop: e('rule', 'Tableau arrêté à N tireurs : ce tour ne se tire pas'),
+  split_value_missing: e('rule', 'Scission : tireur sans valeur pour le critère (sexe, catégorie)'),
   invalid_composition: e('rule', 'Composition invalide'),
+  invalid_draw: e(
+    'rule',
+    'Tirage manuel refusé : qualifié hors de son bloc, oublié ou répété, ou graine avec un tirage manuel'
+  ),
   team_incomplete: e('rule', 'Équipe sans tous ses titulaires au tirage'),
   relay_out_of_order: e('rule', 'Relais hors ordre : précédents non terminés ou déjà terminé'),
   match_finished: e('rule', 'Rencontre terminée : carton refusé'),
@@ -106,6 +113,11 @@ export const ERRORS = {
   no_reserve: e('rule', 'Équipe sans remplaçant'),
   reserve_used: e('rule', 'Remplaçant déjà entré dans la rencontre'),
   no_later_relay: e('rule', 'Plus aucun relais à tirer pour ce tireur dans la rencontre'),
+  substitution_final: e(
+    'rule',
+    'Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b)'
+  ),
+  return_used: e('rule', 'Tireur remplacé déjà revenu dans la rencontre (o.99.5.a)'),
   invalid_pool_count: e('rule', 'Nombre de poules invalide'),
   invalid_pool_size: e('rule', 'Taille de poule invalide'),
   invalid_wave: e('rule', 'Vague invalide'),

@@ -26,15 +26,19 @@ import {
   removePoolRound,
   setQuest,
 } from './formulaDraft';
+import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 
 /** Phase de la frise (hors appel et classement final, implicites) */
 export type FriezePhase =
   | { kind: 'pool'; round: number; key: string }
   | { kind: 'quest'; key: 'quest' }
-  | { kind: 'tableau'; key: 'tableau' };
+  /** `index` : rang du tableau (0, absent : le premier ; clé `tableau-N` ensuite, ADR-0048) */
+  | { kind: 'tableau'; key: string; index?: number }
+  /** Scission (formule v2 seulement, ADR-0039) : toujours en dernier */
+  | { kind: 'split'; key: 'split' };
 
-/** Brique proposée par un « ＋ » */
-export type FriezeBrick = 'pool' | 'quest' | 'tableau';
+/** Brique proposée par un « ＋ » (scission : formule v2 seulement, ADR-0039) */
+export type FriezeBrick = 'pool' | 'quest' | 'tableau' | 'split';
 
 const poolPhase = (round: number): FriezePhase => ({ kind: 'pool', round, key: `pool-${round}` });
 
@@ -251,4 +255,55 @@ export function summarizeCustomFormula(f: CustomFormulaConfig): FormulaSummaryPa
       thirdPlace: !!tableau.thirdPlaceMatch,
     });
   return parts;
+}
+
+// ── Simulation (effectifs, poules, matchs, durée) ─────────────────────────
+
+/**
+ * Formule de l'épée… Sabre Laser exprimée pour la simulation existante (simulateFormula) :
+ * mêmes tours, tailles, touches, chronos et qualifiés que ceux que le moteur déroulera.
+ * Le Tour Quest n'est pas simulé.
+ */
+export function draftToSimulationFormula(d: FormulaDraft, weapon: Weapon): CustomFormulaConfig {
+  const rounds = effectivePoolRounds(d, weapon);
+  const phases: FormulaPhaseNode[] = [];
+  for (let r = 0; r < rounds; r++) {
+    const last = r === rounds - 1;
+    const qualifiers = d.poolRoundQualifiers[r] ?? 0;
+    const config: CustomPoolRoundConfig = {
+      roundIndex: r,
+      minPoolSize: d.poolSizeMin,
+      maxPoolSize: d.poolSizeMax,
+      balanced: true,
+      seeding: 'serpentine',
+      separation: { byClub: true, byRegion: false, byNation: false },
+      maxScore: d.poolMaxScore,
+      timerSeconds: d.poolTimerSeconds,
+      scoring: { type: 'standard', maxScore: d.poolMaxScore },
+      rankingCriteria: [],
+      advancementRule: last
+        ? d.poolWinnersOnly && d.hasDirectElimination
+          ? { mode: 'pool_winner' }
+          : { mode: 'all' }
+        : qualifiers > 0
+          ? { mode: 'fixed_count', count: qualifiers }
+          : { mode: 'all' },
+    };
+    phases.push({ id: `sim-pool-${r}`, type: 'pool_round', config });
+  }
+  if (d.hasDirectElimination) {
+    // 0 = touches illimitées : la durée s'estime alors sur 15 touches
+    const maxScore = d.tableMaxScore || 15;
+    const config: CustomDEConfig & SimulationTableauPlaces = {
+      maxScore,
+      timerSeconds: d.tableTimerSeconds,
+      thirdPlaceMatch: d.thirdPlaceMatch,
+      // « Toutes les places » : tableaux de classement comptés par la simulation (ADR-0046)
+      ...(d.playAllPositions ? { allPlaces: true } : {}),
+      placesToFence: [],
+      scoring: { type: 'standard', maxScore },
+    };
+    phases.push({ id: 'sim-tableau', type: 'direct_elimination', config });
+  }
+  return { version: 1, phases };
 }

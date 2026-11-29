@@ -14,9 +14,22 @@ import {
   Referee,
 } from '../types';
 import { getActiveLocale } from './localeFormat';
-import { applyBlackCardRanking } from './blackCardRanking';
+import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
 import type { TeamResultForFFF } from './fencerExport';
+import {
+  individualBracket,
+  layoutSuites,
+  suitesXml,
+  teamBracket,
+  type XmlConsolationBracket,
+} from './xmlTableauSuites';
+import {
+  mainBracketTable,
+  type TeamBracketMatchState,
+  type TeamBracketTable,
+} from '../domain/teams/teamClassification';
+import { generateSeedingChart } from '../domain/tableau/tableSeeding';
 
 /** Ligne du classement final lue par les exports (sous-ensemble de FinalResult) */
 export interface ExportFinalResult {
@@ -250,11 +263,17 @@ export function exportRankingCSV(
 /** Sous-ensemble de TableauMatch nécessaire à l'export XML (évite l'import croisé). */
 export interface TableauMatchForXML {
   round: number; // Taille du tableau : 32, 16, 8, 4, 2 (3 = petite finale)
-  fencerA: { ref: number } | null;
-  fencerB: { ref: number } | null;
+  fencerA: { ref: number; id?: string } | null;
+  fencerB: { ref: number; id?: string } | null;
   scoreA: number | null;
   scoreB: number | null;
   isBye: boolean;
+  /**
+   * Match perdu sur abandon / forfait / exclusion (#1012, #1957) : tireur concerné. Il reçoit le
+   * statut `A` / `F` / `E` (comme les poules), son adversaire `V`. Sans `id` sur les tireurs,
+   * le statut retombe sur la règle du score.
+   */
+  specialStatus?: { fencerId: string; status: 'abandon' | 'forfait' | 'exclusion' } | null;
   /** Piste du match (#1328) */
   arena?: number | null;
   /** Arbitre principal + arbitres multiples (#1328 : publiés sur GREG) */
@@ -264,6 +283,36 @@ export interface TableauMatchForXML {
   maxScore?: number;
   /** Heure de début prévue du match (#1957) → attributs Date / Heure */
   startTime?: Date | string;
+}
+
+/** Statut FIE du tireur qui perd sur abandon (A), forfait (F) ou exclusion (E) — comme les poules */
+const SPECIAL_STATUS_CODE = { abandon: 'A', forfait: 'F', exclusion: 'E' } as const;
+
+/**
+ * Statuts `V` / `D` (ou `A` / `F` / `E` pour le perdant d'un abandon, forfait ou exclusion) des
+ * deux tireurs d'un match de tableau (#1957). Hors statut spécial : le score décide.
+ */
+export function tableauMatchStatuses(m: TableauMatchForXML): [string, string] {
+  const special = m.specialStatus;
+  if (special) {
+    const loserIsA = m.fencerA?.id === special.fencerId;
+    const loserIsB = m.fencerB?.id === special.fencerId;
+    if (loserIsA !== loserIsB) {
+      const code = SPECIAL_STATUS_CODE[special.status];
+      return loserIsA ? [code, 'V'] : ['V', code];
+    }
+  }
+  const stA = (m.scoreA ?? 0) > (m.scoreB ?? 0) ? 'V' : 'D';
+  return [stA, stA === 'V' ? 'D' : 'V'];
+}
+
+/** Applique le score cible du tableau aux matchs qui n'en portent pas (#1957) */
+export function withTableauMaxScore<T extends TableauMatchForXML>(
+  matches: T[] | undefined,
+  maxScore: number | undefined
+): T[] | undefined {
+  if (!matches || !maxScore || maxScore <= 0) return matches;
+  return matches.map(m => (m.maxScore != null ? m : { ...m, maxScore }));
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -279,16 +328,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   V2: 'Vétérans 2',
   V3: 'Vétérans 3',
   V4: 'Vétérans 4',
-};
-
-const TABLEAU_TITLES: Record<number, string> = {
-  64: 'Tableau de 64',
-  32: 'Tableau de 32',
-  16: 'Tableau de 16',
-  8: 'Tableau de 8',
-  4: 'Demi-finale',
-  3: 'Petite finale',
-  2: 'Finale',
 };
 
 function pad2(n: number): string {
@@ -361,7 +400,9 @@ export function exportResultsXMLFFE(
   pools?: Pool[],
   tableauMatches?: TableauMatchForXML[],
   fencers?: Fencer[],
-  referees?: Referee[]
+  referees?: Referee[],
+  /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
+  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[]
 ): string {
   // Carton noir (#1418) : rang NULL (attribut vide), les suivants remontent, ex aequo départagés
   // par le rang de poules. `fencers` (liste courante) rafraîchit statut / motif des instantanés.
@@ -370,19 +411,15 @@ export function exportResultsXMLFFE(
     const l = live.get(f.id);
     return l ? { ...f, status: l.status, exclusionReason: l.exclusionReason } : f;
   };
-  const inFinal = new Set(finalResults.map(r => r.fencer?.id));
+  // Classement final : une seule règle pour l'écran, les exports et le moteur (docs/adr/0043, F4d)
   const finalRankMap = new Map<string, number | null>();
-  for (const r of applyBlackCardRanking(
-    [
-      ...finalResults
-        .filter(r => r.fencer?.id)
-        .map(r => ({ rank: r.rank, fencer: fresh(r.fencer) })),
-      ...poolRanking
-        .filter(r => !inFinal.has(r.fencer.id))
-        .map(r => ({ rank: r.rank, fencer: fresh(r.fencer) })),
-    ],
-    new Map(poolRanking.map(r => [r.fencer.id, r.rank]))
-  )) {
+  for (const r of finalRanking({
+    finalResults: finalResults.filter(r => r.fencer?.id) as TableauResult[],
+    poolRanking,
+    // Le XML garde le rang du classement des poules pour les éliminés des poules, égalités comprises
+    poolRanks: 'pool',
+    refresh: fresh,
+  })) {
     finalRankMap.set(r.fencer.id, r.rank);
   }
 
@@ -570,41 +607,34 @@ export function exportResultsXMLFFE(
       );
     }
 
-    const rounds = Array.from(new Set(tableauMatches.map(m => m.round))).sort((a, b) => b - a);
-    lines.push(`   <SuiteDeTableaux ID="0" Titre="Place n°1" NbDeTableaux="${rounds.length}">`);
-    for (const round of rounds) {
-      const matchesOfRound = tableauMatches.filter(m => m.round === round);
-      lines.push(
-        `    <Tableau ID="A${round}" Titre="${escapeXml(TABLEAU_TITLES[round] || `Tableau de ${round}`)}" Taille="${round}">`
-      );
-      matchesOfRound.forEach((m, idx) => {
+    // Une SuiteDeTableaux par tableau (docs/adr/0046) : principal (barrages en premier tableau,
+    // de taille double), petite finale et tableaux de classement, forme de l'export réel
+    const suites = layoutSuites(individualBracket(tableauMatches, consolationBrackets ?? []));
+    lines.push(
+      ...suitesXml(suites, '   ', (m, idx) => {
         // Exempt (#1328) : le vainqueur par exempt est placé dans sa case, qualifié sans adversaire
         // Exempt (#1957) : deux <Tireur>, celui de l'exempt reste vide (ni score ni statut)
         if (!m.fencerA || !m.fencerB) {
           const solo = m.fencerA ?? m.fencerB;
-          if (!solo) return;
-          lines.push(`     <Match ID="${idx + 1}"${matchDateAttrs(m.startTime)}>`);
-          lines.push(`      <Tireur REF="${solo.ref}" Score="0" Statut="Q"/>`);
-          lines.push(`      <Tireur/>`);
-          lines.push(`     </Match>`);
-          return;
+          if (!solo) return [];
+          return [
+            `<Match ID="${idx}"${matchDateAttrs(m.startTime)}>`,
+            ` <Tireur REF="${solo.ref}" Score="0" Statut="Q"/>`,
+            ` <Tireur/>`,
+            `</Match>`,
+          ];
         }
-        const stA = (m.scoreA ?? 0) > (m.scoreB ?? 0) ? 'V' : 'D';
-        const stB = stA === 'V' ? 'D' : 'V';
+        const [stA, stB] = tableauMatchStatuses(m);
         const piste = m.arena != null ? ` Piste="${m.arena}"` : '';
-        lines.push(`     <Match ID="${idx + 1}"${piste}${matchDateAttrs(m.startTime)}>`);
-        lines.push(
-          `      <Tireur REF="${m.fencerA.ref}" Score="${m.scoreA ?? 0}" Statut="${stA}"/>`
-        );
-        lines.push(
-          `      <Tireur REF="${m.fencerB.ref}" Score="${m.scoreB ?? 0}" Statut="${stB}"/>`
-        );
-        for (const a of refereeRefs([m.referee, ...(m.referees ?? [])])) lines.push(`      ${a}`);
-        lines.push(`     </Match>`);
-      });
-      lines.push(`    </Tableau>`);
-    }
-    lines.push(`   </SuiteDeTableaux>`);
+        return [
+          `<Match ID="${idx}"${piste}${matchDateAttrs(m.startTime)}>`,
+          ` <Tireur REF="${m.fencerA.ref}" Score="${m.scoreA ?? 0}" Statut="${stA}"/>`,
+          ` <Tireur REF="${m.fencerB.ref}" Score="${m.scoreB ?? 0}" Statut="${stB}"/>`,
+          ...refereeRefs([m.referee, ...(m.referees ?? [])]).map(a => ` ${a}`),
+          `</Match>`,
+        ];
+      })
+    );
     lines.push(`  </PhaseDeTableaux>`);
   }
 
@@ -622,7 +652,9 @@ export function exportResultsXMLFFE(
 export function exportTeamResultsXMLFFE(
   competition: Competition,
   teams: TeamResultForFFF[],
-  referees: Referee[] = []
+  referees: Referee[] = [],
+  /** Tableau d'équipes (docs/adr/0046) : `<Phases>` et une suite par tableau ; absent : sans phases */
+  tableau?: TeamXmlTableauInput
 ): string {
   const lines: string[] = ['<?xml version="1.0" encoding="UTF-8"?>'];
   lines.push(
@@ -680,8 +712,126 @@ export function exportTeamResultsXMLFFE(
     );
   }
   lines.push(' </Arbitres>');
+  if (tableau) lines.push(...teamPhasesXml(competition, sorted, tableau));
   lines.push('</CompetitionParEquipes>');
   return lines.join('\n');
+}
+
+/** Rencontre d'équipes écrite dans le XML : relais terminés (score de chaque relais) */
+export interface TeamXmlMatch extends TeamBracketMatchState {
+  id: string;
+  scoreBoutsA: number;
+  scoreBoutsB: number;
+  arena?: number | null;
+  bouts: Array<{
+    boutOrder: number;
+    fencerAId: string;
+    fencerBId: string;
+    scoreA: number;
+    scoreB: number;
+    status: string;
+  }>;
+}
+
+/** Tableau d'équipes de l'état (getCompetitionState.teams, docs/adr/0046) */
+export interface TeamXmlTableauInput {
+  /** Équipes du tableau tiré par emplacement, sans les exempts (`tableauPlacement`) */
+  placement: string[];
+  /** Équipes dans l'ordre d'entrée (`tableauSeeds`) : RangInitial */
+  seeds: string[];
+  /** Rencontres du tableau principal, petite finale (case t1-1) comprise */
+  matches: TeamXmlMatch[];
+  /** Tableaux de classement (« toutes les places ») et leurs rencontres */
+  classificationTables?: Array<TeamBracketTable & { matches: TeamXmlMatch[] }>;
+}
+
+/**
+ * `<Phases>` d'une épreuve par équipes (docs/adr/0046) : une PhaseDeTableaux, équipes
+ * `<Equipe REF RangInitial RangFinal>`, une SuiteDeTableaux par tableau ; rencontre : deux
+ * `<Equipe REF Score Statut Place Cote>` (score cumulé) et un `<Assaut>` par relais
+ * (`<Tireur REF Score Cote>`, cumul après le relais) ; exempt : `<Equipe REF Statut="V"
+ * Place="…"/>` face à une `<Equipe/>` vide. Le tour de poules n'est pas exporté (#2366).
+ */
+function teamPhasesXml(
+  competition: Competition,
+  sorted: TeamResultForFFF[],
+  tableau: TeamXmlTableauInput
+): string[] {
+  const refOf = new Map<string, number>();
+  sorted.forEach((t, i) => {
+    if (t.id) refOf.set(t.id, i + 1);
+  });
+  const rankOf = new Map(sorted.map(t => [t.id, t.rank]));
+  const fencerRef = new Map(sorted.flatMap(t => t.fencers.map(f => [f.id, f.ref])));
+  let size = 2;
+  while (size < tableau.placement.length) size *= 2;
+  const placement: (string | null)[] = new Array(size).fill(null);
+  generateSeedingChart(size).forEach((seed, pos) => {
+    placement[pos] = tableau.placement[seed - 1] ?? null;
+  });
+  const main = mainBracketTable(competition.id, {
+    size,
+    slots: Array.from({ length: size / 2 }, (_, p) => ({
+      round: size / 2,
+      position: p,
+      teamAId: placement[p * 2],
+      teamBId: placement[p * 2 + 1],
+      isBye: !(placement[p * 2] && placement[p * 2 + 1]),
+    })),
+  });
+  const tables = tableau.classificationTables ?? [];
+  const matches = new Map<string, TeamXmlMatch[]>([
+    [competition.id, tableau.matches],
+    ...tables.map((t): [string, TeamXmlMatch[]] => [t.id, t.matches]),
+  ]);
+  const suites = layoutSuites(teamBracket(main, tables, matches));
+  const out = ['  <Phases>', '   <PhaseDeTableaux PhaseID="PhaseTableaux1" ID="1">'];
+  tableau.seeds.forEach((id, i) => {
+    const ref = refOf.get(id);
+    if (ref !== undefined)
+      out.push(
+        `    <Equipe REF="${ref}" RangInitial="${i + 1}" RangFinal="${rankOf.get(id) ?? ''}"/>`
+      );
+  });
+  out.push(
+    ...suitesXml(suites, '    ', (e, idx) => {
+      if (e.kind === 'bye') {
+        const ref = refOf.get(e.teamId);
+        if (ref === undefined) return [];
+        return [
+          `<Match ID="${idx}">`,
+          ` <Equipe REF="${ref}" Statut="V" Place="${e.place}"/>`,
+          ' <Equipe/>',
+          '</Match>',
+        ];
+      }
+      const m = e.match;
+      const piste = m.arena != null ? ` Piste="${m.arena}"` : '';
+      const statut = (id: string) => (m.winnerId === id ? 'V' : 'D');
+      const lines = [
+        `<Match ID="${idx}"${piste}>`,
+        ` <Equipe REF="${refOf.get(m.teamAId) ?? ''}" Score="${m.scoreBoutsA}" Statut="${statut(m.teamAId)}" Place="${e.placeA}" Cote="D"/>`,
+        ` <Equipe REF="${refOf.get(m.teamBId) ?? ''}" Score="${m.scoreBoutsB}" Statut="${statut(m.teamBId)}" Place="${e.placeB}" Cote="G"/>`,
+      ];
+      let cumA = 0;
+      let cumB = 0;
+      for (const b of [...m.bouts].sort((x, y) => x.boutOrder - y.boutOrder)) {
+        if (b.status !== 'finished') continue;
+        cumA += b.scoreA;
+        cumB += b.scoreB;
+        lines.push(
+          ` <Assaut ID="${b.boutOrder}">`,
+          `  <Tireur REF="${fencerRef.get(b.fencerAId) ?? ''}" Score="${cumA}" Cote="D"/>`,
+          `  <Tireur REF="${fencerRef.get(b.fencerBId) ?? ''}" Score="${cumB}" Cote="G"/>`,
+          ' </Assaut>'
+        );
+      }
+      lines.push('</Match>');
+      return lines;
+    })
+  );
+  out.push('   </PhaseDeTableaux>', '  </Phases>');
+  return out;
 }
 
 /**

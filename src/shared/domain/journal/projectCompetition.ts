@@ -6,10 +6,11 @@
  * Le moteur s'en sert pour vérifier ou reconstruire l'état ; les clients ne l'utilisent pas.
  * Licensed under GPL-3.0
  */
+import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import { FencerStatus } from '../../types';
 import { WITHDRAWAL_STATUS } from '../fencers/withdrawal';
-import { projectTeamEvent } from './projectTeams';
+import { projectTeamEvent, tableauDrawFactOf } from './projectTeams';
 
 /**
  * Résultat d'un match selon le journal. Les scores ne sont connus que pour un score saisi sans
@@ -54,12 +55,25 @@ export interface TableauSlotFact {
   isBye: boolean;
 }
 
+/**
+ * Tirage d'un tableau au journal (docs/adr/0045) : mode, graine, ordre d'entrée tiré ; tirage
+ * manuel : `manual: true`, sans graine (amendée le 2026-11-29)
+ */
+export interface TableauDrawFact {
+  mode: TableauDrawMode;
+  seed?: number;
+  manual?: true;
+  order: string[];
+}
+
 export interface TableauFact {
   size: number;
   thirdPlaceMatch: boolean;
   playAllPositions: boolean;
   /** Placement du tirage (premier tour, exemptions) */
   slots: TableauSlotFact[];
+  /** Tirage (docs/adr/0045) ; absent : événement antérieur, placement strict */
+  draw?: TableauDrawFact;
 }
 
 /** Rencontre d'équipes telle que le journal l'a créée (docs/adr/0024) */
@@ -71,6 +85,8 @@ export interface TeamMatchFact {
   round: number | null;
   position: number | null;
   relays: Array<{ relayId: string; order: number; fencerAId: string; fencerBId: string }>;
+  /** Tableau de classement (docs/adr/0046) ; absent : tableau principal ou poule */
+  table?: string;
   /** Rencontre créée après le premier carton du journal (docs/adr/0028 § 10) */
   afterCards?: boolean;
 }
@@ -95,8 +111,11 @@ export interface TeamsFact {
   pools: Array<{ number: number; teamIds: string[] }>;
   /** Rencontres, dans l'ordre du journal */
   matches: TeamMatchFact[];
-  /** Tableau tiré (TeamTableauGenerated, lot E2) ; null : pas de tableau au journal */
-  tableau: { size: number; slots: TeamTableauSlotFact[] } | null;
+  /**
+   * Tableau tiré (TeamTableauGenerated, lot E2) ; null : pas de tableau au journal. `draw` :
+   * tirage (docs/adr/0045), absent pour un événement antérieur
+   */
+  tableau: { size: number; slots: TeamTableauSlotFact[]; draw?: TableauDrawFact } | null;
   /** Score de chaque relais terminé (le fait), par relais */
   relayResults: Record<string, { matchId: string; scoreA: number; scoreB: number }>;
   /** Rencontres terminées : vainqueur (null : égalité en poule), par rencontre */
@@ -147,6 +166,11 @@ export interface CompetitionFacts {
    */
   splitOffGroups: Record<string, { targetCompetitionId: string; fencerIds: string[] }>;
   /**
+   * Scission de la formule (docs/adr/0039) : GroupSplitOff dans l'ordre du journal, rejoués en
+   * `splitHistory` de l'état de session (libellé de la branche, fille, tireurs partis)
+   */
+  splitHistory: Array<{ label: string; competitionId: string; fencerIds: string[] }>;
+  /**
    * Épreuve séparée : classement après poules importé (SplitRankingImported), son premier fait
    */
   importedRanking: {
@@ -156,8 +180,11 @@ export interface CompetitionFacts {
   } | null;
   /** Épreuve par équipes (docs/adr/0024) ; null : aucun fait d'équipe */
   teams: TeamsFact | null;
-  /** Tournoi des rapières : vague lancée, vagues arrêtées (undefined : jamais lancées) */
-  rapieres?: { wave: number; ended: boolean };
+  /**
+   * Tour en vagues : vague lancée, vagues arrêtées (undefined : jamais lancées). Écrit par
+   * PoolWaveLaunched / PoolWavesEnded, et par les anciens RapieresWave* (docs/adr/0043)
+   */
+  waves?: { wave: number; ended: boolean };
   /**
    * Plan des pistes (docs/adr/0015) : dernière piste de départ et état de chaque piste nommés
    * par le journal ; null : aucun événement de plan (plan repris par la migration 50)
@@ -196,6 +223,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
     groupTableaux: {},
     bracketResults: {},
     splitOffGroups: {},
+    splitHistory: [],
     importedRanking: null,
     teams: null,
     strips: null,
@@ -265,7 +293,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         facts.rounds = [...facts.rounds.filter(r => r.round < round), next];
         facts.skippedPoolsFencerIds = null;
         clearTableau();
-        if (facts.rapieres) facts.rapieres = { wave: 0, ended: false };
+        if (facts.waves) facts.waves = { wave: 0, ended: false };
         break;
       }
       case JOURNAL_EVENT.poolFencerAdded: {
@@ -275,6 +303,15 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
           pool.fencerIds.push(event.payload.fencerId);
         }
         pool.matches.push(...event.payload.matches.map(m => ({ ...m, result: null })));
+        break;
+      }
+      case JOURNAL_EVENT.tableauStageClosed: {
+        // Étape close : les éliminés sortent, le tableau est archivé (ADR-0037)
+        for (const id of event.payload.eliminatedIds) {
+          facts.fencerStatus[id] = FencerStatus.ELIMINATED;
+        }
+        clearMainResults();
+        facts.tableau = null;
         break;
       }
       case JOURNAL_EVENT.poolRoundClosed: {
@@ -378,6 +415,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
             fencerBId: m.fencerBId,
             isBye: m.isBye,
           })),
+          ...(p.draw ? { draw: tableauDrawFactOf(p.draw) } : {}),
         };
         // Tableau d'un groupe : les autres groupes gardent leur tableau (docs/adr/0024)
         if (p.group) {
@@ -401,6 +439,10 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
       case JOURNAL_EVENT.groupSplitOff: {
         const { group, targetCompetitionId, fencerIds } = event.payload;
         facts.splitOffGroups[group] = { targetCompetitionId, fencerIds: [...fencerIds] };
+        facts.splitHistory = [
+          ...facts.splitHistory.filter(h => h.label !== group),
+          { label: group, competitionId: targetCompetitionId, fencerIds: [...fencerIds] },
+        ];
         // Le groupe extrait n'a plus de tableau ici (le tirage est refusé avant l'extraction)
         clearGroupResults(group);
         delete facts.groupTableaux[group];
@@ -431,11 +473,13 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
       case JOURNAL_EVENT.teamWithdrawn:
         facts.teams = projectTeamEvent(facts.teams, event);
         break;
+      case JOURNAL_EVENT.poolWaveLaunched:
       case JOURNAL_EVENT.rapieresWaveLaunched:
-        facts.rapieres = { ended: false, ...facts.rapieres, wave: event.payload.wave };
+        facts.waves = { wave: event.payload.wave, ended: facts.waves?.ended ?? false };
         break;
+      case JOURNAL_EVENT.poolWavesEnded:
       case JOURNAL_EVENT.rapieresWavesEnded:
-        facts.rapieres = { wave: 0, ...facts.rapieres, ended: event.payload.ended };
+        facts.waves = { wave: facts.waves?.wave ?? 0, ended: event.payload.ended };
         break;
       // Plan des pistes (docs/adr/0015)
       case JOURNAL_EVENT.stripStartChanged:

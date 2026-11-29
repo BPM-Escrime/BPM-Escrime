@@ -28,6 +28,10 @@ const cyrano = {
   setPistes: vi.fn(),
   sendHelloAll: vi.fn(),
   setHost: vi.fn((h: string) => h !== 'x'),
+  helloMode: 'device',
+  setHelloMode: vi.fn((m: string) => {
+    cyrano.helloMode = m;
+  }),
   start: vi.fn(async (p?: number) => {
     cyrano.running = true;
     return p ?? 50100;
@@ -64,7 +68,7 @@ const hub = {
   refreshManualStrips: vi.fn(),
   attach: vi.fn(),
   detach: vi.fn(),
-  getAlerts: () => ({}),
+  getAlerts: vi.fn((): Record<string, unknown> => ({})),
   getRoutes: () => ({}),
   setOptions: vi.fn(),
   clearDispCache: vi.fn(),
@@ -148,7 +152,10 @@ d('createDevicesPort', () => {
     await expect(devices.cyrano.start({ host: 'x' })).rejects.toMatchObject({
       code: 'device_refused',
     });
-    expect(await devices.cyrano.start({ port: 50105, host: '' })).toBe(50105);
+    expect(await devices.cyrano.start({ port: 50105, host: '', hello: 'never' })).toBe(50105);
+    // Envoi des HELLO choisi au démarrage (ADR-0038), relu dans l'état du pilote
+    expect(cyrano.setHelloMode).toHaveBeenLastCalledWith('never');
+    expect(devices.cyrano.status().hello).toBe('never');
     expect(await devices.opp2.start({})).toBe(1883);
     expect(driver.start).toHaveBeenCalled();
     expect(hub.attach).toHaveBeenCalledTimes(2);
@@ -211,6 +218,12 @@ d('createDevicesPort', () => {
     expect(devices.control.link(cyr)).toBe('stale');
     driver.findPiste.mockReturnValue({ status: 'online' });
     expect(devices.control.link(opp)).toBe('online');
+    // Alerte BAD MATCH de la piste (grille de la salle)
+    const bad = { kind: 'bad_match', since: 1, arena: 'arena1', device: 'X – Y' };
+    hub.getAlerts.mockReturnValue({ '1': bad });
+    expect(devices.control.alert('1')).toEqual(bad);
+    expect(devices.control.alert('b')).toBeNull();
+    hub.getAlerts.mockReturnValue({});
     expect(devices.control.activeArenas()).toEqual([{ competitionId: 'c1', arenas: [1] }]);
     const target = { venueId: hall.id, strip: 1, piste: '1', protocol: 'cyrano' as const };
     expect(devices.control.send(target, { weapon: 'S' })).toBe(true);

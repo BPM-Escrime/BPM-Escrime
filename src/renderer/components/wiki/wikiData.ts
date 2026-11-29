@@ -1,5 +1,5 @@
 import type { WikiArticle, WikiLang } from './wiki.types';
-import { ADVANCED_ARTICLES } from './wikiAdvancedArticles';
+import { SECONDARY_ARTICLES } from './wikiFormulaArticle';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ARTICLES: WikiArticle[] = [
@@ -270,7 +270,7 @@ export const ARTICLES: WikiArticle[] = [
             '🤺 Fleuret — cible limitée au torse, scoring standard',
             '🗡️ Sabre — touche au-dessus de la ceinture, scoring rapide',
             '⚡ Sabre Laser — zones A/B/C avec points variables (1/3/5)',
-            '🎛️ À la carte — formule entièrement personnalisable, avec le mode spécial « Tournoi des rapières » (binômes)',
+            '🎛️ À la carte — formule entièrement personnalisable, avec le modèle « Tournoi des rapières » (binômes, tour en vagues)',
           ],
         },
         { type: 'h2', text: 'Catégories' },
@@ -298,7 +298,7 @@ export const ARTICLES: WikiArticle[] = [
             '🤺 Foil — target limited to torso, standard scoring',
             '🗡️ Sabre — touches above the waist, fast scoring',
             '⚡ Laser Sabre — zones A/B/C with variable points (1/3/5)',
-            '🎛️ Custom — fully customizable formula, including the "Rapier tournament" special mode (pairs)',
+            '🎛️ Custom — fully customizable formula, including the "Rapier tournament" template (pairs, waves)',
           ],
         },
         { type: 'h2', text: 'Categories' },
@@ -1942,7 +1942,7 @@ export const ARTICLES: WikiArticle[] = [
       ],
     },
   },
-  ...ADVANCED_ARTICLES,
+  ...SECONDARY_ARTICLES,
 ];
 
 // ─── Category labels ─────────────────────────────────────────────────────────

@@ -9,6 +9,7 @@ import { Competition, Fencer, Pool, PoolRanking, FencerStatus, Referee } from '.
 import { logger, LogCategory } from '@shared/services/logger';
 import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import { exportFencersToTXT, exportFencersToFFF } from '../../shared/utils/fencerExport';
+import type { XmlConsolationBracket } from '../../shared/utils/xmlTableauSuites';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { useToast } from '../components/Toast';
 import { usePlatform } from '../platform/PlatformContext';
@@ -18,6 +19,7 @@ import {
   exportRankingCSV,
   exportResultsXMLFFE,
   exportDetailedStatsCSV,
+  withTableauMaxScore,
   type TableauMatchForXML,
 } from '../../shared/utils/multiFormatExport';
 
@@ -76,6 +78,10 @@ interface UseExportProps {
   showToast: ReturnType<typeof useToast>['showToast'];
   /** Matchs du tableau, joints au XML (phase de tableaux, #1328) */
   tableauMatches?: TableauMatchForXML[];
+  /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
+  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
+  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
+  tableMaxScore?: number;
   /** Tireurs courants : statut / carton noir à jour pour le classement du XML (#1418) */
   fencers?: Fencer[];
   /** Arbitres courants : liste + affectations publiées sur GREG (#1328) */
@@ -86,6 +92,8 @@ export const useExport = ({
   competition,
   showToast,
   tableauMatches,
+  consolationBrackets,
+  tableMaxScore,
   fencers,
   referees,
 }: UseExportProps) => {
@@ -385,19 +393,42 @@ export const useExport = ({
           poolRanking,
           finalResults,
           pools,
-          tableauMatches,
+          withTableauMaxScore(tableauMatches, tableMaxScore),
           fencers,
-          referees
+          referees,
+          consolationBrackets?.map(b => ({
+            ...b,
+            matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
+          }))
         );
-        const filename = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`;
-        downloadFile(xml, filename, 'application/xml');
-        showToast('Export XML FFE réussi', 'success');
+        // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
+        const saved = await platform.saveFile({
+          title: 'Exporter les résultats (.xml)',
+          suggestedName: `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`,
+          filters: [
+            { name: 'Fichier XML', extensions: ['xml'] },
+            { name: 'Tous les fichiers', extensions: ['*'] },
+          ],
+          content: xml,
+          mimeType: 'application/xml',
+        });
+        if (saved) showToast('Export XML FFE réussi', 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Export XML failed', error as Error);
         showToast('Export XML échoué', 'error');
       }
     },
-    [client, competition, downloadFile, showToast, tableauMatches, fencers, referees]
+    [
+      client,
+      competition,
+      platform,
+      showToast,
+      tableauMatches,
+      consolationBrackets,
+      tableMaxScore,
+      fencers,
+      referees,
+    ]
   );
 
   // Export statistiques détaillées CSV

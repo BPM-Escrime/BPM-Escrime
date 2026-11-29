@@ -23,6 +23,7 @@ import {
   type PoolBoutOrderMode,
   type PoolBoutPlan,
 } from '../../shared/domain/pools/poolBoutOrder';
+import { wavesSizeBounds } from '../../shared/domain/pools/waves';
 import { useUndoStack } from '../hooks/useUndoStack';
 import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
@@ -30,7 +31,7 @@ import { stripNumbers } from '../../shared/utils/stripRange';
 import { Button } from './common/Button';
 import { SkipForward, TriangleAlert, UserRound } from 'lucide-react';
 import { Icon } from './common/Icon';
-import { drawPools } from '../../shared/domain/pools/poolDraw';
+import { drawPools, type PoolDistributionMode } from '../../shared/domain/pools/poolDraw';
 
 const HINT_DISMISSED_KEY = 'bp_poolprep_hint_dismissed';
 const NAMES_SWAPPED_KEY = 'bp_poolprep_names_swapped';
@@ -86,6 +87,8 @@ interface PoolPrepViewProps {
   customDistribution?: (fencers: Fencer[], poolCount: number) => Fencer[][];
   /** Rang de niveau (0 = plus faible) : ajoute le critère « Niveau » qui regroupe les mêmes niveaux (#1441) */
   levelRankOf?: (fencer: Fencer) => number;
+  /** Répartition du tour (formule, ADR-0043) : « par niveau » active le critère « Niveau » */
+  distribution?: PoolDistributionMode;
   /** Critères proposés (défaut : club, région, nation [+ niveau]) — rapières : club + niveau */
   separationKeys?: Array<SeparationCriterionKey | 'byLevel' | 'byRanking'>;
   /** Affichage d'une ligne (rapières : nom d'équipe + bulle niveau) */
@@ -139,6 +142,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   onLaunchActionChange,
   customDistribution,
   levelRankOf,
+  distribution,
   separationKeys,
   fencerDisplay,
   customMatchOrder,
@@ -173,7 +177,9 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       { key: 'byClub' as const, label: 'Club', enabled: !customDistribution },
       { key: 'byRegion' as const, label: 'Région', enabled: !customDistribution },
       { key: 'byNation' as const, label: 'Nation', enabled: false },
-      ...(levelRankOf ? [{ key: 'byLevel' as const, label: 'Niveau', enabled: false }] : []),
+      ...(levelRankOf
+        ? [{ key: 'byLevel' as const, label: 'Niveau', enabled: distribution === 'byLevel' }]
+        : []),
     ].filter(c => !separationKeys || separationKeys.includes(c.key));
     if (!initialDraft) return defaults;
     // Ordre et activation repris du brouillon (#1649)
@@ -341,8 +347,11 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     }
   };
 
+  // Tour en vagues : poules de 2 à 10 (vagues classiques : 15) tireurs (docs/adr/0043) ; sinon 3 à 64
+  const sizeBounds = wavesSizeBounds(boutOrderMode) ?? { min: 3, max: 64 };
+
   const handleMinFencersChange = (value: number) => {
-    if (value >= 3 && value <= maxFencersPerPool) {
+    if (value >= sizeBounds.min && value <= maxFencersPerPool) {
       saveToHistory();
       setMinFencersPerPool(value);
       onSettingsChange?.(value, maxFencersPerPool);
@@ -350,7 +359,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   };
 
   const handleMaxFencersChange = (value: number) => {
-    if (value >= minFencersPerPool && value <= 64) {
+    if (value >= minFencersPerPool && value <= sizeBounds.max) {
       saveToHistory();
       setMaxFencersPerPool(value);
       onSettingsChange?.(minFencersPerPool, value);
@@ -396,18 +405,22 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       mode: boutOrderMode,
       keepPositions: true,
     });
-    if (plan.table === 'standard' && plan.groups.length === 0) return null;
+    if (plan.table === 'waves' || (plan.table === 'standard' && plan.groups.length === 0))
+      return null;
     const detail = plan.groups
       .map(g => t('matchOrder.group', { value: g.value, positions: g.positions.join(', ') }))
       .join(' · ');
+    // Ligne à part, sous « Poule N » : ne recouvre plus le titre (#2300, point 6)
     return (
-      <span
-        className="pool-prep-badge-unique pool-prep-badge-order"
-        title={detail || undefined}
-        data-testid="pool-bout-table"
-      >
-        {t(`matchOrder.table_${plan.table}`)}
-      </span>
+      <div className="pool-prep-card-subtitle">
+        <span
+          className="pool-prep-badge-unique pool-prep-badge-order"
+          title={detail || undefined}
+          data-testid="pool-bout-table"
+        >
+          {t(`matchOrder.table_${plan.table}`)}
+        </span>
+      </div>
     );
   };
 
@@ -713,7 +726,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                 type="number"
                 value={minFencersPerPool}
                 onChange={e => handleMinFencersChange(parseInt(e.target.value) || 5)}
-                min={3}
+                min={sizeBounds.min}
                 max={maxFencersPerPool}
                 className="is-e30a97"
               />
@@ -726,7 +739,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                 value={maxFencersPerPool}
                 onChange={e => handleMaxFencersChange(parseInt(e.target.value) || 7)}
                 min={minFencersPerPool}
-                max={64}
+                max={sizeBounds.max}
                 className="is-e30a97"
               />
             </div>
@@ -784,7 +797,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                     <span className="is-d68a6d">{idx + 1}.</span>
                     {t(
                       criterion.key === 'byLevel'
-                        ? 'rapieres.level'
+                        ? 'teamEntry.level'
                         : criterion.key === 'byRanking'
                           ? 'pools.prep_sep_ranking'
                           : CRITERION_LABEL[criterion.key]
@@ -927,7 +940,6 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                     {pools.length === 1 && (
                       <span className="pool-prep-badge-unique">{t('pools.prep_unique')}</span>
                     )}
-                    {boutBadge(pool)}
                     {topClubConflict && (
                       <span
                         className="pool-prep-conflict-warning"
@@ -948,6 +960,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                         {t('pools.prep_region_warn')}
                       </span>
                     )}
+                    {boutBadge(pool)}
                   </div>
                   <div className="u-row pool-prep-card-meta">
                     {avgRanking != null && (

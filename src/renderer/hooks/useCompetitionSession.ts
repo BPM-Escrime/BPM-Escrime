@@ -6,6 +6,8 @@
  * Licensed under GPL-3.0
  */
 
+import { splitHistoryOf, type SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
+import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Fencer, Pool, PoolRanking } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
@@ -21,6 +23,7 @@ import type {
   RapieresSession,
 } from '../../shared/domain/rapieres/rapieres.types';
 import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
+import type { PoolWavesState } from '../../shared/domain/pools/waves';
 
 export type Phase =
   | 'checkin'
@@ -29,6 +32,8 @@ export type Phase =
   | 'ranking'
   | 'quest'
   | 'tableau'
+  // Tableau arrêté clos consulté à côté du tableau qui le suit (ADR-0037 amendée, ADR-0048)
+  | 'stagetableau'
   | 'results'
   | 'remote'
   | 'logs'
@@ -46,6 +51,8 @@ const PHASE_NUMBERS: Record<Phase, number> = {
   pools: 2,
   ranking: 3,
   quest: 4,
+  // Onglet de consultation, sans numéro propre : enregistré comme le tableau (5), qui le reprend
+  stagetableau: 5,
   tableau: 5,
   results: 6,
   remote: 7,
@@ -84,6 +91,8 @@ export interface SessionState {
   remoteArenaCount?: number;
   /** Tournoi des rapières : composition des équipes et vagues (#1118) */
   rapieres?: RapieresSession | RapieresLegacyState;
+  /** Vagues du tour courant (docs/adr/0043) ; absent : ancienne clé des rapières */
+  waves?: PoolWavesState;
   poolPrepParams: {
     poolCount: number;
     minFencersPerPool: number;
@@ -94,6 +103,12 @@ export interface SessionState {
     currentPoolRound: number;
     pools: number;
   };
+  /** Étapes closes : tableau arrêté à N tireurs (docs/adr/0037), lu seulement */
+  stageHistory?: TableauStageRecord[];
+  /** Rang d'entrée figé au premier tirage (entrées directes, docs/adr/0048), lu seulement */
+  entryOrder?: string[];
+  /** Scission faite : branches parties en compétitions filles (docs/adr/0039), lu seulement */
+  splitHistory?: SplitHistoryEntry[];
   /** Tableaux séparés après les poules : un tableau par groupe, lu seulement (docs/adr/0024) */
   groupTableaux?: Record<string, GroupTableau>;
   /** Révision de l'état : incrémentée par la couche domaine (MCP, #1880) */
@@ -184,6 +199,10 @@ export const useCompetitionSession = (props: UseCompetitionSessionProps) => {
             poolsLaunched: state.poolsLaunched,
             remoteArenaCount: state.remoteArenaCount,
             rapieres: state.rapieres,
+            waves: state.waves,
+            stageHistory: state.stageHistory ?? [],
+            ...(Array.isArray(state.entryOrder) ? { entryOrder: state.entryOrder } : {}),
+            splitHistory: splitHistoryOf(state.splitHistory),
             ...(state.groupTableaux ? { groupTableaux: state.groupTableaux } : {}),
             poolPrepParams: state.poolPrepParams || {
               poolCount: 0,

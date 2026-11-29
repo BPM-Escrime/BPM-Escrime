@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Session, synchronisation distante, menu natif et rapières de la compétition
+ * BPM - Escrime - Session, synchronisation distante, menu natif et entrée en équipes de la compétition
  * Licensed under GPL-3.0
  */
 
@@ -21,12 +21,15 @@ import { useCompetitionBootstrap } from '../useCompetitionBootstrap';
 import { useCompetitionRestore } from '../useCompetitionRestore';
 import { useRemoteScoreSync } from '../useRemoteScoreSync';
 import { useRecordScore } from '../useRecordScore';
-import type { RecordScoreOutcome } from '../../components/tableau/tableauViewShared';
+import type {
+  RecordScoreOutcome,
+  TableauDrawCommandInput,
+} from '../../components/tableau/tableauViewShared';
 import { useFencerWithdrawal, type WithdrawInput } from '../useFencerWithdrawal';
 import {
   usePoolFencerAdd,
   usePoolsLaunch,
-  useRapieresWaves,
+  usePoolWaveCommands,
   useAssignMatches,
   useCompetitionCommand,
   useScoreClear,
@@ -39,9 +42,9 @@ import {
   type WithdrawalReason,
 } from '../../../shared/domain/fencers/withdrawal';
 import { useCompetitionReferees } from '../useCompetitionReferees';
-import { useRapieresCompetition } from '../../../features/rapieres/useRapieresCompetition';
-import { useRapieresTeams } from '../../../features/rapieres/useRapieresTeams';
-import { useRapieresViewProps } from '../../../features/rapieres/useRapieresViewProps';
+import { useTeamEntryCompetition } from '../../../features/teamEntry/useTeamEntryCompetition';
+import { usePoolWavesView } from '../usePoolWavesView';
+import { useTeamImport } from '../../../features/teamEntry/useTeamImport';
 import type { CompetitionViewProps } from '../../components/competition/competitionViewTypes';
 import { useCompetitionCore } from './useCompetitionCore';
 import { useRemoteApi } from '../../api/remoteApi';
@@ -55,7 +58,7 @@ const REASON_BY_STATUS: Partial<Record<FencerStatus, WithdrawalReason>> = {
   [FencerStatus.EXCLUDED]: 'exclusion',
 };
 
-/** Session, synchronisation distante, menu natif et rapières de la compétition (extrait de CompetitionView, #1599) */
+/** Session, synchronisation distante, menu natif et entrée en équipes de la compétition (extrait de CompetitionView, #1599) */
 export function useCompetitionSessionSync(ctx: Ctx) {
   const remote = useRemoteApi();
   const {
@@ -66,6 +69,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setCurrentPoolRound,
     pools,
     setPools,
+    poolHistory,
     setPoolHistory,
     setAppelHistory,
     overallRanking,
@@ -81,7 +85,11 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     remoteArenaCount,
     setRemoteArenaCount,
     remoteStripStart,
-    isRapieres,
+    isTeamEntry,
+    isWaves,
+    waves,
+    setWavesState,
+    updateWaves,
     rapieresState,
     setRapieresState,
     minFencersPerPool,
@@ -107,11 +115,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     t,
     generatePoolsHook,
     getSeededCheckedInFencers,
-    rapieres,
-    addFencer,
     bulkAddFencers,
-    setRapieresTeam,
-    updateRapieres,
     remoteServerUrl,
     exportPoolsPDF,
     printPoolsPDF,
@@ -126,7 +130,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     hasDirectElimination,
     thirdPlaceMatch,
     playAllPositions,
-    setShowRapieresTableauDialog,
     setViewedPoolRound,
     rankingChanged,
     setRankingChanged,
@@ -198,11 +201,15 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setRemoteArenaCount,
     remoteStripStart,
     setRapieresState,
+    setWavesState,
     minFencersPerPool,
     maxFencersPerPool,
     setMinFencersPerPool,
     setMaxFencersPerPool,
     setPoolsLaunched,
+    setStageHistory: ctx.setStageHistory,
+    setSplitHistory: ctx.setSplitHistory,
+    setEntryOrder: ctx.setEntryOrder,
   });
 
   // Hors Electron (pas de moteur) : état tenu en mémoire seulement, rien d'écrit
@@ -230,7 +237,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   const launchPools = usePoolsLaunch(competition.id);
   const addPoolFencer = usePoolFencerAdd(competition.id);
   const generateTableauCommand = useTableauGenerate(competition.id);
-  const rapieresWaves = useRapieresWaves(competition.id);
+  const poolWaves = usePoolWaveCommands(competition.id);
   const clearScore = useScoreClear(competition.id);
   const assignMatches = useAssignMatches(competition.id);
   // Tableaux séparés (docs/adr/0024) : retirer « le tableau » sans groupe retire celui de
@@ -342,19 +349,24 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     void ctx.toggleCheckIn(id);
   };
 
-  // Tableau écrit par le moteur ; rapières : mode de tableau joint (journal, #1441) ; tableaux
-  // séparés : tableau du groupe affiché (docs/adr/0024), jamais tous les tireurs ensemble
+  // Tableau écrit par le moteur ; rapières : le mode de tableau est dans la formule, plus joint à
+  // la commande (docs/adr/0043, F4b) ; tableaux séparés : tableau du groupe affiché
+  // (docs/adr/0024), jamais tous les tireurs ensemble
   const generateTableau = useCallback(
-    (matches: TableauMatch[], thirdPlaceMatch: boolean): Promise<RecordScoreOutcome> =>
+    (
+      matches: TableauMatch[] | null,
+      thirdPlaceMatch: boolean,
+      draw?: TableauDrawCommandInput
+    ): Promise<RecordScoreOutcome> =>
       splitCriteria && !activeSplitGroup
         ? Promise.resolve('refused')
         : generateTableauCommand(
             matches,
             thirdPlaceMatch,
-            isRapieres ? rapieres.tableauMode : undefined,
-            splitCriteria ? (activeSplitGroup ?? undefined) : undefined
+            splitCriteria ? (activeSplitGroup ?? undefined) : undefined,
+            draw
           ),
-    [generateTableauCommand, isRapieres, rapieres.tableauMode, splitCriteria, activeSplitGroup]
+    [generateTableauCommand, splitCriteria, activeSplitGroup]
   );
 
   // ─── Retrait et réintégration d'un tireur (docs/adr/0016) ─────────────────
@@ -428,7 +440,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     if (!(await confirmScoresLoss())) return;
     const newPools = generatePoolsHook(getSeededCheckedInFencers(), currentPoolRound);
     if (newPools) {
-      resetRapieresWaves(newPools);
+      resetPoolWaves(newPools);
       setPoolPrepDraft(null);
       if (poolsLaunched) {
         setPoolsLaunched(false);
@@ -446,48 +458,38 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     }
   };
 
-  // ─── Tournoi des rapières : équipes enregistrées comme tireurs (#1118) ─────
-  const rapieresViewProps = useRapieresViewProps(rapieres.teams, t); // appel + préparation (#1441)
-  const rapieresTeams = useRapieresTeams({
+  // ─── Entrée en équipes : import des équipes (binômes tireurs, #1118, docs/adr/0043) ─────
+  const teamImport = useTeamImport({
     competitionDate: competition.date,
-    addFencer,
+    // Niveaux de la formule (colonne « niveau » de l'import, ADR-0043)
+    levels: ctx.entry.kind === 'team' ? ctx.entry.levels : undefined,
     bulkAddFencers,
-    updateFencer,
-    // Composition par le moteur (setRapieresTeams, docs/adr/0017) ; repli local hors moteur
-    setRapieresTeam: (id, info) => {
-      void runCompetitionCommand('setRapieresTeams', { teams: [{ fencerId: id, info }] }).then(
-        outcome => {
-          if (outcome === 'local') setRapieresTeam(id, info);
-        }
-      );
-    },
     notify: ctx.showToast,
   });
-  const { rapieresFencerFields, handleSaveRapieresTeam } = rapieresTeams;
 
-  const {
-    resetRapieresWaves,
-    rapieresStats,
-    currentWaveMatchIds,
-    printWaves,
-    handlePrintWaveSheets,
-  } = useRapieresCompetition({
-    competitionId: competition.id,
-    competitionTitle: competition.title,
-    isRapieres,
+  const { teamStats } = useTeamEntryCompetition({
+    isTeamEntry,
     isLoaded,
-    isRemoteActive,
     fencers,
-    pools,
     overallRanking,
-    rapieres,
     rapieresState,
     setRapieresState,
-    updateRapieres,
     bulkAddFencers,
-    rapieresFencerFields,
-    notify: ctx.showToast,
+    teamFencerFields: teamImport.teamFencerFields,
   });
+
+  // Tour en vagues (formule) : vague en cours, tablettes, feuilles (docs/adr/0043)
+  const { resetPoolWaves, currentWaveMatchIds, printWaves, handlePrintWaveSheets } =
+    usePoolWavesView({
+      competitionId: competition.id,
+      competitionTitle: competition.title,
+      isWaves,
+      isRemoteActive,
+      pools,
+      waves,
+      updateWaves,
+      notify: ctx.showToast,
+    });
 
   // Saisie distante active : QR de la piste sur chaque feuille de poule (#1037)
   const poolsRemoteInfo =
@@ -511,7 +513,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     handleGoToRanking,
     handleSkipToRanking,
     handleGoToTableau,
-    handleRapieresTableauMode,
     handleThirdPlaceDecision,
     handleNextPoolRound,
   } = useCompetitionNavigation({
@@ -522,6 +523,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     updateFencers,
     getCheckedInFencers,
     pools,
+    poolHistory,
     setPools,
     overallRanking,
     setOverallRanking,
@@ -534,9 +536,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     hasDirectElimination,
     thirdPlaceMatch,
     playAllPositions,
-    isRapieres,
-    updateRapieres,
-    setShowRapieresTableauDialog,
     setPoolsLaunched,
     setViewedPoolRound,
     setRankingValidated,
@@ -585,7 +584,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     launchPools,
     addPoolFencer,
     generateTableau,
-    rapieresWaves,
+    poolWaves,
     clearScore,
     assignMatches,
     runCompetitionCommand,
@@ -604,11 +603,9 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     confirmScoresLoss,
     checkinUnchanged,
     handleGeneratePools,
-    rapieresViewProps,
-    rapieresTeams,
-    handleSaveRapieresTeam,
-    resetRapieresWaves,
-    rapieresStats,
+    teamImport,
+    resetPoolWaves,
+    teamStats,
     currentWaveMatchIds,
     printWaves,
     handlePrintWaveSheets,
@@ -619,7 +616,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     handleGoToRanking,
     handleSkipToRanking,
     handleGoToTableau,
-    handleRapieresTableauMode,
     handleThirdPlaceDecision,
     handleNextPoolRound,
     splitGroups,

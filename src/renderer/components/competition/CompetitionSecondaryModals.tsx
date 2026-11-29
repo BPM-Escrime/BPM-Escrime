@@ -12,6 +12,7 @@ import type {
 } from '../../../shared/domain/tableau/tableauTypes';
 import type { usePoolManagement } from '../../hooks/usePoolManagement';
 import { QRCodeShare } from '../QRCodeShare';
+import type { AnalyticsTab } from '../AnalyticsDashboard';
 import KioskScoreEntry from './KioskScoreEntry';
 import type { CompetitionModalFlags } from './modalFlags';
 
@@ -39,6 +40,7 @@ interface CompetitionSecondaryModalsProps {
   consolationBrackets?: ConsolationBracket[];
   overallRanking?: PoolRanking[];
   finalResults?: FinalResult[];
+  analyticsInitialTab?: AnalyticsTab;
   poolMaxScore: number;
   allPoolsComplete: boolean;
   updateScore: ReturnType<typeof usePoolManagement>['updateScore'];
@@ -55,6 +57,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
   consolationBrackets,
   overallRanking,
   finalResults,
+  analyticsInitialTab,
   poolMaxScore,
   allPoolsComplete,
   updateScore,
@@ -86,6 +89,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
             consolationBrackets={consolationBrackets}
             overallRanking={overallRanking}
             finalResults={finalResults}
+            initialTab={analyticsInitialTab}
             onClose={() => modals.setShowAnalytics(false)}
           />
         </Suspense>

@@ -543,6 +543,7 @@ d('generatePools avec composition de l’écran (docs/adr/0017, palier tirage)',
     expect(session.poolHistory).toHaveLength(1);
     expect(session.currentPoolRound).toBe(2);
     expect(session.rapieres).toMatchObject({ teams: {}, launchedWave: 0, wavesEnded: false });
+    expect(session.waves).toEqual({ launched: 0, ended: false });
   });
 
   it('composition invalide ou épreuve par équipes : refus, rien d’écrit', async () => {
@@ -690,6 +691,41 @@ d('generateTableau avec placement de l’écran (docs/adr/0017, palier tableau)'
     expect((db.getSessionState(comp.id) as any).finalResults).toHaveLength(10);
   });
 
+  it('« toutes les places » sans placement (#2013, F4g) : tableau de l’écran, classement complet', async () => {
+    const comp = await setup(10);
+    generatePools(ctx, comp.id, { poolCount: 2 });
+    playAll(comp.id, 'pool');
+    db.updateCompetition(comp.id, {
+      settings: { ...comp.settings, playAllPositions: true, thirdPlaceMatch: false },
+    } as never);
+    // Tableau que l'écran tire pour le même classement (useTableauViewScoring, planTableau)
+    const ranking = (db.getSessionState(comp.id) as any).overallRanking;
+    const screen = planTableau(ranking, { playAllPositions: true, thirdPlaceMatch: true });
+    const res = (await invoke(ctx, 'generateTableau', { competitionId: comp.id })) as any;
+    // Petite finale imposée, comme à l'écran ; réglage écrit comme l'écran le fait
+    expect(res).toMatchObject({ size: 8, qualified: 10, thirdPlaceMatch: true });
+    expect(db.getCompetition(comp.id)!.settings?.thirdPlaceMatch).toBe(true);
+    const drawn = (db.getSessionState(comp.id) as any).tableauMatches;
+    expect(drawn).toEqual(JSON.parse(JSON.stringify(screen.matches)));
+    // Barrages des seeds 7 à 10, petite finale
+    expect(drawn.filter((m: any) => m.round === 16)).toHaveLength(2);
+    expect(drawn.some((m: any) => m.id === '3-0')).toBe(true);
+    const all = db.eventLog.getSince(comp.id);
+    expect(all[all.length - 1]).toMatchObject({
+      type: 'TableauGenerated',
+      payload: { size: 8, thirdPlaceMatch: true, playAllPositions: true },
+    });
+    // Propagation : barrages, tableaux de classement, classement final complet
+    playAll(comp.id, 'bracket');
+    const after = db.getSessionState(comp.id) as any;
+    expect(after.currentPhase).toBe(6);
+    expect(after.consolationBrackets.length).toBeGreaterThan(0);
+    expect(after.consolationBrackets.every((b: any) => b.isComplete)).toBe(true);
+    const ranks = after.finalResults.map((r: { rank: number }) => r.rank);
+    expect(ranks).toHaveLength(10);
+    expect(new Set(ranks).size).toBe(10);
+  });
+
   it('placement invalide ou tableaux séparés sans groupe : refus', async () => {
     const comp = await setup(4);
     generatePools(ctx, comp.id, { poolCount: 1 });
@@ -773,59 +809,6 @@ d('correction de poule après tirage du tableau (#1996, docs/adr/0017)', () => {
     const session = db.getSessionState(comp.id) as any;
     expect(session.tableauMatches).toEqual([]);
     expect(session.finalResults).toEqual([]);
-  });
-});
-
-d('vagues des rapières (docs/adr/0017, palier rapières)', () => {
-  it('vague lancée, vagues arrêtées puis reprises, mode de tableau au journal', async () => {
-    const comp = await setup(6);
-    generatePools(ctx, comp.id, { poolCount: 1 });
-    await expect(
-      invoke(ctx, 'launchRapieresWave', { competitionId: comp.id, wave: 1 })
-    ).rejects.toMatchObject({ code: 'unsupported_format' });
-    db.updateCompetition(comp.id, {
-      settings: { ...comp.settings, specialMode: 'rapieres' },
-    } as never);
-    const res = (await invoke(ctx, 'launchRapieresWave', {
-      competitionId: comp.id,
-      wave: 1,
-    })) as any;
-    expect(res.matchIds.length).toBeGreaterThan(0);
-    expect((db.getSessionState(comp.id) as any).rapieres).toMatchObject({
-      version: 2,
-      launchedWave: 1,
-      wavesEnded: false,
-    });
-    await expect(
-      invoke(ctx, 'launchRapieresWave', { competitionId: comp.id, wave: 99 })
-    ).rejects.toMatchObject({ code: 'invalid_wave' });
-    await invoke(ctx, 'endRapieresWaves', { competitionId: comp.id, ended: true });
-    expect((db.getSessionState(comp.id) as any).rapieres.wavesEnded).toBe(true);
-    await invoke(ctx, 'endRapieresWaves', { competitionId: comp.id, ended: false });
-    const types = db.eventLog.getSince(comp.id).map(e => e.type);
-    expect(types.slice(-3)).toEqual([
-      'RapieresWaveLaunched',
-      'RapieresWavesEnded',
-      'RapieresWavesEnded',
-    ]);
-
-    playAll(comp.id, 'pool');
-    const ranking = (db.getSessionState(comp.id) as any).overallRanking;
-    const { matches } = planTableau(ranking, { playAllPositions: false, thirdPlaceMatch: true });
-    const { tableauComposition } =
-      await import('../../../shared/domain/tableau/tableauComposition');
-    await invoke(ctx, 'generateTableau', {
-      competitionId: comp.id,
-      composition: tableauComposition(matches),
-      thirdPlaceMatch: true,
-      rapieresTableauMode: 'third',
-    });
-    expect((db.getSessionState(comp.id) as any).rapieres.tableauMode).toBe('third');
-    const all = db.eventLog.getSince(comp.id);
-    expect(all[all.length - 1]).toMatchObject({
-      type: 'TableauGenerated',
-      payload: { rapieresTableauMode: 'third' },
-    });
   });
 });
 
@@ -949,37 +932,5 @@ d('classement ajusté, poules passées, tableau retiré (docs/adr/0017)', () => 
     ).rejects.toMatchObject({
       code: 'fencer_not_found',
     });
-  });
-});
-
-d('setRapieresTeams (docs/adr/0017)', () => {
-  it('composition écrite dans l’état ; journal sans nom ; tireur inconnu refusé', async () => {
-    const comp = await setup(2);
-    db.updateCompetition(comp.id, {
-      settings: { ...comp.settings, specialMode: 'rapieres' },
-    } as never);
-    const [team] = db.getFencersByCompetition(comp.id);
-    const info = {
-      level: 'expert' as const,
-      fencers: [
-        { firstName: 'Ann', lastName: 'DUPONT', category: 'SENIOR' as const },
-        { firstName: 'Bob', lastName: 'MARTIN', category: 'V1' as const },
-      ],
-      club: 'Paris',
-    };
-    await invoke(ctx, 'setRapieresTeams', {
-      competitionId: comp.id,
-      teams: [{ fencerId: team.id, info }],
-    });
-    expect((db.getSessionState(comp.id) as any).rapieres.teams[team.id]).toEqual(info);
-    const all = db.eventLog.getSince(comp.id);
-    expect(all[all.length - 1]).toMatchObject({
-      type: 'RapieresTeamsUpdated',
-      payload: { fencerIds: [team.id] },
-    });
-    expect(JSON.stringify(all)).not.toContain('DUPONT');
-    await expect(
-      invoke(ctx, 'setRapieresTeams', { competitionId: comp.id, teams: [{ fencerId: 'x', info }] })
-    ).rejects.toMatchObject({ code: 'fencer_not_found' });
   });
 });

@@ -32,6 +32,8 @@ export interface CyranoStripDevice extends StripDeviceBase {
   /** Port UDP de l'appareil (50100 par défaut) */
   port?: number;
   version?: CyranoVersion;
+  /** false : aucun HELLO (Saint-George SG31 / SG32, ADR-0038) ; absent : HELLO toutes les 15 s */
+  hello?: boolean;
 }
 
 /** Appareil OPP2 (JSON sur MQTT, broker intégré) */
@@ -105,10 +107,21 @@ export interface CyranoPisteStatus {
   alert?: StripDeviceAlert | null;
 }
 
+/**
+ * Envoi des HELLO choisi au démarrage du pilote Cyrano (ADR-0038) : `device` selon la
+ * déclaration de chaque appareil (`hello: false` = aucun), `always` à tous (spécification
+ * Cyrano § 3, l'appareil suit la machine à états : BEGIN avant le chrono), `never` à aucun
+ * (Saint-George SG31 / SG32 en mode autonome : GO lance le chrono).
+ */
+export type CyranoHelloMode = 'device' | 'always' | 'never';
+export const CYRANO_HELLO_MODES: readonly CyranoHelloMode[] = ['device', 'always', 'never'];
+
 /** État du serveur Cyrano (getCyranoStatus) */
 export interface CyranoStatus {
   running: boolean;
   port: number;
+  /** Envoi des HELLO en vigueur */
+  hello: CyranoHelloMode;
   pistes: CyranoPisteStatus[];
 }
 
@@ -188,9 +201,14 @@ export interface StripEcho {
 
 /**
  * Accusé d'un affichage libre : en attente, reçu (l'appareil affiche ce qui a été envoyé),
- * refusé (appareil en plein combat : il ignore l'affichage), sans réponse (délai dépassé).
+ * refusé (appareil en plein combat : il ignore l'affichage), affichage différent (l'appareil
+ * répond, mais n'affiche pas ce qui a été envoyé, jusqu'au délai), sans réponse (rien reçu
+ * dans le délai).
  */
-export type StripAckState = 'pending' | 'acked' | 'refused' | 'no_response';
+export type StripAckState = 'pending' | 'acked' | 'refused' | 'mismatch' | 'no_response';
+
+/** Champ renvoyé par l'appareil qui diffère de l'affichage envoyé */
+export type StripEchoField = 'weapon' | 'left' | 'right';
 
 /**
  * Résultat d'un envoi, par piste : envoyé, refusé car occupé par une épreuve en cours, hors
@@ -211,6 +229,8 @@ export interface StripLastSend {
   ack: StripAckState;
   /** Heure de l'accusé (reçu, refusé ou délai dépassé) */
   ackAt?: number;
+  /** Affichage différent : champs que l'appareil renvoie autrement (dernière trame reçue) */
+  diff?: StripEchoField[];
   clear: boolean;
   panel: StripPanel;
 }
@@ -230,6 +250,8 @@ export interface StripControlRow {
   piste: string | null;
   /** Liaison ; null : pilote arrêté ou appareil non chargé */
   link: StripDeviceLink | null;
+  /** Alerte de la piste (BAD MATCH) ; null : aucune */
+  alert: StripDeviceAlert | null;
   busy: StripBusy | null;
   last: StripLastSend | null;
 }

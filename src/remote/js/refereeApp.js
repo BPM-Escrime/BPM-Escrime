@@ -542,8 +542,20 @@ class RefereeApp extends RefereeAppBase {
 
     this.showNotification(window.T('referee.coin_anim'));
 
-    // Afficher la confirmation sur la tablette après la fin de l'animation
-    setTimeout(() => this.showCoinFlipConfirm(winner), 4500);
+    // Indicateur sur la tablette : cadre doré alterné puis fixé sur le vainqueur (comme l'arène)
+    const winnerFencer = winner === 'A' ? this.currentMatch?.fencerA : this.currentMatch?.fencerB;
+    this._prioFencerId = winnerFencer?.id ?? null;
+    this._priorityAnimating = true;
+    this.updateControlButtons();
+    window.BPPriorityDraw.animatePriorityDraw(side => this.applyPriorityFrame(side), winner, {
+      durationMs: 3500, // durée de l'animation de la pièce sur l'arène
+      onDone: () => {
+        this._priorityAnimating = false;
+        this.updateControlButtons();
+        // Afficher la confirmation sur la tablette après la fin de l'animation
+        this.showCoinFlipConfirm(winner);
+      },
+    });
   }
 
   showCoinFlipConfirm(winner) {
@@ -885,8 +897,10 @@ class RefereeApp extends RefereeAppBase {
 
   // ── Signature des combattants après un match du tableau ──
   openMatchSignature(match, scoreA, scoreB, winner) {
-    this.signMatch = match;
     const overlay = document.getElementById('match-sig-overlay');
+    // Re-envoi DT (sign_request) pendant la saisie du même match : ne pas effacer l'encre
+    if (overlay.classList.contains('visible') && this.signMatch?.id === match.id) return;
+    this.signMatch = match;
     const fullName = f => `${(f.lastName || '').toUpperCase()} ${f.firstName || ''}`.trim();
     const aWins = scoreA > scoreB || (scoreA === scoreB && winner === 'A'); // égalité : prioritaire (#1442)
     const bWins = scoreB > scoreA || (scoreA === scoreB && winner === 'B');
@@ -957,7 +971,10 @@ class RefereeApp extends RefereeAppBase {
 
   closeMatchSignature() {
     document.getElementById('match-sig-overlay').classList.remove('visible');
+    const wasOpen = !!this.signMatch;
     this.signMatch = null;
+    // Liste et rechargement différés pendant la signature : on rattrape ici
+    if (wasOpen) this.loadNextMatches();
   }
 
   async submitMatchSignatures() {
@@ -1317,7 +1334,9 @@ class RefereeApp extends RefereeAppBase {
   }
 
   async loadNextMatches() {
-    // Vague lancée ou terminée depuis le chargement : changer de sous-piste (#1118)
+    // Signature en cours : pas de rechargement ni de changement de liste (saisie perdue)
+    if (this.signMatch) return;
+    // Vague lancée ou terminée, piste libérée ou prise depuis le chargement : changer de sous-piste (#1118, #2300)
     const idle = !this.timerRunning && this.matchStatus !== 'in_progress';
     if (idle && (await window.bpClaimArenaSlot(this.baseArenaId, this.arenaId)) !== this.arenaId)
       return window.location.reload();

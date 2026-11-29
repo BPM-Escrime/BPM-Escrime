@@ -88,6 +88,8 @@ describe('useMenuEvents', () => {
     onExportPhotos: vi.fn(),
     onExportRanking: vi.fn(),
     onExportResults: vi.fn(),
+    onExportResultsXML: vi.fn(),
+    onExportUnavailable: vi.fn(),
     onImport: vi.fn(),
     onNextPhase: vi.fn(),
     loadFencers: vi.fn(),
@@ -116,5 +118,37 @@ describe('useMenuEvents', () => {
     const { result } = renderHook(() => useMenuEvents(p), { wrapper: wrapper() });
     result.current.handleExport('fencers-fff');
     expect(p.onExportFencers).toHaveBeenCalledWith('fff');
+  });
+
+  it('#2394 : export XML/PDF/CSV sans objet dans la phase → indication, jamais silence', () => {
+    const p = { ...props(), currentPhase: 'checkin' as const };
+    const { result } = renderHook(() => useMenuEvents(p), { wrapper: wrapper() });
+    result.current.handleExport('xml');
+    result.current.handleExport('pdf');
+    result.current.handleExport('csv');
+    expect(p.onExportUnavailable).toHaveBeenCalledTimes(3);
+    expect(p.onExportUnavailable).toHaveBeenNthCalledWith(1, 'xml', 'checkin');
+    expect(p.onExportUnavailable).toHaveBeenNthCalledWith(2, 'pdf', 'checkin');
+    expect(p.onExportUnavailable).toHaveBeenNthCalledWith(3, 'csv', 'checkin');
+  });
+
+  it("#2394 : export XML des résultats finaux routé vers l'export XML", () => {
+    const p = {
+      ...props(),
+      currentPhase: 'results' as const,
+      finalResults: [{ rank: 1 } as never],
+    };
+    const { result } = renderHook(() => useMenuEvents(p), { wrapper: wrapper() });
+    result.current.handleExport('xml');
+    expect(p.onExportResultsXML).toHaveBeenCalledOnce();
+    expect(p.onExportUnavailable).not.toHaveBeenCalled();
+  });
+
+  it('#2394 : classement sans données → indication', () => {
+    const p = { ...props(), currentPhase: 'ranking' as const };
+    const { result } = renderHook(() => useMenuEvents(p), { wrapper: wrapper() });
+    result.current.handleExport('csv');
+    expect(p.onExportRanking).not.toHaveBeenCalled();
+    expect(p.onExportUnavailable).toHaveBeenCalledWith('csv', 'ranking');
   });
 });

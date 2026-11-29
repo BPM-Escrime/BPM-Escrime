@@ -1,22 +1,27 @@
 /**
  * BPM - Escrime - Modèles fournis par l'application (docs/adr/0033), lecture seule
- * Source « bpm » : les réglages par défaut de l'application, sans prétention réglementaire
- * (les modèles FFE / FIE versionnés par saison viendront avec #1948, lot 5).
+ * Source « bpm » : les réglages par défaut de l'application, sans prétention réglementaire.
+ * Les modèles fédéraux (FIE, FFE, ASL), un fichier par source et saison, sont assemblés ici
+ * dans `providedTemplates()` (docs/adr/0047).
  * - standard : réglages de la fenêtre « Nouvelle compétition » pour l'arme, la catégorie et
  *   le type d'épreuve (buildDefaultCompetitionSettings) : aucun changement de comportement ;
  * - two_rounds : 2 tours de poules (tous qualifiés) puis le tableau ;
  * - pools_only : poules seules, classement aux poules ;
  * - other : formule par défaut de l'arme « Autre » ;
- * - rapieres : Tournoi des rapières (#2013 D8, temps 1), arme « Autre » et mode spécial.
+ * - rapieres : Tournoi des rapières (#2013 D8), arme « Autre », formule en briques (ADR-0043).
  * Licensed under GPL-3.0
  */
 
+import { rapieresFormula } from '../rapieresFormula';
 import { Category, CompetitionSettings, Weapon } from '../../../types';
 import { buildDefaultCompetitionSettings } from '../../../utils/defaultCompetitionSettings';
 import { createDefaultCustomFormula } from '../../../utils/tournamentTemplates';
 import { draftFromSettings } from '../formulaDraft';
 import { normalizeCustomFormula } from '../formulaFrieze';
 import type { FormulaTemplate } from '../formulaTemplate';
+import { FIE_2026_2027 } from './fie-2026-2027';
+import { FFE_2025_2026 } from './ffe-2025-2026';
+import { ASL_2026_2027 } from './asl-2026-2027';
 
 const WEAPON_NAMES: Record<string, string> = {
   [Weapon.EPEE]: 'Épée',
@@ -45,8 +50,14 @@ const CODE_NAMES: Record<string, string> = {
   pools_only: 'Poules seules',
 };
 
-function draftTemplates(): FormulaTemplate[] {
-  const out: FormulaTemplate[] = [];
+/**
+ * Modèles « bpm » par brouillon : proposés (`offered`) ou retirés de l'offre. Les retirés
+ * (équipes en relais FIE : ni 2 tours, ni poules seules, G0 #1948, docs/adr/0044) restent connus
+ * pour l'origine des épreuves existantes (docs/adr/0047, « Les modèles « bpm » ne changent pas »)
+ */
+function draftTemplates(): { offered: FormulaTemplate[]; retired: FormulaTemplate[] } {
+  const offered: FormulaTemplate[] = [];
+  const retired: FormulaTemplate[] = [];
   for (const weapon of [Weapon.EPEE, Weapon.FOIL, Weapon.SABRE, Weapon.LASER]) {
     for (const team of [false, true]) {
       for (const category of Object.values(Category)) {
@@ -61,8 +72,11 @@ function draftTemplates(): FormulaTemplate[] {
           two_rounds: { ...standard, poolRounds: 2, poolRoundQualifiers: [0] },
           pools_only: { ...standard, hasDirectElimination: false },
         };
+        // Épreuve par équipes en relais FIE (épée, fleuret, sabre) : un tour de poules puis un
+        // tableau, ou un tableau seul (docs/adr/0044) ; ni 2 tours, ni poules seules
+        const relay = team && weapon !== Weapon.LASER;
         for (const [code, draft] of Object.entries(variants)) {
-          out.push({
+          (relay && code !== 'standard' ? retired : offered).push({
             id: `bpm/${weapon}/${category}/${team ? 'team' : 'ind'}/${code}`,
             source: 'provided',
             code,
@@ -76,7 +90,7 @@ function draftTemplates(): FormulaTemplate[] {
       }
     }
   }
-  return out;
+  return { offered, retired };
 }
 
 function otherTemplates(): FormulaTemplate[] {
@@ -101,20 +115,56 @@ function otherTemplates(): FormulaTemplate[] {
       code: 'rapieres',
       name: 'Tournoi des rapières',
       applies: { weapons: [Weapon.CUSTOM] },
-      body: {
-        kind: 'custom',
-        // Même formule que la création actuelle en mode spécial (règles modernes par défaut)
-        formula: stable,
-        specialMode: 'rapieres',
-      },
+      // Formule v2 en briques (docs/adr/0043, F4e) : un tour en vagues par niveau, binômes, tableau,
+      // filtres du classement, départage par la victoire
+      body: { kind: 'formula', formula: rapieresFormula(), other: true },
     },
   ];
 }
 
 let catalogue: FormulaTemplate[] | null = null;
+let retired: FormulaTemplate[] | null = null;
 
-/** Modèles fournis, calculés une fois (lecture seule) */
+/** Modèles fédéraux, un fichier par source et saison (docs/adr/0047) */
+export const FEDERAL_TEMPLATES: readonly FormulaTemplate[] = [
+  ...FIE_2026_2027,
+  ...FFE_2025_2026,
+  ...ASL_2026_2027,
+];
+
+/** Modèles fournis, calculés une fois (lecture seule) : « bpm » puis fédéraux */
 export function providedTemplates(): FormulaTemplate[] {
-  catalogue ??= Object.freeze([...draftTemplates(), ...otherTemplates()]) as FormulaTemplate[];
+  catalogue ??= Object.freeze([
+    ...draftTemplates().offered,
+    ...otherTemplates(),
+    ...FEDERAL_TEMPLATES,
+  ]) as FormulaTemplate[];
   return catalogue;
+}
+
+/**
+ * Modèles « bpm » retirés de l'offre (équipes en relais FIE : `…/team/two_rounds` et
+ * `…/team/pools_only`), jamais proposés ni appliqués : ils ne servent qu'à résoudre l'origine
+ * d'une épreuve existante, pour son badge Standard / Adaptée / Libre (docs/adr/0047)
+ */
+export function retiredTemplates(): FormulaTemplate[] {
+  retired ??= Object.freeze(draftTemplates().retired) as FormulaTemplate[];
+  return retired;
+}
+
+/**
+ * Modèles où chercher l'origine d'une épreuve : ceux donnés (fournis et personnels) puis les
+ * retirés. Pour `formulaDeviations` et l'affichage de l'origine, jamais pour proposer ou appliquer.
+ */
+export function withRetiredTemplates(templates: readonly FormulaTemplate[]): FormulaTemplate[] {
+  const known = new Set(templates.map(t => t.id));
+  return [...templates, ...retiredTemplates().filter(t => !known.has(t.id))];
+}
+
+/** Modèle d'origine d'une épreuve : fournis, personnels puis retirés ; undefined : inconnu */
+export function templateForOrigin(
+  id: string | undefined,
+  templates: readonly FormulaTemplate[]
+): FormulaTemplate | undefined {
+  return id ? withRetiredTemplates(templates).find(t => t.id === id) : undefined;
 }

@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   exportRankingCSV,
   exportResultsXMLFFE,
+  withTableauMaxScore,
+  type TableauMatchForXML,
   exportDetailedStatsCSV,
   describeMatchEvent,
   exportMatchTimelineJSON,
@@ -397,15 +399,50 @@ describe('exportResultsXMLFFE', () => {
       expect(rankOf(xml, 'Deux')).toBe('');
     });
 
-    it('exclusion simple : rang conservé', () => {
+    it('poules seules : les ex aequo du classement des poules sont gardés (ADR-0043, F4d)', () => {
+      const g = ['Un', 'Deux', 'Trois', 'Quatre'].map((n, i) =>
+        makeFencer(`g${i}`, i + 1, { lastName: n })
+      );
+      const tied = [
+        makeRanking(g[0], { rank: 1 }),
+        makeRanking(g[1], { rank: 2 }),
+        makeRanking(g[2], { rank: 2 }),
+        makeRanking(g[3], { rank: 4 }),
+      ];
+      const xml = exportResultsXMLFFE(makeCompetition(), tied, []);
+      expect(['Un', 'Deux', 'Trois', 'Quatre'].map(n => rankOf(xml, n))).toEqual([
+        '1',
+        '2',
+        '2',
+        '4',
+      ]);
+      // Tableau joué, éliminés des poules à égalité : rang du classement des poules gardé
+      const withTableau = exportResultsXMLFFE(makeCompetition(), tied, [{ rank: 1, fencer: g[0] }]);
+      expect(['Un', 'Deux', 'Trois', 'Quatre'].map(n => rankOf(withTableau, n))).toEqual([
+        '1',
+        '2',
+        '2',
+        '4',
+      ]);
+      // Un exclu : sans rang, les suivants remontent ; les ex aequo derrière un exclu sont
+      // départagés par le rang de poules, règle du carton noir (#1418) étendue à tout exclu
+      const out = { ...g[0], status: FencerStatus.EXCLUDED };
+      const excluded = exportResultsXMLFFE(makeCompetition(), tied, [], undefined, undefined, [
+        out,
+      ]);
+      expect(rankOf(excluded, 'Un')).toBe('');
+      expect(['Deux', 'Trois', 'Quatre'].map(n => rankOf(excluded, n))).toEqual(['1', '2', '3']);
+    });
+
+    it('exclusion simple : sans rang, les suivants remontent (FIE o.74, ADR-0043 amendée, F4d)', () => {
       const out = { ...f2, status: FencerStatus.EXCLUDED };
       const xml = exportResultsXMLFFE(makeCompetition(), ranking, finals, undefined, undefined, [
         f1,
         out,
         f3,
       ]);
-      expect(rankOf(xml, 'Deux')).toBe('2');
-      expect(rankOf(xml, 'Trois')).toBe('3');
+      expect(rankOf(xml, 'Deux')).toBe('');
+      expect(rankOf(xml, 'Trois')).toBe('2');
     });
   });
 });
@@ -780,5 +817,102 @@ describe('exportResultsXMLFFE — FIE 3.3 (#1957)', () => {
     ];
     const xml = exportResultsXMLFFE(makeCompetition(), [], [], undefined, tableauMatches);
     expect(xml).toContain('<Match ID="1" Date="15.03.2026" Heure="09:05">');
+  });
+
+  describe('statuts abandon / forfait / exclusion en tableau (#1957, lot 2)', () => {
+    const match = (specialStatus: TableauMatchForXML['specialStatus'], scoreA = 3, scoreB = 5) => [
+      {
+        round: 2,
+        fencerA: { ref: 1, id: 'a' },
+        fencerB: { ref: 2, id: 'b' },
+        scoreA,
+        scoreB,
+        isBye: false,
+        specialStatus,
+      },
+    ];
+    const xmlOf = (m: TableauMatchForXML[]) =>
+      exportResultsXMLFFE(makeCompetition(), [], [], undefined, m);
+
+    it.each([
+      ['abandon', 'A'],
+      ['forfait', 'F'],
+      ['exclusion', 'E'],
+    ] as const)('%s du tireur A : « %s », adversaire « V »', (status, code) => {
+      const xml = xmlOf(match({ fencerId: 'a', status }));
+      expect(xml).toContain(`<Tireur REF="1" Score="3" Statut="${code}"/>`);
+      expect(xml).toContain('<Tireur REF="2" Score="5" Statut="V"/>');
+    });
+
+    it('statut du tireur B : le code va au bon côté, même si son score est le plus haut', () => {
+      const xml = xmlOf(match({ fencerId: 'b', status: 'forfait' }, 5, 3));
+      expect(xml).toContain('<Tireur REF="1" Score="5" Statut="V"/>');
+      expect(xml).toContain('<Tireur REF="2" Score="3" Statut="F"/>');
+    });
+
+    it('sans statut spécial (ou tireur inconnu du match) : V / D selon le score', () => {
+      for (const special of [null, { fencerId: 'x', status: 'abandon' as const }]) {
+        const xml = xmlOf(match(special, 15, 7));
+        expect(xml).toContain('<Tireur REF="1" Score="15" Statut="V"/>');
+        expect(xml).toContain('<Tireur REF="2" Score="7" Statut="D"/>');
+      }
+    });
+  });
+
+  it('withTableauMaxScore : score cible posé sur les matchs qui n’en ont pas, ScoreMax écrit', () => {
+    const base = { round: 2, fencerA: { ref: 1 }, fencerB: { ref: 2 }, scoreA: 10, scoreB: 4 };
+    const matches = withTableauMaxScore<TableauMatchForXML>([{ ...base, isBye: false }], 10);
+    expect(matches?.[0].maxScore).toBe(10);
+    expect(withTableauMaxScore([{ ...base, isBye: false, maxScore: 5 }], 10)?.[0].maxScore).toBe(5);
+    expect(
+      withTableauMaxScore<TableauMatchForXML>([{ ...base, isBye: false }], 0)?.[0].maxScore
+    ).toBeUndefined();
+    expect(exportResultsXMLFFE(makeCompetition(), [], [], undefined, matches)).toContain(
+      '<PhaseDeTableaux PhaseID="3" ScoreMax="10">'
+    );
+  });
+});
+
+// ============================================================================
+// Entrée en équipes : pas de membres dans les exports (docs/adr/0043, F4c)
+// ============================================================================
+
+describe('tireur-binôme : exports fédéraux et CSV sans membres (docs/adr/0043, F4c)', () => {
+  const binome = makeFencer('b1', 1, {
+    lastName: 'Les Mousquetaires',
+    firstName: 'Duo',
+    members: [
+      { lastName: 'Athos', firstName: 'Olivier', gender: 'M', birthDate: '1990-04-12' },
+      { lastName: 'Milady', firstName: 'Constance', gender: 'F', birthDate: '1985-11-03' },
+    ],
+    level: 2,
+    handicap: true,
+  });
+  const forbidden = ['Athos', 'Olivier', 'Milady', 'Constance', '1990-04-12', '1985-11-03'];
+  const noMember = (out: string) => {
+    for (const word of forbidden) expect(out).not.toContain(word);
+  };
+
+  it('XML FFE : le binôme est exporté sous son nom, sans ses membres', () => {
+    const xml = exportResultsXMLFFE(
+      makeCompetition(),
+      [makeRanking(binome)],
+      [{ rank: 1, fencer: binome }],
+      undefined,
+      undefined,
+      [binome]
+    );
+    expect(xml).toContain('Les Mousquetaires');
+    noMember(xml);
+  });
+
+  it('CSV du classement et CSV des statistiques : sans membres', () => {
+    const ranking = [makeRanking(binome)];
+    const csv = exportRankingCSV(ranking);
+    expect(csv).toContain('Les Mousquetaires');
+    noMember(csv);
+    const stats = exportDetailedStatsCSV(makeCompetition(), [], ranking);
+    expect(stats).toContain('Les Mousquetaires');
+    noMember(stats);
   });
 });

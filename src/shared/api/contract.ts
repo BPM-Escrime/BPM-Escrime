@@ -14,6 +14,8 @@ import {
   CompetitionId,
   DryRun,
   ExpectedRevision,
+  TiesAtBarInput,
+  TiedAtBarSchema,
   Id,
   query,
   Revision,
@@ -21,7 +23,12 @@ import {
   type ApiContract,
   type OperationKind,
   FencerSchema,
+  FencerCategoryField,
+  FencerTeamEntryShape,
   SplitGroup,
+  TableauDrawSeed,
+  TableauDrawSummary,
+  TableauManualOrder,
 } from './contractDef';
 import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
@@ -32,7 +39,9 @@ import { trainingOperations } from './contractTraining';
 import { devicesOperations } from './contractDevices';
 import { fileOperations } from './contractFiles';
 import { simulationOperations } from './contractSimulation';
-import { splitOperations } from './contractSplit';
+import { SplitHistorySchema, splitOperations } from './contractSplit';
+import { poolRoundOperations } from './contractPoolRound';
+import { poolWavesOperations } from './contractPoolWaves';
 import { teamOperations, TeamsStateSchema } from './contractTeams';
 import { stripOperations } from './contractStrips';
 import { JournalEventSchema } from './events';
@@ -41,8 +50,10 @@ import { ArenaPlanSchema } from './arenaPlanSchema';
 import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } from '../types';
 import { formulaOperations, TemplateId } from './contractFormula';
 import type { ConsolationBracket, FinalResult, TableauMatch } from '../domain/tableau/tableauTypes';
+import type { TableauStageRecord } from '../domain/tableau/tableauStage';
 import type { RapieresLegacyState, RapieresSession } from '../domain/rapieres/rapieres.types';
 import type { GroupTableau } from '../domain/ranking/splitGroups';
+import type { TableauDrawState } from '../domain/tableau/tableauDraw';
 
 export type {
   ApiContract,
@@ -142,11 +153,11 @@ const MatchEventEntrySchema = z.object({
 });
 
 /** Tireur exposé par le contrat (docs/adr/0018) : dates en ISO 8601 */
-
 const Text = z.string().trim().max(200);
 /** Identité d'un tireur, sans règle (updateFencerDetails, registerFencers) */
 const FencerDetailsShape = {
   birthDate: z.string().date().nullable().optional().describe('AAAA-MM-JJ ; null : effacée'),
+  category: FencerCategoryField,
   gender: z.enum(['M', 'F', 'X']).optional(),
   nationality: z.string().trim().min(2).max(3).optional().describe('Code ISO (FRA)'),
   region: Text.nullable().optional(),
@@ -155,6 +166,7 @@ const FencerDetailsShape = {
   license: z.string().trim().max(40).nullable().optional(),
   handedness: z.enum(['R', 'L']).optional(),
   photo: z.string().max(2_000_000).nullable().optional().describe('Image en base64'),
+  ...FencerTeamEntryShape,
 };
 
 /** Arbitre exposé par le contrat (listReferees, commandes d'inscription, docs/adr/0018) */
@@ -202,8 +214,20 @@ const CompetitionStateSchema = z.object({
   poolsLaunched: z.boolean().optional(),
   remoteArenaCount: z.number().int().optional(),
   rapieres: z.custom<RapieresSession | RapieresLegacyState>().optional(),
+  /** Vagues du tour courant (tour en vagues, docs/adr/0043) */
+  waves: z.object({ launched: z.number().int(), ended: z.boolean() }).optional(),
+  /** Étapes closes : tableau arrêté à N tireurs (docs/adr/0037) */
+  stageHistory: z.array(z.custom<TableauStageRecord>()).optional(),
+  /** Rang d'entrée figé au premier tirage : entrées directes par rang d'entrée (docs/adr/0048) */
+  entryOrder: z.array(z.string()).optional(),
+  splitHistory: SplitHistorySchema.optional(), // Scission faite : filles (docs/adr/0039)
   /** Tableaux séparés après les poules : un tableau par groupe (docs/adr/0024) */
   groupTableaux: z.record(z.string(), z.custom<GroupTableau>()).optional(),
+  /**
+   * Tirage du tableau unique, ou du tableau d'équipes (docs/adr/0045) : mode, graine, heure,
+   * ordre d'entrée tiré ; tableaux séparés : dans le tableau de chaque groupe
+   */
+  tableauDraw: z.custom<TableauDrawState>().optional(),
   /** Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle */
   teams: TeamsStateSchema.nullable().optional(),
   poolPrepParams: z
@@ -215,14 +239,6 @@ const CompetitionStateSchema = z.object({
     .optional(),
 });
 export type CompetitionStateDTO = z.infer<typeof CompetitionStateSchema>;
-
-const RapieresFencerSchema = z.object({
-  firstName: z.string().max(200),
-  lastName: z.string().max(200),
-  category: z.enum(['M20', 'SENIOR', 'V1', 'V2', 'V3', 'V4', 'HANDI']),
-  gender: z.enum(['M', 'F']).optional(),
-  birthDate: z.string().max(10).optional(),
-});
 
 const FencerRefSchema = z.object({
   id: z.string(),
@@ -318,7 +334,7 @@ export const contract = {
 
   generatePools: command({
     description:
-      'Poules du tour courant, lancées (phase Poules). Sans « composition » : tirage sur les tireurs pointés par la même fonction que l’écran (serpentin sur le classement, puis clubs et régions séparés, ou les critères de « separation »), poule n sur la piste n ; épreuve individuelle, un tour de poules. ' +
+      'Poules du tour courant, lancées (phase Poules). Sans « composition » : tirage sur les tireurs pointés par la même fonction que l’écran (serpentin sur le classement, puis clubs et régions séparés, ou les critères de « separation »), poule n sur la piste n ; épreuve individuelle. Tour suivant (après « closePoolRound » ou « closeTableauStage ») : tireurs pointés répartis sur le classement du tour précédent (ou le cumul des tours si le tour est réglé « cumulative »), ou sur le rang d’entrée au tableau après un tableau arrêté, tailles et score maximum du tour lus dans la formule (« minPerPool » et « maxPerPool » priment), comme l’écran (docs/adr/0042). ' +
       'Avec « composition » : poules et ordre des matchs retenus par le DT à la préparation, tels quels (tous formats individuels, tours multiples compris). ' +
       '« replace: true » efface des poules déjà jouées ou un tableau : accord du DT indispensable.',
     input: z.object({
@@ -419,41 +435,13 @@ export const contract = {
     mcp: { name: 'add_pool_fencer', title: 'Ajouter un tireur à une poule' },
   }),
 
-  closePoolRound: command({
-    description:
-      'Clôt le tour de poules courant (toutes les poules terminées) : qualifiés selon le classement du tour (formule, puis réglage du nombre de qualifiés, ou « qualifierCount »), non-qualifiés éliminés, tour archivé ; le tour suivant se pointe puis se tire. ' +
-      '« dryRun: true » donne le nombre de qualifiés et d’éliminés sans rien écrire. Refus sous 4 qualifiés.',
-    input: z.object({
-      competitionId: CompetitionId,
-      qualifierCount: z
-        .number()
-        .int()
-        .min(1)
-        .max(1000)
-        .optional()
-        .describe('Nombre de qualifiés imposé'),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({
-      dryRun: z.boolean(),
-      round: z.number().int(),
-      nextRound: z.number().int(),
-      qualifierCount: z.number().int().nullable(),
-      qualified: z.number().int(),
-      eliminated: z.number().int(),
-      revision: Revision,
-    }),
-    permission: 'score:write',
-    mcp: { name: 'close_pool_round', title: 'Clore le tour de poules', destructive: true },
-  }),
-
   generateTableau: command({
     description:
-      'Tableau d’élimination directe. Sans « composition » : construit depuis le classement après poules (tireurs éliminés, abandons, forfaits et exclus écartés), avec ou sans petite finale (épreuve individuelle, un tour, tableau simple). ' +
+      'Tableau d’élimination directe. Sans « composition » : construit depuis le classement après poules (tireurs éliminés, abandons, forfaits et exclus écartés), avec ou sans petite finale (épreuve individuelle, tableau simple), ou « tirer toutes les places » (barrages, petite finale imposée, tableaux de classement créés au fil des scores, même planification que l’écran) : après plusieurs tours de poules, classement de tous les tours (docs/adr/0042) ; après la clôture d’un tableau arrêté (closeTableauStage), tire le tableau suivant si la formule le prévoit (tableau préliminaire, restants à leur rang d’entrée, docs/adr/0048), sinon refus « no_direct_elimination » (les tours de poules qui suivent terminent l’épreuve, docs/adr/0037). Entrées directes du tableau (« entries » de la formule) : ordre d’entrée en blocs, entrées dans l’ordre de la liste puis qualifiés, chaque bloc à son classement ; effectif cible (« target ») : qualifiés = cible − entrées présentes ; le tirage et seedA / seedB suivent cet ordre (docs/adr/0048). ' +
       'Avec « composition » : placement calculé par l’écran (barrages, exemptions, rangs de sortie de poules), tel quel. « replace: true » efface un tableau déjà joué : accord du DT indispensable. ' +
-      'Tableaux séparés après les poules : un tableau par groupe (« group » exigé), identifiants de match préfixés par le groupe (« F:32-0 »).',
+      'Tableaux séparés après les poules : un tableau par groupe (« group » exigé), identifiants de match préfixés par le groupe (« F:32-0 »). ' +
+      'Sans « composition » : « tiedAtBar » liste les ex aequo à la barre de qualification au-delà du quota, « ties » choisit leur sort pour ce tableau (docs/adr/0040). ' +
+      'Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; strict sans formule) ; tableau au rang d’entrée (sans poule) : ex aequo et non classés tirés au sort, quel que soit le mode. Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed, blocks }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. Tirage manuel (amendée le 2026-11-29) : « manualOrder », qualifiés par emplacement, contrôlé sur les blocs de l’aperçu (« draw.blocks ») ; exclut « seed » ; refus invalid_draw ; « draw » rend alors { mode, manual: true, blocks }, sans graine. « composition » refusée (invalid_composition) pour un mode autre que strict ou un tableau au rang d’entrée. Le rang d’entrée (seedA, seedB) reste celui du classement.',
     input: z.object({
       competitionId: CompetitionId,
       thirdPlaceMatch: z.boolean().optional().describe('Match pour la 3e place'),
@@ -474,12 +462,11 @@ export const contract = {
         .max(2048)
         .optional()
         .describe('Placement calculé par l’écran : pas de planification'),
-      rapieresTableauMode: z
-        .enum(['normal', 'third', 'all', 'semis'])
-        .optional()
-        .describe('Tournoi des rapières : mode de tableau choisi'),
       group: SplitGroup,
       replace: z.boolean().optional().describe('Remplacer un tableau existant'),
+      ties: TiesAtBarInput,
+      seed: TableauDrawSeed,
+      manualOrder: TableauManualOrder,
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
       commandId: CommandId,
@@ -488,7 +475,9 @@ export const contract = {
       dryRun: z.boolean(),
       size: z.number().int(),
       qualified: z.number().int(),
+      tiedAtBar: TiedAtBarSchema.nullable(),
       thirdPlaceMatch: z.boolean(),
+      draw: TableauDrawSummary,
       firstRound: z.array(
         z.object({
           id: z.string(),
@@ -509,73 +498,6 @@ export const contract = {
     permission: 'score:write',
     // Nom de l'outil publié en 2.0 conservé (docs/adr/0008)
     mcp: { name: 'build_bracket', title: 'Construire le tableau', destructive: true },
-  }),
-
-  launchRapieresWave: command({
-    description:
-      'Tournoi des rapières : lance la vague « wave » (ses matchs deviennent ceux à tirer ; 0 = aucune vague lancée).',
-    input: z.object({
-      competitionId: CompetitionId,
-      wave: z.number().int().min(0).max(200).describe('Vague à lancer (0 : aucune)'),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({
-      dryRun: z.boolean(),
-      wave: z.number().int(),
-      matchIds: z.array(z.string()),
-      revision: Revision,
-    }),
-    permission: 'score:write',
-    mcp: { name: 'launch_rapieres_wave', title: 'Lancer une vague (rapières)' },
-  }),
-
-  setRapieresTeams: command({
-    description:
-      'Tournoi des rapières : composition des équipes (binômes ; l’équipe est un tireur de l’épreuve) : niveau, deux tireurs, club, région.',
-    input: z.object({
-      competitionId: CompetitionId,
-      teams: z
-        .array(
-          z.object({
-            fencerId: Id.describe('Tireur de l’épreuve portant l’équipe'),
-            info: z.object({
-              level: z.enum(['beginner', 'intermediate', 'expert']),
-              fencers: z.tuple([RapieresFencerSchema, RapieresFencerSchema]),
-              club: z.string().max(200).optional(),
-              region: z.string().max(200).optional(),
-            }),
-          })
-        )
-        .min(1)
-        .max(1000),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({ dryRun: z.boolean(), teams: z.number().int(), revision: Revision }),
-    permission: 'fencers:write',
-    mcp: {
-      name: 'set_rapieres_teams',
-      title: 'Composition des équipes (rapières)',
-      idempotent: true,
-    },
-  }),
-
-  endRapieresWaves: command({
-    description:
-      'Tournoi des rapières : arrête les vagues avant leur terme (« ended: true », passage au classement sur les matchs joués) ou les reprend (« ended: false »).',
-    input: z.object({
-      competitionId: CompetitionId,
-      ended: z.boolean().describe('true : vagues arrêtées ; false : reprises'),
-      dryRun: DryRun,
-      expectedRevision: ExpectedRevision,
-      commandId: CommandId,
-    }),
-    output: z.object({ dryRun: z.boolean(), ended: z.boolean(), revision: Revision }),
-    permission: 'score:write',
-    mcp: { name: 'end_rapieres_waves', title: 'Arrêter ou reprendre les vagues (rapières)' },
   }),
 
   clearScore: command({
@@ -667,10 +589,15 @@ export const contract = {
 
   skipPools: command({
     description:
-      'Épreuve sans poules : classement initial sur les tireurs pointés (ordre fourni, sinon classement d’entrée), puis tableau.',
+      'Épreuve sans poules : classement initial sur les tireurs pointés (« fencerIds » : tireurs choisis, sinon tous les pointés), rangés par classement d’entrée puis par nom ; les ex aequo et les non classés sont tirés au sort au tirage du tableau (docs/adr/0045), puis tableau.',
     input: z.object({
       competitionId: CompetitionId,
-      fencerIds: z.array(Id).min(2).max(2000).optional().describe('Ordre du classement initial'),
+      fencerIds: z
+        .array(Id)
+        .min(2)
+        .max(2000)
+        .optional()
+        .describe('Tireurs du classement initial (l’ordre ne compte pas)'),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
       commandId: CommandId,
@@ -699,7 +626,7 @@ export const contract = {
     description:
       'Maintenance (docs/adr/0017) : rejoue le journal de l’épreuve et le compare à son état. ' +
       '« dryRun: true » (conseillé d’abord) rend les écarts sans rien écrire. Sinon l’état est aligné sur le journal pour les faits rejouables : ' +
-      'statuts des tireurs, scores de poule du tour courant, décisions du tableau et des tableaux de classement, vagues des rapières ; classements et classement final recalculés. ' +
+      'statuts des tireurs, scores de poule du tour courant, décisions du tableau et des tableaux de classement, vagues d’un tour en vagues ; classements et classement final recalculés. ' +
       'Les écarts de structure (poules, tours, placement du tableau) et les abandons sans touches restent dans « remaining ». Journal incomplet (épreuve antérieure) : statuts seuls.',
     input: z.object({
       competitionId: CompetitionId,
@@ -785,7 +712,9 @@ export const contract = {
   updateCompetitionSettings: command({
     description:
       'Arme, sexe, catégorie, format par équipes et réglages (fusion de premier niveau ; clé inconnue ou valeur invalide refusées à l’entrée). ' +
-      'Arme, format par équipes, mode spécial et formule à la carte figés (« draw_done ») après le tirage. Tablettes prévenues.',
+      'Arme, format par équipes, mode spécial et formule à la carte figés (« draw_done ») après le tirage. ' +
+      '`settings.formula` jugée comme par updateCompetitionFormula (bornes, S1 à S6, contrôles d’équipe ; « invalid_settings »). ' +
+      'Épreuve par équipes en relais FIE à formule d’équipe : réglage plat reporté dans la formule et jugé ; réglage de structure qui la retirerait refusé (« invalid_settings », passer par updateCompetitionFormula). Tablettes prévenues.',
     input: z.object({
       competitionId: CompetitionId,
       weapon: WeaponEnum.optional(),
@@ -1473,6 +1402,8 @@ export const contract = {
   ...fileOperations,
   // Événements simulés du remplissage automatique : données d'essai, sans journal
   ...simulationOperations,
+  ...poolRoundOperations, // Clôture d'un tour de poules, ex aequo à la barre (docs/adr/0040)
+  ...poolWavesOperations, // Tour en vagues : lancer, arrêter (docs/adr/0043)
   ...splitOperations, // Tableaux séparés : groupe extrait en épreuve séparée (docs/adr/0024)
   ...stripOperations, // Plan des pistes : départ, pistes indisponibles (docs/adr/0015)
   ...teamOperations, // Épreuves par équipes : inscription, poules, relais, tableau (docs/adr/0024)

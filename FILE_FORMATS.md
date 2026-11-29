@@ -1,585 +1,163 @@
-# File Format Specifications
+# Formats de fichiers : quel fichier pour quoi
 
-This document provides detailed specifications for all file formats supported by BPM - Escrime (Base de Poules et Management), including parsing rules, error handling, and best practices.
+Cette page dit quel fichier utiliser, ce qu'il contient et par quel menu l'importer ou l'exporter. Les colonnes, les encodages et les règles de lecture sont dans la [référence technique](docs/FORMATS_TECHNIQUE.md).
 
-## 📄 Table of Contents
+Les fichiers de compétition contiennent des données personnelles (noms, dates de naissance, licences, photos). Ne les transmettez qu'aux personnes autorisées. Pour un `.bpm`, préférez la version chiffrée.
 
-1. [FFF File Format](#fff-file-format-ffe-federation-franaise-descrime)
-2. [CSV Import/Export Format](#csv-importexport-format)
-3. [XML BPM - Escrime Format](#xml-bellepoule-format)
-4. [Common Errors and Solutions](#common-errors-and-solutions)
+## Quel fichier pour quoi
 
-## 🇫🇷 FFF File Format (FFE - Fédération Française d'Escrime)
+| Je veux... | Fichier | Détail |
+|---|---|---|
+| Sauvegarder une compétition, ou la porter sur un autre ordinateur | `.bpm` | [Sauvegarde de compétition](#bpm--sauvegarde-de-compétition) |
+| Transmettre une compétition sans exposer les données | `.bpm` chiffré | [Archive chiffrée](#bpm-chiffré--archive-protégée-par-mot-de-passe) |
+| Copier les tireurs, photos comprises, d'une compétition à l'autre | `.bpf` | [Tireurs et photos](#bpf--tireurs-et-photos) |
+| Sauvegarder ou déplacer un club (Mode Club) | `.bpclub` | [Sauvegarde du club](#bpclub--sauvegarde-du-club) |
+| Importer la liste des inscrits de la fédération, ou l'exporter | `.fff`, `.txt` | [Liste FFE](#fff-et-txt--liste-ffe) |
+| Reprendre une compétition BellePoule, ou un XML de la fédération | `.cotcot`, `.xml` | [XML BellePoule et FFE](#xml-bellepoule-et-ffe) |
+| Importer un tableau de tireurs, de classement ou d'arbitres | `.csv`, `.xlsx` | [CSV et Excel](#csv-et-excel) |
+| Partir du dossier fourni par la fédération | `.zip` | [Fichiers de la fédération](#fichiers-de-la-fédération) |
+| Ajouter ou sortir les photos des tireurs | `.zip` | [ZIP de photos](#zip-de-photos) |
+| Imprimer ou archiver les feuilles et les résultats | `.pdf` | [PDF](#pdf) |
+| Envoyer les résultats à la fédération | `.xml`, `.fff` | [Résultats pour la fédération](#résultats-pour-la-fédération) |
 
-The FFF format is the standard used by the French Fencing Federation for fencer registration and rankings.
+## .bpm : sauvegarde de compétition
 
-### Standard FFF Format
+**Contenu.** Une compétition complète avec son état d'avancement : tireurs, poules, scores, tableau, arbitres, réglages. Le fichier n'est pas chiffré.
 
-**File Extensions**: `.fff`, `.csv`
+**Quand l'utiliser.** Pour garder une copie de sécurité, changer d'ordinateur ou passer la compétition à un collègue.
 
-**Structure**: Semi-colon delimited text file with optional header
+**Enregistrer :**
 
-```
-NOM;PRENOM;SEXE;DATE_NAISSANCE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT
-```
+- Compétition ouverte : **Fichier ▸ Enregistrer sous...** écrit cette compétition seule.
+- Sans compétition ouverte : **Fichier ▸ Enregistrer sous...** écrit toutes les compétitions.
+- **Fichier ▸ Enregistrer** (Ctrl+S) écrit toutes les compétitions dans un fichier. Le logiciel demande l'emplacement la première fois.
+- Dans la liste des compétitions : le bouton **Exporter (.bpm)** de la carte de la compétition.
+- Dans la compétition : menu **Actions** (les trois points), puis **Exporter**, section **Compétition**, bouton **Sauvegarder l'état d'avancement (.bpm)**.
 
-### Field Specifications
+Le logiciel fait aussi des sauvegardes automatiques toutes les 2 minutes, dans le dossier réglé dans les **Paramètres**.
 
-| Position | Field Name | Description | Format | Required | Example |
-|----------|------------|-------------|--------|----------|---------|
-| 1 | NOM | Last name | Text (UPPERCASE) | Yes | `DUPONT` |
-| 2 | PRENOM | First name | Text (Title Case) | Yes | `Jean` |
-| 3 | SEXE | Gender | M/F/MALE/FEMALE | Yes | `M` |
-| 4 | DATE_NAISSANCE | Birth date | DD/MM/YYYY or YYYY-MM-DD | No | `15/03/1995` |
-| 5 | NATION | Nationality | 3-letter code | No | `FRA` |
-| 6 | LIGUE | Regional league | Text | No | `Île-de-France` |
-| 7 | CLUB | Club name | Text | No | `Paris Escrime` |
-| 8 | LICENCE | License number | Alphanumeric | No | `12345678` |
-| 9 | CLASSEMENT | Ranking | Integer | No | `12` |
+**Ouvrir.** **Fichier ▸ Ouvrir...** ou le bouton **Ouvrir…** de l'accueil. Le fichier est ajouté à vos compétitions. Si la même compétition existe déjà sur l'ordinateur, elle est remplacée par la version du fichier : vous revenez à l'état sauvegardé. Les fichiers `.db` sont acceptés aussi.
 
-### Encoding and Character Support
+## .bpm chiffré : archive protégée par mot de passe
 
-- **Primary Encoding**: UTF-8 (recommended)
-- **Legacy Support**: ISO-8859-1 (Latin-1)
-- **BOM Handling**: UTF-8 BOM automatically removed
-- **Special Characters**: Accents, spaces, hyphens supported in names
+**Contenu.** La même chose qu'un `.bpm`, chiffrée. Sans le mot de passe, le fichier est illisible. Un mot de passe perdu ne se récupère pas.
 
-### Examples
+**Quand l'utiliser.** Pour envoyer une compétition par courriel ou la stocker dans un espace partagé.
 
-#### Standard FFF File
-```
-FFF;UTF8;X
-NOM;PRENOM;SEXE;DATE_NAISSANCE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT
-DUPONT;Jean;M;15/03/1995;FRA;Île-de-France;Paris Escrime;12345678;12
-MARTIN;Marie;F;22/07/1998;FRA;Provence;Marseille Club;87654321;8
-BERNARD;Pierre;M;10/11/2000;FRA;Bretagne;Rennes Club;55556666;25
-DURAND;Sophie;F;05/02/1997;FRA;Rhône-Alpes;Lyon Club;99998888;15
-```
+**Créer.** **Paramètres ▸ Confidentialité (RGPD) ▸ Archive .bpm chiffrée**. Choisissez le contenu (une compétition ou toute la base), saisissez deux fois le mot de passe (8 caractères au minimum), puis cliquez sur **Exporter chiffré**.
 
-#### Mixed Format (Commas in Names)
-```
-DUPONT,Jean,15/03/1995,M,FRA,,12345678,ÎLE-DE-FRANCE,PARIS ESCRIME,12
-MARTIN,MARIE,22/07/1998,F,FRA,,87654321,PROVENCE,MARSEILLE CLUB,8
-```
+**Ouvrir.** Comme un `.bpm`. Le logiciel reconnaît l'archive chiffrée et demande le mot de passe.
 
-### Gender Field Values
+## .bpf : tireurs et photos
 
-| Input | Interpreted As | Description |
-|-------|----------------|-------------|
-| `M`, `H`, `HOMME`, `MALE`, `MASCULIN` | MALE | Male/Masculin |
-| `F`, `FEMME`, `FEMALE`, `FEMININ`, `DAME`, `D` | FEMALE | Female/Féminin |
-| Empty/invalid | MIXED | Unknown/Default |
+**Contenu.** La liste des tireurs d'une compétition avec leurs informations et leurs photos, dans un seul fichier.
 
-### Date Format Support
+**Quand l'utiliser.** Pour reprendre les inscrits d'une épreuve dans une autre, ou les passer à un collègue sans refaire les photos.
 
-| Format | Example | Support |
-|--------|---------|---------|
-| `DD/MM/YYYY` | `15/03/1995` | ✅ Primary |
-| `DD-MM-YYYY` | `15-03-1995` | ✅ Supported |
-| `YYYY/MM/DD` | `1995/03/15` | ✅ Supported |
-| `YYYY-MM-DD` | `1995-03-15` | ✅ Supported |
-| `YYYY/MM/DD` | `1995/3/5` | ✅ Supported |
-| Invalid | `15-1995-03` | ❌ Rejected |
+**Exporter.** Dans l'onglet **Appel** : **Exporter ▾ ▸ Exporter tireurs + photos (.bpf)**. Ou : **Fichier ▸ Exporter ▸ Exporter tireurs + photos (.bpf)**.
 
-### Advanced Mixed Formats
+**Importer.** Dans l'onglet **Appel** : **Importer ▾ ▸ Importer tireurs + photos (.bpf)**. Ou : **Fichier ▸ Importer ▸ Importer tireurs + photos (.bpf)**. Un tireur déjà présent (même licence, sinon même nom et prénom) est mis à jour. Les autres sont ajoutés. Le bilan donne le nombre d'ajouts et de mises à jour.
 
-BPM - Escrime supports complex mixed formats where commas appear in name fields:
+Les photos sont des données personnelles : recueillez l'accord des tireurs, ou de leurs parents s'ils sont mineurs.
 
-#### Format 1: Comma-separated personal info, semicolon-separated structured info
-```
-Format: NOM,PRENOM,DATE,SEXE,NATION;[champ vide];LICENCE,RÉGION,CLUB
-```
+## .bpclub : sauvegarde du club
 
-**Example**:
-```
-LE-FLOCH,JEAN-BAPTISTE,15/03/1995,M,FRA,,12345678,ÎLE-DE-FRANCE,SAINT-CLOUD-L'VAL-D'HERBLAY,12
-```
+**Contenu.** Tout le club du Mode Club : fiche, membres et leurs photos, séances, présences, combats, inventaire, prêts et exercices. Le fichier n'est pas chiffré.
 
-#### Format 2: Tab-separated with comma fields
-```
-Format: NOM,PRENOM,DATE,SEXE,NATION	TAB	LIGUE	TAB	CLUB	TAB	LICENCE
-```
+**Quand l'utiliser.** Pour sauvegarder le club, ou le retrouver sur un autre ordinateur.
 
-### Parsing Algorithm
+**Sauvegarder.** Dans l'en-tête du club : **Sauvegarder le club**.
 
-1. **BOM Detection**: Remove UTF-8/UTF-16 BOM
-2. **Format Detection**: Analyze first 10 lines for separator patterns
-3. **Header Detection**: Identify and skip header lines
-4. **Line Parsing**: Apply appropriate parsing strategy
-5. **Validation**: Check required fields and data types
-6. **Normalization**: Standardize formats and values
+**Charger.** Sur l'écran de choix du club : **Charger une sauvegarde**. Si le club existe déjà sur l'ordinateur, le logiciel demande confirmation avant de remplacer ses données. Un fichier venant d'une version plus récente du logiciel est refusé.
 
-### Results Export for the Federation (#1949)
+Le bouton **Synchronisation** de l'en-tête du club tient un fichier `.bpclub` à jour dans un dossier de votre choix. Voir le [guide du Mode Club](docs/MODE_CLUB.md).
 
-Shape of the files accepted by the federation extranet (Engarde, BPM - Escrime 3). When the competition was created from the federation files (#1938), the original values stored in `settings.federal` are written back unchanged.
+## .fff et .txt : liste FFE
 
-**FFF** (Windows-1252, `exportResultsToFFF` / `exportTeamResultsToFFF`):
+**Contenu.** Une ligne par tireur : nom, prénom, date de naissance, sexe, nation, licence, ligue, club, classement. Le `.fff` est le format de la fédération (Engarde, extranet FFE). Le `.txt` exporté est un tableau lisible, fait pour l'impression.
 
-```
-FFF;WIN;competition;<organizer>;individuel          (or par_equipes)
-7/6/2027;fleuret;M;senior;<title>;<short title>
-DURAND,Hugo,1/1/2000,M,FRA;;012345,LIGUE,CLUB,,,;1,T              individual: rank,T|P
-DURAND,Hugo,1/1/2000,M,FRA,,CLUB 1;,,;012345,LIGUE,CLUB,,,;1,     team member: team name, team rank
-,,,,FRA,,CLUB 1;,,;,LIGUE,CLUB,,;1,                               team line (no fencer)
-```
+**Quand l'utiliser.** Pour importer les inscrits fournis par la fédération ou par un club, ou pour sortir la liste des tireurs.
 
-**XML** (UTF-8, `exportResultsXMLFFE` / `exportTeamResultsXMLFFE`):
+**Importer.** Dans l'onglet **Appel** : **Importer ▾ ▸ Importer liste FFE (.fff)**. Ou : **Fichier ▸ Importer ▸ Importer liste FFE (.fff)**. Ce menu accepte aussi les fichiers `.csv`, `.txt` et `.xlsx`. Une fenêtre affiche les tireurs trouvés : décochez ceux que vous ne voulez pas, puis validez. Sans fichier, **Importer depuis FFE Connect** récupère les inscrits avec le code de la compétition.
 
-| Attribute | Value |
+**Exporter.** Dans l'onglet **Appel** : **Exporter ▾ ▸ Exporter FFF** ou **Exporter TXT**. Le **Centre d'export** (menu Actions, puis Exporter) propose aussi **Liste FFE (.fff)** et **Liste (.txt)**.
+
+Le logiciel n'écarte pas les doublons à l'import. N'importez pas deux fois le même fichier.
+
+**Classement.** **Importer ▾ ▸ Importer classement (FFF / CSV)** met à jour le classement des tireurs déjà présents dans l'appel. Les tireurs du fichier absents de l'appel sont comptés « non trouvés » et ne sont pas créés.
+
+## XML BellePoule et FFE
+
+**Contenu.** Le fichier de compétition de BellePoule (extension `.cotcot`) et les XML de la fédération sont du XML. Le logiciel y lit les tireurs, les arbitres, les équipes et l'en-tête de la compétition (titre, date, arme, sexe, catégorie). Il ne lit pas les poules, les scores ni les tableaux.
+
+**Quand l'utiliser.** Pour reprendre dans BPM - Escrime les tireurs d'une compétition préparée dans BellePoule. Voir [Passer de BellePoule à BPM - Escrime](MIGRATION_GUIDE.md).
+
+**Importer.**
+
+- Dans une compétition, onglet **Appel** : **Importer ▾ ▸ Importer XML (BPM - Escrime)**. Ou : **Fichier ▸ Importer ▸ Importer XML (BPM - Escrime)**. Le menu porte ce nom même pour un fichier BellePoule. Les arbitres du fichier sont proposés dans la même fenêtre.
+- À la création : **Nouvelle compétition**, puis **Partir des fichiers de la fédération**. L'en-tête du fichier remplit le titre, la date, l'arme et le reste.
+
+**Exporter.** Le logiciel écrit un XML des résultats pour la fédération. Voir [Résultats pour la fédération](#résultats-pour-la-fédération).
+
+## CSV et Excel
+
+**Contenu.** Un tableau de tireurs, de classement ou d'arbitres, ou des résultats exportés.
+
+**Importer des tireurs.** Partez du modèle : dans l'onglet **Appel**, **Importer ▾ ▸ Télécharger le modèle d'import (CSV / Excel)**. Remplissez-le (colonnes NOM, PRENOM, SEXE, DATE_NAISSANCE, NATION, LIGUE, CLUB, LICENCE, CLASSEMENT), supprimez la ligne d'exemple, puis importez-le par **Importer liste FFE (.fff)**. Les fichiers `.xlsx` sont acceptés. Écrivez les dates de naissance en texte, par exemple `15/03/1995`.
+
+**Importer un classement.** Un CSV avec les colonnes NOM, PRENOM et CLASSEMENT, dans l'ordre que vous voulez. Une colonne LICENCE aide à retrouver les bons tireurs. Menu **Importer ▾ ▸ Importer classement (FFF / CSV)**.
+
+**Importer des arbitres.** Écran **Gestion des arbitres**, bouton **Importer fichier Arbitres**. Un `.txt` ou `.csv` avec une ligne par arbitre : NOM;Prénom;Sexe;Catégorie;Club;Région;Nationalité. **Exporter fichier Arbitres** écrit un fichier de même forme.
+
+**Exporter.** Le **Centre d'export** (menu Actions, puis Exporter) écrit le classement (CSV, CSV Excel, JSON), les résultats finaux (CSV, JSON, HTML) et des statistiques (**Stats détaillées (CSV)**). L'écran **Résultats** a aussi un bouton **CSV**. Les fichiers sont en UTF-8, séparés par des points-virgules.
+
+## Fichiers de la fédération
+
+**Contenu.** Le dossier d'une épreuve fourni par l'extranet de la fédération : un `.zip` avec un XML (en-tête, tireurs, équipes, arbitres), un FFF (tireurs et classement) et un TXT d'arbitres.
+
+**Quand l'utiliser.** Pour créer une compétition déjà remplie : titre, date, arme, tireurs, équipes et arbitres.
+
+**Importer.** **Nouvelle compétition**, puis **Partir des fichiers de la fédération**. Choisissez le `.zip` ou déposez-le dans la zone. Des fichiers isolés (`.xml`, `.fff`, `.txt`) sont acceptés aussi, jusqu'à cinq à la fois. Le logiciel signale les écarts entre le XML et le FFF. Par défaut, le XML fait foi.
+
+Les champs lus dans le fichier sont verrouillés : la fédération peut refuser le fichier de résultats si vous les modifiez. Le bouton **Déverrouiller** lève ce verrou.
+
+## ZIP de photos
+
+**Contenu.** Une photo par tireur, au format JPEG ou PNG. Le nom du fichier est le numéro de licence du tireur.
+
+**Quand l'utiliser.** Pour ajouter en une fois les photos de plusieurs tireurs, ou les sortir de la compétition.
+
+**Importer.** Onglet **Appel** : **Importer ▾ ▸ Importer photos (.zip)**. Une photo n'est appliquée que si son nom correspond exactement à la licence d'un tireur de la compétition. Le bilan indique le nombre de photos trouvées sur le total.
+
+**Exporter.** **Exporter ▾ ▸ Exporter photos (.zip)**, ou **Fichier ▸ Exporter ▸ Exporter photos (.zip)**. Un tireur sans licence est exporté sous la forme NOM_Prénom_code : ce fichier ne pourra pas être réimporté tel quel. Voir le [guide des photos](docs/GUIDE_PHOTOS.md).
+
+## PDF
+
+**Contenu.** Les documents à imprimer ou à archiver. Un PDF ne s'importe pas.
+
+| Document | Où le trouver |
 |---|---|
-| `ID` | federation ID (`settings.federal.id`); empty otherwise, never the internal ID |
-| `Annee` | original season; otherwise computed season `2026 - 2027` (September → August) |
-| `Championnat`, `Federation`, `Domaine`, `Arme`, `Sexe`, `Categorie`, `Date` | original values when known |
-| `Appel`, `Scratch`, `Debut` | `settings.schedule` |
-| `Tireur/@Classement` | **final rank** in the competition (not the national ranking) |
-| `Tireur/@LicenceNat`, `@IdOrigine` | licence, leading zeros kept |
+| Feuille d'appel | Onglet **Appel**, **Exporter ▾ ▸ Exporter PDF (appel)** |
+| Poules | **Centre d'export**, section **Poules**, **Export PDF** ou **Imprimer** |
+| Tableau | Onglet **Tableau**, **Export PDF** |
+| Classement final | Écran **Résultats**, **PDF classement** |
+| Dossier complet | Écran **Résultats**, **PDF complet avec signatures** ou **PDF complet sans signature** |
+| Rapport de carton noir | Écran **Résultats**, **Rapport FFE (carton noir)** |
 
-Team events: root `CompetitionParEquipes`, `<Equipe Nom="<federation team name>" Classement="<final rank>">` with nested `<Tireur>`, then `<Arbitres>`. Exported from the team ranking screen.
+Voir le [guide d'export PDF](docs/USER_GUIDE_PDF_EXPORT.md).
 
-## 📊 CSV Import/Export Format
+## Résultats pour la fédération
 
-Comma-Separated Values format for easy integration with spreadsheets and other systems.
+**XML et FFF.** En fin d'épreuve, l'écran **Résultats** propose **XML (FFE)** et **Résultats FFF (.fff)**. Ces fichiers reprennent les données de l'extranet de la fédération (identifiant de l'épreuve, saison, licences telles que reçues). Pour une épreuve par équipes, les mêmes boutons sont dans la vue des équipes. Le **Centre d'export** propose aussi **XML FFE**, **Publier sur GREG** et l'envoi sur un serveur FTP.
 
-### Standard CSV Format
+**FFE Connect.** Dans le **Centre d'export**, section **Classement**, **Envoyer à la FFE** ouvre **Exporter vers FFE Connect** : code de la compétition, clé API facultative.
 
-**File Extensions**: `.csv`
+## Quelques questions
 
-**Delimiter**: Detected automatically (comma, semicolon, or tab)
+**Les accents sont abîmés après l'import.** Réenregistrez le fichier en UTF-8 depuis un éditeur de texte, puis recommencez.
 
-**Structure**:
-```csv
-LastName,FirstName,Gender,BirthDate,Nationality,League,Club,License,Ranking
-DUPONT,Jean,M,15/03/1995,FRA,Île-de-France,Paris Escrime,12345678,12
-MARTIN,Marie,F,22/07/1998,FRA,Provence,Marseille Club,87654321,8
-```
+**Les dates de naissance sont vides ou fausses.** Écrivez-les `15/03/1995`. Les dates au format `1995-03-15` sont mal lues, et celles d'une cellule Excel de type date ne sont pas lues.
 
-### Export Formats
+**Un tireur est en double.** Le logiciel crée tous les tireurs du fichier. Supprimez le doublon dans l'onglet **Appel**.
 
-#### Full Competition Export
-```csv
-Rank,LastName,FirstName,Club,Victories,TouchesGiven,TouchesReceived,Indicator,Pool,VictoryRate
-1,MOREAU,Luc,Paris Escrime,5,25,5,20.00,A,100.00%
-2,MARTIN,Marie,Marseille Club,4,22,8,14.00,B,80.00%
-3,DUPONT,Jean,Paris Escrime,3,21,12,9.00,A,60.00%
-```
-
-#### Pool Results Export
-```csv
-Pool,Position,LastName,FirstName,Club,V,M,TD,TR,Indicator
-1,1,MOREAU,Luc,Paris Escrime,5,0,25,5,20.00
-1,2,MARTIN,Marie,Marseille Club,4,1,22,8,14.00
-1,3,DUPONT,Jean,Paris Escrime,3,2,21,12,9.00
-```
-
-#### Match Results Export
-```csv
-Round,Piste,FencerA,ClubA,ScoreA,FencerB,ClubB,ScoreB,Status,Duration
-Pool1,A,MARTIN,Marseille Club,5,LEROY,Toulouse Club,3,Complete,8:45
-Pool1,B,MOREAU,Paris Escrime,4,ROBERT,Strasbourg Club,5,Complete,12:30
-Tableau16,A,DUPONT,Paris Escrime,15,BERNARD,Lyon Club,12,Complete,15:20
-```
-
-### Import Variants
-
-#### Minimal Format (Names Only)
-```csv
-LastName,FirstName
-DUPONT,Jean
-MARTIN,Marie
-```
-
-#### Extended Format (Additional Fields)
-```csv
-LastName,FirstName,Gender,BirthDate,Nationality,League,Club,License,Ranking,Email,Phone
-DUPONT,Jean,M,15/03/1995,FRA,Île-de-France,Paris Escrime,12345678,12,jean.dupont@email.com,0612345678
-```
-
-## 🏷️ XML BPM - Escrime Format
-
-XML format compatible with the original software and other fencing tournament systems.
-
-### Document Structure
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Competition Nom="Competition Name" 
-              Arme="Weapon" 
-              Date="YYYY-MM-DD" 
-              Lieu="Location">
-  <!-- Phases and matches -->
-</Competition>
-```
-
-### Root Element Attributes
-
-| Attribute | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `Nom` | String | Yes | Competition name |
-| `Arme` | String | Yes | Weapon (Épée/Fleuret/Sabre) |
-| `Date` | Date | Yes | Competition date (YYYY-MM-DD) |
-| `Lieu` | String | No | Competition location |
-
-### Fencer Elements
-
-#### Individual Fencer
-```xml
-<Tireur Nom="DUPONT" 
-        Prenom="Jean" 
-        Sexe="M" 
-        Nation="FRA"
-        Ligue="Île-de-France"
-        Club="Paris Escrime"
-        Licence="12345678"
-        Classement="12"/>
-```
-
-#### Fencer Field Specifications
-
-| Attribute | Type | Required | Values |
-|-----------|------|----------|--------|
-| `Nom` | String | Yes | Last name |
-| `Prenom` | String | Yes | First name |
-| `Sexe` | String | No | M/F (Male/Female) |
-| `Nation` | String | No | 3-letter country code |
-| `Ligue` | String | No | Regional league |
-| `Club` | String | No | Club name |
-| `Licence` | String | No | License number |
-| `Classement` | Integer | No | Ranking |
-
-### Phase Elements
-
-#### Pool Phase
-```xml
-<Phase Nom="Poules" 
-       Tour="1" 
-       NbTireurs="18" 
-       NbPoules="3">
-  
-  <Poule Numero="1">
-    <Tireur Id="1" Nom="DUPONT" Prenom="Jean" />
-    <Tireur Id="2" Nom="MARTIN" Prenom="Marie" />
-    <!-- More fencers -->
-    
-    <Match Id="1">
-      <TireurA Id="1" Score="5"/>
-      <TireurB Id="2" Score="3"/>
-      <Statut>Termine</Statut>
-    </Match>
-  </Poule>
-</Phase>
-```
-
-#### Tableau Phase
-```xml
-<Phase Nom="Tableau" 
-       Type="Direct Elimination" 
-       Qualifies="18">
-  
-  <Match Id="32" Round="16" Piste="A">
-    <TireurA Id="1" Nom="MOREAU" Prenom="Luc" Score="15"/>
-    <TireurB Id="16" Nom="ROBERT" Prenom="Thomas" Score="12"/>
-    <Vainqueur Id="1"/>
-    <Statut>Termine</Statut>
-    <Duree>00:15:30</Duree>
-  </Match>
-</Phase>
-```
-
-### Match Elements
-
-#### Complete Match Record
-```xml
-<Match Id="45" 
-       Round="Quarts" 
-       Piste="B" 
-       DateDebut="2024-03-15T14:30:00"
-       DateFin="2024-03-15T14:45:30">
-  
-  <TireurA Id="1" Nom="MOREAU" Prenom="Luc"/>
-  <TireurB Id="8" Nom="LEROY" Prenom="Sophie"/>
-  
-  <ScoreA>15</ScoreA>
-  <ScoreB>12</ScoreB>
-  
-  <Vainqueur Id="1"/>
-  
-  <Statut>Termine</Statut>
-  <Arbitre>DURAND Paul</Arbitre>
-  
-  <Details>
-    <CartonsJoueurA>
-      <Carton Type="Jaune" Temps="00:08:15"/>
-    </CartonsJoueurA>
-    <CartonsJoueurB>
-      <Carton Type="Rouge" Temps="00:12:30"/>
-    </CartonsJoueurB>
-  </Details>
-</Match>
-```
-
-### Special Cases
-
-#### Bye/Exempt Match
-```xml
-<Match Id="1" Round="16" Piste="A">
-  <TireurA Id="1" Nom="DUPONT" Prenom="Jean"/>
-  <TireurB Bye="true"/>
-  <Vainqueur Id="1"/>
-  <Statut>Exempt</Statut>
-</Match>
-```
-
-#### Withdrawal/Forfeit
-```xml
-<Match Id="2" Round="16" Piste="B">
-  <TireurA Id="2" Nom="MARTIN" Prenom="Marie" Score="0"/>
-  <TireurB Id="15" Nom="BERNARD" Prenom="Pierre" Score="5"/>
-  <Vainqueur Id="15"/>
-  <Statut>Forfait</Statut>
-  <Forfait Par="MARTIN"/>
-</Match>
-```
-
-### Export Examples
-
-#### Complete Competition Export
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Competition Nom="Championnat Régional Épée" 
-              Arme="Épée" 
-              Date="2024-03-15" 
-              Lieu="Paris">
-  
-  <Tireurs>
-    <Tireur Id="1" Nom="MOREAU" Prenom="Luc" Sexe="M" 
-            Nation="FRA" Club="Paris Escrime" 
-            Licence="12345678" Classement="12"/>
-    <!-- More fencers -->
-  </Tireurs>
-  
-  <Phases>
-    <Phase Nom="Poules" Tour="1">
-      <Poule Numero="1">
-        <Match Id="1">
-          <TireurA Id="1" Score="5"/>
-          <TireurB Id="2" Score="3"/>
-          <Vainqueur Id="1"/>
-          <Statut>Termine</Statut>
-        </Match>
-        <!-- More matches -->
-      </Poule>
-    </Phase>
-    
-    <Phase Nom="Tableau">
-      <Match Id="32" Round="16" Piste="A">
-        <TireurA Id="1" Score="15"/>
-        <TireurB Id="16" Score="12"/>
-        <Vainqueur Id="1"/>
-        <Statut>Termine</Statut>
-      </Match>
-    </Phase>
-  </Phases>
-</Competition>
-```
-
-## ❌ Common Errors and Solutions
-
-### FFF File Issues
-
-#### Error: "Names with commas not recognized"
-**Problem**: FFF files with comma-separated names cause parsing errors.
-
-**Example Problem**:
-```
-LE-FLOCH,JEAN-BAPTISTE,15/03/1995,M,FRA,,12345678,ÎLE-DE-FRANCE,SAINT-CLOUD,12
-```
-
-**Solution**: BPM - Escrime automatically detects mixed formats. If issues persist:
-1. Use proper quoting: `"LE-FLOCH","JEAN-BAPTISTE"...`
-2. Or convert to standard format:
-```
-LE-FLOCH;JEAN-BAPTISTE;M;15/03/1995;FRA;ÎLE-DE-FRANCE;SAINT-CLOUD;12345678;12
-```
-
-#### Error: "Invalid date format"
-**Problem**: Date not in recognized format.
-
-**Problematic Examples**:
-```
-1995-03-15 (wrong order)
-15.03.1995 (wrong separator)
-15-MAR-1995 (text month)
-```
-
-**Solution**: Convert to supported format:
-```
-15/03/1995  (recommended)
-15-03-1995  (also supported)
-1995/03/15  (alternative)
-```
-
-#### Error: "Special characters lost"
-**Problem**: Accented characters corrupted.
-
-**Problematic**:
-- File saved as ASCII instead of UTF-8
-- BOM interfering with parsing
-
-**Solution**:
-1. Ensure file saved as UTF-8
-2. Remove BOM if present
-3. Verify with text editor showing encoding
-
-### CSV Import Issues
-
-#### Error: "Delimiter not detected"
-**Problem**: Wrong delimiter auto-detection.
-
-**Solutions**:
-1. Specify delimiter manually
-2. Use consistent delimiters throughout file
-3. Add header row to help detection
-
-#### Error: "Empty rows detected"
-**Problem**: Blank lines in file.
-
-**Solution**: Remove empty lines or ensure consistent formatting.
-
-### XML Import Issues
-
-#### Error: "Malformed XML"
-**Common Causes**:
-- Unclosed tags
-- Improper nesting
-- Invalid characters in content
-- Incorrect encoding declaration
-
-**Example Problems**:
-```xml
-<!-- Unclosed tag -->
-<Tireur Nom="DUPONT">
-
-<!-- Improper nesting -->
-<Competition><Tireur></Competition></Tireur>
-
-<!-- Invalid characters -->
-<Nom>DUPONT & SONS</Nom>  <!-- Should be &amp; -->
-```
-
-**Solutions**:
-1. Use XML validator
-2. Proper escape special characters: `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`
-3. Ensure proper tag closure
-
-#### Error: "Required attributes missing"
-**Problem**: Essential competition information missing.
-
-**Solution**: Add required attributes:
-```xml
-<!-- Missing required attributes -->
-<Competition>  <!-- Wrong -->
-
-<!-- Correct format -->
-<Competition Nom="Tournament Name" Arme="Épée" Date="2024-03-15">
-```
-
-### Encoding Issues
-
-#### Problem: "Non-ASCII characters broken"
-
-**Detection**: Characters like é, è, à display as � or ???
-
-**Solutions**:
-1. **Check file encoding**: Open in advanced text editor
-2. **Convert to UTF-8**: Use file conversion tools
-3. **Remove BOM**: Some systems struggle with BOM
-4. **Validate encoding**: Use tools like `file` command
-
-**Linux/Mac commands**:
-```bash
-# Check encoding
-file -I filename.csv
-
-# Convert to UTF-8
-iconv -f ISO-8859-1 -t UTF-8 filename.csv > filename_utf8.csv
-
-# Remove BOM
-sed -i '1s/^\xEF\xBB\xBF//' filename.csv
-```
-
-### Performance Issues
-
-#### Large File Handling
-
-**Problem**: Files >10,000 fencers cause slowdown
-
-**Solutions**:
-1. **Split files**: Divide into smaller chunks
-2. **Batch import**: Import in stages
-3. **Optimize format**: Use minimal required fields
-4. **Check system resources**: Ensure adequate RAM
-
-### Validation Rules
-
-#### Field Validation
-
-| Field | Validation | Error Message |
-|-------|------------|----------------|
-| Last Name | Required, non-empty | "Last name required" |
-| First Name | Required, non-empty | "First name required" |
-| Gender | M/F/MALE/FEMALE/empty | "Invalid gender" |
-| Birth Date | Valid date or empty | "Invalid date format" |
-| Ranking | Positive integer or empty | "Invalid ranking" |
-| License | Alphanumeric or empty | "Invalid license format" |
-
-#### Business Rules
-
-1. **Duplicate Detection**: Same name + birth date = warning
-2. **License Uniqueness**: License numbers must be unique
-3. **Ranking Range**: Rankings should be positive
-4. **Date Logic**: Birth date should be in the past
-5. **Country Codes**: 3-letter format preferred
-
-### Troubleshooting Checklist
-
-#### Before Import
-- [ ] File encoding is UTF-8
-- [ ] Consistent delimiter usage
-- [ ] Header row correctly formatted
-- [ ] No special characters in delimiters
-- [ ] Date formats consistent
-- [ ] Required fields present
-
-#### After Import
-- [ ] Check import log for warnings/errors
-- [ ] Verify fencer count
-- [ ] Spot-check special cases (names with commas)
-- [ ] Validate rankings and clubs
-- [ ] Check for duplicate entries
-
-### Best Practices
-
-#### File Preparation
-1. **Clean data**: Remove extra spaces and formatting
-2. **Standardize**: Use consistent naming conventions
-3. **Validate**: Check for obvious errors before import
-4. **Backup**: Keep original files
-5. **Test**: Import small sample first
-
-#### Data Quality
-1. **Names**: Use proper case, avoid all-caps for first names
-2. **Dates**: Use consistent format throughout
-3. **Codes**: Use standard country/league codes
-4. **Completeness**: Fill as many fields as possible
-5. **Consistency**: Same club names across files
-
-#### File Management
-1. **Naming**: Use descriptive filenames
-2. **Versioning**: Keep track of file versions
-3. **Documentation**: Note format specifics
-4. **Archiving**: Store processed files
-5. **Backup**: Regular backup schedules
-
----
-
-**📚 Need more help?** Check our [Troubleshooting Guide](TROUBLESHOOTING.md) for additional solutions, or contact support through the built-in bug reporter.
+**Le logiciel refuse mon fichier `.bpm`.** Le fichier est peut-être tronqué, ou ce n'est pas une sauvegarde de BPM - Escrime. S'il est chiffré, le logiciel demande le mot de passe. Voir aussi le [dépannage](TROUBLESHOOTING.md).
