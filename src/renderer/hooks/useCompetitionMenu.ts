@@ -86,6 +86,12 @@ export function useCompetitionMenu({
     },
     onExportRanking: format => exportRanking(overallRanking, format, isLaserSabre),
     onExportResults: format => exportResults(finalResults, format),
+    onExportResultsXML: () => {
+      void exports.exportResultsXML(overallRanking, finalResults);
+    },
+    // Export sans objet dans cette phase (#2394) : indication, pas d'échec silencieux
+    onExportUnavailable: (format, phase) =>
+      showToast(`Export « ${format} » non disponible dans cette phase (${phase})`, 'warning'),
     onImport: async (format, name, content) => {
       if (format === 'fencers-bpf') {
         // Le menu ne lit plus l'archive : l'écran la choisit et l'importe par le contrat
