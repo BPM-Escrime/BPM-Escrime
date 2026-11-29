@@ -33,6 +33,8 @@ Utilisez cette adresse pour les TV dont l'affectation n'est pas encore décidée
 « En attente d'affectation » et apparaît dans le panneau de contrôle avec le type **Lobby**.
 Depuis le panneau, l'organisateur lui assigne ensuite une arène d'un clic.
 
+![Page d'attente d'une TV (lobby)](screenshots/30-accueil-ecrans.png)
+
 ---
 
 ## Panneau de contrôle

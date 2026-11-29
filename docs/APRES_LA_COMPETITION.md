@@ -69,6 +69,8 @@ Le Centre d'export regroupe tous les exports au même endroit.
 2. Cliquez sur **Exporter**.
 3. Choisissez le bouton voulu. Seules les sections qui ont des données s'affichent.
 
+![Centre d'export](screenshots/33-centre-export.png)
+
 | Section | Boutons |
 |---|---|
 | **Compétition** | **Sauvegarder l'état d'avancement (.bpm)** |
@@ -154,6 +156,8 @@ L'application peut servir une page de résultats lisible sur un téléphone : cl
 1. Démarrez la saisie distante avec le bouton **Saisie distante / Piste** de l'en-tête (voir [le guide de la saisie distante](../REMOTE_SCORE_GUIDE.md)).
 2. Cliquez sur **⋯**, puis **Partager**. La fenêtre **Partager les résultats** affiche un QR code.
 3. Au choix : affichez le QR code à l'écran, cliquez sur **Imprimer le QR Code** pour l'afficher à l'entrée, **Télécharger le QR Code**, ou **Copier** l'adresse pour l'envoyer.
+
+![Page de résultats sur un téléphone](screenshots/31-resultats-publics.png)
 
 La page se met à jour pendant l'épreuve et continue de montrer le classement final après la finale. Mais :
 

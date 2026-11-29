@@ -35,19 +35,7 @@ installation. Un arbitre = une arène (ou piste) = une adresse.
 
 Premier écran affiché à l'ouverture.
 
-```
-┌──────────────────────────────────────────────┐
-│ 📋 Matchs — Arène 3                          │
-│ [🔍 Rechercher un tireur...              ]   │
-│ ⬛ Cartons noirs actifs (si présents)        │
-│ ┌──────────────────────────────────────────┐ │
-│ │ DUPONT vs MARTIN   🕐 À jouer          › │ │
-│ │ Club A · Club B                          │ │
-│ ├──────────────────────────────────────────┤ │
-│ │ LEROY vs PETIT     ⚔️ En cours         › │ │
-│ └──────────────────────────────────────────┘ │
-└──────────────────────────────────────────────┘
-```
+![Liste des matchs de la tablette d'arbitre](screenshots/28-tablette-matchs.png)
 
 - Matchs de la poule (ou du tableau) assignés à l'arène, dans l'ordre de tirage.
 - Badges : **🕐 À jouer**, **⚔️ En cours**.
@@ -82,29 +70,7 @@ Premier écran affiché à l'ouverture.
 
 ## 3. Écran de match
 
-```
-┌────────────────────────────────────────────────────────┐
-│ ⚔️ Arène 3      ⇄  👁  ● Connecté  📴2  🔋15%  📣  📋   │  ← en-tête
-├────────────────────────────────────────────────────────┤
-│                                          [← Retour]    │
-│  ┌──────── ROUGE ────────┐ VS ┌──────── VERT ────────┐ │
-│  │ DUPONT Jean           │    │ MARTIN Paul          │ │
-│  │ Club A                │    │ Club B               │ │
-│  │ [B][J]  (cartons)     │    │                      │ │
-│  │          7            │    │          4           │ │
-│  │  [+1]  [+3]  [+5]     │    │  [+1]  [+3]  [+5]    │ │
-│  │  [B] [J] [R] [N]      │    │  [B] [J] [R] [N]     │ │
-│  └───────────────────────┘    └──────────────────────┘ │
-│                   ⚡ MORT SUBITE – Zone C uniquement !  │
-│                        02:14                            │
-│                 ⏱ 30s SUPPLEMENTAIRE                    │
-│      Tapez pour démarrer/pause - Appui long pour reset  │
-│                       [🔇 Voix]                         │
-│        [ ▶️ Démarrer / ⏸ Pause ]   [ 🏁 Terminer ]      │
-│   [🚪 Sortie rouge]   [↩ Annuler]   [🚪 Sortie verte]   │
-│   ⚖️ Arbitre : NOM Prénom              [Changer]        │
-└────────────────────────────────────────────────────────┘
-```
+![Écran de match de la tablette d'arbitre, en épée : score 3 à 2, chrono en pause, cartons P, J et R](screenshots/27-tablette-arbitre.png)
 
 ### 3.1 En-tête
 
