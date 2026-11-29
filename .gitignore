@@ -45,3 +45,7 @@ dist/
 # Rapports Playwright
 playwright-report/
 test-results/
+
+# Site de documentation (website/prepare.mjs, zensical build)
+website/src/
+website/site/
