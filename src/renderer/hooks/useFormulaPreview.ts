@@ -1,11 +1,13 @@
 /**
  * BPM - Escrime - Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032)
  * Réglage du poste `formulaPreview`, lu par l'écran seulement : le moteur et le MCP l'ignorent.
- * Hors poste (navigateur, tests sans pont) : désactivé.
+ * Valeur par défaut du code tant que le réglage n'est pas lu, et hors poste (navigateur, tests
+ * sans pont) : activé depuis #2397 (ADR-0032 amendée).
  * Licensed under GPL-3.0
  */
 
 import { useEffect, useState } from 'react';
+import { APP_SETTINGS_DEFAULTS } from '../../shared/types/appSettings';
 import { stationAvailable, useStationApi } from '../api/stationApi';
 
 /** Événement de fenêtre émis par Paramètres ▸ Système quand le réglage change */
@@ -17,7 +19,7 @@ export function notifyFormulaPreviewChanged(enabled: boolean): void {
 
 export function useFormulaPreview(): boolean {
   const api = useStationApi().settings;
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(APP_SETTINGS_DEFAULTS.formulaPreview);
 
   useEffect(() => {
     if (!stationAvailable()) return;
@@ -25,7 +27,7 @@ export function useFormulaPreview(): boolean {
     void api
       .get()
       .then(s => {
-        if (alive) setEnabled(s.formulaPreview === true);
+        if (alive) setEnabled(s.formulaPreview ?? APP_SETTINGS_DEFAULTS.formulaPreview);
       })
       .catch(() => undefined);
     const onChange = (e: Event) => setEnabled((e as CustomEvent<boolean>).detail === true);

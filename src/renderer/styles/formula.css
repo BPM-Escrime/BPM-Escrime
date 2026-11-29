@@ -918,7 +918,8 @@ button.formula-frieze__step {
 }
 .formula-collapsed__badge.is-standard {
   border-color: var(--color-success);
-  color: var(--color-success);
+  /* Texte du badge : teinte foncée, contraste AA sur le fond de la modale (#2397) */
+  color: var(--success-on-soft);
 }
 .formula-collapsed details {
   margin-top: 0.5rem;
@@ -1032,12 +1033,12 @@ button.formula-frieze__step {
 }
 .formula-collapsed__badge.is-adapted {
   border-color: var(--color-warning);
-  color: var(--color-warning);
+  color: var(--warning-on-soft);
 }
 /* Modèle fédéral à valider, raison de la proposition (docs/adr/0047) */
 .formula-collapsed__badge.is-to-validate {
   border-color: var(--color-warning);
-  color: var(--color-warning);
+  color: var(--warning-on-soft);
   border-style: dashed;
 }
 .formula-picker__reason {
