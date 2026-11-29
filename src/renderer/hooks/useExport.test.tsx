@@ -5,7 +5,10 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React from 'react';
 import { renderHook } from '@testing-library/react';
+import { PlatformProvider } from '../platform/PlatformContext';
+import { fakePlatform } from '../../shared/platform/testing';
 import { useExport } from './useExport';
 import { Fencer, Gender, FencerStatus, Competition } from '../../shared/types';
 import { ApiError, type BpmClient } from '../../shared/api/client';
@@ -130,11 +133,20 @@ describe('exportResultsXML : publication par le contrat (#1981 lot 4)', () => {
 
 describe('exportResultsXML (#2394, ADR-0021)', () => {
   it('enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès', async () => {
-    await setup().exportResultsXML([], [], undefined, 'file');
-    expect(saveFile).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(saveFile.mock.calls[0][0])).toContain('resultats_Open_Test.xml');
-    expect(writeContent).toHaveBeenCalledTimes(1);
-    expect(writeContent.mock.calls[0][1]).toContain('<?xml');
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const { result } = renderHook(
+      () =>
+        useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    expect(platform.saveFile).toHaveBeenCalledTimes(1);
+    const request = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(request.suggestedName).toBe('resultats_Open_Test.xml');
+    expect(request.content).toContain('<?xml');
     expect(showToast).toHaveBeenCalledWith(expect.stringContaining('XML'), 'success');
   });
 });
