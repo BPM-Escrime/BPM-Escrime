@@ -16,6 +16,7 @@ Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organi
   - [Tour Quest](#tour-quest)
   - [Tableau complet](#tableau-complet)
   - [Tableau arrêté à N](#tableau-arrêté-à-n)
+  - [Entrées directes et effectif cible](#entrées-directes-et-effectif-cible)
   - [Scission en compétitions filles](#scission-en-compétitions-filles)
   - [Tour en vagues](#tour-en-vagues)
   - [Têtes de poule](#têtes-de-poule)
@@ -159,11 +160,11 @@ Le tirage n'attribue que des emplacements : le rang d'entrée (classement des é
 
 Réglage avancé : **tous les classements** (les perdants de chaque tour forment un tableau de classement). Cette case reste visible hors mode expert, en individuel comme en équipes. Dessous, la liste **Places tirées jusqu'à** (« toutes » par défaut, sinon 4, 8, 16, 32, 64, 128 ou 256) borne les places tirées : un tableau de classement n'est créé que si sa première place ne dépasse pas la borne ; les places au-delà se classent par tour atteint, puis par rang d'entrée, avec des rangs distincts, en individuel comme en équipes (FIE o.98.3). La taille du tableau, les barrages (individuel) et les exempts (équipes) ne changent pas. Une fois le tableau tiré, la borne ne change plus (S6). Voir [ADR-0046](adr/0046-toutes-les-places-equipes-export.md).
 
-Une formule contient un seul tableau. Pour poursuivre l'épreuve après lui, il faut l'[arrêter à N](#tableau-arrêté-à-n).
+Pour poursuivre l'épreuve après un tableau, il faut l'[arrêter à N](#tableau-arrêté-à-n). Un tableau complet termine la formule.
 
 ### Tableau arrêté à N
 
-Mode expert. Le tableau s'arrête quand il reste **N tireurs** (2, 4, 8, 16, 32, 64 ou 128). Les tireurs restants passent à la phase suivante : un **tour de poules**, ou une [scission](#scission-en-compétitions-filles). Il faut au moins un tour de poules avant ce tableau.
+Mode expert. Le tableau s'arrête quand il reste **N tireurs** (2, 4, 8, 16, 32, 64 ou 128). Les tireurs restants passent à la phase suivante : un **tour de poules**, une [scission](#scission-en-compétitions-filles), ou un **tableau** (tableau préliminaire, [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md)). Il faut au moins un tour de poules avant ce tableau. Dans la frise, le tableau qui suit s'appelle « Tableau 2 » (clé `tableau-1` pour l'agent).
 
 Pendant l'épreuve :
 
@@ -173,6 +174,23 @@ Pendant l'épreuve :
 - les tours après l'arrêt ne se jouent pas : leur score est refusé.
 
 Classement des éliminés du tableau : par tour atteint (le plus loin devant), puis, à tour égal, par rang d'entrée dans le tableau. Au classement final : les N restants selon la phase suivante, puis les éliminés du tableau, puis les éliminés des poules.
+
+Tableau qui suit le tableau arrêté : après **Passer à la phase suivante**, le bouton **Générer le tableau** tire le tableau suivant, avec ses propres réglages (placement, petite finale, toutes les places). Les restants y entrent à leur rang d'entrée dans le tableau arrêté. Le moteur fait ce tirage par la même commande (`generateTableau`), sans nouvel événement.
+
+### Entrées directes et effectif cible
+
+Mode expert, sur la carte d'un tour de poules ou d'un tableau (pas sur la première phase, pas en équipes). Voir [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md).
+
+- **Entrées directes** : des tireurs commencent l'épreuve à cette phase, sans jouer les phases d'avant. Chaque entrée désigne une **source** et une **plage** de rangs :
+  - **rang d'entrée de l'épreuve** : par exemple les rangs 1 à 16 (les 16 premiers de l'ordre d'entrée, non la valeur du classement). L'ordre d'entrée est figé au tirage du premier tour ;
+  - **une phase antérieure** : par exemple les 16 premiers des poules, ou les 32 premiers du tour 1.
+
+  « Au rang » vide : jusqu'au dernier. Deux entrées ne prennent pas les mêmes rangs d'une même source. Une phase intermédiaire ne compte pas ces tireurs : ils ne sont ni répartis, ni qualifiés par elle.
+- **Ordre d'entrée de la phase** : les entrées directes dans l'ordre de la liste, puis les qualifiés de la phase précédente. Chaque bloc garde son classement : le rang d'entrée, le classement de la phase désignée, ou pour les qualifiés l'ordre habituel (restants d'un tableau arrêté à leur rang d'entrée dans ce tableau). Un tour de poules répartit cet ordre en serpentin. Un tableau le place sur la grille et son placement s'y applique (par paires jusqu'au rang 16, par exemple). Le rang d'entrée des matchs et le classement des éliminés d'un même tour suivent cet ordre.
+- **Effectif cible** : l'effectif que la phase réunit (« tableau de 64 », « nationale de 96 »). Le nombre de qualifiés pris dans la phase précédente vaut l'effectif cible moins les entrées directes présentes : un forfait parmi les entrées laisse passer un qualifié de plus. La qualification de la phase précédente doit être « tous ».
+- **Frise** : une flèche par entrée directe sous la phase ; le survol donne la source et la plage.
+- **Classement final** : par phase atteinte. Un tireur entré directement et éliminé à cette phase est classé avec les éliminés de cette phase, à son rang d'entrée dans la phase, devant les éliminés des phases d'avant.
+- Une fois la phase commencée, ses entrées directes et son effectif cible ne changent plus (S6).
 
 ### Scission en compétitions filles
 
@@ -274,11 +292,11 @@ Ces contrôles tournent à chaque changement dans l'éditeur. Un contrôle **blo
 | Contrôle | Règle en clair | Exemple de message |
 |---|---|---|
 | **S1** | Il faut au moins une phase de combat (tour de poules, Tour Quest ou tableau), dans la formule et dans chaque branche d'une scission. | « au moins une phase de combat (tour de poules, Tour Quest ou tableau) » |
-| **S2** | Une phase ne suit un tableau que si ce tableau s'arrête avant la finale. Un tableau arrêté doit être suivi d'un tour de poules ou d'une scission, précédé d'un tour de poules, et sans Tour Quest. La scission reste en dernier. | « tours de poules après le tableau : arrêter le tableau à N tireurs » |
-| **S3** | Quand la qualification fixe un nombre, il suffit à la phase suivante : au moins la taille minimale d'une poule, au moins 2 pour un tableau, plus de N pour un tableau arrêté à N. | « tour 1 : 3 qualifié(s) pour des poules de 4 tireurs au moins » |
-| **S4** | Ce nombre est compatible avec la phase suivante : il se répartit en poules de la taille voulue. Dans une scission par rang, la somme des parts reste sous l'effectif. Avec « têtes de poule », il y a au plus autant de poules que de qualifiés. | « tour 1 : 8 qualifiés ne se répartissent pas en poules de 6 à 7 tireurs » |
+| **S2** | Une phase ne suit un tableau que si ce tableau s'arrête avant la finale. Un tableau arrêté doit être suivi d'un tour de poules, d'une scission ou d'un tableau, précédé d'un tour de poules, et sans Tour Quest. La scission reste en dernier. | « tours de poules après le tableau : arrêter le tableau à N tireurs » |
+| **S3** | Quand la qualification fixe un nombre, il suffit à la phase suivante : au moins la taille minimale d'une poule, au moins 2 pour un tableau, plus de N pour un tableau arrêté à N. Le nombre d'entrants d'une phase compte ses entrées directes. Un effectif cible est atteignable (entrées directes connues plus qualifiés possibles) et ne vaut pas moins que les entrées directes. Les entrées directes désignent le rang d'entrée ou une phase antérieure, sans chevauchement. | « effectif cible 96 : 32 entrées directes et 32 qualifiés au plus » |
+| **S4** | Ce nombre (ou l'effectif cible) est compatible avec la phase suivante : il se répartit en poules de la taille voulue, au moins 2 pour un tableau. Dans une scission par rang, la somme des parts reste sous l'effectif. Avec « têtes de poule », il y a au plus autant de poules que de qualifiés. | « tour 1 : 8 qualifiés ne se répartissent pas en poules de 6 à 7 tireurs » |
 | **S5** | Chaque branche d'une scission se termine par une phase qui classe : un tour de poules ou un tableau complet, jamais un tableau arrêté. | « se termine par un tableau arrêté à 8 : finir par un tour de poules ou un tableau complet » |
-| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places » et ses places tirées, placement) ne change plus. | « phase déjà commencée (tableau) : elle ne se retire pas » |
+| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places » et ses places tirées, placement) ne change plus. Les entrées directes et l'effectif cible d'une phase commencée non plus. | « phase déjà commencée (tableau) : elle ne se retire pas » |
 
 Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.
 
@@ -298,7 +316,8 @@ Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'e
 **Le mode expert montre en plus :**
 
 - les briques **Scission** et **Tour Quest** au bouton « + » ;
-- le **tableau arrêté à N** ;
+- le **tableau arrêté à N**, et un tableau après lui ;
+- les **entrées directes** et l'**effectif cible** d'un tour de poules ou d'un tableau ;
 - la qualification **têtes de poule** ;
 - **ex aequo à la barre** ;
 - dans un tour de poules : répartition par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;
@@ -461,6 +480,7 @@ Pour le code, les contrats et les décisions :
 - [ADR-0041](adr/0041-controles-structure-mode-expert.md) : contrôles S1 à S6 et mode expert.
 - [ADR-0042](adr/0042-moteur-formules-multi-tours.md) : le moteur pilote les formules à plusieurs tours.
 - [ADR-0043](adr/0043-rapieres-briques-generiques.md) : tour en vagues, têtes de poule, binômes, classements filtrés, fin du mode spécial.
+- [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md) : entrées directes, effectif cible, tableau qui suit un tableau arrêté (formule mixte A de la FIE, nationales FFE sur 1,5 jour).
 - [ADR-0047](adr/0047-modeles-federaux-selection.md) : modèles fédéraux par saison, statut « à valider », modèle proposé à la création (`suggestTemplates`, `listFormulaTemplates` avec `federal`).
 - [API_CONTRACT.md](API_CONTRACT.md) et [MCP.md](MCP.md) : commandes et outils de l'agent (`updateCompetitionFormula`, `splitCompetition`, `closeTableauStage`, `launchPoolWave`…).
 
