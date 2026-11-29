@@ -1,6 +1,6 @@
 # ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (barrage, après G5), #2356, #2357 ; précise [ADR-0040](0040-ex-aequo-a-la-barre.md) (réglage `ties`, valeur `'barrage'`) et [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (plage d'une entrée directe) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0009](0009-codes-erreur.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -63,8 +63,12 @@
   comme `pools_not_complete` ; _amendé le 2026-11-29 : remplace « catégorie `state` »_),
   avec les ex aequo et le nombre de places.
 - Nouvelle commande `generateBarrage` (`competitionId`, `at` : la coupe en attente, désignée
-  par la phase et la borne) : crée la poule de barrage dans l'état de session (`barrage`) et
-  écrit `BarrageGenerated`.
+  par la phase et la borne) : crée la poule de barrage dans l'état de session et écrit
+  `BarrageGenerated`. L'état garde un barrage par coupe, `barrages` (liste, une entrée par
+  phase et barre) : un barrage d'entrée clos reste à côté d'un nouveau barrage. Un seul barrage
+  est en cours à la fois : `generateBarrage` est refusé (`barrage_pending`) tant qu'un autre
+  n'est pas clos _(amendé le 2026-11-29 : remplace « crée la poule de barrage dans l'état de
+  session (`barrage`) et écrit `BarrageGenerated` »)_.
 - Les scores passent par `recordScore` et `clearScore`, comme un match de poule (ADR-0005 : un
   fait, un chemin) ; `listMatches` rend ces matchs avec `kind: 'barrage'`.
 - Le dernier score joué clôt le barrage : le moteur classe la poule, tire au sort une égalité
@@ -88,7 +92,11 @@
 - `BarrageCompleted` : `{ barrageId, order, drawn }` (`order` : identifiants dans l'ordre du
   barrage ; `drawn` : vrai si un tirage au sort a départagé).
 - Identifiants et nombres seulement. La projection rejoue les trois ; l'état de session
-  `barrage` est un cache, sans migration de schéma.
+  `barrages` est un cache, sans migration de schéma, reconstruit par
+  `rebuildCompetitionState`. Un barrage d'entrée y porte `applied` une fois la phase qui reçoit
+  l'entrée tirée (refus de `clearScore`) ; ce marqueur se déduit du journal (tirage écrit après
+  `BarrageCompleted`) _(amendé le 2026-11-29 : remplace « l'état de session `barrage` est un
+  cache, sans migration de schéma »)_.
 
 **Écran, tablettes, MCP**
 

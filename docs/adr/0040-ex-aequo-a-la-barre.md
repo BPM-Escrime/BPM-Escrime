@@ -41,10 +41,12 @@
 
 **Une seule coupe, dans le domaine**
 
-- `cutAtBar(ranking, count, ties, entryRank, random)` dans `shared/domain/ranking/advancement.ts`
+- `cutAtBar(ranking, count, ties, entryRank, random, barrageOrder)` dans `shared/domain/ranking/advancement.ts`
   (domaine pur, ADR-0002) rend `{ qualified, eliminated, tiedAtBar }` ; `tiedAtBar` liste les
   ex aequo à la barre quand ils dépassent le quota (vide sinon). _(Amendé le 2026-11-26 :
   remplace « `cutAtBar(ranking, count, ties, entryRank)` » ; hasard injecté pour `'draw'`.)_
+  _(Amendé le 2026-11-29 : remplace « `cutAtBar(ranking, count, ties, entryRank, random)` » ;
+  `barrageOrder` : ordre d'un barrage clos, appliqué aux ex aequo pour `'barrage'`, ADR-0049.)_
 - `selectNextRoundFencers`, `applyTableauAdvancement` et la scission par rang l'appellent ;
   plus de boucle « ex aequo gardés » recopiée.
 
@@ -85,7 +87,9 @@
   vise la 16ᵉ place exemptée du tableau préliminaire, et le livret 2 du Sabre Laser ne fixe ni
   format ni score. Il reviendra avec un cas réel (pré-tournoi laser, exemptés du tableau), par
   un amendement validé avant le code : format, état de session, événements (ADR-0007),
-  tablettes. »)_.
+  tablettes. » ; cette phrase avait été amendée le 2026-11-26 : elle remplaçait « F1b (barrage)
+  demande un amendement validé avant le code : format des matchs de barrage (poule des ex aequo
+  ou matchs à une touche), état de session, événements (ADR-0007), tablettes. »)_.
 - Les PDF et le classement final ne changent pas : ils lisent la coupe figée.
 - Chaque PR en draft, sans auto-merge (ticket `refactor`).
 
