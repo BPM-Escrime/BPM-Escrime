@@ -1,6 +1,6 @@
 # ADR-0021 — Les fonctions propres à Electron passent par `PlatformServices`
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, #2432 ; validé par le mainteneur)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 4), épique #1978
 
@@ -100,9 +100,11 @@ interface PlatformServices {
   natif) envoie à l'écran le nom et le contenu d'une archive chiffrée ; l'écran demande le mot de
   passe et l'ouvre par le contrat. Plus aucun canal `privacy:*` ni `club:*` en `ipcMain`.
 - Restent sur le préload : le menu natif (Fichier → Ouvrir d'un `.bpm` en clair, Enregistrer
-  sous), les fichiers lus en texte par le main (tableur `.xlsx`, fichiers fédéraux) et l'écriture
-  d'un tableur (`file:writeSpreadsheet`). _(Amendé le 2026-11-30, #2432 : remplace « Enregistrer
-  sous, `file:export` / `file:import` de toute la base) » ; canaux sans appelant, retirés.)_
+  sous) et les fichiers lus en texte par le main (tableur `.xlsx`, fichiers fédéraux).
+  _(Amendé le 2026-11-30, #2432 : remplace « Enregistrer sous, `file:export` / `file:import` de
+  toute la base), les fichiers lus en texte par le main (tableur `.xlsx`, fichiers fédéraux) et
+  l'écriture d'un tableur (`file:writeSpreadsheet`) » ; canaux sans appelant retirés, tableur
+  écrit par le contrat.)_
 
 ## Alternatives écartées
 
