@@ -19,6 +19,8 @@ import {
 import { exportResultsXMLFFE } from './multiFormatExport';
 import { categoryLabel } from './categoryLabel';
 import { getDefaultMaxScores } from './defaultMaxScores';
+import { exportResultsToFFF } from './fencerExport';
+import { buildGregFields } from './gregPublication';
 import { referenceDuration, type DurationKey } from '../domain/durations/matchDurations';
 import { rankingFilterValues } from '../domain/ranking/rankingFilters';
 import { providedTemplates } from '../domain/formula/presets/bpmTemplates';
@@ -132,6 +134,30 @@ describe('catégories M23 et +35 (docs/adr/0049)', () => {
   it('scores par défaut : M23 comme les seniors, +35 comme les vétérans', () => {
     expect(getDefaultMaxScores(Weapon.FOIL, Category.U23)).toEqual({ pool: 5, table: 15 });
     expect(getDefaultMaxScores(Weapon.FOIL, Category.V35)).toEqual({ pool: 5, table: 10 });
+  });
+
+  it('export FFF : M23 → senior, +35 → veteran', () => {
+    const line = (category: Category) =>
+      exportResultsToFFF(competition(category), []).split('\n')[1];
+    expect(line(Category.U23).split(';')[3]).toBe('senior');
+    expect(line(Category.V35).split(';')[3]).toBe('veteran');
+  });
+
+  it('publication GREG : M23 et +35 non publiables, refus explicite', () => {
+    const greg = (category: Category) => () =>
+      buildGregFields({
+        title: 'CdF',
+        date: new Date(2027, 5, 20),
+        location: 'Salle',
+        weapon: Weapon.FOIL,
+        gender: Gender.FEMALE,
+        category,
+        isTeamEvent: false,
+        status: 'in_progress',
+      });
+    expect(greg(Category.U23)).toThrow(/Catégorie non publiable/);
+    expect(greg(Category.V35)).toThrow(/Catégorie non publiable/);
+    expect(greg(Category.SENIOR)).not.toThrow();
   });
 
   it('durées de match : clé au code, repli sur la clé sans catégorie', () => {
