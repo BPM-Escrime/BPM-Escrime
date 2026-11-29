@@ -551,15 +551,27 @@ export function formulaOf(src: FormulaSource): FormulaV2 {
   return fromFlat(src);
 }
 
-export type PhaseRef = { kind: 'pool'; round: number } | { kind: 'tableau' };
+/**
+ * Phase lue par `phaseSettings` : tour de poules `round` (0 = 1er) ou tableau `index` (rang du
+ * tableau dans la formule, 0 par défaut ; 1 : tableau qui suit un tableau arrêté, ADR-0048)
+ */
+export type PhaseRef = { kind: 'pool'; round: number } | { kind: 'tableau'; index?: number };
 
-/** Réglages d'une phase : tour de poules `round` (0 = 1er) ou tableau */
+/**
+ * Réglages d'une phase (entrée unique des lecteurs, ADR-0036) : tour de poules `round` (0 = 1er)
+ * ou tableau `index` (0 : tableau joué, branche restée d'une scission comprise ; au-delà : le
+ * tableau de ce rang dans la formule, undefined s'il n'existe pas)
+ */
 export function phaseSettings<R extends PhaseRef>(
   f: FormulaV2,
   ref: R
 ): R extends { kind: 'pool' } ? PoolRoundPhase : TableauPhase | undefined {
   type Out = R extends { kind: 'pool' } ? PoolRoundPhase : TableauPhase | undefined;
-  if (ref.kind === 'tableau') return playedTableauOf(f) as Out;
+  if (ref.kind === 'tableau') {
+    const index = (ref as { index?: number }).index ?? 0;
+    if (index <= 0) return playedTableauOf(f) as Out;
+    return f.phases.filter((p): p is TableauPhase => p.kind === 'tableau')[index] as Out;
+  }
   const list = pools(f);
   // Tour au-delà de la formule (épreuve en cours plus longue) : réglages du dernier tour
   const round = (ref as { round: number }).round;
@@ -622,7 +634,7 @@ export function tableauDrawOf(
   closedStages = 0
 ): TableauDrawMode {
   const f = readableFormulaOf(settings);
-  return tableauDrawModeOf(f ? currentTableauOf(f, closedStages)?.draw : undefined);
+  return tableauDrawModeOf(f ? phaseSettings(f, currentTableauRef(closedStages))?.draw : undefined);
 }
 
 /**
@@ -644,7 +656,7 @@ export function tableauDrawBoundsOf(
   closedStages = 0
 ): TableauDrawBounds {
   const f = readableFormulaOf(settings);
-  return drawBoundsOfPhase(f ? currentTableauOf(f, closedStages) : undefined);
+  return drawBoundsOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
 }
 
 /** Valeurs admises de `placesUpTo` (docs/adr/0046) */
@@ -669,7 +681,7 @@ export function tableauPlacesUpToOf(
   closedStages = 0
 ): number | undefined {
   const f = readableFormulaOf(settings);
-  return placesUpToOfPhase(f ? currentTableauOf(f, closedStages) : undefined);
+  return placesUpToOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
 }
 
 /** Filtres du classement final de l'épreuve : ceux de la formule, aucun par défaut (docs/adr/0043, F4d) */
@@ -719,12 +731,11 @@ export function tableauQualificationOf(f: FormulaV2, index = 0): AdvancementRule
 }
 
 /**
- * Tableau joué après `closedStages` tableaux arrêtés clos (ADR-0048) : le tableau suivant de la
- * formule ; sans étape close, le tableau joué (`playedTableauOf`)
+ * Référence du tableau joué après `closedStages` tableaux arrêtés clos (ADR-0048) : son rang dans
+ * la formule. Les réglages se lisent par `phaseSettings(f, currentTableauRef(n))` (ADR-0036).
  */
-export function currentTableauOf(f: FormulaV2, closedStages = 0): TableauPhase | undefined {
-  if (closedStages <= 0) return playedTableauOf(f);
-  return f.phases.filter((p): p is TableauPhase => p.kind === 'tableau')[closedStages];
+export function currentTableauRef(closedStages = 0): { kind: 'tableau'; index: number } {
+  return { kind: 'tableau', index: Math.max(0, closedStages) };
 }
 
 // ── Écriture : réglages plats dérivés ─────────────────────────────────────

@@ -4,7 +4,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Category, Weapon } from '../../types';
-import type { FormulaV2, PoolRoundPhase, TableauPhase } from './formulaV2';
+import {
+  currentTableauRef,
+  phaseSettings,
+  tableauDrawOf,
+  type FormulaV2,
+  type PoolRoundPhase,
+  type TableauPhase,
+} from './formulaV2';
 import {
   applyOperationsV2,
   canRemoveV2,
@@ -135,6 +142,37 @@ describe('tableau qui suit un tableau arrêté (ADR-0048, S2 amendé)', () => {
     // La source de l'entrée « poules » reste l'identifiant de la phase gardée
     expect(strip(out)).toEqual(expected);
     expect(operationsBetweenV2(to, to)).toEqual([]);
+  });
+});
+
+describe('réglages du tableau qui suit un tableau arrêté : phaseSettings (ADR-0036 amendée)', () => {
+  const f = formula(
+    pool('poules'),
+    tableau('preliminaire', { stopAt: 32 }),
+    tableau('principal', { maxScore: 10, timerSeconds: 300, thirdPlace: true, draw: 'pairs' })
+  );
+
+  it('index 0 (défaut) : premier tableau ; index 1 : tableau qui suit', () => {
+    expect(phaseSettings(f, { kind: 'tableau' })).toMatchObject({
+      id: 'preliminaire',
+      maxScore: 15,
+    });
+    expect(phaseSettings(f, { kind: 'tableau', index: 0 })?.id).toBe('preliminaire');
+    expect(phaseSettings(f, { kind: 'tableau', index: 1 })).toMatchObject({
+      id: 'principal',
+      maxScore: 10,
+      timerSeconds: 300,
+      thirdPlace: true,
+    });
+    expect(phaseSettings(f, { kind: 'tableau', index: 2 })).toBeUndefined();
+  });
+
+  it('étapes closes → rang du tableau courant ; tirage lu par la même entrée', () => {
+    expect(phaseSettings(f, currentTableauRef(0))?.id).toBe('preliminaire');
+    expect(phaseSettings(f, currentTableauRef(1))?.maxScore).toBe(10);
+    const settings = { formula: f } as never;
+    expect(tableauDrawOf(settings, 0)).toBe('strict');
+    expect(tableauDrawOf(settings, 1)).toBe('pairs');
   });
 });
 
@@ -283,6 +321,26 @@ describe('verrou S6 et épreuves par équipes (ADR-0048)', () => {
     expect(formulaV2Issues(changed, scope, notYet, stored).map(r => r.code)).not.toContain(
       'started_entries_changed'
     );
+  });
+
+  it('effectif cible seul changé sur une phase commencée (pas la première) : refusé par S6', () => {
+    const stored = formula(
+      pool('p'),
+      tableau('preliminaire', { stopAt: 16 }),
+      tableau('principal', { target: 16 })
+    );
+    const changed = {
+      ...stored,
+      phases: stored.phases.map(p => (p.id === 'principal' ? { ...p, target: 12 } : p)),
+    } as FormulaV2;
+    const progress = startedProgress(['pool', 'tableau', 'tableau'], 1);
+    const s6 = (pr: typeof progress) =>
+      formulaV2Issues(changed, scope, pr, stored)
+        .filter(r => r.code === 'started_entries_changed')
+        .map(r => r.phase);
+    expect(s6(progress)).toEqual(['tableau-1']);
+    // Même changement, tableau pas encore commencé : pas de refus S6
+    expect(s6(startedProgress(['pool', 'tableau'], 1))).toEqual([]);
   });
 
   it('formule d’équipe : entrées directes et effectif cible refusés', () => {

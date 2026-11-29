@@ -15,6 +15,7 @@ import {
   entryOf,
   isWavesRound,
   phaseSettings,
+  currentTableauRef,
   readableFormulaOf,
 } from '../../../shared/domain/formula/formulaV2';
 import type { SplitHistoryEntry } from '../../../shared/domain/formula/splitPlan';
@@ -81,11 +82,17 @@ export function useCompetitionCore(ctx: Ctx) {
   const hasDirectElimination =
     segment?.hasDirectElimination ?? effectiveSettings?.hasDirectElimination ?? true;
   const tableauStopAt = segment?.stopAt;
-  const thirdPlaceMatch = effectiveSettings?.thirdPlaceMatch ?? false;
-  const playAllPositions = competition.settings?.playAllPositions ?? false;
+  const storedFormula = competition.settings?.formula;
+  // Tableau qui suit un tableau arrêté clos : ses propres réglages (phaseSettings, ADR-0036, 0048)
+  const stageTableau =
+    storedFormula && stageHistory.length > 0
+      ? phaseSettings(storedFormula, currentTableauRef(stageHistory.length))
+      : undefined;
+  const thirdPlaceMatch = stageTableau?.thirdPlace ?? effectiveSettings?.thirdPlaceMatch ?? false;
+  const playAllPositions =
+    stageTableau?.allPlaces ?? competition.settings?.playAllPositions ?? false;
   const defaultScores = getDefaultMaxScores(competition.weapon, competition.category);
   // Score max des poules par tour (ADR-0036) : formule enregistrée, sinon réglage commun
-  const storedFormula = competition.settings?.formula;
   const flatPoolMaxScore = effectiveSettings?.defaultPoolMaxScore ?? defaultScores.pool;
   const poolMaxScoreFor = useCallback(
     (round: number) =>
@@ -94,7 +101,8 @@ export function useCompetitionCore(ctx: Ctx) {
         : flatPoolMaxScore,
     [storedFormula, flatPoolMaxScore]
   );
-  const tableMaxScore = effectiveSettings?.defaultTableMaxScore ?? defaultScores.table;
+  const tableMaxScore =
+    stageTableau?.maxScore ?? effectiveSettings?.defaultTableMaxScore ?? defaultScores.table;
   const isLaserSabre = competition.weapon === Weapon.LASER;
   const expertMode = competition.settings?.expertMode ?? true; // actif par défaut (#1501)
   // Arbitres simultanés par poule (principal + assistant/vidéo) : mode expert uniquement

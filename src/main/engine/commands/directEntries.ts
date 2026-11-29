@@ -13,7 +13,11 @@ import {
   type Pool,
   type PoolRanking,
 } from '../../../shared/types';
-import { currentTableauOf, type TableauPhase } from '../../../shared/domain/formula/formulaV2';
+import {
+  currentTableauRef,
+  phaseSettings,
+  type TableauPhase,
+} from '../../../shared/domain/formula/formulaV2';
 import {
   directEntrantsAfterStages,
   directFromPhase,
@@ -119,11 +123,14 @@ export function entryOrderPatch(
   return { entryOrder: initialEntryOrder(fencers) };
 }
 
-/** Tableau de la formule à tirer après les étapes closes (réglages du tableau qui suit, ADR-0048) */
+/**
+ * Réglages du tableau qui suit les étapes closes (ADR-0048), lus par l'entrée unique
+ * `phaseSettings` (ADR-0036) ; undefined sans étape close : réglages effectifs de l'épreuve
+ */
 export function currentTableauPhase(comp: Competition, session: Session): TableauPhase | undefined {
   const formula = comp.settings?.formula;
   const stages = closedStagesOf(session);
-  return formula && stages > 0 ? currentTableauOf(formula, stages) : undefined;
+  return formula && stages > 0 ? phaseSettings(formula, currentTableauRef(stages)) : undefined;
 }
 
 /** Classement final : entrées directes des phases après le dernier tableau arrêté clos */
