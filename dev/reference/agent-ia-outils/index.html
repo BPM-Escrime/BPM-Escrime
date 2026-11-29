@@ -5788,7 +5788,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <p><em>lecture.</em> Durées de match de référence du poste par arme, phase, score, sexe et catégorie : référence effective, historique mesuré, réglage du DT, changement de piste.</p>
 <p>Aucun argument.</p>
 <h3 id="list_formula_templates--lister-les-modèles-de-formule"><code>list_formula_templates</code> — Lister les modèles de formule<a class="headerlink" href="#list_formula_templates--lister-les-modèles-de-formule" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe). Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée).</p>
+<p><em>lecture.</em> Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe) ; « title » (facultatif) : titre de l’épreuve, où le motif de championnat est aussi cherché. Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée).</p>
 <table>
 <thead>
 <tr>
@@ -5828,6 +5828,12 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>object</td>
 <td></td>
 <td>En-tête fédéral de l’épreuve (import XML de l’extranet) : sert au classement des modèles</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td></td>
+<td>Titre de l’épreuve (TitreLong) : le motif de championnat d’un modèle y est cherché après le champ « Championnat », qui vaut « FFE » dans les fichiers de l’extranet ; absent : titre de l’en-tête fédéral</td>
 </tr>
 </tbody>
 </table>

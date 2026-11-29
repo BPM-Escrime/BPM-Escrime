@@ -2276,6 +2276,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Catalogue fédéral et sélection du modèle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#constat-des-exports-réels-étape-g4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Constat des exports réels (étape G4)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3245,6 +3262,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Catalogue fédéral et sélection du modèle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#constat-des-exports-réels-étape-g4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Constat des exports réels (étape G4)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3401,6 +3435,14 @@
 <li>Modèles fédéraux par saison, avec le statut « à valider ».</li>
 <li>Modèle proposé à la création : opération <code>suggestTemplates</code> ; <code>listFormulaTemplates</code> porte l'indicateur <code>federal</code>.</li>
 <li>Mixte A de la FIE : le tableau de 64 en trois blocs utilise <code>drawUpTo</code> 16.</li>
+<li>Motif <code>championship</code> : cherché dans le champ <code>Championnat</code>, puis dans le titre de l'épreuve (<code>TitreLong</code>, ou <code>title</code> du contexte et de <code>listFormulaTemplates</code>), sans casse ni accents, mot entier ; « ½ » se lit « 1/2 ».</li>
+</ul>
+<h3 id="constat-des-exports-réels-étape-g4">Constat des exports réels (étape G4)<a class="headerlink" href="#constat-des-exports-réels-étape-g4" title="Permanent link">&para;</a></h3>
+<p>Fichiers examinés le 2026-11-29 : deux inscriptions de l'extranet (<code>BaseCompetitionIndividuelle</code>, fleuret seniors ; <code>BaseCompetitionParEquipes</code>, demi-finale M17 épée) et deux résultats Engarde (individuel sabre M17, demi-finale par équipes sabre M17).</p>
+<ul>
+<li><code>Championnat</code> vaut « FFE » ou est absent ; le niveau de l'épreuve est dans <code>TitreLong</code>.</li>
+<li>Aucun attribut de série, ni de formule.</li>
+<li>Les inscriptions n'ont pas de <code>&lt;Phases&gt;</code>. Les résultats en ont (<code>TourDePoules</code> : <code>NbDePoules</code>, <code>NbQualifiesParIndice</code>, <code>NbExemptes</code> ; <code>PhaseDeTableaux</code> et ses <code>SuiteDeTableaux</code>), mais BPM ne les lit pas pour reconstruire une formule (arbitrage du mainteneur).</li>
 </ul>
 <h2 id="notes-dimplémentation">Notes d'implémentation<a class="headerlink" href="#notes-dimplémentation" title="Permanent link">&para;</a></h2>
 <ul>

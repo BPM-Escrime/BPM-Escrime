@@ -3068,7 +3068,7 @@
 
 <h1 id="adr-0047--modèles-de-formule-fédéraux-ffe-fie-asl-par-saison-statut-de-validation-et-modèle-proposé-à-la-création-selon-len-tête-fédéral">ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral<a class="headerlink" href="#adr-0047--modèles-de-formule-fédéraux-ffe-fie-asl-par-saison-statut-de-validation-et-modèle-proposé-à-la-création-selon-len-tête-fédéral" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : <code>genders</code> ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : <code>genders</code> ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur) ; amendée le 2026-11-29 (constat des exports réels ; motif <code>championship</code> cherché aussi dans le titre de l'épreuve, <code>title</code> ; étape G4 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-28</li>
 <li><strong>Tickets</strong> : #1948 (lot 5, étape G3) ; précise <a href="../0033-modeles-de-formule/">ADR-0033</a> (modèles fournis, <code>listFormulaTemplates</code>, <code>applyFormulaTemplate</code>) et <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (corps <code>formula</code> en v2) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0044-equipes-formule-v2/">ADR-0044</a>, <a href="../0045-tirage-du-tableau/">ADR-0045</a>, <a href="../0046-toutes-les-places-equipes-export/">ADR-0046</a></li>
 </ul>
@@ -3103,6 +3103,15 @@
 <li>chez les vétérans FFE, le nombre de tours dépend de l'effectif (26.1, 28.1) ;</li>
 <li>les catégories M23 (22) et +35 (26.1) n'existent pas dans BPM ;</li>
 <li>le libellé exact du champ <code>Championnat</code> de l'extranet n'est donné par aucun règlement.</li>
+<li>Constat sur des exports réels, 2026-11-29 (étape G4) <em>(ajout du 2026-11-29)</em> :</li>
+<li>deux fichiers d'inscription de l'extranet (<code>BaseCompetitionIndividuelle</code>,
+    <code>BaseCompetitionParEquipes</code>) et deux fichiers de résultats Engarde portent
+    <code>Championnat="FFE"</code>, ou rien ; le niveau de l'épreuve est dans <code>TitreLong</code> (« Epreuve
+    National(e) 3 », « Epreuve National(e) Demi-finale des championnats de France par
+    équipe ») ;</li>
+<li>les fichiers d'inscription n'ont pas de section <code>&lt;Phases&gt;</code> ; celle des fichiers de
+    résultats n'est pas lue pour reconstruire une formule (arbitrage du mainteneur, G4 limitée
+    au constat).</li>
 <li>Arbitrage du mainteneur, 2026-11-28 :</li>
 <li>le mainteneur fournit les règlements de la saison, et les valeurs ne sont écrites qu'à
     partir de ces documents ;</li>
@@ -3131,9 +3140,13 @@
 <ul>
 <li><code>applies</code> gagne quatre critères facultatifs :</li>
 <li><code>domains</code> : domaines de l'en-tête fédéral (<code>I</code>, <code>N</code>, <code>R</code>, <code>L</code>, <code>C</code>) ;</li>
-<li><code>championship</code> : motif, sous forme de texte, comparé sans casse au champ <code>Championnat</code> de
-    l'en-tête (par exemple <code>N1|Nationale 1</code>). Les motifs sont à confirmer sur des XML réels de
-    l'extranet ;</li>
+<li><code>championship</code> : motif, sous forme de texte (par exemple <code>N1|Nationale 1</code>), cherché dans
+    le champ <code>Championnat</code> de l'en-tête, puis dans le titre de l'épreuve (<code>TitreLong</code>), sans
+    casse ni accents, mot entier ; la raison affiche l'alternative trouvée <em>(amendé le
+    2026-11-29 : remplace « comparé sans casse au champ <code>Championnat</code> de l'en-tête (par exemple
+    <code>N1|Nationale 1</code>). Les motifs sont à confirmer sur des XML réels de l'extranet »)</em>. Aucun
+    motif n'est ajouté pour « Epreuve National(e) N » : c'est une épreuve du circuit national,
+    pas un championnat N1, N2 ou N3 ;</li>
 <li><code>genders</code> : sexes de l'épreuve (dames, hommes, mixte) ;</li>
 <li><code>entries</code> : tranche d'effectif <code>{ min?, max? }</code>, lue seulement quand l'effectif est connu
     (import d'un fichier d'inscrits). Elle remplace les variantes par effectif.</li>
@@ -3158,8 +3171,9 @@
 <p><strong>Modèle proposé à la création</strong> (domaine pur, <code>shared/domain/formula/templateSelection.ts</code>)</p>
 <ul>
 <li><code>suggestTemplates(templates, context)</code> classe les modèles compatibles avec le contexte de
-  l'épreuve. Le contexte comprend l'arme, la catégorie, le type et, s'il existe, l'en-tête
-  fédéral.</li>
+  l'épreuve. Le contexte comprend l'arme, la catégorie, le type, s'il existe l'en-tête
+  fédéral, et le titre de l'épreuve (<code>title</code>) <em>(amendé le 2026-11-29 : remplace « l'arme, la
+  catégorie, le type et, s'il existe, l'en-tête fédéral »)</em>.</li>
 <li><strong>Score</strong> : un modèle incompatible (arme, catégorie, type) est écarté. Parmi les autres, le
   score compte les critères satisfaits, du plus fort au plus faible :</li>
 <li><code>championship</code> ;</li>
@@ -3183,7 +3197,9 @@
 <ul>
 <li><strong>Raison</strong> : chaque modèle proposé porte la liste des critères satisfaits. L'écran l'affiche,
   par exemple « Championnat N1 · domaine national · équipes · épée ».</li>
-<li><code>listFormulaTemplates</code> reçoit en entrée facultative l'en-tête fédéral (<code>federal</code>). Sa sortie
+<li><code>listFormulaTemplates</code> reçoit en entrées facultatives l'en-tête fédéral (<code>federal</code>) et le
+  titre de l'épreuve (<code>title</code>) <em>(amendé le 2026-11-29 : remplace « en entrée facultative
+  l'en-tête fédéral (<code>federal</code>) »)</em>. Sa sortie
   garde <code>standardId</code> et ajoute, pour chaque modèle, <code>score</code> et <code>reasons</code>. Le classement est
   celui de <code>suggestTemplates</code>.</li>
 </ul>
@@ -3272,7 +3288,8 @@ réécrit à sa place.)</em></p>
 <li>chaque modèle fourni sans remarque bloquante ;</li>
 <li>modèles fédéraux : poules, tableau et matchs par effectif ;</li>
 <li><code>suggestTemplates</code> : critères, ordre, raisons ; sans en-tête, le standard actuel ;</li>
-<li><code>listFormulaTemplates</code> avec <code>federal</code> ;</li>
+<li><code>listFormulaTemplates</code> avec <code>federal</code> et <code>title</code> <em>(amendé le 2026-11-29 : remplace « avec
+    <code>federal</code> »)</em> ; motif reconnu dans le titre ; titre sans en-tête fédéral : standard en tête ;</li>
 <li>écran : proposition à l'import, raison et badge « À valider ».</li>
 </ul>
 
