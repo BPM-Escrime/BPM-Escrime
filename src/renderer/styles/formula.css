@@ -1221,3 +1221,19 @@ button.formula-frieze__step {
   margin: 0;
   min-width: 0;
 }
+
+/* Entrées directes d'une phase (docs/adr/0048) : flèches vers la phase dans la frise, une ligne
+   par entrée (source, plage du rang) dans les réglages experts */
+.formula-frieze__entries {
+  display: inline-flex;
+  gap: 0.1rem;
+  margin-top: 0.15rem;
+  color: var(--color-primary);
+}
+.formula-entries__row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) minmax(4rem, 1fr) minmax(4rem, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}

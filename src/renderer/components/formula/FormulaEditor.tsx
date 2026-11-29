@@ -13,7 +13,7 @@ import {
   type TableauDrawMode,
 } from '../../../shared/domain/tableau/tableauDraw';
 import React, { useState } from 'react';
-import { Plus, TriangleAlert, X } from 'lucide-react';
+import { ArrowDownRight, Plus, TriangleAlert, X } from 'lucide-react';
 import {
   AdvancementRule,
   Category,
@@ -38,6 +38,7 @@ import {
 import { simulateSplit } from '../../../shared/domain/formula/splitPlan';
 import { isWavesOrder, wavesSizeBounds } from '../../../shared/domain/pools/waves';
 import FormulaEntryFields from './FormulaEntryFields';
+import FormulaDirectEntryFields, { type DirectEntrySource } from './FormulaDirectEntryFields';
 import FormulaRankingFilterFields from './FormulaRankingFilterFields';
 import { bricksForLevel, formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
 import type { FormulaProgress, FormulaRemark } from '../../../shared/domain/formula/formulaRemarks';
@@ -163,8 +164,15 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   const categoryLabel = t(`categories.${category === Category.SENIOR ? 'senior' : category}`);
 
   const insert = (brick: FriezeBrick, at: number) => {
-    onChange(insertV2(formula, { weapon, category }, brick, at, newPhaseId));
-    setSelectedKey(brick === 'pool' ? `pool-${at}` : brick);
+    const next = insertV2(formula, { weapon, category }, brick, at, newPhaseId);
+    onChange(next);
+    // Tableau qui suit un tableau arrêté (ADR-0048) : le dernier tableau de la frise
+    const added = friezeOfV2(next)
+      .filter(x => x.kind === 'tableau')
+      .pop();
+    setSelectedKey(
+      brick === 'pool' ? `pool-${at}` : brick === 'tableau' && added ? added.key : brick
+    );
     setOpenPlus(null);
   };
   const remove = (p: FriezePhase) => {
@@ -178,11 +186,16 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     patch: Partial<T>
   ) => {
     let round = -1;
+    let tableauIndex = -1;
     onChange({
       ...formula,
       phases: formula.phases.map(x => {
         const hit =
-          p.kind === 'pool' ? x.kind === 'pool' && ++round === p.round : x.kind === p.kind;
+          p.kind === 'pool'
+            ? x.kind === 'pool' && ++round === p.round
+            : p.kind === 'tableau'
+              ? x.kind === 'tableau' && ++tableauIndex === (p.index ?? 0)
+              : x.kind === p.kind;
         return hit ? ({ ...x, ...patch } as typeof x) : x;
       }),
     });
@@ -199,9 +212,12 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
         ? t('properties.quest_round')
         : p.kind === 'split'
           ? t('formulaEditor.brick_split')
-          : t('properties.phase_tableau');
+          : p.kind === 'tableau' && p.index
+            ? t('formulaEditor.tableau_next', { n: p.index + 1 })
+            : t('properties.phase_tableau');
 
-  const ownTableau = formula.phases.find((x): x is TableauPhase => x.kind === 'tableau');
+  const tableaux = formula.phases.filter((x): x is TableauPhase => x.kind === 'tableau');
+  const ownTableau = tableaux[0];
   const split = formula.phases.find((x): x is SplitPhase => x.kind === 'split');
   // Tableau des branches restées dans l'épreuve (tableaux séparés, ADR-0039 E3) : réglé une fois
   const keptTableau = ownTableau ? undefined : playedTableauOf(formula);
@@ -237,10 +253,11 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           })
         : '';
     }
-    if (p.kind === 'quest' || !tableau) return '';
-    return tableau.maxScore === 0
+    const shown = p.kind === 'tableau' ? (tableaux[p.index ?? 0] ?? tableau) : undefined;
+    if (!shown) return '';
+    return shown.maxScore === 0
       ? t('properties.summary_tableau_unlimited')
-      : t('properties.summary_tableau', { score: tableau.maxScore });
+      : t('properties.summary_tableau', { score: shown.maxScore });
   };
 
   const plus = (at: number) => {
@@ -283,6 +300,49 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     );
   };
 
+  /** Libellé d'une phase de la frise, d'après son index dans la formule */
+  const titleAt = (index: number): string => {
+    const at = phases[index];
+    return at ? title(at) : '';
+  };
+  /** Phases antérieures proposées comme source d'une entrée directe (ADR-0048) */
+  const entrySources = (index: number): DirectEntrySource[] =>
+    formula.phases
+      .slice(0, index)
+      .map((x, k) => ({ x, k }))
+      .filter(({ x }) => x.kind === 'pool' || x.kind === 'tableau')
+      .map(({ x, k }) => ({ id: x.id, label: titleAt(k) }));
+  /**
+   * Entrées directes de la phase : flèches vers la phase dans la frise, une par entrée, avec sa
+   * source et sa plage (ADR-0048)
+   */
+  const entryArrow = (index: number) => {
+    const target = formula.phases[index];
+    const list =
+      target?.kind === 'pool' || target?.kind === 'tableau' ? (target.entries ?? []) : [];
+    if (list.length === 0) return null;
+    const label = list
+      .map(e => {
+        const k = formula.phases.findIndex(x => x.id === e.from);
+        const source = k >= 0 ? titleAt(k) : t('formulaEditor.entries_initial');
+        const to = e.ranks.to ?? t('formulaEditor.entries_to_last');
+        return t('formulaEditor.entries_arrow', { source, from: e.ranks.from, to });
+      })
+      .join('\n');
+    return (
+      <span
+        className="formula-frieze__entries"
+        data-testid={`formula-entries-${phases[index]?.key}`}
+        title={label}
+      >
+        {list.map((_, k) => (
+          <ArrowDownRight key={k} size={12} aria-hidden="true" />
+        ))}
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  };
+
   const frieze: React.ReactNode[] = [
     <span key="checkin" className="formula-frieze__step formula-frieze__step--fixed">
       {t('properties.phase_checkin')}
@@ -314,6 +374,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             {title(p)}
           </span>
           <span className="formula-frieze__summary">{summary(p)}</span>
+          {entryArrow(i)}
         </button>
         {!readOnly && canRemoveV2(formula, p) && (
           <button
@@ -439,6 +500,16 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
         {expert && (
           <details className="properties-expert" data-testid={`${id}-expert`}>
             <summary>{t('properties.expert_settings')}</summary>
+            {/* Entrées directes et effectif cible (ADR-0048) : pas en équipes */}
+            {!teamRelay && formula.phases.indexOf(pool) > 0 && (
+              <FormulaDirectEntryFields
+                id={id}
+                entries={pool.entries ?? []}
+                target={pool.target}
+                sources={entrySources(formula.phases.indexOf(pool))}
+                onChange={patch => set(patch)}
+              />
+            )}
             {p.round > 0 && (
               <div className="form-group">
                 <label htmlFor={`${id}-seeding`}>{t('formulaEditor.seeding')}</label>
@@ -518,9 +589,13 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   }
 
   function renderTableau(p: FriezePhase) {
+    // Tableau de la frise (tableau qui suit un tableau arrêté : le sien, ADR-0048)
+    const own = p.kind === 'tableau' ? tableaux[p.index ?? 0] : undefined;
+    const tableau = own ?? keptTableau;
     if (!tableau) return null;
+    const key = p.key;
     const set = (patch: Partial<TableauPhase>) =>
-      ownTableau ? patchPhase<TableauPhase>(p, patch) : patchKeptTableau(patch);
+      own ? patchPhase<TableauPhase>(p, patch) : patchKeptTableau(patch);
     // Tableau arrêté à N (ADR-0037) : un tour de poules le suit ; sans arrêt, plus de tour après
     const setStopAt = (n: number) => {
       const at = formula.phases.indexOf(tableau);
@@ -529,8 +604,10 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
         ...formula,
         phases: formula.phases.map(x => (x === tableau ? (n ? { ...rest, stopAt: n } : rest) : x)),
       };
-      // Tour de poules ou scission (ADR-0039) après le tableau arrêté
-      const hasAfter = next.phases.slice(at + 1).some(x => x.kind === 'pool' || x.kind === 'split');
+      // Tour de poules, scission (ADR-0039) ou tableau (ADR-0048) après le tableau arrêté
+      const hasAfter = next.phases
+        .slice(at + 1)
+        .some(x => x.kind === 'pool' || x.kind === 'split' || x.kind === 'tableau');
       if (n && !hasAfter) next = insertV2(next, { weapon, category }, 'pool', at + 1, newPhaseId);
       if (!n) next = { ...next, phases: next.phases.slice(0, at + 1) };
       onChange(next);
@@ -541,14 +618,14 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           <legend>{t('properties.group_essential')}</legend>
           <div className="formula-editor__grid">
             {numberField(
-              'tableau-score',
+              `${key}-score`,
               t('properties.table_max_score'),
               tableau.maxScore,
               v => set({ maxScore: Math.max(0, v) }),
               { min: 0, hint: t('properties.table_max_score_hint') }
             )}
             {numberField(
-              'tableau-timer',
+              `${key}-timer`,
               t('properties.table_timer'),
               tableau.timerSeconds,
               v => set({ timerSeconds: Math.max(1, v) }),
@@ -565,11 +642,11 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           </label>
           {/* Mode de tirage (docs/adr/0045) : réglage normal, strict par défaut (clé absente) */}
           <div className="form-group">
-            <label htmlFor="tableau-draw" className="form-label">
+            <label htmlFor={`${key}-draw`} className="form-label">
               {t('tableauDraw.placement')}
             </label>
             <select
-              id="tableau-draw"
+              id={`${key}-draw`}
               className="form-input form-select"
               value={tableau.draw ?? 'strict'}
               onChange={e => {
@@ -595,9 +672,9 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             <div className="formula-editor__grid">
               {(['drawHeads', 'drawUpTo'] as const).map(key => (
                 <div className="form-group" key={key}>
-                  <label htmlFor={`tableau-${key}`}>{t(`tableauDraw.${key}`)}</label>
+                  <label htmlFor={`${p.key}-${key}`}>{t(`tableauDraw.${key}`)}</label>
                   <input
-                    id={`tableau-${key}`}
+                    id={`${p.key}-${key}`}
                     type="number"
                     className="form-input"
                     min={0}
@@ -613,11 +690,11 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             </div>
           )}
         </fieldset>
-        {teamRelay && ownTableau && (
+        {teamRelay && own && (
           <FormulaTeamMatchFields
-            id="tableau-team-match"
+            id={`${key}-team-match`}
             weapon={weapon}
-            rule={ownTableau.teamMatch ?? {}}
+            rule={own.teamMatch ?? {}}
             inherited={generalRule}
             onChange={rule => set({ teamMatch: Object.keys(rule).length ? rule : undefined })}
           />
@@ -644,11 +721,11 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           <small className="u-hint">{t('properties.all_places_hint')}</small>
           {tableau.allPlaces && (
             <div className="form-group">
-              <label htmlFor="tableau-places-up-to" className="form-label">
+              <label htmlFor={`${key}-places-up-to`} className="form-label">
                 {t('formulaEditor.places_up_to')}
               </label>
               <select
-                id="tableau-places-up-to"
+                id={`${key}-places-up-to`}
                 className="form-input form-select"
                 value={tableau.placesUpTo ?? 0}
                 onChange={e => {
@@ -666,13 +743,23 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
               <small className="u-hint">{t('formulaEditor.places_up_to_hint')}</small>
             </div>
           )}
-          {!teamRelay && expert && ownTableau && !formula.phases.some(x => x.kind === 'quest') && (
+          {/* Entrées directes et effectif cible (ADR-0048) : pas en équipes */}
+          {!teamRelay && expert && own && formula.phases.indexOf(own) > 0 && (
+            <FormulaDirectEntryFields
+              id={key}
+              entries={own.entries ?? []}
+              target={own.target}
+              sources={entrySources(formula.phases.indexOf(own))}
+              onChange={patch => set(patch)}
+            />
+          )}
+          {!teamRelay && expert && own && !formula.phases.some(x => x.kind === 'quest') && (
             <div className="form-group">
-              <label htmlFor="tableau-stop-at" className="form-label">
+              <label htmlFor={`${key}-stop-at`} className="form-label">
                 {t('formulaEditor.stop_at')}
               </label>
               <select
-                id="tableau-stop-at"
+                id={`${key}-stop-at`}
                 className="form-input form-select"
                 value={tableau.stopAt ?? 0}
                 onChange={e => setStopAt(Number(e.target.value))}
