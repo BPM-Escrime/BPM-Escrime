@@ -2,7 +2,7 @@
 
 Logiciel libre de gestion de compétitions d'escrime pour les organisateurs et les clubs : appel, poules, tableaux, résultats et saisie des scores sur tablette. Il fonctionne sur Windows, macOS et Linux.
 
-**Documentation : [bpm-escrime.github.io/BPM-Escrime](https://bpm-escrime.github.io/BPM-Escrime/)**
+**Documentation : [bpm-escrime.github.io](https://bpm-escrime.github.io/)**
 
 ## Télécharger
 
