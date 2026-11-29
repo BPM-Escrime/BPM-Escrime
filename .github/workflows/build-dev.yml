@@ -152,7 +152,7 @@ jobs:
         run: |
           for i in 1 2 3; do
             echo "Attempt $i/3..."
-            npx electron-builder --win portable --x64 && break
+            npx electron-builder --win nsis portable --x64 && break
             [ $i -lt 3 ] && sleep 10
           done || exit 1
         env:
@@ -499,7 +499,8 @@ jobs:
 
           | Plateforme | Architecture | Fichier |
           |------------|--------------|---------|
-          | **Windows** | x64 | \`BPM-Escrime-${FULL_VERSION}-win-x64-portable.exe\` |
+          | **Windows** | x64 | \`BPM-Escrime-${FULL_VERSION}-win-x64-setup.exe\` (installeur) |
+          | **Windows** | x64 | \`BPM-Escrime-${FULL_VERSION}-win-x64-portable.exe\` (portable) |
           | **macOS** | x64 | \`BPM-Escrime-${FULL_VERSION}-mac-x64.dmg\` |
           | **macOS** | ARM64 | \`BPM-Escrime-${FULL_VERSION}-mac-arm64.dmg\` (Apple Silicon) |
           | **Linux** | x64 | \`…-linux-x86_64.AppImage\`, \`.deb\`, \`.rpm\` |

@@ -90,7 +90,7 @@ jobs:
         run: npm run build:ci
 
       - name: Package with Electron Builder
-        run: npx electron-builder --win portable --x64
+        run: npx electron-builder --win nsis portable --x64
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -399,7 +399,8 @@ jobs:
 
             | Plateforme | Architecture | Fichier |
             |------------|--------------|---------|
-            | **Windows** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-win-x64-portable.exe` |
+            | **Windows** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-win-x64-setup.exe` (installeur) |
+            | **Windows** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-win-x64-portable.exe` (portable) |
             | **macOS** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-mac-x64.dmg` |
             | **macOS** | ARM64 | `BPM-Escrime-${{ needs.version.outputs.version }}-mac-arm64.dmg` (Apple Silicon) |
             | **Linux** | x64 | `…-linux-x86_64.AppImage`, `.deb`, `.rpm` |
