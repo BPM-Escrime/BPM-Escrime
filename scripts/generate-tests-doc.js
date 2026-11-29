@@ -178,6 +178,8 @@ Sécurité : \`.github/workflows/codeql.yml\` (CodeQL JS/TS, PR vers \`dev\` + h
 
 Revue ADR : \`.github/workflows/adr-review.yml\` (lundi 6 h UTC, non bloquant) publie \`scripts/adr-review-report.js\` en commentaire de l'issue « Revue ADR hebdomadaire » (label \`revue-adr\`) : références du cliquet relevées, fichiers garde-fous modifiés, migrations et ADR citée, lignes apparues à vérifier (\`eslint-disable\`, \`any\`, écritures directes en base dans \`src/main/remote\` et \`src/main/mcp\`, canaux IPC, \`window.electronAPI\`).
 
+Site de documentation : \`.github/workflows/docs-site.yml\`, job \`check\` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages \`demarrer/\` et \`guides/\` de \`website/pages.mjs\`) contient un numéro d'issue, une référence ADR, un chemin \`src/\` ou un build en dur (\`npm run check:docs\`, \`scripts/check-docs.mjs\` ; \`-- --labels\` liste aussi les textes en gras absents de l'interface, pour information), si une page publiée n'a pas d'adresse (\`node website/prepare.mjs --strict\`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur \`dev\` et \`main\`, le job \`deploy\` publie le site (mike).
+
 Revue de code automatique : \`.github/workflows/claude-code-review.yml\` sur les PR.
 
 ## Tests unitaires — Vitest

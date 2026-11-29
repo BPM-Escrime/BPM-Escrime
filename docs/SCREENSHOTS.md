@@ -150,7 +150,7 @@ Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organis
 
 ## Salles et pistes
 
-Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle ([ADR-0023](adr/0023-appareils-de-piste-salle.md)).
+Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle. Voir [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
 
 ![Salles et pistes](screenshots/19-salles-pistes.png)
 
