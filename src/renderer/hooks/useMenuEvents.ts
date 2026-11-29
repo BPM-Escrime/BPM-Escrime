@@ -20,6 +20,10 @@ interface UseMenuEventsProps {
   onExportPhotos: () => void;
   onExportRanking: (format: 'csv' | 'json') => void;
   onExportResults: (format: 'csv' | 'json') => void;
+  /** Export XML FFE des résultats finaux (phase résultats) */
+  onExportResultsXML: () => void;
+  /** Export demandé par le menu sans objet dans la phase courante : indication à l'utilisateur */
+  onExportUnavailable: (format: string, phase: Phase) => void;
   /** Nom du fichier choisi par le menu (jamais son chemin) et son contenu */
   onImport: (format: string, name: string, content: string) => void;
   onNextPhase: () => void;
@@ -39,6 +43,8 @@ export const useMenuEvents = ({
   onExportPhotos,
   onExportRanking,
   onExportResults,
+  onExportResultsXML,
+  onExportUnavailable,
   onImport,
   onNextPhase,
   loadFencers,
@@ -47,7 +53,8 @@ export const useMenuEvents = ({
   finalResults,
   isLaserSabre,
 }: UseMenuEventsProps) => {
-  // Gestionnaire d'export selon la phase
+  // Gestionnaire d'export selon la phase : tout export sans objet dans la phase courante
+  // est signalé à l'utilisateur (#2394), jamais ignoré en silence
   const handleExport = useCallback(
     (format: string) => {
       // Export des tireurs disponible depuis toutes les phases
@@ -68,29 +75,32 @@ export const useMenuEvents = ({
         return;
       }
 
+      const unavailable = () => {
+        logger.warn(LogCategory.UI, `Export ${format} non disponible en phase ${currentPhase}`);
+        onExportUnavailable(format, currentPhase);
+      };
+
       switch (currentPhase) {
         case 'ranking':
           // Export du classement après poules
-          if (hasPools && overallRanking.length > 0) {
-            if (format === 'csv') {
-              onExportRanking('csv');
-            } else if (format === 'json') {
-              onExportRanking('json');
-            }
+          if (hasPools && overallRanking.length > 0 && (format === 'csv' || format === 'json')) {
+            onExportRanking(format);
+          } else {
+            unavailable();
           }
           break;
         case 'results':
           // Export des résultats finaux
-          if (finalResults.length > 0) {
-            if (format === 'csv') {
-              onExportResults('csv');
-            } else if (format === 'json') {
-              onExportResults('json');
-            }
+          if (finalResults.length > 0 && format === 'xml') {
+            onExportResultsXML();
+          } else if (finalResults.length > 0 && (format === 'csv' || format === 'json')) {
+            onExportResults(format);
+          } else {
+            unavailable();
           }
           break;
         default:
-          logger.warn(LogCategory.UI, `Export ${format} non disponible en phase ${currentPhase}`);
+          unavailable();
       }
     },
     [
@@ -103,6 +113,8 @@ export const useMenuEvents = ({
       onExportPhotos,
       onExportRanking,
       onExportResults,
+      onExportResultsXML,
+      onExportUnavailable,
     ]
   );
 
