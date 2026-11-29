@@ -621,6 +621,19 @@ function collect() {
 /** Noms des canaux IPC présents, triés, sans doublon */
 const ipcNames = registrations => [...new Set(registrations.map(r => r.name))].sort();
 
+/**
+ * Canaux IPC confrontés à la liste autorisée (#2432, docs/adr/0030) : `unknown` = enregistrements
+ * hors liste (refusés, même si le nombre de canaux ne monte pas), `removed` = noms de la liste
+ * qui ne sont plus enregistrés (gain à verrouiller par --update).
+ */
+function ipcAllowlistFindings(registrations, allowed) {
+  const present = new Set(ipcNames(registrations));
+  return {
+    unknown: registrations.filter(r => !allowed.includes(r.name)),
+    removed: allowed.filter(name => !present.has(name)),
+  };
+}
+
 function main() {
   const args = process.argv.slice(2);
   const { totals, details, ipcRegistrations: registrations } = collect();
@@ -675,7 +688,7 @@ function main() {
     // Canaux IPC (#2432) : un retrait se verrouille, un ajout est refusé
     const allowed = baseline && baseline.ipcChannelAllowlist;
     if (allowed) {
-      const unknown = registrations.filter(r => !allowed.includes(r.name));
+      const { unknown } = ipcAllowlistFindings(registrations, allowed);
       for (const r of unknown) {
         console.error(
           `✗ canal IPC ${r.name} (${r.file}:${r.line}) absent de ipcChannelAllowlist — nouvelle exception interdite : contrat (api:invoke) ou PlatformServices.desktop (docs/adr/0030).`
@@ -741,16 +754,14 @@ function main() {
     failed = true;
     console.log('✗ ipcChannelAllowlist absente de la référence (#2432)');
   } else {
-    for (const r of registrations) {
-      if (allowed.includes(r.name)) continue;
+    const { unknown, removed } = ipcAllowlistFindings(registrations, allowed);
+    for (const r of unknown) {
       failed = true;
       console.log(
         `✗ canal IPC non autorisé : ${r.name} (${r.file}:${r.line}) — passer par le contrat (api:invoke) ou PlatformServices.desktop (docs/adr/0030)`
       );
     }
-    const present = new Set(ipcNames(registrations));
-    for (const name of allowed) {
-      if (present.has(name)) continue;
+    for (const name of removed) {
       unlocked = true;
       console.log(`↓ canal IPC ${name} retiré — lancer --update pour le sortir de la liste`);
     }
@@ -769,4 +780,7 @@ function main() {
   }
 }
 
-main();
+// Exécuté en ligne de commande ; importé par les tests (ipcChannelAllowlist.test.ts)
+if (require.main === module) main();
+
+module.exports = { ipcAllowlistFindings, collect, BASELINE };

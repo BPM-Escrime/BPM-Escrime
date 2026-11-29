@@ -439,7 +439,7 @@ Noms abrégés en option (RGPD, #1882) : Paramètres → Confidentialité → No
 - Le renderer ne peut lire/écrire que des chemins renvoyés par une boîte de dialogue native
   (`dialog:openFile`, `dialog:saveFile`) ou par le menu Importer (`.bpf`).
   `src/main/pathAuthorization.ts` les mémorise (10 min, 200 max, sens lecture/écriture).
-- `file:writeContent`, `file:export/import`, `file:exportPhotos/importPhotos`,
+- `file:writeContent`, `file:exportPhotos/importPhotos`,
   `file:exportFencersArchive/importFencersArchive`, `file:printHtmlToPDF` refusent tout autre
   chemin, les liens symboliques, les extensions exécutables en écriture (`.exe`, `.sh`,
   `.js`…) et exigent `.zip` / `.bpf` / `.pdf` selon l'usage.
