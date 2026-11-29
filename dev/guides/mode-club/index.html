@@ -3556,7 +3556,7 @@ l'accueil. Un parcours guidé accompagne la première ouverture.</p>
   sur chaque séance d'une série). Affichés avec l'intitulé (« Encadrement : … »).</li>
 <li>Préparation : objectifs, plan de cours (exercices avec durée, famille, consignes, 3 images),
   notes ; export PDF, impression, partage du plan (fichier sans date ni présents).</li>
-<li><strong>Récurrence</strong> (nouvelle séance préparée) : tous les N jours (7 = chaque semaine), N fois ou
+<li><strong>Répéter cette séance</strong> (nouvelle séance préparée) : <strong>Tous les (jours)</strong> (7 = chaque semaine), N fois ou
   jusqu'à une date, 60 séances au plus. Chaque séance de la série a sa propre copie du plan,
   modifiable d'une semaine à l'autre ; l'éditeur montre les plans des autres séances de la
   série (suivi de l'évolution des exercices).</li>
@@ -3571,7 +3571,7 @@ l'accueil. Un parcours guidé accompagne la première ouverture.</p>
   <strong>prévues</strong> sur une ou plusieurs périodes (ex. Toussaint et Noël en une seule action), après
   confirmation. Les séances ouvertes ou passées ne sont jamais supprimées.</li>
 <li>Listes des séances préparées et passées filtrables par catégorie d'âge.</li>
-<li><strong>Séances passées</strong> : suppression possible, après confirmation. Les combats de la séance sont
+<li><strong>Séances précédentes</strong> : suppression possible, après confirmation. Les combats de la séance sont
   alors effacés aussi.</li>
 <li><strong>Plusieurs séances ouvertes</strong> : ouvrir, démarrer ou rouvrir une séance ne ferme pas les
   autres. Une séance reste ouverte jusqu'à <strong>Fermer la séance</strong>. L'onglet Séances affiche
@@ -3579,7 +3579,7 @@ l'accueil. Un parcours guidé accompagne la première ouverture.</p>
   vers une autre (ouverte, prévue ou passée) sans rien fermer ; <strong>Toutes les séances</strong>
   revient à la liste (séances ouvertes, ouverture, prévues, passées). La saisie distante
   suit la séance affichée.</li>
-<li><strong>Menu des séances</strong> (en-tête du club, visible depuis tous les onglets) : séances
+<li><strong>Gestion des séances</strong> (bouton <strong>Séances prévues : N</strong> ou <strong>Séance du … ouverte</strong> dans l'en-tête du club, visible depuis tous les onglets) : séances
   ouvertes (<strong>Afficher</strong>, <strong>Fermer la séance</strong>), séances prévues par date (<strong>Ouvrir</strong>) et 5
   dernières séances passées (<strong>Rouvrir</strong>). <strong>Préparer une séance</strong> renvoie à l'onglet
   Séances.</li>
@@ -3646,11 +3646,11 @@ communs. Export / import de fichier (doublons titre + famille ignorés).</p>
   suppression). Une catégorie du club apparaît dans les menus de la fiche et du filtre, et est
   propre au club ; elle ne peut pas être supprimée tant qu'une fiche l'utilise.</li>
 <li><strong>Fiche</strong> : nom, catégorie, arme, marque, modèle, numéro de série, taille, couleur, quantité,
-  <strong>date d'achat</strong>, <strong>prix unitaire</strong> (€), fournisseur, référence de facture, <strong>fin de garantie</strong>,
+  <strong>date d'achat</strong>, <strong>prix d'achat</strong> (€), fournisseur, référence de facture, <strong>garantie jusqu'au</strong>,
   <strong>état</strong> (neuf, bon, usé, abîmé, hors service), <strong>emplacement</strong> de rangement, notes.
   Contrôles : nom requis, dates AAAA-MM-JJ, garantie non antérieure à l'achat, prix 0 à 10 M€,
   quantité 1 à 999. La <strong>facture</strong> peut être jointe à la fiche en PDF (5 Mo au plus).</li>
-<li><strong>Ajout en série</strong> (nouvelle fiche, carte <em>Ajouter en série</em>) : N fiches d'un exemplaire chacune
+<li><strong>Ajouter en série</strong> (nouvelle fiche, carte <em>Ajouter en série</em>) : N fiches d'un exemplaire chacune
   (1 à 200), nommées <code>Nom-01</code>, <code>Nom-02</code>… Numérotation reprise après le plus grand suffixe déjà
   présent (<code>Plastron-07</code> existe → <code>Plastron-08</code>), aucun doublon de nom (casse ignorée), deux
   chiffres minimum. Le numéro de série n'est pas recopié. Tout est créé en une seule fois.</li>
@@ -3672,15 +3672,15 @@ communs. Export / import de fichier (doublons titre + famille ignorés).</p>
 <li><strong>Enregistrer le retour</strong> : date de retour (maintenant par défaut), <strong>état au retour</strong>, qui
   devient l'état de la fiche, remarque. Un retour ne peut pas précéder le prêt.</li>
 <li><strong>Prêts en retard</strong> : prêt en cours dont la date de retour prévue est dépassée (badge, compteur).</li>
-<li><strong>Alertes garantie</strong> : garanties qui expirent dans les 90 jours.</li>
-<li><strong>Synthèse</strong> : exemplaires, exemplaires prêtés, valeur d'achat (prix × quantité, hors réformés),
-  prêts en retard, alertes garantie.</li>
+<li><strong>Garanties expirant sous 90 j</strong> : garanties qui expirent dans les 90 jours.</li>
+<li>Compteurs de l'inventaire : <strong>Exemplaires</strong>, <strong>Exemplaires prêtés</strong>, <strong>Valeur d'achat</strong> (prix × quantité, hors réformés),
+  <strong>Prêts en retard</strong>, garanties expirant bientôt.</li>
 <li><strong>Refus</strong> : suppression d'une fiche tant qu'un exemplaire est prêté ; quantité réduite sous le
   nombre prêté ; prêt d'un matériel réformé, d'un tireur archivé ou d'un autre club.</li>
 <li><strong>Historique</strong> : prêts rendus (repliable). Un prêt rendu peut être supprimé (correction de saisie).</li>
-<li><strong>Export CSV ou Excel</strong> : lignes visibles (filtres appliqués). CSV à séparateur <code>;</code> (tableur
+<li><strong>Exporter (CSV)</strong> et <strong>Exporter (Excel)</strong> : lignes visibles (filtres appliqués). CSV à séparateur <code>;</code> (tableur
   français) ; Excel <code>.xlsx</code> une feuille.</li>
-<li><strong>Import CSV ou Excel</strong> : colonne « Nom » obligatoire, autres colonnes reconnues par leur intitulé
+<li><strong>Importer</strong> (CSV ou Excel) : colonne « Nom » obligatoire, autres colonnes reconnues par leur intitulé
   (sans accents ni casse, ordre libre). Catégorie, arme, état : libellés français. Dates
   AAAA-MM-JJ, jj/mm/aaaa ou date Excel. Prix « 12,5 » ou « 12.5 ». « Réformé » : oui / non.
   Un aperçu indique le nombre de fiches et les lignes en erreur (ignorées) avant l'import ; une fiche

@@ -3587,26 +3587,15 @@ installation. Un arbitre = une arène (ou piste) = une adresse.</p>
 <hr />
 <h2 id="2-écran--liste-des-matchs-">2. Écran « Liste des matchs »<a class="headerlink" href="#2-écran--liste-des-matchs-" title="Permanent link">&para;</a></h2>
 <p>Premier écran affiché à l'ouverture.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌──────────────────────────────────────────────┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│ 📋 Matchs — Arène 3                          │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│ [🔍 Rechercher un tireur...              ]   │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│ ⬛ Cartons noirs actifs (si présents)        │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│ ┌──────────────────────────────────────────┐ │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│ │ DUPONT vs MARTIN   🕐 À jouer          › │ │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│ │ Club A · Club B                          │ │
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│ ├──────────────────────────────────────────┤ │
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│ │ LEROY vs PETIT     ⚔️ En cours         › │ │
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│ └──────────────────────────────────────────┘ │
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>└──────────────────────────────────────────────┘
-</code></pre></div>
+<p><img alt="Liste des matchs de la tablette d'arbitre" src="../../assets/captures/28-tablette-matchs.png" /></p>
 <ul>
 <li>Matchs de la poule (ou du tableau) assignés à l'arène, dans l'ordre de tirage.</li>
-<li>Badges : <strong>🕐 À jouer</strong>, <strong>⚔️ En cours</strong>.</li>
+<li>Badges : <strong>À jouer</strong>, <strong>En cours</strong>.</li>
 <li>Recherche par nom de tireur.</li>
-<li><strong>Cartons noirs actifs</strong> : liste des tireurs exclus sur cette arène, avec bouton
+<li><strong>Cartons noirs</strong> : liste des tireurs exclus sur cette arène, avec bouton
   d'annulation (erreur d'arbitrage).</li>
 <li>Tous matchs finis : message « ✅ Tous les matchs de cette arène sont terminés » et
-  boutons <strong>✍️ SIGNATURE</strong> (feuille de poule) et <strong>📋 JOURNAL</strong>.</li>
+  boutons <strong>SIGNATURE</strong> (feuille de poule) et <strong>JOURNAL</strong>.</li>
 <li>Toucher une carte sélectionne le match et ouvre l'écran de match.</li>
 <li><strong>Tour en vagues</strong> (ordre des matchs « vagues » de la formule, tournoi des rapières
   compris), pendant les vagues : seuls les matchs de la vague active sont proposés, et
@@ -3631,28 +3620,8 @@ installation. Un arbitre = une arène (ou piste) = une adresse.</p>
 </ul>
 <hr />
 <h2 id="3-écran-de-match">3. Écran de match<a class="headerlink" href="#3-écran-de-match" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>┌────────────────────────────────────────────────────────┐
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>│ ⚔️ Arène 3      ⇄  👁  ● Connecté  📴2  🔋15%  📣  📋   │  ← en-tête
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├────────────────────────────────────────────────────────┤
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│                                          [← Retour]    │
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│  ┌──────── ROUGE ────────┐ VS ┌──────── VERT ────────┐ │
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│  │ DUPONT Jean           │    │ MARTIN Paul          │ │
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│  │ Club A                │    │ Club B               │ │
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│  │ [B][J]  (cartons)     │    │                      │ │
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>│  │          7            │    │          4           │ │
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│  │  [+1]  [+3]  [+5]     │    │  [+1]  [+3]  [+5]    │ │
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>│  │  [B] [J] [R] [N]      │    │  [B] [J] [R] [N]     │ │
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>│  └───────────────────────┘    └──────────────────────┘ │
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>│                   ⚡ MORT SUBITE – Zone C uniquement !  │
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>│                        02:14                            │
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>│                 ⏱ 30s SUPPLEMENTAIRE                    │
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│      Tapez pour démarrer/pause - Appui long pour reset  │
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│                       [🔇 Voix]                         │
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>│        [ ▶️ Démarrer / ⏸ Pause ]   [ 🏁 Terminer ]      │
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>│   [🚪 Sortie rouge]   [↩ Annuler]   [🚪 Sortie verte]   │
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>│   ⚖️ Arbitre : NOM Prénom              [Changer]        │
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>└────────────────────────────────────────────────────────┘
-</code></pre></div>
+<p><img alt="Écran de match de la tablette d'arbitre, en épée : score 3 à 2, chrono en pause, cartons P, J et R" src="../../assets/captures/27-tablette-arbitre.png" /></p>
+<p>Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.3 : <strong>+1</strong> à l'épée, au fleuret et au sabre ; <strong>+1</strong>, <strong>+3</strong> et <strong>+5</strong> en Sabre Laser.</p>
 <h3 id="31-en-tête">3.1 En-tête<a class="headerlink" href="#31-en-tête" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3866,7 +3835,7 @@ fautes du 1ᵉʳ groupe, <strong>R</strong> celles des 2ᵉ et 3ᵉ groupes ; le
 <p>La tablette donne le rouge au 3ᵉ groupe ; à la récidive, l'arbitre donne le noir par <strong>N</strong>.
 Le logiciel applique les articles t.165 à t.169 en entier, y compris pour les cartons des
 relais par équipes. Le motif est annoncé sur l'écran d'arène, avec mention « revalorisation »
-quand un blanc devient jaune (Sabre Laser). <strong>✕ Annuler</strong> = carton donné sans annonce.</p>
+quand un blanc devient jaune (Sabre Laser). <strong>Annuler</strong> = carton donné sans annonce.</p>
 <h3 id="35-chronomètre">3.5 Chronomètre<a class="headerlink" href="#35-chronomètre" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3915,13 +3884,13 @@ quand un blanc devient jaune (Sabre Laser). <strong>✕ Annuler</strong> = carto
 <tbody>
 <tr>
 <td>Temps écoulé, scores différents</td>
-<td>« ⏰ Temps écoulé ! » → arbitre appuie <strong>🏁 Terminer</strong></td>
+<td>« ⏰ Temps écoulé ! » → arbitre appuie <strong>Terminer</strong></td>
 <td>idem</td>
 </tr>
 <tr>
 <td>Temps écoulé, <strong>égalité</strong></td>
-<td>Bouton <strong>⏱ Lancer 30s</strong></td>
-<td><strong>Tirage au sort</strong> de la priorité (cadre doré sur le tireur prioritaire), puis <strong>⏱ Lancer 1 min</strong></td>
+<td>Bouton <strong>Lancer 30s</strong></td>
+<td><strong>Tirage au sort</strong> de la priorité (cadre doré sur le tireur prioritaire), puis <strong>Lancer 1 min</strong></td>
 </tr>
 <tr>
 <td>Fin du temps supplémentaire, égalité</td>
@@ -3945,7 +3914,7 @@ quand un blanc devient jaune (Sabre Laser). <strong>✕ Annuler</strong> = carto
 confirmation sur la tablette (« Vainqueur : NOM (VERT/ROUGE) ») : fin du match avec ce
 vainqueur.</p>
 <h3 id="37-sortie-darène--de-piste">3.7 Sortie d'arène / de piste<a class="headerlink" href="#37-sortie-darène--de-piste" title="Permanent link">&para;</a></h3>
-<p><strong>🚪 Sortie rouge</strong> / <strong>🚪 Sortie verte</strong> : pénalise le tireur sorti.</p>
+<p><strong>Sortie rouge</strong> / <strong>Sortie verte</strong> : pénalise le tireur sorti.</p>
 <table>
 <thead>
 <tr>
@@ -3966,10 +3935,10 @@ vainqueur.</p>
 </table>
 <p>La sortie est enregistrée dans le match et annoncée à l'arène si l'annonce est active.</p>
 <h3 id="38-annuler">3.8 Annuler<a class="headerlink" href="#38-annuler" title="Permanent link">&para;</a></h3>
-<p><strong>↩ Annuler</strong> restaure l'état avant la dernière action (touche, carton, sortie) : scores,
+<p><strong>Annuler</strong> restaure l'état avant la dernière action (touche, carton, sortie) : scores,
 cartons, historique des fautes, état mort subite. Jusqu'à <strong>10</strong> actions.</p>
 <h3 id="39-terminer">3.9 Terminer<a class="headerlink" href="#39-terminer" title="Permanent link">&para;</a></h3>
-<p><strong>🏁 Terminer</strong> → pause du chrono → fenêtre « Confirmez-vous la fin de ce match ? » avec
+<p><strong>Terminer</strong> → pause du chrono → fenêtre « Confirmez-vous la fin de ce match ? » avec
 le score (rouge – vert).</p>
 <ul>
 <li><strong>Annuler</strong> : reprise du chrono s'il tournait.</li>
@@ -3987,7 +3956,7 @@ le score (rouge – vert).</p>
   repos (t.39.1), puis rétablit le chrono d'avant.</li>
 <li>Retour automatique à la liste après 2 s.</li>
 <li><strong>Tableau</strong> avec l'option <strong>Signature des combattants sur tablette (tableau)</strong> : écran
-  <strong>✍️ Signature des combattants</strong> (deux zones de signature) avant le match suivant.</li>
+  <strong>Signature des combattants</strong> (deux zones de signature) avant le match suivant.</li>
 </ul>
 <h3 id="310-barre-arbitre">3.10 Barre arbitre<a class="headerlink" href="#310-barre-arbitre" title="Permanent link">&para;</a></h3>
 <p>Visible si <strong>Activer la gestion des arbitres</strong> est coché dans les Propriétés de la
@@ -3997,12 +3966,12 @@ liste des arbitres pointés ; le changement est répercuté dans l'application o
 <h2 id="4-fin-de-poule-et-signatures">4. Fin de poule et signatures<a class="headerlink" href="#4-fin-de-poule-et-signatures" title="Permanent link">&para;</a></h2>
 <p>Dernier match de la poule terminé → overlay plein écran <strong>POULE TERMINÉE</strong> :</p>
 <ul>
-<li><strong>✍️ SIGNATURE</strong> → feuille de poule (onglets <em>Tableau</em> / <em>Matchs</em>), chaque tireur signe au
+<li><strong>SIGNATURE</strong> → feuille de poule (onglets <em>Tableau</em> / <em>Matchs</em>), chaque tireur signe au
   doigt. Quand toutes les signatures sont enregistrées, la poule est verrouillée : plus de
   nouvelle signature (boutons désactivés).</li>
 <li>Côté application, la pastille ✍️ <code>x/x</code> de la feuille de poule ouvre la <strong>consultation</strong>
   des signatures (lecture seule) ; aucun accès direct à la saisie depuis l'application.</li>
-<li><strong>📋 JOURNAL</strong> → chronologie détaillée de l'arène.</li>
+<li><strong>JOURNAL</strong> → chronologie détaillée de l'arène.</li>
 </ul>
 <hr />
 <h2 id="5-mode-hors-ligne">5. Mode hors-ligne<a class="headerlink" href="#5-mode-hors-ligne" title="Permanent link">&para;</a></h2>
