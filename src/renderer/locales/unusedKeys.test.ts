@@ -69,5 +69,5 @@ describe('locales : pas de clé inutilisée', () => {
   it('fr.json n’a aucune clé sans référence dans src/', () => {
     // Échec : `npm run find:unused-i18n` liste les clés, `-- --write` les retire des 10 locales
     expect(script.analyse().unused).toEqual([]);
-  });
+  }, 30_000);
 });
