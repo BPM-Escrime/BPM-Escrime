@@ -113,8 +113,7 @@ import { drawnEntryRanking, isEntryTableau } from '../../../shared/domain/formul
 import {
   closedStagesOf,
   currentTableauPhase,
-  entryOrderPatch,
-  withEntryOrder,
+  readDrawSession,
   sessionLaterIds,
   sessionPoolEntrants,
   sessionTableauEntries,
@@ -303,7 +302,7 @@ export function generatePools(
   options: GeneratePoolsOptions = {}
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const session = readSession(ctx, competitionId);
+  const { session, frozen } = readDrawSession(ctx, competitionId, true);
   // Épreuve par équipes : la commande d'équipe tire les poules (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(
@@ -342,10 +341,6 @@ export function generatePools(
   let pools: Pool[];
   let fencers: Fencer[];
   const all = ctx.db.getFencersByCompetition(competitionId);
-  // Premier tirage de l'épreuve : ordre d'entrée figé d'abord (ADR-0048), puis écartés et
-  // composition du tour lus sur cet ordre ; écrit dans la même transaction que les poules
-  const frozen = round === 1 ? entryOrderPatch(session, all) : {};
-  const drawSession = withEntryOrder(session, frozen);
   if (options.composition) {
     const composed = composePools(options.composition, new Map(all.map(f => [f.id, f])), {
       poolMaxScore: effectiveSettings(comp, round).poolMaxScore,
@@ -375,7 +370,7 @@ export function generatePools(
         : null;
     // Entrées directes (ADR-0048) : en tête du serpentin ; réservés d'une phase ultérieure écartés
     fencers =
-      sessionPoolEntrants(comp, drawSession, round, fencers, all, seed) ??
+      sessionPoolEntrants(comp, session, round, fencers, all, seed) ??
       (seed ? seedFencersFromRanking(fencers, seed) : fencers);
     if (min > max) throw new CommandError('invalid_pool_size', 'minPerPool > maxPerPool');
     // Tour en vagues : poules de 2 tireurs au moins (docs/adr/0043) ; sinon 3
@@ -453,7 +448,7 @@ export function generatePools(
     writeSession(ctx, competitionId, {
       currentPhase: PHASE.pools,
       currentPoolRound: round,
-      // Ordre d'entrée figé au premier tirage (ADR-0048), lu ci-dessus par le tirage
+      // Ordre d'entrée figé au premier tirage (ADR-0048), lu par le tirage ci-dessus
       ...frozen,
       pools,
       poolHistory,
@@ -1020,7 +1015,7 @@ export function buildBracket(
   now: Date = new Date()
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const stored = readSession(ctx, competitionId);
+  const { session, frozen } = readDrawSession(ctx, competitionId);
   // Épreuve par équipes : le tableau d'équipes a sa commande (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(
@@ -1028,10 +1023,6 @@ export function buildBracket(
       'Épreuve par équipes : tableau d’équipes par generateTeamTableau'
     );
   }
-  // Premier tirage sans tour de poules : ordre d'entrée figé d'abord (ADR-0048), lu par la
-  // coupe et les entrées du tableau, écrit avec le tableau ; déjà figé : inchangé
-  const frozen = entryOrderPatch(stored, ctx.db.getFencersByCompetition(competitionId));
-  const session = withEntryOrder(stored, frozen);
   if (options.composition) assertScoreSupported(comp);
   else assertSupported(comp);
   // Tirage (docs/adr/0045) : mode, tableau au rang d'entrée, graine ; composition refusée
@@ -1179,7 +1170,7 @@ export function buildBracket(
     };
     writeSession(ctx, competitionId, {
       currentPhase: PHASE.tableau,
-      ...frozen,
+      ...frozen, // ordre d'entrée figé par ce tirage s'il ne l'était pas (ADR-0048)
       // Groupe : rangé dans groupTableaux ; un tableau repris du même groupe quitte la racine
       ...(group
         ? {

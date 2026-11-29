@@ -34,6 +34,8 @@ import {
   type TableauEntries,
 } from '../../../shared/domain/formula/directEntries';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
+import type { CommandContext } from './context';
+import { readSession } from './sessionView';
 
 type Session = Record<string, unknown>;
 
@@ -125,9 +127,27 @@ export function entryOrderPatch(
   return { entryOrder: initialEntryOrder(fencers, undefined, random) };
 }
 
-/** État de session lu par le tirage, ordre d'entrée figé compris */
-export const withEntryOrder = (session: Session, patch: { entryOrder?: string[] }): Session =>
-  patch.entryOrder ? { ...session, entryOrder: patch.entryOrder } : session;
+/**
+ * État de session lu par un tirage (generatePools, generateTableau), ordre d'entrée figé d'abord
+ * s'il ne l'est pas (ADR-0048) : écartés, entrées et composition sont calculés sur cet ordre, et
+ * `frozen` s'écrit avec le tirage, dans la même transaction. `poolRound` : un tour de poules
+ * suivant n'est pas un premier tirage
+ */
+export function readDrawSession(
+  ctx: CommandContext,
+  competitionId: string,
+  poolRound = false
+): { session: Session; frozen: { entryOrder?: string[] } } {
+  const stored = readSession(ctx, competitionId);
+  const first = !poolRound || Math.max(1, Number(stored.currentPoolRound ?? 1) || 1) === 1;
+  const frozen = first
+    ? entryOrderPatch(stored, ctx.db.getFencersByCompetition(competitionId))
+    : {};
+  return {
+    session: frozen.entryOrder ? { ...stored, entryOrder: frozen.entryOrder } : stored,
+    frozen,
+  };
+}
 
 /**
  * Réglages du tableau qui suit les étapes closes (ADR-0048), lus par l'entrée unique

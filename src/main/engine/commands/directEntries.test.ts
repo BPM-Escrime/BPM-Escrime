@@ -664,7 +664,7 @@ d('ordre d’entrée figé avant tout calcul du premier tirage (ADR-0048 amendé
       tableau('t')
     );
     // Ex aequo de la borne (places 2 à 5) écartés selon l'ordre figé, quel que soit le hasard
-    const reserved: string[][] = [];
+    const reserved: number[][] = [];
     for (const value of [0, 0.999]) {
       const spy = vi.spyOn(Math, 'random').mockReturnValue(value);
       try {
