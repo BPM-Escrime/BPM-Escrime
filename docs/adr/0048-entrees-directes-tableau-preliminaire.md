@@ -46,8 +46,9 @@
     … ou les rangs 65 à 128 »)_ ;
   - `from: <identifiant d'une phase antérieure>` : une plage du classement de cette phase
     (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1). Réglage
-    facultatif `ties` (`'initial_ranking' | 'draw' | 'barrage'`) : départage des ex aequo à
-    cheval sur la borne de fin ; absent, coupe par position (ADR-0049) _(ajout du 2026-11-29)_.
+    facultatif `ties` (`'initial_ranking' | 'barrage'`) : départage des ex aequo à cheval sur
+    la borne de fin ; absent, coupe par position (ADR-0049) _(ajout du 2026-11-29, amendé le
+    même jour : remplace « `'initial_ranking' | 'draw' | 'barrage'` »)_.
 
   Les tireurs d'une entrée directe sont retirés des phases qu'ils sautent : une phase
   intermédiaire ne les compte ni dans sa répartition, ni dans sa qualification.

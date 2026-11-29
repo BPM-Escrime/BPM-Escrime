@@ -1,6 +1,6 @@
 # ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (barrage, après G5), #2356, #2357 ; précise [ADR-0040](0040-ex-aequo-a-la-barre.md) (réglage `ties`, valeur `'barrage'`) et [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (plage d'une entrée directe) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0009](0009-codes-erreur.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -35,9 +35,12 @@
   d'un tour de poules, du tableau et de la scission par rang (ADR-0040), et dans le champ `ties`
   des commandes de coupe (`closePoolRound`, `generateTableau`, `splitCompetition`).
 - Borne d'une entrée directe : une entrée `from: <phase>` gagne le réglage facultatif
-  `ties` (`'initial_ranking' | 'draw' | 'barrage'`), appliqué aux ex aequo à cheval sur sa
-  borne de fin (`ranks.to`). Absent : la coupe par position d'aujourd'hui, inchangée.
-  `'all'` n'y a pas de sens (la plage a une taille fixe) et est refusé (`invalid_settings`).
+  `ties` (`'initial_ranking' | 'barrage'`), appliqué aux ex aequo à cheval sur sa borne de fin
+  (`ranks.to`). Absent : la coupe par position d'aujourd'hui, inchangée. `'all'` n'y a pas de
+  sens (la plage a une taille fixe) ; `'draw'` n'y serait figé nulle part (la plage est relue à
+  chaque tirage) : tous deux sont refusés (`invalid_settings`) _(amendé le 2026-11-29 :
+  remplace « `'initial_ranking' | 'draw' | 'barrage'` … `'all'` n'y a pas de sens (la plage a
+  une taille fixe) et est refusé (`invalid_settings`) »)_.
 - Le modèle FIE mixte A pose `ties: 'barrage'` sur l'entrée « 16 premiers des poules ».
 - Il y a barrage quand les ex aequo à la barre dépassent les places restantes (`tiedAtBar` de
   `cutAtBar`, ADR-0040). Sinon, rien ne se passe.
@@ -56,7 +59,8 @@
 **Déroulé**
 
 - La simulation (`dryRun`) de la commande qui coupe rend `tiedAtBar` avec `barrage: true`.
-  Sans barrage joué, la commande refuse (`barrage_pending`, nouveau code, catégorie `state`),
+  Sans barrage joué, la commande refuse (`barrage_pending`, nouveau code, catégorie `rule`,
+  comme `pools_not_complete` ; _amendé le 2026-11-29 : remplace « catégorie `state` »_),
   avec les ex aequo et le nombre de places.
 - Nouvelle commande `generateBarrage` (`competitionId`, `at` : la coupe en attente, désignée
   par la phase et la borne) : crée la poule de barrage dans l'état de session (`barrage`) et
@@ -65,7 +69,13 @@
   fait, un chemin) ; `listMatches` rend ces matchs avec `kind: 'barrage'`.
 - Le dernier score joué clôt le barrage : le moteur classe la poule, tire au sort une égalité
   absolue, et écrit `BarrageCompleted` (ordre des ex aequo). La commande de coupe relancée
-  applique cet ordre aux ex aequo, puis efface l'état `barrage`.
+  applique cet ordre aux ex aequo. Le barrage d'une coupe de qualification est alors effacé de
+  l'état ; celui d'une borne d'entrée directe y reste, son ordre servant à chaque tirage de la
+  phase qui reçoit l'entrée (après le tableau préliminaire, ou à un nouveau tirage) _(amendé le
+  2026-11-29 : remplace « puis efface l'état `barrage` »)_.
+- Un match de barrage n'accepte ni abandon, ni forfait, ni exclusion (`unsupported_format`) :
+  le DT retire le tireur (`withdrawFencer`) avant de lancer ou de relancer le barrage _(ajout
+  du 2026-11-29)_.
 - `clearScore` sur un match d'un barrage clos rouvre le barrage, tant que la coupe n'a pas été
   appliquée.
 
