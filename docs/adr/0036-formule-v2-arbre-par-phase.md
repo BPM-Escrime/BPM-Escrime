@@ -1,6 +1,6 @@
 # ADR-0036 — Formule v2 : un arbre de phases pour toutes les armes, lu par phase par le moteur, sans migration de schéma
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé `settings.formula`) ; amendée le 2026-11-26 (forme de `SplitPhase.branches` : `SplitBranch[]` d'[ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur)
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé `settings.formula`) ; amendée le 2026-11-26 (forme de `SplitPhase.branches` : `SplitBranch[]` d'[ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; `phaseSettings` lit le second tableau par `index` ; validé par le mainteneur)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape C ; questions Q3, Q4, Q19), #1948 (ex-lot 0) ; complète [ADR-0012](0012-formule-domaine.md), [ADR-0032](0032-formule-interface-unique-apercu.md) et [ADR-0033](0033-modeles-de-formule.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -86,8 +86,10 @@ _(Amendé le 2026-11-26 : `branches: SplitBranch[]` remplace
 [ADR-0039](0039-scission-competitions-filles.md).)_
 
 - **Arbre** : une suite de phases ; une scission porte ses branches, chacune suite de phases.
-  Les exemptés et le tableau préliminaire de #1948 seront des réglages du tableau, pas des
-  arêtes. `quest`, `stopAt` et `split` sont déclarés ici mais n'entrent dans la grammaire de
+  Les exemptés de #1948 sont des entrées directes d'une phase (`entries`), et le tableau
+  préliminaire un tableau arrêté suivi d'un tableau (ADR-0048) ; il n'y a toujours pas d'arêtes.
+  _(Amendé le 2026-11-29 : remplace « Les exemptés et le tableau préliminaire de #1948 seront
+  des réglages du tableau, pas des arêtes. »)_ `quest`, `stopAt` et `split` sont déclarés ici mais n'entrent dans la grammaire de
   la frise qu'aux étapes D et E.
 - **Grammaire** : celle de la frise (ADR-0032), désormais définie sur `FormulaV2`. Les
   opérations de `updateCompetitionFormula` (ADR-0033) ne changent pas de forme ; `setPhase`
@@ -129,7 +131,9 @@ _(Amendé le 2026-11-26 : `branches: SplitBranch[]` remplace
 **Lecture par phase dans le moteur**
 
 - Une seule entrée pour les lecteurs : `phaseSettings(formula, ref)` avec `ref` =
-  `{ kind: 'pool', round }` ou `{ kind: 'tableau' }`. Elle rend touches, chrono, barème, taille
+  `{ kind: 'pool', round }` ou `{ kind: 'tableau', index? }` (`index` : rang du tableau dans la
+  formule, 0 par défaut ; 1 pour le tableau qui suit un tableau arrêté, ADR-0048 ; _amendé le
+  2026-11-29 : remplace « `{ kind: 'tableau' }` »_). Elle rend touches, chrono, barème, taille
   de poule, qualification et répartition de la phase.
 - Les lecteurs qui ont besoin du tour (feuilles de poule, tablettes, arène, préparation des
   poules, clôture du tour) le prennent dans l'état de session (`currentPoolRound`), déjà tenu

@@ -1,6 +1,6 @@
 # ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (lot 3, étape G5), #2356, #2357 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0037](0037-deroule-genere-par-la-formule.md) (tableau arrêté, phase qui suit), [ADR-0041](0041-controles-structure-mode-expert.md) (S2, S3, S4), [ADR-0042](0042-moteur-formules-multi-tours.md) (tirage des tours suivants, un seul tableau), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0040](0040-ex-aequo-a-la-barre.md)
 
@@ -59,6 +59,14 @@
   qui doit être « tous » ou absente (`invalid_settings` sinon).
 - Sans `target`, la phase reçoit les qualifiés selon la règle de qualification, plus les
   entrées directes.
+
+**Ordre d'entrée de l'épreuve** _(ajout du 2026-11-29)_
+
+- Les plages `from: 'initial'` portent sur des places dans l'ordre d'entrée de l'épreuve (rang
+  d'entrée, puis tirage des ex aequo et non classés), pas sur les valeurs du classement (les
+  numéros de série FFE commencent à 1001). Cet ordre est figé au premier tirage dans l'état de
+  session, `entryOrder` (liste d'identifiants), sans migration ni événement ; il est rendu par
+  `getCompetitionState`.
 
 **Ordre d'entrée de la phase : blocs**
 

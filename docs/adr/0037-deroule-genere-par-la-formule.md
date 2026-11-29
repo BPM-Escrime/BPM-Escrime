@@ -1,6 +1,6 @@
 # ADR-0037 — Déroulé généré par la formule v2 : navigation, 0 tour de poules, tableau arrêté à N, phase après un tableau
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25 : Q5 « par tour, puis rang d'entrée » ; découpage D1 / D2) ; amendée le 2026-11-25 (D2b, validé par le mainteneur : navigation dérivée par `formulaSteps.ts`, pas d'identifiant indexé pour une seule phase après le tableau, section « Écran (D2b) ») ; amendée le 2026-11-26 (scission après un tableau arrêté, [ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur : D2b, retrait de la dernière phase d'après, Q5, scission ouverte au MCP, publication GREG / FTP du classement du tableau arrêté) ; amendée le 2026-11-26 (formules à plusieurs tours ouvertes au MCP, ADR-0042, validé par le mainteneur) ; amendée le 2026-11-27 (F4e : fin du mode spécial, `assertSupported` ne refuse plus que les épreuves par équipes, ADR-0043, validé par le mainteneur) ; amendée le 2026-11-29 (un tableau arrêté peut être suivi d'un tableau, ADR-0048 ; validé par le mainteneur)
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : Q5 « par tour, puis rang d'entrée » ; découpage D1 / D2) ; amendée le 2026-11-25 (D2b, validé par le mainteneur : navigation dérivée par `formulaSteps.ts`, pas d'identifiant indexé pour une seule phase après le tableau, section « Écran (D2b) ») ; amendée le 2026-11-26 (scission après un tableau arrêté, [ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur : D2b, retrait de la dernière phase d'après, Q5, scission ouverte au MCP, publication GREG / FTP du classement du tableau arrêté) ; amendée le 2026-11-26 (formules à plusieurs tours ouvertes au MCP, ADR-0042, validé par le mainteneur) ; amendée le 2026-11-27 (F4e : fin du mode spécial, `assertSupported` ne refuse plus que les épreuves par équipes, ADR-0043, validé par le mainteneur) ; amendée le 2026-11-29 (un tableau arrêté peut être suivi d'un tableau, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (retrait d'un tableau qui suit ; tableau préliminaire clos consultable ; validé par le mainteneur)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape D ; question Q5), #1948 ; complète [ADR-0036](0036-formule-v2-arbre-par-phase.md), [ADR-0007](0007-format-evenement.md) et [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -66,7 +66,9 @@ eliminatedIds }`.
   étapes closes (poules d'un tour, tableau arrêté), à côté de `poolHistory`, conservé pour les
   lecteurs actuels. La projection du journal (ADR-0017) rejoue `TableauStageClosed`.
 - Les tablettes, l'arène et les PDF lisent l'étape en cours ; une étape close reste
-  consultable, comme un tour de poules terminé aujourd'hui.
+  consultable, comme un tour de poules terminé aujourd'hui, y compris un tableau préliminaire
+  clos suivi d'un tableau (onglet « Tableau (clos) » et résultats, ADR-0048 ; _amendé le
+  2026-11-29 : ajoute ce cas_).
 - **Écran (D2b, amendement du 2026-11-25)** :
   - `stopAt` de 2 à 128 (puissance de 2) réglé sur le tableau ; un tableau arrêté est précédé
     d'au moins un tour de poules et suivi d'un tour de poules, d'une scission (ADR-0039) ou d'un tableau (tableau préliminaire,
@@ -74,7 +76,8 @@ eliminatedIds }`.
     « et suivi d'un tour de poules ou d'une scission (ADR-0039), »_),
     sans Tour Quest _(Amendé le 2026-11-26 : remplace « un tableau arrêté est précédé et suivi
     d'au moins un tour de poules »)_ ; le retrait de la dernière phase d'après (tour de
-    poules ou scission) rend le tableau complet ; tant qu'une scission le suit, il reste arrêté
+    poules, scission ou tableau, _amendé le 2026-11-29 : remplace « tour de poules ou
+    scission »_) rend le tableau complet ; tant qu'une scission le suit, il reste arrêté
     _(Amendé le 2026-11-26 : remplace « le retrait du dernier tour d'après rend le tableau
     complet »)_ ;
   - les tours du tableau après l'arrêt restent affichés ; leur score est refusé par le moteur
