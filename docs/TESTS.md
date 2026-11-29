@@ -119,11 +119,11 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 67 | 877 |
+| `src/shared/domain/` | 68 | 880 |
 | `src/shared/platform/` | 3 | 32 |
-| **Total** | **687** | **5595** |
+| **Total** | **688** | **5598** |
 
-Unitaires : 664 fichiers, 5537 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 665 fichiers, 5540 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -10531,6 +10531,16 @@ Unitaires : 664 fichiers, 5537 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - écran (critères + rang) et moteur (distribution) : même tirage
   - rapières : la répartition par le rang du mode spécial et par le niveau du tireur est la même
   - serpentin : distribution absente ou « serpentine » = tirage par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/questRoundRanking.test.ts</code> — 3 tests</summary>
+
+- **calculateQuestRoundRanking (VIII.5)**
+  - somme des points Quest avant le taux de victoires
+  - à points égaux : nombre de victoires, puis cotation la plus haute
+  - à égalité parfaite : moins de cartons, puis classement initial
 
 </details>
 
