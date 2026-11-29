@@ -3567,6 +3567,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Composition invalide</td>
 </tr>
 <tr>
+<td><code>invalid_draw</code></td>
+<td>rule</td>
+<td>Tirage manuel refusé : qualifié hors de son bloc, oublié ou répété, ou graine avec un tirage manuel</td>
+</tr>
+<tr>
 <td><code>team_incomplete</code></td>
 <td>rule</td>
 <td>Équipe sans tous ses titulaires au tirage</td>
@@ -3605,6 +3610,16 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>no_later_relay</code></td>
 <td>rule</td>
 <td>Plus aucun relais à tirer pour ce tireur dans la rencontre</td>
+</tr>
+<tr>
+<td><code>substitution_final</code></td>
+<td>rule</td>
+<td>Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b)</td>
+</tr>
+<tr>
+<td><code>return_used</code></td>
+<td>rule</td>
+<td>Tireur remplacé déjà revenu dans la rencontre (o.99.5.a)</td>
 </tr>
 <tr>
 <td><code>invalid_pool_count</code></td>
@@ -3841,7 +3856,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>generateTableau</code></td>
-<td>commande — tableau planifié par le moteur, ou placement calculé par l'écran (<code>composition</code>) ; <code>TableauGenerated</code></td>
+<td>commande — tableau planifié et tiré par le moteur (mode <code>draw</code> de la formule, graine <code>seed</code> facultative, rendue dans <code>draw</code>, aperçu compris, ADR-0045 ; tirage manuel <code>manualOrder</code>, qualifiés par emplacement, exclusif de <code>seed</code>, contrôlé sur les blocs rendus dans <code>draw.blocks</code>, refus <code>invalid_draw</code>, amendée le 2026-11-29), ou placement calculé par l'écran (<code>composition</code>, strict après des poules seulement, sinon <code>invalid_composition</code>) ; <code>TableauGenerated</code></td>
 <td><code>build_bracket</code> (nom 2.0 conservé)</td>
 </tr>
 <tr>
@@ -3861,7 +3876,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>adjustRanking</code> / <code>skipPools</code> / <code>clearTableau</code></td>
-<td>commandes — classement ajusté (ou recalculé), épreuve sans poules, tableau retiré</td>
+<td>commandes — classement ajusté (ou recalculé), épreuve sans poules (rang d'entrée puis nom, <code>fencerIds</code> choisit ; ex aequo et non classés tirés au tableau, ADR-0045), tableau retiré (tirage effacé)</td>
 <td><code>adjust_ranking</code> / <code>skip_pools</code> / <code>clear_tableau</code></td>
 </tr>
 <tr>
@@ -3881,7 +3896,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td>Poste : <code>getStationSettings</code> … <code>listMcpLog</code> (<code>src/shared/api/contractStation.ts</code>)</td>
-<td>61 opérations — réglages du poste et salles (<code>getStationSettings</code>, <code>updateStationSettings</code>, <code>getResolvedSetting</code>, <code>importLegacySettings</code>, <code>listAgentFolders</code>, <code>addAgentFolder</code>, <code>removeAgentFolder</code>, <code>getBackupDir</code>, <code>setBackupDir</code>, <code>resetBackupDir</code>, dossier propre d'une épreuve sur ce poste <code>getCompetitionBackupDir</code>, <code>setCompetitionBackupDir</code>, <code>resetCompetitionBackupDir</code> dans <code>&lt;userData&gt;/backup-settings.json</code> ; dossier choisi par <code>desktop.pickDirectory</code>, chemin absolu d'un dossier existant sinon <code>dir_not_found</code>, <a href="../adr/0030-services-de-bureau/">ADR-0030</a> ; <code>listVenues</code>, <code>saveVenue</code>, <code>deleteVenue</code>, <code>setDefaultVenue</code>, abonnement <code>onStationSettingsChanged</code>), logos (logo actif : paramètre <code>logo</code> de <code>getStationSettings</code>, en base, seule source ; bibliothèque <code>&lt;userData&gt;/logos.json</code> : <code>getLogoLibrary</code>, <code>updateLogoLibrary</code>, 20 logos au plus, data URL d'image), proxy réseau appliqué à la session Electron (<code>getProxySettings</code>, <code>updateProxySettings</code> : adresse invalide ou avec identifiants → <code>station_refused</code>, <code>testProxy</code>), durées de match (<code>getMatchDurations</code> … <code>resetMatchDurationHistory</code>), recherche de lieu sur Internet depuis le poste (<code>listPlaceSuggestions</code> : Photon puis Géoplateforme IGN, <code>unavailable</code> sans réseau, <a href="../adr/0026-recherche-de-lieu/">ADR-0026</a>), thèmes d'écrans (<code>listScreenThemes</code>, <code>saveScreenTheme</code>, <code>deleteScreenTheme</code>), journée multi-épreuves (<code>listEventDays</code> … <code>setDayAutoAssign</code> : journées, arbitres partagés, vue d'ensemble, pistes en temps réel), RGPD (<code>listPrivacyPersons</code>, <code>getPersonData</code>, <code>anonymizePerson</code>, <code>erasePerson</code>, réglages, <code>listRetentionCandidates</code>, <code>applyRetention</code>), agent MCP (<code>getMcpStatus</code>, <code>updateMcpSettings</code>, <code>regenerateMcpToken</code>, <code>listMcpLog</code>) et publication des résultats (<code>publishResults</code>, <code>contractPublication.ts</code> : GREG ou dépôt FTP / FTPS / HTTP PUT, XML construit par le moteur depuis la base, mot de passe jamais tracé ; refus <code>invalid_url</code>, <code>not_publishable</code>, <code>publication_failed</code> ; remplace <code>greg:publish</code> et <code>ftp:publish</code>). Droit <code>station:admin</code>, <strong>jamais sur le réseau</strong> (<code>WS_READ_PERMISSIONS</code>, test <code>wsLocalRefusal.test.ts</code>), pas de journal, pas d'outil MCP (le jeton ne sort jamais du poste). Refus d'un dépôt : <code>station_refused</code> ; épreuve ouverte : <code>competition_open</code>. Remplacent aussi les canaux <code>backup:chooseDir</code>, <code>backup:pickCompetitionDir</code> et <code>settings:addAgentFolder</code> (choix par le canal générique <code>dialog:pickDirectory</code>, qui n'écrit rien). Remplacent aussi les canaux <code>proxy:*</code>, <code>app:getLogo</code>, <code>app:getLogos</code>, <code>app:saveLogos</code> (l'ancien <code>&lt;userData&gt;/logo.dat</code> est repris en base au démarrage puis supprimé). Export JSON d'une personne : <code>getPersonData</code> puis <code>saveFile</code> de la plateforme ; archives <code>.bpm</code> chiffrées : ligne « Fichiers de données ». Écran : <code>useStationApi</code> (<code>src/renderer/api/stationApi.ts</code>). <a href="../adr/0022-fonctions-du-poste-contrat/">ADR-0022</a></td>
+<td>61 opérations — réglages du poste et salles (<code>getStationSettings</code>, <code>updateStationSettings</code>, <code>getResolvedSetting</code>, <code>importLegacySettings</code>, <code>listAgentFolders</code>, <code>addAgentFolder</code>, <code>removeAgentFolder</code>, <code>getBackupDir</code>, <code>setBackupDir</code>, <code>resetBackupDir</code>, dossier propre d'une épreuve sur ce poste <code>getCompetitionBackupDir</code>, <code>setCompetitionBackupDir</code>, <code>resetCompetitionBackupDir</code> dans <code>&lt;userData&gt;/backup-settings.json</code> ; dossier choisi par <code>desktop.pickDirectory</code>, chemin absolu d'un dossier existant sinon <code>dir_not_found</code>, <a href="../adr/0030-services-de-bureau/">ADR-0030</a> ; <code>listVenues</code>, <code>saveVenue</code>, <code>deleteVenue</code>, <code>setDefaultVenue</code>, abonnement <code>onStationSettingsChanged</code>), logos (logo actif : paramètre <code>logo</code> de <code>getStationSettings</code>, en base, seule source ; bibliothèque <code>&lt;userData&gt;/logos.json</code> : <code>getLogoLibrary</code>, <code>updateLogoLibrary</code>, 20 logos au plus, data URL d'image), proxy réseau appliqué à la session Electron (<code>getProxySettings</code>, <code>updateProxySettings</code> : adresse invalide ou avec identifiants → <code>station_refused</code>, <code>testProxy</code>), durées de match (<code>getMatchDurations</code> … <code>resetMatchDurationHistory</code>), modèles de formule (<code>listFormulaTemplates</code> : fournis — dont les modèles fédéraux FIE, FFE, ASL par saison, <code>validation</code> « à valider » ou « validé » — puis personnels ; entrée facultative <code>federal</code> (en-tête fédéral), chaque modèle avec <code>score</code> et <code>reasons</code>, classement de <code>suggestTemplates</code>, standard en tête sans en-tête ; exception : outil MCP en lecture <code>list_formula_templates</code>, <a href="../adr/0033-modeles-de-formule/">ADR-0033</a>, <a href="../adr/0047-modeles-federaux-selection/">ADR-0047</a> ; <code>saveFormulaTemplate</code>, <code>deleteFormulaTemplate</code>), recherche de lieu sur Internet depuis le poste (<code>listPlaceSuggestions</code> : Photon puis Géoplateforme IGN, <code>unavailable</code> sans réseau, <a href="../adr/0026-recherche-de-lieu/">ADR-0026</a>), thèmes d'écrans (<code>listScreenThemes</code>, <code>saveScreenTheme</code>, <code>deleteScreenTheme</code>), journée multi-épreuves (<code>listEventDays</code> … <code>setDayAutoAssign</code> : journées, arbitres partagés, vue d'ensemble, pistes en temps réel), RGPD (<code>listPrivacyPersons</code>, <code>getPersonData</code>, <code>anonymizePerson</code>, <code>erasePerson</code>, réglages, <code>listRetentionCandidates</code>, <code>applyRetention</code>), agent MCP (<code>getMcpStatus</code>, <code>updateMcpSettings</code>, <code>regenerateMcpToken</code>, <code>listMcpLog</code>) et publication des résultats (<code>publishResults</code>, <code>contractPublication.ts</code> : GREG ou dépôt FTP / FTPS / HTTP PUT, XML construit par le moteur depuis la base, mot de passe jamais tracé ; refus <code>invalid_url</code>, <code>not_publishable</code>, <code>publication_failed</code> ; remplace <code>greg:publish</code> et <code>ftp:publish</code>). Droit <code>station:admin</code>, <strong>jamais sur le réseau</strong> (<code>WS_READ_PERMISSIONS</code>, test <code>wsLocalRefusal.test.ts</code>), pas de journal, pas d'outil MCP (le jeton ne sort jamais du poste). Refus d'un dépôt : <code>station_refused</code> ; épreuve ouverte : <code>competition_open</code>. Remplacent aussi les canaux <code>backup:chooseDir</code>, <code>backup:pickCompetitionDir</code> et <code>settings:addAgentFolder</code> (choix par le canal générique <code>dialog:pickDirectory</code>, qui n'écrit rien). Remplacent aussi les canaux <code>proxy:*</code>, <code>app:getLogo</code>, <code>app:getLogos</code>, <code>app:saveLogos</code> (l'ancien <code>&lt;userData&gt;/logo.dat</code> est repris en base au démarrage puis supprimé). Export JSON d'une personne : <code>getPersonData</code> puis <code>saveFile</code> de la plateforme ; archives <code>.bpm</code> chiffrées : ligne « Fichiers de données ». Écran : <code>useStationApi</code> (<code>src/renderer/api/stationApi.ts</code>). <a href="../adr/0022-fonctions-du-poste-contrat/">ADR-0022</a></td>
 <td>—</td>
 </tr>
 <tr>
@@ -3915,23 +3930,23 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td>—</td>
 </tr>
 <tr>
-<td><code>registerTeam</code> / <code>unregisterTeam</code> / <code>assignTeamFencer</code> / <code>unassignTeamFencer</code></td>
-<td>commandes (<code>fencers:write</code>) — épreuve par équipes : inscription d'une équipe, suppression, composition (titulaire ou remplaçant, ordre) ; composition figée après le tirage (<code>draw_done</code>) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>, <a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
+<td><code>registerTeam</code> / <code>unregisterTeam</code> / <code>assignTeamFencer</code> / <code>unassignTeamFencer</code> / <code>updateTeam</code></td>
+<td>commandes (<code>fencers:write</code>) — épreuve par équipes : inscription d'une équipe (rang d'entrée <code>ranking</code> facultatif), suppression, composition (titulaire ou remplaçant, ordre, remplaçants contrôlés par la règle de rencontre), modification (nom, club, rang ; <code>update_team</code>, <a href="../adr/0044-equipes-formule-v2/">ADR-0044</a>) ; composition figée après le tirage (<code>draw_done</code>) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>, <a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>generateTeamPools</code></td>
-<td>commande (<code>score:write</code>) — poules d'équipes et rencontres avec leurs relais fixés ; <code>TeamPoolsGenerated</code>, <code>TeamMatchScheduled</code> (<a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
+<td>commande (<code>score:write</code>) — poules d'équipes et rencontres avec leurs relais fixés ; formule d'équipe (ADR-0044) : poules du tour (taille, nombre ou <code>poolCount</code>, serpentin au rang d'entrée, clubs séparés), relais et palier de la règle du tour ; sans formule d'équipe : poule unique ; <code>TeamPoolsGenerated</code>, <code>TeamMatchScheduled</code> (<a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
 <td><code>generate_team_pools</code></td>
 </tr>
 <tr>
 <td><code>generateTeamTableau</code></td>
-<td>commande (<code>score:write</code>) — tableau d'équipes sur le classement de poule, rencontres dont les deux équipes sont connues ; <code>TeamTableauGenerated</code>, <code>TeamMatchScheduled</code> (ADR-0024, lot E2)</td>
+<td>commande (<code>score:write</code>) — tableau d'équipes au classement d'entrée du tableau (classement de poule coupé par la qualification, ou rang d'entrée sans poule, ADR-0044), petite finale selon la formule (comprise avec « toutes les places »), tirage du mode <code>draw</code> (graine <code>seed</code>, rendue dans <code>draw</code>, ou tirage manuel <code>manualOrder</code> exclusif de <code>seed</code>, blocs <code>draw.blocks</code>, refus <code>invalid_draw</code> ; sans poule, rang égal et sans rang tirés, ADR-0045), rencontres dont les deux équipes sont connues ; <code>replace</code> refait un tableau tiré, relais joués compris (rencontres de tableau, relais, cartons et remplacements effacés, poules intactes ; sans <code>replace</code> : <code>bracket_exists</code>, ou <code>bracket_has_scores</code> si des relais sont joués) ; <code>TeamTableauGenerated</code>, <code>TeamMatchScheduled</code> (ADR-0024, lot E2)</td>
 <td><code>generate_team_tableau</code></td>
 </tr>
 <tr>
 <td><code>recordRelayScore</code></td>
-<td>commande (<code>score:write</code>) — score d'un relais (pas le cumul) ; fin de rencontre et avancement du tableau calculés ; <code>RelayScoreRecorded</code>, <code>TeamMatchDecided</code>, <code>TeamMatchScheduled</code></td>
+<td>commande (<code>score:write</code>) — score d'un relais (pas le cumul) ; fin de rencontre et avancement du tableau calculés, rencontres des tableaux de classement créées au fil des résultats (« toutes les places », borne <code>placesUpTo</code>, <a href="../adr/0046-toutes-les-places-equipes-export/">ADR-0046</a>) ; <code>RelayScoreRecorded</code>, <code>TeamMatchDecided</code>, <code>TeamMatchScheduled</code></td>
 <td><code>record_relay_score</code></td>
 </tr>
 <tr>
@@ -3941,7 +3956,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>substituteTeamFencer</code></td>
-<td>commande (<code>score:write</code>) — remplaçant dans les relais non terminés de la rencontre ; <code>TeamFencerSubstituted</code></td>
+<td>commande (<code>score:write</code>) — remplaçant dans les relais non terminés de la rencontre (<code>inFencerId</code> facultatif, sinon le premier remplaçant, ADR-0044) ; <code>TeamFencerSubstituted</code></td>
 <td><code>substitute_team_fencer</code></td>
 </tr>
 <tr>
@@ -3956,7 +3971,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>givePassivityCard</code></td>
-<td>commande (<code>score:write</code>) — carton P (non-combativité, t.124) aux deux équipes, relais FIE des armes olympiques seulement (Sabre Laser, arme à la carte : <code>unsupported_format</code>) ; escalade jaune P, rouge P, noir P sur la rencontre, sans touche écrite ; noir P : rencontre décidée pour l'équipe au score supérieur des relais terminés, à égalité au meilleur classement (rang du tableau ; en poule, classement de poule) ; <code>PassivityCardGiven</code> (ADR-0028, lot C4)</td>
+<td>commande (<code>score:write</code>) — carton P (non-combativité, t.124) aux deux équipes, relais FIE des armes olympiques seulement (Sabre Laser, arme à la carte : <code>unsupported_format</code>) ; escalade jaune P, rouge P, noir P sur la rencontre, sans touche écrite ; noir P : rencontre décidée pour l'équipe au score supérieur des relais terminés, à égalité au meilleur classement (rang du tableau ; en poule, rang d'entrée de l'équipe, ADR-0044) ; <code>PassivityCardGiven</code> (ADR-0028, lot C4)</td>
 <td><code>give_passivity_card</code></td>
 </tr>
 <tr>
@@ -4211,7 +4226,7 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 </tr>
 <tr>
 <td><code>generateTableau</code></td>
-<td><code>TableauGenerated</code> (taille, petite finale, « toutes les places », placement complet, <code>group</code>)</td>
+<td><code>TableauGenerated</code> (taille, petite finale, « toutes les places », placement complet, <code>group</code>, <code>draw { mode, seed, order }</code> ; tirage manuel : <code>draw { mode, manual: true, order }</code>, sans graine)</td>
 </tr>
 <tr>
 <td><code>launchPoolWave</code> / <code>endPoolWaves</code></td>
@@ -4243,11 +4258,11 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 </tr>
 <tr>
 <td><code>generateTeamTableau</code></td>
-<td><code>TeamTableauGenerated { size, slots }</code> (premier tour, exemptés compris), puis <code>TeamMatchScheduled</code> par rencontre créée (tour, position)</td>
+<td><code>TeamTableauGenerated { size, slots, draw { mode, seed | manual: true, order } }</code> (premier tour, exemptés compris ; tirage, ADR-0045), puis <code>TeamMatchScheduled</code> par rencontre créée (tour, position)</td>
 </tr>
 <tr>
 <td><code>recordRelayScore</code></td>
-<td><code>RelayScoreRecorded { matchId, relayId, scoreA, scoreB }</code> (score du relais) ; dernier relais : <code>TeamMatchDecided { matchId, winnerTeamId }</code> (null : égalité en poule) ; au tableau, <code>TeamMatchScheduled</code> des rencontres formées</td>
+<td><code>RelayScoreRecorded { matchId, relayId, scoreA, scoreB }</code> (score du relais) ; dernier relais : <code>TeamMatchDecided { matchId, winnerTeamId }</code> (null : égalité en poule) ; au tableau, <code>TeamMatchScheduled</code> des rencontres formées (<code>table</code> : tableau de classement <code>&lt;épreuve&gt;-c&lt;première place&gt;</code>, absent au tableau principal, ADR-0046)</td>
 </tr>
 <tr>
 <td><code>reopenRelay</code></td>
@@ -4380,7 +4395,14 @@ l'onglet du poste est rouvert s'il ne devance pas la phase de l'épreuve. <stron
 (décision du mainteneur, 2026-11-21, levée pour les tableaux séparés par l'ADR-0024, lot A2) : les
 épreuves par équipes restent écrites par l'écran ; l'étape 4c ne les couvre pas. Composition des
 équipes (binômes) : membres, niveau et HANDI portés par le tireur (commandes d'inscription) ; l'ancienne commande <code>setRapieresTeams</code> est retirée (F4e), <code>RapieresTeamsUpdated</code> reste lu au rejeu. Tableaux de classement du
-remplissage « toutes les places » : scores des matchs connus du moteur par commandes.</p>
+remplissage « toutes les places » : scores des matchs connus du moteur par commandes.
+Places tirées (<a href="../adr/0046-toutes-les-places-equipes-export/">ADR-0046</a>) : borne <code>placesUpTo</code>
+de la phase tableau (4… 256, avec <code>allPlaces</code> seulement, figée une fois le tableau tiré), lue
+par l'écran et par le moteur. Épreuve par équipes : bloc « teams » de <code>getCompetitionState</code>,
+<code>classificationTables</code> (<code>id</code> = <code>&lt;épreuve&gt;-c&lt;première place&gt;</code>, <code>firstPlace</code>, <code>size</code>, <code>placement</code>,
+<code>source { tableId, round }</code>, <code>matches</code>) ; <code>finalRanking</code> lit ces tableaux. Export XML des
+résultats : une <code>SuiteDeTableaux</code> par tableau (petite finale, tableaux de classement, barrages
+en premier tableau), en individuel comme en équipes.</p>
 <p><strong>Étape 4c faite</strong> : l'écran n'écrit plus l'état de l'épreuve (<code>useCompetitionSession</code> ne
 sauvegarde plus, ni en différé ni à la fermeture) ; seul le moteur l'écrit, l'écran le relit
 (<code>getCompetitionState</code>). Exception documentée, où l'écran l'écrit encore : épreuves par équipes
@@ -4453,7 +4475,7 @@ rend <code>teams</code> (poules, rencontres et relais) ; journal complet dès <c
 <code>team_match_missing</code>, <code>team_match</code>, <code>team_match_unexpected</code> ; <code>rebuildCompetitionState</code> les rend
 sans correction. L'écran des équipes écrit par les commandes depuis le lot E3, l'arène équipe et les appareils
 de piste depuis le lot E4.</p>
-<p>Lot E2 fait (moteur) : <code>generateTeamTableau</code> (classement de poule, évitement de revanche en
+<p>Lot E2 fait (moteur) : <code>generateTeamTableau</code> (classement d'entrée du tableau depuis ADR-0044, évitement de revanche en
 arène ; rencontres dont les deux équipes sont connues, exemptés compris ; tour = nombre de
 rencontres du tour), <code>recordRelayScore</code> (score du relais, pas le cumul ; relais dans l'ordre ;
 cumul au palier <code>min(ordre × pas, cible)</code> en relais FIE, 5 par assaut en arène ; vainqueur du
@@ -4461,7 +4483,7 @@ relais = équipe en tête au cumul en relais FIE, comme l'arène ; dernier relai
 terminée, égalité tranchée par <code>winner</code> au tableau, admise en poule ; au tableau, rencontre
 suivante créée dès que ses deux équipes sont connues), <code>reopenRelay</code> (dernier relais terminé
 rouvert, son score gardé comme score en cours ; au tableau, la rencontre suivante non commencée
-est retirée), <code>substituteTeamFencer</code> (premier remplaçant de l'équipe dans les relais non
+est retirée), <code>substituteTeamFencer</code> (remplaçant choisi, sinon le premier de l'équipe, dans les relais non
 terminés du tireur sortant). Score de rencontre = cumul des relais terminés, écrit par la
 commande (<code>created_at</code> et <code>updated_at</code> fournis), sans le recalcul de la base. Codes :
 <code>relay_out_of_order</code>, <code>no_reserve</code>, <code>reserve_used</code>, <code>no_later_relay</code> ; tireur absent de la

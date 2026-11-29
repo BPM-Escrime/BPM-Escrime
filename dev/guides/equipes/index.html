@@ -1142,6 +1142,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rang-dentrée-des-équipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rang d'entrée des équipes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#les-cartons" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3285,6 +3296,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#rang-dentrée-des-équipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rang d'entrée des équipes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#les-cartons" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3364,11 +3386,18 @@
 <h2 id="étapes-dutilisation">Étapes d'utilisation<a class="headerlink" href="#étapes-dutilisation" title="Permanent link">&para;</a></h2>
 <p>Dans une compétition par équipes, la barre des phases devient <strong>Appel, Équipes, Poule équipes, Tableau équipes, Classement équipes</strong>. Les phases individuelles de poules et de tableau n'apparaissent pas. Chaque phase propose <strong>Exporter PDF</strong>.</p>
 <ol>
-<li><strong>Équipes.</strong> Après l'Appel, <strong>Composer les équipes</strong> ouvre la phase Équipes. Saisissez le nom et le club, puis <strong>+ Créer</strong>. Affectez chaque tireur à une position de titulaire, ou comme réserviste dans la limite choisie. Une équipe complète porte la mention « ✓ Complète ».</li>
-<li><strong>Poule.</strong> <strong>Générer la poule</strong> crée les rencontres ; toutes les équipes doivent être complètes. Pour saisir, ouvrez une rencontre avec <strong>Scorer</strong> : seul le relais en cours se saisit. Les boutons « + » et « − » comptent les touches à l'écran. Le relais se termine au palier, ou avec <strong>Terminer le relais</strong>, ce qui enregistre son score. Le dernier relais terminé peut être rouvert avec <strong>Rouvrir ce relais pour le corriger</strong>. <strong>Faire entrer le remplaçant</strong> remplace un tireur dans les relais restant à tirer : c'est toujours le premier remplaçant de l'équipe qui entre, un seul par équipe et par rencontre. <strong>Arène</strong> envoie la rencontre sur une tablette d'arbitre, qui affiche le score cumulé de l'équipe, le palier en cours et le chrono de 3 minutes.</li>
-<li><strong>Tableau.</strong> Rien n'est créé à l'ouverture de la phase. Une fois les poules terminées, <strong>Générer le tableau</strong> le tire : les têtes de série suivent le classement de poule. Les tours suivants se créent au fil des résultats. <strong>Tirer de nouveau le tableau</strong> le refait tant qu'aucun relais n'y est joué. En cas d'égalité au dernier relais d'un match de tableau, l'écran demande de désigner le vainqueur (minute avec priorité). Sur la tablette, l'arbitre choisit l'équipe prioritaire ou tire au sort.</li>
-<li><strong>Classement.</strong> Classement des équipes : victoires, relais individuels gagnés et perdus, touches cumulées. Il s'exporte en CSV et en PDF.</li>
+<li><strong>Équipes.</strong> Après l'Appel, <strong>Composer les équipes</strong> ouvre la phase Équipes. Saisissez le nom et le club, puis <strong>+ Créer</strong>. Affectez chaque tireur à une position de titulaire, ou comme réserviste dans la limite choisie. Une équipe complète porte la mention « ✓ Complète ». Le rang d'entrée de l'équipe est décrit dans <a href="#rang-dentrée-des-équipes">Rang d'entrée des équipes</a>.</li>
+<li><strong>Poule.</strong> <strong>Générer la poule</strong> crée les rencontres ; toutes les équipes doivent être complètes. Pour saisir, ouvrez une rencontre avec <strong>Scorer</strong> : seul le relais en cours se saisit. Les boutons « + » et « − » comptent les touches à l'écran. Le relais se termine au palier, ou avec <strong>Terminer le relais</strong>, ce qui enregistre son score. Le dernier relais terminé peut être rouvert avec <strong>Rouvrir ce relais pour le corriger</strong>. <strong>Faire entrer le remplaçant</strong> remplace un tireur dans les relais restant à tirer : le remplaçant choisi entre (sinon le premier remplaçant de l'équipe), un seul par équipe et par rencontre. Le tireur remplacé peut revenir une fois dans la rencontre, à la place de son remplaçant : choisir le remplaçant comme tireur sortant. La case <strong>Remplacement définitif (raison médicale)</strong> rend le remplacement définitif, sans retour. <strong>Arène</strong> envoie la rencontre sur une tablette d'arbitre, qui affiche le score cumulé de l'équipe, le palier en cours et le chrono de 3 minutes.</li>
+<li><strong>Tableau.</strong> Rien n'est créé à l'ouverture de la phase. Une fois les poules terminées, <strong>Générer le tableau</strong> le tire : les têtes de série suivent le classement de poule coupé par la qualification de la formule, ou le rang d'entrée sans poule. Le placement suit le mode de tirage de la formule (<a href="../formules/#tableau-complet">Guide des formules de compétition</a>). Au-dessus du bouton, le DT choisit <strong>Tirage par la machine</strong> (graine facultative) ou <strong>Tirage manuel</strong> (un clic par paire). Sans poule, les équipes à rang égal et sans rang sont tirées au sort. Les tours suivants se créent au fil des résultats. <strong>Tirer de nouveau le tableau</strong> le refait tant qu'aucun relais n'y est joué. Sur un tableau tiré, <strong>Rejouer avec cette graine</strong> refait le tirage, relais joués compris après confirmation : les rencontres, relais et cartons du tableau sont effacés, les poules restent intactes. Le rejeu est refusé si une équipe a été retirée ou exclue sur une rencontre du tableau (un retrait en poule ne bloque pas) ; le bouton est alors grisé, avec une infobulle. <strong>Toutes les places</strong> (réglage de la formule, avec la borne « Places tirées jusqu'à ») : après la petite finale, les perdants d'un tour de k rencontres jouent les places k + 1 à 2k dans un tableau de classement de taille k (rang d'entrée, exempts), lui-même suivi des siens. Ces rencontres existent dès que le tour d'origine est fini ; l'écran et le PDF les affichent sous le tableau. En cas d'égalité au dernier relais d'un match de tableau, l'écran demande de désigner le vainqueur (minute avec priorité). Sur la tablette, l'arbitre choisit l'équipe prioritaire ou tire au sort.</li>
+<li><strong>Classement.</strong> Classement des équipes : victoires, relais individuels gagnés et perdus, touches cumulées. Il s'exporte en CSV et en PDF. Les places tirées se lisent dans les tableaux de classement ; au-delà de la borne, les équipes se classent par tour atteint puis par rang d'entrée, avec des rangs distincts (FIE o.98.3). Sans « toutes les places », les perdants ex aequo se classent par tour. Dans l'export XML fédéral, chaque tableau forme une suite de tableaux (forme de l'export réel Engarde) ; le tour de poules d'équipes n'y est pas encore.</li>
 </ol>
+<h2 id="rang-dentrée-des-équipes">Rang d'entrée des équipes<a class="headerlink" href="#rang-dentrée-des-équipes" title="Permanent link">&para;</a></h2>
+<p>Le rang d'entrée d'une équipe est le rang saisi ou importé. Les rangs saisis passent toujours devant les rangs calculés. À défaut, la formule le calcule selon le réglage <strong>Rang calculé des équipes</strong> (réglage courant de l'éditeur de formule, voir <a href="../formules/#le-mode-expert">Guide des formules de compétition</a>) :</p>
+<ul>
+<li><strong>Somme des classements des titulaires</strong> (défaut) : tous les titulaires doivent être classés ;</li>
+<li><strong>FFE (trois meilleurs numéros de série)</strong> (règlement sportif FFE 9.2.1) : le classement du tireur est son numéro de série FFE, pris tel quel (attribut <code>Classement</code> de l'extranet : 1000 + rang national ; 936 à 999 pour le top 64 FIE ou CEE, saisi à la main). Non classé : plus grand numéro des engagés + 1. L'équipe totalise ses trois meilleurs numéros, remplaçants compris. Le plus petit total passe devant. En cas d'égalité : le meilleur numéro, puis le tirage au sort (graine du tableau, sans poule). Il n'y a pas de champ de rang FIE ; les sources sont dans <a href="../formules/#rangs-classements-et-numéros-de-série-ffe-fie">Guide des formules de compétition</a> ;</li>
+<li><strong>FIE (rang saisi seulement)</strong> : pas de rang calculé. Sans rang saisi, l'équipe est non classée et tirée au sort.</li>
+</ul>
 <h2 id="les-cartons">Les cartons<a class="headerlink" href="#les-cartons" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Cartons individuels</strong> : jaune, rouge et noir, donnés à un tireur pendant un relais avec <strong>Ajouter un carton</strong>, depuis l'écran ou la tablette. On choisit le motif ; la couleur suit l'escalade habituelle selon les cartons déjà reçus dans la rencontre. Pour les armes olympiques, un carton rouge donne une touche à l'adversaire, qui peut ainsi dépasser le palier du relais d'autant.</li>
@@ -3382,9 +3411,9 @@
 <ul>
 <li><strong>Score et cartons</strong> : un carton ne modifie jamais le score tout seul. La touche donnée par un carton rouge (ou rouge P) doit être comptée dans le score du relais, sur l'écran, la tablette ou l'appareil de piste.</li>
 <li><strong>Appareil de piste</strong> : les cartons jaunes et rouges montrés sur l'appareil sont repris avec leur couleur seulement ; le motif se complète à l'écran si besoin.</li>
-<li><strong>Remplacement</strong> : un seul remplacement par équipe et par rencontre, et c'est toujours le premier remplaçant de l'équipe qui entre.</li>
+<li><strong>Remplacement</strong> : un seul remplacement par équipe et par rencontre. Le tireur remplacé peut revenir une fois, sauf remplacement définitif.</li>
 <li><strong>Composition</strong> : elle est figée dès le tirage des poules.</li>
-<li><strong>Noir P en poule</strong> : à égalité de score, l'équipe gagnante est celle qui est la mieux classée dans la poule à ce moment-là, faute de classement initial des équipes dans le logiciel.</li>
+<li><strong>Noir P en poule</strong> : à égalité de score, l'équipe gagnante est celle de meilleur rang d'entrée (rang saisi ou importé, sinon rang calculé selon la règle de la formule).</li>
 </ul>
 <p>Détail technique et historique : <a href="../../reference/equipes/#limites-connues">limites connues de la référence</a>.</p>
 

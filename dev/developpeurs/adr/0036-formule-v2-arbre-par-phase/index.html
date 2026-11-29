@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0036--formule-v2--un-arbre-de-phases-pour-toutes-les-armes-lu-par-phase-par-le-moteur-sans-migration-de-schéma">ADR-0036 — Formule v2 : un arbre de phases pour toutes les armes, lu par phase par le moteur, sans migration de schéma<a class="headerlink" href="#adr-0036--formule-v2--un-arbre-de-phases-pour-toutes-les-armes-lu-par-phase-par-le-moteur-sans-migration-de-schéma" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé <code>settings.formula</code>) ; amendée le 2026-11-26 (forme de <code>SplitPhase.branches</code> : <code>SplitBranch[]</code> d'<a href="../0039-scission-competitions-filles/">ADR-0039</a>, validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé <code>settings.formula</code>) ; amendée le 2026-11-26 (forme de <code>SplitPhase.branches</code> : <code>SplitBranch[]</code> d'<a href="../0039-scission-competitions-filles/">ADR-0039</a>, validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; <code>phaseSettings</code> lit le second tableau par <code>index</code> ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-25</li>
 <li><strong>Tickets</strong> : #2013 (étape C ; questions Q3, Q4, Q19), #1948 (ex-lot 0) ; complète <a href="../0012-formule-domaine/">ADR-0012</a>, <a href="../0032-formule-interface-unique-apercu/">ADR-0032</a> et <a href="../0033-modeles-de-formule/">ADR-0033</a>, soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
@@ -3153,10 +3153,18 @@
 <p><em>(Amendé le 2026-11-26 : <code>branches: SplitBranch[]</code> remplace
 « <code>branches: { label: string; phases: FormulaPhaseV2[] }[]</code> » ; <code>SplitBranch</code> est décrite par
 <a href="../0039-scission-competitions-filles/">ADR-0039</a>.)</em></p>
+<p>Un tour de poules et un tableau peuvent aussi recevoir des entrées directes (<code>entries</code> : places
+dans l'ordre d'entrée de l'épreuve, ou plage du classement d'une phase antérieure) et un effectif
+cible (<code>target</code>) ; ces tireurs sautent les phases d'avant
+(<a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a>). <em>(Amendé le 2026-11-29 : ajoute les
+entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase précédente. Amendé
+à nouveau le 2026-11-29 : remplace « plage du rang d'entrée », comme l'ADR-0048.)</em></p>
 <ul>
 <li><strong>Arbre</strong> : une suite de phases ; une scission porte ses branches, chacune suite de phases.
-  Les exemptés et le tableau préliminaire de #1948 seront des réglages du tableau, pas des
-  arêtes. <code>quest</code>, <code>stopAt</code> et <code>split</code> sont déclarés ici mais n'entrent dans la grammaire de
+  Les exemptés de #1948 sont des entrées directes d'une phase (<code>entries</code>), et le tableau
+  préliminaire un tableau arrêté suivi d'un tableau (ADR-0048) ; il n'y a toujours pas d'arêtes.
+  <em>(Amendé le 2026-11-29 : remplace « Les exemptés et le tableau préliminaire de #1948 seront
+  des réglages du tableau, pas des arêtes. »)</em> <code>quest</code>, <code>stopAt</code> et <code>split</code> sont déclarés ici mais n'entrent dans la grammaire de
   la frise qu'aux étapes D et E.</li>
 <li><strong>Grammaire</strong> : celle de la frise (ADR-0032), désormais définie sur <code>FormulaV2</code>. Les
   opérations de <code>updateCompetitionFormula</code> (ADR-0033) ne changent pas de forme ; <code>setPhase</code>
@@ -3184,14 +3192,23 @@
   qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules de tous les
   tours, petite finale, toutes les places) est reporté dans la formule enregistrée, gardée
   (<code>withFlatSettings</code>) ; un réglage de structure (tours, qualification, tableau, Tour Quest) ou
-  un changement d'arme la retire, et elle est relue depuis les réglages plats. <em>(Amendé le 2026-11-27 : remplace « Une version antérieure de l'application qui ouvre la base continue donc de fonctionner. » seule ; jusque-là, tout réglage plat retirait la formule, perdant qualification, binômes et filtres, ADR-0041 S6.)</em></li>
+  un changement d'arme la retire, et elle est relue depuis les réglages plats. Exceptions
+  (<a href="../0044-equipes-formule-v2/">ADR-0044</a>) : formule d'une épreuve par équipes en relais FIE, où un
+  réglage de structure qui la retirerait est refusé ; formule figée d'une épreuve en arène Sabre
+  Laser, ni reportée ni retirée. <em>(Amendé le 2026-11-27 : remplace « Une version antérieure de
+  l'application qui ouvre la base continue donc de fonctionner. » seule ; jusque-là, tout réglage
+  plat retirait la formule, perdant qualification, binômes et filtres, ADR-0041 S6. Amendé le
+  2026-11-27, puis le 2026-11-28 : remplace « un changement d'arme la retire, et elle est relue
+  depuis les réglages plats. » ; exceptions des formules d'équipe et de l'arène, ADR-0044.)</em></li>
 <li>Une épreuve existante ne reçoit <code>formula</code> qu'à sa prochaine modification de formule. Aucune
   réécriture de masse.</li>
 </ul>
 <p><strong>Lecture par phase dans le moteur</strong></p>
 <ul>
 <li>Une seule entrée pour les lecteurs : <code>phaseSettings(formula, ref)</code> avec <code>ref</code> =
-  <code>{ kind: 'pool', round }</code> ou <code>{ kind: 'tableau' }</code>. Elle rend touches, chrono, barème, taille
+  <code>{ kind: 'pool', round }</code> ou <code>{ kind: 'tableau', index? }</code> (<code>index</code> : rang du tableau dans la
+  formule, 0 par défaut ; 1 pour le tableau qui suit un tableau arrêté, ADR-0048 ; <em>amendé le
+  2026-11-29 : remplace « <code>{ kind: 'tableau' }</code> »</em>). Elle rend touches, chrono, barème, taille
   de poule, qualification et répartition de la phase.</li>
 <li>Les lecteurs qui ont besoin du tour (feuilles de poule, tablettes, arène, préparation des
   poules, clôture du tour) le prennent dans l'état de session (<code>currentPoolRound</code>), déjà tenu

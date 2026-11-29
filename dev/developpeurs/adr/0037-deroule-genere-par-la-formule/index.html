@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0037--déroulé-généré-par-la-formule-v2--navigation-0-tour-de-poules-tableau-arrêté-à-n-phase-après-un-tableau">ADR-0037 — Déroulé généré par la formule v2 : navigation, 0 tour de poules, tableau arrêté à N, phase après un tableau<a class="headerlink" href="#adr-0037--déroulé-généré-par-la-formule-v2--navigation-0-tour-de-poules-tableau-arrêté-à-n-phase-après-un-tableau" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25 : Q5 « par tour, puis rang d'entrée » ; découpage D1 / D2) ; amendée le 2026-11-25 (D2b, validé par le mainteneur : navigation dérivée par <code>formulaSteps.ts</code>, pas d'identifiant indexé pour une seule phase après le tableau, section « Écran (D2b) ») ; amendée le 2026-11-26 (scission après un tableau arrêté, <a href="../0039-scission-competitions-filles/">ADR-0039</a>, validé par le mainteneur : D2b, retrait de la dernière phase d'après, Q5, scission ouverte au MCP, publication GREG / FTP du classement du tableau arrêté) ; amendée le 2026-11-26 (formules à plusieurs tours ouvertes au MCP, ADR-0042, validé par le mainteneur) ; amendée le 2026-11-27 (F4e : fin du mode spécial, <code>assertSupported</code> ne refuse plus que les épreuves par équipes, ADR-0043, validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25 : Q5 « par tour, puis rang d'entrée » ; découpage D1 / D2) ; amendée le 2026-11-25 (D2b, validé par le mainteneur : navigation dérivée par <code>formulaSteps.ts</code>, pas d'identifiant indexé pour une seule phase après le tableau, section « Écran (D2b) ») ; amendée le 2026-11-26 (scission après un tableau arrêté, <a href="../0039-scission-competitions-filles/">ADR-0039</a>, validé par le mainteneur : D2b, retrait de la dernière phase d'après, Q5, scission ouverte au MCP, publication GREG / FTP du classement du tableau arrêté) ; amendée le 2026-11-26 (formules à plusieurs tours ouvertes au MCP, ADR-0042, validé par le mainteneur) ; amendée le 2026-11-27 (F4e : fin du mode spécial, <code>assertSupported</code> ne refuse plus que les épreuves par équipes, ADR-0043, validé par le mainteneur) ; amendée le 2026-11-29 (un tableau arrêté peut être suivi d'un tableau, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (retrait d'un tableau qui suit ; tableau préliminaire clos consultable ; validé par le mainteneur) ; amendée le 2026-11-29 (D1 : tableau sans poule tiré selon le mode de la formule, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-29 (D1 : état et événement du tirage selon les ADR 0045 et 0048, conséquences alignées ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-25</li>
 <li><strong>Tickets</strong> : #2013 (étape D ; question Q5), #1948 ; complète <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>, <a href="../0007-format-evenement/">ADR-0007</a> et <a href="../0017-projections-etat-epreuve/">ADR-0017</a></li>
 </ul>
@@ -3119,10 +3119,14 @@
 <ul>
 <li>Formule sans tour de poules : pas de préparation ni de poules dans la navigation. À la sortie
   de l'appel, l'écran appelle la commande existante <code>skipPools</code> : tableau au classement
-  d'entrée, placement strict. Les modes de tirage relèvent de #1948, lot 1.</li>
+  d'entrée, tiré selon le mode de la formule (<a href="../0045-tirage-du-tableau/">ADR-0045</a>) <em>(amendé le
+  2026-11-29 : remplace « placement strict. Les modes de tirage relèvent de #1948, lot 1. »)</em>.</li>
 <li>Plus de 3 tours : plafond inchangé (<code>MAX_POOL_ROUNDS = 5</code>), avertissement non bloquant
   au-delà de 3. La navigation par tour est déjà générique.</li>
-<li>Ni nouvel état de session, ni nouvel événement.</li>
+<li>D1 n'ajoute ni état de session ni événement ; le tirage du tableau sans poule écrit ceux de
+  l'ADR-0045 (<code>tableauDraw</code>, <code>draw</code> de <code>TableauGenerated</code>) et l'ordre d'entrée de l'ADR-0048
+  (<code>entryOrder</code>). <em>(Amendé le 2026-11-29 : remplace « Ni nouvel état de session, ni nouvel
+  événement. »)</em></li>
 </ul>
 <p><strong>D2 : tableau arrêté à N, phase après un tableau</strong></p>
 <ul>
@@ -3144,13 +3148,18 @@ eliminatedIds }</code>.</li>
   étapes closes (poules d'un tour, tableau arrêté), à côté de <code>poolHistory</code>, conservé pour les
   lecteurs actuels. La projection du journal (ADR-0017) rejoue <code>TableauStageClosed</code>.</li>
 <li>Les tablettes, l'arène et les PDF lisent l'étape en cours ; une étape close reste
-  consultable, comme un tour de poules terminé aujourd'hui.</li>
+  consultable, comme un tour de poules terminé aujourd'hui, y compris un tableau préliminaire
+  clos suivi d'un tableau (onglet « Tableau (clos) » et résultats, ADR-0048 ; <em>amendé le
+  2026-11-29 : ajoute ce cas</em>).</li>
 <li><strong>Écran (D2b, amendement du 2026-11-25)</strong> :</li>
 <li><code>stopAt</code> de 2 à 128 (puissance de 2) réglé sur le tableau ; un tableau arrêté est précédé
-    d'au moins un tour de poules et suivi d'un tour de poules ou d'une scission (ADR-0039),
+    d'au moins un tour de poules et suivi d'un tour de poules, d'une scission (ADR-0039) ou d'un tableau (tableau préliminaire,
+    <a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a> ; <em>amendé le 2026-11-29 : remplace
+    « et suivi d'un tour de poules ou d'une scission (ADR-0039), »</em>),
     sans Tour Quest <em>(Amendé le 2026-11-26 : remplace « un tableau arrêté est précédé et suivi
     d'au moins un tour de poules »)</em> ; le retrait de la dernière phase d'après (tour de
-    poules ou scission) rend le tableau complet ; tant qu'une scission le suit, il reste arrêté
+    poules, scission ou tableau, <em>amendé le 2026-11-29 : remplace « tour de poules ou
+    scission »</em>) rend le tableau complet ; tant qu'une scission le suit, il reste arrêté
     <em>(Amendé le 2026-11-26 : remplace « le retrait du dernier tour d'après rend le tableau
     complet »)</em> ;</li>
 <li>les tours du tableau après l'arrêt restent affichés ; leur score est refusé par le moteur
@@ -3170,8 +3179,10 @@ eliminatedIds }</code>.</li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>D1 ne change pas le moteur : il branche la navigation sur la formule et réutilise
-  <code>skipPools</code>. D2 ajoute une commande, un événement et une clé d'état de session.</li>
+<li>D1 branche la navigation sur la formule et réutilise <code>skipPools</code>, qui range les tireurs par
+  rang puis par nom ; le tableau est ensuite tiré selon l'ADR-0045. <em>(Amendé le 2026-11-29 :
+  remplace « D1 ne change pas le moteur : il branche la navigation sur la formule et réutilise
+  <code>skipPools</code>. »)</em> D2 ajoute une commande, un événement et une clé d'état de session.</li>
 <li>Le serveur MCP pilote les formules à plusieurs tours et le tableau arrêté : le moteur tire
   lui-même les tours suivants et le tableau (<a href="../0042-moteur-formules-multi-tours/">ADR-0042</a>) ;
   <code>assertSupported</code> ne refuse plus que les épreuves par équipes. <em>(Amendé le 2026-11-27, lot F4e
