@@ -5,7 +5,7 @@
  */
 
 import '@testing-library/jest-dom';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import React, { useState } from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 
@@ -15,13 +15,16 @@ vi.mock('../../hooks/useTranslation', () => ({
   }),
 }));
 vi.mock('../../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => true }));
+// Préférence du poste (mode expert, ADR-0041) : allumée par défaut, éteinte dans le test du mode normal
+const prefs = vi.hoisted(() => ({ expert: true }));
 vi.mock('../../hooks/useFormulaExpert', () => ({
-  useFormulaExpert: () => ({ expert: true, setExpert: vi.fn() }),
+  useFormulaExpert: () => ({ expert: prefs.expert, setExpert: vi.fn() }),
 }));
 
 import { FormulaEditor } from './FormulaEditor';
 import { Category, Weapon } from '../../../shared/types';
 import type { FormulaV2, TableauPhase } from '../../../shared/domain/formula/formulaV2';
+import { formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
 
 const fie = (): FormulaV2 => ({
   version: 2,
@@ -133,5 +136,51 @@ describe('éditeur : entrées directes et effectif cible (ADR-0048)', () => {
     render(<Harness initial={team} team />);
     fireEvent.click(screen.getByTestId('formula-step-tableau'));
     expect(screen.queryByTestId('tableau-entries')).toBeNull();
+  });
+});
+
+describe('éditeur : entrées directes réservées au mode expert (ADR-0048, Écran)', () => {
+  afterEach(() => {
+    prefs.expert = true;
+  });
+
+  it('mode normal : ni entrées directes ni effectif cible sur la carte', () => {
+    prefs.expert = false;
+    expect(formulaNeedsExpert(fie())).toBe(true);
+    // Formule simple (sans entries ni target) : le mode normal reste
+    const simple: FormulaV2 = {
+      ...fie(),
+      phases: fie().phases.map(p => (p.kind === 'tableau' ? { ...p, stopAt: undefined } : p)),
+    };
+    expect(formulaNeedsExpert(simple)).toBe(false);
+    render(<Harness initial={simple} />);
+    expect(screen.getByTestId('formula-expert-toggle')).not.toBeChecked();
+    fireEvent.click(screen.getByTestId('formula-step-tableau-1'));
+    expect(screen.queryByTestId('tableau-1-entries-add')).toBeNull();
+    expect(screen.queryByLabelText('formulaEditor.target')).toBeNull();
+    fireEvent.click(screen.getByTestId('formula-step-pool-0'));
+    expect(screen.queryByTestId('pool-0-entries')).toBeNull();
+  });
+
+  it('formule qui porte entries ou target : mode expert rallumé, champs affichés', () => {
+    prefs.expert = false;
+    const withEntries = fie();
+    (withEntries.phases[2] as TableauPhase).entries = [
+      { from: 'initial', ranks: { from: 1, to: 16 } },
+    ];
+    const withTarget = fie();
+    (withTarget.phases[2] as TableauPhase).target = 64;
+    for (const f of [withEntries, withTarget]) {
+      const simple = { ...f, phases: f.phases.map(p => ({ ...p })) } as FormulaV2;
+      (simple.phases[1] as TableauPhase).stopAt = undefined;
+      expect(formulaNeedsExpert(simple)).toBe(true);
+      const { unmount } = render(<Harness initial={simple} />);
+      expect(screen.getByTestId('formula-expert-toggle')).toBeChecked();
+      expect(screen.getByTestId('formula-expert-toggle')).toBeDisabled();
+      fireEvent.click(screen.getByTestId('formula-step-tableau-1'));
+      expect(screen.getByTestId('tableau-1-entries-add')).toBeInTheDocument();
+      expect(screen.getByLabelText('formulaEditor.target')).toBeInTheDocument();
+      unmount();
+    }
   });
 });
