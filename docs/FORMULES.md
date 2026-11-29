@@ -184,8 +184,8 @@ Tableau qui suit le tableau arrêté : après **Passer à la phase suivante**, l
 
 Mode expert, sur la carte d'un tour de poules ou d'un tableau (pas sur la première phase, pas en équipes). Voir [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md).
 
-- **Entrées directes** : des tireurs commencent l'épreuve à cette phase, sans jouer les phases d'avant. Chaque entrée désigne une **source** et une **plage** de rangs :
-  - **rang d'entrée de l'épreuve** : par exemple les rangs 1 à 16 (les 16 premiers de l'ordre d'entrée, non la valeur du classement). L'ordre d'entrée est figé au tirage du premier tour ;
+- **Entrées directes** : des tireurs commencent l'épreuve à cette phase, sans jouer les phases d'avant. Chaque entrée désigne une **source** et une **plage** :
+  - **ordre d'entrée de l'épreuve** : une plage de places, par exemple les places 1 à 16 (les 16 premiers de l'ordre d'entrée : rang d'entrée, puis tirage des ex aequo et non classés ; pas les numéros de série, qui commencent à 1001). L'ordre d'entrée est figé au tirage du premier tour ;
   - **une phase antérieure** : par exemple les 16 premiers des poules, ou les 32 premiers du tour 1.
 
   « Au rang » vide : jusqu'au dernier. Deux entrées ne prennent pas les mêmes rangs d'une même source. Une phase intermédiaire ne compte pas ces tireurs : ils ne sont ni répartis, ni qualifiés par elle.

@@ -73,8 +73,8 @@ export type FormulaEntry = { kind: 'individual' } | { kind: 'team'; size: 2; lev
 
 /**
  * Entrée directe à une phase (docs/adr/0048) : tireurs (ou équipes) qui commencent l'épreuve à
- * cette phase. `from: 'initial'` : plage du rang d'entrée de l'épreuve (rang 1 = premier de
- * l'ordre d'entrée, non la valeur du classement) ; sinon identifiant d'une phase antérieure, plage
+ * cette phase. `from: 'initial'` : plage de places dans l'ordre d'entrée de l'épreuve (place 1 =
+ * premier de l'ordre d'entrée, non la valeur du classement) ; sinon identifiant d'une phase antérieure, plage
  * de son classement. `ranks.to` absent : jusqu'au dernier.
  */
 export interface DirectEntry {

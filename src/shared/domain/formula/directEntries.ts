@@ -35,7 +35,7 @@ export const targetOf = (p: FormulaPhaseV2 | undefined): number | undefined =>
 export const hasDirectEntries = (f: FormulaV2 | undefined): boolean =>
   !!f && f.phases.some(p => entriesOf(p).length > 0 || targetOf(p) !== undefined);
 
-/** Une entrée directe porte-t-elle sur le rang d'entrée de l'épreuve ? */
+/** Une entrée directe porte-t-elle sur l'ordre d'entrée de l'épreuve ? */
 export const usesInitialEntries = (f: FormulaV2 | undefined): boolean =>
   !!f && f.phases.some(p => entriesOf(p).some(e => e.from === ENTRY_FROM_INITIAL));
 
