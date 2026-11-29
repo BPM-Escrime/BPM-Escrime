@@ -98,6 +98,7 @@ nav:
       - Captures d'écran: demarrer/captures.md
       - Passer de BellePoule: demarrer/passer-de-bellepoule.md
       - Dépannage: demarrer/depannage.md
+      - Glossaire: demarrer/glossaire.md
   - Guides:
       - Organiser:
           - Formules: guides/formules.md
@@ -106,6 +107,7 @@ nav:
           - Journée multi-épreuves: guides/journee-multi-epreuves.md
           - Photos des tireurs: guides/photos.md
       - Préparer la salle:
+          - Préparer la salle pas à pas: guides/preparer-la-salle.md
           - Saisie distante: guides/saisie-distante.md
           - Appareils de piste: guides/appareils-de-piste.md
           - Télécommande TV: guides/telecommande-tv.md
@@ -113,7 +115,11 @@ nav:
           - Interface d'arbitrage: guides/arbitrage.md
           - Scénarios de match: guides/scenarios-de-match.md
           - Interface tablette: guides/interface-tablette.md
+      - Le jour J:
+          - Réagir en cas de problème: guides/jour-j.md
+          - Sauvegarder et restaurer: guides/sauvegarder.md
       - Après la compétition:
+          - Résultats, publication, archivage: guides/apres-la-competition.md
           - Exports PDF: guides/exports-pdf.md
           - Formats de fichiers: guides/formats-de-fichiers.md
           - Tableau de bord analytique: guides/analytique.md

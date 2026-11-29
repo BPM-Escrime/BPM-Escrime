@@ -228,8 +228,8 @@ quand un blanc devient jaune (Sabre Laser). **✕ Annuler** = carton donné sans
 | Situation                            | Sabre Laser                                            | Escrime olympique         |
 | ------------------------------------ | ------------------------------------------------------ | ------------------------- |
 | Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **🏁 Terminer** | idem                      |
-| Temps écoulé, **égalité**            | Bouton **⏱ Lancer 30s**                                | Bouton **⏱ Lancer 1 min** |
-| Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                                  | **Tirage au sort** 🪙     |
+| Temps écoulé, **égalité**            | Bouton **⏱ Lancer 30s**                                | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **⏱ Lancer 1 min** |
+| Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                                  | Le tireur prioritaire gagne (« Minute prioritaire : le tireur tiré gagne si aucune touche ») |
 | Les deux tireurs ≥ 10 pts            | **Mort subite Challenger** : zone C (+5) uniquement    | —                         |
 
 - Mort subite Challenger et temps supplémentaire peuvent se cumuler : 30 s, zone C

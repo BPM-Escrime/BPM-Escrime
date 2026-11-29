@@ -139,7 +139,7 @@ Un affichage public destiné aux spectateurs : tableau, poules, classement. Il t
 Un match qui sert à classer des tireurs déjà éliminés. Le plus connu est la **petite finale** (match pour la 3e place). Avec l'option **Jouer toutes les places** de la formule, les perdants de chaque tour jouent entre eux pour déterminer leur place. Il n'existe pas de **repêchage** : voir ce mot. Voir [Guide des formules](FORMULES.md#tableau-complet).
 
 **Minute supplémentaire**
-Un temps de jeu ajouté quand le chrono arrive à 0 sur une égalité. À l'épée, au fleuret et au sabre, la tablette propose **Lancer 1 min**. En Sabre Laser, elle propose **Lancer 30s**. Si l'égalité persiste, un **tirage au sort** désigne le vainqueur. Voir [Interface d'arbitrage](ARBITRAGE.md#36-fin-de-temps-temps-supplémentaire-mort-subite) et **Priorité**.
+Un temps de jeu ajouté quand le chrono arrive à 0 sur une égalité. À l'épée, au fleuret et au sabre, la priorité est d'abord tirée au sort, puis la tablette propose **Lancer 1 min** : si personne ne marque, le tireur prioritaire gagne. En Sabre Laser, il n'y a pas de priorité : la tablette propose **Lancer 30s**, et si l'égalité persiste, un **tirage au sort** désigne le vainqueur. Voir [Interface d'arbitrage](ARBITRAGE.md#36-fin-de-temps-temps-supplémentaire-mort-subite) et **Priorité**.
 
 **Mode Club**
 La partie du logiciel qui gère la vie du club hors compétition : membres, séances, combats enchaînés sur les pistes, statistiques par tireur, bibliothèque d'exercices, inventaire. On y accède par le bouton **Club** de l'en-tête. Voir [Mode Club](MODE_CLUB.md).
@@ -173,7 +173,7 @@ Voir **Appel (pointage)**.
 Un petit groupe de tireurs dans lequel chacun rencontre tous les autres. Les résultats des poules donnent le classement qui sert à construire le tableau. Dans l'application, il faut au moins 4 tireurs pointés pour préparer les poules. Elles sont tirées dans l'onglet **Préparation**, puis saisies dans l'onglet **Poules**. Voir [Ma première compétition](PREMIERE_COMPETITION.md#4-préparer-et-tirer-les-poules).
 
 **Priorité**
-Un avantage donné à l'un des deux tireurs, par tirage au sort, pour départager une égalité : si personne ne marque pendant la minute supplémentaire, le tireur prioritaire l'emporte. L'application affiche le tireur concerné (**Prioritaire**) et propose le **tirage au sort**. Voir **Minute supplémentaire** et [Interface d'arbitrage](ARBITRAGE.md#36-fin-de-temps-temps-supplémentaire-mort-subite).
+Un avantage donné à l'un des deux tireurs, par tirage au sort **avant** la minute supplémentaire, à l'épée, au fleuret et au sabre : si personne ne marque pendant cette minute, le tireur prioritaire l'emporte. Le Sabre Laser n'a pas de priorité. L'application affiche le tireur concerné (**Prioritaire**) et propose le **tirage au sort**. Voir **Minute supplémentaire** et [Interface d'arbitrage](ARBITRAGE.md#36-fin-de-temps-temps-supplémentaire-mort-subite).
 
 ## Q
 
