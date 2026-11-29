@@ -151,7 +151,7 @@ d('generateTableau : tirage manuel (ADR-0045 amendée le 2026-11-29)', () => {
     expect(state.tableauDraw).toMatchObject({ manual: true, order: ids });
   });
 
-  it('refus invalid_draw : sortie de paire, oubli, doublon, avec seed, avec composition ; rien d’écrit', async () => {
+  it('refus invalid_draw : sortie de paire, oubli, doublon, avec seed ; rien d’écrit', async () => {
     const comp = await poolsPlayed(8);
     await setDraw(comp.id, 'pairs');
     const ids = rankedIds(comp.id);
