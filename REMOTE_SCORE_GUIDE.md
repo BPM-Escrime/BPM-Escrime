@@ -44,6 +44,8 @@ avec un simple navigateur.
 | ⇄ | Inverse rouge/vert |
 | 📣 | Appel DT (appui long = annuler) |
 
+![Tablette d'arbitre pendant un match](docs/screenshots/27-tablette-arbitre.png)
+
 Détails : [docs/ARBITRAGE.md](docs/ARBITRAGE.md) · cas concrets :
 [docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md).
 
@@ -118,6 +120,8 @@ ses résultats.
 | `/competition/:id/results` | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre |
 | `/competition/:id/checkin` | Pointage autonome du tireur (QR « Partager ») : numéro de licence + date de naissance | libre ; les essais ratés sont limités |
 
+![Écran d'arène](docs/screenshots/29-ecran-arene.png)
+
 Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}/public` ou
 `/arene{N}/overlay` masque menu, réglages et bascules (lecture seule).
 
@@ -153,7 +157,7 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.
   l'application. Les signatures apparaissent dans Poule → Signatures et Tableau →
   Signatures.
 - **Saisie manuelle** possible en parallèle depuis l'application : l'arène est libérée.
-- **Réinitialiser un match** de poule depuis l'application en cas d'erreur.
+- **Supprimer ce résultat** d'un match de poule depuis l'application en cas d'erreur.
 - **Traçabilité** : chaque score est enregistré avec l'arbitre, la tablette et la poule. Un
   conflit d'adresse est signalé.
 
@@ -189,6 +193,8 @@ passe.
 4. Cliquer sur **Générer le QR Code**.
 5. Afficher le QR code sur l'écran, ou l'imprimer avec **Télécharger**.
 6. Les arbitres le scannent avec leur tablette : la connexion Wi-Fi se fait toute seule.
+
+![Générateur de QR code Wi-Fi](docs/screenshots/32-qr-wifi.png)
 
 Compatibilité : Android 10 et suivants, iOS 11 et suivants (scan avec l'appareil photo), ou
 tout lecteur de QR code qui comprend le format Wi-Fi.

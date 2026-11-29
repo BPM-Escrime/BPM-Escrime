@@ -60,7 +60,7 @@ Dans une compétition par équipes, la barre des phases devient **Appel, Équipe
 - **Abandon d'une équipe** : si une équipe est incomplète et n'a pas de remplaçant, le bouton « Abandon de » suivi du nom de l'équipe donne la rencontre perdue et retire l'équipe, qui apparaît « N'a pas terminé ».
 - **Carton P** (non-combativité) : réservé aux armes olympiques en relais FIE. Il est donné **aux deux équipes** avec le bouton **Carton P**, et monte de jaune P à rouge P puis noir P. Le noir P décide la rencontre : l'écran demande confirmation et rappelle d'enregistrer d'abord le relais en cours.
 - **Carton E** (arène Sabre Laser) : retard de désignation. **Désignation tardive** donne le carton suivant dans l'escalade, blanc puis jaune ; on peut aussi choisir la couleur.
-- **Annuler un carton** : bouton sur le carton, après confirmation. C'est une décision du Directoire technique, inscrite au journal de l'épreuve. Elle ne se fait ni depuis la tablette, ni depuis l'appareil de piste.
+- **Annuler ce carton (Directoire technique)** : bouton sur le carton, après confirmation. C'est une décision du Directoire technique, inscrite au journal de l'épreuve. Elle ne se fait ni depuis la tablette, ni depuis l'appareil de piste.
 
 ## Limites connues
 

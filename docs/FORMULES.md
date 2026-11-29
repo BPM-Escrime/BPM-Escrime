@@ -100,7 +100,7 @@ Appel → Poules mixtes → Scission par sexe
 
 Mode expert. Deux façons de la jouer :
 
-- **Compétition couplée** : cochez **Rester dans l'épreuve**. Les deux tableaux se jouent dans la même épreuve, avec un classement par sexe.
+- **Compétition couplée** : cochez **Les deux branches restent dans l'épreuve (compétition couplée, tableaux séparés)**. Les deux tableaux se jouent dans la même épreuve, avec un classement par sexe.
 - **Compétitions filles** : sans cette case, chaque sexe devient une compétition fille.
 
 ### H : le Tournoi des rapières
@@ -147,7 +147,7 @@ Un badge dit où vous en êtes :
 | Badge | Sens |
 |---|---|
 | **Standard** | La formule est celle du modèle. |
-| **Adaptée · N écart(s)** | Vous êtes parti d'un modèle et avez changé N réglages. **Revenir au standard** annule les écarts. |
+| **Adaptée · N écart(s)** | Vous êtes parti d'un modèle et avez changé N réglages. **Revenir au modèle** annule les écarts. |
 | **Libre** | Formule composée à la main, sans modèle. |
 
 ## Les briques
@@ -184,7 +184,7 @@ Il ne se combine ni avec un tableau arrêté, ni avec une scission. Le déroulé
 
 Le tableau va jusqu'à la finale. Rien ne peut le suivre : le classement final vient après lui.
 
-Réglages courants : **touches** (0 = sans limite), **durée**, **match pour la 3ᵉ place**.
+Réglages courants : **touches** (0 = sans limite), **durée**, **Petite finale (3e place)**.
 
 Réglage avancé : **tous les classements** (les perdants de chaque tour forment un tableau de classement). Cette case reste visible hors mode expert.
 
@@ -221,7 +221,7 @@ Ce qui se passe :
 - chaque fille a **son classement final**, numéroté depuis 1, publié à part. L'épreuve d'origine classe seulement les tireurs qui ne sont pas passés dans une branche ;
 - un tireur sans sexe ou sans catégorie renseigné bloque la scission : l'écran liste les tireurs à compléter. La catégorie se saisit à l'Appel, ou se calcule avec **Calculer les catégories**.
 
-**Compétition couplée.** Dans une scission par sexe, deux branches (Hommes, Dames) réduites chacune à un tableau, avec les mêmes réglages, peuvent **rester dans l'épreuve**. Elles se jouent en tableaux séparés, avec un classement par branche. Dans ce cas, rien n'est créé. Soit toutes les branches restent, soit aucune.
+**Compétition couplée.** Dans une scission par sexe, deux branches (Hommes, Dames) réduites chacune à un tableau, avec les mêmes réglages, peuvent rester dans l'épreuve (case **Les deux branches restent dans l'épreuve**). Elles se jouent en tableaux séparés, avec un classement par branche. Dans ce cas, rien n'est créé. Soit toutes les branches restent, soit aucune.
 
 ### Tour en vagues
 

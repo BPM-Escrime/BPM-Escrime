@@ -75,7 +75,7 @@ l'accueil. Un parcours guidé accompagne la première ouverture.
   sur chaque séance d'une série). Affichés avec l'intitulé (« Encadrement : … »).
 - Préparation : objectifs, plan de cours (exercices avec durée, famille, consignes, 3 images),
   notes ; export PDF, impression, partage du plan (fichier sans date ni présents).
-- **Récurrence** (nouvelle séance préparée) : tous les N jours (7 = chaque semaine), N fois ou
+- **Répéter cette séance** (nouvelle séance préparée) : **Tous les (jours)** (7 = chaque semaine), N fois ou
   jusqu'à une date, 60 séances au plus. Chaque séance de la série a sa propre copie du plan,
   modifiable d'une semaine à l'autre ; l'éditeur montre les plans des autres séances de la
   série (suivi de l'évolution des exercices).
@@ -90,7 +90,7 @@ l'accueil. Un parcours guidé accompagne la première ouverture.
   **prévues** sur une ou plusieurs périodes (ex. Toussaint et Noël en une seule action), après
   confirmation. Les séances ouvertes ou passées ne sont jamais supprimées.
 - Listes des séances préparées et passées filtrables par catégorie d'âge.
-- **Séances passées** : suppression possible, après confirmation. Les combats de la séance sont
+- **Séances précédentes** : suppression possible, après confirmation. Les combats de la séance sont
   alors effacés aussi.
 - **Plusieurs séances ouvertes** : ouvrir, démarrer ou rouvrir une séance ne ferme pas les
   autres. Une séance reste ouverte jusqu'à **Fermer la séance**. L'onglet Séances affiche
@@ -98,7 +98,7 @@ l'accueil. Un parcours guidé accompagne la première ouverture.
   vers une autre (ouverte, prévue ou passée) sans rien fermer ; **Toutes les séances**
   revient à la liste (séances ouvertes, ouverture, prévues, passées). La saisie distante
   suit la séance affichée.
-- **Menu des séances** (en-tête du club, visible depuis tous les onglets) : séances
+- **Gestion des séances** (bouton **Séances prévues : N** ou **Séance du … ouverte** dans l'en-tête du club, visible depuis tous les onglets) : séances
   ouvertes (**Afficher**, **Fermer la séance**), séances prévues par date (**Ouvrir**) et 5
   dernières séances passées (**Rouvrir**). **Préparer une séance** renvoie à l'onglet
   Séances.
@@ -171,11 +171,11 @@ Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exem
   suppression). Une catégorie du club apparaît dans les menus de la fiche et du filtre, et est
   propre au club ; elle ne peut pas être supprimée tant qu'une fiche l'utilise.
 - **Fiche** : nom, catégorie, arme, marque, modèle, numéro de série, taille, couleur, quantité,
-  **date d'achat**, **prix unitaire** (€), fournisseur, référence de facture, **fin de garantie**,
+  **date d'achat**, **prix d'achat** (€), fournisseur, référence de facture, **garantie jusqu'au**,
   **état** (neuf, bon, usé, abîmé, hors service), **emplacement** de rangement, notes.
   Contrôles : nom requis, dates AAAA-MM-JJ, garantie non antérieure à l'achat, prix 0 à 10 M€,
   quantité 1 à 999. La **facture** peut être jointe à la fiche en PDF (5 Mo au plus).
-- **Ajout en série** (nouvelle fiche, carte _Ajouter en série_) : N fiches d'un exemplaire chacune
+- **Ajouter en série** (nouvelle fiche, carte _Ajouter en série_) : N fiches d'un exemplaire chacune
   (1 à 200), nommées `Nom-01`, `Nom-02`… Numérotation reprise après le plus grand suffixe déjà
   présent (`Plastron-07` existe → `Plastron-08`), aucun doublon de nom (casse ignorée), deux
   chiffres minimum. Le numéro de série n'est pas recopié. Tout est créé en une seule fois.
@@ -197,15 +197,15 @@ Matériel possédé par le club, suivi par **fiche** (un modèle, plusieurs exem
 - **Enregistrer le retour** : date de retour (maintenant par défaut), **état au retour**, qui
   devient l'état de la fiche, remarque. Un retour ne peut pas précéder le prêt.
 - **Prêts en retard** : prêt en cours dont la date de retour prévue est dépassée (badge, compteur).
-- **Alertes garantie** : garanties qui expirent dans les 90 jours.
-- **Synthèse** : exemplaires, exemplaires prêtés, valeur d'achat (prix × quantité, hors réformés),
-  prêts en retard, alertes garantie.
+- **Garanties expirant sous 90 j** : garanties qui expirent dans les 90 jours.
+- Compteurs de l'inventaire : **Exemplaires**, **Exemplaires prêtés**, **Valeur d'achat** (prix × quantité, hors réformés),
+  **Prêts en retard**, garanties expirant bientôt.
 - **Refus** : suppression d'une fiche tant qu'un exemplaire est prêté ; quantité réduite sous le
   nombre prêté ; prêt d'un matériel réformé, d'un tireur archivé ou d'un autre club.
 - **Historique** : prêts rendus (repliable). Un prêt rendu peut être supprimé (correction de saisie).
-- **Export CSV ou Excel** : lignes visibles (filtres appliqués). CSV à séparateur `;` (tableur
+- **Exporter (CSV)** et **Exporter (Excel)** : lignes visibles (filtres appliqués). CSV à séparateur `;` (tableur
   français) ; Excel `.xlsx` une feuille.
-- **Import CSV ou Excel** : colonne « Nom » obligatoire, autres colonnes reconnues par leur intitulé
+- **Importer** (CSV ou Excel) : colonne « Nom » obligatoire, autres colonnes reconnues par leur intitulé
   (sans accents ni casse, ordre libre). Catégorie, arme, état : libellés français. Dates
   AAAA-MM-JJ, jj/mm/aaaa ou date Excel. Prix « 12,5 » ou « 12.5 ». « Réformé » : oui / non.
   Un aperçu indique le nombre de fiches et les lignes en erreur (ignorées) avant l'import ; une fiche

@@ -32,6 +32,8 @@ Pour éviter de saisir le mot de passe du Wi-Fi sur chaque tablette, générez u
 3. Renseignez le nom du réseau, le type de sécurité et le mot de passe, puis **Générer le QR Code**.
 4. Affichez-le à l'écran ou imprimez-le. Les arbitres le scannent avec l'appareil photo de leur tablette.
 
+![Générateur de QR code Wi-Fi](screenshots/32-qr-wifi.png)
+
 Le détail du formulaire est dans [Connecter les tablettes au Wi-Fi par QR code](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code).
 
 Si le poste est branché sur plusieurs réseaux (câble du bureau et Wi-Fi de la salle, par exemple), vous choisirez le bon à l'étape suivante.
@@ -93,6 +95,8 @@ Sur chaque tablette :
 3. Saisissez le mot de passe de la piste.
 4. Vérifiez que la liste des matchs de la piste s'affiche.
 
+![Liste des matchs d'une piste sur la tablette](screenshots/28-tablette-matchs.png)
+
 Collez ou notez le numéro de piste sur chaque tablette. Une tablette est liée à une piste par son adresse, pas à un arbitre.
 
 Dans le cadre **Écrans connectés**, vérifiez que chaque tablette apparaît. Le bouton **Identifier** fait clignoter l'écran concerné pour le reconnaître, et le niveau de batterie est affiché quand le navigateur de la tablette le permet.
@@ -106,6 +110,8 @@ Sur chaque TV ou écran :
 1. Ouvrez le navigateur et scannez le QR code **Affichage** de la piste, ou tapez l'adresse de la piste (elle se termine par `/arene1`, `/arene2`, etc.).
 2. Acceptez l'avertissement de certificat la première fois.
 3. L'écran affiche le score, le chrono et les cartons du match en cours de la piste.
+
+![Écran d'arène pendant un match](screenshots/29-ecran-arene.png)
 
 Pour l'affichage public (tableau, poules, classement) : dans le cadre **Kiosk (affichage public)**, scannez le QR code ou ouvrez l'adresse se terminant par `/kiosk`. Ajoutez `?display=1` à la fin de l'adresse pour masquer les menus et les réglages sur un écran de salle.
 
