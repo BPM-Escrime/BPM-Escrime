@@ -2519,6 +2519,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Orchestration sportive (lot 3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#formules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4131,6 +4148,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Orchestration sportive (lot 3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#formules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5232,8 +5266,8 @@ Chaque outil accepte <code>dryRun: true</code> (rapport sans écriture). Toute �
 </tr>
 <tr>
 <td><code>create_competition</code></td>
-<td><code>title</code>, <code>date</code>, <code>weapon</code> (E/F/S), <code>gender</code> (M/F/X), <code>category</code>, <code>location?</code></td>
-<td>Épreuve créée avec les réglages par défaut de la fenêtre « Nouvelle compétition » (<code>buildDefaultCompetitionSettings</code>)</td>
+<td><code>title</code>, <code>date</code>, <code>weapon</code> (E/F/S/L/C), <code>gender</code> (M/F/X), <code>category</code>, <code>location?</code>, <code>templateId?</code></td>
+<td>Épreuve créée avec les réglages par défaut de la fenêtre « Nouvelle compétition » (<code>buildDefaultCompetitionSettings</code>), ou ceux d'un modèle de formule (<code>templateId</code>)</td>
 </tr>
 <tr>
 <td><code>import_fencers</code></td>
@@ -5298,8 +5332,8 @@ session porte une révision : une sauvegarde de l'écran faite sur un état pér
 </tr>
 <tr>
 <td><code>build_bracket</code></td>
-<td><code>competitionId</code>, <code>thirdPlaceMatch?</code>, <code>composition?</code>, <code>replace?</code>, <code>dryRun?</code></td>
-<td>Tableau depuis le classement après poules, ou placement donné (<code>composition</code>) ; <code>TableauGenerated</code> au journal. ⚠️ <code>replace</code> efface un tableau joué</td>
+<td><code>competitionId</code>, <code>thirdPlaceMatch?</code>, <code>composition?</code>, <code>group?</code>, <code>ties?</code>, <code>seed?</code>, <code>manualOrder?</code>, <code>replace?</code>, <code>dryRun?</code></td>
+<td>Tableau depuis le classement après poules (ou le rang d'entrée sans poule), placé selon le mode de tirage de la formule ; graine tirée par le moteur sauf <code>seed</code>, rendue dans <code>draw</code> ; <code>manualOrder</code> : tirage saisi par le DT, contrôlé bloc par bloc (<code>draw.blocks</code> de l'aperçu <code>dryRun</code>) ; <code>composition</code> seulement en mode strict après les poules ; <code>TableauGenerated</code> au journal. ⚠️ <code>replace</code> efface un tableau joué</td>
 </tr>
 <tr>
 <td><code>export_results</code></td>
@@ -5329,6 +5363,25 @@ avec leur nom dans <code>bracket</code>) et les tableaux séparés après les po
 <code>generate_team_tableau</code>, <code>record_relay_score</code> (score de chaque relais, dans l'ordre ; vainqueur
 de la rencontre et rencontre suivante du tableau calculés), <code>reopen_relay</code> (dernier relais
 terminé), <code>substitute_team_fencer</code> (remplaçant), même droit d'écriture sportive.</p>
+<h3 id="formules">Formules<a class="headerlink" href="#formules" title="Permanent link">&para;</a></h3>
+<p>Un agent règle la formule d'une épreuve comme l'écran, par les mêmes opérations du contrat
+(<a href="../formules/">Formules de compétition : référence technique</a>) :</p>
+<ol>
+<li><strong>Choisir un modèle</strong> : <code>list_formula_templates</code> avec l'arme, la catégorie, le type et, s'il existe, l'en-tête
+   fédéral (<code>federal</code>) et le titre de l'épreuve (<code>title</code>). Les modèles compatibles arrivent classés, chacun avec
+   <code>score</code> et <code>reasons</code> ; les modèles fédéraux portent <code>validation</code> (« à valider » : utilisables, à relire par un DT).
+   Le motif de championnat d'un modèle est cherché dans <code>Championnat</code>, puis dans le titre : l'extranet écrit
+   <code>Championnat="FFE"</code> (<a href="../../developpeurs/adr/0047-modeles-federaux-selection/">ADR-0047</a>).</li>
+<li><strong>Appliquer</strong> : <code>create_competition</code> avec <code>templateId</code>, ou <code>apply_formula_template</code> sur une épreuve existante.</li>
+<li><strong>Lire, ajuster</strong> : <code>get_competition_formula</code> (phases, briques possibles, écarts au modèle, relevé de cohérence),
+   puis <code>update_competition_formula</code> (opérations <code>insertPhase</code>, <code>removePhase</code>, <code>setPhase</code>, <code>setGeneral</code>, tout ou
+   rien). Réglages de tableau : mode de tirage <code>draw</code> (<code>strict</code>, <code>pairs</code>, <code>groups</code>, <code>random</code>), <code>drawHeads</code>,
+   <code>drawUpTo</code>, <code>allPlaces</code> et <code>placesUpTo</code> ; entrées directes <code>entries</code> et effectif cible <code>target</code> ; équipes :
+   <code>teamMatch</code>, <code>teamEntryRanking</code>. Une phase commencée ne change plus de structure (refus <code>invalid_settings</code>).</li>
+<li><strong>Dérouler</strong> : <code>generate_pools</code>, <code>close_pool_round</code>, <code>build_bracket</code> (ou <code>skip_pools</code> pour un tableau sans
+   poule), <code>close_tableau_stage</code> pour un tableau arrêté, puis <code>build_bracket</code> pour le tableau qui suit ; en
+   équipes, <code>generate_team_pools</code> puis <code>generate_team_tableau</code> (qui accepte aussi <code>seed</code> et <code>manualOrder</code>).</li>
+</ol>
 <h2 id="paramétrage-du-poste-et-salles">Paramétrage du poste et salles<a class="headerlink" href="#paramétrage-du-poste-et-salles" title="Permanent link">&para;</a></h2>
 <p>Table <code>app_settings</code> (langue, thème, logo, HTTPS et interface du serveur distant, dossiers de
 l'agent) et salles (<code>venues</code>, <code>venue_strips</code>) : lisibles en <code>--headless</code>. Les réglages de l'écran
