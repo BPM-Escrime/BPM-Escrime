@@ -166,6 +166,7 @@
     "round_option": "Tour {{n}}",
     "round_current": "en cours",
     "round_checkin_banner": "Appel – Tour {{n}} : vérifiez les qualifiés, puis générez les nouvelles poules (tirage selon le classement du tour précédent).",
+    "entry_order_provisional": "Aperçu provisoire : l’ordre d’entrée (ex aequo, non classés) est tiré au lancement, puis le moteur tire les poules sur cet ordre. Vous pourrez ensuite les ajuster et relancer.",
     "view_ranking_action": "Voir le classement →",
     "prep_optimize": "Optimiser",
     "prep_avg_ranking_title": "Classement moyen des tireurs de la poule",

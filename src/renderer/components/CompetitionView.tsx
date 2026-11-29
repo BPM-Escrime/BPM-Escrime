@@ -42,6 +42,7 @@ import CompetitionNav from './competition/CompetitionNav';
 import OrganizationModal from './competition/OrganizationModal';
 import { useFormulaPreview } from '../hooks/useFormulaPreview';
 import { startsWithTableau } from '../../shared/domain/formula/formulaSteps';
+import { isEntryOrderProvisional } from '../../shared/domain/formula/directEntries';
 import CompetitionExportModals from './competition/CompetitionExportModals';
 import CompetitionSecondaryModals from './competition/CompetitionSecondaryModals';
 import RefereesPhase from './competition/RefereesPhase';
@@ -324,6 +325,12 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
   // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
   const storedFormula = competition.settings?.formula;
   const tableauFirst = !!storedFormula && startsWithTableau(storedFormula);
+  // Ordre d'entrée pas encore figé (ADR-0048) : préparation montrée comme aperçu, tirage du moteur
+  const entryOrderProvisional = isEntryOrderProvisional(
+    storedFormula,
+    currentPoolRound,
+    competitionCore.entryOrder
+  );
   const organizerNotes = useOrganizerNotes(competition, onUpdate);
 
   // Tableau arrêté et clos (docs/adr/0037) : consultable en lecture seule, classement d'entrée
@@ -562,6 +569,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             />
           </Suspense>
         )}
+        {currentPhase === 'poolprep' && entryOrderProvisional && (
+          <div className="alert alert-info competition-view-1" role="status">
+            {t('pools.entry_order_provisional')}
+          </div>
+        )}
         {currentPhase === 'poolprep' && (
           <PoolPrepView
             fencers={seededTeamFencers}
@@ -593,7 +605,13 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               const confirmedPools = preparedPools;
               // Lancement par le moteur (generatePools, PoolsGenerated au journal, docs/adr/0017) :
               // poules, vagues du tour et phase relues dans l'état de l'épreuve
-              const outcome = await launchPools(confirmedPools);
+              // Ordre d'entrée provisoire : le moteur le fige et tire (ADR-0048)
+              const outcome = await launchPools(
+                confirmedPools,
+                entryOrderProvisional
+                  ? { minPerPool: minFencersPerPool, maxPerPool: maxFencersPerPool }
+                  : undefined
+              );
               if (outcome === 'refused') return;
               // Tirage lancé : la préparation gardée par le poste n'a plus lieu d'être
               writePoolDraft(competition.id, null);

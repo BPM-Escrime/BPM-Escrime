@@ -8,6 +8,7 @@ import type { FormulaV2, PoolRoundPhase, TableauPhase } from './formulaV2';
 import {
   composeEntryRanking,
   initialEntryOrder,
+  isEntryOrderProvisional,
   directFromPhase,
   phaseEntrants,
   poolRoundEntrants,
@@ -272,5 +273,22 @@ describe('ordre d’entrée de l’épreuve (ADR-0048 amendée)', () => {
   it('sans hasard (aperçu) : par nom ; un ordre figé prime sur le hasard', () => {
     expect(initialEntryOrder(field)).toEqual(['f1', 'f2', 'f3', 'f4', 'f7', 'f5', 'f6']);
     expect(initialEntryOrder(field, ['f4', 'f1'], mulberry32(1))).toEqual(['f4', 'f1']);
+  });
+});
+
+describe('ordre d’entrée provisoire (ADR-0048 amendée)', () => {
+  const initial = formula(
+    pool('t1'),
+    pool('t2', { entries: [{ from: 'initial', ranks: { from: 1, to: 4 } }] }),
+    tableau('t')
+  );
+  it('premier tour d’une formule à entrée initial, ordre pas encore figé', () => {
+    expect(isEntryOrderProvisional(initial, 1, undefined)).toBe(true);
+    // Figé par le moteur : l'écran lit l'ordre de l'état
+    expect(isEntryOrderProvisional(initial, 1, ['a'])).toBe(false);
+    expect(isEntryOrderProvisional(initial, 2, undefined)).toBe(false);
+    // Sans entrée initial, le tour ne dépend pas de l'ordre
+    expect(isEntryOrderProvisional(formula(pool('p'), tableau('t')), 1, undefined)).toBe(false);
+    expect(isEntryOrderProvisional(undefined, 1, undefined)).toBe(false);
   });
 });

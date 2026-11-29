@@ -166,6 +166,7 @@
     "round_option": "Tro {{n}}",
     "round_current": "o ren",
     "round_checkin_banner": "Galv – Tro {{n}} : gwiriit an dibabet, ha krouit ar poullou nevez (diouzh renkadur an tro kent).",
+    "entry_order_provisional": "Rakwel da c’hortoz : urzh an enmont (kevatal, hep renk) a vez tennet d’al lañsañ, ha neuze e tenn al lusker ar poullou diouzh an urzh-se. Gallout a reot o kempenn ha lañsañ en-dro goude.",
     "view_ranking_action": "Gwelet ar renk →",
     "prep_optimize": "Gwellaat",
     "prep_avg_ranking_title": "Renkadur keitat ar c'hlezeidi er poull",

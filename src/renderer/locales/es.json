@@ -166,6 +166,7 @@
     "round_option": "Ronda {{n}}",
     "round_current": "en curso",
     "round_checkin_banner": "Llamada – Ronda {{n}}: verifique los clasificados y genere las nuevas poules (sorteo según la clasificación de la ronda anterior).",
+    "entry_order_provisional": "Vista previa provisional: el orden de entrada (empates, sin clasificar) se sortea al lanzar y el motor sortea las poules según ese orden. Después podrá ajustarlas y relanzar.",
     "view_ranking_action": "Ver clasificación →",
     "prep_optimize": "Optimizar",
     "prep_avg_ranking_title": "Clasificación media de los tiradores de la poule",

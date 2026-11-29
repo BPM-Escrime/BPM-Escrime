@@ -166,6 +166,7 @@
     "round_option": "Round {{n}}",
     "round_current": "current",
     "round_checkin_banner": "Roll call – Round {{n}}: check the qualified fencers, then generate the new pools (seeded on the previous round ranking).",
+    "entry_order_provisional": "Provisional preview: the entry order (ties, unranked fencers) is drawn at launch, then the engine draws the pools on that order. You can then adjust them and relaunch.",
     "view_ranking_action": "View ranking →",
     "prep_optimize": "Optimize",
     "prep_avg_ranking_title": "Average ranking of the pool fencers",

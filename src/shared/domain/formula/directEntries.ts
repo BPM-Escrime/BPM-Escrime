@@ -39,6 +39,18 @@ export const hasDirectEntries = (f: FormulaV2 | undefined): boolean =>
 export const usesInitialEntries = (f: FormulaV2 | undefined): boolean =>
   !!f && f.phases.some(p => entriesOf(p).some(e => e.from === ENTRY_FROM_INITIAL));
 
+/**
+ * Ordre d'entrée encore provisoire pour le tour `round` (ADR-0048) : premier tour, ordre pas encore
+ * figé, et formule à entrée par rang d'entrée (les écartés et le serpentin du tour en dépendent).
+ * L'écran n'en tire pas les poules : il les montre comme un aperçu et laisse le moteur figer
+ * l'ordre puis tirer
+ */
+export const isEntryOrderProvisional = (
+  f: FormulaV2 | undefined,
+  round: number,
+  entryOrder: unknown
+): boolean => round === 1 && !Array.isArray(entryOrder) && usesInitialEntries(f);
+
 /** Index dans `f.phases` du tour de poules `round` (1 = 1er) ; -1 : absent */
 export function poolPhaseIndex(f: FormulaV2, round: number): number {
   let r = 0;

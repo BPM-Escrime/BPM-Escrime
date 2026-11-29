@@ -166,6 +166,7 @@
     "round_option": "第 {{n}} 輪",
     "round_current": "進行中",
     "round_checkin_banner": "點名 – 第 {{n}} 輪：確認晉級者，然後按上一輪排名產生新分組。",
+    "entry_order_provisional": "暫定預覽：開始時抽定入場順序（同名次、未排名者），系統再按此順序編排分組。之後可調整並重新開始。",
     "view_ranking_action": "查看排名 →",
     "prep_optimize": "優化",
     "prep_avg_ranking_title": "小組劍手平均排名",

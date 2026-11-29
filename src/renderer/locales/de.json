@@ -306,6 +306,7 @@
     "round_option": "Runde {{n}}",
     "round_current": "laufend",
     "round_checkin_banner": "Aufruf – Runde {{n}}: Qualifizierte prüfen, dann neue Gruppen erstellen (Setzung nach Rangliste der Vorrunde).",
+    "entry_order_provisional": "Vorläufige Vorschau: Die Startreihenfolge (Gleichplatzierte, Ungesetzte) wird beim Start ausgelost, dann lost das System die Gruppen nach dieser Reihenfolge aus. Danach können Sie sie anpassen und neu starten.",
     "no_pools": "Keine Pools",
     "pool_number": "Pool",
     "return_to_checkin": "Zurück zur Anmeldung",

@@ -103,6 +103,28 @@ describe('useDirectEntries (ADR-0048)', () => {
     expect([...result.current.laterIds]).toEqual(['f1', 'f2']);
   });
 
+  it('ordre d’entrée de l’état (figé par le moteur) prime sur le rang d’entrée', () => {
+    // Ex aequo tirés par le moteur : f8 et f7 en tête de l'ordre figé
+    const frozen = ['f8', 'f7', ...fencers.slice(0, 6).map(x => x.id)];
+    const { result } = renderHook(() =>
+      useDirectEntries({
+        formula,
+        fencers,
+        entryOrder: frozen,
+        pools: [] as Pool[],
+        poolHistory: [],
+        stageHistory: [stage],
+        overallRanking: fencers.slice(2).map((x, i) => row(x, i + 1)),
+        isLaserSabre: false,
+      })
+    );
+    expect(result.current.tableauEntries!.plan.blocks[0].map(r => r.fencer.id)).toEqual([
+      'f8',
+      'f7',
+    ]);
+    expect([...result.current.laterIds]).toEqual(['f8', 'f7']);
+  });
+
   it('formule sans entrée directe : rien', () => {
     const plain = { ...formula, phases: formula.phases.slice(0, 1) };
     const { result } = renderHook(() =>

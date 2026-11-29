@@ -166,6 +166,7 @@
     "round_option": "Turno {{n}}",
     "round_current": "in corso",
     "round_checkin_banner": "Appello – Turno {{n}}: verifica i qualificati, poi genera i nuovi gironi (sorteggio in base alla classifica del turno precedente).",
+    "entry_order_provisional": "Anteprima provvisoria: l’ordine di ingresso (ex aequo, non classificati) viene sorteggiato al lancio, poi il motore sorteggia i gironi secondo tale ordine. Potrai poi modificarli e rilanciarli.",
     "view_ranking_action": "Vedi la classifica →",
     "prep_optimize": "Ottimizza",
     "prep_avg_ranking_title": "Classifica media degli schermidori del girone",

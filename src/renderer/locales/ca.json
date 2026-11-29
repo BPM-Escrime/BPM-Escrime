@@ -166,6 +166,7 @@
     "round_option": "Ronda {{n}}",
     "round_current": "en curs",
     "round_checkin_banner": "Crida – Ronda {{n}}: verifiqueu els classificats i genereu les noves poules (sorteig segons la classificació de la ronda anterior).",
+    "entry_order_provisional": "Previsualització provisional: l’ordre d’entrada (empats, sense classificar) se sorteja en llançar, i el motor sorteja les poules segons aquest ordre. Després les podreu ajustar i tornar a llançar.",
     "view_ranking_action": "Veure classificació →",
     "prep_optimize": "Optimitzar",
     "prep_avg_ranking_title": "Classificació mitjana dels tiradors de la poule",

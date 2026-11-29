@@ -166,6 +166,7 @@
     "round_option": "Ronda {{n}}",
     "round_current": "atual",
     "round_checkin_banner": "Chamada – Ronda {{n}}: verifique os esgrimistas qualificados e gere as novas poules (distribuídas segundo a classificação da ronda anterior).",
+    "entry_order_provisional": "Pré-visualização provisória: a ordem de entrada (empates, sem classificação) é sorteada no lançamento e o motor sorteia as poules segundo essa ordem. Depois poderá ajustá-las e relançar.",
     "view_ranking_action": "Ver classificação →",
     "prep_optimize": "Otimizar",
     "prep_avg_ranking_title": "Classificação média dos esgrimistas da poule",
