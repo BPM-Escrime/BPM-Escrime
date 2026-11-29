@@ -214,4 +214,4 @@ Détails : [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md).
 
 Voir aussi [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
-Appareils de piste Cyrano (UDP 50100) : [docs/CYRANO.md](docs/CYRANO.md).
+Appareils de piste (Cyrano, OPP2) : [docs/APPAREILS_DE_PISTE.md](docs/APPAREILS_DE_PISTE.md).

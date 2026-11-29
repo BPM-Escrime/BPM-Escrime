@@ -54,7 +54,7 @@ sur Windows, macOS et Linux.
     Raccordement des appareils Cyrano (EFP1) et OPP2 (MQTT) : le score de l'appareil
     arrive directement dans la feuille de match.
 
-    [:octicons-arrow-right-24: Cyrano](docs/CYRANO.md) · [OPP2](docs/OPP2.md)
+    [:octicons-arrow-right-24: Brancher un appareil de piste](docs/APPAREILS_DE_PISTE.md)
 
 -   :material-calendar-multiple:{ .lg .middle } **Journée multi-épreuves**
 

@@ -38,7 +38,7 @@ const PAGES = {
   'docs/GUIDE_PHOTOS.md': 'guides/photos.md',
   'REMOTE_SCORE_GUIDE.md': 'guides/saisie-distante.md',
   'docs/WIFI_QR_GUIDE.md': 'guides/qr-wifi.md',
-  'docs/CYRANO.md': 'guides/appareils-cyrano.md',
+  'docs/APPAREILS_DE_PISTE.md': 'guides/appareils-de-piste.md',
   'docs/TELECOMMANDE_TV.md': 'guides/telecommande-tv.md',
   'docs/ARBITRAGE.md': 'guides/arbitrage.md',
   'docs/SCENARIOS_MATCH.md': 'guides/scenarios-de-match.md',
@@ -53,6 +53,7 @@ const PAGES = {
   // Référence
   'docs/COMMANDES.md': 'reference/commandes.md',
   'UPDATE_SYSTEM.md': 'reference/mises-a-jour.md',
+  'docs/CYRANO.md': 'reference/cyrano.md',
   'docs/OPP2.md': 'reference/opp2.md',
   // Développeurs
   'ARCHITECTURE.md': 'developpeurs/architecture.md',
@@ -94,6 +95,10 @@ const EXCLUDED = [
 ];
 // Adresses de la première version du site (arborescence du dépôt), redirigées.
 const OLD_URLS = { 'README.md': 'presentation.md' };
+// Adresses du site déplacées depuis (ancienne → nouvelle), redirigées aussi.
+const MOVED = {
+  'guides/appareils-cyrano': 'reference/cyrano',
+};
 
 /** Chemin publié (relatif à src/) d'un fichier du dépôt, ou null s'il n'est pas publié. */
 function publishedPath(rel) {
@@ -215,6 +220,12 @@ for (const rel of sources) {
   } else {
     fs.copyFileSync(path.join(ROOT, rel), dest);
   }
+}
+
+for (const [oldDir, newDir] of Object.entries(MOVED)) {
+  const stub = path.join(OUT, oldDir, 'index.html');
+  fs.mkdirSync(path.dirname(stub), { recursive: true });
+  fs.writeFileSync(stub, redirectPage(oldDir, newDir));
 }
 
 // Accueil (liens écrits comme depuis la racine du dépôt), styles et logo propres au site.
