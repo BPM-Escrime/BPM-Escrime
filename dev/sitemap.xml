@@ -4,267 +4,267 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/ARCHITECTURE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/captures/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/CONTRIBUTING/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/depannage/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/DEVELOPMENT_GUIDE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/installation/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/FILE_FORMATS/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/macos/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/INSTALLATION/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/manuel/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/MIGRATION_GUIDE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/passer-de-bellepoule/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/REMOTE_SCORE_GUIDE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/presentation/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/ROADMAP/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/SECURITY/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0001-processus-adr/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/TROUBLESHOOTING/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0002-couches-et-dependances/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/UPDATE_SYSTEM/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0003-main-domain-couche-application/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/USER_MANUAL/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0004-features-couche-interface/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/API_CONTRACT/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0005-journal-un-fait-un-chemin/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/ARBITRAGE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0006-expected-revision/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/COMMANDES/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0007-format-evenement/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/CYRANO/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0008-nommage-contrat/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/FORMULES/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0009-codes-erreur/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/GUIDE_PHOTOS/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0010-bus-evenements/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/JOURNEE_MULTI_EPREUVES/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0011-migrations-schema-3-0/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/MAC_VERSION/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0012-formule-domaine/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/MCP/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0013-troisieme-place-epreuves-2-0/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/MODE_CLUB/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0014-affectation-arbitres-moteur-unique/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/OPP2/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0015-plan-des-pistes-moteur/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/PROCEDURE_SABRE_LASER/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0016-retrait-reintegration-tireur/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/REMOTE_I18N/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0017-projections-etat-epreuve/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/RGPD/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0018-commandes-inscription/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/SCENARIOS_MATCH/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0019-plan-arene-salle/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/SCREENSHOTS/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0020-transport-websocket-contrat/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/SECURITE_ELECTRON/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0021-services-plateforme/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/SECURITE_SAISIE_DISTANTE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0022-fonctions-du-poste-contrat/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/SOCKET_EVENTS/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0023-appareils-de-piste-salle/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/STACK_TECHNIQUE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0024-tableaux-separes-equipes-moteur/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/TEAM_COMPETITIONS/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0025-plan-de-salle-epreuve/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/TELECOMMANDE_TV/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0026-recherche-de-lieu/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/TRANSLATING/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0027-choregraphies-document-bibliotheque/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/UI_PRIMITIVES/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0028-cartons-equipe-moteur/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/USER_GUIDE_PDF_EXPORT/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0029-multi-poste-roles-bail/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/VERSIONING/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0030-services-de-bureau/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/WIFI_QR_GUIDE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0031-zones-de-touche-combats-club/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0032-formule-interface-unique-apercu/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0001-processus-adr/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0033-modeles-de-formule/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0002-couches-et-dependances/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0034-surnom-membres-club/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0003-main-domain-couche-application/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0035-durees-de-match-mcp/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0004-features-couche-interface/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0036-formule-v2-arbre-par-phase/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0005-journal-un-fait-un-chemin/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0037-deroule-genere-par-la-formule/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0006-expected-revision/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0038-cyrano-sans-hello-saint-george/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0007-format-evenement/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0039-scission-competitions-filles/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0008-nommage-contrat/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0040-ex-aequo-a-la-barre/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0009-codes-erreur/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0041-controles-structure-mode-expert/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0010-bus-evenements/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0042-moteur-formules-multi-tours/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0011-migrations-schema-3-0/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0043-rapieres-briques-generiques/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0012-formule-domaine/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/architecture/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0013-troisieme-place-epreuves-2-0/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/contrat-api/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0014-affectation-arbitres-moteur-unique/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/contribuer/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0015-plan-des-pistes-moteur/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/evenements-socket/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0016-retrait-reintegration-tireur/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/export-pdf/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0017-projections-etat-epreuve/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/flux-de-tournoi/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0018-commandes-inscription/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/guide/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0019-plan-arene-salle/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/primitives-interface/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0020-transport-websocket-contrat/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/securite-electron/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0021-services-plateforme/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/stack-technique/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0022-fonctions-du-poste-contrat/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/traduction-pages-distantes/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0023-appareils-de-piste-salle/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/traduire/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0024-tableaux-separes-equipes-moteur/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/versionnage/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0025-plan-de-salle-epreuve/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/agent-ia/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0026-recherche-de-lieu/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/analytique/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0027-choregraphies-document-bibliotheque/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/appareils-cyrano/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0028-cartons-equipe-moteur/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/arbitrage/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0029-multi-poste-roles-bail/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/equipes/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0030-services-de-bureau/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/exports-pdf/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0031-zones-de-touche-combats-club/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/formats-de-fichiers/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0032-formule-interface-unique-apercu/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/formules/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0033-modeles-de-formule/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/interface-tablette/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0034-surnom-membres-club/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/journee-multi-epreuves/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0035-durees-de-match-mcp/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/mode-club/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0036-formule-v2-arbre-par-phase/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/photos/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0037-deroule-genere-par-la-formule/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/qr-wifi/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0038-cyrano-sans-hello-saint-george/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/rgpd/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0039-scission-competitions-filles/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/sabre-laser/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0040-ex-aequo-a-la-barre/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/saisie-distante/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0041-controles-structure-mode-expert/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/scenarios-de-match/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0042-moteur-formules-multi-tours/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/securite-saisie-distante/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0043-rapieres-briques-generiques/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/telecommande-tv/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/presentation/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/projet/feuille-de-route/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/ANALYTICS_DASHBOARD/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/projet/securite/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/PDF_EXPORT_ARCHITECTURE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/commandes/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/TABLET_INTERFACE/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/mises-a-jour/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/TOURNAMENT_FLOW/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/opp2/</loc>
       </url>
 </urlset>

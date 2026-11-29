@@ -1,0 +1,3824 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Logiciel libre de gestion de compétitions d&#x27;escrime — poules, tableaux, arbitrage sur tablette, appareils de piste.">
+      
+      
+      
+        <link rel="canonical" href="https://bpm-escrime.github.io/BPM-Escrime/dev/guides/arbitrage/">
+      
+      
+      
+        <link rel="prev" href="../telecommande-tv/">
+      
+      
+        <link rel="next" href="../scenarios-de-match/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.1.1">
+    
+    
+      
+        <title>Interface d'arbitrage - BPM - Escrime</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Aller au contenu
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../.." title="BPM - Escrime" class="md-header__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BPM - Escrime
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Interface d'arbitrage
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Thème du système"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Thème du système" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème sombre"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Thème sombre" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème clair"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Thème clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Recherche</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Recherche">
+  <button type="button" class="md-search__button">
+    Recherche
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../demarrer/presentation/" class="md-tabs__link">
+          
+  
+  Démarrer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../formules/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/commandes/" class="md-tabs__link">
+          
+  
+  Référence
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developpeurs/adr/" class="md-tabs__link">
+          
+  
+  Développeurs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../projet/feuille-de-route/" class="md-tabs__link">
+          
+  
+  Projet
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BPM - Escrime" class="md-nav__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    BPM - Escrime
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Accueil
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Démarrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Démarrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/presentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Présentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Version macOS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/captures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Captures d'écran
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/manuel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manuel utilisateur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/passer-de-bellepoule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passer de BellePoule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/depannage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dépannage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organiser
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Organiser
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sabre-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sabre Laser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../photos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Photos des tireurs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Préparer la salle
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qr-wifi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  QR code Wi-Fi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appareils-cyrano/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appareils de piste Cyrano
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../telecommande-tv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Télécommande TV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Arbitrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Arbitrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface d'arbitrage
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface d'arbitrage
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-accès" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Accès
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-écran--liste-des-matchs-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Écran « Liste des matchs »
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-écran-de-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Écran de match
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Écran de match">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-en-tête" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 En-tête
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-côtés-et-couleurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Côtés et couleurs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-boutons-de-touche" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.3 Boutons de touche
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-boutons-de-carton" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.4 Boutons de carton
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.4 Boutons de carton">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sélecteur-de-motif-annonce-des-cartons" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sélecteur de motif (annonce des cartons)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-chronomètre" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.5 Chronomètre
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-fin-de-temps-temps-supplémentaire-mort-subite" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.6 Fin de temps, temps supplémentaire, mort subite
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-sortie-darène--de-piste" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.7 Sortie d'arène / de piste
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#38-annuler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.8 Annuler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#39-terminer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.9 Terminer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#310-barre-arbitre" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.10 Barre arbitre
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-fin-de-poule-et-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Fin de poule et signatures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-mode-hors-ligne" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Mode hors-ligne
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-interfaces-voisines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Interfaces voisines
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-protocole-référence-technique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Protocole (référence technique)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scenarios-de-match/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scénarios de match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interface-tablette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface tablette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Après la compétition
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Après la compétition
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exports-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exports PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formats-de-fichiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analytique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tableau de bord analytique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Club
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Club
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Données et sécurité
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Données et sécurité
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../securite-saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécuriser la saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Référence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/commandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commandes Ctrl+K
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/mises-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mises à jour
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/opp2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole OPP2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../developpeurs/adr/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeurs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Développeurs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/stack-technique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stack technique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contrat-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contrat d'API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/evenements-socket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Événements Socket.IO
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/securite-electron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécurité Electron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/export-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/primitives-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Primitives d'interface
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/flux-de-tournoi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flux de tournoi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduire l'application
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduction-pages-distantes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduction des pages distantes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/versionnage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versionnage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contribuer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contribuer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projet
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projet
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/feuille-de-route/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feuille de route
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/securite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Politique de sécurité
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-accès" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Accès
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-écran--liste-des-matchs-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Écran « Liste des matchs »
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-écran-de-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Écran de match
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Écran de match">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-en-tête" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 En-tête
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-côtés-et-couleurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Côtés et couleurs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-boutons-de-touche" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.3 Boutons de touche
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-boutons-de-carton" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.4 Boutons de carton
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.4 Boutons de carton">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sélecteur-de-motif-annonce-des-cartons" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sélecteur de motif (annonce des cartons)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-chronomètre" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.5 Chronomètre
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-fin-de-temps-temps-supplémentaire-mort-subite" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.6 Fin de temps, temps supplémentaire, mort subite
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-sortie-darène--de-piste" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.7 Sortie d'arène / de piste
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#38-annuler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.8 Annuler
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#39-terminer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.9 Terminer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#310-barre-arbitre" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.10 Barre arbitre
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-fin-de-poule-et-signatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Fin de poule et signatures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-mode-hors-ligne" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Mode hors-ligne
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-interfaces-voisines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Interfaces voisines
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-protocole-référence-technique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Protocole (référence technique)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="interface-darbitrage-tablette">Interface d'arbitrage (tablette)<a class="headerlink" href="#interface-darbitrage-tablette" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Voir aussi : <a href="../scenarios-de-match/">Scénarios de match — tablette d'arbitrage</a> (cas concrets pas à pas),
+<a href="../saisie-distante/">BPM - Escrime (Base de Poules et Management) — Saisie distante (guide organisateur)</a> (mise en place côté organisateur).</p>
+</blockquote>
+<p>L'interface d'arbitrage est une page web servie par l'application organisateur. Elle tourne
+dans le navigateur de n'importe quelle tablette ou smartphone du réseau local — aucune
+installation. Un arbitre = une arène (ou piste) = une URL.</p>
+<hr />
+<h2 id="1-accès">1. Accès<a class="headerlink" href="#1-accès" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL arbitre</td>
+<td><code>https://&lt;IP-organisateur&gt;:8066/arene{N}/arbitre</code></td>
+</tr>
+<tr>
+<td>Alias acceptés</td>
+<td><code>/arena{N}/referee</code>, <code>/arene{N}/referee</code>, <code>/arbitre/{N}</code>, <code>/arbitre/arene{N}</code></td>
+</tr>
+<tr>
+<td>Écran d'arène associé</td>
+<td><code>/arene{N}</code> (même N)</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>HTTPS par défaut (certificat auto-signé), HTTP si désactivé dans la saisie distante</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>8066 par défaut ; port libre suivant si occupé</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>L'organisateur démarre la <strong>Saisie distante</strong> et affiche le <strong>QR code</strong> de l'arène.</li>
+<li>L'arbitre scanne le QR code (ou tape l'URL).</li>
+<li>En HTTPS : accepter l'avertissement de certificat (auto-signé). L'empreinte SHA-256 est
+   visible dans l'application pour vérification.</li>
+<li>Si l'arène a un <strong>mot de passe</strong> (8 caractères min.) : redirection vers <code>/login</code>. Après
+   saisie, un cookie <code>bp_token_arena{N}</code> (HttpOnly, 8 h) garde la session.</li>
+<li>Tentatives limitées par IP et par arène, blocage progressif en cas d'échecs.</li>
+<li>Sans mot de passe : accès libre.</li>
+</ol>
+<hr />
+<h2 id="2-écran--liste-des-matchs-">2. Écran « Liste des matchs »<a class="headerlink" href="#2-écran--liste-des-matchs-" title="Permanent link">&para;</a></h2>
+<p>Premier écran affiché à l'ouverture.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌──────────────────────────────────────────────┐
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│ 📋 Matchs — Arène 3                          │
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│ [🔍 Rechercher un tireur...              ]   │
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│ ⬛ Cartons noirs actifs (si présents)        │
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│ ┌──────────────────────────────────────────┐ │
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│ │ DUPONT vs MARTIN   🕐 À jouer          › │ │
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│ │ Club A · Club B                          │ │
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│ ├──────────────────────────────────────────┤ │
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│ │ LEROY vs PETIT     ⚔️ En cours         › │ │
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│ └──────────────────────────────────────────┘ │
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>└──────────────────────────────────────────────┘
+</code></pre></div>
+<ul>
+<li>Matchs de la poule (ou du tableau) assignés à l'arène, dans l'ordre de tirage.</li>
+<li>Badges : <strong>🕐 À jouer</strong>, <strong>⚔️ En cours</strong>.</li>
+<li>Recherche par nom de tireur.</li>
+<li><strong>Cartons noirs actifs</strong> : liste des tireurs exclus sur cette arène, avec bouton
+  d'annulation (erreur d'arbitrage).</li>
+<li>Tous matchs finis → message « ✅ Tous les matchs de cette arène sont terminés » +
+  boutons <strong>✍️ SIGNATURE</strong> (feuille de poule <code>/arene{N}/poule</code>) et <strong>📋 JOURNAL</strong>.</li>
+<li>Toucher une carte → sélection du match (<code>select_match</code>), passage à l'écran de match.</li>
+<li><strong>Tour en vagues (ordre des matchs « waves » ou « waves_classic » de la formule, tournoi des rapières compris, ADR-0043), pendant les vagues</strong> : seuls les matchs de la vague active sont
+  proposés, et plusieurs tablettes peuvent arbitrer en même temps des matchs différents de
+  la même piste. Chaque tablette reçoit une <strong>sous-piste</strong> (<code>POST /api/arenas/arena{N}/slot</code>,
+  clé <code>bp_screen_id</code>) : <code>arena{N}</code>, puis <code>arena{N}s2</code>, <code>arena{N}s3</code>… (10 au plus), affichée
+  « Arène N · 2 ». Une sous-piste a son propre score, chrono et cartons, partage le mot de
+  passe et la poule de la piste, et ne propose pas les matchs chargés sur les autres
+  sous-pistes. La tablette garde sa sous-piste au rechargement ; elle en change (rechargement
+  automatique) à l'affichage de la liste si une vague est lancée ou terminée. À la fin des
+  vagues, les sous-pistes sans match en cours sont supprimées. L'écran d'arène <code>/arene{N}</code>
+  n'affiche que la piste elle-même.</li>
+<li><strong>Plusieurs tablettes sur une piste de poule, tous modes</strong> (#2300) : une tablette qui
+  ouvre <code>/arene{N}/arbitre</code> alors qu'une autre tablette connectée tient déjà la piste reçoit
+  une sous-piste, comme pendant les vagues d'un tour en vagues : elle arbitre un autre match de la
+  poule sans couper celui de la piste. Un match ouvert ou lancé sur une arène n'est proposé
+  ni rechargé sur les autres ; un match seulement préchargé sur la piste et ouvert sur une
+  sous-piste fait passer la piste au match suivant. Une tablette absente (fermée, éteinte)
+  ne bloque rien : la suivante reprend la piste et son match en cours. Une tablette sans
+  match ouvert revient sur la piste dès qu'elle est libre, et sa sous-piste vide est
+  supprimée. Pas de sous-piste en tableau, en entraînement ni en Mode Club (une tablette de
+  plus rejoint la piste, comme avant). L'écran d'arène <code>/arene{N}</code> et l'appareil de piste
+  (Cyrano, OPP2) suivent la piste seule.</li>
+</ul>
+<hr />
+<h2 id="3-écran-de-match">3. Écran de match<a class="headerlink" href="#3-écran-de-match" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>┌────────────────────────────────────────────────────────┐
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>│ ⚔️ Arène 3      ⇄  👁  ● Connecté  📴2  🔋15%  📣  📋   │  ← en-tête
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├────────────────────────────────────────────────────────┤
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│                                          [← Retour]    │
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│  ┌──────── ROUGE ────────┐ VS ┌──────── VERT ────────┐ │
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│  │ DUPONT Jean           │    │ MARTIN Paul          │ │
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│  │ Club A                │    │ Club B               │ │
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│  │ [B][J]  (cartons)     │    │                      │ │
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>│  │          7            │    │          4           │ │
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│  │  [+1]  [+3]  [+5]     │    │  [+1]  [+3]  [+5]    │ │
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>│  │  [B] [J] [R] [N]      │    │  [B] [J] [R] [N]     │ │
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>│  └───────────────────────┘    └──────────────────────┘ │
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>│                   ⚡ MORT SUBITE – Zone C uniquement !  │
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>│                        02:14                            │
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>│                 ⏱ 30s SUPPLEMENTAIRE                    │
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│      Tapez pour démarrer/pause - Appui long pour reset  │
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│                       [🔇 Voix]                         │
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>│        [ ▶️ Démarrer / ⏸ Pause ]   [ 🏁 Terminer ]      │
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>│   [🚪 Sortie rouge]   [↩ Annuler]   [🚪 Sortie verte]   │
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>│   ⚖️ Arbitre : NOM Prénom              [Changer]        │
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>└────────────────────────────────────────────────────────┘
+</code></pre></div>
+<h3 id="31-en-tête">3.1 En-tête<a class="headerlink" href="#31-en-tête" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Icône</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⇄</td>
+<td>Inverse rouge/vert à l'écran (tireurs changés de côté). Mémorisé pour le match.</td>
+</tr>
+<tr>
+<td>👁</td>
+<td>Mode daltonien : vert → bleu. Persistant (<code>localStorage bp_colorblind</code>, ou <code>?cb=1</code> dans l'URL).</td>
+</tr>
+<tr>
+<td>● / texte</td>
+<td>État de connexion Socket.IO (Connecté / Déconnecté).</td>
+</tr>
+<tr>
+<td>📴 N</td>
+<td>Hors-ligne : N actions en attente de synchronisation.</td>
+</tr>
+<tr>
+<td>⟳ Sync...</td>
+<td>Synchronisation de la file hors-ligne en cours.</td>
+</tr>
+<tr>
+<td>🔋 N%</td>
+<td>Batterie faible (badge rouge) ; niveau remonté à l'organisateur.</td>
+</tr>
+<tr>
+<td>📣</td>
+<td><strong>Appel DT</strong> (Directoire Technique). Tap court = appel, appui long = annulation. Notification dans l'application organisateur.</td>
+</tr>
+<tr>
+<td>📋</td>
+<td>Journal du match (<code>/arene{N}/journal</code>) : chronologie touches / cartons / sorties.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-côtés-et-couleurs">3.2 Côtés et couleurs<a class="headerlink" href="#32-côtés-et-couleurs" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Par défaut : <strong>gauche = rouge</strong>, <strong>droite = vert</strong>.</li>
+<li>Le bouton ⇄ échange les côtés ; les boutons s'appliquent toujours au tireur affiché
+  au-dessus d'eux.</li>
+<li>L'écran d'arène (<code>/arene{N}</code>) peut aussi inverser son affichage (<code>toggle_swap</code>).</li>
+</ul>
+<h3 id="33-boutons-de-touche">3.3 Boutons de touche<a class="headerlink" href="#33-boutons-de-touche" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Bouton</th>
+<th>Sabre Laser (<code>L</code>)</th>
+<th>Escrime olympique (<code>E</code>/<code>F</code>/<code>S</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>+1</strong></td>
+<td>Zone A = 1 pt</td>
+<td>1 touche</td>
+</tr>
+<tr>
+<td><strong>+3</strong></td>
+<td>Zone B = 3 pts</td>
+<td>masqué</td>
+</tr>
+<tr>
+<td><strong>+5</strong></td>
+<td>Zone C = 5 pts</td>
+<td>masqué</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Appui court</strong> : ajoute les points.</li>
+<li><strong>Appui long (0,8 s)</strong> : retire les points (correction).</li>
+<li>Vibration proportionnelle (40/80/120 ms).</li>
+<li>Saisie bloquée tant que le match n'est pas <strong>démarré</strong> (« ⏱ Démarrez le match pour
+  saisir des touches ») et après la fin.</li>
+<li>Aucune limite de score automatique : l'arbitre termine lui-même le match (score
+  validé côté serveur entre 0 et 50).</li>
+</ul>
+<h3 id="34-boutons-de-carton">3.4 Boutons de carton<a class="headerlink" href="#34-boutons-de-carton" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Bouton</th>
+<th>Sabre Laser</th>
+<th>Escrime olympique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B</strong> (blanc)</td>
+<td>Avertissement. 2ᵉ blanc → jaune automatique.</td>
+<td>Remplacé par <strong>P</strong> (passivité).</td>
+</tr>
+<tr>
+<td><strong>J</strong> (jaune)</td>
+<td>+3 pts à l'adversaire. 2ᵉ faute de groupe 2 → rouge.</td>
+<td>Fautes du 1ᵉʳ groupe FIE. Avertissement, 0 pt (t.162.1). Jaune après jaune/rouge → rouge (t.165).</td>
+</tr>
+<tr>
+<td><strong>R</strong> (rouge)</td>
+<td>+5 pts à l'adversaire.</td>
+<td>Fautes des 2ᵉ et 3ᵉ groupes FIE. +1 touche à l'adversaire (t.162.2).</td>
+</tr>
+<tr>
+<td><strong>N</strong> (noir)</td>
+<td>Exclusion (si option activée).</td>
+<td>Exclusion (si option activée).</td>
+</tr>
+<tr>
+<td><strong>P</strong> (passivité)</td>
+<td>—</td>
+<td>1ᵉʳ : P-jaune aux deux tireurs (avertissement). 2ᵉ : P-rouge, +1 chacun. 3ᵉ : P-noir, fin du combat (t.124).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Barème du Sabre Laser</strong> (+3 / +5) : <strong>provisoire</strong>, en attendant l'arbitrage de #2208 (les
+  livrets ASL-FFE 2026-2027 ne le donnent pas). Le domaine applique le même barème
+  (<code>WEAPON_CARD_CONFIGS[LASER]</code>, <code>src/shared/domain/penalties/cards.ts</code>), parité testée
+  (<code>refereeCards.test.ts</code>) ; l'escalade par groupe relève de #2209.</li>
+<li><strong>Score saisi au Sabre Laser</strong> : le combat s'arrête à 15, mais touche finale en cible C,
+  sortie et cartons peuvent porter le score au-delà. Score maximum de poule et de tableau :
+  25 par défaut, réglable dans la formule (15 à 50).</li>
+<li><strong>Carton avant le départ du chrono</strong> (B/J/R, toutes armes) : le match s'ouvre chrono arrêté
+  et les touches de pénalité comptent ; <strong>Démarrer</strong> lance ensuite le chrono (#2300).</li>
+<li><strong>Appui long</strong> sur un bouton carton : retire le dernier carton du tireur et restitue
+  les points accordés. Appui long sur <strong>P</strong> : retire le dernier carton de passivité.</li>
+<li><strong>Vainqueur du P-noir</strong> : meilleur score ; à égalité, le mieux classé au départ ; sinon
+  tirage au sort (<code>passivityWinner</code>, <code>src/shared/domain/match/matchEndValidation.ts</code> ; copie servie
+  aux tablettes dans <code>src/remote/js/refereeCards.js</code>, parité testée). Au tableau, dès M15 (FFE,
+  règlement de l'arbitrage 4.3.2), « au départ » = rang du tirage <strong>du tableau en cours</strong>, envoyé
+  par le serveur (<code>passivityRanks</code> de la mise à jour d'arène, <code>passivityUsesTableauSeed</code>) ; en
+  poule, en M13 et moins, ou sans rang du tirage, classement initial de l'épreuve.</li>
+<li><strong>Pas de carton P à 14:14</strong> (t.124.3) : à une touche du score limite des deux côtés, <strong>P</strong> est
+  refusé avec un message (<code>passivityCardAllowed</code>, score limite <code>scoreLimit</code> envoyé par le
+  serveur dans la mise à jour d'arène). Relais par équipes : même règle à 44:44 (cible finale
+  − 1), refusée par le moteur (<code>passivity_at_last_touch</code>).</li>
+<li><strong>Carton noir</strong> : visible seulement si <code>blackCardEnabled</code> (paramètre compétition,
+  désactivé par défaut). Fenêtre de confirmation → match perdu, tireur <strong>exclu</strong> de la
+  compétition (statut <code>EXCLUDED</code>, motif enregistré), <strong>DT appelé automatiquement</strong>.
+  Annulable depuis la liste des matchs.</li>
+</ul>
+<h4 id="sélecteur-de-motif-annonce-des-cartons">Sélecteur de motif (annonce des cartons)<a class="headerlink" href="#sélecteur-de-motif-annonce-des-cartons" title="Permanent link">&para;</a></h4>
+<p>Si l'option <strong>annonce des cartons</strong> est active (<code>cardAnnounce</code>), un appui sur B/J/R ouvre
+la liste des motifs. Le carton réellement donné dépend du groupe de faute et de
+l'historique du tireur :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe (Sabre Laser)</th>
+<th>Progression</th>
+<th>Exemples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Blanc → Jaune → Jaune</td>
+<td>Contre-attaque, touche lourde, sortie sans autorisation, commencer avant « Combattez ! »</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Jaune → Rouge → Rouge</td>
+<td>Acte violent, touche d'estoc, sortie volontaire pour éviter une touche, bras non armé</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rouge → Noir</td>
+<td>Combat non loyal, comportement antisportif, trouble de l'ordre</td>
+</tr>
+</tbody>
+</table>
+<p>Récidive du 3ᵉ groupe : la tablette ouvre la confirmation du carton noir (exclusion, fin du
+combat), comme le bouton <strong>N</strong> (#2209).</p>
+<p>En escrime olympique (épée, fleuret, sabre) : groupes et motifs du tableau t.170 du règlement
+technique FIE, numérotation FIE portée sur la feuille (t.163). Pas de blanc. <strong>J</strong> ouvre les
+fautes du 1ᵉʳ groupe, <strong>R</strong> celles des 2ᵉ et 3ᵉ groupes ; le 4ᵉ groupe passe par <strong>N</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Groupe (FIE)</th>
+<th>Progression</th>
+<th>Exemples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (t.165)</td>
+<td>Jaune (0 pt) → Rouge à chaque nouvelle faute du groupe ; rouge d'emblée après un rouge du 2ᵉ ou 3ᵉ groupe</td>
+<td>Abandon de la piste, corps à corps, tourner le dos, sortie latérale, refus d'obéissance</td>
+</tr>
+<tr>
+<td>2 (t.166)</td>
+<td>Rouge dès la 1ʳᵉ faute</td>
+<td>Bras non armé, touche hors de l'adversaire, acte violent, lâcher l'arme</td>
+</tr>
+<tr>
+<td>3 (t.167)</td>
+<td>Rouge → Noir à la récidive</td>
+<td>Trouble de l'ordre sur la piste, combat non loyal, comportement antisportif</td>
+</tr>
+<tr>
+<td>4 (t.169)</td>
+<td>Noir</td>
+<td>Refus du salut, collusion, fraude, matériel aménagé</td>
+</tr>
+</tbody>
+</table>
+<p>La tablette donne le rouge au 3ᵉ groupe ; à la récidive, l'arbitre donne le noir par <strong>N</strong>.
+Le domaine (<code>determineCardType</code>, <code>src/shared/utils/cardSystem.ts</code>, cartons des relais par
+équipes) applique t.165 à t.169 complets ; motifs et groupes de la tablette
+(<code>src/remote/js/refereeFaults.js</code>) et du domaine : parité testée. Le motif est annoncé sur
+l'écran d'arène (<code>card_announcement</code>), avec mention « revalorisation » quand un blanc devient
+jaune (Sabre Laser). « ✕ Annuler » = carton donné sans annonce.</p>
+<h3 id="35-chronomètre">3.5 Chronomètre<a class="headerlink" href="#35-chronomètre" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Geste</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tap sur l'affichage ou <strong>▶️ Démarrer</strong></td>
+<td>Démarre le match (1ʳᵉ fois) puis pause/reprise.</td>
+</tr>
+<tr>
+<td>Appui long (0,8 s) sur l'affichage</td>
+<td>Remise à zéro du chrono (sort de la mort subite).</td>
+</tr>
+<tr>
+<td>🔇 Voix</td>
+<td>Minuteur vocal (TTS) : « Une minute », « Trente secondes », « Dix secondes », 5-4-3-2-1, « Temps ! ». Paliers et voix réglés dans l'application.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Durée : <code>defaultPoolTimerSeconds</code> en poule, <code>defaultTableTimerSeconds</code> en tableau
+  (180 s par défaut). Mode entraînement : durée personnalisée.</li>
+<li><strong>← Retour</strong> désactivé pendant que le chrono tourne.</li>
+<li>Le temps est diffusé chaque seconde à l'écran d'arène.</li>
+<li>Rafraîchissement de la page pendant un match (veille, fausse manipulation, <strong>← Retour</strong>) :
+  le temps restant est mémorisé sur la tablette (<code>localStorage bp_referee_timer_&lt;arène&gt;</code>, 6 h max).
+  En rouvrant le même match, le chrono reprend au temps restant, à l'arrêt : <strong>▶️</strong> le relance.</li>
+<li>Redémarrage de l'application pendant un match : le serveur rend le dernier chrono sauvegardé de
+  l'arène (à l'arrêt, jamais relancé). L'écran d'arène l'affiche ; une tablette sans chrono
+  mémorisé (autre tablette, page rechargée ailleurs) le reprend en rouvrant le match
+  (<a href="../appareils-cyrano/">Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)</a> § 2 quater).</li>
+</ul>
+<h3 id="36-fin-de-temps-temps-supplémentaire-mort-subite">3.6 Fin de temps, temps supplémentaire, mort subite<a class="headerlink" href="#36-fin-de-temps-temps-supplémentaire-mort-subite" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Sabre Laser</th>
+<th>Escrime olympique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temps écoulé, scores différents</td>
+<td>« ⏰ Temps écoulé ! » → arbitre appuie <strong>🏁 Terminer</strong></td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Temps écoulé, <strong>égalité</strong></td>
+<td>Bouton <strong>⏱ Lancer 30s</strong></td>
+<td>Bouton <strong>⏱ Lancer 1 min</strong></td>
+</tr>
+<tr>
+<td>Fin du temps supplémentaire, égalité</td>
+<td><strong>Tirage au sort</strong> 🪙</td>
+<td><strong>Tirage au sort</strong> 🪙</td>
+</tr>
+<tr>
+<td>Les deux tireurs ≥ 10 pts</td>
+<td><strong>Mort subite Challenger</strong> : zone C (+5) uniquement</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Mort subite Challenger + temps supplémentaire peuvent se cumuler
+  (<code>challenger_supplementary</code>) : 30 s, zone C uniquement.</li>
+<li>Retirer des points sous 10 annule la mort subite Challenger.</li>
+<li>Mode entraînement : <code>disableSuddenDeath</code> supprime ces mécanismes ; <code>allowedZones</code>
+  restreint les zones autorisées.</li>
+</ul>
+<p><strong>Tirage au sort</strong> : animation plein écran sur l'écran d'arène (≈ 4,5 s), puis
+confirmation sur la tablette (« Vainqueur : NOM (VERT/ROUGE) ») → fin du match avec ce
+vainqueur.</p>
+<h3 id="37-sortie-darène--de-piste">3.7 Sortie d'arène / de piste<a class="headerlink" href="#37-sortie-darène--de-piste" title="Permanent link">&para;</a></h3>
+<p><strong>🚪 Sortie rouge</strong> / <strong>🚪 Sortie verte</strong> : pénalise le tireur sorti.</p>
+<table>
+<thead>
+<tr>
+<th>Arme</th>
+<th>Points à l'adversaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sabre Laser</td>
+<td>+3</td>
+</tr>
+<tr>
+<td>Escrime olympique</td>
+<td>+1</td>
+</tr>
+</tbody>
+</table>
+<p>Enregistrée dans <code>match_arena_exits</code>, annoncée à l'arène si l'annonce est active.</p>
+<h3 id="38-annuler">3.8 Annuler<a class="headerlink" href="#38-annuler" title="Permanent link">&para;</a></h3>
+<p><strong>↩ Annuler</strong> restaure l'état avant la dernière action (touche, carton, sortie) : scores,
+cartons, historique des fautes, état mort subite. Jusqu'à <strong>10</strong> actions.</p>
+<h3 id="39-terminer">3.9 Terminer<a class="headerlink" href="#39-terminer" title="Permanent link">&para;</a></h3>
+<p><strong>🏁 Terminer</strong> → pause du chrono → fenêtre « Confirmez-vous la fin de ce match ? » avec
+le score (rouge – vert).</p>
+<ul>
+<li><strong>Annuler</strong> : reprise du chrono si il tournait.</li>
+<li><strong>Confirmer</strong> : <code>POST /api/matches/:id/finish</code> → vainqueur (<code>decideMatchWinner</code>,
+  <code>src/shared/domain/match/matchEndValidation.ts</code>, règles communes avec l'appareil Cyrano) :
+  adversaire du tireur au carton noir, sinon meilleur score, sinon tirage au sort / P-noir,
+  sinon priorité → enregistrement par la commande <code>recordScore</code> du moteur (session, base et
+  journal), diffusion <code>match_finished</code>. Scores hors 0–50 refusés (<code>invalid_scores</code>). Score refusé
+  par le moteur (règle du score, tableau tiré, tour suivant joué, match absent de la session) :
+  <code>409 score_refused</code> avec le code et le message, rien n'est écrit, le match reste en cours ; le DT
+  corrige au poste (#2151). Vaut aussi pour un refus à l'écriture après le contrôle préalable :
+  l'arène n'est pas avancée (score et état d'avant rétablis). <code>POST /api/arenas/:id/finish</code> rend
+  le même 409 ; l'action socket <code>finish</code> répond par <code>error</code> (<code>score_refused</code>, <code>code</code>, <code>message</code>).
+  Un match validé par erreur se rappelle par PREV : bouton <strong>Match précédent</strong> de la liste des
+  matchs (dans les 3 min suivant la fin, aucun combat en cours), le serveur répond par un succès ou
+  par le motif du refus (notification).</li>
+<li><strong>Sabre, tableau à 15</strong> : à 8 touches, le serveur envoie <code>sabre_break</code> ; la tablette arrête le
+  chrono et lance la minute de repos (t.39.1), puis rétablit le chrono d'avant (CYRANO.md § 5).</li>
+<li>Retour automatique à la liste après 2 s.</li>
+<li><strong>Tableau</strong> + option <code>signTableauMatches</code> : écran <strong>✍️ Signature des combattants</strong>
+  (deux zones de signature) avant le match suivant.</li>
+</ul>
+<h3 id="310-barre-arbitre">3.10 Barre arbitre<a class="headerlink" href="#310-barre-arbitre" title="Permanent link">&para;</a></h3>
+<p>Visible si <code>refereeFeatureEnabled</code>. Affiche l'arbitre du match (par défaut l'arbitre de la
+poule). <strong>Changer</strong> → liste des arbitres pointés → <code>change_referee</code> (mise à jour en base
+et dans l'application organisateur).</p>
+<hr />
+<h2 id="4-fin-de-poule-et-signatures">4. Fin de poule et signatures<a class="headerlink" href="#4-fin-de-poule-et-signatures" title="Permanent link">&para;</a></h2>
+<p>Dernier match de la poule terminé → overlay plein écran <strong>POULE TERMINÉE</strong> :</p>
+<ul>
+<li><strong>✍️ SIGNATURE</strong> → <code>/arene{N}/poule</code> : feuille de poule (onglets <em>Tableau</em> / <em>Matchs</em>),
+  chaque tireur signe au doigt. Signatures stockées dans <code>pool_signatures</code>.
+  Toutes les signatures enregistrées → poule verrouillée : plus de re-signature
+  (boutons désactivés, API <code>409 signatures_locked</code>).</li>
+<li>Côté application, la pastille ✍️ <code>x/x</code> de la feuille de poule ouvre la <strong>consultation</strong>
+  des signatures (lecture seule) ; aucun accès direct à la saisie depuis l'application.</li>
+<li><strong>📋 JOURNAL</strong> → chronologie détaillée de l'arène.</li>
+</ul>
+<hr />
+<h2 id="5-mode-hors-ligne">5. Mode hors-ligne<a class="headerlink" href="#5-mode-hors-ligne" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Service Worker (<code>/sw.js</code>) : la page reste utilisable sans réseau.</li>
+<li>Chaque sauvegarde de score (<code>POST /api/matches/:id/score</code>) qui échoue est placée dans une
+  file IndexedDB (<code>OfflineQueueInline</code>). Badge 📴 + compteur.</li>
+<li>Retour réseau → synchronisation automatique (⟳ Sync...).</li>
+<li>Socket.IO se reconnecte seul (200 ms → 5 s).</li>
+</ul>
+<hr />
+<h2 id="6-interfaces-voisines">6. Interfaces voisines<a class="headerlink" href="#6-interfaces-voisines" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/arene{N}</code></td>
+<td>Écran d'arène (TV) : score, chrono, cartons, photos, annonces, tirage au sort.</td>
+</tr>
+<tr>
+<td><code>/arene{N}/public</code></td>
+<td>Vue spectateurs sur smartphone.</td>
+</tr>
+<tr>
+<td><code>/arene{N}/overlay</code></td>
+<td>Overlay streaming OBS/vMix (configurateur : <code>/overlay-config</code>).</td>
+</tr>
+<tr>
+<td><code>/arene{N}/matchs</code></td>
+<td>Ordre des matchs de l'arène.</td>
+</tr>
+<tr>
+<td><code>/arene{N}/poule</code></td>
+<td>Feuille de poule + signatures (auth arène).</td>
+</tr>
+<tr>
+<td><code>/arene{N}/journal</code></td>
+<td>Journal du match courant.</td>
+</tr>
+<tr>
+<td><code>/equipe{N}/arbitre</code></td>
+<td>Tablette <strong>équipe</strong>. Arène Sabre Laser : compteur d'assaut plafonné (5 touches / 3 min), « Relais suivant → », cartons d'équipe « E ». Relais FIE : score cumulé, cartons de relais avec motif, <strong>Carton P</strong> aux deux équipes (t.124, jaune P → rouge P → noir P, jamais en Sabre Laser) ; le noir P décide la rencontre et se confirme d'abord (enregistrer le relais en cours : score = cumul des relais terminés) ; annulation d'un jaune ou rouge P à l'écran seulement (Directoire technique). Saisie verrouillée quand l'appareil de piste maître fait foi.</td>
+</tr>
+<tr>
+<td><code>/equipe{N}</code></td>
+<td>Écran d'arène équipe.</td>
+</tr>
+<tr>
+<td><code>/poule-ocr</code></td>
+<td>Saisie d'une feuille de poule par photo (OCR Tesseract).</td>
+</tr>
+<tr>
+<td><code>/formateur</code></td>
+<td>Formateurs : commentaires sur les arbitres (mot de passe dédié).</td>
+</tr>
+<tr>
+<td><code>/appel</code></td>
+<td>Pointage tireurs/arbitres sur tablette (mot de passe obligatoire).</td>
+</tr>
+<tr>
+<td><code>/inscription</code></td>
+<td>Pré-inscription tireur.</td>
+</tr>
+<tr>
+<td><code>/kiosk</code></td>
+<td>Affichage public (TV) : tableau, poules, classement.</td>
+</tr>
+<tr>
+<td><code>/lobby</code></td>
+<td>Salle d'attente (page d'accueil <code>/</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Appareils de piste (Favero, SG…) via le protocole Cyrano : voir <a href="../appareils-cyrano/">Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)</a>.
+Appareil <strong>maître et en ligne</strong> : l'appareil fait foi. La tablette ne peut plus ajouter ni points
+ni cartons (jaune, rouge, noir, P) ; une notification l'explique. Le retrait (appui long sur le
+bouton carton, −1) reste permis pour corriger. Le serveur refuse aussi tout point ou carton ajouté
+depuis la tablette ; un carton noir refusé (appareil passé en ligne entre-temps) est retiré et le
+combat continue.</p>
+<p>Mode Club en séance (#1872) : en arrivant sur la piste, la tablette demande la carte de club du
+tireur A puis du tireur B (caméra ou code en clair, chaque carte peut être passée) ; bouton
+<strong>Cartes</strong> pour recommencer. Voir <a href="../mode-club/">Mode Club</a>.</p>
+<hr />
+<h2 id="7-protocole-référence-technique">7. Protocole (référence technique)<a class="headerlink" href="#7-protocole-référence-technique" title="Permanent link">&para;</a></h2>
+<p>Socket.IO — événement unique <code>arena_control</code> <code>{ arenaId, action, ... }</code> (auth par cookie
+d'arène, sauf <code>toggle_swap</code>).</p>
+<table>
+<thead>
+<tr>
+<th><code>action</code></th>
+<th>Émis par</th>
+<th>Effet serveur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>select_match</code></td>
+<td>tablette</td>
+<td>Assigne le match à l'arène, remet cartons/touches/sorties à zéro.</td>
+</tr>
+<tr>
+<td><code>start</code> / <code>pause</code></td>
+<td>tablette</td>
+<td>Statut de l'arène.</td>
+</tr>
+<tr>
+<td><code>update_score</code></td>
+<td>tablette</td>
+<td>Scores, cartons, zones touchées, état mort subite (anti-rebond). Appareil maître en ligne : cartons ajoutés ignorés, tablette resynchronisée.</td>
+</tr>
+<tr>
+<td><code>update_timer</code> / <code>pause_timer</code> / <code>reset_timer</code></td>
+<td>tablette</td>
+<td>Diffusion du chrono ; dernier chrono sauvegardé avec l'arène (reprise au redémarrage).</td>
+</tr>
+<tr>
+<td><code>waiting_overtime</code></td>
+<td>tablette</td>
+<td>Égalité en attente de temps supplémentaire.</td>
+</tr>
+<tr>
+<td><code>coin_flip</code></td>
+<td>tablette</td>
+<td>Animation de tirage au sort sur l'arène.</td>
+</tr>
+<tr>
+<td><code>add_card</code>, <code>arena_exit</code></td>
+<td>tablette</td>
+<td>Cartons / sorties (<code>add_card</code> refusé si l'appareil maître est en ligne).</td>
+</tr>
+<tr>
+<td><code>card_announcement</code>, <code>exit_announcement</code></td>
+<td>tablette</td>
+<td>Annonce à l'écran d'arène.</td>
+</tr>
+<tr>
+<td><code>dt_call</code> / <code>dt_cancel</code></td>
+<td>tablette</td>
+<td>Notification DT dans l'application.</td>
+</tr>
+<tr>
+<td><code>change_referee</code></td>
+<td>tablette</td>
+<td>Change l'arbitre du match.</td>
+</tr>
+<tr>
+<td><code>finish</code>, <code>next</code>, <code>reset_scores</code></td>
+<td>tablette</td>
+<td>Fin, match suivant, remise à zéro.</td>
+</tr>
+<tr>
+<td><code>toggle_swap</code></td>
+<td>arène</td>
+<td>Inverse l'affichage.</td>
+</tr>
+</tbody>
+</table>
+<p>Diffusion vers les écrans : <code>arena:{id}:update</code>, <code>arena:{id}:card_announcement</code>,
+<code>arena:{id}:exit_announcement</code>, <code>arena:{id}:coin_flip</code>, <code>server:command</code> (thèmes,
+identification d'écran, ping).</p>
+<p>REST utilisé par la tablette : <code>GET /api/session</code>, <code>GET /api/tts-config</code>,
+<code>GET /api/arenas/:id/matches</code>, <code>GET /api/arenas/:id/black-cards</code>,
+<code>POST /api/arenas/:id/black-cards/:fencerId/cancel</code>, <code>POST /api/matches/:id/score</code>,
+<code>POST /api/matches/:id/finish</code>, <code>POST /api/matches/:id/fencers/:fencerId/signature</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
+        
+          
+          <a href="../telecommande-tv/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Télécommande TV">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Précédent
+              </span>
+              <div class="md-ellipsis">
+                Télécommande TV
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../scenarios-de-match/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Scénarios de match">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Suivant
+              </span>
+              <div class="md-ellipsis">
+                Scénarios de match
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      BPM - Escrime — logiciel libre
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/BPM-Escrime/BPM-Escrime" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","navigation.indexes","navigation.footer","search.highlight","search.suggest","content.code.copy","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":{"default":"stable","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      
+    
+  </body>
+</html>
