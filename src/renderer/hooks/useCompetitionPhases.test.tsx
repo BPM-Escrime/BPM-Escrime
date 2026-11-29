@@ -52,7 +52,7 @@ const expectedTabs = (f: FormulaV2): string[] => {
 };
 
 /** Onglets de l'écran, réglés comme CompetitionView le fait depuis la formule */
-const screenTabs = (f: FormulaV2, closedStages: number): string[] => {
+const screenPhases = (f: FormulaV2, closedStages: number) => {
   const segment = formulaSegment(f, closedStages);
   const { result } = renderHook(() =>
     useCompetitionPhases({
@@ -83,8 +83,10 @@ const screenTabs = (f: FormulaV2, closedStages: number): string[] => {
       closedTableau: !!segment && !segment.hasDirectElimination,
     })
   );
-  return result.current.phases.map(p => p.id);
+  return result.current.phases;
 };
+const screenTabs = (f: FormulaV2, closedStages: number): string[] =>
+  screenPhases(f, closedStages).map(p => p.id);
 
 describe('navigation dérivée de formulaSteps (ADR-0037)', () => {
   it('formule standard', () => {
@@ -95,6 +97,19 @@ describe('navigation dérivée de formulaSteps (ADR-0037)', () => {
   it('0 tour de poules : appel, classement d’entrée, tableau', () => {
     const f = applyOperationsV2(ctx, [{ op: 'removePhase', phase: 'pool-0' }], () => 'x');
     expect(screenTabs(f, 0)).toEqual(expectedTabs(f));
+  });
+
+  it('tableau bloqué : infobulle sans poule (classement d’entrée) ou après les poules', () => {
+    const noPool = applyOperationsV2(ctx, [{ op: 'removePhase', phase: 'pool-0' }], () => 'x');
+    const tab = (f: FormulaV2) => screenPhases(f, 0).find(p => p.id === 'tableau');
+    expect(tab(noPool)).toMatchObject({
+      disabled: true,
+      title: 'phases.tableau_locked_entry_tooltip',
+    });
+    expect(tab(formulaOf(ctx))).toMatchObject({
+      disabled: true,
+      title: 'phases.tableau_locked_tooltip',
+    });
   });
 
   it('tableau arrêté : mêmes onglets avant et après la clôture (étape close consultable)', () => {

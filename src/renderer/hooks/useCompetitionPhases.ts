@@ -216,9 +216,15 @@ export function useCompetitionPhases({
             label: closedTableau ? t('phases.tableau_closed') : t('phases.tableau'),
             icon: PHASE_ICONS.tableau,
             disabled: !closedTableau && !isTableauUnlocked && finalResults.length === 0,
+            // Formule sans poule (tableau au rang d'entrée) : rien à terminer, le classement
+            // d'entrée se valide
             title:
               !closedTableau && !isTableauUnlocked && finalResults.length === 0
-                ? t('phases.tableau_locked_tooltip')
+                ? t(
+                    tableauFirst
+                      ? 'phases.tableau_locked_entry_tooltip'
+                      : 'phases.tableau_locked_tooltip'
+                  )
                 : (undefined as string | undefined),
           },
         ]

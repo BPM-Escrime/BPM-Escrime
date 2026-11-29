@@ -126,6 +126,7 @@
     "pools_skip_tooltip": "Pool phase skipped (0 pools)",
     "pools_locked_tooltip": "Complete pool preparation first",
     "tableau_locked_tooltip": "Complete all pools and validate ranking to access the table",
+    "tableau_locked_entry_tooltip": "Validate the entry ranking to access the table",
     "ranking": "Ranking",
     "tableau": "Table",
     "results": "Results",
@@ -3270,7 +3271,8 @@
     "referee_label": "Referee"
   },
   "seedingTable": {
-    "title": "Ranking after pools"
+    "title": "Ranking after pools",
+    "title_entry": "Entry ranking"
   },
   "pendingSection": {
     "matches_one": "{{count}} bout",

@@ -72,6 +72,8 @@ export interface TableauViewProps {
    * docs/adr/0045) : l'écran ne place ni ne régénère, il relit l'état
    */
   engineDraw?: boolean;
+  /** Tableau au rang d'entrée (sans poule) : « Classement d'entrée » au lieu d'« après poules » */
+  byEntryRank?: boolean;
   /** Score annulé par clearScore (docs/adr/0017) */
   onClearScore?: (matchId: string) => Promise<RecordScoreOutcome>;
   /** Retrait d'un tireur par withdrawFencer (docs/adr/0016) : même issue que onRecordScore */

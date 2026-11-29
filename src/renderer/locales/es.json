@@ -126,6 +126,7 @@
     "pools_skip_tooltip": "Fase de poules ignorada (0 poules)",
     "pools_locked_tooltip": "Complete primero la preparación de las poules",
     "tableau_locked_tooltip": "Complete todas las poules y valide la clasificación para acceder al cuadro",
+    "tableau_locked_entry_tooltip": "Valide la clasificación de entrada para acceder al cuadro",
     "ranking": "Clasificación",
     "tableau": "Cuadro",
     "results": "Resultados",
@@ -3270,7 +3271,8 @@
     "referee_label": "Árbitro"
   },
   "seedingTable": {
-    "title": "Clasificación tras las poules"
+    "title": "Clasificación tras las poules",
+    "title_entry": "Clasificación de entrada"
   },
   "pendingSection": {
     "matches_one": "{{count}} combate",

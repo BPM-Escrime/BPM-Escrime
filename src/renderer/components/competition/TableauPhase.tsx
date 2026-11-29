@@ -277,6 +277,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
       )}
       <TableauView
         engineDraw={engineDraw}
+        byEntryRank={byEntryRank}
         ranking={ranking}
         matches={tableauMatches}
         onMatchesChange={handleMatchesChange}

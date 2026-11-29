@@ -126,6 +126,7 @@
     "pools_skip_tooltip": "Этап пулов пропущен (0 пулов)",
     "pools_locked_tooltip": "Сначала завершите подготовку пулов",
     "tableau_locked_tooltip": "Завершите все пулы и подтвердите рейтинг, чтобы перейти к таблице",
+    "tableau_locked_entry_tooltip": "Подтвердите стартовый рейтинг, чтобы перейти к таблице",
     "ranking": "Рейтинг",
     "tableau": "Таблица",
     "results": "Результаты",
@@ -3270,7 +3271,8 @@
     "referee_label": "Судья"
   },
   "seedingTable": {
-    "title": "Рейтинг после пулов"
+    "title": "Рейтинг после пулов",
+    "title_entry": "Стартовый рейтинг"
   },
   "pendingSection": {
     "matches_one": "Боёв: {{count}}",

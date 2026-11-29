@@ -126,6 +126,7 @@
     "pools_skip_tooltip": "Fase a gironi saltata (0 gironi)",
     "pools_locked_tooltip": "Termina prima la preparazione dei gironi",
     "tableau_locked_tooltip": "Termina tutti i gironi e convalida la classifica per accedere al tabellone",
+    "tableau_locked_entry_tooltip": "Convalida la classifica di ingresso per accedere al tabellone",
     "ranking": "Classifica",
     "tableau": "Tabellone",
     "results": "Risultati",
@@ -3270,7 +3271,8 @@
     "referee_label": "Arbitro"
   },
   "seedingTable": {
-    "title": "Classifica dopo i gironi"
+    "title": "Classifica dopo i gironi",
+    "title_entry": "Classifica di ingresso"
   },
   "pendingSection": {
     "matches_one": "{{count}} incontro",

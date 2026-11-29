@@ -278,6 +278,7 @@
     "results": "Ergebnisse",
     "tableau": "Direktausscheidungen",
     "tableau_locked_tooltip": "Beenden Sie alle Gruppen und validieren Sie das Ranking, um auf die Direktausscheidungen zuzugreifen",
+    "tableau_locked_entry_tooltip": "Validieren Sie die Startrangliste, um auf die Direktausscheidungen zuzugreifen",
     "teams": "Mannschaften",
     "teampool": "Mannschaftsrunde",
     "teamtableau": "Mannschafts-K.-o.",
@@ -3270,7 +3271,8 @@
     "referee_label": "Kampfrichter"
   },
   "seedingTable": {
-    "title": "Rangliste nach den Pools"
+    "title": "Rangliste nach den Pools",
+    "title_entry": "Startrangliste"
   },
   "pendingSection": {
     "matches_one": "{{count}} Gefecht",

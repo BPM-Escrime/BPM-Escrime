@@ -126,6 +126,7 @@
     "pools_skip_tooltip": "Talbenn poulloù trespasset (0 poullou)",
     "pools_locked_tooltip": "Echuiit kentañ gant kempenn ar poulloù",
     "tableau_locked_tooltip": "Echuiit an holl poullou ha validait ar renk evit mont d'ar daolenn",
+    "tableau_locked_entry_tooltip": "Validait renkadur an deroù evit mont d'ar daolenn",
     "ranking": "Renk",
     "tableau": "Taolenn",
     "results": "Disoc'hoùezioù",
@@ -3270,7 +3271,8 @@
     "referee_label": "Arbitr"
   },
   "seedingTable": {
-    "title": "Renkadur goude ar poulennoù"
+    "title": "Renkadur goude ar poulennoù",
+    "title_entry": "Renkadur an deroù"
   },
   "pendingSection": {
     "matches_one": "{{count}} emgann",

@@ -126,6 +126,7 @@
     "pools_skip_tooltip": "Fase de poules ignorada (0 poules)",
     "pools_locked_tooltip": "Completeu primer la preparació de les poules",
     "tableau_locked_tooltip": "Completeu totes les poules i valideu la classificació per accedir al quadre",
+    "tableau_locked_entry_tooltip": "Valideu la classificació d'entrada per accedir al quadre",
     "ranking": "Classificació",
     "tableau": "Quadre",
     "results": "Resultats",
@@ -3270,7 +3271,8 @@
     "referee_label": "Àrbitre"
   },
   "seedingTable": {
-    "title": "Classificació després de les poules"
+    "title": "Classificació després de les poules",
+    "title_entry": "Classificació d'entrada"
   },
   "pendingSection": {
     "matches_one": "{{count}} combat",
