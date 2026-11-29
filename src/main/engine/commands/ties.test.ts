@@ -201,6 +201,29 @@ d('ex aequo à la barre (docs/adr/0040)', () => {
     expect(ids.slice(4).some(id => placed.has(id))).toBe(false);
   });
 
+  it('tirage non strict (ADR-0045) : même coupe, mêmes ex aequo à la barre, mêmes qualifiés', async () => {
+    const withDraw = (f: FormulaV2): FormulaV2 => ({
+      ...f,
+      phases: f.phases.map(p => (p.kind === 'tableau' ? { ...p, draw: 'random' as const } : p)),
+    });
+    const { comp, ids } = competition(withDraw(formula(1)));
+    await playCircles(comp.id, 1, circles(ids));
+    const sim = await call('generateTableau', { competitionId: comp.id, dryRun: true });
+    // Réglage absent : tous les ex aequo passent, comme en placement strict
+    expect(sim.qualified).toBe(6);
+    expect(sim.tiedAtBar).toMatchObject({ rank: 1, places: 4 });
+    expect(sim.draw.mode).toBe('random');
+    const out = await call('generateTableau', { competitionId: comp.id, ties: 'initial_ranking' });
+    expect(out.qualified).toBe(4);
+    const generated = events(comp.id).find(e => e.type === 'TableauGenerated');
+    const placed = new Set(
+      (generated!.payload as any).matches.flatMap((s: any) => [s.fencerAId, s.fencerBId])
+    );
+    expect(ids.slice(0, 4).every(id => placed.has(id))).toBe(true);
+    expect(ids.slice(4).some(id => placed.has(id))).toBe(false);
+    expect((generated!.payload as any).draw.mode).toBe('random');
+  });
+
   it('tableau : réglage de la formule « initial_ranking » appliqué sans champ', async () => {
     const { comp } = competition(formula(1, 'initial_ranking'));
     const { ids } = { ids: db.getFencersByCompetition(comp.id).map(f => f.id) };

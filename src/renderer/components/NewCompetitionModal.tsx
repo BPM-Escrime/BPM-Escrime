@@ -31,6 +31,8 @@ import {
   type FormulaTemplateBody,
 } from '../../shared/domain/formula/formulaTemplate';
 import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
+import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
+import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 
 interface NewCompetitionModalProps {
   onClose: () => void;
@@ -65,6 +67,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   // Formule v2 personnalisée (ADR-0036) ; null : celle du modèle choisi ou standard
   const [personalFormula, setPersonalFormula] = useState<FormulaV2 | null>(null);
   const [templateId, setTemplateId] = useState<string | null>(null);
+  // Formule libre choisie par le DT (docs/adr/0047) : aucun modèle, aucune origine écrite
+  const [freeFormula, setFreeFormula] = useState(false);
   const [isTeamEvent, setIsTeamEvent] = useState(false);
   const [teamSize, setTeamSize] = useState(3);
   const [teamReserveCount, setTeamReserveCount] = useState(1);
@@ -80,6 +84,22 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     organizer?: string;
     settings?: Competition['settings'];
   } | null>(null);
+
+  // Effectif connu : fichier d'inscrits importé (tranche d'effectif des modèles, ADR-0047)
+  const importedCount = federalImport.payload
+    ? isTeamEvent
+      ? federalImport.payload.teams.length
+      : federalImport.payload.fencers.length
+    : 0;
+  const templates = useFormulaTemplates({
+    weapon,
+    category,
+    isTeamEvent,
+    gender,
+    fencerCount: importedCount > 0 ? importedCount : undefined,
+    federal: header?.federal ?? null,
+  });
+  const reasons = Object.fromEntries(templates.suggestions.map(x => [x.template.id, x.reasons]));
 
   // Fichiers de l'extranet lus : pré-remplissage du formulaire (#1938)
   useEffect(() => {
@@ -106,7 +126,27 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       setTeamSize(Math.min(3, largest));
       setTeamReserveCount(Math.max(0, largest - 3));
     }
+    // Modèle proposé à la création (docs/adr/0047) : le mieux classé pour l'en-tête fédéral,
+    // choisi par défaut ; le DT peut en choisir un autre, ou une formule libre
+    if (imp.header) {
+      const team = fields?.isTeamEvent ?? isTeamEvent;
+      const count = team ? imp.teams.length : imp.xmlFencers.length || imp.fffFencers.length;
+      const [best] = suggestTemplates(templates.all, {
+        weapon: w ?? weapon,
+        category: c ?? category,
+        isTeamEvent: team,
+        gender: g ?? gender,
+        fencerCount: count > 0 ? count : undefined,
+        federal: imp.header.federal,
+      });
+      if (best) {
+        setTemplateId(best.template.id);
+        setFreeFormula(false);
+        setPersonalFormula(null);
+      }
+    }
     setUnlocked(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul import ; le contexte et le catalogue sont lus à ce moment-là
   }, [federalImport.result]);
 
   // Champs fédéraux verrouillés : présents dans l'en-tête XML, non déverrouillés
@@ -144,19 +184,18 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   // Modèle de départ (docs/adr/0033) : standard de l'arme × catégorie × type tant que rien
   // n'est choisi ni personnalisé ; changer de contexte revient au standard du nouveau (Q21)
-  const templates = useFormulaTemplates({ weapon, category, isTeamEvent });
   const personalized = personalFormula !== null;
   const chosen = templateId ? templates.all.find(x => x.id === templateId) : undefined;
   useEffect(() => {
     if (personalized || !chosen) return;
-    if (templateMatches(chosen, { weapon, category, isTeamEvent })) return;
-    // Modèle choisi hors du nouveau contexte : retour au standard
+    if (templateMatches(chosen, { weapon, category, isTeamEvent, gender })) return;
+    // Modèle choisi (ou proposé, ADR-0047) hors du nouveau contexte : retour au standard (Q21)
     setTemplateId(null);
     setCustomFormula(createDefaultCustomFormula());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul changement de contexte ; chosen et personalized sont lus à ce moment-là
-  }, [weapon, category, isTeamEvent]);
+  }, [weapon, category, isTeamEvent, gender]);
   const isOtherWeapon = weapon === Weapon.CUSTOM;
-  const activeTemplate = chosen ?? templates.standard;
+  const activeTemplate = freeFormula ? undefined : (chosen ?? templates.standard);
 
   const originOf = (tpl: FormulaTemplate | undefined) =>
     tpl ? { templateId: tpl.id, ...(tpl.season ? { season: tpl.season } : {}) } : undefined;
@@ -191,13 +230,21 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   const selectTemplate = (tpl: FormulaTemplate) => {
     setTemplateId(tpl.id);
+    setFreeFormula(false);
+    setPersonalFormula(null);
+  };
+
+  // « Libre » : formule par défaut de l'arme, sans modèle ni formulaOrigin
+  const selectFree = () => {
+    setTemplateId(null);
+    setFreeFormula(true);
     setPersonalFormula(null);
   };
 
   const formulaState = () =>
     formulaDeviations(
       { weapon, category, settings: { ...buildSettings(), ...formulaSettings() } },
-      templates.all
+      withRetiredTemplates(templates.all)
     );
 
   const saveAsTemplate = async (name: string) => {
@@ -211,6 +258,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     const { template } = await templates.save({ name, body, ...(origin ? { origin } : {}) });
     templates.reload();
     setTemplateId(template.id);
+    setFreeFormula(false);
     setPersonalFormula(null);
   };
 
@@ -554,12 +602,15 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     templates: templates.templates,
                     selectedId: activeTemplate?.id ?? null,
                     onSelect: selectTemplate,
+                    onSelectFree: selectFree,
                     ...(() => {
                       const { state, deviations } = formulaState();
                       return { state, deviations };
                     })(),
                     onReset: activeTemplate ? () => selectTemplate(activeTemplate) : undefined,
                     onSaveAs: templates.available ? saveAsTemplate : undefined,
+                    ...(header ? { reasons } : {}),
+                    weapon,
                   }}
                 />
               )}

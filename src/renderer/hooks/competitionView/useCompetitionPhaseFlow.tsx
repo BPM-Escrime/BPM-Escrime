@@ -23,7 +23,9 @@ import { useCompetitionCore } from './useCompetitionCore';
 import { usePoolCorrection } from './usePoolCorrection';
 import { useToast } from '../../components/Toast';
 import { startsWithTableau } from '../../../shared/domain/formula/formulaSteps';
+import { hasTeamPools } from '../../../shared/domain/teams/teamMatchRule';
 import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
+import { useDirectEntries } from './useDirectEntries';
 
 type Ctx = CompetitionViewProps &
   ReturnType<typeof useCompetitionCore> &
@@ -154,6 +156,9 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     tableauFirst:
       !!competition.settings?.formula && startsWithTableau(competition.settings.formula),
     closedTableau: !hasDirectElimination && ctx.stageHistory.length > 0,
+    stageBeforeTableau: hasDirectElimination && ctx.stageHistory.length > 0,
+    // Équipes : phase teampool seulement si la formule d'équipe a un tour de poules (ADR-0044)
+    teamPoolPhase: hasTeamPools(competition),
   });
   useRemoteCheckinSync({
     competitionId: competition.id,
@@ -206,11 +211,25 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
 
   // Qualification vers le tableau de la formule v2, toutes armes (#2013 R1)
   const storedFormula = competition.settings?.formula;
-  // Après un tableau arrêté (pas de tableau à venir) : plus de qualification (ADR-0037)
+  // Entrées directes et tableau qui suit un tableau arrêté (docs/adr/0048)
+  const directEntries = useDirectEntries({
+    formula: storedFormula,
+    fencers: ctx.fencers,
+    entryOrder: ctx.entryOrder,
+    pools,
+    poolHistory,
+    stageHistory: ctx.stageHistory,
+    overallRanking,
+    isLaserSabre,
+  });
+  // Après un tableau arrêté (pas de tableau à venir) : plus de qualification (ADR-0037) ; tableau
+  // suivant : qualification qui y mène (ADR-0048)
   const tableauQualification = useMemo(
     () =>
-      storedFormula && hasDirectElimination ? tableauQualificationOf(storedFormula) : undefined,
-    [storedFormula, hasDirectElimination]
+      storedFormula && hasDirectElimination
+        ? tableauQualificationOf(storedFormula, directEntries.stages)
+        : undefined,
+    [storedFormula, hasDirectElimination, directEntries.stages]
   );
 
   // Classement effectif pour le tableau (vainqueurs de poule, groupe actif, ex aequo à la barre)
@@ -232,6 +251,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       postPoolSplitCriteria,
       activeSplitGroup,
       splitOffCompetitionIds,
+      entries: directEntries.tableauEntries,
     },
   });
 
@@ -322,6 +342,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
 
   return {
     isTeamEvent,
+    directEntries,
     phases,
     handleGoBack,
     canAdvanceFromPools,

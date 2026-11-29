@@ -9,6 +9,7 @@ import { Competition, Fencer, Pool, PoolRanking, FencerStatus, Referee } from '.
 import { logger, LogCategory } from '@shared/services/logger';
 import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import { exportFencersToTXT, exportFencersToFFF } from '../../shared/utils/fencerExport';
+import type { XmlConsolationBracket } from '../../shared/utils/xmlTableauSuites';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { useToast } from '../components/Toast';
 import { usePlatform } from '../platform/PlatformContext';
@@ -76,6 +77,8 @@ interface UseExportProps {
   showToast: ReturnType<typeof useToast>['showToast'];
   /** Matchs du tableau, joints au XML (phase de tableaux, #1328) */
   tableauMatches?: TableauMatchForXML[];
+  /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
+  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
   /** Tireurs courants : statut / carton noir à jour pour le classement du XML (#1418) */
   fencers?: Fencer[];
   /** Arbitres courants : liste + affectations publiées sur GREG (#1328) */
@@ -86,6 +89,7 @@ export const useExport = ({
   competition,
   showToast,
   tableauMatches,
+  consolationBrackets,
   fencers,
   referees,
 }: UseExportProps) => {
@@ -387,7 +391,8 @@ export const useExport = ({
           pools,
           tableauMatches,
           fencers,
-          referees
+          referees,
+          consolationBrackets
         );
         // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
         const saved = await platform.saveFile({
@@ -406,7 +411,16 @@ export const useExport = ({
         showToast('Export XML échoué', 'error');
       }
     },
-    [client, competition, platform, showToast, tableauMatches, fencers, referees]
+    [
+      client,
+      competition,
+      platform,
+      showToast,
+      tableauMatches,
+      consolationBrackets,
+      fencers,
+      referees,
+    ]
   );
 
   // Export statistiques détaillées CSV

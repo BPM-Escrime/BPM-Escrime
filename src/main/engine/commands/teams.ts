@@ -20,8 +20,31 @@ import {
   relayMaxScore,
   teamFormatOf,
   teamSizeOf,
+  type TeamPoolsDraw,
 } from '../../../shared/domain/teams/relay';
-import { calculateTeamPoolRanking } from '../../../shared/domain/teams/teamCalculations';
+import { calculateTeamOverallRanking } from '../../../shared/domain/teams/teamCalculations';
+import { teamEntryRanking } from '../../../shared/domain/teams/teamEntryRanking';
+import {
+  relayPairsOf,
+  teamEntryRuleOf,
+  teamFormulaOf,
+  teamPoolRoundOf,
+  teamMatchRuleOf,
+} from '../../../shared/domain/teams/teamMatchRule';
+import {
+  phaseSettings,
+  placesUpToOfPhase,
+  tableauQualificationOf,
+  type PhaseRef,
+  type TeamMatchRule,
+} from '../../../shared/domain/formula/formulaV2';
+import {
+  mainBracketTable,
+  teamClassificationTables,
+  type TeamBracketMatchState,
+  type TeamBracketTable,
+} from '../../../shared/domain/teams/teamClassification';
+import { calculateOptimalPoolCount } from '../../../shared/domain/pools/poolDistribution';
 import { calculateLaserArenaPoolRanking } from '../../../shared/domain/teams/laserArenaCalculations';
 import {
   withoutWithdrawnTeams,
@@ -31,7 +54,17 @@ import type { Card } from '../../../shared/types';
 import { PASSIVITY_TYPE_PREFIX } from '../../../shared/domain/teams/passivityCardTypes';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
-import { EVENT, recordEvents } from './eventLog';
+import { EVENT, readJournal, recordEvents } from './eventLog';
+import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
+import { teamFinalRanking } from '../../../shared/domain/teams/teamFinalRanking';
+import {
+  planTeamTableau,
+  rankTeamsForTableau,
+  tableauSeedIds,
+  type TeamTableauPlan,
+  tableauPlacementIds,
+} from '../../../shared/domain/teams/teamTableau';
+import { teamTableauEntry } from '../../../shared/domain/teams/teamTableauEntry';
 
 type Ops = typeof teamSetupOperations;
 export type TeamsHandler<N extends keyof Ops> = (
@@ -89,15 +122,93 @@ export const changed = (ctx: CommandContext, competitionId: string) =>
 
 export function registerTeam(
   ctx: CommandContext,
-  input: { competitionId: string; name: string; club?: string; dryRun?: boolean }
+  input: {
+    competitionId: string;
+    name: string;
+    club?: string;
+    ranking?: number;
+    dryRun?: boolean;
+  }
 ) {
   teamCompetitionOrThrow(ctx, input.competitionId);
   const name = input.name.trim();
   const club = input.club?.trim() || name;
+  const ranking = input.ranking ?? null;
   if (input.dryRun) return { dryRun: true, team: null };
-  const { id } = ctx.db.teams.createTeam(input.competitionId, name, club);
+  const { id } = ctx.db.teams.createTeam(input.competitionId, name, club, ranking);
   changed(ctx, input.competitionId);
-  return { dryRun: false, team: { id, name, club } };
+  return { dryRun: false, team: { id, name, club, ranking } };
+}
+
+/**
+ * Nom, club et rang d'entrée d'une équipe (docs/adr/0044) : sans journal (docs/adr/0018),
+ * refusée après le tirage. `ranking: null` : rang retiré (rang calculé, teamEntryRanking).
+ */
+export function updateTeam(
+  ctx: CommandContext,
+  input: {
+    competitionId: string;
+    teamId: string;
+    name?: string;
+    club?: string;
+    ranking?: number | null;
+    dryRun?: boolean;
+  }
+) {
+  teamCompetitionOrThrow(ctx, input.competitionId);
+  teamOrThrow(ctx, input.competitionId, input.teamId);
+  assertBeforeDraw(ctx, input.competitionId);
+  const patch = {
+    ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+    ...(input.club !== undefined ? { club: input.club.trim() } : {}),
+    ...(input.ranking !== undefined ? { ranking: input.ranking } : {}),
+  };
+  if (!input.dryRun && Object.keys(patch).length) {
+    ctx.db.teams.updateTeam(input.teamId, patch);
+    changed(ctx, input.competitionId);
+  }
+  const team = input.dryRun
+    ? null
+    : ctx.db.teams.getTeamsByCompetition(input.competitionId).find(t => t.id === input.teamId);
+  return {
+    dryRun: !!input.dryRun,
+    team: team ? { id: team.id, name: team.name, club: team.club, ranking: team.ranking } : null,
+  };
+}
+
+/**
+ * Règle de rencontre de la phase `ref` (undefined : règle générale) : formule d'équipe, sinon
+ * réglages d'épreuve (docs/adr/0044)
+ */
+export function teamRuleOf(comp: Competition, ref?: PhaseRef): TeamMatchRule {
+  return teamMatchRuleOf(teamFormulaOf(comp), ref, comp.settings, comp.weapon);
+}
+
+/** Classement d'un tireur de l'épreuve (rang d'entrée individuel) */
+export function fencerRankingOf(ctx: CommandContext, competitionId: string) {
+  const byId = new Map(
+    ctx.db.getFencersByCompetition(competitionId).map(f => [f.id, f.ranking ?? null])
+  );
+  return (fencerId: string) => byId.get(fencerId) ?? null;
+}
+
+/**
+ * Équipes de l'épreuve dans l'ordre d'entrée effectif (docs/adr/0044) : rang saisi, rang calculé
+ * selon la règle de la formule (`teamEntryRanking` : bpm, ffe, entered), puis le nom
+ */
+export function entryRankedTeams<T extends TeamRow>(
+  ctx: CommandContext,
+  comp: Competition,
+  teams: readonly T[],
+  starters: number,
+  /** Hasard injecté : ex aequo de la règle FFE tirés au sort (absent : au nom, lecture) */
+  random?: () => number
+): T[] {
+  // Règle du rang calculé de la formule (ADR-0044 amendée le 2026-11-28)
+  return teamEntryRanking(teams, starters, fencerRankingOf(ctx, comp.id), {
+    rule: teamEntryRuleOf(comp),
+    ...(random ? { random } : {}),
+  });
 }
 
 export function unregisterTeam(
@@ -139,6 +250,23 @@ export function assignTeamFencer(
       `Tireur déjà dans une autre équipe (${other}) : le retirer d’abord`
     );
   }
+  // Remplaçants de la règle de rencontre (docs/adr/0044) : contrôlés par le moteur
+  if (input.isReserve) {
+    const comp = getCompetitionOrThrow(ctx, competitionId);
+    const max = teamRuleOf(comp).reserves;
+    const team = (ctx.db.teams.getTeamsByCompetition(competitionId) as TeamRow[]).find(
+      t => t.id === teamId
+    );
+    const others = (team?.fencers ?? []).filter(f => f.isReserve && f.fencerId !== fencerId);
+    if (others.length + 1 > max) {
+      throw new CommandError(
+        'invalid_composition',
+        max === 0
+          ? 'Pas de remplaçant dans la règle de rencontre'
+          : `Remplaçants : ${max} au plus par équipe (règle de rencontre)`
+      );
+    }
+  }
   if (!input.dryRun) {
     ctx.db.teams.upsertTeamFencer(teamId, fencerId, input.teamOrder, !!input.isReserve);
     changed(ctx, competitionId);
@@ -166,20 +294,81 @@ export function unassignTeamFencer(
 
 // ─── Tirage des poules d'équipes (journalisé) ───────────────────────────────
 
+/**
+ * Tirage des poules de la formule (docs/adr/0044) : formule d'équipe (tour de poules : taille,
+ * ordre des rencontres) ou nombre de poules demandé ; undefined : épreuve existante sans formule
+ * d'équipe, poule unique tous contre tous (rejouée à l'identique). Arène : jamais.
+ */
+function teamPoolsDraw(
+  comp: Competition,
+  teams: TeamRow[],
+  rule: TeamMatchRule,
+  poolCount: number | undefined,
+  random: () => number
+): TeamPoolsDraw | undefined {
+  if (teamFormatOf(comp.settings) !== 'fie-relay') return undefined;
+  const formula = teamFormulaOf(comp);
+  if (!formula && poolCount === undefined) return undefined;
+  // Sans formule d'équipe, l'épreuve garde la poule unique (ADR-0044) : poolCount refusé
+  if (!formula) {
+    throw new CommandError(
+      'invalid_pool_count',
+      'Nombre de poules : épreuve sans formule d’équipe, poule unique (enregistrer la formule d’abord)'
+    );
+  }
+  // Tour de poules lu par phaseSettings (ADR-0036, ADR-0044)
+  const round = formula ? teamPoolRoundOf(formula) : undefined;
+  if (formula && !round) {
+    throw new CommandError(
+      'no_pools',
+      'Formule de l’épreuve sans tour de poules : tirer le tableau d’équipes'
+    );
+  }
+  const n = teams.length;
+  const count =
+    poolCount ??
+    (n < 2 || !round
+      ? 1
+      : calculateOptimalPoolCount(
+          n,
+          Math.max(2, round.sizeMin),
+          Math.max(2, round.sizeMin, round.sizeMax)
+        ));
+  if (n >= 2 && count > Math.floor(n / 2)) {
+    throw new CommandError(
+      'invalid_pool_count',
+      `Trop de poules pour ${n} équipes (2 équipes par poule au moins)`
+    );
+  }
+  return {
+    poolCount: count,
+    boutOrder: round?.boutOrder ?? 'fie',
+    starters: rule.starters,
+    pairs: relayPairsOf(rule),
+    random,
+  };
+}
+
 export function generateTeamPools(
   ctx: CommandContext,
-  input: { competitionId: string; replace?: boolean; dryRun?: boolean },
+  input: { competitionId: string; poolCount?: number; replace?: boolean; dryRun?: boolean },
   /** Heure injectée : created_at des rencontres, qui fixe leur rang dans la poule */
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Hasard injecté : positions dans la poule (FIE §3) */
+  random: () => number = Math.random
 ) {
   const comp = teamCompetitionOrThrow(ctx, input.competitionId);
   const teams = ctx.db.teams.getTeamsByCompetition(comp.id) as TeamRow[];
-  const plan = planTeamPools(comp.id, teams, comp.weapon, comp.settings);
+  const rule = teamRuleOf(comp, { kind: 'pool', round: 0 });
+  const draw = teamPoolsDraw(comp, teams, rule, input.poolCount, random);
+  // Formule : serpentin au rang d'entrée effectif ; sans formule : ordre des noms (inchangé)
+  const ordered = draw ? entryRankedTeams(ctx, comp, teams, rule.starters, random) : teams;
+  const plan = planTeamPools(comp.id, ordered, comp.weapon, comp.settings, draw);
   if (isTeamPoolsRefusal(plan)) {
     if (plan.code === 'team_incomplete') {
       throw new CommandError(
         'team_incomplete',
-        `Titulaires manquants (${teamSizeOf(comp.settings)} par équipe) : ${plan.teamIds.join(', ')}`
+        `Titulaires manquants (${plan.teamSize} par équipe) : ${plan.teamIds.join(', ')}`
       );
     }
     throw new CommandError(
@@ -212,7 +401,11 @@ export function generateTeamPools(
   if (input.dryRun) return { dryRun: true, ...out };
 
   ctx.db.teams.deleteTeamPoolMatches(comp.id);
-  const maxScore = relayMaxScore(comp.weapon, comp.settings);
+  // Palier de la règle de rencontre du tour (relais FIE) ; plafond d'un assaut (arène)
+  const maxScore =
+    teamFormatOf(comp.settings) === 'laser-arena'
+      ? relayMaxScore(comp.weapon, comp.settings)
+      : rule.relayStep;
   plan.matches.forEach((m, k) => {
     // Une milliseconde par rencontre : ordre stable de la poule (getTeamMatchDetail)
     const createdAt = new Date(now.getTime() + k).toISOString();
@@ -335,6 +528,7 @@ export function teamsState(ctx: CommandContext, comp: Competition): TeamsStateDT
   const teams = ctx.db.teams.getTeamsByCompetition(comp.id) as TeamRow[];
   const pools = ctx.db.teams.getTeamMatchesByCompetition(comp.id) as TeamMatchRow[];
   const tableau = ctx.db.teams.getTeamTableauMatches(comp.id, comp.id) as TeamMatchRow[];
+  const classification = classificationOf(ctx, comp);
   const format = teamFormatOf(comp.settings);
   const withdrawn = withdrawnTeams(ctx, comp.id);
   // o.99.8 : rencontres de poule d'une équipe retirée annulées, équipe hors classement
@@ -343,16 +537,33 @@ export function teamsState(ctx: CommandContext, comp: Competition): TeamsStateDT
   const ranking =
     format === 'laser-arena'
       ? calculateLaserArenaPoolRanking(ranked.teams, ranked.matches)
-      : calculateTeamPoolRanking(ranked.teams, ranked.matches).map(r => ({
+      : calculateTeamOverallRanking(ranked.teams, ranked.matches).map(r => ({
           ...r,
           draws: 0,
           tied: false,
         }));
   const cards = ctx.db.teams.getTeamCardsByCompetition(comp.id);
+  const final = finalRankingOf(
+    ctx,
+    comp,
+    ranking.map(r => r.team),
+    tableau,
+    classification
+  );
+  // Têtes de série du tableau (docs/adr/0044) : tableau tiré par le moteur, sinon classement
+  // d'entrée coupé par la qualification (même fonction que le tirage, sans tirage au sort)
+  const seeds =
+    tableau.length > 0
+      ? tableauSeedIds(tableauOf(ctx, comp))
+      : tableauEntryOf(ctx, comp).qualified.map(t => t.id);
   return {
     format,
-    teamSize: teamSizeOf(comp.settings),
-    teams: teams.map(t => ({ ...t, fencers: t.fencers.map(f => ({ ...f })) })),
+    teamSize: format === 'laser-arena' ? teamSizeOf(comp.settings) : teamRuleOf(comp).starters,
+    teams: teams.map(t => ({
+      ...t,
+      ranking: t.ranking ?? null,
+      fencers: t.fencers.map(f => ({ ...f })),
+    })),
     poolMatches: pools.map(m => matchDTO(m, true, cards)),
     tableauMatches: tableau.map(m => matchDTO(m, false, cards)),
     poolRanking: ranking.map((r, i) => ({
@@ -368,16 +579,194 @@ export function teamsState(ctx: CommandContext, comp: Competition): TeamsStateDT
       tied: r.tied,
     })),
     withdrawn: [...withdrawn.values()],
+    tableauSeeds: seeds,
+    // Placement du tableau tiré (docs/adr/0045) : par emplacement ; avant le tirage, têtes de série
+    tableauPlacement: tableau.length > 0 ? tableauPlacementIds(tableauOf(ctx, comp)) : seeds,
+    // Tableaux de classement (docs/adr/0046), rencontres comprises
+    classificationTables: classification.tables.map(t => ({
+      id: t.id,
+      firstPlace: t.firstPlace,
+      size: t.size,
+      placement: [...t.placement],
+      source: t.source!,
+      matches: (classification.matches.get(t.id) ?? []).map(m => matchDTO(m, false, cards)),
+    })),
+    finalRanking: {
+      rows: final.rows.map(r => ({ teamId: r.team.id, rank: r.rank })),
+      provisional: final.provisional,
+    },
   };
+}
+
+// ─── Toutes les places (docs/adr/0046) ──────────────────────────────────────
+
+/**
+ * « Toutes les places » d'une formule d'équipe en relais FIE et sa borne (docs/adr/0046) ;
+ * arène Sabre Laser et épreuve sans formule d'équipe : non
+ */
+export function teamAllPlacesOf(comp: Competition): { allPlaces: boolean; placesUpTo?: number } {
+  const formula = teamFormulaOf(comp);
+  if (!formula || teamFormatOf(comp.settings) === 'laser-arena') return { allPlaces: false };
+  const phase = phaseSettings(formula, { kind: 'tableau' });
+  if (!phase?.allPlaces) return { allPlaces: false };
+  const placesUpTo = placesUpToOfPhase(phase);
+  return { allPlaces: true, ...(placesUpTo ? { placesUpTo } : {}) };
+}
+
+/** Rencontre de tableau rangée, avec son tableau (table_id) */
+export type TeamBracketRow = TeamMatchRow & TeamBracketMatchState & { table: string };
+
+/** Rencontres de tableau rangées : principal, puis tableaux de classement (docs/adr/0046) */
+export function bracketMatchesOf(ctx: CommandContext, comp: Competition): TeamBracketRow[] {
+  return [
+    ...(
+      ctx.db.teams.getTeamTableauMatches(comp.id, comp.id) as Array<
+        TeamMatchRow & TeamBracketMatchState
+      >
+    ).map(m => ({ ...m, table: comp.id })),
+    ...ctx.db.teams
+      .getTeamClassificationMatches(comp.id)
+      .map(({ tableId, ...m }) => ({ ...m, table: tableId })),
+  ];
+}
+
+/** Rencontres rangées par table_id */
+export function byTable<M extends { table: string }>(rows: readonly M[]): Map<string, M[]> {
+  const out = new Map<string, M[]>();
+  for (const m of rows) out.set(m.table, [...(out.get(m.table) ?? []), m]);
+  return out;
+}
+
+/**
+ * Tableaux de classement tirés et leurs rencontres (docs/adr/0046) : dérivés du tableau tiré
+ * (journal) et des résultats ; aucun sans « toutes les places » ou avant le tableau
+ */
+export function classificationOf(
+  ctx: CommandContext,
+  comp: Competition
+): { tables: TeamBracketTable[]; matches: Map<string, TeamBracketRow[]> } {
+  const { allPlaces, placesUpTo } = teamAllPlacesOf(comp);
+  const rows = bracketMatchesOf(ctx, comp);
+  if (!allPlaces || rows.length === 0) return { tables: [], matches: new Map() };
+  const fact = tableauOf(ctx, comp);
+  const matches = byTable(rows);
+  return {
+    tables: teamClassificationTables(comp.id, fact, tableauSeedIds(fact), matches, placesUpTo),
+    matches,
+  };
+}
+
+// ─── Tableau tiré et classement d'entrée du tableau ────────────────────────
+
+/** Équipes et rencontres de poule classables : sans les équipes retirées (o.99.8) */
+export function rankable(ctx: CommandContext, comp: Competition) {
+  const pools = ctx.db.teams.getTeamMatchesByCompetition(comp.id) as TeamMatchRow[];
+  const out = withoutWithdrawnTeams(
+    ctx.db.teams.getTeamsByCompetition(comp.id) as TeamRow[],
+    pools,
+    new Set(withdrawnTeams(ctx, comp.id).keys())
+  );
+  return out;
+}
+
+/**
+ * Tableau tiré : celui du journal (TeamTableauGenerated) ; à défaut (tableau créé par l'écran,
+ * sans journal), recalculé sur le classement de poule comme l'écran
+ */
+export function tableauOf(ctx: CommandContext, comp: Competition): TeamTableauPlan {
+  const fact = projectCompetition(readJournal(ctx, comp.id)).teams?.tableau;
+  if (fact) return fact;
+  const { teams, matches } = rankable(ctx, comp);
+  return planTeamTableau(rankTeamsForTableau(teams, matches, teamFormatOf(comp.settings)));
+}
+
+/**
+ * Classement d'entrée du tableau (docs/adr/0044) : formule d'équipe, classement de poule coupé
+ * par la qualification du tour (cutAtBar), ou rang d'entrée sans tour de poules ; sinon
+ * classement de poule de l'écran (inchangé). Équipes retirées exclues (o.99.8).
+ */
+export function tableauEntryOf(
+  ctx: CommandContext,
+  comp: Competition,
+  random?: () => number
+): { qualified: TeamRow[]; eliminated: TeamRow[] } {
+  const ranked = rankable(ctx, comp);
+  const formula = teamFormulaOf(comp);
+  if (!formula) {
+    return {
+      qualified: rankTeamsForTableau(ranked.teams, ranked.matches, teamFormatOf(comp.settings)),
+      eliminated: [],
+    };
+  }
+  const starters = teamRuleOf(comp).starters;
+  return teamTableauEntry({
+    teams: ranked.teams,
+    poolMatches: ranked.matches,
+    entryOrder: entryRankedTeams(ctx, comp, ranked.teams, starters),
+    hasPools: !!teamPoolRoundOf(formula),
+    qualification: tableauQualificationOf(formula),
+    random,
+  });
+}
+
+/**
+ * Classement final des équipes (teamFinalRanking, docs/adr/0044). Épreuve sans formule
+ * d'équipe : sur le classement de poule, comme l'écran (même résultat). Formule d'équipe :
+ * têtes de série du tableau tiré (journal), puis les équipes éliminées à l'issue des poules ;
+ * avant le tableau, classement de poule ou rang d'entrée sans poule.
+ */
+function finalRankingOf(
+  ctx: CommandContext,
+  comp: Competition,
+  poolOrder: TeamRow[],
+  tableau: TeamMatchRow[],
+  classification: ReturnType<typeof classificationOf>
+) {
+  const formula = teamFormulaOf(comp);
+  if (!formula) return teamFinalRanking(poolOrder, tableau);
+  const teams = ctx.db.teams.getTeamsByCompetition(comp.id) as TeamRow[];
+  const byId = new Map(teams.map(t => [t.id, t]));
+  const fact = projectCompetition(readJournal(ctx, comp.id)).teams?.tableau;
+  const hasPools = !!teamPoolRoundOf(formula);
+  if (!fact) {
+    const order = hasPools
+      ? poolOrder
+      : entryRankedTeams(ctx, comp, poolOrder, teamRuleOf(comp).starters);
+    return teamFinalRanking(order, tableau);
+  }
+  const seeds = tableauSeedIds(fact).flatMap(id => byId.get(id) ?? []);
+  const inTableau = new Set(seeds.map(t => t.id));
+  // Placement tiré (docs/adr/0045) et tableaux de classement (docs/adr/0046) ; au-delà de la
+  // borne des places tirées, rangs distincts (FIE o.98.3, ADR-0046 amendée le 2026-11-28)
+  const { placesUpTo } = teamAllPlacesOf(comp);
+  return teamFinalRanking(
+    seeds,
+    tableau,
+    poolOrder.filter(t => !inTableau.has(t.id)),
+    {
+      placement: mainBracketTable(comp.id, fact).placement,
+      ...(classification.tables.length > 0 ? { classification } : {}),
+      ...(placesUpTo !== undefined ? { placesUpTo } : {}),
+    }
+  );
 }
 
 /** Rencontres et relais des tables, comparés au journal rejoué (compareWithState) */
 export function teamStateView(ctx: CommandContext, comp: Competition): TeamStateView {
   const state = teamsState(ctx, comp);
-  const all = [...(state?.poolMatches ?? []), ...(state?.tableauMatches ?? [])];
+  // Rencontres des tableaux de classement : rangées par leur tableau (docs/adr/0046)
+  const classified = (state?.classificationTables ?? []).flatMap(t =>
+    t.matches.map(m => ({ ...m, table: t.id }))
+  );
+  const all: Array<NonNullable<typeof state>['poolMatches'][number] & { table?: string }> = [
+    ...(state?.poolMatches ?? []),
+    ...(state?.tableauMatches ?? []),
+    ...classified,
+  ];
   return {
     matches: all.map(m => ({
       id: m.id,
+      ...(m.table ? { table: m.table } : {}),
       teamAId: m.teamAId,
       teamBId: m.teamBId,
       pool: m.poolNumber,
@@ -411,6 +800,7 @@ export function teamStateView(ctx: CommandContext, comp: Competition): TeamState
 export const teamHandlers: { [N in keyof Ops]: TeamsHandler<N> } = {
   registerTeam: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     registerTeam(ctx, input),
+  updateTeam: (ctx, { expectedRevision: _r, commandId: _c, ...input }) => updateTeam(ctx, input),
   unregisterTeam: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     unregisterTeam(ctx, input),
   assignTeamFencer: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>

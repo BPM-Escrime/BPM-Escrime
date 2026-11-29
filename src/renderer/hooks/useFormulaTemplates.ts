@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Category, Weapon } from '../../shared/types';
+import { Category, Weapon, type FederalCompetitionInfo, type Gender } from '../../shared/types';
 import {
   filterTemplates,
   standardTemplate,
@@ -15,6 +15,7 @@ import {
   type FormulaTemplateBody,
 } from '../../shared/domain/formula/formulaTemplate';
 import { providedTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
+import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 import {
   deleteCustomFormulaTemplate,
   getCustomFormulaTemplates,
@@ -26,6 +27,12 @@ export interface FormulaTemplatesContext {
   weapon: Weapon;
   category: Category;
   isTeamEvent: boolean;
+  /** Sexe de l'épreuve : modèle d'un autre sexe écarté (docs/adr/0047) */
+  gender?: Gender;
+  /** Effectif connu (fichier d'inscrits importé) : tranche d'effectif des modèles */
+  fencerCount?: number;
+  /** En-tête fédéral de l'épreuve : modèles classés par suggestTemplates (docs/adr/0047) */
+  federal?: FederalCompetitionInfo | null;
 }
 
 let localImportDone = false;
@@ -73,7 +80,18 @@ export function useFormulaTemplates(ctx: FormulaTemplatesContext) {
   }, [api, version]);
 
   const reload = useCallback(() => setVersion(v => v + 1), []);
-  const templates = filterTemplates(all, ctx);
+  // Classement de la proposition (docs/adr/0047) : avec un en-tête fédéral, la liste suit le
+  // score ; sans, l'ordre du catalogue (standard d'abord pour le sélecteur)
+  const suggestions = suggestTemplates(all, ctx);
+  const templates = ctx.federal ? suggestions.map(s => s.template) : filterTemplates(all, ctx);
   const standard = standardTemplate(all, ctx);
-  return { all, templates, standard, reload, save: api.save, available: stationAvailable() };
+  return {
+    all,
+    templates,
+    suggestions,
+    standard,
+    reload,
+    save: api.save,
+    available: stationAvailable(),
+  };
 }

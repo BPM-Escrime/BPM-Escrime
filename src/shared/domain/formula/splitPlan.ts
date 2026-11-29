@@ -165,9 +165,11 @@ export function rankingWithoutSplit(
 export function originFinalRanking(
   ranking: PoolRanking[],
   stages: TableauStageRecord[],
-  history: readonly SplitHistoryEntry[]
+  history: readonly SplitHistoryEntry[],
+  /** Entrées directes d'une phase qui suit le dernier tableau arrêté (docs/adr/0048) */
+  laterIds?: ReadonlySet<string>
 ): { ranking: PoolRanking[]; eliminatedAt: Map<string, string> } {
-  return rankAfterStages(rankingWithoutSplit(ranking, history), stages);
+  return rankAfterStages(rankingWithoutSplit(ranking, history), stages, laterIds);
 }
 
 /** Branche dans la simulation de la formule : effectif connu (rang) ou selon les tireurs */

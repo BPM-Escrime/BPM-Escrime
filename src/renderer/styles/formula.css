@@ -944,17 +944,79 @@ button.formula-frieze__step {
   align-items: center;
   gap: 0.5rem;
 }
-.formula-picker__search {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--color-text-muted);
-  flex: 1 1 10rem;
+.formula-combo {
+  position: relative;
+  flex: 2 1 16rem;
   min-width: 0;
 }
-.formula-picker__select {
-  flex: 2 1 14rem;
-  min-width: 0;
+.formula-combo__input {
+  width: 100%;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+}
+.formula-combo__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.formula-combo__list {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  max-height: 20rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+.formula-combo__group {
+  padding: 0.35rem 0.6rem 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.formula-combo__option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+}
+.formula-combo__option.is-active,
+.formula-combo__option:hover {
+  background: var(--color-surface-2);
+}
+.formula-combo__option.is-selected .formula-combo__name {
+  font-weight: 600;
+}
+.formula-combo__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.formula-combo__why,
+.formula-combo__empty {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+.formula-combo__empty {
+  padding: 0.4rem 0.6rem;
 }
 .formula-picker__name {
   flex: 1 1 12rem;
@@ -971,6 +1033,23 @@ button.formula-frieze__step {
 .formula-collapsed__badge.is-adapted {
   border-color: var(--color-warning);
   color: var(--color-warning);
+}
+/* Modèle fédéral à valider, raison de la proposition (docs/adr/0047) */
+.formula-collapsed__badge.is-to-validate {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+  border-style: dashed;
+}
+.formula-picker__reason {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.formula-picker__reference {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 12rem;
 }
 .formula-editor__settings {
   min-width: 0;
@@ -1133,4 +1212,119 @@ button.formula-frieze__step {
 .formula-help-link:focus-visible {
   background: var(--color-primary);
   color: #fff;
+}
+
+/* Corps de l'éditeur : désactivé en consultation (arène Sabre Laser, ADR-0044) */
+.formula-editor__body {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Entrées directes d'une phase (docs/adr/0048) : flèches vers la phase dans la frise, une ligne
+   par entrée (source, plage du rang) dans les réglages experts */
+.formula-frieze__entries {
+  display: inline-flex;
+  gap: 0.1rem;
+  margin-top: 0.15rem;
+  color: var(--color-primary);
+}
+.formula-entries__row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) minmax(4rem, 1fr) minmax(4rem, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+/* Fenêtre d'aide des modèles de formule (#1948) */
+.formula-catalog__intro {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-secondary);
+}
+.formula-catalog__layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 2fr;
+  gap: 1rem;
+  min-height: 24rem;
+}
+.formula-catalog__side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.formula-catalog__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  max-height: 60vh;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+.formula-catalog__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.formula-catalog__item small {
+  color: var(--color-text-muted);
+}
+.formula-catalog__item:hover,
+.formula-catalog__item.is-selected {
+  background: var(--color-surface);
+}
+.formula-catalog__item.is-selected {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+.formula-catalog__empty {
+  padding: 0.6rem;
+  color: var(--color-text-muted);
+}
+.formula-catalog__detail {
+  min-width: 0;
+  overflow-y: auto;
+  max-height: 64vh;
+}
+.formula-catalog__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+}
+.formula-catalog__applies,
+.formula-catalog__reference {
+  color: var(--color-text-secondary);
+}
+.formula-catalog__reference {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85em;
+}
+.formula-catalog__steps {
+  padding-left: 1.4rem;
+}
+.formula-catalog__steps > li {
+  margin-bottom: 0.5rem;
+}
+.formula-catalog__steps ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+}
+@media (max-width: 720px) {
+  .formula-catalog__layout {
+    grid-template-columns: 1fr;
+  }
 }

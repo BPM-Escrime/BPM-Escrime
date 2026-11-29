@@ -7,7 +7,7 @@
  * Licensed under GPL-3.0
  */
 
-import type { FormulaPhaseV2, FormulaV2 } from './formulaV2';
+import { isCoupledSplit, type FormulaPhaseV2, type FormulaV2 } from './formulaV2';
 
 /**
  * Remarque bloquante. `code` : snake_case stable ; `phase` : clé de la frise (`pool-0`,
@@ -47,16 +47,27 @@ export function startedProgress(
   return { phases: [...phases], closedRounds };
 }
 
-/** Clés de la frise des phases (pool-0, pool-1…, quest, tableau, split), dans l'ordre */
+/**
+ * Clé de la frise d'un tableau : `tableau` pour le premier, `tableau-1`, `tableau-2`… pour ceux
+ * qui suivent un tableau arrêté (docs/adr/0048)
+ */
+export const tableauKey = (n: number): string => (n === 0 ? 'tableau' : `tableau-${n}`);
+
+/** Clés de la frise des phases (pool-0, pool-1…, quest, tableau, tableau-1…, split), dans l'ordre */
 export function phaseKeys(phases: readonly FormulaPhaseV2[]): string[] {
   let round = 0;
-  return phases.map(p => (p.kind === 'pool' ? `pool-${round++}` : p.kind));
+  let tableau = 0;
+  return phases.map(p =>
+    p.kind === 'pool' ? `pool-${round++}` : p.kind === 'tableau' ? tableauKey(tableau++) : p.kind
+  );
 }
 
 /** Clé de la frise d'une phase d'un type donné, la `index`-ième de la suite `kinds` */
 export function keyOfKinds(kinds: readonly FormulaPhaseKind[], index: number): string {
   const kind = kinds[index];
-  return kind === 'pool' ? `pool-${kinds.slice(0, index).filter(k => k === 'pool').length}` : kind;
+  const before = kinds.slice(0, index).filter(k => k === kind).length;
+  if (kind === 'pool') return `pool-${before}`;
+  return kind === 'tableau' ? tableauKey(before) : kind;
 }
 
 /**
@@ -90,7 +101,8 @@ const count = (v: unknown): number => (Array.isArray(v) ? v.length : 0);
 /**
  * Phases commencées de `stored`, la formule enregistrée à laquelle correspond l'état : tours de
  * poules lancés (clos ou en cours), Tour Quest ouvert, tableau tiré ou arrêté et clos, scission
- * faite. Une phase commencée entraîne celles qui la précèdent. Rend les natures dans l'ordre.
+ * faite (compétition couplée : un tableau de groupe tiré). Une phase commencée entraîne celles
+ * qui la précèdent. Rend les natures dans l'ordre.
  */
 export function formulaProgress(stored: FormulaV2, facts: ProgressFacts): FormulaProgress {
   // Tour courant commencé : poules lancées (`poolsLaunched`, état de session) ; un tirage non
@@ -112,6 +124,11 @@ export function formulaProgress(stored: FormulaV2, facts: ProgressFacts): Formul
     } else if (p.kind === 'quest') {
       if (!facts.questStarted && tableaux <= 0) break;
     } else if (p.kind === 'tableau') {
+      if (tableaux <= 0) break;
+      tableaux--;
+    } else if (isCoupledSplit(p)) {
+      // Compétition couplée : ses branches restées sont le tableau joué dans l'épreuve (tableaux
+      // séparés, ADR-0039 E3) ; commencée dès qu'un tableau de groupe est tiré (ADR-0045, S6)
       if (tableaux <= 0) break;
       tableaux--;
     } else if (count(facts.splitHistory) === 0) break;

@@ -6,10 +6,11 @@
  * Le moteur s'en sert pour vérifier ou reconstruire l'état ; les clients ne l'utilisent pas.
  * Licensed under GPL-3.0
  */
+import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import { FencerStatus } from '../../types';
 import { WITHDRAWAL_STATUS } from '../fencers/withdrawal';
-import { projectTeamEvent } from './projectTeams';
+import { projectTeamEvent, tableauDrawFactOf } from './projectTeams';
 
 /**
  * Résultat d'un match selon le journal. Les scores ne sont connus que pour un score saisi sans
@@ -54,12 +55,25 @@ export interface TableauSlotFact {
   isBye: boolean;
 }
 
+/**
+ * Tirage d'un tableau au journal (docs/adr/0045) : mode, graine, ordre d'entrée tiré ; tirage
+ * manuel : `manual: true`, sans graine (amendée le 2026-11-29)
+ */
+export interface TableauDrawFact {
+  mode: TableauDrawMode;
+  seed?: number;
+  manual?: true;
+  order: string[];
+}
+
 export interface TableauFact {
   size: number;
   thirdPlaceMatch: boolean;
   playAllPositions: boolean;
   /** Placement du tirage (premier tour, exemptions) */
   slots: TableauSlotFact[];
+  /** Tirage (docs/adr/0045) ; absent : événement antérieur, placement strict */
+  draw?: TableauDrawFact;
 }
 
 /** Rencontre d'équipes telle que le journal l'a créée (docs/adr/0024) */
@@ -71,6 +85,8 @@ export interface TeamMatchFact {
   round: number | null;
   position: number | null;
   relays: Array<{ relayId: string; order: number; fencerAId: string; fencerBId: string }>;
+  /** Tableau de classement (docs/adr/0046) ; absent : tableau principal ou poule */
+  table?: string;
   /** Rencontre créée après le premier carton du journal (docs/adr/0028 § 10) */
   afterCards?: boolean;
 }
@@ -95,8 +111,11 @@ export interface TeamsFact {
   pools: Array<{ number: number; teamIds: string[] }>;
   /** Rencontres, dans l'ordre du journal */
   matches: TeamMatchFact[];
-  /** Tableau tiré (TeamTableauGenerated, lot E2) ; null : pas de tableau au journal */
-  tableau: { size: number; slots: TeamTableauSlotFact[] } | null;
+  /**
+   * Tableau tiré (TeamTableauGenerated, lot E2) ; null : pas de tableau au journal. `draw` :
+   * tirage (docs/adr/0045), absent pour un événement antérieur
+   */
+  tableau: { size: number; slots: TeamTableauSlotFact[]; draw?: TableauDrawFact } | null;
   /** Score de chaque relais terminé (le fait), par relais */
   relayResults: Record<string, { matchId: string; scoreA: number; scoreB: number }>;
   /** Rencontres terminées : vainqueur (null : égalité en poule), par rencontre */
@@ -396,6 +415,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
             fencerBId: m.fencerBId,
             isBye: m.isBye,
           })),
+          ...(p.draw ? { draw: tableauDrawFactOf(p.draw) } : {}),
         };
         // Tableau d'un groupe : les autres groupes gardent leur tableau (docs/adr/0024)
         if (p.group) {

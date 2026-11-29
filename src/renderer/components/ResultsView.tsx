@@ -68,6 +68,11 @@ interface ResultsViewProps {
   pools?: Pool[];
   tableauMatches?: TableauMatch[];
   consolationBrackets?: ConsolationBracket[];
+  /**
+   * Tableaux arrêtés clos à côté du tableau des résultats (tableau préliminaire suivi d'un
+   * tableau, ADR-0037 amendée le 2026-11-29) : repris par le livret et les PDF des tableaux
+   */
+  closedTableaux?: Array<{ id: string; name: string; matches: TableauMatch[] }>;
   isLaserSabre?: boolean;
   /** Tireurs triés/filtrés tels qu'affichés dans l'appel */
   appelFencers?: Fencer[];
@@ -326,6 +331,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   pools,
   tableauMatches,
   consolationBrackets,
+  closedTableaux,
   isLaserSabre,
   appelFencers,
   appelHistory,
@@ -432,7 +438,10 @@ const ResultsView: React.FC<ResultsViewProps> = ({
   const hasBlackCard = (fencers ?? []).some(isBlackCardExclusion);
   const exportBlackCardReportPdf = async () => {
     try {
-      await exportBlackCardReport(competition, fencers ?? [], pools ?? [], tableauMatches ?? []);
+      await exportBlackCardReport(competition, fencers ?? [], pools ?? [], [
+        ...(closedTableaux ?? []).flatMap(b => b.matches),
+        ...(tableauMatches ?? []),
+      ]);
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -471,7 +480,11 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         eliminatedAt: r.eliminatedAt,
       })),
       pools,
-      tableauMatches
+      tableauMatches,
+      undefined,
+      undefined,
+      // Tableaux de classement : une suite chacun (docs/adr/0046)
+      consolationBrackets
     );
 
     const blob = new Blob([xmlContent], { type: 'application/xml' });
@@ -498,6 +511,12 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     showToast('Export FFF réussi !', 'success');
   };
 
+  // Livret et PDF des tableaux : tableaux clos d'abord, puis tableaux de classement (ADR-0037)
+  const bookBrackets: Array<{ id: string; name: string; matches: TableauMatch[] }> = [
+    ...(closedTableaux ?? []),
+    ...(consolationBrackets ?? []),
+  ];
+
   const exportFullPDF = async (sectionOrder?: BookSectionKind[]) => {
     setIsExportingFull(true);
     try {
@@ -521,7 +540,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
       const poolSignatures = await loadExportPoolSignatures(client, effectivePools);
       const allTableauMatches = [
         ...(effectiveTableauMatches as TableauMatchForPDF[]),
-        ...(consolationBrackets ?? []).flatMap(b => b.matches as TableauMatchForPDF[]),
+        ...bookBrackets.flatMap(b => b.matches as TableauMatchForPDF[]),
       ];
       const tableauSignatures = await loadExportTableauSignatures(
         client,
@@ -536,7 +555,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         pools: effectivePools,
         overallRanking: poolRanking,
         tableauMatches: effectiveTableauMatches as TableauMatchForPDF[],
-        consolationBrackets: (consolationBrackets ?? []).map(b => ({
+        consolationBrackets: bookBrackets.map(b => ({
           id: b.id,
           name: b.name,
           matches: b.matches as TableauMatchForPDF[],
@@ -572,7 +591,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
       await exportPoolsAndTableauxNoSignaturePDF({
         pools: effectivePools,
         tableauMatches: effectiveTableauMatches as TableauMatchForPDF[],
-        consolationBrackets: (consolationBrackets ?? []).map(b => ({
+        consolationBrackets: bookBrackets.map(b => ({
           id: b.id,
           name: b.name,
           matches: b.matches as TableauMatchForPDF[],

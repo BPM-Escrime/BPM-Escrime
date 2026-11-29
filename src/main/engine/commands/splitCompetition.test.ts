@@ -713,3 +713,64 @@ d('splitCompetition après deux tours de poules (ADR-0037 amendée, docs/adr/003
     expect(replay(comp.id).divergences).toEqual([]);
   });
 });
+
+d('tirage du tableau d’une compétition fille (docs/adr/0039, docs/adr/0045)', () => {
+  /** Chaque branche porte son mode de tirage sur sa phase tableau */
+  const drawSplit = (): FormulaV2 => {
+    const f = rankSplit(4);
+    const withDraw = (phases: SplitPhase['branches'][number]['phases'], draw: 'pairs' | 'random') =>
+      phases.map(p => (p.kind === 'tableau' ? { ...p, draw } : p));
+    const split = f.phases.find(p => p.kind === 'split') as SplitPhase;
+    return withBranches(f, 'rank', [
+      { ...split.branches[0], phases: withDraw(split.branches[0].phases, 'pairs') },
+      { ...split.branches[1], phases: withDraw(split.branches[1].phases, 'random') },
+    ]);
+  };
+
+  it('la fille tire selon le mode de sa branche : graine, aperçu rejouable, journal, rang d’entrée', async () => {
+    const comp = competition(drawSplit());
+    await playPools(comp.id);
+    const out = await call('splitCompetition', { competitionId: comp.id });
+    const modes = ['pairs', 'random'];
+
+    for (const [i, branch] of out.branches.entries()) {
+      const id = branch.competitionId as string;
+      const entry = poolRanking(id);
+      expect(entry).toHaveLength(4);
+      const preview = await call('generateTableau', { competitionId: id, dryRun: true });
+      expect(preview.dryRun).toBe(true);
+      expect(preview.draw.mode).toBe(modes[i]);
+      expect(Number.isInteger(preview.draw.seed)).toBe(true);
+      expect(session(id).tableauMatches ?? []).toEqual([]);
+
+      const real = await call('generateTableau', { competitionId: id, seed: preview.draw.seed });
+      expect(real.draw).toEqual(preview.draw);
+      expect(real.firstRound).toEqual(preview.firstRound);
+      const again = await call('generateTableau', {
+        competitionId: id,
+        seed: preview.draw.seed,
+        replace: true,
+        dryRun: true,
+      });
+      expect(again.firstRound).toEqual(real.firstRound);
+
+      // Journal et état de la fille : mode de la branche, graine de l'aperçu
+      const ev = events(id)
+        .filter(e => e.type === 'TableauGenerated')
+        .slice(-1)[0] as any;
+      expect(ev.payload.draw).toMatchObject({ mode: modes[i], seed: preview.draw.seed });
+      expect(session(id).tableauDraw).toMatchObject({ mode: modes[i], seed: preview.draw.seed });
+
+      // Rang d'entrée gardé : seedA / seedB = rang du classement importé
+      const rankOf = new Map(entry.map(r => [r.fencer.id, r.rank]));
+      const matches = session(id).tableauMatches as any[];
+      const first = matches.filter(m => m.fencerA && m.fencerB);
+      expect(first.length).toBeGreaterThan(0);
+      for (const m of first) {
+        expect(m.seedA).toBe(rankOf.get(m.fencerA.id));
+        expect(m.seedB).toBe(rankOf.get(m.fencerB.id));
+      }
+      expect(replay(id).divergences).toEqual([]);
+    }
+  });
+});

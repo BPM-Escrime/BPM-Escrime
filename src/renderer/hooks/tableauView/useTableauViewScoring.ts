@@ -32,6 +32,7 @@ import {
   calculateFinalResults,
   isTableauDone,
   buildCombinedResults,
+  allPlacesDone,
 } from '../../../shared/domain/tableau/tableauCalculations';
 import { autoFillRefereeAssignments } from '../../services/autoFillReferees';
 import { simulateMatchEvents } from '../../../shared/utils/simulatedMatchEvents';
@@ -55,6 +56,7 @@ export function useTableauViewScoring(ctx: Ctx) {
     mountMatchesRef,
     onComplete,
     playAllPositions,
+    placesUpTo,
     tableauSize,
     consolationBrackets,
     setConsolationBrackets,
@@ -85,6 +87,7 @@ export function useTableauViewScoring(ctx: Ctx) {
     onRecordScore,
     onGenerateTableau,
     onClearScore,
+    engineDraw,
   } = ctx;
   const client = useBpmClient();
   // Génération en cours par le moteur : l'effet de montage ne la relance pas
@@ -112,7 +115,13 @@ export function useTableauViewScoring(ctx: Ctx) {
       const hasThirdPlace = matches.some(m => m.round === 3);
       const thirdPlaceMismatch = thirdPlaceMatch !== hasThirdPlace;
 
-      if (matches.length === 0 || currentSize !== expectedSize || thirdPlaceMismatch) {
+      // Tableau tiré par le moteur (docs/adr/0045) : jamais régénéré, relu tel quel
+      if (engineDraw && matches.length > 0) {
+        setTableauSize(currentSize);
+      } else if (engineDraw && onGenerateTableau) {
+        // Tableau à tirer : le DT choisit le tirage (machine ou manuel, ADR-0045 amendée le
+        // 2026-11-29) avant de le valider (TableauDrawChoice) ; rien n'est tiré à l'ouverture
+      } else if (matches.length === 0 || currentSize !== expectedSize || thirdPlaceMismatch) {
         generateTableau();
       } else {
         setTableauSize(currentSize);
@@ -155,17 +164,9 @@ export function useTableauViewScoring(ctx: Ctx) {
     // identique au montage : la garde bloquait alors onComplete et l'étape tableau ne
     // se validait jamais. Le cas « déjà complet restauré depuis DB » est couvert par
     // le garde readOnly (finalResults.length > 0 ⇒ readOnly) en amont.
-    const mainFinalDone = !!matches.find(m => m.round === 2)?.winner;
-    const mainThirdEntry = matches.find(m => m.round === 3);
-    const mainThirdDone = !mainThirdEntry || !!mainThirdEntry.winner;
-    if (!mainFinalDone || !mainThirdDone) return;
-    // Des brackets de consolation sont attendus quand tableauSize >= 8 (rounds > 4)
-    // ou quand il y a des barrages. Pour tableauSize <= 4, aucun bracket de consolation
-    // n'est créé (les demi-finalistes perdants vont directement à la petite finale).
-    const hasBarrages = matches.some(m => m.round === tableauSize * 2);
-    const needsConsolation = tableauSize >= 8 || hasBarrages;
-    if (needsConsolation && consolationBrackets.length === 0) return; // pas encore créés
-    if (consolationBrackets.some(b => !b.isComplete)) return;
+    // Même règle que le moteur (settleBracket) : tableaux de classement attendus créés et
+    // terminés, bornés par les places tirées (docs/adr/0046)
+    if (!allPlacesDone(matches, consolationBrackets, tableauSize, placesUpTo)) return;
     onComplete(buildCombinedResults(matches, consolationBrackets, ranking));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs et consolations ; ranking, tableauSize et onComplete lus à jour à ce moment
   }, [matches, consolationBrackets, playAllPositions]);
@@ -174,7 +175,8 @@ export function useTableauViewScoring(ctx: Ctx) {
   useEffect(() => {
     if (!playAllPositions || matches.length === 0) return;
     setConsolationBrackets(
-      prevBrackets => syncConsolationBrackets(matches, prevBrackets, tableauSize, ranking).brackets
+      prevBrackets =>
+        syncConsolationBrackets(matches, prevBrackets, tableauSize, ranking, placesUpTo).brackets
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ranking lu à jour quand les matchs changent
   }, [matches, tableauSize, playAllPositions]);
@@ -205,12 +207,13 @@ export function useTableauViewScoring(ctx: Ctx) {
     });
     setTableauSize(size);
     setConsolationBrackets([]); // réinitialiser les brackets de consolation
-    // Placement écrit par le moteur (TableauGenerated) ; l'écran relit l'état. Hors moteur
-    // ou tableaux séparés : tableau local, comme avant
+    // Placement écrit par le moteur (TableauGenerated) ; l'écran relit l'état. Tirage par le
+    // moteur (docs/adr/0045) : aucun placement envoyé. Hors moteur ou tableaux séparés :
+    // tableau local, comme avant
     if (onGenerateTableau) {
       if (generatingRef.current) return;
       generatingRef.current = true;
-      void onGenerateTableau(newMatches, thirdPlaceMatch)
+      void onGenerateTableau(engineDraw ? null : newMatches, thirdPlaceMatch)
         .then(outcome => {
           if (outcome === 'local') onMatchesChange(newMatches);
         })
@@ -300,7 +303,8 @@ export function useTableauViewScoring(ctx: Ctx) {
         effectiveMax,
         tableauSize,
         ranking,
-        { random: Math.random }
+        { random: Math.random },
+        placesUpTo
       );
       setConsolationBrackets(
         updatedBrackets.map(b => ({ ...b, matches: withAutoReferees(b.matches) }))

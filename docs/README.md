@@ -16,6 +16,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | [../MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md) | Passer de BPM - Escrime historique à BPM - Escrime |
 | [../FILE_FORMATS.md](../FILE_FORMATS.md) | Formats d'import/export (FFF, XML, CSV, ...) |
 | **[PROCEDURE_SABRE_LASER.md](PROCEDURE_SABRE_LASER.md)** | **Procédure de bout en bout d'une compétition Sabre Laser individuelle** |
+| [FORMULES.md](FORMULES.md) | Guide des formules de compétition ; rangs, classements et numéros de série FFE / FIE |
 | [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md) | Compétitions par équipes (relais FIE, format arène Sabre Laser) |
 | [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md) | Journée multi-épreuves : arbitres partagés entre épreuves d'une même salle |
 | [MODE_CLUB.md](MODE_CLUB.md) | Mode Club : membres, catégories d'âge, séances (récurrentes), pointage, cartes, saisie distante, statistiques |

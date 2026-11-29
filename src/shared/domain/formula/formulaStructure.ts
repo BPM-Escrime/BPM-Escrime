@@ -6,6 +6,7 @@
  */
 
 import type { AdvancementRule } from '../../types';
+import { lockedEntriesIssues } from './directEntriesIssues';
 import {
   keyOfKinds,
   phaseKeys,
@@ -14,7 +15,15 @@ import {
   type FormulaProgress,
   type FormulaRemark,
 } from './formulaRemarks';
-import type { FormulaPhaseV2, FormulaV2, SplitPhase } from './formulaV2';
+import {
+  isCoupledSplit,
+  drawBoundsOfPhase,
+  placesUpToOfPhase,
+  type FormulaPhaseV2,
+  type FormulaV2,
+  type SplitPhase,
+  type TableauPhase,
+} from './formulaV2';
 
 const NAMES: Record<FormulaPhaseKind, string> = {
   pool: 'tour de poules',
@@ -133,7 +142,15 @@ export function poolQualificationIssues(f: FormulaV2, fencerCount?: number): For
   return f.phases.flatMap((p, i) => {
     if (p.kind !== 'pool') return [];
     const where = `tour ${++round}`;
-    const out = qualificationIssues(p.qualification, f.phases[i + 1], where, keys[i]);
+    // Phase suivante à entrées directes (ADR-0048) : ses entrants (qualifiés et entrées
+    // directes) sont jugés par directEntryIssues
+    const next = f.phases[i + 1];
+    const direct =
+      next?.kind === 'pool' || next?.kind === 'tableau' ? !!next.entries?.length : false;
+    const out =
+      direct && p.qualification.mode !== 'pool_heads'
+        ? []
+        : qualificationIssues(p.qualification, next, where, keys[i]);
     const heads = p.qualification;
     if (heads.mode === 'pool_heads' && out.length === 0 && i === 0 && fencerCount) {
       // Le moins de poules possible : tireurs répartis au plus par `sizeMax`
@@ -246,9 +263,17 @@ function lockedQualificationIssues(
 }
 
 /**
- * Mode du tableau tiré (docs/adr/0043, F4b) : petite finale et « toutes les places » sont
- * modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la formule enregistrée.
+ * Mode du tableau tiré (docs/adr/0043, F4b ; ADR-0041 S6 amendée le 2026-11-28) : petite
+ * finale, « toutes les places » et sa borne `placesUpTo` (docs/adr/0046), mode de tirage
+ * (docs/adr/0045) et ses bornes `drawHeads` / `drawUpTo` sont modifiables tant que le tableau n'est pas tiré ; ensuite, ceux de la
+ * formule enregistrée.
  */
+const tableauAt = (p: FormulaPhaseV2 | undefined): TableauPhase | undefined => {
+  if (p?.kind === 'tableau') return p;
+  const kept = p?.kind === 'split' && isCoupledSplit(p) ? p.branches[0]?.phases[0] : undefined;
+  return kept?.kind === 'tableau' ? kept : undefined;
+};
+
 function lockedTableauModeIssues(
   f: FormulaV2,
   progress: FormulaProgress,
@@ -257,15 +282,25 @@ function lockedTableauModeIssues(
   const keys = phaseKeys(f.phases);
   const out: FormulaRemark[] = [];
   for (let i = 0; i < progress.phases.length; i++) {
-    const was = stored.phases[i];
-    const now = f.phases[i];
-    if (was?.kind !== 'tableau' || now?.kind !== 'tableau') continue;
-    if (!!was.thirdPlace === !!now.thirdPlace && !!was.allPlaces === !!now.allPlaces) continue;
+    // Compétition couplée : tableau des branches restées (ADR-0039 E3, ADR-0045)
+    const was = tableauAt(stored.phases[i]);
+    const now = tableauAt(f.phases[i]);
+    if (!was || !now) continue;
+    if (
+      !!was.thirdPlace === !!now.thirdPlace &&
+      !!was.allPlaces === !!now.allPlaces &&
+      (was.draw ?? 'strict') === (now.draw ?? 'strict') &&
+      // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28), figées comme draw
+      JSON.stringify(drawBoundsOfPhase(was)) === JSON.stringify(drawBoundsOfPhase(now)) &&
+      // Borne des places tirées (docs/adr/0046, ADR-0041 S6 amendée le 2026-11-28)
+      placesUpToOfPhase(was) === placesUpToOfPhase(now)
+    )
+      continue;
     out.push(
       remark(
         'started_tableau_mode_changed',
         keys[i],
-        'tableau déjà tiré : la petite finale et « toutes les places » ne changent plus'
+        'tableau déjà tiré : la petite finale, « toutes les places » et sa borne, et le mode de tirage ne changent plus'
       )
     );
   }
@@ -290,6 +325,8 @@ export function progressIssues(
       ? [
           ...lockedQualificationIssues(f, progress, stored),
           ...lockedTableauModeIssues(f, progress, stored),
+          // Entrées directes et effectif cible d'une phase commencée (ADR-0048)
+          ...lockedEntriesIssues(f, progress, stored),
         ]
       : [];
   const kind = progress.phases[at];

@@ -1,6 +1,6 @@
 # ADR-0042 — Le moteur pilote les formules à plusieurs tours : tirage des tours suivants et tableau, ouverts au MCP
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (un seul tableau : refus après la clôture d'un tableau arrêté ; outil MCP `close_tableau_stage` ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : `assertSupported` ne refuse plus que les épreuves par équipes, rapières pilotées au MCP ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (un seul tableau : refus après la clôture d'un tableau arrêté ; outil MCP `close_tableau_stage` ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : `assertSupported` ne refuse plus que les épreuves par équipes, rapières pilotées au MCP ; validé par le mainteneur) ; amendée le 2026-11-29 (second tableau tiré après un tableau arrêté quand la formule le prévoit, ADR-0048 ; validé par le mainteneur)
 - **Date** : 2026-11-26
 - **Tickets** : #2013 (étape F, lot F3), #1880, #1948 ; amende [ADR-0037](0037-deroule-genere-par-la-formule.md) (Conséquences, MCP), s'appuie sur [ADR-0017](0017-projections-etat-epreuve.md) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (Q4 : répartition du tour)
 
@@ -27,9 +27,13 @@
   hasard égal.
 - Le moteur construit le tableau après plusieurs tours, y compris un tableau arrêté
   (`generateTableau` sans composition), sur le classement retenu (`tableauRanking`, coupe
-  d'ADR-0040). La formule n'a qu'un tableau : après la clôture d'un tableau arrêté
-  (`closeTableauStage`, outil MCP `close_tableau_stage`), plus de tableau (ADR-0037) et
-  `generateTableau` refuse (`no_direct_elimination`). _(Amendé le 2026-11-26 : remplace « Le
+  d'ADR-0040). Après la clôture d'un tableau arrêté (`closeTableauStage`, outil MCP
+  `close_tableau_stage`), `generateTableau` tire le tableau suivant si la formule le prévoit
+  (tableau préliminaire, [ADR-0048](0048-entrees-directes-tableau-preliminaire.md)), et refuse
+  sinon (`no_direct_elimination`). _(Amendé le 2026-11-29 : remplace « La formule n'a qu'un
+  tableau : après la clôture d'un tableau arrêté (`closeTableauStage`, outil MCP
+  `close_tableau_stage`), plus de tableau (ADR-0037) et `generateTableau` refuse
+  (`no_direct_elimination`). »)_ _(Amendé le 2026-11-26 : remplace « Le
   moteur construit le tableau après plusieurs tours ou après un tableau arrêté
   (`generateTableau` sans composition) sur le classement retenu (`tableauRanking`, coupe
   d'ADR-0040). »)_

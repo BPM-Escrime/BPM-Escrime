@@ -75,7 +75,8 @@ export function finalRanking({
         return {
           rank: poolRanks === 'pool' ? pr.rank : finalResults.length + idx + 1,
           fencer,
-          eliminatedAt: poolEliminatedAt(fencer),
+          // Éliminé d'un tableau arrêté avant le tableau final (docs/adr/0048) : « Tableau de N »
+          eliminatedAt: stageEliminatedAt?.get(fencer.id) ?? poolEliminatedAt(fencer),
         };
       });
     return [...finalResults.map(r => ({ ...r, fencer: refresh(r.fencer) })), ...poolEliminated];

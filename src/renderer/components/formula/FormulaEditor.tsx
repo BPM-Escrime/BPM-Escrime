@@ -8,8 +8,12 @@
  * Licensed under GPL-3.0
  */
 
+import {
+  TABLEAU_DRAW_MODES,
+  type TableauDrawMode,
+} from '../../../shared/domain/tableau/tableauDraw';
 import React, { useState } from 'react';
-import { Plus, TriangleAlert, X } from 'lucide-react';
+import { ArrowDownRight, Plus, TriangleAlert, X } from 'lucide-react';
 import {
   AdvancementRule,
   Category,
@@ -23,6 +27,7 @@ import {
   isCoupledSplit,
   playedTableauOf,
   splitOf,
+  TABLEAU_PLACES_UP_TO,
   uncoupledFormula,
   type FormulaV2,
   type PoolRoundPhase,
@@ -33,6 +38,7 @@ import {
 import { simulateSplit } from '../../../shared/domain/formula/splitPlan';
 import { isWavesOrder, wavesSizeBounds } from '../../../shared/domain/pools/waves';
 import FormulaEntryFields from './FormulaEntryFields';
+import FormulaDirectEntryFields, { type DirectEntrySource } from './FormulaDirectEntryFields';
 import FormulaRankingFilterFields from './FormulaRankingFilterFields';
 import { bricksForLevel, formulaNeedsExpert } from '../../../shared/domain/formula/formulaExpert';
 import type { FormulaProgress, FormulaRemark } from '../../../shared/domain/formula/formulaRemarks';
@@ -58,6 +64,17 @@ import { AdvancementRuleEditor } from './AdvancementRuleEditor';
 import { ScoringZoneEditor } from './ScoringZoneEditor';
 import { FormulaSimulationPreview } from './FormulaSimulationPreview';
 import { SplitPhaseEditor } from './SplitPhaseEditor';
+import { FormulaTeamMatchFields } from './FormulaTeamMatchFields';
+import {
+  TEAM_ENTRY_RANKING_RULES,
+  type TeamEntryRankingRule,
+} from '../../../shared/domain/teams/teamEntryRanking';
+import {
+  TEAM_QUALIFICATIONS,
+  teamBrickAllowed,
+  teamMatchRuleOf,
+} from '../../../shared/domain/teams/teamMatchRule';
+import type { TeamFormat } from '../../../shared/domain/teams/relay';
 import { FormulaHelpLink } from './FormulaHelpLink';
 import { helpTopicOfPhase } from './formulaHelp';
 
@@ -73,6 +90,12 @@ export interface FormulaEditorProps {
   fencerCount?: number;
   /** Épreuve par équipes (bornes des réglages) */
   isTeamEvent?: boolean;
+  /** Épreuve par équipes : relais FIE (défaut) ou arène Sabre Laser (ADR-0044) */
+  teamFormat?: TeamFormat;
+  /** Épreuve par équipes : équipes inscrites (S3, S4 sur l'effectif d'équipes, ADR-0044) */
+  teamCount?: number;
+  /** Consultation seule (arène Sabre Laser : formule d'un modèle fixe, ADR-0044) */
+  readOnly?: boolean;
   /** Effectif connu de l'épreuve (S4, somme des parts d'une scission) ; absent : inconnu */
   knownFencerCount?: number;
   /** Phases déjà commencées de l'épreuve (S6) ; absent : création, rien de commencé */
@@ -97,6 +120,9 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   onChange,
   fencerCount = 32,
   isTeamEvent,
+  teamFormat,
+  teamCount,
+  readOnly = false,
   knownFencerCount,
   progress,
   stored,
@@ -125,18 +151,28 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     judged ??
     formulaV2Issues(
       formula,
-      { weapon, isTeamEvent, fencerCount: knownFencerCount },
+      { weapon, isTeamEvent, fencerCount: knownFencerCount, teamFormat, teamCount },
       progress,
       stored
     );
+  // Épreuve par équipes en relais FIE (ADR-0044) : règle de rencontre, briques admises
+  const teamRelay = !!isTeamEvent && teamFormat !== 'laser-arena';
+  const generalRule = teamMatchRuleOf(formula, undefined, undefined, weapon);
   const remarksOf = (key: string) => remarks.filter(r => r.phase === key);
   // Formule entière (phase null) ou phase absente de la frise (retirée) : en tête
   const headRemarks = remarks.filter(r => r.phase === null || !phases.some(p => p.key === r.phase));
   const categoryLabel = t(`categories.${category === Category.SENIOR ? 'senior' : category}`);
 
   const insert = (brick: FriezeBrick, at: number) => {
-    onChange(insertV2(formula, { weapon, category }, brick, at, newPhaseId));
-    setSelectedKey(brick === 'pool' ? `pool-${at}` : brick);
+    const next = insertV2(formula, { weapon, category }, brick, at, newPhaseId);
+    onChange(next);
+    // Tableau qui suit un tableau arrêté (ADR-0048) : le dernier tableau de la frise
+    const added = friezeOfV2(next)
+      .filter(x => x.kind === 'tableau')
+      .pop();
+    setSelectedKey(
+      brick === 'pool' ? `pool-${at}` : brick === 'tableau' && added ? added.key : brick
+    );
     setOpenPlus(null);
   };
   const remove = (p: FriezePhase) => {
@@ -150,11 +186,16 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     patch: Partial<T>
   ) => {
     let round = -1;
+    let tableauIndex = -1;
     onChange({
       ...formula,
       phases: formula.phases.map(x => {
         const hit =
-          p.kind === 'pool' ? x.kind === 'pool' && ++round === p.round : x.kind === p.kind;
+          p.kind === 'pool'
+            ? x.kind === 'pool' && ++round === p.round
+            : p.kind === 'tableau'
+              ? x.kind === 'tableau' && ++tableauIndex === (p.index ?? 0)
+              : x.kind === p.kind;
         return hit ? ({ ...x, ...patch } as typeof x) : x;
       }),
     });
@@ -171,9 +212,12 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
         ? t('properties.quest_round')
         : p.kind === 'split'
           ? t('formulaEditor.brick_split')
-          : t('properties.phase_tableau');
+          : p.kind === 'tableau' && p.index
+            ? t('formulaEditor.tableau_next', { n: p.index + 1 })
+            : t('properties.phase_tableau');
 
-  const ownTableau = formula.phases.find((x): x is TableauPhase => x.kind === 'tableau');
+  const tableaux = formula.phases.filter((x): x is TableauPhase => x.kind === 'tableau');
+  const ownTableau = tableaux[0];
   const split = formula.phases.find((x): x is SplitPhase => x.kind === 'split');
   // Tableau des branches restées dans l'épreuve (tableaux séparés, ADR-0039 E3) : réglé une fois
   const keptTableau = ownTableau ? undefined : playedTableauOf(formula);
@@ -209,14 +253,20 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           })
         : '';
     }
-    if (p.kind === 'quest' || !tableau) return '';
-    return tableau.maxScore === 0
+    const shown = p.kind === 'tableau' ? (tableaux[p.index ?? 0] ?? tableau) : undefined;
+    if (!shown) return '';
+    return shown.maxScore === 0
       ? t('properties.summary_tableau_unlimited')
-      : t('properties.summary_tableau', { score: tableau.maxScore });
+      : t('properties.summary_tableau', { score: shown.maxScore });
   };
 
   const plus = (at: number) => {
-    const options = bricksForLevel(insertOptionsV2(formula, weapon, at), expert);
+    // Épreuve par équipes : briques non admises masquées (ADR-0044) ; consultation : aucune
+    const options = readOnly
+      ? []
+      : bricksForLevel(insertOptionsV2(formula, weapon, at), expert).filter(
+          brick => !teamRelay || teamBrickAllowed(formula, brick)
+        );
     if (options.length === 0) return null;
     return (
       <span key={`plus-${at}`} className="formula-editor__plus">
@@ -246,6 +296,49 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             ))}
           </span>
         )}
+      </span>
+    );
+  };
+
+  /** Libellé d'une phase de la frise, d'après son index dans la formule */
+  const titleAt = (index: number): string => {
+    const at = phases[index];
+    return at ? title(at) : '';
+  };
+  /** Phases antérieures proposées comme source d'une entrée directe (ADR-0048) */
+  const entrySources = (index: number): DirectEntrySource[] =>
+    formula.phases
+      .slice(0, index)
+      .map((x, k) => ({ x, k }))
+      .filter(({ x }) => x.kind === 'pool' || x.kind === 'tableau')
+      .map(({ x, k }) => ({ id: x.id, label: titleAt(k) }));
+  /**
+   * Entrées directes de la phase : flèches vers la phase dans la frise, une par entrée, avec sa
+   * source et sa plage (ADR-0048)
+   */
+  const entryArrow = (index: number) => {
+    const target = formula.phases[index];
+    const list =
+      target?.kind === 'pool' || target?.kind === 'tableau' ? (target.entries ?? []) : [];
+    if (list.length === 0) return null;
+    const label = list
+      .map(e => {
+        const k = formula.phases.findIndex(x => x.id === e.from);
+        const source = k >= 0 ? titleAt(k) : t('formulaEditor.entries_initial');
+        const to = e.ranks.to ?? t('formulaEditor.entries_to_last');
+        return t('formulaEditor.entries_arrow', { source, from: e.ranks.from, to });
+      })
+      .join('\n');
+    return (
+      <span
+        className="formula-frieze__entries"
+        data-testid={`formula-entries-${phases[index]?.key}`}
+        title={label}
+      >
+        {list.map((_, k) => (
+          <ArrowDownRight key={k} size={12} aria-hidden="true" />
+        ))}
+        <span className="sr-only">{label}</span>
       </span>
     );
   };
@@ -281,8 +374,9 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             {title(p)}
           </span>
           <span className="formula-frieze__summary">{summary(p)}</span>
+          {entryArrow(i)}
         </button>
-        {canRemoveV2(formula, p) && (
+        {!readOnly && canRemoveV2(formula, p) && (
           <button
             type="button"
             className="formula-editor__remove"
@@ -385,15 +479,37 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 inputFencers={simCount}
                 expert={expert}
                 headsAvailable={
-                  expert && formula.phases[formula.phases.indexOf(pool) + 1]?.kind === 'tableau'
+                  !teamRelay &&
+                  expert &&
+                  formula.phases[formula.phases.indexOf(pool) + 1]?.kind === 'tableau'
                 }
+                only={teamRelay ? TEAM_QUALIFICATIONS : undefined}
               />
             </div>
           )}
         </fieldset>
+        {teamRelay && (
+          <FormulaTeamMatchFields
+            id={`${id}-team-match`}
+            weapon={weapon}
+            rule={pool.teamMatch ?? {}}
+            inherited={generalRule}
+            onChange={rule => set({ teamMatch: Object.keys(rule).length ? rule : undefined })}
+          />
+        )}
         {expert && (
           <details className="properties-expert" data-testid={`${id}-expert`}>
             <summary>{t('properties.expert_settings')}</summary>
+            {/* Entrées directes et effectif cible (ADR-0048) : pas en équipes */}
+            {!teamRelay && formula.phases.indexOf(pool) > 0 && (
+              <FormulaDirectEntryFields
+                id={id}
+                entries={pool.entries ?? []}
+                target={pool.target}
+                sources={entrySources(formula.phases.indexOf(pool))}
+                onChange={patch => set(patch)}
+              />
+            )}
             {p.round > 0 && (
               <div className="form-group">
                 <label htmlFor={`${id}-seeding`}>{t('formulaEditor.seeding')}</label>
@@ -426,31 +542,37 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 <option value="fie">{t('properties.bout_order_fie')}</option>
                 {/* Arme « Autre » : ordre libre non proposé (réglage plat non reporté) */}
                 {!isOther && <option value="free">{t('properties.bout_order_free')}</option>}
-                <option value="waves">{t('properties.bout_order_waves')}</option>
-                <option value="waves_classic">{t('properties.bout_order_waves_classic')}</option>
+                {/* Tour en vagues : refusé pour une épreuve par équipes (ADR-0044) */}
+                {!teamRelay && <option value="waves">{t('properties.bout_order_waves')}</option>}
+                {!teamRelay && (
+                  <option value="waves_classic">{t('properties.bout_order_waves_classic')}</option>
+                )}
               </select>
               <small className="u-hint">{t('properties.bout_order_hint')}</small>
               {isWavesOrder(pool.boutOrder) && (
                 <small className="u-hint">{t('properties.bout_order_waves_hint')}</small>
               )}
             </div>
-            {/* Répartition par niveau : équipes de même niveau regroupées (docs/adr/0043) */}
-            <div className="form-group">
-              <label htmlFor={`${id}-distribution`}>{t('formulaEditor.distribution')}</label>
-              <select
-                id={`${id}-distribution`}
-                className="form-input form-select"
-                value={pool.distribution ?? 'serpentine'}
-                onChange={e =>
-                  // Serpentin : réglage retiré (défaut)
-                  set({ distribution: e.target.value === 'byLevel' ? 'byLevel' : undefined })
-                }
-              >
-                <option value="serpentine">{t('formulaEditor.distribution_serpentine')}</option>
-                <option value="byLevel">{t('formulaEditor.distribution_by_level')}</option>
-              </select>
-              <small className="u-hint">{t('formulaEditor.distribution_hint')}</small>
-            </div>
+            {/* Répartition par niveau : équipes de même niveau regroupées (docs/adr/0043) ;
+                épreuve par équipes : serpentin au rang d'entrée seulement (ADR-0044) */}
+            {!teamRelay && (
+              <div className="form-group">
+                <label htmlFor={`${id}-distribution`}>{t('formulaEditor.distribution')}</label>
+                <select
+                  id={`${id}-distribution`}
+                  className="form-input form-select"
+                  value={pool.distribution ?? 'serpentine'}
+                  onChange={e =>
+                    // Serpentin : réglage retiré (défaut)
+                    set({ distribution: e.target.value === 'byLevel' ? 'byLevel' : undefined })
+                  }
+                >
+                  <option value="serpentine">{t('formulaEditor.distribution_serpentine')}</option>
+                  <option value="byLevel">{t('formulaEditor.distribution_by_level')}</option>
+                </select>
+                <small className="u-hint">{t('formulaEditor.distribution_hint')}</small>
+              </div>
+            )}
             {isOther && (
               <div className="form-group">
                 <label className="form-label">{t('formulaPhase.scoring')}</label>
@@ -467,9 +589,13 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   }
 
   function renderTableau(p: FriezePhase) {
+    // Tableau de la frise (tableau qui suit un tableau arrêté : le sien, ADR-0048)
+    const own = p.kind === 'tableau' ? tableaux[p.index ?? 0] : undefined;
+    const tableau = own ?? keptTableau;
     if (!tableau) return null;
+    const key = p.key;
     const set = (patch: Partial<TableauPhase>) =>
-      ownTableau ? patchPhase<TableauPhase>(p, patch) : patchKeptTableau(patch);
+      own ? patchPhase<TableauPhase>(p, patch) : patchKeptTableau(patch);
     // Tableau arrêté à N (ADR-0037) : un tour de poules le suit ; sans arrêt, plus de tour après
     const setStopAt = (n: number) => {
       const at = formula.phases.indexOf(tableau);
@@ -478,8 +604,10 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
         ...formula,
         phases: formula.phases.map(x => (x === tableau ? (n ? { ...rest, stopAt: n } : rest) : x)),
       };
-      // Tour de poules ou scission (ADR-0039) après le tableau arrêté
-      const hasAfter = next.phases.slice(at + 1).some(x => x.kind === 'pool' || x.kind === 'split');
+      // Tour de poules, scission (ADR-0039) ou tableau (ADR-0048) après le tableau arrêté
+      const hasAfter = next.phases
+        .slice(at + 1)
+        .some(x => x.kind === 'pool' || x.kind === 'split' || x.kind === 'tableau');
       if (n && !hasAfter) next = insertV2(next, { weapon, category }, 'pool', at + 1, newPhaseId);
       if (!n) next = { ...next, phases: next.phases.slice(0, at + 1) };
       onChange(next);
@@ -490,14 +618,14 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           <legend>{t('properties.group_essential')}</legend>
           <div className="formula-editor__grid">
             {numberField(
-              'tableau-score',
+              `${key}-score`,
               t('properties.table_max_score'),
               tableau.maxScore,
               v => set({ maxScore: Math.max(0, v) }),
               { min: 0, hint: t('properties.table_max_score_hint') }
             )}
             {numberField(
-              'tableau-timer',
+              `${key}-timer`,
               t('properties.table_timer'),
               tableau.timerSeconds,
               v => set({ timerSeconds: Math.max(1, v) }),
@@ -512,25 +640,126 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
             />
             <span>{t('competition.third_place_match_label')}</span>
           </label>
+          {/* Mode de tirage (docs/adr/0045) : réglage normal, strict par défaut (clé absente) */}
+          <div className="form-group">
+            <label htmlFor={`${key}-draw`} className="form-label">
+              {t('tableauDraw.placement')}
+            </label>
+            <select
+              id={`${key}-draw`}
+              className="form-input form-select"
+              value={tableau.draw ?? 'strict'}
+              onChange={e => {
+                const draw = e.target.value as TableauDrawMode;
+                // Bornes lues avec les paires seulement : retirées avec elles (ADR-0045 amendée)
+                set({
+                  draw: draw === 'strict' ? undefined : draw,
+                  ...(draw === 'pairs' ? {} : { drawHeads: undefined, drawUpTo: undefined }),
+                });
+              }}
+            >
+              {TABLEAU_DRAW_MODES.map(mode => (
+                <option key={mode} value={mode}>
+                  {t(`tableauDraw.mode_${mode}`)}
+                </option>
+              ))}
+            </select>
+            <small className="u-hint">{t('tableauDraw.placement_hint')}</small>
+          </div>
+          {/* Paires bornées (docs/adr/0045, amendée le 2026-11-28) : rangs placés avant les
+              paires, dernier rang tiré par paires ; vide : 0 et jusqu'au dernier qualifié */}
+          {tableau.draw === 'pairs' && (
+            <div className="formula-editor__grid">
+              {(['drawHeads', 'drawUpTo'] as const).map(key => (
+                <div className="form-group" key={key}>
+                  <label htmlFor={`${p.key}-${key}`}>{t(`tableauDraw.${key}`)}</label>
+                  <input
+                    id={`${p.key}-${key}`}
+                    type="number"
+                    className="form-input"
+                    min={0}
+                    value={tableau[key] ?? ''}
+                    onChange={e => {
+                      const v = e.target.value === '' ? undefined : int(e.target.value, 0);
+                      set({ [key]: v === undefined ? undefined : Math.max(0, v) });
+                    }}
+                  />
+                  <small className="u-hint">{t(`tableauDraw.${key}_hint`)}</small>
+                </div>
+              ))}
+            </div>
+          )}
         </fieldset>
+        {teamRelay && own && (
+          <FormulaTeamMatchFields
+            id={`${key}-team-match`}
+            weapon={weapon}
+            rule={own.teamMatch ?? {}}
+            inherited={generalRule}
+            onChange={rule => set({ teamMatch: Object.keys(rule).length ? rule : undefined })}
+          />
+        )}
+        {/* Toutes les places et sa borne : individuel et équipes (docs/adr/0046) ; tableau arrêté
+            et barème refusés en équipes (ADR-0044) */}
         <details className="properties-expert">
           <summary>{t('properties.expert_settings')}</summary>
           <label className="u-row cursor-pointer">
             <input
               type="checkbox"
               checked={tableau.allPlaces}
-              onChange={e => set({ allPlaces: e.target.checked })}
+              onChange={e =>
+                // Borne lue avec « toutes les places » seulement : retirée avec elle
+                set(
+                  e.target.checked
+                    ? { allPlaces: true }
+                    : { allPlaces: false, placesUpTo: undefined }
+                )
+              }
             />
             <span>{t('properties.all_places')}</span>
           </label>
           <small className="u-hint">{t('properties.all_places_hint')}</small>
-          {expert && ownTableau && !formula.phases.some(x => x.kind === 'quest') && (
+          {tableau.allPlaces && (
             <div className="form-group">
-              <label htmlFor="tableau-stop-at" className="form-label">
+              <label htmlFor={`${key}-places-up-to`} className="form-label">
+                {t('formulaEditor.places_up_to')}
+              </label>
+              <select
+                id={`${key}-places-up-to`}
+                className="form-input form-select"
+                value={tableau.placesUpTo ?? 0}
+                onChange={e => {
+                  const n = Number(e.target.value);
+                  set({ placesUpTo: n > 0 ? n : undefined });
+                }}
+              >
+                <option value={0}>{t('formulaEditor.places_up_to_all')}</option>
+                {TABLEAU_PLACES_UP_TO.map(n => (
+                  <option key={n} value={n}>
+                    {t('formulaEditor.places_up_to_n', { n })}
+                  </option>
+                ))}
+              </select>
+              <small className="u-hint">{t('formulaEditor.places_up_to_hint')}</small>
+            </div>
+          )}
+          {/* Entrées directes et effectif cible (ADR-0048) : pas en équipes */}
+          {!teamRelay && expert && own && formula.phases.indexOf(own) > 0 && (
+            <FormulaDirectEntryFields
+              id={key}
+              entries={own.entries ?? []}
+              target={own.target}
+              sources={entrySources(formula.phases.indexOf(own))}
+              onChange={patch => set(patch)}
+            />
+          )}
+          {!teamRelay && expert && own && !formula.phases.some(x => x.kind === 'quest') && (
+            <div className="form-group">
+              <label htmlFor={`${key}-stop-at`} className="form-label">
                 {t('formulaEditor.stop_at')}
               </label>
               <select
-                id="tableau-stop-at"
+                id={`${key}-stop-at`}
                 className="form-input form-select"
                 value={tableau.stopAt ?? 0}
                 onChange={e => setStopAt(Number(e.target.value))}
@@ -545,7 +774,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
               <small className="u-hint">{t('formulaEditor.stop_at_hint')}</small>
             </div>
           )}
-          {expert && isOther && (
+          {!teamRelay && expert && isOther && (
             <div className="form-group">
               <label className="form-label">{t('formulaPhase.scoring')}</label>
               <ScoringZoneEditor
@@ -590,9 +819,10 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     const showRest = isOlympicWeapon(weapon) || (isOther && ruleSet === 'modern');
     // Compétition couplée = scission par sexe : brique expert
     const showCoupled =
-      expert && !isOther && pools.length > 0 && ((ownTableau && !split) || coupled);
-    // Entrée en équipes (binômes) : réglage expert, toutes armes (docs/adr/0043)
-    const showEntry = expert;
+      !teamRelay && expert && !isOther && pools.length > 0 && ((ownTableau && !split) || coupled);
+    // Entrée en équipes (binômes) : réglage expert, toutes armes (docs/adr/0043) ; refusée pour
+    // une épreuve par équipes (ADR-0044)
+    const showEntry = expert && !teamRelay;
     // Filtres du classement final : réglage expert, toutes armes (docs/adr/0043, F4d)
     const showRankingFilters = expert;
     if (!isOther && !showRest && !showCoupled && !showEntry && !showRankingFilters) return null;
@@ -782,83 +1012,126 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
 
   return (
     <div className="formula-editor" data-testid="formula-editor">
-      <div className="formula-editor__expert">
-        <label className="u-row cursor-pointer">
-          <input
-            type="checkbox"
-            data-testid="formula-expert-toggle"
-            checked={expert}
-            disabled={forced}
-            onChange={e => setExpert(e.target.checked)}
-          />
-          <span>{t('formulaEditor.expert_mode')}</span>
-        </label>
-        <small className="u-hint">
-          {forced ? t('formulaEditor.expert_forced') : t('formulaEditor.expert_hint')}
-        </small>
-        <FormulaHelpLink topic="expert" />
-      </div>
-      {renderRemarks(headRemarks, 'formula-remarks')}
-      <nav className="formula-frieze" aria-label={t('properties.frieze_label')}>
-        {frieze}
-      </nav>
-
-      <div className="formula-builder-content">
-        <div className="formula-editor__settings">
-          {/* Aide intégrée : section du guide qui décrit la brique de la phase affichée (F5) */}
-          {current && (
-            <div className="formula-editor__help-row">
-              <FormulaHelpLink topic={helpTopicOfPhase(current, formula)} />
-            </div>
-          )}
-          {current &&
-            current.kind !== 'split' &&
-            renderRemarks(remarksOf(current.key), 'phase-remarks')}
-          {current?.kind === 'pool' && renderPool(current)}
-          {current?.kind === 'tableau' && renderTableau(current)}
-          {current?.kind === 'quest' && renderQuest(current)}
-          {current?.kind === 'split' && split && (
-            <SplitPhaseEditor
-              split={split}
-              weapon={weapon}
-              category={category}
-              newId={newPhaseId}
-              remarks={remarksOf('split')}
-              onChange={next =>
-                onChange({
-                  ...formula,
-                  phases: formula.phases.map(x => (x === split ? next : x)),
-                })
-              }
-            />
-          )}
-          {current?.kind === 'split' && keptTableau && (
-            <div data-testid="split-kept-tableau">{renderTableau(current)}</div>
-          )}
-          {renderGeneral()}
-          {renderCoherence()}
-        </div>
-        <aside className="formula-simulation-panel" data-testid="formula-simulation">
-          <label className="form-label formula-editor__sim-count">
-            {t('formulaEditor.sim_fencers')}
+      {readOnly && (
+        <p className="u-hint" data-testid="formula-read-only">
+          {t('formulaEditor.arena_read_only')}
+        </p>
+      )}
+      <fieldset className="formula-editor__body" disabled={readOnly}>
+        <div className="formula-editor__expert">
+          <label className="u-row cursor-pointer">
             <input
-              type="number"
-              className="form-input"
-              min={2}
-              max={512}
-              value={simCount}
-              onChange={e =>
-                setSimCount(Math.min(512, Math.max(2, parseInt(e.target.value, 10) || 2)))
-              }
+              type="checkbox"
+              data-testid="formula-expert-toggle"
+              checked={expert}
+              disabled={forced}
+              onChange={e => setExpert(e.target.checked)}
             />
+            <span>{t('formulaEditor.expert_mode')}</span>
           </label>
-          <FormulaSimulationPreview
-            simulation={simulation}
-            fencerCount={simCount}
-            split={simulatedSplit}
-          />
-        </aside>
-      </div>
+          <small className="u-hint">
+            {forced ? t('formulaEditor.expert_forced') : t('formulaEditor.expert_hint')}
+          </small>
+          <FormulaHelpLink topic="expert" />
+        </div>
+        {renderRemarks(headRemarks, 'formula-remarks')}
+        <nav className="formula-frieze" aria-label={t('properties.frieze_label')}>
+          {frieze}
+        </nav>
+
+        <div className="formula-builder-content">
+          <div className="formula-editor__settings">
+            {/* Aide intégrée : section du guide qui décrit la brique de la phase affichée (F5) */}
+            {current && (
+              <div className="formula-editor__help-row">
+                <FormulaHelpLink topic={helpTopicOfPhase(current, formula)} />
+              </div>
+            )}
+            {current &&
+              current.kind !== 'split' &&
+              renderRemarks(remarksOf(current.key), 'phase-remarks')}
+            {current?.kind === 'pool' && renderPool(current)}
+            {current?.kind === 'tableau' && renderTableau(current)}
+            {current?.kind === 'quest' && renderQuest(current)}
+            {current?.kind === 'split' && split && (
+              <SplitPhaseEditor
+                split={split}
+                weapon={weapon}
+                category={category}
+                newId={newPhaseId}
+                remarks={remarksOf('split')}
+                onChange={next =>
+                  onChange({
+                    ...formula,
+                    phases: formula.phases.map(x => (x === split ? next : x)),
+                  })
+                }
+              />
+            )}
+            {current?.kind === 'split' && keptTableau && (
+              <div data-testid="split-kept-tableau">{renderTableau(current)}</div>
+            )}
+            {teamRelay && (
+              <FormulaTeamMatchFields
+                id="formula-team-match"
+                weapon={weapon}
+                rule={generalRule}
+                onChange={rule => patchGeneral({ teamMatch: { ...generalRule, ...rule } })}
+              />
+            )}
+            {/* Rang calculé des équipes sans rang saisi (ADR-0044 amendée le 2026-11-28) */}
+            {teamRelay && (
+              <div className="form-group">
+                <label htmlFor="formula-team-entry-ranking" className="form-label">
+                  {t('formulaEditor.team_entry_ranking')}
+                </label>
+                <select
+                  id="formula-team-entry-ranking"
+                  className="form-input form-select"
+                  value={formula.general.teamEntryRanking ?? 'bpm'}
+                  onChange={e => {
+                    const rule = e.target.value as TeamEntryRankingRule;
+                    const { teamEntryRanking: _old, ...general } = formula.general;
+                    onChange({
+                      ...formula,
+                      general: rule === 'bpm' ? general : { ...general, teamEntryRanking: rule },
+                    });
+                  }}
+                >
+                  {TEAM_ENTRY_RANKING_RULES.map(rule => (
+                    <option key={rule} value={rule}>
+                      {t(`formulaEditor.team_entry_ranking_${rule}`)}
+                    </option>
+                  ))}
+                </select>
+                <small className="u-hint">{t('formulaEditor.team_entry_ranking_hint')}</small>
+              </div>
+            )}
+            {renderGeneral()}
+            {renderCoherence()}
+          </div>
+          <aside className="formula-simulation-panel" data-testid="formula-simulation">
+            <label className="form-label formula-editor__sim-count">
+              {t('formulaEditor.sim_fencers')}
+              <input
+                type="number"
+                className="form-input"
+                min={2}
+                max={512}
+                value={simCount}
+                onChange={e =>
+                  setSimCount(Math.min(512, Math.max(2, parseInt(e.target.value, 10) || 2)))
+                }
+              />
+            </label>
+            <FormulaSimulationPreview
+              simulation={simulation}
+              fencerCount={simCount}
+              split={simulatedSplit}
+            />
+          </aside>
+        </div>
+      </fieldset>
     </div>
   );
 };

@@ -23,11 +23,11 @@ import {
   formulaV2Issues as formulaRemarks,
   friezeOfV2,
   insertOptionsV2,
-  operationsBetweenV2,
   removeV2,
   summarizeFormulaV2,
   simulationFormulaOf,
 } from './formulaV2Operations';
+import { operationsBetweenV2 } from './formulaV2Diff';
 import { formulaSegment, formulaSteps, stoppedTableauOf } from './formulaSteps';
 
 /** Messages des remarques (les codes et les phases ont leurs propres tests) */

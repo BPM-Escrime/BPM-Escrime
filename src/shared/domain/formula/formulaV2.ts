@@ -31,6 +31,13 @@ import { isWavesOrder } from '../pools/waves';
 import { normalizeRankingFilterKeys, type RankingFilterKey } from '../ranking/rankingFilters';
 import type { RapieresTableauMode } from '../rapieres/tableauQualifiers';
 import { isLegacyRapieres, legacyRapieresFormula } from './rapieresFormula';
+import type { TeamEntryRankingRule } from '../teams/teamEntryRanking';
+import {
+  isTableauDrawBound,
+  tableauDrawModeOf,
+  type TableauDrawBounds,
+  type TableauDrawMode,
+} from '../tableau/tableauDraw';
 
 /** Réglages v1 non exécutés, gardés pour l'aller-retour avec `customFormula` (retirés à la 3.0) */
 export type LegacyPoolSettings = Pick<
@@ -45,10 +52,50 @@ export type LegacyTableauSettings = Pick<
 /** Répartition d'un tour de poules : serpentin (défaut) ou par niveau (équipes, docs/adr/0043) */
 export type PoolDistribution = 'serpentine' | 'byLevel';
 
+/** Ordre des relais d'une rencontre par équipes : FIE o.99.3 (3 titulaires) ou rotation (ADR-0044) */
+export type TeamRelayOrder = 'fie' | 'rotation';
+
+/**
+ * Règle de rencontre d'une épreuve par équipes en relais FIE (ADR-0044) : titulaires (2 à 4),
+ * remplaçants (0 à 2), palier en touches, ordre des relais ('fie' à 3 titulaires seulement).
+ * Cible d'une rencontre : `relayStep × starters²`. Lue par `teamMatchRuleOf`
+ * (shared/domain/teams/teamMatchRule).
+ */
+export interface TeamMatchRule {
+  starters: number;
+  reserves: number;
+  relayStep: number;
+  relayOrder: TeamRelayOrder;
+}
+
 /** Entrée (ADR-0043) : individuelle ou en binômes ; `levels` : du plus faible (niveau 1) au plus fort */
 export type FormulaEntry = { kind: 'individual' } | { kind: 'team'; size: 2; levels: string[] };
 
-export interface PoolRoundPhase {
+/**
+ * Entrée directe à une phase (docs/adr/0048) : tireurs (ou équipes) qui commencent l'épreuve à
+ * cette phase. `from: 'initial'` : plage de places dans l'ordre d'entrée de l'épreuve (place 1 =
+ * premier de l'ordre d'entrée, non la valeur du classement) ; sinon identifiant d'une phase antérieure, plage
+ * de son classement. `ranks.to` absent : jusqu'au dernier.
+ */
+export interface DirectEntry {
+  from: string;
+  ranks: { from: number; to?: number };
+}
+
+/** Source « rang d'entrée de l'épreuve » d'une entrée directe (docs/adr/0048) */
+export const ENTRY_FROM_INITIAL = 'initial';
+
+/**
+ * Réglages d'entrée d'un tour de poules ou d'un tableau (docs/adr/0048) : entrées directes et
+ * effectif cible. `target` : effectif que la phase réunit ; qualifiés pris dans la phase
+ * précédente = `target` − entrées directes présentes.
+ */
+export interface PhaseEntrySettings {
+  entries?: DirectEntry[];
+  target?: number;
+}
+
+export interface PoolRoundPhase extends PhaseEntrySettings {
   kind: 'pool';
   id: string;
   label?: string;
@@ -66,6 +113,8 @@ export interface PoolRoundPhase {
   boutOrder: PoolBoutOrder;
   /** Répartition (réglage expert, ADR-0043) : serpentin (défaut, absent) ou par niveau */
   distribution?: PoolDistribution;
+  /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
+  teamMatch?: Partial<TeamMatchRule>;
   legacy?: LegacyPoolSettings;
 }
 
@@ -75,7 +124,7 @@ export interface QuestPhase {
   config: QuestPhaseConfig;
 }
 
-export interface TableauPhase {
+export interface TableauPhase extends PhaseEntrySettings {
   kind: 'tableau';
   id: string;
   label?: string;
@@ -83,9 +132,35 @@ export interface TableauPhase {
   timerSeconds: number;
   thirdPlace: boolean;
   allPlaces: boolean;
+  /**
+   * Dernière place tirée en « toutes les places » (docs/adr/0046) : 4, 8, 16… 256 ; lue avec
+   * `allPlaces` seulement. Absente : toutes les places. Réglage de structure, figé une fois le
+   * tableau tiré (S6). Aucun réglage plat ne la porte.
+   */
+  placesUpTo?: number;
   scoring?: CustomScoringConfig;
   /** Étape D : tableau arrêté quand il reste N tireurs (tableau intercalé) */
   stopAt?: number;
+  /**
+   * Mode de tirage du tableau (docs/adr/0045) : strict (absent), par paires, par groupes ou
+   * intégral ; réglage de structure, figé une fois le tableau tiré (S6). Aucun réglage plat ne
+   * le porte.
+   */
+  draw?: TableauDrawMode;
+  /**
+   * Tirage par paires (docs/adr/0045, amendée le 2026-11-28) : nombre de rangs placés avant les
+   * paires (0 par défaut ; 4 pour la Coupe du monde par équipes, o.102.1). Lu avec
+   * `draw: 'pairs'` seulement ; figé une fois le tableau tiré (S6).
+   */
+  drawHeads?: number;
+  /**
+   * Tirage par paires : dernier rang tiré par paires, placement strict au-delà (16 pour le
+   * tableau de 64, o.87.2) ; absent : jusqu'au dernier qualifié. Lu avec `draw: 'pairs'`
+   * seulement ; figé une fois le tableau tiré (S6).
+   */
+  drawUpTo?: number;
+  /** Épreuve par équipes : surcharge de la règle de rencontre, champ par champ (ADR-0044) */
+  teamMatch?: Partial<TeamMatchRule>;
   legacy?: LegacyTableauSettings;
 }
 
@@ -150,6 +225,19 @@ export interface FormulaV2 {
      * l'ont toujours ; ce réglage l'ouvre à l'arme « Autre ». Absent : selon l'arme.
      */
     tieBreakByVictory?: boolean;
+    /**
+     * Règle de rencontre d'une épreuve par équipes en relais FIE (ADR-0044) ; lue seulement si
+     * l'épreuve est par équipes. Présente : la formule de l'épreuve par équipes fait foi (poules,
+     * qualification, tableau) ; absente : formule « individuelle » enregistrée avant G0, relue
+     * avec la règle des réglages d'épreuve et une poule unique.
+     */
+    teamMatch?: TeamMatchRule;
+    /**
+     * Rang calculé d'une équipe sans rang saisi (ADR-0044, amendée le 2026-11-28) : `'bpm'`
+     * (absent : somme des classements des titulaires, règle de G0), `'ffe'` (RS FFE 9.2.1 :
+     * total des trois meilleurs numéros de série) ou `'entered'` (FIE : pas de rang calculé).
+     */
+    teamEntryRanking?: TeamEntryRankingRule;
   };
   name?: string;
   notes?: string;
@@ -463,15 +551,27 @@ export function formulaOf(src: FormulaSource): FormulaV2 {
   return fromFlat(src);
 }
 
-export type PhaseRef = { kind: 'pool'; round: number } | { kind: 'tableau' };
+/**
+ * Phase lue par `phaseSettings` : tour de poules `round` (0 = 1er) ou tableau `index` (rang du
+ * tableau dans la formule, 0 par défaut ; 1 : tableau qui suit un tableau arrêté, ADR-0048)
+ */
+export type PhaseRef = { kind: 'pool'; round: number } | { kind: 'tableau'; index?: number };
 
-/** Réglages d'une phase : tour de poules `round` (0 = 1er) ou tableau */
+/**
+ * Réglages d'une phase (entrée unique des lecteurs, ADR-0036) : tour de poules `round` (0 = 1er)
+ * ou tableau `index` (0 : tableau joué, branche restée d'une scission comprise ; au-delà : le
+ * tableau de ce rang dans la formule, undefined s'il n'existe pas)
+ */
 export function phaseSettings<R extends PhaseRef>(
   f: FormulaV2,
   ref: R
 ): R extends { kind: 'pool' } ? PoolRoundPhase : TableauPhase | undefined {
   type Out = R extends { kind: 'pool' } ? PoolRoundPhase : TableauPhase | undefined;
-  if (ref.kind === 'tableau') return playedTableauOf(f) as Out;
+  if (ref.kind === 'tableau') {
+    const index = (ref as { index?: number }).index ?? 0;
+    if (index <= 0) return playedTableauOf(f) as Out;
+    return f.phases.filter((p): p is TableauPhase => p.kind === 'tableau')[index] as Out;
+  }
   const list = pools(f);
   // Tour au-delà de la formule (épreuve en cours plus longue) : réglages du dernier tour
   const round = (ref as { round: number }).round;
@@ -524,6 +624,66 @@ export function tieBreakByVictoryOf(
   return allowsVictoryTieBreak(weapon, readableFormulaOf(settings)?.general.tieBreakByVictory);
 }
 
+/**
+ * Mode de tirage du tableau joué (docs/adr/0045) : celui de la formule enregistrée, strict sans
+ * formule (aucun réglage plat ne le porte) ou sans réglage
+ */
+export function tableauDrawOf(
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
+): TableauDrawMode {
+  const f = readableFormulaOf(settings);
+  return tableauDrawModeOf(f ? phaseSettings(f, currentTableauRef(closedStages))?.draw : undefined);
+}
+
+/**
+ * Bornes du tirage par paires d'une phase tableau (docs/adr/0045, amendée le 2026-11-28) :
+ * `drawHeads` et `drawUpTo`, lus avec `draw: 'pairs'` seulement ; valeur invalide ignorée
+ */
+export function drawBoundsOfPhase(t: TableauPhase | undefined): TableauDrawBounds {
+  if (!t || t.draw !== 'pairs') return {};
+  return {
+    ...(isTableauDrawBound(t.drawHeads) && t.drawHeads > 0 ? { heads: t.drawHeads } : {}),
+    ...(isTableauDrawBound(t.drawUpTo) ? { upTo: t.drawUpTo } : {}),
+  };
+}
+
+/** Bornes du tirage par paires du tableau joué : celles de la formule enregistrée */
+export function tableauDrawBoundsOf(
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
+): TableauDrawBounds {
+  const f = readableFormulaOf(settings);
+  return drawBoundsOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
+}
+
+/** Valeurs admises de `placesUpTo` (docs/adr/0046) */
+export const TABLEAU_PLACES_UP_TO = [4, 8, 16, 32, 64, 128, 256] as const;
+
+/**
+ * Dernière place tirée d'une phase tableau (docs/adr/0046) : `placesUpTo` avec « toutes les
+ * places » seulement ; undefined : toutes les places (ou pas de « toutes les places »)
+ */
+export function placesUpToOfPhase(t: TableauPhase | undefined): number | undefined {
+  return t?.allPlaces && t.placesUpTo ? t.placesUpTo : undefined;
+}
+
+/**
+ * Dernière place tirée du tableau joué (docs/adr/0046) : celle de la formule enregistrée ;
+ * undefined sans formule, sans « toutes les places » ou sans borne. Même lecture à l'écran et
+ * au moteur.
+ */
+export function tableauPlacesUpToOf(
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
+): number | undefined {
+  const f = readableFormulaOf(settings);
+  return placesUpToOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
+}
+
 /** Filtres du classement final de l'épreuve : ceux de la formule, aucun par défaut (docs/adr/0043, F4d) */
 export function rankingFiltersOf(f: FormulaV2 | undefined): RankingFilterKey[] {
   return normalizeRankingFilterKeys(f?.general.rankingFilters);
@@ -546,13 +706,23 @@ export function poolDistributionOfRound(
 
 /**
  * Qualification vers le tableau : règle du tour de poules qui précède le tableau (scission
- * ignorée). Aucune (undefined) sans tableau, sans tour de poules juste avant (Tour Quest), ou si
- * tous passent. Exécutée pour toutes les armes (#2013 R1, ADR-0036 : levée du bridage P2).
+ * ignorée). Aucune (undefined) sans tableau, sans tour de poules juste avant (Tour Quest, tableau
+ * arrêté), ou si tous passent. Exécutée pour toutes les armes (#2013 R1, ADR-0036 : levée du
+ * bridage P2). `index` : rang du tableau dans la formule (0 : le premier ; tableau qui suit un
+ * tableau arrêté, ADR-0048).
  */
-export function tableauQualificationOf(f: FormulaV2): AdvancementRule | undefined {
-  const own = f.phases.findIndex(p => p.kind === 'tableau');
+export function tableauQualificationOf(f: FormulaV2, index = 0): AdvancementRule | undefined {
+  const own = f.phases.reduce<number[]>(
+    (acc, p, i) => (p.kind === 'tableau' ? [...acc, i] : acc),
+    []
+  )[index];
   // Tableau d'une branche restée dans l'épreuve : à la place de la scission (ADR-0039, E3)
-  const at = own >= 0 ? own : playedTableauOf(f) ? f.phases.findIndex(p => p.kind === 'split') : -1;
+  const at =
+    own !== undefined
+      ? own
+      : index === 0 && playedTableauOf(f)
+        ? f.phases.findIndex(p => p.kind === 'split')
+        : -1;
   if (at <= 0) return undefined;
   const before = f.phases.slice(0, at).filter(p => p.kind !== 'split');
   const prev = before[before.length - 1];
@@ -560,12 +730,21 @@ export function tableauQualificationOf(f: FormulaV2): AdvancementRule | undefine
   return prev.qualification;
 }
 
+/**
+ * Référence du tableau joué après `closedStages` tableaux arrêtés clos (ADR-0048) : son rang dans
+ * la formule. Les réglages se lisent par `phaseSettings(f, currentTableauRef(n))` (ADR-0036).
+ */
+export function currentTableauRef(closedStages = 0): { kind: 'tableau'; index: number } {
+  return { kind: 'tableau', index: Math.max(0, closedStages) };
+}
+
 // ── Écriture : réglages plats dérivés ─────────────────────────────────────
 
 /**
  * Réglages plats reportés dans la formule enregistrée (ADR-0036 amendée, 2026-11-27) : un réglage
  * plat qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules,
- * petite finale, toutes les places du tableau) la met à jour au lieu de la retirer. Comme la
+ * petite finale, toutes les places du tableau ; règle de rencontre générale des équipes si la
+ * formule en a une, ADR-0044) la met à jour au lieu de la retirer. Comme la
  * relecture plate, un réglage des poules vaut pour tous les tours de poules de la formule.
  * null : le patch touche la structure (tours, qualification, tableau, Tour Quest, scission) ou
  * une phase absente ; la formule est alors retirée et relue depuis les réglages plats.
@@ -588,7 +767,14 @@ export function withFlatSettings(
     thirdPlaceMatch: 'thirdPlace',
     playAllPositions: 'allPlaces',
   };
-  if (keys.some(k => !(k in POOL) && !(k in TABLEAU) && k !== 'restTimeSeconds')) return null;
+  // Règle de rencontre générale des équipes (ADR-0044) : reportée si la formule en a une
+  const TEAM: Partial<Record<keyof CompetitionSettings, keyof TeamMatchRule>> = {
+    minTeamSize: 'starters',
+    teamReserveCount: 'reserves',
+    teamRelayStepSize: 'relayStep',
+  };
+  if (keys.some(k => !(k in POOL) && !(k in TABLEAU) && !(k in TEAM) && k !== 'restTimeSeconds'))
+    return null;
   const poolList = pools(f);
   const tableau = playedTableauOf(f);
   if (keys.some(k => k in POOL) && poolList.length === 0) return null;
@@ -603,7 +789,12 @@ export function withFlatSettings(
   };
   const replaced = new Map<FormulaPhaseV2, FormulaPhaseV2>();
   for (const pool of poolList) replaced.set(pool, set(pool, POOL));
-  if (tableau) replaced.set(tableau, set(tableau, TABLEAU));
+  if (tableau) {
+    const next = set(tableau, TABLEAU);
+    // Borne des places tirées lue avec « toutes les places » seulement (docs/adr/0046)
+    if (!next.allPlaces) delete next.placesUpTo;
+    replaced.set(tableau, next);
+  }
   const mapPhases = (list: FormulaPhaseV2[]): FormulaPhaseV2[] =>
     list.map(p => {
       const r = replaced.get(p);
@@ -611,13 +802,23 @@ export function withFlatSettings(
       if (p.kind !== 'split') return p;
       return { ...p, branches: p.branches.map(b => ({ ...b, phases: mapPhases(b.phases) })) };
     });
+  let general =
+    patch.restTimeSeconds !== undefined
+      ? { ...f.general, restTimeSeconds: patch.restTimeSeconds }
+      : f.general;
+  if (general.teamMatch && keys.some(k => k in TEAM))
+    general = { ...general, teamMatch: set(general.teamMatch, TEAM) };
+  return { ...f, phases: mapPhases(f.phases), general };
+}
+
+/** Réglages plats de la règle de rencontre générale des équipes (ADR-0044) ; vide sans elle */
+function teamFlatSettingsOf(f: FormulaV2): Partial<CompetitionSettings> {
+  const rule = f.general.teamMatch;
+  if (!rule) return {};
   return {
-    ...f,
-    phases: mapPhases(f.phases),
-    general:
-      patch.restTimeSeconds !== undefined
-        ? { ...f.general, restTimeSeconds: patch.restTimeSeconds }
-        : f.general,
+    minTeamSize: rule.starters,
+    teamReserveCount: rule.reserves,
+    teamRelayStepSize: rule.relayStep,
   };
 }
 
@@ -646,6 +847,7 @@ export function flatSettingsOf(f: FormulaV2, weapon: Weapon): Partial<Competitio
         ? { poolBoutOrder: firstPool.boutOrder }
         : {}),
       ...(postPoolSplitCriteria ? { postPoolSplitCriteria } : {}),
+      ...teamFlatSettingsOf(f),
     };
   }
   const list = pools(f);
@@ -671,6 +873,7 @@ export function flatSettingsOf(f: FormulaV2, weapon: Weapon): Partial<Competitio
     poolWinnersOnly: (beforeTableau ?? last)?.qualification.mode === 'pool_winner',
     restTimeSeconds: f.general.restTimeSeconds ?? 60,
     postPoolSplitCriteria,
+    ...teamFlatSettingsOf(f),
   };
   if (first) {
     out.defaultPoolMaxScore = first.maxScore;

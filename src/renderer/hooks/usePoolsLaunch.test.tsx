@@ -66,6 +66,17 @@ describe('usePoolsLaunch', () => {
     });
   });
 
+  it('ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition', async () => {
+    expect(await setup().current(pools, { minPerPool: 5, maxPerPool: 7 })).toBe('recorded');
+    expect(call).toHaveBeenCalledWith('generatePools', {
+      competitionId: 'c1',
+      minPerPool: 5,
+      maxPerPool: 7,
+      poolCount: 1,
+      replace: true,
+    });
+  });
+
   it('hors moteur : local ; refus : message', async () => {
     call.mockRejectedValueOnce(new ApiError('unavailable', 'x'));
     expect(await setup().current(pools)).toBe('local');

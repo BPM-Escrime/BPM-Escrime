@@ -8,6 +8,7 @@ import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionS
 import { simulateFormula } from '../../utils/customRankingCalculator';
 import {
   formulaOf,
+  type DirectEntry,
   type FormulaPhaseV2,
   type FormulaV2,
   type PoolRoundPhase,
@@ -595,6 +596,18 @@ describe('mode expert : briques et réglages', () => {
   it('formule par défaut : simple ; formule des rapières (vagues, binômes) : experte (docs/adr/0043)', () => {
     expect(formulaNeedsExpert(base())).toBe(false);
     expect(formulaNeedsExpert(rapieresFormula())).toBe(true);
+  });
+
+  it('entrées directes ou effectif cible : réglage expert (docs/adr/0048)', () => {
+    const entries: DirectEntry[] = [{ from: 'initial', ranks: { from: 1, to: 16 } }];
+    expect(formulaNeedsExpert(formula(pool(), tableau({ entries })))).toBe(true);
+    expect(formulaNeedsExpert(formula(pool(), tableau({ target: 64 })))).toBe(true);
+    expect(formulaNeedsExpert(formula(pool(), pool({ entries, sizeMin: 4 }), tableau()))).toBe(
+      true
+    );
+    expect(formulaNeedsExpert(formula(pool(), pool({ target: 24 }), tableau()))).toBe(true);
+    // Liste vide, effectif absent : formule simple
+    expect(formulaNeedsExpert(formula(pool(), tableau({ entries: [] })))).toBe(false);
   });
 
   it('ordre des matchs en vagues : réglage avancé (docs/adr/0043)', () => {

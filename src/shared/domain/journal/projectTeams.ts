@@ -7,8 +7,22 @@
  * Licensed under GPL-3.0
  */
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
-import type { TeamsFact } from './projectCompetition';
+import type { TableauDrawFact, TeamsFact } from './projectCompetition';
+import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { PASSIVITY_TYPE_PREFIX } from '../teams/passivityCardTypes';
+import { dependentTeamMatches, tableOfMatch } from '../teams/teamClassification';
+
+/** Tirage rejoué depuis la charge d'un événement (graine, ou tirage manuel) */
+export const tableauDrawFactOf = (draw: {
+  mode: TableauDrawMode;
+  seed?: number;
+  manual?: true;
+  order: readonly string[];
+}): TableauDrawFact => ({
+  mode: draw.mode,
+  ...(draw.manual ? { manual: true as const } : { seed: draw.seed }),
+  order: [...draw.order],
+});
 
 type TeamEvent = Extract<
   JournalEventBody,
@@ -73,7 +87,12 @@ export function projectTeamEvent(current: TeamsFact | null, event: TeamEvent): T
       break;
     case JOURNAL_EVENT.teamTableauGenerated:
       // Nouveau tableau : il remplace les rencontres du tableau précédent
-      teams.tableau = { size: event.payload.size, slots: event.payload.slots.map(s => ({ ...s })) };
+      teams.tableau = {
+        size: event.payload.size,
+        slots: event.payload.slots.map(s => ({ ...s })),
+        // Tirage (docs/adr/0045) ; absent : événement antérieur
+        ...(event.payload.draw ? { draw: tableauDrawFactOf(event.payload.draw) } : {}),
+      };
       dropMatches(teams, m => m.pool === null);
       break;
     case JOURNAL_EVENT.teamMatchScheduled: {
@@ -97,12 +116,23 @@ export function projectTeamEvent(current: TeamsFact | null, event: TeamEvent): T
       delete teams.relayResults[relayId];
       if (!(matchId in teams.decisions)) break;
       delete teams.decisions[matchId];
-      // Tableau : la rencontre suivante, formée avec le vainqueur, est retirée
+      // Tableau : les rencontres formées par son résultat sont retirées, comme au moteur
+      // (reopenRelay) : case suivante de son tableau, petite finale d'une demi-finale, tableau
+      // de classement de ses perdants (docs/adr/0046)
       const m = teams.matches.find(x => x.matchId === matchId);
-      if (m && m.pool === null && m.round !== null && m.position !== null && m.round > 1) {
-        const round = m.round / 2;
-        const position = Math.floor(m.position / 2);
-        dropMatches(teams, x => x.pool === null && x.round === round && x.position === position);
+      if (m && m.pool === null && m.round !== null && m.position !== null) {
+        const tableau = teams.matches.filter(x => x.pool === null);
+        const table = tableOfMatch(m);
+        const main = m.table ? m.table.slice(0, m.table.lastIndexOf('-c')) : table;
+        const gone = new Set(
+          dependentTeamMatches(
+            main,
+            { round: m.round, position: m.position, table },
+            tableau,
+            tableOfMatch
+          ).map(x => x.matchId)
+        );
+        dropMatches(teams, x => gone.has(x.matchId));
       }
       break;
     }

@@ -28,7 +28,11 @@ import {
   formulaOf,
   isCoupledSplit,
   playedTableauOf,
+  ENTRY_FROM_INITIAL,
+  TABLEAU_PLACES_UP_TO,
   uncoupledFormula,
+  type DirectEntry,
+  type PhaseEntrySettings,
   type FormulaPhaseV2,
   type FormulaV2,
   type PoolDistribution,
@@ -40,7 +44,14 @@ import {
   type TableauPhase,
 } from './formulaV2';
 import { validateFormulaSettings } from './validateFormulaSettings';
-import { remark, type FormulaProgress, type FormulaRemark } from './formulaRemarks';
+import {
+  phaseKeys,
+  remark,
+  tableauKey,
+  type FormulaProgress,
+  type FormulaRemark,
+} from './formulaRemarks';
+import { directEntryIssues, entryShapeIssue } from './directEntriesIssues';
 import {
   branchEndIssues,
   fightPhaseIssues,
@@ -49,7 +60,17 @@ import {
   splitTakeIssues,
 } from './formulaStructure';
 import { tiesIssue } from '../ranking/advancement';
+import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
+import type { SimulationPhaseEntries } from '../../utils/customRankingCalculator';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
+import { teamFormulaIssues } from '../teams/teamMatchRule';
+import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
+import type { TeamFormat } from '../teams/relay';
+import {
+  isTableauDrawBound,
+  TABLEAU_DRAW_MODES,
+  type TableauDrawMode,
+} from '../tableau/tableauDraw';
 export { tiesIssue };
 
 const isPool = (p: FormulaPhaseV2): p is PoolRoundPhase => p.kind === 'pool';
@@ -57,18 +78,22 @@ const isQuest = (p: FormulaPhaseV2): p is QuestPhase => p.kind === 'quest';
 const isTableau = (p: FormulaPhaseV2): p is TableauPhase => p.kind === 'tableau';
 const isSplit = (p: FormulaPhaseV2): p is SplitPhase => p.kind === 'split';
 
-/** Phases de la frise (clés stables : pool-0, pool-1…, quest, tableau, split) */
+/**
+ * Phases de la frise (clés stables : pool-0, pool-1…, quest, tableau, split ; tableau qui suit
+ * un tableau arrêté : tableau-1…, docs/adr/0048)
+ */
 export function friezeOfV2(f: FormulaV2): FriezePhase[] {
   let round = 0;
-  return f.phases.flatMap((p): FriezePhase[] =>
-    isPool(p)
-      ? [{ kind: 'pool', round, key: `pool-${round++}` }]
-      : isQuest(p)
-        ? [{ kind: 'quest', key: 'quest' }]
-        : isTableau(p)
-          ? [{ kind: 'tableau', key: 'tableau' }]
-          : [{ kind: 'split', key: 'split' }]
-  );
+  let tableau = 0;
+  return f.phases.flatMap((p): FriezePhase[] => {
+    if (isPool(p)) return [{ kind: 'pool', round, key: `pool-${round++}` }];
+    if (isQuest(p)) return [{ kind: 'quest', key: 'quest' }];
+    if (isTableau(p)) {
+      const index = tableau++;
+      return [{ kind: 'tableau', key: tableauKey(index), ...(index > 0 ? { index } : {}) }];
+    }
+    return [{ kind: 'split', key: 'split' }];
+  });
 }
 
 /**
@@ -97,13 +122,15 @@ export function splitPlacementIssue(f: FormulaV2): FormulaRemark | null {
 /**
  * Briques autorisées au « ＋ » d'indice `at` (0 = après l'appel) : tours de poules avant le Tour
  * Quest et le tableau, Tour Quest (Sabre Laser) après les poules, un tableau en dernier ; après
- * un tableau arrêté à N tireurs, des tours de poules pour les restants (ADR-0037, D2).
+ * un tableau arrêté à N tireurs, des tours de poules pour les restants (ADR-0037, D2) ou un
+ * tableau (tableau préliminaire, ADR-0048).
  */
 export function insertOptionsV2(f: FormulaV2, weapon: Weapon, at: number): FriezeBrick[] {
   const rounds = f.phases.filter(isPool).length;
   const quest = f.phases.some(isQuest);
   const tableauAt = f.phases.findIndex(isTableau);
   const tableau = tableauAt >= 0 ? (f.phases[tableauAt] as TableauPhase) : undefined;
+  const lastTableau = f.phases.filter(isTableau).pop();
   const preRounds = tableau ? f.phases.slice(0, tableauAt).filter(isPool).length : rounds;
   const total = friezeOfV2(f).length;
   const split = f.phases.some(isSplit);
@@ -112,7 +139,10 @@ export function insertOptionsV2(f: FormulaV2, weapon: Weapon, at: number): Friez
   const out: FriezeBrick[] = [];
   // Tour Quest : au plus un tour de poules préliminaire
   const maxRounds = quest ? 1 : MAX_POOL_ROUNDS;
-  const afterStopped = !!tableau?.stopAt && !quest && at > tableauAt && at <= lastAt;
+  // Après des tableaux tous arrêtés (ADR-0037, ADR-0048) : des tours pour les restants
+  const before = f.phases.slice(0, at).filter(isTableau);
+  const afterStopped =
+    before.length > 0 && before.every(t => !!t.stopAt) && !quest && at > tableauAt && at <= lastAt;
   if (rounds < maxRounds && (at <= preRounds || afterStopped)) out.push('pool');
   if (
     weapon === Weapon.LASER &&
@@ -123,7 +153,9 @@ export function insertOptionsV2(f: FormulaV2, weapon: Weapon, at: number): Friez
     preRounds <= 1
   )
     out.push('quest');
-  if (!tableau && !split && at === total) out.push('tableau');
+  // Un tableau en dernier ; un autre après un tableau arrêté (tableau préliminaire, ADR-0048)
+  if ((!tableau || (!!lastTableau?.stopAt && !quest)) && !split && at === total)
+    out.push('tableau');
   // Scission en fin de frise, après un tour de poules ou un tableau arrêté (ADR-0039)
   const prev = f.phases[f.phases.length - 1];
   if (
@@ -142,6 +174,8 @@ export function canRemoveV2(f: FormulaV2, phase: FriezePhase): boolean {
   if (phase.kind === 'split') return true;
   // Une scission garde sa place : après un tour de poules ou un tableau arrêté (ADR-0039)
   if (f.phases.some(isSplit) && splitPlacementIssue(removeV2(f, phase))) return false;
+  // Tableau qui suit un tableau arrêté (ADR-0048) : retiré seul
+  if (phase.kind === 'tableau' && (phase.index ?? 0) > 0) return true;
   if (phase.kind === 'tableau') return f.phases.some(isPool) || f.phases.some(isQuest);
   if (phase.kind === 'pool') {
     // Tableau arrêté (ADR-0037) : au moins un tour avant lui
@@ -157,7 +191,7 @@ export function canRemoveV2(f: FormulaV2, phase: FriezePhase): boolean {
 }
 
 /** Réglages d'un tour neuf : ceux du tour voisin, tous qualifiés */
-function newPool(f: FormulaV2, at: number, id: string): PoolRoundPhase {
+export function newPool(f: FormulaV2, at: number, id: string): PoolRoundPhase {
   const list = f.phases.filter(isPool);
   // `at` : position dans la frise ; voisin = tour qui précède (ou suit) cette position
   const before = f.phases.slice(0, at).filter(isPool).length;
@@ -355,20 +389,36 @@ export function insertV2(
 }
 
 export function removeV2(f: FormulaV2, phase: FriezePhase): FormulaV2 {
-  if (phase.kind === 'tableau') return { ...f, phases: f.phases.filter(p => !isTableau(p)) };
   if (phase.kind === 'quest') return { ...f, phases: f.phases.filter(p => !isQuest(p)) };
   let round = -1;
+  let tableau = -1;
   const phases = f.phases.filter(p =>
-    phase.kind === 'split' ? !isSplit(p) : !(isPool(p) && ++round === phase.round)
+    phase.kind === 'split'
+      ? !isSplit(p)
+      : phase.kind === 'tableau'
+        ? !(isTableau(p) && ++tableau === (phase.index ?? 0))
+        : !(isPool(p) && ++round === phase.round)
   );
-  // Plus de tour ni de scission après un tableau arrêté : il va de nouveau jusqu'à la finale
-  const at = phases.findIndex(isTableau);
-  const tableau = phases[at] as TableauPhase | undefined;
-  if (tableau?.stopAt && !phases.slice(at + 1).some(p => isPool(p) || isSplit(p))) {
-    const { stopAt: _stopAt, ...full } = tableau;
+  // Plus de phase après un tableau arrêté : il va de nouveau jusqu'à la finale
+  phases.forEach((p, at) => {
+    if (!isTableau(p) || !p.stopAt) return;
+    if (phases.slice(at + 1).some(q => isPool(q) || isSplit(q) || isTableau(q))) return;
+    const { stopAt: _stopAt, ...full } = p;
     phases[at] = full;
-  }
-  return withQuestPools({ ...f, phases });
+  });
+  return withQuestPools({ ...f, phases: withoutDanglingEntries(phases) });
+}
+
+/** Entrées directes qui désignent une phase retirée ou qui n'est plus antérieure : retirées */
+function withoutDanglingEntries(phases: FormulaPhaseV2[]): FormulaPhaseV2[] {
+  return phases.map((p, i) => {
+    if ((p.kind !== 'pool' && p.kind !== 'tableau') || !p.entries) return p;
+    const before = new Set(phases.slice(0, i).map(q => q.id));
+    const entries = p.entries.filter(e => e.from === ENTRY_FROM_INITIAL || before.has(e.from));
+    if (entries.length === p.entries.length) return p;
+    const { entries: _e, ...rest } = p;
+    return (entries.length ? { ...rest, entries } : rest) as FormulaPhaseV2;
+  });
 }
 
 /** Tour Quest : « poules préliminaires » suit la présence d'un tour de poules */
@@ -397,6 +447,9 @@ const POOL_FIELDS = [
   'seeding',
   'boutOrder',
   'distribution',
+  'teamMatch',
+  'entries',
+  'target',
 ] as const;
 const TABLEAU_FIELDS = [
   'label',
@@ -404,26 +457,60 @@ const TABLEAU_FIELDS = [
   'timerSeconds',
   'thirdPlace',
   'allPlaces',
+  'placesUpTo',
   'scoring',
   'stopAt',
+  'draw',
+  'drawHeads',
+  'drawUpTo',
+  'teamMatch',
+  'entries',
+  'target',
 ] as const;
+
+/**
+ * Places tirées (docs/adr/0046) : `placesUpTo` parmi 4, 8… 256, et avec « toutes les places »
+ * seulement ; null : réglage admis ou absent
+ */
+export function placesUpToIssue(t: TableauPhase): string | null {
+  if (t.placesUpTo === undefined) return null;
+  if (!(TABLEAU_PLACES_UP_TO as readonly number[]).includes(t.placesUpTo))
+    return `places tirées jusqu’à ${t.placesUpTo} : ${TABLEAU_PLACES_UP_TO.join(', ')} attendu`;
+  if (!t.allPlaces) return 'places tirées jusqu’à N : avec « toutes les places » seulement';
+  return null;
+}
+
+/**
+ * Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : `drawHeads` et
+ * `drawUpTo` entiers ≥ 0, lus avec `draw: 'pairs'` seulement ; null : réglage admis ou absent
+ */
+export function drawBoundsIssue(t: TableauPhase): string | null {
+  const set = (['drawHeads', 'drawUpTo'] as const).filter(k => t[k] !== undefined);
+  if (set.length === 0) return null;
+  const bad = set.find(k => !isTableauDrawBound(t[k]));
+  if (bad) return `« ${bad} » : entier ≥ 0 attendu (${String(t[bad])})`;
+  if (t.draw !== 'pairs') return `« ${set.join(' », « ')} » : avec le tirage par paires seulement`;
+  return null;
+}
 
 /** Arrêt du tableau : puissance de 2, de 2 à 128 tireurs restants (ADR-0037) */
 export const TABLEAU_STOP_AT = [2, 4, 8, 16, 32, 64, 128] as const;
-const QUEST_FIELDS = [
+export const QUEST_FIELDS = [
   'qualifiersCount',
   'fightsPerFencer',
   'availableTimeMinutes',
   'numberOfArenas',
   'opponentConstraint',
 ] as const;
-const GENERAL_FIELDS = [
+export const GENERAL_FIELDS = [
   'restTimeSeconds',
   'ruleSet',
   'postPoolSplitCriteria',
   'entry',
   'rankingFilters',
   'tieBreakByVictory',
+  'teamMatch',
+  'teamEntryRanking',
 ] as const;
 
 /**
@@ -460,6 +547,85 @@ function checkFields(settings: Record<string, unknown>, allowed: readonly string
     );
 }
 
+/**
+ * Surcharge de la règle de rencontre d'une phase (ADR-0044) : null la retire ; sinon un objet,
+ * bornes jugées par formulaV2Issues
+ */
+function withTeamMatchOverride<T extends { teamMatch?: unknown }>(
+  phase: T,
+  raw: Record<string, unknown>,
+  where: string
+): T {
+  if (!('teamMatch' in raw)) return phase;
+  if (raw.teamMatch == null) {
+    const { teamMatch: _t, ...rest } = phase;
+    return rest as T;
+  }
+  if (typeof raw.teamMatch !== 'object' || Array.isArray(raw.teamMatch))
+    throw new FormulaOperationError(
+      `${where} : « teamMatch » attend { starters, reserves, relayStep, relayOrder }`
+    );
+  return phase;
+}
+
+/**
+ * Entrées directes et effectif cible d'une phase (docs/adr/0048) : null ou liste vide retire
+ * `entries`, null retire `target` ; forme contrôlée ici, règles jugées par les remarques
+ */
+function withEntrySettings<T extends PhaseEntrySettings>(
+  phase: T,
+  raw: Record<string, unknown>,
+  where: string
+): T {
+  const next = { ...phase };
+  if ('entries' in raw) {
+    if (raw.entries == null || (Array.isArray(raw.entries) && raw.entries.length === 0))
+      delete next.entries;
+    else if (!Array.isArray(raw.entries))
+      throw new FormulaOperationError(`${where} : « entries » attend une liste { from, ranks }`);
+    else {
+      const issue = raw.entries.map(entryShapeIssue).find(Boolean);
+      if (issue) throw new FormulaOperationError(`${where} : ${issue}`);
+      next.entries = (raw.entries as DirectEntry[]).map(e => ({
+        from: e.from,
+        ranks: { from: e.ranks.from, ...(e.ranks.to !== undefined ? { to: e.ranks.to } : {}) },
+      }));
+    }
+  }
+  if ('target' in raw) {
+    if (raw.target == null) delete next.target;
+    else if (typeof raw.target !== 'number' || !Number.isInteger(raw.target))
+      throw new FormulaOperationError(`${where} : « target » attend un entier (ou null)`);
+    else next.target = raw.target;
+  }
+  return next;
+}
+
+/**
+ * Source d'une entrée directe donnée par sa clé de frise (pool-0, tableau…) : remplacée par
+ * l'identifiant de la phase, seule valeur enregistrée (docs/adr/0048)
+ */
+function withEntryIds(f: FormulaV2): FormulaV2 {
+  const keys = phaseKeys(f.phases);
+  const byKey = new Map(keys.map((k, i) => [k, f.phases[i].id]));
+  const ids = new Set(f.phases.map(p => p.id));
+  return {
+    ...f,
+    phases: f.phases.map(p =>
+      (p.kind === 'pool' || p.kind === 'tableau') && p.entries
+        ? {
+            ...p,
+            entries: p.entries.map(e =>
+              e.from !== ENTRY_FROM_INITIAL && !ids.has(e.from) && byKey.has(e.from)
+                ? { ...e, from: byKey.get(e.from)! }
+                : e
+            ),
+          }
+        : p
+    ),
+  };
+}
+
 const isRule = (v: unknown): v is AdvancementRule =>
   typeof v === 'object' && v !== null && typeof (v as { mode?: unknown }).mode === 'string';
 
@@ -473,7 +639,11 @@ function setPool(
 ): PoolRoundPhase {
   const { qualifiers, poolWinnersOnly, ...rest } = renamed(raw, POOL_ALIASES);
   checkFields(rest, POOL_FIELDS, where);
-  let next = { ...p, ...(rest as Partial<PoolRoundPhase>) };
+  let next = withEntrySettings(
+    withTeamMatchOverride({ ...p, ...(rest as Partial<PoolRoundPhase>) }, rest, where),
+    rest,
+    where
+  );
   if (rest.qualification !== undefined && !isRule(rest.qualification))
     throw new FormulaOperationError(`${where} : « qualification » attend { mode, … }`);
   if ('distribution' in rest) {
@@ -511,8 +681,42 @@ function setPool(
 function setTableau(p: TableauPhase, raw: Record<string, unknown>, where: string): TableauPhase {
   const s = renamed(raw, TABLEAU_ALIASES);
   checkFields(s, TABLEAU_FIELDS, where);
-  const { stopAt, ...rest } = s;
-  const next: TableauPhase = { ...p, ...(rest as Partial<TableauPhase>) };
+  const { stopAt, draw, placesUpTo, drawHeads, drawUpTo, ...rest } = s;
+  const next: TableauPhase = withEntrySettings(
+    withTeamMatchOverride({ ...p, ...(rest as Partial<TableauPhase>) }, rest, where),
+    rest,
+    where
+  );
+  if (draw !== undefined) {
+    // null ou « strict » : placement au rang (défaut, clé absente), docs/adr/0045
+    if (draw === null || draw === 'strict') delete next.draw;
+    else if (!(TABLEAU_DRAW_MODES as readonly unknown[]).includes(draw))
+      throw new FormulaOperationError(
+        `${where} : « draw » attend ${TABLEAU_DRAW_MODES.join(' | ')}`
+      );
+    else next.draw = draw as TableauDrawMode;
+  }
+  // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28) : null retire la clé ;
+  // entier exigé ici, borne et mode jugés par les remarques (drawBoundsIssue)
+  for (const [key, value] of [
+    ['drawHeads', drawHeads],
+    ['drawUpTo', drawUpTo],
+  ] as const) {
+    if (value === undefined) continue;
+    if (value === null) delete next[key];
+    else if (typeof value !== 'number' || !Number.isInteger(value))
+      throw new FormulaOperationError(`${where} : « ${key} » attend un entier ≥ 0 (ou null)`);
+    else next[key] = value;
+  }
+  if (placesUpTo !== undefined) {
+    // null : toutes les places (clé absente) ; valeur jugée par les remarques (docs/adr/0046)
+    if (placesUpTo === null) delete next.placesUpTo;
+    else if (typeof placesUpTo !== 'number' || !Number.isInteger(placesUpTo))
+      throw new FormulaOperationError(
+        `${where} : « placesUpTo » attend ${TABLEAU_PLACES_UP_TO.join(', ')} (ou null : toutes)`
+      );
+    else next.placesUpTo = placesUpTo;
+  }
   if (stopAt !== undefined) {
     // null ou 0 : tableau jusqu'à la finale
     if (stopAt === null || stopAt === 0) delete next.stopAt;
@@ -533,7 +737,7 @@ function setQuest(p: QuestPhase, raw: Record<string, unknown>, where: string): Q
   return { ...p, config: { ...p.config, ...(s as Partial<QuestPhaseConfig>) } };
 }
 
-const SPLIT_FIELDS = ['criterion', 'branches'] as const;
+export const SPLIT_FIELDS = ['criterion', 'branches'] as const;
 const SPLIT_CRITERIA: readonly SplitCriterion[] = ['gender', 'category', 'rank', 'manual'];
 const BRANCH_FIELDS = [
   'label',
@@ -615,6 +819,7 @@ const findPhase = (phases: FriezePhase[], key: string) => {
 /** Index dans `f.phases` d'une phase de la frise */
 function indexOf(f: FormulaV2, phase: FriezePhase): number {
   let round = -1;
+  let tableau = -1;
   return f.phases.findIndex(p =>
     phase.kind === 'pool'
       ? isPool(p) && ++round === phase.round
@@ -622,7 +827,7 @@ function indexOf(f: FormulaV2, phase: FriezePhase): number {
         ? isQuest(p)
         : phase.kind === 'split'
           ? isSplit(p)
-          : isTableau(p)
+          : isTableau(p) && ++tableau === (phase.index ?? 0)
   );
 }
 
@@ -708,7 +913,7 @@ export function applyOperationsV2(
       } else if (isTableau(current)) phases[index] = setTableau(current, o.settings, where);
       else if (isQuest(current)) phases[index] = setQuest(current, o.settings, where);
       else if (isSplit(current)) phases[index] = setSplit(current, o.settings, where);
-      f = { ...f, phases };
+      f = withEntryIds({ ...f, phases });
     } else {
       checkFields(o.settings, GENERAL_FIELDS, where);
       const {
@@ -716,9 +921,39 @@ export function applyOperationsV2(
         entry,
         rankingFilters,
         tieBreakByVictory,
+        teamMatch,
+        teamEntryRanking,
         ...rest
       } = o.settings as Partial<FormulaV2['general']>;
       f = { ...f, general: { ...f.general, ...rest } };
+      if ('teamEntryRanking' in o.settings) {
+        // null ou « bpm » : clé absente (règle de G0) ; ffe ou entered (ADR-0044 amendée)
+        const { teamEntryRanking: _old, ...general } = f.general;
+        if (
+          teamEntryRanking != null &&
+          !(TEAM_ENTRY_RANKING_RULES as readonly unknown[]).includes(teamEntryRanking)
+        )
+          throw new FormulaOperationError(
+            `${where} : « teamEntryRanking » attend ${TEAM_ENTRY_RANKING_RULES.join(' | ')}`
+          );
+        f = {
+          ...f,
+          general:
+            teamEntryRanking && teamEntryRanking !== 'bpm'
+              ? { ...general, teamEntryRanking }
+              : general,
+        };
+      }
+      if ('teamMatch' in o.settings) {
+        // null : règle retirée (réglages d'épreuve) ; sinon un objet, bornes jugées par
+        // formulaV2Issues (ADR-0044)
+        const { teamMatch: _old, ...general } = f.general;
+        if (teamMatch != null && (typeof teamMatch !== 'object' || Array.isArray(teamMatch)))
+          throw new FormulaOperationError(
+            `${where} : « teamMatch » attend { starters, reserves, relayStep, relayOrder }`
+          );
+        f = { ...f, general: teamMatch ? { ...general, teamMatch } : general };
+      }
       if ('tieBreakByVictory' in o.settings) {
         // null ou false : réglage retiré (défaut : selon l'arme) ; vrai : égalité par vainqueur désigné
         const { tieBreakByVictory: _old, ...general } = f.general;
@@ -812,6 +1047,10 @@ export interface FormulaScope {
   weapon: Weapon;
   isTeamEvent?: boolean;
   fencerCount?: number;
+  /** Épreuve par équipes : relais FIE (défaut) ou arène Sabre Laser (ADR-0044) */
+  teamFormat?: TeamFormat;
+  /** Épreuve par équipes : équipes inscrites (S3, S4 sur l'effectif d'équipes, ADR-0044) */
+  teamCount?: number;
 }
 
 /**
@@ -869,19 +1108,38 @@ function formulaIssues(
       )
     );
   });
-  const tableau = f.phases.find(isTableau);
-  if (tableau) {
+  // Chaque tableau (un tableau peut suivre un tableau arrêté, ADR-0048)
+  const tableaux = f.phases.filter(isTableau);
+  tableaux.forEach((tableau, n) => {
+    const key = tableauKey(n);
     const issues = validateFormulaSettings(
       { defaultTableMaxScore: tableau.maxScore, defaultTableTimerSeconds: tableau.timerSeconds },
       undefined,
       scope
     );
     out.push(
-      ...issues.map(i =>
-        remark('tableau_settings', 'tableau', `tableau : ${i.field} (${i.message})`)
+      ...issues.map(i => remark('tableau_settings', key, `tableau : ${i.field} (${i.message})`))
+    );
+    // Places tirées (docs/adr/0046) : valeur admise, avec « toutes les places » seulement
+    const placesIssue = placesUpToIssue(tableau);
+    if (placesIssue) out.push(remark('invalid_places_up_to', key, `tableau : ${placesIssue}`));
+    // Bornes du tirage par paires (docs/adr/0045, amendée le 2026-11-28)
+    const boundsIssue = drawBoundsIssue(tableau);
+    if (boundsIssue) out.push(remark('invalid_draw_bounds', key, `tableau : ${boundsIssue}`));
+  });
+  // Rang calculé des équipes (ADR-0044 amendée le 2026-11-28) : bpm, ffe ou entered
+  const entryRule = f.general.teamEntryRanking;
+  if (
+    entryRule !== undefined &&
+    !(TEAM_ENTRY_RANKING_RULES as readonly unknown[]).includes(entryRule)
+  )
+    out.push(
+      remark(
+        'invalid_team_entry_ranking',
+        null,
+        `rang calculé des équipes : ${TEAM_ENTRY_RANKING_RULES.join(', ')} attendu`
       )
     );
-  }
   if (pools.length > MAX_POOL_ROUNDS)
     out.push(remark('too_many_pool_rounds', null, `${MAX_POOL_ROUNDS} tours de poules au plus`));
   // Ex aequo à la barre (ADR-0040) : 'barrage' attend le lot F1b
@@ -899,37 +1157,50 @@ function formulaIssues(
     const issue = tiesIssue(rule?.ties);
     if (issue) out.push(remark('ties_unsupported', key, `${where} : ${issue}`));
   }
-  // Tableau arrêté (ADR-0037, D2) : des tours de poules ou une scission (ADR-0039) le suivent.
-  // Dans une branche, S5 dit la même chose (la branche finit par un tour ou un tableau complet).
-  if (tableau) {
-    const after = f.phases.slice(f.phases.indexOf(tableau) + 1);
-    if (tableau.stopAt && !inBranch && !after.some(p => isPool(p) || isSplit(p)))
+  // Tableau arrêté (ADR-0037, D2) : des tours de poules, une scission (ADR-0039) ou un tableau
+  // (tableau préliminaire, ADR-0048) le suivent ; un tableau complet n'est jamais suivi. Dans une
+  // branche, S5 dit la même chose (la branche finit par un tour ou un tableau complet).
+  tableaux.forEach((tableau, n) => {
+    const key = tableauKey(n);
+    const at = f.phases.indexOf(tableau);
+    const after = f.phases.slice(at + 1);
+    if (tableau.stopAt && !inBranch && !after.some(p => isPool(p) || isSplit(p) || isTableau(p)))
       out.push(
         remark(
           'stopped_tableau_unfollowed',
-          'tableau',
-          `tableau arrêté à ${tableau.stopAt} : ajouter un tour de poules ou une scission après le tableau`
+          key,
+          `tableau arrêté à ${tableau.stopAt} : ajouter un tour de poules, une scission ou un tableau après le tableau`
         )
       );
     if (!tableau.stopAt && after.some(isPool))
       out.push(
         remark(
           'pools_after_full_tableau',
-          'tableau',
+          key,
           'tours de poules après le tableau : arrêter le tableau à N tireurs'
         )
       );
-    if (tableau.stopAt && !f.phases.slice(0, f.phases.indexOf(tableau)).some(isPool))
+    if (!tableau.stopAt && after.some(isTableau))
+      out.push(
+        remark(
+          'tableau_after_full_tableau',
+          key,
+          'tableau après le tableau : arrêter le premier tableau à N tireurs (tableau préliminaire)'
+        )
+      );
+    if (tableau.stopAt && !f.phases.slice(0, at).some(isPool))
       out.push(
         remark(
           'stopped_tableau_without_pool',
-          'tableau',
+          key,
           'tableau arrêté : un tour de poules avant le tableau'
         )
       );
     if (tableau.stopAt && f.phases.some(isQuest))
-      out.push(remark('stopped_tableau_with_quest', 'tableau', 'tableau arrêté : sans Tour Quest'));
-  }
+      out.push(remark('stopped_tableau_with_quest', key, 'tableau arrêté : sans Tour Quest'));
+  });
+  // Entrées directes et effectif cible (ADR-0048)
+  out.push(...directEntryIssues(f, inBranch ? undefined : scope.fencerCount));
   if (inBranch) out.push(...branchEndIssues(f.phases));
   out.push(...poolQualificationIssues(f, scope.fencerCount));
   const placement = splitPlacementIssue(f);
@@ -946,6 +1217,8 @@ function formulaIssues(
         'scission : rester dans l’épreuve seulement après un tour de poules'
       )
     );
+  // Épreuve par équipes en relais FIE : briques admises, règle de rencontre, effectif (ADR-0044)
+  if (!inBranch) out.push(...teamFormulaIssues(f, scope));
   if (progress) out.push(...progressIssues(f, progress, stored));
   return out;
 }
@@ -1006,7 +1279,17 @@ export function splitIssues(split: SplitPhase, scope: FormulaScope): FormulaRema
     .map(b => b.phases[0])
     .filter(isTableau)
     .map(t =>
-      JSON.stringify([t.maxScore, t.timerSeconds, t.thirdPlace, t.allPlaces, t.scoring ?? null])
+      JSON.stringify([
+        t.maxScore,
+        t.timerSeconds,
+        t.thirdPlace,
+        t.allPlaces,
+        t.scoring ?? null,
+        t.draw ?? 'strict',
+        t.drawHeads ?? null,
+        t.drawUpTo ?? null,
+        t.placesUpTo ?? null,
+      ])
     );
   if (new Set(kept).size > 1)
     add(
@@ -1082,131 +1365,6 @@ export function formulaViewV2(ctx: FormulaV2Context): {
   };
 }
 
-// ── Opérations qui mènent d'une formule v2 à une autre (écran → updateCompetitionFormula) ──
-
-const POOL_DIFF = [
-  'label',
-  'sizeMin',
-  'sizeMax',
-  'maxScore',
-  'timerSeconds',
-  'scoring',
-  'qualification',
-  'seeding',
-  'boutOrder',
-  'distribution',
-] as const;
-const TABLEAU_DIFF = [
-  'label',
-  'maxScore',
-  'timerSeconds',
-  'thirdPlace',
-  'allPlaces',
-  'scoring',
-  'stopAt',
-] as const;
-const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-function changed(from: object, to: object, keys: readonly string[]) {
-  const out: Record<string, unknown> = {};
-  for (const k of keys) {
-    const b = (to as Record<string, unknown>)[k];
-    if (!same((from as Record<string, unknown>)[k], b)) out[k] = b ?? null;
-  }
-  return out;
-}
-
-/**
- * Liste d'opérations (noms v2, réglage par tour) qui mène la formule `from` à `to` : structure
- * d'abord (tableau, Tour Quest, nombre de tours), puis réglages de chaque phase et généraux.
- */
-export function operationsBetweenV2(origin: FormulaV2, to: FormulaV2): FormulaOperation[] {
-  const ops: FormulaOperation[] = [];
-  const quest = (f: FormulaV2) => f.phases.find(isQuest);
-  const tableau = (f: FormulaV2) => f.phases.find(isTableau);
-  // Scission (ADR-0039) : toujours en dernier. Retirée d'abord si elle disparaît ou si un
-  // tableau ou un Tour Quest doit s'insérer (rien ne s'insère après elle), remise à la fin.
-  const sFrom = origin.phases.find(isSplit);
-  const sTo = to.phases.find(isSplit);
-  const reinsert =
-    !!sFrom &&
-    (!sTo ||
-      (!tableau(origin) && !!tableau(to)) ||
-      (!quest(origin) && !!quest(to)) ||
-      // Tableau arrêté qui devient complet : la scission ne peut plus le suivre
-      (!!tableau(origin)?.stopAt && !tableau(to)?.stopAt));
-  let from = origin;
-  if (sFrom && reinsert) {
-    ops.push({ op: 'removePhase', phase: 'split' });
-    from = removeV2(origin, { kind: 'split', key: 'split' });
-  }
-  const splitKept = !!sFrom && !reinsert;
-  // Tours avant / après le tableau (après : tableau arrêté, ADR-0037). Tableau retiré : tous
-  // les tours de `from` comptent comme tours d'avant.
-  const split = (f: FormulaV2, keepTableau: boolean) => {
-    const at = keepTableau ? f.phases.findIndex(isTableau) : -1;
-    const pre = (at >= 0 ? f.phases.slice(0, at) : f.phases).filter(isPool);
-    const post = at >= 0 ? f.phases.slice(at + 1).filter(isPool) : [];
-    return { pre, post };
-  };
-  const keep = !!tableau(from) && !!tableau(to);
-  const src = split(from, keep);
-  const dst = split(to, true);
-  if (tableau(from) && !tableau(to)) ops.push({ op: 'removePhase', phase: 'tableau' });
-  if (quest(from) && !quest(to)) ops.push({ op: 'removePhase', phase: 'quest' });
-  // Retraits : tours d'après d'abord (indices les plus grands), puis tours d'avant
-  for (let n = src.post.length; n > dst.post.length; n--)
-    ops.push({ op: 'removePhase', phase: `pool-${src.pre.length + n - 1}` });
-  for (let n = src.pre.length; n > dst.pre.length; n--)
-    ops.push({ op: 'removePhase', phase: `pool-${n - 1}` });
-  // Ajouts : tours d'avant (en tête de frise), Tour Quest, tableau, puis tours d'après
-  for (let n = src.pre.length; n < dst.pre.length; n++)
-    ops.push({ op: 'insertPhase', brick: 'pool', at: n });
-  const want = dst.pre.length;
-  if (!quest(from) && quest(to)) ops.push({ op: 'insertPhase', brick: 'quest', at: want });
-  const tableauAt = want + (quest(to) ? 1 : 0);
-  if (!tableau(from) && tableau(to))
-    ops.push({ op: 'insertPhase', brick: 'tableau', at: tableauAt });
-  // Réglages du tableau (dont l'arrêt à N) avant les tours d'après (grammaire, ADR-0037)
-  const tTo = tableau(to);
-  if (tTo) {
-    // Arrêt retiré par le retrait du dernier tour d'après sans scission qui suit (removeV2)
-    const tFrom = tableau(from);
-    const unstopped = src.post.length > 0 && dst.post.length === 0 && !splitKept;
-    const base = tFrom && unstopped ? { ...tFrom, stopAt: undefined } : tFrom;
-    const diff = changed(base ?? {}, tTo, TABLEAU_DIFF);
-    if (Object.keys(diff).length) ops.push({ op: 'setPhase', phase: 'tableau', settings: diff });
-  }
-  const kept = Math.min(src.post.length, dst.post.length);
-  for (let n = kept; n < dst.post.length; n++)
-    ops.push({ op: 'insertPhase', brick: 'pool', at: tableauAt + 1 + n });
-  const pairs: Array<[PoolRoundPhase | undefined, PoolRoundPhase]> = [
-    ...dst.pre.map((p, r): [PoolRoundPhase | undefined, PoolRoundPhase] => [src.pre[r], p]),
-    ...dst.post.map((p, r): [PoolRoundPhase | undefined, PoolRoundPhase] => [src.post[r], p]),
-  ];
-  pairs.forEach(([old, p], r) => {
-    // Tour inséré : il reprend le tour voisin, tous qualifiés ; on règle tout ce qui diffère
-    const before = old ?? newPool(from, src.pre.length, 'new');
-    const diff = changed(before, p, POOL_DIFF);
-    if (Object.keys(diff).length) ops.push({ op: 'setPhase', phase: `pool-${r}`, settings: diff });
-  });
-  const qTo = quest(to);
-  if (qTo) {
-    const diff = changed(quest(from)?.config ?? {}, qTo.config, QUEST_FIELDS);
-    if (Object.keys(diff).length) ops.push({ op: 'setPhase', phase: 'quest', settings: diff });
-  }
-  if (sTo) {
-    const settings =
-      sFrom && splitKept
-        ? changed(sFrom, sTo, SPLIT_FIELDS)
-        : { criterion: sTo.criterion, branches: sTo.branches };
-    if (!splitKept) ops.push({ op: 'insertPhase', brick: 'split', at: friezeOfV2(to).length - 1 });
-    if (Object.keys(settings).length) ops.push({ op: 'setPhase', phase: 'split', settings });
-  }
-  const general = changed(from.general, to.general, GENERAL_FIELDS);
-  if (Object.keys(general).length) ops.push({ op: 'setGeneral', settings: general });
-  return ops;
-}
-
 /** Résumé sur une ligne ; tours aux touches différentes : un élément par tour */
 export function summarizeFormulaV2(f: FormulaV2): FormulaSummaryPart[] {
   const parts: FormulaSummaryPart[] = [];
@@ -1224,7 +1382,38 @@ export function summarizeFormulaV2(f: FormulaV2): FormulaSummaryPart[] {
   return parts;
 }
 
-/** Formule v2 pour la simulation existante (effectifs, poules, matchs, durée) */
+/**
+ * Formule v2 pour la simulation existante (effectifs, poules, matchs, durée) : chaque tableau
+ * porte en plus ses places tirées (« toutes les places », `placesUpTo`, docs/adr/0046), lues par
+ * la simulation seule pour compter les tableaux de classement ; tableau arrêté, entrées directes
+ * et effectif cible (ADR-0037, docs/adr/0048) ; jamais enregistré
+ */
 export function simulationFormulaOf(f: FormulaV2): CustomFormulaConfig {
-  return customFormulaOf(f);
+  const custom = customFormulaOf(f);
+  const tableaux = new Map<string, TableauPhase>();
+  const played = playedTableauOf(f);
+  if (played) tableaux.set(played.id, played);
+  for (const p of f.phases) if (p.kind === 'tableau') tableaux.set(p.id, p);
+  // Arrêt du tableau, entrées directes, effectif cible (ADR-0037, docs/adr/0048)
+  const byId = new Map(f.phases.map(p => [p.id, p]));
+  return {
+    ...custom,
+    phases: custom.phases.map(node => {
+      const phase = byId.get(node.id);
+      const entrySim: SimulationPhaseEntries =
+        phase?.kind === 'pool' || phase?.kind === 'tableau'
+          ? {
+              ...(phase.kind === 'tableau' && phase.stopAt ? { stopAt: phase.stopAt } : {}),
+              ...(phase.entries?.length ? { entries: phase.entries } : {}),
+              ...(phase.target !== undefined ? { target: phase.target } : {}),
+            }
+          : {};
+      const t = node.type === 'direct_elimination' ? tableaux.get(node.id) : undefined;
+      const places: SimulationTableauPlaces = t?.allPlaces
+        ? { allPlaces: true, ...(t.placesUpTo !== undefined ? { placesUpTo: t.placesUpTo } : {}) }
+        : {};
+      if (Object.keys(entrySim).length === 0 && !t?.allPlaces) return node;
+      return { ...node, config: { ...node.config, ...places, ...entrySim } };
+    }),
+  };
 }

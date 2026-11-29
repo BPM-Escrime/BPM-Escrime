@@ -12,7 +12,10 @@ import { tableauComposition } from '../../shared/domain/tableau/tableauCompositi
 import { useBpmClient } from '../api/BpmClientContext';
 import { useToast } from '../components/Toast';
 import { useTranslation } from './useTranslation';
-import type { RecordScoreOutcome } from '../components/tableau/tableauViewShared';
+import type {
+  RecordScoreOutcome,
+  TableauDrawCommandInput,
+} from '../components/tableau/tableauViewShared';
 
 /** Pas de moteur (hors Electron) : lancement en mémoire seulement */
 const LOCAL_CODES = new Set(['unavailable']);
@@ -30,18 +33,30 @@ export function poolComposition(pools: Pool[]) {
   }));
 }
 
+/**
+ * Tirage par le moteur à la place de la composition de l'écran : ordre d'entrée encore provisoire
+ * (ADR-0048, `isEntryOrderProvisional`). Le moteur fige l'ordre, puis tire sur cet ordre avec les
+ * bornes et le nombre de poules préparés
+ */
+export interface EngineDrawInput {
+  minPerPool: number;
+  maxPerPool: number;
+}
+
 export function usePoolsLaunch(competitionId: string | undefined) {
   const client = useBpmClient();
   const { showToast } = useToast();
   const { t } = useTranslation();
   return useCallback(
-    async (pools: Pool[]): Promise<RecordScoreOutcome> => {
+    async (pools: Pool[], engineDraw?: EngineDrawInput): Promise<RecordScoreOutcome> => {
       if (!competitionId || pools.length === 0) return 'local';
       try {
         // Pertes de scores déjà confirmées par le DT (confirmScoresLoss) : remplacement admis
         await client.call('generatePools', {
           competitionId,
-          composition: poolComposition(pools),
+          ...(engineDraw
+            ? { ...engineDraw, poolCount: pools.length }
+            : { composition: poolComposition(pools) }),
           replace: true,
         });
         return 'recorded';
@@ -81,7 +96,9 @@ export function usePoolFencerAdd(competitionId: string | undefined) {
 /**
  * Tableau généré par l'écran (planTableau), écrit par le moteur : generateTableau avec le
  * placement complet, TableauGenerated au journal (docs/adr/0017). Le tableau se régénère à
- * l'écran quand le classement change : remplacement admis, comme avant.
+ * l'écran quand le classement change : remplacement admis, comme avant. `matches` null : le
+ * moteur tire (mode autre que strict, tableau au rang d'entrée, docs/adr/0045) ; l'écran
+ * n'envoie aucun placement et relit l'état.
  */
 export function useTableauGenerate(competitionId: string | undefined) {
   const client = useBpmClient();
@@ -89,18 +106,23 @@ export function useTableauGenerate(competitionId: string | undefined) {
   const { t } = useTranslation();
   return useCallback(
     async (
-      matches: TableauMatch[],
+      matches: TableauMatch[] | null,
       thirdPlaceMatch: boolean,
       /** Tableaux séparés après les poules : groupe du tableau (docs/adr/0024) */
-      group?: string
+      group?: string,
+      /** Tirage par le moteur : graine, saisie manuelle, remplacement (ADR-0045 amendée) */
+      draw?: TableauDrawCommandInput
     ): Promise<RecordScoreOutcome> => {
-      if (!competitionId || matches.length === 0) return 'local';
+      if (!competitionId || (matches !== null && matches.length === 0)) return 'local';
       try {
         await client.call('generateTableau', {
           competitionId,
-          composition: tableauComposition(matches),
+          // Tirage par le moteur : ni placement ; remplacement seulement sur demande (rejouer)
+          ...(matches ? { composition: tableauComposition(matches), replace: true } : {}),
+          ...(!matches && draw?.seed !== undefined ? { seed: draw.seed } : {}),
+          ...(!matches && draw?.manualOrder ? { manualOrder: draw.manualOrder } : {}),
+          ...(!matches && draw?.replace ? { replace: true } : {}),
           thirdPlaceMatch,
-          replace: true,
           ...(group ? { group } : {}),
         });
         return 'recorded';

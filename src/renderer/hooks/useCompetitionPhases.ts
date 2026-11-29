@@ -45,6 +45,16 @@ interface UseCompetitionPhasesParams {
   tableauFirst?: boolean;
   /** Tableau arrêté déjà clos (docs/adr/0037) : onglet gardé, en consultation */
   closedTableau?: boolean;
+  /**
+   * Tableau arrêté clos suivi d'un tableau (ADR-0048) : onglet « Tableau (clos) » en
+   * consultation, à côté de l'onglet du tableau en cours (ADR-0037 amendée le 2026-11-29)
+   */
+  stageBeforeTableau?: boolean;
+  /**
+   * Épreuve par équipes : phase teampool affichée (ADR-0044) ; false : formule d'équipe sans
+   * tour de poules (tableau seul). Défaut : affichée (épreuve sans formule d'équipe)
+   */
+  teamPoolPhase?: boolean;
 }
 
 /** Ordre des phases, onglets de navigation, accessibilité des étapes (poules, tableau, résultats). */
@@ -73,16 +83,30 @@ export function useCompetitionPhases({
   refereeFeatureEnabled,
   tableauFirst = false,
   closedTableau = false,
+  stageBeforeTableau = false,
+  teamPoolPhase = true,
 }: UseCompetitionPhasesParams) {
   const { t } = useTranslation();
-  const phaseOrder = useMemo<Phase[]>(() => {
-    if (isTeamEvent) return ['checkin', 'teams', 'teampool', 'teamtableau', 'teamranking'];
+  const basePhaseOrder = useMemo<Phase[]>(() => {
+    // Équipes : phases de la formule d'équipe, teampool seulement avec un tour de poules
+    if (isTeamEvent)
+      return teamPoolPhase
+        ? ['checkin', 'teams', 'teampool', 'teamtableau', 'teamranking']
+        : ['checkin', 'teams', 'teamtableau', 'teamranking'];
     if (tableauFirst) return ['checkin', 'ranking', 'tableau', 'results'];
     if (!questEnabled) return ['checkin', 'poolprep', 'pools', 'ranking', 'tableau', 'results'];
     if (questConfig?.hasPreliminaryPools)
       return ['checkin', 'poolprep', 'pools', 'quest', 'ranking', 'tableau', 'results'];
     return ['checkin', 'quest', 'ranking', 'tableau', 'results'];
-  }, [isTeamEvent, tableauFirst, questEnabled, questConfig?.hasPreliminaryPools]);
+  }, [isTeamEvent, teamPoolPhase, tableauFirst, questEnabled, questConfig?.hasPreliminaryPools]);
+  // Tableau arrêté clos suivi d'un tableau : son onglet de consultation avant le tableau en cours
+  const phaseOrder = useMemo<Phase[]>(
+    () =>
+      stageBeforeTableau && !isTeamEvent
+        ? basePhaseOrder.flatMap(p => (p === 'tableau' ? ['stagetableau', p] : [p]) as Phase[])
+        : basePhaseOrder,
+    [basePhaseOrder, stageBeforeTableau, isTeamEvent]
+  );
 
   // Réinitialiser currentPhase si elle n'existe plus dans le nouveau phaseOrder
   useEffect(() => {
@@ -96,9 +120,11 @@ export function useCompetitionPhases({
       setCurrentPhase(tableauFirst ? 'checkin' : 'poolprep');
       return;
     }
-    const currentIndex = phaseOrder.indexOf(currentPhase);
+    // Onglet de consultation du tableau clos : hors du retour en arrière (tableau → classement)
+    const order = currentPhase === 'stagetableau' ? phaseOrder : basePhaseOrder;
+    const currentIndex = order.indexOf(currentPhase);
     if (currentIndex > 0) {
-      setCurrentPhase(phaseOrder[currentIndex - 1]);
+      setCurrentPhase(order[currentIndex - 1]);
     }
   };
 
@@ -124,13 +150,15 @@ export function useCompetitionPhases({
     }
   }, [canAdvanceFromPools, questNoPool, currentPhase]);
 
-  const teamPhases = (Object.keys(TEAM_PHASE_VIEWS) as TeamPhase[]).map((id, i) => ({
-    id,
-    label: t(`phases.${id}`),
-    icon: TEAM_PHASE_ICONS[i],
-    disabled: false,
-    title: undefined as string | undefined,
-  }));
+  const teamPhases = (Object.keys(TEAM_PHASE_VIEWS) as TeamPhase[])
+    .map((id, i) => ({
+      id,
+      label: t(`phases.${id}`),
+      icon: TEAM_PHASE_ICONS[i],
+      disabled: false,
+      title: undefined as string | undefined,
+    }))
+    .filter(p => teamPoolPhase || p.id !== 'teampool');
 
   const { prepLocked, poolsLocked } = poolTabLock({
     pools,
@@ -197,6 +225,17 @@ export function useCompetitionPhases({
           ? t('phases.tableau_locked_tooltip')
           : (undefined as string | undefined),
     },
+    ...(stageBeforeTableau
+      ? [
+          {
+            id: 'stagetableau',
+            label: t('phases.tableau_closed'),
+            icon: PHASE_ICONS.tableau,
+            disabled: false,
+            title: undefined as string | undefined,
+          },
+        ]
+      : []),
     ...(hasDirectElimination || closedTableau
       ? [
           {
@@ -204,9 +243,15 @@ export function useCompetitionPhases({
             label: closedTableau ? t('phases.tableau_closed') : t('phases.tableau'),
             icon: PHASE_ICONS.tableau,
             disabled: !closedTableau && !isTableauUnlocked && finalResults.length === 0,
+            // Formule sans poule (tableau au rang d'entrée) : rien à terminer, le classement
+            // d'entrée se valide
             title:
               !closedTableau && !isTableauUnlocked && finalResults.length === 0
-                ? t('phases.tableau_locked_tooltip')
+                ? t(
+                    tableauFirst
+                      ? 'phases.tableau_locked_entry_tooltip'
+                      : 'phases.tableau_locked_tooltip'
+                  )
                 : (undefined as string | undefined),
           },
         ]

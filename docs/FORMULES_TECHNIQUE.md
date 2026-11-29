@@ -8,6 +8,10 @@ Cette page réunit les contrôles de structure, le mode expert, les notes d'impl
 
 - [Les contrôles de structure](#les-contrôles-de-structure)
 - [Le mode expert](#le-mode-expert)
+- [Tirage du tableau](#tirage-du-tableau)
+- [Toutes les places et export XML](#toutes-les-places-et-export-xml)
+- [Entrées directes et effectif cible](#entrées-directes-et-effectif-cible)
+- [Catalogue fédéral et sélection du modèle](#catalogue-fédéral-et-sélection-du-modèle)
 - [Notes d'implémentation](#notes-dimplémentation)
 - [Référence technique](#référence-technique)
 
@@ -18,11 +22,11 @@ Ces contrôles tournent à chaque changement dans l'éditeur. Un contrôle **blo
 | Contrôle | Règle en clair | Exemple de message |
 |---|---|---|
 | **S1** | Il faut au moins une phase de combat (tour de poules, Tour Quest ou tableau), dans la formule et dans chaque branche d'une scission. | « au moins une phase de combat (tour de poules, Tour Quest ou tableau) » |
-| **S2** | Une phase ne suit un tableau que si ce tableau s'arrête avant la finale. Un tableau arrêté doit être suivi d'un tour de poules ou d'une scission, précédé d'un tour de poules, et sans Tour Quest. La scission reste en dernier. | « tours de poules après le tableau : arrêter le tableau à N tireurs » |
-| **S3** | Quand la qualification fixe un nombre, il suffit à la phase suivante : au moins la taille minimale d'une poule, au moins 2 pour un tableau, plus de N pour un tableau arrêté à N. | « tour 1 : 3 qualifié(s) pour des poules de 4 tireurs au moins » |
-| **S4** | Ce nombre est compatible avec la phase suivante : il se répartit en poules de la taille voulue. Dans une scission par rang, la somme des parts reste sous l'effectif. Avec « têtes de poule », il y a au plus autant de poules que de qualifiés. | « tour 1 : 8 qualifiés ne se répartissent pas en poules de 6 à 7 tireurs » |
+| **S2** | Une phase ne suit un tableau que si ce tableau s'arrête avant la finale. Un tableau arrêté doit être suivi d'un tour de poules, d'une scission ou d'un tableau, précédé d'un tour de poules, et sans Tour Quest. La scission reste en dernier. | « tours de poules après le tableau : arrêter le tableau à N tireurs » |
+| **S3** | Quand la qualification fixe un nombre, il suffit à la phase suivante : au moins la taille minimale d'une poule, au moins 2 pour un tableau, plus de N pour un tableau arrêté à N. Le nombre d'entrants d'une phase compte ses entrées directes. Un effectif cible est atteignable (entrées directes connues plus qualifiés possibles) et ne vaut pas moins que les entrées directes. Les entrées directes désignent le rang d'entrée ou une phase antérieure, sans chevauchement. | « effectif cible 96 : 32 entrées directes et 32 qualifiés au plus » |
+| **S4** | Ce nombre (ou l'effectif cible) est compatible avec la phase suivante : il se répartit en poules de la taille voulue, au moins 2 pour un tableau. Dans une scission par rang, la somme des parts reste sous l'effectif. Avec « têtes de poule », il y a au plus autant de poules que de qualifiés. | « tour 1 : 8 qualifiés ne se répartissent pas en poules de 6 à 7 tireurs » |
 | **S5** | Chaque branche d'une scission se termine par une phase qui classe : un tour de poules ou un tableau complet, jamais un tableau arrêté. | « se termine par un tableau arrêté à 8 : finir par un tour de poules ou un tableau complet » |
-| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. | « phase déjà commencée (tableau) : elle ne se retire pas » |
+| **S6** | Une phase commencée ne se retire pas, ne change pas de nature, et rien ne s'insère avant elle. La règle de qualification qui sort d'un tour de poules clos, ou qui mène à une phase commencée, ne change plus : les éliminés d'un tour clos sont fixés dès la clôture, et le classement final relit la formule, la coupe doit rester celle du tirage. Un tableau arrêté clos n'est pas concerné. Le mode d'un tableau tiré (petite finale, « toutes les places » et ses places tirées, placement) ne change plus. Les entrées directes et l'effectif cible d'une phase commencée non plus. | « phase déjà commencée (tableau) : elle ne se retire pas » |
 
 Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.
 
@@ -37,12 +41,13 @@ Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il al
 
 Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'est une **préférence du poste**, éteinte par défaut. Elle ne change que ce que l'éditeur propose : une formule reste valide quel que soit le mode.
 
-**Niveau simple** : tours de poules, tableau complet, réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements).
+**Niveau simple** : tours de poules, tableau complet, réglages courants (taille des poules, touches, durées, qualification, petite finale, tous les classements ; épreuve par équipes : règle de rencontre et **rang calculé des équipes**, somme des classements des titulaires, FFE ou FIE, voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)).
 
 **Le mode expert montre en plus :**
 
 - les briques **Scission** et **Tour Quest** au bouton « + » ;
-- le **tableau arrêté à N** ;
+- le **tableau arrêté à N**, et un tableau après lui ;
+- les **entrées directes** et l'**effectif cible** d'un tour de poules ou d'un tableau ;
 - la qualification **têtes de poule** ;
 - **ex aequo à la barre** ;
 - dans un tour de poules : répartition par cumul des tours, ordre des matchs libre ou en vagues, répartition par niveau, barème à zones ;
@@ -52,6 +57,42 @@ Le mode expert se règle par la case **Mode expert**, en haut de l'éditeur. C'e
 Une formule qui contient déjà une brique ou un réglage expert rallume le mode expert pour la durée de l'édition, même si votre préférence est éteinte. La case est alors grisée. Votre préférence ne change pas.
 
 Ne confondez pas avec le réglage « mode expert » de l'épreuve, qui règle les pistes et les arbitres.
+
+## Tirage du tableau
+
+Usage dans le guide : [Tableau complet](FORMULES.md#tableau-complet). Décision : [ADR-0045](adr/0045-tirage-du-tableau.md), amendée le 2026-11-29.
+
+- **Placement** : réglage `draw` de la phase tableau (strict par défaut, par paires `pairs`, par groupes, intégral). Sans formule enregistrée : strict.
+- **Bornes du tirage par paires** : **Rangs placés avant les paires** = `drawHeads` (0 par défaut ; 4 en Coupe du monde par équipes, les paires commencent au rang 5) ; **Dernier rang tiré par paires** = `drawUpTo` (16 pour un tableau de 64 ; au-delà, placement strict ; vide : jusqu'au dernier qualifié). Les bornes ne se règlent qu'avec le tirage par paires, sinon le moteur refuse avec `invalid_settings`.
+- **Tirage par la machine** : le champ **Graine** est passé au moteur. Vide, le moteur tire la graine, affichée sur l'écran du tableau avec le mode. La même graine redonne le même tableau. **Rejouer avec cette graine** refait ce tirage.
+- **Tirage manuel** : le moteur refuse une saisie qui sort un qualifié de son bloc (`invalid_draw`). Un tirage manuel n'a pas de graine.
+- **Ex aequo et non classés** : départagés par tirage au sort avec la graine du tableau, quel que soit le placement (strict compris). Le PV de tirage porte « non classé · tiré au sort » ou « départagé par tirage ».
+- **S6** : une fois le tableau tiré, son mode et ses bornes ne changent plus.
+- **Tableau qui suit un tableau arrêté** : dans la frise, il s'appelle « Tableau 2 » ; sa clé pour l'agent est `tableau-1`. Après **Passer à la phase suivante**, **Générer le tableau** appelle la commande `generateTableau`, la même que pour le premier tableau, sans nouvel événement. Décision : [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md).
+
+## Toutes les places et export XML
+
+Décision : [ADR-0046](adr/0046-toutes-les-places-equipes-export.md). Usage dans le guide : [Tableau complet](FORMULES.md#tableau-complet) ; pour les équipes, [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md).
+
+- La liste **Places tirées jusqu'à** borne les places tirées. Un tableau de classement n'est créé que si sa première place ne dépasse pas la borne. Au-delà, rangs distincts par tour atteint puis rang d'entrée, en individuel comme en équipes (FIE o.98.3). La taille du tableau, les barrages (individuel) et les exempts (équipes) ne changent pas.
+- Une fois le tableau tiré, la borne ne change plus (S6).
+- L'export XML écrit une `SuiteDeTableaux` par tableau.
+
+## Entrées directes et effectif cible
+
+Décision : [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md). Usage dans le guide : [Entrées directes et effectif cible](FORMULES.md#entrées-directes-et-effectif-cible).
+
+- Les entrées directes et l'effectif cible d'une phase commencée ne changent plus (S6).
+- Les contrôles S2, S3, S4 et S6 ci-dessus couvrent ces réglages.
+- Le tableau qui suit un tableau arrêté est la base du tableau préliminaire (formule mixte A de la FIE, nationales FFE sur 1,5 jour).
+
+## Catalogue fédéral et sélection du modèle
+
+Décision : [ADR-0047](adr/0047-modeles-federaux-selection.md). Usage dans le guide : [Catalogue fédéral](FORMULES.md#catalogue-fédéral).
+
+- Modèles fédéraux par saison, avec le statut « à valider ».
+- Modèle proposé à la création : opération `suggestTemplates` ; `listFormulaTemplates` porte l'indicateur `federal`.
+- Mixte A de la FIE : le tableau de 64 en trois blocs utilise `drawUpTo` 16.
 
 ## Notes d'implémentation
 
@@ -74,6 +115,11 @@ Pour le code, les contrats et les décisions :
 - [ADR-0041](adr/0041-controles-structure-mode-expert.md) : contrôles S1 à S6 et mode expert.
 - [ADR-0042](adr/0042-moteur-formules-multi-tours.md) : le moteur pilote les formules à plusieurs tours.
 - [ADR-0043](adr/0043-rapieres-briques-generiques.md) : tour en vagues, têtes de poule, binômes, classements filtrés, fin du mode spécial.
+- [ADR-0044](adr/0044-equipes-formule-v2.md) : équipes et formule v2 (rang calculé des équipes, `general.teamEntryRanking`).
+- [ADR-0045](adr/0045-tirage-du-tableau.md) : tirage du tableau (modes, graine, tirage manuel, PV).
+- [ADR-0046](adr/0046-toutes-les-places-equipes-export.md) : toutes les places en équipes, places tirées bornées, export XML à une suite par tableau.
+- [ADR-0047](adr/0047-modeles-federaux-selection.md) : modèles fédéraux par saison, statut « à valider », modèle proposé à la création (`suggestTemplates`, `listFormulaTemplates` avec `federal`).
+- [ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md) : entrées directes, effectif cible, tableau qui suit un tableau arrêté (formule mixte A de la FIE, nationales FFE sur 1,5 jour).
 - [API_CONTRACT.md](API_CONTRACT.md) et [MCP.md](MCP.md) : commandes et outils de l'agent (`updateCompetitionFormula`, `splitCompetition`, `closeTableauStage`, `launchPoolWave`…).
 
 Le code de référence est dans `src/shared/domain/formula/` (règles) et `src/renderer/components/formula/` (éditeur).

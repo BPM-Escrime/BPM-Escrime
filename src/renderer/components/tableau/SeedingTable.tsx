@@ -6,14 +6,20 @@ import { translateStatic } from '../../contexts/TranslationContext';
 interface SeedingTableProps {
   ranking: PoolRanking[];
   tableauSize: number;
+  /** Tableau au rang d'entrée (sans poule) : titre « Classement d'entrée » */
+  byEntryRank?: boolean;
 }
 
-const SeedingTable: React.FC<SeedingTableProps> = ({ ranking, tableauSize }) => {
+const SeedingTable: React.FC<SeedingTableProps> = ({
+  ranking,
+  tableauSize,
+  byEntryRank = false,
+}) => {
   const [collapsed, toggleCollapsed] = useCollapsed('seeding-table');
   return (
     <div className="is-cee5c5">
       <h3 className="is-2f4235">
-        {translateStatic('seedingTable.title')}
+        {translateStatic(byEntryRank ? 'seedingTable.title_entry' : 'seedingTable.title')}
         <CollapseToggle collapsed={collapsed} onToggle={toggleCollapsed} />
       </h3>
       {!collapsed && (

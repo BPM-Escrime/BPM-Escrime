@@ -52,3 +52,34 @@ describe('applyCompetitionSettings : tour de poules en cours', () => {
     expect(c.sessionPoolMaxScore).toBe(4);
   });
 });
+
+describe('applyCompetitionSettings : tableau qui suit un tableau arrêté (ADR-0036, ADR-0048)', () => {
+  const tableau = (id: string, maxScore: number, timerSeconds: number, stopAt?: number) => ({
+    kind: 'tableau' as const,
+    id,
+    maxScore,
+    timerSeconds,
+    thirdPlace: false,
+    allPlaces: false,
+    ...(stopAt ? { stopAt } : {}),
+  });
+  const formula = {
+    version: 2 as const,
+    general: {},
+    phases: [tableau('pre', 15, 180, 8), tableau('main', 10, 300)],
+  };
+  const ctxWith = (stageHistory: unknown[]) =>
+    ({
+      db: { getSessionState: () => ({ currentPoolRound: 1, stageHistory }) },
+    }) as unknown as SessionSettingsContext;
+  const stage = { kind: 'tableau', stopAt: 8, matches: [], eliminated: [] };
+
+  it('chrono et score max du tableau courant : premier, puis celui qui suit', () => {
+    const before = ctxWith([]);
+    applyCompetitionSettings(before, competition({ formula, defaultTableMaxScore: 15 }));
+    expect([before.sessionTableMaxScore, before.sessionTableTimerSeconds]).toEqual([15, 180]);
+    const after = ctxWith([stage]);
+    applyCompetitionSettings(after, competition({ formula, defaultTableMaxScore: 15 }));
+    expect([after.sessionTableMaxScore, after.sessionTableTimerSeconds]).toEqual([10, 300]);
+  });
+});

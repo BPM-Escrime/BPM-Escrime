@@ -22,6 +22,10 @@ import { FencerStatus } from '../types';
 import { calculateFencerPoolStats } from './poolCalculations';
 import { referenceDuration, type DurationSources } from '../domain/durations/matchDurations';
 import { POOL_ROUNDS_WARNING } from '../domain/formula/formulaDraft';
+import {
+  tableauMatchCount,
+  type SimulationTableauPlaces,
+} from '../domain/tableau/tableauMatchCount';
 
 // ============================================================================
 // Comparateur dynamique
@@ -302,6 +306,51 @@ function estimateMatchDuration(
   );
 }
 
+/**
+ * Réglages de simulation d'une phase portés par la formule de simulation (simulationFormulaOf) :
+ * arrêt du tableau (ADR-0037), entrées directes et effectif cible (docs/adr/0048)
+ */
+export interface SimulationPhaseEntries {
+  stopAt?: number;
+  entries?: Array<{ from: string; ranks: { from: number; to?: number } }>;
+  target?: number;
+}
+
+/** Tireurs d'une plage d'entrée ; rang d'entrée sans borne : jusqu'au dernier inscrit */
+const entrySize = (
+  e: NonNullable<SimulationPhaseEntries['entries']>[number],
+  fencerCount: number
+): number =>
+  e.ranks.to !== undefined
+    ? e.ranks.to - e.ranks.from + 1
+    : e.from === 'initial'
+      ? Math.max(0, fencerCount - e.ranks.from + 1)
+      : 0;
+
+/**
+ * Entrants de chaque phase avec les entrées directes (docs/adr/0048) : `reserved` (rang
+ * d'entrée réservé aux phases suivantes, retiré du premier tour), et par phase les entrées
+ * directes (`direct`) et les qualifiés de la phase précédente qui ne la jouent pas (`fromPrev` :
+ * entrées d'une phase suivante tirées de la précédente)
+ */
+function entryPlan(formula: CustomFormulaConfig, fencerCount: number) {
+  const sim = (i: number) => (formula.phases[i]?.config ?? {}) as SimulationPhaseEntries;
+  const entriesFrom = (from: number) =>
+    formula.phases.slice(from).flatMap((_, k) => sim(from + k).entries ?? []);
+  const reserved = entriesFrom(1)
+    .filter(e => e.from === 'initial')
+    .reduce((n, e) => n + entrySize(e, fencerCount), 0);
+  const direct = (i: number) =>
+    (sim(i).entries ?? []).reduce((n, e) => n + entrySize(e, fencerCount), 0);
+  const fromPrev = (i: number) =>
+    i === 0
+      ? 0
+      : entriesFrom(i)
+          .filter(e => e.from === formula.phases[i - 1].id)
+          .reduce((n, e) => n + entrySize(e, fencerCount), 0);
+  return { sim, reserved, direct, fromPrev };
+}
+
 /** Seuils des avertissements de la simulation (ADR-0041) */
 const MIN_POOL_SIZE_WARNING = 4;
 const MIN_QUALIFIED_WARNING = 4;
@@ -316,12 +365,20 @@ export function simulateFormula(
 ): FormulaSimulation {
   const phases: FormulaPhaseSimulation[] = [];
   const warnings: string[] = [];
-  let currentFencers = fencerCount;
+  // Entrées directes (docs/adr/0048) : rang d'entrée réservé aux phases suivantes
+  const plan = entryPlan(formula, fencerCount);
+  let currentFencers = Math.max(0, fencerCount - plan.reserved);
   let totalMatches = 0;
   let totalMinutes = 0;
 
   for (let i = 0; i < formula.phases.length; i++) {
     const node = formula.phases[i];
+    // Entrées directes et effectif cible de la phase (docs/adr/0048)
+    const sim = plan.sim(i);
+    if (i > 0 && (sim.entries?.length || sim.target !== undefined)) {
+      const reached = Math.max(0, currentFencers - plan.fromPrev(i)) + plan.direct(i);
+      currentFencers = sim.target !== undefined ? Math.min(sim.target, reached) : reached;
+    } else if (i > 0) currentFencers = Math.max(0, currentFencers - plan.fromPrev(i));
 
     if (node.type === 'pool_round') {
       const cfg = node.config as CustomPoolRoundConfig;
@@ -365,7 +422,7 @@ export function simulateFormula(
       totalMinutes += phaseMinutes;
       currentFencers = advancingCount;
     } else if (node.type === 'direct_elimination') {
-      const cfg = node.config as CustomDEConfig;
+      const cfg = node.config as CustomDEConfig & SimulationTableauPlaces;
       const bracketSize = calcBracketSize(currentFencers, cfg.bracketSizeOverride);
       const byes = bracketSize - currentFencers;
 
@@ -376,8 +433,17 @@ export function simulateFormula(
         );
       }
 
-      // Matchs réels = bracketSize - 1 (tournoi simple élimination) - byes
-      const realMatchCount = bracketSize - 1 - byes;
+      // Matchs réels : élimination directe sans les exempts (tireurs − 1), petite finale,
+      // tableaux de classement de « toutes les places » jusqu'à placesUpTo (docs/adr/0046)
+      // Tableau arrêté (ADR-0037) : un match par éliminé jusqu'aux N restants
+      const stopAt = sim.stopAt && i < formula.phases.length - 1 ? sim.stopAt : undefined;
+      const realMatchCount = stopAt
+        ? Math.max(0, currentFencers - stopAt)
+        : tableauMatchCount(currentFencers, {
+            thirdPlace: !!cfg.thirdPlaceMatch,
+            allPlaces: !!cfg.allPlaces,
+            ...(cfg.placesUpTo !== undefined ? { placesUpTo: cfg.placesUpTo } : {}),
+          });
       const minutesPerMatch = estimateMatchDuration(
         weapon,
         'tableau',
@@ -392,10 +458,12 @@ export function simulateFormula(
         inputFencers: currentFencers,
         bracketSize,
         matchCount: realMatchCount,
+        ...(stopAt ? { advancingFencers: Math.min(currentFencers, stopAt) } : {}),
       });
 
       totalMatches += realMatchCount;
       totalMinutes += realMatchCount * minutesPerMatch;
+      if (stopAt) currentFencers = Math.min(currentFencers, stopAt);
     } else if (node.type === 'classification') {
       phases.push({
         phaseIndex: i,

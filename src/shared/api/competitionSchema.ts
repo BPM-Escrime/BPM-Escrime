@@ -42,7 +42,8 @@ const QuestConfigSchema = z.strictObject({
   opponentConstraint: z.enum(['none', 'club', 'region', 'nation']),
 });
 
-const FederalSchema = z.strictObject({
+/** En-tête fédéral (#1938) : aussi entrée de listFormulaTemplates (docs/adr/0047) */
+export const FederalSchema = z.strictObject({
   id: Text.optional(),
   season: Text.optional(),
   championship: Text.optional(),

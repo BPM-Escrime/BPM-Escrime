@@ -16,6 +16,7 @@ import type { TeamMatchRow, TeamRow } from '../../../shared/domain/teams/team.ty
 import {
   canRecordRelay,
   planSubstitution,
+  type PastSubstitution,
   relayMaxScore,
   relayRuleOf,
   relayScoreAboveMax,
@@ -28,24 +29,56 @@ import {
   type RelayScore,
 } from '../../../shared/domain/teams/relay';
 import {
-  nextTableauSlot,
   planTeamTableau,
-  planTeamTableauMatches,
-  rankTeamsForTableau,
-  type TeamTableauMatchPlan,
+  tableauSeedIds,
   type TeamTableauMatchState,
-  type TeamTableauPlan,
 } from '../../../shared/domain/teams/teamTableau';
-import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
-import { relayPenaltyTouches } from '../../../shared/domain/teams/teamCards';
 import {
-  involvesWithdrawn,
-  withoutWithdrawnTeams,
-} from '../../../shared/domain/teams/teamWithdrawal';
+  dependentTeamMatches,
+  planTeamBracketMatches,
+  type TeamAllPlacesOptions,
+  type TeamBracketMatchPlan,
+} from '../../../shared/domain/teams/teamClassification';
+import {
+  relayPairsOf,
+  teamEntryRuleOf,
+  teamFormulaOf,
+  teamPoolRoundOf,
+  teamTableauOf,
+} from '../../../shared/domain/teams/teamMatchRule';
+import {
+  phaseSettings,
+  tableauDrawBoundsOf,
+  tableauDrawOf,
+  type PhaseRef,
+} from '../../../shared/domain/formula/formulaV2';
+import { randomInt } from 'crypto';
+import { drawTableau, type TableauDrawMode } from '../../../shared/domain/tableau/tableauDraw';
+import {
+  checkManualDraw,
+  manualDrawBlocks,
+} from '../../../shared/domain/tableau/tableauManualDraw';
+import { assertManualOrder, drawKind } from './tableauDrawSetup';
+import { teamDrawEntries } from '../../../shared/domain/teams/teamEntryRanking';
+import { readSession } from './sessionView';
+import { relayPenaltyTouches } from '../../../shared/domain/teams/teamCards';
+import { involvesWithdrawn } from '../../../shared/domain/teams/teamWithdrawal';
 import type { NewJournalEvent } from '../../../database/repos/eventLogRepo';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, readJournal, recordEvents } from './eventLog';
-import { changed, teamCompetitionOrThrow, withdrawnTeams } from './teams';
+import {
+  bracketMatchesOf,
+  byTable,
+  changed,
+  fencerRankingOf,
+  rankable,
+  tableauEntryOf,
+  tableauOf,
+  teamAllPlacesOf,
+  teamCompetitionOrThrow,
+  teamRuleOf,
+  withdrawnTeams,
+} from './teams';
 
 type Ops = typeof teamRelayOperations;
 type Handler<N extends keyof Ops> = (
@@ -80,6 +113,53 @@ const relayScores = (m: MatchRow): RelayScore[] =>
 /** Rencontre de tableau (tableau d'équipes : table_id posé, tour et position) */
 const isTableau = (m: MatchRow) => m.tableId !== null && m.round !== null && m.position !== null;
 
+/** Phase d'une rencontre : tableau ou tour de poules (docs/adr/0044) */
+const phaseOfMatch = (m: MatchRow): PhaseRef =>
+  isTableau(m) ? { kind: 'tableau' } : { kind: 'pool', round: 0 };
+
+/**
+ * Règle de rencontre du tableau (docs/adr/0044) : titulaires, ordre des relais et palier de la
+ * phase, petite finale de la formule d'équipe ; épreuve sans formule d'équipe : réglages
+ * d'épreuve, sans petite finale (inchangé). « Toutes les places » et sa borne `placesUpTo`
+ * (docs/adr/0046) : tableaux de classement, petite finale comprise. Mode d'un tableau tiré :
+ * celui du tirage, la formule ne pouvant plus le changer (verrou S6, docs/adr/0041 :
+ * storedProgress lit les rencontres d'équipe, teamFormulaProgress).
+ */
+export function tableauSetup(comp: Competition): {
+  teamSize: number;
+  maxScore: number;
+  options: TeamAllPlacesOptions;
+} {
+  const rule = teamRuleOf(comp, { kind: 'tableau' });
+  const formula = teamFormulaOf(comp);
+  const arena = teamFormatOf(comp.settings) === 'laser-arena';
+  const phase = formula ? phaseSettings(formula, { kind: 'tableau' }) : undefined;
+  const { allPlaces, placesUpTo } = teamAllPlacesOf(comp);
+  return {
+    teamSize: arena ? teamSizeOf(comp.settings) : rule.starters,
+    maxScore: arena ? relayMaxScore(comp.weapon, comp.settings) : rule.relayStep,
+    options: {
+      ...(arena ? {} : { pairs: relayPairsOf(rule) }),
+      thirdPlace: !!phase?.thirdPlace,
+      ...(allPlaces ? { allPlaces } : {}),
+      ...(placesUpTo ? { placesUpTo } : {}),
+    },
+  };
+}
+
+/**
+ * Règle de relais d'une rencontre (palier, cible) : figée à sa création avec la règle de sa
+ * phase (docs/adr/0044) ; formule d'équipe : palier et titulaires lus dans ses relais (une
+ * formule changée ensuite ne la change pas) ; sinon réglages d'épreuve (inchangé)
+ */
+export function matchRelayRule(comp: Competition, m: MatchRow) {
+  const base = relayRuleOf(comp.weapon, comp.settings);
+  if (!teamFormulaOf(comp) || m.bouts.length === 0) return base;
+  const starters = Math.round(Math.sqrt(m.bouts.length));
+  const stepSize = m.bouts[0].maxScore;
+  return { ...base, stepSize, target: stepSize * starters * starters };
+}
+
 /** Rencontre jouée : un relais au moins commencé ou terminé */
 export const played = (m: { status: string; bouts: Array<{ status: string }> }) =>
   m.status !== 'not_started' || m.bouts.some(b => b.status !== 'not_started');
@@ -92,26 +172,36 @@ const tableauMatchesOf = (ctx: CommandContext, comp: Competition) =>
     TeamMatchRow & TeamTableauMatchState
   >;
 
-/** Équipes et rencontres de poule classables : sans les équipes retirées (o.99.8) */
-function rankable(ctx: CommandContext, comp: Competition) {
-  const pools = ctx.db.teams.getTeamMatchesByCompetition(comp.id) as TeamMatchRow[];
-  const out = withoutWithdrawnTeams(
-    teamsOf(ctx, comp),
-    pools,
-    new Set(withdrawnTeams(ctx, comp.id).keys())
+/**
+ * Rencontres à créer après la décision de `decided` (tableau et tableaux de classement,
+ * docs/adr/0046) : avancement dérivé du tableau tiré et des résultats
+ */
+function plansAfter(
+  ctx: CommandContext,
+  comp: Competition,
+  decided: { id: string; winnerId: string }
+): TeamBracketMatchPlan[] {
+  const rows = bracketMatchesOf(ctx, comp).map(x =>
+    x.id === decided.id ? { ...x, status: 'finished', winnerId: decided.winnerId } : x
   );
-  return out;
+  const setup = tableauSetup(comp);
+  const tableau = tableauOf(ctx, comp);
+  return planTeamBracketMatches(
+    comp.id,
+    tableau,
+    tableauSeedIds(tableau),
+    byTable(rows),
+    teamsOf(ctx, comp),
+    setup.teamSize,
+    comp.weapon,
+    setup.options
+  );
 }
 
-/**
- * Tableau tiré : celui du journal (TeamTableauGenerated) ; à défaut (tableau créé par l'écran,
- * sans journal), recalculé sur le classement de poule comme l'écran
- */
-function tableauOf(ctx: CommandContext, comp: Competition): TeamTableauPlan {
-  const fact = projectCompetition(readJournal(ctx, comp.id)).teams?.tableau;
-  if (fact) return fact;
-  const { teams, matches } = rankable(ctx, comp);
-  return planTeamTableau(rankTeamsForTableau(teams, matches, teamFormatOf(comp.settings)));
+/** Équipes du tableau tiré, dans l'ordre d'entrée (têtes de série, fait du journal) */
+export function tableauSeeds(ctx: CommandContext, comp: Competition): TeamRow[] {
+  const byId = new Map(teamsOf(ctx, comp).map(t => [t.id, t]));
+  return tableauSeedIds(tableauOf(ctx, comp)).flatMap(id => byId.get(id) ?? []);
 }
 
 /** Rencontre d'une équipe retirée ou exclue : plus de relais (docs/adr/0028 § 4) */
@@ -126,15 +216,15 @@ export function assertNoWithdrawnTeam(ctx: CommandContext, comp: Competition, m:
 function insertTableauMatches(
   ctx: CommandContext,
   comp: Competition,
-  plans: TeamTableauMatchPlan[],
+  plans: TeamBracketMatchPlan[],
   now: Date
 ): NewJournalEvent[] {
-  const maxScore = relayMaxScore(comp.weapon, comp.settings);
+  const { maxScore, teamSize } = tableauSetup(comp);
   return plans.map((m, k) => {
     if (!m.relays) {
       throw new CommandError(
         'team_incomplete',
-        `Titulaires manquants (${teamSizeOf(comp.settings)} par équipe) : rencontre ${m.matchId}`
+        `Titulaires manquants (${teamSize} par équipe) : rencontre ${m.matchId}`
       );
     }
     // Une milliseconde par rencontre : ordre stable de création
@@ -147,6 +237,8 @@ function insertTableauMatches(
       teamAId: m.teamAId,
       teamBId: m.teamBId,
       createdAt,
+      // Tableau de classement (docs/adr/0046) ; absent : tableau principal
+      ...(m.table ? { tableId: m.table } : {}),
     });
     for (const r of m.relays) {
       ctx.db.teams.insertTeamBout({ ...r, id: r.relayId, matchId: m.matchId, maxScore, createdAt });
@@ -161,6 +253,8 @@ function insertTableauMatches(
         round: m.round,
         position: m.position,
         relays: m.relays,
+        // Tableau de classement (docs/adr/0046) ; absent : tableau principal
+        ...(m.table ? { table: m.table } : {}),
       },
     };
   });
@@ -170,10 +264,24 @@ function insertTableauMatches(
 
 export function generateTeamTableau(
   ctx: CommandContext,
-  input: { competitionId: string; replace?: boolean; dryRun?: boolean },
-  now: Date = new Date()
+  input: {
+    competitionId: string;
+    replace?: boolean;
+    dryRun?: boolean;
+    seed?: number;
+    /** Tirage manuel saisi par le DT : équipes par emplacement (exclut `seed`, ADR-0045) */
+    manualOrder?: string[];
+  },
+  now: Date = new Date(),
+  /** Hasard injecté : ex aequo à la barre tirés au sort (ADR-0040) */
+  random: () => number = Math.random
 ) {
   const comp = teamCompetitionOrThrow(ctx, input.competitionId);
+  assertManualOrder(input);
+  const formula = teamFormulaOf(comp);
+  if (formula && !teamTableauOf(formula)) {
+    throw new CommandError('no_direct_elimination', 'Formule de l’épreuve sans tableau');
+  }
   const teams = teamsOf(ctx, comp);
   if (teams.length < 2) {
     throw new CommandError(
@@ -181,7 +289,8 @@ export function generateTeamTableau(
       `Au moins 2 équipes (${teams.length} inscrite(s))`
     );
   }
-  const teamSize = teamSizeOf(comp.settings);
+  const setup = tableauSetup(comp);
+  const teamSize = setup.teamSize;
   const incomplete = teams.filter(t => titulars(t, teamSize).length < teamSize).map(t => t.id);
   if (incomplete.length > 0) {
     throw new CommandError(
@@ -194,31 +303,112 @@ export function generateTeamTableau(
   if (ranked.matches.some(m => m.status !== 'finished')) {
     throw new CommandError('pools_not_complete', 'Rencontres de poule non terminées');
   }
+  // Formule d'équipe avec un tour de poules : poules tirées et jouées d'abord
+  if (formula && teamPoolRoundOf(formula) && ranked.matches.length === 0) {
+    throw new CommandError('pools_not_complete', 'Poules d’équipes pas encore tirées');
+  }
+  // Tableau existant : « replace » le remplace, relais joués compris, comme en individuel
+  // (ADR-0045 amendée le 2026-11-29, « Graine à l'écran ») ; sans « replace », refus
   const existing = tableauMatchesOf(ctx, comp);
-  if (existing.length > 0) {
-    if (!input.replace) {
+  if (existing.length > 0 && !input.replace) {
+    if (existing.some(played)) {
       throw new CommandError(
-        'bracket_exists',
-        'Tableau d’équipes déjà créé (« replace » pour refaire)'
+        'bracket_has_scores',
+        'Relais du tableau d’équipes déjà joués : replace=true requis'
       );
     }
-    if (existing.some(played)) {
-      throw new CommandError('bracket_has_scores', 'Relais du tableau d’équipes déjà joués');
+    throw new CommandError(
+      'bracket_exists',
+      'Tableau d’équipes déjà créé (« replace » pour refaire)'
+    );
+  }
+  // Équipe retirée ou exclue sur une rencontre du tableau (TeamWithdrawn, ADR-0028 § 4) : la
+  // rencontre décidée hors score ne se rejoue pas, le tableau n'est pas refait. Un retrait en
+  // poule ne bloque pas (les poules restent intactes)
+  if (existing.length > 0) {
+    const onTableau = [...withdrawnTeams(ctx, comp.id).values()].some(w => {
+      const m = ctx.db.teams.getTeamMatch(w.matchId);
+      return !!m && isTableau(m);
+    });
+    if (onTableau) {
+      throw new CommandError(
+        'team_withdrawn',
+        'Une équipe s’est retirée ou a été exclue pendant le tableau : il ne peut plus être refait'
+      );
     }
   }
-  const tableau = planTeamTableau(
-    rankTeamsForTableau(ranked.teams, ranked.matches, teamFormatOf(comp.settings))
+  const qualified = tableauEntryOf(ctx, comp, random).qualified;
+  if (qualified.length < 2) {
+    throw new CommandError('not_enough_qualifiers', 'Moins de 2 équipes qualifiées');
+  }
+  // Tirage (docs/adr/0045) : mode de la formule (arène Sabre Laser : strict, évitement de
+  // revanche) ; tableau sans poule : rang effectif égal et sans rang tirés (ADR-0044 amendée)
+  const mode: TableauDrawMode =
+    teamFormatOf(comp.settings) === 'laser-arena' ? 'strict' : tableauDrawOf(comp.settings);
+  const byEntryRank = !!formula && !teamPoolRoundOf(formula);
+  // Paires bornées par drawHeads et drawUpTo (docs/adr/0045, amendée le 2026-11-28)
+  const bounds = mode === 'pairs' ? tableauDrawBoundsOf(comp.settings) : {};
+  const seed = input.seed ?? randomInt(0, 2 ** 32);
+  const entries = byEntryRank
+    ? teamDrawEntries(
+        qualified,
+        teamRuleOf(comp).starters,
+        fencerRankingOf(ctx, comp.id),
+        teamEntryRuleOf(comp)
+      )
+    : qualified.map((t, i) => ({ id: t.id, entryRank: i + 1 }));
+  const drawOptions = { mode, byEntryRank, ...bounds };
+  // Tirage manuel saisi par le DT (ADR-0045 amendée le 2026-11-29), sinon par la machine
+  const checked = input.manualOrder
+    ? checkManualDraw(entries, drawOptions, input.manualOrder)
+    : null;
+  if (checked && !checked.ok) {
+    throw new CommandError('invalid_draw', `Tirage manuel refusé : ${checked.reason}`);
+  }
+  const drawn = checked?.ok ? checked.result : drawTableau(entries, { ...drawOptions, seed });
+  const kind = drawKind({ seed, manualOrder: input.manualOrder });
+  const byId = new Map(qualified.map(t => [t.id, t]));
+  const tableau = planTeamTableau(drawn.slots.map(id => byId.get(id)!));
+  const plans = planTeamBracketMatches(
+    comp.id,
+    tableau,
+    drawn.order,
+    new Map(),
+    teams,
+    teamSize,
+    comp.weapon,
+    setup.options
   );
-  const plans = planTeamTableauMatches(comp.id, tableau, [], teams, teamSize, comp.weapon);
-  const out = { size: tableau.size, slots: tableau.slots, matchIds: plans.map(m => m.matchId) };
+  const out = {
+    size: tableau.size,
+    slots: tableau.slots,
+    matchIds: plans.map(m => m.matchId),
+    // Rejouer la commande avec cette graine donne ce tableau (docs/adr/0045) ; blocs du tirage manuel
+    draw: { mode, ...kind, blocks: manualDrawBlocks(entries, drawOptions) },
+  };
   if (input.dryRun) return { dryRun: true, ...out };
 
+  // Rencontres de tableau (principal, petite finale, classement `-c…`), relais, cartons E,
+  // de relais et P, remplaçants : effacés dans la transaction ; poules intactes
   ctx.db.teams.deleteTeamMatches(comp.id);
   const scheduled = insertTableauMatches(ctx, comp, plans, now);
   recordEvents(ctx, comp.id, [
-    { type: EVENT.teamTableauGenerated, payload: { size: tableau.size, slots: tableau.slots } },
+    {
+      type: EVENT.teamTableauGenerated,
+      payload: {
+        size: tableau.size,
+        slots: tableau.slots,
+        draw: { mode, ...kind, order: drawn.order },
+      },
+    },
     ...scheduled,
   ]);
+  // État de session : tirage du tableau d'équipes seul (docs/adr/0045), remplacé au prochain
+  // tirage ; la phase et l'onglet restent lus dans les tables des équipes (competitionState)
+  ctx.db.saveSessionState(comp.id, {
+    ...readSession(ctx, comp.id),
+    tableauDraw: { mode, ...kind, at: now.toISOString(), order: drawn.order },
+  } as never);
   changed(ctx, comp.id);
   return { dryRun: false, ...out };
 }
@@ -238,20 +428,7 @@ export function decideTeamMatch(
   now: Date,
   dryRun = false
 ): { events: NewJournalEvent[]; scheduledMatchIds: string[] } {
-  let plans: TeamTableauMatchPlan[] = [];
-  if (isTableau(m)) {
-    const existing = tableauMatchesOf(ctx, comp).map(x =>
-      x.id === m.id ? { ...x, status: 'finished', winnerId: winnerTeamId } : x
-    );
-    plans = planTeamTableauMatches(
-      comp.id,
-      tableauOf(ctx, comp),
-      existing,
-      teamsOf(ctx, comp),
-      teamSizeOf(comp.settings),
-      comp.weapon
-    );
-  }
+  const plans = isTableau(m) ? plansAfter(ctx, comp, { id: m.id, winnerId: winnerTeamId }) : [];
   const scheduledMatchIds = plans.map(p => p.matchId);
   if (dryRun) return { events: [], scheduledMatchIds };
   const scores = relayScores(m);
@@ -309,7 +486,7 @@ export function recordRelayScore(
     );
   }
   const format = teamFormatOf(comp.settings);
-  const rule = relayRuleOf(comp.weapon, comp.settings);
+  const rule = matchRelayRule(comp, m);
   // t.41.1 : palier dépassé d'autant de touches que de cartons rouges adverses du relais
   const penalties = relayPenaltyTouches(
     bout,
@@ -351,20 +528,10 @@ export function recordRelayScore(
     outcome.winner === 'A' ? m.teamAId : outcome.winner === 'B' ? m.teamBId : null;
 
   // Tableau : rencontres formées par ce vainqueur (avancement, dérivé du tableau tiré)
-  let plans: TeamTableauMatchPlan[] = [];
-  if (outcome.finished && tableau && winnerTeamId) {
-    const existing = tableauMatchesOf(ctx, comp).map(x =>
-      x.id === m.id ? { ...x, status: 'finished', winnerId: winnerTeamId } : x
-    );
-    plans = planTeamTableauMatches(
-      comp.id,
-      tableauOf(ctx, comp),
-      existing,
-      teamsOf(ctx, comp),
-      teamSizeOf(comp.settings),
-      comp.weapon
-    );
-  }
+  const plans =
+    outcome.finished && tableau && winnerTeamId
+      ? plansAfter(ctx, comp, { id: m.id, winnerId: winnerTeamId })
+      : [];
   const out = {
     matchId: m.id,
     relayId: bout.id,
@@ -420,21 +587,24 @@ export function reopenRelay(
   if (!last) {
     throw new CommandError('relay_out_of_order', 'Aucun relais terminé à rouvrir');
   }
-  // Tableau : la rencontre suivante, formée avec le vainqueur, ne doit pas avoir commencé
+  // Tableau : les rencontres formées par son résultat ne doivent pas avoir commencé : case
+  // suivante, petite finale d'une demi-finale (docs/adr/0044), tableau de classement de ses
+  // perdants (docs/adr/0046)
   const removed: string[] = [];
-  const next =
-    isTableau(m) && m.status === 'finished' ? nextTableauSlot(m.round!, m.position!) : null;
-  if (next) {
-    const following = tableauMatchesOf(ctx, comp).find(
-      x => x.round === next.round && x.position === next.position
-    );
-    if (following && played(following)) {
-      throw new CommandError(
-        'next_match_played',
-        `Rencontre suivante déjà commencée : ${following.id}`
-      );
+  const following =
+    isTableau(m) && m.status === 'finished'
+      ? dependentTeamMatches(
+          comp.id,
+          { round: m.round!, position: m.position!, table: m.tableId! },
+          bracketMatchesOf(ctx, comp),
+          x => x.table
+        )
+      : [];
+  for (const x of following) {
+    if (played(x)) {
+      throw new CommandError('next_match_played', `Rencontre suivante déjà commencée : ${x.id}`);
     }
-    if (following) removed.push(following.id);
+    removed.push(x.id);
   }
   const out = {
     matchId: m.id,
@@ -482,7 +652,41 @@ const SUBSTITUTION_REFUSAL = {
   reserve_used: ['reserve_used', 'Remplaçant déjà entré dans la rencontre'],
   no_later_relay: ['no_later_relay', 'Plus aucun relais à tirer pour ce tireur'],
   not_in_match: ['fencer_not_found', 'Tireur absent de la rencontre pour cette équipe'],
+  final_substitution: [
+    'substitution_final',
+    'Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b)',
+  ],
+  return_used: ['return_used', 'Tireur remplacé déjà revenu dans la rencontre (o.99.5.a)'],
+  not_replaced_fencer: [
+    'invalid_composition',
+    'Seul le tireur remplacé revient à la place de son remplaçant (o.99.5.a)',
+  ],
 } as const;
+
+/**
+ * Remplacements déjà faits dans la rencontre pour l'équipe, dans l'ordre du journal
+ * (TeamFencerSubstituted) : tireur sortant, entrant, remplacement définitif
+ */
+function pastSubstitutions(
+  ctx: CommandContext,
+  competitionId: string,
+  matchId: string,
+  teamId: string
+): PastSubstitution[] {
+  return readJournal(ctx, competitionId).flatMap(e =>
+    e.type === EVENT.teamFencerSubstituted &&
+    e.payload.matchId === matchId &&
+    e.payload.teamId === teamId
+      ? [
+          {
+            outFencerId: e.payload.outFencerId,
+            inFencerId: e.payload.inFencerId,
+            ...(e.payload.final ? { final: true } : {}),
+          },
+        ]
+      : []
+  );
+}
 
 export function substituteTeamFencer(
   ctx: CommandContext,
@@ -491,6 +695,10 @@ export function substituteTeamFencer(
     matchId: string;
     teamId: string;
     outFencerId: string;
+    /** Remplaçant choisi (docs/adr/0044) ; absent : le premier remplaçant */
+    inFencerId?: string;
+    /** Remplacement définitif : sans retour du tireur remplacé (o.99.6.b) ; défaut : faux */
+    final?: boolean;
     dryRun?: boolean;
   },
   now: Date = new Date()
@@ -502,9 +710,27 @@ export function substituteTeamFencer(
     throw new CommandError('team_not_found', `Équipe absente de la rencontre : ${input.teamId}`);
   }
   const team = teamsOf(ctx, comp).find(t => t.id === input.teamId);
-  const pool = team ? reserves(team) : [];
+  // Remplaçants de la règle de rencontre de la phase (docs/adr/0044)
+  const allowed = teamRuleOf(comp, phaseOfMatch(m)).reserves;
+  const pool = team ? reserves(team).slice(0, allowed) : [];
   const key = side === 'A' ? 'fencerAId' : 'fencerBId';
   const reserveUsed = pool.some(id => m.bouts.some(b => b[key] === id));
+  // Retour du tireur remplacé (o.99.5.a) : le remplaçant entré sort, jugé par planSubstitution
+  const past = pastSubstitutions(ctx, comp.id, m.id, input.teamId);
+  const returning = past.some(p => p.inFencerId === input.outFencerId);
+  // Remplaçant choisi : un remplaçant de l'équipe admis par la règle de la phase
+  if (
+    input.inFencerId !== undefined &&
+    !returning &&
+    !reserveUsed &&
+    !pool.includes(input.inFencerId)
+  ) {
+    throw new CommandError(
+      'invalid_composition',
+      `Pas un remplaçant de l’équipe pour cette rencontre : ${input.inFencerId}`
+    );
+  }
+  const chosen = input.inFencerId ?? pool[0] ?? null;
   const plan = planSubstitution(
     m.bouts.map(b => ({
       relayId: b.id,
@@ -515,20 +741,24 @@ export function substituteTeamFencer(
     })),
     side,
     input.outFencerId,
-    pool[0] ?? null,
-    reserveUsed
+    // Retour : le tireur remplacé (désigné ou non), pas le premier remplaçant
+    returning ? (input.inFencerId ?? null) : chosen,
+    reserveUsed,
+    past
   );
   if (!plan.ok) {
     const [code, message] = SUBSTITUTION_REFUSAL[plan.reason];
     throw new CommandError(code, message);
   }
-  const inFencerId = pool[0];
+  const inFencerId = plan.inFencerId;
   const out = {
     matchId: m.id,
     teamId: input.teamId,
     outFencerId: input.outFencerId,
     inFencerId,
     relayIds: plan.relayIds,
+    // Définitif : porté au journal (booléen), le retour est alors refusé (o.99.6.b)
+    ...(input.final ? { final: true } : {}),
   };
   if (input.dryRun) return { dryRun: true, ...out };
 

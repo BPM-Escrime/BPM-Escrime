@@ -108,7 +108,21 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 équipes » ouvre la phase Équipes. Chaque phase propose « Exporter PDF ».
 
 1. **Équipes** : créer les équipes, affecter les tireurs (position 1..`minTeamSize`
-   pour les titulaires, jusqu'à `teamReserveCount` réservistes).
+   pour les titulaires, jusqu'à `teamReserveCount` réservistes). Rang d'entrée : le rang
+   saisi ou importé ; à défaut, un rang calculé selon la règle de la formule (« Rang calculé
+   des équipes », `general.teamEntryRanking`, [ADR-0044](adr/0044-equipes-formule-v2.md)) :
+   - **somme des classements des titulaires** (`bpm`, défaut), tous classés ;
+   - **FFE** (`ffe`, RS FFE 9.2.1) : le classement du tireur est son numéro de série FFE,
+     pris tel quel (attribut `Classement` de l'extranet : 1000 + rang national ; 936 à 999
+     pour le top 64 FIE ou CEE, saisi à la main) ; non classé : plus grand numéro des
+     engagés + 1. L'équipe totalise ses trois meilleurs numéros, remplaçants compris ; plus
+     petit total devant ; égalité : meilleur numéro, puis tirage au sort (graine du tableau
+     sans poule). Pas de champ de rang FIE ; sources dans
+     [FORMULES.md](FORMULES.md#rangs-classements-et-numéros-de-série-ffe-fie) ;
+   - **FIE** (`entered`) : pas de rang calculé ; sans rang saisi, l'équipe est non classée et
+     tirée au sort.
+
+   Les rangs saisis passent toujours devant les rangs calculés.
 2. **Poule** : « Générer la poule » tire les rencontres (commande `generateTeamPools`),
    toutes les équipes devant être complètes, avec leurs relais. La saisie se fait relais
    par relais (bouton « Scorer ») : seul le relais en cours se saisit ; « + » / « − »
@@ -122,11 +136,22 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
    avec la fin du relais (`winner`) ; l'appareil de piste transmet sa priorité (`Prio`
    Cyrano, `priority` OPP2) : ACK et rencontre décidée, sans priorité NAK (#2191).
 3. **Tableau** : rien n'est créé à l'ouverture. Les poules terminées, « Générer le
-   tableau » le tire (`generateTeamTableau`, têtes de série = classement de poule). Les
+   tableau » le tire (`generateTeamTableau`, têtes de série = classement de poule coupé par la qualification de la formule, ou rang d'entrée sans poule, [ADR-0044](adr/0044-equipes-formule-v2.md) ; placement selon le mode de tirage de la formule, avec graine et PV de tirage, ou tirage manuel saisi par le DT (`manualOrder`, au-dessus du bouton : « Tirage par la machine », graine facultative, ou « Tirage manuel », un clic par paire ; « Rejouer avec cette graine » sur un tableau tiré, relais joués compris après confirmation : rencontres, relais et cartons du tableau effacés, poules intactes, amendement du 2026-11-29 ; refusé (`team_withdrawn`) si une équipe a été retirée ou exclue sur une rencontre du tableau, un retrait en poule ne bloquant pas ; bouton grisé avec infobulle), et, sans poule, équipes à rang égal et sans rang tirées au sort, [ADR-0045](adr/0045-tirage-du-tableau.md)). Les
    tours suivants se créent dans le moteur au fur et à mesure des résultats ; « Tirer de
-   nouveau le tableau » le refait tant qu'aucun relais n'y est joué.
+   nouveau le tableau » le refait tant qu'aucun relais n'y est joué. **Toutes les places**
+   (formule, avec la borne « Places tirées jusqu'à », [ADR-0046](adr/0046-toutes-les-places-equipes-export.md)) :
+   petite finale, puis les perdants d'un tour de k rencontres jouent les places k + 1 à 2k
+   dans un tableau de classement de taille k (rang d'entrée, exempts), lui-même suivi des
+   siens. Le moteur crée ces rencontres dès le tour d'origine fini (`table_id`
+   `<épreuve>-c<première place>`, rencontres `-c<place>-t<tour>-<position>`, champ `table`
+   de `TeamMatchScheduled`) ; l'écran et le PDF les affichent sous le tableau.
 4. **Classement** : classement des équipes (victoires, relais individuels
-   gagnés/perdus, touches cumulées), exportable en CSV et PDF.
+   gagnés/perdus, touches cumulées), exportable en CSV et PDF. Places tirées lues dans les
+   tableaux de classement ; au-delà de la borne, par tour atteint puis place d'entrée, avec
+   des rangs distincts (FIE o.98.3, [ADR-0046](adr/0046-toutes-les-places-equipes-export.md)) ;
+   sans « toutes les places », perdants ex aequo par tour. L'export XML fédéral écrit `<Phases>` : une `PhaseDeTableaux` et une
+   `SuiteDeTableaux` par tableau (forme de l'export réel Engarde) ; le tour de poules
+   d'équipes n'y est pas encore (#2366).
 
 ## Limites connues
 
@@ -145,8 +170,12 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 
 **Les deux formats :**
 
-- Remplacement en cours de match : c'est toujours le premier remplaçant de l'équipe qui
-  entre, un seul par équipe et par rencontre (o.99.5, o.99.6).
+- Remplacement en cours de match : le remplaçant choisi entre (sinon le premier remplaçant de
+  l'équipe), un seul par équipe et par rencontre (o.99.5, o.99.6). Le tireur remplacé peut
+  revenir une fois dans la rencontre, à la place de son remplaçant (o.99.5.a) : choisir le
+  remplaçant comme tireur sortant. Case « Remplacement définitif (raison médicale) » (`final`) : le remplacement est
+  définitif, sans retour (o.99.6.b, refus `substitution_final` ; retour déjà fait :
+  `return_used`), [ADR-0044](adr/0044-equipes-formule-v2.md).
 - Passage au moteur en cours ([ADR-0024](adr/0024-tableaux-separes-equipes-moteur.md)) :
   inscription des équipes, composition et tirage des poules existent comme commandes du
   contrat (`registerTeam`, `assignTeamFencer`, `generateTeamPools`, outil MCP
@@ -210,8 +239,8 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
   rouge P est dans le score saisi). Noir P : la rencontre est décidée (`TeamMatchDecided`, même
   commande) pour l'équipe au score supérieur des **relais terminés** (enregistrer d'abord le
   relais en cours), à égalité pour l'équipe au meilleur classement : rang du tableau (classement
-  après les poules, qui est aussi le « tableau en cours » de la FFE dès M15) ; en poule, faute de
-  classement initial d'équipe dans le logiciel, classement de poule du moment. Rencontre déjà
+  après les poules, qui est aussi le « tableau en cours » de la FFE dès M15) ; en poule, rang
+  d'entrée de l'équipe (rang saisi ou importé, sinon rang calculé selon la règle de la formule, ADR-0044). Rencontre déjà
   tirée jusqu'au bout : noir P accepté s'il confirme le résultat (ou s'il départage une égalité
   de poule), refusé sinon (`match_finished`). Stockage : `team_match_cards`, `team_id` NULL,
   `type` `p_yellow` / `p_red` / `p_black` (migration 49) ; bloc `teams` : `passivityCards`.

@@ -29,6 +29,10 @@ import { TableauDriftBanner } from '../tableau/TableauDriftBanner';
 import { TableauStageBanner } from '../tableau/TableauStageBanner';
 import type { PoolCorrectionImpact } from '../../../shared/utils/poolCorrectionImpact';
 import { useRemoteApi } from '../../api/remoteApi';
+import { TableauDrawPanel } from '../tableau/TableauDrawPanel';
+import { TableauDrawStart } from '../tableau/TableauDrawStart';
+import { tableauEmplacements } from '../../../shared/domain/tableau/tableauCalculations';
+import { deriveFirstRound } from '../../../shared/domain/tableau/tableauTypes';
 
 const TableauView = React.lazy(() => import('../TableauView'));
 
@@ -53,6 +57,8 @@ interface TableauPhaseProps {
   tableMaxScore: number;
   thirdPlaceMatch: boolean;
   playAllPositions: boolean;
+  /** Dernière place tirée en « toutes les places » (docs/adr/0046) ; absente : toutes */
+  placesUpTo?: number;
   remoteArenaCount: number;
   remoteStripStart: number;
   isRemoteActive: boolean;
@@ -79,6 +85,12 @@ interface TableauPhaseProps {
   closedStage?: boolean;
   /** Scission après le tableau arrêté (docs/adr/0039) : retour au Classement à la clôture */
   stageThenSplit?: boolean;
+  /** Tirage par le moteur (mode autre que strict, tableau au rang d'entrée, docs/adr/0045) */
+  engineDraw?: boolean;
+  /** Tableau au rang d'entrée (sans poule) : mentions du PV de tirage */
+  byEntryRank?: boolean;
+  /** Épreuve : en-tête du PV de tirage */
+  competitionInfo?: { title: string; date?: string | null; weapon?: string };
 }
 
 const TableauPhase: React.FC<TableauPhaseProps> = ({
@@ -101,6 +113,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
   tableMaxScore,
   thirdPlaceMatch,
   playAllPositions,
+  placesUpTo,
   remoteArenaCount,
   remoteStripStart,
   isRemoteActive,
@@ -118,6 +131,9 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
   stopAt,
   closedStage = false,
   stageThenSplit = false,
+  engineDraw = false,
+  byEntryRank = false,
+  competitionInfo,
 }) => {
   const remote = useRemoteApi();
   // Changement d'organisation seul (pistes, arbitres) : par le moteur ; le reste, à l'écran
@@ -221,7 +237,51 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           </button>
         </div>
       )}
+      {/* Tableau à tirer par le moteur : choix du tirage, machine ou manuel (ADR-0045 amendée) */}
+      {engineDraw && onGenerateTableau && tableauMatches.length === 0 && !closedStage && (
+        <div className="tableau-draw-area">
+          <TableauDrawStart
+            competitionId={competitionId}
+            group={(postPoolSplitCriteria ? activeSplitGroup : null) ?? undefined}
+            thirdPlaceMatch={thirdPlaceMatch}
+            nameOf={id => {
+              const f = ranking.find(r => r.fencer.id === id)?.fencer;
+              return f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}`.trim() : id;
+            }}
+            onDraw={request => onGenerateTableau(null, thirdPlaceMatch, request)}
+          />
+        </div>
+      )}
+      {competitionInfo && tableauMatches.length > 0 && (
+        <div className="tableau-draw-area">
+          <TableauDrawPanel
+            competitionId={competitionId}
+            competition={competitionInfo}
+            group={postPoolSplitCriteria ? activeSplitGroup : null}
+            size={deriveFirstRound(tableauMatches)}
+            entrants={ranking.map(r => ({
+              id: r.fencer.id,
+              name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
+              affiliation: r.fencer.club || r.fencer.nationality || null,
+              entryRank: r.fencer.ranking ?? null,
+            }))}
+            emplacements={tableauEmplacements(tableauMatches)}
+            byEntryRank={byEntryRank}
+            refreshKey={tableauMatches}
+            played={tableauMatches.some(m => !!m.winner && !m.isBye)}
+            onReplay={
+              onGenerateTableau && !closedStage
+                ? async (seed, replace) => {
+                    await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )}
       <TableauView
+        engineDraw={engineDraw}
+        byEntryRank={byEntryRank}
         ranking={ranking}
         matches={tableauMatches}
         onMatchesChange={handleMatchesChange}
@@ -230,6 +290,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         maxScore={tableMaxScore === 0 ? 999 : tableMaxScore}
         thirdPlaceMatch={thirdPlaceMatch}
         playAllPositions={playAllPositions}
+        placesUpTo={placesUpTo}
         arenaCount={remoteArenaCount}
         stripStart={remoteStripStart}
         readOnly={closedStage || (finalResults.length > 0 && !tableauEditUnlocked)}

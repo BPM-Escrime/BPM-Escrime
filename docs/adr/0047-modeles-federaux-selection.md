@@ -1,0 +1,211 @@
+# ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral
+
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur)
+- **Date** : 2026-11-28
+- **Tickets** : #1948 (lot 5, étape G3) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
+
+## Contexte
+
+- Les modèles fournis (ADR-0033) se résument à un seul fichier, `presets/bpmTemplates.ts`.
+  Il compte environ 200 modèles « bpm » (standard, 2 tours, poules seules, par arme, catégorie
+  et type), sans `season` ni `reference`. `OFFICIAL_TEMPLATES` (`tournamentTemplates.ts`)
+  n'est plus lu.
+- `FormulaTemplate.applies` ne connaît que l'arme, la catégorie et le type (individuel ou
+  équipes). L'en-tête fédéral (#1938, `FederalCompetitionInfo` : `type`, `domain` I/N/R/L/C,
+  `championship`, `category`, `weapon`) est lu à l'import, mais **aucune formule n'est
+  proposée** à partir de lui. Le modèle « standard » suit seulement l'arme, la catégorie et le
+  type.
+- Les briques des formats fédéraux sont maintenant là :
+  - équipes dans la formule (ADR-0044) ;
+  - tirage du tableau (ADR-0045) ;
+  - toutes les places, avec une borne (ADR-0046).
+- Le contenu réglementaire (tailles de poules, qualifiés, places tirées, mode de tirage) change
+  chaque saison et doit citer sa source. Une erreur d'interprétation fausse une épreuve.
+- **Documents fournis** par le mainteneur (2026-11-28), vérifiés article par article :
+  - FIE : Règlement d'organisation, août 2026 (chapitre des formules, o.66 à o.104, identique
+    à la version de décembre 2025) ;
+  - FFE : règlement sportif **fleuret** 2025-2026, mis à jour le 01-09-2025. Il renvoie à la
+    FIE pour tout ce qu'il ne précise pas (art. 1). Les règlements épée et sabre ne sont pas
+    fournis ;
+  - ASL (Sabre Laser) : livrets 0, 2 et 3 de septembre 2026, cahier technique v02.7.2. Le
+    livret 2 (XII) annonce la compétition par équipes « à venir ».
+- Constats de la vérification :
+  - les formules FFE diffèrent entre dames et hommes (RS fleuret 19.1/19.2, 21.3/21.4,
+    23.1/23.2, 24.2/24.4) ;
+  - chez les vétérans FFE, le nombre de tours dépend de l'effectif (26.1, 28.1) ;
+  - les catégories M23 (22) et +35 (26.1) n'existent pas dans BPM ;
+  - le libellé exact du champ `Championnat` de l'extranet n'est donné par aucun règlement.
+- Arbitrage du mainteneur, 2026-11-28 :
+  - le mainteneur fournit les règlements de la saison, et les valeurs ne sont écrites qu'à
+    partir de ces documents ;
+  - pas de variantes par effectif : la formule v2 s'adapte déjà à l'effectif (poules, taille du
+    tableau, exempts) ; une formule qui change de structure selon l'effectif devient un modèle
+    par tranche d'effectif ;
+  - la sélection automatique se fait à la création d'une épreuve, surtout à l'import d'un XML
+    fédéral. La « Journée » ne crée pas d'épreuve : son point d'entrée fait l'objet d'un
+    ticket ;
+  - on étend les modèles fournis de l'ADR-0033, sans les renommer en « presets » et sans nouvel
+    outil MCP (`suggest_formula` reste au lot 7).
+
+## Décision
+
+**Fichiers du catalogue**
+
+- On range les modèles fédéraux dans `src/shared/domain/formula/presets/`, **un fichier par
+  source et saison**, la saison étant celle du document fourni : `fie-2026-2027.ts`,
+  `ffe-2025-2026.ts` (fleuret), `asl-2026-2027.ts`. Le domaine les assemble avec
+  `bpmTemplates.ts` dans `providedTemplates()`.
+- Chaque modèle fédéral porte un corps `formula` en v2 (ADR-0036). Il porte aussi sa `season`
+  et sa `reference` : article, page ou lien du règlement fourni.
+- On n'écrit aucune valeur fédérale sans document source fourni par le mainteneur. Un format
+  dont la source manque n'est pas livré.
+
+**Forme d'un modèle** : on étend `FormulaTemplate` (amendement de l'ADR-0033)
+
+- `applies` gagne quatre critères facultatifs :
+  - `domains` : domaines de l'en-tête fédéral (`I`, `N`, `R`, `L`, `C`) ;
+  - `championship` : motif, sous forme de texte, comparé sans casse au champ `Championnat` de
+    l'en-tête (par exemple `N1|Nationale 1`). Les motifs sont à confirmer sur des XML réels de
+    l'extranet ;
+  - `genders` : sexes de l'épreuve (dames, hommes, mixte) ;
+  - `entries` : tranche d'effectif `{ min?, max? }`, lue seulement quand l'effectif est connu
+    (import d'un fichier d'inscrits). Elle remplace les variantes par effectif.
+- `validation` : `'to_validate'` ou `'validated'`, avec en plus, quand le modèle est validé,
+  `validatedBy` (fonction : arbitre ou DT) et `validatedOn` (date). Un modèle fédéral naît
+  `'to_validate'`. Il ne passe `'validated'` qu'après relecture par un arbitre ou un DT, sur
+  indication du mainteneur.
+- Les modèles « bpm » et personnels n'ont pas de `validation` : ils ne revendiquent aucun
+  règlement.
+- **Pas de variantes par effectif** : un modèle a une seule formule. Une formule dont la
+  structure change avec l'effectif s'écrit en plusieurs modèles, chacun avec sa tranche
+  `entries`.
+
+**Test de chaque modèle fourni**
+
+- Un test charge chaque modèle fourni et le juge par les contrôles de formule (`formulaV2Issues`,
+  `teamFormulaIssues`) : aucune remarque bloquante.
+- Pour chaque modèle fédéral, le test vérifie sur des effectifs donnés le nombre de poules, la
+  taille du tableau et le nombre de matchs attendus (simulation existante). Les valeurs
+  attendues viennent du règlement cité.
+
+**Modèle proposé à la création** (domaine pur, `shared/domain/formula/templateSelection.ts`)
+
+- `suggestTemplates(templates, context)` classe les modèles compatibles avec le contexte de
+  l'épreuve. Le contexte comprend l'arme, la catégorie, le type et, s'il existe, l'en-tête
+  fédéral.
+- **Score** : un modèle incompatible (arme, catégorie, type) est écarté. Parmi les autres, le
+  score compte les critères satisfaits, du plus fort au plus faible :
+  1. `championship` ;
+  2. `domains` ;
+  3. `genders` ;
+  4. `entries` ;
+  5. catégorie et arme explicites (et non « toutes ») ;
+  6. modèle validé plutôt qu'à valider ;
+  7. saison la plus récente.
+
+  Un critère `genders` ou `entries` contraire au contexte connu écarte le modèle ; inconnu, il
+  ne compte pas. Un modèle qui porte un motif `championship` non reconnu par l'en-tête ne
+  gagne pas de point sur `genders` : les fichiers de l'extranet portent `Championnat="FFE"`,
+  et un modèle de championnat ne doit pas l'emporter sur le seul sexe. _(Amendé le 2026-11-28 :
+  ajoute cette phrase.)_
+
+  Le classement se fait à l'intérieur de chaque groupe : les modèles fournis d'abord, puis les
+  modèles personnels (ADR-0033, « Fournis puis personnels »). À score égal, l'ordre du catalogue
+  décide. Sans en-tête fédéral, le premier modèle est le « standard » actuel (ADR-0033,
+  inchangé). _(Amendé le 2026-11-29 : remplace « À score égal, l'ordre du catalogue décide. » ;
+  le score ne fait pas passer un modèle personnel devant un modèle fourni.)_
+
+- **Raison** : chaque modèle proposé porte la liste des critères satisfaits. L'écran l'affiche,
+  par exemple « Championnat N1 · domaine national · équipes · épée ».
+- `listFormulaTemplates` reçoit en entrée facultative l'en-tête fédéral (`federal`). Sa sortie
+  garde `standardId` et ajoute, pour chaque modèle, `score` et `reasons`. Le classement est
+  celui de `suggestTemplates`.
+
+**Livré en G5** (ADR-0048, tous `'to_validate'`) : FIE formule « mixte A » (exemptés, tableau
+préliminaire, tableau de 64 en trois blocs, o.83-o.88) ; FFE fleuret nationales sur 1,5 jour,
+M17 dames (19.1.1 : 17 entrées directes + 32 = 49) et M17/M20 hommes (19.2.1 : 34 entrées
+directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96), dont le règlement n'est pas fourni.
+Le barrage reste hors catalogue. _(Ajouté le 2026-11-29 ; « Non livré » est
+réécrit à sa place.)_
+
+**Catalogue livré en G3** (tous `'to_validate'`)
+
+- **FIE** (`fie-2026-2027.ts`) :
+  - individuel « mixte B » : Championnats du monde et Coupe du monde juniors et cadets,
+    championnats de zone (o.67, o.68, o.72, o.73, o.76, o.89-o.94) ;
+  - individuel vétérans, sans éliminé après les poules (o.118) ;
+  - équipes, Championnats du monde : tableau seul, 3 titulaires et 1 remplaçant, ordre FIE,
+    tirage strict, non classées tirées au sort (`teamEntryRanking: 'entered'`), toutes les
+    places jusqu'à la 16e (o.97-o.99, annexe B) ;
+  - équipes, Coupe du monde : comme les Championnats du monde, avec le tirage par paires après
+    4 têtes placées (`drawHeads: 4`, o.100, o.102.1) ;
+  - équipes vétérans : 3 titulaires et 2 remplaçants, relais à 45 touches, 3e place, places
+    jusqu'à la 16e (o.119.2), placement au rang saisi.
+- **FFE fleuret** (`ffe-2025-2026.ts`, arme fleuret seulement) :
+  - individuel : nationale sur 1 jour et Semaine du fleuret (18.3, 19.1.2, 19.2.2, 23.1
+    province) ; CdF M17/M20 N1 et N2 hommes (21.1-21.2) ; CdF M17/M20 N2 dames et N3 hommes
+    (21.3-21.4) ; CdF seniors N1 et N2 hommes, tableau sans poule (24.1-24.2) ; CdF seniors N2
+    dames (24.3) ; CdF seniors N3 hommes (24.4) ; Challenge M13 et Fête des Jeunes M15,
+    demi-finale et finale (16.1, 17.1.3-17.1.4) ;
+  - équipes : CdF seniors N1 et N2 hommes, sans poule, tirage par paires, toutes les places
+    (25.1, 9.2.2) ; CdF seniors N2 dames et N3 hommes, 3e place et places 5 à 8 (25.2-25.3) ;
+    demi-finale M17/M20, places tirées à partir du tableau de 16 (20) ; finale M17/M20
+    (21.5.1) ; N3 M17/M20 (21.5.2-21.5.3). Rang d'entrée : `teamEntryRanking: 'ffe'`
+    (9.2.1), sauf N1 et N2 seniors, au rang saisi (9.2.2).
+- **ASL** (`asl-2026-2027.ts`, individuel seulement) : ASL Compétition, épreuve nationale
+  senior (X.2), internationale (X.3), CFSL senior à 40 qualifiés (X.4) et CFSL M17 (XI.2) :
+  poules au classement national avec séparation par club puis par région, tableau strict avec
+  3e place (IX.2, IX.5). Pratique mixte (livret 2, I).
+- **Non livré, faute de brique ou de source** :
+  - FIE : équipes de zone (départage des non classées par l'épreuve
+    individuelle, o.102.2) ; Jeux olympiques (o.95) ; _(Amendé le 2026-11-29 : remplace « FIE :
+    formule « mixte A » (exemptés, tableau préliminaire, tableau de 64 en trois blocs, o.83-o.88, étape G5) ;
+    équipes de zone … », livrée en G5)_
+  - FFE : nationales seniors avec qualificative (23.1 Île-de-France, 23.2 : entrées par les
+    classements FIE et FFE, nombre de qualifiés variable) ; _(Amendé le 2026-11-29 : remplace « FFE :
+    épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1 Île-de-France, 23.2) » ; 19.1.1 et 19.2.1 livrés
+    en G5, 23.1 Île-de-France et 23.2 restent non livrés, faute du nombre de qualifiés)_
+    CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
+    M15 par équipes (décalage par ligue, tableau B) ; M13 mixte par équipes (8 relais par
+    sexe) ; vétérans par équipes (formule laissée au DT) ; toutes les épreuves d'épée et de
+    sabre (règlements non fournis) ;
+  - ASL : formule Quest (Quest, Quest à 8, tableau de 4, classement de VIII.5), pré-tournoi
+    (barrage), toute épreuve par équipes.
+
+**Écran**
+
+- À l'import d'un XML fédéral dans « Nouvelle compétition », le modèle le mieux classé est
+  choisi par défaut, avec sa raison. Le DT peut en choisir un autre, ou une formule libre. Le
+  retour au standard quand le contexte change (Q21) vaut aussi pour la proposition fédérale.
+- Un modèle `'to_validate'` porte un badge « À valider » dans le sélecteur et sur la formule de
+  l'épreuve. Il reste utilisable.
+- Le badge Standard / Adaptée / Libre est inchangé (ADR-0033).
+
+**Hors de cette décision**
+
+- Le point d'entrée de création d'épreuves depuis la « Journée » fait l'objet d'un ticket (#2369).
+- Les catégories M23 et +35 font l'objet d'un ticket (#2371).
+- L'outil MCP de suggestion (`suggest_formula`) et `docs/FORMULES.md` complet relèvent du lot 7
+  (étape G6). Le MCP lit déjà les modèles par `list_formula_templates`, qui gagne `score` et
+  `reasons`.
+
+## Conséquences
+
+- Une épreuve créée depuis un XML fédéral reçoit d'emblée une formule proposée, avec sa raison.
+  Le DT garde la main.
+- Le catalogue fédéral grandit au rythme des règlements fournis. Tant qu'aucun document n'est
+  fourni, seul le mécanisme est livré : sélection, raison, statut et test du catalogue.
+- G3 ne change pas les modèles « bpm ». Ceux que G0 a retirés (épreuves par équipes en épée,
+  fleuret et sabre : « 2 tours » et « poules seules », formules refusées par l'ADR-0044) restent
+  connus pour l'origine d'une épreuve, sans être proposés ni appliqués. Une épreuve existante
+  garde son `formulaOrigin`, et son badge ne change pas. _(Amendé le 2026-11-29 : remplace
+  « Les modèles « bpm » ne changent pas. ».)_
+- Aucune migration de schéma.
+- **Revue de saison** : un nouveau fichier par saison. L'ancien reste lisible pour les épreuves
+  qui le citent.
+- Tests attendus :
+  - chaque modèle fourni sans remarque bloquante ;
+  - modèles fédéraux : poules, tableau et matchs par effectif ;
+  - `suggestTemplates` : critères, ordre, raisons ; sans en-tête, le standard actuel ;
+  - `listFormulaTemplates` avec `federal` ;
+  - écran : proposition à l'import, raison et badge « À valider ».

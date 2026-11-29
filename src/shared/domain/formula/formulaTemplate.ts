@@ -11,6 +11,7 @@ import {
   CompetitionSettings,
   CompetitionSpecialMode,
   CustomFormulaConfig,
+  Gender,
   Weapon,
 } from '../../types';
 import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
@@ -18,7 +19,8 @@ import { FormulaDraft, draftFromSettings, draftToSettings } from './formulaDraft
 import { normalizeCustomFormula } from './formulaFrieze';
 import { flatSettingsOf, formulaFromCustom, formulaOf, type FormulaV2 } from './formulaV2';
 import { rapieresFormulaFrom } from './rapieresFormula';
-import { formulaV2Issues, operationsBetweenV2 } from './formulaV2Operations';
+import { formulaV2Issues } from './formulaV2Operations';
+import { operationsBetweenV2 } from './formulaV2Diff';
 import { validateFormulaSettings } from './validateFormulaSettings';
 
 export type FormulaTemplateBody =
@@ -32,12 +34,36 @@ export type FormulaTemplateBody =
 const isOtherBody = (b: FormulaTemplateBody) =>
   b.kind === 'custom' || (b.kind === 'formula' && b.other === true);
 
+/** Tranche d'effectif d'un modèle (docs/adr/0047) : bornes comprises, lue si l'effectif est connu */
+export interface TemplateEntries {
+  min?: number;
+  max?: number;
+}
+
 export interface FormulaTemplateApplies {
   weapons?: Weapon[];
   categories?: Category[];
   /** true : épreuves par équipes seulement ; false : individuelles seulement ; absent : les deux */
   team?: boolean;
+  /** Domaines de l'en-tête fédéral : I, N, R, L, C (docs/adr/0047) */
+  domains?: string[];
+  /**
+   * Motif comparé sans casse au champ « Championnat » de l'en-tête fédéral, alternatives
+   * séparées par « | » (`N1|Nationale 1`, docs/adr/0047)
+   */
+  championship?: string;
+  /** Sexes de l'épreuve : dames, hommes, mixte (docs/adr/0047) */
+  genders?: Gender[];
+  /** Tranche d'effectif (docs/adr/0047) : remplace les variantes par effectif */
+  entries?: TemplateEntries;
 }
+
+/**
+ * Statut d'un modèle fédéral (docs/adr/0047) : né « à valider », « validé » après relecture
+ * par un arbitre ou un DT, sur indication du mainteneur. Modèles « bpm » et personnels : absent.
+ */
+export type TemplateValidation =
+  { status: 'to_validate' } | { status: 'validated'; validatedBy: string; validatedOn: string };
 
 export interface FormulaTemplate {
   id: string;
@@ -46,6 +72,8 @@ export interface FormulaTemplate {
   /** Modèle fourni : code du libellé traduit par l'écran (standard, two_rounds…) */
   code?: string;
   applies?: FormulaTemplateApplies;
+  /** Modèle fédéral seulement (docs/adr/0047) */
+  validation?: TemplateValidation;
   /** Saison du règlement (modèle fourni) */
   season?: string;
   /** Article ou lien du règlement (modèle fourni) */
@@ -64,9 +92,30 @@ export interface TemplateContext {
   weapon: Weapon;
   category?: Category;
   isTeamEvent?: boolean;
+  /** Sexe de l'épreuve, s'il est connu (docs/adr/0047) */
+  gender?: Gender;
+  /** Effectif connu (fichier d'inscrits importé, docs/adr/0047) */
+  fencerCount?: number;
 }
 
-/** Le modèle s'applique-t-il à cette épreuve ? (« Autre » : formule de l'arme 'C' seulement) */
+/** L'effectif connu sort-il de la tranche du modèle ? Inconnu : jamais (docs/adr/0047) */
+export function entriesContrary(entries: TemplateEntries | undefined, count?: number): boolean {
+  if (!entries || count === undefined || !Number.isFinite(count)) return false;
+  if (entries.min !== undefined && count < entries.min) return true;
+  if (entries.max !== undefined && count > entries.max) return true;
+  return false;
+}
+
+/** Le sexe connu de l'épreuve est-il hors des sexes du modèle ? Inconnu : jamais (docs/adr/0047) */
+export function genderContrary(genders: Gender[] | undefined, gender?: Gender): boolean {
+  return !!genders && !!gender && !genders.includes(gender);
+}
+
+/**
+ * Le modèle s'applique-t-il à cette épreuve ? (« Autre » : formule de l'arme 'C' seulement).
+ * Arme, catégorie, type ; sexe et tranche d'effectif contraires au contexte connu : écarté
+ * (docs/adr/0047).
+ */
 export function templateMatches(t: FormulaTemplate, ctx: TemplateContext): boolean {
   const isOther = ctx.weapon === Weapon.CUSTOM;
   if (isOtherBody(t.body) !== isOther) return false;
@@ -74,6 +123,8 @@ export function templateMatches(t: FormulaTemplate, ctx: TemplateContext): boole
   if (a.weapons && !a.weapons.includes(ctx.weapon)) return false;
   if (a.categories && ctx.category && !a.categories.includes(ctx.category)) return false;
   if (a.team !== undefined && a.team !== !!ctx.isTeamEvent) return false;
+  if (genderContrary(a.genders, ctx.gender)) return false;
+  if (entriesContrary(a.entries, ctx.fencerCount)) return false;
   return true;
 }
 

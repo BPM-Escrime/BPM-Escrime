@@ -193,3 +193,39 @@ export const FencerSchema = z.object({
   handicap: z.boolean().nullable(),
   photo: z.string().nullable(),
 });
+
+/** Graine du tirage du tableau (docs/adr/0045) ; absente : tirée par le moteur */
+export const TableauDrawSeed = z
+  .number()
+  .int()
+  .min(0)
+  .max(0xffffffff)
+  .optional()
+  .describe('Graine du tirage (0 à 2³² − 1) ; absente : tirée par le moteur');
+/**
+ * Tirage manuel saisi par le DT (docs/adr/0045 amendée le 2026-11-29) : qualifiés par
+ * emplacement, exclusif de « seed » (invalid_draw)
+ */
+export const TableauManualOrder = z
+  .array(Id)
+  .min(2)
+  .max(1024)
+  .optional()
+  .describe(
+    'Tirage manuel saisi par le DT : identifiants de tous les qualifiés dans l’ordre tiré, emplacement 1 d’abord (manualOrder[k − 1] occupe l’emplacement k). Chacun reste dans son bloc (« draw.blocks » de l’aperçu) : paire ou groupe du mode, rangs placés et au-delà de drawUpTo fixes, ex aequo et non classés d’entrée dans leur bloc. Exclut « seed ». Refus : invalid_draw'
+  );
+/** Tirage rendu par generateTableau / generateTeamTableau, aperçu compris (docs/adr/0045) */
+export const TableauDrawSummary = z.object({
+  mode: z.enum(['strict', 'pairs', 'groups', 'random']),
+  seed: z
+    .number()
+    .int()
+    .optional()
+    .describe('Graine du tirage par la machine ; absente : tirage manuel'),
+  manual: z.literal(true).optional().describe('Tirage manuel saisi par le DT, sans graine'),
+  blocks: z
+    .array(z.object({ emplacements: z.array(z.number().int()), ids: z.array(z.string()) }))
+    .describe(
+      'Blocs de la saisie manuelle : emplacements (1 à N) et qualifiés qui se les partagent, dans l’ordre du placement strict ; couvrent tous les emplacements, un bloc d’un qualifié est fixe'
+    ),
+});

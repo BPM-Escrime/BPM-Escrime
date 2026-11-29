@@ -32,8 +32,10 @@ import {
   getRoundName,
   calculateFinalResults,
   isTableauDone,
+  mainTableauSize,
   tableauSeedRanks,
 } from '../../shared/domain/tableau/tableauCalculations';
+import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 import {
   BASE_MATCH_HEIGHT,
   SLOT_HEIGHT,
@@ -149,6 +151,12 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     setCollapsedRounds,
     setExpandedRounds,
   } = { ...props, ...tableauViewState, ...tableauViewScoring };
+  // Tableau à tirer par le moteur (docs/adr/0045) : taille prévue affichée avant le tirage
+  const shownSize =
+    tableauSize ||
+    (props.engineDraw && matches.length === 0
+      ? mainTableauSize(ranking.filter(r => isTableauEligible(r.fencer)).length, playAllPositions)
+      : 0);
 
   const handleExportPDF = async () => {
     const perPage = Math.max(1, Math.min(pdfMatchesPerPage, MAX_MATCHES_PER_PAGE_TABLEAU));
@@ -473,7 +481,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
   return (
     <div style={TV_STYLES.root}>
       <TableauToolbar
-        tableauSize={tableauSize}
+        tableauSize={shownSize}
         rankingCount={ranking.length}
         arenaCount={arenaCount}
         autoAssignArenas={autoAssignArenas}
@@ -629,7 +637,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       </div>
       {/* scrollArea */}
 
-      <SeedingTable ranking={ranking} tableauSize={tableauSize} />
+      <SeedingTable ranking={ranking} tableauSize={shownSize} byEntryRank={props.byEntryRank} />
 
       {/* Brackets de consolation (mode Jouer toutes les places) */}
       {playAllPositions && consolationBrackets.length > 0 && (

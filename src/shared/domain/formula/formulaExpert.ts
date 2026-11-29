@@ -4,7 +4,8 @@
  * scission, Tour Quest, tableau arrêté, ex aequo à la barre, qualification « têtes de poule »
  * (`pool_heads`, docs/adr/0043), répartition par cumul des tours,
  * ordre des matchs libre ou en vagues, répartition par niveau, entrée en équipes (binômes,
- * docs/adr/0043), filtres du classement final, barème à zones. Une formule reste valide quel que soit le mode : il ne
+ * docs/adr/0043), filtres du classement final, barème à zones, entrées directes et effectif cible
+ * (docs/adr/0048). Une formule reste valide quel que soit le mode : il ne
  * règle que ce que l'éditeur propose. Domaine pur.
  * Licensed under GPL-3.0
  */
@@ -29,6 +30,8 @@ const zonesScoring = (p: { scoring?: { type: string } }): boolean =>
 
 function phaseNeedsExpert(p: FormulaPhaseV2): boolean {
   if (p.kind === 'split' || p.kind === 'quest') return true;
+  // Entrées directes et effectif cible (docs/adr/0048)
+  if (p.entries?.length || p.target !== undefined) return true;
   if (p.kind === 'tableau') return !!p.stopAt || zonesScoring(p);
   return (
     customTies(p.qualification) ||

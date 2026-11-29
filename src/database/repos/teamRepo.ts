@@ -35,22 +35,51 @@ export class TeamRepo {
 
   // ─── Équipes (compétitions par équipes) ─────────────────────────────────────
 
-  public createTeam(competitionId: string, name: string, club: string): { id: string } {
+  public createTeam(
+    competitionId: string,
+    name: string,
+    club: string,
+    /** Rang d'entrée (1 = le meilleur, docs/adr/0044) ; null : non classée */
+    ranking: number | null = null
+  ): { id: string } {
     if (!this.sql.db) throw new Error('Database not open');
     const { v4: gen } = require('uuid');
     const id = gen();
     const now = new Date().toISOString();
     this.sql.run(
-      `INSERT INTO teams (id, competition_id, name, club, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, competitionId, name, club, now, now]
+      `INSERT INTO teams (id, competition_id, name, club, ranking, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, competitionId, name, club, ranking, now, now]
     );
     return { id };
+  }
+
+  /** Nom, club, rang d'entrée d'une équipe (docs/adr/0044) ; champs absents gardés */
+  public updateTeam(
+    teamId: string,
+    patch: { name?: string; club?: string; ranking?: number | null }
+  ): void {
+    if (!this.sql.db) throw new Error('Database not open');
+    const sets: string[] = [];
+    const values: unknown[] = [];
+    for (const key of ['name', 'club', 'ranking'] as const) {
+      if (patch[key] === undefined) continue;
+      sets.push(`${key} = ?`);
+      values.push(patch[key]);
+    }
+    if (sets.length === 0) return;
+    this.sql.run(`UPDATE teams SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`, [
+      ...values,
+      new Date().toISOString(),
+      teamId,
+    ]);
   }
 
   public getTeamsByCompetition(competitionId: string): Array<{
     id: string;
     name: string;
     club: string;
+    /** Rang d'entrée saisi (docs/adr/0044) ; null : non classée */
+    ranking: number | null;
     fencers: Array<{
       fencerId: string;
       fencerLastName: string;
@@ -75,6 +104,7 @@ export class TeamRepo {
         id: t.id as string,
         name: t.name as string,
         club: t.club as string,
+        ranking: t.ranking === null || t.ranking === undefined ? null : Number(t.ranking),
         fencers: fencers.map(f => ({
           fencerId: f.fencer_id as string,
           fencerLastName: f.last_name as string,
@@ -215,7 +245,10 @@ export class TeamRepo {
     );
   }
 
-  /** Rencontre de tableau à l'identifiant donné (tableau unique : table_id = épreuve) */
+  /**
+   * Rencontre de tableau à l'identifiant donné : table_id = épreuve au tableau principal, ou
+   * celui du tableau de classement (`<épreuve>-c<première place>`, docs/adr/0046)
+   */
   public insertTeamTableauMatch(m: {
     id: string;
     competitionId: string;
@@ -224,6 +257,7 @@ export class TeamRepo {
     teamAId: string;
     teamBId: string;
     createdAt: string;
+    tableId?: string;
   }): void {
     if (!this.sql.db) throw new Error('Database not open');
     this.sql.run(
@@ -234,7 +268,7 @@ export class TeamRepo {
         m.competitionId,
         m.teamAId,
         m.teamBId,
-        m.competitionId,
+        m.tableId ?? m.competitionId,
         m.round,
         m.position,
         m.createdAt,
@@ -279,6 +313,8 @@ export class TeamRepo {
       fencerBId: string;
       scoreA: number;
       scoreB: number;
+      /** Palier du relais, figé à la création de la rencontre (docs/adr/0044) */
+      maxScore: number;
       status: string;
     }>;
   } | null {
@@ -306,6 +342,7 @@ export class TeamRepo {
         fencerBId: b.fencer_b_id as string,
         scoreA: Number(b.score_a),
         scoreB: Number(b.score_b),
+        maxScore: Number(b.max_score),
         status: b.status as string,
       })),
     };
@@ -402,6 +439,28 @@ export class TeamRepo {
         })),
       };
     });
+  }
+
+  /**
+   * Rencontres des tableaux de classement (« toutes les places », docs/adr/0046) : table_id
+   * posé et différent de l'épreuve, avec leur tableau
+   */
+  public getTeamClassificationMatches(
+    competitionId: string
+  ): Array<ReturnType<TeamRepo['getTeamTableauMatches']>[number] & { tableId: string }> {
+    if (!this.sql.db) return [];
+    const tables = this.sql.queryAll<SqlRow>(
+      `SELECT table_id, MIN(created_at) AS first_at FROM team_matches
+       WHERE competition_id = ? AND table_id IS NOT NULL AND table_id <> competition_id
+       GROUP BY table_id ORDER BY first_at, table_id`,
+      [competitionId]
+    );
+    return tables.flatMap(t =>
+      this.getTeamTableauMatches(competitionId, t.table_id as string).map(m => ({
+        ...m,
+        tableId: t.table_id as string,
+      }))
+    );
   }
 
   public getTeamMatchesByCompetition(competitionId: string): Array<{

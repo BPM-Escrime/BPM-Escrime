@@ -1,6 +1,6 @@
 # ADR-0024 — Tableaux séparés et épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23)
+- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-11-27 (poules, placement du tableau et ordre des relais lus dans la formule d'équipe, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-27 (champs `ranking`, `inFencerId` et commande `updateTeam` dans la table, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (composition figée au tirage du tableau sans poule, ADR-0044 ; validé par le mainteneur) ; amendée le 2026-11-28 (identifiants des tableaux de classement, ADR-0046 ; tirage de `generateTeamTableau`, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (champs facultatifs `draw` de `TeamTableauGenerated` et `table` de `TeamMatchScheduled`, ADR-0045 et ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (retour du tireur remplacé, o.99.5.a et o.99.6.b ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (`final` de `substituteTeamFencer` et de `TeamFencerSubstituted` ; validé par le mainteneur) ; amendée le 2026-11-29 (forme de `draw` de `TeamTableauGenerated` avec le tirage manuel, ADR-0045 ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100, #1980, #1981 (épique #1978)
 
@@ -121,8 +121,10 @@ le reste.
 `teamRelayLive.ts`, `laserArenaCalculations.ts`) :
 
 - **Rencontre** : deux équipes, `N²` relais. Les tireurs et l'ordre des relais
-  (`relayOrderFor(teamSize, weapon)`) sont fixés à la création de la rencontre, à partir des
-  titulaires classés par `teamOrder`. Une rencontre créée garde son ordre.
+  (`relayOrderFor(teamSize, weapon)` sans formule d'équipe ; sinon la règle de rencontre de la
+  phase, [ADR-0044](0044-equipes-formule-v2.md)) sont fixés à la création de la rencontre, à
+  partir des titulaires classés par `teamOrder`. Une rencontre créée garde son ordre. _(Amendé le
+  2026-11-27 : remplace « (`relayOrderFor(teamSize, weapon)`) » ; ADR-0044.)_
 - **Relais** : le fait enregistré est le score **du relais**, pas le cumul. Le cumul, le palier
   (`min(ordre × pas, cible)` en relais FIE, plafond par assaut en arène Sabre Laser) et le
   vainqueur du relais se calculent.
@@ -131,25 +133,33 @@ le reste.
   Égalité à la fin du dernier relais : le vainqueur est donné en entrée (minute avec priorité),
   comme `winner` de `recordScore`.
 - **Remplaçant** (o.99.5, o.99.6) : le remplaçant prend la place du tireur sortant dans les
-  relais non tirés de la rencontre. Un seul remplaçant par équipe et par rencontre. Règle reprise
+  relais non tirés de la rencontre. Un seul remplaçant par équipe et par rencontre ; le tireur
+  remplacé peut revenir une fois, à la place de son remplaçant (o.99.5.a), sauf après un
+  remplacement médical, définitif (o.99.6.b, `final`, ADR-0044) _(amendé le 2026-11-28 : ajoute le
+  retour du tireur remplacé)_. Règle reprise
   de `substituteRelayFencer`.
 - **Identifiants déterministes** pour les rencontres créées par le moteur :
-  `${competitionId}-t${tour}-${position}` au tableau, `${matchId}-r${ordre}` pour un relais. Les
-  rencontres déjà en base gardent leur UUID.
-- **Composition** : modifiable jusqu'au tirage des poules d'équipes. Ensuite, seul le
-  remplacement la change.
+  `${competitionId}-t${tour}-${position}` au tableau,
+  `${competitionId}-c${premièrePlace}-t${tour}-${position}` dans un tableau de classement
+  ([ADR-0046](0046-toutes-les-places-equipes-export.md)), `${matchId}-r${ordre}` pour un relais.
+  Les rencontres déjà en base gardent leur UUID. _(Amendé le 2026-11-28 : remplace
+  « `${competitionId}-t${tour}-${position}` au tableau, `${matchId}-r${ordre}` pour un
+  relais. ».)_
+- **Composition** : modifiable jusqu'au tirage des poules d'équipes, ou du tableau d'équipes
+  quand la formule n'a pas de poule (ADR-0044). Ensuite, seul le remplacement la change.
+  _(Amendé le 2026-11-28 : remplace « modifiable jusqu'au tirage des poules d'équipes. ».)_
 
 **Commandes** (verbe + objet, [ADR-0008](0008-nommage-contrat.md)) :
 
-| Commande                                 | Rôle                                                                                                                                                                                                                                     | Journal                                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `registerTeam`, `unregisterTeam`         | Créer, supprimer une équipe (nom, club). Suppression refusée après le tirage                                                                                                                                                             | Non : inscription ([ADR-0018](0018-commandes-inscription.md))                      |
-| `assignTeamFencer`, `unassignTeamFencer` | Titulaire ou remplaçant, ordre. Refusé après le tirage                                                                                                                                                                                   | Non : inscription                                                                  |
-| `generateTeamPools`                      | Rencontres de poule et leurs relais. Relais FIE : poule unique tous contre tous. Arène Sabre Laser : calendrier figé de 8 ou 12 équipes, sinon refus                                                                                     | `TeamPoolsGenerated`, puis un `TeamMatchScheduled` par rencontre                   |
-| `generateTeamTableau`                    | Placement du classement de poule (évitement de revanche en arène), rencontres du premier tour                                                                                                                                            | `TeamTableauGenerated`, `TeamMatchScheduled`                                       |
-| `recordRelayScore`                       | `{ competitionId, matchId, relay, scoreA, scoreB, winner?, expectedRevision?, commandId? }`. Termine le relais. Si la rencontre se termine : vainqueur, puis, au tableau, rencontre suivante créée dès que ses deux équipes sont connues | `RelayScoreRecorded`, puis `TeamMatchDecided` et `TeamMatchScheduled` selon le cas |
-| `reopenRelay`                            | Rouvre le dernier relais terminé pour correction (PREV de l'appareil, remise à zéro de l'écran). Refus si une rencontre suivante du tableau a commencé (`next_match_played`)                                                             | `RelayReopened`                                                                    |
-| `substituteTeamFencer`                   | `{ competitionId, matchId, teamId, outFencerId }`                                                                                                                                                                                        | `TeamFencerSubstituted`                                                            |
+| Commande                                 | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Journal                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `registerTeam`, `unregisterTeam`         | Créer, supprimer une équipe (nom, club, rang d'entrée `ranking` facultatif, ADR-0044). Suppression refusée après le tirage. `updateTeam` : nom, club, rang, refusée après le tirage (ADR-0044) _(amendé le 2026-11-27 : remplace « Créer, supprimer une équipe (nom, club). Suppression refusée après le tirage » ; ajoute `ranking` et `updateTeam`)_                                                                                                       | Non : inscription ([ADR-0018](0018-commandes-inscription.md))                      |
+| `assignTeamFencer`, `unassignTeamFencer` | Titulaire ou remplaçant, ordre. Refusé après le tirage                                                                                                                                                                                                                                                                                                                                                                                                       | Non : inscription                                                                  |
+| `generateTeamPools`                      | Rencontres de poule et leurs relais. Relais FIE : poules lues dans la formule d'équipe (ADR-0044) ; sans formule d'équipe, poule unique tous contre tous _(amendé le 2026-11-27 : remplace « poule unique tous contre tous »)_. Arène Sabre Laser : calendrier figé de 8 ou 12 équipes, sinon refus                                                                                                                                                          | `TeamPoolsGenerated`, puis un `TeamMatchScheduled` par rencontre                   |
+| `generateTeamTableau`                    | Placement au classement d'entrée du tableau : classement de poule coupé par la qualification, ou rang d'entrée sans poule (ADR-0044), selon le mode de tirage de la formule, graine `seed`, sortie `draw` ([ADR-0045](0045-tirage-du-tableau.md)) ; évitement de revanche en arène ; rencontres du premier tour _(amendé le 2026-11-27 : remplace « Placement du classement de poule » ; amendé le 2026-11-28 : ajoute le mode de tirage, `seed` et `draw`)_ | `TeamTableauGenerated`, `TeamMatchScheduled`                                       |
+| `recordRelayScore`                       | `{ competitionId, matchId, relay, scoreA, scoreB, winner?, expectedRevision?, commandId? }`. Termine le relais. Si la rencontre se termine : vainqueur, puis, au tableau, rencontre suivante créée dès que ses deux équipes sont connues                                                                                                                                                                                                                     | `RelayScoreRecorded`, puis `TeamMatchDecided` et `TeamMatchScheduled` selon le cas |
+| `reopenRelay`                            | Rouvre le dernier relais terminé pour correction (PREV de l'appareil, remise à zéro de l'écran). Refus si une rencontre suivante du tableau a commencé (`next_match_played`)                                                                                                                                                                                                                                                                                 | `RelayReopened`                                                                    |
+| `substituteTeamFencer`                   | `{ competitionId, matchId, teamId, outFencerId, inFencerId?, final? }` (remplaçant choisi, absent : le premier, ADR-0044 ; `final` : remplacement définitif, o.99.6.b) _(amendé le 2026-11-27 : remplace « `{ competitionId, matchId, teamId, outFencerId }` » ; ajoute `inFencerId` ; amendé le 2026-11-28 : ajoute `final`)_                                                                                                                               | `TeamFencerSubstituted`                                                            |
 
 `generatePools`, `recordScore` et `generateTableau` gardent `unsupported_format` pour une épreuve
 par équipes, avec un message qui nomme la commande d'équipe. Outils MCP : mêmes noms en
@@ -158,12 +168,12 @@ snake_case (`generate_team_pools`, `record_relay_score`…), droit d'écriture s
 **Événements** :
 
 - `TeamPoolsGenerated { pools: [{ number, teamIds }] }` ;
-- `TeamTableauGenerated { size, slots: [{ round, position, teamAId | null, teamBId | null, isBye }] }` ;
-- `TeamMatchScheduled { matchId, teamAId, teamBId, pool | null, round | null, position | null, relays: [{ relayId, order, fencerAId, fencerBId }] }` ;
+- `TeamTableauGenerated { size, slots: [{ round, position, teamAId | null, teamBId | null, isBye }], draw? }` : il gagne un champ facultatif `draw { mode, seed?, manual?, order }` (graine pour un tirage par la machine, `manual: true` pour un tirage manuel, [ADR-0045](0045-tirage-du-tableau.md)) _(amendé le 2026-11-29 : remplace « `draw { mode, seed, order }` »)_ _(amendé le 2026-11-28 : remplace « `TeamTableauGenerated { size, slots: [{ round, position, teamAId | null, teamBId | null, isBye }] }` »)_ ;
+- `TeamMatchScheduled { matchId, teamAId, teamBId, pool | null, round | null, position | null, relays: [{ relayId, order, fencerAId, fencerBId }], table? }` : il gagne un champ facultatif `table`, identifiant du tableau de classement ; absent, c'est le tableau principal ([ADR-0046](0046-toutes-les-places-equipes-export.md)) _(amendé le 2026-11-28 : remplace « `TeamMatchScheduled { matchId, teamAId, teamBId, pool | null, round | null, position | null, relays: [{ relayId, order, fencerAId, fencerBId }] }` »)_ ;
 - `RelayScoreRecorded { matchId, relayId, scoreA, scoreB }` ;
 - `RelayReopened { matchId, relayId }` ;
 - `TeamMatchDecided { matchId, winnerTeamId }` ;
-- `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds }`.
+- `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds, final? }` : il gagne un champ facultatif `final`, remplacement définitif (ADR-0044) _(amendé le 2026-11-28 : remplace « `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds }` »)_.
 
 Les dérivés ne sont pas journalisés : cumul, classement de poule d'équipes, avancement du
 tableau. `projectCompetition` rend un bloc `teams` (poules, rencontres, relais, tableau,
@@ -260,6 +270,7 @@ le champ `group`.
     > après un redémarrage. Pour une épreuve en cours tirée avec une version précédente, seul le
     > tableau du groupe affiché au dernier enregistrement est repris ; les tableaux des autres
     > groupes, qui n'étaient pas enregistrés, ne sont pas récupérés : ils sont à tirer de nouveau.
+
   - Équipes : les rencontres et relais en base sont repris tels quels (UUID). Le journal de ces
     épreuves est incomplet. `rebuildCompetitionState` part alors des tables, comme pour toute
     épreuve antérieure au premier palier.

@@ -281,6 +281,8 @@ export function exportResultsToFFF(
 
 /** Équipe classée pour l'export des résultats par équipes (#1949) */
 export interface TeamResultForFFF {
+  /** Identifiant de l'équipe : REF des phases du XML (docs/adr/0046) ; absent : sans phases */
+  id?: string;
   rank: number | null;
   name: string;
   club?: string;

@@ -123,8 +123,10 @@ finale, tableau arrêté à N tireurs ([ADR-0037](adr/0037-deroule-genere-par-la
 l'écran : tireurs pointés répartis sur le classement du tour précédent (ou le cumul des tours, réglage `cumulative` du tour ;
 rang d'entrée au tableau après un tableau arrêté), tailles et score maximum du tour lus dans la formule (`minPerPool` / `maxPerPool` priment) ;
 `build_bracket` prend le classement de tous les tours ; `assign_referees` suit le tour courant
-([ADR-0042](adr/0042-moteur-formules-multi-tours.md)). Une fois le tableau arrêté clos, plus de tableau :
-`build_bracket` refuse (`no_direct_elimination`). « Tirer toutes les places » se tire sans `composition`, comme l'écran
+([ADR-0042](adr/0042-moteur-formules-multi-tours.md)). Une fois le tableau arrêté clos, `build_bracket` tire le tableau
+suivant si la formule le prévoit (tableau préliminaire, restants à leur rang d'entrée), sinon refuse (`no_direct_elimination`).
+Entrées directes et effectif cible (`entries`, `target` d'un tour ou d'un tableau, `update_competition_formula`) : tirage
+en blocs, entrées en tête ([ADR-0048](adr/0048-entrees-directes-tableau-preliminaire.md)). « Tirer toutes les places » se tire sans `composition`, comme l'écran
 (barrages, petite finale imposée, tableaux de classement créés au fil de `record_score`). Les épreuves par équipes (relais)
 restent à l'écran (erreur `unsupported_format`) pour `generate_pools` et `build_bracket` sans `composition`, et pour `assign_referees` ;
 le Tournoi des rapières, formule en briques (tour en vagues par niveau, binômes, [ADR-0043](adr/0043-rapieres-briques-generiques.md)),
@@ -197,7 +199,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (75)
+## Référence des outils (76)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -338,7 +340,7 @@ Aucun argument.
 
 ### `get_competition_formula` — Lire la formule d’une épreuve
 
-*lecture.* Formule d’une épreuve : phases de la frise (clés pool-0, pool-1…, quest, tableau), réglages, briques autorisées à chaque position (insertOptions[i] : avant la phase i ; dernier : en fin), origine, état standard / adapted / free et écarts au modèle, relevé de cohérence avec la catégorie.
+*lecture.* Formule d’une épreuve : phases de la frise (clés pool-0, pool-1…, quest, tableau ; tableau qui suit un tableau arrêté : tableau-1…, docs/adr/0048), réglages, briques autorisées à chaque position (insertOptions[i] : avant la phase i ; dernier : en fin), origine, état standard / adapted / free et écarts au modèle, relevé de cohérence avec la catégorie.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -352,7 +354,7 @@ Aucun argument.
 
 ### `list_formula_templates` — Lister les modèles de formule
 
-*lecture.* Modèles de formule : fournis par l’application (lecture seule) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « standardId » : modèle standard du contexte (arme donnée).
+*lecture.* Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe). Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -360,6 +362,7 @@ Aucun argument.
 | `category` | `U9`, `U11`, `U13`, `U15`, `U17`, `U20`, `SEN`, `V1`, `V2`, `V3`, `V4` |  |  |
 | `isTeamEvent` | boolean |  |  |
 | `text` | string |  |  |
+| `federal` | object |  | En-tête fédéral de l’épreuve (import XML de l’extranet) : sert au classement des modèles |
 
 ### `get_strip_plan` — Plan des pistes
 
@@ -369,7 +372,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
-### En écriture, sur autorisation (54)
+### En écriture, sur autorisation (55)
 
 ### `create_competition` — Créer une épreuve
 
@@ -629,7 +632,7 @@ Aucun argument.
 
 ### `build_bracket` — Construire le tableau
 
-*⚠️ écriture, destructif.* Tableau d’élimination directe. Sans « composition » : construit depuis le classement après poules (tireurs éliminés, abandons, forfaits et exclus écartés), avec ou sans petite finale (épreuve individuelle, tableau simple), ou « tirer toutes les places » (barrages, petite finale imposée, tableaux de classement créés au fil des scores, même planification que l’écran) : après plusieurs tours de poules, classement de tous les tours (docs/adr/0042) ; refus « no_direct_elimination » une fois le tableau arrêté clos, les tours de poules qui suivent terminent l’épreuve (docs/adr/0037). Avec « composition » : placement calculé par l’écran (barrages, exemptions, rangs de sortie de poules), tel quel. « replace: true » efface un tableau déjà joué : accord du DT indispensable. Tableaux séparés après les poules : un tableau par groupe (« group » exigé), identifiants de match préfixés par le groupe (« F:32-0 »). Sans « composition » : « tiedAtBar » liste les ex aequo à la barre de qualification au-delà du quota, « ties » choisit leur sort pour ce tableau (docs/adr/0040).
+*⚠️ écriture, destructif.* Tableau d’élimination directe. Sans « composition » : construit depuis le classement après poules (tireurs éliminés, abandons, forfaits et exclus écartés), avec ou sans petite finale (épreuve individuelle, tableau simple), ou « tirer toutes les places » (barrages, petite finale imposée, tableaux de classement créés au fil des scores, même planification que l’écran) : après plusieurs tours de poules, classement de tous les tours (docs/adr/0042) ; après la clôture d’un tableau arrêté (closeTableauStage), tire le tableau suivant si la formule le prévoit (tableau préliminaire, restants à leur rang d’entrée, docs/adr/0048), sinon refus « no_direct_elimination » (les tours de poules qui suivent terminent l’épreuve, docs/adr/0037). Entrées directes du tableau (« entries » de la formule) : ordre d’entrée en blocs, entrées dans l’ordre de la liste puis qualifiés, chaque bloc à son classement ; effectif cible (« target ») : qualifiés = cible − entrées présentes ; le tirage et seedA / seedB suivent cet ordre (docs/adr/0048). Avec « composition » : placement calculé par l’écran (barrages, exemptions, rangs de sortie de poules), tel quel. « replace: true » efface un tableau déjà joué : accord du DT indispensable. Tableaux séparés après les poules : un tableau par groupe (« group » exigé), identifiants de match préfixés par le groupe (« F:32-0 »). Sans « composition » : « tiedAtBar » liste les ex aequo à la barre de qualification au-delà du quota, « ties » choisit leur sort pour ce tableau (docs/adr/0040). Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; strict sans formule) ; tableau au rang d’entrée (sans poule) : ex aequo et non classés tirés au sort, quel que soit le mode. Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed, blocks }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. Tirage manuel (amendée le 2026-11-29) : « manualOrder », qualifiés par emplacement, contrôlé sur les blocs de l’aperçu (« draw.blocks ») ; exclut « seed » ; refus invalid_draw ; « draw » rend alors { mode, manual: true, blocks }, sans graine. « composition » refusée (invalid_composition) pour un mode autre que strict ou un tableau au rang d’entrée. Le rang d’entrée (seedA, seedB) reste celui du classement.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -639,6 +642,8 @@ Aucun argument.
 | `group` | string |  | Tableaux séparés après les poules : groupe du tableau (« F », « M »), exigé pour ce format |
 | `replace` | boolean |  | Remplacer un tableau existant |
 | `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f) ; barrage pas encore disponible (refus invalid_settings) |
+| `seed` | integer |  | Graine du tirage (0 à 2³² − 1) ; absente : tirée par le moteur |
+| `manualOrder` | string[] |  | Tirage manuel saisi par le DT : identifiants de tous les qualifiés dans l’ordre tiré, emplacement 1 d’abord (manualOrder[k − 1] occupe l’emplacement k). Chacun reste dans son bloc (« draw.blocks » de l’aperçu) : paire ou groupe du mode, rangs placés et au-delà de drawUpTo fixes, ex aequo et non classés d’entrée dans leur bloc. Exclut « seed ». Refus : invalid_draw |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -682,12 +687,12 @@ Aucun argument.
 
 ### `skip_pools` — Passer les poules
 
-*⚠️ écriture, destructif.* Épreuve sans poules : classement initial sur les tireurs pointés (ordre fourni, sinon classement d’entrée), puis tableau.
+*⚠️ écriture, destructif.* Épreuve sans poules : classement initial sur les tireurs pointés (« fencerIds » : tireurs choisis, sinon tous les pointés), rangés par classement d’entrée puis par nom ; les ex aequo et les non classés sont tirés au sort au tirage du tableau (docs/adr/0045), puis tableau.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
-| `fencerIds` | string[] |  | Ordre du classement initial |
+| `fencerIds` | string[] |  | Tireurs du classement initial (l’ordre ne compte pas) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -798,7 +803,7 @@ Aucun argument.
 
 ### `update_competition_formula` — Modifier la formule d’une épreuve
 
-*écriture.* Modifie la formule d’une épreuve par une liste d’opérations appliquées dans l’ordre, tout ou rien : insertPhase (brique pool | quest | tableau | split, position « at » comme insertOptions ; split : scission, toujours en dernier, après un tour de poules ou un tableau arrêté, docs/adr/0039), removePhase (clé de phase), setPhase (clé, réglages de cette phase seule : tour de poules sizeMin, sizeMax, maxScore, timerSeconds, qualification { mode all | percentage | fixed_count | fixed_bracket | pool_winner | pool_heads, count, percentage } ou qualifiers ; pool_heads, têtes de poule puis suivants jusqu’à count (premiers de chaque poule, puis deuxièmes… ; ordre d’entrée au tableau : au moins deux rangs de poule pris en entier, rang par rang, chacun dans l’ordre des poules (A1, B1, A2, B2), sinon tous les qualifiés dans l’ordre du classement général ; réglage avancé, avant un tableau ; plus de poules que de qualifiés refusé ; ex aequo à la barre sur le dernier rang pris ; docs/adr/0043), seeding previous_round | cumulative, boutOrder fie | free | waves | waves_classic (réglage avancé ; vagues : poules de 2 à 10, vagues classiques de 2 à 15, docs/adr/0043), distribution serpentine | byLevel (expert : équipes de même niveau regroupées, du plus faible au plus fort ; null : serpentin, docs/adr/0043), scoring ; tableau maxScore, timerSeconds, thirdPlace, allPlaces, scoring ; Tour Quest qualifiersCount ; scission criterion gender | category | rank | manual, branches [{ label, phases, gender, categories, take, stayInCompetition }] ; stayInCompetition : scission par sexe, toutes les branches réduites à un tableau ou aucune (compétition couplée, tableaux séparés dans l’épreuve) ; « tableau » règle alors le tableau des branches restées), setGeneral (restTimeSeconds, ruleSet, entry { kind individual } ou { kind team, size 2, levels [du plus faible, niveau 1, au plus fort] } (binômes, expert ; null : individuelle, docs/adr/0043) ; rankingFilters [category | gender | level | handicap] (expert : filtres proposés pour le classement final affiché, les PDF et le CSV ; renumérote depuis 1, un affichage sans compétition fille ni publication distincte ; null ou liste vide : aucun filtre, docs/adr/0043) ; tieBreakByVictory (arme « Autre » : une égalité en fin de temps se tranche par un vainqueur désigné, tirage au sort puis minute supplémentaire, comme l’épée, le fleuret, le sabre et le Sabre Laser ; true ou null : selon l’arme, docs/adr/0043) ; postPoolSplitCriteria : gender pose la compétition couplée, scission par sexe dont les deux branches restent, null la retire). Les anciens noms poolMaxScore, poolTimerSeconds, poolSizeMin, poolSizeMax, poolBoutOrder s’appliquent à tous les tours. Bornes jugées tour par tour, structure contrôlée (au moins une phase de combat, nombre de qualifiés suffisant et réparti en poules, branche terminée par une phase qui classe, phases déjà commencées de l’épreuve conservées, avec la règle de qualification qui y mène ou qui sort d’un tour de poules clos, docs/adr/0041) ; refus : invalid_settings, une remarque par ligne avec la clé de la phase en cause ([pool-0], [tableau], [split], [formule] pour la formule entière), draw_done.
+*écriture.* Modifie la formule d’une épreuve par une liste d’opérations appliquées dans l’ordre, tout ou rien : insertPhase (brique pool | quest | tableau | split, position « at » comme insertOptions ; split : scission, toujours en dernier, après un tour de poules ou un tableau arrêté, docs/adr/0039 ; tableau : en dernier, ou après un tableau arrêté, clé tableau-1…, tableau préliminaire, docs/adr/0048), removePhase (clé de phase), setPhase (clé, réglages de cette phase seule : tour de poules sizeMin, sizeMax, maxScore, timerSeconds, qualification { mode all | percentage | fixed_count | fixed_bracket | pool_winner | pool_heads, count, percentage } ou qualifiers ; pool_heads, têtes de poule puis suivants jusqu’à count (premiers de chaque poule, puis deuxièmes… ; ordre d’entrée au tableau : au moins deux rangs de poule pris en entier, rang par rang, chacun dans l’ordre des poules (A1, B1, A2, B2), sinon tous les qualifiés dans l’ordre du classement général ; réglage avancé, avant un tableau ; plus de poules que de qualifiés refusé ; ex aequo à la barre sur le dernier rang pris ; docs/adr/0043), seeding previous_round | cumulative, boutOrder fie | free | waves | waves_classic (réglage avancé ; vagues : poules de 2 à 10, vagues classiques de 2 à 15, docs/adr/0043), distribution serpentine | byLevel (expert : équipes de même niveau regroupées, du plus faible au plus fort ; null : serpentin, docs/adr/0043), scoring, teamMatch ; tour de poules et tableau : entries [{ from: initial | identifiant ou clé d’une phase antérieure (pool-0, tableau…), ranks: { from, to? } }] (entrées directes : initial, plage de places dans l’ordre d’entrée de l’épreuve (rang d’entrée, puis tirage des ex aequo et non classés, figé au premier tirage ; places 1, 2…, pas les numéros de série) ; phase, plage du classement de la phase désignée ; ces tireurs sautent les phases d’avant, ni répartis ni qualifiés par elles ; ordre d’entrée en blocs, entrées dans l’ordre de la liste puis qualifiés ; plages sans chevauchement ; null : aucune) et target (effectif cible ≥ 2 : qualifiés pris dans la phase précédente = target − entrées présentes, qualification de la phase précédente « all » exigée ; null : selon la règle), expert, refusés en équipes (team_brick_unsupported), figés une fois la phase commencée, docs/adr/0048 ; tableau maxScore, timerSeconds, thirdPlace, allPlaces, placesUpTo 4 | 8 | 16 | 32 | 64 | 128 | 256 (dernière place tirée en « toutes les places », avec allPlaces seulement ; null : toutes ; figé une fois le tableau tiré, docs/adr/0046), scoring, draw strict | pairs | groups | random (mode de tirage : strict au rang, par paires 1-2, 3-4…, par groupes 3-4, 5-8, 9-16…, intégral ; null : strict ; figé une fois le tableau tiré, docs/adr/0045), drawHeads et drawUpTo (tirage par paires seulement, entiers ≥ 0 : rangs placés avant les paires, 0 par défaut, et dernier rang tiré par paires, placement strict au-delà ; null : retiré, jusqu’au dernier qualifié ; figés une fois le tableau tiré, docs/adr/0045), teamMatch ; Tour Quest qualifiersCount ; scission criterion gender | category | rank | manual, branches [{ label, phases, gender, categories, take, stayInCompetition }] ; stayInCompetition : scission par sexe, toutes les branches réduites à un tableau ou aucune (compétition couplée, tableaux séparés dans l’épreuve) ; « tableau » règle alors le tableau des branches restées), setGeneral (restTimeSeconds, ruleSet, entry { kind individual } ou { kind team, size 2, levels [du plus faible, niveau 1, au plus fort] } (binômes, expert ; null : individuelle, docs/adr/0043) ; rankingFilters [category | gender | level | handicap] (expert : filtres proposés pour le classement final affiché, les PDF et le CSV ; renumérote depuis 1, un affichage sans compétition fille ni publication distincte ; null ou liste vide : aucun filtre, docs/adr/0043) ; tieBreakByVictory (arme « Autre » : une égalité en fin de temps se tranche par un vainqueur désigné, tirage au sort puis minute supplémentaire, comme l’épée, le fleuret, le sabre et le Sabre Laser ; true ou null : selon l’arme, docs/adr/0043) ; teamMatch { starters 2-4, reserves 0-2, relayStep, relayOrder fie | rotation } (épreuve par équipes en relais FIE : règle de rencontre de la formule, surchargée champ par champ par le teamMatch d’un tour de poules ou du tableau ; fie à 3 titulaires seulement, imposé à 3 titulaires en épée, fleuret et sabre (rotation refusée, o.99.3) ; null : réglages d’épreuve ; briques admises : un tour de poules puis un tableau, ou un tableau seul, « toutes les places » compris, tableau arrêté refusé, sinon team_brick_unsupported, docs/adr/0044 et 0046) ; teamEntryRanking bpm | ffe | entered (rang calculé d’une équipe sans rang saisi : bpm, somme des classements des titulaires ; ffe, RS FFE 9.2.1, total des trois meilleurs numéros de série pris tels quels (attribut Classement de l’extranet), non classé au plus grand numéro des engagés + 1, remplaçants compris, égalité au meilleur numéro puis tirage au sort ; entered, FIE, pas de rang calculé, équipe non classée tirée au sort ; null : bpm, docs/adr/0044); postPoolSplitCriteria : gender pose la compétition couplée, scission par sexe dont les deux branches restent, null la retire). Les anciens noms poolMaxScore, poolTimerSeconds, poolSizeMin, poolSizeMax, poolBoutOrder s’appliquent à tous les tours. Bornes jugées tour par tour, structure contrôlée (au moins une phase de combat, nombre de qualifiés suffisant et réparti en poules, branche terminée par une phase qui classe, phases déjà commencées de l’épreuve conservées, avec la règle de qualification qui y mène ou qui sort d’un tour de poules clos, docs/adr/0041) ; refus : invalid_settings, une remarque par ligne avec la clé de la phase en cause ([pool-0], [tableau], [split], [formule] pour la formule entière), draw_done.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -810,7 +815,7 @@ Aucun argument.
 
 ### `close_tableau_stage` — Clore le tableau arrêté
 
-*⚠️ écriture, destructif.* Clôt un tableau arrêté à N tireurs (formule enregistrée, docs/adr/0037) : quand tous les matchs avant l’arrêt sont joués, les N restants passent à la phase suivante (classement = rang d’entrée), les éliminés sortent (classés par tour atteint puis rang d’entrée). Refus : invalid_settings (formule sans tableau arrêté suivi d’une phase), tableau_stage_not_complete.
+*⚠️ écriture, destructif.* Clôt un tableau arrêté à N tireurs (formule enregistrée, docs/adr/0037) : quand tous les matchs avant l’arrêt sont joués, les N restants passent à la phase suivante (classement = rang d’entrée ; tableau qui suit : tiré ensuite par build_bracket, docs/adr/0048), les éliminés sortent (classés par tour atteint puis rang d’entrée). Refus : invalid_settings (formule sans tableau arrêté suivi d’une phase), tableau_stage_not_complete.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -908,13 +913,29 @@ Aucun argument.
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve (revision_conflict sinon) ; refusée avec « eventDayId » (une révision par épreuve) |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
-### `generate_team_pools` — Tirer les poules d’équipes
+### `update_team` — Modifier une équipe
 
-*⚠️ écriture, destructif.* Épreuve par équipes : tire les poules d’équipes et crée leurs rencontres, chacune avec ses relais fixés (titulaires par ordre, ordre FIE des relais à 3 en épée, fleuret, sabre). Relais FIE : poule unique, tous contre tous. Arène Sabre Laser : calendrier figé du règlement, 8 ou 12 équipes seulement. Refus : épreuve individuelle (unsupported_format), moins de 2 équipes ou arène hors 8/12 (invalid_composition), titulaires manquants (team_incomplete), poules déjà tirées sans « replace » (draw_done), relais déjà joués (pools_have_scores), tableau d’équipes créé (bracket_exists). Journal : TeamPoolsGenerated, puis un TeamMatchScheduled par rencontre.
+*écriture.* Épreuve par équipes : modifie le nom, le club ou le rang d’entrée d’une équipe (ranking null : rang retiré, rang calculé sur les classements des titulaires puis le nom, docs/adr/0044). Sans journal (docs/adr/0018). Refus : épreuve individuelle (unsupported_format), équipe inconnue (team_not_found), après le tirage (draw_done).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `teamId` | string | oui | Identifiant de l’équipe |
+| `name` | string |  | Nouveau nom |
+| `club` | string |  | Nouveau club |
+| `ranking` | integer / null |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `generate_team_pools` — Tirer les poules d’équipes
+
+*⚠️ écriture, destructif.* Épreuve par équipes : tire les poules d’équipes et crée leurs rencontres, chacune avec ses relais fixés (titulaires par ordre, ordre des relais de la règle de rencontre du tour : FIE o.99.3 à 3 titulaires ou rotation). Relais FIE avec une formule d’équipe (general.teamMatch, docs/adr/0044) : poules du tour de la formule comme en individuel (taille de poule, nombre optimal ou « poolCount », serpentin au rang d’entrée effectif des équipes, clubs séparés, ordre officiel des rencontres, positions tirées au sort), relais et palier de la règle du tour ; sans formule d’équipe : poule unique tous contre tous dans l’ordre des noms (« poolCount » refusé, invalid_pool_count). Arène Sabre Laser : calendrier figé du règlement, 8 ou 12 équipes seulement. Refus : épreuve individuelle (unsupported_format), moins de 2 équipes ou arène hors 8/12 (invalid_composition), titulaires manquants (team_incomplete), formule sans tour de poules (no_pools), plus de poules que la moitié des équipes (invalid_pool_count), poules déjà tirées sans « replace » (draw_done), relais déjà joués (pools_have_scores), tableau d’équipes créé (bracket_exists). Journal : TeamPoolsGenerated, puis un TeamMatchScheduled par rencontre.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `poolCount` | integer |  | Nombre de poules (formule d’équipe seulement ; défaut : nombre optimal ; docs/adr/0044) |
 | `replace` | boolean |  | Remplacer des poules déjà tirées dont aucun relais n’est joué |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
@@ -922,12 +943,14 @@ Aucun argument.
 
 ### `generate_team_tableau` — Tirer le tableau d’équipes
 
-*⚠️ écriture, destructif.* Épreuve par équipes : tire le tableau d’équipes sur le classement de poule (arène Sabre Laser : évitement de revanche au premier tour, 5↔6 et 7↔8) et crée les rencontres dont les deux équipes sont connues, avec leurs relais. Tour = nombre de rencontres du tour (taille / 2 au premier, 1 en finale) ; identifiants `${competitionId}-t${tour}-${position}`. Refus : épreuve individuelle (unsupported_format), moins de 2 équipes (invalid_composition), titulaires manquants (team_incomplete), rencontres de poule non terminées (pools_not_complete), tableau déjà créé sans « replace » (bracket_exists), relais du tableau déjà joués (bracket_has_scores). Journal : TeamTableauGenerated, puis un TeamMatchScheduled par rencontre.
+*⚠️ écriture, destructif.* Épreuve par équipes : tire le tableau d’équipes sur le classement de poule (arène Sabre Laser : évitement de revanche au premier tour, 5↔6 et 7↔8) et crée les rencontres dont les deux équipes sont connues, avec leurs relais. Tour = nombre de rencontres du tour (taille / 2 au premier, 1 en finale) ; identifiants `${competitionId}-t${tour}-${position}`. Refus : épreuve individuelle (unsupported_format), moins de 2 équipes (invalid_composition), titulaires manquants (team_incomplete), rencontres de poule non terminées (pools_not_complete), tableau déjà créé sans « replace » (bracket_exists ; relais du tableau déjà joués : bracket_has_scores). « replace » refait le tableau, relais joués compris : rencontres de tableau (petite finale, tableaux de classement), relais, cartons et remplacements effacés, poules intactes. Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; arène Sabre Laser : strict) ; tableau sans poule : équipes à rang effectif égal et sans rang tirées au sort (ADR-0044). Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed, blocks }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. Tirage manuel (amendée le 2026-11-29) : « manualOrder », qualifiés par emplacement, contrôlé sur les blocs de l’aperçu (« draw.blocks ») ; exclut « seed » ; refus invalid_draw ; « draw » rend alors { mode, manual: true, blocks }, sans graine. Journal : TeamTableauGenerated (tirage compris), puis un TeamMatchScheduled par rencontre.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
-| `replace` | boolean |  | Remplacer un tableau d’équipes dont aucun relais n’est joué |
+| `replace` | boolean |  | Remplacer le tableau d’équipes, relais joués compris (rencontres, relais et cartons du tableau effacés) |
+| `seed` | integer |  | Graine du tirage (0 à 2³² − 1) ; absente : tirée par le moteur |
+| `manualOrder` | string[] |  | Tirage manuel saisi par le DT : identifiants de tous les qualifiés dans l’ordre tiré, emplacement 1 d’abord (manualOrder[k − 1] occupe l’emplacement k). Chacun reste dans son bloc (« draw.blocks » de l’aperçu) : paire ou groupe du mode, rangs placés et au-delà de drawUpTo fixes, ex aequo et non classés d’entrée dans leur bloc. Exclut « seed ». Refus : invalid_draw |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -962,7 +985,7 @@ Aucun argument.
 
 ### `substitute_team_fencer` — Faire entrer le remplaçant
 
-*écriture.* Épreuve par équipes : le remplaçant de l’équipe prend la place du tireur sortant dans les relais non terminés de la rencontre (o.99.5, o.99.6). Un seul remplaçant par équipe et par rencontre. Refus : rencontre inconnue (match_not_found), équipe absente de la rencontre (team_not_found), tireur absent de la rencontre (fencer_not_found), pas de remplaçant (no_reserve), remplaçant déjà entré (reserve_used), plus aucun relais à tirer pour ce tireur (no_later_relay). Journal : TeamFencerSubstituted.
+*écriture.* Épreuve par équipes : le remplaçant de l’équipe prend la place du tireur sortant dans les relais non terminés de la rencontre (o.99.5, o.99.6). Un seul remplaçant par équipe et par rencontre. Retour du tireur remplacé (o.99.5.a) : « outFencerId » = le remplaçant entré ; le tireur qu’il a remplacé revient à sa place, une fois dans la rencontre, sauf après un remplacement définitif (« final », facultatif, faux par défaut, o.99.6.b ; docs/adr/0044). Remplaçant choisi par « inFencerId » (facultatif ; absent : le premier remplaçant ; remplaçants admis par la règle de rencontre de la phase, docs/adr/0044). Refus : rencontre inconnue (match_not_found), équipe absente de la rencontre (team_not_found), tireur absent de la rencontre (fencer_not_found), pas de remplaçant (no_reserve), « inFencerId » qui n’est pas un remplaçant de l’équipe (invalid_composition), remplaçant déjà entré (reserve_used), plus aucun relais à tirer pour ce tireur (no_later_relay), retour après un remplacement définitif (substitution_final), tireur remplacé déjà revenu (return_used), retour d’un autre tireur que le remplacé (invalid_composition). Journal : TeamFencerSubstituted.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -970,6 +993,8 @@ Aucun argument.
 | `matchId` | string | oui | Identifiant de la rencontre (getCompetitionState, bloc « teams ») |
 | `teamId` | string | oui | Équipe du tireur sortant |
 | `outFencerId` | string | oui | Tireur sortant |
+| `inFencerId` | string |  | Remplaçant qui entre (défaut : le premier remplaçant de l’équipe, docs/adr/0044) ; retour : le tireur remplacé |
+| `final` | boolean |  | Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b ; défaut : faux) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

@@ -1,6 +1,6 @@
 # ADR-0033 — Modèles de formule et formule d'une épreuve par le contrat, MCP compris
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25 : outils MCP des modèles en lecture seule)
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : outils MCP des modèles en lecture seule) ; amendée le 2026-11-28 (critères `domains`, `championship`, `genders`, `entries`, statut `validation`, `listFormulaTemplates` avec `federal`, `score` et `reasons`, ADR-0047 ; validé par le mainteneur)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape B2, décisions D6, D7, D8, D12 ; questions Q13, Q14, Q20, Q22), #1948 (lots 5 et 7) ; complète [ADR-0012](0012-formule-domaine.md), [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0032](0032-formule-interface-unique-apercu.md)
 
@@ -42,7 +42,18 @@ interface FormulaTemplate {
   id: string; // fourni : 'ffe-2026-2027/epee-seniors' ; personnel : identifiant injecté
   source: 'provided' | 'personal';
   name: string;
-  applies?: { weapons?: Weapon[]; categories?: Category[]; team?: boolean };
+  applies?: {
+    weapons?: Weapon[];
+    categories?: Category[];
+    team?: boolean;
+    domains?: string[]; // ADR-0047 : domaines de l'en-tête fédéral (I, N, R, L, C)
+    championship?: string; // ADR-0047 : motif comparé sans casse au champ « Championnat »
+    genders?: Gender[]; // ADR-0047
+    entries?: { min?: number; max?: number }; // ADR-0047 : tranche d'effectif
+  };
+  validation?:
+    // ADR-0047 : modèle fédéral seulement
+    { status: 'to_validate' } | { status: 'validated'; validatedBy: string; validatedOn: string };
   season?: string; // fourni : saison du règlement (Q13)
   reference?: string; // fourni : article ou lien du règlement (Q14)
   origin?: { templateId: string; season?: string }; // personnel issu d'un modèle fourni
@@ -53,16 +64,20 @@ interface FormulaTemplate {
 }
 ```
 
+_(Amendé le 2026-11-28, [ADR-0047](0047-modeles-federaux-selection.md) : `applies` gagne
+`domains`, `championship`, `genders` et `entries`, et le modèle gagne `validation` ; remplace
+« `applies?: { weapons?: Weapon[]; categories?: Category[]; team?: boolean };` ».)_
+
 L'étape C remplace `body` par le modèle unique. La migration des modèles se fait dans la même
 fonction que celle des épreuves.
 
 **Opérations du contrat** (ADR-0008, droit `station:admin`, ADR-0022)
 
-| Opération               | Nature   | Effet                                                                                                                                           |
-| ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listFormulaTemplates`  | requête  | Fournis puis personnels. Filtres facultatifs : arme, catégorie, type, texte. Le premier modèle compatible est marqué `standard`                 |
-| `saveFormulaTemplate`   | commande | Crée ou remplace un modèle **personnel**. Un `id` de modèle fourni est refusé (`station_refused`) : on enregistre une copie, qui garde `origin` |
-| `deleteFormulaTemplate` | commande | Supprime un modèle personnel. Modèle fourni : `station_refused` ; inconnu : `formula_template_not_found` (code ajouté, catégorie not_found)     |
+| Opération               | Nature   | Effet                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listFormulaTemplates`  | requête  | Fournis puis personnels. Filtres facultatifs : arme, catégorie, type, texte. Le premier modèle compatible est marqué `standard`. Entrée facultative `federal` (en-tête fédéral) ; chaque modèle porte `score` et `reasons`, classement de `suggestTemplates` (ADR-0047) _(amendé le 2026-11-28 : ajoute `federal`, `score` et `reasons`)_ |
+| `saveFormulaTemplate`   | commande | Crée ou remplace un modèle **personnel**. Un `id` de modèle fourni est refusé (`station_refused`) : on enregistre une copie, qui garde `origin`                                                                                                                                                                                           |
+| `deleteFormulaTemplate` | commande | Supprime un modèle personnel. Modèle fourni : `station_refused` ; inconnu : `formula_template_not_found` (code ajouté, catégorie not_found)                                                                                                                                                                                               |
 
 - **Un seul outil MCP, en lecture** : `list_formula_templates`. Exception limitée à la règle
   « station:admin, pas d'outil MCP » de l'ADR-0022 : un modèle de formule n'est ni un secret ni

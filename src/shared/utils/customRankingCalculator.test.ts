@@ -463,4 +463,40 @@ describe('simulateFormula', () => {
     expect(result.phases[0].type).toBe('classification');
     expect(result.phases[0].matchCount).toBeUndefined();
   });
+
+  // Petite finale et tableaux de classement (docs/adr/0046) : comptés dans les matchs
+  const deOnly = (overrides = {}): CustomFormulaConfig => ({
+    version: 1,
+    phases: [makeDEPhase(overrides)],
+  });
+
+  it('tableau sans petite finale : tireurs − 1 (exempts non comptés)', () => {
+    expect(simulateFormula(16, deOnly()).totalMatches).toBe(15);
+    expect(simulateFormula(20, deOnly()).phases[0]).toMatchObject({
+      bracketSize: 32,
+      matchCount: 19,
+    });
+  });
+
+  it('petite finale : tableau de 8 → 8 matchs, durée comprise', () => {
+    const without = simulateFormula(8, deOnly());
+    const result = simulateFormula(8, deOnly({ thirdPlaceMatch: true }));
+    expect(result.phases[0].matchCount).toBe(8);
+    expect(result.totalMatches).toBe(8);
+    expect(result.estimatedDurationMinutes).toBeGreaterThan(without.estimatedDurationMinutes);
+  });
+
+  it('toutes les places : tableau de 16 → 32 matchs ; borne 8 → 20 (15, 3e place, places 5-8)', () => {
+    expect(simulateFormula(16, deOnly({ allPlaces: true })).totalMatches).toBe(32);
+    expect(
+      simulateFormula(16, deOnly({ allPlaces: true, placesUpTo: 8 })).phases[0].matchCount
+    ).toBe(20);
+    // Après les poules : qualifiés du tour au tableau (32 → 24 qualifiés, tableau de 32)
+    const result = simulateFormula(30, {
+      version: 1,
+      phases: [makePoolRoundPhase(), makeDEPhase({ allPlaces: true, placesUpTo: 16 })],
+    });
+    expect(result.phases[1]).toMatchObject({ inputFencers: 24, bracketSize: 32, matchCount: 40 });
+    expect(result.totalMatches).toBe(result.phases[0].matchCount! + 40);
+  });
 });
