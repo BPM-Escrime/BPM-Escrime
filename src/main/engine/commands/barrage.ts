@@ -246,7 +246,33 @@ export function generateBarrage(
     ]);
   });
   ctx.emitChange?.({ scope: 'session', competitionIds: [comp.id] });
+  pushBarrageToStrips(ctx, comp.id, state);
   return report;
+}
+
+/**
+ * Tablettes et appareils de piste (docs/adr/0049) : la poule de barrage est envoyée au serveur
+ * distant comme une poule (première piste libre), matchs marqués `barrageId`, limite de
+ * 5 touches (`maxScore` du match) ; la fin de match revient par recordScore. Serveur arrêté :
+ * rien à envoyer.
+ */
+function pushBarrageToStrips(ctx: CommandContext, competitionId: string, state: BarrageState) {
+  const server = ctx.remote?.admin?.server(competitionId);
+  if (!server) return;
+  server.assignPools([
+    {
+      poolId: state.barrageId,
+      poolNumber: 1,
+      strip: null,
+      fencers: state.pool.fencers,
+      matches: state.pool.matches.map(m => ({
+        ...m,
+        poolId: state.barrageId,
+        barrageId: state.barrageId,
+        maxScore: state.maxScore,
+      })),
+    },
+  ] as never);
 }
 
 function writeBarrage(ctx: CommandContext, competitionId: string, state: BarrageState | null) {

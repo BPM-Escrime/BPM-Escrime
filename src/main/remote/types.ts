@@ -21,6 +21,8 @@ export interface SessionMatch {
   poolId?: string;
   pool?: { id: string };
   isTableau?: boolean;
+  /** Match d'une poule de barrage des ex aequo (docs/adr/0049) : `poolId` = barrage, 5 touches */
+  barrageId?: string;
   number?: number;
   fencerA?: Fencer | null;
   fencerB?: Fencer | null;

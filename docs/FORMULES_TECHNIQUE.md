@@ -12,6 +12,7 @@ Cette page réunit les contrôles de structure, le mode expert, les notes d'impl
 - [Toutes les places et export XML](#toutes-les-places-et-export-xml)
 - [Entrées directes et effectif cible](#entrées-directes-et-effectif-cible)
 - [Catalogue fédéral et sélection du modèle](#catalogue-fédéral-et-sélection-du-modèle)
+- [Barrage des ex aequo](#barrage-des-ex-aequo)
 - [Notes d'implémentation](#notes-dimplémentation)
 - [Référence technique](#référence-technique)
 
@@ -93,6 +94,16 @@ Décision : [ADR-0047](adr/0047-modeles-federaux-selection.md). Usage dans le gu
 - Modèles fédéraux par saison, avec le statut « à valider ».
 - Modèle proposé à la création : opération `suggestTemplates` ; `listFormulaTemplates` porte l'indicateur `federal`.
 - Mixte A de la FIE : le tableau de 64 en trois blocs utilise `drawUpTo` 16.
+
+## Barrage des ex aequo
+
+Décision : [ADR-0049](adr/0049-barrage-ex-aequo.md).
+
+- Déclenchement : `ties: 'barrage'` sur une règle de qualification (tour de poules, tableau, scission par rang) ou dans le champ `ties` de `closePoolRound`, `generateTableau`, `splitCompetition` ; `ties` d'une entrée directe `from: <phase>` bornée (`'initial_ranking'`, `'draw'`, `'barrage'`), appliqué à sa borne de fin.
+- La simulation de la coupe rend `barrage` (`phase`, `bar`, `places`, `fencerIds`, `entry` pour une borne d'entrée) ; sans barrage clos, la coupe refuse `barrage_pending`.
+- `generateBarrage` (`at: { phase, bar }`) crée la poule de barrage (état de session `barrage`, `BarrageGenerated`) ; scores par `recordScore` / `clearScore` (`barrageId` dans `ScoreRecorded`, `ScoreCleared`), `listMatches` avec `kind: 'barrage'` ; le dernier score écrit `BarrageCompleted` (`order`, `drawn`). La coupe relancée applique l'ordre puis efface l'état (barrage d'une coupe de qualification) ; un barrage de borne d'entrée reste dans l'état.
+- Tablettes : la poule de barrage part au serveur distant (`assignPools`), matchs marqués `barrageId`, limite du match (5 touches).
+- Épreuves par équipes : refusé (`team_brick_unsupported`).
 
 ## Notes d'implémentation
 

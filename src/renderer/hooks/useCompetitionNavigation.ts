@@ -24,7 +24,7 @@ import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
 import { useConfirm } from '../components/ConfirmDialog';
 import { TIES_CHOICES, tiesNotice, type TiesChoice } from '../components/ties/TiesAtBar';
 import { setTableauTies } from './tableauTiesChoice';
-import { tableauQualificationOf } from '../../shared/domain/formula/formulaV2';
+import { tableauQualificationOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
 import type { TiedAtBar } from '../../shared/domain/ranking/advancement';
 import {
   getActiveFormula,
@@ -245,6 +245,24 @@ export function useCompetitionNavigation({
     // Ex aequo à la barre de qualification (docs/adr/0040) : listés et choix pour ce tableau,
     // avant sa génération ; le tableau est tiré avec le classement retenu
     const tied = tableauTiedAtBar();
+    // Formule sans barrage : passage direct, comme avant (docs/adr/0049)
+    if (!formulaHasBarrage(competition.settings?.formula)) {
+      if (!tied) {
+        setTableauTies(competition.id, undefined);
+        draw();
+        return;
+      }
+      void chooseTies(tied, tableauFormulaRule()?.ties).then(async ties => {
+        if (!ties) return;
+        if (ties === 'barrage') {
+          await pendingBarrage('generateTableau', ties);
+          return;
+        }
+        setTableauTies(competition.id, ties);
+        draw();
+      });
+      return;
+    }
     void (async () => {
       // Barrage en attente (docs/adr/0049) : coupe réglée en barrage ou borne d'une entrée
       if (await pendingBarrage('generateTableau')) return;
@@ -263,6 +281,16 @@ export function useCompetitionNavigation({
       draw();
     })();
   };
+
+  /** La formule règle-t-elle un barrage (qualification ou borne d'entrée directe) ? */
+  const formulaHasBarrage = (f: FormulaV2 | undefined): boolean =>
+    !!f &&
+    f.phases.some(
+      p =>
+        (p.kind === 'pool' && p.qualification.ties === 'barrage') ||
+        ((p.kind === 'pool' || p.kind === 'tableau') &&
+          (p.entries ?? []).some(e => e.ties === 'barrage'))
+    );
 
   /**
    * Barrage à jouer avant la coupe (docs/adr/0049) : simulation de la commande ; si des ex aequo

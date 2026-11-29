@@ -268,10 +268,12 @@ describe('handleNextPoolRound par le moteur (docs/adr/0017)', () => {
     const s = setup([], false, false, { call } as unknown as BpmClient);
     await s.nextRound();
     const asked = chooseMock.mock.calls[0][0];
+    // « barrage » proposé aussi (docs/adr/0049)
     expect(asked.choices.map((c: { value: string }) => c.value)).toEqual([
       'all',
       'initial_ranking',
       'draw',
+      'barrage',
     ]);
     expect(asked.message).toContain('tiesAtBar.notice');
     expect(call).toHaveBeenNthCalledWith(2, 'closePoolRound', {

@@ -181,7 +181,8 @@ export function getScoreLimit(ctx: ArenaOpsContext, match: ArenaMatch): number {
   return resolveScoreLimit({
     isLaser: ctx.sessionWeapon === Weapon.LASER,
     isTableau: !!(match.isTableau || sessionMatch?.isTableau),
-    poolMaxScore: ctx.sessionPoolMaxScore,
+    // Barrage des ex aequo (docs/adr/0049) : 5 touches du match, pas le score des poules
+    poolMaxScore: sessionMatch?.barrageId ? sessionMatch.maxScore : ctx.sessionPoolMaxScore,
     tableMaxScore: ctx.sessionTableMaxScore,
     matchMaxScore: sessionMatch?.maxScore,
   });

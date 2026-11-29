@@ -59,7 +59,8 @@ export function arenaMatchRules(
   const limit = resolveScoreLimit({
     isLaser: ctx.sessionWeapon === Weapon.LASER,
     isTableau,
-    poolMaxScore: ctx.sessionPoolMaxScore,
+    // Barrage des ex aequo (docs/adr/0049) : 5 touches du match, pas le score des poules
+    poolMaxScore: session?.barrageId ? session.maxScore : ctx.sessionPoolMaxScore,
     tableMaxScore: ctx.sessionTableMaxScore,
     matchMaxScore: session?.maxScore,
   });

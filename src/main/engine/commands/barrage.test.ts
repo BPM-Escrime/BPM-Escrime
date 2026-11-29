@@ -325,6 +325,30 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     ).rejects.toMatchObject({ code: 'unsupported_format' });
   });
 
+  it('tablettes : la poule de barrage part au serveur distant, matchs marqués, 5 touches', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 3, ties: 'barrage' }),
+      tableau({ maxScore: 15 }),
+    ]);
+    const { comp, ids } = competition(f);
+    const t = twinPools(ids);
+    await play(comp.id, t.groups, t.result);
+    const assignPools = vi.fn();
+    ctx.remote = {
+      stop: () => undefined,
+      settingsChanged: () => undefined,
+      admin: { server: () => ({ assignPools }) } as never,
+    };
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 3 },
+    });
+    const [[sent]] = assignPools.mock.calls as any;
+    expect(sent).toHaveLength(1);
+    expect(sent[0].poolId).toBe(g.barrageId);
+    expect(sent[0].matches[0]).toMatchObject({ barrageId: g.barrageId, maxScore: 5 });
+  });
+
   it('sans « barrage » : épreuve rejouée comme avant (tous les ex aequo passent)', async () => {
     const f = formulaV2([pools({ mode: 'fixed_count', count: 3 }), tableau({ maxScore: 15 })]);
     const { comp, ids } = competition(f);
