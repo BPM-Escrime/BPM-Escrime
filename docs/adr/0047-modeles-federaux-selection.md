@@ -125,7 +125,10 @@
 préliminaire, tableau de 64 en trois blocs, o.83-o.88) ; FFE fleuret nationales sur 1,5 jour,
 M17 dames (19.1.1 : 17 entrées directes + 32 = 49) et M17/M20 hommes (19.2.1 : 34 entrées
 directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96), dont le règlement n'est pas fourni.
-Le barrage reste hors catalogue. _(Amendé le 2026-11-29 : ces formats sortent de « Non livré ».)_
+Le barrage reste hors catalogue. _(Amendé le 2026-11-29 : ces formats sortent de « Non livré », où les remplacent « FIE : formule
+« mixte A » (exemptés, tableau préliminaire, tableau de 64 en trois blocs, o.83-o.88, étape G5) ;
+équipes de zone » et « FFE : épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1
+Île-de-France, 23.2) ; CdF M23 ».)_
 
 **Catalogue livré en G3** (tous `'to_validate'`)
 
