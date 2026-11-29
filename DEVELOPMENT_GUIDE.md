@@ -31,7 +31,7 @@ BPM - Escrime is built using modern web technologies wrapped in an Electron desk
 | **WebSocket** | Socket.IO | 4.8 | Real-time communication |
 | **PDF** | jsPDF + autotable | 4.2 / 5.0 | PDF exports |
 | **OCR** | tesseract.js | 5.1 | Pool sheet photo entry |
-| **Tests** | Vitest / Playwright | 4.1 / 1.63 | Unit / E2E |
+| **Tests** | Vitest / Playwright | 5.1 / 1.65 | Unit / E2E |
 
 Full list: [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Detailed architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 

@@ -542,11 +542,11 @@ Rank;LastName;FirstName;Club;Victories;Touches Given;Touches Received;Indicator
 
 ## 🎯 Advanced Features
 
-### Competition Templates
+### Formula Templates
 
-1. **Create reusable templates** for regular events
-2. **Save competition settings** (weapon, format, rules)
-3. **Quick setup** for recurring tournaments
+1. **Pick a federal template** or one of your own when creating a competition
+2. **Save your formula** (phases, pools, tableau) as a personal template
+3. Details: [Formulas](docs/FORMULES.md)
 
 ### Multiple Competitions
 
@@ -558,8 +558,7 @@ Rank;LastName;FirstName;Club;Victories;Touches Given;Touches Received;Indicator
 
 - **Remote scoring** synchronization
 - **Live updates** to displays
-- **Export to timing systems**
-- **Social media integration**
+- **Results publication** (FFE GREG, FTP)
 
 ### Custom Scoring Rules
 
