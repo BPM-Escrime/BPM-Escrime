@@ -53,7 +53,13 @@ function pageTitle(repoRel) {
   const file = path.join(ROOT, repoRel);
   if (!repoRel.endsWith('.md') || !fs.existsSync(file)) return null;
   const h1 = fs.readFileSync(file, 'utf8').match(/^#\s+(.+)$/m);
-  return h1 ? h1[1].replace(/[\p{Extended_Pictographic}️]/gu, '').trim() : null;
+  // Sans emoji ni numéro d'issue : le titre sert de texte de lien, y compris dans les guides.
+  return h1
+    ? h1[1]
+        .replace(/[\p{Extended_Pictographic}️]/gu, '')
+        .replace(/\s*\(#\d+\)/g, '')
+        .trim()
+    : null;
 }
 
 /** Réécrit les cibles des liens Markdown `](cible)` hors des blocs de code. */
