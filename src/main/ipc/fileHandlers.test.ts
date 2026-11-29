@@ -18,7 +18,7 @@ import { authorizePath } from '../pathAuthorization';
 describe('registerFileHandlers (#1341)', () => {
   beforeEach(() => {
     handlers.clear();
-    registerFileHandlers({ db: {} as never, getMainWindow: () => null });
+    registerFileHandlers({ getMainWindow: () => null });
   });
 
   it('enregistre les canaux file:* et dialog:*', () => {
@@ -26,8 +26,6 @@ describe('registerFileHandlers (#1341)', () => {
       'dialog:openFile',
       'dialog:pickDirectory',
       'dialog:saveFile',
-      'file:export',
-      'file:import',
       'file:writeContent',
     ]);
   });

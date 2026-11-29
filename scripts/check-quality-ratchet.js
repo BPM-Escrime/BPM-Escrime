@@ -49,7 +49,10 @@
  *                  src/shared/domain (docs/adr/0002, #2197)
  *   - ipcChannels : canaux `ipcMain.handle` / `ipcMain.on` / `ipcMain.handleOnce` de src/main.
  *                  Une nouvelle écriture passe par `api:invoke` (contrat), pas par un nouveau
- *                  canal `db:*` / `club:*` (docs/adr/0005, 0018)
+ *                  canal `db:*` / `club:*` (docs/adr/0005, 0018). En plus du nombre, chaque canal
+ *                  doit figurer par son nom dans `ipcChannelAllowlist` (quality-baseline.json) :
+ *                  un canal nouveau échoue même si un autre disparaît, et `--update` ne l'ajoute
+ *                  pas. Seules les fonctions du poste y restent (docs/adr/0030, #2432)
  *   - directDbWrites : appels d'écriture en base (`…db….createX(`, `updateX`, `setX`, `deleteX`…)
  *                  dans src/main/remote et src/main/mcp : le serveur distant et les outils MCP
  *                  écrivent par une commande du contrat (`invokeCommandSync`, `runContractCommand`),
@@ -219,6 +222,11 @@ function moduleSpecifier(node) {
 
 /** Enregistrement d'un canal IPC dans le process principal */
 const IPC_REGISTER = new Set(['handle', 'on', 'handleOnce']);
+/** Canaux IPC enregistrés (nom, fichier, ligne), relevés par analyze() (#2432) */
+let ipcRegistrations = [];
+/** Nom d'un canal : texte du littéral, sinon expression telle quelle (`API_CHANNELS.invoke`) */
+const ipcChannelName = (arg, sf) =>
+  !arg ? '?' : ts.isStringLiteralLike(arg) ? arg.text : arg.getText(sf);
 
 /** Méthode d'écriture d'un dépôt (même liste que scripts/adr-review-report.js) */
 const DB_WRITE_RE =
@@ -284,6 +292,11 @@ function analyze(file) {
       IPC_REGISTER.has(node.expression.name.text)
     ) {
       hits.ipcChannels.push(at(node));
+      ipcRegistrations.push({
+        name: ipcChannelName(node.arguments[0], sf),
+        file: path.relative(ROOT, file).split(path.sep).join('/'),
+        line: at(node),
+      });
     }
     if (
       commandOnly &&
@@ -567,6 +580,7 @@ function oversized() {
 }
 
 function collect() {
+  ipcRegistrations = [];
   const totals = {};
   const details = {};
   for (const key of [
@@ -601,12 +615,15 @@ function collect() {
   totals.remoteEmoji = details.remoteEmoji.reduce((n, f) => n + f.lines.length, 0);
   details.diagProbe = diagProbeFindings();
   totals.diagProbe = details.diagProbe.reduce((n, f) => n + f.lines.length, 0);
-  return { totals, details };
+  return { totals, details, ipcRegistrations };
 }
+
+/** Noms des canaux IPC présents, triés, sans doublon */
+const ipcNames = registrations => [...new Set(registrations.map(r => r.name))].sort();
 
 function main() {
   const args = process.argv.slice(2);
-  const { totals, details } = collect();
+  const { totals, details, ipcRegistrations: registrations } = collect();
 
   const listIdx = args.indexOf('--list');
   if (listIdx !== -1) {
@@ -655,6 +672,18 @@ function main() {
       }
     }
     next.lineExceptions = big;
+    // Canaux IPC (#2432) : un retrait se verrouille, un ajout est refusé
+    const allowed = baseline && baseline.ipcChannelAllowlist;
+    if (allowed) {
+      const unknown = registrations.filter(r => !allowed.includes(r.name));
+      for (const r of unknown) {
+        console.error(
+          `✗ canal IPC ${r.name} (${r.file}:${r.line}) absent de ipcChannelAllowlist — nouvelle exception interdite : contrat (api:invoke) ou PlatformServices.desktop (docs/adr/0030).`
+        );
+      }
+      if (unknown.length) process.exit(1);
+    }
+    next.ipcChannelAllowlist = ipcNames(registrations);
     fs.writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n');
     console.log('Référence mise à jour :', next);
     return;
@@ -705,6 +734,25 @@ function main() {
     if (lengths[f] === undefined || lengths[f] <= MAX_LINES) {
       unlocked = true;
       console.log(`↓ ${f}: sous le plafond — lancer --update pour retirer l'exception`);
+    }
+  }
+  const allowed = baseline.ipcChannelAllowlist;
+  if (!allowed) {
+    failed = true;
+    console.log('✗ ipcChannelAllowlist absente de la référence (#2432)');
+  } else {
+    for (const r of registrations) {
+      if (allowed.includes(r.name)) continue;
+      failed = true;
+      console.log(
+        `✗ canal IPC non autorisé : ${r.name} (${r.file}:${r.line}) — passer par le contrat (api:invoke) ou PlatformServices.desktop (docs/adr/0030)`
+      );
+    }
+    const present = new Set(ipcNames(registrations));
+    for (const name of allowed) {
+      if (present.has(name)) continue;
+      unlocked = true;
+      console.log(`↓ canal IPC ${name} retiré — lancer --update pour le sortir de la liste`);
     }
   }
   if (strict && unlocked && !failed) {
