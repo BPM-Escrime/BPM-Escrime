@@ -276,6 +276,7 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 
 ## Pour aller plus loin
 
+- [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md) : vérifier le classement, l'envoyer à la fédération, le publier, archiver la compétition.
 - [FORMULES.md](FORMULES.md) : choisir ou construire la formule d'une épreuve (deux tours de poules, tableau arrêté, scission par sexe ou par catégorie).
 - [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) : saisie des scores sur tablette, écrans de piste, QR codes.
 - [ARBITRAGE.md](ARBITRAGE.md) : l'écran de l'arbitre sur tablette, bouton par bouton.
