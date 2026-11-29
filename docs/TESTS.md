@@ -109,9 +109,9 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 177 | 1646 |
+| `src/main/` | 179 | 1663 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 46 | 255 |
+| `src/renderer/hooks/` | 47 | 259 |
 | `src/renderer/components/` | 165 | 989 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 89 | 1156 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **736** | **6154** |
+| **Total** | **739** | **6175** |
 
-Unitaires : 713 fichiers, 6095 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5135,6 +5135,23 @@ Unitaires : 713 fichiers, 6095 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/portProbe.test.ts</code> — 9 tests</summary>
+
+- **isPortFree**
+  - port libre : vrai
+  - tenu sur 127.0.0.1 alors qu’on écoute sur 0.0.0.0 : faux
+  - tenu sur 127.0.0.1 alors qu’on écoute sur une autre interface : faux
+  - tenu sur ::1 : faux (si IPv6 disponible)
+- **findFreePort**
+  - prend le port demandé s’il est libre
+  - saute un port tenu par un programme tiers sur 127.0.0.1
+  - saute les ports réservés par BPM
+  - aucun port libre dans la plage : undefined
+  - port demandé invalide : repart du port par défaut
+
+</details>
+
+<details>
 <summary><code>src/main/remote/prevMatch.test.ts</code> — 7 tests</summary>
 
 - **checkPrevEligibility**
@@ -5385,10 +5402,27 @@ Unitaires : 713 fichiers, 6095 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 1 test</summary>
+<summary><code>src/main/remoteLifecyclePort.test.ts</code> — 7 tests</summary>
+
+- **startRemoteServer : port tenu par un autre programme**
+  - webpack serve sur 127.0.0.1:P, écoute demandée sur 0.0.0.0:P : repli sur le port suivant
+  - port pris entre le sondage et l’écoute : nouvelle tentative sur le port suivant, serveur raté nettoyé
+  - échec persistant : port\_in\_use, rien au registre, serveurs nettoyés
+  - autre erreur d’écoute : message conservé, serveur nettoyé, registre vide
+  - après un échec, un nouveau démarrage est possible (pas d’état résiduel)
+  - refus rendu au contrat par le code port\_in\_use avec le port
+- **reloadRemoteServer : port tenu par un autre programme**
+  - refusé port\_in\_use sans toucher à l’écoute courante
+
+</details>
+
+<details>
+<summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 2 tests</summary>
 
 - **RemoteScoreServer.restart**
   - nouveau port, session et pistes conservées
+- **RemoteScoreServer.start : port tenu par un autre programme (#2423)**
+  - 127.0.0.1 tenu, écoute sur 0.0.0.0 : EADDRINUSE puis stop() sans erreur
 
 </details>
 
@@ -6010,6 +6044,18 @@ Unitaires : 713 fichiers, 6095 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - onglet du poste borné par la phase de l’épreuve ; onglets latéraux libres
   - épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)
   - tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerFailure.test.tsx</code> — 4 tests</summary>
+
+- **démarrage refusé**
+  - port occupé : l’écran repasse à l’état inactif
+  - déjà démarré (sans session) : l’écran reste actif
+- **arrêt**
+  - serveur absent (remote\_not\_started) : écran remis à l’état arrêté
+  - autre erreur d’arrêt : l’écran reste actif
 
 </details>
 
