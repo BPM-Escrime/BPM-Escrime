@@ -16,7 +16,7 @@ Poules, tableaux, arbitrage sur tablette, appareils de piste et résultats en di
 sur Windows, macOS et Linux.
 
 [:material-download: Télécharger la version stable](https://github.com/BPM-Escrime/BPM-Escrime/releases/latest){ .md-button .md-button--primary }
-[:material-book-open-variant: Lire le manuel](USER_MANUAL.md){ .md-button }
+[:material-monitor-screenshot: Voir les écrans](docs/SCREENSHOTS.md){ .md-button }
 [:material-github: Code source](https://github.com/BPM-Escrime/BPM-Escrime){ .md-button }
 
 <small>Gratuit et open source · 10 langues · fonctionne sans Internet</small>

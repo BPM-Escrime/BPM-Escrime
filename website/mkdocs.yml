@@ -90,54 +90,59 @@ markdown_extensions:
 
 nav:
   - Accueil: index.md
-  - Organiser:
-      - Présentation: presentation.md
-      - Captures d'écran: docs/SCREENSHOTS.md
-      - Installation: INSTALLATION.md
-      - Version macOS: docs/MAC_VERSION.md
-      - Manuel utilisateur: USER_MANUAL.md
-      - Formules: docs/FORMULES.md
-      - Journée multi-épreuves: docs/JOURNEE_MULTI_EPREUVES.md
-      - Compétitions par équipes: docs/TEAM_COMPETITIONS.md
-      - Sabre Laser: docs/PROCEDURE_SABRE_LASER.md
-      - Mode Club: docs/MODE_CLUB.md
-      - Photos des tireurs: docs/GUIDE_PHOTOS.md
-      - Exports PDF: docs/USER_GUIDE_PDF_EXPORT.md
-      - Formats de fichiers: FILE_FORMATS.md
-      - Passer de BellePoule: MIGRATION_GUIDE.md
-      - Commandes Ctrl+K: docs/COMMANDES.md
-      - Mises à jour: UPDATE_SYSTEM.md
-      - Dépannage: TROUBLESHOOTING.md
-  - Arbitrer:
-      - Saisie distante: REMOTE_SCORE_GUIDE.md
-      - Interface d'arbitrage: docs/ARBITRAGE.md
-      - Scénarios de match: docs/SCENARIOS_MATCH.md
-      - Interface tablette: wiki/TABLET_INTERFACE.md
-      - QR code Wi-Fi: docs/WIFI_QR_GUIDE.md
-      - Télécommande TV: docs/TELECOMMANDE_TV.md
-  - Matériel:
-      - Appareils Cyrano: docs/CYRANO.md
-      - OPP2 / MQTT: docs/OPP2.md
-  - Données et sécurité:
-      - RGPD: docs/RGPD.md
-      - Agent IA (MCP): docs/MCP.md
-      - Sécurité de la saisie distante: docs/SECURITE_SAISIE_DISTANTE.md
-      - Sécurité Electron: docs/SECURITE_ELECTRON.md
-      - Politique de sécurité: SECURITY.md
-  - Développer:
-      - Architecture: ARCHITECTURE.md
-      - Décisions d'architecture (ADR): docs/adr/README.md
-      - Contrat d'API: docs/API_CONTRACT.md
-      - Événements Socket.IO: docs/SOCKET_EVENTS.md
-      - Stack technique: docs/STACK_TECHNIQUE.md
-      - Guide de développement: DEVELOPMENT_GUIDE.md
-      - Versionnage: docs/VERSIONING.md
-      - Traduire l'application: docs/TRANSLATING.md
-      - Traduction des pages distantes: docs/REMOTE_I18N.md
-      - Primitives d'interface: docs/UI_PRIMITIVES.md
-      - Export PDF (architecture): wiki/PDF_EXPORT_ARCHITECTURE.md
-      - Tableau de bord analytique: wiki/ANALYTICS_DASHBOARD.md
-      - Flux de tournoi: wiki/TOURNAMENT_FLOW.md
-      - Contribuer: CONTRIBUTING.md
+  - Démarrer:
+      - Présentation: demarrer/presentation.md
+      - Installer: demarrer/installation.md
+      - Version macOS: demarrer/macos.md
+      - Captures d'écran: demarrer/captures.md
+      - Manuel utilisateur: demarrer/manuel.md
+      - Passer de BellePoule: demarrer/passer-de-bellepoule.md
+      - Dépannage: demarrer/depannage.md
+  - Guides:
+      - Organiser:
+          - Formules: guides/formules.md
+          - Compétitions par équipes: guides/equipes.md
+          - Sabre Laser: guides/sabre-laser.md
+          - Journée multi-épreuves: guides/journee-multi-epreuves.md
+          - Photos des tireurs: guides/photos.md
+      - Préparer la salle:
+          - Saisie distante: guides/saisie-distante.md
+          - QR code Wi-Fi: guides/qr-wifi.md
+          - Appareils de piste Cyrano: guides/appareils-cyrano.md
+          - Télécommande TV: guides/telecommande-tv.md
+      - Arbitrer:
+          - Interface d'arbitrage: guides/arbitrage.md
+          - Scénarios de match: guides/scenarios-de-match.md
+          - Interface tablette: guides/interface-tablette.md
+      - Après la compétition:
+          - Exports PDF: guides/exports-pdf.md
+          - Formats de fichiers: guides/formats-de-fichiers.md
+          - Tableau de bord analytique: guides/analytique.md
+      - Club:
+          - Mode Club: guides/mode-club.md
+      - Données et sécurité:
+          - RGPD: guides/rgpd.md
+          - Sécuriser la saisie distante: guides/securite-saisie-distante.md
+          - Agent IA: guides/agent-ia.md
+  - Référence:
+      - Commandes Ctrl+K: reference/commandes.md
+      - Mises à jour: reference/mises-a-jour.md
+      - Protocole OPP2: reference/opp2.md
+  - Développeurs:
+      - Architecture: developpeurs/architecture.md
+      - Stack technique: developpeurs/stack-technique.md
+      - Guide de développement: developpeurs/guide.md
+      - Décisions d'architecture (ADR): developpeurs/adr/index.md
+      - Contrat d'API: developpeurs/contrat-api.md
+      - Événements Socket.IO: developpeurs/evenements-socket.md
+      - Sécurité Electron: developpeurs/securite-electron.md
+      - Export PDF: developpeurs/export-pdf.md
+      - Primitives d'interface: developpeurs/primitives-interface.md
+      - Flux de tournoi: developpeurs/flux-de-tournoi.md
+      - Traduire l'application: developpeurs/traduire.md
+      - Traduction des pages distantes: developpeurs/traduction-pages-distantes.md
+      - Versionnage: developpeurs/versionnage.md
+      - Contribuer: developpeurs/contribuer.md
   - Projet:
-      - Feuille de route: ROADMAP.md
+      - Feuille de route: projet/feuille-de-route.md
+      - Politique de sécurité: projet/securite.md
