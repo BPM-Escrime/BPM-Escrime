@@ -113,7 +113,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 44 | 237 |
 | `src/renderer/components/` | 150 | 878 |
 | E2E Playwright (`e2e/`) | 23 | 58 |
-| `src/remote/` | 60 | 444 |
+| `src/remote/` | 60 | 445 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -123,9 +123,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/api/` | 3 | 12 |
 | `src/shared/domain/` | 68 | 880 |
 | `src/shared/platform/` | 3 | 32 |
-| **Total** | **688** | **5598** |
+| **Total** | **688** | **5599** |
 
-Unitaires : 665 fichiers, 5540 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9281,12 +9281,13 @@ Unitaires : 665 fichiers, 5540 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/timerFormat.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/timerFormat.test.ts</code> — 9 tests</summary>
 
 - **timerFormat.js**
   - arbitre : dixièmes + centièmes toujours affichés
   - pause : la fraction n'est pas arrondie à la seconde
   - écrans : fraction seulement dans les 10 dernières secondes
+  - écrans et tablette affichent la même seconde (#2388) : pas de décalage d'1 s au-dessus de 10 s
   - valeurs invalides ou négatives : 00:00
   - renderTimer : texte + span fraction
   - withTenths : timerSeconds arrondi sup. sur un stockage en centièmes
