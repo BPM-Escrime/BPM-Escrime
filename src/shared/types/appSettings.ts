@@ -12,6 +12,10 @@ import {
 } from '../domain/durations/matchDurations';
 import { validatePersonalTemplates, type FormulaTemplate } from '../domain/formula/formulaTemplate';
 
+// Constantes légères dans appSettingsLegacy.ts : l'écran les lit au démarrage sans charger le
+// domaine des formules (budget check:bundle-size, #2405). Réexportées ici pour les autres appelants.
+export { LEGACY_LOCAL_STORAGE_KEYS, MAX_LOGO_LIBRARY, MAX_LOGO_NAME } from './appSettingsLegacy';
+
 /** Paramètres du poste, clé → type de la valeur */
 export interface AppSettings {
   /** Langue de l'interface (fr, en, de, zh-HK…) */
@@ -74,11 +78,6 @@ export const APP_SETTING_KEYS = Object.keys(APP_SETTINGS_DEFAULTS) as AppSetting
 
 /** Taille max du logo (data URL), alignée sur l'import de logo des Paramètres */
 export const MAX_LOGO_CHARS = 4 * 1024 * 1024;
-
-/** Logos de la bibliothèque du poste (<userData>/logos.json), le logo actif compris */
-export const MAX_LOGO_LIBRARY = 20;
-/** Nom d'un logo de la bibliothèque (caractères) */
-export const MAX_LOGO_NAME = 80;
 
 /** Logo de la bibliothèque du poste : le logo actif est `AppSettings.logo` (docs/adr/0022) */
 export interface LogoLibraryEntry {
@@ -155,15 +154,6 @@ export function validateAppSetting<K extends AppSettingKey>(
       throw new Error(`Paramètre inconnu : ${String(key)}`);
   }
 }
-
-/** Clés localStorage historiques du renderer → paramètre en base (reprise douce) */
-export const LEGACY_LOCAL_STORAGE_KEYS: Readonly<Record<string, AppSettingKey>> = Object.freeze({
-  'bellepoule-language': 'language',
-  'bellepoule-theme': 'theme',
-  'bellepoule-logo': 'logo',
-  'bellepoule-remote-https': 'remoteHttps',
-  'bellepoule-remote-interface': 'remoteInterface',
-});
 
 /** Convertit une valeur brute de localStorage vers le type du paramètre (null = ignorée) */
 export function fromLegacyStorage(key: AppSettingKey, raw: string | null): unknown {

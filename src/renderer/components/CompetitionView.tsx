@@ -24,19 +24,17 @@ import React, { Suspense, useState } from 'react';
 import { Gender, type Pool } from '../../shared/types';
 import { teamPoolPrepProps } from '../../features/teamEntry/teamPoolPrepProps';
 import FencerList from './FencerList';
-import ResultsView from './ResultsView';
+import { PoolViewSkeleton } from './Skeleton';
 import AddFencerModal from './AddFencerModal';
 import CompetitionPropertiesModal from './CompetitionPropertiesModal';
 import {
   defaultSplitCompetitionTitle,
   extractSplitGroupRanking,
 } from '../../shared/domain/ranking/splitGroups';
-import PoolPrepView from './PoolPrepView';
 import { TEAM_PHASE_VIEWS, isTeamPhase } from './competition/teamPhases';
 import type { TeamPhase } from './competition/teamPhases';
 import { CV_STYLES } from './competition/competitionViewStyles';
 import TeamImportModal from '../../features/teamEntry/TeamImportModal';
-import { ScoreAuditLog } from './ScoreAuditLog';
 import CompetitionHeader from './competition/CompetitionHeader';
 import CompetitionNav from './competition/CompetitionNav';
 import OrganizationModal from './competition/OrganizationModal';
@@ -45,7 +43,6 @@ import { startsWithTableau } from '../../shared/domain/formula/formulaSteps';
 import { isEntryOrderProvisional } from '../../shared/domain/formula/directEntries';
 import CompetitionExportModals from './competition/CompetitionExportModals';
 import CompetitionSecondaryModals from './competition/CompetitionSecondaryModals';
-import RefereesPhase from './competition/RefereesPhase';
 import TableauPhase from './competition/TableauPhase';
 import type { CompetitionViewProps } from './competition/competitionViewTypes';
 import { useCompetitionPhaseFlow } from '../hooks/competitionView/useCompetitionPhaseFlow';
@@ -55,7 +52,6 @@ import { useOrganizerNotes } from '../hooks/competitionView/useOrganizerNotes';
 import { useBlackCardReportRequest } from '../hooks/competitionView/useBlackCardReportRequest';
 import QuestSection from './competition/QuestSection';
 import PoolsPhase from './competition/PoolsPhase';
-import RankingPhase from './competition/RankingPhase';
 import { rankingNextRoundAction, rankingTableauNavAction } from './competition/competitionDerived';
 import { useBpmClient } from '../api/BpmClientContext';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
@@ -70,6 +66,15 @@ const OrganizerNotesModal = React.lazy(() => import('./competition/OrganizerNote
 const RemoteScoreManager = React.lazy(() => import('./RemoteScoreManager'));
 const MatchAuditLog = React.lazy(() =>
   import('./MatchAuditLog').then(m => ({ default: m.MatchAuditLog }))
+);
+
+// Écrans de phase : un seul est affiché à la fois, chargés à la demande
+const PoolPrepView = React.lazy(() => import('./PoolPrepView'));
+const ResultsView = React.lazy(() => import('./ResultsView'));
+const RefereesPhase = React.lazy(() => import('./competition/RefereesPhase'));
+const RankingPhase = React.lazy(() => import('./competition/RankingPhase'));
+const ScoreAuditLog = React.lazy(() =>
+  import('./ScoreAuditLog').then(m => ({ default: m.ScoreAuditLog }))
 );
 
 const TeamManagerView = React.lazy(() =>
@@ -575,65 +580,67 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
           </div>
         )}
         {currentPhase === 'poolprep' && (
-          <PoolPrepView
-            fencers={seededTeamFencers}
-            initialPools={pools.length > 0 ? pools : undefined}
-            maxScore={poolMaxScore}
-            minFencersPerPool={minFencersPerPool}
-            maxFencersPerPool={maxFencersPerPool}
-            boutOrderMode={poolBoutOrderOfRound(competition.settings, currentPoolRound)}
-            // Répartition de la formule : « par niveau » pour l'entrée en équipes (docs/adr/0043)
-            distribution={poolDistributionOfRound(competition.settings, currentPoolRound)}
-            {...(isTeamEntry ? teamPoolPrepProps(teamLevels, t) : {})}
-            expertMode={expertMode}
-            arenaCount={remoteArenaCount}
-            stripStart={remoteStripStart}
-            onStripChange={handlePoolStripChange}
-            poolsLaunched={poolsLaunched || relaunchPending}
-            draft={poolPrepDraft}
-            onDraftChange={setPoolPrepDraft}
-            onGoToPools={
-              poolsLaunched && !relaunchPending
-                ? () => {
-                    setPoolPrepDraft(null);
-                    setCurrentPhase('pools');
-                  }
-                : undefined
-            }
-            onPoolsConfirm={async preparedPools => {
-              if (!(await confirmScoresLoss(preparedPools))) return;
-              const confirmedPools = preparedPools;
-              // Lancement par le moteur (generatePools, PoolsGenerated au journal, docs/adr/0017) :
-              // poules, vagues du tour et phase relues dans l'état de l'épreuve
-              // Ordre d'entrée provisoire : le moteur le fige et tire (ADR-0048)
-              const outcome = await launchPools(
-                confirmedPools,
-                entryOrderProvisional
-                  ? { minPerPool: minFencersPerPool, maxPerPool: maxFencersPerPool }
+          <Suspense fallback={<PoolViewSkeleton />}>
+            <PoolPrepView
+              fencers={seededTeamFencers}
+              initialPools={pools.length > 0 ? pools : undefined}
+              maxScore={poolMaxScore}
+              minFencersPerPool={minFencersPerPool}
+              maxFencersPerPool={maxFencersPerPool}
+              boutOrderMode={poolBoutOrderOfRound(competition.settings, currentPoolRound)}
+              // Répartition de la formule : « par niveau » pour l'entrée en équipes (docs/adr/0043)
+              distribution={poolDistributionOfRound(competition.settings, currentPoolRound)}
+              {...(isTeamEntry ? teamPoolPrepProps(teamLevels, t) : {})}
+              expertMode={expertMode}
+              arenaCount={remoteArenaCount}
+              stripStart={remoteStripStart}
+              onStripChange={handlePoolStripChange}
+              poolsLaunched={poolsLaunched || relaunchPending}
+              draft={poolPrepDraft}
+              onDraftChange={setPoolPrepDraft}
+              onGoToPools={
+                poolsLaunched && !relaunchPending
+                  ? () => {
+                      setPoolPrepDraft(null);
+                      setCurrentPhase('pools');
+                    }
                   : undefined
-              );
-              if (outcome === 'refused') return;
-              // Tirage lancé : la préparation gardée par le poste n'a plus lieu d'être
-              writePoolDraft(competition.id, null);
-              setRelaunchPending(false);
-              setPoolPrepDraft(null);
-              if (outcome === 'recorded') {
-                setCurrentPhase('pools');
-                return;
               }
-              setPoolsLaunched(true);
-              resetPoolWaves(confirmedPools);
-              setPools(confirmedPools);
-              setSkipPoolPhase(false);
-              setCurrentPhase('pools');
-            }}
-            onSkipPools={handleSkipToRanking}
-            onLaunchActionChange={setPoolPrepLaunch}
-            onSettingsChange={(min, max) => {
-              setMinFencersPerPool(min);
-              setMaxFencersPerPool(max);
-            }}
-          />
+              onPoolsConfirm={async preparedPools => {
+                if (!(await confirmScoresLoss(preparedPools))) return;
+                const confirmedPools = preparedPools;
+                // Lancement par le moteur (generatePools, PoolsGenerated au journal, docs/adr/0017) :
+                // poules, vagues du tour et phase relues dans l'état de l'épreuve
+                // Ordre d'entrée provisoire : le moteur le fige et tire (ADR-0048)
+                const outcome = await launchPools(
+                  confirmedPools,
+                  entryOrderProvisional
+                    ? { minPerPool: minFencersPerPool, maxPerPool: maxFencersPerPool }
+                    : undefined
+                );
+                if (outcome === 'refused') return;
+                // Tirage lancé : la préparation gardée par le poste n'a plus lieu d'être
+                writePoolDraft(competition.id, null);
+                setRelaunchPending(false);
+                setPoolPrepDraft(null);
+                if (outcome === 'recorded') {
+                  setCurrentPhase('pools');
+                  return;
+                }
+                setPoolsLaunched(true);
+                resetPoolWaves(confirmedPools);
+                setPools(confirmedPools);
+                setSkipPoolPhase(false);
+                setCurrentPhase('pools');
+              }}
+              onSkipPools={handleSkipToRanking}
+              onLaunchActionChange={setPoolPrepLaunch}
+              onSettingsChange={(min, max) => {
+                setMinFencersPerPool(min);
+                setMaxFencersPerPool(max);
+              }}
+            />
+          </Suspense>
         )}
 
         {currentPhase === 'pools' && (
@@ -699,55 +706,57 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             </div>
           )}
         {currentPhase === 'ranking' && (
-          <RankingPhase
-            poolRoundSelector={poolRoundSelector}
-            viewedPoolRound={viewedPoolRound}
-            viewedRoundPools={viewedRoundPools}
-            computeOverallRanking={computeOverallRanking}
-            pools={pools}
-            overallRanking={overallRanking}
-            weapon={competition.weapon}
-            competitionTitle={competition.title}
-            hasDirectElimination={hasDirectElimination}
-            skipPoolPhase={skipPoolPhase}
-            poolWinnersOnly={poolWinnersOnly}
-            postPoolSplitCriteria={postPoolSplitCriteria}
-            splitOffCompetitionIds={splitOffCompetitionIds}
-            onGoToTableau={handleGoToTableau}
-            onGoToResults={() => setCurrentPhase('results')}
-            onPoolsChange={(updatedPools, hasRankingChanged) => {
-              // Écrit avec le classement (adjustRanking) ; gardé pour le repli local
-              pendingRankingPoolsRef.current = updatedPools;
-              if (hasRankingChanged) {
-                setRankingChanged(true);
-              }
-            }}
-            onRankingChange={async ranking => {
-              // Classement ajusté ou recalculé par le moteur (RankingAdjusted, docs/adr/0017)
-              const outcome = await runCompetitionCommand('adjustRanking', {
-                ranking: ranking.map(r => ({
-                  fencerId: r.fencer.id,
-                  rank: r.rank,
-                  ...(r.questPoints !== undefined ? { questPoints: r.questPoints } : {}),
-                })),
-              });
-              const pendingPools = pendingRankingPoolsRef.current;
-              pendingRankingPoolsRef.current = null;
-              if (outcome !== 'local') return;
-              if (pendingPools) setPools(pendingPools);
-              setOverallRanking(ranking);
-            }}
-            rankingFrozen={poolsFrozen}
-            onSplitOff={handleSplitOff}
-            nextRoundAction={rankingNextRound}
-            tableauActionInNav={rankingTableauAction != null}
-            isTeamEntry={isTeamEntry}
-            launchedWave={waves.launched}
-            teamFencers={teamFencers}
-            teamStats={teamStats}
-            teamLevels={teamLevels}
-            rankingFilters={filterKeys}
-          />
+          <Suspense fallback={<PoolViewSkeleton />}>
+            <RankingPhase
+              poolRoundSelector={poolRoundSelector}
+              viewedPoolRound={viewedPoolRound}
+              viewedRoundPools={viewedRoundPools}
+              computeOverallRanking={computeOverallRanking}
+              pools={pools}
+              overallRanking={overallRanking}
+              weapon={competition.weapon}
+              competitionTitle={competition.title}
+              hasDirectElimination={hasDirectElimination}
+              skipPoolPhase={skipPoolPhase}
+              poolWinnersOnly={poolWinnersOnly}
+              postPoolSplitCriteria={postPoolSplitCriteria}
+              splitOffCompetitionIds={splitOffCompetitionIds}
+              onGoToTableau={handleGoToTableau}
+              onGoToResults={() => setCurrentPhase('results')}
+              onPoolsChange={(updatedPools, hasRankingChanged) => {
+                // Écrit avec le classement (adjustRanking) ; gardé pour le repli local
+                pendingRankingPoolsRef.current = updatedPools;
+                if (hasRankingChanged) {
+                  setRankingChanged(true);
+                }
+              }}
+              onRankingChange={async ranking => {
+                // Classement ajusté ou recalculé par le moteur (RankingAdjusted, docs/adr/0017)
+                const outcome = await runCompetitionCommand('adjustRanking', {
+                  ranking: ranking.map(r => ({
+                    fencerId: r.fencer.id,
+                    rank: r.rank,
+                    ...(r.questPoints !== undefined ? { questPoints: r.questPoints } : {}),
+                  })),
+                });
+                const pendingPools = pendingRankingPoolsRef.current;
+                pendingRankingPoolsRef.current = null;
+                if (outcome !== 'local') return;
+                if (pendingPools) setPools(pendingPools);
+                setOverallRanking(ranking);
+              }}
+              rankingFrozen={poolsFrozen}
+              onSplitOff={handleSplitOff}
+              nextRoundAction={rankingNextRound}
+              tableauActionInNav={rankingTableauAction != null}
+              isTeamEntry={isTeamEntry}
+              launchedWave={waves.launched}
+              teamFencers={teamFencers}
+              teamStats={teamStats}
+              teamLevels={teamLevels}
+              rankingFilters={filterKeys}
+            />
+          </Suspense>
         )}
 
         {questEnabled && questConfig && (
@@ -834,23 +843,25 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         )}
 
         {currentPhase === 'results' && (
-          <ResultsView
-            competition={competition}
-            poolRanking={stagedRanking.ranking}
-            stageEliminatedAt={stagedRanking.eliminatedAt}
-            finalResults={finalResults}
-            fencers={teamFencers}
-            pools={[...poolHistory.flat(), ...pools]}
-            tableauMatches={resultsMatches}
-            closedTableaux={resultsClosedTableaux}
-            consolationBrackets={consolationBrackets}
-            isLaserSabre={isLaserSabre}
-            appelFencers={appelFencers.length > 0 ? appelFencers : undefined}
-            appelHistory={appelHistory}
-            appelVisibleColumns={appelVisibleColumns.length > 0 ? appelVisibleColumns : undefined}
-            splitBranches={competitionCore.splitHistory}
-            onOpenCompetition={props.onOpenCompetition}
-          />
+          <Suspense fallback={<PoolViewSkeleton />}>
+            <ResultsView
+              competition={competition}
+              poolRanking={stagedRanking.ranking}
+              stageEliminatedAt={stagedRanking.eliminatedAt}
+              finalResults={finalResults}
+              fencers={teamFencers}
+              pools={[...poolHistory.flat(), ...pools]}
+              tableauMatches={resultsMatches}
+              closedTableaux={resultsClosedTableaux}
+              consolationBrackets={consolationBrackets}
+              isLaserSabre={isLaserSabre}
+              appelFencers={appelFencers.length > 0 ? appelFencers : undefined}
+              appelHistory={appelHistory}
+              appelVisibleColumns={appelVisibleColumns.length > 0 ? appelVisibleColumns : undefined}
+              splitBranches={competitionCore.splitHistory}
+              onOpenCompetition={props.onOpenCompetition}
+            />
+          </Suspense>
         )}
         {currentPhase === 'remote' && (
           <GregAutoPublishToggle on={gregAutoOn} onChange={setGregAutoOn} />
@@ -879,7 +890,9 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
 
         {currentPhase === 'logs' && (
           <>
-            <ScoreAuditLog competitionId={competition.id} matchOptions={matchAuditOptions} />
+            <Suspense fallback={null}>
+              <ScoreAuditLog competitionId={competition.id} matchOptions={matchAuditOptions} />
+            </Suspense>
             <Suspense fallback={null}>
               <MatchAuditLog
                 competitionId={competition.id}
@@ -891,20 +904,22 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         )}
 
         {currentPhase === 'referees' && competition.settings?.refereeFeatureEnabled && (
-          <RefereesPhase
-            competition={competition}
-            referees={referees}
-            setReferees={setReferees}
-            pools={pools}
-            poolHistory={poolHistory}
-            assignableMatches={refereeAssignableMatches}
-            tableauMatches={tableauMatches}
-            setTableauMatches={setTableauMatches}
-            consolationBrackets={consolationBrackets}
-            setConsolationBrackets={setConsolationBrackets}
-            applyPoolRefereeAssignments={applyPoolRefereeAssignments}
-            assign={assignMatches}
-          />
+          <Suspense fallback={<PoolViewSkeleton />}>
+            <RefereesPhase
+              competition={competition}
+              referees={referees}
+              setReferees={setReferees}
+              pools={pools}
+              poolHistory={poolHistory}
+              assignableMatches={refereeAssignableMatches}
+              tableauMatches={tableauMatches}
+              setTableauMatches={setTableauMatches}
+              consolationBrackets={consolationBrackets}
+              setConsolationBrackets={setConsolationBrackets}
+              applyPoolRefereeAssignments={applyPoolRefereeAssignments}
+              assign={assignMatches}
+            />
+          </Suspense>
         )}
       </div>
 
