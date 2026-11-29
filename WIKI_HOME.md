@@ -67,9 +67,9 @@ BPM - Escrime is a complete rewrite of legendary fencing tournament software, br
 ### For Users Migrating from Original software
 
 1. **[Read Migration Guide](MIGRATION_GUIDE.md)** for planning
-2. **[Export data](MIGRATION_GUIDE.md#data-compatibility)** from original software
-3. **[Import to BPM - Escrime](MIGRATION_GUIDE.md#migration-workflows)**
-4. **[Verify data](MIGRATION_GUIDE.md#testing-and-validation)** and test workflows
+2. **[Check what can be recovered](MIGRATION_GUIDE.md#ce-qui-se-récupère)** from BellePoule files
+3. **[Import to BPM - Escrime](MIGRATION_GUIDE.md#comment-récupérer-vos-données)**
+4. **[Verify data](MIGRATION_GUIDE.md#vérifier-avant-le-jour-j)** and test workflows
 
 ### For Developers
 
