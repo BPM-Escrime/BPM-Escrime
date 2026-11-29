@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React, { useState } from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('../../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('../../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => true }));
@@ -38,9 +38,11 @@ vi.mock('../../hooks/useFormulaTemplates', () => ({
     reload: vi.fn(),
   }),
 }));
-vi.mock('../../api/BpmClientContext', () => ({
-  useBpmClient: () => ({ call: vi.fn(), query: vi.fn() }),
+const client = vi.hoisted(() => ({
+  call: vi.fn(async (..._args: unknown[]) => ({})),
+  query: vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined),
 }));
+vi.mock('../../api/BpmClientContext', () => ({ useBpmClient: () => client }));
 vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 
 import { FormulaEditor } from './FormulaEditor';
@@ -135,5 +137,61 @@ describe('S6 à l’écran : mode de tirage d’un tableau tiré verrouillé (AD
     fireEvent.click(screen.getByTestId('formula-step-tableau'));
     fireEvent.change(document.getElementById('tableau-draw')!, { target: { value: 'random' } });
     expect(screen.getByTestId('formula-modal-save')).not.toBeDisabled();
+  });
+});
+
+describe('Enregistrer : réglages relus au moteur (#1948, G3c)', () => {
+  it('onApplied reçoit la formule enregistrée par le moteur, pas la copie de l’éditeur', async () => {
+    const stored = { ...settings(Weapon.EPEE), formula: { ...base(), engine: true } };
+    client.query.mockImplementation(async (name: unknown) =>
+      name === 'getCompetition'
+        ? {
+            id: 'c1',
+            title: 'Coupe',
+            shortTitle: null,
+            date: '2026-11-29',
+            location: null,
+            organizer: null,
+            weapon: 'E',
+            gender: 'M',
+            category: 'SEN',
+            championship: null,
+            color: null,
+            isTeamEvent: false,
+            status: 'draft',
+            fencerCount: 0,
+            settings: stored,
+            createdAt: '2026-11-29',
+            updatedAt: '2026-11-29',
+          }
+        : undefined
+    );
+    const onApplied = vi.fn();
+    render(
+      <CompetitionFormulaModal
+        competition={
+          {
+            id: 'c1',
+            title: 'Coupe',
+            weapon: Weapon.EPEE,
+            category: Category.SENIOR,
+            gender: Gender.MALE,
+            fencerCount: 0,
+            settings: { ...settings(Weapon.EPEE), formula: base() },
+          } as unknown as Competition
+        }
+        onApplied={onApplied}
+        onClose={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByTestId('formula-step-tableau'));
+    fireEvent.change(document.getElementById('tableau-draw')!, { target: { value: 'pairs' } });
+    fireEvent.click(screen.getByTestId('formula-modal-save'));
+    await waitFor(() => expect(onApplied).toHaveBeenCalledWith(stored));
+    expect(client.call).toHaveBeenCalledWith(
+      'updateCompetitionFormula',
+      expect.objectContaining({ competitionId: 'c1' })
+    );
+    client.query.mockReset();
   });
 });

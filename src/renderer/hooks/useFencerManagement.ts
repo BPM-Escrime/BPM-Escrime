@@ -46,9 +46,12 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
     } catch {
       return; // API indisponible (hors Electron)
     }
+    if (competitionRef.current.id !== comp.id) return; // autre épreuve affichée entre-temps
     try {
       setFencers(data);
-      onUpdateRef.current({ ...comp, fencers: data });
+      // Épreuve relue après la requête : des réglages repris entre-temps (formule changée par
+      // le MCP ou l'éditeur, useAppGlobalEffects) ne sont pas écrasés par l'ancienne copie
+      onUpdateRef.current({ ...competitionRef.current, fencers: data });
     } catch (error) {
       logger.error(LogCategory.UI, 'Failed to load fencers', error as Error);
       showToast('Erreur lors du chargement des tireurs', 'error');

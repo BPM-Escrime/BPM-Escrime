@@ -32,6 +32,7 @@ import {
 import { useTranslation } from '../../hooks/useTranslation';
 import { useFormulaTemplates } from '../../hooks/useFormulaTemplates';
 import { useBpmClient } from '../../api/BpmClientContext';
+import { loadCompetition } from '../../api/competitionMapping';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
@@ -201,7 +202,9 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
       if (operations.length > 0) {
         await client.call('updateCompetitionFormula', { competitionId, operations });
       }
-      onApplied(nextSettings());
+      // Réglages relus au moteur : l'écran affiche la formule enregistrée, pas une copie locale
+      const fresh = await loadCompetition(client, competitionId).catch(() => null);
+      onApplied(fresh?.settings ?? nextSettings());
       onClose();
     } catch (e) {
       showToast(e instanceof ApiError ? e.message : t('formulaEditor.save_error'), 'error');
