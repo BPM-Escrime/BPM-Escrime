@@ -483,7 +483,7 @@
     "durations_reset_confirm": "Effacer l'historique des durées de match du poste ? Les réglages du DT sont gardés.",
     "durations_error": "Durée refusée : format m:ss, 30 s au moins",
     "formula_preview_title": "Nouvelle interface de formule (aperçu)",
-    "formula_preview_hint": "Une seule interface de formule pour toutes les armes : formule repliée à la création, puis modifiable dans Organisation ▸ Formule. N'agit que sur l'écran de ce poste ; les épreuves restent compatibles avec l'interface actuelle.",
+    "formula_preview_hint": "Activée par défaut. Une seule interface de formule pour toutes les armes : formule repliée à la création, puis modifiable dans Organisation ▸ Formule. Décochez pour revenir à l'ancienne interface sur ce poste ; les épreuves restent compatibles avec les deux.",
     "formula_preview_enable": "Activer la nouvelle interface",
     "formula_preview_error": "Impossible d'enregistrer le réglage."
   },

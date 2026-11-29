@@ -33,7 +33,8 @@ export interface AppSettings {
   inkSaving: boolean;
   /**
    * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : lu par l'écran seulement,
-   * jamais par le moteur ni le MCP. Retiré à la sortie de la 3.0.
+   * jamais par le moteur ni le MCP. Activé par défaut depuis le 2026-11-29 (#2397, ADR-0032
+   * amendée) ; le désactiver rend l'ancienne interface. Retiré à la sortie de la 3.0.
    */
   formulaPreview: boolean;
   /**
@@ -63,7 +64,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   remoteInterface: '0.0.0.0',
   agentFolders: [],
   inkSaving: false,
-  formulaPreview: false,
+  formulaPreview: true,
   formulaExpert: false,
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],

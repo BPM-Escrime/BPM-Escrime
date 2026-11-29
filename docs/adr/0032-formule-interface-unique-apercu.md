@@ -1,6 +1,6 @@
 # ADR-0032 — Formule : interface unique derrière un réglage expérimental du poste, réservé à l'écran
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25)
+- **Statut** : Acceptée (arbitrage du 2026-11-25) ; amendée le 2026-11-29 (nouvelle interface par défaut, validé par le mainteneur, #2397)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape B1, décisions D1 à D13), #1948 ; complète [ADR-0012](0012-formule-domaine.md) et [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -27,9 +27,11 @@ Deux contraintes du code :
 
 ## Décision
 
-- **Un réglage du poste `formulaPreview`** (booléen, défaut `false`) dans `AppSettings`. Il est
+- **Un réglage du poste `formulaPreview`** (booléen, défaut `true` : la nouvelle interface est
+  proposée par défaut, l'ancienne reste accessible en le désactivant) dans `AppSettings`. Il est
   lu et écrit par `getStationSettings` et `updateStationSettings` (ADR-0022), sans nouvelle
   opération. Son libellé est « Nouvelle interface de formule (aperçu) », dans Paramètres ▸ Système.
+  _(Amendé le 2026-11-29 : remplace « (booléen, défaut `false`) »)_
 - **Le réglage n'agit que sur l'écran.** Le moteur, le contrat, le MCP et le mode headless ne le
   lisent jamais. Avec ou sans le réglage, une même formule produit les mêmes réglages enregistrés
   et le même déroulé.

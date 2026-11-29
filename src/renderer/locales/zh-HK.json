@@ -483,7 +483,7 @@
     "durations_reset_confirm": "刪除本機的比賽時長紀錄？裁判長設定會保留。",
     "durations_error": "時長無效：格式 m:ss，至少 30 秒",
     "formula_preview_title": "新賽制介面（預覽）",
-    "formula_preview_hint": "所有武器共用一個賽制介面：建立時賽制預設收合，之後可在「籌備 ▸ 賽制」中修改。只影響此工作站的畫面；現有賽事仍可使用目前的介面。",
+    "formula_preview_hint": "預設已啟用。所有武器共用一個賽制介面：建立時賽制預設收合，之後可在「籌備 ▸ 賽制」中修改。取消勾選即可在此工作站改回舊介面；賽事與兩種介面皆相容。",
     "formula_preview_enable": "啟用新介面",
     "formula_preview_error": "無法儲存設定。"
   },

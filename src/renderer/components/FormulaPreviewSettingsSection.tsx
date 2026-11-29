@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
 import { stationAvailable, useStationApi } from '../api/stationApi';
+import { APP_SETTINGS_DEFAULTS } from '../../shared/types/appSettings';
 import { notifyFormulaPreviewChanged } from '../hooks/useFormulaPreview';
 import { HINT, BOLD, TOGGLE_LABEL } from './settingsModal.styles';
 
@@ -22,10 +23,10 @@ export const FormulaPreviewSettingsSection: React.FC = () => {
     void api
       .get()
       .then(s => {
-        if (alive) setEnabled(s.formulaPreview === true);
+        if (alive) setEnabled(s.formulaPreview ?? APP_SETTINGS_DEFAULTS.formulaPreview);
       })
       .catch(() => {
-        if (alive) setEnabled(false);
+        if (alive) setEnabled(APP_SETTINGS_DEFAULTS.formulaPreview);
       });
     return () => {
       alive = false;

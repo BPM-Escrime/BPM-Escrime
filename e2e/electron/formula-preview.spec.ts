@@ -2,7 +2,8 @@ import { test, expect, addFencers, type Page } from './app';
 
 /**
  * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : les deux écrans
- * coexistent jusqu'à la 3.0, chacun est couvert ici.
+ * coexistent jusqu'à la 3.0, chacun est couvert ici. La nouvelle interface est celle par
+ * défaut depuis #2397 (ADR-0032 amendée) ; l'ancienne s'obtient en désactivant le réglage.
  */
 
 async function setFormulaPreview(win: Page, enabled: boolean): Promise<void> {
@@ -24,7 +25,14 @@ async function openNewCompetition(win: Page): Promise<void> {
 }
 
 test.describe('Formule : interface actuelle et aperçu (application Electron)', () => {
-  test('sans le réglage : interface actuelle inchangée', async ({ win }) => {
+  test('par défaut (profil vierge) : nouvelle interface', async ({ win }) => {
+    await openNewCompetition(win);
+    await expect(win.getByRole('option', { name: 'Autre' })).toBeAttached();
+    await expect(win.getByTestId('formula-collapsed')).toBeVisible();
+  });
+
+  test('réglage désactivé : ancienne interface inchangée', async ({ win }) => {
+    await setFormulaPreview(win, false);
     await openNewCompetition(win);
     await expect(win.getByRole('option', { name: 'À la carte' })).toBeAttached();
     await expect(win.getByTestId('formula-collapsed')).toHaveCount(0);

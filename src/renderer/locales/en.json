@@ -483,7 +483,7 @@
     "durations_reset_confirm": "Clear this station's match duration history? DT settings are kept.",
     "durations_error": "Duration rejected: m:ss format, at least 30 s",
     "formula_preview_title": "New formula interface (preview)",
-    "formula_preview_hint": "One formula interface for all weapons: formula collapsed at creation, then editable in Organisation ▸ Formula. Applies only to this station's screen; competitions remain compatible with the current interface.",
+    "formula_preview_hint": "Enabled by default. One formula interface for all weapons: formula collapsed at creation, then editable in Organisation ▸ Formula. Untick to go back to the previous interface on this station; competitions remain compatible with both.",
     "formula_preview_enable": "Enable the new interface",
     "formula_preview_error": "Unable to save the setting."
   },

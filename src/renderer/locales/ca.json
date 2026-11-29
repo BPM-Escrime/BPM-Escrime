@@ -483,7 +483,7 @@
     "durations_reset_confirm": "Esborrar l'historial de durada dels assalts del lloc? Es conserven els ajustos del DT.",
     "durations_error": "Durada rebutjada: format m:ss, 30 s com a mínim",
     "formula_preview_title": "Nova interfície de fórmula (vista prèvia)",
-    "formula_preview_hint": "Una sola interfície de fórmula per a totes les armes: fórmula plegada en crear-la, després editable a Organització ▸ Fórmula. Només afecta la pantalla d'aquest punt; les competicions segueixen sent compatibles amb la interfície actual.",
+    "formula_preview_hint": "Activada per defecte. Una sola interfície de fórmula per a totes les armes: fórmula plegada en crear-la, després editable a Organització ▸ Fórmula. Desmarqueu-la per tornar a la interfície anterior en aquest punt; les competicions segueixen sent compatibles amb totes dues.",
     "formula_preview_enable": "Activa la nova interfície",
     "formula_preview_error": "No s'ha pogut desar la configuració."
   },

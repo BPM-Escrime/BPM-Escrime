@@ -483,7 +483,7 @@
     "durations_reset_confirm": "Cancellare lo storico delle durate degli assalti della postazione? Le impostazioni del DT vengono mantenute.",
     "durations_error": "Durata rifiutata: formato m:ss, almeno 30 s",
     "formula_preview_title": "Nuova interfaccia della formula (anteprima)",
-    "formula_preview_hint": "Un'unica interfaccia della formula per tutte le armi: formula ridotta alla creazione, poi modificabile in Organizzazione ▸ Formula. Vale solo per la schermata di questa postazione; le gare restano compatibili con l'interfaccia attuale.",
+    "formula_preview_hint": "Attiva per impostazione predefinita. Un'unica interfaccia della formula per tutte le armi: formula ridotta alla creazione, poi modificabile in Organizzazione ▸ Formula. Deselezionare per tornare all'interfaccia precedente su questa postazione; le gare restano compatibili con entrambe.",
     "formula_preview_enable": "Attiva la nuova interfaccia",
     "formula_preview_error": "Impossibile salvare l'impostazione."
   },

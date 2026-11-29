@@ -483,7 +483,7 @@
     "durations_reset_confirm": "Apagar o histórico de duração dos assaltos do posto? As definições do DT são mantidas.",
     "durations_error": "Duração recusada: formato m:ss, pelo menos 30 s",
     "formula_preview_title": "Nova interface de fórmula (pré-visualização)",
-    "formula_preview_hint": "Uma só interface de fórmula para todas as armas: fórmula recolhida na criação, depois editável em Organização ▸ Fórmula. Aplica-se apenas ao ecrã deste posto; as competições continuam compatíveis com a interface atual.",
+    "formula_preview_hint": "Ativada por predefinição. Uma só interface de fórmula para todas as armas: fórmula recolhida na criação, depois editável em Organização ▸ Fórmula. Desmarque para voltar à interface anterior neste posto; as competições continuam compatíveis com ambas.",
     "formula_preview_enable": "Ativar a nova interface",
     "formula_preview_error": "Não foi possível guardar a definição."
   },
