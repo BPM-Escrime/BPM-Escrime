@@ -12,7 +12,7 @@
  */
 import type { Weapon } from '../../types';
 import type { TeamMatchRow, TeamRow } from './team.types';
-import { generateSeedingChart } from '../../utils/tableCalculations';
+import { generateSeedingChart } from '../tableau/tableSeeding';
 import { resolveTeamTableauSlot } from './teamCalculations';
 import { teamTableauMatchId } from './relay';
 import {

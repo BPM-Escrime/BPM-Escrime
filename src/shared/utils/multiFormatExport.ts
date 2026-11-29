@@ -29,7 +29,7 @@ import {
   type TeamBracketMatchState,
   type TeamBracketTable,
 } from '../domain/teams/teamClassification';
-import { generateSeedingChart } from './tableCalculations';
+import { generateSeedingChart } from '../domain/tableau/tableSeeding';
 
 /** Ligne du classement final lue par les exports (sous-ensemble de FinalResult) */
 export interface ExportFinalResult {

@@ -5,8 +5,8 @@
  */
 import { MatchStatus } from '../../types';
 import type { AdvancementRule, Pool, PoolRanking, TiesAtBar } from '../../types';
-import { filterPoolWinners } from '../../utils/poolCalculations';
-import { countTableauBouts } from '../../utils/tableauBouts';
+import { filterPoolWinners } from '../pools/poolRanking';
+import { countTableauBouts } from '../tableau/tableauBouts';
 import { getTableauAdvancement, tableauAdvancementCut } from '../../utils/customFormulaSettings';
 import type { TiedAtBar } from './advancement';
 import { poolHeadsCut } from './poolHeads';

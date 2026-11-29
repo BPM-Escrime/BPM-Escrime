@@ -17,7 +17,7 @@ import type {
   QuestPhaseConfig,
   TiesAtBar,
 } from '../../shared/types';
-import { generateInitialRanking } from '../../shared/utils/poolCalculations';
+import { generateInitialRanking } from '../../shared/domain/pools/poolRanking';
 import { selectNextRoundFencers } from '../../shared/utils/poolRounds';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
