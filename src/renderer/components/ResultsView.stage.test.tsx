@@ -24,7 +24,10 @@ vi.mock('./Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../features/pdfTemplates/hooks/usePdfTemplateStore', () => ({
   usePdfTemplateStore: (sel: (s: unknown) => unknown) => sel({ templates: {} }),
 }));
-vi.mock('../../shared/utils/multiFormatExport', () => ({ exportResultsXMLFFE: xml }));
+vi.mock('../../shared/utils/multiFormatExport', () => ({
+  exportResultsXMLFFE: xml,
+  withTableauMaxScore: (m: unknown) => m,
+}));
 vi.mock('../../shared/utils/pdfExport', () => ({
   exportResultsToPDF: rankingPdf,
   exportFullCompetitionPDF: fullPdf,
