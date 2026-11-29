@@ -245,6 +245,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
           onReset={selected ? () => selectTemplate(selected) : undefined}
           onSaveAs={templates.available ? saveAs : undefined}
           reasons={reasons}
+          weapon={weapon}
         />
       )}
       <FormulaEditor
