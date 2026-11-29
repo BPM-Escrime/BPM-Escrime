@@ -32,6 +32,8 @@ export type Phase =
   | 'ranking'
   | 'quest'
   | 'tableau'
+  // Tableau arrêté clos consulté à côté du tableau qui le suit (ADR-0037 amendée, ADR-0048)
+  | 'stagetableau'
   | 'results'
   | 'remote'
   | 'logs'
@@ -49,6 +51,8 @@ const PHASE_NUMBERS: Record<Phase, number> = {
   pools: 2,
   ranking: 3,
   quest: 4,
+  // Onglet de consultation, sans numéro propre : enregistré comme le tableau (5), qui le reprend
+  stagetableau: 5,
   tableau: 5,
   results: 6,
   remote: 7,

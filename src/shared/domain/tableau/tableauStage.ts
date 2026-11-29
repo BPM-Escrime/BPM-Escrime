@@ -185,6 +185,17 @@ export const resultsTableauMatches = (
 ): TableauMatch[] => (current.length === 0 && closed ? closed.matches : current);
 
 /**
+ * Tableaux arrêtés clos montrés à côté du tableau des résultats et de leurs exports (PDF,
+ * livret ; ADR-0037 amendée le 2026-11-29 : un tableau préliminaire clos suivi d'un tableau reste
+ * consultable) : tous quand un tableau est en cours ; sinon tous sauf le dernier, repris comme
+ * tableau des résultats (`resultsTableauMatches`)
+ */
+export const closedTableauxBeside = (
+  current: TableauMatch[],
+  stages: TableauStageRecord[]
+): TableauStageRecord[] => (current.length > 0 ? stages : stages.slice(0, -1));
+
+/**
  * Classement qui répartit le tour de poules à tirer (écran et moteur, une seule fonction,
  * ADR-0042) : premier tour après un tableau arrêté clos : restants par rang d'entrée au
  * tableau (Q5, ADR-0037) ; sinon, réglage de répartition du tour à tirer (Q4, ADR-0036) : cumul

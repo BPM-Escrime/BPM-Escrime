@@ -156,6 +156,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     tableauFirst:
       !!competition.settings?.formula && startsWithTableau(competition.settings.formula),
     closedTableau: !hasDirectElimination && ctx.stageHistory.length > 0,
+    stageBeforeTableau: hasDirectElimination && ctx.stageHistory.length > 0,
     // Équipes : phase teampool seulement si la formule d'équipe a un tour de poules (ADR-0044)
     teamPoolPhase: hasTeamPools(competition),
   });
