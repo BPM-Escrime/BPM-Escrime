@@ -218,6 +218,8 @@ const CompetitionStateSchema = z.object({
   waves: z.object({ launched: z.number().int(), ended: z.boolean() }).optional(),
   /** Étapes closes : tableau arrêté à N tireurs (docs/adr/0037) */
   stageHistory: z.array(z.custom<TableauStageRecord>()).optional(),
+  /** Rang d'entrée figé au premier tirage : entrées directes par rang d'entrée (docs/adr/0048) */
+  entryOrder: z.array(z.string()).optional(),
   splitHistory: SplitHistorySchema.optional(), // Scission faite : filles (docs/adr/0039)
   /** Tableaux séparés après les poules : un tableau par groupe (docs/adr/0024) */
   groupTableaux: z.record(z.string(), z.custom<GroupTableau>()).optional(),

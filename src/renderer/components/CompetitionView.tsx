@@ -349,6 +349,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         splitOffCompetitionIds,
         stageHistory: competitionCore.stageHistory,
         splitHistory: competitionCore.splitHistory,
+        // Entrées directes d'une phase après le tableau arrêté : phase atteinte (docs/adr/0048)
+        laterIds: competitionPhaseFlow.directEntries.laterIds,
       }),
     [
       overallRanking,
@@ -357,6 +359,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       splitOffCompetitionIds,
       competitionCore.stageHistory,
       competitionCore.splitHistory,
+      competitionPhaseFlow.directEntries.laterIds,
     ]
   );
 
@@ -778,9 +781,16 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             stageThenSplit={!!storedFormula && !!pendingSplitOf(storedFormula)}
             closedStage={!!closedStage}
             // Tirage par le moteur (docs/adr/0045) : mode de la formule, ou tableau sans poule
-            engineDraw={engineDrawRequired(tableauDrawOf(competition.settings), skipPoolPhase)}
+            // Tableau à entrées directes ou qui suit un tableau arrêté : tiré par le moteur, ordre
+            // d'entrée en blocs (docs/adr/0048)
+            engineDraw={
+              engineDrawRequired(
+                tableauDrawOf(competition.settings, stageHistory.length),
+                skipPoolPhase
+              ) || competitionPhaseFlow.directEntries.entryTableau
+            }
             // Places tirées (docs/adr/0046) : même borne qu'au moteur (settleBracket)
-            placesUpTo={tableauPlacesUpToOf(competition.settings)}
+            placesUpTo={tableauPlacesUpToOf(competition.settings, stageHistory.length)}
             byEntryRank={skipPoolPhase}
             competitionInfo={{
               title: competition.title,

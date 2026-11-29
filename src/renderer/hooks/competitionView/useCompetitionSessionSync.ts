@@ -209,6 +209,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setPoolsLaunched,
     setStageHistory: ctx.setStageHistory,
     setSplitHistory: ctx.setSplitHistory,
+    setEntryOrder: ctx.setEntryOrder,
   });
 
   // Hors Electron (pas de moteur) : état tenu en mémoire seulement, rien d'écrit
