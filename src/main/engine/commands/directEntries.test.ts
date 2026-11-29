@@ -752,13 +752,79 @@ d('ordre d’entrée figé avant tout calcul du premier tirage (ADR-0048 amendé
     expect(replayDivergences(id)).toEqual([]);
   }, 60_000);
 
-  it('épreuve sans poules : ordre figé par skipPools, inchangé par le tableau', async () => {
+  /** Ordre du tirage du tableau (journal) ; l'état de session porte le même */
+  const drawnOrder = (id: string) => {
+    const generated = db.eventLog.getSince(id).filter(e => e.type === 'TableauGenerated');
+    expect(generated).toHaveLength(1);
+    return (generated[0].payload as { draw: { order: string[] } }).draw.order;
+  };
+
+  it('épreuve sans poules : skipPools ne fige rien, le tableau fige son ordre d’entrée', async () => {
     const comp = competition(formula(tableau('t')), 12);
     const id = comp.id;
     await call('skipPools', { competitionId: id });
+    // Pas un tirage : ni gel, ni hasard
+    expect(session(id).entryOrder).toBeUndefined();
+    await call('generateTableau', { competitionId: id, seed: 7 });
     const order = session(id).entryOrder as string[];
     expect(order).toEqual(idsByRank(id, range(1, 12)));
-    await call('generateTableau', { competitionId: id });
+    expect(order).toEqual(drawnOrder(id));
+    expect(order).toEqual(session(id).tableauDraw.order);
+    // Stable ensuite (tableau refait : l'ordre figé ne change pas)
+    await call('generateTableau', { competitionId: id, seed: 8, replace: true });
     expect(session(id).entryOrder).toEqual(order);
+    expect(replayDivergences(id)).toEqual([]);
+  }, 60_000);
+
+  it('épreuve sans poules, ex aequo et non classés : entryOrder suit la graine du tableau, un seul départage', async () => {
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const orders: number[][] = [];
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        const { id } = tiedField(formula(tableau('t')));
+        // Deux non classés
+        const ids = idsByRank(id, range(1, 20));
+        db.updateFencer(ids[18], { ranking: 0 });
+        db.updateFencer(ids[19], { ranking: 0 });
+        await call('skipPools', { competitionId: id });
+        expect(session(id).entryOrder).toBeUndefined();
+        await call('generateTableau', { competitionId: id, seed });
+        const order = session(id).entryOrder as string[];
+        expect(order).toHaveLength(20);
+        expect(order).toEqual(drawnOrder(id));
+        expect(order).toEqual(session(id).tableauDraw.order);
+        // Le hasard du moteur n'intervient pas : même graine, même ordre
+        const again = tiedField(formula(tableau('t')));
+        const idsAgain = idsByRank(again.id, range(1, 20));
+        db.updateFencer(idsAgain[18], { ranking: 0 });
+        db.updateFencer(idsAgain[19], { ranking: 0 });
+        await call('skipPools', { competitionId: again.id });
+        await call('generateTableau', { competitionId: again.id, seed });
+        expect((session(again.id).entryOrder as string[]).map(entryRank)).toEqual(
+          order.map(entryRank)
+        );
+        orders.push(order.map(entryRank));
+        expect(replayDivergences(id)).toEqual([]);
+      }
+      // Le rang 1 reste premier ; selon la graine, ex aequo et non classés changent d'ordre
+      expect(new Set(orders.map(o => o.join(','))).size).toBeGreaterThan(1);
+      for (const o of orders) expect(o[0]).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+  }, 60_000);
+
+  it('épreuve sans poules, tirage manuel : entryOrder = ordre d’entrée issu de la saisie', async () => {
+    const { id, ids } = tiedField(formula(tableau('t')), 8);
+    await call('skipPools', { competitionId: id });
+    // Ex aequo des places 2 à 5 saisis dans un autre ordre
+    const manualOrder = [ids[0], ids[3], ids[2], ids[1], ids[4], ids[5], ids[6], ids[7]];
+    await call('generateTableau', { competitionId: id, manualOrder });
+    const order = session(id).entryOrder as string[];
+    expect(order).toEqual(drawnOrder(id));
+    expect(order).toEqual(session(id).tableauDraw.order);
+    expect(session(id).tableauDraw.manual).toBe(true);
+    expect(new Set(order)).toEqual(new Set(ids));
+    expect(replayDivergences(id)).toEqual([]);
   }, 60_000);
 });

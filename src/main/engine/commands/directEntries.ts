@@ -25,6 +25,7 @@ import {
   entryContextOf,
   hasDirectEntries,
   initialEntryOrder,
+  isPresentFencer,
   isEntryTableau,
   phaseEntrants,
   poolPhaseIndex,
@@ -33,6 +34,7 @@ import {
   type EntryContext,
   type TableauEntries,
 } from '../../../shared/domain/formula/directEntries';
+import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
 import type { CommandContext } from './context';
 import { readSession } from './sessionView';
@@ -116,7 +118,8 @@ export function sessionPoolEntrants(
  * une fois dans l'état de session, que la formule ait ou non une entrée par rang d'entrée (une
  * entrée ajoutée ensuite lit le même ordre) ; vide : déjà figé. Ex aequo départagés et non
  * classés ordonnés par tirage (hasard du moteur, comme la coupe des poules). Le gel précède toute
- * lecture du tirage : écartés et composition sont calculés sur l'ordre figé (`withEntryOrder`)
+ * lecture du tirage : écartés et composition sont calculés sur l'ordre figé (`withEntryOrder`).
+ * Premier tirage d'un tableau d'épreuve sans poules : voir `entryOrderOfBracket`
  */
 export function entryOrderPatch(
   session: Session,
@@ -128,24 +131,54 @@ export function entryOrderPatch(
 }
 
 /**
+ * Ordre d'entrée figé par le tableau tiré en premier (épreuve sans poules, ADR-0048) : l'ordre
+ * d'entrée du tirage (`draw.order`, ADR-0045 : ex aequo et non classés départagés par la graine
+ * du tableau, ou ordre du tirage manuel), un seul départage ; tireurs présents hors tirage à la
+ * suite, par rang d'entrée. Vide : déjà figé
+ */
+export function entryOrderOfBracket(
+  session: Session,
+  fencers: readonly Fencer[],
+  order: readonly string[]
+): { entryOrder?: string[] } {
+  if (Array.isArray(session.entryOrder)) return {};
+  const drawn = new Set(order);
+  const rest = sortByEntryRank(fencers.filter(f => isPresentFencer(f) && !drawn.has(f.id)));
+  return { entryOrder: [...order, ...rest.map(f => f.id)] };
+}
+
+/**
  * État de session lu par un tirage (generatePools, generateTableau), ordre d'entrée figé d'abord
  * s'il ne l'est pas (ADR-0048) : écartés, entrées et composition sont calculés sur cet ordre, et
- * `frozen` s'écrit avec le tirage, dans la même transaction. `poolRound` : un tour de poules
- * suivant n'est pas un premier tirage
+ * `frozen` s'écrit avec le tirage, dans la même transaction. `pools` : un tour de poules suivant
+ * n'est pas un premier tirage. `tableau` d'une épreuve sans poules : pas de gel ici, le tableau
+ * fige l'ordre de son tirage (`entryOrderOfBracket`)
  */
 export function readDrawSession(
   ctx: CommandContext,
   competitionId: string,
-  poolRound = false
-): { session: Session; frozen: { entryOrder?: string[] } } {
+  kind: 'pools' | 'tableau' = 'tableau'
+): {
+  session: Session;
+  frozen: { entryOrder?: string[] };
+  /** Gel écrit avec un tableau d'ordre d'entrée `order` : figé avant le tirage, sinon `order` */
+  frozenAt: (order: readonly string[]) => { entryOrder?: string[] };
+} {
   const stored = readSession(ctx, competitionId);
-  const first = !poolRound || Math.max(1, Number(stored.currentPoolRound ?? 1) || 1) === 1;
+  const first =
+    kind === 'tableau'
+      ? stored.skipPoolPhase !== true
+      : Math.max(1, Number(stored.currentPoolRound ?? 1) || 1) === 1;
   const frozen = first
     ? entryOrderPatch(stored, ctx.db.getFencersByCompetition(competitionId))
     : {};
   return {
     session: frozen.entryOrder ? { ...stored, entryOrder: frozen.entryOrder } : stored,
     frozen,
+    frozenAt: order =>
+      frozen.entryOrder
+        ? frozen
+        : entryOrderOfBracket(stored, ctx.db.getFencersByCompetition(competitionId), order),
   };
 }
 

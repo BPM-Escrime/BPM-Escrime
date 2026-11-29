@@ -302,7 +302,7 @@ export function generatePools(
   options: GeneratePoolsOptions = {}
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const { session, frozen } = readDrawSession(ctx, competitionId, true);
+  const { session, frozen } = readDrawSession(ctx, competitionId, 'pools');
   // Épreuve par équipes : la commande d'équipe tire les poules (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(
@@ -1015,7 +1015,7 @@ export function buildBracket(
   now: Date = new Date()
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const { session, frozen } = readDrawSession(ctx, competitionId);
+  const { session, frozenAt } = readDrawSession(ctx, competitionId);
   // Épreuve par équipes : le tableau d'équipes a sa commande (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(
@@ -1170,7 +1170,7 @@ export function buildBracket(
     };
     writeSession(ctx, competitionId, {
       currentPhase: PHASE.tableau,
-      ...frozen, // ordre d'entrée figé par ce tirage s'il ne l'était pas (ADR-0048)
+      ...frozenAt(order), // ordre d'entrée figé avant le tirage, sinon celui du tirage (ADR-0048)
       // Groupe : rangé dans groupTableaux ; un tableau repris du même groupe quitte la racine
       ...(group
         ? {
