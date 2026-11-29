@@ -14,6 +14,7 @@ import {
 import {
   calculateFencerQuestStats,
   compareQuestRanking,
+  compareQuestRoundRanking,
   compareQuestVictories,
   getQuestPerMatch,
 } from './questPoints';
@@ -173,6 +174,28 @@ export function calculatePoolRankingQuest(
   pool: Pool,
   cardsByFencer: Record<string, number> = {}
 ): PoolRanking[] {
+  return rankQuestPool(pool, cardsByFencer, compareQuestRanking);
+}
+
+/**
+ * Classement du Tour Quest (formule Quest, livret 2 ASL 2026-2027, VIII.5, #2370) :
+ * 1. Somme des points Quest
+ * 2. Nombre de victoires
+ * 3. Victoires à la cotation la plus haute (V4, puis V3, V2, V1)
+ * 4. Moins de cartons, puis classement initial
+ */
+export function calculateQuestRoundRanking(
+  pool: Pool,
+  cardsByFencer: Record<string, number> = {}
+): PoolRanking[] {
+  return rankQuestPool(pool, cardsByFencer, compareQuestRoundRanking);
+}
+
+function rankQuestPool(
+  pool: Pool,
+  cardsByFencer: Record<string, number>,
+  compare: (a: PoolRanking, b: PoolRanking) => number
+): PoolRanking[] {
   const rankings: PoolRanking[] = [];
   const forfeitFencers: PoolRanking[] = [];
 
@@ -225,7 +248,7 @@ export function calculatePoolRankingQuest(
   }
 
   rankings.sort((a, b) => {
-    const cmp = compareQuestRanking(a, b);
+    const cmp = compare(a, b);
     if (cmp !== 0) return cmp;
 
     const aCards = a.totalCards ?? 0;

@@ -233,8 +233,10 @@ Onglet **Quest** (si activé en §2.2).
    besoin.
 5. **Lancer le Tour Quest →** : les combats forment une poule unique, saisie tablette ou
    manuelle comme en §6.
-6. Tous combats terminés → contrôler le **Classement Tour Quest** (V/M → Points Quest →
-   cartons) → **Valider le Tour Quest →**.
+6. Tous combats terminés → contrôler le **Classement Tour Quest** → **Valider le Tour Quest →**.
+   Critères (livret 2 ASL 2026-2027, VIII.5) : somme des points Quest → nombre de victoires →
+   victoires à la cotation la plus haute (V4, V3, V2, V1) → moins de cartons → classement initial.
+   Le classement de poule (§6.5, V/M → Q/M → indice) est celui d'ASL Compétition (IX.5).
 
 ---
 

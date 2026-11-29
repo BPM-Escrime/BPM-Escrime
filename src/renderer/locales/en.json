@@ -1823,7 +1823,7 @@
     "pts": "Q pts",
     "cards_title": "Cards received (fewer = better)",
     "cards": "Cards",
-    "criteria": "Criteria: V/M descending → Quest points descending → Cards ascending",
+    "criteria": "Criteria (ASL booklet 2, VIII.5): Quest points descending → Victories descending → Victories at the highest rating → Cards ascending",
     "config_title": "Quest round setup",
     "fight_count": "Number of bouts",
     "time_available": "Available time (min)",

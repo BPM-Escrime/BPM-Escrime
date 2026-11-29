@@ -1823,7 +1823,7 @@
     "pts": "Q-Pkt.",
     "cards_title": "Erhaltene Karten (weniger = besser)",
     "cards": "Karten",
-    "criteria": "Kriterien: S/G absteigend → Quest-Punkte absteigend → Karten aufsteigend",
+    "criteria": "Kriterien (ASL-Heft 2, VIII.5): Quest-Punkte absteigend → Siege absteigend → Siege mit der höchsten Wertung → Karten aufsteigend",
     "config_title": "Konfiguration der Quest-Runde",
     "fight_count": "Anzahl der Gefechte",
     "time_available": "Verfügbare Zeit (min)",
