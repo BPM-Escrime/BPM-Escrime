@@ -153,7 +153,7 @@ Quelques règles :
 
 L'application peut servir une page de résultats lisible sur un téléphone : classement final, tableau, poules, et programme d'un tireur choisi dans la liste **Choisir un tireur…**. Un bouton **Actualiser** relit les données.
 
-1. Démarrez la saisie distante avec le bouton **Saisie distante / Piste** de l'en-tête (voir [le guide de la saisie distante](../REMOTE_SCORE_GUIDE.md)).
+1. Démarrez la saisie distante avec le bouton **Saisie distante / Piste** de l'en-tête (voir [le guide de la saisie distante](REMOTE_SCORE_GUIDE.md)).
 2. Cliquez sur **⋯**, puis **Partager**. La fenêtre **Partager les résultats** affiche un QR code.
 3. Au choix : affichez le QR code à l'écran, cliquez sur **Imprimer le QR Code** pour l'afficher à l'entrée, **Télécharger le QR Code**, ou **Copier** l'adresse pour l'envoyer.
 
@@ -214,6 +214,6 @@ Tous les détails (droits des personnes, effacement, modèle de mention d'inform
 - [Export PDF](USER_GUIDE_PDF_EXPORT.md) : documents PDF et modèles personnalisés.
 - [Formats de fichiers](../FILE_FORMATS.md) : ce que contient chaque fichier d'import et d'export.
 - [Compétitions par équipes](TEAM_COMPETITIONS.md) : les exports de résultats d'une épreuve par équipes sont dans la vue des équipes.
-- [Saisie distante](../REMOTE_SCORE_GUIDE.md) : démarrer le serveur, les QR codes, les mots de passe.
+- [Saisie distante](REMOTE_SCORE_GUIDE.md) : démarrer le serveur, les QR codes, les mots de passe.
 - [RGPD](RGPD.md) : données personnelles, conservation, droits des personnes.
 - [Dépannage](../TROUBLESHOOTING.md) : en cas de problème.

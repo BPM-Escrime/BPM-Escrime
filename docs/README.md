@@ -25,7 +25,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | **[RGPD.md](RGPD.md)** | **Données personnelles : droits des personnes, conservation, noms sur le réseau, .bpm chiffrés, modèle de mention** |
 | **[AGENT_IA.md](AGENT_IA.md)** | **Piloter BPM avec un agent IA : activer le serveur, jeton, plugin Claude Code, ce que l'agent peut faire** |
 | [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md) | Exports PDF |
-| [../UPDATE_SYSTEM.md](../UPDATE_SYSTEM.md) | Mises à jour automatiques |
+| [UPDATE_SYSTEM.md](UPDATE_SYSTEM.md) | Mises à jour automatiques |
 | [COMMANDES.md](COMMANDES.md) | Palette Ctrl+K : commandes `/update`, `/remote start`, `/phase`… |
 | [../TROUBLESHOOTING.md](../TROUBLESHOOTING.md) | Dépannage |
 
@@ -33,7 +33,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 
 | Document | Contenu |
 |---|---|
-| [../REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) | Démarrage express + guide organisateur : pages, options, sécurité, QR code Wi-Fi, dépannage |
+| [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) | Démarrage express + guide organisateur : pages, options, sécurité, QR code Wi-Fi, dépannage |
 | [SOCKET_EVENTS.md](SOCKET_EVENTS.md) | Contrat Socket.IO serveur ↔ pages — généré |
 | **[ARBITRAGE.md](ARBITRAGE.md)** | **Interface d'arbitrage sur tablette, bouton par bouton** |
 | **[SCENARIOS_MATCH.md](SCENARIOS_MATCH.md)** | **16 scénarios de match pas à pas** (cartons, égalités, mort subite, carton noir, hors-ligne, ...) |
@@ -46,7 +46,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 
 | Document | Contenu |
 |---|---|
-| [../ARCHITECTURE.md](../ARCHITECTURE.md) | Architecture, arborescence, IPC, base de données, serveur distant |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture, arborescence, IPC, base de données, serveur distant |
 | **[adr/](adr/README.md)** | **Décisions d'architecture (ADR) : couches, journal, contrat, formule — #1979** |
 | [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md), [TEAM_COMPETITIONS_TECHNIQUE.md](TEAM_COMPETITIONS_TECHNIQUE.md), [JOURNEE_MULTI_EPREUVES_TECHNIQUE.md](JOURNEE_MULTI_EPREUVES_TECHNIQUE.md) | Références techniques des guides Formules, Équipes et Journée multi-épreuves : contrôles, commandes, tables, journal des lots |
 | [MODE_CLUB_TECHNIQUE.md](MODE_CLUB_TECHNIQUE.md), [RGPD_TECHNIQUE.md](RGPD_TECHNIQUE.md), [MCP.md](MCP.md) | Références techniques du Mode Club, du RGPD et de l'agent IA (outils MCP, généré en partie) |
@@ -54,7 +54,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | **[VERSIONING.md](VERSIONING.md)** | **Règles de versionnage : SemVer, build, branches dev/main, tags, nommage des releases** |
 | **[TESTS.md](TESTS.md)** | **Inventaire des tests (Vitest + Playwright) et contrôles CI — généré** |
 | [I18N.md](I18N.md), [TRANSLATING.md](TRANSLATING.md) | État des traductions (généré), contribuer aux traductions (CSV) |
-| [../DEVELOPMENT_GUIDE.md](../DEVELOPMENT_GUIDE.md) | Environnement, conventions, tests, build |
+| [../DEVELOPMENT_GUIDE.md](../DEVELOPMENT_GUIDE.md) | Installer depuis les sources, vérifications avant PR, où trouver quoi |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contribuer |
 | [../CLAUDE.md](../CLAUDE.md), [../AGENTS.md](../AGENTS.md) | Instructions pour agents IA |
 | [../wiki/PDF_EXPORT_ARCHITECTURE.md](../wiki/PDF_EXPORT_ARCHITECTURE.md), [PDF_EXPORT_OPTIMIZATION.md](PDF_EXPORT_OPTIMIZATION.md) | Export PDF |
@@ -66,6 +66,6 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 
 | Document | Contenu |
 |---|---|
-| [../ROADMAP.md](../ROADMAP.md), [../TODO.md](../TODO.md) | Feuille de route, tâches |
+| [../ROADMAP.md](../ROADMAP.md) | Feuille de route |
 | [PRD.md](PRD.md) | Exigences produit |
 | [UX_IMPROVEMENTS.md](UX_IMPROVEMENTS.md) | Idées et propositions (non engagées) |

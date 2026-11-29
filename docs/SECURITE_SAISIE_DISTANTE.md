@@ -2,7 +2,7 @@
 
 > Guide organisateur. Détails techniques (CSP, protections réseau, fichiers, performance) :
 > [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md#10-sécurité--partie-développeur).
-> Mise en place générale : [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+> Mise en place générale : [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 
 Le serveur de saisie distante (tablettes arbitres, écrans d'arène, appel) est joignable
 depuis le réseau local de la salle, par défaut sur le port 8066. Rien n'est exposé sur

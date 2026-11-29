@@ -244,7 +244,7 @@ L'application vérifie l'existence d'une nouvelle version au démarrage, puis to
 
 Ne mettez pas l'application à jour pendant une compétition. Faites-le la veille, après avoir copié une sauvegarde `.bpm`.
 
-Détails : [UPDATE_SYSTEM.md](UPDATE_SYSTEM.md), [INSTALLATION.md](INSTALLATION.md).
+Détails : [UPDATE_SYSTEM.md](docs/UPDATE_SYSTEM.md), [INSTALLATION.md](INSTALLATION.md).
 
 ## Lenteurs et problèmes d'affichage
 
@@ -305,4 +305,4 @@ Indiquez :
 
 Ne joignez pas de fichier `.bpm` ni de liste de tireurs : ils contiennent des données personnelles. Décrivez le contenu à la place, ou fournissez un fichier d'exemple anonymisé.
 
-Pour comprendre une fonction plutôt que dépanner : [Ma première compétition](docs/PREMIERE_COMPETITION.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md), [FILE_FORMATS.md](FILE_FORMATS.md).
+Pour comprendre une fonction plutôt que dépanner : [Ma première compétition](docs/PREMIERE_COMPETITION.md), [REMOTE_SCORE_GUIDE.md](docs/REMOTE_SCORE_GUIDE.md), [FILE_FORMATS.md](FILE_FORMATS.md).
