@@ -9,6 +9,7 @@
 
 import type { Fencer, Pool, PoolRanking } from '../../types';
 import type { TableauMatch } from './tableauTypes';
+import type { TableauDrawState } from './tableauDraw';
 import { phaseSettings, type FormulaV2 } from '../formula/formulaV2';
 import { cumulativeRanking, roundRanking } from '../pools/roundSeeding';
 import { formulaSegment } from '../formula/formulaSteps';
@@ -75,6 +76,8 @@ export interface TableauStageRecord {
   matches: TableauMatch[];
   /** Éliminés dans l'ordre du classement (Q5) ; `round` : tour où le tireur a perdu */
   eliminated: Array<{ fencerId: string; round: number; seed: number }>;
+  /** Tirage du tableau clos (docs/adr/0045) : gardé avec l'étape, effacé avec le tableau seulement */
+  draw?: TableauDrawState;
 }
 
 /** Étapes « tableau » closes d'un état de session (absent, mal formé : aucune) */

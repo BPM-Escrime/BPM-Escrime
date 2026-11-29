@@ -241,6 +241,9 @@ d('formule mixte A de la FIE (o.83 à o.88, ADR-0048)', () => {
     });
     expect(session(id).currentPhase).toBe(3);
     const stage = session(id).stageHistory[0];
+    // Tirage du préliminaire gardé avec l'étape close (docs/adr/0045), état du tableau vidé
+    expect(stage.draw).toMatchObject({ mode: 'strict', order: expect.any(Array) });
+    expect(session(id).tableauDraw).toBeUndefined();
     const out = new Set(stage.eliminated.map((e: { fencerId: string }) => e.fencerId));
     const restants = [...entrySeeds(stage.matches).keys()].filter(x => !out.has(x));
     expect(restants).toHaveLength(32);

@@ -12,6 +12,7 @@ import { FencerStatus } from '../../../shared/types';
 import { closeStage, type TableauStageRecord } from '../../../shared/domain/tableau/tableauStage';
 import { stoppedTableauOf } from '../../../shared/domain/formula/formulaSteps';
 import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
+import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
@@ -79,6 +80,11 @@ export function closeTableauStage(
       round: e.round,
       seed: e.seed,
     })),
+    // Tirage de l'étape gardé avec elle (docs/adr/0045 : effacé avec le tableau seulement)
+    ...(() => {
+      const draw = tableauDrawStateOf(session.tableauDraw);
+      return draw ? { draw } : {};
+    })(),
   };
   stageHistory.push(record);
   // Phase qui suit le tableau arrêté : tour de poules, scission (ADR-0039) ou tableau (ADR-0048)
