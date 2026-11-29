@@ -47,7 +47,7 @@ interface FormulaTemplate {
     categories?: Category[];
     team?: boolean;
     domains?: string[]; // ADR-0047 : domaines de l'en-tête fédéral (I, N, R, L, C)
-    championship?: string; // ADR-0047 : motif comparé sans casse au champ « Championnat »
+    championship?: string; // ADR-0047 : motif cherché dans « Championnat », puis dans le titre (amendé le 2026-11-29 : remplace « comparé sans casse au champ « Championnat » »)
     genders?: Gender[]; // ADR-0047
     entries?: { min?: number; max?: number }; // ADR-0047 : tranche d'effectif
   };

@@ -48,8 +48,9 @@ export interface FormulaTemplateApplies {
   /** Domaines de l'en-tête fédéral : I, N, R, L, C (docs/adr/0047) */
   domains?: string[];
   /**
-   * Motif comparé sans casse au champ « Championnat » de l'en-tête fédéral, alternatives
-   * séparées par « | » (`N1|Nationale 1`, docs/adr/0047)
+   * Motif cherché dans le champ « Championnat » de l'en-tête fédéral, puis dans le titre de
+   * l'épreuve, sans casse ni accents, mot entier ; alternatives séparées par « | »
+   * (`N1|Nationale 1`, docs/adr/0047)
    */
   championship?: string;
   /** Sexes de l'épreuve : dames, hommes, mixte (docs/adr/0047) */
