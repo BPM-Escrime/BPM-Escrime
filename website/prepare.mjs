@@ -26,7 +26,7 @@ const PAGES = {
   'README.md': 'demarrer/presentation.md',
   'INSTALLATION.md': 'demarrer/installation.md',
   'docs/MAC_VERSION.md': 'demarrer/macos.md',
-  'USER_MANUAL.md': 'demarrer/manuel.md',
+  'docs/PREMIERE_COMPETITION.md': 'demarrer/premiere-competition.md',
   'docs/SCREENSHOTS.md': 'demarrer/captures.md',
   'MIGRATION_GUIDE.md': 'demarrer/passer-de-bellepoule.md',
   'TROUBLESHOOTING.md': 'demarrer/depannage.md',
@@ -57,6 +57,7 @@ const PAGES = {
   'docs/TEAM_COMPETITIONS_TECHNIQUE.md': 'reference/equipes.md',
   'docs/JOURNEE_MULTI_EPREUVES_TECHNIQUE.md': 'reference/journee-multi-epreuves.md',
   'docs/SAISIE_DISTANTE_TECHNIQUE.md': 'reference/saisie-distante.md',
+  'docs/FORMATS_TECHNIQUE.md': 'reference/formats.md',
   'docs/CYRANO.md': 'reference/cyrano.md',
   'docs/OPP2.md': 'reference/opp2.md',
   'docs/MODE_CLUB_TECHNIQUE.md': 'reference/mode-club.md',
@@ -107,6 +108,8 @@ const MOVED = {
   'guides/appareils-cyrano': 'reference/cyrano',
   'guides/qr-wifi': 'guides/saisie-distante', // fusionné dans le guide de la saisie distante
   'docs/WIFI_QR_GUIDE': 'guides/saisie-distante',
+  'demarrer/manuel': 'demarrer/premiere-competition', // ancien manuel anglais
+  USER_MANUAL: 'demarrer/premiere-competition',
 };
 
 /** Chemin publié (relatif à src/) d'un fichier du dépôt, ou null s'il n'est pas publié. */

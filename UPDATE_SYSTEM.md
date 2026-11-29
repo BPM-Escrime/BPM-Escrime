@@ -6,7 +6,7 @@ Code : `src/main/autoUpdater.ts`, `src/main/updateIntegrity.ts`,
 
 ## Utilisateur
 
-- Vérification **5 s après le démarrage**, puis **toutes les 24 h**.
+- Vérification **5 s après le démarrage**, puis **toutes les 12 h**.
 - Vérification manuelle : menu **🔄 Vérifier les mises à jour...**
   - « 📥 Télécharger maintenant » → ouvre le fichier de la plateforme
     (Windows `.exe`, macOS `.dmg`, Linux `.AppImage`/`.deb`/`.rpm`) dans le navigateur ;

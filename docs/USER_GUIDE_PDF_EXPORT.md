@@ -69,9 +69,6 @@ Matchs
    - Bouton "Exporter la poule" dans chaque vue de poule
    - Bouton "Exporter toutes les poules" dans la vue de compétition
 
-2. **Via le Menu Fichier**
-   - `Fichier > Exporter > Exporter en PDF`
-
 ### Options Avancées
 ```
 ┌─────────────────────────────────────────┐

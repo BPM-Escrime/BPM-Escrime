@@ -23,18 +23,18 @@ BPM - Escrime is a complete rewrite of legendary fencing tournament software, br
 
 #### Getting Started
 - **[Installation Guide](INSTALLATION.md)** - Download, install, and run BPM - Escrime on your platform
-- **[User Manual](USER_MANUAL.md)** - Complete guide with screenshots for all features
+- **[My first competition](docs/PREMIERE_COMPETITION.md)** - Step-by-step guide with screenshots, from creation to results (FR)
 - **[Migration Guide](MIGRATION_GUIDE.md)** - Transition from original software
 
 #### Features & Usage
-- **[Creating Competitions](USER_MANUAL.md#-creating-a-competition)** - Setup new tournaments
-- **[Importing Fencers](USER_MANUAL.md#importing-fencers)** - FFF, CSV, XML file support
-- **[Managing Phases](USER_MANUAL.md#managing-competition-phases)** - Check-in, pools, tableaux
+- **[Creating Competitions](docs/PREMIERE_COMPETITION.md#1-créer-la-compétition)** - Setup new tournaments
+- **[Importing Fencers](docs/PREMIERE_COMPETITION.md#2-inscrire-les-tireurs)** - FFF, CSV, XML file support
+- **[Managing Phases](docs/PREMIERE_COMPETITION.md#3-lappel-pointage)** - Check-in, pools, tableaux
 - **[Remote Scoring](REMOTE_SCORE_GUIDE.md)** - Tablet/phone score entry (organiser guide, FR)
 - **[Referee Interface](docs/ARBITRAGE.md)** - Every button of the referee tablet (FR)
 - **[Match Scenarios](docs/SCENARIOS_MATCH.md)** - Step-by-step match cases (FR)
 - **[Team Competitions](docs/TEAM_COMPETITIONS.md)** - FIE relay and Laser Sabre arena format (FR)
-- **[Exporting Results](USER_MANUAL.md#exporting-results)** - Multiple format options
+- **[Exporting Results](docs/PREMIERE_COMPETITION.md#8-les-résultats-les-exports-et-la-sauvegarde)** - Multiple format options
 
 #### Support
 - **[Troubleshooting Guide](TROUBLESHOOTING.md)** - Common issues and solutions
@@ -57,19 +57,19 @@ BPM - Escrime is a complete rewrite of legendary fencing tournament software, br
 
 ### For New Users
 
-1. **[Download](INSTALLATION.md#-quick-install-recommended)** latest version for your platform
-2. **[Install](INSTALLATION.md#step-2-install)** following platform-specific instructions  
-3. **[Create](USER_MANUAL.md#-creating-a-competition)** your first competition
-4. **[Import fencers](USER_MANUAL.md#importing-fencers)** from FFF/CSV files
-5. **[Generate pools](USER_MANUAL.md#phase-2-pool-rounds)** automatically
+1. **[Download](INSTALLATION.md#choisir-sa-version)** latest version for your platform
+2. **[Install](INSTALLATION.md#windows)** following platform-specific instructions  
+3. **[Create](docs/PREMIERE_COMPETITION.md#1-créer-la-compétition)** your first competition
+4. **[Import fencers](docs/PREMIERE_COMPETITION.md#2-inscrire-les-tireurs)** from FFF/CSV files
+5. **[Generate pools](docs/PREMIERE_COMPETITION.md#4-préparer-et-tirer-les-poules)** automatically
 6. **[Start scoring](REMOTE_SCORE_GUIDE.md#démarrage-express)** matches from tablets
 
 ### For Users Migrating from Original software
 
 1. **[Read Migration Guide](MIGRATION_GUIDE.md)** for planning
-2. **[Export data](MIGRATION_GUIDE.md#data-compatibility)** from original software
-3. **[Import to BPM - Escrime](MIGRATION_GUIDE.md#migration-workflows)**
-4. **[Verify data](MIGRATION_GUIDE.md#testing-and-validation)** and test workflows
+2. **[Check what can be recovered](MIGRATION_GUIDE.md#ce-qui-se-récupère)** from BellePoule files
+3. **[Import to BPM - Escrime](MIGRATION_GUIDE.md#comment-récupérer-vos-données)**
+4. **[Verify data](MIGRATION_GUIDE.md#vérifier-avant-le-jour-j)** and test workflows
 
 ### For Developers
 

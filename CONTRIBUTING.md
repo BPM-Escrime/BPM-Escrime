@@ -30,7 +30,7 @@ Merci de votre intérêt pour le projet !
 3. S'assurer que les tests passent : `npm run test:run`
 4. Vérifier le linting : `npm run lint`
 5. Vérifier le formatage : `npm run format:check`
-6. Ouvrir la PR vers la branche `main` avec une description claire :
+6. Ouvrir la PR vers la branche `dev` avec une description claire :
    - Problème résolu ou fonctionnalité ajoutée
    - Solution choisie
    - Tests effectués
@@ -44,6 +44,13 @@ Merci de votre intérêt pour le projet !
 - **Nommage** — camelCase pour les variables/fonctions, PascalCase pour les composants et types.
 - **Tests** — toute nouvelle logique métier doit être couverte par des tests Vitest (`src/shared/utils/*.test.ts`).
 - **Commits** — messages en anglais, au présent (`Fix crash when…`, `Add export for…`).
+
+## Pour les développeurs
+
+- **Technologies et versions** : [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Architecture : [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Installer depuis les sources** (cloner, `npm install`, `npm start`, `npm run dev`, vérifications) : [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md).
+- **Builds automatiques, branches `dev` et `main`, pré-releases** : [docs/VERSIONING.md](docs/VERSIONING.md).
+- **Générer ses propres exécutables** : lancer `npm run build`, puis `npm run package` (ou `package:win`, `package:mac`, `package:linux` pour une seule plateforme). Les fichiers sont écrits dans `release/`. Détails : [INSTALLATION.md](INSTALLATION.md).
 
 ## Licence
 
