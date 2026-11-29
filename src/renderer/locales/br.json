@@ -5010,6 +5010,7 @@
     "emplacements": "Lec'hioù {{list}}",
     "draw_button": "Tennañ an daolenn",
     "replay": "Adc'hoari gant an hadenn-mañ",
-    "replay_confirm": "C'hoariet ez eus bet krogadoù en daolenn. Adober an tennadeg gant an hadenn-mañ a ziverk o skorioù. Kenderc'hel ?"
+    "replay_confirm": "C'hoariet ez eus bet krogadoù en daolenn. Adober an tennadeg gant an hadenn-mañ a ziverk o skorioù. Kenderc'hel ?",
+    "replay_blocked": "Un ekip en deus dilezet pe zo bet esklosket en daolenn : n'haller ket adober anezhi en-dro."
   }
 }

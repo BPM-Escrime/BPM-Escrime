@@ -436,6 +436,95 @@ d('Rejouer le tableau d’équipes, relais joués (ADR-0045 amendée le 2026-11-
   });
 });
 
+d('Rejouer le tableau d’équipes : équipe retirée (ADR-0028 § 4, ADR-0045)', () => {
+  /** Poules jouées entièrement, sauf les rencontres de l'équipe `without` (retirée) */
+  async function playPools(competitionId: string, without?: string) {
+    for (const m of db.getTeamMatchesByCompetition(competitionId))
+      if (m.status !== 'finished' && m.teamAId !== without && m.teamBId !== without)
+        await playMatch(competitionId, m.id, 'A');
+  }
+  const snapshot = async (competitionId: string) => ({
+    tableau: (await stateOf(competitionId)).teams.tableauMatches.map((m: MatchDTO) => m.id),
+    matches: db.getTeamTableauMatches(competitionId, competitionId).map(m => match(m.id)),
+    events: events(competitionId).length,
+  });
+
+  it.each(['abandon', 'exclusion'] as const)(
+    'équipe retirée (%s) sur une rencontre du tableau : replace refusé (team_withdrawn), dryRun compris, rien n’est effacé',
+    async reason => {
+      const comp = competition(Weapon.EPEE, { formula: teamFormula({ tableau: {} }) });
+      await teamsRegistered(
+        comp.id,
+        Array.from({ length: 4 }, (_, i) => ({ name: `T${i + 1}`, ranking: i + 1 }))
+      );
+      await call('generateTeamPools', { competitionId: comp.id });
+      await playPools(comp.id);
+      await call('generateTeamTableau', { competitionId: comp.id, seed: 5 });
+      const [semi1, semi2] = (await pending(comp.id)).map(m => match(m.id));
+      await playMatch(comp.id, semi1.id, 'A');
+      // Abandon, ou exclusion par carton noir de relais, d'une équipe sur l'autre demi-finale
+      if (reason === 'abandon')
+        await call('withdrawTeam', {
+          competitionId: comp.id,
+          matchId: semi2.id,
+          teamId: semi2.teamAId,
+          reason,
+        });
+      else
+        await call('giveRelayCard', {
+          competitionId: comp.id,
+          matchId: semi2.id,
+          relayId: semi2.bouts[0].id,
+          side: 'A',
+          reason: CardReason.FIE_VIOLENCE,
+        });
+      const before = await snapshot(comp.id);
+      for (const extra of [{}, { dryRun: true }]) {
+        await reject('generateTeamTableau', {
+          competitionId: comp.id,
+          seed: 5,
+          replace: true,
+          ...extra,
+        }).toMatchObject({
+          code: 'team_withdrawn',
+          message: expect.stringContaining('pendant le tableau'),
+        });
+      }
+      expect(await snapshot(comp.id)).toEqual(before);
+      expect(divergences(comp.id)).toEqual([]);
+    }
+  );
+
+  it('équipe retirée en poule seulement : replace accepté, tableau refait', async () => {
+    const comp = competition(Weapon.EPEE, { formula: teamFormula({ tableau: {} }) });
+    await teamsRegistered(
+      comp.id,
+      Array.from({ length: 6 }, (_, i) => ({ name: `T${i + 1}`, ranking: i + 1 }))
+    );
+    await call('generateTeamPools', { competitionId: comp.id });
+    const pool = db.getTeamMatchesByCompetition(comp.id);
+    const target = pool[0];
+    await call('withdrawTeam', {
+      competitionId: comp.id,
+      matchId: target.id,
+      teamId: target.teamAId,
+      reason: 'abandon',
+    });
+    await playPools(comp.id, target.teamAId);
+    const first = await call('generateTeamTableau', { competitionId: comp.id, seed: 9 });
+    for (const m of await pending(comp.id)) await playMatch(comp.id, m.id, 'A');
+    const again = await call('generateTeamTableau', {
+      competitionId: comp.id,
+      seed: 9,
+      replace: true,
+    });
+    expect(again.slots).toEqual(first.slots);
+    expect(again.draw).toMatchObject({ seed: 9 });
+    expect((await pending(comp.id)).length).toBeGreaterThan(0);
+    expect(divergences(comp.id)).toEqual([]);
+  });
+});
+
 d(
   'formule d’équipe : « toutes les places » admis, borne verrouillée au tirage (ADR-0044, ADR-0041 amendées)',
   () => {

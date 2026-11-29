@@ -5010,6 +5010,7 @@
     "emplacements": "Posições {{list}}",
     "draw_button": "Sortear o quadro",
     "replay": "Repetir com esta semente",
-    "replay_confirm": "Já foram disputados combates do quadro. Repetir o sorteio com esta semente apaga os seus resultados. Continuar?"
+    "replay_confirm": "Já foram disputados combates do quadro. Repetir o sorteio com esta semente apaga os seus resultados. Continuar?",
+    "replay_blocked": "Uma equipa desistiu ou foi excluída durante o quadro: já não pode ser refeito."
   }
 }

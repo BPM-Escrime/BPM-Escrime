@@ -5010,6 +5010,7 @@
     "emplacements": "Posicions {{list}}",
     "draw_button": "Sortejar el quadre",
     "replay": "Repetir amb aquesta llavor",
-    "replay_confirm": "S'han disputat combats del quadre. Repetir el sorteig amb aquesta llavor n'esborra els resultats. Continuar?"
+    "replay_confirm": "S'han disputat combats del quadre. Repetir el sorteig amb aquesta llavor n'esborra els resultats. Continuar?",
+    "replay_blocked": "Un equip s'ha retirat o ha estat exclòs durant el quadre: ja no es pot refer."
   }
 }

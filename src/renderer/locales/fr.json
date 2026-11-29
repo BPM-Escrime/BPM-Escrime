@@ -5010,6 +5010,7 @@
     "emplacements": "Emplacements {{list}}",
     "draw_button": "Tirer le tableau",
     "replay": "Rejouer avec cette graine",
-    "replay_confirm": "Des matchs du tableau sont joués. Rejouer le tirage avec cette graine efface leurs scores. Continuer ?"
+    "replay_confirm": "Des matchs du tableau sont joués. Rejouer le tirage avec cette graine efface leurs scores. Continuer ?",
+    "replay_blocked": "Une équipe s'est retirée ou a été exclue pendant le tableau : il ne peut plus être refait."
   }
 }

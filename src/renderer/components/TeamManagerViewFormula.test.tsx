@@ -9,7 +9,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
 
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 vi.mock('../contexts/TranslationContext', async () => {
@@ -24,6 +24,7 @@ const data = vi.hoisted(() => ({
   finalRanking: { rows: [] as Array<{ teamId: string; rank: number }>, provisional: true },
   tableauSeeds: [] as string[],
   tableauPlacement: undefined as string[] | undefined,
+  withdrawn: {} as Record<string, { teamId: string; matchId: string; reason: string }>,
 }));
 vi.mock('../hooks/useTeamCompetition', () => ({
   useTeamCompetition: () => ({
@@ -34,7 +35,7 @@ vi.mock('../hooks/useTeamCompetition', () => ({
     relayCards: {},
     teamCards: {},
     passivityCards: {},
-    withdrawn: {},
+    withdrawn: data.withdrawn,
     finalRanking: data.finalRanking,
     tableauSeeds: data.tableauSeeds,
     tableauPlacement: data.tableauPlacement,
@@ -163,6 +164,7 @@ beforeEach(() => {
   data.poolMatches = [];
   data.tableauMatches = [];
   data.tableauPlacement = undefined;
+  data.withdrawn = {};
   data.finalRanking = { rows: [], provisional: true };
   data.tableauSeeds = ['ta', 'tb'];
   Object.values(pdf).forEach(f => f.mockClear());
@@ -625,6 +627,20 @@ describe('TeamManagerView — tirage du tableau d’équipes : machine ou manuel
         replace: true,
       })
     );
+  });
+
+  it('Rejouer avec cette graine : grisé, avec infobulle, si une équipe est retirée sur le tableau ; un retrait en poule ne grise pas', async () => {
+    data.withdrawn = { ta: { teamId: 'ta', matchId: 'pool-match', reason: 'abandon' } };
+    showDrawn(true);
+    expect(await screen.findByTestId('tableau-draw-replay')).not.toBeDisabled();
+    cleanup();
+    data.withdrawn = { ta: { teamId: 'ta', matchId: 's2', reason: 'exclusion' } };
+    showDrawn(true);
+    const button = await screen.findByTestId('tableau-draw-replay');
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('title', frT('tableauDraw.replay_blocked'));
+    fireEvent.click(button);
+    expect(run).not.toHaveBeenCalled();
   });
 
   it('Rejouer avec cette graine, relais joués : confirmation explicite d’abord', async () => {

@@ -5010,6 +5010,7 @@
     "emplacements": "Posiciones {{list}}",
     "draw_button": "Sortear el cuadro",
     "replay": "Repetir con esta semilla",
-    "replay_confirm": "Se han disputado asaltos del cuadro. Repetir el sorteo con esta semilla borra sus resultados. ¿Continuar?"
+    "replay_confirm": "Se han disputado asaltos del cuadro. Repetir el sorteo con esta semilla borra sus resultados. ¿Continuar?",
+    "replay_blocked": "Un equipo se ha retirado o ha sido excluido durante el cuadro: ya no se puede rehacer."
   }
 }

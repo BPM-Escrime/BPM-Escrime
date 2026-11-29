@@ -981,6 +981,16 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           played={tableauMatches.some(
             m => m.status !== 'not_started' || m.bouts.some(b => b.status !== 'not_started')
           )}
+          // Équipe retirée ou exclue sur une rencontre du tableau : le moteur refuse (team_withdrawn)
+          replayBlockedReason={
+            Object.values(withdrawn).some(w =>
+              [...tableauMatches, ...classificationTables.flatMap(c => c.matches)].some(
+                m => m.id === w.matchId
+              )
+            )
+              ? t('tableauDraw.replay_blocked')
+              : undefined
+          }
           // Rejouer : le tableau existe, remplacé ; relais joués : confirmation (TableauDrawPanel),
           // puis le moteur efface rencontres, relais et cartons du tableau (ADR-0045 amendée)
           onReplay={async seed => {

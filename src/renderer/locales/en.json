@@ -5010,6 +5010,7 @@
     "emplacements": "Slots {{list}}",
     "draw_button": "Draw the bracket",
     "replay": "Replay with this seed",
-    "replay_confirm": "Bracket bouts have been fenced. Replaying the draw with this seed erases their scores. Continue?"
+    "replay_confirm": "Bracket bouts have been fenced. Replaying the draw with this seed erases their scores. Continue?",
+    "replay_blocked": "A team withdrew or was excluded during the bracket: it can no longer be redrawn."
   }
 }

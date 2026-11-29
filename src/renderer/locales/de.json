@@ -5010,6 +5010,7 @@
     "emplacements": "Plätze {{list}}",
     "draw_button": "Tableau auslosen",
     "replay": "Mit diesem Startwert wiederholen",
-    "replay_confirm": "Gefechte des Tableaus wurden bereits gefochten. Die Auslosung mit diesem Startwert zu wiederholen löscht ihre Ergebnisse. Fortfahren?"
+    "replay_confirm": "Gefechte des Tableaus wurden bereits gefochten. Die Auslosung mit diesem Startwert zu wiederholen löscht ihre Ergebnisse. Fortfahren?",
+    "replay_blocked": "Eine Mannschaft hat sich während des Tableaus zurückgezogen oder wurde ausgeschlossen: Es kann nicht mehr neu ausgelost werden."
   }
 }

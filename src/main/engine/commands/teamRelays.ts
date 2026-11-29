@@ -322,6 +322,21 @@ export function generateTeamTableau(
       'Tableau d’équipes déjà créé (« replace » pour refaire)'
     );
   }
+  // Équipe retirée ou exclue sur une rencontre du tableau (TeamWithdrawn, ADR-0028 § 4) : la
+  // rencontre décidée hors score ne se rejoue pas, le tableau n'est pas refait. Un retrait en
+  // poule ne bloque pas (les poules restent intactes)
+  if (existing.length > 0) {
+    const onTableau = [...withdrawnTeams(ctx, comp.id).values()].some(w => {
+      const m = ctx.db.teams.getTeamMatch(w.matchId);
+      return !!m && isTableau(m);
+    });
+    if (onTableau) {
+      throw new CommandError(
+        'team_withdrawn',
+        'Une équipe s’est retirée ou a été exclue pendant le tableau : il ne peut plus être refait'
+      );
+    }
+  }
   const qualified = tableauEntryOf(ctx, comp, random).qualified;
   if (qualified.length < 2) {
     throw new CommandError('not_enough_qualifiers', 'Moins de 2 équipes qualifiées');

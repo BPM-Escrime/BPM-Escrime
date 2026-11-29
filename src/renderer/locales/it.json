@@ -5010,6 +5010,7 @@
     "emplacements": "Posizioni {{list}}",
     "draw_button": "Sorteggiare il tabellone",
     "replay": "Ripetere con questo seme",
-    "replay_confirm": "Alcuni assalti del tabellone sono stati disputati. Ripetere il sorteggio con questo seme cancella i loro punteggi. Continuare?"
+    "replay_confirm": "Alcuni assalti del tabellone sono stati disputati. Ripetere il sorteggio con questo seme cancella i loro punteggi. Continuare?",
+    "replay_blocked": "Una squadra si è ritirata o è stata esclusa durante il tabellone: non può più essere rifatto."
   }
 }

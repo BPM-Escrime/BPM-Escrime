@@ -46,6 +46,8 @@ export interface TableauDrawPanelProps {
    * absent : pas de bouton « Rejouer avec cette graine »
    */
   onReplay?: (seed: number, replace: boolean) => Promise<void>;
+  /** Rejouer impossible (équipe retirée sur le tableau) : bouton grisé, ce texte en infobulle */
+  replayBlockedReason?: string;
 }
 
 const MODE_KEYS: Record<TableauDrawMode, string> = {
@@ -75,6 +77,7 @@ export const TableauDrawPanel: React.FC<TableauDrawPanelProps> = ({
   refreshKey,
   played = false,
   onReplay,
+  replayBlockedReason,
 }) => {
   const client = useBpmClient();
   const { confirm } = useConfirm();
@@ -172,7 +175,13 @@ export const TableauDrawPanel: React.FC<TableauDrawPanelProps> = ({
         {t('tableauDraw.print')}
       </Button>
       {seed !== undefined && onReplay && engineDrawRequired(draw.mode, byEntryRank) && (
-        <Button size="sm" onClick={() => void replay()} data-testid="tableau-draw-replay">
+        <Button
+          size="sm"
+          onClick={() => void replay()}
+          disabled={!!replayBlockedReason}
+          title={replayBlockedReason}
+          data-testid="tableau-draw-replay"
+        >
           {t('tableauDraw.replay')}
         </Button>
       )}
