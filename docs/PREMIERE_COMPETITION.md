@@ -282,6 +282,7 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 - [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md) : documents PDF et modèles personnalisés.
 - [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md) : plusieurs épreuves dans la même salle, le même jour.
 - [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md) : compétitions par équipes (relais FIE, arène Sabre Laser).
+- [SAUVEGARDER.md](SAUVEGARDER.md) : sauvegarde automatique, fichiers `.bpm`, restauration et changement d'ordinateur.
 - [MODE_CLUB.md](MODE_CLUB.md) : la vie du club hors compétition (membres, séances, statistiques).
 - [PROCEDURE_SABRE_LASER.md](PROCEDURE_SABRE_LASER.md) : déroulé complet d'une épreuve de Sabre Laser, avec le barème des points Quest.
 - [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) : en cas de problème.

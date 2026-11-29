@@ -189,6 +189,8 @@ L'application ouvre sa propre fenêtre d'impression, avec aperçu, choix de l'im
 
 ## Une compétition semble perdue
 
+Pour apprendre à sauvegarder, restaurer et changer d'ordinateur sans rien perdre, voir [docs/SAUVEGARDER.md](docs/SAUVEGARDER.md).
+
 Les compétitions sont enregistrées dans une base de données du poste, distincte de l'application : elle survit à une réinstallation. L'application en fait en plus une copie de sauvegarde au format `.bpm`.
 
 ### Vérifications rapides
