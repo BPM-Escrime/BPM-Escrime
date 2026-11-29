@@ -1,5 +1,7 @@
 # Dépannage
 
+En pleine compétition : [Le jour J : réagir en cas de problème](docs/JOUR_J.md).
+
 Ce guide s'adresse aux organisateurs. Cherchez votre symptôme dans le tableau, puis suivez les étapes de la section correspondante. Les causes sont données de la plus probable à la plus rare.
 
 | Ce que vous constatez | Section |

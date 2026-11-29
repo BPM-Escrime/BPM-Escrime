@@ -1,5 +1,8 @@
 # BPM - Escrime (Base de Poules et Management) : saisie distante (guide organisateur)
 
+> Avant la compétition : [Préparer la salle](docs/PREPARER_LA_SALLE.md) · pendant la compétition :
+> [Le jour J : réagir en cas de problème](docs/JOUR_J.md).
+
 > Côté arbitre : [docs/ARBITRAGE.md](docs/ARBITRAGE.md) · cas pratiques :
 > [docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md) · sécurité :
 > [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md) · écrans de salle :
