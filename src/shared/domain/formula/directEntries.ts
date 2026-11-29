@@ -18,7 +18,7 @@ import {
   type FormulaV2,
 } from './formulaV2';
 import { isTableauEligible } from '../fencers/fencerStatus';
-import { sortByEntryRank } from '../tableau/tableauDraw';
+import { drawByEntryRank, sortByEntryRank } from '../tableau/tableauDraw';
 import { roundRanking } from '../pools/roundSeeding';
 import { entrySeeds, rankingAfterStage, type TableauStageRecord } from '../tableau/tableauStage';
 import type { TableauMatch } from '../tableau/tableauTypes';
@@ -71,11 +71,18 @@ const entryRow = (fencer: Fencer, rank: number): PoolRanking => ({
 
 /**
  * Ordre d'entrée de l'épreuve (rang d'entrée 1 = premier) : figé au premier tirage (`entryOrder`
- * de l'état de session) ; sinon tireurs présents par rang d'entrée, puis nom
+ * de l'état de session) ; sinon tireurs présents par rang d'entrée. Avec `random` (gel au premier
+ * tirage, ADR-0048) : ex aequo départagés par tirage, non classés à la suite dans un ordre tiré ;
+ * sans `random` (aperçu avant le premier tirage) : ex aequo et non classés par nom, provisoire.
  */
-export function initialEntryOrder(fencers: readonly Fencer[], frozen?: unknown): string[] {
+export function initialEntryOrder(
+  fencers: readonly Fencer[],
+  frozen?: unknown,
+  random?: () => number
+): string[] {
   if (Array.isArray(frozen) && frozen.every(id => typeof id === 'string')) return frozen;
-  return sortByEntryRank(fencers.filter(isPresentFencer)).map(f => f.id);
+  const present = fencers.filter(isPresentFencer);
+  return (random ? drawByEntryRank(present, random) : sortByEntryRank(present)).map(f => f.id);
 }
 
 /** Lecture des phases jouées : rang d'entrée, classement d'une phase, présence */

@@ -594,3 +594,54 @@ d('ordre d’entrée de l’épreuve (ADR-0048 amendée)', () => {
     expect(state.entryOrder).toEqual(frozen);
   });
 });
+
+d('ordre d’entrée : ex aequo et non classés tirés (ADR-0048 amendée)', () => {
+  const f = () =>
+    formula(
+      pool('t1'),
+      pool('t2', { entries: [{ from: 'initial', ranks: { from: 1, to: 4 } }] }),
+      tableau('t')
+    );
+  /** 20 tireurs : rang 1, quatre ex aequo au rang 2, rangs 6…15, quatre non classés */
+  function field() {
+    const comp = competition(f(), 20);
+    const ids = idsByRank(comp.id, range(1, 20));
+    const ranking = (rank: number): number | undefined => {
+      if (rank === 1) return 1;
+      if (rank <= 5) return 2;
+      if (rank <= 16) return rank;
+      return undefined;
+    };
+    ids.forEach((id, i) => db.updateFencer(id, { ranking: ranking(i + 1) as never }));
+    return { id: comp.id, ids };
+  }
+
+  it('départage au hasard du moteur ; non classés à la suite ; figé, rendu par getCompetitionState', async () => {
+    // Rangs (numéros de nom) : deux épreuves distinctes, identifiants différents
+    const orders: number[][] = [];
+    for (const value of [0, 0.999]) {
+      const spy = vi.spyOn(Math, 'random').mockReturnValue(value);
+      try {
+        const { id, ids } = field();
+        await call('generatePools', { competitionId: id });
+        const order = session(id).entryOrder as string[];
+        orders.push(order.map(entryRank));
+        expect(order).toHaveLength(20);
+        expect(order[0]).toBe(ids[0]);
+        expect([...order.slice(1, 5)].sort()).toEqual([...ids.slice(1, 5)].sort());
+        expect(order.slice(5, 16)).toEqual(ids.slice(5, 16));
+        expect([...order.slice(16)].sort()).toEqual([...ids.slice(16)].sort());
+        // Figé : un nouveau tirage ne le retire pas au sort une seconde fois
+        await call('generatePools', { competitionId: id });
+        expect(session(id).entryOrder).toEqual(order);
+        const { state } = await call('getCompetitionState', { competitionId: id });
+        expect(state.entryOrder).toEqual(order);
+      } finally {
+        spy.mockRestore();
+      }
+    }
+    // Deux hasards, deux ordres (ex aequo et non classés)
+    expect(orders[0].slice(1, 5)).not.toEqual(orders[1].slice(1, 5));
+    expect(orders[0].slice(16)).not.toEqual(orders[1].slice(16));
+  }, 60_000);
+});

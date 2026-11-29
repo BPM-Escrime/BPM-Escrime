@@ -7,11 +7,13 @@ import { FencerStatus, Gender, type Fencer, type PoolRanking } from '../../types
 import type { FormulaV2, PoolRoundPhase, TableauPhase } from './formulaV2';
 import {
   composeEntryRanking,
+  initialEntryOrder,
   directFromPhase,
   phaseEntrants,
   poolRoundEntrants,
   type EntryContext,
 } from './directEntries';
+import { mulberry32 } from '../tableau/tableauDraw';
 import { formulaSegment, nextTableauOf, stoppedTableauOf } from './formulaSteps';
 import { rankAfterStages, type TableauStageRecord } from '../tableau/tableauStage';
 import { finalRanking } from '../ranking/finalRanking';
@@ -239,5 +241,36 @@ describe('classement final par phase atteinte (ADR-0048)', () => {
       ['f3', 4, 'Tableau de 4'],
       ['f4', 5, 'Tableau de 4'],
     ]);
+  });
+});
+
+describe('ordre d’entrée de l’épreuve (ADR-0048 amendée)', () => {
+  const field = [
+    { ...fencer(1), ranking: 1 },
+    { ...fencer(2), ranking: 2 },
+    { ...fencer(3), ranking: 2 },
+    { ...fencer(4), ranking: 2 },
+    { ...fencer(5), ranking: undefined },
+    { ...fencer(6), ranking: undefined },
+    { ...fencer(7), ranking: 3 },
+    fencer(8, FencerStatus.NOT_CHECKED_IN),
+  ];
+
+  it('gel avec hasard : ex aequo tirés, non classés après les classés, absents écartés', () => {
+    const a = initialEntryOrder(field, undefined, mulberry32(1));
+    const b = initialEntryOrder(field, undefined, mulberry32(3));
+    expect(a).not.toEqual(b);
+    for (const out of [a, b]) {
+      expect(out).toHaveLength(7);
+      expect(out[0]).toBe('f1');
+      expect([...out.slice(1, 4)].sort()).toEqual(['f2', 'f3', 'f4']);
+      expect(out[4]).toBe('f7');
+      expect([...out.slice(5)].sort()).toEqual(['f5', 'f6']);
+    }
+  });
+
+  it('sans hasard (aperçu) : par nom ; un ordre figé prime sur le hasard', () => {
+    expect(initialEntryOrder(field)).toEqual(['f1', 'f2', 'f3', 'f4', 'f7', 'f5', 'f6']);
+    expect(initialEntryOrder(field, ['f4', 'f1'], mulberry32(1))).toEqual(['f4', 'f1']);
   });
 });

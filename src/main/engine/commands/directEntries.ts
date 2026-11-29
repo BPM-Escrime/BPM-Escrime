@@ -112,15 +112,17 @@ export function sessionPoolEntrants(
 
 /**
  * Ordre d'entrée figé au premier tirage (ADR-0048 : plage du rang d'entrée), écrit une fois dans
- * l'état de session ; vide : formule sans entrée par rang d'entrée, ou déjà figé
+ * l'état de session ; vide : formule sans entrée par rang d'entrée, ou déjà figé. Ex aequo
+ * départagés et non classés ordonnés par tirage (hasard du moteur, comme la coupe des poules)
  */
 export function entryOrderPatch(
   comp: Competition,
   session: Session,
-  fencers: readonly Fencer[]
+  fencers: readonly Fencer[],
+  random: () => number = Math.random
 ): { entryOrder?: string[] } {
   if (!usesInitialEntries(comp.settings?.formula) || Array.isArray(session.entryOrder)) return {};
-  return { entryOrder: initialEntryOrder(fencers) };
+  return { entryOrder: initialEntryOrder(fencers, undefined, random) };
 }
 
 /**

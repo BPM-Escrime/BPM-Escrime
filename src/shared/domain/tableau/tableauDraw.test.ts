@@ -12,6 +12,7 @@ import {
   tableauDrawModeOf,
   tableauDrawNotes,
   sortByEntryRank,
+  drawByEntryRank,
   tableauDrawStateOf,
   type TableauDrawEntry,
 } from './tableauDraw';
@@ -309,6 +310,46 @@ describe('sortByEntryRank (skipPools, écran et moteur)', () => {
       { id: '5', lastName: 'Bernard', ranking: 0 },
     ]);
     expect(out.map(f => f.lastName)).toEqual(['Durand', 'Martin', 'Zola', 'Abel', 'Bernard']);
+  });
+});
+
+describe('drawByEntryRank (ordre d’entrée tiré, ADR-0048)', () => {
+  const field = [
+    { id: 'a', lastName: 'A', ranking: 1 },
+    { id: 'b', lastName: 'B', ranking: 2 },
+    { id: 'c', lastName: 'C', ranking: 2 },
+    { id: 'd', lastName: 'D', ranking: 2 },
+    { id: 'e', lastName: 'E', ranking: 3 },
+    { id: 'u1', lastName: 'U1' },
+    { id: 'u2', lastName: 'U2', ranking: 0 },
+    { id: 'u3', lastName: 'U3', ranking: null },
+  ];
+  const ids = (random: () => number) => drawByEntryRank(field, random).map(f => f.id);
+
+  it('hasard injecté : deux valeurs, deux ordres pour les ex aequo', () => {
+    const lo = ids(mulberry32(1));
+    const hi = ids(mulberry32(2));
+    expect(lo.slice(1, 4)).not.toEqual(hi.slice(1, 4));
+    for (const out of [lo, hi]) {
+      expect([...out.slice(1, 4)].sort()).toEqual(['b', 'c', 'd']);
+    }
+  });
+
+  it('classés par rang, non classés après les classés dans un ordre tiré', () => {
+    const outs = [1, 2, 3, 4, 5, 6].map(seed => ids(mulberry32(seed)));
+    for (const out of outs) {
+      expect(out[0]).toBe('a');
+      expect(out[4]).toBe('e');
+      expect([...out.slice(5)].sort()).toEqual(['u1', 'u2', 'u3']);
+    }
+    expect(new Set(outs.map(o => o.slice(5).join())).size).toBeGreaterThan(1);
+  });
+
+  it('même hasard, même ordre ; indépendant de l’ordre de la liste', () => {
+    expect(ids(mulberry32(7))).toEqual(ids(mulberry32(7)));
+    expect(drawByEntryRank([...field].reverse(), mulberry32(7)).map(f => f.id)).toEqual(
+      ids(mulberry32(7))
+    );
   });
 });
 
