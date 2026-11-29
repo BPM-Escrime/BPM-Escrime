@@ -15,6 +15,7 @@ import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { readSession } from './sessionView';
 import { slotOfGroup, slotPatch } from './groupTableaux';
+import { entryOrderPatch } from './directEntries';
 import {
   PHASE,
   assertScoreSupported,
@@ -118,6 +119,8 @@ export function skipPools(
   ctx.db.transaction(() => {
     writeSession(ctx, comp.id, {
       currentPhase: PHASE.ranking,
+      // Épreuve sans poules : ordre d'entrée figé ici (ADR-0048), avant le tableau qui le lit
+      ...entryOrderPatch(session, all),
       skipPoolPhase: true,
       pools: [],
       overallRanking,

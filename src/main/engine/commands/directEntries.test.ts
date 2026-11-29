@@ -28,7 +28,7 @@ import {
   planTableau,
   tableauEmplacements,
 } from '../../../shared/domain/tableau/tableauCalculations';
-import { drawnEntryRanking } from '../../../shared/domain/formula/directEntries';
+import { drawnEntryRanking, phaseEntrants } from '../../../shared/domain/formula/directEntries';
 import { entrySeeds } from '../../../shared/domain/tableau/tableauStage';
 import { getAdvancementCount } from '../../../shared/utils/customFormulaSettings';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
@@ -36,6 +36,7 @@ import { compareWithState, stateView } from '../../../shared/domain/journal/comp
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { resultsData } from './sport';
+import { sessionEntryContext } from './directEntries';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -643,5 +644,121 @@ d('ordre d’entrée : ex aequo et non classés tirés (ADR-0048 amendée)', () 
     // Deux hasards, deux ordres (ex aequo et non classés)
     expect(orders[0].slice(1, 5)).not.toEqual(orders[1].slice(1, 5));
     expect(orders[0].slice(16)).not.toEqual(orders[1].slice(16));
+  }, 60_000);
+});
+
+d('ordre d’entrée figé avant tout calcul du premier tirage (ADR-0048 amendée)', () => {
+  /** Rang 1, quatre ex aequo au rang 2 (places 2 à 5), rangs 6 à `count` */
+  function tiedField(f: FormulaV2, count = 20) {
+    const comp = competition(f, count);
+    const ids = idsByRank(comp.id, range(1, count));
+    ids.forEach((fid, i) => db.updateFencer(fid, { ranking: i === 0 ? 1 : i <= 4 ? 2 : i + 1 }));
+    return { id: comp.id, ids };
+  }
+  const poolIds = (id: string) => (session(id).pools as Pool[]).map(p => p.fencers.map(x => x.id));
+
+  it('ex aequo à cheval sur la borne d’une plage initial : chaque tireur joue le tour 1 ou entre directement, une fois', async () => {
+    const f = formula(
+      pool('t1', { qualification: { mode: 'fixed_count', count: 12 } }),
+      pool('t2', { entries: [{ from: 'initial', ranks: { from: 1, to: 4 } }] }),
+      tableau('t')
+    );
+    // Ex aequo de la borne (places 2 à 5) écartés selon l'ordre figé, quel que soit le hasard
+    const reserved: string[][] = [];
+    for (const value of [0, 0.999]) {
+      const spy = vi.spyOn(Math, 'random').mockReturnValue(value);
+      try {
+        const { id, ids } = tiedField(f);
+        await call('generatePools', { competitionId: id });
+        const order = session(id).entryOrder as string[];
+        const direct = order.slice(0, 4);
+        reserved.push(direct.map(entryRank));
+        const round1 = poolIds(id).flat();
+        // Tour 1 : tous sauf les quatre premiers de l'ordre figé, chacun une fois
+        expect(new Set(round1).size).toBe(round1.length);
+        expect(round1.filter(x => direct.includes(x))).toEqual([]);
+        expect(new Set([...round1, ...direct])).toEqual(new Set(ids));
+        await playPools(id);
+        await call('closePoolRound', { competitionId: id });
+        // Entrées directes du tour 2 : les mêmes quatre, aucun n'est éliminé ni oublié
+        for (const x of direct) expect(db.getFencer(x)!.status).not.toBe(FencerStatus.ELIMINATED);
+        await call('generatePools', { competitionId: id });
+        const round2 = poolIds(id).flat();
+        for (const x of direct) expect(round2).toContain(x);
+        expect(session(id).entryOrder).toEqual(order);
+        expect(replayDivergences(id)).toEqual([]);
+      } finally {
+        spy.mockRestore();
+      }
+    }
+    // Deux hasards : l'appartenance suit l'ordre figé, pas l'ordre provisoire par nom
+    expect(reserved[0]).not.toEqual(reserved[1]);
+  }, 60_000);
+
+  it('entrée initial ajoutée après le tirage du tour 1 : lit l’ordre figé au tour 1, stable', async () => {
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      const { id, ids } = tiedField(formula(pool('t1'), pool('t2'), tableau('t')));
+      // Formule sans entrée par rang d'entrée : ordre figé quand même au premier tirage
+      await call('generatePools', { competitionId: id });
+      const order = session(id).entryOrder as string[];
+      expect(order).toHaveLength(20);
+      // Ex aequo tirés (hasard 0), pas l'ordre provisoire par nom
+      expect(order.slice(1, 5)).not.toEqual(ids.slice(1, 5));
+      await call('updateCompetitionFormula', {
+        competitionId: id,
+        operations: [
+          {
+            op: 'setPhase',
+            phase: 'pool-1',
+            settings: { entries: [{ from: 'initial', ranks: { from: 1, to: 4 } }] },
+          },
+        ],
+      });
+      const read = () => {
+        const comp = db.getCompetition(id)!;
+        const fencers = db.getFencersByCompetition(id);
+        const entryCtx = sessionEntryContext(comp, session(id), fencers)!;
+        const plan = phaseEntrants(comp.settings!.formula!, 1, entryCtx);
+        return plan.blocks.flat().map(r => r.fencer.id);
+      };
+      expect(read()).toEqual(order.slice(0, 4));
+      // Rang d'entrée modifié ensuite : l'entrée lit toujours l'ordre figé
+      db.updateFencer(order[4], { ranking: 1 });
+      expect(read()).toEqual(order.slice(0, 4));
+      expect(session(id).entryOrder).toEqual(order);
+    } finally {
+      spy.mockRestore();
+    }
+  }, 60_000);
+
+  it('épreuve sans entrée directe : mêmes poules au même hasard, entryOrder ajouté à l’état seul', async () => {
+    const lcg = (seed: number) => () => {
+      seed = (seed * 1664525 + 1013904223) % 2 ** 32;
+      return seed / 2 ** 32;
+    };
+    const comp = competition(formula(pool('p'), tableau('t')), 20);
+    const id = comp.id;
+    let spy = vi.spyOn(Math, 'random').mockImplementation(lcg(42));
+    await call('generatePools', { competitionId: id });
+    spy.mockRestore();
+    const first = poolIds(id);
+    expect(session(id).entryOrder).toEqual(idsByRank(id, range(1, 20)));
+    // Même hasard, ordre déjà figé (tirage d'avant le correctif) : composition identique
+    spy = vi.spyOn(Math, 'random').mockImplementation(lcg(42));
+    await call('generatePools', { competitionId: id, replace: true });
+    spy.mockRestore();
+    expect(poolIds(id)).toEqual(first);
+    expect(replayDivergences(id)).toEqual([]);
+  }, 60_000);
+
+  it('épreuve sans poules : ordre figé par skipPools, inchangé par le tableau', async () => {
+    const comp = competition(formula(tableau('t')), 12);
+    const id = comp.id;
+    await call('skipPools', { competitionId: id });
+    const order = session(id).entryOrder as string[];
+    expect(order).toEqual(idsByRank(id, range(1, 12)));
+    await call('generateTableau', { competitionId: id });
+    expect(session(id).entryOrder).toEqual(order);
   }, 60_000);
 });

@@ -30,7 +30,6 @@ import {
   poolPhaseIndex,
   poolRoundEntrants,
   tableauEntriesOf,
-  usesInitialEntries,
   type EntryContext,
   type TableauEntries,
 } from '../../../shared/domain/formula/directEntries';
@@ -111,19 +110,24 @@ export function sessionPoolEntrants(
 }
 
 /**
- * Ordre d'entrée figé au premier tirage (ADR-0048 : plage du rang d'entrée), écrit une fois dans
- * l'état de session ; vide : formule sans entrée par rang d'entrée, ou déjà figé. Ex aequo
- * départagés et non classés ordonnés par tirage (hasard du moteur, comme la coupe des poules)
+ * Ordre d'entrée figé au premier tirage de l'épreuve (ADR-0048 : plage du rang d'entrée), écrit
+ * une fois dans l'état de session, que la formule ait ou non une entrée par rang d'entrée (une
+ * entrée ajoutée ensuite lit le même ordre) ; vide : déjà figé. Ex aequo départagés et non
+ * classés ordonnés par tirage (hasard du moteur, comme la coupe des poules). Le gel précède toute
+ * lecture du tirage : écartés et composition sont calculés sur l'ordre figé (`withEntryOrder`)
  */
 export function entryOrderPatch(
-  comp: Competition,
   session: Session,
   fencers: readonly Fencer[],
   random: () => number = Math.random
 ): { entryOrder?: string[] } {
-  if (!usesInitialEntries(comp.settings?.formula) || Array.isArray(session.entryOrder)) return {};
+  if (Array.isArray(session.entryOrder)) return {};
   return { entryOrder: initialEntryOrder(fencers, undefined, random) };
 }
+
+/** État de session lu par le tirage, ordre d'entrée figé compris */
+export const withEntryOrder = (session: Session, patch: { entryOrder?: string[] }): Session =>
+  patch.entryOrder ? { ...session, entryOrder: patch.entryOrder } : session;
 
 /**
  * Réglages du tableau qui suit les étapes closes (ADR-0048), lus par l'entrée unique
