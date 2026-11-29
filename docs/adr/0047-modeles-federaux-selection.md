@@ -125,10 +125,8 @@
 préliminaire, tableau de 64 en trois blocs, o.83-o.88) ; FFE fleuret nationales sur 1,5 jour,
 M17 dames (19.1.1 : 17 entrées directes + 32 = 49) et M17/M20 hommes (19.2.1 : 34 entrées
 directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96), dont le règlement n'est pas fourni.
-Le barrage reste hors catalogue. _(Amendé le 2026-11-29 : ces formats sortent de « Non livré », où les remplacent « FIE : formule
-« mixte A » (exemptés, tableau préliminaire, tableau de 64 en trois blocs, o.83-o.88, étape G5) ;
-équipes de zone » et « FFE : épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1
-Île-de-France, 23.2) ; CdF M23 ».)_
+Le barrage reste hors catalogue. _(Ajouté le 2026-11-29 ; « Non livré » est
+réécrit à sa place.)_
 
 **Catalogue livré en G3** (tous `'to_validate'`)
 
@@ -160,9 +158,14 @@ Le barrage reste hors catalogue. _(Amendé le 2026-11-29 : ces formats sortent d
   3e place (IX.2, IX.5). Pratique mixte (livret 2, I).
 - **Non livré, faute de brique ou de source** :
   - FIE : équipes de zone (départage des non classées par l'épreuve
-    individuelle, o.102.2) ; Jeux olympiques (o.95) ;
+    individuelle, o.102.2) ; Jeux olympiques (o.95) ; _(Amendé le 2026-11-29 : remplace « FIE :
+    formule « mixte A » (exemptés, tableau préliminaire, tableau de 64 en trois blocs, o.83-o.88, étape G5) ;
+    équipes de zone … », livrée en G5)_
   - FFE : nationales seniors avec qualificative (23.1 Île-de-France, 23.2 : entrées par les
-    classements FIE et FFE, nombre de qualifiés variable) ; CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
+    classements FIE et FFE, nombre de qualifiés variable) ; _(Amendé le 2026-11-29 : remplace « FFE :
+    épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1 Île-de-France, 23.2) » ; 19.1.1 et 19.2.1 livrés
+    en G5, 23.1 Île-de-France et 23.2 restent non livrés, faute du nombre de qualifiés)_
+    CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
     M15 par équipes (décalage par ligue, tableau B) ; M13 mixte par équipes (8 relais par
     sexe) ; vétérans par équipes (formule laissée au DT) ; toutes les épreuves d'épée et de
     sabre (règlements non fournis) ;
