@@ -72,6 +72,8 @@ Premier écran affiché à l'ouverture.
 
 ![Écran de match de la tablette d'arbitre, en épée : score 3 à 2, chrono en pause, cartons P, J et R](screenshots/27-tablette-arbitre.png)
 
+Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.3 : **+1** à l'épée, au fleuret et au sabre ; **+1**, **+3** et **+5** en Sabre Laser.
+
 ### 3.1 En-tête
 
 | Icône     | Fonction                                                                                                                       |
