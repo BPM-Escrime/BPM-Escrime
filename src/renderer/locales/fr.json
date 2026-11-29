@@ -1831,7 +1831,7 @@
     "pts": "Pts Q",
     "cards_title": "Cartons reçus (moins = mieux)",
     "cards": "Cart.",
-    "criteria": "Critères : V/M décroissant → Points Quest décroissants → Cartons croissants",
+    "criteria": "Critères (livret 2 ASL, VIII.5) : Points Quest décroissants → Victoires décroissantes → Victoires à la cotation la plus haute → Cartons croissants",
     "config_title": "Configuration du Tour Quest",
     "fight_count": "Nombre de combats",
     "time_available": "Temps disponible (min)",
@@ -2289,7 +2289,12 @@
     "go_tableau_winners": "Tableau ({{n}} vainqueurs) →",
     "go_tableau": "Passer au tableau →",
     "frozen": "Tableau tiré : classement figé. Pour corriger un résultat, passez par l'onglet Poules.",
-    "see_tableau": "Voir le tableau →"
+    "see_tableau": "Voir le tableau →",
+    "criteria_button": "Critères de classement",
+    "criteria_title": "Ordre de classement appliqué",
+    "criteria_quest_victories": "Victoires par cotation (V4, V3, V2, V1)",
+    "criteria_tie": "Ex aequo : barrage ou tirage au sort si tous les critères sont égaux",
+    "criteria_close": "Fermer"
   },
   "poolMatrix": {
     "not_fenced": "Match non disputé (médical/forfait)",

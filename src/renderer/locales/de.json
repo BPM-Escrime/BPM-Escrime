@@ -1831,7 +1831,7 @@
     "pts": "Q-Pkt.",
     "cards_title": "Erhaltene Karten (weniger = besser)",
     "cards": "Karten",
-    "criteria": "Kriterien: S/G absteigend → Quest-Punkte absteigend → Karten aufsteigend",
+    "criteria": "Kriterien (ASL-Heft 2, VIII.5): Quest-Punkte absteigend → Siege absteigend → Siege mit der höchsten Wertung → Karten aufsteigend",
     "config_title": "Konfiguration der Quest-Runde",
     "fight_count": "Anzahl der Gefechte",
     "time_available": "Verfügbare Zeit (min)",
@@ -2289,7 +2289,12 @@
     "go_tableau_winners": "Tableau ({{n}} Sieger) →",
     "go_tableau": "Zum Tableau →",
     "frozen": "Tableau ausgelost: Rangliste gesperrt. Ergebnisse über den Reiter Pools korrigieren.",
-    "see_tableau": "Tableau anzeigen →"
+    "see_tableau": "Tableau anzeigen →",
+    "criteria_button": "Wertungskriterien",
+    "criteria_title": "Angewandte Rangfolge",
+    "criteria_quest_victories": "Siege nach Wertungsstufe (V4, V3, V2, V1)",
+    "criteria_tie": "Gleichstand: Barrage oder Losentscheid, wenn alle Kriterien gleich sind",
+    "criteria_close": "Schließen"
   },
   "poolMatrix": {
     "not_fenced": "Gefecht nicht ausgetragen (medizinisch/Forfait)",

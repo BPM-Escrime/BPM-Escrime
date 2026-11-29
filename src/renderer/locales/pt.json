@@ -1831,7 +1831,7 @@
     "pts": "Pts Q",
     "cards_title": "Cartões recebidos (menos = melhor)",
     "cards": "Cartões",
-    "criteria": "Critérios: V/C decrescente → pontos Quest decrescente → Cartões crescente",
+    "criteria": "Critérios (caderno 2 ASL, VIII.5): pontos Quest decrescente → vitórias decrescente → vitórias com a cotação mais alta → Cartões crescente",
     "config_title": "Configuração da ronda Quest",
     "fight_count": "Número de combates",
     "time_available": "Tempo disponível (min)",
@@ -2289,7 +2289,12 @@
     "go_tableau_winners": "Quadro ({{n}} vencedores) →",
     "go_tableau": "Ir para o quadro →",
     "frozen": "Quadro sorteado: classificação bloqueada. Para corrigir um resultado, use o separador Poules.",
-    "see_tableau": "Ver o quadro →"
+    "see_tableau": "Ver o quadro →",
+    "criteria_button": "Critérios de classificação",
+    "criteria_title": "Ordem de classificação aplicada",
+    "criteria_quest_victories": "Vitórias por cotação (V4, V3, V2, V1)",
+    "criteria_tie": "Empate: barragem ou sorteio se todos os critérios forem iguais",
+    "criteria_close": "Fechar"
   },
   "poolMatrix": {
     "not_fenced": "Combate não disputado (médico/desistência)",

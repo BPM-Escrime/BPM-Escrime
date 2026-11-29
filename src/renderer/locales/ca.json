@@ -1831,7 +1831,7 @@
     "pts": "Pts Q",
     "cards_title": "Targetes rebudes (menys = millor)",
     "cards": "Targ.",
-    "criteria": "Criteris: V/C descendent → Punts Quest descendents → Targetes ascendents",
+    "criteria": "Criteris (llibret 2 ASL, VIII.5): Punts Quest descendents → Victòries descendents → Victòries amb la cotització més alta → Targetes ascendents",
     "config_title": "Configuració de la ronda Quest",
     "fight_count": "Nombre de combats",
     "time_available": "Temps disponible (min)",
@@ -2289,7 +2289,12 @@
     "go_tableau_winners": "Quadre ({{n}} guanyadors) →",
     "go_tableau": "Passar al quadre →",
     "frozen": "Quadre sortejat: classificació bloquejada. Per corregir un resultat, feu servir la pestanya Poules.",
-    "see_tableau": "Mostra el quadre →"
+    "see_tableau": "Mostra el quadre →",
+    "criteria_button": "Criteris de classificació",
+    "criteria_title": "Ordre de classificació aplicat",
+    "criteria_quest_victories": "Victòries per cotització (V4, V3, V2, V1)",
+    "criteria_tie": "Empat: barratge o sorteig si tots els criteris són iguals",
+    "criteria_close": "Tanca"
   },
   "poolMatrix": {
     "not_fenced": "Combat no disputat (mèdic/forfet)",

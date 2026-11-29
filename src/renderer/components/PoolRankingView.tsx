@@ -33,6 +33,7 @@ import {
 import { splitRankingByGender } from '../../shared/domain/ranking/splitGroups';
 import { useToast } from './Toast';
 import { CardIcon } from './common/CardIcon';
+import { RankingCriteriaInfo } from './RankingCriteriaInfo';
 import { Icon } from './common/Icon';
 import { Funnel, Lock, Printer } from 'lucide-react';
 import { useColumnVisibility, RANKING_COLUMNS, ColumnId } from '../hooks/useColumnVisibility';
@@ -432,6 +433,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                 hiddenCount={Math.max(0, activeRanking.length - COMPACT_ROW_COUNT)}
               />
             )}
+            {!isInitialRanking && <RankingCriteriaInfo quest={isLaserSabre} />}
           </h2>
           <p className="text-sm text-muted">
             {isInitialRanking

@@ -1831,7 +1831,7 @@
     "pts": "Q pts",
     "cards_title": "Cards received (fewer = better)",
     "cards": "Cards",
-    "criteria": "Criteria: V/M descending → Quest points descending → Cards ascending",
+    "criteria": "Criteria (ASL booklet 2, VIII.5): Quest points descending → Victories descending → Victories at the highest rating → Cards ascending",
     "config_title": "Quest round setup",
     "fight_count": "Number of bouts",
     "time_available": "Available time (min)",
@@ -2289,7 +2289,12 @@
     "go_tableau_winners": "Bracket ({{n}} winners) →",
     "go_tableau": "Go to bracket →",
     "frozen": "Bracket drawn: ranking locked. To correct a result, use the Pools tab.",
-    "see_tableau": "View the bracket →"
+    "see_tableau": "View the bracket →",
+    "criteria_button": "Ranking criteria",
+    "criteria_title": "Ranking order applied",
+    "criteria_quest_victories": "Wins by score category (V4, V3, V2, V1)",
+    "criteria_tie": "Tie: barrage or draw if all criteria are equal",
+    "criteria_close": "Close"
   },
   "poolMatrix": {
     "not_fenced": "Bout not fenced (medical/forfeit)",

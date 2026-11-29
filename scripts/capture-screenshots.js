@@ -12,7 +12,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { _electron: electron } = require('@playwright/test');
+const { _electron: electron, chromium } = require('@playwright/test');
 // Appareils de piste simulés (npm run cyrano:sim) : captures des appareils et du pilotage
 const { CyranoDevice } = require('./lib/cyranoDevice');
 const CYRANO_PORT = 51100;
@@ -46,6 +46,94 @@ const FENCERS = [
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+/** Navigateur à côté de l'application : pages web servies aux tablettes et aux écrans */
+async function launchWebBrowser() {
+  try {
+    return await chromium.launch({ headless: true });
+  } catch {
+    // Chromium de Playwright absent ou périmé : Chrome du système
+    return chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' });
+  }
+}
+
+async function webShot(page, name) {
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: path.join(OUT, `${name}.png`) });
+  console.log(`✓ ${name}.png`);
+}
+
+/**
+ * Pages servies par le serveur distant, sur des poules non jouées (piste 1) :
+ * tablette d'arbitre (liste puis match), écran d'arène, accueil des écrans.
+ */
+async function captureWebPages(web, baseUrl) {
+  const ctx = await web.newContext({
+    ignoreHTTPSErrors: true,
+    viewport: { width: 1180, height: 820 },
+    locale: 'fr-FR',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  });
+  try {
+    const tablet = await ctx.newPage();
+    await tablet.goto(`${baseUrl}/arene1/arbitre`);
+    await tablet.locator('.next-match-card').first().waitFor({ timeout: 20000 });
+    await tablet
+      .locator('#notification.show')
+      .waitFor({ state: 'hidden', timeout: 15000 })
+      .catch(() => {});
+    await webShot(tablet, '28-tablette-matchs');
+
+    await tablet.locator('.next-match-card').first().click();
+    await tablet.locator('#btn-start').waitFor({ state: 'visible', timeout: 10000 });
+    await tablet.locator('#btn-start').click();
+    await tablet.waitForTimeout(1500);
+    // Épée : le point s'ajoute au toucher de la case score
+    for (const id of ['score-a', 'score-a', 'score-a', 'score-b', 'score-b']) {
+      await tablet.locator(`#${id}`).click();
+      await tablet.waitForTimeout(250);
+    }
+    await webShot(tablet, '27-tablette-arbitre');
+    const arena = await ctx.newPage();
+    await arena.setViewportSize({ width: 1920, height: 1080 });
+    await arena.goto(`${baseUrl}/arene1`);
+    await webShot(arena, '29-ecran-arene');
+
+    // Match terminé (score enregistré dans la poule) : la poule reste jouable par le remplissage auto
+    await tablet.locator('#btn-finish').click();
+    await tablet.locator('#finish-modal .modal-btn-confirm').click();
+    await tablet.waitForTimeout(2000);
+
+    const lobby = await ctx.newPage();
+    await lobby.setViewportSize({ width: 1180, height: 820 });
+    await lobby.goto(`${baseUrl}/lobby`);
+    await webShot(lobby, '30-accueil-ecrans');
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** Page publique de résultats de l'épreuve terminée (lue sur un téléphone) */
+async function captureResultsPages(web, baseUrl, competitionId) {
+  const ctx = await web.newContext({
+    ignoreHTTPSErrors: true,
+    // Format téléphone : page lue par les spectateurs
+    viewport: { width: 430, height: 900 },
+    deviceScaleFactor: 2,
+    locale: 'fr-FR',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  });
+  try {
+    const results = await ctx.newPage();
+    await results.goto(`${baseUrl}/competition/${competitionId}/results`);
+    await results.waitForLoadState('networkidle');
+    await webShot(results, '31-resultats-publics');
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-screens-'));
@@ -65,6 +153,7 @@ async function main() {
         serverPort: CYRANO_PORT,
       })
   );
+  let web;
   try {
     // Splash → fenêtre principale
     await app.firstWindow();
@@ -204,14 +293,62 @@ async function main() {
 
     await click('button:has-text("Lancer les poules")');
     await win.waitForTimeout(1500);
+
+    // Piste 1 en saisie manuelle pour la tablette (sinon l'appareil de piste Cyrano simulé reste
+    // maître du score) ; remise à la salle après les captures
+    const setManualStrips = manualStrips =>
+      win.evaluate(async strips => {
+        const [comp] = (await window.electronAPI.api.invoke('listCompetitions', {})).data;
+        await window.electronAPI.api.invoke('updateCompetitionSettings', {
+          competitionId: comp.id,
+          settings: { manualStrips: strips },
+        });
+      }, manualStrips);
+
+    // Saisie distante démarrée sur des poules non jouées : pages web des tablettes et des écrans
+    // (HTTPS par défaut, certificat du poste ignoré par le navigateur de capture ; sans mot de passe)
+    await click('button:has-text("Saisie distante / Piste")');
+    await win.waitForTimeout(1500);
+    await click('button:has-text("Démarrer la saisie distante")');
+    await win.waitForTimeout(4000);
+    // L'adresse du serveur s'affiche en mode Expert
+    await click('button:has-text("Expert")');
+    await win.waitForTimeout(800);
+    const serverUrl = await win
+      .locator('strong', { hasText: /^https?:\/\// })
+      .first()
+      .textContent();
+    const baseUrl = serverUrl.trim().replace(/^(https?:\/\/)[^:/]+/, '$1127.0.0.1');
+    console.log(`  serveur distant : ${baseUrl}`);
+    await click('button:has-text("Basique")');
+    // Piste 1 en manuel une fois la saisie démarrée (le serveur relit les pistes manuelles)
+    await setManualStrips([1]);
+    await win.waitForTimeout(2500);
+    web = await launchWebBrowser();
+    await captureWebPages(web, baseUrl);
+    await setManualStrips([]);
+    await phase('Poules');
+    await win.waitForTimeout(1500);
+
     const autofill = win.locator('button.pv-icon-btn.is-amber');
     await autofill.first().waitFor({ timeout: 15000 });
     await win.waitForTimeout(1000);
-    const pools = await autofill.count();
-    for (let i = 0; i < pools; i++) {
-      await autofill.nth(i).click();
-      await confirm();
-      await win.waitForTimeout(800);
+    // Remplissage de toutes les poules ; relancé sur les poules restées incomplètes (la saisie
+    // distante peut rafraîchir l'écran pendant le remplissage)
+    for (let pass = 0; pass < 3; pass++) {
+      const pools = await autofill.count();
+      for (let i = 0; i < pools; i++) {
+        await autofill.nth(i).click();
+        await confirm();
+        await win.waitForTimeout(800);
+      }
+      const done = await win
+        .locator('text=3/3 poules')
+        .first()
+        .waitFor({ timeout: 8000 })
+        .then(() => true)
+        .catch(() => false);
+      if (done) break;
     }
     await win.evaluate(() => window.scrollTo(0, 0));
     await win.locator('.phase-nav').scrollIntoViewIfNeeded();
@@ -237,28 +374,34 @@ async function main() {
 
     await phase('Résultats');
     await shot('09-resultats');
+    const competitionId = await win.evaluate(async () => {
+      const [comp] = (await window.electronAPI.api.invoke('listCompetitions', {})).data;
+      return comp.id;
+    });
+    await captureResultsPages(web, baseUrl, competitionId);
 
     // Saisie distante : bouton du bandeau (plus une phase), puis onglet Expert et appareils Cyrano
     await click('button:has-text("Saisie distante / Piste")');
     await win.waitForTimeout(1500);
-    await click('button:has-text("Démarrer la saisie distante")');
-    await win.waitForTimeout(4000);
     await click('.rsm-fold[data-section="strips"] .rsm-fold-header').catch(() => {});
     await shot('10-saisie-distante');
-    await click('button:has-text("Expert")');
-    await win.waitForTimeout(800);
-    const cyrano = win.locator('.rsm-fold[data-section="cyrano"] .rsm-fold-header').first();
-    if ((await cyrano.getAttribute('aria-expanded')) !== 'true') await cyrano.click();
-    await win.waitForTimeout(800);
-    await win.locator('.rsm-fold[data-section="cyrano"]').scrollIntoViewIfNeeded();
+    // Appareils des pistes de l'épreuve (carte du bloc Pistes, dès qu'un pilote tourne)
+    await win.locator('.strip-devices-card').scrollIntoViewIfNeeded();
+    await win.locator('.strip-devices-card').evaluate(el => el.scrollIntoView({ block: 'start' }));
     await shot('17-appareils-piste');
-    await click('button:has-text("Basique")');
 
     await phase('Historique');
     await shot('11-historique');
 
     await click('.comp-header-menu-btn[aria-label="Actions"]');
     await shot('12-menu-actions');
+    // Centre d'export (Actions → Exporter)
+    await click('.comp-header-dropdown-item:has-text("Exporter")');
+    await win.waitForTimeout(1000);
+    await shot('33-centre-export');
+    await click('.btn-close');
+    await win.waitForTimeout(500);
+    await click('.comp-header-menu-btn[aria-label="Actions"]');
     await click('.comp-header-dropdown-item:has-text("Analytics")');
     await win.waitForTimeout(1500);
     await shot('18-analytics');
@@ -267,7 +410,16 @@ async function main() {
 
     await click('button:has-text("Outils")');
     await shot('13-menu-outils');
-    await win.keyboard.press('Escape');
+    // Générateur de QR code Wi-Fi des tablettes (Outils → QR Code WiFi)
+    await click('text=QR Code WiFi');
+    await win.fill('#wifi-ssid', 'Salle-Escrime');
+    await win.selectOption('#wifi-security', 'WPA');
+    await win.fill('#wifi-password', 'escrime-salle-2026');
+    await click('button:has-text("Générer le QR Code")');
+    await win.locator('img[alt="QR Code WiFi"]').waitFor({ timeout: 10000 });
+    await shot('32-qr-wifi');
+    await click('.btn-close');
+    await win.waitForTimeout(500);
     await win.mouse.click(10, VIEWPORT.height - 10);
 
     await click('button:has-text("Paramètres")');
@@ -437,6 +589,7 @@ async function main() {
         // déjà arrêté (piste 4)
       }
     }
+    if (web) await web.close();
     await app.close();
     fs.rmSync(userData, { recursive: true, force: true });
   }

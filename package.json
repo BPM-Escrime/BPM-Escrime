@@ -38,6 +38,7 @@
     "check:socket-doc": "node scripts/generate-socket-doc.js --check",
     "check:quality": "node scripts/check-quality-ratchet.js",
     "check:mcp-doc": "node scripts/generate-mcp-doc.js --check",
+    "check:docs": "node scripts/check-docs.mjs",
     "docs:tests": "node scripts/generate-tests-doc.js",
     "docs:i18n": "node scripts/generate-i18n-doc.js",
     "docs:socket": "node scripts/generate-socket-doc.js",

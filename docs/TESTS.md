@@ -37,6 +37,8 @@ Sécurité : `.github/workflows/codeql.yml` (CodeQL JS/TS, PR vers `dev` + hebdo
 
 Revue ADR : `.github/workflows/adr-review.yml` (lundi 6 h UTC, non bloquant) publie `scripts/adr-review-report.js` en commentaire de l'issue « Revue ADR hebdomadaire » (label `revue-adr`) : références du cliquet relevées, fichiers garde-fous modifiés, migrations et ADR citée, lignes apparues à vérifier (`eslint-disable`, `any`, écritures directes en base dans `src/main/remote` et `src/main/mcp`, canaux IPC, `window.electronAPI`).
 
+Site de documentation : `.github/workflows/docs-site.yml`, job `check` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages `demarrer/` et `guides/` de `website/pages.mjs`) contient un numéro d'issue, une référence ADR, un chemin `src/` ou un build en dur (`npm run check:docs`, `scripts/check-docs.mjs` ; `-- --labels` liste aussi les textes en gras absents de l'interface, pour information), si une page publiée n'a pas d'adresse (`node website/prepare.mjs --strict`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur `dev` et `main`, le job `deploy` publie le site (mike).
+
 Revue de code automatique : `.github/workflows/claude-code-review.yml` sur les PR.
 
 ## Tests unitaires — Vitest
@@ -95,7 +97,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 83 | 896 |
+| `src/shared/utils/` | 83 | 898 |
 | `src/shared/services/` | 8 | 83 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -108,10 +110,10 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 26 | 297 |
 | `src/main/` | 170 | 1508 |
 | `src/renderer/services/` | 14 | 70 |
-| `src/renderer/hooks/` | 44 | 237 |
-| `src/renderer/components/` | 149 | 873 |
+| `src/renderer/hooks/` | 44 | 242 |
+| `src/renderer/components/` | 150 | 878 |
 | E2E Playwright (`e2e/`) | 23 | 58 |
-| `src/remote/` | 60 | 444 |
+| `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -119,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 66 | 868 |
+| `src/shared/domain/` | 68 | 880 |
 | `src/shared/platform/` | 3 | 32 |
-| **Total** | **685** | **5581** |
+| **Total** | **688** | **5607** |
 
-Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 665 fichiers, 5549 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -653,7 +655,7 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fileParser.test.ts</code> — 50 tests</summary>
+<summary><code>src/shared/utils/fileParser.test.ts</code> — 52 tests</summary>
 
 - **parseSimpleTXTFile**
   - fichier vide → success=false, erreur
@@ -676,6 +678,8 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - fichier vide → success=false, erreur
   - format standard NOM;PRENOM;SEXE;DATE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT
   - BOM UTF-8 supprimé
+  - date ISO AAAA-MM-JJ lue comme 15 mars 1995 (#2395)
+  - date JJ/MM/AAAA toujours lue correctement (#2395)
   - ligne malformée (moins de 2 champs) ignorée avec warning
   - gender F détecté
   - gender M détecté
@@ -5783,7 +5787,7 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/desktopHooks.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/hooks/desktopHooks.test.tsx</code> — 10 tests</summary>
 
 - **useAppGlobalEffects : chargement après whenReady**
   - bureau : attend la base, puis charge une fois
@@ -5795,6 +5799,9 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 - **useMenuEvents**
   - bureau : import (nom + contenu), export et propriétés relayés ; désabonnement
   - sans bureau : aucun abonnement, aucune erreur
+  - #2394 : export XML/PDF/CSV sans objet dans la phase → indication, jamais silence
+  - #2394 : export XML des résultats finaux routé vers l'export XML
+  - #2394 : classement sans données → indication
 
 </details>
 
@@ -6023,7 +6030,7 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 10 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -6035,6 +6042,9 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - GREG périodique : aucun toast de succès
   - FTP : coordonnées du dépôt transmises au moteur
   - refus du moteur : message pour l’opérateur
+- **exportResultsXML (#2394, ADR-0021)**
+  - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
+  - annulation du dialogue (saveFile rend false) : pas de message de succès
 
 </details>
 
@@ -7105,6 +7115,18 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - sans poste : section masquée
   - refus du poste → message d’adresse invalide
   - test de connexion : route affichée
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/__tests__/RankingCriteriaInfo.test.tsx</code> — 5 tests</summary>
+
+- **RankingCriteriaInfo (#2363)**
+  - est fermé par défaut, puis s’ouvre au clic
+  - épée / fleuret / sabre : V/M, indice, touches données, sans Quest
+  - sabre laser : points Quest/match et victoires par cotation
+  - se ferme avec Échap et rend le focus au bouton
+  - se ferme avec le bouton Fermer
 
 </details>
 
@@ -9114,7 +9136,7 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeLists.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/refereeLists.test.ts</code> — 9 tests</summary>
 
 - **refereeLists.js données**
   - pendingMatches : à jouer ou en cours seulement, réponse vide tolérée
@@ -9124,6 +9146,7 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - liste vide : message de fin et liens signature / journal de l’arène
   - numéro d’arène échappé
   - cartes : noms, clubs, badge selon le statut, id en data-args
+  - badge de statut hors du bloc des noms (rogné sinon, #2401)
   - tireur inconnu : « ? » ; XSS échappé (noms, clubs, id)
   - referee.html charge le module et délègue
 
@@ -9267,12 +9290,13 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/timerFormat.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/timerFormat.test.ts</code> — 9 tests</summary>
 
 - **timerFormat.js**
   - arbitre : dixièmes + centièmes toujours affichés
   - pause : la fraction n'est pas arrondie à la seconde
   - écrans : fraction seulement dans les 10 dernières secondes
+  - écrans et tablette affichent la même seconde (#2388) : pas de décalage d'1 s au-dessus de 10 s
   - valeurs invalides ou négatives : 00:00
   - renderTimer : texte + span fraction
   - withTenths : timerSeconds arrondi sup. sur un stockage en centièmes
@@ -10519,6 +10543,34 @@ Unitaires : 662 fichiers, 5523 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - écran (critères + rang) et moteur (distribution) : même tirage
   - rapières : la répartition par le rang du mode spécial et par le niveau du tireur est la même
   - serpentin : distribution absente ou « serpentine » = tirage par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/questRoundRanking.test.ts</code> — 3 tests</summary>
+
+- **calculateQuestRoundRanking (VIII.5)**
+  - somme des points Quest avant le taux de victoires
+  - à points égaux : nombre de victoires, puis cotation la plus haute
+  - à égalité parfaite : moins de cartons, puis classement initial
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/rankingCriteria.test.ts</code> — 9 tests</summary>
+
+- **rankingCriteriaFor**
+  - épée / fleuret / sabre : V/M, indice, touches données
+  - sabre laser : V/M, points Quest/match, indice, victoires par cotation
+- **critères standard : chaque critère de la liste départage réellement**
+  - V/M prime sur tout le reste
+  - à V/M égal, l’indice départage
+  - à V/M et indice égaux, les touches données départagent
+  - tous critères égaux : ex aequo (même rang)
+- **critères Sabre Laser : même ordre que le tri appliqué**
+  - chaque critère a un cas qui ne se départage que par lui
+  - la liste reproduit compareQuestRanking sur des paires variées
+  - la liste standard n’inclut pas les points Quest
 
 </details>
 

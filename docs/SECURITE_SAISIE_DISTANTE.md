@@ -1,94 +1,82 @@
 # Sécurité de la saisie distante
 
-Le serveur de saisie distante (tablettes arbitres, écrans d'arène, appel) écoute sur le réseau local, port 8066 par défaut.
+> Guide organisateur. Détails techniques (CSP, protections réseau, fichiers, performance) :
+> [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md#10-sécurité--partie-développeur).
+> Mise en place générale : [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
 
-## HTTPS (activé par défaut)
+Le serveur de saisie distante (tablettes arbitres, écrans d'arène, appel) est joignable
+depuis le réseau local de la salle, par défaut sur le port 8066. Rien n'est exposé sur
+Internet.
 
-- Case **🔒 Activer HTTPS** dans l'écran de démarrage du serveur, cochée par défaut.
-- Certificat auto-signé généré au premier démarrage HTTPS, conservé dans `<userData>/certs/` (`server.pem`, `server.key`), valable 10 ans.
-- En HTTP, l'application affiche un avertissement : mots de passe et cookies de session circulent en clair sur le Wi-Fi.
+## HTTPS : connexion chiffrée
+
+- La case **Activer HTTPS (connexion chiffrée)** se trouve dans l'écran de démarrage du
+  serveur. Elle est cochée par défaut : gardez-la.
+- Le premier démarrage en HTTPS crée un certificat propre au poste, valable 10 ans, conservé
+  dans le dossier de l'application.
+- Sans HTTPS, l'application affiche un avertissement : les mots de passe et les sessions
+  circulent en clair sur le Wi-Fi, lisibles par tout appareil connecté au même réseau.
 
 ### Première connexion d'une tablette
 
-1. Ouvrir l'URL `https://<ip>:<port>/…` (ou scanner le QR code).
-2. Le navigateur signale un certificat non reconnu : c'est attendu.
-3. Vérifier l'empreinte : détails du certificat dans le navigateur → empreinte **SHA-256** ; elle doit être identique à celle affichée sur le PC sous l'URL du serveur (`🔒 Empreinte cert. SHA-256`).
-4. Si l'empreinte correspond, accepter l'exception. Sinon, ne pas continuer : un autre appareil intercepte la connexion.
+1. Ouvrir l'adresse `https://<ip>:<port>/…` (ou scanner le QR code).
+2. Le navigateur signale un certificat non reconnu : c'est normal, il a été créé par votre
+   poste et non par un organisme extérieur.
+3. Vérifier l'empreinte : dans les détails du certificat du navigateur, relever l'empreinte
+   **SHA-256**. Elle doit être identique à celle affichée sur le poste organisateur sous
+   l'adresse du serveur (**Empreinte cert. SHA-256**).
+4. Si elle correspond, accepter l'exception. Sinon, ne pas continuer : un autre appareil
+   intercepte peut-être la connexion.
 
-L'empreinte ne change pas tant que le certificat n'est pas supprimé.
+L'empreinte reste la même tant que le certificat n'est pas supprimé : la vérification n'est à
+faire qu'une fois par tablette.
 
 ## Interface réseau
 
-Le sélecteur d'interface (section **Réseau**) limite l'écoute à une carte réseau (Wi-Fi du gymnase par exemple) au lieu de `0.0.0.0` (toutes les interfaces).
+Dans la section **Réseau** de l'écran de démarrage, le sélecteur d'interface limite le
+serveur à une seule carte réseau (le Wi-Fi du gymnase, par exemple) au lieu de toutes les
+cartes du poste. C'est utile si le poste est aussi branché sur un autre réseau, comme celui
+d'un bureau.
 
 ## Mots de passe
 
-- Mot de passe par arène (optionnel), mot de passe d'appel (obligatoire pour ouvrir l'appel) et mot de passe de la vue DT (obligatoire pour l'ouvrir) : **8 caractères minimum**.
-- Stockés en mémoire uniquement, hachés avec scrypt salé.
-- Sessions valables 8 h, invalidées à chaque changement de mot de passe.
+- Mot de passe par arène (facultatif), mot de passe d'appel et mot de passe de la vue DT
+  (obligatoires pour ouvrir ces accès) : **8 caractères minimum**.
+- Les mots de passe ne sont pas conservés après l'arrêt de l'application.
+- L'accès d'un arbitre reste valable 8 heures. Changer un mot de passe déconnecte les
+  appareils qui l'utilisaient.
+- Un **MDP Pistes** commun peut s'appliquer à toutes les pistes d'un coup.
 
 ## Protections automatiques
 
-| Menace                                       | Protection                                                                                                                                |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Force brute                                  | 5 essais/min par IP, 20/min par arène ou appel ; blocage progressif après 5 échecs (30 s, doublé, max 15 min) ; alerte dans le diagnostic |
-| Action sans mot de passe                     | Toutes les actions de score (HTTP et Socket.IO) vérifient la session de l'arène                                                           |
-| Page web tierce (CSRF, WebSocket cross-site) | Origine étrangère refusée                                                                                                                 |
-| Saturation                                   | 30 connexions Socket.IO max par IP ; 20 événements/s par connexion (rafale 40) ; corps JSON 4 Ko sur les routes de connexion              |
+| Risque | Protection |
+|---|---|
+| Quelqu'un essaie des mots de passe | Les essais sont limités, puis le blocage s'allonge (de 30 secondes jusqu'à 15 minutes) ; une alerte apparaît dans le diagnostic |
+| Saisie d'un score sans mot de passe | Toutes les actions de score vérifient l'accès de l'arène |
+| Page web extérieure qui tente d'agir sur le serveur | Les connexions venant d'un autre site sont refusées |
+| Appareil qui sature le serveur | Le nombre de connexions et d'envois par appareil est plafonné |
 
-L'IP client est celle de la connexion TCP. `X-Forwarded-For` est ignoré, sauf derrière un reverse proxy de confiance (`setTrustProxy(true)`).
+## Vue DT
 
-## Vue DT (ADR-0020)
+La vue DT permet au directoire technique de consulter l'épreuve dans un navigateur du
+réseau de la salle, en lecture seule : aucune modification n'est possible depuis cette vue.
 
-Consultation de l'épreuve dans un navigateur du réseau de la salle : espace de noms Socket.IO `/api`
-du serveur distant (contrat d'API, `docs/API_CONTRACT.md`).
+- Elle est fermée par défaut. On l'ouvre depuis le panneau Saisie distante, carte **Vue DT**,
+  avec un mot de passe obligatoire.
+- La fermer, ou changer son mot de passe, déconnecte les vues ouvertes.
 
-- Fermée par défaut ; ouverte par la commande `configureDtView`, mot de passe obligatoire.
-- Connexion : `POST /api/dt/login` (mêmes limites que l'appel, plus 60 requêtes/min par IP sur `/api/dt/*`), cookie `bp_dt_token` (`HttpOnly`,
-  `SameSite=Strict`, 8 h). Poignée de main de `/api` refusée sans jeton valide.
-- Fermeture ou nouveau mot de passe : jetons invalidés, vues ouvertes déconnectées.
-- **Lecture seule** jusqu'aux comptes et rôles (#1982) : aucune commande, épreuve du serveur seulement.
-- Mêmes plafonds que les autres sockets (30 connexions par IP, 20 événements/s, rafale 40).
+## Données personnelles
 
-## Données personnelles (#1194)
+Rien de sensible ne circule sur le réseau de la salle : ni date de naissance, ni numéro de
+licence, ni adresse des tablettes. Les photos des tireurs ne sont envoyées aux écrans que si
+l'affichage des photos est activé.
 
-Aucune réponse REST (`res.json`) ni aucun paquet Socket.IO ne contient de date de naissance, de licence (tireurs, `code` des arbitres) ou d'IP de tablette (`ipAddress` du journal). Les photos ne sont diffusées par Socket.IO que si l'affichage des photos est activé, jamais en REST. Filtrage central : `src/main/remote/publicDto.ts` (middleware `publicJson`, encodeur Socket.IO `createPublicParser`).
+Les noms peuvent être abrégés (`DUPONT L.` ou `D. L.`) : **Paramètres → Confidentialité →
+Noms sur le réseau**. Le changement s'applique tout de suite à toutes les pages. Voir
+[RGPD.md](RGPD.md).
 
-Noms abrégés en option (RGPD, #1882) : Paramètres → Confidentialité → Noms sur le réseau (`DUPONT L.` ou `D. L.`), appliqué à chaud à toutes les pages. Voir [RGPD.md](RGPD.md).
+## Fichiers importés
 
-## IPC fichiers (processus principal, #1146)
-
-- Le renderer ne peut lire/écrire que des chemins renvoyés par une boîte de dialogue native (`dialog:openFile`, `dialog:saveFile`) ou par le menu Importer (`.bpf`). `src/main/pathAuthorization.ts` les mémorise (10 min, 200 max, sens lecture/écriture).
-- `file:writeContent`, `file:export/import`, `file:exportPhotos/importPhotos`, `file:exportFencersArchive/importFencersArchive`, `file:printHtmlToPDF` refusent tout autre chemin, les liens symboliques, les extensions exécutables en écriture (`.exe`, `.sh`, `.js`…) et exigent `.zip` / `.bpf` / `.pdf` selon l'usage.
-- Imports ZIP bornés (surchargeables : `BP_ZIP_MAX_FILE_BYTES` 50 Mo, `BP_ZIP_MAX_ENTRIES` 5000, `BP_ZIP_MAX_UNCOMPRESSED_BYTES` 200 Mo, `BP_ZIP_MAX_ENTRY_BYTES` 20 Mo, `BP_IMPORT_MAX_FENCERS` 20000) ; entrées `..`, absolues ou avec `\` ignorées ; `fencers.json` validé (tableau, champs texte bornés) avant `upsertFencersByLicense`.
-
-## CSP des pages distantes (#1149)
-
-- Chaque page HTML est servie par `sendHtmlPage` (`src/main/remote/csp.ts`) : nonce aléatoire (16 octets) ajouté à tous les `<script>`/`<style>`, en-tête `script-src 'nonce-…' 'self'` **sans `'unsafe-inline'`**, `object-src 'none'`, `base-uri 'self'`, `connect-src 'self' ws: wss:`. Les `.html` ne sont plus servis en statique brut.
-- Plus de handlers inline (`onclick=`…) ni de `javascript:` : délégation `data-click` / `data-change` / `data-input` + `data-args` (JSON, `"$el"`, `"$value"`) dans `common.js`. Les cibles sont des fonctions globales de la page (`window.refereeApp` pour l'arbitre). Nouvelle page avec action : charger `/common.js` et utiliser ces attributs ; les arguments dynamiques passent par `escHtml(JSON.stringify([...]))`.
-- `style-src` garde `'unsafe-inline'` (attributs `style=` trop nombreux, voir #1157).
-- `BP_CSP_REPORT_ONLY=1` : politique stricte en mode rapport seul (diagnostic d'une casse sur le terrain). Pas d'endpoint `/csp-report` : le navigateur journalise les violations en console.
-- Test `csp.test.ts` : nonce sur chaque script, aucun handler inline dans `src/remote` ni dans les pages générées, chaque `data-click` statique cible une fonction définie.
-
-## Performance des pages distantes (#1151)
-
-- Au démarrage, `remote/pageStore.ts` extrait chaque `<script>` inline (client socket.io compris) vers un asset `/_a/<hash>.js` (`Cache-Control: public, max-age=31536000, immutable`, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe `script-src 'self'` (sans nonce). Une page qui garde un bloc inline non extractible (ex. JSON) retombe sur le nonce par réponse (#1149).
-- Pages et `common.js`/`i18n.js`/`app.js`/`styles.css` sont pré-compressés (brotli q9 + gzip), servis selon `Accept-Encoding` (q-values), avec `ETag` + `Cache-Control: no-cache` (304 au rechargement) et `Vary: Accept-Encoding`.
-- Les réponses `res.json()` > 1 Ko sont compressées en gzip (`jsonCompression`).
-- Mesure (Chromium, `referee.html` complet, socket.io inclus) : ~60 Ko au premier chargement contre ~220 Ko avant (chiffre de l'issue) ; test `pageStore.test.ts` : page + assets brotli < 60 Ko.
-- Service worker : cache `bellepoule-referee-v6` ; les assets `/_a/*` sont mis en cache à la volée (réseau d'abord, repli cache hors-ligne).
-
-## Kiosque sans polling (#1152)
-
-- `kiosk.html` n'interroge plus le serveur périodiquement (avant : session/pools 15 s, tableau 15 s, logo 30 s, ETA 30 s). Chargement initial, puis rechargement sur événements Socket.IO : `kiosk:data` (toute écriture en base via `DatabaseManager.onChange`, mise à jour d'une piste, début/fin de session ; regroupé sur 300 ms par `notifyKioskData`), `bracket:update`, `logo:update`.
-- Resynchronisation complète à la **reconnexion** Socket.IO, au retour de **visibilité** de la page et à l'événement `online` ; en cas d'échec de chargement : backoff exponentiel (1 s → 30 s) avec jitter.
-- Les timers d'animation (barres de progression, pan du tableau) ne travaillent pas quand la page est masquée. Remplacement par `requestAnimationFrame`/CSS non fait.
-- Mesure (Chromium + serveur Socket.IO réel, kiosque inactif) : 0 requête HTTP en 15–40 s ; 7 requêtes de rechargement par événement `kiosk:data` ; 7 après coupure/reprise du réseau.
-- Tests : `kioskNoPolling.test.ts`, `remoteScoreServer.test.ts` (`kiosk:data`).
-
-## Polices embarquées (#1153)
-
-- Inter variable (OFL, latin + latin-ext, `font-display: swap`) est servie localement : `src/renderer/assets/fonts/` (bundle webpack) et `src/remote/fonts/` + `src/remote/fonts.css` (pages kiosque/dashboard, `/fonts/*` en cache 1 an, préchargement `Inter-latin`, précache du service worker v7). DSEG7 était déjà embarquée.
-- Plus aucun hôte Google Fonts : retirés des CSP (`main.ts`, `index.html`, `remote/csp.ts`), des `preconnect` et de `design.css` ; aucune IP d'appareil envoyée à un tiers, rendu identique hors-ligne.
-- zh-HK : Inter ne couvre pas le CJK ; les piles `font-family` retombent sur les polices système, comme avant.
-- Test : `embeddedFonts.test.ts` ; vérifié dans Chromium : seul l'hôte local est contacté et Inter se charge.
+L'application n'ouvre et n'enregistre que les fichiers choisis par l'utilisateur dans une
+boîte de dialogue, et vérifie les archives importées (taille et contenu) avant de s'en
+servir.

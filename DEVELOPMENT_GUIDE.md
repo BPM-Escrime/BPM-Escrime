@@ -2,18 +2,120 @@
 
 This comprehensive guide is for contributors who want to develop, extend, or maintain BPM - Escrime (Base de Poules et Management).
 
-## 📋 Table of Contents
+## Table of Contents
 
-1. [Architecture Overview](#architecture-overview)
-2. [Development Environment Setup](#development-environment-setup)
-3. [Code Style and Conventions](#code-style-and-conventions)
-4. [Testing Procedures](#testing-procedures)
-5. [Build and Deployment](#build-and-deployment)
-6. [Contributing Guidelines](#contributing-guidelines)
-7. [Code Structure](#code-structure)
-8. [API Documentation](#api-documentation)
+1. [Installer depuis les sources](#installer-depuis-les-sources)
+2. [Architecture Overview](#architecture-overview)
+3. [Development Environment Setup](#development-environment-setup)
+4. [Code Style and Conventions](#code-style-and-conventions)
+5. [Testing Procedures](#testing-procedures)
+6. [Build and Deployment](#build-and-deployment)
+7. [Contributing Guidelines](#contributing-guidelines)
+8. [Code Structure](#code-structure)
+9. [API Documentation](#api-documentation)
 
-## 🏗️ Architecture Overview
+## Installer depuis les sources
+
+Cette section s'adresse aux développeurs. Pour installer le logiciel sans compiler, voir [INSTALLATION.md](INSTALLATION.md).
+
+### Prérequis
+
+- **Node.js** : version 22 (celle de la CI)
+- **npm** : version 10 ou supérieure
+- **Outils de compilation natifs** pour `better-sqlite3-multiple-ciphers`, recompilé pour Electron par `postinstall` : Python 3 et une chaîne C++
+- **Git**
+
+### Étapes
+
+1. Cloner le dépôt :
+
+   ```bash
+   git clone https://github.com/BPM-Escrime/BPM-Escrime.git
+   cd BPM-Escrime
+   ```
+
+2. Installer les dépendances :
+
+   ```bash
+   npm install
+   ```
+
+3. Compiler :
+
+   ```bash
+   npm run build
+   ```
+
+4. Lancer :
+
+   ```bash
+   npm start      # compile puis lance Electron
+   npm run dev    # mode surveillance (main + serveur de développement du renderer, port 8066)
+   ```
+
+5. Créer les paquets distribuables (facultatif) :
+
+   ```bash
+   npm run package          # plateforme courante
+   npm run package:win      # Windows (installeur NSIS + portable)
+   npm run package:mac      # macOS (x64 + arm64)
+   npm run package:linux    # Linux (AppImage, deb, rpm)
+   ```
+
+### Nix
+
+Le dépôt fournit un `flake.nix` qui construit l'application avec Nix (Linux, `x86_64` et `aarch64`). Electron vient de nixpkgs, et `better-sqlite3-multiple-ciphers` est recompilé contre ses en-têtes.
+
+```bash
+nix run github:BPM-Escrime/BPM-Escrime          # lancer l'application
+nix build github:BPM-Escrime/BPM-Escrime        # produit ./result/bin/bpm-escrime
+```
+
+Pour les mainteneurs : le job CI `nix-build` construit le paquet à chaque push sur `dev` et `main`. Quand `package-lock.json` change, régénérer le hash npm de `flake.nix` (`npmDepsHash`) :
+
+```bash
+nix run nixpkgs#prefetch-npm-deps -- package-lock.json
+```
+
+### Proxy
+
+Derrière un proxy d'entreprise :
+
+1. Variables d'environnement :
+
+   ```bash
+   export HTTP_PROXY=http://proxy.company.com:8080
+   export HTTPS_PROXY=http://proxy.company.com:8080
+   export NO_PROXY=localhost,127.0.0.1
+   ```
+
+2. Configuration npm :
+
+   ```bash
+   npm config set proxy http://proxy.company.com:8080
+   npm config set https-proxy http://proxy.company.com:8080
+   ```
+
+### Ubuntu 24.04 et plus récent
+
+`npm start` peut s'arrêter sur une erreur « SUID sandbox helper binary » (restriction AppArmor des user namespaces). Contournements et risques : [docs/SECURITE_ELECTRON.md](docs/SECURITE_ELECTRON.md#sandbox-chromium-sous-linux-ubuntu-2404-1715).
+
+### Dépendances système de Linux
+
+Si Electron signale des bibliothèques manquantes :
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 xvfb libatspi2.0-0 libdrm2 libxcomposite-dev libxdamage1 libxrandr2 libgbm1 libxkbcommon0 libasound2
+
+# Fedora
+sudo dnf install gtk3 libnotify nss libXtst Xvfb at-spi2-core libdrm libXcomposite libXdamage libXrandr libgbm libxkbcommon alsa-lib
+```
+
+Configuration de l'éditeur et scripts de développement : voir [Development Environment Setup](#development-environment-setup).
+
+## Architecture Overview
 
 BPM - Escrime is built using modern web technologies wrapped in an Electron desktop application.
 
@@ -31,7 +133,7 @@ BPM - Escrime is built using modern web technologies wrapped in an Electron desk
 | **WebSocket** | Socket.IO | 4.8 | Real-time communication |
 | **PDF** | jsPDF + autotable | 4.2 / 5.0 | PDF exports |
 | **OCR** | tesseract.js | 5.1 | Pool sheet photo entry |
-| **Tests** | Vitest / Playwright | 4.1 / 1.63 | Unit / E2E |
+| **Tests** | Vitest / Playwright | 5.1 / 1.65 | Unit / E2E |
 
 Full list: [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Detailed architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -83,7 +185,7 @@ Full list: [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Detailed architec
 5. **Cross-Platform**: Single codebase, multiple targets
 6. **Extensibility**: Plugin-friendly architecture
 
-## 🛠️ Development Environment Setup
+## Development Environment Setup
 
 ### Prerequisites
 
@@ -221,7 +323,7 @@ npm start
 }
 ```
 
-## 📝 Code Style and Conventions
+## Code Style and Conventions
 
 ### TypeScript Configuration
 
@@ -569,7 +671,7 @@ export class CompetitionRepository {
 }
 ```
 
-## 🧪 Testing Procedures
+## Testing Procedures
 
 ### Testing Framework Setup
 
@@ -821,7 +923,7 @@ test.describe('Competition Management', () => {
 }
 ```
 
-## 🏗️ Build and Deployment
+## Build and Deployment
 
 ### Build Process
 
@@ -886,7 +988,7 @@ npm run version:bump -- patch   # minor | major | X.Y.Z
 
 Règles complètes (SemVer, canaux, tags, nommage) : [docs/VERSIONING.md](docs/VERSIONING.md).
 
-## 🤝 Contributing Guidelines
+## Contributing Guidelines
 
 ### Code Review Process
 
@@ -971,7 +1073,7 @@ test(fileparser): add mixed format tests
 refactor(remote): extract server logic to separate module
 ```
 
-## 📁 Code Structure
+## Code Structure
 
 ### Directory Organization
 
@@ -1104,7 +1206,7 @@ export interface Competition {
 }
 ```
 
-## 📡 API Documentation
+## API Documentation
 
 ### IPC Communication
 
@@ -1191,8 +1293,8 @@ Referee tablets talk to `RemoteScoreServer` through:
 - **REST** — `POST /api/matches/:id/score` (intermediate save), `POST /api/matches/:id/finish`
   (final result), `POST /api/auth/login/:arenaId` (arena password → cookie).
 
-Reference: [REMOTE_SCORE_GUIDE.md §7](REMOTE_SCORE_GUIDE.md#7-api-référence) and
-[docs/ARBITRAGE.md §7](docs/ARBITRAGE.md#7-protocole-référence-technique).
+Reference: [docs/SAISIE_DISTANTE_TECHNIQUE.md](docs/SAISIE_DISTANTE_TECHNIQUE.md) (REST API,
+Socket.IO, `arena_control` protocol).
 Types: `src/shared/types/remote.ts`.
 
 ### Database Schema
@@ -1211,7 +1313,7 @@ version number; never edit an existing migration.
 
 ---
 
-## 🎯 Development Best Practices
+## Development Best Practices
 
 ### Performance Optimization
 

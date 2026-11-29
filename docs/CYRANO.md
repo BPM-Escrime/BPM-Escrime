@@ -1,5 +1,7 @@
 # Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)
 
+Guide d'utilisation : [Appareils de piste](APPAREILS_DE_PISTE.md). Cette page est la référence technique.
+
 > État (#1720, #1829) : codec, serveur UDP, supervision, simulateur, panneau de configuration,
 > raccordement aux arènes, **modes par piste** (appareil maître, afficheur, manuel), bascule en
 > manuel si l'appareil tombe, notification BAD MATCH, reprise des arènes au redémarrage (chrono

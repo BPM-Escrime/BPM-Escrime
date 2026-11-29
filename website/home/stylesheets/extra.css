@@ -1,0 +1,57 @@
+/* Site de documentation BPM - Escrime — compléments au thème Zensical. */
+
+.bpm-hero {
+  text-align: center;
+  padding: 1.5rem 0 1rem;
+}
+
+.bpm-hero__logo {
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+
+.bpm-hero h1 {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.bpm-hero p {
+  font-size: 1.05rem;
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bpm-hero .md-button {
+  margin: 0.25rem;
+}
+
+.bpm-shot,
+.bpm-gallery img {
+  border-radius: 0.4rem;
+  box-shadow: var(--md-shadow-z2);
+}
+
+.bpm-shot {
+  display: block;
+  margin: 1.5rem auto;
+}
+
+.bpm-gallery p {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.bpm-gallery a {
+  display: block;
+}
+
+.bpm-gallery img {
+  width: 100%;
+  transition: transform 0.15s ease;
+}
+
+.bpm-gallery a:hover img {
+  transform: scale(1.02);
+}
