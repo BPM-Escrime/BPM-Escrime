@@ -111,8 +111,8 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 177 | 1644 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 46 | 255 |
-| `src/renderer/components/` | 164 | 984 |
-| E2E Playwright (`e2e/`) | 23 | 58 |
+| `src/renderer/components/` | 165 | 988 |
+| E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -123,9 +123,10 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/api/` | 3 | 12 |
 | `src/shared/domain/` | 88 | 1152 |
 | `src/shared/platform/` | 3 | 32 |
-| **Total** | **733** | **6155** |
+| `src/shared/types/` | 1 | 1 |
+| **Total** | **735** | **6161** |
 
-Unitaires : 710 fichiers, 6097 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 712 fichiers, 6102 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6911,6 +6912,16 @@ Unitaires : 710 fichiers, 6097 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/FormulaPreviewSettingsSection.test.tsx</code> — 3 tests</summary>
+
+- **FormulaPreviewSettingsSection**
+  - libellé « Nouvelle interface de formule (aperçu) » ; case cochée sur un profil vierge
+  - décocher enregistre formulaPreview: false et prévient les écrans ouverts
+  - poste qui a désactivé le réglage : case décochée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/GuidedTour.test.tsx</code> — 13 tests</summary>
 
 - **GuidedTour**
@@ -8594,13 +8605,15 @@ Unitaires : 710 fichiers, 6097 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 5 tests</summary>
 
 - **readInputModes (saisie simplifiée / enchaînée exclusives)**
   - défaut : enchaînée active, simplifiée annulée
   - simplifiée active → enchaînée désactivée
   - ne retourne jamais les deux modes actifs, même si les deux clés sont à true
   - exactement un mode actif dans tous les cas
+- **réglage formulaPreview (docs/adr/0032)**
+  - rubrique de Paramètres ▸ Système, avec le libellé « Nouvelle interface de formule »
 
 </details>
 
@@ -8893,10 +8906,11 @@ Unitaires : 710 fichiers, 6097 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/electron/formula-preview.spec.ts</code> — 3 tests</summary>
+<summary><code>e2e/electron/formula-preview.spec.ts</code> — 4 tests</summary>
 
 - **Formule : interface actuelle et aperçu (application Electron)**
-  - sans le réglage : interface actuelle inchangée
+  - par défaut (profil vierge) : nouvelle interface
+  - réglage désactivé : ancienne interface inchangée
   - avec le réglage : formule repliée, personnalisée, puis Organisation ▸ Formule
   - 0 tour de poules : l’appel mène au classement d’entrée puis au tableau (ADR-0037)
 
@@ -12283,5 +12297,15 @@ Unitaires : 710 fichiers, 6097 tests. E2E : 23 fichiers, 58 tests (comptage stat
 - **fichiers binaires (fichiers de données du contrat, ADR-0021)**
   - Electron : octets écrits tels quels ; ouverture binaire par le dialogue natif
   - navigateur : téléchargement en octets bruts, fichier lu en octets
+
+</details>
+
+### `src/shared/types/`
+
+<details>
+<summary><code>src/shared/types/formulaPreviewScope.test.ts</code> — 1 test</summary>
+
+- **formulaPreview : réglage lu par l’écran seulement (ADR-0032)**
+  - aucune lecture dans le moteur, le MCP, la base ni le domaine
 
 </details>
