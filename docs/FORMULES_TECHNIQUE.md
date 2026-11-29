@@ -93,6 +93,15 @@ Décision : [ADR-0047](adr/0047-modeles-federaux-selection.md). Usage dans le gu
 - Modèles fédéraux par saison, avec le statut « à valider ».
 - Modèle proposé à la création : opération `suggestTemplates` ; `listFormulaTemplates` porte l'indicateur `federal`.
 - Mixte A de la FIE : le tableau de 64 en trois blocs utilise `drawUpTo` 16.
+- Motif `championship` : cherché dans le champ `Championnat`, puis dans le titre de l'épreuve (`TitreLong`, ou `title` du contexte et de `listFormulaTemplates`), sans casse ni accents, mot entier ; « ½ » se lit « 1/2 ».
+
+### Constat des exports réels (étape G4)
+
+Fichiers examinés le 2026-11-29 : deux inscriptions de l'extranet (`BaseCompetitionIndividuelle`, fleuret seniors ; `BaseCompetitionParEquipes`, demi-finale M17 épée) et deux résultats Engarde (individuel sabre M17, demi-finale par équipes sabre M17).
+
+- `Championnat` vaut « FFE » ou est absent ; le niveau de l'épreuve est dans `TitreLong`.
+- Aucun attribut de série, ni de formule.
+- Les inscriptions n'ont pas de `<Phases>`. Les résultats en ont (`TourDePoules` : `NbDePoules`, `NbQualifiesParIndice`, `NbExemptes` ; `PhaseDeTableaux` et ses `SuiteDeTableaux`), mais BPM ne les lit pas pour reconstruire une formule (arbitrage du mainteneur).
 
 ## Notes d'implémentation
 

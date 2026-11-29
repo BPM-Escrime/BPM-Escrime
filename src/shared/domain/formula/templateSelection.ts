@@ -18,9 +18,15 @@ import {
   type TemplateContext,
 } from './formulaTemplate';
 
-/** Contexte de l'épreuve : arme, catégorie, type, sexe, effectif connu, en-tête fédéral */
+/** Contexte de l'épreuve : arme, catégorie, type, sexe, effectif connu, en-tête fédéral, titre */
 export interface SuggestionContext extends TemplateContext {
   federal?: FederalCompetitionInfo | null;
+  /**
+   * Titre de l'épreuve (`TitreLong` de l'en-tête) : le motif `championship` y est cherché après
+   * le champ « Championnat », qui vaut « FFE » dans les fichiers de l'extranet (docs/adr/0047,
+   * amendée le 2026-11-29) ; absent : titre de l'en-tête fédéral
+   */
+  title?: string;
 }
 
 /** Critère satisfait, dans l'ordre d'affichage (docs/adr/0047, « Raison ») */
@@ -55,10 +61,13 @@ export const SUGGESTION_WEIGHTS = {
   season: 1,
 } as const;
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+// « ½ » lu comme « 1/2 » : sans quoi « ½ finale » se réduirait à « finale »
+const fold = (s: string) =>
+  s.replace(/½/g, ' 1/2 ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 /**
- * Alternative du motif `championship` trouvée dans le champ « Championnat » (sans casse ni
+ * Alternative du motif `championship` trouvée dans un champ texte : « Championnat », puis titre de
+ * l'épreuve (sans casse ni
  * accents, mot entier : « N1 » ne prend pas « N12 ») ; undefined : aucune
  */
 export function championshipMatch(pattern: string | undefined, field: string | undefined) {
@@ -87,7 +96,9 @@ function scoreOf(t: FormulaTemplate, ctx: SuggestionContext, latest?: string): T
   const federal = ctx.federal ?? undefined;
   const reasons: TemplateReason[] = [];
   let score = 0;
-  const champ = championshipMatch(a.championship, federal?.championship);
+  const champ =
+    championshipMatch(a.championship, federal?.championship) ??
+    championshipMatch(a.championship, ctx.title ?? federal?.title);
   if (champ) {
     score += SUGGESTION_WEIGHTS.championship;
     reasons.push({ criterion: 'championship', value: champ });

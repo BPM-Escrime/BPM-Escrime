@@ -447,7 +447,7 @@ export const stationOperations = {
   // ── Modèles de formule (docs/adr/0033) : fournis en lecture seule, personnels du poste ──
   listFormulaTemplates: query({
     description:
-      'Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe). Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée).',
+      'Modèles de formule : fournis par l’application (lecture seule ; modèles fédéraux FIE, FFE, ASL par saison, « validation » : à valider ou validé) puis personnels du poste. Filtres facultatifs : arme, catégorie, épreuve par équipes, texte. « federal » (facultatif) : en-tête fédéral de l’épreuve (championnat, domaine, sexe) ; « title » (facultatif) : titre de l’épreuve, où le motif de championnat est aussi cherché. Arme donnée : modèles compatibles classés du mieux au moins bien adapté, chacun avec « score » et « reasons » (critères satisfaits : championnat, domaine, sexe, effectif, type, catégorie, arme, validé, saison) ; sans en-tête fédéral, le standard en tête. « standardId » : modèle standard du contexte (arme donnée).',
     input: z.object({
       weapon: z.enum(Weapon).optional(),
       category: z.enum(Category).optional(),
@@ -456,6 +456,13 @@ export const stationOperations = {
       federal: FederalSchema.optional().describe(
         'En-tête fédéral de l’épreuve (import XML de l’extranet) : sert au classement des modèles'
       ),
+      title: z
+        .string()
+        .max(200)
+        .optional()
+        .describe(
+          'Titre de l’épreuve (TitreLong) : le motif de championnat d’un modèle y est cherché après le champ « Championnat », qui vaut « FFE » dans les fichiers de l’extranet ; absent : titre de l’en-tête fédéral'
+        ),
     }),
     output: z.object({
       templates: z.custom<Array<FormulaTemplate & { score: number; reasons: TemplateReason[] }>>(),

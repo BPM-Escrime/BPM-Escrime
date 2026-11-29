@@ -39,7 +39,7 @@ const isProvided = (id: string) => providedTemplates().some(t => t.id === id);
 type TemplateOps = 'listFormulaTemplates' | 'saveFormulaTemplate' | 'deleteFormulaTemplate';
 
 export const formulaTemplateHandlers: { [N in TemplateOps]: StationHandler<N> } = {
-  listFormulaTemplates: (ctx, { weapon, category, isTeamEvent, text, federal }) =>
+  listFormulaTemplates: (ctx, { weapon, category, isTeamEvent, text, federal, title }) =>
     refuse(() => {
       const all = allFormulaTemplates(ctx);
       const filtered = filterTemplates(all, { weapon, category, isTeamEvent, text });
@@ -49,7 +49,7 @@ export const formulaTemplateHandlers: { [N in TemplateOps]: StationHandler<N> } 
       // Arme donnée : classement de suggestTemplates, avec score et raisons (docs/adr/0047) ;
       // sans arme, aucun contexte : ordre du filtre, score nul
       const templates = weapon
-        ? suggestTemplates(filtered, { weapon, category, isTeamEvent, federal }).map(s => ({
+        ? suggestTemplates(filtered, { weapon, category, isTeamEvent, federal, title }).map(s => ({
             ...s.template,
             score: s.score,
             reasons: s.reasons,
