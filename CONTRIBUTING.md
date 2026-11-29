@@ -43,7 +43,7 @@ Merci de votre intérêt pour le projet !
 - **CSS plain** — fichiers `.css` uniquement. Ne pas introduire Tailwind CSS ni d'autres frameworks CSS.
 - **Nommage** — camelCase pour les variables/fonctions, PascalCase pour les composants et types.
 - **Tests** — toute nouvelle logique métier doit être couverte par des tests Vitest (`src/shared/utils/*.test.ts`).
-- **Commits** — messages en anglais, au présent (`Fix crash when…`, `Add export for…`).
+- **Commits** — messages en français ou en anglais, qui disent ce qui change. Les commits `🔖 Dev Build #…` sont réservés à la CI.
 
 ## Écrire la documentation
 
