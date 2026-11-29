@@ -205,7 +205,7 @@ export function createMenu(
         {
           label: L.docs,
           click: () => {
-            shell.openExternal('https://github.com/BPM-Escrime/BPM-Escrime/wiki');
+            shell.openExternal('https://bpm-escrime.github.io/');
           },
         },
         {
