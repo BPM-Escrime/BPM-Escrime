@@ -150,6 +150,63 @@ describe('exportResultsXML (#2394, ADR-0021)', () => {
     expect(showToast).toHaveBeenCalledWith(expect.stringContaining('XML'), 'success');
   });
 
+  it('score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)', async () => {
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const a = fencer('1');
+    const b = fencer('2');
+    const match = (
+      id: string,
+      round: number,
+      position: number,
+      extra: Record<string, unknown> = {}
+    ) => ({
+      id,
+      round,
+      position,
+      fencerA: a,
+      fencerB: b,
+      scoreA: 3,
+      scoreB: 5,
+      winner: b,
+      isBye: false,
+      ...extra,
+    });
+    const tableauMatches = [0, 1, 2, 3].map(i =>
+      match(`m${i}`, 8, i, i === 0 ? { specialStatus: { fencerId: a.id, status: 'forfait' } } : {})
+    );
+    const consolationBrackets = [
+      {
+        id: 'c5',
+        name: 'Tableau 5-8',
+        firstPlace: 5,
+        matches: [match('c1', 4, 0), match('c2', 4, 1)],
+        size: 4,
+        isComplete: true,
+        sourceRound: 8,
+        parentBracketId: 'main',
+      },
+    ];
+    const { result } = renderHook(
+      () =>
+        useExport({
+          competition,
+          showToast: showToast as unknown as (m: string, t?: any) => void,
+          tableauMatches: tableauMatches as never,
+          consolationBrackets: consolationBrackets as never,
+          tableMaxScore: 10,
+        }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    const { content } = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(content).toContain('<PhaseDeTableaux PhaseID="3" ScoreMax="10">');
+    expect(content).toContain('<Tireur REF="1" Score="3" Statut="F"/>');
+    expect(content).toContain('Tableau pour la 5e place');
+  });
+
   it('annulation du dialogue (saveFile rend false) : pas de message de succès', async () => {
     const platform = fakePlatform({ over: { saveFile: vi.fn(async () => false) } });
     const wrapper = ({ children }: { children: React.ReactNode }) => (

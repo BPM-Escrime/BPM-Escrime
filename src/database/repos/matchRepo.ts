@@ -288,6 +288,29 @@ export class MatchRepo {
     });
   }
 
+  /**
+   * Score cible et heure de début enregistrés des matchs de tableau (export XML FIE, #1957),
+   * par identifiant en base (`épreuve-match`). `startTime` : ISO, posé à l'ouverture sur la piste.
+   */
+  public getTableauMatchMeta(
+    competitionId: string
+  ): Map<string, { maxScore: number | null; startTime: string | null }> {
+    if (!this.sql.db) throw new Error('Database not open');
+    const rows = this.sql.queryAll<SqlRow>(
+      `SELECT id, max_score, start_time FROM matches WHERE table_id = ? AND round IS NOT NULL`,
+      [competitionId]
+    );
+    return new Map(
+      rows.map(r => [
+        r.id as string,
+        {
+          maxScore: typeof r.max_score === 'number' ? r.max_score : null,
+          startTime: (r.start_time as string | null) ?? null,
+        },
+      ])
+    );
+  }
+
   public getMatch(id: string): Match | null {
     if (!this.sql.db) throw new Error('Database not open');
     const row = this.sql.queryOne<SqlRow>('SELECT * FROM matches WHERE id = ?', [id]);

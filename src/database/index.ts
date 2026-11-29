@@ -567,6 +567,12 @@ export class DatabaseManager {
     return this.matches.saveCard(...args);
   }
 
+  public getTableauMatchMeta(
+    ...args: Parameters<MatchRepo['getTableauMatchMeta']>
+  ): ReturnType<MatchRepo['getTableauMatchMeta']> {
+    return this.matches.getTableauMatchMeta(...args);
+  }
+
   public updateMatchTiming(
     ...args: Parameters<MatchRepo['updateMatchTiming']>
   ): ReturnType<MatchRepo['updateMatchTiming']> {
