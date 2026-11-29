@@ -1,8 +1,6 @@
 {
   "app": {
     "br": [
-      "cardModal.abbr_red",
-      "formula.advancement_percent",
       "ranking.touches_received",
       "ranking.touches_scored",
       "teamEntry.cat_HANDI",
@@ -15,14 +13,10 @@
       "xiaomi.client_type_lobby"
     ],
     "ca": [
-      "cardModal.abbr_black",
-      "cardModal.abbr_white",
       "competition.analytics",
-      "formula.advancement_percent",
       "kiosk.defeat_short",
       "kiosk.victory_short",
       "phases.pools_round",
-      "pools.victory",
       "properties.expert_mode",
       "ranking.touches_received",
       "ranking.touches_scored",
@@ -38,12 +32,7 @@
       "xiaomi.client_type_lobby"
     ],
     "de": [
-      "cardModal.abbr_red",
-      "formula.advancement_percent",
-      "formula.simulation_title",
       "kiosk.tableau",
-      "messages.info",
-      "pools.match",
       "ranking.matches",
       "teamEntry.indice",
       "teamEntry.level",
@@ -54,16 +43,9 @@
       "xiaomi.client_type_lobby"
     ],
     "en": [
-      "cardModal.abbr_red",
       "competition.analytics",
-      "formula.advancement_percent",
-      "formula.simulation_title",
       "kiosk.defeat_short",
       "kiosk.victory_short",
-      "messages.info",
-      "pools.match",
-      "pools.victory",
-      "properties.configuration",
       "ranking.matches",
       "ranking.touches_received",
       "teamEntry.cat_SENIOR",
@@ -90,15 +72,10 @@
       "xiaomi.client_type_public"
     ],
     "es": [
-      "cardModal.abbr_black",
-      "cardModal.abbr_red",
-      "cardModal.abbr_white",
       "competition.analytics",
-      "formula.advancement_percent",
       "kiosk.defeat_short",
       "kiosk.victory_short",
       "phases.pools_round",
-      "pools.victory",
       "ranking.touches_received",
       "ranking.touches_scored",
       "ranking.victories",
@@ -111,10 +88,7 @@
       "stats.early_finishes",
       "xiaomi.client_type_lobby"
     ],
-    "zh-HK": [
-      "results.export_csv",
-      "results.export_xml_ffe"
-    ]
+    "zh-HK": ["results.export_csv", "results.export_xml_ffe"]
   },
   "remote": {
     "en": [

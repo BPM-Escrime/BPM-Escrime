@@ -6,7 +6,7 @@
  * PDF, kiosque et écrans distants n'ont pas à connaître la bibliothèque.
  * Licensed under GPL-3.0
  */
-import { MAX_LOGO_LIBRARY, MAX_LOGO_NAME } from '../../shared/types/appSettings';
+import { MAX_LOGO_LIBRARY, MAX_LOGO_NAME } from '../../shared/types/appSettingsLegacy';
 import type { LogoLibraryEntry } from '../../shared/types/appSettings';
 import { PREFS } from './preferences';
 

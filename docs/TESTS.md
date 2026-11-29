@@ -17,6 +17,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 |---|---|---|
 | Typage | `npm run type-check` | erreur TypeScript (`tsc --noEmit`, mode strict) |
 | i18n | `npm run check:i18n` | clé manquante / en trop vs `fr.json`, ou vs `src/remote/i18n/fr.js` pour les pages distantes (paramètres `{{x}}` compris) ; avertit sans échouer des libellés > 1,6x le français (`scripts/check-i18n-completeness.js`) |
+| Clés i18n inutilisées | `npm run find:unused-i18n` (`-- --check` : échec s'il en reste ; contrôlé aussi par `src/renderer/locales/unusedKeys.test.ts`) | clé de `fr.json` sans référence dans `src/` (pluriels, préfixes dynamiques, `errors.<code>` et `pdfT` pris en compte) ; `-- --write` la retire des 10 locales (#2219) |
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
@@ -117,16 +118,16 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
-| `src/renderer/locales/` | 1 | 1 |
+| `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
 | `src/shared/domain/` | 88 | 1152 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **735** | **6161** |
+| **Total** | **736** | **6171** |
 
-Unitaires : 712 fichiers, 6102 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -10128,6 +10129,24 @@ Unitaires : 712 fichiers, 6102 tests. E2E : 23 fichiers, 59 tests (comptage stat
 
 - **locales : paramètres {{nom}}**
   - %s : aucun paramètre à accolade simple _(each)_
+
+</details>
+
+<details>
+<summary><code>src/renderer/locales/unusedKeys.test.ts</code> — 10 tests</summary>
+
+- **find-unused-i18n : détection**
+  - une clé citée dans un appel t() est gardée, les autres sont signalées
+  - pluriel : le jeton sans \_one / \_other garde les deux formes
+  - un nom terminé par \_two n’est pas pris pour un pluriel
+  - préfixe dynamique : gabarit et concaténation gardent toute la famille
+  - un préfixe sans point (a${x}) ne garde rien
+  - chemin cité comme base (const base = "a.b") garde son sous-arbre
+  - errors : code du catalogue en clé d’objet ou en chaîne
+  - les préfixes ne sont pas relevés dans les fichiers du process principal
+  - removeKeys retire les feuilles et les objets devenus vides
+- **locales : pas de clé inutilisée**
+  - fr.json n’a aucune clé sans référence dans src/
 
 </details>
 
