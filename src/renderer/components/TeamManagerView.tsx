@@ -981,7 +981,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           played={tableauMatches.some(
             m => m.status !== 'not_started' || m.bouts.some(b => b.status !== 'not_started')
           )}
-          // Rejouer : le tableau existe, remplacé (relais joués : bracket_has_scores, comme avant)
+          // Rejouer : le tableau existe, remplacé ; relais joués : confirmation (TableauDrawPanel),
+          // puis le moteur efface rencontres, relais et cartons du tableau (ADR-0045 amendée)
           onReplay={async seed => {
             await run('generateTeamTableau', { competitionId, seed, replace: true });
           }}

@@ -322,7 +322,7 @@ export const teamRelayOperations = {
     description:
       'Épreuve par équipes : tire le tableau d’équipes sur le classement de poule (arène Sabre Laser : évitement de revanche au premier tour, 5↔6 et 7↔8) et crée les rencontres dont les deux équipes sont connues, avec leurs relais. ' +
       'Tour = nombre de rencontres du tour (taille / 2 au premier, 1 en finale) ; identifiants `${competitionId}-t${tour}-${position}`. ' +
-      'Refus : épreuve individuelle (unsupported_format), moins de 2 équipes (invalid_composition), titulaires manquants (team_incomplete), rencontres de poule non terminées (pools_not_complete), tableau déjà créé sans « replace » (bracket_exists), relais du tableau déjà joués (bracket_has_scores). ' +
+      'Refus : épreuve individuelle (unsupported_format), moins de 2 équipes (invalid_composition), titulaires manquants (team_incomplete), rencontres de poule non terminées (pools_not_complete), tableau déjà créé sans « replace » (bracket_exists ; relais du tableau déjà joués : bracket_has_scores). « replace » refait le tableau, relais joués compris : rencontres de tableau (petite finale, tableaux de classement), relais, cartons et remplacements effacés, poules intactes. ' +
       'Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; arène Sabre Laser : strict) ; tableau sans poule : équipes à rang effectif égal et sans rang tirées au sort (ADR-0044). Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed, blocks }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. Tirage manuel (amendée le 2026-11-29) : « manualOrder », qualifiés par emplacement, contrôlé sur les blocs de l’aperçu (« draw.blocks ») ; exclut « seed » ; refus invalid_draw ; « draw » rend alors { mode, manual: true, blocks }, sans graine. ' +
       'Journal : TeamTableauGenerated (tirage compris), puis un TeamMatchScheduled par rencontre.',
     input: z.object({
@@ -330,7 +330,9 @@ export const teamRelayOperations = {
       replace: z
         .boolean()
         .optional()
-        .describe('Remplacer un tableau d’équipes dont aucun relais n’est joué'),
+        .describe(
+          'Remplacer le tableau d’équipes, relais joués compris (rencontres, relais et cartons du tableau effacés)'
+        ),
       seed: TableauDrawSeed,
       manualOrder: TableauManualOrder,
       dryRun: DryRun,

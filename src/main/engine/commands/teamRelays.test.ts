@@ -525,7 +525,8 @@ d('generateTeamTableau : tableau d’équipes jusqu’à la finale (docs/adr/002
     }
     const last = { competitionId: comp.id, matchId: t(2, 1), relay: 4, scoreA: 4, scoreB: 4 };
     await reject('recordRelayScore', last).toMatchObject({ code: 'draw_needs_winner' });
-    await reject('generateTeamTableau', { competitionId: comp.id, replace: true }).toMatchObject({
+    // Relais joués : sans « replace », refus (avec « replace » : tableau refait, ADR-0045)
+    await reject('generateTeamTableau', { competitionId: comp.id }).toMatchObject({
       code: 'bracket_has_scores',
     });
     const decided = await call('recordRelayScore', { ...last, winner: 'B' });

@@ -307,17 +307,20 @@ export function generateTeamTableau(
   if (formula && teamPoolRoundOf(formula) && ranked.matches.length === 0) {
     throw new CommandError('pools_not_complete', 'Poules d’équipes pas encore tirées');
   }
+  // Tableau existant : « replace » le remplace, relais joués compris, comme en individuel
+  // (ADR-0045 amendée le 2026-11-29, « Graine à l'écran ») ; sans « replace », refus
   const existing = tableauMatchesOf(ctx, comp);
-  if (existing.length > 0) {
-    if (!input.replace) {
+  if (existing.length > 0 && !input.replace) {
+    if (existing.some(played)) {
       throw new CommandError(
-        'bracket_exists',
-        'Tableau d’équipes déjà créé (« replace » pour refaire)'
+        'bracket_has_scores',
+        'Relais du tableau d’équipes déjà joués : replace=true requis'
       );
     }
-    if (existing.some(played)) {
-      throw new CommandError('bracket_has_scores', 'Relais du tableau d’équipes déjà joués');
-    }
+    throw new CommandError(
+      'bracket_exists',
+      'Tableau d’équipes déjà créé (« replace » pour refaire)'
+    );
   }
   const qualified = tableauEntryOf(ctx, comp, random).qualified;
   if (qualified.length < 2) {
@@ -370,6 +373,8 @@ export function generateTeamTableau(
   };
   if (input.dryRun) return { dryRun: true, ...out };
 
+  // Rencontres de tableau (principal, petite finale, classement `-c…`), relais, cartons E,
+  // de relais et P, remplaçants : effacés dans la transaction ; poules intactes
   ctx.db.teams.deleteTeamMatches(comp.id);
   const scheduled = insertTableauMatches(ctx, comp, plans, now);
   recordEvents(ctx, comp.id, [

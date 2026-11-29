@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
-import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
+import { CardReason, Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import { projectCompetition } from '../../../shared/domain/journal/projectCompetition';
 import { compareWithState, stateView } from '../../../shared/domain/journal/compareWithState';
@@ -346,6 +346,93 @@ d('« toutes les places » en équipes : rencontres de classement par le moteur 
     ]);
     const scheduled = events(comp.id).filter(e => e.type === 'TeamMatchScheduled') as any[];
     expect(scheduled.every(e => !('table' in e.payload))).toBe(true);
+  });
+});
+
+d('Rejouer le tableau d’équipes, relais joués (ADR-0045 amendée le 2026-11-29)', () => {
+  it('replace + seed : même tirage refait, tableau, classement, relais et cartons du tableau effacés, poules intactes, rejeu sans écart ; sans replace : bracket_has_scores', async () => {
+    const comp = competition(Weapon.EPEE, {
+      formula: teamFormula({ tableau: { allPlaces: true } }),
+    });
+    await teamsRegistered(
+      comp.id,
+      Array.from({ length: 8 }, (_, i) => ({ name: `T${i + 1}`, ranking: i + 1 }))
+    );
+    await call('generateTeamPools', { competitionId: comp.id });
+    const poolIds = db.getTeamMatchesByCompetition(comp.id).map(m => m.id);
+    const p1 = match(poolIds[0]);
+    // Carton de relais en poule : il reste après le remplacement du tableau
+    const poolCard = await call('giveRelayCard', {
+      competitionId: comp.id,
+      matchId: p1.id,
+      relayId: p1.bouts[0].id,
+      side: 'A',
+      reason: CardReason.FIE_BODY_CONTACT,
+    });
+    for (const id of poolIds) await playMatch(comp.id, id, 'A');
+    const poolsBefore = poolIds.map(match);
+
+    const first = await call('generateTeamTableau', { competitionId: comp.id, seed: 11 });
+    const order: string[] = (await stateOf(comp.id)).tableauDraw.order;
+    const quarters = (await pending(comp.id)).map(m => m.id);
+    for (const id of quarters) await playMatch(comp.id, id, 'A');
+    expect((await stateOf(comp.id)).teams.classificationTables).toHaveLength(1);
+    // Demi-finale commencée : remplaçant, carton P, carton de relais
+    const semi = `${comp.id}-t2-0`;
+    const s = match(semi);
+    await call('substituteTeamFencer', {
+      competitionId: comp.id,
+      matchId: semi,
+      teamId: s.teamAId,
+      outFencerId: s.bouts[0].fencerAId,
+    });
+    await call('givePassivityCard', { competitionId: comp.id, matchId: semi });
+    await call('giveRelayCard', {
+      competitionId: comp.id,
+      matchId: semi,
+      relayId: s.bouts[0].id,
+      side: 'B',
+      reason: CardReason.FIE_BODY_CONTACT,
+    });
+    await call('recordRelayScore', {
+      competitionId: comp.id,
+      matchId: semi,
+      relay: 1,
+      scoreA: 3,
+      scoreB: 1,
+    });
+    const given = db.teams.getTeamCardsByCompetition(comp.id);
+    expect([given.passivityCards.length, given.boutCards.length]).toEqual([1, 2]);
+    expect(divergences(comp.id)).toEqual([]);
+
+    await reject('generateTeamTableau', { competitionId: comp.id, seed: 11 }).toMatchObject({
+      code: 'bracket_has_scores',
+    });
+    const again = await call('generateTeamTableau', {
+      competitionId: comp.id,
+      seed: 11,
+      replace: true,
+    });
+    expect(again.draw).toMatchObject({ seed: 11 });
+    expect(again.slots).toEqual(first.slots);
+    expect(again.matchIds).toEqual(first.matchIds);
+    const state = (await stateOf(comp.id)).teams;
+    expect((await stateOf(comp.id)).tableauDraw.order).toEqual(order);
+    // Tableau refait : quarts seuls, aucun relais joué ; demi-finale et tableau 5-8 retirés
+    expect(state.tableauMatches.map((m: MatchDTO) => m.id)).toEqual(quarters);
+    for (const id of quarters) {
+      expect(match(id).status).toBe('not_started');
+      expect(match(id).bouts.every(b => b.status === 'not_started')).toBe(true);
+    }
+    expect(db.teams.getTeamMatch(semi)).toBeNull();
+    expect(state.classificationTables).toEqual([]);
+    expect(state.finalRanking.provisional).toBe(true);
+    // Cartons du tableau effacés ; carton de poule et poules intacts
+    const cards = db.teams.getTeamCardsByCompetition(comp.id);
+    expect(cards.passivityCards).toEqual([]);
+    expect(cards.boutCards.map(c => c.card.id)).toEqual([poolCard.card.id]);
+    expect(poolIds.map(match)).toEqual(poolsBefore);
+    expect(divergences(comp.id)).toEqual([]);
   });
 });
 
