@@ -66,7 +66,7 @@
       return (
         '<span style="background:' +
         bg +
-        ';color:var(--color-white);font-size:0.7rem;padding:0.15rem 0.4rem;border-radius:0.75rem;margin-left:0.4rem;">' +
+        ';color:var(--color-white);font-size:0.7rem;padding:0.15rem 0.4rem;border-radius:0.75rem;margin-left:0.4rem;flex-shrink:0;white-space:nowrap;">' +
         bpIcon(icon) +
         ' ' +
         escHtml(T(key)) +
@@ -80,9 +80,11 @@
           [match.fencerA?.club, match.fencerB?.club].filter(Boolean).map(escHtml).join(' · ') || '';
         return `
               <div class="next-match-card" data-click="refereeApp.selectMatchFromNextScreen" data-args="${/* html */ argsId}">
-                <div>
-                  <div class="next-match-card-names">
-                    ${escHtml(match.fencerA?.lastName) || '?'} <span style="opacity:0.6;font-weight:400">vs</span> ${escHtml(match.fencerB?.lastName) || '?'}
+                <div class="next-match-card-main">
+                  <div class="next-match-card-title">
+                    <div class="next-match-card-names">
+                      ${escHtml(match.fencerA?.lastName) || '?'} <span style="opacity:0.6;font-weight:400">vs</span> ${escHtml(match.fencerB?.lastName) || '?'}
+                    </div>
                     ${/* html */ statusBadge(match.status)}
                   </div>
                   <div class="next-match-card-sub">

@@ -78,8 +78,6 @@ async function captureWebPages(web, baseUrl) {
     const tablet = await ctx.newPage();
     await tablet.goto(`${baseUrl}/arene1/arbitre`);
     await tablet.locator('.next-match-card').first().waitFor({ timeout: 20000 });
-    // Mise en page : le badge de statut des cartes est rogné par le style de la page (max-width)
-    await tablet.addStyleTag({ content: '.next-match-card-names { max-width: none !important; }' });
     await tablet
       .locator('#notification.show')
       .waitFor({ state: 'hidden', timeout: 15000 })

@@ -959,13 +959,25 @@
         overflow: hidden;
       }
 
+      .next-match-card-main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .next-match-card-title {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+      }
+
+      /* Les noms se coupent ; le badge de statut (hors de ce bloc) reste entier */
       .next-match-card-names {
         font-size: 1.05rem;
         font-weight: 700;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        max-width: 80%;
+        min-width: 0;
       }
 
       .next-match-card-sub {
