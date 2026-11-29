@@ -98,7 +98,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 915 |
+| `src/shared/utils/` | 84 | 919 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 179 | 1663 |
+| `src/main/` | 180 | 1667 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 47 | 259 |
-| `src/renderer/components/` | 165 | 989 |
+| `src/renderer/hooks/` | 47 | 260 |
+| `src/renderer/components/` | 165 | 990 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 89 | 1156 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **739** | **6175** |
+| **Total** | **740** | **6185** |
 
-Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -971,7 +971,7 @@ Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 60 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 64 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1040,6 +1040,11 @@ Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - exporte le score cible réel du tableau (maxScore), 15 par défaut
   - un exempt produit deux \<Tireur\>, le second vide
   - ajoute Date et Heure au match à partir de startTime
+  - withTableauMaxScore : score cible posé sur les matchs qui n’en ont pas, ScoreMax écrit
+  - **statuts abandon / forfait / exclusion en tableau (#1957, lot 2)**
+    - %s du tireur A : « %s », adversaire « V » _(each)_
+    - statut du tireur B : le code va au bon côté, même si son score est le plus haut
+    - sans statut spécial (ou tireur inconnu du match) : V / D selon le score
 - **tireur-binôme : exports fédéraux et CSV sans membres (docs/adr/0043, F4c)**
   - XML FFE : le binôme est exporté sous son nom, sans ses membres
   - CSV du classement et CSV des statistiques : sans membres
@@ -3474,6 +3479,16 @@ Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - vue d’ensemble : statut commun et conflits
   - occupé ailleurs : vide hors journée, sinon autres épreuves seulement
   - réservation et affectation automatique : écrites par la commande (#2134)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/exportXmlTableau.test.ts</code> — 4 tests</summary>
+
+- statut %s : perdant « %s », adversaire « V » _(each)_
+- victoire normale : V / D selon le score, sans statut spécial
+- ScoreMax : le score cible de l’épreuve (10), pas le 15 par défaut
+- Date et Heure : l’heure de début enregistrée du match de tableau
 
 </details>
 
@@ -6290,7 +6305,7 @@ Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 11 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -6304,6 +6319,7 @@ Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - refus du moteur : message pour l’opérateur
 - **exportResultsXML (#2394, ADR-0021)**
   - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
+  - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
   - annulation du dialogue (saveFile rend false) : pas de message de succès
 
 </details>
@@ -7194,12 +7210,13 @@ Unitaires : 716 fichiers, 6116 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 6 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
   - CSV : même classement et même libellé
   - XML FFE : classement final et tableau clos
+  - XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)
   - PDF du classement et livret : classement final, tableau clos
 - **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
   - livret : tableau en cours, puis le préliminaire clos
