@@ -16,10 +16,10 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/macos/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/manuel/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/passer-de-bellepoule/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/passer-de-bellepoule/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/premiere-competition/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/demarrer/presentation/</loc>
@@ -269,6 +269,9 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/equipes/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/formats/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/formules/</loc>

@@ -355,6 +355,8 @@
       
         
       
+        
+      
     
     
     
@@ -653,6 +655,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../demarrer/premiere-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ma première compétition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../demarrer/macos/" class="md-nav__link">
         
   
@@ -688,33 +717,6 @@
     
   
   Captures d'écran
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../demarrer/manuel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Manuel utilisateur
 
     
   </span>
@@ -1816,6 +1818,8 @@
       
         
       
+        
+      
     
     
     
@@ -2010,6 +2014,33 @@
     
   
   Saisie distante (API, sécurité)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
 
     
   </span>
@@ -2696,6 +2727,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pour-les-développeurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pour les développeurs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#licence" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2927,6 +2969,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pour-les-développeurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pour les développeurs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#licence" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2986,7 +3039,7 @@
 <li>S'assurer que les tests passent : <code>npm run test:run</code></li>
 <li>Vérifier le linting : <code>npm run lint</code></li>
 <li>Vérifier le formatage : <code>npm run format:check</code></li>
-<li>Ouvrir la PR vers la branche <code>main</code> avec une description claire :</li>
+<li>Ouvrir la PR vers la branche <code>dev</code> avec une description claire :</li>
 <li>Problème résolu ou fonctionnalité ajoutée</li>
 <li>Solution choisie</li>
 <li>Tests effectués</li>
@@ -3000,6 +3053,13 @@
 <li><strong>Nommage</strong> — camelCase pour les variables/fonctions, PascalCase pour les composants et types.</li>
 <li><strong>Tests</strong> — toute nouvelle logique métier doit être couverte par des tests Vitest (<code>src/shared/utils/*.test.ts</code>).</li>
 <li><strong>Commits</strong> — messages en anglais, au présent (<code>Fix crash when…</code>, <code>Add export for…</code>).</li>
+</ul>
+<h2 id="pour-les-développeurs">Pour les développeurs<a class="headerlink" href="#pour-les-développeurs" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Technologies et versions</strong> : <a href="../stack-technique/">Stack technique et dépendances</a>. Architecture : <a href="../architecture/">BPM - Escrime (Base de Poules et Management) — Architecture</a>.</li>
+<li><strong>Installer depuis les sources</strong> (cloner, <code>npm install</code>, <code>npm start</code>, <code>npm run dev</code>, vérifications) : <a href="../guide/">Development Guide</a>.</li>
+<li><strong>Builds automatiques, branches <code>dev</code> et <code>main</code>, pré-releases</strong> : <a href="../versionnage/">Règles de versionnage</a>.</li>
+<li><strong>Générer ses propres exécutables</strong> : lancer <code>npm run build</code>, puis <code>npm run package</code> (ou <code>package:win</code>, <code>package:mac</code>, <code>package:linux</code> pour une seule plateforme). Les fichiers sont écrits dans <code>release/</code>. Détails : <a href="../../demarrer/installation/">Installation</a>.</li>
 </ul>
 <h2 id="licence">Licence<a class="headerlink" href="#licence" title="Permanent link">&para;</a></h2>
 <p>En soumettant une contribution, vous acceptez que votre code soit distribué sous la licence <strong>GPL-3.0</strong> du projet.
