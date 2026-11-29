@@ -88,13 +88,17 @@ describe('poule de barrage (docs/adr/0049)', () => {
     expect(tiesIssue('barrage')).toBeNull();
   });
 
-  it('entrée directe : « ties » d’une phase bornée seulement ; « all » refusé', () => {
+  it('entrée directe : « ties » d’une phase bornée seulement ; « all » et « draw » refusés', () => {
     expect(
       entryShapeIssue({ from: 'poules', ranks: { from: 1, to: 16 }, ties: 'barrage' })
     ).toBeNull();
-    expect(entryShapeIssue({ from: 'poules', ranks: { from: 1, to: 16 }, ties: 'all' })).toMatch(
-      /initial_ranking, draw ou barrage/
-    );
+    expect(
+      entryShapeIssue({ from: 'poules', ranks: { from: 1, to: 16 }, ties: 'initial_ranking' })
+    ).toBeNull();
+    for (const ties of ['all', 'draw'])
+      expect(entryShapeIssue({ from: 'poules', ranks: { from: 1, to: 16 }, ties })).toMatch(
+        /initial_ranking ou barrage/
+      );
     expect(
       entryShapeIssue({ from: 'initial', ranks: { from: 1, to: 16 }, ties: 'barrage' })
     ).toMatch(/phase avec « ranks.to »/);

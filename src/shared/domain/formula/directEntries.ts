@@ -197,8 +197,7 @@ export function entryRows(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): 
 /**
  * Coupe à la borne de fin d'une entrée `from: <phase>` réglée par `ties` (docs/adr/0049) :
  * 'initial_ranking' (rang d'entrée), 'barrage' (ordre du barrage clos ; sans lui, tous les ex
- * aequo restent et le barrage est en attente). 'draw' n'est pas figé hors d'une coupe écrite :
- * coupe par position. null : coupe par position.
+ * aequo restent et le barrage est en attente). null : coupe par position.
  */
 function boundaryCut(entry: DirectEntry, source: PoolRanking[], ctx: EntryContext) {
   const to = entry.ranks.to;

@@ -99,7 +99,7 @@ Décision : [ADR-0047](adr/0047-modeles-federaux-selection.md). Usage dans le gu
 
 Décision : [ADR-0049](adr/0049-barrage-ex-aequo.md).
 
-- Déclenchement : `ties: 'barrage'` sur une règle de qualification (tour de poules, tableau, scission par rang) ou dans le champ `ties` de `closePoolRound`, `generateTableau`, `splitCompetition` ; `ties` d'une entrée directe `from: <phase>` bornée (`'initial_ranking'`, `'draw'`, `'barrage'`), appliqué à sa borne de fin.
+- Déclenchement : `ties: 'barrage'` sur une règle de qualification (tour de poules, tableau, scission par rang) ou dans le champ `ties` de `closePoolRound`, `generateTableau`, `splitCompetition` ; `ties` d'une entrée directe `from: <phase>` bornée (`'initial_ranking'` ou `'barrage'` ; `'all'` et `'draw'` refusés), appliqué à sa borne de fin. Un match de barrage n'accepte ni abandon, ni forfait, ni exclusion (`unsupported_format`) : retirer le tireur avant de lancer le barrage. `barrage_pending` : catégorie `rule`.
 - La simulation de la coupe rend `barrage` (`phase`, `bar`, `places`, `fencerIds`, `entry` pour une borne d'entrée) ; sans barrage clos, la coupe refuse `barrage_pending`.
 - `generateBarrage` (`at: { phase, bar }`) crée la poule de barrage (état de session `barrage`, `BarrageGenerated`) ; scores par `recordScore` / `clearScore` (`barrageId` dans `ScoreRecorded`, `ScoreCleared`), `listMatches` avec `kind: 'barrage'` ; le dernier score écrit `BarrageCompleted` (`order`, `drawn`). La coupe relancée applique l'ordre puis efface l'état (barrage d'une coupe de qualification) ; un barrage de borne d'entrée reste dans l'état.
 - Tablettes : la poule de barrage part au serveur distant (`assignPools`), matchs marqués `barrageId`, limite du match (5 touches).
@@ -112,7 +112,7 @@ Décision : [ADR-0049](adr/0049-barrage-ex-aequo.md).
 - **S3 et pourcentage.** Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.
 - **Modèle du Tournoi des rapières.** Modèle fourni `bpm/C/rapieres`, arme « Autre ». Le modèle porte les règles modernes, un tour en vagues (poules de 2 à 10, répartition par niveau, 5 touches et 180 secondes par défaut), l'entrée en binômes (niveaux Débutant, Intermédiaire, Expert), la qualification de tous les binômes vers un tableau (15 touches, 180 secondes, match pour la 3ᵉ place), les filtres du classement (catégorie, sexe, niveau, HANDI) et le départage d'une égalité en fin de temps par la victoire.
 - **Mode de tableau des rapières.** C'est un réglage de la formule, modifiable tant que le tableau n'est pas tiré : Normal = tous qualifiés ; 3ᵉ place = match pour la 3ᵉ place ; Toutes les places = tous les classements ; Demi-finales = têtes de poule, 4 qualifiés, et match pour la 3ᵉ place. `specialMode` n'est plus écrit, il est lu en compatibilité (`src/shared/domain/formula/rapieresFormula.ts`).
-- **Ex aequo à la barre.** Valeurs du réglage : `all` (défaut), `initial_ranking`, `draw` (tirage fait une fois à la coupe, jamais retiré, FIE o.73.2.f). Le barrage est reporté : la règle FIE par défaut est « tous qualifiés » (o.73.3) ; le barrage en 5 touches (o.86.2) concerne la 16ᵉ place exemptée du tableau préliminaire, et le livret 2 du Sabre Laser n'en fixe ni le format ni le score.
+- **Ex aequo à la barre.** Valeurs du réglage : `all` (défaut), `initial_ranking`, `draw` (tirage fait une fois à la coupe, jamais retiré, FIE o.73.2.f), `barrage` (poule de barrage en 5 touches, voir plus haut). La règle FIE par défaut reste « tous qualifiés » (o.73.3) ; le barrage en 5 touches (o.86.2) concerne la 16ᵉ place exemptée du tableau préliminaire.
 - **Épreuves existantes.** Une épreuve créée avant les formules se déroule à l'identique, rien n'est réécrit tant que sa formule n'est pas modifiée. Une épreuve de rapières enregistrée avant ces formules se rejoue et s'affiche à l'identique.
 
 ## Référence technique
@@ -122,7 +122,7 @@ Pour le code, les contrats et les décisions :
 - [ADR-0036](adr/0036-formule-v2-arbre-par-phase.md) : le modèle de formule (arbre de phases, lecture par phase, stockage).
 - [ADR-0037](adr/0037-deroule-genere-par-la-formule.md) : déroulé généré par la formule, zéro tour de poules, tableau arrêté à N.
 - [ADR-0039](adr/0039-scission-competitions-filles.md) : scission, compétitions filles, compétition couplée, catégorie du tireur.
-- [ADR-0040](adr/0040-ex-aequo-a-la-barre.md) : ex aequo à la barre (`all`, `initial_ranking`, `draw` ; barrage reporté).
+- [ADR-0040](adr/0040-ex-aequo-a-la-barre.md) : ex aequo à la barre (`all`, `initial_ranking`, `draw`, `barrage`).
 - [ADR-0041](adr/0041-controles-structure-mode-expert.md) : contrôles S1 à S6 et mode expert.
 - [ADR-0042](adr/0042-moteur-formules-multi-tours.md) : le moteur pilote les formules à plusieurs tours.
 - [ADR-0043](adr/0043-rapieres-briques-generiques.md) : tour en vagues, têtes de poule, binômes, classements filtrés, fin du mode spécial.
