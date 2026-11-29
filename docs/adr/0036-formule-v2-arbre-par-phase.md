@@ -75,15 +75,16 @@ interface SplitPhase {
 } // étape E
 ```
 
-Un tour de poules et un tableau peuvent aussi recevoir des entrées directes (`entries` : plage du
-rang d'entrée ou du classement d'une phase antérieure) et un effectif cible (`target`) ; ces
-tireurs sautent les phases d'avant ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)).
-_(Amendé le 2026-11-29 : ajoute les entrées directes ; sans elles, chaque phase reçoit les
-qualifiés de la phase précédente.)_
-
 _(Amendé le 2026-11-26 : `branches: SplitBranch[]` remplace
 « `branches: { label: string; phases: FormulaPhaseV2[] }[]` » ; `SplitBranch` est décrite par
 [ADR-0039](0039-scission-competitions-filles.md).)_
+
+Un tour de poules et un tableau peuvent aussi recevoir des entrées directes (`entries` : places
+dans l'ordre d'entrée de l'épreuve, ou plage du classement d'une phase antérieure) et un effectif
+cible (`target`) ; ces tireurs sautent les phases d'avant
+([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)). _(Amendé le 2026-11-29 : ajoute les
+entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase précédente. Amendé
+à nouveau le 2026-11-29 : remplace « plage du rang d'entrée », comme l'ADR-0048.)_
 
 - **Arbre** : une suite de phases ; une scission porte ses branches, chacune suite de phases.
   Les exemptés de #1948 sont des entrées directes d'une phase (`entries`), et le tableau
