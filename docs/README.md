@@ -2,7 +2,7 @@
 
 > Version **3.0.0**, build **#2041** — mise à jour du 23 novembre 2026.
 
-Ces pages sont publiées sur le site de documentation : https://bpm-escrime.github.io/BPM-Escrime/ (versions stable et dev, menu en haut de page). Construction : `website/` (Zensical), workflow `.github/workflows/docs-site.yml`.
+Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](https://bpm-escrime.github.io/) (versions stable et dev, menu en haut de page). Construction : `website/` (Zensical), workflow `.github/workflows/docs-site.yml`.
 
 ## Utiliser l'application
 
