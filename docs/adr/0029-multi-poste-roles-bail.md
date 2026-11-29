@@ -134,7 +134,7 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
    Mise à jour de `docs/SECURITE_SAISIE_DISTANTE.md`.
 4. Bail dans le moteur, battement, transfert, écran « Postes connectés ».
 5. Electron en mode client (`WsClient` vers un moteur distant).
-6. Docker, systemd, mDNS ; `docs/JOURNEE_MULTI_EPREUVES_TECHNIQUE.md`.
+6. Docker, systemd, mDNS ; `docs/JOURNEE_MULTI_EPREUVES.md`.
 
 Points de vigilance :
 
