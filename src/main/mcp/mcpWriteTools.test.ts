@@ -87,6 +87,25 @@ describe('outils d’écriture MCP', () => {
     expect((await call('create_competition', { ...args, weapon: 'Z' })).result?.isError).toBe(true);
   });
 
+  it('create_competition : Sabre Laser et arme « Autre » acceptés, templateId transmis (docs/adr/0033)', async () => {
+    const { call, json, db } = setup();
+    for (const weapon of ['L', 'C']) {
+      const dry = await json(
+        call('create_competition', {
+          title: 'Open',
+          date: '2026-12-06',
+          weapon,
+          gender: 'X',
+          category: 'SEN',
+          templateId: 'bpm/modele',
+          dryRun: true,
+        })
+      );
+      expect(dry.wouldCreate).toMatchObject({ weapon, templateId: 'bpm/modele' });
+    }
+    expect(db.createCompetition).not.toHaveBeenCalled();
+  });
+
   it('check_in : pointe par id ou dossard, laisse les abandons', async () => {
     const { call, json, db, notify } = setup();
     const r = await json(

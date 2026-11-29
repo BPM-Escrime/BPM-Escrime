@@ -157,7 +157,7 @@ Un agent règle la formule d'une épreuve comme l'écran, par les mêmes opérat
    `teamMatch`, `teamEntryRanking`. Une phase commencée ne change plus de structure (refus `invalid_settings`).
 4. **Dérouler** : `generate_pools`, `close_pool_round`, `build_bracket` (ou `skip_pools` pour un tableau sans
    poule), `close_tableau_stage` pour un tableau arrêté, puis `build_bracket` pour le tableau qui suit ; en
-   équipes, `generate_team_pools` et `generate_team_tableau` (mêmes `seed` et `manualOrder`).
+   équipes, `generate_team_pools` puis `generate_team_tableau` (qui accepte aussi `seed` et `manualOrder`).
 
 ## Paramétrage du poste et salles
 
