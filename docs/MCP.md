@@ -94,7 +94,7 @@ Chaque outil accepte `dryRun: true` (rapport sans écriture). Toute écriture pr
 | Outil                 | Arguments                                                                                                                               | Effet                                                                                                                                    |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `import_day`          | `name`, `date`, `stripCount?`, `location?`, `competitions[]` (`title`, `weapon`, `gender`, `category`, `fencersFile?`), `refereesFile?` | Journée multi-épreuves complète ; **idempotent** : journée retrouvée par nom + date, épreuve par titre, tireurs et arbitres dédoublonnés |
-| `create_competition`  | `title`, `date`, `weapon` (E/F/S), `gender` (M/F/X), `category`, `location?`                                                            | Épreuve créée avec les réglages par défaut de la fenêtre « Nouvelle compétition » (`buildDefaultCompetitionSettings`)                    |
+| `create_competition`  | `title`, `date`, `weapon` (E/F/S/L/C), `gender` (M/F/X), `category`, `location?`, `templateId?`                                        | Épreuve créée avec les réglages par défaut de la fenêtre « Nouvelle compétition » (`buildDefaultCompetitionSettings`), ou ceux d'un modèle de formule (`templateId`) |
 | `import_fencers`      | `competitionId`, `path` (absolu ; `.xml` `.cotcot` `.txt` `.csv` `.fff` `.xlsx`, 5 Mo max)                                              | Format détecté (XML FFE / cotcot, FFF, CSV, classeur Excel, TXT) ; doublons ignorés (même licence, ou même nom et prénom)                |
 | `check_in`            | `competitionId`, `fencers` (ids ou dossards), `present`                                                                                 | Pointage ; abandons, exclusions, forfaits laissés tels quels                                                                             |
 | `import_referees`     | `path`, et `competitionId` ou `dayId` (+ `weapons[]`)                                                                                   | Arbitres (Engarde, ou XML `<Arbitres>`) d'une épreuve, ou du groupe d'une journée puis reportés dans ses épreuves ; doublons ignorés     |
@@ -114,7 +114,7 @@ session porte une révision : une sauvegarde de l'écran faite sur un état pér
 | `generate_pools`  | `competitionId`, `poolCount?`, `minPerPool?`, `maxPerPool?`, `separation?`, `composition?`, `replace?`, `dryRun?` | Tirage sur les tireurs pointés (serpentin, clubs et régions séparés), ou composition préparée (`composition`) ; poules lancées, poule n sur la piste n ; `PoolsGenerated` au journal. ⚠️ `replace` efface des poules jouées ou un tableau |
 | `assign_referees` | `competitionId`, `replace?`, `includeUnchecked?`                                                                  | Un arbitre principal par poule, pointé, hors club des tireurs, charge équilibrée                                                                                                                                                          |
 | `record_score`    | `competitionId`, `matchId`, `scoreA`, `scoreB`, `winner?`, `specialStatus?`, `priority?`, `dryRun?`               | Score de poule ou de tableau, contrôles de l'écran (score max, égalité, abandon / forfait / exclusion propagés) ; `dryRun` contrôle sans écrire                                                                                           |
-| `build_bracket`   | `competitionId`, `thirdPlaceMatch?`, `composition?`, `replace?`, `dryRun?`                                        | Tableau depuis le classement après poules, ou placement donné (`composition`) ; `TableauGenerated` au journal. ⚠️ `replace` efface un tableau joué                                                                                        |
+| `build_bracket`   | `competitionId`, `thirdPlaceMatch?`, `composition?`, `group?`, `ties?`, `seed?`, `manualOrder?`, `replace?`, `dryRun?` | Tableau depuis le classement après poules (ou le rang d'entrée sans poule), placé selon le mode de tirage de la formule ; graine tirée par le moteur sauf `seed`, rendue dans `draw` ; `manualOrder` : tirage saisi par le DT, contrôlé bloc par bloc (`draw.blocks` de l'aperçu `dryRun`) ; `composition` seulement en mode strict après les poules ; `TableauGenerated` au journal. ⚠️ `replace` efface un tableau joué |
 | `export_results`  | `competitionId`, `format` (`xml` / `fff` / `csv` / `html` / `pdf`), `path`, `overwrite?`                          | Fichier de résultats dans un dossier accessible à l'agent                                                                                                                                                                                 |
 
 Formats pilotables : épreuve individuelle, tous les tours de poules d'une formule, tableau simple avec ou sans petite
@@ -138,6 +138,26 @@ avec leur nom dans `bracket`) et les tableaux séparés après les poules (un ta
 `generate_team_tableau`, `record_relay_score` (score de chaque relais, dans l'ordre ; vainqueur
 de la rencontre et rencontre suivante du tableau calculés), `reopen_relay` (dernier relais
 terminé), `substitute_team_fencer` (remplaçant), même droit d'écriture sportive.
+
+### Formules
+
+Un agent règle la formule d'une épreuve comme l'écran, par les mêmes opérations du contrat
+([FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md)) :
+
+1. **Choisir un modèle** : `list_formula_templates` avec l'arme, la catégorie, le type et, s'il existe, l'en-tête
+   fédéral (`federal`) et le titre de l'épreuve (`title`). Les modèles compatibles arrivent classés, chacun avec
+   `score` et `reasons` ; les modèles fédéraux portent `validation` (« à valider » : utilisables, à relire par un DT).
+   Le motif de championnat d'un modèle est cherché dans `Championnat`, puis dans le titre : l'extranet écrit
+   `Championnat="FFE"` ([ADR-0047](adr/0047-modeles-federaux-selection.md)).
+2. **Appliquer** : `create_competition` avec `templateId`, ou `apply_formula_template` sur une épreuve existante.
+3. **Lire, ajuster** : `get_competition_formula` (phases, briques possibles, écarts au modèle, relevé de cohérence),
+   puis `update_competition_formula` (opérations `insertPhase`, `removePhase`, `setPhase`, `setGeneral`, tout ou
+   rien). Réglages de tableau : mode de tirage `draw` (`strict`, `pairs`, `groups`, `random`), `drawHeads`,
+   `drawUpTo`, `allPlaces` et `placesUpTo` ; entrées directes `entries` et effectif cible `target` ; équipes :
+   `teamMatch`, `teamEntryRanking`. Une phase commencée ne change plus de structure (refus `invalid_settings`).
+4. **Dérouler** : `generate_pools`, `close_pool_round`, `build_bracket` (ou `skip_pools` pour un tableau sans
+   poule), `close_tableau_stage` pour un tableau arrêté, puis `build_bracket` pour le tableau qui suit ; en
+   équipes, `generate_team_pools` puis `generate_team_tableau` (qui accepte aussi `seed` et `manualOrder`).
 
 ## Paramétrage du poste et salles
 
