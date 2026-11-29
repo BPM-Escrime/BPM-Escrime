@@ -239,41 +239,45 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
       )}
       {/* Tableau à tirer par le moteur : choix du tirage, machine ou manuel (ADR-0045 amendée) */}
       {engineDraw && onGenerateTableau && tableauMatches.length === 0 && !closedStage && (
-        <TableauDrawStart
-          competitionId={competitionId}
-          group={(postPoolSplitCriteria ? activeSplitGroup : null) ?? undefined}
-          thirdPlaceMatch={thirdPlaceMatch}
-          nameOf={id => {
-            const f = ranking.find(r => r.fencer.id === id)?.fencer;
-            return f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}`.trim() : id;
-          }}
-          onDraw={request => onGenerateTableau(null, thirdPlaceMatch, request)}
-        />
+        <div className="tableau-draw-area">
+          <TableauDrawStart
+            competitionId={competitionId}
+            group={(postPoolSplitCriteria ? activeSplitGroup : null) ?? undefined}
+            thirdPlaceMatch={thirdPlaceMatch}
+            nameOf={id => {
+              const f = ranking.find(r => r.fencer.id === id)?.fencer;
+              return f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}`.trim() : id;
+            }}
+            onDraw={request => onGenerateTableau(null, thirdPlaceMatch, request)}
+          />
+        </div>
       )}
       {competitionInfo && tableauMatches.length > 0 && (
-        <TableauDrawPanel
-          competitionId={competitionId}
-          competition={competitionInfo}
-          group={postPoolSplitCriteria ? activeSplitGroup : null}
-          size={deriveFirstRound(tableauMatches)}
-          entrants={ranking.map(r => ({
-            id: r.fencer.id,
-            name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
-            affiliation: r.fencer.club || r.fencer.nationality || null,
-            entryRank: r.fencer.ranking ?? null,
-          }))}
-          emplacements={tableauEmplacements(tableauMatches)}
-          byEntryRank={byEntryRank}
-          refreshKey={tableauMatches}
-          played={tableauMatches.some(m => !!m.winner && !m.isBye)}
-          onReplay={
-            onGenerateTableau && !closedStage
-              ? async (seed, replace) => {
-                  await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
-                }
-              : undefined
-          }
-        />
+        <div className="tableau-draw-area">
+          <TableauDrawPanel
+            competitionId={competitionId}
+            competition={competitionInfo}
+            group={postPoolSplitCriteria ? activeSplitGroup : null}
+            size={deriveFirstRound(tableauMatches)}
+            entrants={ranking.map(r => ({
+              id: r.fencer.id,
+              name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
+              affiliation: r.fencer.club || r.fencer.nationality || null,
+              entryRank: r.fencer.ranking ?? null,
+            }))}
+            emplacements={tableauEmplacements(tableauMatches)}
+            byEntryRank={byEntryRank}
+            refreshKey={tableauMatches}
+            played={tableauMatches.some(m => !!m.winner && !m.isBye)}
+            onReplay={
+              onGenerateTableau && !closedStage
+                ? async (seed, replace) => {
+                    await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
+                  }
+                : undefined
+            }
+          />
+        </div>
       )}
       <TableauView
         engineDraw={engineDraw}

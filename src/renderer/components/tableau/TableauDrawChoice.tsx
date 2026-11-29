@@ -9,6 +9,8 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
+import { Card } from '../common/Card';
+import { ToggleChip } from '../common/ToggleChip';
 import { isTableauDrawSeed } from '../../../shared/domain/tableau/tableauDraw';
 import type { ManualDrawBlock } from '../../../shared/domain/tableau/tableauManualDraw';
 
@@ -50,6 +52,8 @@ export interface TableauDrawChoiceProps {
   /** Aperçu du moteur (`dryRun`) : blocs de la saisie manuelle */
   preview: () => Promise<ManualDrawBlock[]>;
   nameOf: (id: string) => string;
+  /** Bouton qui valide le tirage, à droite du titre (individuel, équipes sans poule) */
+  action?: React.ReactNode;
 }
 
 export const TableauDrawChoice: React.FC<TableauDrawChoiceProps> = ({
@@ -57,6 +61,7 @@ export const TableauDrawChoice: React.FC<TableauDrawChoiceProps> = ({
   onChange,
   preview,
   nameOf,
+  action,
 }) => {
   const { t } = useTranslation();
   const [blocks, setBlocks] = useState<ManualDrawBlock[] | null>(null);
@@ -91,87 +96,93 @@ export const TableauDrawChoice: React.FC<TableauDrawChoiceProps> = ({
   const drawn = (blocks ?? []).filter(b => b.ids.length > 1);
 
   return (
-    <fieldset className="tableau-draw-choice" data-testid="tableau-draw-choice">
-      <legend>{t('tableauDraw.choice_title')}</legend>
-      <label>
-        <input
-          type="radio"
-          name="tableau-draw-kind"
-          checked={value.kind === 'machine'}
-          onChange={() => onChange({ ...value, kind: 'machine' })}
-          data-testid="tableau-draw-kind-machine"
-        />{' '}
-        {t('tableauDraw.choice_machine')}
-      </label>
-      <label>
-        <input
-          type="radio"
-          name="tableau-draw-kind"
-          checked={value.kind === 'manual'}
-          onChange={() => onChange({ ...value, kind: 'manual' })}
-          data-testid="tableau-draw-kind-manual"
-        />{' '}
-        {t('tableauDraw.choice_manual')}
-      </label>
-      {value.kind === 'machine' && (
-        <label className="tableau-draw-seed">
-          {t('tableauDraw.seed')}{' '}
-          <input
-            type="text"
-            inputMode="numeric"
-            value={value.seed}
-            onChange={e => onChange({ ...value, seed: e.target.value })}
-            aria-invalid={!seedValid}
-            data-testid="tableau-draw-seed-input"
-          />
-          <small>{seedValid ? t('tableauDraw.seed_hint') : t('tableauDraw.seed_invalid')}</small>
-        </label>
-      )}
-      {value.kind === 'manual' && (
-        <div className="tableau-draw-manual" data-testid="tableau-draw-manual">
-          <p>{t('tableauDraw.manual_hint')}</p>
-          {error && <p role="alert">{error}</p>}
-          {blocks && drawn.length === 0 && <p>{t('tableauDraw.manual_nothing')}</p>}
-          {drawn.map(b => (
-            <div
-              key={b.emplacements[0]}
-              className="tableau-draw-block"
-              data-testid={`tableau-draw-block-${b.emplacements[0]}`}
-            >
-              <span>{t('tableauDraw.emplacements', { list: b.emplacements.join(', ') })}</span>
-              {b.ids.length === 2
-                ? b.ids.map(id => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={order[b.emplacements[0] - 1] === id}
-                      title={t('tableauDraw.manual_top')}
-                      onClick={() => place(id, b.emplacements[0])}
-                      data-testid={`tableau-draw-top-${id}`}
-                    >
-                      {nameOf(id)}
-                    </button>
-                  ))
-                : b.ids.map(id => (
-                    <label key={id}>
-                      {nameOf(id)}{' '}
-                      <select
-                        value={order.indexOf(id) + 1}
-                        onChange={e => place(id, Number(e.target.value))}
-                        data-testid={`tableau-draw-slot-${id}`}
-                      >
-                        {b.emplacements.map(e => (
-                          <option key={e} value={e}>
-                            {e}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ))}
-            </div>
-          ))}
+    <section className="tableau-draw-choice" data-testid="tableau-draw-choice">
+      <Card title={t('tableauDraw.choice_title')} actions={action} bodyClassName="u-stack-4">
+        <div className="tableau-draw-kind" role="group" aria-label={t('tableauDraw.choice_title')}>
+          <ToggleChip
+            pressed={value.kind === 'machine'}
+            onToggle={() => onChange({ ...value, kind: 'machine' })}
+            data-testid="tableau-draw-kind-machine"
+          >
+            {t('tableauDraw.choice_machine')}
+          </ToggleChip>
+          <ToggleChip
+            pressed={value.kind === 'manual'}
+            onToggle={() => onChange({ ...value, kind: 'manual' })}
+            data-testid="tableau-draw-kind-manual"
+          >
+            {t('tableauDraw.choice_manual')}
+          </ToggleChip>
         </div>
-      )}
-    </fieldset>
+        {value.kind === 'machine' && (
+          <label className="tableau-draw-seed">
+            <span className="form-label">{t('tableauDraw.seed')}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={value.seed}
+              onChange={e => onChange({ ...value, seed: e.target.value })}
+              aria-invalid={!seedValid}
+              data-testid="tableau-draw-seed-input"
+            />
+            <small className={seedValid ? 'u-hint' : 'u-hint tableau-draw-invalid'}>
+              {seedValid ? t('tableauDraw.seed_hint') : t('tableauDraw.seed_invalid')}
+            </small>
+          </label>
+        )}
+        {value.kind === 'manual' && (
+          <div className="tableau-draw-manual" data-testid="tableau-draw-manual">
+            <p className="u-hint">{t('tableauDraw.manual_hint')}</p>
+            {error && (
+              <p role="alert" className="tableau-draw-invalid">
+                {error}
+              </p>
+            )}
+            {blocks && drawn.length === 0 && (
+              <p className="u-hint">{t('tableauDraw.manual_nothing')}</p>
+            )}
+            {drawn.map(b => (
+              <div
+                key={b.emplacements[0]}
+                className="tableau-draw-block"
+                data-testid={`tableau-draw-block-${b.emplacements[0]}`}
+              >
+                <span className="tableau-draw-slots">
+                  {t('tableauDraw.emplacements', { list: b.emplacements.join(', ') })}
+                </span>
+                {b.ids.length === 2
+                  ? b.ids.map(id => (
+                      <ToggleChip
+                        key={id}
+                        pressed={order[b.emplacements[0] - 1] === id}
+                        title={t('tableauDraw.manual_top')}
+                        onToggle={() => place(id, b.emplacements[0])}
+                        data-testid={`tableau-draw-top-${id}`}
+                      >
+                        {nameOf(id)}
+                      </ToggleChip>
+                    ))
+                  : b.ids.map(id => (
+                      <label key={id} className="u-row">
+                        {nameOf(id)}
+                        <select
+                          value={order.indexOf(id) + 1}
+                          onChange={e => place(id, Number(e.target.value))}
+                          data-testid={`tableau-draw-slot-${id}`}
+                        >
+                          {b.emplacements.map(e => (
+                            <option key={e} value={e}>
+                              {e}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </section>
   );
 };

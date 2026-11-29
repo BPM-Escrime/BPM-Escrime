@@ -64,14 +64,23 @@ export const TableauDrawStart: React.FC<TableauDrawStartProps> = ({
 
   return (
     <div className="tableau-draw-start" data-testid="tableau-draw-start">
-      <TableauDrawChoice value={choice} onChange={setChoice} preview={preview} nameOf={nameOf} />
-      <Button
-        onClick={() => void submit()}
-        disabled={!request || busy}
-        data-testid="tableau-draw-submit"
-      >
-        {t('tableauDraw.draw_button')}
-      </Button>
+      <TableauDrawChoice
+        value={choice}
+        onChange={setChoice}
+        preview={preview}
+        nameOf={nameOf}
+        action={
+          <Button
+            variant="primary"
+            onClick={() => void submit()}
+            disabled={!request}
+            loading={busy}
+            data-testid="tableau-draw-submit"
+          >
+            {t('tableauDraw.draw_button')}
+          </Button>
+        }
+      />
     </div>
   );
 };

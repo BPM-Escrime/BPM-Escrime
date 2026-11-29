@@ -14,6 +14,7 @@ interface ToggleChipProps {
   className?: string;
   'aria-label'?: string;
   'data-tour'?: string;
+  'data-testid'?: string;
 }
 
 export const ToggleChip: React.FC<ToggleChipProps> = ({
@@ -25,6 +26,7 @@ export const ToggleChip: React.FC<ToggleChipProps> = ({
   className,
   'aria-label': ariaLabel,
   'data-tour': dataTour,
+  'data-testid': testId,
 }) => (
   <button
     type="button"
@@ -34,6 +36,7 @@ export const ToggleChip: React.FC<ToggleChipProps> = ({
     disabled={disabled}
     title={title}
     data-tour={dataTour}
+    data-testid={testId}
     onClick={() => onToggle(!pressed)}
   >
     {children}

@@ -198,3 +198,74 @@ describe('TableauDrawPanel : tirage manuel affiché, « Rejouer avec cette grain
     expect(screen.queryByTestId('tableau-draw-replay')).toBeNull();
   });
 });
+
+describe('Tirage du tableau : primitives de BPM (Card, ToggleChip, Button)', () => {
+  it('choix : carte titrée, modes en ToggleChip, bouton « Tirer » principal dans l’en-tête', async () => {
+    renderStart();
+    const choice = screen.getByTestId('tableau-draw-choice');
+    const card = choice.querySelector('.card');
+    expect(card).not.toBeNull();
+    expect(card!.querySelector('.card-header .card-title')).toHaveTextContent(
+      'tableauDraw.choice_title'
+    );
+    const machine = screen.getByTestId('tableau-draw-kind-machine');
+    const manual = screen.getByTestId('tableau-draw-kind-manual');
+    expect(machine).toHaveClass('toggle-chip', 'is-on');
+    expect(manual).toHaveClass('toggle-chip');
+    expect(manual).not.toHaveClass('is-on');
+    const submit = screen.getByTestId('tableau-draw-submit');
+    expect(submit).toHaveClass('btn', 'btn-primary');
+    expect(card!.querySelector('.card-header')).toContainElement(submit);
+    expect(
+      screen.getByTestId('tableau-draw-seed-input').closest('.tableau-draw-seed')
+    ).not.toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+
+  it('tirage manuel : une ligne par paire, qualifiés en ToggleChip, le choisi activé', async () => {
+    renderStart();
+    fireEvent.click(screen.getByTestId('tableau-draw-kind-manual'));
+    const block = await screen.findByTestId('tableau-draw-block-1');
+    expect(screen.getByTestId('tableau-draw-kind-manual')).toHaveClass('is-on');
+    expect(block).toHaveClass('tableau-draw-block');
+    expect(block.querySelector('.tableau-draw-slots')).toHaveTextContent(
+      'tableauDraw.emplacements'
+    );
+    expect(screen.getByTestId('tableau-draw-top-a')).toHaveClass('toggle-chip', 'is-on');
+    expect(screen.getByTestId('tableau-draw-top-b')).not.toHaveClass('is-on');
+  });
+
+  it('bandeau du tirage : faits puis actions en boutons BPM regroupés à droite', async () => {
+    const client = {
+      query: vi.fn(async () => ({
+        state: { tableauDraw: { mode: 'pairs', seed: 12, at: '', order: ['a', 'b'] } },
+      })),
+    } as unknown as BpmClient;
+    render(
+      <PlatformProvider platform={fakePlatform()}>
+        <BpmClientProvider client={client}>
+          <ConfirmProvider>
+            <TableauDrawPanel
+              competitionId="c1"
+              competition={{ title: 'Coupe' }}
+              group={null}
+              size={2}
+              entrants={[]}
+              emplacements={{}}
+              byEntryRank
+              refreshKey={1}
+              onReplay={async () => undefined}
+            />
+          </ConfirmProvider>
+        </BpmClientProvider>
+      </PlatformProvider>
+    );
+    const banner = await screen.findByTestId('tableau-draw');
+    expect(banner).toHaveClass('tableau-draw');
+    const actions = banner.querySelector('.tableau-draw-actions');
+    expect(actions).toContainElement(screen.getByTestId('tableau-draw-print'));
+    expect(actions).toContainElement(screen.getByTestId('tableau-draw-replay'));
+    expect(screen.getByTestId('tableau-draw-print')).toHaveClass('btn', 'btn-sm');
+    expect(banner.querySelectorAll('.tableau-draw-fact')).toHaveLength(2);
+  });
+});

@@ -999,38 +999,7 @@ button.pv-pill {
   gap: 0.5rem;
   margin: 0.25rem 0;
 }
-/* Tirage du tableau : mode, graine, PV (docs/adr/0045) */
-.tableau-draw {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
 .tableau-drift .tableau-drift-actions {
   justify-content: space-between;
   flex-wrap: wrap;
-}
-/* Choix du tirage du tableau : machine ou manuel (docs/adr/0045 amendée le 2026-11-29) */
-.tableau-draw-start,
-.tableau-draw-choice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-.tableau-draw-manual {
-  flex-basis: 100%;
-}
-.tableau-draw-block {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.25rem 0;
-}
-.tableau-draw-block button[aria-pressed='true'] {
-  font-weight: 600;
-  outline: 2px solid var(--color-primary, currentColor);
 }

@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 import React, { useEffect, useState } from 'react';
+import { Printer, RotateCcw } from 'lucide-react';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { usePlatform } from '../../platform/PlatformContext';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -160,31 +161,41 @@ export const TableauDrawPanel: React.FC<TableauDrawPanelProps> = ({
 
   return (
     <div className="tableau-draw" role="status" data-testid="tableau-draw">
-      <span>
+      <span className="tableau-draw-fact">
         {t('tableauDraw.mode')} :{' '}
         <strong data-testid="tableau-draw-mode">{t(MODE_KEYS[draw.mode])}</strong>
       </span>
       {seed === undefined ? (
-        <strong data-testid="tableau-draw-manual-label">{t('tableauDraw.manual')}</strong>
+        <strong className="tableau-draw-fact" data-testid="tableau-draw-manual-label">
+          {t('tableauDraw.manual')}
+        </strong>
       ) : (
-        <span>
+        <span className="tableau-draw-fact">
           {t('tableauDraw.seed')} : <strong data-testid="tableau-draw-seed">{seed}</strong>
         </span>
       )}
-      <Button size="sm" onClick={() => void print()} data-testid="tableau-draw-print">
-        {t('tableauDraw.print')}
-      </Button>
-      {seed !== undefined && onReplay && engineDrawRequired(draw.mode, byEntryRank) && (
+      <span className="tableau-draw-actions">
         <Button
           size="sm"
-          onClick={() => void replay()}
-          disabled={!!replayBlockedReason}
-          title={replayBlockedReason}
-          data-testid="tableau-draw-replay"
+          icon={<Printer size={14} />}
+          onClick={() => void print()}
+          data-testid="tableau-draw-print"
         >
-          {t('tableauDraw.replay')}
+          {t('tableauDraw.print')}
         </Button>
-      )}
+        {seed !== undefined && onReplay && engineDrawRequired(draw.mode, byEntryRank) && (
+          <Button
+            size="sm"
+            icon={<RotateCcw size={14} />}
+            onClick={() => void replay()}
+            disabled={!!replayBlockedReason}
+            title={replayBlockedReason}
+            data-testid="tableau-draw-replay"
+          >
+            {t('tableauDraw.replay')}
+          </Button>
+        )}
+      </span>
     </div>
   );
 };
