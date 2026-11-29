@@ -48,6 +48,16 @@ describe('registerFileHandlers (#1341)', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
+  it('dialog:openFile texte : fichier lu en texte par le main, chemin autorisé en lecture (ADR-0021)', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-open-txt-'));
+    const file = path.join(dir, 'tireurs.csv');
+    fs.writeFileSync(file, 'NOM;PRENOM\nDUPONT;Élise\n', 'utf-8');
+    vi.mocked(dialog.showOpenDialog).mockResolvedValueOnce({ canceled: false, filePaths: [file] });
+    const r = await handlers.get('dialog:openFile')!({}, { filters: [] });
+    expect(r).toEqual({ filePath: file, content: 'NOM;PRENOM\nDUPONT;Élise\n' });
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   it('dialog:openFile binaire : octets bruts, option retirée du dialogue natif', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-open-'));
     const file = path.join(dir, 'tireurs.bpf');
