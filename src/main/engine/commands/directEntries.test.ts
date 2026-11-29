@@ -36,6 +36,7 @@ import { compareWithState, stateView } from '../../../shared/domain/journal/comp
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { resultsData } from './sport';
+import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -473,6 +474,14 @@ d('effectif cible (ADR-0048)', () => {
 });
 
 d('formule et MCP (ADR-0048)', () => {
+  it('outils MCP générés : entries et target portés par update_competition_formula', () => {
+    const tool = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'update_competition_formula');
+    expect(tool?.description).toMatch(/entries/);
+    expect(tool?.description).toMatch(/target/);
+    const bracket = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'build_bracket');
+    expect(bracket?.description).toMatch(/tableau suivant/);
+  });
+
   it('updateCompetitionFormula : entrées par la clé de la phase, verrou S6, équipes refusées', async () => {
     const comp = competition(formula(pool('p'), tableau('t')), 40);
     const id = comp.id;

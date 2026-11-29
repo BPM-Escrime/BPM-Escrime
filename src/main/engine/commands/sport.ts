@@ -955,11 +955,12 @@ export function tableauRankingCut(
 export function persistTableau(
   ctx: CommandContext,
   comp: Competition,
-  matches: TableauMatch[]
+  matches: TableauMatch[],
+  /** Score maximum du tableau (tableau qui suit un tableau arrêté : le sien, ADR-0048) */
+  maxScore = effectiveSettings(comp).tableMaxScore
 ): void {
   const { changedBy, reason } = scoreAudit(ctx);
   const audit = { changedBy, reason: reason ?? 'tableau_entry' };
-  const maxScore = effectiveSettings(comp).tableMaxScore;
   ctx.db.upsertMultipleTableauMatches(
     comp.id,
     matches.map(m => ({
@@ -1160,7 +1161,7 @@ export function buildBracket(
         settings: { ...comp.settings, thirdPlaceMatch: thirdPlace } as Competition['settings'],
       });
     }
-    persistTableau(ctx, comp, matches);
+    persistTableau(ctx, comp, matches, next?.maxScore);
     const fresh = {
       tableauMatches: matches,
       finalResults: [],
@@ -1318,7 +1319,8 @@ function recordBracketScore(
   if (![scoreA, scoreB].every(s => Number.isInteger(s) && s >= 0)) {
     throw new CommandError('score_invalid', 'Score refusé : score_invalid');
   }
-  const max = effectiveSettings(comp).tableMaxScore;
+  // Tableau qui suit un tableau arrêté : son score maximum (ADR-0048)
+  const max = currentTableauPhase(comp, session)?.maxScore ?? effectiveSettings(comp).tableMaxScore;
   // Sabre Laser compris : réglage de l'épreuve, 25 par défaut (provisoire, #2208)
   if (!input.specialStatus && max > 0 && (scoreA > max || scoreB > max)) {
     throw new CommandError('score_above_max', `Score refusé : ${max} touches maximum`);
@@ -1374,7 +1376,7 @@ function recordBracketScore(
     ctx.db.transaction(() => {
       // Journal des scores : écrit par l'upsert (auteur « mcp ») ; les tableaux de
       // classement ne vivent que dans l'état de session, comme à l'écran
-      persistTableau(ctx, comp, matches);
+      persistTableau(ctx, comp, matches, max);
       // Retrait du perdant : même règle que withdrawFencer (docs/adr/0016)
       const withdrawn = input.specialStatus && !isWithdrawn(ctx.db.getFencer(loser.id));
       if (input.specialStatus && withdrawn) {

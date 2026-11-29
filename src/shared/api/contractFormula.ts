@@ -124,7 +124,7 @@ export const formulaOperations = {
 
   closeTableauStage: command({
     description:
-      'Clôt un tableau arrêté à N tireurs (formule enregistrée, docs/adr/0037) : quand tous les matchs avant l’arrêt sont joués, les N restants passent à la phase suivante (classement = rang d’entrée ; tableau qui suit : tiré ensuite par generate_tableau, docs/adr/0048), les éliminés sortent (classés par tour atteint puis rang d’entrée). Refus : invalid_settings (formule sans tableau arrêté suivi d’une phase), tableau_stage_not_complete.',
+      'Clôt un tableau arrêté à N tireurs (formule enregistrée, docs/adr/0037) : quand tous les matchs avant l’arrêt sont joués, les N restants passent à la phase suivante (classement = rang d’entrée ; tableau qui suit : tiré ensuite par build_bracket, docs/adr/0048), les éliminés sortent (classés par tour atteint puis rang d’entrée). Refus : invalid_settings (formule sans tableau arrêté suivi d’une phase), tableau_stage_not_complete.',
     input: z.object({
       competitionId: CompetitionId,
       dryRun: DryRun,
