@@ -96,7 +96,12 @@ export const stageEliminatedAt = (round: number): string => `Tableau de ${round}
  */
 export function rankAfterStages(
   ranking: PoolRanking[],
-  stages: TableauStageRecord[]
+  stages: TableauStageRecord[],
+  /**
+   * Entrées directes d'une phase qui suit le dernier tableau arrêté (docs/adr/0048) : classées
+   * avec les restants (phase atteinte), devant les éliminés des phases d'avant
+   */
+  laterIds: ReadonlySet<string> = new Set()
 ): { ranking: PoolRanking[]; eliminatedAt: Map<string, string> } {
   const eliminatedAt = new Map<string, string>();
   if (stages.length === 0) return { ranking, eliminatedAt };
@@ -118,7 +123,9 @@ export function rankAfterStages(
   const entered = new Set(
     last.matches.flatMap(m => [m.fencerA?.id, m.fencerB?.id]).filter((id): id is string => !!id)
   );
-  const front = ranking.filter(r => entered.has(r.fencer.id) && !out.has(r.fencer.id));
+  const front = ranking.filter(
+    r => (entered.has(r.fencer.id) || laterIds.has(r.fencer.id)) && !out.has(r.fencer.id)
+  );
   const frontIds = new Set(front.map(r => r.fencer.id));
   const rest = ranking.filter(r => !frontIds.has(r.fencer.id) && !out.has(r.fencer.id));
   // Restants : ordre reçu, rangs renumérotés depuis 1, égalités gardées (avant le tour suivant,
@@ -195,8 +202,11 @@ export function seedRankingForNextRound(input: {
   const last = input.history[played - 1] ?? [];
   const lastRoundRanking = roundRanking(last, input.isLaserSabre);
   const stage = input.stages[input.stages.length - 1];
+  // Premier tour après le dernier tableau arrêté clos (plusieurs tableaux arrêtés, ADR-0048)
   const firstAfterStage =
-    !!stage && !!input.formula && formulaSegment(input.formula, 0)?.poolRounds === played;
+    !!stage &&
+    !!input.formula &&
+    formulaSegment(input.formula, input.stages.length - 1)?.poolRounds === played;
   if (firstAfterStage) return rankingAfterStage(lastRoundRanking, stage);
   // Réglage du tour à tirer (index = nombre de tours joués), comme nextRoundPlan
   const next = input.formula?.phases.some(p => p.kind === 'pool')

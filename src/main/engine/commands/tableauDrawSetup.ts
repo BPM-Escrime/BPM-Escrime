@@ -19,6 +19,7 @@ import {
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { ManualDrawError } from '../../../shared/domain/tableau/tableauManualDraw';
 import { CommandError } from './context';
+import { closedStagesOf } from './directEntries';
 
 /**
  * Réglages du tirage : mode de la formule (strict sans formule), bornes des paires, tableau au rang d'entrée
@@ -30,7 +31,9 @@ export function tableauDrawSetup(
   session: Record<string, unknown>,
   options: { composition?: unknown; seed?: number; manualOrder?: string[] }
 ): TableauDrawSetup {
-  const mode = tableauDrawOf(comp.settings);
+  // Tableau qui suit un tableau arrêté : son propre mode (ADR-0048)
+  const stages = closedStagesOf(session);
+  const mode = tableauDrawOf(comp.settings, stages);
   const byEntryRank = session.skipPoolPhase === true;
   assertManualOrder(options);
   if (options.manualOrder && options.composition) {
@@ -48,7 +51,7 @@ export function tableauDrawSetup(
     );
   }
   // Paires bornées par drawHeads et drawUpTo (docs/adr/0045, amendée le 2026-11-28)
-  const bounds = tableauDrawBoundsOf(comp.settings);
+  const bounds = tableauDrawBoundsOf(comp.settings, stages);
   return {
     mode,
     bounds,

@@ -20,7 +20,8 @@ import {
 import { isTableauEligible } from '../fencers/fencerStatus';
 import { sortByEntryRank } from '../tableau/tableauDraw';
 import { roundRanking } from '../pools/roundSeeding';
-import { entrySeeds, type TableauStageRecord } from '../tableau/tableauStage';
+import { entrySeeds, rankingAfterStage, type TableauStageRecord } from '../tableau/tableauStage';
+import type { TableauMatch } from '../tableau/tableauTypes';
 
 /** Entrées directes d'une phase (aucune pour un Tour Quest ou une scission) */
 export const entriesOf = (p: FormulaPhaseV2 | undefined): DirectEntry[] =>
@@ -261,4 +262,129 @@ export function phaseEntryRanking(plan: PhaseEntrants, qualifiers: PoolRanking[]
   if (plan.qualifierCount !== undefined)
     kept = kept.filter(r => isTableauEligible(r.fencer)).slice(0, plan.qualifierCount);
   return composeEntryRanking([...plan.blocks, kept]);
+}
+
+/** Entrées d'un tableau (ADR-0048) : entrants hors qualifiés, qualifiés d'un tableau arrêté */
+export interface TableauEntries {
+  plan: PhaseEntrants;
+  /**
+   * Tableau qui suit un tableau arrêté : ses restants, par rang d'entrée dans ce tableau, à la
+   * place du classement général (qualifiés de la phase précédente, ADR-0037)
+   */
+  qualifiers?: PoolRanking[];
+}
+
+/**
+ * Le tableau à tirer après `closedStages` tableaux arrêtés clos a-t-il des entrées directes, ou
+ * suit-il un tableau arrêté ? (ordre d'entrée en blocs, ADR-0048)
+ */
+export function isEntryTableau(f: FormulaV2 | undefined, closedStages: number): boolean {
+  if (!f) return false;
+  const index = tableauPhaseIndex(f, closedStages);
+  if (index < 0) return false;
+  return hasDirectEntries(f) || f.phases[index - 1]?.kind === 'tableau';
+}
+
+/**
+ * Entrées du tableau à tirer après `closedStages` tableaux arrêtés clos (ADR-0048) ; undefined :
+ * tableau habituel (qualifiés selon la règle, classement général)
+ */
+export function tableauEntriesOf(input: {
+  formula: FormulaV2 | undefined;
+  closedStages: number;
+  ctx: EntryContext;
+  overallRanking: PoolRanking[];
+  stages: readonly TableauStageRecord[];
+}): TableauEntries | undefined {
+  const f = input.formula;
+  if (!f || !isEntryTableau(f, input.closedStages)) return undefined;
+  const index = tableauPhaseIndex(f, input.closedStages);
+  const stage = input.stages[input.closedStages - 1];
+  const afterStage = f.phases[index - 1]?.kind === 'tableau' && !!stage;
+  return {
+    plan: phaseEntrants(f, index, input.ctx),
+    ...(afterStage ? { qualifiers: rankingAfterStage(input.overallRanking, stage) } : {}),
+  };
+}
+
+/**
+ * Ordre d'entrée d'un tableau tiré, relu sur ses matchs (`seedA`, `seedB`, ADR-0048) : classement
+ * des éliminés d'un même tour sans relire les entrées directes. `rows` : lignes connues (poules).
+ */
+export function drawnEntryRanking(
+  matches: readonly TableauMatch[],
+  rows: readonly PoolRanking[]
+): PoolRanking[] {
+  const seeds = entrySeeds([...matches]);
+  const byId = new Map(rows.map(r => [r.fencer.id, r]));
+  const fencers = new Map<string, Fencer>();
+  for (const m of matches) {
+    if (m.fencerA) fencers.set(m.fencerA.id, m.fencerA);
+    if (m.fencerB) fencers.set(m.fencerB.id, m.fencerB);
+  }
+  return [...seeds.entries()]
+    .sort((a, b) => a[1] - b[1])
+    .map(([id, seed]) => {
+      const row = byId.get(id);
+      return row ? { ...row, rank: seed } : entryRow(fencers.get(id)!, seed);
+    });
+}
+
+/**
+ * Tireurs du tour de poules `round` (1 = 1er) d'une formule à entrées directes (ADR-0048) :
+ * entrées directes en tête (blocs), puis qualifiés de la phase précédente ; réservés d'une phase
+ * ultérieure écartés ; rang = ordre d'entrée (serpentin). Premier tour sans entrée directe :
+ * tireurs réservés seulement écartés, rang d'entrée inchangé. null : formule sans entrée
+ * directe (tirage habituel).
+ */
+export function poolRoundEntrants(input: {
+  formula: FormulaV2 | undefined;
+  round: number;
+  /** Tireurs pointés */
+  candidates: Fencer[];
+  ctx: EntryContext;
+  /** Qualifiés de la phase précédente, dans l'ordre (tour suivant) ; null : premier tour */
+  qualifiers: PoolRanking[] | null;
+}): Fencer[] | null {
+  const f = input.formula;
+  if (!f || !hasDirectEntries(f)) return null;
+  const index = poolPhaseIndex(f, input.round);
+  if (index < 0) return null;
+  const plan = phaseEntrants(f, index, input.ctx);
+  const free = input.candidates.filter(c => !plan.excluded.has(c.id));
+  if (
+    !input.qualifiers &&
+    plan.blocks.every(b => b.length === 0) &&
+    plan.qualifierCount === undefined
+  )
+    return free;
+  const known = new Set(input.candidates.map(c => c.id));
+  const qualifiers = (
+    input.qualifiers ?? sortByEntryRank(free).map((c, i) => entryRow(c, i + 1))
+  ).filter(r => known.has(r.fencer.id));
+  const ranking = phaseEntryRanking(plan, qualifiers);
+  const order = new Map(ranking.map((r, i) => [r.fencer.id, i]));
+  return input.candidates
+    .filter(c => order.has(c.id))
+    .sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+    .map((c, i) => ({ ...c, ranking: i + 1 }));
+}
+
+/**
+ * Entrées directes des phases qui suivent le dernier des `closedStages` tableaux arrêtés clos
+ * (ADR-0048) : classées au classement final avec les tireurs de ces phases
+ */
+export function directEntrantsAfterStages(
+  f: FormulaV2 | undefined,
+  closedStages: number,
+  ctx: EntryContext
+): Set<string> {
+  const out = new Set<string>();
+  if (!f || closedStages <= 0 || !hasDirectEntries(f)) return out;
+  const at = tableauPhaseIndex(f, closedStages - 1);
+  if (at < 0) return out;
+  for (let j = at + 1; j < f.phases.length; j++)
+    for (const entry of entriesOf(f.phases[j]))
+      for (const row of entryRows(f, entry, ctx)) out.add(row.fencer.id);
+  return out;
 }
