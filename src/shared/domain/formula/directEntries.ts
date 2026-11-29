@@ -1,0 +1,264 @@
+/**
+ * BPM - Escrime - Entrées directes à une phase et effectif cible (docs/adr/0048)
+ * Une phase (tour de poules, tableau) reçoit des entrées directes (`entries`) : plage du rang
+ * d'entrée de l'épreuve ou du classement d'une phase antérieure. Ces tireurs sautent les phases
+ * d'avant : une phase intermédiaire ne les compte ni dans sa répartition, ni dans sa
+ * qualification. Ordre d'entrée de la phase en blocs : entrées directes dans l'ordre de la liste,
+ * puis qualifiés de la phase précédente, chaque bloc à son classement. Effectif cible (`target`) :
+ * qualifiés pris dans la phase précédente = `target` − entrées directes présentes.
+ * Même lecture pour l'écran et le moteur. Domaine pur.
+ * Licensed under GPL-3.0
+ */
+
+import { FencerStatus, type Fencer, type Pool, type PoolRanking } from '../../types';
+import {
+  ENTRY_FROM_INITIAL,
+  type DirectEntry,
+  type FormulaPhaseV2,
+  type FormulaV2,
+} from './formulaV2';
+import { isTableauEligible } from '../fencers/fencerStatus';
+import { sortByEntryRank } from '../tableau/tableauDraw';
+import { roundRanking } from '../pools/roundSeeding';
+import { entrySeeds, type TableauStageRecord } from '../tableau/tableauStage';
+
+/** Entrées directes d'une phase (aucune pour un Tour Quest ou une scission) */
+export const entriesOf = (p: FormulaPhaseV2 | undefined): DirectEntry[] =>
+  p && (p.kind === 'pool' || p.kind === 'tableau') && Array.isArray(p.entries) ? p.entries : [];
+
+/** Effectif cible d'une phase ; undefined : selon la règle de qualification */
+export const targetOf = (p: FormulaPhaseV2 | undefined): number | undefined =>
+  p && (p.kind === 'pool' || p.kind === 'tableau') ? p.target : undefined;
+
+/** La formule a-t-elle des entrées directes ou un effectif cible ? (sinon : déroulé habituel) */
+export const hasDirectEntries = (f: FormulaV2 | undefined): boolean =>
+  !!f && f.phases.some(p => entriesOf(p).length > 0 || targetOf(p) !== undefined);
+
+/** Une entrée directe porte-t-elle sur le rang d'entrée de l'épreuve ? */
+export const usesInitialEntries = (f: FormulaV2 | undefined): boolean =>
+  !!f && f.phases.some(p => entriesOf(p).some(e => e.from === ENTRY_FROM_INITIAL));
+
+/** Index dans `f.phases` du tour de poules `round` (1 = 1er) ; -1 : absent */
+export function poolPhaseIndex(f: FormulaV2, round: number): number {
+  let r = 0;
+  return f.phases.findIndex(p => p.kind === 'pool' && ++r === round);
+}
+
+/** Index dans `f.phases` du tableau `n` (0 = le premier) ; -1 : absent */
+export function tableauPhaseIndex(f: FormulaV2, n: number): number {
+  let t = -1;
+  return f.phases.findIndex(p => p.kind === 'tableau' && ++t === n);
+}
+
+/** Tireur présent à l'épreuve : pointé (ou qualifié), ni retiré, ni éliminé */
+export const isPresentFencer = (f: Pick<Fencer, 'status'> | undefined): boolean =>
+  !!f && f.status !== FencerStatus.NOT_CHECKED_IN && isTableauEligible(f);
+
+/** Ligne de classement sans résultat (rang d'entrée seul) */
+const entryRow = (fencer: Fencer, rank: number): PoolRanking => ({
+  fencer,
+  rank,
+  victories: 0,
+  defeats: 0,
+  matchesPlayed: 0,
+  touchesScored: 0,
+  touchesReceived: 0,
+  index: 0,
+  ratio: 0,
+  questPoints: 0,
+});
+
+/**
+ * Ordre d'entrée de l'épreuve (rang d'entrée 1 = premier) : figé au premier tirage (`entryOrder`
+ * de l'état de session) ; sinon tireurs présents par rang d'entrée, puis nom
+ */
+export function initialEntryOrder(fencers: readonly Fencer[], frozen?: unknown): string[] {
+  if (Array.isArray(frozen) && frozen.every(id => typeof id === 'string')) return frozen;
+  return sortByEntryRank(fencers.filter(isPresentFencer)).map(f => f.id);
+}
+
+/** Lecture des phases jouées : rang d'entrée, classement d'une phase, présence */
+export interface EntryContext {
+  /** Ordre d'entrée de l'épreuve, rang = place */
+  initial: PoolRanking[];
+  /** Classement d'une phase jouée (index dans `f.phases`) ; null : pas encore jouée */
+  phaseRanking: (index: number) => PoolRanking[] | null;
+  present: (id: string) => boolean;
+}
+
+/**
+ * Contexte des entrées directes : tours de poules joués ou en cours (`rounds[r - 1]` : tour r),
+ * tableaux arrêtés clos (`stages`), tireurs courants, ordre d'entrée figé (`entryOrder`)
+ */
+export function entryContextOf(input: {
+  formula: FormulaV2;
+  fencers: readonly Fencer[];
+  entryOrder?: unknown;
+  rounds: readonly Pool[][];
+  stages: readonly TableauStageRecord[];
+  isLaserSabre: boolean;
+}): EntryContext {
+  const byId = new Map(input.fencers.map(f => [f.id, f]));
+  const initial = initialEntryOrder(input.fencers, input.entryOrder)
+    .map(id => byId.get(id))
+    .filter((f): f is Fencer => !!f)
+    .map((f, i) => entryRow(f, i + 1));
+  const cache = new Map<number, PoolRanking[] | null>();
+  const phaseRanking = (index: number): PoolRanking[] | null => {
+    if (cache.has(index)) return cache.get(index) ?? null;
+    const phase = input.formula.phases[index];
+    let out: PoolRanking[] | null = null;
+    if (phase?.kind === 'pool') {
+      const round = input.formula.phases.slice(0, index + 1).filter(p => p.kind === 'pool').length;
+      const pools = input.rounds[round - 1];
+      if (pools?.length) {
+        out = [...roundRanking(pools, input.isLaserSabre)].sort((a, b) => a.rank - b.rank);
+      }
+    } else if (phase?.kind === 'tableau') {
+      const n = input.formula.phases.slice(0, index).filter(p => p.kind === 'tableau').length;
+      const stage = input.stages[n];
+      if (stage) out = stageRanking(stage, byId);
+    }
+    cache.set(index, out);
+    return out;
+  };
+  return { initial, phaseRanking, present: id => isPresentFencer(byId.get(id)) };
+}
+
+/**
+ * Classement d'un tableau arrêté clos : restants par rang d'entrée, puis éliminés dans l'ordre
+ * du classement de l'étape (tour atteint, puis rang d'entrée, ADR-0037)
+ */
+function stageRanking(stage: TableauStageRecord, byId: ReadonlyMap<string, Fencer>): PoolRanking[] {
+  const seeds = entrySeeds(stage.matches);
+  const out = new Set(stage.eliminated.map(e => e.fencerId));
+  const restants = [...seeds.entries()]
+    .filter(([id]) => !out.has(id))
+    .sort((a, b) => a[1] - b[1])
+    .map(([id]) => id);
+  return [...restants, ...stage.eliminated.map(e => e.fencerId)]
+    .map(id => byId.get(id))
+    .filter((f): f is Fencer => !!f)
+    .map((f, i) => entryRow(f, i + 1));
+}
+
+/** Index de la phase désignée par une entrée ; -1 : rang d'entrée ou phase inconnue */
+const sourceIndex = (f: FormulaV2, entry: DirectEntry): number =>
+  entry.from === ENTRY_FROM_INITIAL ? -1 : f.phases.findIndex(p => p.id === entry.from);
+
+/** Lignes d'une entrée directe, dans l'ordre de sa source (plage `ranks`) */
+export function entryRows(f: FormulaV2, entry: DirectEntry, ctx: EntryContext): PoolRanking[] {
+  const source =
+    entry.from === ENTRY_FROM_INITIAL
+      ? ctx.initial
+      : sourceIndex(f, entry) >= 0
+        ? ctx.phaseRanking(sourceIndex(f, entry))
+        : null;
+  if (!source) return [];
+  const from = Math.max(0, entry.ranks.from - 1);
+  return source.slice(
+    from,
+    entry.ranks.to === undefined ? undefined : Math.max(from, entry.ranks.to)
+  );
+}
+
+/** Entrants d'une phase, hors qualifiés de la phase précédente */
+export interface PhaseEntrants {
+  /** Blocs d'entrées directes présentes, dans l'ordre de `entries` ; rang de la source */
+  blocks: PoolRanking[][];
+  /**
+   * Tireurs à écarter des qualifiés de la phase précédente : entrées directes de la phase, et
+   * tireurs réservés à une phase ultérieure qu'ils rejoignent directement
+   */
+  excluded: Set<string>;
+  /** Effectif cible : qualifiés à prendre dans la phase précédente ; undefined : selon la règle */
+  qualifierCount?: number;
+}
+
+/**
+ * Entrants de la phase d'index `index` (ADR-0048) : blocs d'entrées directes, tireurs écartés
+ * des qualifiés (entrées de la phase, réservés d'une phase ultérieure dont la source est déjà
+ * jouée ou est le rang d'entrée), qualifiés pris selon l'effectif cible
+ */
+export function phaseEntrants(f: FormulaV2, index: number, ctx: EntryContext): PhaseEntrants {
+  const excluded = new Set<string>();
+  const blocks: PoolRanking[][] = [];
+  for (const entry of entriesOf(f.phases[index])) {
+    const block: PoolRanking[] = [];
+    for (const row of entryRows(f, entry, ctx)) {
+      const id = row.fencer.id;
+      if (excluded.has(id)) continue;
+      excluded.add(id);
+      if (ctx.present(id)) block.push(row);
+    }
+    blocks.push(block);
+  }
+  for (let j = index + 1; j < f.phases.length; j++) {
+    for (const entry of entriesOf(f.phases[j])) {
+      const k = sourceIndex(f, entry);
+      if (entry.from !== ENTRY_FROM_INITIAL && !(k >= 0 && k < index)) continue;
+      for (const row of entryRows(f, entry, ctx)) excluded.add(row.fencer.id);
+    }
+  }
+  const target = targetOf(f.phases[index]);
+  const direct = blocks.reduce((n, b) => n + b.length, 0);
+  return {
+    blocks,
+    excluded,
+    ...(target !== undefined ? { qualifierCount: Math.max(0, target - direct) } : {}),
+  };
+}
+
+/**
+ * Tireurs classés par la phase d'index `index` et qui rejoignent directement une phase
+ * ultérieure (entrée `from` cette phase) : jamais éliminés par sa coupe
+ */
+export function directFromPhase(f: FormulaV2, index: number, ctx: EntryContext): Set<string> {
+  const out = new Set<string>();
+  const id = f.phases[index]?.id;
+  if (!id) return out;
+  for (let j = index + 1; j < f.phases.length; j++) {
+    for (const entry of entriesOf(f.phases[j])) {
+      if (entry.from !== id) continue;
+      for (const row of entryRows(f, entry, ctx)) out.add(row.fencer.id);
+    }
+  }
+  return out;
+}
+
+/** Qualifiés de la phase précédente retenus : tireurs écartés retirés (entrées directes, réservés) */
+export const entrantQualifiers = (qualifiers: PoolRanking[], plan: PhaseEntrants): PoolRanking[] =>
+  qualifiers.filter(r => !plan.excluded.has(r.fencer.id));
+
+/**
+ * Ordre d'entrée de la phase (ADR-0048) : blocs à la suite (entrées directes, puis qualifiés),
+ * chacun à son classement ; rangs renumérotés depuis 1, ex aequo gardés dans un bloc
+ */
+export function composeEntryRanking(blocks: readonly PoolRanking[][]): PoolRanking[] {
+  const out: PoolRanking[] = [];
+  for (const block of blocks) {
+    const offset = out.length;
+    const sorted = [...block].sort((a, b) => a.rank - b.rank);
+    let prev = NaN;
+    let tie = 0;
+    sorted.forEach((r, i) => {
+      if (r.rank !== prev) {
+        tie = i;
+        prev = r.rank;
+      }
+      out.push({ ...r, rank: offset + tie + 1 });
+    });
+  }
+  return out;
+}
+
+/**
+ * Ordre d'entrée d'une phase à entrées directes : blocs, puis qualifiés retenus (écartés retirés ;
+ * effectif cible : les premiers éligibles)
+ */
+export function phaseEntryRanking(plan: PhaseEntrants, qualifiers: PoolRanking[]): PoolRanking[] {
+  let kept = entrantQualifiers(qualifiers, plan);
+  if (plan.qualifierCount !== undefined)
+    kept = kept.filter(r => isTableauEligible(r.fencer)).slice(0, plan.qualifierCount);
+  return composeEntryRanking([...plan.blocks, kept]);
+}

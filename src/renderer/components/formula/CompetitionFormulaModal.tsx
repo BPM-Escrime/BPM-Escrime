@@ -14,10 +14,8 @@ import {
   formulaOf,
   type FormulaV2,
 } from '../../../shared/domain/formula/formulaV2';
-import {
-  formulaV2Issues,
-  operationsBetweenV2,
-} from '../../../shared/domain/formula/formulaV2Operations';
+import { formulaV2Issues } from '../../../shared/domain/formula/formulaV2Operations';
+import { operationsBetweenV2 } from '../../../shared/domain/formula/formulaV2Diff';
 import type { FormulaProgress } from '../../../shared/domain/formula/formulaRemarks';
 import {
   formulaDeviations,

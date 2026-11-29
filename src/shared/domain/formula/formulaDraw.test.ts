@@ -21,10 +21,10 @@ import {
 import {
   applyOperationsV2,
   formulaV2Issues,
-  operationsBetweenV2,
   splitIssues,
   type FormulaScope,
 } from './formulaV2Operations';
+import { operationsBetweenV2 } from './formulaV2Diff';
 import { FormulaOperationError } from './formulaOperations';
 import { formulaProgress, startedProgress } from './formulaRemarks';
 import { formulaNeedsExpert } from './formulaExpert';

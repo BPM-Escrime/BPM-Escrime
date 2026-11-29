@@ -11,9 +11,9 @@ import {
   formulaViewV2,
   friezeOfV2,
   insertOptionsV2,
-  operationsBetweenV2,
   removeV2,
 } from './formulaV2Operations';
+import { operationsBetweenV2 } from './formulaV2Diff';
 
 /** Messages des remarques (les codes et les phases ont leurs propres tests) */
 const formulaV2Issues = (...args: Parameters<typeof formulaRemarks>) =>
@@ -189,10 +189,11 @@ describe('tableau arrêté à N (ADR-0037, D2)', () => {
       [{ op: 'setPhase', phase: 'tableau', settings: { stopAt: 8 } }],
       id
     );
-    // Tour de poules ou scission après un tableau arrêté (ADR-0037 amendée, ADR-0039)
-    expect(insertOptionsV2(f, Weapon.EPEE, 2)).toEqual(['pool', 'split']);
+    // Tour de poules, tableau (tableau préliminaire, ADR-0048) ou scission après un tableau
+    // arrêté (ADR-0037 amendée, ADR-0039)
+    expect(insertOptionsV2(f, Weapon.EPEE, 2)).toEqual(['pool', 'tableau', 'split']);
     expect(formulaV2Issues(f, { weapon: Weapon.EPEE })).toEqual([
-      'tableau arrêté à 8 : ajouter un tour de poules ou une scission après le tableau',
+      'tableau arrêté à 8 : ajouter un tour de poules, une scission ou un tableau après le tableau',
     ]);
   });
 
