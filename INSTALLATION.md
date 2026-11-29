@@ -1,344 +1,161 @@
-# Installation Guide
+# Installation
 
-This guide covers how to download, install, and run BPM - Escrime (Base de Poules et Management) on Windows, macOS, and Linux.
+Ce guide explique comment télécharger, installer et lancer BPM - Escrime sur Windows, macOS et Linux. Il s'adresse aux organisateurs : aucune connaissance en informatique n'est nécessaire.
 
-## 📥 System Requirements
+Pour installer depuis les sources (développeurs), voir [Installer depuis les sources](DEVELOPMENT_GUIDE.md#installer-depuis-les-sources).
 
-### Minimum Requirements
+## Configuration requise
 
-- **Operating System**: Windows 10+, macOS 12+, or Linux (Ubuntu 18.04+)
-- **RAM**: 4 GB minimum, 8 GB recommended
-- **Storage**: 500 MB free space
-- **Network**: Internet connection for updates and remote scoring
+|               | Minimum                                                           | Recommandé                                        |
+| ------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
+| Système       | Windows 10, macOS 12 (Monterey), Linux Ubuntu 20.04 ou équivalent | Windows 11, macOS récent, Linux Ubuntu LTS récent |
+| Mémoire (RAM) | 4 Go                                                              | 8 Go ou plus                                      |
+| Espace disque | 500 Mo                                                            | 1 Go                                              |
+| Écran         | 1024 x 768                                                        | 1920 x 1080                                       |
 
-### Recommended Requirements
+- Un processeur 64 bits est obligatoire (x64 ou ARM 64 bits).
+- Internet n'est pas nécessaire pour gérer une compétition. Il sert au téléchargement, aux mises à jour et à quelques fonctions optionnelles.
+- Pour la saisie sur tablettes, tous les appareils doivent être sur le même réseau que l'ordinateur de l'organisateur. Voir le [guide de la saisie distante](REMOTE_SCORE_GUIDE.md).
 
-- **Operating System**: Windows 11, macOS 12+, or Linux (Ubuntu 20.04+)
-- **RAM**: 8 GB or more
-- **Storage**: 1 GB free space
-- **Processor**: Modern multi-core CPU
-- **Display**: 1920x1080 resolution or higher
+## Choisir sa version
 
-## 🚀 Quick Install (Recommended)
+- **Version stable** : testée, à utiliser pour une vraie compétition. [Télécharger la dernière version stable](https://github.com/BPM-Escrime/BPM-Escrime/releases/latest).
+- **Version de développement** : contient les nouveautés les plus récentes, mais peut contenir des erreurs. À réserver aux essais. [Voir les versions de développement](https://github.com/BPM-Escrime/BPM-Escrime/releases?q=-dev.&expanded=true). Leur numéro se termine par `-dev.` suivi d'un nombre. Prendre la première de la liste.
 
-### Step 1: Download
+Ne changez pas de version le jour d'une compétition.
 
-1. Go to the [latest releases page](https://github.com/BPM-Escrime/BPM-Escrime/releases/latest)
-2. Download the appropriate file for your platform:
+Sur la page de téléchargement, ouvrez la rubrique « Assets » (parfois « Fichiers ») pour voir la liste des fichiers. Dans leur nom, `<version>` est le numéro de version et `<arch>` l'architecture du processeur :
 
-| Platform | Architecture | Files |
-| --- | --- | --- |
-| **Windows** | x64 | `BPM-Escrime-<version>-win-x64-portable.exe` |
-| **macOS** | x64 (Intel), arm64 (Apple Silicon) | `BPM-Escrime-<version>-mac-<arch>.dmg` |
-| **Linux** | x64, arm64 | `BPM-Escrime-<version>-linux-<arch>.AppImage` |
+`BPM-Escrime-<version>-<système>-<arch>.<extension>`
 
-`<version>` = `X.Y.Z` (stable, tag `vX.Y.Z`) or `X.Y.Z-dev.N` (pre-release published on every push to `dev`). Rules: [docs/VERSIONING.md](docs/VERSIONING.md).
+## Windows
 
-### Step 2: Install
+1. Téléchargez le fichier `BPM-Escrime-<version>-win-x64-portable.exe`.
+2. Double-cliquez dessus pour lancer le logiciel. Rien n'est installé sur l'ordinateur : le fichier peut rester sur le bureau ou sur une clé USB.
 
-#### Windows
+Si la version téléchargée propose aussi un fichier `-setup.exe`, c'est l'installeur :
 
-1. **Installer (`-setup.exe`)**: run it, choose the install folder, desktop shortcut created, launch from the Start Menu.
-2. **Portable (`-portable.exe`)**: run directly, no installation (extracts to `BPMEscrimePortable`).
+1. Double-cliquez sur le fichier.
+2. Choisissez le dossier d'installation.
+3. Lancez le logiciel depuis le raccourci du bureau ou le menu Démarrer.
 
-#### macOS
+## macOS
 
-1. Pick the `.dmg` matching your Mac (`x64` Intel, `arm64` Apple Silicon — how to tell: [docs/MAC_VERSION.md](docs/MAC_VERSION.md)) and open it
-2. Drag BPM - Escrime to your Applications folder
-3. Right-click the app and select "Open" (first time only to bypass Gatekeeper)
-4. Launch from Applications folder
+1. Choisissez le bon fichier selon votre Mac : `mac-arm64` pour une puce Apple (M1, M2, M3 et suivantes), `mac-x64` pour un processeur Intel. En cas de doute, suivez le guide [Choisir la bonne version pour macOS](docs/MAC_VERSION.md).
+2. Téléchargez le fichier `.dmg` (image disque). Le fichier `.zip` contient la même application.
+3. Ouvrez le `.dmg` et glissez BPM - Escrime dans le dossier Applications.
+4. Lancez l'application depuis Applications. Au premier lancement, macOS peut la bloquer : voir [Premier lancement](#premier-lancement).
 
-#### Linux
+## Linux
 
-1. **AppImage (Recommended)**:
+Les fichiers existent en 64 bits Intel/AMD (x86_64) et en ARM 64 bits (arm64).
+
+| Format   | Pour qui                                    | Fichiers                                        |
+| -------- | ------------------------------------------- | ----------------------------------------------- |
+| AppImage | Toutes les distributions, sans installation | `linux-x86_64.AppImage`, `linux-arm64.AppImage` |
+| .deb     | Debian, Ubuntu et dérivés                   | `linux-amd64.deb`, `linux-arm64.deb`            |
+| .rpm     | Fedora, openSUSE et dérivés                 | `linux-x86_64.rpm`                              |
+
+### AppImage
+
+1. Téléchargez le fichier `.AppImage`.
+2. Rendez-le exécutable. Dans un terminal :
 
    ```bash
-   # Make executable
    chmod +x BPM-Escrime-*-linux-*.AppImage
+   ```
 
-   # Run directly
+3. Lancez-le par un double-clic, ou dans le terminal :
+
+   ```bash
    ./BPM-Escrime-*-linux-*.AppImage
    ```
 
-2. **Packages**:
+### Paquet .deb ou .rpm
 
-   ```bash
-   sudo apt install ./BPM-Escrime-*-linux-*.deb    # Debian / Ubuntu
-   sudo dnf install ./BPM-Escrime-*-linux-*.rpm    # Fedora / RHEL
-   ```
+```bash
+sudo apt install ./BPM-Escrime-*-linux-*.deb    # Debian, Ubuntu
+sudo dnf install ./BPM-Escrime-*-linux-*.rpm    # Fedora
+```
 
-## 🔧 Advanced Installation
+Le logiciel apparaît ensuite dans le menu des applications.
 
-### From Source (Developers)
+### Raspberry Pi et autres ordinateurs ARM
 
-#### Prerequisites
+Prenez le fichier `arm64` (AppImage ou .deb). Le système doit être en 64 bits. Un Raspberry Pi 4 ou 5 avec Raspberry Pi OS 64 bits convient.
 
-- **Node.js**: Version 22 (as used by CI)
-- **npm**: Version 10 or higher
-- **Native build tools** for better-sqlite3-multiple-ciphers (rebuilt for Electron by `postinstall`): Python 3 + C++ toolchain
-- **Git**: For cloning the repository
+### Ubuntu 24.04 et plus récent
 
-#### Installation Steps
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/BPM-Escrime/BPM-Escrime.git
-   cd BPM-Escrime
-   ```
-
-2. **Install dependencies**:
-
-   ```bash
-   npm install
-   ```
-
-3. **Build the application**:
-
-   ```bash
-   npm run build
-   ```
-
-4. **Run**:
-
-   ```bash
-   npm start      # build + launch Electron
-   npm run dev    # watch mode (main + renderer dev server on port 8066)
-   ```
-
-5. **Create distributables** (optional):
-
-   ```bash
-   # Build for current platform
-   npm run package
-
-   # Build for specific platforms
-   npm run package:win    # Windows
-   npm run package:mac    # macOS (x64 + arm64)
-   npm run package:linux  # Linux (AppImage, deb, rpm)
-   ```
+Si le logiciel ne démarre pas et affiche une erreur de « sandbox », le système bloque une protection du navigateur intégré. La solution est décrite dans [Sandbox Chromium sous Linux](docs/SECURITE_ELECTRON.md#sandbox-chromium-sous-linux-ubuntu-2404-1715).
 
 ### Nix (flake)
 
-The repository ships a `flake.nix` that builds the app with Nix (Linux, `x86_64` and `aarch64`). Electron comes from nixpkgs, and `better-sqlite3-multiple-ciphers` is recompiled against its headers.
+Pour les utilisateurs de Nix (Linux, x86_64 et arm64) : `nix run github:BPM-Escrime/BPM-Escrime`. Détails : [Installer depuis les sources](DEVELOPMENT_GUIDE.md#nix).
 
-```bash
-nix run github:BPM-Escrime/BPM-Escrime          # run the app
-nix build github:BPM-Escrime/BPM-Escrime        # → ./result/bin/bpm-escrime
-```
+## Premier lancement
 
-For maintainers: the `nix-build` CI job builds the package on every push to `dev` and `main`. When `package-lock.json` changes, regenerate the npm hash in `flake.nix` (`npmDepsHash`):
+Au premier lancement, le logiciel crée sa base de données sur l'ordinateur. Elle est chiffrée : sa clé est gardée dans le coffre de mots de passe du système (Windows, Trousseau macOS, ou gestionnaire de secrets sous Linux). Sous Linux, sans gestionnaire de secrets, la base reste non chiffrée. Détails dans les [informations sur la protection des données](docs/RGPD.md).
 
-```bash
-nix run nixpkgs#prefetch-npm-deps -- package-lock.json
-```
+Cette clé est liée à votre session sur l'ordinateur. Pour changer d'ordinateur, ne copiez pas le dossier de données : exportez vos épreuves dans un fichier d'archive, puis ouvrez-le sur le nouvel ordinateur.
 
-### Development Environment Setup
+Le logiciel n'est pas signé par un éditeur reconnu par Microsoft ou Apple. Le système affiche donc un avertissement. C'est normal.
 
-For contributors who want to develop BPM - Escrime:
+### Windows : écran « Windows a protégé votre ordinateur »
 
-1. **Install VS Code** (recommended)
-2. **Install extensions**:
-   - TypeScript and JavaScript Language Features
-   - ESLint
-   - Prettier
-   - Reactjs Code Snippets
-   - GitLens
+1. Cliquez sur « Informations complémentaires ».
+2. Cliquez sur « Exécuter quand même ».
 
-3. **Configure VS Code**:
+Si le fichier a été téléchargé avec un navigateur, vous pouvez aussi faire un clic droit sur le fichier, choisir Propriétés, cocher « Débloquer », puis valider.
 
-   ```json
-   {
-     "typescript.preferences.includePackageJsonAutoImports": "on",
-     "editor.formatOnSave": true,
-     "editor.defaultFormatter": "esbenp.prettier-vscode"
-   }
-   ```
+### macOS : application bloquée
 
-4. **Development workflow**:
+1. Faites un clic droit sur l'application, puis choisissez « Ouvrir ». Confirmez en cliquant sur « Ouvrir ».
+2. Si macOS indique que l'application est « endommagée », ouvrez le Terminal et tapez cette commande, après avoir glissé l'application dans Applications :
 
    ```bash
-   # Watch for changes
-   npm run dev
-
-   # Build main process only
-   npm run build:main
-
-   # Build renderer only
-   npm run build:renderer
+   xattr -cr "/Applications/BPM - Escrime.app"
    ```
 
-## 🌐 Network Configuration
+3. Relancez l'application.
 
-### Firewall Settings
+Le guide complet est dans [Choisir la bonne version pour macOS](docs/MAC_VERSION.md).
 
-BPM - Escrime uses the following ports:
+### Pare-feu
 
-- **Port 8066**: Remote scoring web server (optional)
-- **Automatic updates**: Port 443 (HTTPS)
+Quand vous démarrez la saisie sur tablettes, le système peut demander s'il faut autoriser BPM - Escrime à communiquer sur le réseau. Acceptez, au moins pour les réseaux privés. Sans cela, les tablettes ne peuvent pas se connecter. Le logiciel utilise par défaut le port 8066 (ou le suivant s'il est occupé). Si votre réseau filtre les accès, voir le [guide de la saisie distante](REMOTE_SCORE_GUIDE.md).
 
-Configure your firewall to allow these connections if needed.
+## Mises à jour
 
-### Proxy Configuration
+Le logiciel vérifie quelques secondes après son démarrage, puis une fois par jour, si une version plus récente existe. Une notification s'affiche alors. Le téléchargement et l'installation se font toujours avec votre accord. Vous pouvez aussi lancer la vérification depuis le menu.
 
-If you're behind a corporate proxy:
+Vous pouvez aussi installer une nouvelle version à la main : téléchargez-la et installez-la comme la première fois. Vos épreuves sont conservées.
 
-1. **Environment variables**:
+Le fonctionnement détaillé est dans [UPDATE_SYSTEM.md](UPDATE_SYSTEM.md).
 
-   ```bash
-   export HTTP_PROXY=http://proxy.company.com:8080
-   export HTTPS_PROXY=http://proxy.company.com:8080
-   export NO_PROXY=localhost,127.0.0.1
-   ```
+## Où sont mes données
 
-2. **npm configuration**:
-   ```bash
-   npm config set proxy http://proxy.company.com:8080
-   npm config set https-proxy http://proxy.company.com:8080
-   ```
+| Système | Dossier des données (base `bellepoule.db`)     |
+| ------- | ---------------------------------------------- |
+| Windows | `%APPDATA%\BPM - Escrime\`                     |
+| macOS   | `~/Library/Application Support/BPM - Escrime/` |
+| Linux   | `~/.config/BPM - Escrime/`                     |
 
-## 📱 Mobile/Tablet Setup (Remote Scoring)
+Les sauvegardes automatiques sont enregistrées par défaut dans le dossier `Documents/BPM - Escrime/`. Le dossier peut être changé dans les réglages du logiciel. Ces sauvegardes ne sont pas chiffrées : protégez-les comme vos autres fichiers de licenciés.
 
-For remote scoring functionality, you need additional devices:
+Pensez à copier régulièrement ce dossier de sauvegarde sur une clé USB ou un autre disque.
 
-### Requirements
+## Désinstaller
 
-- **Tablets/Smartphones**: iOS 12+ or Android 8+
-- **Browser**: Chrome, Safari, Firefox, or Edge
-- **Network**: Same WiFi network as the main computer
-- **Screen Size**: Minimum 7" recommended
+Avant de désinstaller, exportez vos épreuves ou copiez le dossier des données : la désinstallation ne l'efface pas.
 
-### Setup Steps
+- **Windows, version portable** : supprimez le fichier `.exe`.
+- **Windows, installeur** : Paramètres, Applications, BPM - Escrime, Désinstaller.
+- **macOS** : glissez BPM - Escrime de Applications vers la corbeille.
+- **Linux, AppImage** : supprimez le fichier `.AppImage`.
+- **Linux, .deb ou .rpm** : `sudo apt remove bpm-escrime` ou `sudo dnf remove bpm-escrime`.
 
-1. Install BPM - Escrime on your main computer
-2. Connect all devices to the same WiFi network
-3. Start remote scoring from the main interface
-4. Access the web interface from tablets using the provided URL
+Pour supprimer aussi toutes vos données, effacez ensuite le dossier indiqué dans la section [Où sont mes données](#où-sont-mes-données). Cette action est définitive.
 
-## 🗂️ File Locations
+## En cas de problème
 
-### Windows
-
-- **Application Data**: `%APPDATA%/BPM - Escrime/`
-- **Journal d'erreurs** : dans le navigateur du poste (clé `bellepoule-error-logs`), exportable via « Diagnostic ». Pas de fichier de log séparé.
-- **Base** : dans « Application Data » (fichier `bellepoule.db`) ; **sauvegardes** : `Documents/BPM - Escrime/`
-
-### macOS
-
-- **Application Data**: `~/Library/Application Support/BPM - Escrime/`
-- **Journal d'erreurs** : dans le navigateur du poste (clé `bellepoule-error-logs`), exportable via « Diagnostic ». Pas de fichier de log séparé.
-- **Base** : dans « Application Data » (fichier `bellepoule.db`) ; **sauvegardes** : `~/Documents/BPM - Escrime/`
-
-### Linux
-
-- **Application Data**: `~/.config/BPM - Escrime/`
-- **Journal d'erreurs** : dans le navigateur du poste (clé `bellepoule-error-logs`), exportable via « Diagnostic ». Pas de fichier de log séparé.
-- **Base** : dans « Application Data » (fichier `bellepoule.db`) ; **sauvegardes** : `~/Documents/BPM - Escrime/`
-
-## 🔄 Updates
-
-### Automatic Updates
-
-- BPM - Escrime checks for updates on startup
-- You'll be notified when a new version is available
-- Updates are downloaded and installed automatically
-
-### Manual Updates
-
-1. Download the latest version from GitHub releases
-2. Replace your current installation
-3. Your data and competitions will be preserved
-
-## 🛠️ Troubleshooting
-
-### Common Installation Issues
-
-#### Windows
-
-**"Windows Defender SmartScreen prevented an app from starting"**
-
-- Click "More info" then "Run anyway"
-- This is normal for new unsigned applications
-
-**"Application won't start"**
-
-- Install Microsoft Visual C++ Redistributable
-- Update your graphics drivers
-- Run as Administrator
-
-#### macOS
-
-**"App can't be opened because Apple cannot check it for malicious software"**
-
-- Right-click the app and select "Open"
-- Click "Open" in the dialog
-- This only needs to be done once
-
-**"App quits immediately on launch"**
-
-- Check System Preferences > Security & Privacy
-- Allow the app to run
-- Install from App Store if available
-
-#### Linux
-
-**"Permission denied"**
-
-- Make the AppImage executable: `chmod +x BPM-Escrime-*-linux-*.AppImage`
-- Check file permissions with `ls -la`
-
-**Ubuntu 24.04+ : "FATAL ... SUID sandbox helper binary"** (`npm start` ou binaire Electron)
-
-- Cause : restriction AppArmor des user namespaces, sandbox Chromium indisponible.
-- Solutions, risques compris (profil AppArmor dédié, setuid `chrome-sandbox`, `--no-sandbox`) : [docs/SECURITE_ELECTRON.md](docs/SECURITE_ELECTRON.md#sandbox-chromium-sous-linux-ubuntu-2404-1715).
-
-**"Missing dependencies"**
-
-- Install required packages:
-
-  ```bash
-  # Ubuntu/Debian
-  sudo apt update
-  sudo apt install libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 xvfb libatspi2.0-0 libdrm2 libxcomposite-dev libxdamage1 libxrandr2 libgbm1 libxkbcommon0 libasound2
-
-  # Fedora
-  sudo dnf install gtk3 libnotify nss libXtst Xvfb at-spi2-core libdrm libXcomposite libXdamage libXrandr libgbm libxkbcommon alsa-lib
-  ```
-
-### Performance Issues
-
-- Close other applications
-- Increase virtual memory
-- Update graphics drivers
-- Check disk space
-
-### Network Issues
-
-- Disable VPN temporarily
-- Check firewall settings
-- Restart your router
-- Try wired connection instead of WiFi
-
-## 📞 Support
-
-### Getting Help
-
-- **Documentation**: [GitHub Wiki](https://github.com/BPM-Escrime/BPM-Escrime/wiki)
-- **Issues**: [GitHub Issues](https://github.com/BPM-Escrime/BPM-Escrime/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/BPM-Escrime/BPM-Escrime/discussions)
-
-### Bug Reports
-
-1. Use the built-in bug reporter: **Menu > Help > Report Bug** (Ctrl+Shift+I)
-2. Include your system information and steps to reproduce
-3. Attach logs if available
-
-### Feature Requests
-
-1. Check existing issues first
-2. Create a new issue with "Feature Request" label
-3. Provide detailed description and use case
-
----
-
-**🎉 Congratulations!** You've successfully installed BPM - Escrime. Check out the [User Manual](USER_MANUAL.md) for next steps on creating and managing competitions.
+Consultez le [guide de dépannage](TROUBLESHOOTING.md). Pour demander de l'aide ou signaler une erreur, ouvrez une demande sur la [page des problèmes](https://github.com/BPM-Escrime/BPM-Escrime/issues). Ensuite, le [manuel utilisateur](USER_MANUAL.md) explique comment créer et gérer une compétition.
