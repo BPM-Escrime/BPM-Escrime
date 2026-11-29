@@ -14,6 +14,8 @@ Merci pour votre soutien ! / Thank you for your support!
 
 ### 📚 **Documentation**
 
+🌐 **Site de documentation : [bpm-escrime.github.io/BPM-Escrime](https://bpm-escrime.github.io/BPM-Escrime/)** (versions stable et dev)
+
 | Public | Document |
 |---|---|
 | Aperçu | **[Captures d'écran des menus](docs/SCREENSHOTS.md)** |
