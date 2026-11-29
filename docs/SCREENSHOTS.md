@@ -107,7 +107,7 @@ Bouton **⋯** de l'en-tête : comparaisons, analytics, partage, kiosque public,
 
 ## Menu Outils
 
-Barre supérieure : **QR Code WiFi** ([WIFI_QR_GUIDE.md](WIFI_QR_GUIDE.md)), **Télécommande TV** ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
+Barre supérieure : **QR Code WiFi** ([guide de saisie distante](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)), **Télécommande TV** ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
 
 ![Menu Outils](screenshots/13-menu-outils.png)
 

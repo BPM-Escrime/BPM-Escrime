@@ -45,7 +45,7 @@ BPM - Escrime is a complete rewrite of legendary fencing tournament software, br
 #### Development
 - **[Development Guide](DEVELOPMENT_GUIDE.md)** - Architecture, setup, coding standards
 - **[Architecture Overview](ARCHITECTURE.md)** - System design and components
-- **[Remote Scoring Guide](REMOTE_SCORE_GUIDE.md)** - Routes, Socket.IO events, security
+- **[Remote Scoring: technical reference](docs/SAISIE_DISTANTE_TECHNIQUE.md)** - Routes, Socket.IO events, security
 - **[Tech Stack & Versions](docs/STACK_TECHNIQUE.md)** - Dependencies, build, CI
 
 #### Advanced Topics

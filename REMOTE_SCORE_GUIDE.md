@@ -1,8 +1,11 @@
-# BPM - Escrime (Base de Poules et Management) — Saisie distante (guide organisateur)
+# BPM - Escrime (Base de Poules et Management) : saisie distante (guide organisateur)
 
 > Côté arbitre : [docs/ARBITRAGE.md](docs/ARBITRAGE.md) · cas pratiques :
-> [docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md) · événements Socket.IO :
-> [docs/SOCKET_EVENTS.md](docs/SOCKET_EVENTS.md).
+> [docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md) · sécurité :
+> [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md) · écrans de salle :
+> [docs/TELECOMMANDE_TV.md](docs/TELECOMMANDE_TV.md).
+> Référence technique (API, options en clés internes) :
+> [docs/SAISIE_DISTANTE_TECHNIQUE.md](docs/SAISIE_DISTANTE_TECHNIQUE.md).
 
 La saisie distante transforme le poste organisateur en serveur web local. Tablettes
 d'arbitrage, écrans d'arène, kiosque, spectateurs et overlays de streaming s'y connectent
@@ -12,19 +15,20 @@ avec un simple navigateur.
 
 ### Organisateur (2 minutes)
 
-1. Poste et tablettes sur le même Wi-Fi (QR Wi-Fi : **🔧 Outils → 📶 QR Code WiFi**).
-2. Compétition → onglet **📡 Saisie distante**.
-3. Régler **Pistes**, garder **🔒 HTTPS** coché, **Démarrer la saisie distante**.
-4. Optionnel : mot de passe par arène (≥ 8 caractères) ou **MDP commun**.
+1. Poste et tablettes sur le même Wi-Fi (pour connecter les tablettes d'un scan :
+   **Outils → QR Code WiFi**, voir [Connecter les tablettes au Wi-Fi par QR code](#connecter-les-tablettes-au-wi-fi-par-qr-code)).
+2. Compétition → onglet **Saisie distante**.
+3. Régler **Pistes**, garder **Activer HTTPS** coché, **Démarrer la saisie distante**.
+4. Optionnel : mot de passe par arène (8 caractères minimum) ou **MDP Pistes** commun.
 5. Afficher le **QR code** « Arbitre » de chaque arène, le faire scanner.
 6. Sur la TV de chaque arène : ouvrir `/arene{N}` (QR « Affichage piste »).
 
 ### Arbitre (30 secondes)
 
-1. Scanner le QR code → accepter le certificat → mot de passe si demandé.
+1. Scanner le QR code, accepter le certificat, saisir le mot de passe si demandé.
 2. Toucher le match dans la liste.
-3. **▶️ Démarrer** → saisir les touches (**+1 / +3 / +5**), cartons (**B J R N** ou **P**).
-4. **🏁 Terminer** → **Confirmer**. Match suivant.
+3. **Démarrer**, puis saisir les touches (**+1 / +3 / +5**) et les cartons (**B J R N** ou **P**).
+4. **Terminer**, puis **Confirmer**. Match suivant.
 
 | Geste | Effet |
 |---|---|
@@ -33,14 +37,14 @@ avec un simple navigateur.
 | Appui long carton | Retire le dernier carton |
 | Tap chrono | Pause / reprise |
 | Appui long chrono | Remise à zéro |
-| ↩ Annuler | Annule la dernière action (×10) |
+| Annuler | Annule la dernière action (jusqu'à 10) |
 | ⇄ | Inverse rouge/vert |
 | 📣 | Appel DT (appui long = annuler) |
 
 Détails : [docs/ARBITRAGE.md](docs/ARBITRAGE.md) · cas concrets :
 [docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md).
 
-### URLs
+### Adresses des pages
 
 ```
 https://<IP>:8066/arene1/arbitre   tablette arbitre, arène 1
@@ -52,46 +56,49 @@ https://<IP>:8066/appel            pointage
 https://<IP>:8066/tireur/<id>      suivi personnel d'un tireur (QR imprimable)
 ```
 
-QR imprimables (bouton **📱 QR Codes** de l'onglet Saisie distante) : arbitres,
-ordre des matchs, et **tireurs** — chaque tireur scanne son QR et suit son
-prochain match, sa piste et ses résultats.
+QR imprimables (bouton **QR Codes** de l'onglet Saisie distante) : arbitres, ordre des
+matchs, et **tireurs** : chaque tireur scanne son QR et suit son prochain match, sa piste et
+ses résultats.
 
 ## 1. Prérequis
 
 - Poste organisateur et appareils sur le **même réseau** (Wi-Fi ou Ethernet). Internet
   inutile.
-- Port **8066** (ou celui choisi) autorisé dans le pare-feu du poste.
+- Port **8066** (ou celui choisi) autorisé dans le pare-feu du poste. Sous Windows, le
+  panneau Saisie distante propose un diagnostic du pare-feu.
 - Navigateurs récents (Chrome/Edge, Safari iPadOS, Firefox).
-- Astuce : **🔧 Outils → 📶 QR Code WiFi** pour connecter les tablettes au réseau
-  ([docs/WIFI_QR_GUIDE.md](docs/WIFI_QR_GUIDE.md)).
+- Astuce : **Outils → QR Code WiFi** pour connecter les tablettes au réseau.
 
 ## 2. Démarrage
 
-1. Ouvrir la compétition, onglet **📡 Saisie distante**.
+1. Ouvrir la compétition, onglet **Saisie distante**.
 2. Panneau « Saisie distante inactive » :
-   - **Pistes** : nombre d'arènes/pistes (± puis Sauvegarder).
-   - **Réseau** : interface (toutes, ou une carte précise) et **port** (1–65535,
-     défaut 8066 ; si occupé, le port libre suivant est pris).
-   - **🔒 Activer HTTPS** (coché par défaut) : certificat auto-signé généré et conservé
-     dans le dossier utilisateur. Empreinte SHA-256 affichée.
-3. **Démarrer la saisie distante**. L'URL réseau s'affiche (ex. `https://192.168.1.20:8066`).
-4. Pour chaque arène : URL + **QR code** des vues (arène, arbitre, poule, public, overlay)
-   et **mot de passe** facultatif (8 caractères min., vide = accès libre). Un
-   **MDP commun** peut s'appliquer à toutes les pistes.
+   - **Pistes** : nombre d'arènes/pistes (modifier puis **Sauvegarder**).
+   - **Réseau** : interface (toutes, ou une carte précise) et **port** (1 à 65535, 8066 par
+     défaut ; s'il est occupé, le port libre suivant est pris).
+   - **Activer HTTPS (connexion chiffrée)**, coché par défaut : un certificat est généré et
+     conservé sur le poste. Son empreinte SHA-256 est affichée.
+3. **Démarrer la saisie distante**. L'adresse réseau s'affiche (par exemple
+   `https://192.168.1.20:8066`).
+4. Pour chaque arène : adresse et **QR code** des vues (arène, arbitre, poule, public,
+   overlay) et **mot de passe** facultatif (8 caractères minimum, vide = accès libre). Un
+   **MDP Pistes** commun peut s'appliquer à toutes les pistes.
 
 > HTTPS : à la première connexion, chaque appareil affiche un avertissement de
-> certificat. Accepter (comparer l'empreinte si besoin).
+> certificat. L'accepter après avoir comparé l'empreinte (voir
+> [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md)).
 
-5. **Recharger** (serveur actif, mode expert, en-tête) : applique interface, port,
-   HTTPS et pistes en attente **sans arrêter la session** (pistes, matchs, scores,
-   jetons arbitres conservés). Les appareils se reconnectent seuls si l'URL ne change
-   pas ; sinon rescanner les QR codes. Port occupé → ancienne écoute rétablie.
+5. **Recharger** (serveur actif, mode expert, en-tête) : applique interface, port, HTTPS et
+   pistes en attente **sans arrêter la session** (pistes, matchs, scores et accès des
+   arbitres conservés). Les appareils se reconnectent seuls si l'adresse ne change pas ;
+   sinon, rescanner les QR codes. Si le nouveau port est occupé, l'ancienne écoute est
+   rétablie.
 
 ## 3. Pages disponibles
 
-| URL | Appareil | Accès |
+| Adresse | Appareil | Accès |
 |---|---|---|
-| `/` → `/lobby` | Écran d'accueil / salle d'attente | libre |
+| `/` (redirige vers `/lobby`) | Écran d'accueil / salle d'attente | libre |
 | `/arene{N}` | TV de l'arène : score, chrono, cartons, photos, annonces | libre |
 | `/arene{N}/arbitre` | Tablette d'arbitrage | mot de passe d'arène |
 | `/arene{N}/poule` | Feuille de poule + signatures | mot de passe d'arène |
@@ -101,116 +108,101 @@ prochain match, sa piste et ses résultats.
 | `/arene{N}/journal` | Journal du match en cours | libre |
 | `/equipe{N}`, `/equipe{N}/arbitre` | Sabre Laser équipe (format arène) | arbitre : mot de passe |
 | `/kiosk` | Affichage public (tableau, poules, classement), configurable | libre |
-| `/poule-ocr` | Saisie d'une feuille de poule par photo (OCR) | authentifié |
-| `/appel` (`/checkin`) | Pointage tireurs/arbitres | mot de passe d'appel obligatoire |
-| `/formateur` | Commentaires des formateurs sur les arbitres | mot de passe formateur (option `trainerCommentsEnabled`) |
-| `/inscription` (`/register`) | Pré-inscription tireur | selon ouverture |
+| `/poule-ocr` | Saisie d'une feuille de poule par photo (reconnaissance de texte) | avec mot de passe |
+| `/appel` | Pointage tireurs/arbitres | mot de passe d'appel obligatoire |
+| `/formateur` | Commentaires des formateurs sur les arbitres | mot de passe formateur (option à activer) |
+| `/inscription` | Pré-inscription tireur | selon ouverture |
 | `/competition/:id/results` | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre |
-| `/competition/:id/checkin` | Pointage autonome du tireur (QR « Partager ») : n° de licence + date de naissance | libre ; échecs limités par IP (blocage progressif, comme les mots de passe) |
+| `/competition/:id/checkin` | Pointage autonome du tireur (QR « Partager ») : numéro de licence + date de naissance | libre ; les essais ratés sont limités |
 
-Alias anglais : `/arena{N}`, `/arena{N}/referee`, `/arena{N}/public`, ...
+Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}/public` ou
+`/arene{N}/overlay` masque menu, réglages et bascules (lecture seule).
 
-Mode écran de salle : `?display=1` sur `/kiosk`, `/arene{N}/public`, `/arene{N}/overlay` masque menu, réglages et bascules (lecture seule, routes GET uniquement).
+## 4. Options utiles à la saisie distante
 
-## 4. Options de la compétition utiles à la saisie distante
+### Propriétés de la compétition
 
-| Paramètre (`competition.settings`) | Effet tablette |
+Bouton **Propriétés** de la compétition :
+
+| Option | Effet sur les tablettes |
 |---|---|
-| `weapon` | `L` Sabre Laser : +1/+3/+5, cartons B/J/R (+3/+5), mort subite 10-10, 30 s supp. `E`/`F`/`S` : +1, carton P (passivité), rouge +1, 1 min supp. |
-| `defaultPoolTimerSeconds` / `defaultTableTimerSeconds` | Durée du chrono (180 s par défaut) |
-| `blackCardEnabled` | Affiche les boutons **N** (exclusion). Défaut : désactivé |
-| `refereeFeatureEnabled` | Barre arbitre + changement d'arbitre sur tablette |
-| `signTableauMatches` | Signature des tireurs après chaque match de tableau |
-| `trainerCommentsEnabled` | Ouvre l'espace `/formateur` |
+| Arme de l'épreuve | Sabre Laser : touches +1/+3/+5, cartons B/J/R, mort subite à 10-10, 30 s supplémentaires. Fleuret, épée, sabre : touche +1, carton P (passivité), rouge = +1, 1 min supplémentaire. |
+| **Chrono poules (secondes)**, **Chrono tableau (secondes)** | Durée du chrono (180 s par défaut) |
+| **Activer le carton noir** | Affiche les boutons **N** (exclusion). Désactivé par défaut. |
+| **Activer la gestion des arbitres** | Affiche l'arbitre sur l'arène et permet de le changer depuis la tablette |
+| **Signature des combattants sur tablette (tableau)** | Les deux tireurs signent sur la tablette après chaque match de tableau |
+| **Activer les commentaires des formateurs d'arbitres** | Ouvre l'espace `/formateur` |
 
-Options de session (panneau Saisie distante) : **annonce des cartons** (motifs + annonces
-à l'écran), affichage des **photos**, **thèmes** (global et par écran), **logo**,
-**fond d'écran**, **note kiosque**, **minuteur vocal** (voix, paliers), **webhook**.
+### Panneau Saisie distante
+
+**Carton avancé** (motifs des cartons et annonces à l'écran), **Photos combattants**,
+**thèmes** (global et par écran), logo, fond d'écran, **note d'organisation** affichée sur le
+kiosque, minuteur vocal (voix, paliers), webhook de notification.
 
 ## 5. Pendant la compétition
 
-- **Écrans connectés** : liste des appareils (type, arène, IP, batterie), identification
-  à l'écran, renommage, commandes à distance ([docs/TELECOMMANDE_TV.md](docs/TELECOMMANDE_TV.md)).
+- **Écrans connectés** : liste des appareils (type, arène, adresse, batterie),
+  identification à l'écran (l'écran clignote), renommage, commandes à distance
+  ([docs/TELECOMMANDE_TV.md](docs/TELECOMMANDE_TV.md)).
 - **Appels DT** : notification à chaque 📣 d'une tablette (et à chaque carton noir) ;
   acquittement depuis l'application.
-- **Résultats** : chaque match terminé sur tablette met à jour la poule ou le tableau
-  dans l'application (avis `match_finished` de l'abonnement `onRemoteActivity`, [ADR-0022](docs/adr/0022-fonctions-du-poste-contrat.md)). Les signatures apparaissent dans
-  Poule → Signatures / Tableau → Signatures.
+- **Résultats** : chaque match terminé sur tablette met à jour la poule ou le tableau dans
+  l'application. Les signatures apparaissent dans Poule → Signatures et Tableau →
+  Signatures.
 - **Saisie manuelle** possible en parallèle depuis l'application : l'arène est libérée.
-- **Réinitialiser un match** de poule depuis l'application si erreur.
-- **Audit** : chaque score est tracé (`score_audit_log` : arbitre, IP, poule). Conflit
-  d'IP signalé.
+- **Réinitialiser un match** de poule depuis l'application en cas d'erreur.
+- **Traçabilité** : chaque score est enregistré avec l'arbitre, la tablette et la poule. Un
+  conflit d'adresse est signalé.
 
 ## 6. Sécurité
 
 Détails : [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md).
 
-- Origines HTTP et Socket.IO restreintes au réseau local.
-- Mots de passe ≥ 8 caractères, cookies HttpOnly `SameSite=Strict` (8 h), `Secure` en HTTPS.
-- Limitation des tentatives de connexion par IP et par arène, blocage progressif.
-- Routes d'administration (`/api/session/start|stop`, `/api/debug`) limitées à la machine
-  locale.
-- Scores validés (entiers 0–50), limitation du nombre de soumissions par minute.
-- CSP sur toutes les pages.
+- Les connexions sont limitées au réseau local.
+- Mots de passe de 8 caractères minimum ; l'accès d'un arbitre reste valable 8 heures.
+- Les tentatives de connexion sont limitées, avec un blocage de plus en plus long en cas
+  d'échecs répétés.
+- Les commandes d'administration du serveur ne sont accessibles que depuis le poste
+  organisateur.
+- Les scores sont contrôlés avant d'être acceptés.
 
-## 7. API (référence)
+## Connecter les tablettes au Wi-Fi par QR code
 
-### REST principales
+Le menu **Outils**, dans l'en-tête de l'application, donne accès à un générateur de QR code
+Wi-Fi. Les arbitres connectent leur tablette au réseau en un scan, sans saisir le mot de
+passe.
 
-| Méthode | Route | Rôle |
-|---|---|---|
-| GET | `/api/session` | Session active (arme, options, règles d'entraînement) |
-| GET | `/api/server-info`, `/api/config` | Infos serveur |
-| GET | `/api/arenas`, `/api/arenas/:id` | État des arènes |
-| GET | `/api/arenas/:id/matches` | Matchs de l'arène |
-| GET | `/api/arenas/:id/pool-data`, `/pool-order` | Feuille de poule |
-| GET | `/api/arenas/:id/obs-json` | Données overlay |
-| GET/POST | `/api/arenas/:id/black-cards[/:fencerId/cancel]` | Cartons noirs |
-| POST | `/api/auth/login/:arenaId` | Connexion arène |
-| POST | `/api/matches/:id/score` | Sauvegarde intermédiaire du score |
-| POST | `/api/matches/:id/finish` | Fin de match (scores, cartons, vainqueur imposé, carton noir) |
-| POST | `/api/matches/:id/fencers/:fencerId/signature` | Signature tableau |
-| POST | `/api/pools/:poolId/fencers/:fencerId/signature` | Signature poule |
-| POST | `/api/pools/:poolId/matches/:matchId/score` | Score depuis la feuille de poule |
-| POST | `/api/ocr/pool-sheet` | OCR d'une feuille de poule |
-| POST | `/api/sync` | Rejeu de la file hors-ligne |
-| GET | `/api/bracket`, `/api/competitions/:id/results-data` | Tableau, résultats |
-| GET | `/api/referees/rotation-report` | Rapport de rotation des arbitres |
-| GET/POST | `/api/checkin/*`, `/api/trainer/*`, `/api/register*` | Appel, formateurs, inscription |
-| POST | `/api/competitions/:id/self-checkin` | Pointage autonome (`{ license, birthDate: 'AAAA-MM-JJ' }`), tireur non pointé seulement |
+1. Ouvrir une compétition.
+2. Dans l'en-tête de l'application, cliquer sur **Outils**, puis **QR Code WiFi**.
+3. Remplir le formulaire :
 
-### Socket.IO
+   | Champ | Description |
+   |---|---|
+   | **Nom du réseau (SSID)** | Nom exact du réseau Wi-Fi (majuscules et minuscules comptent) |
+   | **Type de sécurité** | WPA/WPA2/WPA3, WEP, ou Aucune (réseau ouvert) |
+   | **Mot de passe** | Masqué si la sécurité est « Aucune » |
+   | **Réseau masqué (SSID caché)** | À cocher si le nom du réseau n'est pas diffusé |
 
-| Client → serveur | Rôle |
-|---|---|
-| `join_arena`, `join_pool`, `join_team_arena`, `dashboard:subscribe` | Abonnements |
-| `client:register`, `client:pong`, `client:battery` | Suivi des écrans |
-| `arena_control` | Commandes d'arbitrage (voir [ARBITRAGE.md §7](docs/ARBITRAGE.md#7-protocole-référence-technique)) |
-| `team_touch`, `team_timer_start`, `team_timer_pause`, `team_advance_bout`, `team_reset_bout` | Sabre Laser équipe |
+4. Cliquer sur **Générer le QR Code**.
+5. Afficher le QR code sur l'écran, ou l'imprimer avec **Télécharger**.
+6. Les arbitres le scannent avec leur tablette : la connexion Wi-Fi se fait toute seule.
 
-| Serveur → client | Rôle |
-|---|---|
-| `arena:{id}:update` | État de l'arène (match, score, chrono, cartons, mort subite, options) |
-| `arena:{id}:card_announcement`, `:exit_announcement`, `:coin_flip` | Annonces et tirage au sort |
-| `team_arena_state` | État Sabre Laser équipe |
-| `rankings:update`, `pools:update`, `matches:update`, `bracket:update` | Kiosk / dashboard |
-| `server:command` | Thèmes, identification, ping, rechargement |
-| `logo:update`, `wallpaper:update`, `tts:update`, `kiosk:note` | Personnalisation |
-| `auth_error`, `error` | Erreurs |
+Compatibilité : Android 10 et suivants, iOS 11 et suivants (scan avec l'appareil photo), ou
+tout lecteur de QR code qui comprend le format Wi-Fi.
 
-## 8. Dépannage
+## 7. Dépannage
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | Page inaccessible | Réseau différent, pare-feu | Même Wi-Fi ; autoriser le port ; choisir la bonne interface |
-| Avertissement de certificat | HTTPS auto-signé | Accepter ; ou désactiver HTTPS et redémarrer |
-| « Le port 8066 est déjà utilisé » | Autre instance / dev server | Changer le port ou fermer l'autre programme |
-| Redirection `/login` en boucle | Cookies bloqués / navigation privée | Autoriser les cookies, navigation normale |
+| Avertissement de certificat | HTTPS avec certificat propre au poste | Accepter après avoir comparé l'empreinte ; ou désactiver HTTPS et redémarrer |
+| « Le port 8066 est déjà utilisé » | Autre instance ou autre programme | Changer le port ou fermer l'autre programme |
+| Retour en boucle sur la page de connexion | Cookies bloqués ou navigation privée | Autoriser les cookies, navigation normale |
 | « Trop de tentatives » | Blocage progressif | Attendre, vérifier le mot de passe |
-| Tablette « Déconnecté » | Wi-Fi instable | Saisie continue hors-ligne ; synchronisation au retour |
+| Tablette « Déconnecté » | Wi-Fi instable | La saisie continue hors-ligne ; synchronisation au retour du réseau |
 | Score non remonté | Match fini hors-ligne | Re-confirmer une fois reconnecté ; sinon saisie manuelle |
 | Boutons +3/+5 absents | Arme olympique | Normal (1 touche) |
-| Bouton N absent | Carton noir désactivé | Activer `blackCardEnabled` dans les paramètres |
+| Bouton N absent | Carton noir désactivé | Cocher **Activer le carton noir** dans les Propriétés de la compétition |
 
 Voir aussi [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 

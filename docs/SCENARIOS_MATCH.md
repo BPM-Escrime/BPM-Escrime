@@ -1,6 +1,7 @@
 # Scénarios de match — tablette d'arbitrage
 
-> Description de chaque bouton : [ARBITRAGE.md](ARBITRAGE.md).
+> Description de chaque bouton : [ARBITRAGE.md](ARBITRAGE.md). Détails techniques de ces
+> scénarios : [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md#8-scénarios-de-match--traces-en-base).
 
 Conventions :
 
@@ -73,7 +74,7 @@ carton et des points accordés.
 
 ## 3. Cartons avec motif (annonce active) — Sabre Laser
 
-Option **annonce des cartons** activée dans la saisie distante.
+Option **Carton avancé** activée dans le panneau Saisie distante.
 
 1. Tap **B** pour VERT → liste « Groupe 1 — Blanc → Jaune → Jaune → **Blanc** ».
 2. Choix « Contre-attaque » → blanc pour VERT. Écran d'arène : annonce « Carton blanc —
@@ -84,7 +85,7 @@ Option **annonce des cartons** activée dans la saisie distante.
    +3 VERT.
 5. Tap **R** pour ROUGE → « Groupe 3 — … → Rouge » ; choix « Comportement
    antisportif » → rouge, +5 VERT. Une 2ᵉ faute du 3ᵉ groupe donne le noir : la tablette
-   ouvre la confirmation du carton noir (fin du combat, #2209).
+   ouvre la confirmation du carton noir (fin du combat).
 6. Tap **J**, puis **✕ Annuler — carton donné sans annonce** → jaune sans motif.
 
 ---
@@ -126,7 +127,7 @@ Variantes :
 | Étape | Action                 | Effet                                                                                 | Score |
 | ----- | ---------------------- | ------------------------------------------------------------------------------------- | ----- |
 | 1     | ROUGE sort de l'arène  |                                                                                       | 4 – 4 |
-| 2     | **🚪 Sortie rouge**    | +3 VERT. Notification. Annonce à l'arène si active. Enregistré (`match_arena_exits`). | 4 – 7 |
+| 2     | **🚪 Sortie rouge**    | +3 VERT. Notification. Annonce à l'arène si active. Sortie enregistrée dans le match. | 4 – 7 |
 | 3     | Erreur → **↩ Annuler** | Retour à l'état précédent                                                             | 4 – 4 |
 
 Sortie _volontaire pour éviter une touche_ = faute de groupe 2 → passer par **J** avec
@@ -150,15 +151,15 @@ motif « Sortie volontaire de l'arène pour éviter une touche ».
 
 ## 8. Carton noir / exclusion
 
-Prérequis : **carton noir activé** dans les paramètres de la compétition (boutons **N**
-masqués sinon).
+Prérequis : **Activer le carton noir** coché dans les Propriétés de la compétition (boutons
+**N** masqués sinon).
 
 1. Faute grave de VERT → **N** côté VERT.
 2. Fenêtre « ⬛ Carton Noir — NOM — Le combattant perd le combat et est exclu de la
    compétition. Le DT sera appelé automatiquement. »
 3. **⬛ Confirmer l'élimination** :
    - match terminé, victoire ROUGE (score conservé) ;
-   - tireur VERT → statut **Exclu**, motif « black_card » ;
+   - tireur VERT → statut **Exclu**, avec le motif carton noir ;
    - icône 📣 active : appel DT envoyé à l'application ;
    - retour liste après 3 s.
 4. Erreur ? Liste des matchs → section **Cartons noirs** → annuler : statut antérieur
@@ -168,7 +169,7 @@ masqués sinon).
 
 ## 9. Match de poule à l'épée
 
-Arme `E` (idem fleuret `F`, sabre `S`) : libellé **Piste** au lieu d'Arène, seul **+1**
+Arme épée (idem fleuret et sabre) : libellé **Piste** au lieu d'Arène, seul **+1**
 visible, **B** remplacé par **P**.
 
 | Étape | Action                                        | Effet                           | Score |
@@ -201,14 +202,14 @@ visible, **B** remplacé par **P**.
 
 ## 11. Match de tableau avec signature
 
-Option **Signature des matchs de tableau** (`signTableauMatches`) active.
+Option **Signature des combattants sur tablette (tableau)** active dans les Propriétés de la compétition.
 
 1. Le match de tableau est envoyé sur l'arène par l'application (ou choisi dans la liste).
-2. Chrono = `defaultTableTimerSeconds`.
+2. Chrono = **Chrono tableau (secondes)** des Propriétés de la compétition.
 3. **🏁 Terminer** → **Confirmer**.
 4. Écran **✍️ Signature des combattants**, rappel du score. Chaque tireur signe dans sa
    zone (Effacer possible).
-5. **Valider** → signatures enregistrées (`de_match_signatures`), consultables dans
+5. **Valider** → signatures enregistrées, consultables dans
    l'application (Tableau → Signatures).
 6. Le vainqueur avance dans le tableau ; le match suivant apparaît dans la liste.
 
@@ -223,7 +224,7 @@ Option **Signature des matchs de tableau** (`signTableauMatches`) active.
 | 3     | Wi-Fi revient                      | Reconnexion automatique, **⟳ Sync...**, file rejouée, badge disparaît                                 |
 | 4     | **🏁 Terminer**                    | Doit être fait **en ligne** : en cas d'échec « Erreur d'enregistrement », réessayer après reconnexion |
 
-Rechargement de la page pendant la coupure : le Service Worker sert la page en cache.
+Rechargement de la page pendant la coupure : la page reste disponible grâce à sa copie conservée sur la tablette.
 
 ---
 
@@ -255,14 +256,14 @@ Le carton noir déclenche l'appel DT automatiquement.
 2. Overlay **POULE TERMINÉE — Tous les matchs sont terminés**.
 3. **✍️ SIGNATURE** → `/arene{N}/poule` : feuille de poule (onglet _Tableau_), puis chaque
    tireur touche son nom et signe.
-4. Signatures stockées (`pool_signatures`) et visibles dans l'application.
+4. Signatures enregistrées et visibles dans l'application.
 5. **📋 JOURNAL** → historique complet des matchs de l'arène.
 
 ---
 
 ## 16. Sabre Laser équipe — format arène
 
-Compétition équipe, `teamFormat = 'laser-arena'`. Tablette : `/equipe{N}/arbitre`.
+Compétition par équipes au format arène du Sabre Laser. Tablette : `/equipe{N}/arbitre`.
 
 1. L'application assigne une rencontre à l'arène. Tablette : « Assaut 1/9 », équipes et
    combattants du relais.
@@ -280,7 +281,7 @@ Détails du format : [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md).
 
 ## 17. Corriger une poule après le tirage du tableau
 
-Dès que le tableau est tiré, les poules et le classement après poules sont figés (#1996).
+Dès que le tableau est tiré, les poules et le classement après poules sont figés.
 
 1. Onglet **Poules** : bandeau « Tableau tiré : poule figée ». Cases non modifiables ; pas de
    remise à zéro, d'abandon, d'ajout de tireur ni de remplissage automatique.

@@ -30,12 +30,12 @@ Ces pages sont publiées sur le site de documentation : https://bpm-escrime.gith
 
 | Document | Contenu |
 |---|---|
-| [../REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) | Démarrage express + guide organisateur : pages, options, sécurité, API, dépannage |
+| [../REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) | Démarrage express + guide organisateur : pages, options, sécurité, QR code Wi-Fi, dépannage |
 | [SOCKET_EVENTS.md](SOCKET_EVENTS.md) | Contrat Socket.IO serveur ↔ pages — généré |
 | **[ARBITRAGE.md](ARBITRAGE.md)** | **Interface d'arbitrage sur tablette, bouton par bouton** |
 | **[SCENARIOS_MATCH.md](SCENARIOS_MATCH.md)** | **16 scénarios de match pas à pas** (cartons, égalités, mort subite, carton noir, hors-ligne, ...) |
-| [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md) | Modèle de sécurité |
-| [WIFI_QR_GUIDE.md](WIFI_QR_GUIDE.md) | QR code Wi-Fi pour les tablettes |
+| [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md) | Sécurité côté organisateur (HTTPS, certificat, mots de passe) |
+| [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md) | Référence technique : API REST et Socket.IO, protocole d'arbitrage, sécurité côté développeur |
 | [TELECOMMANDE_TV.md](TELECOMMANDE_TV.md) | Pilotage des écrans connectés |
 | [../wiki/TABLET_INTERFACE.md](../wiki/TABLET_INTERFACE.md) | Interface tactile intégrée à l'application |
 
