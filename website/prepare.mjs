@@ -37,7 +37,6 @@ const PAGES = {
   'docs/JOURNEE_MULTI_EPREUVES.md': 'guides/journee-multi-epreuves.md',
   'docs/GUIDE_PHOTOS.md': 'guides/photos.md',
   'REMOTE_SCORE_GUIDE.md': 'guides/saisie-distante.md',
-  'docs/WIFI_QR_GUIDE.md': 'guides/qr-wifi.md',
   'docs/APPAREILS_DE_PISTE.md': 'guides/appareils-de-piste.md',
   'docs/TELECOMMANDE_TV.md': 'guides/telecommande-tv.md',
   'docs/ARBITRAGE.md': 'guides/arbitrage.md',
@@ -47,14 +46,22 @@ const PAGES = {
   'FILE_FORMATS.md': 'guides/formats-de-fichiers.md',
   'wiki/ANALYTICS_DASHBOARD.md': 'guides/analytique.md',
   'docs/MODE_CLUB.md': 'guides/mode-club.md',
+  'docs/EXERCICES_CLUB.md': 'guides/exercices-club.md',
   'docs/RGPD.md': 'guides/rgpd.md',
   'docs/SECURITE_SAISIE_DISTANTE.md': 'guides/securite-saisie-distante.md',
-  'docs/MCP.md': 'guides/agent-ia.md',
+  'docs/AGENT_IA.md': 'guides/agent-ia.md',
   // Référence
   'docs/COMMANDES.md': 'reference/commandes.md',
   'UPDATE_SYSTEM.md': 'reference/mises-a-jour.md',
+  'docs/FORMULES_TECHNIQUE.md': 'reference/formules.md',
+  'docs/TEAM_COMPETITIONS_TECHNIQUE.md': 'reference/equipes.md',
+  'docs/JOURNEE_MULTI_EPREUVES_TECHNIQUE.md': 'reference/journee-multi-epreuves.md',
+  'docs/SAISIE_DISTANTE_TECHNIQUE.md': 'reference/saisie-distante.md',
   'docs/CYRANO.md': 'reference/cyrano.md',
   'docs/OPP2.md': 'reference/opp2.md',
+  'docs/MODE_CLUB_TECHNIQUE.md': 'reference/mode-club.md',
+  'docs/RGPD_TECHNIQUE.md': 'reference/rgpd.md',
+  'docs/MCP.md': 'reference/agent-ia-outils.md',
   // Développeurs
   'ARCHITECTURE.md': 'developpeurs/architecture.md',
   'docs/STACK_TECHNIQUE.md': 'developpeurs/stack-technique.md',
@@ -98,6 +105,8 @@ const OLD_URLS = { 'README.md': 'presentation.md' };
 // Adresses du site déplacées depuis (ancienne → nouvelle), redirigées aussi.
 const MOVED = {
   'guides/appareils-cyrano': 'reference/cyrano',
+  'guides/qr-wifi': 'guides/saisie-distante', // fusionné dans le guide de la saisie distante
+  'docs/WIFI_QR_GUIDE': 'guides/saisie-distante',
 };
 
 /** Chemin publié (relatif à src/) d'un fichier du dépôt, ou null s'il n'est pas publié. */

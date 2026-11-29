@@ -107,7 +107,6 @@ nav:
           - Photos des tireurs: guides/photos.md
       - Préparer la salle:
           - Saisie distante: guides/saisie-distante.md
-          - QR code Wi-Fi: guides/qr-wifi.md
           - Appareils de piste: guides/appareils-de-piste.md
           - Télécommande TV: guides/telecommande-tv.md
       - Arbitrer:
@@ -120,6 +119,7 @@ nav:
           - Tableau de bord analytique: guides/analytique.md
       - Club:
           - Mode Club: guides/mode-club.md
+          - Bibliothèque d'exercices: guides/exercices-club.md
       - Données et sécurité:
           - RGPD: guides/rgpd.md
           - Sécuriser la saisie distante: guides/securite-saisie-distante.md
@@ -127,8 +127,15 @@ nav:
   - Référence:
       - Commandes Ctrl+K: reference/commandes.md
       - Mises à jour: reference/mises-a-jour.md
+      - Formules (contrôles, mode expert): reference/formules.md
+      - Compétitions par équipes: reference/equipes.md
+      - Journée multi-épreuves: reference/journee-multi-epreuves.md
+      - Saisie distante (API, sécurité): reference/saisie-distante.md
       - Protocole Cyrano: reference/cyrano.md
       - Protocole OPP2: reference/opp2.md
+      - Mode Club: reference/mode-club.md
+      - RGPD: reference/rgpd.md
+      - Outils de l'agent IA: reference/agent-ia-outils.md
   - Développeurs:
       - Architecture: developpeurs/architecture.md
       - Stack technique: developpeurs/stack-technique.md
