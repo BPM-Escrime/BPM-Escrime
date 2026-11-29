@@ -169,6 +169,27 @@ describe('XML d’équipes : structure de l’export réel de Tarbes (ADR-0046)'
     expect(a32).toMatch(/<Match ID="1">\s*<Equipe REF="1" Statut="V" Place="1"\/>\s*<Equipe\/>/);
   });
 
+  it('aucun <TourDePoules> : le tour de poules d’équipes n’est pas exporté (ADR-0046, #2366), même après des poules', () => {
+    // Épreuve dont la formule a un tour de poules, déjà joué : seul le tableau est écrit
+    const withPools = {
+      ...competition,
+      settings: {
+        formula: { version: 2, phases: [{ kind: 'pool', id: 'pool-1' }, { kind: 'tableau' }] },
+      },
+    } as unknown as Competition;
+    const { teams, matches } = playTeams(4);
+    const results = teams.map((t, i) => ({ id: t.id, rank: i + 1, name: t.name, fencers: [] }));
+    const xml = exportTeamResultsXMLFFE(withPools, results, [], {
+      placement: teams.map(t => t.id),
+      seeds: teams.map(t => t.id),
+      matches: matches.get('E') ?? [],
+    });
+    expect(xml).toContain('<PhaseDeTableaux');
+    expect(xml).not.toContain('TourDePoules');
+    expect(xml).not.toContain('<Poule ');
+    expect(exportTeamResultsXMLFFE(withPools, results)).not.toContain('TourDePoules');
+  });
+
   it('sans tableau : pas de <Phases> (épreuve sans tableau tiré)', () => {
     const xml = exportTeamResultsXMLFFE(competition, [{ rank: 1, name: 'A', fencers: [] }]);
     expect(xml).not.toContain('<Phases>');
