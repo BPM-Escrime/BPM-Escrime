@@ -530,26 +530,26 @@ function parseFFELine(
   if (dateField) {
     const dateStr = dateField;
 
-    // Essayer différents formats de date
-    // Format: JJ/MM/AAAA ou JJ-MM-AAAA
-    let dateMatch = dateStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-    if (dateMatch) {
-      const day = parseInt(dateMatch[1]);
-      const month = parseInt(dateMatch[2]) - 1;
-      let year = parseInt(dateMatch[3]);
+    // Essayer différents formats de date. Ancrés : un groupe de chiffres
+    // ne doit pas être lu à l'intérieur d'un autre (1995-03-15 ≠ 95-03-15).
+    // Format ISO AAAA-MM-JJ testé en premier.
+    const isoMatch = dateStr.match(/(?<!\d)(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?!\d)/);
+    const frMatch = dateStr.match(/(?<!\d)(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?!\d)/);
+    if (isoMatch) {
+      // Format: AAAA-MM-JJ (ISO)
+      const year = parseInt(isoMatch[1]);
+      const month = parseInt(isoMatch[2]) - 1;
+      const day = parseInt(isoMatch[3]);
+      birthDate = new Date(year, month, day);
+    } else if (frMatch) {
+      // Format: JJ/MM/AAAA ou JJ-MM-AAAA
+      const day = parseInt(frMatch[1]);
+      const month = parseInt(frMatch[2]) - 1;
+      let year = parseInt(frMatch[3]);
       if (year < 100) year += year > 50 ? 1900 : 2000;
       birthDate = new Date(year, month, day);
     } else {
-      // Format: AAAA-MM-DD (ISO)
-      dateMatch = dateStr.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (dateMatch) {
-        const year = parseInt(dateMatch[1]);
-        const month = parseInt(dateMatch[2]) - 1;
-        const day = parseInt(dateMatch[3]);
-        birthDate = new Date(year, month, day);
-      } else {
-        logger.warn(LogCategory.BUSINESS, `Ligne ${lineNumber}: Date non reconnue`, { dateStr });
-      }
+      logger.warn(LogCategory.BUSINESS, `Ligne ${lineNumber}: Date non reconnue`, { dateStr });
     }
   }
 
