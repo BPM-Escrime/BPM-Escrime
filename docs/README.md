@@ -19,8 +19,10 @@ Ces pages sont publiées sur le site de documentation : https://bpm-escrime.gith
 | [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md) | Compétitions par équipes (relais FIE, format arène Sabre Laser) |
 | [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md) | Journée multi-épreuves : arbitres partagés entre épreuves d'une même salle |
 | [MODE_CLUB.md](MODE_CLUB.md) | Mode Club : membres, catégories d'âge, séances (récurrentes), pointage, cartes, saisie distante, statistiques |
+| [EXERCICES_CLUB.md](EXERCICES_CLUB.md) | Bibliothèque d'exercices du club : huit exemples complets à recopier |
 | [GUIDE_PHOTOS.md](GUIDE_PHOTOS.md) | Photos des tireurs |
 | **[RGPD.md](RGPD.md)** | **Données personnelles : droits des personnes, conservation, noms sur le réseau, .bpm chiffrés, modèle de mention** |
+| **[AGENT_IA.md](AGENT_IA.md)** | **Piloter BPM avec un agent IA : activer le serveur, jeton, plugin Claude Code, ce que l'agent peut faire** |
 | [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md) | Exports PDF |
 | [../UPDATE_SYSTEM.md](../UPDATE_SYSTEM.md) | Mises à jour automatiques |
 | [COMMANDES.md](COMMANDES.md) | Palette Ctrl+K : commandes `/update`, `/remote start`, `/phase`… |
@@ -46,6 +48,7 @@ Ces pages sont publiées sur le site de documentation : https://bpm-escrime.gith
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Architecture, arborescence, IPC, base de données, serveur distant |
 | **[adr/](adr/README.md)** | **Décisions d'architecture (ADR) : couches, journal, contrat, formule — #1979** |
 | [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md), [TEAM_COMPETITIONS_TECHNIQUE.md](TEAM_COMPETITIONS_TECHNIQUE.md), [JOURNEE_MULTI_EPREUVES_TECHNIQUE.md](JOURNEE_MULTI_EPREUVES_TECHNIQUE.md) | Références techniques des guides Formules, Équipes et Journée multi-épreuves : contrôles, commandes, tables, journal des lots |
+| [MODE_CLUB_TECHNIQUE.md](MODE_CLUB_TECHNIQUE.md), [RGPD_TECHNIQUE.md](RGPD_TECHNIQUE.md), [MCP.md](MCP.md) | Références techniques du Mode Club, du RGPD et de l'agent IA (outils MCP, généré en partie) |
 | **[STACK_TECHNIQUE.md](STACK_TECHNIQUE.md)** | **Dépendances, versions, bundling, packaging, CI** |
 | **[VERSIONING.md](VERSIONING.md)** | **Règles de versionnage : SemVer, build, branches dev/main, tags, nommage des releases** |
 | **[TESTS.md](TESTS.md)** | **Inventaire des tests (Vitest + Playwright) et contrôles CI — généré** |

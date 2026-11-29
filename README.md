@@ -24,7 +24,7 @@ Merci pour votre soutien ! / Thank you for your support!
 | Club | **[Mode Club](docs/MODE_CLUB.md)** |
 | Équipes | [Compétitions par équipes](docs/TEAM_COMPETITIONS.md) · [Sabre Laser](docs/PROCEDURE_SABRE_LASER.md) |
 | Exports | [Guide export PDF](docs/USER_GUIDE_PDF_EXPORT.md) · [Formats de fichiers](FILE_FORMATS.md) |
-| Données | **[RGPD et données personnelles](docs/RGPD.md)** · **[Agent IA (MCP)](docs/MCP.md)** |
+| Données | **[RGPD et données personnelles](docs/RGPD.md)** · **[Piloter avec un agent IA](docs/AGENT_IA.md)** |
 | Développeur | [Architecture](ARCHITECTURE.md) · **[Stack technique et versions](docs/STACK_TECHNIQUE.md)** · [Guide de développement](DEVELOPMENT_GUIDE.md) · [Versionnage](docs/VERSIONING.md) · [Contribuer](CONTRIBUTING.md) |
 | Divers | [Dépannage](TROUBLESHOOTING.md) · [Mises à jour](UPDATE_SYSTEM.md) · **[Commandes Ctrl+K](docs/COMMANDES.md)** · [Sécurité saisie distante](docs/SECURITE_SAISIE_DISTANTE.md) · [Politique de sécurité](SECURITY.md) · [Index complet](docs/README.md) |
 
@@ -97,7 +97,7 @@ Voir [docs/RGPD.md](docs/RGPD.md).
 - Lecture de l'état d'une journée ou d'une salle (retards, pistes libres, arbitres, tablettes) ; écriture sur autorisation (pointage, poules, scores, imports)
 - Mode `--headless` et import par manifeste (`--batch-import`), plugin Claude Code fourni
 
-Voir [docs/MCP.md](docs/MCP.md).
+Voir [docs/AGENT_IA.md](docs/AGENT_IA.md) (guide) et [docs/MCP.md](docs/MCP.md) (référence des outils).
 
 ### ✨ **Et aussi**
 
