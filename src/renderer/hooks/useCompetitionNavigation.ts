@@ -332,7 +332,12 @@ export function useCompetitionNavigation({
       { rank: pending.bar, places: pending.places, fencerIds: pending.fencerIds },
       nameOf
     );
-    if (!(await confirm(`${notice}\n${t('barrage.launch_confirm')}`))) return;
+    // Bandeau du barrage : ex aequo nommés, bouton « Lancer le barrage » (docs/adr/0049)
+    const go = await confirm({
+      message: `${notice}\n${t('barrage.launch_confirm')}`,
+      confirmLabel: t('barrage.launch'),
+    });
+    if (!go) return;
     try {
       await client.call('generateBarrage', {
         competitionId: competition.id,

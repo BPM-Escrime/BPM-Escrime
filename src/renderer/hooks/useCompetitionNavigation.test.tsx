@@ -29,7 +29,11 @@ vi.mock('../../shared/domain/pools/roundSeeding', async importOriginal => {
       planOverride.current ?? actual.nextRoundPlan(input),
   };
 });
-vi.mock('./useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('./useTranslation', () => ({
+  useTranslation: () => ({
+    t: (k: string, p?: Record<string, unknown>) => (p?.names ? `${k}:${String(p.names)}` : k),
+  }),
+}));
 
 const setup = (
   tableauMatches: TableauMatch[],
@@ -210,7 +214,10 @@ describe('passage au tableau : barrage à la borne d’une entrée directe (docs
       })
     );
     expect(call).toHaveBeenCalledWith('generateTableau', { competitionId: 'c', dryRun: true });
-    expect(confirmMock.mock.calls[0][0]).toContain('barrage.launch_confirm');
+    expect(confirmMock.mock.calls[0][0]).toMatchObject({ confirmLabel: 'barrage.launch' });
+    expect(confirmMock.mock.calls[0][0].message).toContain('barrage.launch_confirm');
+    // Les ex aequo sont nommés dans le bandeau
+    expect(confirmMock.mock.calls[0][0].message).toMatch(/tiesAtBar\.notice:.+, .+/);
     expect(s.setCurrentPhase).not.toHaveBeenCalledWith('tableau');
   });
 });
@@ -344,8 +351,10 @@ describe('handleNextPoolRound par le moteur (docs/adr/0017)', () => {
     confirmMock.mockResolvedValueOnce(true);
     const s = setup([], false, false, { call } as unknown as BpmClient);
     await s.nextRound();
-    // Le bandeau liste les ex aequo et propose le barrage
-    expect(confirmMock.mock.calls[0][0]).toContain('barrage.launch_confirm');
+    // Le bandeau liste les ex aequo et propose « Lancer le barrage »
+    expect(confirmMock.mock.calls[0][0]).toMatchObject({ confirmLabel: 'barrage.launch' });
+    expect(confirmMock.mock.calls[0][0].message).toContain('barrage.launch_confirm');
+    expect(confirmMock.mock.calls[0][0].message).toMatch(/tiesAtBar\.notice:.+, .+/);
     expect(call).toHaveBeenCalledWith('generateBarrage', {
       competitionId: 'c',
       at: { phase: 'poules', bar: 4 },

@@ -224,6 +224,10 @@ describe('SplitLaunchDialog (ADR-0039)', () => {
     );
     await screen.findByTestId('split-launch-barrage');
     expect(screen.getByTestId('split-launch-barrage')).toHaveTextContent('barrage.launch_confirm');
+    // Ex aequo listés dans le bandeau
+    expect(screen.getByTestId('split-launch-barrage')).toHaveTextContent(
+      /tiesAtBar\.notice .*"names":"[^"]+, [^"]+"/
+    );
     // Scission refusée tant que le barrage n'est pas joué : confirmation grisée
     expect(screen.getByTestId('split-launch-confirm')).toBeDisabled();
     fireEvent.click(screen.getByTestId('split-launch-barrage-launch'));

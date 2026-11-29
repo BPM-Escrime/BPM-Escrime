@@ -59,6 +59,11 @@ describe('catalogue des codes d’erreur (ADR-0009)', () => {
     expect(unknown).toEqual([]);
   });
 
+  it('barrage_pending : catégorie rule, comme pools_not_complete (docs/adr/0049)', () => {
+    expect(errorCategory('barrage_pending')).toBe('rule');
+    expect(errorCategory('barrage_pending')).toBe(errorCategory('pools_not_complete'));
+  });
+
   it('docs/API_CONTRACT.md liste le catalogue', () => {
     const doc = readFileSync(DOC, 'utf8');
     const start = doc.indexOf(BEGIN);
