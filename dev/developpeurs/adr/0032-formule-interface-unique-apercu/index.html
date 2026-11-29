@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0032--formule--interface-unique-derrière-un-réglage-expérimental-du-poste-réservé-à-lécran">ADR-0032 — Formule : interface unique derrière un réglage expérimental du poste, réservé à l'écran<a class="headerlink" href="#adr-0032--formule--interface-unique-derrière-un-réglage-expérimental-du-poste-réservé-à-lécran" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25)</li>
+<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25) ; amendée le 2026-11-29 (nouvelle interface par défaut, validé par le mainteneur, #2397)</li>
 <li><strong>Date</strong> : 2026-11-25</li>
 <li><strong>Tickets</strong> : #2013 (étape B1, décisions D1 à D13), #1948 ; complète <a href="../0012-formule-domaine/">ADR-0012</a> et <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3105,9 +3105,11 @@
 </ul>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Un réglage du poste <code>formulaPreview</code></strong> (booléen, défaut <code>false</code>) dans <code>AppSettings</code>. Il est
+<li><strong>Un réglage du poste <code>formulaPreview</code></strong> (booléen, défaut <code>true</code> : la nouvelle interface est
+  proposée par défaut, l'ancienne reste accessible en le désactivant) dans <code>AppSettings</code>. Il est
   lu et écrit par <code>getStationSettings</code> et <code>updateStationSettings</code> (ADR-0022), sans nouvelle
-  opération. Son libellé est « Nouvelle interface de formule (aperçu) », dans Paramètres ▸ Système.</li>
+  opération. Son libellé est « Nouvelle interface de formule (aperçu) », dans Paramètres ▸ Système.
+  <em>(Amendé le 2026-11-29 : remplace « (booléen, défaut <code>false</code>) »)</em></li>
 <li><strong>Le réglage n'agit que sur l'écran.</strong> Le moteur, le contrat, le MCP et le mode headless ne le
   lisent jamais. Avec ou sans le réglage, une même formule produit les mêmes réglages enregistrés
   et le même déroulé.</li>
