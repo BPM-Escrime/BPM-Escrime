@@ -97,7 +97,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 83 | 896 |
+| `src/shared/utils/` | 83 | 898 |
 | `src/shared/services/` | 8 | 83 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -110,10 +110,10 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 26 | 297 |
 | `src/main/` | 170 | 1508 |
 | `src/renderer/services/` | 14 | 70 |
-| `src/renderer/hooks/` | 44 | 237 |
+| `src/renderer/hooks/` | 44 | 242 |
 | `src/renderer/components/` | 150 | 878 |
 | E2E Playwright (`e2e/`) | 23 | 58 |
-| `src/remote/` | 60 | 445 |
+| `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -123,9 +123,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/api/` | 3 | 12 |
 | `src/shared/domain/` | 68 | 880 |
 | `src/shared/platform/` | 3 | 32 |
-| **Total** | **688** | **5599** |
+| **Total** | **688** | **5607** |
 
-Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 665 fichiers, 5549 tests. E2E : 23 fichiers, 58 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -655,7 +655,7 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fileParser.test.ts</code> — 50 tests</summary>
+<summary><code>src/shared/utils/fileParser.test.ts</code> — 52 tests</summary>
 
 - **parseSimpleTXTFile**
   - fichier vide → success=false, erreur
@@ -678,6 +678,8 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - fichier vide → success=false, erreur
   - format standard NOM;PRENOM;SEXE;DATE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT
   - BOM UTF-8 supprimé
+  - date ISO AAAA-MM-JJ lue comme 15 mars 1995 (#2395)
+  - date JJ/MM/AAAA toujours lue correctement (#2395)
   - ligne malformée (moins de 2 champs) ignorée avec warning
   - gender F détecté
   - gender M détecté
@@ -5785,7 +5787,7 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/desktopHooks.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/hooks/desktopHooks.test.tsx</code> — 10 tests</summary>
 
 - **useAppGlobalEffects : chargement après whenReady**
   - bureau : attend la base, puis charge une fois
@@ -5797,6 +5799,9 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
 - **useMenuEvents**
   - bureau : import (nom + contenu), export et propriétés relayés ; désabonnement
   - sans bureau : aucun abonnement, aucune erreur
+  - #2394 : export XML/PDF/CSV sans objet dans la phase → indication, jamais silence
+  - #2394 : export XML des résultats finaux routé vers l'export XML
+  - #2394 : classement sans données → indication
 
 </details>
 
@@ -6025,7 +6030,7 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 10 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -6037,6 +6042,9 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - GREG périodique : aucun toast de succès
   - FTP : coordonnées du dépôt transmises au moteur
   - refus du moteur : message pour l’opérateur
+- **exportResultsXML (#2394, ADR-0021)**
+  - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
+  - annulation du dialogue (saveFile rend false) : pas de message de succès
 
 </details>
 
@@ -9128,7 +9136,7 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeLists.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/refereeLists.test.ts</code> — 9 tests</summary>
 
 - **refereeLists.js données**
   - pendingMatches : à jouer ou en cours seulement, réponse vide tolérée
@@ -9138,6 +9146,7 @@ Unitaires : 665 fichiers, 5541 tests. E2E : 23 fichiers, 58 tests (comptage stat
   - liste vide : message de fin et liens signature / journal de l’arène
   - numéro d’arène échappé
   - cartes : noms, clubs, badge selon le statut, id en data-args
+  - badge de statut hors du bloc des noms (rogné sinon, #2401)
   - tireur inconnu : « ? » ; XSS échappé (noms, clubs, id)
   - referee.html charge le module et délègue
 
