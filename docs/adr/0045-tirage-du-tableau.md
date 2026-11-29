@@ -1,6 +1,6 @@
 # ADR-0045 — Le tableau se tire selon un mode réglé dans la formule (strict, par paires, par groupes, intégral), avec une graine enregistrée et un PV de tirage
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (sources réglementaires du tirage par paires, réglages `drawHeads` et `drawUpTo`, mode « par groupes » sans source ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-29 (tirage manuel saisi par le DT, `manualOrder` ; champ « Graine » et « Rejouer avec cette graine » à l'écran ; validé par le mainteneur) ; amendée le 2026-11-29 (`manualOrder` emplacement par emplacement ; `invalid_draw` en catégorie `rule` ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (sources réglementaires du tirage par paires, réglages `drawHeads` et `drawUpTo`, mode « par groupes » sans source ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-29 (tirage manuel saisi par le DT, `manualOrder` ; champ « Graine » et « Rejouer avec cette graine » à l'écran ; validé par le mainteneur) ; amendée le 2026-11-29 (`manualOrder` emplacement par emplacement ; `invalid_draw` en catégorie `rule` ; validé par le mainteneur) ; amendée le 2026-11-29 (rejeu en équipes : relais du tableau effacés, refusé après un retrait sur le tableau ; validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 1, étape G1 ; séparation : #2362 ; formule E1, mode « tableau sans poule ») ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phase tableau), [ADR-0037](0037-deroule-genere-par-la-formule.md) (D1 : 0 tour, « les modes de tirage relèvent de #1948, lot 1 »), [ADR-0044](0044-equipes-formule-v2.md) (tableau d'équipes au rang d'entrée ; amendée le 2026-11-28 : rang égal et sans rang tirés au sort), [ADR-0041](0041-controles-structure-mode-expert.md) (S6, amendée le 2026-11-28) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0021](0021-services-plateforme.md)
 
@@ -158,7 +158,12 @@
   moteur la tire ; rempli, elle est passée en `seed`.
 - Sur un tableau tiré par la machine, un bouton « Rejouer avec cette graine » refait le même
   tirage (`seed` du tirage enregistré). Si des matchs du tableau sont joués, il demande une
-  confirmation explicite et passe `replace` (`bracket_has_scores` sinon, comme aujourd'hui).
+  confirmation explicite et passe `replace` (`bracket_has_scores` sinon, comme aujourd'hui). En
+  équipes, `replace` efface aussi les relais, cartons et remplacements du tableau (principal,
+  petite finale, tableaux de classement), jamais ceux des poules. Exception : si une équipe s'est
+  retirée ou a été exclue sur une rencontre du tableau, le tableau ne se refait plus
+  (`team_withdrawn`), et le bouton est grisé avec une explication. _(Amendé le 2026-11-29 :
+  ajoute le cas des équipes et l'exception du retrait.)_
 
 **Affichage et PV de tirage**
 
