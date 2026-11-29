@@ -116,6 +116,28 @@ d('modèles de formule (docs/adr/0033)', () => {
     expect(r.standardId).toBe('bpm/F/U17/ind/standard');
   });
 
+  it('liste avec « title » : motif cherché dans le titre (Championnat=FFE) ; sans « federal », standard en tête (docs/adr/0047, G4)', async () => {
+    const r = await op('listFormulaTemplates', {
+      weapon: 'F',
+      category: 'U17',
+      isTeamEvent: false,
+      federal: { championship: 'FFE', domain: 'N', gender: 'F', type: 'I' },
+      title: 'Championnat de France Nationale 2 dames',
+    });
+    expect(r.templates[0].id).toBe('ffe-2025-2026/fleuret-ind-m17-m20-n2-dames');
+    expect(r.templates[0].reasons[0]).toEqual({ criterion: 'championship', value: 'Nationale 2' });
+    // Titre seul, sans en-tête fédéral : le standard reste en tête, le motif compte quand même
+    const alone = await op('listFormulaTemplates', {
+      weapon: 'F',
+      category: 'U17',
+      isTeamEvent: false,
+      title: 'Championnat de France Nationale 2',
+    });
+    expect(alone.templates[0].id).toBe('bpm/F/U17/ind/standard');
+    const n2 = alone.templates.find((t: { id: string }) => t.id.endsWith('-n2-dames'));
+    expect(n2.reasons[0]).toEqual({ criterion: 'championship', value: 'Nationale 2' });
+  });
+
   it('liste sans « federal » : standard en tête, score et raisons sur chaque modèle', async () => {
     const r = await op('listFormulaTemplates', { weapon: 'F', category: 'U17' });
     expect(r.templates[0].id).toBe('bpm/F/U17/ind/standard');

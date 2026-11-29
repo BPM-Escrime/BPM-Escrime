@@ -167,7 +167,7 @@ Points communs :
 - touches et chronos : valeurs par défaut de BPM (les règles du jeu ne sont pas fournies) ;
 - quand un article dit « jusqu'à N % d'éliminés » ou laisse le nombre d'éliminés au DT, le modèle prend N % (20 % pour la FIE) : **à régler par le DT** ;
 - séparation dans les poules : par club puis par région (défaut du tirage) ; pour la FIE, activez le critère **Nation** au tirage (o.68.2) ;
-- le libellé du champ « Championnat » de l'extranet n'est donné par aucun règlement : les motifs sont à confirmer sur des XML réels.
+- dans les fichiers de l'extranet, le champ « Championnat » vaut « FFE » : le championnat est donc aussi cherché dans le titre de l'épreuve (par exemple « Demi-finale des championnats de France par équipe »). Une « Epreuve National(e) 3 » est une épreuve du circuit national : elle ne propose pas le modèle du championnat N3.
 
 **FIE, saison 2026-2027** (Règlement d'organisation, août 2026) :
 
