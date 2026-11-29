@@ -158,6 +158,7 @@ Nix de \`flake.nix\`. Ce n'est pas une dépendance des builds par plateforme.
 |---|---|---|
 | Typage | \`npm run type-check\` | erreur TypeScript (\`tsc --noEmit\`, mode strict) |
 | i18n | \`npm run check:i18n\` | clé manquante / en trop vs \`fr.json\`, ou vs \`src/remote/i18n/fr.js\` pour les pages distantes (paramètres \`{{x}}\` compris) ; avertit sans échouer des libellés > 1,6x le français (\`scripts/check-i18n-completeness.js\`) |
+| Clés i18n inutilisées | \`npm run find:unused-i18n\` (\`-- --check\` : échec s'il en reste ; contrôlé aussi par \`src/renderer/locales/unusedKeys.test.ts\`) | clé de \`fr.json\` sans référence dans \`src/\` (pluriels, préfixes dynamiques, \`errors.<code>\` et \`pdfT\` pris en compte) ; \`-- --write\` la retire des 10 locales (#2219) |
 | Doc i18n | \`npm run check:i18n-doc\` | \`docs/I18N.md\` pas à jour, ou clé \`data-i18n\` d'une page distante absente de \`src/remote/i18n.js\` |
 | Doc Socket.IO | \`npm run check:socket-doc\` | \`docs/SOCKET_EVENTS.md\` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans \`npm run test:run\` (\`src/main/mcp/mcpDoc.test.ts\`) ; seul : \`npm run check:mcp-doc\` | référence des outils de \`docs/MCP.md\` pas à jour vs leurs schémas (\`npm run docs:mcp\` pour régénérer, #1880) |
