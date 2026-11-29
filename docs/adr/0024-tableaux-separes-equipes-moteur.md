@@ -273,7 +273,7 @@ le champ `group`.
   `no_reserve`, `reserve_used`, `no_later_relay`, `split_group_not_found`. On réutilise
   `invalid_input`, `match_not_ready`, `next_match_played`, `unsupported_format`.
 - `docs/API_CONTRACT.md` (faits rejouables), `docs/MCP.md` (`npm run docs:mcp`) et
-  `docs/TEAM_COMPETITIONS.md` (limites connues) suivent chaque lot.
+  `docs/TEAM_COMPETITIONS_TECHNIQUE.md` (limites connues) suivent chaque lot.
 - L'étape 4c de l'ADR-0017 n'a plus d'exception. `unsupported_format` reste au catalogue pour les
   commandes individuelles appelées sur une épreuve par équipes.
 

@@ -1,158 +1,81 @@
 # Journée multi-épreuves
 
-> Demande [#1714](https://github.com/BPM-Escrime/BPM-Escrime/issues/1714). Lot 1 : journée + arbitres partagés. Lot 2 : pistes partagées + kiosk journée.
+Guide de l'organisateur. Tables, commandes, routes et travaux à venir : [JOURNEE_MULTI_EPREUVES_TECHNIQUE.md](JOURNEE_MULTI_EPREUVES_TECHNIQUE.md).
 
-Plusieurs épreuves dans la même salle, le même jour, partagent les pistes et les arbitres.
-Une **journée** regroupe ces épreuves sur un même poste (même base `bellepoule.db`).
+Plusieurs épreuves se déroulent dans la même salle le même jour : elles partagent les pistes et les arbitres. Une **journée** regroupe ces épreuves sur un même poste. Vous saisissez les arbitres une seule fois, vous voyez qui est occupé où, et vous répartissez les pistes entre les épreuves.
 
-## Ouvrir
+![Journée multi-épreuves](screenshots/21-journee-multi-epreuves.png)
 
-Liste des compétitions → bouton **Journées**.
+## 1. Créer une journée
 
-## Journée
+Depuis la liste des compétitions, cliquez sur **Journées**. Le bouton apparaît dès qu'une épreuve existe. La fenêtre « Journées multi-épreuves » s'ouvre. La colonne de gauche liste les journées déjà créées.
 
-| Champ              | Rôle                                                                                                                                                                                                                                                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nom, date          | Identification                                                                                                                                                                                                                                                                                                                |
-| Pistes de la salle | Nombre de pistes ; appareils de piste (Cyrano, OPP2) déclarés sur la salle de la journée, repris par toutes ses épreuves sans nouvelle saisie ; une épreuve peut passer une piste en manuel (`manualStrips`) ou choisir une autre salle (`setCompetitionVenue`) — [ADR-0023](adr/0023-appareils-de-piste-salle.md), [guide des appareils de piste](APPAREILS_DE_PISTE.md), CYRANO.md |
-| Épreuves           | Cartes activables. Une épreuve appartient à une seule journée                                                                                                                                                                                                                                                                 |
+Dans « Nouvelle journée », renseignez :
 
-**Enregistrer** / **Supprimer** (colonne de gauche, sous **Créer**) : actifs seulement si une journée est sélectionnée.
+- le **nom** de la journée ;
+- la **date** ;
+- les **pistes de la salle** : leur nombre (16 par défaut).
 
-Supprimer une journée conserve les épreuves et leurs arbitres (liens retirés).
+Cliquez sur **Créer**. La journée est sélectionnée et son détail s'affiche à droite.
 
-## Arbitres de la journée
+Pour la modifier plus tard, changez le nom, la date ou le nombre de pistes à droite, puis **Enregistrer** (colonne de gauche). **Supprimer** retire la journée après confirmation. Les épreuves et leurs arbitres sont conservés, seul le lien avec la journée disparaît.
 
-- Saisis **une fois**, avec leurs **armes d'arbitrage** (fleuret, épée, sabre, sabre laser).
-  Aucune arme sélectionnée = toutes armes.
-- **Importés des épreuves** (#1872) : au rattachement d'une épreuve, ou via **Reporter dans les
-  épreuves**, les arbitres des épreuves sélectionnées entrent dans la liste de la journée.
-  Homonymes (nom + prénom, accents, casse et ordre ignorés) fusionnés en un seul arbitre ;
-  ses armes = armes des épreuves où il figure (cumulées). Un arbitre « toutes armes » le reste.
-- Reportés dans chaque épreuve de leur arme : au rattachement de l'épreuve, ou via
-  **Reporter dans les épreuves**.
-  - fiche déjà liée → mise à jour (nom, club, licence, niveau) ;
-  - fiche homonyme non liée (saisie avant la journée) → reprise et liée ;
-  - sinon → créée, **non pointée** (pointage par épreuve, comme une saisie manuelle).
-  - Aucune fiche supprimée : les affectations existantes restent.
-- Lien technique : `referees.day_referee_id` → `event_day_referees.id`.
+Les appareils de piste de la salle (Cyrano, OPP2) se déclarent une fois dans Paramètres → Salles et pistes. Toutes les épreuves de la salle les reprennent sans nouvelle saisie. Voir [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
 
-## Statut commun et conflits
+## 2. Ajouter les épreuves
 
-Occupation calculée sur toutes les épreuves de la journée (rafraîchie toutes les 10 s) :
+Sous « Épreuves », chaque épreuve est une carte avec son titre et son arme. Cliquez sur une carte pour l'ajouter à la journée, cliquez à nouveau pour la retirer. Une épreuve ne peut appartenir qu'à une seule journée : si elle est déjà dans une autre, la carte l'indique (« journée … »).
 
-- poule **non terminée** dont l'arbitre (principal ou secondaire) est lié ;
-- match de tableau **en cours** dont l'arbitre est lié.
+Quand vous ajoutez une épreuve, ses arbitres entrent dans la liste des arbitres de la journée. Un message indique combien ont été importés, ajoutés et mis à jour.
 
-Statut : **Libre**, ou **Piste X · Épreuve (Poule/Match N)**.
+## 3. Saisir les arbitres une seule fois
 
-| Conflit            | Condition                                          |
-| ------------------ | -------------------------------------------------- |
-| Plusieurs épreuves | Occupé dans au moins deux épreuves                 |
-| Plusieurs pistes   | Occupé sur au moins deux pistes d'une même épreuve |
-| Arme               | Affecté à une épreuve d'une arme non cochée        |
+Sous « Arbitres de la journée », saisissez chaque arbitre avec son prénom, son nom, son club et ses **armes**. Cliquez sur les armes qu'il arbitre (fleuret, épée, sabre, sabre laser) ; sans arme cochée, il arbitre toutes les armes. Les armes se modifient ensuite directement dans le tableau, et l'icône corbeille retire l'arbitre de la journée (ses fiches dans les épreuves sont conservées).
 
-Dans **Arbitres** de l'épreuve, un arbitre occupé dans une autre épreuve de la journée
-porte la mention **Occupé ailleurs : …**.
+Chaque arbitre est reporté dans chaque épreuve de son arme. Cela se fait quand vous ajoutez l'épreuve à la journée, ou à tout moment avec **Reporter dans les épreuves** :
 
-## Données
+- si l'arbitre existe déjà dans l'épreuve, sa fiche est mise à jour (nom, club, licence, niveau) ;
+- si une fiche du même nom existait déjà dans l'épreuve, elle est reprise ;
+- sinon une fiche est créée, **non pointée** : il reste à pointer les arbitres présents dans chaque épreuve, comme pour une saisie manuelle.
 
-Migration 22 :
+Aucune fiche n'est supprimée : les affectations déjà faites restent en place. Un arbitre présent dans plusieurs épreuves n'apparaît qu'une fois dans la journée (même nom et même prénom, accents, majuscules et ordre ignorés). Ses armes sont alors celles de toutes les épreuves où il figure.
 
-- `event_days` (`id`, `name`, `date`, `strip_count`)
-- `event_day_referees` (`id`, `event_day_id`, `first_name`, `last_name`, `club`, `license`, `category`, `weapons` = `"F,E"`)
-- `competitions.event_day_id`, `referees.day_referee_id`
+### Qui est libre, qui est occupé
 
-Contrat d'API : `listEventDays`, `createEventDay`, `updateEventDayDetails`, `deleteEventDay`, `assignCompetitionToDay`, `getEventDayOverview`, `listEventDayReferees`, `registerEventDayReferee`, `updateEventDayRefereeDetails`, `removeEventDayReferee`, `syncEventDayReferees`, `listBusyElsewhere` (`src/main/engine/commands/eventDay.ts`, ADR-0022 ; écran : `useStationApi().eventDay`), dépôt
-`src/database/repos/eventDayRepo.ts`, règles pures `src/shared/utils/eventDay.ts`.
+La colonne **Statut** du tableau dit pour chaque arbitre s'il est **Libre**, ou sur quelle piste et dans quelle épreuve il arbitre (« Piste 3 · Épreuve (Poule 2) »). Un arbitre est occupé quand une poule non terminée ou un match de tableau en cours lui est affecté. Le statut se rafraîchit seul toutes les 10 secondes ; **Actualiser** le met à jour tout de suite.
 
-## Pistes de la journée
+Sous « Conflits sur la journée », l'application signale :
 
-L'onglet **Pistes** dans la fenêtre Journées affiche l'état de chaque piste numérotée (1 à N,
-N = nombre de pistes de la salle), rafraîchi toutes les 5 s.
+- un arbitre occupé dans plusieurs épreuves à la fois ;
+- un arbitre occupé sur plusieurs pistes à la fois ;
+- un arbitre affecté à une épreuve d'une arme qu'il n'arbitre pas.
 
-**Saisie distante ouverte** (au moins une épreuve) — temps réel, lu sur les serveurs distants
-des épreuves (#1878) :
+Dans l'onglet **Arbitres** d'une épreuve, un arbitre occupé dans une autre épreuve de la journée porte la mention **Occupé ailleurs : …**.
 
-- **occupée** : une épreuve a une affectation en cours sur la piste (match non terminé, ou
-  match suivant en file) ;
-- **libre** : la piste est proposée au **travail en attente** des épreuves : poule sans piste,
-  poule ou match de tableau en file derrière une piste occupée. Liste triée : travail sans piste,
-  puis poules, puis les plus petits tableaux. **Affecter** installe la poule (tous ses matchs
-  restants) ou le match sur la piste ; une piste occupée n'est jamais interrompue.
-- **Affecter automatiquement les pistes libérées** (case, par journée) : toutes les 5 s, chaque
-  piste libre reçoit la première proposition autorisée.
-- **Réservation** par piste : épreuves autorisées, poules oui / non, tableau oui / non et
-  « tableau de N et moins » (piste de finale). Par défaut tout est autorisé. Le clic et
-  l'affectation automatique respectent la réservation.
+## 4. Répartir les pistes
 
-Sans saisie distante ouverte : occupation prévue en base (poules en cours), sans proposition.
+Sous « Pistes de la journée », chaque piste de la salle, de 1 jusqu'au nombre indiqué, est une carte. Si le nombre de pistes est à zéro, la section demande de le configurer.
 
-**Poule sans piste.** Quand une épreuve a plus de poules que de pistes dans sa plage (piste de
-départ à piste de fin, hors pistes indisponibles), les poules en trop attendent une piste : le
-serveur ne les place plus sur une piste masquée (sous la piste de départ), qui peut être celle
-d'une autre épreuve de la journée. Le plan des pistes est une donnée du moteur, enregistrée sur
-l'épreuve (`getStripPlan`, `setStripStart`, `setStripAvailability`,
-[ADR-0015](adr/0015-plan-des-pistes-moteur.md)) : le serveur le reçoit à son démarrage et à
-chaque changement. Ces poules sont proposées aux pistes libres de la journée.
+Pour suivre les pistes en temps réel, ouvrez la saisie distante des épreuves de la journée. Sans saisie distante ouverte, l'écran montre seulement l'occupation prévue des poules et ne fait aucune proposition.
 
-**Piste en panne pour la salle.** `setStripAvailability` avec `eventDayId` marque la piste
-indisponible (ou la remet en service) dans toutes les épreuves de la journée, en une
-transaction (écran, agent MCP `set_strip_availability`).
+Chaque carte de piste indique :
 
-**Piste hors de la plage de l'épreuve.** Une épreuve peut recevoir n'importe quelle piste de la
-salle, sauf celles marquées indisponibles dans son plan des pistes, lu en base (`canHostStrip`). À
-l'affectation (`hostStrip`, `src/main/remote/arenaSetup.ts`) :
+- **Libre**, ou la poule ou le match qui l'occupe, avec son épreuve ;
+- pour une piste libre, une liste du **travail en attente** : poules sans piste, poules ou matchs de tableau qui attendent derrière une piste occupée. L'ordre est : le travail sans piste, puis les poules, puis les plus petits tableaux. Choisissez un élément puis **Affecter** : la poule (avec tous ses matchs restants) ou le match s'installe sur la piste. Une piste occupée n'est jamais interrompue ;
+- « Rien en attente » quand aucune proposition n'existe.
 
-- piste au-delà de sa dernière arène : les arènes manquantes sont créées sans toucher aux
-  existantes ; elles héritent du mot de passe de la dernière arène ; la séance est élargie ;
-- piste sous sa piste de départ : le plan des pistes est élargi, la piste devient visible sur le
-  kiosque et le tableau de bord de l'épreuve.
+La case **Affecter automatiquement les pistes libérées** donne, toutes les 5 secondes, à chaque piste libre la première proposition autorisée.
 
-La plage de pistes saisie dans l'onglet Saisie distante de l'épreuve n'est pas modifiée : le DT
-l'ajuste s'il veut retrouver la piste dans la grille des pistes de l'épreuve. La tablette de la
-piste doit ouvrir l'adresse du serveur de l'épreuve qui la reçoit (un serveur par épreuve).
+**Réservation.** Le bouton **Réservation** d'une piste permet de la réserver, par exemple pour une piste de finale. Vous choisissez les épreuves autorisées, puis si la piste accepte les poules, le tableau, et une taille maximale de tableau (« Tableau de 8 et moins »). **Enregistrer** applique la réservation, **Sans réservation** la retire. Par défaut tout est autorisé. L'affectation à la main comme l'affectation automatique respectent les réservations.
 
-Une piste occupée affiche le détail lu en base (poule ou match en cours) quand il concerne
-l'épreuve qui l'occupe, sinon le titre de l'épreuve.
+**Plus de poules que de pistes.** Quand une épreuve a plus de poules que de pistes dans sa plage, les poules en trop attendent une piste. Elles sont proposées aux pistes libres de la journée.
 
-Une poule déplacée garde sa piste quand le renderer renvoie la répartition des poules
-(surcharge par match, `forcedPoolArena`). Tablettes et écrans restent ceux de l'épreuve (un
-serveur par épreuve) ; les appareils de la salle suivent l'épreuve de l'affectation, sauf
-pour une épreuve qui a passé la piste en manuel (CYRANO.md § 2 quinquies, ADR-0023).
+**Piste hors de la plage de l'épreuve.** Une épreuve peut recevoir n'importe quelle piste de la salle, sauf celles marquées indisponibles. Si la piste est au-delà de la dernière arène de l'épreuve, les arènes manquantes sont créées, avec le mot de passe de la dernière arène. La plage de pistes réglée dans l'onglet Saisie distante de l'épreuve ne change pas. La tablette de cette piste doit ouvrir l'adresse du serveur de l'épreuve qui la reçoit : chaque épreuve a son propre serveur.
 
-Données : migration 37, `event_day_strip_rules` (`event_day_id`, `strip`, `rule` JSON) et
-`event_days.auto_assign`. Contrat d'API : `getDayStripBoard`, `assignDayStrip`, `setDayStripRule`,
-`setDayAutoAssign` (service `src/main/remote/dayStripService.ts`, branché par le port du poste) ; logique `src/main/remote/dayStripBoard.ts`
-et `stripHandover.ts` ; règles pures `src/shared/utils/stripRules.ts`.
+## 5. Suivre la journée
 
-Occupation en base : requête `getDayStripOccupation({ dayId })`.
+Pendant la journée, trois moyens permettent de suivre l'ensemble des épreuves :
 
-## Kiosk journée
-
-Page d'affichage public accessible à `/journee` sur le serveur distant (sans session requise).
-Affiche :
-
-- Nom et date de la journée.
-- Liste des épreuves rattachées (titre + arme).
-- Grille des pistes : libre ou occupée (poule/match + épreuve).
-
-Rafraîchissement automatique toutes les 10 s.
-
-API : `GET /api/journee-status` → `{ day, strips, competitions }`.
-
-## Planning prévisionnel (#1958)
-
-Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1 : pas encore branché à l'écran.
-
-- Découpe chaque épreuve en blocs : une poule (une piste), un tour de tableau (1 à N pistes, exempts non comptés).
-- Durée d'un bloc : matchs × (durée de référence ajustée + changement de piste), `matchDurations.ts` (#1965).
-- Ordonnancement par liste : pas avant le scratch, repos entre deux tours (10 min par défaut), réservations des pistes (#1878), arbitres libres de l'arme.
-- Alertes : `referees_short` (pistes réduites ou décalées faute d'arbitres), `no_strip` (aucune piste autorisée).
-- Recalage : blocs commencés passés en `fixed`, durées réelles en `measuredMs`, rien de nouveau avant `now`.
-
-## Pas encore fait
-
-- Onglet Planning (tableau des épreuves, alertes, Gantt), heures prévues sur le kiosque, les tablettes et le MCP (#1958, lots 2 et 3).
-
-- Pilotage de chaque épreuve depuis un poste différent (multi-poste réseau).
+- la fenêtre Journées elle-même, avec les statuts des arbitres, les conflits et les pistes ;
+- l'affichage public **journée** : une page à ouvrir sur un écran ou un téléviseur, à l'adresse du serveur de saisie distante suivie de `/journee`. Elle n'exige pas de connexion. Elle montre le nom et la date de la journée, la liste des épreuves avec leur arme, et chaque piste, libre ou occupée par une poule ou un match. Elle se rafraîchit toute seule toutes les 10 secondes. La saisie distante d'une épreuve de la journée doit être démarrée, sinon la page indique qu'aucune journée n'est configurée ;
+- les écrans habituels de chaque épreuve (tablettes, kiosque, tableau de bord), qui restent ceux de l'épreuve.

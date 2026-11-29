@@ -427,7 +427,7 @@ avaient déjà été abaissés par les lots C2 et C3.
   enregistré (pas d'annulation, question 3).
 - `cardSystem.ts` quitte `shared/utils` pour le domaine ; ses appelants (`TeamPoolView`,
   `teamArena.ts`, `CardModal.tsx`, ce dernier sans aucun importateur) suivent par réexport.
-- `docs/API_CONTRACT.md`, `docs/MCP.md` (`npm run docs:mcp`) et `docs/TEAM_COMPETITIONS.md`
+- `docs/API_CONTRACT.md`, `docs/MCP.md` (`npm run docs:mcp`) et `docs/TEAM_COMPETITIONS_TECHNIQUE.md`
   (« sans impact automatique sur le score », tablette, appareils) suivent chaque lot.
 - Le carton noir est une donnée du rapport FFE (annexe 14, 48 h) : le journal porte de quoi le
   préremplir (épreuve, personne, rencontre, source, heure) ; l'édition du rapport est un sujet à

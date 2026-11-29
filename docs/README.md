@@ -45,6 +45,7 @@ Ces pages sont publiées sur le site de documentation : https://bpm-escrime.gith
 |---|---|
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Architecture, arborescence, IPC, base de données, serveur distant |
 | **[adr/](adr/README.md)** | **Décisions d'architecture (ADR) : couches, journal, contrat, formule — #1979** |
+| [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md), [TEAM_COMPETITIONS_TECHNIQUE.md](TEAM_COMPETITIONS_TECHNIQUE.md), [JOURNEE_MULTI_EPREUVES_TECHNIQUE.md](JOURNEE_MULTI_EPREUVES_TECHNIQUE.md) | Références techniques des guides Formules, Équipes et Journée multi-épreuves : contrôles, commandes, tables, journal des lots |
 | **[STACK_TECHNIQUE.md](STACK_TECHNIQUE.md)** | **Dépendances, versions, bundling, packaging, CI** |
 | **[VERSIONING.md](VERSIONING.md)** | **Règles de versionnage : SemVer, build, branches dev/main, tags, nommage des releases** |
 | **[TESTS.md](TESTS.md)** | **Inventaire des tests (Vitest + Playwright) et contrôles CI — généré** |
