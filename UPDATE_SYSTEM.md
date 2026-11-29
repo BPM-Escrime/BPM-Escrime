@@ -7,11 +7,11 @@ Code : `src/main/autoUpdater.ts`, `src/main/updateIntegrity.ts`,
 ## Utilisateur
 
 - Vérification **5 s après le démarrage**, puis **toutes les 12 h**.
-- Vérification manuelle : menu **🔄 Vérifier les mises à jour...**
-  - « 📥 Télécharger maintenant » → ouvre le fichier de la plateforme
+- Vérification manuelle : menu **Aide**, **Vérifier les mises à jour...**
+  - « Télécharger maintenant » → ouvre le fichier de la plateforme
     (Windows `.exe`, macOS `.dmg`, Linux `.AppImage`/`.deb`/`.rpm`) dans le navigateur ;
-  - « 🔗 Voir les releases » → page GitHub Releases ;
-  - « ✖️ Plus tard ».
+  - « Voir les versions » → page GitHub Releases ;
+  - « Plus tard ».
 - Une notification apparaît dans l'application quand une version plus récente existe.
 - Mise à jour déjà téléchargée et vérifiée : au lancement suivant, boîte
   « Mise à jour en attente » → **Installer maintenant** / **Plus tard**.
@@ -44,6 +44,6 @@ Configuration (`AutoUpdaterConfig`, passée dans `main.ts`) : `autoDownload`,
 - **Pas de notification** : vérifier l'accès à `api.github.com` (pare-feu, proxy) ;
   lancer la vérification manuelle depuis le menu.
 - **Téléchargement refusé** : asset sans empreinte SHA-256 ou URL non GitHub → passer
-  par « Voir les releases » et télécharger manuellement.
+  par « Voir les versions » et télécharger manuellement.
 - **Rester sur une version** : répondre « Plus tard » ; aucune installation n'est
   faite sans confirmation.

@@ -170,7 +170,7 @@ Procédure complète : [docs/APPAREILS_DE_PISTE.md](docs/APPAREILS_DE_PISTE.md).
 Les formats acceptés pour une liste de tireurs sont le fichier fédéral (`.fff`, `.csv`, `.txt`) et l'export XML de l'application. Le détail de chaque format est dans [FILE_FORMATS.md](FILE_FORMATS.md).
 
 - **« Le fichier est vide »** : le fichier ne contient aucune ligne lisible. Rouvrez-le dans un tableur ou un éditeur pour vérifier son contenu, et réexportez-le depuis sa source.
-- **« Aucun tireur trouvé dans le fichier. Vérifiez le format. »** : le fichier n'a pas le format attendu. Utilisez le bon menu : **Importer liste FFE (.fff)** pour un fichier fédéral, **Importer XML** pour un export de l'application. L'application reconnaît le format d'après le contenu du fichier, quelle que soit son extension.
+- **« Aucun tireur trouvé dans le fichier. Vérifiez le format. »** : le fichier n'a pas le format attendu. Utilisez le bon menu : **Importer liste FFE (.fff)** pour un fichier fédéral, **Importer XML (BPM - Escrime)** pour un export de l'application. L'application reconnaît le format d'après le contenu du fichier, quelle que soit son extension.
 - **« Ligne N : … »** : une ligne précise est invalide (par exemple « NOM ou PRENOM manquant »). Corrigez la ligne signalée dans le fichier, puis réimportez.
 - **Les accents sont déformés** : l'application lit l'UTF-8, l'UTF-16 et l'ancien codage Windows (Windows-1252). Si les accents sont tout de même abîmés, le fichier a probablement été enregistré par un autre logiciel dans un codage inhabituel. Rouvrez-le dans un tableur, puis enregistrez-le en **CSV UTF-8**.
 - **Une liste préparée dans Excel** : le menu **Importer** propose **Télécharger le modèle d'import (CSV / Excel)**. Remplissez ce modèle et importez-le.

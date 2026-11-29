@@ -38,12 +38,12 @@ Premier écran affiché à l'ouverture.
 ![Liste des matchs de la tablette d'arbitre](screenshots/28-tablette-matchs.png)
 
 - Matchs de la poule (ou du tableau) assignés à l'arène, dans l'ordre de tirage.
-- Badges : **🕐 À jouer**, **⚔️ En cours**.
+- Badges : **À jouer**, **En cours**.
 - Recherche par nom de tireur.
-- **Cartons noirs actifs** : liste des tireurs exclus sur cette arène, avec bouton
+- **Cartons noirs** : liste des tireurs exclus sur cette arène, avec bouton
   d'annulation (erreur d'arbitrage).
 - Tous matchs finis : message « ✅ Tous les matchs de cette arène sont terminés » et
-  boutons **✍️ SIGNATURE** (feuille de poule) et **📋 JOURNAL**.
+  boutons **SIGNATURE** (feuille de poule) et **JOURNAL**.
 - Toucher une carte sélectionne le match et ouvre l'écran de match.
 - **Tour en vagues** (ordre des matchs « vagues » de la formule, tournoi des rapières
   compris), pendant les vagues : seuls les matchs de la vague active sont proposés, et
@@ -167,7 +167,7 @@ fautes du 1ᵉʳ groupe, **R** celles des 2ᵉ et 3ᵉ groupes ; le 4ᵉ groupe 
 La tablette donne le rouge au 3ᵉ groupe ; à la récidive, l'arbitre donne le noir par **N**.
 Le logiciel applique les articles t.165 à t.169 en entier, y compris pour les cartons des
 relais par équipes. Le motif est annoncé sur l'écran d'arène, avec mention « revalorisation »
-quand un blanc devient jaune (Sabre Laser). **✕ Annuler** = carton donné sans annonce.
+quand un blanc devient jaune (Sabre Laser). **Annuler** = carton donné sans annonce.
 
 ### 3.5 Chronomètre
 
@@ -193,8 +193,8 @@ quand un blanc devient jaune (Sabre Laser). **✕ Annuler** = carton donné sans
 
 | Situation                            | Sabre Laser                                            | Escrime olympique         |
 | ------------------------------------ | ------------------------------------------------------ | ------------------------- |
-| Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **🏁 Terminer** | idem                      |
-| Temps écoulé, **égalité**            | Bouton **⏱ Lancer 30s**                                | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **⏱ Lancer 1 min** |
+| Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **Terminer** | idem                      |
+| Temps écoulé, **égalité**            | Bouton **Lancer 30s**                                | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **Lancer 1 min** |
 | Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                                  | Le tireur prioritaire gagne (« Minute prioritaire : le tireur tiré gagne si aucune touche ») |
 | Les deux tireurs ≥ 10 pts            | **Mort subite Challenger** : zone C (+5) uniquement    | —                         |
 
@@ -209,7 +209,7 @@ vainqueur.
 
 ### 3.7 Sortie d'arène / de piste
 
-**🚪 Sortie rouge** / **🚪 Sortie verte** : pénalise le tireur sorti.
+**Sortie rouge** / **Sortie verte** : pénalise le tireur sorti.
 
 | Arme              | Points à l'adversaire |
 | ----------------- | --------------------- |
@@ -220,12 +220,12 @@ La sortie est enregistrée dans le match et annoncée à l'arène si l'annonce e
 
 ### 3.8 Annuler
 
-**↩ Annuler** restaure l'état avant la dernière action (touche, carton, sortie) : scores,
+**Annuler** restaure l'état avant la dernière action (touche, carton, sortie) : scores,
 cartons, historique des fautes, état mort subite. Jusqu'à **10** actions.
 
 ### 3.9 Terminer
 
-**🏁 Terminer** → pause du chrono → fenêtre « Confirmez-vous la fin de ce match ? » avec
+**Terminer** → pause du chrono → fenêtre « Confirmez-vous la fin de ce match ? » avec
 le score (rouge – vert).
 
 - **Annuler** : reprise du chrono s'il tournait.
@@ -243,7 +243,7 @@ le score (rouge – vert).
   repos (t.39.1), puis rétablit le chrono d'avant.
 - Retour automatique à la liste après 2 s.
 - **Tableau** avec l'option **Signature des combattants sur tablette (tableau)** : écran
-  **✍️ Signature des combattants** (deux zones de signature) avant le match suivant.
+  **Signature des combattants** (deux zones de signature) avant le match suivant.
 
 ### 3.10 Barre arbitre
 
@@ -257,12 +257,12 @@ liste des arbitres pointés ; le changement est répercuté dans l'application o
 
 Dernier match de la poule terminé → overlay plein écran **POULE TERMINÉE** :
 
-- **✍️ SIGNATURE** → feuille de poule (onglets _Tableau_ / _Matchs_), chaque tireur signe au
+- **SIGNATURE** → feuille de poule (onglets _Tableau_ / _Matchs_), chaque tireur signe au
   doigt. Quand toutes les signatures sont enregistrées, la poule est verrouillée : plus de
   nouvelle signature (boutons désactivés).
 - Côté application, la pastille ✍️ `x/x` de la feuille de poule ouvre la **consultation**
   des signatures (lecture seule) ; aucun accès direct à la saisie depuis l'application.
-- **📋 JOURNAL** → chronologie détaillée de l'arène.
+- **JOURNAL** → chronologie détaillée de l'arène.
 
 ---
 

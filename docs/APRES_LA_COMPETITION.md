@@ -91,7 +91,7 @@ L'application propose deux façons de préparer les résultats pour la fédérat
 
 Le dépôt du fichier sur le site de la fédération se fait selon la procédure que votre ligue vous a donnée. Ce guide ne la décrit pas.
 
-**Le bouton Envoyer à la FFE.** Dans le Centre d'export, section **Classement**, **Envoyer à la FFE** ouvre la fenêtre **Exporter vers FFE Connect**.
+**Envoyer à la FFE.** Dans le Centre d'export, section **Classement**, **Envoyer à la FFE** ouvre la fenêtre **Exporter vers FFE Connect**.
 
 1. Saisissez le **Code de compétition** (obligatoire, par exemple 2024-IDF-001).
 2. Saisissez la **Clé API** si on vous en a donné une (facultatif).
@@ -126,7 +126,7 @@ Le message « Résultats envoyés à GREG » s'affiche en cas de succès. Le sit
 - une épreuve mixte est transmise comme masculine ;
 - en cas de refus, un message d'erreur explique la cause (arme, catégorie, lieu, réseau).
 
-**Publication automatique pendant l'épreuve.** Sur l'onglet **Saisie distante**, le bouton **ON / OFF · Publication GREG automatique** envoie les résultats à GREG dès qu'on le passe sur ON, puis toutes les 15 secondes. Le réglage est mémorisé pour chaque compétition. Il ne fonctionne que tant que l'application est ouverte. Vérifiez le lieu et le niveau avant de l'activer.
+**Publication automatique pendant l'épreuve.** Sur l'onglet **Saisie distante**, le bouton **Publication GREG automatique** (précédé de **ON** ou **OFF** selon l'état) envoie les résultats à GREG dès qu'on le passe sur ON, puis toutes les 15 secondes. Le réglage est mémorisé pour chaque compétition. Il ne fonctionne que tant que l'application est ouverte. Vérifiez le lieu et le niveau avant de l'activer.
 
 ### Un autre serveur (FTP, FTPS, HTTP)
 

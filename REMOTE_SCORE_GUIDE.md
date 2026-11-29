@@ -157,7 +157,7 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.
   l'application. Les signatures apparaissent dans Poule → Signatures et Tableau →
   Signatures.
 - **Saisie manuelle** possible en parallèle depuis l'application : l'arène est libérée.
-- **Réinitialiser un match** de poule depuis l'application en cas d'erreur.
+- **Supprimer ce résultat** d'un match de poule depuis l'application en cas d'erreur.
 - **Traçabilité** : chaque score est enregistré avec l'arbitre, la tablette et la poule. Un
   conflit d'adresse est signalé.
 
