@@ -597,6 +597,24 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     }
   };
 
+  // Choix du tirage avant de valider le tableau d'équipes (ADR-0045 amendée le 2026-11-29)
+  const showDrawChoice =
+    teamEngineDraw &&
+    tableauMatches.length === 0 &&
+    teams.length >= 2 &&
+    (view === 'tableau' || (view === 'teams' && !teamPools));
+  const drawChoiceNode = (action?: React.ReactNode) => (
+    <TableauDrawChoice
+      value={drawChoice}
+      onChange={setDrawChoice}
+      preview={async () =>
+        (await run('generateTeamTableau', { competitionId, dryRun: true }))?.draw.blocks ?? []
+      }
+      nameOf={teamName}
+      action={action}
+    />
+  );
+
   const toolbarButtons = (
     <>
       {view === 'teams' && teams.length >= 2 && teamPools && (
@@ -607,8 +625,9 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           {t('teamManager.generate_pool')}
         </button>
       )}
-      {/* Formule d'équipe sans tour de poules : tableau au rang d'entrée (docs/adr/0044) */}
-      {view === 'teams' && teams.length >= 2 && !teamPools && (
+      {/* Formule d'équipe sans tour de poules : tableau au rang d'entrée (docs/adr/0044) ; avec
+          un choix du tirage, le bouton est dans le cadre du choix */}
+      {view === 'teams' && teams.length >= 2 && !teamPools && !showDrawChoice && (
         <button
           onClick={() => void handleGenerateTableau()}
           className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -939,20 +958,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         />
       )}
 
-      {/* Choix du tirage avant de valider le tableau d'équipes (ADR-0045 amendée le 2026-11-29) */}
-      {teamEngineDraw &&
-        tableauMatches.length === 0 &&
-        teams.length >= 2 &&
-        (view === 'tableau' || (view === 'teams' && !teamPools)) && (
-          <TableauDrawChoice
-            value={drawChoice}
-            onChange={setDrawChoice}
-            preview={async () =>
-              (await run('generateTeamTableau', { competitionId, dryRun: true }))?.draw.blocks ?? []
-            }
-            nameOf={teamName}
-          />
-        )}
+      {/* Choix du tirage, au-dessus du bouton « Générer le tableau » de la vue (ADR-0045 amendée) */}
+      {showDrawChoice && view === 'tableau' && drawChoiceNode()}
 
       {/* ── Vue TABLEAU ── */}
       {view === 'tableau' && tableauMatches.length > 0 && (
@@ -1338,6 +1345,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         </p>
         <div className="flex items-center gap-2">{toolbarButtons}</div>
       </div>
+      {/* Équipes, tableau seul : choix du tirage et son bouton en tête, avant la liste */}
+      {showDrawChoice &&
+        view === 'teams' &&
+        drawChoiceNode(
+          <Button variant="primary" onClick={() => void handleGenerateTableau()}>
+            {t('teams.tableauGenerate', { count: teams.length })}
+          </Button>
+        )}
       {content}
       {isBookModalOpen && (
         <BookSectionsModal

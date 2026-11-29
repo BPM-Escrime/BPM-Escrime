@@ -564,6 +564,21 @@ describe('TeamManagerView — tirage du tableau d’équipes : machine ou manuel
       screen.getByRole('button', { name: frT('teams.tableauGenerate', { count: 2 }) })
     );
 
+  it('vue Équipes : choix du tirage en tête, avec le bouton qui le valide, avant la liste', () => {
+    show('teams', { formula: pairsOnly });
+    const choice = screen.getByTestId('tableau-draw-choice');
+    const buttons = screen.getAllByRole('button', {
+      name: frT('teams.tableauGenerate', { count: 2 }),
+    });
+    // Un seul bouton « Générer le tableau », dans le cadre du choix
+    expect(buttons).toHaveLength(1);
+    expect(choice).toContainElement(buttons[0]);
+    expect(buttons[0]).toHaveClass('btn', 'btn-primary');
+    // Choix avant le formulaire de création et la liste des équipes
+    const form = screen.getByPlaceholderText(frT('teamManager.team_name_ph'));
+    expect(choice.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('graine saisie : transmise en seed à generateTeamTableau', async () => {
     show('teams', { formula: pairsOnly });
     fireEvent.change(screen.getByTestId('tableau-draw-seed-input'), { target: { value: '12' } });
