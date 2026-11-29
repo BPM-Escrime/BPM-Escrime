@@ -178,6 +178,38 @@ describe('passage au tableau des rapières : plus de fenêtre de mode (docs/adr/
     expect(asked.message).toContain('tiesAtBar.notice');
     expect(getTableauTies('c')).toBe('initial_ranking');
   });
+  it('formule réglée en barrage (docs/adr/0049) : le choix pour ce tableau est proposé (ADR-0040) ; un autre réglage tire le tableau sans barrage', async () => {
+    setTableauTies('c', undefined);
+    chooseMock.mockClear();
+    chooseMock.mockResolvedValueOnce('initial_ranking');
+    const formula = {
+      version: 2,
+      general: {},
+      phases: [
+        {
+          kind: 'pool',
+          id: 'p',
+          qualification: { mode: 'pool_heads', count: 4, ties: 'barrage' },
+        },
+        { kind: 'tableau', id: 't' },
+      ],
+    };
+    const call = vi.fn(async (name: string) =>
+      name === 'generateTableau' ? { dryRun: true, tiedAtBar: null } : {}
+    );
+    const s = setup([], false, true, { call } as unknown as BpmClient, {
+      isRapieres: true,
+      competition: { id: 'c', settings: { formula } },
+      pools: [poolOf(1, ['a1', 'a2']), poolOf(2, ['b1', 'b2']), poolOf(3, ['c1', 'c2'])],
+      overallRanking: rows(['a1', 'b1', 'c1', 'a2', 'b2', 'c2'], [1, 2, 3, 4, 4, 6]),
+    });
+    s.go();
+    await vi.waitFor(() => expect(s.setCurrentPhase).toHaveBeenCalledWith('tableau'));
+    const asked = chooseMock.mock.calls[chooseMock.mock.calls.length - 1][0];
+    expect(asked.message).toContain('tiesAtBar.notice');
+    expect(getTableauTies('c')).toBe('initial_ranking');
+    expect(call).not.toHaveBeenCalledWith('generateBarrage', expect.anything());
+  });
 });
 
 describe('passage au tableau : barrage à la borne d’une entrée directe (docs/adr/0049)', () => {

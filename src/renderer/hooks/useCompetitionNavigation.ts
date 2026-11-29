@@ -264,19 +264,17 @@ export function useCompetitionNavigation({
       return;
     }
     void (async () => {
-      // Barrage en attente (docs/adr/0049) : coupe réglée en barrage ou borne d'une entrée
-      if (await pendingBarrage('generateTableau')) return;
-      if (!tied) {
-        setTableauTies(competition.id, undefined);
-        draw();
-        return;
+      // Ex aequo à la coupe de qualification (ADR-0040) : le réglage de la formule (barrage
+      // compris) est proposé, ou un autre pour ce tableau seulement
+      let ties: TiesChoice | undefined;
+      if (tied) {
+        const picked = await chooseTies(tied, tableauFormulaRule()?.ties);
+        if (!picked) return;
+        ties = picked as TiesChoice;
       }
-      const ties = await chooseTies(tied, tableauFormulaRule()?.ties);
-      if (!ties) return;
-      if (ties === 'barrage') {
-        await pendingBarrage('generateTableau', ties);
-        return;
-      }
+      // Barrage en attente (docs/adr/0049) : coupe réglée en barrage (choix retenu) ou borne
+      // d'une entrée directe
+      if (await pendingBarrage('generateTableau', ties)) return;
       setTableauTies(competition.id, ties);
       draw();
     })();
