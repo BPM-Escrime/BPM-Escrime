@@ -535,6 +535,7 @@ class RefereeAppBase {
 
     this.socket.on('server:command', cmd => {
       if (cmd.type === 'refresh') {
+        if (this.signMatch) return; // signature en cours : pas de rechargement
         location.reload();
         return;
       }
