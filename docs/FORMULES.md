@@ -58,6 +58,8 @@ Un badge dit où vous en êtes :
 | **Adaptée · N écart(s)** | Vous êtes parti d'un modèle et avez changé N réglages. **Revenir au standard** annule les écarts. |
 | **Libre** | Formule composée à la main, sans modèle. |
 
+**Comprendre les formules** (bouton à côté du sélecteur, création et configuration de la formule) : une fenêtre liste les modèles proposés et explique celui que vous choisissez dans la liste, sans l'appliquer : à qui il s'adresse (armes, catégories, sexes, individuel ou équipes, championnat, effectif), son déroulé phase par phase (poules, qualification, tableau préliminaire, entrées directes, mode de tirage, places tirées, rencontres par équipes), sa saison et ses articles de règlement. Le texte est lu sur la formule du modèle : un modèle personnel s'explique de la même façon.
+
 ### Catalogue fédéral
 
 Les modèles fédéraux reprennent les formules des règlements fournis, un fichier par source et saison (saison du document). Chacun cite ses articles. Tous portent le badge **À valider** : ils restent utilisables, mais attendent la relecture d'un arbitre ou d'un DT avant de passer « validés ».
