@@ -57,6 +57,50 @@ describe('tableauDrawReport (domaine, heure injectée)', () => {
     expect(rows.every(r => r.note === null)).toBe(true);
   });
 
+  const LABELS = {
+    title: 'PV de tirage',
+    competition: 'Épreuve',
+    date: 'Date',
+    tableau: 'Tableau de',
+    group: 'Groupe',
+    drawnAt: 'Tirage',
+    printedAt: 'Édité',
+    mode: 'Mode',
+    seed: 'Graine',
+    manual: 'tirage manuel',
+    modes: { strict: 'Strict', pairs: 'Par paires', groups: 'Par groupes', random: 'Intégral' },
+    rank: 'Rang',
+    name: 'Nom',
+    affiliation: 'Club',
+    emplacement: 'Emplacement',
+    note: 'Mention',
+    unranked: 'non classé · tiré au sort',
+    tie: 'départagé par tirage',
+    formatDateTime: (iso: string) => iso,
+  };
+
+  // ADR-0045 amendée le 2026-11-29 : « le mode et la graine, ou « tirage manuel » »
+  it('tirage manuel : pas de graine, « tirage manuel » à sa place, mode gardé', () => {
+    const manualDraw = {
+      mode: 'pairs' as const,
+      manual: true as const,
+      at: input.draw.at,
+      order: input.draw.order,
+    };
+    const r = tableauDrawReport({ ...input, draw: manualDraw }, NOW);
+    expect(r).toMatchObject({ mode: 'pairs', seed: null, manual: true });
+    expect(tableauDrawReport(input, NOW)).toMatchObject({ seed: 123, manual: false });
+    const doc = new DOMParser().parseFromString(
+      generateTableauDrawReportHTML(r, LABELS),
+      'text/html'
+    );
+    const kv = doc.querySelector('table.kv')?.textContent ?? '';
+    expect(kv).toContain('tirage manuel');
+    expect(kv).toContain('Par paires');
+    expect(kv).not.toContain('Graine');
+    expect(kv).not.toContain('123');
+  });
+
   it('document HTML : données échappées, mentions et graine présentes', () => {
     const html = generateTableauDrawReportHTML(tableauDrawReport(input, NOW), {
       title: 'PV de tirage',
@@ -68,6 +112,7 @@ describe('tableauDrawReport (domaine, heure injectée)', () => {
       printedAt: 'Édité',
       mode: 'Mode',
       seed: 'Graine',
+      manual: 'tirage manuel',
       modes: { strict: 'Strict', pairs: 'Par paires', groups: 'Par groupes', random: 'Intégral' },
       rank: 'Rang',
       name: 'Nom',

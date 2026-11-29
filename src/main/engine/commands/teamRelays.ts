@@ -54,6 +54,11 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import { randomInt } from 'crypto';
 import { drawTableau, type TableauDrawMode } from '../../../shared/domain/tableau/tableauDraw';
+import {
+  checkManualDraw,
+  manualDrawBlocks,
+} from '../../../shared/domain/tableau/tableauManualDraw';
+import { assertManualOrder, drawKind } from './tableauDrawSetup';
 import { teamDrawEntries } from '../../../shared/domain/teams/teamEntryRanking';
 import { readSession } from './sessionView';
 import { relayPenaltyTouches } from '../../../shared/domain/teams/teamCards';
@@ -259,12 +264,20 @@ function insertTableauMatches(
 
 export function generateTeamTableau(
   ctx: CommandContext,
-  input: { competitionId: string; replace?: boolean; dryRun?: boolean; seed?: number },
+  input: {
+    competitionId: string;
+    replace?: boolean;
+    dryRun?: boolean;
+    seed?: number;
+    /** Tirage manuel saisi par le DT : équipes par emplacement (exclut `seed`, ADR-0045) */
+    manualOrder?: string[];
+  },
   now: Date = new Date(),
   /** Hasard injecté : ex aequo à la barre tirés au sort (ADR-0040) */
   random: () => number = Math.random
 ) {
   const comp = teamCompetitionOrThrow(ctx, input.competitionId);
+  assertManualOrder(input);
   const formula = teamFormulaOf(comp);
   if (formula && !teamTableauOf(formula)) {
     throw new CommandError('no_direct_elimination', 'Formule de l’épreuve sans tableau');
@@ -318,17 +331,24 @@ export function generateTeamTableau(
   // Paires bornées par drawHeads et drawUpTo (docs/adr/0045, amendée le 2026-11-28)
   const bounds = mode === 'pairs' ? tableauDrawBoundsOf(comp.settings) : {};
   const seed = input.seed ?? randomInt(0, 2 ** 32);
-  const drawn = drawTableau(
-    byEntryRank
-      ? teamDrawEntries(
-          qualified,
-          teamRuleOf(comp).starters,
-          fencerRankingOf(ctx, comp.id),
-          teamEntryRuleOf(comp)
-        )
-      : qualified.map((t, i) => ({ id: t.id, entryRank: i + 1 })),
-    { mode, seed, byEntryRank, ...bounds }
-  );
+  const entries = byEntryRank
+    ? teamDrawEntries(
+        qualified,
+        teamRuleOf(comp).starters,
+        fencerRankingOf(ctx, comp.id),
+        teamEntryRuleOf(comp)
+      )
+    : qualified.map((t, i) => ({ id: t.id, entryRank: i + 1 }));
+  const drawOptions = { mode, byEntryRank, ...bounds };
+  // Tirage manuel saisi par le DT (ADR-0045 amendée le 2026-11-29), sinon par la machine
+  const checked = input.manualOrder
+    ? checkManualDraw(entries, drawOptions, input.manualOrder)
+    : null;
+  if (checked && !checked.ok) {
+    throw new CommandError('invalid_draw', `Tirage manuel refusé : ${checked.reason}`);
+  }
+  const drawn = checked?.ok ? checked.result : drawTableau(entries, { ...drawOptions, seed });
+  const kind = drawKind({ seed, manualOrder: input.manualOrder });
   const byId = new Map(qualified.map(t => [t.id, t]));
   const tableau = planTeamTableau(drawn.slots.map(id => byId.get(id)!));
   const plans = planTeamBracketMatches(
@@ -345,8 +365,8 @@ export function generateTeamTableau(
     size: tableau.size,
     slots: tableau.slots,
     matchIds: plans.map(m => m.matchId),
-    // Rejouer la commande avec cette graine donne ce tableau (docs/adr/0045)
-    draw: { mode, seed },
+    // Rejouer la commande avec cette graine donne ce tableau (docs/adr/0045) ; blocs du tirage manuel
+    draw: { mode, ...kind, blocks: manualDrawBlocks(entries, drawOptions) },
   };
   if (input.dryRun) return { dryRun: true, ...out };
 
@@ -358,7 +378,7 @@ export function generateTeamTableau(
       payload: {
         size: tableau.size,
         slots: tableau.slots,
-        draw: { mode, seed, order: drawn.order },
+        draw: { mode, ...kind, order: drawn.order },
       },
     },
     ...scheduled,
@@ -367,7 +387,7 @@ export function generateTeamTableau(
   // tirage ; la phase et l'onglet restent lus dans les tables des équipes (competitionState)
   ctx.db.saveSessionState(comp.id, {
     ...readSession(ctx, comp.id),
-    tableauDraw: { mode, seed, at: now.toISOString(), order: drawn.order },
+    tableauDraw: { mode, ...kind, at: now.toISOString(), order: drawn.order },
   } as never);
   changed(ctx, comp.id);
   return { dryRun: false, ...out };

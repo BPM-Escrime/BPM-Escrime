@@ -29,11 +29,14 @@ export const isTableauDrawSeed = (seed: unknown): seed is number =>
 
 /**
  * Tirage d'un tableau tel qu'il est enregistré (état de session `tableauDraw`, journal) :
- * `order` est la liste des identifiants dans l'ordre d'entrée tiré ; `at` : heure du tirage
+ * `order` est la liste des identifiants dans l'ordre d'entrée tiré ; `at` : heure du tirage.
+ * Tirage par la machine : `seed` ; tirage manuel saisi par le DT : `manual: true`, sans graine
+ * (ADR-0045 amendée le 2026-11-29).
  */
 export interface TableauDrawState {
   mode: TableauDrawMode;
-  seed: number;
+  seed?: number;
+  manual?: true;
   at: string;
   order: string[];
 }
@@ -232,10 +235,11 @@ export function tableauDrawModeOf(value: unknown): TableauDrawMode {
 export function tableauDrawStateOf(value: unknown): TableauDrawState | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Partial<TableauDrawState>;
-  if (!isTableauDrawSeed(v.seed) || !Array.isArray(v.order)) return null;
+  const manual = v.manual === true;
+  if ((!manual && !isTableauDrawSeed(v.seed)) || !Array.isArray(v.order)) return null;
   return {
     mode: tableauDrawModeOf(v.mode),
-    seed: v.seed,
+    ...(manual ? { manual: true as const } : { seed: v.seed }),
     at: typeof v.at === 'string' ? v.at : '',
     order: v.order.filter((id): id is string => typeof id === 'string'),
   };

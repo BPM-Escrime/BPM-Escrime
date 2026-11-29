@@ -97,8 +97,15 @@ import {
   tableauQualificationOf,
   tableauPlacesUpToOf,
 } from '../../../shared/domain/formula/formulaV2';
-import { entryOrderOfComposition, tableauDrawSetup, validEntryRank } from './tableauDrawSetup';
-import type { TableauDrawMode, TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
+import {
+  drawKind,
+  entryOrderOfComposition,
+  tableauDrawSetup,
+  validEntryRank,
+  withManualDraw,
+} from './tableauDrawSetup';
+import type { TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
+import type { ManualDrawBlock } from '../../../shared/domain/tableau/tableauManualDraw';
 import { legacyRapieresRead } from '../../../shared/domain/formula/rapieresFormula';
 import { stoppedTableauOf } from '../../../shared/domain/formula/formulaSteps';
 import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
@@ -1011,6 +1018,8 @@ export function buildBracket(
     ties?: TiesAtBar;
     /** Graine du tirage (docs/adr/0045) ; absente : tirée par le moteur */
     seed?: number;
+    /** Tirage manuel saisi par le DT : qualifiés par emplacement (exclut `seed`) */
+    manualOrder?: string[];
   } = {},
   /** Heure du tirage (état `tableauDraw.at`) */
   now: Date = new Date()
@@ -1027,7 +1036,8 @@ export function buildBracket(
   if (options.composition) assertScoreSupported(comp);
   else assertSupported(comp);
   // Tirage (docs/adr/0045) : mode, tableau au rang d'entrée, graine ; composition refusée
-  const { mode, bounds, byEntryRank, seed } = tableauDrawSetup(comp, session, options);
+  const setup = tableauDrawSetup(comp, session, options);
+  const { mode, bounds, byEntryRank, seed, manualOrder } = setup;
   const group = assertTableauGroup(comp, session, options.group);
   const eff = effectiveSettings(comp);
   if (!eff.hasDirectElimination) {
@@ -1075,6 +1085,8 @@ export function buildBracket(
   let tiedAtBar: TiedAtBar | null = null;
   // Ordre d'entrée retenu (journal, état) : ordre tiré, ou rang du placement de l'écran
   let order: string[];
+  // Blocs de la saisie manuelle (aperçu, écran du tirage manuel)
+  let blocks: ManualDrawBlock[] = [];
   const ties = assertTies(options.ties);
   if (options.composition) {
     const all = ctx.db.getFencersByCompetition(competitionId);
@@ -1104,23 +1116,28 @@ export function buildBracket(
       : null;
     // Même planification que l'écran, « toutes les places » comprise (barrages, #2013, F4g) ;
     // tirage du mode de la formule sur la grille unique (docs/adr/0045)
-    const plan = planTableau(
-      cut.ranking,
-      { playAllPositions: playAll, thirdPlaceMatch: thirdPlace },
-      {
-        mode,
-        seed,
-        bounds,
-        ...(entryRanks
-          ? { entryRankOf: r => validEntryRank(entryRanks.get(r.fencer.id) ?? r.fencer.ranking) }
-          : {}),
-      }
+    const plan = withManualDraw(() =>
+      planTableau(
+        cut.ranking,
+        { playAllPositions: playAll, thirdPlaceMatch: thirdPlace },
+        {
+          mode,
+          seed,
+          bounds,
+          manualOrder,
+          ...(entryRanks
+            ? { entryRankOf: r => validEntryRank(entryRanks.get(r.fencer.id) ?? r.fencer.ranking) }
+            : {}),
+        }
+      )
     );
     ({ qualified, size, matches } = plan);
+    blocks = plan.blocks ?? [];
     order = plan.qualified.map(r => r.fencer.id);
     if (group) matches = prefixTableau(matches, group);
   }
-  const draw: TableauDrawState = { mode, seed, at: now.toISOString(), order };
+  const kind = drawKind(setup);
+  const draw: TableauDrawState = { mode, ...kind, at: now.toISOString(), order };
   if (qualified.length < 2) {
     throw new CommandError('not_enough_fencers', 'Moins de 2 tireurs qualifiés pour le tableau');
   }
@@ -1134,8 +1151,8 @@ export function buildBracket(
       .filter(m => m.round === size)
       .map(bracketMatchView)
       .sort((a, b) => a.position - b.position),
-    // Rejouer la commande avec cette graine donne ce tableau (docs/adr/0045)
-    draw: { mode, seed } as { mode: TableauDrawMode; seed: number },
+    // Rejouer la commande avec cette graine donne ce tableau (docs/adr/0045) ; blocs du tirage manuel
+    draw: { mode, ...kind, blocks },
   };
   if (options.dryRun) return summary;
   ctx.db.transaction(() => {
@@ -1182,7 +1199,7 @@ export function buildBracket(
             seedB: m.seedB ?? null,
           })),
           // Tirage (docs/adr/0045) : identifiants et nombres seulement
-          draw: { mode, seed, order },
+          draw: { mode, ...kind, order },
         },
       },
     ]);

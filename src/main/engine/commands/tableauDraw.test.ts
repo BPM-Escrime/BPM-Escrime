@@ -288,7 +288,7 @@ d('generateTableau : tirage du mode de la formule (ADR-0045)', () => {
     const comp = await poolsPlayed(10, true);
     await setDraw(comp.id, 'pairs');
     const f = await call('generateTableau', { competitionId: comp.id, group: 'F', seed: 11 });
-    expect(f.draw).toEqual({ mode: 'pairs', seed: 11 });
+    expect(f.draw).toMatchObject({ mode: 'pairs', seed: 11 });
     const s = session(comp.id);
     expect(s.groupTableaux.F.tableauDraw).toMatchObject({ mode: 'pairs', seed: 11 });
     expect(s).not.toHaveProperty('tableauDraw');
@@ -358,7 +358,7 @@ d('tableau au rang d’entrée : skipPools puis tirage (ADR-0045)', () => {
     const orders = new Set<string>();
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const out = await call('generateTableau', { competitionId: comp.id, seed, replace: true });
-      expect(out.draw).toEqual({ mode: 'strict', seed });
+      expect(out.draw).toMatchObject({ mode: 'strict', seed });
       const s = session(comp.id);
       const order: string[] = s.tableauDraw.order;
       orders.add(order.join());

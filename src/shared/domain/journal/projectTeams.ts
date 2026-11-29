@@ -7,9 +7,22 @@
  * Licensed under GPL-3.0
  */
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
-import type { TeamsFact } from './projectCompetition';
+import type { TableauDrawFact, TeamsFact } from './projectCompetition';
+import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { PASSIVITY_TYPE_PREFIX } from '../teams/passivityCardTypes';
 import { dependentTeamMatches, tableOfMatch } from '../teams/teamClassification';
+
+/** Tirage rejoué depuis la charge d'un événement (graine, ou tirage manuel) */
+export const tableauDrawFactOf = (draw: {
+  mode: TableauDrawMode;
+  seed?: number;
+  manual?: true;
+  order: readonly string[];
+}): TableauDrawFact => ({
+  mode: draw.mode,
+  ...(draw.manual ? { manual: true as const } : { seed: draw.seed }),
+  order: [...draw.order],
+});
 
 type TeamEvent = Extract<
   JournalEventBody,
@@ -78,15 +91,7 @@ export function projectTeamEvent(current: TeamsFact | null, event: TeamEvent): T
         size: event.payload.size,
         slots: event.payload.slots.map(s => ({ ...s })),
         // Tirage (docs/adr/0045) ; absent : événement antérieur
-        ...(event.payload.draw
-          ? {
-              draw: {
-                mode: event.payload.draw.mode,
-                seed: event.payload.draw.seed,
-                order: [...event.payload.draw.order],
-              },
-            }
-          : {}),
+        ...(event.payload.draw ? { draw: tableauDrawFactOf(event.payload.draw) } : {}),
       };
       dropMatches(teams, m => m.pool === null);
       break;

@@ -98,6 +98,10 @@ export const ERRORS = {
   tableau_round_after_stop: e('rule', 'Tableau arrêté à N tireurs : ce tour ne se tire pas'),
   split_value_missing: e('rule', 'Scission : tireur sans valeur pour le critère (sexe, catégorie)'),
   invalid_composition: e('rule', 'Composition invalide'),
+  invalid_draw: e(
+    'rule',
+    'Tirage manuel refusé : qualifié hors de son bloc, oublié ou répété, ou graine avec un tirage manuel'
+  ),
   team_incomplete: e('rule', 'Équipe sans tous ses titulaires au tirage'),
   relay_out_of_order: e('rule', 'Relais hors ordre : précédents non terminés ou déjà terminé'),
   match_finished: e('rule', 'Rencontre terminée : carton refusé'),

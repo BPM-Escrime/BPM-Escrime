@@ -2,7 +2,7 @@
  * BPM - Escrime - PV de tirage du tableau (#1948, lot 1, docs/adr/0045)
  * Construit à partir de l'état (tirage enregistré `tableauDraw`, emplacements du tableau tiré)
  * et des inscrits (tireurs ou équipes). Porte l'épreuve, le tableau et son groupe, la date et
- * l'heure du tirage, le mode et la graine, puis pour chaque qualifié : rang d'entrée, nom, club
+ * l'heure du tirage, le mode et la graine (ou « tirage manuel », amendée le 2026-11-29), puis pour chaque qualifié : rang d'entrée, nom, club
  * (ou nation), emplacement et mention « non classé · tiré au sort » ou « départagé par tirage ».
  * Domaine pur : l'heure d'édition est injectée.
  * Licensed under GPL-3.0
@@ -59,7 +59,10 @@ export interface TableauDrawReport {
   size: number;
   group: string | null;
   mode: TableauDrawMode;
-  seed: number;
+  /** Graine du tirage par la machine ; null : tirage manuel */
+  seed: number | null;
+  /** Tirage manuel saisi par le DT : « tirage manuel » à la place de la graine */
+  manual: boolean;
   /** Heure du tirage (ISO) */
   drawnAt: string;
   /** Heure d'édition du PV (ISO, injectée) */
@@ -83,7 +86,8 @@ export function tableauDrawReport(input: TableauDrawReportInput, now: Date): Tab
     size: input.size,
     group: input.group,
     mode: input.draw.mode,
-    seed: input.draw.seed,
+    seed: input.draw.manual ? null : (input.draw.seed ?? null),
+    manual: input.draw.manual === true,
     drawnAt: input.draw.at,
     printedAt: now.toISOString(),
     rows: input.draw.order.map((id, i) => {

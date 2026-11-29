@@ -3,6 +3,8 @@
  * Mode de la formule, tableau au rang d'entrée (sans poule), graine tirée par crypto.randomInt
  * sauf si la commande en reçoit une ; refus de la composition de l'écran quand le moteur doit
  * tirer. Le tirage lui-même est une fonction du domaine (shared/domain/tableau/tableauDraw).
+ * Tirage manuel saisi par le DT (`manualOrder`, exclusif de `seed`, amendée le 2026-11-29) :
+ * contrôlé par le domaine (`checkManualDraw`), refus en `invalid_draw`.
  * Licensed under GPL-3.0
  */
 import { randomInt } from 'crypto';
@@ -15,6 +17,7 @@ import {
   type TableauDrawMode,
 } from '../../../shared/domain/tableau/tableauDraw';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import { ManualDrawError } from '../../../shared/domain/tableau/tableauManualDraw';
 import { CommandError } from './context';
 
 /**
@@ -25,10 +28,17 @@ import { CommandError } from './context';
 export function tableauDrawSetup(
   comp: Competition,
   session: Record<string, unknown>,
-  options: { composition?: unknown; seed?: number }
-): { mode: TableauDrawMode; bounds: TableauDrawBounds; byEntryRank: boolean; seed: number } {
+  options: { composition?: unknown; seed?: number; manualOrder?: string[] }
+): TableauDrawSetup {
   const mode = tableauDrawOf(comp.settings);
   const byEntryRank = session.skipPoolPhase === true;
+  assertManualOrder(options);
+  if (options.manualOrder && options.composition) {
+    throw new CommandError(
+      'invalid_draw',
+      'Tirage manuel : placement par le moteur, sans « composition »'
+    );
+  }
   if (options.composition && engineDrawRequired(mode, byEntryRank)) {
     throw new CommandError(
       'invalid_composition',
@@ -39,7 +49,49 @@ export function tableauDrawSetup(
   }
   // Paires bornées par drawHeads et drawUpTo (docs/adr/0045, amendée le 2026-11-28)
   const bounds = tableauDrawBoundsOf(comp.settings);
-  return { mode, bounds, byEntryRank, seed: options.seed ?? randomInt(0, 2 ** 32) };
+  return {
+    mode,
+    bounds,
+    byEntryRank,
+    seed: options.seed ?? randomInt(0, 2 ** 32),
+    ...(options.manualOrder ? { manualOrder: options.manualOrder } : {}),
+  };
+}
+
+export interface TableauDrawSetup {
+  mode: TableauDrawMode;
+  bounds: TableauDrawBounds;
+  byEntryRank: boolean;
+  /** Graine (ignorée par un tirage manuel) */
+  seed: number;
+  /** Tirage manuel saisi par le DT : qualifiés par emplacement */
+  manualOrder?: string[];
+}
+
+/** `manualOrder` exclut `seed` (ADR-0045 amendée le 2026-11-29) */
+export function assertManualOrder(options: { seed?: number; manualOrder?: string[] }): void {
+  if (options.manualOrder && options.seed !== undefined) {
+    throw new CommandError('invalid_draw', 'Tirage manuel : « manualOrder » exclut « seed »');
+  }
+}
+
+/** Tirage rendu et enregistré : graine, ou tirage manuel sans graine */
+export const drawKind = (setup: {
+  seed: number;
+  manualOrder?: string[];
+}): { seed: number } | { manual: true } =>
+  setup.manualOrder ? { manual: true } : { seed: setup.seed };
+
+/** Saisie manuelle refusée par le domaine → `invalid_draw` */
+export function withManualDraw<T>(run: () => T): T {
+  try {
+    return run();
+  } catch (e) {
+    if (e instanceof ManualDrawError) {
+      throw new CommandError('invalid_draw', `Tirage manuel refusé : ${e.message}`);
+    }
+    throw e;
+  }
 }
 
 /** Rang d'entrée d'un tireur (classement saisi) ; absent ou ≤ 0 : non classé */

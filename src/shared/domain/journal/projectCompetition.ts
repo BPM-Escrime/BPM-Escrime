@@ -10,7 +10,7 @@ import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import { FencerStatus } from '../../types';
 import { WITHDRAWAL_STATUS } from '../fencers/withdrawal';
-import { projectTeamEvent } from './projectTeams';
+import { projectTeamEvent, tableauDrawFactOf } from './projectTeams';
 
 /**
  * Résultat d'un match selon le journal. Les scores ne sont connus que pour un score saisi sans
@@ -55,10 +55,14 @@ export interface TableauSlotFact {
   isBye: boolean;
 }
 
-/** Tirage d'un tableau au journal (docs/adr/0045) : mode, graine, ordre d'entrée tiré */
+/**
+ * Tirage d'un tableau au journal (docs/adr/0045) : mode, graine, ordre d'entrée tiré ; tirage
+ * manuel : `manual: true`, sans graine (amendée le 2026-11-29)
+ */
 export interface TableauDrawFact {
   mode: TableauDrawMode;
-  seed: number;
+  seed?: number;
+  manual?: true;
   order: string[];
 }
 
@@ -411,9 +415,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
             fencerBId: m.fencerBId,
             isBye: m.isBye,
           })),
-          ...(p.draw
-            ? { draw: { mode: p.draw.mode, seed: p.draw.seed, order: [...p.draw.order] } }
-            : {}),
+          ...(p.draw ? { draw: tableauDrawFactOf(p.draw) } : {}),
         };
         // Tableau d'un groupe : les autres groupes gardent leur tableau (docs/adr/0024)
         if (p.group) {

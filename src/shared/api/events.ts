@@ -19,11 +19,13 @@ const TeamCardType = z.enum(['white', 'yellow', 'red', 'black']);
 const RelayCardType = z.enum(['WHITE', 'YELLOW', 'RED', 'BLACK']);
 /**
  * Tirage d'un tableau (docs/adr/0045) : mode, graine, identifiants dans l'ordre d'entrée tiré.
+ * Tirage manuel saisi par le DT : `manual: true`, sans graine (amendée le 2026-11-29).
  * Absent : tableau tiré avant (placement strict, ordre du placement)
  */
 export const TableauDrawPayload = z.object({
   mode: z.enum(['strict', 'pairs', 'groups', 'random']),
-  seed: z.number().int().min(0).max(0xffffffff),
+  seed: z.number().int().min(0).max(0xffffffff).optional(),
+  manual: z.literal(true).optional(),
   order: z.array(Id),
 });
 

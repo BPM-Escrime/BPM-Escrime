@@ -467,8 +467,8 @@ function compareTeamCards(
 }
 
 /**
- * Tirage du tableau (docs/adr/0045) comparé à celui du journal : mode, graine et ordre d'entrée
- * tiré ; un tableau du journal sans tirage (événement antérieur) n'est pas comparé
+ * Tirage du tableau (docs/adr/0045) comparé à celui du journal : mode, graine (ou tirage
+ * manuel) et ordre d'entrée tiré ; un tableau du journal sans tirage (événement antérieur) n'est pas comparé
  */
 function compareDraw(
   fact: TableauDrawFact | undefined,
@@ -477,8 +477,14 @@ function compareDraw(
   out: Divergence[]
 ): void {
   if (!fact) return;
-  const actual = state ? { mode: state.mode, seed: state.seed, order: state.order } : null;
-  const expected = { mode: fact.mode, seed: fact.seed, order: fact.order };
+  const key = (d: TableauDrawFact | TableauDrawState) => ({
+    mode: d.mode,
+    seed: d.manual ? null : (d.seed ?? null),
+    manual: d.manual === true,
+    order: d.order,
+  });
+  const actual = state ? key(state) : null;
+  const expected = key(fact);
   if (!same(expected, actual)) out.push({ kind: 'tableau_draw', id, expected, actual });
 }
 

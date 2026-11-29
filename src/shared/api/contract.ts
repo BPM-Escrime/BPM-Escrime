@@ -28,6 +28,7 @@ import {
   SplitGroup,
   TableauDrawSeed,
   TableauDrawSummary,
+  TableauManualOrder,
 } from './contractDef';
 import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
@@ -438,7 +439,7 @@ export const contract = {
       'Avec « composition » : placement calculé par l’écran (barrages, exemptions, rangs de sortie de poules), tel quel. « replace: true » efface un tableau déjà joué : accord du DT indispensable. ' +
       'Tableaux séparés après les poules : un tableau par groupe (« group » exigé), identifiants de match préfixés par le groupe (« F:32-0 »). ' +
       'Sans « composition » : « tiedAtBar » liste les ex aequo à la barre de qualification au-delà du quota, « ties » choisit leur sort pour ce tableau (docs/adr/0040). ' +
-      'Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; strict sans formule) ; tableau au rang d’entrée (sans poule) : ex aequo et non classés tirés au sort, quel que soit le mode. Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. « composition » refusée (invalid_composition) pour un mode autre que strict ou un tableau au rang d’entrée. Le rang d’entrée (seedA, seedB) reste celui du classement.',
+      'Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; strict sans formule) ; tableau au rang d’entrée (sans poule) : ex aequo et non classés tirés au sort, quel que soit le mode. Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed, blocks }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. Tirage manuel (amendée le 2026-11-29) : « manualOrder », qualifiés par emplacement, contrôlé sur les blocs de l’aperçu (« draw.blocks ») ; exclut « seed » ; refus invalid_draw ; « draw » rend alors { mode, manual: true, blocks }, sans graine. « composition » refusée (invalid_composition) pour un mode autre que strict ou un tableau au rang d’entrée. Le rang d’entrée (seedA, seedB) reste celui du classement.',
     input: z.object({
       competitionId: CompetitionId,
       thirdPlaceMatch: z.boolean().optional().describe('Match pour la 3e place'),
@@ -463,6 +464,7 @@ export const contract = {
       replace: z.boolean().optional().describe('Remplacer un tableau existant'),
       ties: TiesAtBarInput,
       seed: TableauDrawSeed,
+      manualOrder: TableauManualOrder,
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
       commandId: CommandId,

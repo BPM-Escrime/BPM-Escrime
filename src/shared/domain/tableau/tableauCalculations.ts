@@ -22,6 +22,12 @@ import {
   type TableauDrawMode,
   type TableauDrawResult,
 } from './tableauDraw';
+import {
+  checkManualDraw,
+  manualDrawBlocks,
+  ManualDrawError,
+  type ManualDrawBlock,
+} from './tableauManualDraw';
 
 /** Tirage aléatoire injecté (domaine pur, docs/adr/0002) : Math.random côté écran, graine en test */
 export type RandomSource = () => number;
@@ -1007,6 +1013,11 @@ export const mainTableauSize = (fencerCount: number, playAllPositions: boolean):
 export interface PlanTableauDraw {
   mode: TableauDrawMode;
   seed: number;
+  /**
+   * Tirage manuel saisi par le DT (ADR-0045 amendée le 2026-11-29) : qualifiés par emplacement ;
+   * prime sur la graine, contrôlé par `checkManualDraw` (refus : `ManualDrawError`)
+   */
+  manualOrder?: readonly string[];
   /** Bornes du tirage par paires (`drawHeads`, `drawUpTo`, ADR-0045 amendée le 2026-11-28) */
   bounds?: TableauDrawBounds;
   /**
@@ -1032,6 +1043,8 @@ export function planTableau(
   size: number;
   matches: TableauMatch[];
   draw?: TableauDrawResult;
+  /** Blocs de la saisie manuelle (aperçu, écran du tirage manuel) */
+  blocks?: ManualDrawBlock[];
 } {
   const eligible = ranking.filter(r => isTableauEligible(r.fencer)).sort((a, b) => a.rank - b.rank);
   const size = mainTableauSize(eligible.length, options.playAllPositions);
@@ -1045,13 +1058,17 @@ export function planTableau(
     return { qualified: eligible, size, matches };
   }
   const byEntryRank = !!draw.entryRankOf;
-  const result = drawTableau(
-    eligible.map(r => ({
-      id: r.fencer.id,
-      entryRank: draw.entryRankOf ? draw.entryRankOf(r) : r.rank,
-    })),
-    { mode: draw.mode, seed: draw.seed, byEntryRank, ...draw.bounds }
-  );
+  const entries = eligible.map(r => ({
+    id: r.fencer.id,
+    entryRank: draw.entryRankOf ? draw.entryRankOf(r) : r.rank,
+  }));
+  const drawOptions = { mode: draw.mode, byEntryRank, ...draw.bounds };
+  let result: TableauDrawResult;
+  if (draw.manualOrder) {
+    const checked = checkManualDraw(entries, drawOptions, draw.manualOrder);
+    if (!checked.ok) throw new ManualDrawError(checked.reason);
+    result = checked.result;
+  } else result = drawTableau(entries, { ...drawOptions, seed: draw.seed });
   const byId = new Map(eligible.map(r => [r.fencer.id, r]));
   // Rang d'entrée : ordre tiré au rang d'entrée (ex aequo, non classés), sinon rang du classement
   const qualified = result.order.map((id, i) => {
@@ -1066,7 +1083,7 @@ export function planTableau(
     options.playAllPositions,
     options.thirdPlaceMatch
   );
-  return { qualified, size, matches, draw: result };
+  return { qualified, size, matches, draw: result, blocks: manualDrawBlocks(entries, drawOptions) };
 }
 
 /**

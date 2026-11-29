@@ -1583,6 +1583,65 @@ d('Tirage du tableau d’équipes (docs/adr/0045 ; ADR-0044 amendée le 2026-11-
     }
   });
 
+  // ADR-0045 amendée le 2026-11-29 : tirage manuel saisi par le DT (manualOrder)
+  it('tirage manuel : manualOrder appliqué, journal et état manual sans graine, projection sans écart', async () => {
+    const comp = competition(Weapon.SABRE, {
+      formula: teamFormula({ pool: null, tableau: { draw: 'pairs' } }),
+    });
+    const ids = await teamsRegistered(
+      comp.id,
+      ['A', 'B', 'C', 'D'].map((name, i) => ({ name, ranking: i + 1 }))
+    );
+    const preview = await call('generateTeamTableau', { competitionId: comp.id, dryRun: true });
+    // Blocs de la saisie manuelle : une paire par bloc
+    expect(preview.draw.blocks).toEqual([
+      { emplacements: [1, 2], ids: ids.slice(0, 2) },
+      { emplacements: [3, 4], ids: ids.slice(2, 4) },
+    ]);
+    const manualOrder = [ids[1], ids[0], ids[2], ids[3]];
+    const out = await call('generateTeamTableau', { competitionId: comp.id, manualOrder });
+    expect(out.draw).toMatchObject({ mode: 'pairs', manual: true });
+    expect(out.draw.seed).toBeUndefined();
+    const state = await stateOf(comp.id);
+    expect(state.teams.tableauPlacement).toEqual(manualOrder);
+    // Rang d'entrée gardé : têtes de série au classement
+    expect(state.teams.tableauSeeds).toEqual(ids);
+    expect(state.tableauDraw).toMatchObject({ mode: 'pairs', manual: true, order: ids });
+    expect(state.tableauDraw.seed).toBeUndefined();
+    const ev = events(comp.id).find(e => e.type === 'TeamTableauGenerated') as any;
+    expect(ev.payload.draw).toEqual({ mode: 'pairs', manual: true, order: ids });
+    expect(projectCompetition(events(comp.id)).teams?.tableau?.draw).toEqual({
+      mode: 'pairs',
+      manual: true,
+      order: ids,
+    });
+    expect(divergencesWithDraw(comp.id)).toEqual([]);
+  });
+
+  it('tirage manuel refusé : sortie de paire, oubli, avec une graine (invalid_draw)', async () => {
+    const comp = competition(Weapon.SABRE, {
+      formula: teamFormula({ pool: null, tableau: { draw: 'pairs' } }),
+    });
+    const ids = await teamsRegistered(
+      comp.id,
+      ['A', 'B', 'C', 'D'].map((name, i) => ({ name, ranking: i + 1 }))
+    );
+    await reject('generateTeamTableau', {
+      competitionId: comp.id,
+      manualOrder: [ids[2], ids[1], ids[0], ids[3]],
+    }).toMatchObject({ code: 'invalid_draw' });
+    await reject('generateTeamTableau', {
+      competitionId: comp.id,
+      manualOrder: ids.slice(0, 3),
+    }).toMatchObject({ code: 'invalid_draw' });
+    await reject('generateTeamTableau', {
+      competitionId: comp.id,
+      manualOrder: ids,
+      seed: 3,
+    }).toMatchObject({ code: 'invalid_draw' });
+    expect(events(comp.id).some(e => e.type === 'TeamTableauGenerated')).toBe(false);
+  });
+
   it('règle ffe (RS FFE 9.2.1) : total des trois meilleurs numéros, remplaçants compris ; ex aequo tirés avec la graine', async () => {
     const formula = teamFormula({ pool: null });
     const comp = competition(Weapon.FOIL, {

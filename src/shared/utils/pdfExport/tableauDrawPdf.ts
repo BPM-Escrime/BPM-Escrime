@@ -20,6 +20,8 @@ export interface TableauDrawReportLabels {
   printedAt: string;
   mode: string;
   seed: string;
+  /** « tirage manuel », à la place de la graine (ADR-0045 amendée le 2026-11-29) */
+  manual: string;
   modes: Record<TableauDrawMode, string>;
   rank: string;
   name: string;
@@ -66,7 +68,7 @@ export function generateTableauDrawReportHTML(
     ${report.group ? kv(labels.group, report.group) : ''}
     ${kv(labels.drawnAt, report.drawnAt ? labels.formatDateTime(report.drawnAt) : '')}
     ${kv(labels.mode, labels.modes[report.mode])}
-    ${kv(labels.seed, String(report.seed))}
+    ${report.manual ? `<tr><th colspan="2">${escHtml(labels.manual)}</th></tr>` : kv(labels.seed, String(report.seed))}
     ${kv(labels.printedAt, labels.formatDateTime(report.printedAt))}
   </table>
   <table class="pv" data-testid="tableau-draw-rows">
