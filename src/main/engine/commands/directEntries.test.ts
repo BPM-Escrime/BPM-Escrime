@@ -532,3 +532,65 @@ d('formule et MCP (ADR-0048)', () => {
     });
   });
 });
+
+d('tableau qui suit un tableau arrêté : réglages de sa phase (ADR-0036 amendée, ADR-0048)', () => {
+  it('score maximum et petite finale du second tableau ; effectif cible verrouillé (S6)', async () => {
+    const f = formula(
+      pool('p'),
+      tableau('pre', { stopAt: 8 }),
+      tableau('main', { maxScore: 10, thirdPlace: true })
+    );
+    const comp = competition(f, 20);
+    const id = comp.id;
+    await call('generatePools', { competitionId: id });
+    await playPools(id);
+    await call('generateTableau', { competitionId: id, seed: 1 });
+    // Préliminaire : 15 touches (sa phase)
+    await playBracket(id, 8);
+    await call('closeTableauStage', { competitionId: id });
+    const main = await call('generateTableau', { competitionId: id, seed: 2 });
+    expect(main).toMatchObject({ size: 8, thirdPlaceMatch: true });
+    const first = (session(id).tableauMatches as TableauMatch[]).find(
+      m => m.fencerA && m.fencerB && !m.isBye
+    )!;
+    // Second tableau : 10 touches, pas 15 (réglage du premier tableau)
+    await expect(
+      call('recordScore', { competitionId: id, matchId: first.id, scoreA: 15, scoreB: 9 })
+    ).rejects.toMatchObject({ code: 'score_above_max' });
+    await call('recordScore', { competitionId: id, matchId: first.id, scoreA: 10, scoreB: 6 });
+    expect(
+      (session(id).tableauMatches as TableauMatch[]).find(m => m.id === first.id)?.winner?.id
+    ).toBe(first.fencerA!.id);
+    // Phase commencée (pas la première) : son effectif cible seul ne change plus (S6)
+    await expect(
+      call('updateCompetitionFormula', {
+        competitionId: id,
+        operations: [{ op: 'setPhase', phase: 'tableau-1', settings: { target: 8 } }],
+      })
+    ).rejects.toMatchObject({
+      code: 'invalid_settings',
+      message: expect.stringMatching(/\[tableau-1\].*effectif cible/),
+    });
+  }, 60_000);
+});
+
+d('ordre d’entrée de l’épreuve (ADR-0048 amendée)', () => {
+  it('figé au premier tirage, pas recalculé par un nouveau tirage, rendu par getCompetitionState', async () => {
+    const f = formula(
+      pool('t1'),
+      pool('t2', { entries: [{ from: 'initial', ranks: { from: 1, to: 4 } }] }),
+      tableau('t')
+    );
+    const comp = competition(f, 20);
+    const id = comp.id;
+    await call('generatePools', { competitionId: id });
+    const frozen = session(id).entryOrder as string[];
+    expect(frozen).toEqual(idsByRank(id, range(1, 20)));
+    // Rang d'entrée modifié après le premier tirage, puis nouveau tirage du tour
+    db.updateFencer(frozen[0], { ranking: 99 });
+    await call('generatePools', { competitionId: id });
+    expect(session(id).entryOrder).toEqual(frozen);
+    const { state } = await call('getCompetitionState', { competitionId: id });
+    expect(state.entryOrder).toEqual(frozen);
+  });
+});
