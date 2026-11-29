@@ -64,6 +64,7 @@ import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 import type { SimulationPhaseEntries } from '../../utils/customRankingCalculator';
 import { normalizeRankingFilterKeys, rankingFilterKeysIssue } from '../ranking/rankingFilters';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
+import { FENCER_CATEGORIES } from '../fencers/fencerCategory';
 import { TEAM_ENTRY_RANKING_RULES } from '../teams/teamEntryRanking';
 import type { TeamFormat } from '../teams/relay';
 import {
@@ -748,7 +749,8 @@ const BRANCH_FIELDS = [
   'stayInCompetition',
 ] as const;
 const GENDERS: readonly string[] = Object.values(Gender);
-const CATEGORIES: readonly string[] = Object.values(Category);
+// Catégories du tireur (tranches d'âge) : ni M23 ni +35, catégories d'épreuve (docs/adr/0049)
+const CATEGORIES: readonly string[] = FENCER_CATEGORIES;
 
 /** Forme d'une branche reçue (écran, MCP) ; bornes et règles : formulaV2Issues */
 function parseBranch(raw: unknown, where: string): SplitBranch {

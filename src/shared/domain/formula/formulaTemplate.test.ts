@@ -94,8 +94,8 @@ describe('modèles « bpm » retirés en G0 : connus pour l’origine, jamais pr
       expect(t.id).toMatch(/^bpm\/[EFS]\/\w+\/team\/(two_rounds|pools_only)$/);
       expect(provided.some(p => p.id === t.id)).toBe(false);
     }
-    // 3 armes × 11 catégories × 2 variantes
-    expect(retired).toHaveLength(66);
+    // 3 armes × 13 catégories (M23 et +35 compris, docs/adr/0049) × 2 variantes
+    expect(retired).toHaveLength(78);
   });
 
   it('templateForOrigin : fournis, personnels, puis retirés ; withRetiredTemplates sans doublon', () => {

@@ -77,11 +77,13 @@
     "U15": "U15",
     "U17": "U17",
     "U20": "U20",
+    "U23": "U23",
     "V1": "Veteranen 1",
     "V2": "Veteranen 2",
     "V3": "Veteranen 3",
     "V4": "Veteranen 4",
-    "senior": "Senior"
+    "senior": "Senior",
+    "V35": "+35"
   },
   "competition": {
     "analytics": "Auswertung",

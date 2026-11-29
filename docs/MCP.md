@@ -379,7 +379,7 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `weapon` | `E`, `F`, `S`, `L`, `C` |  |  |
-| `category` | `U9`, `U11`, `U13`, `U15`, `U17`, `U20`, `SEN`, `V1`, `V2`, `V3`, `V4` |  |  |
+| `category` | `U9`, `U11`, `U13`, `U15`, `U17`, `U20`, `U23`, `SEN`, `V35`, `V1`, `V2`, `V3`, `V4` |  |  |
 | `isTeamEvent` | boolean |  |  |
 | `text` | string |  |  |
 | `federal` | object |  | En-tête fédéral de l’épreuve (import XML de l’extranet) : sert au classement des modèles |
@@ -405,7 +405,7 @@ Aucun argument.
 | `date` | string | oui | AAAA-MM-JJ |
 | `weapon` | `E`, `F`, `S`, `L`, `C` | oui |  |
 | `gender` | `M`, `F`, `X` | oui |  |
-| `category` | `U9`, `U11`, `U13`, `U15`, `U17`, `U20`, `SEN`, `V1`, `V2`, `V3`, `V4` | oui |  |
+| `category` | `U9`, `U11`, `U13`, `U15`, `U17`, `U20`, `U23`, `SEN`, `V35`, `V1`, `V2`, `V3`, `V4` | oui |  |
 | `location` | string |  |  |
 | `templateId` | string |  | Modèle de formule (list_formula_templates) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
