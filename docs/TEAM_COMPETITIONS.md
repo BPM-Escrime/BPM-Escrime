@@ -61,3 +61,13 @@ Dans une compétition par équipes, la barre des phases devient **Appel, Équipe
 - **Carton P** (non-combativité) : réservé aux armes olympiques en relais FIE. Il est donné **aux deux équipes** avec le bouton **Carton P**, et monte de jaune P à rouge P puis noir P. Le noir P décide la rencontre : l'écran demande confirmation et rappelle d'enregistrer d'abord le relais en cours.
 - **Carton E** (arène Sabre Laser) : retard de désignation. **Désignation tardive** donne le carton suivant dans l'escalade, blanc puis jaune ; on peut aussi choisir la couleur.
 - **Annuler un carton** : bouton sur le carton, après confirmation. C'est une décision du Directoire technique, inscrite au journal de l'épreuve. Elle ne se fait ni depuis la tablette, ni depuis l'appareil de piste.
+
+## Limites connues
+
+- **Score et cartons** : un carton ne modifie jamais le score tout seul. La touche donnée par un carton rouge (ou rouge P) doit être comptée dans le score du relais, sur l'écran, la tablette ou l'appareil de piste.
+- **Appareil de piste** : les cartons jaunes et rouges montrés sur l'appareil sont repris avec leur couleur seulement ; le motif se complète à l'écran si besoin.
+- **Remplacement** : un seul remplacement par équipe et par rencontre, et c'est toujours le premier remplaçant de l'équipe qui entre.
+- **Composition** : elle est figée dès le tirage des poules.
+- **Noir P en poule** : à égalité de score, l'équipe gagnante est celle qui est la mieux classée dans la poule à ce moment-là, faute de classement initial des équipes dans le logiciel.
+
+Détail technique et historique : [limites connues de la référence](TEAM_COMPETITIONS_TECHNIQUE.md#limites-connues).
