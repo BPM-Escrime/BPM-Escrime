@@ -41,7 +41,7 @@ Tous les écrans : [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 2. [Préparer et lancer sa première compétition](docs/PREMIERE_COMPETITION.md).
 3. [Parcourir les écrans](docs/SCREENSHOTS.md).
 
-Une question ? Voir le [dépannage](TROUBLESHOOTING.md) ou le [manuel utilisateur](USER_MANUAL.md).
+Une question ? Voir le [dépannage](TROUBLESHOOTING.md) ou le guide [Ma première compétition](docs/PREMIERE_COMPETITION.md).
 
 ## Langues de l'interface
 
@@ -52,6 +52,7 @@ Français, anglais, allemand, espagnol, italien, portugais, russe, catalan, bret
 - Un bug : [issues GitHub](https://github.com/BPM-Escrime/BPM-Escrime/issues).
 - Une idée : [discussions GitHub](https://github.com/BPM-Escrime/BPM-Escrime/discussions). Les projets en cours sont dans [ROADMAP.md](ROADMAP.md).
 - Participer au code : [CONTRIBUTING.md](CONTRIBUTING.md).
+- Contact : yann.deboeuf@gmail.com
 
 ## Licence et crédits
 
