@@ -39,7 +39,7 @@
 Vérifier la veille :
 - Le pare-feu du poste autorise le port **8066** (ou le port libre suivant).
 - Les tablettes acceptent le certificat auto-signé (test à blanc conseillé, voir §5).
-- QR Wi-Fi prêt : **Outils → QR Code WiFi** ([connecter les tablettes par QR code](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)).
+- QR Wi-Fi prêt : **Outils → QR Code WiFi** ([connecter les tablettes par QR code](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)).
 
 ---
 
@@ -124,7 +124,7 @@ Seuls les tireurs pointés sont répartis en poules / Tour Quest.
 
 ## 5. Lancer la saisie distante
 
-Onglet **Saisie distante** ([démarrage express](../REMOTE_SCORE_GUIDE.md#démarrage-express)) :
+Onglet **Saisie distante** ([démarrage express](REMOTE_SCORE_GUIDE.md#démarrage-express)) :
 
 1. Régler le nombre de pistes (cadre **Pistes**).
 2. Garder **Activer HTTPS (connexion chiffrée)** coché → **Démarrer la saisie distante**.
@@ -300,4 +300,4 @@ Centre d'export (sections **Tireurs**, **Poules**, **Tableau d'élimination**,
 | Onglet Tableau grisé | Terminer toutes les poules et valider le classement (§8) |
 | Mauvais point / carton | Appui long sur le bouton concerné ou **Annuler** |
 
-Plus : [TROUBLESHOOTING.md](../TROUBLESHOOTING.md), [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+Plus : [TROUBLESHOOTING.md](../TROUBLESHOOTING.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).

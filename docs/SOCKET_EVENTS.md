@@ -6,7 +6,7 @@
 
 Serveur : `src/main/remoteScoreServer.ts` + `src/main/remote/*.ts` (Express 5 + Socket.IO, port 8066).
 Clients : pages `src/remote/*.html`. `{…}` = segment dynamique (n° d'arène, de poule…).
-Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) ; référence technique : [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md).
+Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) ; référence technique : [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md).
 
 ## Client → serveur
 

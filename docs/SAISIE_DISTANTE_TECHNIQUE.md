@@ -1,7 +1,7 @@
 # Saisie distante : référence technique
 
 > Public : développeurs et mainteneurs. Pour l'usage au quotidien, voir les guides :
-> [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) (organisateur),
+> [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) (organisateur),
 > [ARBITRAGE.md](ARBITRAGE.md) (arbitre), [SCENARIOS_MATCH.md](SCENARIOS_MATCH.md) (cas
 > pratiques), [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md) (sécurité côté
 > organisateur), [TELECOMMANDE_TV.md](TELECOMMANDE_TV.md) (écrans connectés). Événements
@@ -29,7 +29,7 @@ par les guides.
 
 ## 1. Pages, alias et accès
 
-Origine : `REMOTE_SCORE_GUIDE.md` § 3, `docs/ARBITRAGE.md` § 1 et § 6.
+Origine : `docs/REMOTE_SCORE_GUIDE.md` § 3, `docs/ARBITRAGE.md` § 1 et § 6.
 
 | URL | Accès technique |
 |---|---|
@@ -63,7 +63,7 @@ Pages d'équipe (`/equipe{N}`, `/equipe{N}/arbitre`) : format arène du Sabre La
 
 ## 2. Options de la compétition (`competition.settings`)
 
-Origine : `REMOTE_SCORE_GUIDE.md` § 4. Le guide en donne la version en langage d'écran
+Origine : `docs/REMOTE_SCORE_GUIDE.md` § 4. Le guide en donne la version en langage d'écran
 (Propriétés de la compétition).
 
 | Paramètre (`competition.settings`) | Effet tablette |
@@ -84,7 +84,7 @@ subite et le temps supplémentaire ; `allowedZones` restreint les zones autoris�
 
 ## 3. Pendant la compétition : traces et avis
 
-Origine : `REMOTE_SCORE_GUIDE.md` § 5 et `docs/TELECOMMANDE_TV.md`.
+Origine : `docs/REMOTE_SCORE_GUIDE.md` § 5 et `docs/TELECOMMANDE_TV.md`.
 
 - Résultats : chaque match terminé sur tablette met à jour la poule ou le tableau dans
   l'application par l'avis `match_finished` de l'abonnement `onRemoteActivity`
@@ -95,7 +95,7 @@ Origine : `REMOTE_SCORE_GUIDE.md` § 5 et `docs/TELECOMMANDE_TV.md`.
 
 ## 4. API REST
 
-Origine : `REMOTE_SCORE_GUIDE.md` § 7 (REST principales).
+Origine : `docs/REMOTE_SCORE_GUIDE.md` § 7 (REST principales).
 
 | Méthode | Route | Rôle |
 |---|---|---|
@@ -131,7 +131,7 @@ locale. Scores validés (entiers 0 à 50), limitation du nombre de soumissions p
 
 ## 5. Socket.IO
 
-Origine : `REMOTE_SCORE_GUIDE.md` § 7 (Socket.IO).
+Origine : `docs/REMOTE_SCORE_GUIDE.md` § 7 (Socket.IO).
 
 | Client → serveur | Rôle |
 |---|---|

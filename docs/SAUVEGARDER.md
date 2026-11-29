@@ -147,7 +147,7 @@ Les fichiers déjà produits (`.bpm`, PDF, CSV, XML) ne sont pas suivis par l'ap
 
 Pour répartir le travail :
 
-- **Tablettes d'arbitres** : les arbitres saisissent les scores sur tablette, qui les renvoie à l'ordinateur principal en direct. C'est le moyen normal de partager la saisie. Voir [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+- **Tablettes d'arbitres** : les arbitres saisissent les scores sur tablette, qui les renvoie à l'ordinateur principal en direct. C'est le moyen normal de partager la saisie. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 - **Vue DT** : le directoire technique consulte la compétition dans un navigateur, en lecture seule. Voir [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md#vue-dt).
 - **Plusieurs épreuves le même jour** : une journée multi-épreuves regroupe les épreuves sur un même poste, avec des pistes et des arbitres partagés. Voir [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md).
 

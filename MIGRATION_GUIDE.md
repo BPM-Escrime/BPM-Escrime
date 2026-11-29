@@ -61,7 +61,7 @@ Une compétition commencée dans BellePoule se termine dans BellePoule.
 
 ## Ce qui change dans l'usage
 
-**La saisie des scores sur tablette.** Le poste de l'organisateur sert de serveur. Les arbitres ouvrent une page dans le navigateur de leur tablette ou de leur téléphone, par QR code, et saisissent les touches et les cartons. Aucune application à installer sur les tablettes. Voir le [guide de la saisie distante](REMOTE_SCORE_GUIDE.md).
+**La saisie des scores sur tablette.** Le poste de l'organisateur sert de serveur. Les arbitres ouvrent une page dans le navigateur de leur tablette ou de leur téléphone, par QR code, et saisissent les touches et les cartons. Aucune application à installer sur les tablettes. Voir le [guide de la saisie distante](docs/REMOTE_SCORE_GUIDE.md).
 
 **Les formules.** Le déroulé d'une épreuve se règle dans un éditeur de formule : nombre de tours de poules, tableau complet ou arrêté, qualification entre deux phases. Voir le [guide des formules](docs/FORMULES.md).
 
