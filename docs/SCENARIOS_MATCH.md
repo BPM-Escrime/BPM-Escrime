@@ -180,8 +180,8 @@ visible, **B** remplacé par **P**.
 | 4     | **J** ROUGE (2ᵉ)                              | Converti en **rouge** : +1 VERT | 1 – 2 |
 | 5     | **R** VERT                                    | +1 ROUGE                        | 2 – 2 |
 | 6     | **🚪 Sortie verte**                           | +1 ROUGE                        | 3 – 2 |
-| 7     | **+1** VERT, 00:00                            | Égalité → **⏱ Lancer 1 min**    | 3 – 3 |
-| 8     | Tap → 1 min, label « ⏱ 1 MIN SUPPLÉMENTAIRE » | Fin à égalité → tirage au sort  |       |
+| 7     | **+1** VERT, 00:00                            | Égalité → **Tirage au sort** de la priorité : cadre doré sur le tireur prioritaire | 3 – 3 |
+| 8     | **⏱ Lancer 1 min**, label « ⏱ 1 MIN SUPPLÉMENTAIRE » | Fin à égalité → le tireur prioritaire gagne | 3 – 3 V |
 
 ---
 

@@ -1,5 +1,7 @@
 # Dépannage
 
+En pleine compétition : [Le jour J : réagir en cas de problème](docs/JOUR_J.md).
+
 Ce guide s'adresse aux organisateurs. Cherchez votre symptôme dans le tableau, puis suivez les étapes de la section correspondante. Les causes sont données de la plus probable à la plus rare.
 
 | Ce que vous constatez | Section |
@@ -189,6 +191,8 @@ L'application ouvre sa propre fenêtre d'impression, avec aperçu, choix de l'im
 
 ## Une compétition semble perdue
 
+Pour apprendre à sauvegarder, restaurer et changer d'ordinateur sans rien perdre, voir [docs/SAUVEGARDER.md](docs/SAUVEGARDER.md).
+
 Les compétitions sont enregistrées dans une base de données du poste, distincte de l'application : elle survit à une réinstallation. L'application en fait en plus une copie de sauvegarde au format `.bpm`.
 
 ### Vérifications rapides
@@ -205,7 +209,7 @@ Si une compétition a un **dossier de sauvegarde dédié** (réglé dans ses **P
 
 1. **Copiez tout de suite** le fichier `.bpm` ailleurs (clé USB, autre dossier). Il est écrasé toutes les 2 minutes : une compétition supprimée par erreur disparaîtrait aussi de la copie au cycle suivant.
 2. Dans l'application, cliquez sur **Fichier**, **Ouvrir…** et choisissez la copie.
-3. Les compétitions du fichier sont ajoutées à celles du poste. Le fichier d'origine n'est pas modifié.
+3. Les compétitions du fichier sont ajoutées à celles du poste. Une compétition déjà présente (même compétition, par exemple ouverte une seconde fois) est remplacée par celle du fichier. Le fichier d'origine n'est pas modifié.
 
 Si la notification « Échec de la sauvegarde automatique » apparaît, la copie n'a pas pu être écrite : le dossier de sauvegarde est introuvable ou protégé en écriture, ou le disque est plein. Dans **Paramètres**, section **Système**, **Dossier des sauvegardes**, choisissez un autre dossier. Le bouton **Rétablir le dossier par défaut** revient au dossier **Documents**.
 

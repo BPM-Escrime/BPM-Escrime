@@ -1,5 +1,7 @@
 # Guide d'Export PDF - BPM - Escrime
 
+> Une fois la compétition terminée, voir aussi [Après la compétition : résultats, publication, archivage](APRES_LA_COMPETITION.md).
+
 ## 🎯 Vue d'Ensemble
 
 L'export PDF de BPM - Escrime permet de générer des documents professionnels pour les compétitions d'escrime, avec un format optimisé pour l'impression et le partage.

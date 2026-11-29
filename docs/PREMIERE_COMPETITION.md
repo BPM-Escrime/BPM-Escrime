@@ -2,6 +2,8 @@
 
 Ce guide vous accompagne pas à pas, de l'ouverture du logiciel jusqu'aux résultats. Il suppose que BPM - Escrime est déjà installé (sinon, voir [INSTALLATION.md](../INSTALLATION.md)).
 
+Un mot vous échappe (poule, indice, exempt, DT) ? Le [glossaire](GLOSSAIRE.md) l'explique.
+
 Pour chaque étape : ce que l'on fait, où cliquer, ce que l'on voit. Les captures viennent d'une compétition de démonstration (épée senior, 18 tireurs, 3 poules).
 
 ## Sommaire
@@ -276,12 +278,14 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 
 ## Pour aller plus loin
 
+- [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md) : vérifier le classement, l'envoyer à la fédération, le publier, archiver la compétition.
 - [FORMULES.md](FORMULES.md) : choisir ou construire la formule d'une épreuve (deux tours de poules, tableau arrêté, scission par sexe ou par catégorie).
 - [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) : saisie des scores sur tablette, écrans de piste, QR codes.
 - [ARBITRAGE.md](ARBITRAGE.md) : l'écran de l'arbitre sur tablette, bouton par bouton.
 - [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md) : documents PDF et modèles personnalisés.
 - [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md) : plusieurs épreuves dans la même salle, le même jour.
 - [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md) : compétitions par équipes (relais FIE, arène Sabre Laser).
+- [SAUVEGARDER.md](SAUVEGARDER.md) : sauvegarde automatique, fichiers `.bpm`, restauration et changement d'ordinateur.
 - [MODE_CLUB.md](MODE_CLUB.md) : la vie du club hors compétition (membres, séances, statistiques).
 - [PROCEDURE_SABRE_LASER.md](PROCEDURE_SABRE_LASER.md) : déroulé complet d'une épreuve de Sabre Laser, avec le barème des points Quest.
 - [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) : en cas de problème.
