@@ -1,6 +1,6 @@
 # ADR-0037 — Déroulé généré par la formule v2 : navigation, 0 tour de poules, tableau arrêté à N, phase après un tableau
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25 : Q5 « par tour, puis rang d'entrée » ; découpage D1 / D2) ; amendée le 2026-11-25 (D2b, validé par le mainteneur : navigation dérivée par `formulaSteps.ts`, pas d'identifiant indexé pour une seule phase après le tableau, section « Écran (D2b) ») ; amendée le 2026-11-26 (scission après un tableau arrêté, [ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur : D2b, retrait de la dernière phase d'après, Q5, scission ouverte au MCP, publication GREG / FTP du classement du tableau arrêté) ; amendée le 2026-11-26 (formules à plusieurs tours ouvertes au MCP, ADR-0042, validé par le mainteneur) ; amendée le 2026-11-27 (F4e : fin du mode spécial, `assertSupported` ne refuse plus que les épreuves par équipes, ADR-0043, validé par le mainteneur) ; amendée le 2026-11-29 (un tableau arrêté peut être suivi d'un tableau, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (retrait d'un tableau qui suit ; tableau préliminaire clos consultable ; validé par le mainteneur)
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : Q5 « par tour, puis rang d'entrée » ; découpage D1 / D2) ; amendée le 2026-11-25 (D2b, validé par le mainteneur : navigation dérivée par `formulaSteps.ts`, pas d'identifiant indexé pour une seule phase après le tableau, section « Écran (D2b) ») ; amendée le 2026-11-26 (scission après un tableau arrêté, [ADR-0039](0039-scission-competitions-filles.md), validé par le mainteneur : D2b, retrait de la dernière phase d'après, Q5, scission ouverte au MCP, publication GREG / FTP du classement du tableau arrêté) ; amendée le 2026-11-26 (formules à plusieurs tours ouvertes au MCP, ADR-0042, validé par le mainteneur) ; amendée le 2026-11-27 (F4e : fin du mode spécial, `assertSupported` ne refuse plus que les épreuves par équipes, ADR-0043, validé par le mainteneur) ; amendée le 2026-11-29 (un tableau arrêté peut être suivi d'un tableau, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (retrait d'un tableau qui suit ; tableau préliminaire clos consultable ; validé par le mainteneur) ; amendée le 2026-11-29 (D1 : tableau sans poule tiré selon le mode de la formule, ADR-0045 ; validé par le mainteneur)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape D ; question Q5), #1948 ; complète [ADR-0036](0036-formule-v2-arbre-par-phase.md), [ADR-0007](0007-format-evenement.md) et [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -41,7 +41,8 @@
 
 - Formule sans tour de poules : pas de préparation ni de poules dans la navigation. À la sortie
   de l'appel, l'écran appelle la commande existante `skipPools` : tableau au classement
-  d'entrée, placement strict. Les modes de tirage relèvent de #1948, lot 1.
+  d'entrée, tiré selon le mode de la formule ([ADR-0045](0045-tirage-du-tableau.md)) _(amendé le
+  2026-11-29 : remplace « placement strict. Les modes de tirage relèvent de #1948, lot 1. »)_.
 - Plus de 3 tours : plafond inchangé (`MAX_POOL_ROUNDS = 5`), avertissement non bloquant
   au-delà de 3. La navigation par tour est déjà générique.
 - Ni nouvel état de session, ni nouvel événement.
