@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 177 | 1644 |
+| `src/main/` | 177 | 1645 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 46 | 255 |
 | `src/renderer/components/` | 165 | 988 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 88 | 1152 |
+| `src/shared/domain/` | 89 | 1156 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **736** | **6171** |
+| **Total** | **737** | **6176** |
 
-Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 714 fichiers, 6117 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3373,12 +3373,13 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 36 tests</summary>
 
 - liste : fournis puis personnels, standard du contexte
 - enregistrer une copie, la retrouver, la supprimer ; un modèle fourni est refusé
 - formule hors bornes refusée à l’entrée
 - liste avec « federal » : classement de suggestTemplates, score et raisons (docs/adr/0047)
+- liste avec « title » : motif cherché dans le titre (Championnat=FFE) ; sans « federal », standard en tête (docs/adr/0047, G4)
 - liste sans « federal » : standard en tête, score et raisons sur chaque modèle
 - un modèle personnel plus précis reste après les fournis (docs/adr/0033)
 - en-tête fédéral hors schéma refusé à l’entrée
@@ -10989,6 +10990,17 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - en-tête FIE, épée seniors par équipes, Coupe du monde : tirage par paires après 4 têtes
   - en-tête ASL, Sabre Laser seniors, CFSL : version CFSL
   - en-tête sans critère satisfait : le modèle explicite le mieux placé du catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/templateSelectionTitle.test.ts</code> — 4 tests</summary>
+
+- **motif de championnat : champ « Championnat », puis titre de l’épreuve**
+  - championshipMatch lit le titre réel, mot entier, sans casse ni accents
+  - demi-finale par équipes : le modèle ½ finale passe en tête par le titre (fleuret, même en-tête)
+  - épreuve du circuit national (« Epreuve National(e) 3 ») : aucun championnat N3 reconnu
+  - titre donné par le contexte (\`title\`) : prioritaire sur celui de l’en-tête
 
 </details>
 
