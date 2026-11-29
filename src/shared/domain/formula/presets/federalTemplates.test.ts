@@ -86,6 +86,18 @@ describe('catalogue fédéral : fichiers, saison, référence, statut (docs/adr/
     }
   });
 
+  it('tirage « groups » : aucun modèle fédéral (fie, ffe, asl) ne l’emploie (docs/adr/0045)', () => {
+    const sources = new Set(FEDERAL_TEMPLATES.map(t => t.id.split('-')[0]));
+    expect([...sources].sort()).toEqual(['asl', 'ffe', 'fie']);
+    const tableaux = FEDERAL_TEMPLATES.flatMap(t =>
+      formulaOfTemplate(t)
+        .phases.filter((p): p is TableauPhase => p.kind === 'tableau')
+        .map(p => ({ id: t.id, draw: p.draw }))
+    );
+    expect(tableaux.length).toBeGreaterThan(0);
+    expect(tableaux.filter(p => p.draw === 'groups')).toEqual([]);
+  });
+
   it('modèles « bpm » : ni validation ni saison (aucun règlement revendiqué)', () => {
     for (const t of providedTemplates().filter(x => x.id.startsWith('bpm/'))) {
       expect(t.validation, t.id).toBeUndefined();
