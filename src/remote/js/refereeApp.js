@@ -542,8 +542,20 @@ class RefereeApp extends RefereeAppBase {
 
     this.showNotification(window.T('referee.coin_anim'));
 
-    // Afficher la confirmation sur la tablette après la fin de l'animation
-    setTimeout(() => this.showCoinFlipConfirm(winner), 4500);
+    // Indicateur sur la tablette : cadre doré alterné puis fixé sur le vainqueur (comme l'arène)
+    const winnerFencer = winner === 'A' ? this.currentMatch?.fencerA : this.currentMatch?.fencerB;
+    this._prioFencerId = winnerFencer?.id ?? null;
+    this._priorityAnimating = true;
+    this.updateControlButtons();
+    window.BPPriorityDraw.animatePriorityDraw(side => this.applyPriorityFrame(side), winner, {
+      durationMs: 3500, // durée de l'animation de la pièce sur l'arène
+      onDone: () => {
+        this._priorityAnimating = false;
+        this.updateControlButtons();
+        // Afficher la confirmation sur la tablette après la fin de l'animation
+        this.showCoinFlipConfirm(winner);
+      },
+    });
   }
 
   showCoinFlipConfirm(winner) {
