@@ -150,3 +150,34 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
     expect(book.tableauMatches).toBe(stage.matches);
   });
 });
+
+describe('Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)', () => {
+  it('livret : tableau en cours, puis le préliminaire clos', async () => {
+    fullPdf.mockClear();
+    const final = [match(A, B, A, [1, 2])];
+    render(
+      <ResultsView
+        competition={{ id: 'c', title: 'Préliminaire' } as Competition}
+        poolRanking={staged.ranking}
+        finalResults={[]}
+        fencers={[A, B, C, D]}
+        pools={[]}
+        tableauMatches={final}
+        consolationBrackets={[]}
+        closedTableaux={[{ id: 'stage-1', name: 'Tableau (clos)', matches: stage.matches }]}
+        isLaserSabre={false}
+      />
+    );
+    exportMenu('results.export_pdf_full_signed');
+    fireEvent.click(screen.getByRole('button', { name: 'results.book_generate' }));
+    await waitFor(() => expect(fullPdf).toHaveBeenCalled());
+    const book = fullPdf.mock.calls[0][0] as {
+      tableauMatches: TableauMatch[];
+      consolationBrackets: Array<{ name: string; matches: TableauMatch[] }>;
+    };
+    expect(book.tableauMatches).toBe(final);
+    expect(book.consolationBrackets).toEqual([
+      { id: 'stage-1', name: 'Tableau (clos)', matches: stage.matches },
+    ]);
+  });
+});

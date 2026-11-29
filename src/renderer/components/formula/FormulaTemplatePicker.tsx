@@ -3,12 +3,13 @@
  * Un seul champ : recherche et liste déroulante (combobox ARIA). Modèles fournis (lecture seule)
  * et personnels, état Standard / Adaptée / Libre calculé, « Revenir au modèle », « Enregistrer
  * comme modèle » (copie personnelle). Modèle fédéral : badge « À valider » et raison de la
- * proposition (docs/adr/0047).
+ * proposition (docs/adr/0047). Bouton « Comprendre les formules » : fenêtre d'aide qui explique
+ * chaque modèle (FormulaTemplateHelpModal).
  * Licensed under GPL-3.0
  */
 
 import React, { useId, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, HelpCircle } from 'lucide-react';
 import type {
   FormulaDeviation,
   FormulaState,
@@ -18,6 +19,8 @@ import type { TemplateReason } from '../../../shared/domain/formula/templateSele
 import { categoryLabel, weaponLabel } from '../../../shared/utils/categoryLabel';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
+import type { Weapon } from '../../../shared/types';
+import { FormulaTemplateHelpModal } from './FormulaTemplateHelpModal';
 
 type Translate = (key: string, params?: { [key: string]: string | number }) => string;
 
@@ -94,6 +97,8 @@ interface Props {
   onSaveAs?: (name: string) => Promise<void>;
   /** Raisons de la proposition par modèle (suggestTemplates, docs/adr/0047) */
   reasons?: Record<string, TemplateReason[]>;
+  /** Arme de l'épreuve : lecture des modèles dans la fenêtre d'aide */
+  weapon?: Weapon;
 }
 
 export const FormulaTemplatePicker: React.FC<Props> = ({
@@ -106,6 +111,7 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   onReset,
   onSaveAs,
   reasons,
+  weapon,
 }) => {
   const { t } = useTranslation();
   const listId = useId();
@@ -116,6 +122,7 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
   const [active, setActive] = useState(-1);
   const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const selected = templates.find(tpl => tpl.id === selectedId);
   const freeLabel = t('formulaTemplates.state_free');
@@ -335,6 +342,17 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
             {toValidate}
           </span>
         )}
+        {templates.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            data-testid="formula-catalog-open"
+            onClick={() => setHelpOpen(true)}
+          >
+            <HelpCircle size={16} aria-hidden="true" />
+            {t('formulaCatalog.open')}
+          </Button>
+        )}
         {state === 'adapted' && onReset && (
           <Button type="button" variant="ghost" onClick={onReset}>
             {t('formulaTemplates.reset')}
@@ -354,6 +372,14 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
             </span>
           )}
         </div>
+      )}
+      {helpOpen && (
+        <FormulaTemplateHelpModal
+          templates={templates}
+          initialId={selectedId}
+          weapon={weapon}
+          onClose={() => setHelpOpen(false)}
+        />
       )}
       {onSaveAs && (
         <div className="formula-picker__row">

@@ -271,3 +271,24 @@ export function sortByEntryRank<T extends EntryRankedFencer>(fencers: readonly T
     return name(a).localeCompare(name(b), 'fr') || a.id.localeCompare(b.id);
   });
 }
+
+/**
+ * Ordre d'entrée tiré d'une épreuve (ADR-0048, « Ordre d'entrée de l'épreuve ») : classés par
+ * rang d'entrée, ex aequo départagés par tirage ; non classés à la suite, dans un ordre tiré.
+ * Le hasard est injecté (`random` dans [0, 1[) ; entrées triées d'abord (rang, nom, identifiant),
+ * le résultat ne dépend que de l'ensemble de tireurs et du hasard.
+ */
+export function drawByEntryRank<T extends EntryRankedFencer>(
+  fencers: readonly T[],
+  random: () => number
+): T[] {
+  const byId = new Map(fencers.map(f => [f.id, f]));
+  const entries: TableauDrawEntry[] = sortByEntryRank(fencers).map(f => ({
+    id: f.id,
+    entryRank:
+      typeof f.ranking === 'number' && Number.isFinite(f.ranking) && f.ranking > 0
+        ? f.ranking
+        : null,
+  }));
+  return entryOrder(entries, random).map(e => byId.get(e.id) as T);
+}

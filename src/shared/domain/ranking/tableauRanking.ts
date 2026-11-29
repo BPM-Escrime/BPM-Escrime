@@ -14,6 +14,12 @@ import type { getActiveFormula } from '../../utils/customFormulaSettings';
 import { rapieresTableauQualifiers, type RapieresTableauMode } from '../rapieres/tableauQualifiers';
 import type { TableauMatch } from '../tableau/tableauTypes';
 import { filterSplitGroup } from './splitGroups';
+import {
+  composeEntryRanking,
+  drawnEntryRanking,
+  entrantQualifiers,
+  type TableauEntries,
+} from '../formula/directEntries';
 
 export interface MatchProgress {
   done: number;
@@ -60,6 +66,11 @@ export interface TableauRankingOptions {
   postPoolSplitCriteria: string | undefined;
   activeSplitGroup: string | null;
   splitOffCompetitionIds: Partial<Record<string, string>> | undefined;
+  /**
+   * Entrées directes du tableau, ou tableau qui suit un tableau arrêté (docs/adr/0048,
+   * `tableauEntriesOf`) : ordre d'entrée en blocs, qualifiés pris selon l'effectif cible
+   */
+  entries?: TableauEntries;
 }
 
 /** Classement effectif pour le tableau (filtré par vainqueurs de poule et/ou groupe actif). */
@@ -88,14 +99,24 @@ export function tableauCut(
     postPoolSplitCriteria,
     activeSplitGroup,
     splitOffCompetitionIds,
+    entries,
   }: TableauRankingOptions
 ): { ranking: PoolRanking[]; tiedAtBar: TiedAtBar | null } {
-  let ranking = overallRanking;
+  // Tableau qui suit un tableau arrêté : ses restants (ADR-0048), sinon le classement général
+  let ranking = entries?.qualifiers ?? overallRanking;
   let tiedAtBar: TiedAtBar | null = null;
   // Règle de qualification vers le tableau : formule « Autre » (v1), sinon formule v2
   const rule = customFormula ? getTableauAdvancement(customFormula) : tableauQualification;
   const withTies = rule && ties ? { ...rule, ties } : rule;
-  if (legacyRapieres && pools.length > 0) {
+  if (entries?.plan.qualifierCount !== undefined) {
+    // Effectif cible (ADR-0048) : qualifiés = cible − entrées directes présentes, pris dans le
+    // classement sans les entrées directes ni les réservés ; coupe à la barre d'ADR-0040
+    ({ ranking, tiedAtBar } = tableauAdvancementCut(
+      entrantQualifiers(ranking, entries.plan),
+      { mode: 'fixed_count', count: entries.plan.qualifierCount, ties },
+      random
+    ));
+  } else if (legacyRapieres && pools.length > 0) {
     // Épreuve du mode spécial : « têtes de poule » de la formule (demi-finales, docs/adr/0043,
     // F4b) ; sinon mode de tableau hérité (`rapieres.tableauMode`, valeur par défaut) : toutes
     // les équipes ou les 4 demi-finalistes (#1441)
@@ -120,6 +141,12 @@ export function tableauCut(
     // arme « Autre » (v1), sinon formule v2 pour toutes les armes (#2013 R1)
     ({ ranking, tiedAtBar } = tableauAdvancementCut(ranking, withTies, random));
   }
+  // Ordre d'entrée en blocs (ADR-0048) : entrées directes, puis qualifiés (sans les écartés)
+  if (entries)
+    ranking = composeEntryRanking([
+      ...entries.plan.blocks,
+      entrantQualifiers(ranking, entries.plan),
+    ]);
   // Tableaux séparés : groupe affiché, ou groupes extraits écartés (docs/adr/0024)
   return {
     ranking: filterSplitGroup(
@@ -164,6 +191,8 @@ export function tableauRankingOfScreen(
   drawnMatches: readonly TableauMatch[]
 ): PoolRanking[] {
   if (drawnMatches.length === 0) return tableauCut(overallRanking, pools, options).ranking;
+  // Tableau à entrées directes : ordre d'entrée relu sur les matchs tirés (ADR-0048)
+  if (options.entries) return drawnEntryRanking(drawnMatches, overallRanking);
   return rankingOfDrawnTableau(
     tableauCut(overallRanking, pools, { ...options, ties: 'all' }),
     drawnMatches

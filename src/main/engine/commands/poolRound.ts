@@ -28,6 +28,7 @@ import {
   writeSession,
 } from './sport';
 import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
+import { nextPhaseEntries } from './directEntries';
 
 /** Au moins 4 qualifiés pour un nouveau tour (règle de l'écran) */
 export const MIN_ROUND_QUALIFIERS = 4;
@@ -72,22 +73,27 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
     history: sessionPoolHistory(session),
     isLaserSabre: isLaser(comp),
   });
-  const ranking = plan.ranking;
-  const qualifierCount = input.qualifierCount ?? plan.qualifierCount;
-  const { qualified, eliminated, tiedAtBar } = selectNextRoundFencers(
+  const fencers = ctx.db.getFencersByCompetition(comp.id);
+  // Entrées directes (ADR-0048) : effectif cible de la phase suivante, tireurs qui la rejoignent
+  const entries = nextPhaseEntries(comp, session, round, fencers);
+  const ranking = entries.ranking(plan.ranking);
+  const qualifierCount = input.qualifierCount ?? entries.qualifierCount ?? plan.qualifierCount;
+  const cut = selectNextRoundFencers(
     ranking,
     qualifierCount,
     assertTies(input.ties) ?? plan.ties,
     // Tirage au sort des ex aequo (ADR-0040) : hasard de la coupe, figé par PoolRoundClosed
     Math.random
   );
-  if (qualified.length < MIN_ROUND_QUALIFIERS) {
+  const { qualified, tiedAtBar } = cut;
+  // Tireurs qui rejoignent directement une phase ultérieure : jamais éliminés par la coupe
+  const eliminated = cut.eliminated.filter(f => !entries.kept.has(f.id));
+  if (qualified.length + entries.direct < MIN_ROUND_QUALIFIERS) {
     throw new CommandError(
       'not_enough_qualifiers',
       `Il faut au moins ${MIN_ROUND_QUALIFIERS} qualifiés pour un nouveau tour de poules`
     );
   }
-  const fencers = ctx.db.getFencersByCompetition(comp.id);
   const byId = new Map(fencers.map(f => [f.id, f]));
   // Retirés (abandon, forfait, exclusion) : statut conservé, seuls les actifs sont éliminés
   const toEliminate = eliminated.filter(f => {

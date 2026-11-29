@@ -526,3 +526,119 @@ describe('catégories absentes (#2371) : aucun modèle M23 ni vétérans FFE', (
       ).toBe(false);
   });
 });
+
+/** Simulation phase par phase : [nature, entrants, poules, taille du tableau, matchs, qualifiés] */
+function phasesOf(id: string, count: number) {
+  const t = byId(id);
+  const sim = simulateFormula(
+    count,
+    simulationFormulaOf(formulaOfTemplate(t)),
+    t.applies!.weapons![0]
+  );
+  return {
+    phases: sim.phases.map(p => [
+      p.type,
+      p.inputFencers,
+      p.poolCount ?? p.bracketSize,
+      p.matchCount,
+      p.advancingFencers ?? null,
+    ]),
+    matches: sim.totalMatches,
+  };
+}
+
+describe('entrées directes et tableau préliminaire (docs/adr/0048)', () => {
+  it('FIE, mixte A (o.83-o.88) : exemptés, préliminaire jusqu’à 32, tableau de 64 en trois blocs', () => {
+    const t = byId('fie-2026-2027/ind-mixte-a-seniors');
+    expect(t.applies).toMatchObject({ categories: [Category.SENIOR], team: false });
+    expect(t.reference).toMatch(/o\.83-o\.88/);
+    expect(t.reference).toMatch(/ADR-0040/);
+    const f = formulaOfTemplate(t);
+    expect(f.phases.map(p => p.kind)).toEqual(['pool', 'tableau', 'tableau']);
+    expect(pool(f)).toMatchObject({ sizeMin: 6, sizeMax: 7 });
+    expect(pool(f)!.qualification).toEqual({ mode: 'percentage', percentage: 70 });
+    const [, prelim, main] = f.phases as [PoolRoundPhase, TableauPhase, TableauPhase];
+    expect(prelim).toMatchObject({ stopAt: 32 });
+    expect(prelim.draw).toBeUndefined();
+    expect(main).toMatchObject({ draw: 'pairs', drawUpTo: 16, thirdPlace: false });
+    expect(main.entries).toEqual([
+      { from: 'initial', ranks: { from: 1, to: 16 } },
+      { from: pool(f)!.id, ranks: { from: 1, to: 16 } },
+    ]);
+    // 100 tireurs : 84 en poules (12 de 7, 252 matchs), 59 qualifiés (70 %) ; préliminaire de
+    // 43 (59 − 16) jusqu'à 32 : 11 matchs ; tableau de 64 (16 + 16 + 32) : 63 matchs
+    expect(phasesOf(t.id, 100)).toEqual({
+      phases: [
+        ['pool_round', 84, 12, 252, 59],
+        ['direct_elimination', 43, 64, 11, 32],
+        ['direct_elimination', 64, 64, 63, null],
+      ],
+      matches: 252 + 11 + 63,
+    });
+    // 150 tireurs : 134 en poules (14 de 7, 6 de 6), 94 qualifiés ; préliminaire de 78 dans un
+    // tableau de 128 jusqu'à 32 : 46 matchs
+    expect(phasesOf(t.id, 150)).toEqual({
+      phases: [
+        ['pool_round', 134, 20, 14 * 21 + 6 * 15, 94],
+        ['direct_elimination', 78, 128, 46, 32],
+        ['direct_elimination', 64, 64, 63, null],
+      ],
+      matches: 384 + 46 + 63,
+    });
+  });
+
+  it('FFE, nationale M17 dames sur 1,5 jour (RS fleuret 19.1.1) : 17 directes et 32 du tableau en 49', () => {
+    const t = byId('ffe-2025-2026/fleuret-ind-nationale-m17-dames-1-5-jour');
+    expect(t.applies).toMatchObject({ categories: [Category.U17], genders: [Gender.FEMALE] });
+    expect(t.reference).toMatch(/19\.1\.1/);
+    expect(t.reference).toMatch(/ADR-0040/);
+    const f = formulaOfTemplate(t);
+    expect(f.phases.map(p => p.kind)).toEqual(['pool', 'tableau', 'pool', 'tableau']);
+    expect(f.phases[1]).toMatchObject({ stopAt: 32 });
+    expect(f.phases[2]).toMatchObject({
+      sizeMin: 7,
+      sizeMax: 7,
+      target: 49,
+      entries: [{ from: f.phases[0].id, ranks: { from: 1, to: 17 } }],
+      qualification: { mode: 'fixed_count', count: 42 },
+    });
+    // 80 tireuses : 12 poules (228 matchs), 56 qualifiées ; tableau de 39 (56 − 17) jusqu'à
+    // 32 (7 matchs) ; nationale de 49 en 7 poules de 7 (147), 42 au tableau de 64 (41)
+    expect(phasesOf(t.id, 80)).toEqual({
+      phases: [
+        ['pool_round', 80, 12, 228, 56],
+        ['direct_elimination', 39, 64, 7, 32],
+        ['pool_round', 49, 7, 147, 42],
+        ['direct_elimination', 42, 64, 41, null],
+      ],
+      matches: 228 + 7 + 147 + 41,
+    });
+  });
+
+  it('FFE, nationale M17 / M20 hommes sur 1,5 jour (RS fleuret 19.2.1) : 34 directs et 64 du tableau en 98', () => {
+    const t = byId('ffe-2025-2026/fleuret-ind-nationale-m17-m20-hommes-1-5-jour');
+    expect(t.applies).toMatchObject({
+      categories: [Category.U17, Category.U20],
+      genders: [Gender.MALE],
+    });
+    expect(t.reference).toMatch(/19\.2\.1/);
+    const f = formulaOfTemplate(t);
+    expect(f.phases[1]).toMatchObject({ stopAt: 64 });
+    expect(f.phases[2]).toMatchObject({
+      target: 98,
+      entries: [{ from: f.phases[0].id, ranks: { from: 1, to: 34 } }],
+      qualification: { mode: 'fixed_count', count: 88 },
+    });
+    // 150 tireurs : 22 poules (438 matchs), 105 qualifiés ; tableau de 71 (105 − 34) jusqu'à 64
+    // (7 matchs) ; nationale de 98 en 14 poules de 7 (294), 88 au tableau de 128 (87)
+    expect(phasesOf(t.id, 150)).toEqual({
+      phases: [
+        ['pool_round', 150, 22, 438, 105],
+        ['direct_elimination', 71, 128, 7, 64],
+        ['pool_round', 98, 14, 294, 88],
+        ['direct_elimination', 88, 128, 87, null],
+      ],
+      matches: 438 + 7 + 294 + 87,
+    });
+  });
+});

@@ -32,7 +32,8 @@ import type { SimulationTableauPlaces } from '../tableau/tableauMatchCount';
 export type FriezePhase =
   | { kind: 'pool'; round: number; key: string }
   | { kind: 'quest'; key: 'quest' }
-  | { kind: 'tableau'; key: 'tableau' }
+  /** `index` : rang du tableau (0, absent : le premier ; clé `tableau-N` ensuite, ADR-0048) */
+  | { kind: 'tableau'; key: string; index?: number }
   /** Scission (formule v2 seulement, ADR-0039) : toujours en dernier */
   | { kind: 'split'; key: 'split' };
 

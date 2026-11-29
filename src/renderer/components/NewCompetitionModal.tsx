@@ -610,6 +610,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     onReset: activeTemplate ? () => selectTemplate(activeTemplate) : undefined,
                     onSaveAs: templates.available ? saveAsTemplate : undefined,
                     ...(header ? { reasons } : {}),
+                    weapon,
                   }}
                 />
               )}

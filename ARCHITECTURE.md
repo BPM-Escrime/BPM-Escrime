@@ -106,7 +106,7 @@ bpm-escrime/
 │   ├── database/
 │   │   ├── index.ts              # DatabaseManager
 │   │   ├── validation.ts         # Validation des entrées IPC
-│   │   └── migrations/           # Runner + 18 migrations versionnées
+│   │   └── migrations/           # Runner + migrations versionnées (migrations.ts)
 │   │
 │   ├── remote/                   # Pages web servies aux appareils du réseau
 │   │   ├── referee.html          # Tablette d'arbitrage individuelle

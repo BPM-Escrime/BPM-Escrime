@@ -14,6 +14,7 @@ import {
 import {
   calculateFencerQuestStats,
   compareQuestRanking,
+  compareQuestRoundRanking,
   compareQuestVictories,
   getQuestPerMatch,
 } from './questPoints';
@@ -24,6 +25,11 @@ import {
   splitForfeit,
 } from './poolForfeit';
 import { calculateFencerPoolStats } from './poolStats';
+import {
+  compareByCriteria,
+  QUEST_OVERALL_CRITERIA,
+  STANDARD_OVERALL_CRITERIA,
+} from './rankingCriteria';
 
 /** Assigne les rangs en gérant les ex aequo (V/M + [Q/M + cotations + cartons] + indice + TD identiques) */
 function assignRanks(rankings: PoolRanking[], useQuest = true): void {
@@ -168,6 +174,28 @@ export function calculatePoolRankingQuest(
   pool: Pool,
   cardsByFencer: Record<string, number> = {}
 ): PoolRanking[] {
+  return rankQuestPool(pool, cardsByFencer, compareQuestRanking);
+}
+
+/**
+ * Classement du Tour Quest (formule Quest, livret 2 ASL 2026-2027, VIII.5, #2370) :
+ * 1. Somme des points Quest
+ * 2. Nombre de victoires
+ * 3. Victoires à la cotation la plus haute (V4, puis V3, V2, V1)
+ * 4. Moins de cartons, puis classement initial
+ */
+export function calculateQuestRoundRanking(
+  pool: Pool,
+  cardsByFencer: Record<string, number> = {}
+): PoolRanking[] {
+  return rankQuestPool(pool, cardsByFencer, compareQuestRoundRanking);
+}
+
+function rankQuestPool(
+  pool: Pool,
+  cardsByFencer: Record<string, number>,
+  compare: (a: PoolRanking, b: PoolRanking) => number
+): PoolRanking[] {
   const rankings: PoolRanking[] = [];
   const forfeitFencers: PoolRanking[] = [];
 
@@ -220,7 +248,7 @@ export function calculatePoolRankingQuest(
   }
 
   rankings.sort((a, b) => {
-    const cmp = compareQuestRanking(a, b);
+    const cmp = compare(a, b);
     if (cmp !== 0) return cmp;
 
     const aCards = a.totalCards ?? 0;
@@ -260,7 +288,7 @@ export function calculateOverallRankingQuest(pools: Pool[]): PoolRanking[] {
   );
 
   // Égalité parfaite : l'ordre est conservé (barrage si besoin)
-  mergedRankings.sort(compareQuestRanking);
+  mergedRankings.sort(compareByCriteria(QUEST_OVERALL_CRITERIA));
 
   assignRanks(mergedRankings);
   appendForfeitFencers(mergedRankings, forfeit);
@@ -324,22 +352,8 @@ export function calculateOverallRanking(pools: Pool[]): PoolRanking[] {
 
   const { active, forfeit } = splitForfeit(mergedRankings, forfeitIds);
 
-  active.sort((a, b) => {
-    // 1. Ratio de victoires V/M
-    if (a.ratio !== b.ratio) {
-      return b.ratio - a.ratio;
-    }
-    // 2. Indice TD-TR (critère officiel FIE/FFE)
-    if (a.index !== b.index) {
-      return b.index - a.index;
-    }
-    // 3. Touches données
-    if (a.touchesScored !== b.touchesScored) {
-      return b.touchesScored - a.touchesScored;
-    }
-    // 4. Égalité parfaite - ex aequo (tirage au sort manuel)
-    return 0;
-  });
+  // Égalité parfaite (aucun critère ne départage) : ex aequo, barrage ou tirage manuel
+  active.sort(compareByCriteria(STANDARD_OVERALL_CRITERIA));
 
   assignRanks(active, false);
   appendForfeitFencers(active, forfeit);

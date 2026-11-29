@@ -3,7 +3,8 @@
  * Licensed under GPL-3.0
  */
 
-import { entrySeeds, resultsTableauMatches } from '../../shared/domain/tableau/tableauStage';
+import { entrySeeds } from '../../shared/domain/tableau/tableauStage';
+import { closedStageView } from './competition/closedStageView';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
 import { formulaSegment } from '../../shared/domain/formula/formulaSteps';
 import { resultsRanking } from '../../shared/domain/ranking/resultsRanking';
@@ -41,6 +42,7 @@ import CompetitionNav from './competition/CompetitionNav';
 import OrganizationModal from './competition/OrganizationModal';
 import { useFormulaPreview } from '../hooks/useFormulaPreview';
 import { startsWithTableau } from '../../shared/domain/formula/formulaSteps';
+import { isEntryOrderProvisional } from '../../shared/domain/formula/directEntries';
 import CompetitionExportModals from './competition/CompetitionExportModals';
 import CompetitionSecondaryModals from './competition/CompetitionSecondaryModals';
 import RefereesPhase from './competition/RefereesPhase';
@@ -323,18 +325,37 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
   // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
   const storedFormula = competition.settings?.formula;
   const tableauFirst = !!storedFormula && startsWithTableau(storedFormula);
+  // Ordre d'entrée pas encore figé (ADR-0048) : préparation montrée comme aperçu, tirage du moteur
+  const entryOrderProvisional = isEntryOrderProvisional(
+    storedFormula,
+    currentPoolRound,
+    competitionCore.entryOrder
+  );
   const organizerNotes = useOrganizerNotes(competition, onUpdate);
 
   // Tableau arrêté et clos (docs/adr/0037) : consultable en lecture seule, classement d'entrée
   // = tour de poules qui le précède, tireurs du tableau seulement
   const { stageHistory } = competitionCore;
-  const closedStage = hasDirectElimination ? undefined : stageHistory[stageHistory.length - 1];
+  // Tableau clos affiché : seul (onglet « Tableau »), ou à côté du tableau qui le suit (onglet
+  // « Tableau (clos) », ADR-0037 amendée le 2026-11-29, ADR-0048) ; résultats et livret
+  const { closedStage, shownStage, resultsMatches, resultsClosedTableaux } = React.useMemo(
+    () =>
+      closedStageView({
+        currentPhase,
+        hasDirectElimination,
+        stageHistory,
+        tableauMatches,
+        label: t('phases.tableau_closed'),
+      }),
+    [currentPhase, hasDirectElimination, stageHistory, tableauMatches, t]
+  );
   const closedStageRanking = React.useMemo(() => {
-    if (!closedStage || !storedFormula) return [];
+    if (!shownStage || !storedFormula) return [];
     const pre = formulaSegment(storedFormula, 0)?.poolRounds ?? 0;
-    const seeds = entrySeeds(closedStage.matches);
-    return computeOverallRanking(poolHistory[pre - 1] ?? []).filter(r => seeds.has(r.fencer.id));
-  }, [closedStage, storedFormula, poolHistory, computeOverallRanking]);
+    const seeds = entrySeeds(shownStage.matches);
+    // Tableau qui suit : le dernier tour reste le tour courant (non archivé)
+    return computeOverallRanking(poolHistory[pre - 1] ?? pools).filter(r => seeds.has(r.fencer.id));
+  }, [shownStage, storedFormula, poolHistory, pools, computeOverallRanking]);
 
   // Classement final : classement complet des poules (comme le moteur), pas la seule coupe du
   // tableau : les non-qualifiés suivent le tableau (docs/adr/0043 amendée, F4d). Tableau arrêté
@@ -349,6 +370,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         splitOffCompetitionIds,
         stageHistory: competitionCore.stageHistory,
         splitHistory: competitionCore.splitHistory,
+        // Entrées directes d'une phase après le tableau arrêté : phase atteinte (docs/adr/0048)
+        laterIds: competitionPhaseFlow.directEntries.laterIds,
       }),
     [
       overallRanking,
@@ -357,6 +380,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       splitOffCompetitionIds,
       competitionCore.stageHistory,
       competitionCore.splitHistory,
+      competitionPhaseFlow.directEntries.laterIds,
     ]
   );
 
@@ -545,6 +569,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             />
           </Suspense>
         )}
+        {currentPhase === 'poolprep' && entryOrderProvisional && (
+          <div className="alert alert-info competition-view-1" role="status">
+            {t('pools.entry_order_provisional')}
+          </div>
+        )}
         {currentPhase === 'poolprep' && (
           <PoolPrepView
             fencers={seededTeamFencers}
@@ -576,7 +605,13 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               const confirmedPools = preparedPools;
               // Lancement par le moteur (generatePools, PoolsGenerated au journal, docs/adr/0017) :
               // poules, vagues du tour et phase relues dans l'état de l'épreuve
-              const outcome = await launchPools(confirmedPools);
+              // Ordre d'entrée provisoire : le moteur le fige et tire (ADR-0048)
+              const outcome = await launchPools(
+                confirmedPools,
+                entryOrderProvisional
+                  ? { minPerPool: minFencersPerPool, maxPerPool: maxFencersPerPool }
+                  : undefined
+              );
               if (outcome === 'refused') return;
               // Tirage lancé : la préparation gardée par le poste n'a plus lieu d'être
               writePoolDraft(competition.id, null);
@@ -739,16 +774,17 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
           />
         )}
 
-        {currentPhase === 'tableau' && (
+        {(currentPhase === 'tableau' || currentPhase === 'stagetableau') && (
           <TableauPhase
+            key={shownStage ? 'stage' : 'current'}
             competitionId={competition.id}
             weapon={competition.weapon}
             postPoolSplitCriteria={postPoolSplitCriteria}
             activeSplitGroup={activeSplitGroup}
             splitGroups={splitGroups}
             onSwitchSplitGroup={handleSwitchSplitGroup}
-            ranking={closedStage ? closedStageRanking : effectiveTableauRanking}
-            tableauMatches={closedStage ? closedStage.matches : tableauMatches}
+            ranking={shownStage ? closedStageRanking : effectiveTableauRanking}
+            tableauMatches={shownStage ? shownStage.matches : tableauMatches}
             setTableauMatches={setTableauMatches}
             consolationBrackets={consolationBrackets}
             setConsolationBrackets={setConsolationBrackets}
@@ -774,13 +810,20 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             onGenerateTableau={generateTableau}
             onClearScore={clearScore}
             onAssign={assignMatches}
-            stopAt={closedStage ? closedStage.stopAt : competitionCore.tableauStopAt}
+            stopAt={shownStage ? shownStage.stopAt : competitionCore.tableauStopAt}
             stageThenSplit={!!storedFormula && !!pendingSplitOf(storedFormula)}
-            closedStage={!!closedStage}
+            closedStage={!!shownStage}
             // Tirage par le moteur (docs/adr/0045) : mode de la formule, ou tableau sans poule
-            engineDraw={engineDrawRequired(tableauDrawOf(competition.settings), skipPoolPhase)}
+            // Tableau à entrées directes ou qui suit un tableau arrêté : tiré par le moteur, ordre
+            // d'entrée en blocs (docs/adr/0048)
+            engineDraw={
+              engineDrawRequired(
+                tableauDrawOf(competition.settings, stageHistory.length),
+                skipPoolPhase
+              ) || competitionPhaseFlow.directEntries.entryTableau
+            }
             // Places tirées (docs/adr/0046) : même borne qu'au moteur (settleBracket)
-            placesUpTo={tableauPlacesUpToOf(competition.settings)}
+            placesUpTo={tableauPlacesUpToOf(competition.settings, stageHistory.length)}
             byEntryRank={skipPoolPhase}
             competitionInfo={{
               title: competition.title,
@@ -798,7 +841,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             finalResults={finalResults}
             fencers={teamFencers}
             pools={[...poolHistory.flat(), ...pools]}
-            tableauMatches={resultsTableauMatches(tableauMatches, closedStage)}
+            tableauMatches={resultsMatches}
+            closedTableaux={resultsClosedTableaux}
             consolationBrackets={consolationBrackets}
             isLaserSabre={isLaserSabre}
             appelFencers={appelFencers.length > 0 ? appelFencers : undefined}

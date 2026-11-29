@@ -1,0 +1,105 @@
+name: Site de documentation
+
+# Site Zensical publié sur GitHub Pages (branche gh-pages) : https://bpm-escrime.github.io/BPM-Escrime/
+# Deux versions, choisies dans le menu du site (mike, fork Zensical) :
+#   main → stable (version par défaut)   dev → dev
+# Sources : website/ (configuration, accueil, préparation), docs/, wiki/, pages Markdown de la racine.
+# Sur une PR : contrôle seulement (guides conformes, toutes les pages ont une adresse,
+# construction stricte : lien ou ancre cassé = échec), sans publication.
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'docs/**'
+      - 'wiki/**'
+      - '*.md'
+      - 'website/**'
+      - 'resources/icons/**'
+      - 'version.json'
+      - '.github/workflows/docs-site.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'wiki/**'
+      - '*.md'
+      - 'website/**'
+      - 'resources/icons/**'
+      - 'version.json'
+      - 'scripts/check-docs.mjs'
+      - '.github/workflows/docs-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois : mike pousse sur gh-pages. Les contrôles de PR ont
+# leur propre groupe par branche (le dernier push annule le précédent).
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('docs-site-pr-{0}', github.ref) || 'docs-site' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Installer Zensical
+        run: pip install zensical==0.1.1
+
+      - name: Guides conformes (npm run check:docs)
+        run: node scripts/check-docs.mjs
+
+      - name: Préparer les sources (toutes les pages ont une adresse)
+        run: node website/prepare.mjs "${GITHUB_HEAD_REF}" --strict
+
+      - name: Construire le site (strict)
+        run: zensical build --clean --strict -f website/mkdocs.yml
+
+  deploy:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # push de gh-pages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # mike lit et met à jour gh-pages
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Installer Zensical et mike (fork Zensical)
+        run: |
+          pip install zensical==0.1.1
+          pip install git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac
+
+      - name: Préparer les sources
+        run: node website/prepare.mjs "${GITHUB_REF_NAME}"
+
+      - name: Publier la version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          VERSION=$(node -p "require('./version.json').version")
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            mike deploy -F website/mkdocs.yml --push --title "${VERSION} (stable)" stable
+            mike set-default -F website/mkdocs.yml --push stable
+          else
+            mike deploy -F website/mkdocs.yml --push --title "dev (${VERSION})" dev
+            # Tant que main n'a rien publié, la racine du site mène à dev.
+            if ! mike list -F website/mkdocs.yml stable >/dev/null 2>&1; then
+              mike set-default -F website/mkdocs.yml --push dev
+            fi
+          fi

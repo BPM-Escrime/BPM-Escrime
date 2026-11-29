@@ -43,38 +43,67 @@ export const startsWithTableau = (f: FormulaV2): boolean =>
   !f.phases.some(p => p.kind === 'pool' || p.kind === 'quest') &&
   f.phases.some(p => p.kind === 'tableau');
 
+/** Tableaux de la formule (hors branches d'une scission), dans l'ordre */
+export const tableauxOf = (f: FormulaV2): TableauPhase[] =>
+  f.phases.filter((p): p is TableauPhase => p.kind === 'tableau');
+
 /**
- * Tableau arrêté à N tireurs et suivi d'au moins un tour de poules (ADR-0037, D2) ou d'une
- * scission (ADR-0039) ; sinon null. Un `stopAt` sans phase après le tableau est sans effet :
- * le tableau va jusqu'à la finale.
+ * Tableau arrêté à N tireurs et suivi d'au moins un tour de poules (ADR-0037, D2), d'une
+ * scission (ADR-0039) ou d'un tableau (tableau préliminaire, ADR-0048) ; sinon null. Un `stopAt`
+ * sans phase après le tableau est sans effet : le tableau va jusqu'à la finale. `closed` :
+ * tableaux arrêtés déjà clos ; rend le suivant (le premier par défaut).
  */
-export function stoppedTableauOf(f: FormulaV2): TableauPhase | null {
-  const at = f.phases.findIndex(p => p.kind === 'tableau');
-  const tableau = f.phases[at] as TableauPhase | undefined;
-  if (!tableau?.stopAt) return null;
-  return f.phases.slice(at + 1).some(p => p.kind === 'pool' || p.kind === 'split') ? tableau : null;
+export function stoppedTableauOf(f: FormulaV2, closed = 0): TableauPhase | null {
+  return stoppedTableaux(f)[closed] ?? null;
+}
+
+/** Tableaux arrêtés suivis d'une phase (tour de poules, scission ou tableau), dans l'ordre */
+function stoppedTableaux(f: FormulaV2): TableauPhase[] {
+  return f.phases.filter(
+    (p, i): p is TableauPhase =>
+      p.kind === 'tableau' &&
+      !!p.stopAt &&
+      f.phases
+        .slice(i + 1)
+        .some(q => q.kind === 'pool' || q.kind === 'split' || q.kind === 'tableau')
+  );
 }
 
 /**
- * Partie de la formule en cours quand un tableau est arrêté (ADR-0037, D2) : avant sa clôture,
- * les tours de poules qui le précèdent puis le tableau ; après, tous les tours et pas de
- * tableau (les restants finissent par les tours qui suivent, ou passent dans les compétitions
- * filles d'une scission, ADR-0039). null : formule sans tableau
+ * Tableau à tirer après `closed` tableaux arrêtés clos (ADR-0048 : un tableau peut suivre un
+ * tableau arrêté) ; undefined : la formule n'en prévoit plus
+ */
+export function nextTableauOf(f: FormulaV2, closed: number): TableauPhase | undefined {
+  return tableauxOf(f)[closed];
+}
+
+/**
+ * Partie de la formule en cours quand un tableau est arrêté (ADR-0037, D2 ; ADR-0048) : avant la
+ * clôture du tableau arrêté suivant, les tours de poules qui le précèdent puis ce tableau ; après
+ * le dernier, tous les tours, et le tableau final s'il y en a un (tableau qui suit un tableau
+ * arrêté, ADR-0048) ; sinon pas de tableau (les restants finissent par les tours qui suivent, ou
+ * passent dans les compétitions filles d'une scission, ADR-0039). null : formule sans tableau
  * arrêté, réglages habituels.
  */
 export function formulaSegment(
   f: FormulaV2,
   closedTableauStages: number
 ): { poolRounds: number; hasDirectElimination: boolean; stopAt?: number } | null {
-  const tableau = stoppedTableauOf(f);
-  if (!tableau) return null;
-  const at = f.phases.indexOf(tableau);
+  const stopped = stoppedTableaux(f);
+  if (stopped.length === 0) return null;
   const pools = (list: FormulaV2['phases']) => list.filter(p => p.kind === 'pool').length;
-  return closedTableauStages > 0
-    ? { poolRounds: pools(f.phases), hasDirectElimination: false }
-    : {
-        poolRounds: pools(f.phases.slice(0, at)),
-        hasDirectElimination: true,
-        stopAt: tableau.stopAt,
-      };
+  const tableau = stopped[closedTableauStages];
+  if (tableau) {
+    const at = f.phases.indexOf(tableau);
+    return {
+      poolRounds: pools(f.phases.slice(0, at)),
+      hasDirectElimination: true,
+      stopAt: tableau.stopAt,
+    };
+  }
+  const last = f.phases.indexOf(stopped[stopped.length - 1]);
+  return {
+    poolRounds: pools(f.phases),
+    hasDirectElimination: f.phases.slice(last + 1).some(p => p.kind === 'tableau'),
+  };
 }

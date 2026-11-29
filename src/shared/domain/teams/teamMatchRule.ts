@@ -324,6 +324,12 @@ export function teamFormulaIssues(
   let pools = 0;
   f.phases.forEach((p, i) => {
     const key = keys[i];
+    // Entrées directes et effectif cible : pas en équipes (ADR-0048)
+    if (
+      (p.kind === 'pool' || p.kind === 'tableau') &&
+      (p.entries?.length || p.target !== undefined)
+    )
+      brick(key, 'entrées directes et effectif cible refusés');
     if (p.kind === 'quest') brick(key, 'Tour Quest refusé');
     else if (p.kind === 'split') brick(key, 'scission refusée');
     else if (p.kind === 'pool') {

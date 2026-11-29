@@ -20,6 +20,8 @@ export interface ResultsRankingInput {
   splitOffCompetitionIds?: Partial<Record<string, string>>;
   stageHistory: TableauStageRecord[];
   splitHistory: readonly SplitHistoryEntry[];
+  /** Entrées directes d'une phase qui suit le dernier tableau arrêté (docs/adr/0048) */
+  laterIds?: ReadonlySet<string>;
 }
 
 /** Classement des poules du classement final et libellés « Tableau de N » des éliminés d'un tableau arrêté */
@@ -35,6 +37,7 @@ export function resultsRanking(input: ResultsRankingInput): {
       input.splitOffCompetitionIds
     ),
     input.stageHistory,
-    input.splitHistory
+    input.splitHistory,
+    input.laterIds
   );
 }

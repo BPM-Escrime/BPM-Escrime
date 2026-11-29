@@ -1,0 +1,163 @@
+# Site de documentation BPM - Escrime (Zensical) — https://bpm-escrime.github.io/BPM-Escrime/
+# Sources préparées par website/prepare.mjs dans website/src (non versionné).
+# Local : node website/prepare.mjs && zensical serve -f website/mkdocs.yml
+# Publication : .github/workflows/docs-site.yml (mike : stable ← main, dev ← dev)
+
+site_name: BPM - Escrime
+site_url: https://bpm-escrime.github.io/BPM-Escrime/
+site_description: Logiciel libre de gestion de compétitions d'escrime — poules, tableaux, arbitrage sur tablette, appareils de piste.
+repo_url: https://github.com/BPM-Escrime/BPM-Escrime
+repo_name: BPM-Escrime/BPM-Escrime
+copyright: BPM - Escrime — logiciel libre
+docs_dir: src
+site_dir: site
+
+theme:
+  name: material
+  language: fr
+  logo: assets/logo.svg
+  favicon: assets/favicon.png
+  palette:
+    - media: '(prefers-color-scheme)'
+      toggle:
+        icon: material/brightness-auto
+        name: Thème du système
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Thème sombre
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Thème clair
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+
+extra:
+  version:
+    provider: mike
+    default: stable
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/BPM-Escrime/BPM-Escrime
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+      # Ancres façon GitHub (accents gardés) : les liens des pages du dépôt restent valides.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+nav:
+  - Accueil: index.md
+  - Démarrer:
+      - Présentation: demarrer/presentation.md
+      - Installer: demarrer/installation.md
+      - Ma première compétition: demarrer/premiere-competition.md
+      - Version macOS: demarrer/macos.md
+      - Captures d'écran: demarrer/captures.md
+      - Passer de BellePoule: demarrer/passer-de-bellepoule.md
+      - Dépannage: demarrer/depannage.md
+      - Glossaire: demarrer/glossaire.md
+  - Guides:
+      - Organiser:
+          - Formules: guides/formules.md
+          - Compétitions par équipes: guides/equipes.md
+          - Sabre Laser: guides/sabre-laser.md
+          - Journée multi-épreuves: guides/journee-multi-epreuves.md
+          - Photos des tireurs: guides/photos.md
+      - Préparer la salle:
+          - Préparer la salle pas à pas: guides/preparer-la-salle.md
+          - Saisie distante: guides/saisie-distante.md
+          - Appareils de piste: guides/appareils-de-piste.md
+          - Télécommande TV: guides/telecommande-tv.md
+      - Arbitrer:
+          - Interface d'arbitrage: guides/arbitrage.md
+          - Scénarios de match: guides/scenarios-de-match.md
+          - Interface tablette: guides/interface-tablette.md
+      - Le jour J:
+          - Réagir en cas de problème: guides/jour-j.md
+          - Sauvegarder et restaurer: guides/sauvegarder.md
+      - Après la compétition:
+          - Résultats, publication, archivage: guides/apres-la-competition.md
+          - Exports PDF: guides/exports-pdf.md
+          - Formats de fichiers: guides/formats-de-fichiers.md
+          - Tableau de bord analytique: guides/analytique.md
+      - Club:
+          - Mode Club: guides/mode-club.md
+          - Bibliothèque d'exercices: guides/exercices-club.md
+      - Données et sécurité:
+          - RGPD: guides/rgpd.md
+          - Sécuriser la saisie distante: guides/securite-saisie-distante.md
+          - Agent IA: guides/agent-ia.md
+  - Référence:
+      - Commandes Ctrl+K: reference/commandes.md
+      - Mises à jour: reference/mises-a-jour.md
+      - Formules (contrôles, mode expert): reference/formules.md
+      - Compétitions par équipes: reference/equipes.md
+      - Journée multi-épreuves: reference/journee-multi-epreuves.md
+      - Saisie distante (API, sécurité): reference/saisie-distante.md
+      - Formats de fichiers: reference/formats.md
+      - Protocole Cyrano: reference/cyrano.md
+      - Protocole OPP2: reference/opp2.md
+      - Mode Club: reference/mode-club.md
+      - RGPD: reference/rgpd.md
+      - Outils de l'agent IA: reference/agent-ia-outils.md
+  - Développeurs:
+      - Architecture: developpeurs/architecture.md
+      - Stack technique: developpeurs/stack-technique.md
+      - Guide de développement: developpeurs/guide.md
+      - Décisions d'architecture (ADR): developpeurs/adr/index.md
+      - Contrat d'API: developpeurs/contrat-api.md
+      - Événements Socket.IO: developpeurs/evenements-socket.md
+      - Sécurité Electron: developpeurs/securite-electron.md
+      - Export PDF: developpeurs/export-pdf.md
+      - Primitives d'interface: developpeurs/primitives-interface.md
+      - Flux de tournoi: developpeurs/flux-de-tournoi.md
+      - Traduire l'application: developpeurs/traduire.md
+      - Traduction des pages distantes: developpeurs/traduction-pages-distantes.md
+      - Versionnage: developpeurs/versionnage.md
+      - Contribuer: developpeurs/contribuer.md
+  - Projet:
+      - Feuille de route: projet/feuille-de-route.md
+      - Politique de sécurité: projet/securite.md

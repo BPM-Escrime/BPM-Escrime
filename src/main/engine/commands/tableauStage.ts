@@ -12,10 +12,12 @@ import { FencerStatus } from '../../../shared/types';
 import { closeStage, type TableauStageRecord } from '../../../shared/domain/tableau/tableauStage';
 import { stoppedTableauOf } from '../../../shared/domain/formula/formulaSteps';
 import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
+import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { readSession } from './sessionView';
+import { closedStagesOf } from './directEntries';
 import {
   PHASE,
   emitSession,
@@ -31,7 +33,9 @@ export function closeTableauStage(
 ) {
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const formula = comp.settings?.formula;
-  const tableau = formula ? stoppedTableauOf(formula) : null;
+  const session = readSession(ctx, comp.id);
+  // Tableau arrêté suivant : plusieurs tableaux arrêtés à la suite (ADR-0048)
+  const tableau = formula ? stoppedTableauOf(formula, closedStagesOf(session)) : null;
   if (!tableau?.stopAt) {
     throw new CommandError(
       'invalid_settings',
@@ -39,7 +43,6 @@ export function closeTableauStage(
     );
   }
   const stopAt = tableau.stopAt;
-  const session = readSession(ctx, comp.id);
   const matches = sessionTableau(session);
   const outcome = closeStage(matches, stopAt);
   if (!outcome) {
@@ -77,11 +80,17 @@ export function closeTableauStage(
       round: e.round,
       seed: e.seed,
     })),
+    // Tirage de l'étape gardé avec elle (docs/adr/0045 : effacé avec le tableau seulement)
+    ...(() => {
+      const draw = tableauDrawStateOf(session.tableauDraw);
+      return draw ? { draw } : {};
+    })(),
   };
   stageHistory.push(record);
-  // Phase qui suit le tableau arrêté : tour de poules, ou scission (ADR-0039)
+  // Phase qui suit le tableau arrêté : tour de poules, scission (ADR-0039) ou tableau (ADR-0048)
   const at = formula!.phases.indexOf(tableau);
   const thenSplit = formula!.phases[at + 1]?.kind === 'split';
+  const thenTableau = formula!.phases[at + 1]?.kind === 'tableau';
   ctx.db.transaction(() => {
     for (const e of toEliminate)
       ctx.db.updateFencer(e.fencer.id, { status: FencerStatus.ELIMINATED });
@@ -99,9 +108,10 @@ export function closeTableauStage(
     writeSession(
       ctx,
       comp.id,
-      thenSplit
+      thenSplit || thenTableau
         ? // Scission (ADR-0039) : pas de tour suivant ; le dernier tour reste le tour courant,
-          // le classement attend splitCompetition
+          // le classement attend splitCompetition. Tableau qui suit (ADR-0048) : tiré ensuite par
+          // generateTableau, restants dans l'ordre de leur rang d'entrée
           { ...closed, currentPhase: PHASE.ranking }
         : {
             ...closed,

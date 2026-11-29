@@ -47,16 +47,27 @@ export function startedProgress(
   return { phases: [...phases], closedRounds };
 }
 
-/** Clés de la frise des phases (pool-0, pool-1…, quest, tableau, split), dans l'ordre */
+/**
+ * Clé de la frise d'un tableau : `tableau` pour le premier, `tableau-1`, `tableau-2`… pour ceux
+ * qui suivent un tableau arrêté (docs/adr/0048)
+ */
+export const tableauKey = (n: number): string => (n === 0 ? 'tableau' : `tableau-${n}`);
+
+/** Clés de la frise des phases (pool-0, pool-1…, quest, tableau, tableau-1…, split), dans l'ordre */
 export function phaseKeys(phases: readonly FormulaPhaseV2[]): string[] {
   let round = 0;
-  return phases.map(p => (p.kind === 'pool' ? `pool-${round++}` : p.kind));
+  let tableau = 0;
+  return phases.map(p =>
+    p.kind === 'pool' ? `pool-${round++}` : p.kind === 'tableau' ? tableauKey(tableau++) : p.kind
+  );
 }
 
 /** Clé de la frise d'une phase d'un type donné, la `index`-ième de la suite `kinds` */
 export function keyOfKinds(kinds: readonly FormulaPhaseKind[], index: number): string {
   const kind = kinds[index];
-  return kind === 'pool' ? `pool-${kinds.slice(0, index).filter(k => k === 'pool').length}` : kind;
+  const before = kinds.slice(0, index).filter(k => k === kind).length;
+  if (kind === 'pool') return `pool-${before}`;
+  return kind === 'tableau' ? tableauKey(before) : kind;
 }
 
 /**

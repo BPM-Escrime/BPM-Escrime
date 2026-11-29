@@ -15,6 +15,7 @@ import { groupTableauxView } from './groupTableaux';
 import { tableauDrawStateOf } from '../../../shared/domain/tableau/tableauDraw';
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const isString = (v: unknown): v is string => typeof v === 'string';
 
 /** Numéros des phases d'une épreuve par équipes (useCompetitionSession, jamais renumérotés) */
 const TEAM_PHASE = { checkin: 0, teams: 10, teampool: 11, teamtableau: 12 } as const;
@@ -77,6 +78,10 @@ export function competitionState(
     // Étapes closes (tableau arrêté, docs/adr/0037) : classement final de l'écran
     ...(Array.isArray(session.stageHistory) && session.stageHistory.length > 0
       ? { stageHistory: tableauStagesOf(session.stageHistory) }
+      : {}),
+    // Ordre d'entrée figé au premier tirage (entrées directes par rang d'entrée, docs/adr/0048)
+    ...(Array.isArray(session.entryOrder)
+      ? { entryOrder: (session.entryOrder as unknown[]).filter(isString) }
       : {}),
     // Scission de la formule (docs/adr/0039) : compétitions filles créées par splitCompetition
     ...(splitHistoryOf(session.splitHistory).length > 0

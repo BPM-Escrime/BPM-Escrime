@@ -71,7 +71,31 @@ export interface TeamMatchRule {
 /** Entrée (ADR-0043) : individuelle ou en binômes ; `levels` : du plus faible (niveau 1) au plus fort */
 export type FormulaEntry = { kind: 'individual' } | { kind: 'team'; size: 2; levels: string[] };
 
-export interface PoolRoundPhase {
+/**
+ * Entrée directe à une phase (docs/adr/0048) : tireurs (ou équipes) qui commencent l'épreuve à
+ * cette phase. `from: 'initial'` : plage de places dans l'ordre d'entrée de l'épreuve (place 1 =
+ * premier de l'ordre d'entrée, non la valeur du classement) ; sinon identifiant d'une phase antérieure, plage
+ * de son classement. `ranks.to` absent : jusqu'au dernier.
+ */
+export interface DirectEntry {
+  from: string;
+  ranks: { from: number; to?: number };
+}
+
+/** Source « rang d'entrée de l'épreuve » d'une entrée directe (docs/adr/0048) */
+export const ENTRY_FROM_INITIAL = 'initial';
+
+/**
+ * Réglages d'entrée d'un tour de poules ou d'un tableau (docs/adr/0048) : entrées directes et
+ * effectif cible. `target` : effectif que la phase réunit ; qualifiés pris dans la phase
+ * précédente = `target` − entrées directes présentes.
+ */
+export interface PhaseEntrySettings {
+  entries?: DirectEntry[];
+  target?: number;
+}
+
+export interface PoolRoundPhase extends PhaseEntrySettings {
   kind: 'pool';
   id: string;
   label?: string;
@@ -100,7 +124,7 @@ export interface QuestPhase {
   config: QuestPhaseConfig;
 }
 
-export interface TableauPhase {
+export interface TableauPhase extends PhaseEntrySettings {
   kind: 'tableau';
   id: string;
   label?: string;
@@ -527,15 +551,27 @@ export function formulaOf(src: FormulaSource): FormulaV2 {
   return fromFlat(src);
 }
 
-export type PhaseRef = { kind: 'pool'; round: number } | { kind: 'tableau' };
+/**
+ * Phase lue par `phaseSettings` : tour de poules `round` (0 = 1er) ou tableau `index` (rang du
+ * tableau dans la formule, 0 par défaut ; 1 : tableau qui suit un tableau arrêté, ADR-0048)
+ */
+export type PhaseRef = { kind: 'pool'; round: number } | { kind: 'tableau'; index?: number };
 
-/** Réglages d'une phase : tour de poules `round` (0 = 1er) ou tableau */
+/**
+ * Réglages d'une phase (entrée unique des lecteurs, ADR-0036) : tour de poules `round` (0 = 1er)
+ * ou tableau `index` (0 : tableau joué, branche restée d'une scission comprise ; au-delà : le
+ * tableau de ce rang dans la formule, undefined s'il n'existe pas)
+ */
 export function phaseSettings<R extends PhaseRef>(
   f: FormulaV2,
   ref: R
 ): R extends { kind: 'pool' } ? PoolRoundPhase : TableauPhase | undefined {
   type Out = R extends { kind: 'pool' } ? PoolRoundPhase : TableauPhase | undefined;
-  if (ref.kind === 'tableau') return playedTableauOf(f) as Out;
+  if (ref.kind === 'tableau') {
+    const index = (ref as { index?: number }).index ?? 0;
+    if (index <= 0) return playedTableauOf(f) as Out;
+    return f.phases.filter((p): p is TableauPhase => p.kind === 'tableau')[index] as Out;
+  }
   const list = pools(f);
   // Tour au-delà de la formule (épreuve en cours plus longue) : réglages du dernier tour
   const round = (ref as { round: number }).round;
@@ -592,9 +628,13 @@ export function tieBreakByVictoryOf(
  * Mode de tirage du tableau joué (docs/adr/0045) : celui de la formule enregistrée, strict sans
  * formule (aucun réglage plat ne le porte) ou sans réglage
  */
-export function tableauDrawOf(settings: Partial<CompetitionSettings> | undefined): TableauDrawMode {
+export function tableauDrawOf(
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
+): TableauDrawMode {
   const f = readableFormulaOf(settings);
-  return tableauDrawModeOf(f ? playedTableauOf(f)?.draw : undefined);
+  return tableauDrawModeOf(f ? phaseSettings(f, currentTableauRef(closedStages))?.draw : undefined);
 }
 
 /**
@@ -611,10 +651,12 @@ export function drawBoundsOfPhase(t: TableauPhase | undefined): TableauDrawBound
 
 /** Bornes du tirage par paires du tableau joué : celles de la formule enregistrée */
 export function tableauDrawBoundsOf(
-  settings: Partial<CompetitionSettings> | undefined
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
 ): TableauDrawBounds {
   const f = readableFormulaOf(settings);
-  return drawBoundsOfPhase(f ? playedTableauOf(f) : undefined);
+  return drawBoundsOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
 }
 
 /** Valeurs admises de `placesUpTo` (docs/adr/0046) */
@@ -634,10 +676,12 @@ export function placesUpToOfPhase(t: TableauPhase | undefined): number | undefin
  * au moteur.
  */
 export function tableauPlacesUpToOf(
-  settings: Partial<CompetitionSettings> | undefined
+  settings: Partial<CompetitionSettings> | undefined,
+  /** Tableaux arrêtés clos : tableau suivant (ADR-0048) */
+  closedStages = 0
 ): number | undefined {
   const f = readableFormulaOf(settings);
-  return placesUpToOfPhase(f ? playedTableauOf(f) : undefined);
+  return placesUpToOfPhase(f ? phaseSettings(f, currentTableauRef(closedStages)) : undefined);
 }
 
 /** Filtres du classement final de l'épreuve : ceux de la formule, aucun par défaut (docs/adr/0043, F4d) */
@@ -662,18 +706,36 @@ export function poolDistributionOfRound(
 
 /**
  * Qualification vers le tableau : règle du tour de poules qui précède le tableau (scission
- * ignorée). Aucune (undefined) sans tableau, sans tour de poules juste avant (Tour Quest), ou si
- * tous passent. Exécutée pour toutes les armes (#2013 R1, ADR-0036 : levée du bridage P2).
+ * ignorée). Aucune (undefined) sans tableau, sans tour de poules juste avant (Tour Quest, tableau
+ * arrêté), ou si tous passent. Exécutée pour toutes les armes (#2013 R1, ADR-0036 : levée du
+ * bridage P2). `index` : rang du tableau dans la formule (0 : le premier ; tableau qui suit un
+ * tableau arrêté, ADR-0048).
  */
-export function tableauQualificationOf(f: FormulaV2): AdvancementRule | undefined {
-  const own = f.phases.findIndex(p => p.kind === 'tableau');
+export function tableauQualificationOf(f: FormulaV2, index = 0): AdvancementRule | undefined {
+  const own = f.phases.reduce<number[]>(
+    (acc, p, i) => (p.kind === 'tableau' ? [...acc, i] : acc),
+    []
+  )[index];
   // Tableau d'une branche restée dans l'épreuve : à la place de la scission (ADR-0039, E3)
-  const at = own >= 0 ? own : playedTableauOf(f) ? f.phases.findIndex(p => p.kind === 'split') : -1;
+  const at =
+    own !== undefined
+      ? own
+      : index === 0 && playedTableauOf(f)
+        ? f.phases.findIndex(p => p.kind === 'split')
+        : -1;
   if (at <= 0) return undefined;
   const before = f.phases.slice(0, at).filter(p => p.kind !== 'split');
   const prev = before[before.length - 1];
   if (prev?.kind !== 'pool' || prev.qualification.mode === 'all') return undefined;
   return prev.qualification;
+}
+
+/**
+ * Référence du tableau joué après `closedStages` tableaux arrêtés clos (ADR-0048) : son rang dans
+ * la formule. Les réglages se lisent par `phaseSettings(f, currentTableauRef(n))` (ADR-0036).
+ */
+export function currentTableauRef(closedStages = 0): { kind: 'tableau'; index: number } {
+  return { kind: 'tableau', index: Math.max(0, closedStages) };
 }
 
 // ── Écriture : réglages plats dérivés ─────────────────────────────────────

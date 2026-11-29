@@ -14,10 +14,8 @@ import {
   formulaOf,
   type FormulaV2,
 } from '../../../shared/domain/formula/formulaV2';
-import {
-  formulaV2Issues,
-  operationsBetweenV2,
-} from '../../../shared/domain/formula/formulaV2Operations';
+import { formulaV2Issues } from '../../../shared/domain/formula/formulaV2Operations';
+import { operationsBetweenV2 } from '../../../shared/domain/formula/formulaV2Diff';
 import type { FormulaProgress } from '../../../shared/domain/formula/formulaRemarks';
 import {
   formulaDeviations,
@@ -247,6 +245,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
           onReset={selected ? () => selectTemplate(selected) : undefined}
           onSaveAs={templates.available ? saveAs : undefined}
           reasons={reasons}
+          weapon={weapon}
         />
       )}
       <FormulaEditor

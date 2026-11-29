@@ -1,6 +1,6 @@
 # ADR-0041 — Contrôles de structure de la formule (S1 à S6) en direct, mode expert de l'éditeur
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (S6 : qualification menant à une phase commencée verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : qualification sortant d'un tour de poules clos verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : mode d'un tableau tiré verrouillé, verrou aussi par les réglages plats, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : avancement d'une épreuve par équipes lu dans les rencontres d'équipe, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : mode de tirage d'un tableau tiré verrouillé, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (S6 : borne `placesUpTo` d'un tableau tiré verrouillée, ADR-0046 ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (S6 : qualification menant à une phase commencée verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : qualification sortant d'un tour de poules clos verrouillée, validé par le mainteneur) ; amendée le 2026-11-27 (S6 : mode d'un tableau tiré verrouillé, verrou aussi par les réglages plats, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : avancement d'une épreuve par équipes lu dans les rencontres d'équipe, validé par le mainteneur) ; amendée le 2026-11-28 (S6 : mode de tirage d'un tableau tiré verrouillé, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (S6 : borne `placesUpTo` d'un tableau tiré verrouillée, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2, S3 et S4 avec les entrées directes et l'effectif cible, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (S2 réécrit avec le tableau qui suit un tableau arrêté ; validé par le mainteneur) ; amendée le 2026-11-29 (S6 : `entries` et `target` d'une phase commencée verrouillés, ADR-0048 ; validé par le mainteneur)
 - **Date** : 2026-11-26
 - **Tickets** : #2013 (étape F, lot F2 ; questions Q17, S1 à S6), #1948 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (grammaire de la frise), [ADR-0032](0032-formule-interface-unique-apercu.md) (éditeur unique, aperçu), [ADR-0012](0012-formule-domaine.md) (validation)
 
@@ -29,12 +29,16 @@
   le message de refus.
   - **S1** : au moins une phase de combat (tour de poules, Tour Quest ou tableau) dans la
     formule et dans chaque branche.
-  - **S2** : inchangé (tableau arrêté suivi, tableau complet jamais suivi, place de la
-    scission).
+  - **S2** : tableau arrêté suivi d'un tour de poules, d'une scission ou d'un tableau (ADR-0048),
+    tableau complet jamais suivi, place de la scission. _(Amendé le 2026-11-29 : remplace
+    « inchangé (tableau arrêté suivi, tableau complet jamais suivi, place de la scission) ».)_
   - **S3** : quand la règle de qualification fixe un nombre (`fixed_count`, `fixed_bracket`,
     `take` d'une branche), ce nombre suffit à la phase suivante : au moins `sizeMin` pour un
     tour de poules, au moins 2 pour un tableau, plus de `stopAt` pour un tableau arrêté. Un
-    pourcentage dépend de l'effectif : avertissement de la simulation, pas de blocage.
+    pourcentage dépend de l'effectif : avertissement de la simulation, pas de blocage. Le nombre
+    d'entrants d'une phase compte ses entrées directes, et un effectif cible (`target`) doit être
+    atteignable et compatible avec la phase (S3, S4 ; ADR-0048, _amendé le 2026-11-29 : ajoute
+    les entrées directes et l'effectif cible_).
   - **S4** : ce nombre est compatible avec la phase suivante : il se répartit en poules de
     `sizeMin` à `sizeMax` ; la somme des `take` d'une scission par rang reste sous l'effectif
     connu.
@@ -48,7 +52,10 @@
     une phase commencée ne se retire pas, ne
     change pas de nature, et rien ne s'insère avant elle ; la règle de qualification qui sort
     d'un tour de poules clos (`closePoolRound`), ou qui mène à une phase commencée, ne change
-    plus ; le mode d'un tableau tiré (petite finale, « toutes les places » et sa borne `placesUpTo`, [ADR-0046](0046-toutes-les-places-equipes-export.md), mode de tirage, [ADR-0045](0045-tirage-du-tableau.md)) non plus. Ses autres
+    plus ; le mode d'un tableau tiré (petite finale, « toutes les places » et sa borne `placesUpTo`, [ADR-0046](0046-toutes-les-places-equipes-export.md), mode de tirage, [ADR-0045](0045-tirage-du-tableau.md)) non plus, ni les entrées directes
+    (`entries`) et l'effectif cible (`target`) d'une phase commencée
+    ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md) ; _amendé le 2026-11-29 : ajoute
+    `entries` et `target`_). Ses autres
     réglages restent soumis aux règles actuelles (Q15), par la formule comme par les réglages
     plats (`updateCompetitionSettings`). _(Amendé le 2026-11-27 :
     remplace « Ses réglages restent soumis aux règles actuelles (Q15). » ; le classement final

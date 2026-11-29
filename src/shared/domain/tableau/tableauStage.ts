@@ -9,6 +9,7 @@
 
 import type { Fencer, Pool, PoolRanking } from '../../types';
 import type { TableauMatch } from './tableauTypes';
+import type { TableauDrawState } from './tableauDraw';
 import { phaseSettings, type FormulaV2 } from '../formula/formulaV2';
 import { cumulativeRanking, roundRanking } from '../pools/roundSeeding';
 import { formulaSegment } from '../formula/formulaSteps';
@@ -75,6 +76,8 @@ export interface TableauStageRecord {
   matches: TableauMatch[];
   /** Éliminés dans l'ordre du classement (Q5) ; `round` : tour où le tireur a perdu */
   eliminated: Array<{ fencerId: string; round: number; seed: number }>;
+  /** Tirage du tableau clos (docs/adr/0045) : gardé avec l'étape, effacé avec le tableau seulement */
+  draw?: TableauDrawState;
 }
 
 /** Étapes « tableau » closes d'un état de session (absent, mal formé : aucune) */
@@ -96,7 +99,12 @@ export const stageEliminatedAt = (round: number): string => `Tableau de ${round}
  */
 export function rankAfterStages(
   ranking: PoolRanking[],
-  stages: TableauStageRecord[]
+  stages: TableauStageRecord[],
+  /**
+   * Entrées directes d'une phase qui suit le dernier tableau arrêté (docs/adr/0048) : classées
+   * avec les restants (phase atteinte), devant les éliminés des phases d'avant
+   */
+  laterIds: ReadonlySet<string> = new Set()
 ): { ranking: PoolRanking[]; eliminatedAt: Map<string, string> } {
   const eliminatedAt = new Map<string, string>();
   if (stages.length === 0) return { ranking, eliminatedAt };
@@ -118,7 +126,9 @@ export function rankAfterStages(
   const entered = new Set(
     last.matches.flatMap(m => [m.fencerA?.id, m.fencerB?.id]).filter((id): id is string => !!id)
   );
-  const front = ranking.filter(r => entered.has(r.fencer.id) && !out.has(r.fencer.id));
+  const front = ranking.filter(
+    r => (entered.has(r.fencer.id) || laterIds.has(r.fencer.id)) && !out.has(r.fencer.id)
+  );
   const frontIds = new Set(front.map(r => r.fencer.id));
   const rest = ranking.filter(r => !frontIds.has(r.fencer.id) && !out.has(r.fencer.id));
   // Restants : ordre reçu, rangs renumérotés depuis 1, égalités gardées (avant le tour suivant,
@@ -178,6 +188,17 @@ export const resultsTableauMatches = (
 ): TableauMatch[] => (current.length === 0 && closed ? closed.matches : current);
 
 /**
+ * Tableaux arrêtés clos montrés à côté du tableau des résultats et de leurs exports (PDF,
+ * livret ; ADR-0037 amendée le 2026-11-29 : un tableau préliminaire clos suivi d'un tableau reste
+ * consultable) : tous quand un tableau est en cours ; sinon tous sauf le dernier, repris comme
+ * tableau des résultats (`resultsTableauMatches`)
+ */
+export const closedTableauxBeside = (
+  current: TableauMatch[],
+  stages: TableauStageRecord[]
+): TableauStageRecord[] => (current.length > 0 ? stages : stages.slice(0, -1));
+
+/**
  * Classement qui répartit le tour de poules à tirer (écran et moteur, une seule fonction,
  * ADR-0042) : premier tour après un tableau arrêté clos : restants par rang d'entrée au
  * tableau (Q5, ADR-0037) ; sinon, réglage de répartition du tour à tirer (Q4, ADR-0036) : cumul
@@ -195,8 +216,11 @@ export function seedRankingForNextRound(input: {
   const last = input.history[played - 1] ?? [];
   const lastRoundRanking = roundRanking(last, input.isLaserSabre);
   const stage = input.stages[input.stages.length - 1];
+  // Premier tour après le dernier tableau arrêté clos (plusieurs tableaux arrêtés, ADR-0048)
   const firstAfterStage =
-    !!stage && !!input.formula && formulaSegment(input.formula, 0)?.poolRounds === played;
+    !!stage &&
+    !!input.formula &&
+    formulaSegment(input.formula, input.stages.length - 1)?.poolRounds === played;
   if (firstAfterStage) return rankingAfterStage(lastRoundRanking, stage);
   // Réglage du tour à tirer (index = nombre de tours joués), comme nextRoundPlan
   const next = input.formula?.phases.some(p => p.kind === 'pool')

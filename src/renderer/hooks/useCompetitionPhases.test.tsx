@@ -160,6 +160,58 @@ describe('navigation dérivée de formulaSteps (ADR-0037)', () => {
   });
 });
 
+describe('tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée, ADR-0048)', () => {
+  const render = (
+    setCurrentPhase = vi.fn(),
+    currentPhase: 'tableau' | 'stagetableau' = 'tableau'
+  ) =>
+    renderHook(() =>
+      useCompetitionPhases({
+        isTeamEvent: false,
+        currentPhase,
+        setCurrentPhase,
+        setRankingValidated: () => undefined,
+        rankingValidated: true,
+        skipPoolPhase: false,
+        poolsLaunched: true,
+        pools: [],
+        poolHistory: [],
+        areAllPoolsComplete: () => true,
+        isWaves: false,
+        wavesEnded: false,
+        currentPoolRound: 1,
+        poolRounds: 1,
+        hasDirectElimination: true,
+        finalResults: [],
+        tableauMatches: [],
+        questEnabled: false,
+        questNoPool: false,
+        questConfig: undefined,
+        auditLogEnabled: false,
+        refereeFeatureEnabled: false,
+        stageBeforeTableau: true,
+      })
+    ).result.current;
+
+  it('onglet « Tableau (clos) » ouvert, avant l’onglet du tableau en cours', () => {
+    const { phases, phaseOrder } = render();
+    const ids = phases.map(p => p.id);
+    expect(ids.indexOf('stagetableau')).toBe(ids.indexOf('tableau') - 1);
+    expect(phases.find(p => p.id === 'stagetableau')).toMatchObject({
+      label: 'phases.tableau_closed',
+      disabled: false,
+    });
+    expect(phases.find(p => p.id === 'tableau')?.label).toBe('phases.tableau');
+    expect(phaseOrder).toContain('stagetableau');
+  });
+
+  it('retour depuis le tableau : classement, pas l’onglet de consultation', () => {
+    const set = vi.fn();
+    render(set).handleGoBack();
+    expect(set).toHaveBeenCalledWith('ranking');
+  });
+});
+
 /** Onglets d'une épreuve par équipes, réglés comme useCompetitionPhaseFlow (hasTeamPools) */
 const teamTabs = (comp: { settings?: Partial<CompetitionSettings> }) => {
   const { result } = renderHook(() =>

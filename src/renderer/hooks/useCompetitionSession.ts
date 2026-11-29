@@ -32,6 +32,8 @@ export type Phase =
   | 'ranking'
   | 'quest'
   | 'tableau'
+  // Tableau arrêté clos consulté à côté du tableau qui le suit (ADR-0037 amendée, ADR-0048)
+  | 'stagetableau'
   | 'results'
   | 'remote'
   | 'logs'
@@ -49,6 +51,8 @@ const PHASE_NUMBERS: Record<Phase, number> = {
   pools: 2,
   ranking: 3,
   quest: 4,
+  // Onglet de consultation, sans numéro propre : enregistré comme le tableau (5), qui le reprend
+  stagetableau: 5,
   tableau: 5,
   results: 6,
   remote: 7,
@@ -101,6 +105,8 @@ export interface SessionState {
   };
   /** Étapes closes : tableau arrêté à N tireurs (docs/adr/0037), lu seulement */
   stageHistory?: TableauStageRecord[];
+  /** Rang d'entrée figé au premier tirage (entrées directes, docs/adr/0048), lu seulement */
+  entryOrder?: string[];
   /** Scission faite : branches parties en compétitions filles (docs/adr/0039), lu seulement */
   splitHistory?: SplitHistoryEntry[];
   /** Tableaux séparés après les poules : un tableau par groupe, lu seulement (docs/adr/0024) */
@@ -195,6 +201,7 @@ export const useCompetitionSession = (props: UseCompetitionSessionProps) => {
             rapieres: state.rapieres,
             waves: state.waves,
             stageHistory: state.stageHistory ?? [],
+            ...(Array.isArray(state.entryOrder) ? { entryOrder: state.entryOrder } : {}),
             splitHistory: splitHistoryOf(state.splitHistory),
             ...(state.groupTableaux ? { groupTableaux: state.groupTableaux } : {}),
             poolPrepParams: state.poolPrepParams || {

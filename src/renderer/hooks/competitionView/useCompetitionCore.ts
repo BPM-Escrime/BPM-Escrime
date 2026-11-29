@@ -15,6 +15,7 @@ import {
   entryOf,
   isWavesRound,
   phaseSettings,
+  currentTableauRef,
   readableFormulaOf,
 } from '../../../shared/domain/formula/formulaV2';
 import type { SplitHistoryEntry } from '../../../shared/domain/formula/splitPlan';
@@ -36,6 +37,11 @@ import { useStripPlan } from '../useStripAvailability';
 import { useCompetitionImport } from '../useCompetitionImport';
 import { usePoolsWindowSize } from '../usePoolsWindowSize';
 import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
+import {
+  entryContextOf,
+  hasDirectEntries,
+  poolRoundEntrants,
+} from '../../../shared/domain/formula/directEntries';
 import {
   getActiveFormula,
   resolveCompetitionSettings,
@@ -66,6 +72,8 @@ export function useCompetitionCore(ctx: Ctx) {
   const [stageHistory, setStageHistory] = useState<TableauStageRecord[]>([]);
   // Scission faite (docs/adr/0039) : branches parties en compétitions filles
   const [splitHistory, setSplitHistory] = useState<SplitHistoryEntry[]>([]);
+  // Rang d'entrée figé au premier tirage (entrées directes par rang d'entrée, docs/adr/0048)
+  const [entryOrder, setEntryOrder] = useState<string[] | undefined>(undefined);
   const segment = competition.settings?.formula
     ? formulaSegment(competition.settings.formula, stageHistory.length)
     : null;
@@ -74,11 +82,17 @@ export function useCompetitionCore(ctx: Ctx) {
   const hasDirectElimination =
     segment?.hasDirectElimination ?? effectiveSettings?.hasDirectElimination ?? true;
   const tableauStopAt = segment?.stopAt;
-  const thirdPlaceMatch = effectiveSettings?.thirdPlaceMatch ?? false;
-  const playAllPositions = competition.settings?.playAllPositions ?? false;
+  const storedFormula = competition.settings?.formula;
+  // Tableau qui suit un tableau arrêté clos : ses propres réglages (phaseSettings, ADR-0036, 0048)
+  const stageTableau =
+    storedFormula && stageHistory.length > 0
+      ? phaseSettings(storedFormula, currentTableauRef(stageHistory.length))
+      : undefined;
+  const thirdPlaceMatch = stageTableau?.thirdPlace ?? effectiveSettings?.thirdPlaceMatch ?? false;
+  const playAllPositions =
+    stageTableau?.allPlaces ?? competition.settings?.playAllPositions ?? false;
   const defaultScores = getDefaultMaxScores(competition.weapon, competition.category);
   // Score max des poules par tour (ADR-0036) : formule enregistrée, sinon réglage commun
-  const storedFormula = competition.settings?.formula;
   const flatPoolMaxScore = effectiveSettings?.defaultPoolMaxScore ?? defaultScores.pool;
   const poolMaxScoreFor = useCallback(
     (round: number) =>
@@ -87,7 +101,8 @@ export function useCompetitionCore(ctx: Ctx) {
         : flatPoolMaxScore,
     [storedFormula, flatPoolMaxScore]
   );
-  const tableMaxScore = effectiveSettings?.defaultTableMaxScore ?? defaultScores.table;
+  const tableMaxScore =
+    stageTableau?.maxScore ?? effectiveSettings?.defaultTableMaxScore ?? defaultScores.table;
   const isLaserSabre = competition.weapon === Weapon.LASER;
   const expertMode = competition.settings?.expertMode ?? true; // actif par défaut (#1501)
   // Arbitres simultanés par poule (principal + assistant/vidéo) : mode expert uniquement
@@ -312,10 +327,41 @@ export function useCompetitionCore(ctx: Ctx) {
   }, [currentPoolRound, poolHistory, isLaserSabre, storedFormulaForSeed, stageHistory]);
   const getSeededCheckedInFencers = useCallback(() => {
     const checkedIn = getCheckedInFencers();
-    return previousRoundRanking
-      ? seedFencersFromRanking(checkedIn, previousRoundRanking)
-      : checkedIn;
-  }, [getCheckedInFencers, previousRoundRanking]);
+    // Entrées directes (docs/adr/0048) : en tête du serpentin, réservés d'une phase ultérieure
+    // écartés ; même fonction que le moteur (generatePools)
+    const formula = storedFormulaForSeed;
+    const entrants =
+      formula && hasDirectEntries(formula)
+        ? poolRoundEntrants({
+            formula,
+            round: currentPoolRound,
+            candidates: checkedIn,
+            ctx: entryContextOf({
+              formula,
+              fencers,
+              entryOrder,
+              rounds: poolHistory,
+              stages: stageHistory,
+              isLaserSabre,
+            }),
+            qualifiers: previousRoundRanking,
+          })
+        : null;
+    return (
+      entrants ??
+      (previousRoundRanking ? seedFencersFromRanking(checkedIn, previousRoundRanking) : checkedIn)
+    );
+  }, [
+    getCheckedInFencers,
+    previousRoundRanking,
+    storedFormulaForSeed,
+    currentPoolRound,
+    fencers,
+    entryOrder,
+    poolHistory,
+    stageHistory,
+    isLaserSabre,
+  ]);
   // Tour consulté (null = tour courant)
   const [viewedPoolRound, setViewedPoolRound] = useState<number | null>(null);
   // Appel du tour courant : éliminés des tours précédents retirés (#1051)
@@ -374,6 +420,8 @@ export function useCompetitionCore(ctx: Ctx) {
     hasDirectElimination,
     stageHistory,
     setStageHistory,
+    entryOrder,
+    setEntryOrder,
     splitHistory,
     setSplitHistory,
     tableauStopAt,

@@ -33,18 +33,30 @@ export function poolComposition(pools: Pool[]) {
   }));
 }
 
+/**
+ * Tirage par le moteur à la place de la composition de l'écran : ordre d'entrée encore provisoire
+ * (ADR-0048, `isEntryOrderProvisional`). Le moteur fige l'ordre, puis tire sur cet ordre avec les
+ * bornes et le nombre de poules préparés
+ */
+export interface EngineDrawInput {
+  minPerPool: number;
+  maxPerPool: number;
+}
+
 export function usePoolsLaunch(competitionId: string | undefined) {
   const client = useBpmClient();
   const { showToast } = useToast();
   const { t } = useTranslation();
   return useCallback(
-    async (pools: Pool[]): Promise<RecordScoreOutcome> => {
+    async (pools: Pool[], engineDraw?: EngineDrawInput): Promise<RecordScoreOutcome> => {
       if (!competitionId || pools.length === 0) return 'local';
       try {
         // Pertes de scores déjà confirmées par le DT (confirmScoresLoss) : remplacement admis
         await client.call('generatePools', {
           competitionId,
-          composition: poolComposition(pools),
+          ...(engineDraw
+            ? { ...engineDraw, poolCount: pools.length }
+            : { composition: poolComposition(pools) }),
           replace: true,
         });
         return 'recorded';

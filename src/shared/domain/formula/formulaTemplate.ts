@@ -19,7 +19,8 @@ import { FormulaDraft, draftFromSettings, draftToSettings } from './formulaDraft
 import { normalizeCustomFormula } from './formulaFrieze';
 import { flatSettingsOf, formulaFromCustom, formulaOf, type FormulaV2 } from './formulaV2';
 import { rapieresFormulaFrom } from './rapieresFormula';
-import { formulaV2Issues, operationsBetweenV2 } from './formulaV2Operations';
+import { formulaV2Issues } from './formulaV2Operations';
+import { operationsBetweenV2 } from './formulaV2Diff';
 import { validateFormulaSettings } from './validateFormulaSettings';
 
 export type FormulaTemplateBody =

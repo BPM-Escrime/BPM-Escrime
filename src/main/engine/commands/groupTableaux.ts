@@ -25,6 +25,7 @@ import {
   type GroupTableau,
 } from '../../../shared/domain/ranking/splitGroups';
 import type { PoolRanking } from '../../../shared/types';
+import { CommandError } from './context';
 import {
   tableauDrawStateOf,
   type TableauDrawState,
@@ -232,4 +233,35 @@ export function allTableauxDone(
   return splitGroups(comp, next).every(g =>
     slots.some(s => s.group === g && s.finalResults.length > 0)
   );
+}
+
+/**
+ * Tableaux séparés après les poules (docs/adr/0024) : groupe exigé avec le réglage, refusé
+ * sans ; groupe inconnu ou extrait dans une épreuve séparée : split_group_not_found.
+ */
+export function assertTableauGroup(
+  comp: Competition,
+  session: Record<string, unknown>,
+  group: string | undefined
+): string | null {
+  if (!splitCriteria(comp)) {
+    if (group !== undefined) {
+      throw new CommandError('invalid_input', 'group : épreuve sans tableaux séparés');
+    }
+    return null;
+  }
+  if (group === undefined) {
+    throw new CommandError('invalid_input', 'group exigé : épreuve à tableaux séparés');
+  }
+  const known = splitGroups(comp, session);
+  if (
+    !known.includes(group) &&
+    !tableauSlots(comp, session).some(s => s.group === group && s.matches.length > 0)
+  ) {
+    throw new CommandError(
+      'split_group_not_found',
+      `Groupe inconnu ou extrait : ${group} (groupes : ${known.join(', ') || 'aucun'})`
+    );
+  }
+  return group;
 }

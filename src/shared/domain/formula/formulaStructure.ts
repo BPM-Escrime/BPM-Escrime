@@ -6,6 +6,7 @@
  */
 
 import type { AdvancementRule } from '../../types';
+import { lockedEntriesIssues } from './directEntriesIssues';
 import {
   keyOfKinds,
   phaseKeys,
@@ -141,7 +142,15 @@ export function poolQualificationIssues(f: FormulaV2, fencerCount?: number): For
   return f.phases.flatMap((p, i) => {
     if (p.kind !== 'pool') return [];
     const where = `tour ${++round}`;
-    const out = qualificationIssues(p.qualification, f.phases[i + 1], where, keys[i]);
+    // Phase suivante à entrées directes (ADR-0048) : ses entrants (qualifiés et entrées
+    // directes) sont jugés par directEntryIssues
+    const next = f.phases[i + 1];
+    const direct =
+      next?.kind === 'pool' || next?.kind === 'tableau' ? !!next.entries?.length : false;
+    const out =
+      direct && p.qualification.mode !== 'pool_heads'
+        ? []
+        : qualificationIssues(p.qualification, next, where, keys[i]);
     const heads = p.qualification;
     if (heads.mode === 'pool_heads' && out.length === 0 && i === 0 && fencerCount) {
       // Le moins de poules possible : tireurs répartis au plus par `sizeMax`
@@ -316,6 +325,8 @@ export function progressIssues(
       ? [
           ...lockedQualificationIssues(f, progress, stored),
           ...lockedTableauModeIssues(f, progress, stored),
+          // Entrées directes et effectif cible d'une phase commencée (ADR-0048)
+          ...lockedEntriesIssues(f, progress, stored),
         ]
       : [];
   const kind = progress.phases[at];

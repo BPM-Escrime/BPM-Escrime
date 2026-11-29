@@ -7,8 +7,9 @@
  * - séparation des nations dans les poules (o.68.2, o.118.3) : critère « Nation » à activer au
  *   tirage des poules, il n'est pas porté par la formule ;
  * - motifs de championnat : à confirmer sur des XML réels de l'extranet.
- * Non livré : formule mixte A (o.83-o.88, étape G5), équipes de zone (o.102.2), Jeux
- * olympiques (o.95, o.104).
+ * Formule mixte A (o.83-o.88) : entrées directes et tableau préliminaire (docs/adr/0048) ;
+ * barrage pour la 16e place après les poules (o.86.2) hors G5, départage à la coupe d'ADR-0040.
+ * Non livré : équipes de zone (o.102.2), Jeux olympiques (o.95, o.104).
  * Licensed under GPL-3.0
  */
 
@@ -67,7 +68,47 @@ const worldsTeams = (draw?: { draw: 'pairs'; drawHeads: number }) =>
     { teamMatch: fieRelay(1), teamEntryRanking: 'entered' }
   );
 
+/**
+ * Formule mixte A (o.83-o.88, docs/adr/0048) : tour de poules éliminatoire sans les 16 exemptés
+ * FIE (o.85.2), 20 à 30 % d'éliminés (o.86.1) : 30 % par défaut, **à régler par le DT** ; tableau
+ * préliminaire intégral, placé à l'indice, jusqu'à 32 restants (o.86.3), sans les 16 premiers des
+ * poules (o.86.2) ; tableau principal de 64 en trois blocs (o.87) : exemptés FIE tirés par
+ * tranches de 2 (places 1 à 16, o.87.2, `drawUpTo: 16`), 16 premiers des poules à l'indice (17 à
+ * 32, o.87.4), 32 issus du préliminaire à leur indice (33 à 64, o.87.5) ; pas de 3e place (o.88)
+ */
+const mixteA = () =>
+  formulaV2([
+    { ...fiePools(5, { mode: 'percentage', percentage: 70 }), id: 'poules' },
+    tableau({ id: 'preliminaire', maxScore: 15, stopAt: 32 }),
+    tableau({
+      id: 'principal',
+      maxScore: 15,
+      draw: 'pairs',
+      drawUpTo: 16,
+      entries: [
+        { from: 'initial', ranks: { from: 1, to: 16 } },
+        { from: 'poules', ranks: { from: 1, to: 16 } },
+      ],
+    }),
+  ]);
+
 export const FIE_2026_2027: readonly FormulaTemplate[] = [
+  {
+    id: 'fie-2026-2027/ind-mixte-a-seniors',
+    source: 'provided',
+    name: 'FIE · Mixte A · Championnats du monde, Coupe du monde et Grand Prix seniors',
+    applies: {
+      weapons: WEAPONS,
+      categories: [Category.SENIOR],
+      team: false,
+      domains: ['I'],
+      championship: `${WORLDS}|Coupe du monde|Grand Prix`,
+    },
+    validation: TO_VALIDATE,
+    season: SEASON,
+    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.83-o.88 (p. 20-26). Exemptés : les 16 premiers du rang d’entrée (classement FIE, o.85.2) ; éliminés après les poules (o.86.1) : 30 % par défaut, à régler par le DT (20 à 30 %, 30 % pour un Grand Prix) ; barrage pour la 16e place après les poules (o.86.2) non géré : départage à la coupe d’ADR-0040`,
+    body: { kind: 'formula', formula: mixteA() },
+  },
   {
     id: 'fie-2026-2027/ind-mixte-b-mondiaux-cdm-jeunes',
     source: 'provided',

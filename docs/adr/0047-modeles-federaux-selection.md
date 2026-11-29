@@ -1,6 +1,6 @@
 # ADR-0047 — Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut de validation, et modèle proposé à la création selon l'en-tête fédéral
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-28) ; amendée le 2026-11-28 (score : `genders` ne compte pas pour un modèle dont le championnat n'est pas reconnu ; validé par le mainteneur) ; amendée le 2026-11-29 (classement par groupe, fournis puis personnels ; modèles bpm retirés en G0 gardés pour l'origine ; validé par le mainteneur) ; amendée le 2026-11-29 (formule mixte A et nationales fleuret sur 1,5 jour livrées en G5 ; validé par le mainteneur)
 - **Date** : 2026-11-28
 - **Tickets** : #1948 (lot 5, étape G3) ; précise [ADR-0033](0033-modeles-de-formule.md) (modèles fournis, `listFormulaTemplates`, `applyFormulaTemplate`) et [ADR-0036](0036-formule-v2-arbre-par-phase.md) (corps `formula` en v2) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0044](0044-equipes-formule-v2.md), [ADR-0045](0045-tirage-du-tableau.md), [ADR-0046](0046-toutes-les-places-equipes-export.md)
 
@@ -121,6 +121,13 @@
   garde `standardId` et ajoute, pour chaque modèle, `score` et `reasons`. Le classement est
   celui de `suggestTemplates`.
 
+**Livré en G5** (ADR-0048, tous `'to_validate'`) : FIE formule « mixte A » (exemptés, tableau
+préliminaire, tableau de 64 en trois blocs, o.83-o.88) ; FFE fleuret nationales sur 1,5 jour,
+M17 dames (19.1.1 : 17 entrées directes + 32 = 49) et M17/M20 hommes (19.2.1 : 34 entrées
+directes + 64 = 98). Le #2357 décrit l'épée (32 + 64 = 96), dont le règlement n'est pas fourni.
+Le barrage reste hors catalogue. _(Ajouté le 2026-11-29 ; « Non livré » est
+réécrit à sa place.)_
+
 **Catalogue livré en G3** (tous `'to_validate'`)
 
 - **FIE** (`fie-2026-2027.ts`) :
@@ -150,11 +157,15 @@
   poules au classement national avec séparation par club puis par région, tableau strict avec
   3e place (IX.2, IX.5). Pratique mixte (livret 2, I).
 - **Non livré, faute de brique ou de source** :
-  - FIE : formule « mixte A » (exemptés, tableau préliminaire, tableau de 64 en trois blocs,
-    o.83-o.88, étape G5) ; équipes de zone (départage des non classées par l'épreuve
-    individuelle, o.102.2) ; Jeux olympiques (o.95) ;
-  - FFE : épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1 Île-de-France,
-    23.2) ; CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
+  - FIE : équipes de zone (départage des non classées par l'épreuve
+    individuelle, o.102.2) ; Jeux olympiques (o.95) ; _(Amendé le 2026-11-29 : remplace « FIE :
+    formule « mixte A » (exemptés, tableau préliminaire, tableau de 64 en trois blocs, o.83-o.88, étape G5) ;
+    équipes de zone … », livrée en G5)_
+  - FFE : nationales seniors avec qualificative (23.1 Île-de-France, 23.2 : entrées par les
+    classements FIE et FFE, nombre de qualifiés variable) ; _(Amendé le 2026-11-29 : remplace « FFE :
+    épreuves sur 1,5 jour avec qualificative (19.1.1, 19.2.1, 23.1 Île-de-France, 23.2) » ; 19.1.1 et 19.2.1 livrés
+    en G5, 23.1 Île-de-France et 23.2 restent non livrés, faute du nombre de qualifiés)_
+    CdF M23 et vétérans (catégories absentes, tableaux par catégorie) ; Fête des Jeunes
     M15 par équipes (décalage par ligue, tableau B) ; M13 mixte par équipes (8 relais par
     sexe) ; vétérans par équipes (formule laissée au DT) ; toutes les épreuves d'épée et de
     sabre (règlements non fournis) ;

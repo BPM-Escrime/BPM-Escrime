@@ -59,6 +59,8 @@ interface UseCompetitionRestoreParams {
   setStageHistory?: Setter<TableauStageRecord[]>;
   /** Scission faite (docs/adr/0039) */
   setSplitHistory?: Setter<SplitHistoryEntry[]>;
+  /** Rang d'entrée figé au premier tirage (docs/adr/0048) */
+  setEntryOrder?: Setter<string[] | undefined>;
 }
 
 /** Relit l'état de l'épreuve (phase, poules, tableau…) et l'applique à l'écran. */
@@ -90,6 +92,7 @@ export function useCompetitionRestore({
   setPoolsLaunched,
   setStageHistory,
   setSplitHistory,
+  setEntryOrder,
 }: UseCompetitionRestoreParams) {
   // État de l'épreuve relu (getCompetitionState), écrit par le moteur seul
   const { isLoaded, restoredState, preparedPools } = useCompetitionSession({ competitionId });
@@ -166,6 +169,7 @@ export function useCompetitionRestore({
       if (restoredState.rapieres) setRapieresState(restoredState.rapieres);
       setWavesState(restoredState.waves);
       setStageHistory?.(restoredState.stageHistory ?? []);
+      setEntryOrder?.(restoredState.entryOrder);
       setSplitHistory?.(restoredState.splitHistory ?? []);
     }
   }, [restoredState, isLoaded]);

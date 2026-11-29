@@ -27,10 +27,10 @@ import {
   applyOperationsV2,
   formulaV2Issues as formulaRemarks,
   friezeOfV2,
-  operationsBetweenV2,
   summarizeFormulaV2,
   withSplitCriterion,
 } from './formulaV2Operations';
+import { operationsBetweenV2 } from './formulaV2Diff';
 import { formulaSteps } from './formulaSteps';
 
 /** Messages des remarques (les codes et les phases ont leurs propres tests) */
