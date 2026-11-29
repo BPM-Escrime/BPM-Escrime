@@ -2,6 +2,8 @@
 
 Ce guide vous accompagne pas à pas, de l'ouverture du logiciel jusqu'aux résultats. Il suppose que BPM - Escrime est déjà installé (sinon, voir [INSTALLATION.md](../INSTALLATION.md)).
 
+Un mot vous échappe (poule, indice, exempt, DT) ? Le [glossaire](GLOSSAIRE.md) l'explique.
+
 Pour chaque étape : ce que l'on fait, où cliquer, ce que l'on voit. Les captures viennent d'une compétition de démonstration (épée senior, 18 tireurs, 3 poules).
 
 ## Sommaire
