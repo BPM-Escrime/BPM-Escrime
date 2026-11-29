@@ -1823,7 +1823,7 @@
     "pts": "Pts Q",
     "cards_title": "Targetes rebudes (menys = millor)",
     "cards": "Targ.",
-    "criteria": "Criteris: V/C descendent → Punts Quest descendents → Targetes ascendents",
+    "criteria": "Criteris (llibret 2 ASL, VIII.5): Punts Quest descendents → Victòries descendents → Victòries amb la cotització més alta → Targetes ascendents",
     "config_title": "Configuració de la ronda Quest",
     "fight_count": "Nombre de combats",
     "time_available": "Temps disponible (min)",

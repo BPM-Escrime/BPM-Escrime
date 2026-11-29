@@ -1823,7 +1823,7 @@
     "pts": "Pt Q",
     "cards_title": "Cartellini ricevuti (meno = meglio)",
     "cards": "Cart.",
-    "criteria": "Criteri: V/I decrescente → Punti Quest decrescenti → Cartellini crescenti",
+    "criteria": "Criteri (libretto 2 ASL, VIII.5): Punti Quest decrescenti → Vittorie decrescenti → Vittorie con la quotazione più alta → Cartellini crescenti",
     "config_title": "Configurazione del Turno Quest",
     "fight_count": "Numero di combattimenti",
     "time_available": "Tempo disponibile (min)",

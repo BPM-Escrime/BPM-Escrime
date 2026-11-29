@@ -1823,7 +1823,7 @@
     "pts": "Pts Q",
     "cards_title": "Cartons reçus (moins = mieux)",
     "cards": "Cart.",
-    "criteria": "Critères : V/M décroissant → Points Quest décroissants → Cartons croissants",
+    "criteria": "Critères (livret 2 ASL, VIII.5) : Points Quest décroissants → Victoires décroissantes → Victoires à la cotation la plus haute → Cartons croissants",
     "config_title": "Configuration du Tour Quest",
     "fight_count": "Nombre de combats",
     "time_available": "Temps disponible (min)",

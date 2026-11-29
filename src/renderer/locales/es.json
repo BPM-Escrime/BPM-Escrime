@@ -1823,7 +1823,7 @@
     "pts": "Pts Q",
     "cards_title": "Tarjetas recibidas (menos = mejor)",
     "cards": "Tarj.",
-    "criteria": "Criterios: V/C descendente → Puntos Quest descendentes → Tarjetas ascendentes",
+    "criteria": "Criterios (cuaderno 2 ASL, VIII.5): Puntos Quest descendentes → Victorias descendentes → Victorias con la cotización más alta → Tarjetas ascendentes",
     "config_title": "Configuración de la ronda Quest",
     "fight_count": "Número de combates",
     "time_available": "Tiempo disponible (min)",

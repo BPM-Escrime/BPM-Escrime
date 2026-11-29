@@ -1823,7 +1823,7 @@
     "pts": "Q 分",
     "cards_title": "所得紙牌（越少越好）",
     "cards": "紙牌",
-    "criteria": "準則：勝/賽由高至低 → Quest 分由高至低 → 紙牌由少至多",
+    "criteria": "準則（ASL 第 2 冊，VIII.5）：Quest 分由高至低 → 勝場由多至少 → 最高分級勝場 → 紙牌由少至多",
     "config_title": "Quest 回合設定",
     "fight_count": "比賽數目",
     "time_available": "可用時間（分鐘）",
