@@ -73,7 +73,7 @@ import {
 import { CommandError, type CommandContext } from './context';
 import { scoreAudit } from './scoreAudit';
 import { appliedBarragePatch, assertBarrage, barrageOrderFor, simulatedTiedAtBar } from './barrage';
-import { tableauBarrage } from './barrage';
+import { assertCompositionFollowsBarrage, tableauBarrage } from './barrage';
 import { tableauCutPhase, recordBarrageScore, barrageMatchItems } from './barrage';
 import { getCompetitionOrThrow } from './competitions';
 import {
@@ -1070,6 +1070,9 @@ export function buildBracket(
         .filter(Boolean)
     );
     qualified = { length: placed.size };
+    assertCompositionFollowsBarrage(comp, session, placed, () =>
+      tableauRankingCut(comp, session, group, ties).ranking.map(r => r.fencer.id)
+    );
     order = entryOrderOfComposition(matches, size);
   } else {
     const cut = tableauRankingCut(

@@ -64,6 +64,16 @@ export function poolPhaseIndex(f: FormulaV2, round: number): number {
   return f.phases.findIndex(p => p.kind === 'pool' && ++r === round);
 }
 
+/**
+ * Phase dont le classement est coupé au tour de poules `round` (identifiant de la formule) ;
+ * sans formule v2, « pool-<round> » : clé des barrages de la coupe (docs/adr/0049), même pour le
+ * moteur et l'écran
+ */
+export function cutPhaseKey(f: FormulaV2 | undefined, round: number): string {
+  const i = f ? poolPhaseIndex(f, round) : -1;
+  return i >= 0 ? f!.phases[i].id : `pool-${round}`;
+}
+
 /** Index dans `f.phases` du tableau `n` (0 = le premier) ; -1 : absent */
 export function tableauPhaseIndex(f: FormulaV2, n: number): number {
   let t = -1;

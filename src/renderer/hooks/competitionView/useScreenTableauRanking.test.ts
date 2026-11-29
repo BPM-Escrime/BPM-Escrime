@@ -3,8 +3,12 @@
  * Classement du tableau de l'écran (docs/adr/0040) : choix des ex aequo fait au passage au
  * tableau, puis coupe figée par le tableau tiré (classement, PDF, résultats).
  */
-import { describe, expect, it } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { BpmClientProvider } from '../../api/BpmClientContext';
+import type { BpmClient } from '../../../shared/api/client';
+import { useClosedBarrageOrder } from './useClosedBarrageOrder';
 import type { PoolRanking } from '../../../shared/types';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { setTableauTies } from '../tableauTiesChoice';
@@ -73,5 +77,44 @@ describe('useScreenTableauRanking (ADR-0040)', () => {
     rerender({ n: 4 });
     rerender({ n: 4 });
     expect(ids(result.current)).toEqual(first);
+  });
+});
+
+describe('useScreenTableauRanking : barrage joué (docs/adr/0049)', () => {
+  it('ordre du barrage clos lu par useClosedBarrageOrder : l’écran coupe comme le moteur', async () => {
+    setTableauTies('b', 'barrage');
+    // Barrage clos de la coupe « poules » : d, puis b, puis c
+    const barrage = {
+      barrageId: 'x',
+      phase: 'poules',
+      bar: 2,
+      places: 1,
+      fencerIds: ['b', 'c', 'd'],
+      maxScore: 5,
+      order: ['d', 'b', 'c'],
+      pool: { id: 'x', number: 1, fencers: [], matches: [] },
+    };
+    const query = vi.fn(async () => ({ state: { barrages: [barrage] } }));
+    const subscribe = vi.fn(() => () => undefined);
+    const client = { query, subscribe } as unknown as BpmClient;
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(BpmClientProvider, { client, children });
+    const { result } = renderHook(
+      () => {
+        const barrageOrder = useClosedBarrageOrder('b', 'poules');
+        return useScreenTableauRanking({
+          competitionId: 'b',
+          overallRanking: overall,
+          pools: [],
+          tableauMatches: [],
+          options: { ...options, barrageOrder },
+        });
+      },
+      { wrapper }
+    );
+    // Avant lecture de l'état : tous les ex aequo ; ensuite, le vainqueur du barrage seul
+    await waitFor(() => expect(ids(result.current)).toEqual(['a', 'd']));
+    expect(query).toHaveBeenCalledWith('getCompetitionState', { competitionId: 'b' });
+    setTableauTies('b', undefined);
   });
 });

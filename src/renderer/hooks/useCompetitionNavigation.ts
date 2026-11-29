@@ -38,6 +38,8 @@ import type { useFencerManagement } from './useFencerManagement';
 import type { usePoolManagement } from './usePoolManagement';
 import { useTranslation } from './useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
+import { useClosedBarrageOrder } from './competitionView/useClosedBarrageOrder';
+import { cutPhaseKey } from '../../shared/domain/formula/directEntries';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 
@@ -119,6 +121,11 @@ export function useCompetitionNavigation({
   const { showToast } = useToast();
   const { confirm, choose } = useConfirm();
   const { t } = useTranslation();
+  // Barrage clos de la coupe du tableau (docs/adr/0049) : ex aequo départagés comme au moteur
+  const barrageOrder = useClosedBarrageOrder(
+    competition.id,
+    cutPhaseKey(competition.settings?.formula, currentPoolRound)
+  );
 
   const handleQuestConfigUpdate = useCallback(
     async (updates: Partial<QuestPhaseConfig>) => {
@@ -369,6 +376,7 @@ export function useCompetitionNavigation({
       postPoolSplitCriteria: undefined,
       activeSplitGroup: null,
       splitOffCompetitionIds: undefined,
+      barrageOrder,
     }).tiedAtBar;
   };
 

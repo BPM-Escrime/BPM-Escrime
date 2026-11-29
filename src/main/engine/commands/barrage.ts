@@ -30,7 +30,7 @@ import {
   type BarrageState,
   type PendingBarrage,
 } from '../../../shared/domain/ranking/barrage';
-import { pendingEntryBarrage, poolPhaseIndex } from '../../../shared/domain/formula/directEntries';
+import { cutPhaseKey, pendingEntryBarrage } from '../../../shared/domain/formula/directEntries';
 import {
   applyScoreToPool,
   buildMatchScores,
@@ -58,9 +58,7 @@ export const sessionBarrages = (session: Session): BarrageState[] => barragesSta
  * sans formule v2, « pool-<round> »
  */
 export function cutPhaseOf(comp: Competition, round: number): string {
-  const f = comp.settings?.formula;
-  const i = f ? poolPhaseIndex(f, round) : -1;
-  return i >= 0 ? f!.phases[i].id : `pool-${round}`;
+  return cutPhaseKey(comp.settings?.formula, round);
 }
 
 /**
@@ -118,6 +116,26 @@ export function tableauBarrage(
   return (
     cutBarrage(effective, tied, tableauCutPhase(comp, session), session) ??
     entryBarragePending(ctx, comp, session)
+  );
+}
+
+/**
+ * Tableau composé par l'écran alors qu'un barrage clos départage la coupe (docs/adr/0049,
+ * ADR-0040 : même fonction, mêmes entrées) : les tireurs placés doivent être ceux de la coupe du
+ * moteur, ordre du barrage appliqué ; sinon `invalid_composition`
+ */
+export function assertCompositionFollowsBarrage(
+  comp: Competition,
+  session: Session,
+  placed: ReadonlySet<unknown>,
+  cutIds: () => string[]
+): void {
+  if (!barrageOrderFor(session, tableauCutPhase(comp, session))) return;
+  const ids = cutIds();
+  if (ids.length === placed.size && ids.every(id => placed.has(id))) return;
+  throw new CommandError(
+    'invalid_composition',
+    'Tableau refusé : les qualifiés ne suivent pas le barrage joué (docs/adr/0049)'
   );
 }
 
