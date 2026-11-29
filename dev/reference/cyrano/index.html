@@ -1,0 +1,4572 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Logiciel libre de gestion de compétitions d&#x27;escrime — poules, tableaux, arbitrage sur tablette, appareils de piste.">
+      
+      
+      
+        <link rel="canonical" href="https://bpm-escrime.github.io/BPM-Escrime/dev/reference/cyrano/">
+      
+      
+      
+        <link rel="prev" href="../saisie-distante/">
+      
+      
+        <link rel="next" href="../opp2/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.1.1">
+    
+    
+      
+        <title>Protocole Cyrano - BPM - Escrime</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Aller au contenu
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../.." title="BPM - Escrime" class="md-header__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BPM - Escrime
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Protocole Cyrano
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Thème du système"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Thème du système" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème sombre"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Thème sombre" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème clair"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Thème clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Recherche</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Recherche">
+  <button type="button" class="md-search__button">
+    Recherche
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../demarrer/presentation/" class="md-tabs__link">
+          
+  
+  Démarrer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/formules/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../commandes/" class="md-tabs__link">
+          
+  
+  Référence
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developpeurs/adr/" class="md-tabs__link">
+          
+  
+  Développeurs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../projet/feuille-de-route/" class="md-tabs__link">
+          
+  
+  Projet
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BPM - Escrime" class="md-nav__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    BPM - Escrime
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Accueil
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Démarrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Démarrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/presentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Présentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Version macOS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/captures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Captures d'écran
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/manuel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manuel utilisateur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/passer-de-bellepoule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passer de BellePoule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/depannage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dépannage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organiser
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Organiser
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sabre-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sabre Laser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/photos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Photos des tireurs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Préparer la salle
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/appareils-de-piste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appareils de piste
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/telecommande-tv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Télécommande TV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Arbitrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Arbitrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/arbitrage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface d'arbitrage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scenarios-de-match/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scénarios de match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/interface-tablette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface tablette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Après la compétition
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Après la compétition
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/exports-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exports PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/formats-de-fichiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/analytique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tableau de bord analytique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Club
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Club
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/exercices-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bibliothèque d'exercices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Données et sécurité
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Données et sécurité
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/securite-saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécuriser la saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Référence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commandes Ctrl+K
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mises-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mises à jour
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules (contrôles, mode expert)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante (API, sécurité)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole Cyrano
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole Cyrano
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-protocole-en-bref" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Protocole en bref
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-code-srcmaincyrano" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Code (<code>src/main/cyrano/</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Code (src&#x2f;main&#x2f;cyrano&#x2f;)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-bis-raccordement-aux-arènes--mode-appareil-maître" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 bis. Raccordement aux arènes — mode appareil maître
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#appareils-déclarés-sur-la-salle-2117-adr-0023" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appareils déclarés sur la salle (#2117, ADR-0023)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pilotes-des-appareils-paramètres--salles-et-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pilotes des appareils (Paramètres → Salles et pistes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#appareils-de-lépreuve-saisie-distante-bloc-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appareils de l'épreuve (saisie distante, bloc Pistes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pilotage-de-la-salle-hors-compétition-2117" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pilotage de la salle (hors compétition, #2117)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-ter-modes-par-piste-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 ter. Modes par piste (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-quater-reprise-de-létat-des-arènes-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 quater. Reprise de l'état des arènes (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-quinquies-pistes-partagées-entre-épreuves-1878" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 quinquies. Pistes partagées entre épreuves (#1878)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-sexies-cartons-sur-les-feuilles-imprimées-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 sexies. Cartons sur les feuilles imprimées (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-septies-couche-multi-protocole-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 septies. Couche multi-protocole (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-octies-équipes--relais-fie-typet-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 octies. Équipes — relais FIE (<code>Type=T</code>, #1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#supervision" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Supervision
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sécurité-réseau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sécurité réseau
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#saint-george-sg31--sg32" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Saint-George SG31 / SG32
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pare-feu" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pare-feu
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-nonies-conformité-à-la-spécification-cyrano-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 nonies. Conformité à la spécification Cyrano 1.1
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-simulateur-dappareil" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Simulateur d'appareil
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Simulateur d&#x27;appareil">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rejeu-dun-journal-de-trames-2001" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rejeu d'un journal de trames (#2001)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#télécommande-web-plusieurs-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Télécommande web (plusieurs pistes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-bis-recette-sur-appareil-réel-sg32-réf-2002" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3 bis. Recette sur appareil réel (SG32) (Réf. #2002)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-décisions-1720" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Décisions (#1720)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-suite-prévue-1720" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Suite prévue (#1720)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opp2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole OPP2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-ia-outils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Outils de l'agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../developpeurs/adr/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeurs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Développeurs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/stack-technique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stack technique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contrat-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contrat d'API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/evenements-socket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Événements Socket.IO
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/securite-electron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécurité Electron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/export-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/primitives-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Primitives d'interface
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/flux-de-tournoi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flux de tournoi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduire l'application
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduction-pages-distantes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduction des pages distantes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/versionnage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versionnage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contribuer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contribuer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projet
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projet
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/feuille-de-route/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feuille de route
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/securite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Politique de sécurité
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-protocole-en-bref" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Protocole en bref
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-code-srcmaincyrano" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Code (<code>src/main/cyrano/</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Code (src&#x2f;main&#x2f;cyrano&#x2f;)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-bis-raccordement-aux-arènes--mode-appareil-maître" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 bis. Raccordement aux arènes — mode appareil maître
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#appareils-déclarés-sur-la-salle-2117-adr-0023" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appareils déclarés sur la salle (#2117, ADR-0023)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pilotes-des-appareils-paramètres--salles-et-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pilotes des appareils (Paramètres → Salles et pistes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#appareils-de-lépreuve-saisie-distante-bloc-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Appareils de l'épreuve (saisie distante, bloc Pistes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pilotage-de-la-salle-hors-compétition-2117" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pilotage de la salle (hors compétition, #2117)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-ter-modes-par-piste-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 ter. Modes par piste (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-quater-reprise-de-létat-des-arènes-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 quater. Reprise de l'état des arènes (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-quinquies-pistes-partagées-entre-épreuves-1878" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 quinquies. Pistes partagées entre épreuves (#1878)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-sexies-cartons-sur-les-feuilles-imprimées-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 sexies. Cartons sur les feuilles imprimées (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-septies-couche-multi-protocole-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 septies. Couche multi-protocole (#1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-octies-équipes--relais-fie-typet-1829" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 octies. Équipes — relais FIE (<code>Type=T</code>, #1829)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#supervision" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Supervision
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sécurité-réseau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sécurité réseau
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#saint-george-sg31--sg32" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Saint-George SG31 / SG32
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pare-feu" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pare-feu
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-nonies-conformité-à-la-spécification-cyrano-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2 nonies. Conformité à la spécification Cyrano 1.1
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-simulateur-dappareil" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Simulateur d'appareil
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Simulateur d&#x27;appareil">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rejeu-dun-journal-de-trames-2001" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rejeu d'un journal de trames (#2001)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#télécommande-web-plusieurs-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Télécommande web (plusieurs pistes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-bis-recette-sur-appareil-réel-sg32-réf-2002" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3 bis. Recette sur appareil réel (SG32) (Réf. #2002)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-décisions-1720" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Décisions (#1720)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-suite-prévue-1720" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Suite prévue (#1720)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="appareils-de-piste--protocole-cyrano-efp1--efp11">Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)<a class="headerlink" href="#appareils-de-piste--protocole-cyrano-efp1--efp11" title="Permanent link">&para;</a></h1>
+<p>Guide d'utilisation : <a href="../../guides/appareils-de-piste/">Appareils de piste</a>. Cette page est la référence technique.</p>
+<blockquote>
+<p>État (#1720, #1829) : codec, serveur UDP, supervision, simulateur, panneau de configuration,
+raccordement aux arènes, <strong>modes par piste</strong> (appareil maître, afficheur, manuel), bascule en
+manuel si l'appareil tombe, notification BAD MATCH, reprise des arènes au redémarrage (chrono
+compris), saisie de la tablette verrouillée (points et cartons) quand l'appareil maître fait foi,
+cartons sur les feuilles imprimées.
+PREV (touche PREVIOUS de l'appareil ou secours du poste, fenêtre de 3 min), bandeau appareil
+dans la vue arbitre. <strong>Appareils déclarés sur la salle</strong> (#2117, ADR-0023) : une épreuve reprend
+ceux de sa salle et peut seulement passer une piste en manuel.
+Validation de fin unifiée : règles uniques dans <code>src/shared/domain/match/matchEndValidation.ts</code>,
+partagées par l'appareil, la tablette et la fin de match d'arène.
+Cartons P (EFP1.1) lus sur l'appareil et repris dans le <code>DISP</code> (jaune P compris, #2214) ; test de bout en bout
+(<code>e2e.test.ts</code>, UDP réel, lancé avec les tests unitaires en CI).
+<strong>Couche multi-protocole</strong> (§ 2 septies) : modèle commun <code>src/main/piste/</code>, pilote Cyrano,
+barrière d'entrée des arènes (<code>ArenaInputGate</code>). <strong>Équipes</strong> (<code>Type=T</code>, § 2 octies) : relais FIE
+de l'arène <code>/equipe{N}</code> sur l'appareil (relais, cumuls, cartons de la rencontre, remplaçant,
+NEXT / PREV, verrou de la tablette équipe). Cartons jaunes et rouges de l'appareil en équipes
+enregistrés par la commande <code>giveRelayCard</code> (ADR-0028, lot C3) : relais fini au palier + 1 avec
+un rouge acquitté (t.41.1).
+<strong>Bouton « Match précédent » de la tablette</strong> (liste des matchs, verdict du serveur affiché),
+<strong>pause sabre à 8 touches</strong> (minute de repos sur la tablette), <strong>rejeu d'un journal</strong> et <strong>cartons P</strong>
+dans le simulateur (#2001) ; recette sur appareil réel : § 3 bis.
+Restent : pilotes RS422-FPA / Favero / OPP2-MQTT, équipes au format « arène laser », vainqueur
+imposé en fin de rencontre par équipes. Cartons P en équipes : lot C4 de l'ADR-0028 (noir P avec
+la fin du relais → ACK et rencontre décidée).</p>
+</blockquote>
+<p>Spécification : <a href="https://superfencingsystem.com/CyranoProtocol-1-1.pdf">Cyrano 1.1</a>
+(11 octobre 2019, rétrocompatible EFP1).</p>
+<h2 id="1-protocole-en-bref">1. Protocole en bref<a class="headerlink" href="#1-protocole-en-bref" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transport</td>
+<td>UDP, port <strong>50100</strong> (paramétrable ; certains appareils utilisent 50101)</td>
+</tr>
+<tr>
+<td>Adressage</td>
+<td>IP fixes, table « IP ↔ piste » côté logiciel</td>
+</tr>
+<tr>
+<td>Trame</td>
+<td><code>\|EFP1.1\|COM\|piste\|compé\|…\|%\|&lt;tireur droit&gt;\|%\|&lt;tireur gauche&gt;\|%\|</code> (~210 caractères max.)</td>
+</tr>
+<tr>
+<td>Logiciel → appareil</td>
+<td><code>HELLO</code> (toutes les 15 s), <code>DISP</code> (match à afficher), <code>ACK</code> / <code>NAK</code> (fin acceptée / refusée)</td>
+</tr>
+<tr>
+<td>Appareil → logiciel</td>
+<td><code>INFO</code> (partiel, complet, incomplet ; chrono au plus 1×/s), <code>NEXT</code>, <code>PREV</code></td>
+</tr>
+<tr>
+<td>États appareil</td>
+<td><code>F</code> assaut, <code>H</code> halte, <code>P</code> pause, <code>E</code> fin en attente d'ACK, <code>W</code> attente</td>
+</tr>
+<tr>
+<td>Inversion droite/gauche</td>
+<td>faite par l'appareil, qui échange les zones : le logiciel suit l'<strong>Id</strong> du tireur, jamais le nom</td>
+</tr>
+<tr>
+<td>Fin de match valide</td>
+<td>scores différents, ou égalité avec priorité, ou abandon / exclusion d'un tireur</td>
+</tr>
+</tbody>
+</table>
+<p>EFP1.1 ajoute le carton P (champ 12 de chaque zone tireur, 0 à 5) et le chrono au centième.</p>
+<h2 id="2-code-srcmaincyrano">2. Code (<code>src/main/cyrano/</code>)<a class="headerlink" href="#2-code-srcmaincyrano" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codec.ts</code></td>
+<td><code>parseCyrano(raw)</code> / <code>buildCyrano(msg)</code> : 3 zones, champs de fin omis, <code>\|</code> et <code>%</code> retirés des valeurs (pas d'échappement dans le protocole), troncature aux longueurs maximales de la spécification, carton P omis en EFP1.</td>
+</tr>
+<tr>
+<td><code>names.ts</code></td>
+<td><code>transliterate</code> (alphabet latin seul), <code>formatCyranoName(nom, prénom, 10 \| 12 \| 15 \| 20)</code> → <code>MARTIN P</code>, <code>formatCyranoNat</code> (3 caractères), <code>pickCyranoNat(tireur, 'country' \| 'club' \| 'region' \| 'auto')</code>.</td>
+</tr>
+<tr>
+<td><code>disp.ts</code></td>
+<td><code>buildDisp(match)</code> : descripteur neutre (phase, poule/tableau, n° de match, tireurs droit/gauche) → champs d'un <code>DISP</code>. Laser et CUSTOM : arme non transmise. <code>EMPTY_DISP</code> = « aucun match disponible ».</td>
+</tr>
+<tr>
+<td><code>deviceState.ts</code></td>
+<td>Champs propres au protocole, utilisés par le pilote : Id tireur tronqué à <strong>8 caractères</strong> (<code>cyranoFencerId</code> ; les UUID BPM - Escrime en font 36, la correspondance par préfixe est faite par <code>piste/pisteState.ts</code>), chrono <code>m:ss</code> / <code>m:ss.cc</code> → secondes (<code>parseCyranoStopwatch</code>), carton P du champ 12 ↔ compteurs jaune / rouge / noir P (<code>cyranoPCardCounts</code>, <code>cyranoPCardField</code> : 0 / 1 / 2 / 4, niveau le plus haut, #2214).</td>
+</tr>
+<tr>
+<td><code>driver.ts</code></td>
+<td><code>CyranoPisteDriver</code> : pilote du modèle commun (§ 2 septies). INFO / NEXT / PREV → <code>PisteInput</code> (<code>cyranoToPisteState</code> : états, statuts, carton P 0-5 → jaune / rouge / noir P, chrono en secondes, priorité, type, relais ; n° de séquence attribué à la réception) ; <code>PisteCommand</code> → DISP / DISP vide / ACK / NAK (<code>pisteDisplayToDisp</code>, chrono <code>m:ss</code>).</td>
+</tr>
+<tr>
+<td><code>server.ts</code></td>
+<td><code>CyranoServer</code> : socket <code>dgram</code>, table des pistes (<code>setPistes</code>), liste blanche d'IP, HELLO toutes les 15 s, version du protocole par piste (<code>auto</code> = celle de la dernière trame reçue), supervision, journal borné des trames, événements <code>info</code> / <code>next</code> / <code>prev</code> / <code>status</code> / <code>unknown</code>, envois <code>sendDisp</code> / <code>sendAck</code> / <code>sendNak</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Hors protocole (<code>src/main/piste/</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>types.ts</code></td>
+<td>Modèle commun : <code>PisteState</code>, <code>PisteInput</code>, <code>PisteCommand</code>, <code>PisteDisplay</code>, <code>PisteLink</code>, interface <code>PisteDriver</code> (§ 2 septies).</td>
+</tr>
+<tr>
+<td><code>pisteState.ts</code></td>
+<td>État d'appareil rapporté au match : côtés A / B par <strong>Id</strong> (<code>mapPisteSides</code>, troncature fournie par le pilote), cartons au format des arènes (<code>sideCards</code>, <code>cardCounts</code> ; cartons P : l'appareil montre un niveau, <code>sideCards</code> le déplie en suite t.124 — rouge P = <code>p-yellow</code>, <code>p-red</code> ; noir P = <code>p-yellow</code>, <code>p-red</code>, <code>p-black</code> —, #2214), validation de fin (<code>validatePisteEnd</code>, <code>pisteEndOutcome</code>) sur les règles de <code>shared/domain/match/matchEndValidation.ts</code>.</td>
+</tr>
+<tr>
+<td><code>arenaInputGate.ts</code></td>
+<td><code>ArenaInputGate</code> : barrière d'entrée des arènes (séquence par source).</td>
+</tr>
+<tr>
+<td><code>pisteHub.ts</code></td>
+<td><code>PisteHub</code> : raccordement aux arènes (voir § 2 bis).</td>
+</tr>
+<tr>
+<td><code>teamRelayPiste.ts</code></td>
+<td>Relais par équipes sur l'appareil (§ 2 octies).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-bis-raccordement-aux-arènes--mode-appareil-maître">2 bis. Raccordement aux arènes — mode appareil maître<a class="headerlink" href="#2-bis-raccordement-aux-arènes--mode-appareil-maître" title="Permanent link">&para;</a></h3>
+<p>Les entrées de l'appareil passent par le chemin de la tablette (<code>arena_control</code>, pseudo-socket
+<code>cyrano:&lt;piste&gt;</code>, sans anti-rebond) ; les mises à jour qui en résultent portent <code>source: 'device'</code>
+et la vue arbitre ouverte sur le même match les recopie (score, cartons, chrono).</p>
+<table>
+<thead>
+<tr>
+<th>Événement</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFO</code> en <code>F</code> / <code>H</code> / <code>P</code></td>
+<td>match démarré sur l'arène ; score et cartons (jaune, rouges) appliqués s'ils changent ; chrono diffusé (<code>F</code> en marche, <code>H</code> / <code>P</code> arrêté)</td>
+</tr>
+<tr>
+<td><code>INFO</code> en <code>W</code> sans le match de l'arène</td>
+<td><code>DISP</code> du match courant (appareil redémarré ou reconnecté)</td>
+</tr>
+<tr>
+<td><code>INFO</code> d'autres tireurs que ceux du match (BAD MATCH)</td>
+<td>ignoré ; alerte « BAD MATCH » sur la piste dans le panneau Cyrano, levée dès que l'appareil affiche le bon match</td>
+</tr>
+<tr>
+<td><code>INFO</code> en <code>E</code></td>
+<td>état final appliqué, puis <code>ACK</code> et clôture du match ; égalité avec priorité (ou statuts <code>V</code> / <code>D</code>) → vainqueur prioritaire ; abandon (<code>A</code>) / exclusion (<code>E</code>) → l'adversaire gagne, abandon ou exclusion marqué ; <code>NAK</code> si fin invalide, BAD MATCH ou refus de <code>recordScore</code> (match absent de la session compris : rien d'écrit, #2151) ; END répété après clôture → nouvel <code>ACK</code> sans réenregistrement</td>
+</tr>
+<tr>
+<td><code>NEXT</code></td>
+<td>match suivant seulement si le match de l'arène est terminé (ou absent) ; sinon <code>DISP</code> du match courant (pas d'abandon silencieux)</td>
+</tr>
+<tr>
+<td><code>PREV</code></td>
+<td>rappel du dernier match terminé de l'arène pour correction (<code>recallPrevMatch</code>, 3 min après sa fin) : <code>DISP</code> avec ses scores et cartons, puis nouvelle validation (<code>END</code> → <code>ACK</code>) qui le réenregistre ; un match de tableau non commencé repasse en tête de file. Refus (combat en cours, rien à rappeler, délai dépassé) : <code>DISP</code> du match courant (ou affichage vide). Sans effet en afficheur. Même rappel depuis la tablette (bouton « Match précédent » de la liste des matchs, <code>arena_control</code> <code>prev</code>) : le serveur répond sur <code>arena:{id}:prev_result</code> (<code>{ ok: true }</code> ou <code>{ ok: false, reason: none \| expired \| in_progress \| error }</code>) et la tablette affiche le succès ou le motif du refus ; le match rappelé revient dans la liste</td>
+</tr>
+<tr>
+<td>Changement de match (file, vue arbitre, DT)</td>
+<td><code>DISP</code> ; jamais de <code>DISP</code> d'un match terminé</td>
+</tr>
+<tr>
+<td>Correction de score sur la tablette</td>
+<td><code>DISP</code> avec les scores corrigés (pas d'écho pour les scores venus de l'appareil)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>L'appareil fait foi</strong> (appareil maître et en ligne, décision de l'auteur du ticket) : sur la
+tablette, l'ajout de points <strong>et</strong> de cartons (jaune, rouge, noir, P) est bloqué, avec une
+notification ; le retrait reste permis pour corriger. Côté serveur, une action de la tablette qui
+<strong>ajoute</strong> un carton ou un point est refusée : <code>update_score</code> dont les cartons s'allongent
+(comptage par type, <code>cyranoLock.ts</code>) → ajouts ignorés, retraits gardés (<code>keepRemovals</code> : remplacer
+un jaune par un rouge garde le retrait du jaune), la tablette reçoit en retour les cartons de
+l'arène (<code>source: 'device'</code>) ; scores bornés aux scores actuels (<code>lockedScore</code>) ; <code>add_card</code>
+refusé ; carton noir pris en compte envoyé avec la fin de match (<code>POST /api/matches/:id/finish</code>,
+<code>blackCardFencer</code>) → <code>409 cyrano_master_lock</code>, la tablette retire alors le carton et le combat
+continue. Les entrées
+de l'appareil (<code>cyrano:&lt;piste&gt;</code>) passent toujours. Appareil hors ligne, piste en afficheur ou en
+manuel : saisie libre sur la tablette.</p>
+<p>Un <code>DISP</code> du match courant porte aussi les cartons déjà donnés (champs jaune / rouge des zones
+tireurs, omis à zéro) : sans eux, le premier <code>INFO</code> d'un appareil qui reprend un match (PREV,
+redémarrage) les effacerait. Pour un match rappelé (PREV) pas encore relancé, il porte aussi le
+chrono de fin de match (dernier chrono reçu de l'appareil), également diffusé à la tablette et à
+l'écran d'arène ; jamais de chrono dans un <code>DISP</code> envoyé en plein combat. À confirmer sur un
+appareil réel.</p>
+<p>Le <code>DISP</code> porte la phase, la poule (numéro de la poule) ou le tableau (<code>A16</code>, <code>A8</code>…) et le numéro
+du match (<code>matchCoords.ts</code>). Phase (spéc. § 3) : tour de poules en cours (1, 2…), tableau = nombre
+de tours de poules + 1 (<code>settings.poolRounds</code>, <code>uiState.currentPoolRound</code>). Un match rappelé qui
+s'était terminé par un abandon ou une exclusion repart avec le statut du tireur sorti (<code>A</code> / <code>E</code>,
+champs R5 / L5), tant qu'il n'est pas relancé. Sabre laser et armes personnalisées : affichage seul (noms et score),
+INFO ignorés, END → <code>NAK</code>, NEXT sans effet. Journal des scores : auteur <code>device</code> pour les saisies
+et fins de match venues de l'appareil (libellé « Appareil de piste »).</p>
+<h3 id="appareils-déclarés-sur-la-salle-2117-adr-0023">Appareils déclarés sur la salle (#2117, <a href="../../developpeurs/adr/0023-appareils-de-piste-salle/">ADR-0023</a>)<a class="headerlink" href="#appareils-déclarés-sur-la-salle-2117-adr-0023" title="Permanent link">&para;</a></h3>
+<p>Un appareil se déclare <strong>une fois, sur la piste de la salle</strong> : Paramètres → Salles et pistes,
+colonne <code>venue_strips.device_config</code> (<code>protocol</code> <code>cyrano</code> ou <code>opp2</code>, adresse IP, port, version
+EFP1 / EFP1.1 / auto, identifiant OPP2, mode, arène — par défaut le numéro de la piste). Contrat :
+<code>setStripDevice</code>, <code>listStripDevices</code> (droit <code>remote:admin</code>, jamais sur le réseau).</p>
+<ul>
+<li><strong>Salle d'une épreuve</strong> : sa salle (<code>setCompetitionVenue</code>, <code>competitions.venue_id</code>), sinon celle
+  de sa journée multi-épreuves, sinon la salle par défaut (<code>getCompetitionStripDevices</code>).</li>
+<li><strong>Piste en manuel pour une épreuve</strong> : réglage <code>manualStrips</code> de l'épreuve
+  (<code>updateCompetitionSettings</code>). Pour cette épreuve, le pilote n'envoie plus de match et ignore les
+  scores de l'appareil (END → NAK) ; une autre épreuve de la même salle affectée à la piste garde
+  l'appareil. La tablette saisit à la place.</li>
+<li><strong>Pilotes</strong> : les tables ne viennent plus de l'écran. Au démarrage (<code>startCyranoServer</code>,
+  <code>startOpp2Broker</code>), à chaque séance de saisie distante démarrée et à chaque changement de salle
+  ou d'appareil, le poste relit les appareils des salles des épreuves suivies (épreuve du panneau,
+  épreuves en saisie distante ; aucune : salle par défaut).</li>
+<li><strong>Reprise</strong> (migration 47) : les anciennes tables <code>cyrano_pistes</code> (par épreuve, ou <code>day:&lt;id&gt;</code>
+  par journée) sont recopiées sur la salle de la journée, sinon sur la salle par défaut (créée
+  s'il n'y en a aucune), sans écraser une piste déjà déclarée. Les lignes non reprises (piste non
+  numérique, configuration invalide, conflit avec une piste déclarée) sont listées au journal de
+  diagnostic au démarrage. <code>cyrano_pistes</code> reste en lecture seule jusqu'à la 3.0.</li>
+</ul>
+<h3 id="pilotes-des-appareils-paramètres--salles-et-pistes">Pilotes des appareils (Paramètres → Salles et pistes)<a class="headerlink" href="#pilotes-des-appareils-paramètres--salles-et-pistes" title="Permanent link">&para;</a></h3>
+<p>Bouton <strong>Appareils</strong> d'une salle, cadre <strong>Pilotes des appareils</strong> (<code>StripDriversPanel</code>). Réglages
+du poste, valables pour toutes les épreuves : les boutons <strong>Démarrer</strong> / <strong>Arrêter</strong> restent
+affichés, pilote en marche ou non.</p>
+<table>
+<thead>
+<tr>
+<th>Réglage / action</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cyrano : port</td>
+<td>port UDP d'écoute (50100 par défaut) ; prise en compte au démarrage</td>
+</tr>
+<tr>
+<td>Cyrano : HELLO</td>
+<td>envoi des HELLO, choisi au démarrage (<a href="../../developpeurs/adr/0038-cyrano-sans-hello-saint-george/">ADR-0038</a>) : <strong>selon l'appareil</strong> (déclaration <code>hello: false</code> = aucun, profil Saint-George), <strong>toujours</strong> (spécification § 3 : l'appareil suit la machine à états, BEGIN avant le chrono), <strong>jamais</strong> (mode autonome)</td>
+</tr>
+<tr>
+<td>Interface d'écoute</td>
+<td>adresse IP locale (ou toutes les interfaces) ; prise en compte au démarrage. Une interface IPv4 choisie écoute en réalité sur toutes les interfaces (sinon les diffusions <code>x.x.x.255</code> ne sont pas reçues sous Linux / macOS) : les trames d'IP non déclarées hors de son sous-réseau sont ignorées sans trace</td>
+</tr>
+<tr>
+<td>Démarrer avec la saisie distante</td>
+<td>pilotes démarrés à chaque lancement de séance, si la salle de l'épreuve déclare un appareil du protocole (réglages ci-dessus, HELLO compris)</td>
+</tr>
+<tr>
+<td>OPP2 (MQTT)</td>
+<td>port et démarrage du broker intégré (<a href="../opp2/">Appareils de piste OPP2 (JSON sur MQTT) — #1960</a>)</td>
+</tr>
+<tr>
+<td>Noms, nation, international</td>
+<td>longueur des noms, source du champ nation (pays, club, ligue), option internationale ; appliqués aussitôt si un pilote tourne</td>
+</tr>
+<tr>
+<td>Journal des trames</td>
+<td>trames de <strong>toutes</strong> les pistes du poste ; 200 dernières affichées ; export texte, une trame par ligne : <code>horodatage ⇥ IN/OUT ⇥ ip:port ⇥ piste ⇥ trame [⇥ rejet]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Port, interface, HELLO, port MQTT, options de noms et démarrage automatique restent mémorisés dans
+le navigateur de l'application (<code>localStorage</code>). Contrat : <code>startCyranoServer</code> (<code>hello</code>),
+<code>stopCyranoServer</code>, <code>getCyranoStatus</code> (<code>hello</code> en vigueur), <code>listCyranoLog</code>, <code>startOpp2Broker</code>,
+<code>stopOpp2Broker</code>, <code>getOpp2Status</code>, <code>setStripDeviceOptions</code> (ex-canaux <code>cyrano:*</code>, <code>opp2:*</code>).</p>
+<p>Disposition : le journal des trames défile jusqu'aux dernières trames (sauf si on remonte pour
+lire) dans son propre cadre, sans élargir la page ; l'export contient tout le journal gardé et se
+rejoue dans le simulateur (§ 3).</p>
+<h3 id="appareils-de-lépreuve-saisie-distante-bloc-pistes">Appareils de l'épreuve (saisie distante, bloc Pistes)<a class="headerlink" href="#appareils-de-lépreuve-saisie-distante-bloc-pistes" title="Permanent link">&para;</a></h3>
+<p>Affiché dans le bloc <strong>Pistes</strong> de la saisie distante (séance lancée ou non, tous modes) <strong>dès
+qu'un pilote Cyrano ou OPP2 tourne</strong> (<code>StripDevicesCard</code>). Seules les pistes de l'épreuve
+(arènes de la première à la dernière piste choisie) sont listées, pas toute la salle.</p>
+<table>
+<thead>
+<tr>
+<th>Réglage / action</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Salle de l'épreuve</td>
+<td>salle propre de l'épreuve, ou « salle de la journée ou par défaut » (<code>setCompetitionVenue</code>)</td>
+</tr>
+<tr>
+<td>Tableau des appareils</td>
+<td>appareils effectifs des pistes de l'épreuve (lecture seule : aucune adresse éditée ici), liaison, protocole détecté, BAD MATCH, épreuve suivie</td>
+</tr>
+<tr>
+<td>Manuel (par piste)</td>
+<td>passe la piste en manuel <strong>pour cette épreuve</strong> (<code>manualStrips</code>)</td>
+</tr>
+<tr>
+<td>Secours <code>ACK</code></td>
+<td>ACK forcé : débloque un appareil resté en attente d'acquittement</td>
+</tr>
+<tr>
+<td>Secours <code>NEXT</code></td>
+<td>même effet que la touche NEXT de l'appareil (mêmes garde-fous)</td>
+</tr>
+<tr>
+<td>Secours <code>PREV</code></td>
+<td>même effet que la touche PREVIOUS de l'appareil : rappel du dernier match terminé (§ 2 bis)</td>
+</tr>
+<tr>
+<td>Secours « Resynchroniser »</td>
+<td>oublie l'état connu de la piste et renvoie le match de l'arène (ou un affichage vide)</td>
+</tr>
+</tbody>
+</table>
+<p>Contrat : <code>getCompetitionStripDevices</code>, <code>setCompetitionVenue</code>, <code>updateCompetitionSettings</code>
+(<code>manualStrips</code>), <code>listStripDeviceRoutes</code>, <code>runStripDeviceAction</code>. Le lien appareil → score passe
+par l'arène de la séance de saisie distante : sans séance lancée, l'état des appareils s'affiche
+mais aucun score n'est enregistré.</p>
+<h3 id="pilotage-de-la-salle-hors-compétition-2117">Pilotage de la salle (hors compétition, #2117)<a class="headerlink" href="#pilotage-de-la-salle-hors-compétition-2117" title="Permanent link">&para;</a></h3>
+<p>Paramètres → Salles et pistes → bouton <strong>Appareils</strong> d'une salle : déclaration en masse et
+pilotage direct des appareils de la salle, <strong>sans compétition ouverte</strong> (remplace l'application
+externe qui envoyait les ordres aux appareils). Capture : <a href="../../assets/captures/26-pilotage-salle.png">26-pilotage-salle</a>.</p>
+<ul>
+<li><strong>Grille</strong> : n° et libellé, protocole, liaison (en ligne, incertain, hors ligne, jamais vu ;
+  « pilote arrêté » si le pilote du protocole ne tourne pas), épreuve en cours qui occupe la
+  piste, dernier envoi et son accusé, alerte <strong>BAD MATCH</strong> (l'appareil affiche un autre match que
+  celui de l'arène de l'épreuve).</li>
+<li><strong>Secours par piste</strong> (piste chargée dans un pilote démarré) : <strong>ACK</strong> forcé (appareil resté en
+  attente d'acquittement) et <strong>Resynchroniser</strong> (état oublié, match de l'arène ou affichage libre
+  renvoyé), mêmes commandes que dans la saisie distante (<code>runStripDeviceAction</code>). NEXT / PREV
+  restent dans la saisie distante : ils agissent sur la file des matchs de l'épreuve.</li>
+<li>Pilotes : cadre <strong>Pilotes des appareils</strong> juste au-dessus
+  (démarrage et arrêt, HELLO, journal). Ouvrir la
+  grille charge les appareils de la salle dans les pilotes, après ceux des épreuves suivies
+  (une piste du pilote commune aux deux reste à l'épreuve).</li>
+<li><strong>Envoi en masse</strong> : pistes cochées (ou toutes), puis un seul envoi de l'<strong>arme</strong> (épée,
+  fleuret, sabre), des <strong>noms</strong> et <strong>nations ou clubs</strong> gauche / droite, ou une <strong>remise à
+  blanc</strong>. Champ vide : inchangé ; l'envoi est fusionné avec le précédent de la piste (envoyer
+  l'arme seule garde les noms).</li>
+<li><strong>Résultat par piste</strong> : <code>sent</code> (envoyé), <code>busy</code> (refusé : une épreuve en saisie distante dans
+  cette salle a l'arène de la piste dans sa séance ; une piste qu'elle a passée en manuel,
+  <code>manualStrips</code>, reste pilotable), <code>offline</code>, <code>not_declared</code>, <code>unavailable</code> (pilote arrêté, ou
+  piste du pilote prise par une autre salle).</li>
+<li><strong>Trames</strong> : Cyrano → <code>DISP</code> (EFP1 / EFP1.1 selon la piste) : arme, <code>Type=I</code>, <code>Round=1</code>, noms
+  par la convention et la troncature de <code>names.ts</code> (longueur des noms du panneau), nation sur 3
+  caractères, <strong>sans Id de tireur</strong> ; remise à blanc → <code>DISP</code> vide. OPP2 → <code>software/fencers</code>
+  (noms en majuscules, code CIO ou club, Id vide) et <code>software/match</code> (arme seule). Une piste
+  libre garde son affichage au retour en ligne de l'appareil ; le premier match envoyé par une
+  épreuve reprend la main.</li>
+<li><strong>Accusé de réception</strong> : Cyrano n'acquitte pas un <code>DISP</code> (seule la fin de match a ACK /
+  NAK). Le pilote envoie un <code>HELLO</code> juste derrière le <code>DISP</code> : l'appareil répond par un <code>INFO</code>
+  complet (appareil sans <code>HELLO</code>, ADR-0038 : son prochain <code>INFO</code> spontané en tient lieu). <strong>Reçu</strong> quand un <code>INFO</code> renvoie les noms envoyés et l'arme ; <strong>refusé</strong> quand
+  l'appareil est en plein combat (<code>F</code>, <code>H</code>, <code>P</code>, <code>E</code>) sans les afficher (un appareil conforme
+  ignore un <code>DISP</code> en état actif, § 4) ; un <code>INFO</code> croisé au repos est ignoré. OPP2 : l'écho
+  <code>apparatus/fencers</code> (noms) fait foi, <code>apparatus/state</code> actif vaut refus ; l'arme n'est pas
+  renvoyée par OPP2. Rien dans les <strong>8 s</strong> : <strong>sans réponse</strong> (pas forcément un échec : un
+  appareil OPP2 qui ne renvoie pas <code>apparatus/fencers</code> reste « sans réponse »).</li>
+<li><strong>Ni fait d'épreuve, ni journal</strong> : ordres d'affichage seulement, état en mémoire (perdu au
+  redémarrage) ; les noms ne sont jamais tracés (RGPD), l'avis <code>onStripControlChanged</code> ne porte
+  que des identifiants.</li>
+<li><strong>Déclaration en masse</strong> : ajout en lot (première piste, nombre, protocole, IP de la première
+  piste incrémentée, port, version, profil constructeur Standard / EFP1.1 / Saint-George, dont
+  l'IP <code>192.168.1.(100 + piste)</code> et <code>hello: false</code>), export et import JSON des appareils de la salle (format
+  <code>bellepoule-strip-devices</code> version 1 ; l'ancien export du panneau Cyrano est relu). Le fichier
+  circule par contenu (<code>usePlatform</code>), jamais par chemin. Import contrôlé d'abord : une ligne
+  invalide et rien n'est écrit, erreurs rendues ligne par ligne. Capture :
+  <a href="../../assets/captures/25-salle-appareils.png">25-salle-appareils</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Opération (droit <code>remote:admin</code>, jamais sur le réseau, pas de MCP)</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listVenueStripControl({ venueId })</code></td>
+<td>grille du pilotage</td>
+</tr>
+<tr>
+<td><code>sendStripDisplay({ venueId, strips, weapon?, left?, right?, clear? })</code></td>
+<td>affichage libre en masse, résultat par piste</td>
+</tr>
+<tr>
+<td><code>onStripControlChanged</code></td>
+<td>avis : accusé ou liaison changés (l'écran relit la grille)</td>
+</tr>
+<tr>
+<td><code>setStripDevices({ venueId, devices })</code></td>
+<td>ajout en lot : pistes citées seulement, une transaction</td>
+</tr>
+<tr>
+<td><code>getStripDevicesFile({ venueId })</code></td>
+<td>contenu JSON et nom de fichier (requête, n’écrit rien)</td>
+</tr>
+<tr>
+<td><code>importStripDevices({ venueId, content, dryRun? })</code></td>
+<td>import validé ligne par ligne (<code>applied</code>, <code>strips</code>, <code>errors</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Code : règles pures <code>src/shared/domain/stripDevices/stripControl.ts</code> (sélection, occupation,
+verdict, fusion, accusé) et <code>stripDevicesFile.ts</code> (lot, fichier) ; envoi et accusé
+<code>src/main/piste/stripControl.ts</code> (commande <code>panel</code> du modèle commun, événement <code>echo</code> des
+pilotes) ; handlers <code>src/main/engine/commands/devicesControl.ts</code> ; écran
+<code>VenueStripControlPanel.tsx</code>, <code>VenueStripBulkTools.tsx</code>.</p>
+<h3 id="2-ter-modes-par-piste-1829">2 ter. Modes par piste (#1829)<a class="headerlink" href="#2-ter-modes-par-piste-1829" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Sortie vers l'appareil</th>
+<th>Entrées de l'appareil</th>
+<th>Commandes du poste</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>master</code> (défaut)</td>
+<td>DISP, ACK / NAK</td>
+<td>INFO, END, NEXT appliqués à l'arène</td>
+<td>ACK, NEXT, resynchronisation</td>
+</tr>
+<tr>
+<td><code>display</code> (afficheur)</td>
+<td>DISP</td>
+<td>INFO ignorés ; END → NAK ; NEXT sans effet</td>
+<td>ACK, resynchronisation (pas NEXT)</td>
+</tr>
+<tr>
+<td><code>manual</code></td>
+<td>aucune trame</td>
+<td>tout ignoré ; END → NAK</td>
+<td>ACK seulement</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sabre laser et armes personnalisées</strong> : toujours <code>display</code> (décision n°5), quel que soit le mode réglé.</li>
+<li><strong>Appareil hors ligne</strong> (statut <code>offline</code>) : la piste bascule en <code>manual</code> pour la suite (plus de DISP
+  envoyé à un appareil muet). <strong>Au retour en ligne</strong>, le DISP du match courant est renvoyé.</li>
+<li><strong>Changement de mode</strong> (déclaration de la salle, case « Manuel » de l'épreuve) : un passage en <code>manual</code> coupe les trames, un retour en
+  <code>master</code> ou <code>display</code> renvoie le DISP du match courant.</li>
+<li><strong>BAD MATCH</strong> : première alerte sur une piste → notification native au DT (un clic ramène la
+  fenêtre au premier plan), libellée dans la langue de l'interface. Les alertes suivantes sur la même
+  piste ne notifient pas à nouveau ; l'alerte est levée au prochain DISP correct.</li>
+</ul>
+<h3 id="2-quater-reprise-de-létat-des-arènes-1829">2 quater. Reprise de l'état des arènes (#1829)<a class="headerlink" href="#2-quater-reprise-de-létat-des-arènes-1829" title="Permanent link">&para;</a></h3>
+<p><code>persistArenaState</code> sauvegarde chaque arène. Au démarrage de la séance de saisie distante, une
+arène sauvegardée <strong>en cours</strong> reprend son match et son score, si ce match n'est pas terminé en base ;
+la file DE sauvegardée est rétablie. Le chrono aussi : la dernière valeur envoyée par la tablette
+(<code>update_timer</code>, <code>pause_timer</code>, <code>reset_timer</code>) est gardée dans <code>currentMatch.clockSeconds</code>,
+persistée à chaque pause et au plus toutes les 15 s en marche, puis renvoyée en pause aux écrans
+qui rejoignent l'arène. La tablette garde de son côté son propre chrono (#1717).</p>
+<ul>
+<li><strong>Minute de repos de l'appareil</strong> (état <code>P</code>, <code>arena.resting</code>) : le décompte reçu est celui du
+  repos, il ne remplace pas <code>clockSeconds</code> ; le chrono du combat est de nouveau suivi à la fin du
+  repos.</li>
+<li><strong>Tablette sans chrono local</strong> (autre tablette, stockage vidé) : en rouvrant le match, elle
+  reprend le chrono renvoyé par le serveur (<code>serverTimer</code>, <code>refereeUpdate.js</code>), toujours à
+  l'arrêt, jamais relancé automatiquement ; son chrono local (<code>localStorage</code>, #1717) reste
+  prioritaire.</li>
+<li><strong><code>reset_scores</code></strong> efface <code>clockSeconds</code> avec les scores (en mémoire et dans l'état sauvegardé).</li>
+</ul>
+<h3 id="2-quinquies-pistes-partagées-entre-épreuves-1878">2 quinquies. Pistes partagées entre épreuves (#1878)<a class="headerlink" href="#2-quinquies-pistes-partagées-entre-épreuves-1878" title="Permanent link">&para;</a></h3>
+<p>Journée multi-épreuves : un serveur distant par épreuve, un seul serveur Cyrano. L'arène N de
+chaque épreuve est la piste physique N. <code>PisteHub</code> reçoit <strong>tous</strong> les serveurs distants et route
+chaque piste vers l'épreuve de son <strong>affectation en cours</strong> (<code>hasArenaAssignment</code> : match non
+terminé sur l'arène, ou match suivant en file) :</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Épreuve suivie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Une seule épreuve a une affectation sur la piste</td>
+<td>celle-ci</td>
+</tr>
+<tr>
+<td>Plusieurs</td>
+<td>la dernière suivie (la piste reste prise jusqu'à la fin de son affectation), sinon celle en combat</td>
+</tr>
+<tr>
+<td>Aucune</td>
+<td>la dernière suivie : rien n'est envoyé à l'appareil jusqu'à la prochaine affectation</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Les mises à jour d'arène d'une autre épreuve que celle suivie n'atteignent pas l'appareil ; les
+  INFO / END / NEXT / PREV de l'appareil vont à l'épreuve suivie.</li>
+<li>Changement d'épreuve : état connu de l'appareil oublié, nouveau DISP avec l'arme et le champ
+  Compe de la nouvelle épreuve (8 premiers caractères de l'identifiant de compétition).</li>
+<li>NEXT reste dans la file de la piste pour l'épreuve suivie ; jamais de saut d'une épreuve à l'autre.</li>
+<li>La liaison de l'appareil (<code>arena.cyrano</code> : mode, en ligne) suit la piste : retirée de l'arène
+  de l'ancienne épreuve, publiée sur celle de la nouvelle, et republiée dès qu'elle manque
+  (arènes recréées au démarrage d'une séance). Bandeau appareil et verrou de la tablette en
+  dépendent.</li>
+<li><strong>Appareils de la salle</strong> : les épreuves d'une journée partagent les appareils déclarés sur la
+  salle (ADR-0023). Le panneau signale les pistes suivies par une autre épreuve
+  (<code>listStripDeviceRoutes</code>). Une piste passée en manuel par une épreuve (<code>manualStrips</code>) est
+  routée vers l'autre épreuve affectée à la même arène.</li>
+</ul>
+<h3 id="2-sexies-cartons-sur-les-feuilles-imprimées-1829">2 sexies. Cartons sur les feuilles imprimées (#1829)<a class="headerlink" href="#2-sexies-cartons-sur-les-feuilles-imprimées-1829" title="Permanent link">&para;</a></h3>
+<p>Les cartons enregistrés (table <code>match_cards</code>, y compris <code>p-red</code> / <code>p-black</code> lus sur l'appareil)
+figurent sur les feuilles imprimées ou exportées en PDF, par tireur. Même décompte sur les deux
+feuilles (<code>cardsSummaryHTML</code>, <code>poolPdf.ts</code>) : libellés traduits (<code>pdf.card_*</code> : Blanc, Jaune,
+Rouge, Noir, Jaune P, Rouge P, Noir P), nombre si plus d'un (« Rouge ×2 »), et <strong>cartons P à
+part</strong> des cartons de faute, comme le veut le règlement FIE (t.124.3.e).</p>
+<table>
+<thead>
+<tr>
+<th>Feuille</th>
+<th>Lecture</th>
+<th>Rendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feuille de poule (impression d'une poule, impression ou PDF de toutes)</td>
+<td><code>withMatchCards</code> (<code>renderer/services/poolCards.ts</code>) : cartons des matchs terminés joints aux matchs (<code>db.getCards</code>)</td>
+<td><code>poolCardsSectionHTML</code> : section « Cartons » (élément <code>cards</code> des modèles, imprimée même avec un modèle antérieur), une ligne par tireur sanctionné, colonnes « Cartons » et « Cartons P (non-combativité) »</td>
+</tr>
+<tr>
+<td>Feuille de match de tableau (feuilles d'arbitrage)</td>
+<td><code>loadDECards</code> (<code>tableauDialogState.ts</code>) : une requête (<code>db.getCardsByMatchIds</code>) ; un match saisi à distance est relu sous son id composite <code>&lt;compétition&gt;-&lt;match&gt;</code></td>
+<td>colonne « Cartons » entre score et signature, sur la ligne de chaque tireur : cartons de faute, puis cartons P dessous ; vide (à remplir à la main) sans carton enregistré</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-septies-couche-multi-protocole-1829">2 septies. Couche multi-protocole (#1829)<a class="headerlink" href="#2-septies-couche-multi-protocole-1829" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>appareil ──trames──▶ pilote (CyranoPisteDriver, …) ──PisteInput──▶ ArenaInputGate ──▶ PisteHub ──▶ arènes
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>appareil ◀─trames─── pilote ◀──────────────PisteCommand─────────────────────────── PisteHub
+</code></pre></div>
+<ul>
+<li><strong><code>PisteState</code></strong> : état normalisé d'un appareil — état (<code>fencing</code> / <code>halt</code> / <code>pause</code> / <code>waiting</code> /
+  <code>ending</code>), chrono en secondes, priorité (<code>none</code> / <code>right</code> / <code>left</code>), type (<code>individual</code> / <code>team</code>),
+  n° de période ou de relais ; par côté (droite / gauche) : Id, nom, nation, score, cartons
+  (jaune, rouges, jaune / rouge / noir P), statut (<code>normal</code> / <code>victory</code> / <code>defeat</code> / <code>abandon</code> /
+  <code>exclusion</code>), lumières, médical, remplaçant.</li>
+<li><strong><code>PisteInput</code></strong> : <code>state</code> | <code>next</code> | <code>prev</code>, avec la source (pilote + piste) et un <strong>numéro de
+  séquence</strong> strictement croissant par piste. Cyrano ne numérote pas ses trames : le pilote
+  numérote à la réception (aucun rejet possible en Cyrano, comportement inchangé).</li>
+<li><strong><code>PisteCommand</code></strong> : <code>display</code> (match ou relais à afficher : type, relais, arme, scores et
+  cartons repris, chrono d'un match rappelé, épreuve), <code>clear</code>, <code>ack</code>, <code>nak</code>.</li>
+<li><strong><code>PisteDriver</code></strong> : statuts de liaison (<code>getStatuses</code>, <code>findPiste</code>, <code>findAllByArena</code>, événement
+  <code>status</code>), émission des entrées (événement <code>input</code>), <code>send(piste, commande)</code>, <code>fencerId(id)</code>
+  (Id tel que l'appareil le renverra, ex. 8 caractères en Cyrano), capacités déclarées (noms,
+  télécommande, ACK, chrono, cartons P, équipes). Le PisteHub ne manipule plus de <code>CyranoMessage</code>.</li>
+<li><strong><code>ArenaInputGate</code></strong> (manque n°1) : barrière par arène. Une entrée d'appareil dont le numéro
+  n'est pas supérieur au dernier accepté pour la même source sur la même arène (double, désordre,
+  numéro illisible) est rejetée avant l'arène, journalisée (<code>logger.warn</code>) et gardée dans un journal
+  borné (<code>getRejections</code>). Les entrées de la tablette passent sans contrôle (chemin <code>arena_control</code>
+  inchangé). Une piste passée hors ligne est oubliée (<code>forget</code>) : un appareil redémarré peut
+  reprendre sa numérotation. <strong>Avec Cyrano, elle ne rejette rien</strong> : le protocole ne numérote
+  pas ses trames, le pilote numérote à la réception (toujours croissant) ; un INFO dupliqué ou
+  désordonné sur le réseau n'est pas détecté. C'est le socle des protocoles numérotés à venir.</li>
+<li>Nouveau pilote (RS422-FPA, Favero série) : implémenter <code>PisteDriver</code>, l'ajouter au
+  <code>MultiPisteDriver</code> (<code>main.ts</code>). Plusieurs protocoles coexistent (#1960) : chaque piste appartient
+  au premier pilote qui la déclare, <code>fencerId(id, piste)</code> suit le protocole de la piste. Le
+  pseudo-socket des entrées d'appareil reste <code>cyrano:&lt;piste&gt;</code> (verrou appareil maître,
+  <code>cyranoLock.ts</code>). Pilote OPP2 (JSON sur MQTT) : <a href="../opp2/">Appareils de piste OPP2 (JSON sur MQTT) — #1960</a>.</li>
+</ul>
+<h3 id="2-octies-équipes--relais-fie-typet-1829">2 octies. Équipes — relais FIE (<code>Type=T</code>, #1829)<a class="headerlink" href="#2-octies-équipes--relais-fie-typet-1829" title="Permanent link">&para;</a></h3>
+<p>Existant : l'arène équipe <code>/equipe{N}</code> (<code>teamArena.ts</code>, #1086 / #1240) tient en direct une
+rencontre en <strong>relais FIE</strong> (9 relais de 3 contre 3, paliers de 5 jusqu'à 45, <code>teamRelayLive.ts</code>)
+ou au format « arène laser ». L'ordre des relais vient de <code>relayOrderFor</code> : ordre officiel FIE à l'épée, au
+fleuret et au sabre (3-6, 1-5, 2-4…, o.99.3), rotation diagonale <code>generateRelayOrder</code> au Sabre Laser et
+pour l'arme à la carte (chaque titulaire rencontre chaque titulaire adverse une fois) ; les remplaçants sont déclarés dans
+l'équipe (<code>isReserve</code>). La tablette saisit les touches du relais en cours, le chrono, les cartons ;
+« relais suivant » enregistre le relais (<code>advanceTeamBout</code>).</p>
+<p>Raccordement : une piste rattachée à l'arène N suit l'arène équipe <code>N</code> quand une rencontre en
+relais FIE y a un <strong>relais en cours</strong> (même critère pour le routage et le traitement des
+entrées) ; sinon l'arène individuelle <code>arena{N}</code>. Une rencontre terminée encore assignée ne
+reçoit END répété et PREV que si l'arène individuelle N n'a aucune affectation. Toute
+modification de l'arène équipe (tablette, DT, appareil) prévient le hub (<code>cyranoTeamHook</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Sens</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DISP</td>
+<td><code>Type=T</code>, <code>Round</code> = n° du relais (1 à 9), zones tireur = tireurs du relais en cours (Id, nom en base, nation = équipe ; pays si compétition internationale ou source « pays »), <strong>scores cumulés</strong> de l'équipe ; cartons déjà reçus par chacun des deux tireurs <strong>dans la rencontre</strong> (ils se cumulent d'un relais à l'autre : dernier relais tiré vu par l'appareil et cartons enregistrés — tablette, écran, appareil —, par type le plus grand compte) ; Phase, PoulTab et Match renseignés comme en individuel (obligatoires, spéc. § 3) : poule et rang de la rencontre dans la poule, ou <code>A&lt;tour&gt;</code> et position + 1 pour une rencontre de tableau. Rencontre terminée ou retirée : DISP vide (sans effacer un match individuel affiché entre-temps)</td>
+</tr>
+<tr>
+<td>INFO actif</td>
+<td>score cumulé → score du relais en cours (cumul − relais terminés). Mêmes bornes que la tablette : un cumul inférieur aux relais terminés ou au-delà du palier du relais (<code>relayCapFor</code> : n × 5, plafonné à 45, dépassé d'une touche par rouge adverse enregistré dans le relais, t.41.1) est ignoré, tracé, et le cumul de l'arène renvoyé. Cartons : <strong>d'abord</strong>, chaque jaune ou rouge montré et pas encore enregistré pour ce tireur dans la rencontre (<code>newDeviceCards</code>) est enregistré par <code>giveRelayCard</code> avec le type, sans motif (« groupe à compléter »), source <code>cyrano</code> ; un refus du moteur est tracé une fois et ne change ni le score ni la réponse à la fin du relais ; <code>deviceCards</code> (mémoire) ne sert plus qu'au DISP. Cartons P (P-card, rang le plus haut des deux zones : 1 jaune P, 2 ou 3 rouge P, 4 ou 5 noir P) : jaune P et rouge P pas encore enregistrés → <code>givePassivityCard</code> (aux deux équipes, escalade de la rencontre), le noir P attend l'END ; DISP : cartons P enregistrés repris aux deux tireurs. Chrono du relais (3 min − temps restant)</td>
+</tr>
+<tr>
+<td>END d'un relais intermédiaire</td>
+<td>correct (égalité comprise) : ACK, relais enregistré, puis DISP du relais suivant avec les cumuls (l'appareil ne remet pas les scores à zéro au BEGIN). END répété (ACK perdu) : nouvel ACK. Tireur en abandon (<code>A</code>) ou exclusion (<code>E</code>) : la fin d'un relais intermédiaire reste correcte (spéc. § 4) → ACK, relais enregistré, et <strong>notification au DT</strong> (piste, relais, tireur : suite à décider, rien n'est perdu en silence) ; cumul au-delà du palier et des rouges adverses : NAK (un rouge montré avec l'END est enregistré avant ce contrôle : END au palier + 1 avec ce rouge → ACK). Relais enregistré par la commande <code>recordRelayScore</code> (docs/adr/0024), contrôlée avant l'ACK : tout refus du moteur (code du catalogue) → NAK, rien d'écrit</td>
+</tr>
+<tr>
+<td>END avec noir P</td>
+<td>quel que soit le relais (lot C4, t.124) : pas de règle de fin individuelle ; ACK, relais enregistré, puis <code>givePassivityCard</code> jusqu'au noir P qui décide la rencontre (score des relais, puis classement), même source ; pas de remplaçant. Dernier relais d'un tableau à égalité : NAK, à saisir par le DT (le relais ne s'enregistre pas sans vainqueur). Noir P refusé après l'ACK : tracé, à saisir par le DT</td>
+</tr>
+<tr>
+<td>END du dernier relais</td>
+<td>règles de fin individuelles (<code>validatePisteEnd</code>) ; égalité du cumul avec la priorité (<code>Prio</code> <code>R</code> / <code>L</code>, tirée avant la minute supplémentaire, t.41.5) → <code>recordRelayScore</code> avec <code>winner</code> = côté prioritaire, ACK, rencontre décidée (#2191) ; égalité sans priorité → NAK ; autre vainqueur imposé (abandon, exclusion, victoire / défaite) → NAK tracé, à saisir par le DT</td>
+</tr>
+<tr>
+<td>END après la fin de la rencontre</td>
+<td>répétition du dernier relais acquitté : ACK ; sinon NAK (jamais sans réponse)</td>
+</tr>
+<tr>
+<td>Remplaçant (<code>R11</code> / <code>L11</code> = <code>R</code>)</td>
+<td>équipes seulement (en individuel : refusé, tracé) ; la demande peut être annulée pendant le relais où elle est posée (spéc. § 4) : elle est prise en compte <strong>à la fin acquittée du relais</strong>, si elle est toujours posée. Le remplaçant de l'équipe prend alors la place du tireur de la zone dans ses relais suivants non tirés (commande <code>substituteTeamFencer</code>, après l’enregistrement du relais). Refusé et tracé (code du catalogue) : pas de remplaçant (<code>no_reserve</code>), remplaçant déjà présent dans la rencontre (<code>reserve_used</code>), plus de relais pour ce tireur (<code>no_later_relay</code>)</td>
+</tr>
+<tr>
+<td>NEXT</td>
+<td>ne saute jamais un relais : relais en cours renvoyé ; rencontre terminée → DISP vide (rencontre suivante assignée par le DT)</td>
+</tr>
+<tr>
+<td>PREV</td>
+<td>rappel du relais précédent (repasse en cours avec son score) si le relais en cours n'a pas commencé, ou après la fin de la rencontre ; le moteur rouvre le dernier relais terminé (<code>reopenRelay</code> : score conservé, rencontre en cours ; refus <code>next_match_played</code> si la rencontre suivante du tableau a commencé). Sinon relais en cours renvoyé. Nouvel END → réenregistré</td>
+</tr>
+<tr>
+<td>BAD MATCH</td>
+<td>tireurs d'un autre relais : alerte (<code>equipe{N}</code>), END → NAK</td>
+</tr>
+</tbody>
+</table>
+<p>Modes : afficheur → DISP seul, END → NAK ; arme laser → affichage seul ; format « arène laser »
+non raccordé (assauts indépendants, pas de relais).</p>
+<p><strong>Verrou de la tablette équipe</strong> (même décision qu'en individuel) : le hub publie le mode et la
+liaison de l'appareil sur l'arène équipe (<code>cyrano</code>). Appareil maître et en ligne → la tablette ne
+peut ni ajouter de touche ou de carton (équipe ou tireur), ni passer au relais suivant, ni remettre
+le relais à zéro : refus côté serveur (<code>team_touch</code> &gt; 0, <code>team_card</code>, <code>team_fencer_card</code>,
+<code>team_reset_bout</code>, <code>team_advance_bout</code> → état renvoyé, trace) et côté tablette (bandeau,
+notification). Retrait d'une touche toujours permis (bouton −1, <code>team_touch</code> -1) ; il est renvoyé
+à l'appareil par un DISP.</p>
+<h3 id="supervision">Supervision<a class="headerlink" href="#supervision" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Statut</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>never</code></td>
+<td>aucune trame reçue depuis la déclaration</td>
+</tr>
+<tr>
+<td><code>online</code></td>
+<td>dernière trame &lt; 20 s (l'appareil répond à chaque HELLO)</td>
+</tr>
+<tr>
+<td><code>stale</code></td>
+<td>entre 20 s et 40 s</td>
+</tr>
+<tr>
+<td><code>offline</code></td>
+<td>&gt; 40 s (délai au-delà duquel l'appareil se considère lui-même déconnecté)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sécurité-réseau">Sécurité réseau<a class="headerlink" href="#sécurité-réseau" title="Permanent link">&para;</a></h3>
+<p>UDP sur le LAN, sans chiffrement ni jeton : seules les trames des <strong>IP déclarées</strong> sont traitées.
+Les autres sont journalisées (<code>rejected: 'unknown_ip'</code>) et signalées par l'événement <code>unknown</code>
+(aide à la découverte), sans effet. Trames illisibles ou &gt; 512 octets : ignorées.
+Un datagramme peut contenir plusieurs trames collées (<code>…%||EFP1.1|INFO|…</code>, Saint-George SG32) :
+elles sont traitées dans l'ordre, la dernière fait foi (<code>splitCyranoFrames</code>).</p>
+<h3 id="saint-george-sg31--sg32">Saint-George SG31 / SG32<a class="headerlink" href="#saint-george-sg31--sg32" title="Permanent link">&para;</a></h3>
+<p>Constaté en salle (12 SG32) : IP fixe <code>192.168.1.(100 + piste)</code>, écoute sur <strong>50101</strong>, INFO émis
+depuis 50101 en <strong>diffusion</strong> vers <code>192.168.1.255:50100</code> toutes les 2 à 4 s (aucune IP de serveur
+à régler sur l'appareil). Côté poste : port UDP 50100, IP dans <code>192.168.1.0/24</code> hors 101 à 112,
+profil <code>Saint-George</code>, numéro de piste BPM - Escrime = numéro de l'appareil. La télécommande n'agit que
+si elle est appairée à l'appareil (socle de charge) ; BEGIN fait passer de <code>W</code> à <code>H</code> (spéc. § 4).
+Le bip de la télécommande accuse seulement la réception de la touche.</p>
+<p><strong>Aucun HELLO</strong> : un seul <code>HELLO</code> reçu sur 50101 (venu du port 50100) bloque le chrono du SG32 —
+BEGIN / STOP / GO bipent sans effet jusqu'au redémarrage de l'appareil. Un <code>DISP</code>, vide ou avec un
+match, ne bloque rien. Le profil <code>Saint-George</code> déclare donc <code>hello: false</code> (<a href="../../developpeurs/adr/0038-cyrano-sans-hello-saint-george/">ADR-0038</a>) :
+le pilote n'envoie jamais de <code>HELLO</code> à ces pistes, la supervision repose sur les <code>INFO</code> spontanés.
+Une salle déclarée avant ce correctif : la redéclarer avec le profil (ajout en lot), puis
+redémarrer les appareils.</p>
+<h3 id="pare-feu">Pare-feu<a class="headerlink" href="#pare-feu" title="Permanent link">&para;</a></h3>
+<p>Le port UDP 50100 doit être ouvert <strong>en entrée</strong> sur le poste BPM - Escrime :</p>
+<ul>
+<li>Windows : accepter l'invite du pare-feu au premier lancement, ou ajouter une règle entrante UDP 50100 pour BPM - Escrime.</li>
+<li>macOS : Réglages Système → Réseau → Coupe-feu → autoriser BPM - Escrime.</li>
+<li>Linux : par exemple <code>sudo ufw allow 50100/udp</code>.</li>
+</ul>
+<h3 id="2-nonies-conformité-à-la-spécification-cyrano-11">2 nonies. Conformité à la spécification Cyrano 1.1<a class="headerlink" href="#2-nonies-conformité-à-la-spécification-cyrano-11" title="Permanent link">&para;</a></h3>
+<p>Revue du 17 novembre 2026 (spécification du 11 octobre 2019), contrôlée par les tests et par une
+validation à l'écran avec quatre appareils simulés.</p>
+<table>
+<thead>
+<tr>
+<th>Point de la spécification</th>
+<th>État</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§ 2 UDP, port 50100 modifiable, IP fixes, table IP ↔ piste</td>
+<td>conforme</td>
+</tr>
+<tr>
+<td>§ 3 HELLO toutes les 15 s, champs obligatoires seuls</td>
+<td>conforme ; sauf appareil déclaré <code>hello: false</code> (Saint-George SG31 / SG32 : un <code>HELLO</code> bloque son chrono jusqu'au redémarrage, ADR-0038)</td>
+</tr>
+<tr>
+<td>§ 3 Champ Compe (obligatoire)</td>
+<td>conforme : épreuve suivie par la piste (8 premiers caractères de son identifiant), reprise par les HELLO / ACK / NAK qui suivent le DISP</td>
+</tr>
+<tr>
+<td>§ 3 Champ Phase</td>
+<td>conforme : tour de poules en cours ; tableau = dernier tour de poules + 1</td>
+</tr>
+<tr>
+<td>§ 3 Chrono (champ 10)</td>
+<td>conforme : centièmes obligatoires sous 10 s en EFP1.1, absents en EFP1</td>
+</tr>
+<tr>
+<td>§ 3 Longueurs maximales, syntaxe à deux niveaux, zones omises</td>
+<td>conforme (<code>codec.ts</code>)</td>
+</tr>
+<tr>
+<td>§ 3 Identification des tireurs par Id, inversion droite / gauche</td>
+<td>conforme (Id tronqué à 8 caractères, correspondance par préfixe)</td>
+</tr>
+<tr>
+<td>§ 3 Statut R5 / L5 lu seulement en fin de match</td>
+<td>conforme ; renvoyé avec un match rappelé</td>
+</tr>
+<tr>
+<td>§ 3 Carton P (R12 / L12, EFP1.1)</td>
+<td>conforme, lu et repris dans le DISP</td>
+</tr>
+<tr>
+<td>§ 1 Compatibilité EFP1 / EFP1.1</td>
+<td>conforme : version imposée par piste, ou <code>auto</code> (version de la dernière trame reçue ; tant que l'appareil n'a rien répondu, le HELLO alterne EFP1.1 / EFP1)</td>
+</tr>
+<tr>
+<td>§ 4 END : fin correcte → ACK, incorrecte → NAK</td>
+<td>conforme (individuel)</td>
+</tr>
+<tr>
+<td>§ 4 Équipes : fin d'un relais intermédiaire toujours correcte</td>
+<td>conforme, y compris avec abandon ou exclusion (DT prévenu)</td>
+</tr>
+<tr>
+<td>§ 4 Remplaçant : équipes seulement, annulable pendant le relais</td>
+<td>conforme (pris en compte à la fin du relais)</td>
+</tr>
+<tr>
+<td>§ 5 Messages perdus (END ou ACK répété)</td>
+<td>conforme : nouvel ACK, rien de réenregistré</td>
+</tr>
+</tbody>
+</table>
+<p>Écarts assumés :</p>
+<table>
+<thead>
+<tr>
+<th>Écart</th>
+<th>Raison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NEXT sur un match chargé mais non terminé : le match courant est renvoyé, pas le suivant</td>
+<td>jamais d'abandon silencieux d'un assaut (question ouverte n°3 de #1829)</td>
+</tr>
+<tr>
+<td>PREV refusé au-delà de 3 minutes après la fin du match, ou si le match suivant a commencé</td>
+<td>fenêtre de correction bornée (#1829, manque n°4)</td>
+</tr>
+<tr>
+<td>Équipes, dernier relais : fin à vainqueur imposé (abandon, exclusion, V / D) → NAK</td>
+<td>le modèle d'équipe déduit le vainqueur du cumul ; la spécification la tient pour correcte. La priorité à égalité est acceptée (#2191)</td>
+</tr>
+<tr>
+<td>Correction depuis la tablette pendant le combat : envoyée par DISP</td>
+<td>un appareil conforme <strong>ignore</strong> un DISP reçu en état actif (§ 4). La correction n'atteint donc un tel appareil qu'en attente (match rappelé, avant BEGIN) ; en plein combat, l'état suivant de l'appareil rétablit son score. Le simulateur applique ce DISP (hors spécification). À vérifier sur un SG32 réel</td>
+</tr>
+<tr>
+<td>Compteur d'interventions médicales (R10 / L10)</td>
+<td>lu, non exploité</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-simulateur-dappareil">3. Simulateur d'appareil<a class="headerlink" href="#3-simulateur-dappareil" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:sim<span class="w"> </span>--<span class="w"> </span>--server<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--server-port<span class="w"> </span><span class="m">50100</span><span class="w"> </span>--port<span class="w"> </span><span class="m">50101</span><span class="w"> </span>--piste<span class="w"> </span><span class="m">1</span><span class="w"> </span>--protocol<span class="w"> </span>EFP1.1
+</code></pre></div>
+<p>Le simulateur répond aux HELLO par un INFO complet, installe les DISP en état W (match en
+cours : un DISP des mêmes tireurs corrige les scores), passe en W à la réception d'un ACK.
+Ses commandes reprennent la télécommande WSG des Saint-Georges SG31 / SG32 :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Commandes (console)</th>
+<th>Touche de la télécommande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chrono</td>
+<td><code>stopgo</code> (<code>go</code>, <code>halt</code>), <code>pause</code>, <code>reset</code>, <code>round+</code> / <code>round-</code>, <code>clock+</code> / <code>clock-</code>, <code>init+</code> / <code>init-</code></td>
+<td>STOP/GO, PAUSE (minute de repos, état <code>P</code>), RESET (temps de la période), ROUND ∧∨, jaune CLOCK ∧∨ (±1 s), rouge RESET ∧∨ (durée ±1 min)</td>
+</tr>
+<tr>
+<td>Arme</td>
+<td><code>weapon</code>, <code>epee</code> / <code>foil</code> / <code>sabre</code></td>
+<td>touche arme, jaune + PAUSE / RESET / STOP/GO</td>
+</tr>
+<tr>
+<td>Priorité</td>
+<td><code>prio</code>, <code>pn</code> ; <code>pr</code> / <code>pl</code> (essais)</td>
+<td>⚄ (tirage au sort), jaune P RESET</td>
+</tr>
+<tr>
+<td>Score</td>
+<td><code>r+</code> <code>r-</code> <code>l+</code> <code>l-</code>, <code>yr</code> <code>yl</code> / <code>yr-</code> <code>yl-</code>, <code>rr</code> <code>rl</code> / <code>rr-</code> <code>rl-</code>, <code>swap</code>, <code>zero</code>, <code>cards0</code></td>
+<td>∧ ∨, jaune ∧∨ (carton jaune), rouge ∧∨ (carton rouge), ⟷, 0:0, jaune CARDS RESET</td>
+</tr>
+<tr>
+<td>Cartons P (EFP1.1)</td>
+<td><code>pcr+</code> <code>pcr-</code> <code>pcl+</code> <code>pcl-</code></td>
+<td>champ 12 de la zone du tireur, 0 à 5 : 1 jaune P, 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P ; ∧ monte d'un cran, ∨ descend ; <code>cards0</code> les efface ; repris d'un DISP (match rappelé, correction) ; absents des trames en EFP1</td>
+</tr>
+<tr>
+<td>Bloc PC</td>
+<td><code>next</code>, <code>prev</code>, <code>begin</code>, <code>end</code> (<code>validate</code>), <code>ar</code> / <code>al</code>, <code>er</code> / <code>el</code>, <code>resr</code> / <code>resl</code>, <code>mr</code> / <code>ml</code></td>
+<td>vert NEXT, PREVIOUS, BEGIN, VALIDATE ; jaune ABANDON, RESERVE ; rouge EXPULSION, assistance médicale</td>
+</tr>
+<tr>
+<td>Appareil</td>
+<td><code>raz</code>, <code>show</code>, <code>quit</code></td>
+<td>extinction / rallumage</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Chrono à 0:00 : GO refusé (comme l'appareil). <code>pause</code> lance la minute de repos ; à sa fin,
+  le temps de la période revient et la période passe à la suivante ; <code>reset</code> l'écourte.</li>
+<li><code>reset</code> ne remet que le chrono ; <code>raz</code> efface tout (tireurs, scores, cartons, chrono).</li>
+<li>NAK (fin refusée) : l'appareil revient en halte, l'arbitre corrige puis valide à nouveau
+  (spéc. § 4). Un DISP des mêmes tireurs reçu en plein combat corrige les scores : c'est une
+  facilité du simulateur, un appareil conforme l'ignore.</li>
+<li>Équipes (DISP <code>Type=T</code>) : <code>Round</code> = n° du relais fixé par le logiciel (<code>round+</code> / <code>round-</code>
+  refusés), scores cumulés repris de chaque DISP de relais, <code>resr</code> / <code>resl</code> = demande d'entrée du
+  remplaçant (champ 11 = <code>R</code>, effacé au DISP du relais suivant) ; <code>snapshot()</code> expose <code>team</code> et
+  <code>relay</code>.</li>
+<li>Une commande impossible dans l'état courant est refusée avec sa raison (même règle pour la
+  télécommande web, qui grise le bouton).</li>
+</ul>
+<p>Déclarer la piste côté serveur avec l'IP <code>127.0.0.1</code> et le port du simulateur (<code>--port</code>).</p>
+<h3 id="rejeu-dun-journal-de-trames-2001">Rejeu d'un journal de trames (#2001)<a class="headerlink" href="#rejeu-dun-journal-de-trames-2001" title="Permanent link">&para;</a></h3>
+<p>Le journal exporté du panneau (« Exporter le journal », une trame par ligne :
+<code>horodatage ⇥ IN/OUT ⇥ ip:port ⇥ piste ⇥ trame [⇥ rejet]</code>) se rejoue vers le logiciel : seules les
+trames <code>IN</code> (appareil → logiciel) sont renvoyées, <strong>au rythme d'origine</strong> (<code>--speed N</code> = N fois plus
+vite, par exemple 10) ; les trames <code>malformed</code> sont écartées. Pour reproduire un incident constaté
+en salle sans l'appareil :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:sim<span class="w"> </span>--<span class="w"> </span>--replay<span class="w"> </span>cyrano-2026-11-19-10-00-00.log<span class="w"> </span>--piste<span class="w"> </span><span class="m">3</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.3<span class="w"> </span>--port<span class="w"> </span><span class="m">50103</span><span class="w"> </span>--speed<span class="w"> </span><span class="m">5</span>
+</code></pre></div>
+<ul>
+<li><code>--piste</code> : obligatoire si le journal contient plusieurs pistes (une adresse source par rejeu).</li>
+<li><code>--bind</code> : le logiciel identifie la piste par l'<strong>IP source</strong> ; il faut donc l'IP déclarée pour
+  cette piste dans la table (en local : <code>127.0.0.N</code>, § « Plusieurs simulateurs »). Une autre IP est
+  journalisée <code>unknown_ip</code> et ignorée.</li>
+<li>Les trames reçues en retour (DISP, ACK, NAK) sont affichées (<code>←</code>), les trames envoyées aussi (<code>→</code>).
+  Le rejeu n'embarque pas l'état de l'appareil : il ne répond pas aux HELLO ni aux DISP.</li>
+<li>Analyse du format : <code>scripts/lib/cyranoReplay.js</code> (fonctions pures, testées).</li>
+</ul>
+<h3 id="télécommande-web-plusieurs-pistes">Télécommande web (plusieurs pistes)<a class="headerlink" href="#télécommande-web-plusieurs-pistes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:remote<span class="w">          </span><span class="c1"># 3 pistes par défaut, page http://127.0.0.1:5099</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:remote<span class="w"> </span>--<span class="w"> </span>--count<span class="w"> </span><span class="m">16</span><span class="w">   </span><span class="c1"># pistes 1 à 16 : 127.0.0.N, port 50100 + N</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:remote<span class="w"> </span>--<span class="w"> </span>--pistes<span class="w"> </span><span class="m">1</span>@127.0.0.1:50101,2@127.0.0.2:50102<span class="w"> </span>--server-port<span class="w"> </span><span class="m">50100</span>
+</code></pre></div>
+<p>Une carte par piste : état de l'appareil, chrono, période et durée, tireurs gauche (rouge) /
+droite (vert), boutons groupés comme sur la télécommande (bloc PC, chrono, arme, score, cartons,
+priorité, cartons P par côté), libellés colorés selon la touche de mode, et journal des trames (HELLO masqués).
+Au-delà de 4 pistes, les cartes s'ouvrent repliées sur une ligne (état, chrono, tireurs et score) ;
+un clic sur l'en-tête déplie la télécommande, boutons « Tout déplier / Tout replier » en haut.
+Les appareils correspondants se déclarent sur la salle (Paramètres → Salles et pistes : protocole
+Cyrano, IP <code>127.0.0.N</code>, port <code>50100 + N</code>), ou par le contrat (<code>setStripDevice</code>) ; le serveur les
+charge au démarrage. Mêmes appareils simulés que la console
+(<code>scripts/lib/cyranoDevice.js</code>). Ne pas lancer en même temps un simulateur console sur les mêmes ports.</p>
+<p>Plusieurs simulateurs sur un même poste : le logiciel identifie une piste par son <strong>IP</strong>, donc
+une adresse de bouclage par simulateur (<code>--bind</code>). Sous Linux, toute la plage <code>127.0.0.0/8</code>
+répond sans configuration ; sous macOS : <code>sudo ifconfig lo0 alias 127.0.0.2</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:sim<span class="w"> </span>--<span class="w"> </span>--piste<span class="w"> </span><span class="m">1</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">50101</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:sim<span class="w"> </span>--<span class="w"> </span>--piste<span class="w"> </span><span class="m">2</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.2<span class="w"> </span>--port<span class="w"> </span><span class="m">50102</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>npm<span class="w"> </span>run<span class="w"> </span>cyrano:sim<span class="w"> </span>--<span class="w"> </span>--piste<span class="w"> </span><span class="m">3</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.3<span class="w"> </span>--port<span class="w"> </span><span class="m">50103</span>
+</code></pre></div>
+<h2 id="3-bis-recette-sur-appareil-réel-sg32-réf-2002">3 bis. Recette sur appareil réel (SG32) (Réf. #2002)<a class="headerlink" href="#3-bis-recette-sur-appareil-réel-sg32-réf-2002" title="Permanent link">&para;</a></h2>
+<p>Cases à cocher lors d'une validation en salle avec un ou plusieurs Saint-George SG32 (version
+d'appareil, IP et firmware notés dans le compte rendu). Préparation : poste et appareils sur le
+même sous-réseau (<code>192.168.1.0/24</code>), pare-feu ouvert en entrée UDP 50100, piste déclarée en mode
+<code>maître</code> avec l'IP <code>192.168.1.(100 + piste)</code> (profil <code>Saint-George</code>), journal des trames affiché.
+Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et le joindre au ticket.</p>
+<p><strong>Liaison</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Appairage de la télécommande</strong> : socle de charge, la télécommande n'agit sur l'appareil
+      qu'après appairage ; vérifier qu'elle pilote bien l'appareil voulu (une seule piste à la fois).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Ports</strong> : l'appareil écoute sur <strong>50101</strong> et émet depuis 50101 en diffusion vers
+      <code>192.168.1.255:50100</code> ; le poste reçoit (piste « en ligne », pastille verte), le DISP arrive
+      bien sur 50101. Piste « jamais vue » : pare-feu, interface d'écoute, IP de la table.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Version EFP1.1</strong> : la version détectée affichée à côté de la piste est <code>EFP1.1</code> (champ 12 des
+      zones tireur présent), déduite des INFO spontanés (aucun HELLO, ADR-0038).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Aucun HELLO</strong> : journal sans <code>OUT … HELLO</code> vers les SG32 ; GO de la télécommande lance
+      le chrono, pilote démarré.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Rythme des INFO</strong> : un INFO toutes les 2 à 4 s à l'arrêt, au plus 1 par seconde chrono en
+      marche ; aucune trame collée perdue (datagramme de plusieurs trames : la dernière fait foi).</li>
+</ul>
+<p><strong>Match</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>DISP</strong> : au chargement, noms (10 à 20 caractères, translittérés), nations, arme et champ
+      Compe affichés ; l'inversion droite / gauche à l'appareil ne perturbe pas les scores
+      (suivi par Id).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>DISP ignoré en plein combat</strong> : modifier le score depuis la tablette arbitre pendant un
+      assaut (appareil en <code>F</code> ou <code>H</code>). Un appareil conforme ignore ce DISP (§ 2 nonies) : noter si
+      le score de l'appareil revient ou non à l'INFO suivant, et que la tablette suit l'appareil
+      (correction tablette en mode maître : à confirmer).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Repos + ouverture du match sur la tablette</strong> (#1999) : lancer la minute de repos sur
+      l'appareil (<code>P</code>, PAUSE), ouvrir le match sur la tablette pendant ce temps : le score affiché
+      n'est pas remis à zéro, le repos n'est pas interrompu, le chrono du combat reprend après le
+      repos.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>PAUSE / fin de pause</strong> : PAUSE lance le décompte de 1:00 (état <code>P</code>) sans modifier le
+      chrono du combat côté logiciel ; à la fin, période suivante, score et cartons conservés.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Sabre, 8 touches</strong> (t.39.1) : tableau à 15, sabre, un tireur atteint 8 : la tablette annonce
+      la pause (sans seconde minute de repos lancée par la tablette, l'appareil maître tient son
+      chrono) ; avec une tablette seule (mode manuel), elle arrête le chrono et lance la minute.</li>
+</ul>
+<p><strong>Télécommande vers le logiciel</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>NEXT</strong> : appareil libre (<code>W</code>) : le match suivant de l'arène est envoyé (DISP) ; sur un match
+      non terminé : le match courant est renvoyé, jamais d'abandon silencieux.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>PREV</strong> : juste après un VALIDATE (moins de 3 min), PREVIOUS rappelle le match terminé :
+      DISP avec scores et cartons, correction, nouveau VALIDATE → ACK. Au-delà de 3 min ou en plein
+      combat : refus, DISP du match courant. Même contrôle avec le bouton « Match précédent » de la
+      tablette (notification du verdict).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>VALIDATE</strong> : fin valide → ACK, l'appareil repasse en <code>W</code> ; fin invalide (scores égaux sans
+      priorité) → NAK, retour en halte, correction puis nouvelle validation.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Abandon</strong> (ABANDON droite / gauche, puis VALIDATE) : fin acceptée, vainqueur = l'autre
+      tireur, statut <code>A</code> repris ; le match rappelé (PREV) conserve l'abandon.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Exclusion</strong> (EXPULSION) : fin acceptée, tireur exclu, DT prévenu (rapport FFE si carton
+      noir) ; statut <code>E</code> repris.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Cartons P</strong> (EFP1.1, champ 12) : jaune P, rouge P (×1 puis ×2), noir P (×1 puis ×2) :
+      valeurs 1 à 5 reprises dans le journal, cartons enregistrés (<code>p-yellow</code> / <code>p-red</code> /
+      <code>p-black</code>) et visibles sur la feuille ; DISP suivant renvoie le niveau (t.124 : 0, 1, 2 ou 4).</li>
+</ul>
+<p><strong>Affichage seul</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Sabre laser</strong> et <strong>arme personnalisée</strong> : DISP noms + score, champ arme vide, aucune
+      commande de la télécommande prise en compte par le logiciel (mode <code>display</code> forcé).</li>
+</ul>
+<p>Compte rendu : date, appareils (n° de série, firmware), cases cochées, écarts avec §§ 2 nonies et 4,
+journaux joints.</p>
+<h2 id="4-décisions-1720">4. Décisions (#1720)<a class="headerlink" href="#4-décisions-1720" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sujet</th>
+<th>Décision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mode par défaut d'une piste avec appareil</td>
+<td><strong>Appareil maître</strong> : score, cartons et chrono viennent de l'appareil ; tablette en miroir ; END sur l'appareil → ACK / NAK. Modes « afficheur » et « manuel » disponibles par piste.</td>
+</tr>
+<tr>
+<td>Champ « nation » (3 caractères)</td>
+<td><strong>Réglage par compétition</strong> : pays, club ou ligue ; <code>auto</code> = pays si compétition internationale, club sinon (<code>pickCyranoNat</code>).</td>
+</tr>
+<tr>
+<td>Correction de score en mode maître</td>
+<td><strong>Arbitre et DT</strong> depuis la tablette ; la correction est renvoyée à l'appareil par un DISP avec scores.</td>
+</tr>
+<tr>
+<td>Sabre laser et armes personnalisées</td>
+<td><strong>Affichage seul</strong> : DISP noms + score, champ arme vide, pas de télécommande.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-suite-prévue-1720">5. Suite prévue (#1720)<a class="headerlink" href="#5-suite-prévue-1720" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Socle arènes : source d'entrée et numéro de séquence (<code>ArenaInputGate</code>, fait #1829), validation unifiée.</li>
+<li><strong>Couche multi-protocole</strong> (fait, #1829, § 2 septies) : modèle d'état de piste commun
+     (<code>PisteState</code>, <code>PisteInput</code>, <code>PisteCommand</code>) et pilotes déclarant leurs capacités
+     (noms, télécommande, ACK, chrono, cartons P, équipes). <code>CyranoPisteDriver</code> est le premier
+     pilote ; RS422-FPA, Favero série (lecture seule) et OPP2/MQTT suivront sans toucher aux arènes.</li>
+<li><strong>Une seule validation de fin</strong> (fait, #1829) : <code>shared/domain/match/matchEndValidation.ts</code>
+     (<code>validateMatchEnd</code>, <code>decideMatchWinner</code>, <code>resolveScoreLimit</code>, <code>passivityWinner</code>,
+     <code>crossedSabreBreak</code>) utilisé par <code>piste/pisteState.ts</code> (fin d'appareil), <code>matchRoutes.ts</code>, <code>matchFinish.ts</code> et
+     <code>arenaOps.ts</code> ; <code>scoreValidation.ts</code> (jamais appelé) supprimé.</li>
+<li><strong>Pause sabre à 8 touches</strong> (t.39.1, fait, #2001) : au sabre, en tableau à 15 touches,
+     <code>arenaOps.ts</code> détecte le franchissement de 8 (<code>crossedSabreBreak</code>, une fois par franchissement)
+     et émet <code>arena:{id}:sabre_break</code> ; la tablette arrête le chrono et lance la minute de repos
+     (mécanisme de repos existant, chrono d'avant restauré à la fin). Avec un appareil maître, la
+     tablette n'annonce que la pause : l'appareil tient son chrono.</li>
+<li><strong>Chrono tenu côté serveur</strong> en individuel, alimenté par la source maîtresse (appareil ou
+     tablette) : référence pour la tablette en miroir.</li>
+<li>Pilote Cyrano en lecture (mode afficheur), supervision dans l'interface.</li>
+<li>Télécommande : NEXT / PREV via <code>arenaQueue</code>, END → ACK / NAK → <code>matchFinish</code>, alerte BAD MATCH.</li>
+<li>PREV : rappel du match précédent (<code>recallPrevMatch</code>, #1852), fenêtre de correction de 3 min
+     (cf. Engarde), relié à la touche PREVIOUS de l'appareil.</li>
+<li>Interface : appareils déclarés sur la salle (ADR-0023), format des noms.</li>
+<li>Actions de secours par piste : ACK forcé, passage en manuel, NEXT envoyé depuis le poste,
+     remise à zéro de l'affichage.</li>
+<li>Mur de pistes (mini-vues en grille).</li>
+<li>Écoute limitée à l'interface réseau choisie ; journal des trames exportable et rejouable
+     dans le simulateur (<code>--replay</code>, § 3).</li>
+<li>Vue arbitre : bandeau appareil, choix de match → DISP.</li>
+<li>Cartons P, équipes (<code>Type=T</code>, relais, remplaçant) — faits (#1829), sauf format « arène laser ».</li>
+</ol>
+<p>Suivi de #1829 : modes, bascule hors ligne, notification BAD MATCH et reprise des arènes livrés ;
+PREV (appareil, poste et bouton « Match précédent » de la tablette, #2001), bandeau arbitre, table
+des pistes en base, profils constructeur, ajout en lot et import / export livrés ; les extensions
+restent ouvertes.</p>
+<p>Livré ensuite (#1829) : cartons de la feuille de poule et de la feuille de match de tableau
+imprimées, <strong>cartons P à part</strong> (t.124.3.e, § 2 sexies) ; reprise du chrono au redémarrage
+(§ 2 quater) ; <strong>rapport d'exclusion pré-rempli</strong>
+pour la FFE (carton noir, annexe 14 : Résultats → Export → « Rapport FFE (carton noir) »).
+Depuis #2190 : aussi proposé sur l'appel DT d'un carton noir (« Rapport carton noir (PDF) ») ;
+heure, match et source (écran, tablette, appareil, agent) lus au journal (<code>FencerWithdrawn</code>) ;
+motifs du 4e groupe de l'arme à cocher, plus « Cumul de cartons » et « Autre ».</p>
+<p>Questions encore ouvertes : rattachement des sous-arènes (<code>arena3s2</code>) à un appareil ;
+second poste BPM - Escrime en secours (maître / esclave, cf. Fencing Fox).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
+        
+          
+          <a href="../saisie-distante/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Saisie distante (API, sécurité)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Précédent
+              </span>
+              <div class="md-ellipsis">
+                Saisie distante (API, sécurité)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../opp2/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Protocole OPP2">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Suivant
+              </span>
+              <div class="md-ellipsis">
+                Protocole OPP2
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      BPM - Escrime — logiciel libre
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/BPM-Escrime/BPM-Escrime" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","navigation.indexes","navigation.footer","search.highlight","search.suggest","content.code.copy","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":{"default":"stable","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -202,13 +202,16 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/analytique/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/appareils-cyrano/</loc>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/appareils-de-piste/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/arbitrage/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/equipes/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/exercices-club/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/exports-pdf/</loc>
@@ -230,9 +233,6 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/photos/</loc>
-      </url>
-      <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/qr-wifi/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/guides/rgpd/</loc>
@@ -259,12 +259,36 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/projet/securite/</loc>
       </url>
       <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/agent-ia-outils/</loc>
+      </url>
+      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/commandes/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/cyrano/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/equipes/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/formules/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/journee-multi-epreuves/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/mises-a-jour/</loc>
       </url>
       <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/mode-club/</loc>
+      </url>
+      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/opp2/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/rgpd/</loc>
+      </url>
+      <url>
+        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/reference/saisie-distante/</loc>
       </url>
 </urlset>
