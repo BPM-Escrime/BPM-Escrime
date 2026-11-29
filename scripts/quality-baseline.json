@@ -26,6 +26,6 @@
     "src/renderer/styles/main.css": 2994,
     "src/renderer/components/wiki/wikiData.ts": 2035,
     "src/remote/kiosk.html": 1673,
-    "src/remote/referee.html": 1749
+    "src/remote/referee.html": 1673
   }
 }
