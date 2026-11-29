@@ -1,6 +1,6 @@
 # ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par `replace` ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (barrage, après G5), #2356, #2357 ; précise [ADR-0040](0040-ex-aequo-a-la-barre.md) (réglage `ties`, valeur `'barrage'`) et [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (plage d'une entrée directe) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0009](0009-codes-erreur.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -78,8 +78,11 @@
   phase qui reçoit l'entrée (après le tableau préliminaire, ou à un nouveau tirage) _(amendé le
   2026-11-29 : remplace « puis efface l'état `barrage` »)_.
 - Un match de barrage n'accepte ni abandon, ni forfait, ni exclusion (`unsupported_format`) :
-  le DT retire le tireur (`withdrawFencer`) avant de lancer ou de relancer le barrage _(ajout
-  du 2026-11-29)_.
+  le DT retire le tireur (`withdrawFencer`) avant de lancer le barrage, ou, barrage lancé, le
+  retire puis relance le barrage par `generateBarrage` avec `replace: true`, qui annule le
+  barrage ouvert (non clos) et le recrée sur les ex aequo restants (nouveau `BarrageGenerated`,
+  qui remplace le précédent au rejeu) _(ajout du 2026-11-29, amendé le même jour : remplace
+  « avant de lancer ou de relancer le barrage »)_.
 - `clearScore` sur un match d'un barrage clos rouvre le barrage, tant que la coupe n'a pas été
   appliquée.
 
@@ -93,9 +96,11 @@
   barrage ; `drawn` : vrai si un tirage au sort a départagé).
 - Identifiants et nombres seulement. La projection rejoue les trois ; l'état de session
   `barrages` est un cache, sans migration de schéma, reconstruit par
-  `rebuildCompetitionState`. Un barrage d'entrée y porte `applied` une fois la phase qui reçoit
-  l'entrée tirée (refus de `clearScore`) ; ce marqueur se déduit du journal (tirage écrit après
-  `BarrageCompleted`) _(amendé le 2026-11-29 : remplace « l'état de session `barrage` est un
+  `rebuildCompetitionState`. Un barrage d'entrée y porte `applied` dès qu'une coupe ou un
+  tirage est écrit après `BarrageCompleted` (refus de `clearScore`) : le tableau préliminaire,
+  tiré sans les exemptés, en dépend déjà ; ce marqueur se déduit du journal _(amendé le
+  2026-11-29 : remplace « une fois la phase qui reçoit l'entrée tirée (refus de `clearScore`) ;
+  ce marqueur se déduit du journal (tirage écrit après `BarrageCompleted`) »)_ _(amendé le 2026-11-29 : remplace « l'état de session `barrage` est un
   cache, sans migration de schéma »)_.
 
 **Écran, tablettes, MCP**
