@@ -20,7 +20,7 @@ import {
 } from '../../../shared/domain/formula/formulaV2';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 import type { CommandContext } from './context';
-import { entryRankedTeams, teamStateView } from './teams';
+import { entryRankedTeams, generateTeamPools, teamStateView } from './teams';
 import type { TeamRow } from '../../../shared/domain/teams/team.types';
 import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
 import { matchRelayRule } from './teamRelays';
@@ -1714,6 +1714,45 @@ d('Tirage du tableau d’équipes (docs/adr/0045 ; ADR-0044 amendée le 2026-11-
       orders.add(order.join());
     }
     expect(orders.size).toBe(2);
+  });
+
+  it('règle ffe, generateTeamPools : équipes à total et meilleur numéro égaux placées au serpentin par le hasard injecté (ADR-0044)', async () => {
+    const formula = teamFormula();
+    const comp = competition(Weapon.FOIL, {
+      formula: { ...formula, general: { ...formula.general, teamEntryRanking: 'ffe' } },
+    });
+    const [alpha, bravo, charlie, delta, echo, foxtrot] = await teamsRegistered(comp.id, [
+      { name: 'Alpha', fencerRanks: [1, 2, 3] },
+      { name: 'Bravo', fencerRanks: [1, 2, 3] },
+      { name: 'Charlie', fencerRanks: [10, 11, 12] },
+      { name: 'Delta', fencerRanks: [20, 21, 22] },
+      { name: 'Echo', fencerRanks: [30, 31, 32] },
+      { name: 'Foxtrot', fencerRanks: [40, 41, 42] },
+    ]);
+    // Serpentin sur 2 poules de 3 : rangs 1-4-5 / 2-3-6
+    const withFirst = [delta, echo].sort().join();
+    const withSecond = [charlie, foxtrot].sort().join();
+    const outcomes = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const out = generateTeamPools(
+        ctx,
+        { competitionId: comp.id, poolCount: 2, dryRun: true },
+        new Date('2026-12-06T09:00:00Z'),
+        mulberry32(seed)
+      ) as { pools: Array<{ teamIds: string[] }> };
+      const partners = (id: string) =>
+        out.pools
+          .find(p => p.teamIds.includes(id))!
+          .teamIds.filter(x => x !== id)
+          .sort()
+          .join();
+      const [a, b] = [partners(alpha), partners(bravo)];
+      expect(new Set([a, b])).toEqual(new Set([withFirst, withSecond]));
+      outcomes.add(a === withFirst ? 'Alpha 1re' : 'Bravo 1re');
+    }
+    // Ordre au nom (Alpha 1re) et ordre inverse : le hasard décide
+    expect(outcomes).toEqual(new Set(['Alpha 1re', 'Bravo 1re']));
+    expect(db.getTeamMatchesByCompetition(comp.id)).toEqual([]);
   });
 
   it('sans poule : rang effectif égal et sans rang tirés au sort avec la graine, pas au nom', async () => {
