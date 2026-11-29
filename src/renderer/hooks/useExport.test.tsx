@@ -127,3 +127,14 @@ describe('exportResultsXML : publication par le contrat (#1981 lot 4)', () => {
     expect(showToast).toHaveBeenCalledWith('Échec de l’envoi FTP : HTTP 503', 'error');
   });
 });
+
+describe('exportResultsXML (#2394, ADR-0021)', () => {
+  it('enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès', async () => {
+    await setup().exportResultsXML([], [], undefined, 'file');
+    expect(saveFile).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(saveFile.mock.calls[0][0])).toContain('resultats_Open_Test.xml');
+    expect(writeContent).toHaveBeenCalledTimes(1);
+    expect(writeContent.mock.calls[0][1]).toContain('<?xml');
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('XML'), 'success');
+  });
+});

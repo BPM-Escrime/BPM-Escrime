@@ -389,15 +389,24 @@ export const useExport = ({
           fencers,
           referees
         );
-        const filename = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`;
-        downloadFile(xml, filename, 'application/xml');
-        showToast('Export XML FFE réussi', 'success');
+        // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
+        const saved = await platform.saveFile({
+          title: 'Exporter les résultats (.xml)',
+          suggestedName: `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`,
+          filters: [
+            { name: 'Fichier XML', extensions: ['xml'] },
+            { name: 'Tous les fichiers', extensions: ['*'] },
+          ],
+          content: xml,
+          mimeType: 'application/xml',
+        });
+        if (saved) showToast('Export XML FFE réussi', 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Export XML failed', error as Error);
         showToast('Export XML échoué', 'error');
       }
     },
-    [client, competition, downloadFile, showToast, tableauMatches, fencers, referees]
+    [client, competition, platform, showToast, tableauMatches, fencers, referees]
   );
 
   // Export statistiques détaillées CSV
