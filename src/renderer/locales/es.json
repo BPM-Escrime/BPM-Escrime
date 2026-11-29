@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (fórmula)"
   },
   "barrage": {
+    "relaunch": "Reiniciar el desempate",
+    "relaunch_confirm": "¿Reiniciar el desempate con los empatados que siguen en competición? Se borran los asaltos ya introducidos. Retire primero al tirador que ya no puede tirar.",
     "launch": "Iniciar el desempate",
     "title": "Desempate de los empatados",
     "places": "{{n}} empatados para {{places}} puesto(s), asaltos a {{max}} tocados. Los asaltos del desempate no cuentan en las poules.",

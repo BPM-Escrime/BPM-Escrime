@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (Formel)"
   },
   "barrage": {
+    "relaunch": "Stechen neu starten",
+    "relaunch_confirm": "Stechen mit den noch teilnehmenden Gleichplatzierten neu starten? Bereits eingetragene Gefechte werden gelöscht. Zuerst den Fechter zurückziehen, der nicht mehr fechten kann.",
     "launch": "Stichkampf starten",
     "title": "Stichkampf der Gleichplatzierten",
     "places": "{{n}} Gleichplatzierte für {{places}} Platz/Plätze, Gefechte auf {{max}} Treffer. Die Stichkampfgefechte zählen nicht in den Runden.",

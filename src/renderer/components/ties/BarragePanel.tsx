@@ -4,7 +4,9 @@
  * appliquée (un barrage par coupe dans l'état, `barrages`), comme une poule : grille (PoolScoreMatrix, lecture
  * seule) et matchs en 5 touches, saisie par
  * recordScore (comme un match de poule), classement une fois clos ; la coupe se relance ensuite
- * (Tour suivant, Générer le tableau, Scinder). Lit l'état par getCompetitionState.
+ * (Tour suivant, Générer le tableau, Scinder). Lit l'état par getCompetitionState. Barrage ouvert :
+ * « Relancer le barrage » (confirmé dans la page) le recrée sur les ex aequo restants après le
+ * retrait d'un tireur (generateBarrage avec replace, docs/adr/0049 amendée le 2026-11-29).
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
@@ -35,6 +37,7 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
   const client = useBpmClient();
   const [barrage, setBarrage] = useState<BarrageState | null>(null);
   const [draft, setDraft] = useState<Record<string, { a: string; b: string }>>({});
+  const [confirmRelaunch, setConfirmRelaunch] = useState(false);
 
   const reload = useCallback(() => {
     void client
@@ -63,6 +66,20 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
     }
   };
   const byId = new Map(barrage.pool.fencers.map(f => [f.id, f]));
+  const relaunch = async () => {
+    setConfirmRelaunch(false);
+    try {
+      await client.call('generateBarrage', {
+        competitionId,
+        at: { phase: barrage.phase, bar: barrage.bar },
+        replace: true,
+      });
+      setDraft({});
+      reload();
+    } catch (e) {
+      onError?.((e as Error).message);
+    }
+  };
 
   return (
     <section className="barrage-panel" data-testid="barrage-panel">
@@ -141,6 +158,35 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
           })}
         </tbody>
       </table>
+      {!barrage.order && (
+        <div className="barrage-panel__relaunch">
+          {confirmRelaunch ? (
+            <>
+              <span role="alert">{t('barrage.relaunch_confirm')}</span>
+              <Button
+                type="button"
+                variant="danger"
+                data-testid="barrage-relaunch-confirm"
+                onClick={() => void relaunch()}
+              >
+                {t('barrage.relaunch')}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setConfirmRelaunch(false)}>
+                {t('actions.cancel')}
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              data-testid="barrage-relaunch"
+              onClick={() => setConfirmRelaunch(true)}
+            >
+              {t('barrage.relaunch')}
+            </Button>
+          )}
+        </div>
+      )}
       {barrage.order && (
         <div data-testid="barrage-result">
           <p>{t(barrage.drawn ? 'barrage.closed_drawn' : 'barrage.closed')}</p>

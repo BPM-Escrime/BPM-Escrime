@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (formula)"
   },
   "barrage": {
+    "relaunch": "Rilanciare lo spareggio",
+    "relaunch_confirm": "Rilanciare lo spareggio con i pari merito ancora in gara? Gli assalti già inseriti vengono cancellati. Ritirare prima lo schermidore che non può più tirare.",
     "launch": "Avvia lo spareggio",
     "title": "Spareggio dei pari merito",
     "places": "{{n}} pari merito per {{places}} posto/i, assalti a {{max}} stoccate. Gli assalti dello spareggio non contano nei gironi.",

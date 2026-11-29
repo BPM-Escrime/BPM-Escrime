@@ -839,12 +839,13 @@ Aucun argument.
 
 ### `generate_barrage` — Lancer le barrage
 
-*écriture.* Barrage des ex aequo à une barre (docs/adr/0049) : poule de barrage en 5 touches des ex aequo d’une coupe en attente, désignée par « at » (phase coupée et rang de la barre, champ « barrage » de la simulation de close_pool_round, generate_tableau ou split_competition, refus barrage_pending). Deux ex aequo : un match ; trois ou plus : tous contre tous, ordre FIE. Scores par record_score et clear_score (list_matches, kind « barrage ») ; le dernier score clôt le barrage (classement V/M, TD-TR, TD, égalité absolue tirée au sort) ; relancer ensuite la coupe. Ses matchs ne comptent pas dans les poules. Refusé en épreuve par équipes.
+*⚠️ écriture, destructif.* Barrage des ex aequo à une barre (docs/adr/0049) : poule de barrage en 5 touches des ex aequo d’une coupe en attente, désignée par « at » (phase coupée et rang de la barre, champ « barrage » de la simulation de close_pool_round, generate_tableau ou split_competition, refus barrage_pending). Deux ex aequo : un match ; trois ou plus : tous contre tous, ordre FIE. Scores par record_score et clear_score (list_matches, kind « barrage ») ; le dernier score clôt le barrage (classement V/M, TD-TR, TD, égalité absolue tirée au sort) ; relancer ensuite la coupe. Tireur retiré pendant le barrage : « replace » relance le barrage ouvert sur les ex aequo restants (barrage_pending sans lui). Ses matchs ne comptent pas dans les poules. Refusé en épreuve par équipes.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `at` | object | oui |  |
+| `replace` | boolean |  | Relance : annule le barrage ouvert (non clos) de la même coupe et le recrée sur les ex aequo restants (tireur retiré par withdraw_fencer avant) ; barrage clos : refus round_closed |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

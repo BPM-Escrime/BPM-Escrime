@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (fórmula)"
   },
   "barrage": {
+    "relaunch": "Tornar a llançar el desempat",
+    "relaunch_confirm": "Tornar a llançar el desempat amb els empatats que encara competeixen? Els combats ja introduïts s'esborren. Retireu primer el tirador que ja no pot tirar.",
     "launch": "Iniciar el desempat",
     "title": "Desempat dels empatats",
     "places": "{{n}} empatats per a {{places}} lloc(s), assalts a {{max}} tocats. Els assalts del desempat no compten a les poules.",

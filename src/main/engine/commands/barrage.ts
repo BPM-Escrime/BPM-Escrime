@@ -46,6 +46,7 @@ import { sessionEntryContext } from './directEntries';
 import { sessionRound, writeSession } from './sport';
 import { closedStagesOf } from './directEntries';
 import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
+import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
 
 type Session = Record<string, unknown>;
 
@@ -221,7 +222,21 @@ function findPending(
 export interface GenerateBarrageInput {
   competitionId: string;
   at: BarrageAt;
+  /**
+   * Relance (docs/adr/0049, amendée le 2026-11-29) : annule le barrage ouvert (non clos) de la
+   * même coupe et le recrée sur les ex aequo restants (tireur retiré par withdrawFencer avant)
+   */
+  replace?: boolean;
   dryRun?: boolean;
+}
+
+/** Ex aequo encore en lice (abandon, forfait, exclusion écartés) */
+function activeTied(ctx: CommandContext, competitionId: string, ids: readonly string[]) {
+  const byId = new Map(ctx.db.getFencersByCompetition(competitionId).map(f => [f.id, f]));
+  return ids.filter(id => {
+    const status = byId.get(id)?.status;
+    return status !== undefined && isTableauEligible({ status });
+  });
 }
 
 /** Poule de barrage des ex aequo d'une coupe en attente (BarrageGenerated) */
@@ -239,24 +254,44 @@ export function generateBarrage(
     );
   }
   const session = readSession(ctx, comp.id);
-  const barrages = sessionBarrages(session);
-  // Un seul barrage en cours à la fois (docs/adr/0049, amendée le 2026-11-29)
-  const current = openBarrage(barrages);
-  if (current) {
-    throw new CommandError('barrage_pending', 'Un barrage est déjà en cours : le jouer d’abord', {
-      phase: current.phase,
-      bar: current.bar,
-      places: current.places,
-      fencerIds: current.fencerIds,
-    });
-  }
-  const pending = findPending(ctx, comp, session, input.at, sources);
-  if (!pending) {
+  const all = sessionBarrages(session);
+  const sameCut = (b: BarrageState) => b.phase === input.at.phase && b.bar === input.at.bar;
+  // Un seul barrage en cours à la fois (docs/adr/0049, amendée le 2026-11-29) ; `replace`
+  // remplace celui de la même coupe
+  const current = openBarrage(all);
+  if (current && !(input.replace && sameCut(current))) {
     throw new CommandError(
-      'invalid_settings',
-      `Aucun barrage en attente pour ${input.at.phase}, rang ${input.at.bar}`
+      'barrage_pending',
+      input.replace
+        ? 'Un barrage d’une autre coupe est en cours : le jouer d’abord'
+        : 'Un barrage est déjà en cours : le jouer d’abord, ou le relancer (replace)',
+      {
+        phase: current.phase,
+        bar: current.bar,
+        places: current.places,
+        fencerIds: current.fencerIds,
+      }
     );
   }
+  if (input.replace && !current && all.some(b => !!b.order && sameCut(b))) {
+    throw new CommandError(
+      'round_closed',
+      'Barrage clos : il ne se relance plus (annuler un score par clearScore le rouvre)'
+    );
+  }
+  const barrages = current ? all.filter(b => b !== current) : all;
+  const found = findPending(ctx, comp, session, input.at, sources);
+  // Ex aequo retirés écartés : le barrage se joue entre ceux qui restent en lice
+  const remaining = found ? activeTied(ctx, comp.id, found.fencerIds) : [];
+  if (!found || remaining.length <= found.places) {
+    throw new CommandError(
+      'invalid_settings',
+      found
+        ? `Plus de barrage à jouer pour ${input.at.phase}, rang ${input.at.bar} : ${remaining.length} ex aequo en lice pour ${found.places} place(s)`
+        : `Aucun barrage en attente pour ${input.at.phase}, rang ${input.at.bar}`
+    );
+  }
+  const pending: PendingBarrage = { ...found, fencerIds: remaining };
   const barrageId = uuidv4();
   const bouts = barrageBouts(pending.fencerIds).map(([a, b]) => ({
     matchId: uuidv4(),

@@ -367,6 +367,10 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         break;
       case JOURNAL_EVENT.barrageGenerated: {
         const p = event.payload;
+        // Relance (docs/adr/0049, amendée le 2026-11-29) : remplace le barrage ouvert de la coupe
+        facts.barrages = facts.barrages.filter(
+          b => !(b.phase === p.phase && b.bar === p.bar && !b.order)
+        );
         facts.barrages.push({
           barrageId: p.barrageId,
           phase: p.phase,

@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (formulenn)"
   },
   "barrage": {
+    "relaunch": "Adlañsañ ar barrage",
+    "relaunch_confirm": "Adlañsañ ar barrage gant an emgannerien gevatal a zo c'hoazh er gevezadeg ? Diverket e vo an emgannoù enrollet. Tennit da gentañ an emganner na c'hall ket mui emgann.",
     "launch": "Loc'hañ ar genstrivadeg",
     "title": "Kenstrivadeg ar re gevatal",
     "places": "{{n}} kevatal evit {{places}} lec'h, emgannoù da {{max}} taol. Emgannoù ar genstrivadeg ne gontont ket er poulloù.",

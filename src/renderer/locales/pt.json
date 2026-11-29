@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (fórmula)"
   },
   "barrage": {
+    "relaunch": "Relançar o desempate",
+    "relaunch_confirm": "Relançar o desempate com os empatados ainda em prova? Os assaltos já registados são apagados. Retire primeiro o atirador que já não pode atirar.",
     "launch": "Iniciar o desempate",
     "title": "Desempate dos empatados",
     "places": "{{n}} empatados para {{places}} lugar(es), assaltos a {{max}} toques. Os assaltos do desempate não contam nas poules.",

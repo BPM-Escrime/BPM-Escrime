@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (formule)"
   },
   "barrage": {
+    "relaunch": "Relancer le barrage",
+    "relaunch_confirm": "Relancer le barrage sur les ex aequo encore en lice ? Les matchs déjà saisis sont effacés. Retirez d'abord le tireur qui ne peut plus tirer.",
     "launch": "Lancer le barrage",
     "title": "Barrage des ex aequo",
     "places": "{{n}} ex aequo pour {{places}} place(s), matchs en {{max}} touches. Les matchs du barrage ne comptent pas dans les poules.",

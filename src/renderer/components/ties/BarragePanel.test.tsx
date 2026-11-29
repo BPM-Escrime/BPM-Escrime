@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
  * Poule de barrage à l'écran (docs/adr/0049) : affichée seulement avec un barrage dans l'état,
- * matchs listés, saisie par recordScore, classement affiché une fois clos.
+ * matchs listés, saisie par recordScore, classement affiché une fois clos ; relance d'un barrage
+ * ouvert (replace, confirmée dans la page).
  */
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -83,5 +84,22 @@ describe('BarragePanel (docs/adr/0049)', () => {
     const result = await screen.findByTestId('barrage-result');
     expect(result).toHaveTextContent('barrage.closed');
     expect(result.querySelectorAll('li')[0]).toHaveTextContent('B');
+    // Barrage clos : pas de relance
+    expect(screen.queryByTestId('barrage-relaunch')).toBeNull();
+  });
+
+  it('barrage ouvert : « Relancer le barrage » confirmé dans la page, generateBarrage avec replace', async () => {
+    const { call } = mount(state());
+    fireEvent.click(await screen.findByTestId('barrage-relaunch'));
+    expect(call).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('barrage.relaunch_confirm');
+    fireEvent.click(screen.getByTestId('barrage-relaunch-confirm'));
+    await waitFor(() =>
+      expect(call).toHaveBeenCalledWith('generateBarrage', {
+        competitionId: 'c1',
+        at: { phase: 'poules', bar: 3 },
+        replace: true,
+      })
+    );
   });
 });

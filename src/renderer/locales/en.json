@@ -4773,6 +4773,8 @@
     "formula": "{{label}} (formula)"
   },
   "barrage": {
+    "relaunch": "Restart the barrage",
+    "relaunch_confirm": "Restart the barrage with the tied fencers still in the competition? Bouts already entered are erased. Withdraw the fencer who cannot fence first.",
     "launch": "Start the barrage",
     "title": "Barrage for tied fencers",
     "places": "{{n}} tied fencers for {{places}} place(s), bouts to {{max}} touches. Barrage bouts do not count in the pools.",
