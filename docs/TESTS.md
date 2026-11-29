@@ -21,7 +21,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
-| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
 | Lint (erreurs) | `npm run lint:errors` (`eslint . --quiet`) | erreur ESLint : import d'une couche interdite (`src/main`, `src/shared`, `src/database` → `src/renderer` ou `src/features` ; `src/shared/domain` → React, Electron, Node, base ; dans le domaine, `Date.now`, `new Date()`, `Math.random`, `window`, `document`, `localStorage` interdits ; #1979, `docs/adr/0002`), `alert`/`confirm`, E/S fs synchrone dans le serveur distant (#1776), accès à `electronAPI` (`window.electronAPI`, `globalThis.electronAPI`, déstructuration, transtypage) dans `src/renderer`, `src/features` et `src/shared`, hors `src/shared/platform`, `src/shared/types`, `src/renderer/api` et les tests (`no-restricted-syntax`, ADR-0030, #2252). Les avertissements n'échouent pas |
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
@@ -98,7 +98,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 919 |
+| `src/shared/utils/` | 82 | 886 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 89 | 1156 |
+| `src/shared/domain/` | 91 | 1189 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
 | **Total** | **740** | **6185** |
@@ -1308,36 +1308,6 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/poolBoutOrder.test.ts</code> — 21 tests</summary>
-
-- **tables officielles (o.69, o.70)**
-  - poules de 6 et 7 : tables o.69
-  - tables spéciales o.70.3.b, o.70.3.c et o.70.4.b
-  - tables 3 à 8 inchangées (non-régression)
-  - tables 9 à 12 : première et dernière rencontre de la table d’usage
-  - chaque table est un tournoi complet, sans match consécutif dès 5 tireurs
-- **detectTeammateGroups**
-  - suit l’ordre des critères ; un tireur appartient au premier groupe trouvé
-  - ignore la casse et les espaces, pas les valeurs vides
-- **planPoolBouts**
-  - sans coéquipiers : numéros et ordre identiques à aujourd’hui
-  - poule de 6, deux tireurs du même club : n°1 et 2, premier match, table o.69
-  - poule de 6, trois paires : (1,2) (3,4) (5,6), chacune tire son premier match entre elle
-  - poule de 6, trio + paire : trio en 1-2-3, paire en 4-5, table trio de 6
-  - poule de 6, deux trios : 1-2-3 et 4-5-6
-  - poule de 6, quatuor : 1 à 4, table quatuor de 6
-  - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
-  - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
-  - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
-  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
-  - groupe majoritaire (o.70.2) : pas de placement automatique
-  - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
-  - ordre libre : rondes de Berger, numéros du serpentin
-  - au-delà de 12 tireurs : pas de placement
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/poolCalculations.test.ts</code> — 54 tests</summary>
 
 - **generatePoolMatchOrder**
@@ -1684,26 +1654,6 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - **getMatchesInRound**
   - retourne les matchs du premier tour (hors byes)
   - retourne un tableau vide pour un tour sans matchs créés
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/tableauBouts.test.ts</code> — 12 tests</summary>
-
-- **tableauBouts (#1817)**
-  - premier tour = plus grand numéro de tour
-  - compte les tours suivants même sans tireurs connus, exempts exclus
-  - tableau de 64 complet : 63 matchs dès le premier tour
-  - qualification d’office (vainqueur sans adversaire) hors décompte
-  - petite finale comptée avec la finale
-  - sans numéro de tour : seuls les matchs aux deux tireurs connus
-  - vagues restantes : tours enchaînés, pistes partagées dans un tour
-- **toutes les places (#1817)**
-  - tableau complet de 2^k : 2^(k−1) × k matchs
-  - exempts au premier tour
-  - barrages : tireurs au-delà de la puissance de 2
-  - taille du champ déduite des barrages
-  - deux décomptes : principal et compétition, consolantes jouées comprises
 
 </details>
 
@@ -11254,6 +11204,36 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/pools/poolBoutOrder.test.ts</code> — 21 tests</summary>
+
+- **tables officielles (o.69, o.70)**
+  - poules de 6 et 7 : tables o.69
+  - tables spéciales o.70.3.b, o.70.3.c et o.70.4.b
+  - tables 3 à 8 inchangées (non-régression)
+  - tables 9 à 12 : première et dernière rencontre de la table d’usage
+  - chaque table est un tournoi complet, sans match consécutif dès 5 tireurs
+- **detectTeammateGroups**
+  - suit l’ordre des critères ; un tireur appartient au premier groupe trouvé
+  - ignore la casse et les espaces, pas les valeurs vides
+- **planPoolBouts**
+  - sans coéquipiers : numéros et ordre identiques à aujourd’hui
+  - poule de 6, deux tireurs du même club : n°1 et 2, premier match, table o.69
+  - poule de 6, trois paires : (1,2) (3,4) (5,6), chacune tire son premier match entre elle
+  - poule de 6, trio + paire : trio en 1-2-3, paire en 4-5, table trio de 6
+  - poule de 6, deux trios : 1-2-3 et 4-5-6
+  - poule de 6, quatuor : 1 à 4, table quatuor de 6
+  - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
+  - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
+  - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
+  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
+  - groupe majoritaire (o.70.2) : pas de placement automatique
+  - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
+  - ordre libre : rondes de Berger, numéros du serpentin
+  - au-delà de 12 tireurs : pas de placement
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/pools/poolCompletion.test.ts</code> — 5 tests</summary>
 
 - **statuts de tireur (#1979, lot 4)**
@@ -11727,6 +11707,26 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - export puis lecture : lignes numérotées
   - ancien export Cyrano repris ; tableau nu accepté ; erreurs de format
   - doublons ; déclarations d’une salle triées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 12 tests</summary>
+
+- **tableauBouts (#1817)**
+  - premier tour = plus grand numéro de tour
+  - compte les tours suivants même sans tireurs connus, exempts exclus
+  - tableau de 64 complet : 63 matchs dès le premier tour
+  - qualification d’office (vainqueur sans adversaire) hors décompte
+  - petite finale comptée avec la finale
+  - sans numéro de tour : seuls les matchs aux deux tireurs connus
+  - vagues restantes : tours enchaînés, pistes partagées dans un tour
+- **toutes les places (#1817)**
+  - tableau complet de 2^k : 2^(k−1) × k matchs
+  - exempts au premier tour
+  - barrages : tireurs au-delà de la puissance de 2
+  - taille du champ déduite des barrages
+  - deux décomptes : principal et compétition, consolantes jouées comprises
 
 </details>
 
