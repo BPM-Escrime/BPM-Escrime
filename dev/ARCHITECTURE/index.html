@@ -14,7 +14,7 @@
       
       
       
-        <link rel="prev" href="../docs/">
+        <link rel="prev" href="../SECURITY/">
       
       
         <link rel="next" href="../docs/adr/">
@@ -268,8 +268,6 @@
       
         
       
-        
-      
     
     
     
@@ -395,19 +393,9 @@
       
       
         
+      
+        
           
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
         
       
         
@@ -439,7 +427,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../docs/" class="md-tabs__link">
+        <a href="../docs/adr/" class="md-tabs__link">
           
   
   Développer
@@ -457,8 +445,6 @@
   
     
       
-      
-        
       
         
       
@@ -556,8 +542,6 @@
   
     
     
-      
-        
       
         
       
@@ -868,33 +852,6 @@
     
   
   Sabre Laser
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../docs/escrime-artistique/ANNEXE-NOTATION-SANS-N3/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Escrime artistique
 
     
   </span>
@@ -1703,19 +1660,9 @@
     
       
         
+      
+        
           
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
         
       
         
@@ -1762,7 +1709,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../docs/" class="md-nav__link ">
+            <a href="../docs/adr/" class="md-nav__link ">
               
   
   
@@ -1795,8 +1742,6 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
-              
-                
               
                 
                   
@@ -2033,31 +1978,6 @@
                 
               
                 
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../docs/adr/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Décisions d'architecture (ADR)
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
               
                 
                   
@@ -2201,60 +2121,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../docs/TESTS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Tests
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../docs/I18N/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Traductions
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../docs/TRANSLATING/" class="md-nav__link">
         
   
@@ -2344,60 +2210,6 @@
     
   
   Export PDF (architecture)
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../docs/PDF_EXPORT_OPTIMIZATION/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Export PDF (optimisation)
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../wiki/PERFORMANCE_OPTIMIZATIONS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Performance
 
     
   </span>
@@ -2510,8 +2322,6 @@
       
         
       
-        
-      
     
     
     
@@ -2571,33 +2381,6 @@
     
   
   Feuille de route
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../docs/UX_IMPROVEMENTS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Pistes d'amélioration UX
 
     
   </span>
@@ -2940,7 +2723,7 @@ Décisions d'architecture : <a href="../docs/adr/">docs/adr/</a> ; couches et in
 <a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>│   ├── database/
 <a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>│   │   ├── index.ts              # DatabaseManager
 <a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>│   │   ├── validation.ts         # Validation des entrées IPC
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>│   │   └── migrations/           # Runner + 18 migrations versionnées
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>│   │   └── migrations/           # Runner + migrations versionnées (migrations.ts)
 <a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>│   │
 <a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>│   ├── remote/                   # Pages web servies aux appareils du réseau
 <a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>│   │   ├── referee.html          # Tablette d'arbitrage individuelle
@@ -3710,7 +3493,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
       <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
         
           
-          <a href="../docs/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Index de la documentation">
+          <a href="../SECURITY/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Politique de sécurité">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -3720,7 +3503,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
                 Précédent
               </span>
               <div class="md-ellipsis">
-                Index de la documentation
+                Politique de sécurité
               </div>
             </div>
           </a>

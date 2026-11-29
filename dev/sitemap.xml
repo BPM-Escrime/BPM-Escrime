@@ -40,9 +40,6 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/USER_MANUAL/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/</loc>
-      </url>
-      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/API_CONTRACT/</loc>
       </url>
       <url>
@@ -61,9 +58,6 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/GUIDE_PHOTOS/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/I18N/</loc>
-      </url>
-      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/JOURNEE_MULTI_EPREUVES/</loc>
       </url>
       <url>
@@ -77,9 +71,6 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/OPP2/</loc>
-      </url>
-      <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/PDF_EXPORT_OPTIMIZATION/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/PROCEDURE_SABRE_LASER/</loc>
@@ -115,9 +106,6 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/TELECOMMANDE_TV/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/TESTS/</loc>
-      </url>
-      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/TRANSLATING/</loc>
       </url>
       <url>
@@ -125,9 +113,6 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/USER_GUIDE_PDF_EXPORT/</loc>
-      </url>
-      <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/UX_IMPROVEMENTS/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/VERSIONING/</loc>
@@ -268,9 +253,6 @@
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/adr/0043-rapieres-briques-generiques/</loc>
       </url>
       <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/docs/escrime-artistique/ANNEXE-NOTATION-SANS-N3/</loc>
-      </url>
-      <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/presentation/</loc>
       </url>
       <url>
@@ -278,9 +260,6 @@
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/PDF_EXPORT_ARCHITECTURE/</loc>
-      </url>
-      <url>
-        <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/PERFORMANCE_OPTIMIZATIONS/</loc>
       </url>
       <url>
         <loc>https://bpm-escrime.github.io/BPM-Escrime/dev/wiki/TABLET_INTERFACE/</loc>
