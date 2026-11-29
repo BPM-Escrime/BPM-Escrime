@@ -223,5 +223,6 @@ réécrit à sa place.)_
   - chaque modèle fourni sans remarque bloquante ;
   - modèles fédéraux : poules, tableau et matchs par effectif ;
   - `suggestTemplates` : critères, ordre, raisons ; sans en-tête, le standard actuel ;
-  - `listFormulaTemplates` avec `federal` ;
+  - `listFormulaTemplates` avec `federal` et `title` _(amendé le 2026-11-29 : remplace « avec
+    `federal` »)_ ; motif reconnu dans le titre ; titre sans en-tête fédéral : standard en tête ;
   - écran : proposition à l'import, raison et badge « À valider ».
