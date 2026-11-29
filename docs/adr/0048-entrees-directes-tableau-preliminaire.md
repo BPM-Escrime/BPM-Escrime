@@ -1,6 +1,6 @@
 # ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (lot 3, étape G5), #2356, #2357 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0037](0037-deroule-genere-par-la-formule.md) (tableau arrêté, phase qui suit), [ADR-0041](0041-controles-structure-mode-expert.md) (S2, S3, S4), [ADR-0042](0042-moteur-formules-multi-tours.md) (tirage des tours suivants, un seul tableau), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0040](0040-ex-aequo-a-la-barre.md)
 
@@ -129,7 +129,7 @@
   tableau, rien ne change.
 - Pas de migration de schéma, pas de nouvel événement : la composition des poules et des
   tableaux est déjà au journal.
-- **Amendements à soumettre au mainteneur avec cette ADR** :
+- **Amendements validés par le mainteneur le 2026-11-29** :
   - ADR-0036 : une phase peut recevoir des entrées directes (`entries`, `target`) ;
   - ADR-0037 : un tableau arrêté peut être suivi d'un tableau ;
   - ADR-0041 : S2, S3, S4 avec les entrées directes ;
