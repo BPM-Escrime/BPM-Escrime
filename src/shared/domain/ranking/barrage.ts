@@ -29,6 +29,8 @@ export interface BarrageState extends BarrageAt {
   /** Poule de barrage : grille, matchs et classement, comme une poule */
   pool: Pool;
   maxScore: number;
+  /** Durée d'un match (s) : celle du tour de poules d'où vient le classement */
+  timerSeconds?: number;
   /** Clos : identifiants dans l'ordre du barrage */
   order?: string[];
   /** Clos : un tirage au sort a départagé une égalité absolue */
@@ -38,6 +40,11 @@ export interface BarrageState extends BarrageAt {
    * coupe de qualification : effacé par la coupe qui l'applique
    */
   entry?: boolean;
+  /**
+   * Barrage d'une borne d'entrée dont la coupe est appliquée (une phase a été tirée avec son
+   * ordre) : il ne se rouvre plus par clearScore
+   */
+  applied?: boolean;
 }
 
 /** Ex aequo à départager par un barrage, rendus par la simulation de la coupe */

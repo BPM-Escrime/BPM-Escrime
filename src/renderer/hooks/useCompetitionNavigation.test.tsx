@@ -287,6 +287,35 @@ describe('handleNextPoolRound par le moteur (docs/adr/0017)', () => {
     });
   });
 
+  it('barrage en attente (docs/adr/0049) : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, coupe suspendue', async () => {
+    const barrage = { phase: 'poules', bar: 4, places: 1, fencerIds: ['f1', 'f2'] };
+    const call = vi.fn(async (name: string, input: { dryRun?: boolean }) =>
+      name === 'generateBarrage'
+        ? { barrageId: 'b1' }
+        : {
+            dryRun: !!input.dryRun,
+            round: 1,
+            nextRound: 2,
+            qualified: 4,
+            eliminated: 2,
+            tiedAtBar: null,
+            barrage,
+          }
+    );
+    confirmMock.mockResolvedValueOnce(true);
+    const s = setup([], false, false, { call } as unknown as BpmClient);
+    await s.nextRound();
+    // Le bandeau liste les ex aequo et propose le barrage
+    expect(confirmMock.mock.calls[0][0]).toContain('barrage.launch_confirm');
+    expect(call).toHaveBeenCalledWith('generateBarrage', {
+      competitionId: 'c',
+      at: { phase: 'poules', bar: 4 },
+    });
+    // Coupe suspendue : pas de closePoolRound réel
+    expect(call).not.toHaveBeenCalledWith('closePoolRound', { competitionId: 'c' });
+    expect(s.setCurrentPhase).not.toHaveBeenCalled();
+  });
+
   it('ex aequo à la barre : choix annulé, aucune clôture', async () => {
     const call = vi.fn(async () => ({
       nextRound: 2,

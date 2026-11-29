@@ -118,10 +118,29 @@ export function tableauBarrage(
 /** Refus de la coupe tant que le barrage n'est pas joué (simulation : rendu seulement) */
 export function assertBarrage(pending: PendingBarrage | null, dryRun?: boolean): void {
   if (!pending || dryRun) return;
+  // Détails du refus : ex aequo et places (docs/adr/0049, « Déroulé »)
   throw new CommandError(
     'barrage_pending',
-    `Barrage à jouer (${pending.phase}, rang ${pending.bar}) : ${pending.fencerIds.length} ex aequo pour ${pending.places} place(s), generateBarrage puis relancer la coupe`
+    `Barrage à jouer (${pending.phase}, rang ${pending.bar}) : ${pending.fencerIds.length} ex aequo pour ${pending.places} place(s), generateBarrage puis relancer la coupe`,
+    {
+      phase: pending.phase,
+      bar: pending.bar,
+      places: pending.places,
+      fencerIds: pending.fencerIds,
+      ...(pending.entry ? { entry: true } : {}),
+    }
   );
+}
+
+/**
+ * Ex aequo à la barre rendus par la simulation (docs/adr/0049) : `barrage: true` quand ils
+ * sont départagés par le barrage en attente de cette coupe
+ */
+export function flagBarrage<T extends TiedAtBar>(
+  tied: T,
+  pending: PendingBarrage | null
+): T & { barrage?: true } {
+  return pending && !pending.entry && pending.bar === tied.rank ? { ...tied, barrage: true } : tied;
 }
 
 /**
@@ -130,7 +149,9 @@ export function assertBarrage(pending: PendingBarrage | null, dryRun?: boolean):
  */
 export function appliedBarragePatch(session: Session, phase: string): Session {
   const s = sessionBarrage(session);
-  return s?.order && !s.entry && s.phase === phase ? { barrage: undefined } : {};
+  if (!s?.order || s.phase !== phase) return {};
+  // Borne d'entrée : gardé (son ordre resservira), marqué appliqué (plus de réouverture)
+  return s.entry ? (s.applied ? {} : { barrage: { ...s, applied: true } }) : { barrage: undefined };
 }
 
 /**
@@ -208,6 +229,7 @@ export function generateBarrage(
     fencerIds: pending.fencerIds,
     matches: bouts,
     maxScore: BARRAGE_MAX_SCORE,
+    timerSeconds: barrageTimerSeconds(comp, pending.phase),
   };
   if (input.dryRun) return report;
   const fencers = ctx.db.getFencersByCompetition(comp.id);
@@ -226,6 +248,7 @@ export function generateBarrage(
       now,
     }),
     maxScore: BARRAGE_MAX_SCORE,
+    timerSeconds: barrageTimerSeconds(comp, pending.phase),
     ...(pending.entry ? { entry: true } : {}),
   };
   ctx.db.transaction(() => {
@@ -270,9 +293,20 @@ function pushBarrageToStrips(ctx: CommandContext, competitionId: string, state: 
         poolId: state.barrageId,
         barrageId: state.barrageId,
         maxScore: state.maxScore,
+        ...(state.timerSeconds ? { timerSeconds: state.timerSeconds } : {}),
       })),
     },
   ] as never);
+}
+
+/**
+ * Durée d'un match de barrage (docs/adr/0049) : celle des matchs du tour de poules d'où vient le
+ * classement coupé ; sinon le réglage des poules de l'épreuve, puis 3 minutes
+ */
+export function barrageTimerSeconds(comp: Competition, phase: string): number {
+  const p = comp.settings?.formula?.phases.find(x => x.id === phase);
+  if (p?.kind === 'pool' && p.timerSeconds > 0) return p.timerSeconds;
+  return comp.settings?.defaultPoolTimerSeconds ?? 180;
 }
 
 function writeBarrage(ctx: CommandContext, competitionId: string, state: BarrageState | null) {
@@ -390,6 +424,13 @@ export function clearBarrageScore(
   const state = sessionBarrage(session);
   const index = state?.pool.matches.findIndex(m => m.id === input.matchId) ?? -1;
   if (!state || index < 0) return null;
+  // Coupe déjà appliquée (borne d'entrée, phase tirée) : le barrage ne se rouvre plus
+  if (state.applied) {
+    throw new CommandError(
+      'round_closed',
+      'Barrage appliqué : la phase qui reçoit l’entrée est tirée, le barrage ne se rouvre plus'
+    );
+  }
   const report = { dryRun: !!input.dryRun, kind: 'barrage' as const, matchId: input.matchId };
   if (input.dryRun) return report;
   const pool = {

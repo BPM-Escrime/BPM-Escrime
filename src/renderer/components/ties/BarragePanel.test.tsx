@@ -70,6 +70,14 @@ describe('BarragePanel (docs/adr/0049)', () => {
     );
   });
 
+  it('affichée comme une poule : grille des ex aequo (lecture seule)', async () => {
+    mount(state());
+    const grid = await screen.findByTestId('barrage-grid');
+    expect(grid.querySelector('.pool-grid')).not.toBeNull();
+    expect(grid).toHaveTextContent('A');
+    expect(grid).toHaveTextContent('B');
+  });
+
   it('barrage clos : ordre du barrage affiché', async () => {
     mount(state(['b', 'a']));
     const result = await screen.findByTestId('barrage-result');

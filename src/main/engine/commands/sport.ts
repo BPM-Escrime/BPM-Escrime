@@ -72,7 +72,8 @@ import {
 } from '../../../shared/domain/ranking/splitGroups';
 import { CommandError, type CommandContext } from './context';
 import { scoreAudit } from './scoreAudit';
-import { appliedBarragePatch, assertBarrage, barrageOrderFor, tableauBarrage } from './barrage';
+import { appliedBarragePatch, assertBarrage, barrageOrderFor, flagBarrage } from './barrage';
+import { tableauBarrage } from './barrage';
 import { tableauCutPhase, recordBarrageScore, barrageMatchItems } from './barrage';
 import { getCompetitionOrThrow } from './competitions';
 import {
@@ -1123,7 +1124,7 @@ export function buildBracket(
     dryRun: !!options.dryRun,
     size,
     qualified: qualified.length,
-    tiedAtBar,
+    tiedAtBar: tiedAtBar ? flagBarrage(tiedAtBar, barrage) : null,
     barrage,
     thirdPlaceMatch: thirdPlace,
     firstRound: matches

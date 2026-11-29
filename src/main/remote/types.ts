@@ -23,6 +23,8 @@ export interface SessionMatch {
   isTableau?: boolean;
   /** Match d'une poule de barrage des ex aequo (docs/adr/0049) : `poolId` = barrage, 5 touches */
   barrageId?: string;
+  /** Durée du match de barrage (s) : celle du tour de poules coupé (docs/adr/0049) */
+  timerSeconds?: number;
   number?: number;
   fencerA?: Fencer | null;
   fencerB?: Fencer | null;

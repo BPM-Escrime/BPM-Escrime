@@ -76,14 +76,16 @@
   `'initial_ranking'`, la proposition à l'exécution, l'éditeur et le MCP. `'barrage'` est
   refusé par la grammaire de la formule et par les commandes (`invalid_settings`) jusqu'au lot
   F1b. »)_
-- Barrage (F1b) reporté (arbitrage du 2026-11-26), puis décidé par l'ADR-0049 le 2026-11-29 (formule mixte A, FIE o.86.2) _(amendé le 2026-11-29 : ajoute « puis décidé par l'ADR-0049 »)_ : la règle FIE par défaut est « tous
-  qualifiés » (o.73.3) ; le barrage en 5 touches de la FIE (o.86.2) vise la 16ᵉ place exemptée du
-  tableau préliminaire, et le livret 2 du Sabre Laser ne fixe ni format ni score. Il reviendra
-  avec un cas réel (pré-tournoi laser, exemptés du tableau), par un amendement validé avant le
-  code : format, état de session, événements (ADR-0007), tablettes. _(Amendé le 2026-11-26 :
-  remplace « F1b (barrage) demande un amendement validé avant le code : format des matchs de
-  barrage (poule des ex aequo ou matchs à une touche), état de session, événements (ADR-0007),
-  tablettes. »)_
+- Barrage (F1b) : reporté par l'arbitrage du 2026-11-26, puis décidé par l'ADR-0049 le
+  2026-11-29 (formule mixte A, FIE o.86.2 : barrage en 5 touches pour la 16ᵉ place exemptée du
+  tableau préliminaire). La règle FIE par défaut reste « tous qualifiés » (o.73.3) ; le format,
+  l'état de session, les événements (ADR-0007) et les tablettes sont ceux de l'ADR-0049
+  _(amendé le 2026-11-29 : remplace « Barrage (F1b) reporté (arbitrage du 2026-11-26) : la règle
+  FIE par défaut est « tous qualifiés » (o.73.3) ; le barrage en 5 touches de la FIE (o.86.2)
+  vise la 16ᵉ place exemptée du tableau préliminaire, et le livret 2 du Sabre Laser ne fixe ni
+  format ni score. Il reviendra avec un cas réel (pré-tournoi laser, exemptés du tableau), par
+  un amendement validé avant le code : format, état de session, événements (ADR-0007),
+  tablettes. »)_.
 - Les PDF et le classement final ne changent pas : ils lisent la coupe figée.
 - Chaque PR en draft, sans auto-merge (ticket `refactor`).
 

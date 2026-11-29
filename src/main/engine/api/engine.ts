@@ -356,7 +356,7 @@ export function parseInput<N extends OperationName>(name: N, raw: unknown): Pars
 /** Toute erreur → ApiError (code stable, message pour l'opérateur ou l'agent) */
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e;
-  if (e instanceof CommandError) return new ApiError(e.code, e.message);
+  if (e instanceof CommandError) return new ApiError(e.code, e.message, e.data);
   logger.error(LogCategory.SYSTEM, '[api] erreur interne', toError(e));
   return new ApiError('internal', 'Erreur interne');
 }

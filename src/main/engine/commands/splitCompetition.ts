@@ -21,6 +21,7 @@ import {
   assertBarrage,
   barrageOrderFor,
   cutBarrage,
+  flagBarrage,
   tableauCutPhase,
 } from './barrage';
 import type { TiedAtBar } from '../../../shared/domain/ranking/advancement';
@@ -291,7 +292,7 @@ export function splitCompetition(
       stayInCompetition: false,
     })),
     missing,
-    tiedAtBar: plan.tiedAtBar,
+    tiedAtBar: plan.tiedAtBar.map(t => flagBarrage(t, barrage)),
     barrage,
     // Classement d'entrée, dans l'ordre (répartition manuelle à l'écran, étape E3)
     entrants: [...ranking]

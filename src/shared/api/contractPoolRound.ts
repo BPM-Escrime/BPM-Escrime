@@ -74,6 +74,8 @@ export const poolRoundOperations = {
         z.object({ matchId: z.string(), fencerAId: z.string(), fencerBId: z.string() })
       ),
       maxScore: z.number().int(),
+      /** Durée d'un match (s) : celle du tour de poules coupé */
+      timerSeconds: z.number().int(),
       revision: Revision,
     }),
     permission: 'score:write',

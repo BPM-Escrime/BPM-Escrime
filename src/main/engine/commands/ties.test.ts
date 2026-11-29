@@ -312,6 +312,41 @@ d('ex aequo à la barre (docs/adr/0040)', () => {
     expect(events(comp.id).some(e => e.type === 'GroupSplitOff')).toBe(false);
   });
 
+  it('scission par rang avec barrage joué : l’ordre du barrage fait la coupe (docs/adr/0049)', async () => {
+    const { comp, ids } = competition(rankSplit('barrage'));
+    await playCircles(comp.id, 1, circles(ids));
+    // Les 6 ex aequo à la 1re place pour 4 places : barrage en attente
+    const sim = await call('splitCompetition', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toMatchObject({ bar: 1, places: 4 });
+    expect(sim.tiedAtBar[0]).toMatchObject({ rank: 1, places: 4, barrage: true });
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: sim.barrage.phase, bar: 1 },
+    });
+    expect(g.matches).toHaveLength(15);
+    // Barrage : le tireur de rang d'entrée le plus petit gagne chaque match ; NOM6 en tête
+    const strength = [ids[5], ids[4], ids[3], ids[2], ids[1], ids[0]];
+    for (const m of g.matches) {
+      const aWins = strength.indexOf(m.fencerAId) < strength.indexOf(m.fencerBId);
+      await call('recordScore', {
+        competitionId: comp.id,
+        matchId: m.matchId,
+        scoreA: aWins ? 5 : 2,
+        scoreB: aWins ? 2 : 5,
+      });
+    }
+    const out = await call('splitCompetition', { competitionId: comp.id });
+    const a = out.branches[0].competitionId as string;
+    expect(
+      db
+        .getFencersByCompetition(a)
+        .map(f => f.lastName)
+        .sort()
+    ).toEqual(['NOM3', 'NOM4', 'NOM5', 'NOM6']);
+    // Barrage d'une coupe de qualification : effacé une fois la scission faite
+    expect((db.getSessionState(comp.id) as Record<string, unknown>).barrage).toBeUndefined();
+  });
+
   it('2e tour : rang d’entrée = place au tour précédent, pas le classement initial', async () => {
     // Trois tours : le 1er qualifie tout le monde, le 2e en garde 4 (« initial_ranking »)
     const f = applyOperationsV2(

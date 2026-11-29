@@ -101,6 +101,8 @@ export const TiedAtBarSchema = z.object({
   rank: z.number().int(),
   fencerIds: z.array(z.string()),
   places: z.number().int(),
+  /** Ex aequo départagés par un barrage à jouer (docs/adr/0049) */
+  barrage: z.boolean().optional(),
 });
 /**
  * Barrage à jouer avant la coupe (docs/adr/0049) : phase coupée, rang de la barre, ex aequo,

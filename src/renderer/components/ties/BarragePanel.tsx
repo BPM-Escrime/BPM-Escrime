@@ -1,6 +1,7 @@
 /**
  * BPM - Escrime - Poule de barrage des ex aequo à l'écran (docs/adr/0049)
- * Affichée tant que l'état porte un barrage : grille des matchs en 5 touches, saisie par
+ * Affichée tant que l'état porte un barrage, comme une poule : grille (PoolScoreMatrix, lecture
+ * seule) et matchs en 5 touches, saisie par
  * recordScore (comme un match de poule), classement une fois clos ; la coupe se relance ensuite
  * (Tour suivant, Générer le tableau, Scinder). Lit l'état par getCompetitionState.
  * Licensed under GPL-3.0
@@ -12,6 +13,7 @@ import { useBpmClient } from '../../api/BpmClientContext';
 import { useCompetitionEvent } from '../../hooks/useCompetitionEvent';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
+import PoolScoreMatrix from '../pool/PoolScoreMatrix';
 
 interface Props {
   competitionId: string;
@@ -19,6 +21,7 @@ interface Props {
   onError?: (message: string) => void;
 }
 
+const noop = () => undefined;
 const name = (f: Fencer | null) => (f ? `${f.lastName} ${f.firstName}`.trim() : '—');
 
 export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
@@ -65,6 +68,17 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
           max: barrage.maxScore,
         })}
       </p>
+      <div className="barrage-panel__grid" data-testid="barrage-grid">
+        <PoolScoreMatrix
+          pool={barrage.pool}
+          isLaserSabre={false}
+          isVisible={() => true}
+          toggleColumn={noop}
+          onCellClick={noop}
+          isLocked
+          maxScore={barrage.maxScore}
+        />
+      </div>
       <table className="barrage-panel__matches">
         <tbody>
           {barrage.pool.matches.map(m => {
