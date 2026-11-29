@@ -99,7 +99,7 @@ npm run e2e:debug                                 # mode debug
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
 | `src/shared/utils/` | 84 | 915 |
-| `src/shared/services/` | 8 | 83 |
+| `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
 | Feature `latefencers` (`src/features/latefencers/`) | 1 | 14 |
@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 177 | 1646 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 46 | 255 |
-| `src/renderer/components/` | 165 | 988 |
+| `src/renderer/components/` | 165 | 989 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 89 | 1156 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **737** | **6177** |
+| **Total** | **736** | **6154** |
 
-Unitaires : 714 fichiers, 6118 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 713 fichiers, 6095 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1929,41 +1929,6 @@ Unitaires : 714 fichiers, 6118 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - **generateRotationReport**
     - rapport vide si aucun arbitre
     - rapport contient toutes les infos
-
-</details>
-
-<details>
-<summary><code>src/shared/services/tournamentFlow.test.ts</code> — 24 tests</summary>
-
-- **TournamentFlowManager**
-  - constructeur avec config par défaut crée une instance
-  - DEFAULT\_TOURNAMENT\_CONFIG a les valeurs attendues
-  - constructeur avec config personnalisée
-  - 0 matchs → schedule vide
-  - 0 matchs → metrics.totalDuration = 0
-  - plusieurs matchs non terminés → schedule non vide
-  - matchs FINISHED exclus du schedule
-  - 0 arènes disponibles → schedule vide
-  - arène unavailable ignorée
-  - 1 arène disponible → schedule contient arenaId correct
-  - résultat contient metrics avec arenaUtilization
-  - schedule trié par scheduledTime croissant
-  - updateHistoricalData ne plante pas sur match FINISHED
-  - updateHistoricalData ignoré si match pas FINISHED
-- **TournamentFlowManager — calculs successifs (#1018)**
-  - un second calcul ne plante pas et repart de maintenant
-  - planning vide : pas de NaN ni d’exception
-- **TournamentFlowManager — estimations du planning (#1018)**
-  - fin estimée = fin du dernier match planifié, pas maintenant
-  - pas de « pistes sous-utilisées » quand toutes les pistes servent
-  - signale les pistes inutilisées quand il y en a trop
-  - calcule l'attente des tireurs entre deux matchs
-- **TournamentFlowManager — ordre officiel des poules (#1018)**
-  - conserve l’ordre des matchs de chaque poule, une piste par poule
-  - attente calculée sur la poule la plus grande, selon son ordre
-- **TournamentFlowManager — planning du tableau (#1018)**
-  - compte les duels prêts et en attente, enchaîne les tours
-  - une seule piste : les duels se suivent
 
 </details>
 
@@ -6641,10 +6606,11 @@ Unitaires : 714 fichiers, 6118 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/AnalyticsDashboard.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/AnalyticsDashboard.test.tsx</code> — 2 tests</summary>
 
 - **AnalyticsDashboard**
   - n'avance l'horodatage que lorsque les données changent, sans timer
+  - ouvre l'onglet demandé (raccourci « Planning » → Organisation, #1817)
 
 </details>
 
