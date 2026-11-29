@@ -16,6 +16,13 @@
  */
 
 import { TableauDrawPanel } from './tableau/TableauDrawPanel';
+import {
+  DEFAULT_DRAW_CHOICE,
+  TableauDrawChoice,
+  drawChoiceRequest,
+} from './tableau/TableauDrawChoice';
+import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
+import { tableauDrawOf } from '../../shared/domain/formula/formulaV2';
 import { teamDrawEntries } from '../../shared/domain/teams/teamEntryRanking';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CardReason, Competition, Fencer, Weapon } from '../../shared/types';
@@ -132,6 +139,12 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     run,
   } = useTeamCompetition(competitionId);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  // Tirage du tableau (ADR-0045 amendée le 2026-11-29) : machine (graine facultative) ou manuel ;
+  // arène Sabre Laser : strict, rien à choisir
+  const [drawChoice, setDrawChoice] = useState(DEFAULT_DRAW_CHOICE);
+  const teamEngineDraw =
+    !isLaserArena &&
+    engineDrawRequired(tableauDrawOf(competition.settings), !!teamFormula && !teamPools);
 
   // Création équipe
   const [newTeamName, setNewTeamName] = useState('');
@@ -254,9 +267,16 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   const handleGenerateTableau = async () => {
     const replace = tableauMatches.length > 0;
     if (replace && !(await confirm(t('teams.confirmRegenerate')))) return;
+    // Choix du DT avant le tirage : graine saisie ou saisie manuelle (ADR-0045 amendée)
+    const request = teamEngineDraw && !replace ? drawChoiceRequest(drawChoice) : {};
+    if (!request) {
+      showToast(t('tableauDraw.seed_invalid'), 'error');
+      return;
+    }
     const out = await run('generateTeamTableau', {
       competitionId,
       ...(replace ? { replace } : {}),
+      ...request,
     });
     // Formule d'équipe sans poules : le tableau suit l'appel (docs/adr/0044)
     if (out && !teamPools) onNavigate?.('tableau');
@@ -919,6 +939,21 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         />
       )}
 
+      {/* Choix du tirage avant de valider le tableau d'équipes (ADR-0045 amendée le 2026-11-29) */}
+      {teamEngineDraw &&
+        tableauMatches.length === 0 &&
+        teams.length >= 2 &&
+        (view === 'tableau' || (view === 'teams' && !teamPools)) && (
+          <TableauDrawChoice
+            value={drawChoice}
+            onChange={setDrawChoice}
+            preview={async () =>
+              (await run('generateTeamTableau', { competitionId, dryRun: true }))?.draw.blocks ?? []
+            }
+            nameOf={teamName}
+          />
+        )}
+
       {/* ── Vue TABLEAU ── */}
       {view === 'tableau' && tableauMatches.length > 0 && (
         <TableauDrawPanel
@@ -943,6 +978,13 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           emplacements={Object.fromEntries(tableauPlacement.map((id, k) => [id, k + 1]))}
           byEntryRank={!!teamFormula && !teamPools}
           refreshKey={tableauMatches}
+          played={tableauMatches.some(
+            m => m.status !== 'not_started' || m.bouts.some(b => b.status !== 'not_started')
+          )}
+          // Rejouer : le tableau existe, remplacé (relais joués : bracket_has_scores, comme avant)
+          onReplay={async seed => {
+            await run('generateTeamTableau', { competitionId, seed, replace: true });
+          }}
         />
       )}
       {view === 'tableau' && (

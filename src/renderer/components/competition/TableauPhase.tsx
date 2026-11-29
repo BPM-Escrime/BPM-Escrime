@@ -30,6 +30,7 @@ import { TableauStageBanner } from '../tableau/TableauStageBanner';
 import type { PoolCorrectionImpact } from '../../../shared/utils/poolCorrectionImpact';
 import { useRemoteApi } from '../../api/remoteApi';
 import { TableauDrawPanel } from '../tableau/TableauDrawPanel';
+import { TableauDrawStart } from '../tableau/TableauDrawStart';
 import { tableauEmplacements } from '../../../shared/domain/tableau/tableauCalculations';
 import { deriveFirstRound } from '../../../shared/domain/tableau/tableauTypes';
 
@@ -236,6 +237,19 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           </button>
         </div>
       )}
+      {/* Tableau à tirer par le moteur : choix du tirage, machine ou manuel (ADR-0045 amendée) */}
+      {engineDraw && onGenerateTableau && tableauMatches.length === 0 && !closedStage && (
+        <TableauDrawStart
+          competitionId={competitionId}
+          group={(postPoolSplitCriteria ? activeSplitGroup : null) ?? undefined}
+          thirdPlaceMatch={thirdPlaceMatch}
+          nameOf={id => {
+            const f = ranking.find(r => r.fencer.id === id)?.fencer;
+            return f ? `${f.lastName.toUpperCase()} ${f.firstName ?? ''}`.trim() : id;
+          }}
+          onDraw={request => onGenerateTableau(null, thirdPlaceMatch, request)}
+        />
+      )}
       {competitionInfo && tableauMatches.length > 0 && (
         <TableauDrawPanel
           competitionId={competitionId}
@@ -251,6 +265,14 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           emplacements={tableauEmplacements(tableauMatches)}
           byEntryRank={byEntryRank}
           refreshKey={tableauMatches}
+          played={tableauMatches.some(m => !!m.winner && !m.isBye)}
+          onReplay={
+            onGenerateTableau && !closedStage
+              ? async (seed, replace) => {
+                  await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
+                }
+              : undefined
+          }
         />
       )}
       <TableauView

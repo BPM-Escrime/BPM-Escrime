@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Posição",
     "pv_note": "Menção",
     "note_unranked": "sem ranking · sorteado",
-    "note_tie": "desempatado por sorteio"
+    "note_tie": "desempatado por sorteio",
+    "manual": "Sorteio manual",
+    "choice_title": "Sorteio do quadro",
+    "choice_machine": "Sorteio pelo programa",
+    "choice_manual": "Sorteio manual",
+    "seed_hint": "Opcional: vazia, o motor escolhe uma.",
+    "seed_invalid": "Semente: número inteiro de 0 a 4294967295.",
+    "manual_hint": "Para cada par, clique no qualificado que ocupa a posição de cima. Para um grupo, escolha a posição de cada um.",
+    "manual_nothing": "Nenhuma posição a sortear: colocação por classificação.",
+    "manual_top": "Posição de cima",
+    "emplacements": "Posições {{list}}",
+    "draw_button": "Sortear o quadro",
+    "replay": "Repetir com esta semente",
+    "replay_confirm": "Já foram disputados combates do quadro. Repetir o sorteio com esta semente apaga os seus resultados. Continuar?"
   }
 }

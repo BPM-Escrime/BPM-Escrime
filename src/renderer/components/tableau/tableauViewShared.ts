@@ -63,7 +63,9 @@ export interface TableauViewProps {
    */
   onGenerateTableau?: (
     matches: TableauMatch[] | null,
-    thirdPlaceMatch: boolean
+    thirdPlaceMatch: boolean,
+    /** Tirage par le moteur : graine saisie, saisie manuelle, remplacement (ADR-0045) */
+    draw?: TableauDrawCommandInput
   ) => Promise<RecordScoreOutcome>;
   /**
    * Le moteur tire le tableau (mode de tirage autre que strict, ou tableau au rang d'entrée,
@@ -205,3 +207,13 @@ export const TV_STYLES = {
     flexWrap: 'wrap' as const,
   } satisfies React.CSSProperties,
 } satisfies Record<string, React.CSSProperties>;
+
+/**
+ * Tirage demandé au moteur par l'écran (docs/adr/0045 amendée le 2026-11-29) : graine saisie ou
+ * rejouée, saisie manuelle (`manualOrder`, exclusive de `seed`), remplacement d'un tableau joué
+ */
+export interface TableauDrawCommandInput {
+  seed?: number;
+  manualOrder?: string[];
+  replace?: boolean;
+}

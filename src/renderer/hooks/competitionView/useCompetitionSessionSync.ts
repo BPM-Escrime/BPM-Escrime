@@ -21,7 +21,10 @@ import { useCompetitionBootstrap } from '../useCompetitionBootstrap';
 import { useCompetitionRestore } from '../useCompetitionRestore';
 import { useRemoteScoreSync } from '../useRemoteScoreSync';
 import { useRecordScore } from '../useRecordScore';
-import type { RecordScoreOutcome } from '../../components/tableau/tableauViewShared';
+import type {
+  RecordScoreOutcome,
+  TableauDrawCommandInput,
+} from '../../components/tableau/tableauViewShared';
 import { useFencerWithdrawal, type WithdrawInput } from '../useFencerWithdrawal';
 import {
   usePoolFencerAdd,
@@ -349,13 +352,18 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   // la commande (docs/adr/0043, F4b) ; tableaux séparés : tableau du groupe affiché
   // (docs/adr/0024), jamais tous les tireurs ensemble
   const generateTableau = useCallback(
-    (matches: TableauMatch[] | null, thirdPlaceMatch: boolean): Promise<RecordScoreOutcome> =>
+    (
+      matches: TableauMatch[] | null,
+      thirdPlaceMatch: boolean,
+      draw?: TableauDrawCommandInput
+    ): Promise<RecordScoreOutcome> =>
       splitCriteria && !activeSplitGroup
         ? Promise.resolve('refused')
         : generateTableauCommand(
             matches,
             thirdPlaceMatch,
-            splitCriteria ? (activeSplitGroup ?? undefined) : undefined
+            splitCriteria ? (activeSplitGroup ?? undefined) : undefined,
+            draw
           ),
     [generateTableauCommand, splitCriteria, activeSplitGroup]
   );

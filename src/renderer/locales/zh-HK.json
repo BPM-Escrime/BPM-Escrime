@@ -4997,6 +4997,19 @@
     "pv_emplacement": "位置",
     "pv_note": "備註",
     "note_unranked": "未排名 · 抽籤",
-    "note_tie": "抽籤決定"
+    "note_tie": "抽籤決定",
+    "manual": "人手抽籤",
+    "choice_title": "淘汰賽抽籤",
+    "choice_machine": "由軟件抽籤",
+    "choice_manual": "人手抽籤",
+    "seed_hint": "選填：留空則由系統產生。",
+    "seed_invalid": "種子：0 至 4294967295 的整數。",
+    "manual_hint": "每一對，點選佔上方位置的選手。每一組，為每位選手選擇位置。",
+    "manual_nothing": "沒有需要抽籤的位置：按排名排位。",
+    "manual_top": "上方位置",
+    "emplacements": "位置 {{list}}",
+    "draw_button": "進行淘汰賽抽籤",
+    "replay": "以此種子重新抽籤",
+    "replay_confirm": "淘汰賽已有比賽完成。以此種子重新抽籤會清除其比分。是否繼續？"
   }
 }

@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Posición",
     "pv_note": "Mención",
     "note_unranked": "sin clasificar · sorteado",
-    "note_tie": "desempatado por sorteo"
+    "note_tie": "desempatado por sorteo",
+    "manual": "Sorteo manual",
+    "choice_title": "Sorteo del cuadro",
+    "choice_machine": "Sorteo por el programa",
+    "choice_manual": "Sorteo manual",
+    "seed_hint": "Opcional: vacía, el motor elige una.",
+    "seed_invalid": "Semilla: número entero de 0 a 4294967295.",
+    "manual_hint": "Para cada pareja, haga clic en el clasificado que ocupa la posición superior. Para un grupo, elija la posición de cada uno.",
+    "manual_nothing": "Ninguna posición que sortear: colocación por clasificación.",
+    "manual_top": "Posición superior",
+    "emplacements": "Posiciones {{list}}",
+    "draw_button": "Sortear el cuadro",
+    "replay": "Repetir con esta semilla",
+    "replay_confirm": "Se han disputado asaltos del cuadro. Repetir el sorteo con esta semilla borra sus resultados. ¿Continuar?"
   }
 }

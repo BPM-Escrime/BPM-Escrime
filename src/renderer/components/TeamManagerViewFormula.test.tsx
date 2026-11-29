@@ -550,3 +550,95 @@ describe('TeamManagerView — remplaçant choisi (inFencerId, docs/adr/0044)', (
     ).not.toBeInTheDocument();
   });
 });
+
+// ADR-0045 amendée le 2026-11-29 : choix du tirage, graine saisie, tirage manuel, rejouer
+describe('TeamManagerView — tirage du tableau d’équipes : machine ou manuel (docs/adr/0045)', () => {
+  const pairsOnly = {
+    ...tableauOnly,
+    phases: [{ ...tableauOnly.phases[0], draw: 'pairs' }],
+  };
+  const generate = () =>
+    fireEvent.click(
+      screen.getByRole('button', { name: frT('teams.tableauGenerate', { count: 2 }) })
+    );
+
+  it('graine saisie : transmise en seed à generateTeamTableau', async () => {
+    show('teams', { formula: pairsOnly });
+    fireEvent.change(screen.getByTestId('tableau-draw-seed-input'), { target: { value: '12' } });
+    generate();
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith('generateTeamTableau', { competitionId: 'c1', seed: 12 })
+    );
+  });
+
+  it('tirage manuel par paires : aperçu, un clic pour l’emplacement du haut, manualOrder envoyé', async () => {
+    run.mockImplementation(async (_op: string, input: { dryRun?: boolean }) =>
+      input.dryRun
+        ? { draw: { mode: 'pairs', blocks: [{ emplacements: [1, 2], ids: ['ta', 'tb'] }] } }
+        : { dryRun: false }
+    );
+    show('teams', { formula: pairsOnly });
+    fireEvent.click(screen.getByTestId('tableau-draw-kind-manual'));
+    fireEvent.click(await screen.findByTestId('tableau-draw-top-tb'));
+    generate();
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith('generateTeamTableau', {
+        competitionId: 'c1',
+        manualOrder: ['tb', 'ta'],
+      })
+    );
+  });
+
+  const showDrawn = (played: boolean) => {
+    data.tableauMatches = [
+      played
+        ? tableauMatch('s2', 1, 0, 'ta', 'tb')
+        : { ...tableauMatch('s2', 1, 0, 'ta', 'tb'), status: 'not_started' },
+    ];
+    const state = { tableauDraw: { mode: 'pairs', seed: 31337, at: '', order: ['ta', 'tb'] } };
+    const client = { query: vi.fn(async () => ({ state })) } as unknown as BpmClient;
+    render(
+      <PlatformProvider platform={fakePlatform()}>
+        <BpmClientProvider client={client}>
+          <ToastProvider>
+            <ConfirmProvider>
+              <TeamManagerView
+                competition={competition({ formula: pairsOnly })}
+                fencers={[]}
+                view="tableau"
+                onNavigate={vi.fn()}
+              />
+            </ConfirmProvider>
+          </ToastProvider>
+        </BpmClientProvider>
+      </PlatformProvider>
+    );
+  };
+
+  it('Rejouer avec cette graine, aucun relais joué : même graine, remplacement', async () => {
+    showDrawn(false);
+    fireEvent.click(await screen.findByTestId('tableau-draw-replay'));
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith('generateTeamTableau', {
+        competitionId: 'c1',
+        seed: 31337,
+        replace: true,
+      })
+    );
+  });
+
+  it('Rejouer avec cette graine, relais joués : confirmation explicite d’abord', async () => {
+    showDrawn(true);
+    fireEvent.click(await screen.findByTestId('tableau-draw-replay'));
+    expect(await screen.findByText(frT('tableauDraw.replay_confirm'))).toBeInTheDocument();
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    await waitFor(() =>
+      expect(run).toHaveBeenCalledWith('generateTeamTableau', {
+        competitionId: 'c1',
+        seed: 31337,
+        replace: true,
+      })
+    );
+  });
+});

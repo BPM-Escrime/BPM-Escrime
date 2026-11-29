@@ -12,7 +12,10 @@ import { tableauComposition } from '../../shared/domain/tableau/tableauCompositi
 import { useBpmClient } from '../api/BpmClientContext';
 import { useToast } from '../components/Toast';
 import { useTranslation } from './useTranslation';
-import type { RecordScoreOutcome } from '../components/tableau/tableauViewShared';
+import type {
+  RecordScoreOutcome,
+  TableauDrawCommandInput,
+} from '../components/tableau/tableauViewShared';
 
 /** Pas de moteur (hors Electron) : lancement en mémoire seulement */
 const LOCAL_CODES = new Set(['unavailable']);
@@ -94,14 +97,19 @@ export function useTableauGenerate(competitionId: string | undefined) {
       matches: TableauMatch[] | null,
       thirdPlaceMatch: boolean,
       /** Tableaux séparés après les poules : groupe du tableau (docs/adr/0024) */
-      group?: string
+      group?: string,
+      /** Tirage par le moteur : graine, saisie manuelle, remplacement (ADR-0045 amendée) */
+      draw?: TableauDrawCommandInput
     ): Promise<RecordScoreOutcome> => {
       if (!competitionId || (matches !== null && matches.length === 0)) return 'local';
       try {
         await client.call('generateTableau', {
           competitionId,
-          // Tirage par le moteur : ni placement, ni remplacement d'un tableau tiré
+          // Tirage par le moteur : ni placement ; remplacement seulement sur demande (rejouer)
           ...(matches ? { composition: tableauComposition(matches), replace: true } : {}),
+          ...(!matches && draw?.seed !== undefined ? { seed: draw.seed } : {}),
+          ...(!matches && draw?.manualOrder ? { manualOrder: draw.manualOrder } : {}),
+          ...(!matches && draw?.replace ? { replace: true } : {}),
           thirdPlaceMatch,
           ...(group ? { group } : {}),
         });

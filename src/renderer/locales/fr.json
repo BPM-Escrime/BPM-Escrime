@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Emplacement",
     "pv_note": "Mention",
     "note_unranked": "non classé · tiré au sort",
-    "note_tie": "départagé par tirage"
+    "note_tie": "départagé par tirage",
+    "manual": "Tirage manuel",
+    "choice_title": "Tirage du tableau",
+    "choice_machine": "Tirage par la machine",
+    "choice_manual": "Tirage manuel",
+    "seed_hint": "Facultatif : vide, le moteur la tire.",
+    "seed_invalid": "Graine : nombre entier de 0 à 4294967295.",
+    "manual_hint": "Pour chaque paire, cliquez sur le qualifié qui prend l'emplacement du haut. Pour un groupe, choisissez l'emplacement de chacun.",
+    "manual_nothing": "Aucun emplacement à tirer : placement au rang.",
+    "manual_top": "Emplacement du haut",
+    "emplacements": "Emplacements {{list}}",
+    "draw_button": "Tirer le tableau",
+    "replay": "Rejouer avec cette graine",
+    "replay_confirm": "Des matchs du tableau sont joués. Rejouer le tirage avec cette graine efface leurs scores. Continuer ?"
   }
 }

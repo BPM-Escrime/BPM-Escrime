@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Posizione",
     "pv_note": "Nota",
     "note_unranked": "senza ranking · sorteggiato",
-    "note_tie": "spareggiato per sorteggio"
+    "note_tie": "spareggiato per sorteggio",
+    "manual": "Sorteggio manuale",
+    "choice_title": "Sorteggio del tabellone",
+    "choice_machine": "Sorteggio del programma",
+    "choice_manual": "Sorteggio manuale",
+    "seed_hint": "Facoltativo: vuoto, il motore ne sceglie uno.",
+    "seed_invalid": "Seme: numero intero da 0 a 4294967295.",
+    "manual_hint": "Per ogni coppia, fare clic sul qualificato che occupa la posizione in alto. Per un gruppo, scegliere la posizione di ciascuno.",
+    "manual_nothing": "Nessuna posizione da sorteggiare: collocazione per classifica.",
+    "manual_top": "Posizione in alto",
+    "emplacements": "Posizioni {{list}}",
+    "draw_button": "Sorteggiare il tabellone",
+    "replay": "Ripetere con questo seme",
+    "replay_confirm": "Alcuni assalti del tabellone sono stati disputati. Ripetere il sorteggio con questo seme cancella i loro punteggi. Continuare?"
   }
 }

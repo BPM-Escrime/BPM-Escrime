@@ -73,11 +73,12 @@ const Host: React.FC<{
 };
 
 describe('TableauView : le moteur tire (ADR-0045)', () => {
-  it('tableau à tirer : demande au moteur, sans placement de l’écran', async () => {
+  // ADR-0045 amendée le 2026-11-29 : le DT choisit le tirage avant de valider le tableau
+  it('tableau à tirer : rien n’est tiré à l’ouverture, le DT choisit (TableauDrawStart)', async () => {
     const onGenerate = vi.fn(async (_m: TableauMatch[] | null, _t: boolean) => 'recorded' as const);
     render(<Host ranking={rankingOf(6)} onGenerate={onGenerate} engineDraw />);
-    await waitFor(() => expect(onGenerate).toHaveBeenCalled());
-    expect(onGenerate.mock.calls[0][0]).toBeNull();
+    await new Promise(r => setTimeout(r, 20));
+    expect(onGenerate).not.toHaveBeenCalled();
   });
 
   it('tableau tiré : jamais régénéré, même si le classement a changé', async () => {

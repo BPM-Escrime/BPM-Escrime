@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Platz",
     "pv_note": "Vermerk",
     "note_unranked": "ohne Rang · ausgelost",
-    "note_tie": "per Los entschieden"
+    "note_tie": "per Los entschieden",
+    "manual": "Manuelle Auslosung",
+    "choice_title": "Auslosung des Tableaus",
+    "choice_machine": "Auslosung durch die Software",
+    "choice_manual": "Manuelle Auslosung",
+    "seed_hint": "Optional: leer lassen, dann wählt die Engine einen.",
+    "seed_invalid": "Startwert: ganze Zahl von 0 bis 4294967295.",
+    "manual_hint": "Klicken Sie bei jedem Paar auf den Qualifizierten, der den oberen Platz erhält. Wählen Sie bei einer Gruppe den Platz jedes Einzelnen.",
+    "manual_nothing": "Kein Platz auszulosen: Setzung nach Rang.",
+    "manual_top": "Oberer Platz",
+    "emplacements": "Plätze {{list}}",
+    "draw_button": "Tableau auslosen",
+    "replay": "Mit diesem Startwert wiederholen",
+    "replay_confirm": "Gefechte des Tableaus wurden bereits gefochten. Die Auslosung mit diesem Startwert zu wiederholen löscht ihre Ergebnisse. Fortfahren?"
   }
 }

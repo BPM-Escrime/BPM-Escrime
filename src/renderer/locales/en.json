@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Slot",
     "pv_note": "Note",
     "note_unranked": "unranked · drawn by lot",
-    "note_tie": "tie broken by lot"
+    "note_tie": "tie broken by lot",
+    "manual": "Manual draw",
+    "choice_title": "Bracket draw",
+    "choice_machine": "Draw by the software",
+    "choice_manual": "Manual draw",
+    "seed_hint": "Optional: leave empty and the engine picks one.",
+    "seed_invalid": "Seed: whole number from 0 to 4294967295.",
+    "manual_hint": "For each pair, click the qualifier who takes the top slot. For a group, choose each one's slot.",
+    "manual_nothing": "No slot to draw: placement by rank.",
+    "manual_top": "Top slot",
+    "emplacements": "Slots {{list}}",
+    "draw_button": "Draw the bracket",
+    "replay": "Replay with this seed",
+    "replay_confirm": "Bracket bouts have been fenced. Replaying the draw with this seed erases their scores. Continue?"
   }
 }

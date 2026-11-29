@@ -118,6 +118,9 @@ export function useTableauViewScoring(ctx: Ctx) {
       // Tableau tiré par le moteur (docs/adr/0045) : jamais régénéré, relu tel quel
       if (engineDraw && matches.length > 0) {
         setTableauSize(currentSize);
+      } else if (engineDraw && onGenerateTableau) {
+        // Tableau à tirer : le DT choisit le tirage (machine ou manuel, ADR-0045 amendée le
+        // 2026-11-29) avant de le valider (TableauDrawChoice) ; rien n'est tiré à l'ouverture
       } else if (matches.length === 0 || currentSize !== expectedSize || thirdPlaceMismatch) {
         generateTableau();
       } else {

@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Lec'h",
     "pv_note": "Notenn",
     "note_unranked": "n'eo ket renket · tennet d'ar sord",
-    "note_tie": "disrannet dre dennañ"
+    "note_tie": "disrannet dre dennañ",
+    "manual": "Tenn dre zorn",
+    "choice_title": "Tennadeg an daolenn",
+    "choice_machine": "Tennadeg gant ar meziant",
+    "choice_manual": "Tenn dre zorn",
+    "seed_hint": "Diret : goullo, al lusker a denn unan.",
+    "seed_invalid": "Hadenn : niver anterin etre 0 ha 4294967295.",
+    "manual_hint": "Evit pep koublad, klikit war an hini a gemer al lec'h uhelañ. Evit ur strollad, dibabit lec'h pep hini.",
+    "manual_nothing": "Lec'h ebet da dennañ : renket hervez ar renk.",
+    "manual_top": "Lec'h uhelañ",
+    "emplacements": "Lec'hioù {{list}}",
+    "draw_button": "Tennañ an daolenn",
+    "replay": "Adc'hoari gant an hadenn-mañ",
+    "replay_confirm": "C'hoariet ez eus bet krogadoù en daolenn. Adober an tennadeg gant an hadenn-mañ a ziverk o skorioù. Kenderc'hel ?"
   }
 }

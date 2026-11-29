@@ -4997,6 +4997,19 @@
     "pv_emplacement": "Posició",
     "pv_note": "Menció",
     "note_unranked": "no classificat · sortejat",
-    "note_tie": "desempatat per sorteig"
+    "note_tie": "desempatat per sorteig",
+    "manual": "Sorteig manual",
+    "choice_title": "Sorteig del quadre",
+    "choice_machine": "Sorteig pel programa",
+    "choice_manual": "Sorteig manual",
+    "seed_hint": "Opcional: buit, el motor en tria una.",
+    "seed_invalid": "Llavor: nombre enter de 0 a 4294967295.",
+    "manual_hint": "Per a cada parella, feu clic sobre el classificat que ocupa la posició de dalt. Per a un grup, trieu la posició de cadascun.",
+    "manual_nothing": "Cap posició a sortejar: col·locació per rànquing.",
+    "manual_top": "Posició de dalt",
+    "emplacements": "Posicions {{list}}",
+    "draw_button": "Sortejar el quadre",
+    "replay": "Repetir amb aquesta llavor",
+    "replay_confirm": "S'han disputat combats del quadre. Repetir el sorteig amb aquesta llavor n'esborra els resultats. Continuar?"
   }
 }
