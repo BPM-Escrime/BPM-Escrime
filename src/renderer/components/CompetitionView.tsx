@@ -43,6 +43,7 @@ import { startsWithTableau } from '../../shared/domain/formula/formulaSteps';
 import { isEntryOrderProvisional } from '../../shared/domain/formula/directEntries';
 import CompetitionExportModals from './competition/CompetitionExportModals';
 import CompetitionSecondaryModals from './competition/CompetitionSecondaryModals';
+import type { AnalyticsTab } from './AnalyticsDashboard';
 import TableauPhase from './competition/TableauPhase';
 import type { CompetitionViewProps } from './competition/competitionViewTypes';
 import { useCompetitionPhaseFlow } from '../hooks/competitionView/useCompetitionPhaseFlow';
@@ -87,6 +88,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
   const client = useBpmClient();
   // Page Organisation (engrenage avant l'appel)
   const [showOrganization, setShowOrganization] = useState(false);
+  // Onglet d'ouverture du tableau de bord analytique : « Planning » → Organisation (#1817)
+  const [analyticsInitialTab, setAnalyticsInitialTab] = useState<AnalyticsTab | undefined>();
   // Organisation ▸ Formule : nouvelle interface de formule (aperçu, docs/adr/0032)
   const formulaPreview = useFormulaPreview();
   const [showFormula, setShowFormula] = useState(false);
@@ -266,6 +269,16 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     handleEditFencer,
     handleGoToRanking,
   } = { ...props, ...competitionCore, ...competitionSessionSync, ...competitionPhaseFlow };
+
+  // Bouton « Planning » : raccourci vers le tableau de bord analytique, onglet Organisation (#1817)
+  const openPlanning = () => {
+    setAnalyticsInitialTab('organisation');
+    modals.setShowAnalytics(true);
+  };
+  // L'ouverture par le menu Actions reprend l'onglet par défaut
+  React.useEffect(() => {
+    if (!modals.showAnalytics) setAnalyticsInitialTab(undefined);
+  }, [modals.showAnalytics]);
   // Entrée en binômes (ADR-0043) : libellés des niveaux de la formule (ou de la lecture du mode spécial)
   const teamLevels = entry.kind === 'team' ? entry.levels : undefined;
   const teamFencers = React.useMemo(() => withTeams(fencers), [withTeams, fencers]);
@@ -504,7 +517,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         tableauMatches={tableauMatches}
         consolationBrackets={consolationBrackets}
         playAllPositions={playAllPositions}
-        onOpenPlanningAssistant={() => modals.setShowPlanningAssistant(true)}
+        onOpenPlanning={openPlanning}
         onOpenOrganization={() => setShowOrganization(true)}
         organizationBadge={organizerNotes.openCount}
         isTeamEvent={isTeamEvent}
@@ -927,7 +940,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       <CompetitionExportModals
         modals={modals}
         competition={competition}
-        currentPhase={currentPhase}
         setCurrentPhase={setCurrentPhase}
         fencers={fencers}
         pools={pools}
@@ -935,8 +947,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         overallRanking={overallRanking}
         finalResults={finalResults}
         tableauMatches={tableauMatches}
-        consolationBrackets={consolationBrackets}
-        arenaCount={arenaStates.length}
         isLaserSabre={isLaserSabre}
         exports={exports}
         poolsRemoteInfo={poolsRemoteInfo}
@@ -1011,6 +1021,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         consolationBrackets={consolationBrackets}
         overallRanking={overallRanking}
         finalResults={finalResults}
+        analyticsInitialTab={analyticsInitialTab}
         poolMaxScore={poolMaxScore}
         allPoolsComplete={areAllPoolsComplete()}
         updateScore={updateScore}

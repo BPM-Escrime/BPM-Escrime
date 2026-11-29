@@ -2232,22 +2232,6 @@
     "default_strip": "Pista predefinida (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },
-  "planning": {
-    "title": "Assistente de planeamento",
-    "strips": "Número de pistas disponíveis",
-    "finish": "Fim estimado:",
-    "ready": "Combates prontos:",
-    "waiting": "em espera:",
-    "useful": "Pistas úteis:",
-    "no_issue": "Nenhum problema detetado com esta configuração.",
-    "rest": "Estimativa: {{n}} min de descanso entre dois combates de um esgrimista.",
-    "computing": "A calcular…",
-    "error": "Falha no cálculo: {{error}}",
-    "remaining": "Combates restantes:",
-    "wait": "Espera entre dois combates (maior poule, ordem oficial): média {{avg}} min, máx. {{max}} min",
-    "planned_end": "Fim planeado: {{time}}",
-    "set_planned_end": "Definir como fim planeado"
-  },
   "scoreAudit": {
     "title": "Histórico de resultados",
     "all_phases": "Todas as fases",

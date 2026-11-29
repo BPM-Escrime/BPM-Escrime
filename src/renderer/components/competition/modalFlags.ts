@@ -6,7 +6,6 @@ import type { ModalFlags } from '../../hooks/useModalFlags';
 
 export const MODAL_FLAGS = [
   'showAddFencerModal',
-  'showPlanningAssistant',
   'showExportCenter',
   'showPropertiesModal',
   'showFencerComparison',

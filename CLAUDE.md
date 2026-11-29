@@ -207,8 +207,7 @@ Shared (src/shared/)
 │   ├── logger.ts              # Logging service
 │   ├── notificationService.ts # Browser + Discord/Slack webhooks
 │   ├── performanceService.ts  # Monitoring, caching, virtual lists
-│   ├── refereeManager.ts      # Auto referee assignment + conflict detection
-│   └── tournamentFlow.ts      # Tournament state machine
+│   └── refereeManager.ts      # Auto referee assignment + conflict detection
 └── utils/
     ├── poolCalculations.ts       # Formatage (ratio, indice, Q/M) + réexports temporaires de shared/domain/pools (#2197)
     ├── pdfExport.ts              # jsPDF generation

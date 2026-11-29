@@ -144,7 +144,7 @@ Saisie distante, bloc **Pistes**, dès qu'un pilote tourne : salle de l'épreuve
 
 ## Tableau de bord analytique
 
-Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi.
+Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi. Le bouton **Planning** des onglets Poules et Tableau ouvre directement ce tableau de bord sur l'onglet **Organisation** (fin estimée, pause entre poules et tableau, écart au planning).
 
 ![Tableau de bord analytique](screenshots/18-analytics.png)
 
