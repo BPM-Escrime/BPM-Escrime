@@ -59,7 +59,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0045](0045-tirage-du-tableau.md)                     | Le tableau se tire selon un mode réglé dans la formule (strict, par paires, par groupes, intégral), graine enregistrée et rejouable, PV de tirage                                             | Acceptée (amendée)  |
 | [0046](0046-toutes-les-places-equipes-export.md)      | Toutes les places en équipes (tableaux de classement créés par le moteur), places tirées bornées (`placesUpTo`), export XML à une `SuiteDeTableaux` par tableau                               | Acceptée (amendée)  |
 | [0047](0047-modeles-federaux-selection.md)            | Modèles de formule fédéraux (FFE, FIE, ASL) par saison, statut « à valider », modèle proposé à la création selon l'en-tête fédéral (score et raison)                                          | Acceptée (amendée)  |
-| [0048](0048-entrees-directes-tableau-preliminaire.md) | Entrées directes à une phase de la formule (`entries`, plage du rang d'entrée ou d'une phase antérieure), effectif cible (`target`), tableau qui suit un tableau arrêté, composition en blocs | Acceptée (amendée)  |
+| [0048](0048-entrees-directes-tableau-preliminaire.md) | Entrées directes à une phase de la formule (`entries`, places de l'ordre d'entrée ou plage d'une phase antérieure), effectif cible (`target`), tableau qui suit un tableau arrêté, composition en blocs | Acceptée (amendée)  |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
