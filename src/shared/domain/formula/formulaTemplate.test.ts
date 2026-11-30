@@ -27,7 +27,7 @@ import {
   templateForOrigin,
   withRetiredTemplates,
 } from './presets/bpmTemplates';
-import { formulaOf } from './formulaV2';
+import { flatSettingsOf, formulaFromCustom, formulaOf } from './formulaV2';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
@@ -79,6 +79,24 @@ describe('catalogue fourni (docs/adr/0033)', () => {
     expect(s.formula?.phases.map(p => p.kind)).toEqual(['pool', 'tableau']);
     expect(s.poolBoutOrder).toBe('waves');
     expect(s.formula?.general.entry).toMatchObject({ kind: 'team', size: 2 });
+  });
+
+  it('modèles « custom » et « draft » appliqués : formule v2 écrite, jamais customFormula (ADR-0036, 2026-11-30)', () => {
+    const std = filterTemplates(all, { weapon: Weapon.CUSTOM, category: Category.SENIOR })[0];
+    expect(std.id).toBe('bpm/C/standard');
+    expect(std.body.kind).toBe('custom');
+    const s = templateToSettings(std, Weapon.CUSTOM, undefined);
+    expect(s.customFormula).toBeUndefined();
+    if (std.body.kind === 'custom')
+      expect(s.formula).toEqual(formulaFromCustom(normalizeCustomFormula(std.body.formula)));
+    expect(s).toMatchObject(flatSettingsOf(s.formula!));
+    const draft = standardTemplate(all, { weapon: Weapon.EPEE, category: Category.U13 })!;
+    expect(draft.body.kind).toBe('draft');
+    const d = templateToSettings(draft, Weapon.EPEE, undefined, Category.U13);
+    expect(d.customFormula).toBeUndefined();
+    expect(d.formula?.version).toBe(2);
+    expect(d.defaultPoolMaxScore).toBe(4);
+    expect(d.formula?.phases.find(p => p.kind === 'tableau')).toMatchObject({ maxScore: 8 });
   });
 
   it('recherche sans accents ni casse', () => {

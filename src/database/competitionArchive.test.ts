@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { keepOnlyCompetition, mergeAttachedDatabase } from './competitionArchive';
+import { Category, Weapon } from '../shared/types';
+import { createDefaultCustomFormula } from '../shared/utils/tournamentTemplates';
+import { formulaFromCustom, formulaOf, legacyFormulaOf } from '../shared/domain/formula/formulaV2';
 
 // better-sqlite3 natif : recompilé pour Electron en CI (postinstall) → test ignoré si non chargeable
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -150,14 +153,18 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
     db.exec("ATTACH DATABASE ':memory:' AS src");
     db.exec(withSettings.replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
     // Épreuve « Autre » 2.0 : customFormula v1, ni `formula` ni conversion attendue à l'import
-    const old = JSON.stringify({
-      customFormula: { version: 1, phases: [{ id: 'p', type: 'pool_round', config: {} }] },
-      poolRounds: 1,
-    });
+    const customFormula = createDefaultCustomFormula();
+    const old = JSON.stringify({ customFormula, poolRounds: 1 });
     db.prepare('INSERT INTO src.competitions VALUES (?, ?, ?)').run('a', 'Ancienne', old);
     mergeAttachedDatabase(db, 'src', () => undefined);
-    expect(db.prepare("SELECT settings FROM competitions WHERE id='a'").get()).toEqual({
-      settings: old,
-    });
+    const row = db.prepare("SELECT settings FROM competitions WHERE id='a'").get();
+    expect(row).toEqual({ settings: old });
+    // Relue par le décodage de l'ancien format, à l'identique de la v1 enregistrée
+    const settings = JSON.parse(row.settings);
+    const read = formulaOf({ weapon: Weapon.CUSTOM, category: Category.SENIOR, settings });
+    expect(read).toEqual(
+      legacyFormulaOf({ weapon: Weapon.CUSTOM, category: Category.SENIOR, settings })
+    );
+    expect(read).toEqual(formulaFromCustom(customFormula));
   });
 });
