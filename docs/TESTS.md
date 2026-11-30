@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 180 | 1667 |
+| `src/main/` | 183 | 1689 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 47 | 260 |
-| `src/renderer/components/` | 165 | 990 |
+| `src/renderer/hooks/` | 47 | 264 |
+| `src/renderer/components/` | 166 | 997 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
@@ -121,13 +121,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
-| `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 91 | 1189 |
+| `src/shared/api/` | 3 | 13 |
+| `src/shared/domain/` | 92 | 1196 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **740** | **6185** |
+| **Total** | **745** | **6226** |
 
-Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3264,6 +3264,28 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/barrage.test.ts</code> — 16 tests</summary>
+
+- coupe du tour (2 ex aequo) : simulation, barrage\_pending, generateBarrage, score, coupe relancée
+- tableau (3 ex aequo, égalité absolue tirée au sort), réouverture par clearScore
+- ADR-0007 : BarrageGenerated et BarrageCompleted au passé en PascalCase, charges en identifiants et nombres
+- relance (replace) après un retrait pendant un barrage à 3 : barrage à 2, le premier remplacé ; clos : replace refusé
+- borne d’une entrée directe (mixte A, o.86.2) : préliminaire refusé avant le barrage, ordre gardé
+- refus : aucun barrage en attente ; formule d’équipe ; MCP generate\_barrage
+- tablettes : la poule de barrage part au serveur distant, matchs marqués, 5 touches
+- sans « barrage » : épreuve rejouée comme avant (tous les ex aequo passent)
+- entrée à la borne réglée « initial\_ranking » : ex aequo départagés par le rang d’entrée, sans barrage
+- tableau composé par l’écran après le barrage : coupe avec l’ordre du barrage acceptée, coupe sans lui refusée (ADR-0040, même fonction et mêmes entrées)
+- borne d’une entrée sans « ties », ex aequo à cheval : coupe par position, inchangée
+- borne d’une entrée en barrage, 3 ex aequo : poule de barrage tous contre tous, ordre appliqué à l’entrée
+- « barrage » réglé et coupe nette : ni barrage, ni refus
+- match de barrage : abandon, forfait, exclusion refusés (unsupported\_format)
+- mixte A : l’ordre du barrage sert au tableau principal après le préliminaire et à un nouveau tirage ; plus de réouverture
+- deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/club.test.ts</code> — 21 tests</summary>
 
 - crée, relit, modifie et supprime un club
@@ -4104,16 +4126,17 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/ties.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/ties.test.ts</code> — 15 tests</summary>
 
 - tableau, réglage absent : tous les ex aequo passent ; la simulation les signale
 - tableau : « ties » de la commande prime ; départage au rang d’entrée, quota tenu
 - tirage non strict (ADR-0045) : même coupe, mêmes ex aequo à la barre, mêmes qualifiés
 - tableau : réglage de la formule « initial\_ranking » appliqué sans champ
 - tour de poules : simulation, réglage de la formule, « ties » qui prime, PoolRoundClosed
-- « barrage » refusé jusqu’au lot F1b (invalid\_settings), rien d’écrit
+- « barrage » : barrage\_pending tant que le barrage n’est pas joué (docs/adr/0049), rien d’écrit
 - scission par rang : simulation, réglage de la branche, « ties » qui prime, GroupSplitOff
-- scission : « barrage » refusé (invalid\_settings), aucune fille créée
+- scission : « barrage » en attente (barrage\_pending), aucune fille créée
+- scission par rang avec barrage joué : l’ordre du barrage fait la coupe (docs/adr/0049)
 - 2e tour : rang d’entrée = place au tour précédent, pas le classement initial
 - scission après deux tours : rang d’entrée = place au tour précédent
 - classement final du tableau : coupe figée par le tableau tiré, pas par la formule
@@ -4805,6 +4828,15 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/arenaOps.barrage.test.ts</code> — 2 tests</summary>
+
+- **getScoreLimit : barrage (docs/adr/0049)**
+  - match de barrage : 5 touches, quel que soit le score des poules
+  - match de poule ordinaire : score des poules
+
+</details>
+
+<details>
 <summary><code>src/main/remote/arenaOps.sabreBreak.test.ts</code> — 2 tests</summary>
 
 - **pause sabre à 8 touches (#2001)**
@@ -4814,11 +4846,13 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaRules.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/remote/arenaRules.test.ts</code> — 5 tests</summary>
 
 - **arenaMatchRules**
   - sans match : rien
   - score limite : tableau 15, poule 5, sans limite = 0 (JSON)
+  - barrage des ex aequo (docs/adr/0049) : 5 touches du match, même si les poules sont en 4
+  - barrage : durée du tour de poules coupé portée par le match (timerDuration)
   - noir P : rangs du tirage du tableau en cours dès M15, au tableau seulement
 
 </details>
@@ -5236,6 +5270,13 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - **publicTableauRounds (#1858)**
   - finale en premier, exempts exclus, score et vainqueur exposés
   - sans tableau : liste vide
+
+</details>
+
+<details>
+<summary><code>src/main/remote/scoreCommand.barrage.test.ts</code> — 1 test</summary>
+
+- appareil de piste : score du barrage par recordScore, barrage clos ; 6 touches refusées
 
 </details>
 
@@ -5973,11 +6014,13 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/competitionView/useScreenTableauRanking.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/competitionView/useScreenTableauRanking.test.ts</code> — 3 tests</summary>
 
 - **useScreenTableauRanking (ADR-0040)**
   - choix au passage au tableau appliqué, puis coupe figée par le tableau tiré
   - « draw » : tirage fait une fois au choix, le même à chaque calcul
+- **useScreenTableauRanking : barrage joué (docs/adr/0049)**
+  - ordre du barrage clos lu par useClosedBarrageOrder : l’écran coupe comme le moteur
 
 </details>
 
@@ -6146,7 +6189,7 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionNavigation.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionNavigation.test.tsx</code> — 15 tests</summary>
 
 - **handleGoToTableau (#1996)**
   - tableau déjà tiré : retour au tableau, rien n’est effacé
@@ -6154,6 +6197,9 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - **passage au tableau des rapières : plus de fenêtre de mode (docs/adr/0043, F4b)**
   - tirage direct avec les réglages de la formule (3e place), sans rien demander
   - demi-finales (têtes de poule 4) : ex aequo à la barre proposés comme pour toute épreuve
+  - formule réglée en barrage (docs/adr/0049) : le choix pour ce tableau est proposé (ADR-0040) ; un autre réglage tire le tableau sans barrage
+- **passage au tableau : barrage à la borne d’une entrée directe (docs/adr/0049)**
+  - « Générer le tableau » : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, tableau suspendu
 - **passage au tableau : ex aequo à la barre (ADR-0040)**
   - ex aequo listés avant la génération ; le choix vaut pour ce tableau
   - choix annulé : rien n’est tiré
@@ -6162,6 +6208,7 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - simulation pour la confirmation, puis closePoolRound ; écran vers l’appel
   - confirmation refusée : aucune clôture
   - ex aequo à la barre (ADR-0040) : listés, choix pour cette coupe, closePoolRound avec « ties »
+  - barrage en attente (docs/adr/0049) : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, coupe suspendue
   - ex aequo à la barre : choix annulé, aucune clôture
   - moteur absent (repli local) : ex aequo listés et choisis, comme le moteur
 
@@ -7864,13 +7911,14 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/SplitLaunchDialog.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/competition/SplitLaunchDialog.test.tsx</code> — 6 tests</summary>
 
 - **SplitLaunchDialog (ADR-0039)**
   - simulation, confirmation, puis commande
   - tireurs sans valeur : liste, moyen de corriger, pas de confirmation
   - refus du moteur à la simulation : message, fenêtre fermée
   - manuelle : une branche par tireur, tri, « Tout dans… », confirmation après affectation
+  - barrage en attente (docs/adr/0049) : ex aequo listés, « Lancer le barrage » appelle generateBarrage, scission suspendue
   - ex aequo à la borne (ADR-0040) : listés, choix pour cette scission, commande avec « ties »
 
 </details>
@@ -8767,10 +8815,23 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ties/TiesAtBar.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/ties/BarragePanel.test.tsx</code> — 5 tests</summary>
+
+- **BarragePanel (docs/adr/0049)**
+  - sans barrage : rien d’affiché
+  - barrage en cours : match listé, score envoyé par recordScore
+  - affichée comme une poule : grille des ex aequo (lecture seule)
+  - barrage clos : ordre du barrage affiché
+  - barrage ouvert : « Relancer le barrage » confirmé dans la page, generateBarrage avec replace
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ties/TiesAtBar.test.tsx</code> — 6 tests</summary>
 
 - **éditeur de formule : ex aequo à la barre (ADR-0040)**
   - règle à nombre fixé : réglage proposé, gardé quand le mode change
+  - barrage proposé dans l’éditeur (docs/adr/0049) : enregistré dans la règle
   - tous qualifiés : pas de réglage (aucune barre)
   - niveau simple : réglage réservé au mode expert (ADR-0041)
   - scission par rang : réglage sur le nombre de la branche
@@ -10212,12 +10273,13 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/errors.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/api/errors.test.ts</code> — 5 tests</summary>
 
 - **catalogue des codes d’erreur (ADR-0009)**
   - codes en snake\_case
   - isApiErrorCode reconnaît le catalogue seulement
   - les levées de src/main et src/shared citent un code du catalogue
+  - barrage\_pending : catégorie rule, comme pools\_not\_complete (docs/adr/0049)
   - docs/API\_CONTRACT.md liste le catalogue
 
 </details>
@@ -10792,7 +10854,7 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - **ex aequo à la barre dans la formule (ADR-0040)**
   - réglage absent : comportement actuel, aucune remarque
   - « initial\_ranking » et « all » : acceptés et gardés sur la règle du tour
-  - « barrage » refusé jusqu’au lot F1b ; valeur inconnue refusée
+  - « barrage » accepté (docs/adr/0049) ; valeur inconnue refusée
   - branche de scission par rang : « take.ties » jugé de même
 
 </details>
@@ -10993,7 +11055,7 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - ordre des matchs : valeurs connues ; tour en vagues, poules de 2 à 10 (docs/adr/0043)
   - score max du Sabre Laser individuel : 15 à 50 (#2208) ; équipes et olympique : 1-15
   - qualifiés : pas plus de valeurs que de tours suivants
-  - formule à la carte : ex aequo à la barre (ADR-0040), « barrage » refusé jusqu’à F1b
+  - formule à la carte : ex aequo à la barre (ADR-0040), « barrage » accepté (ADR-0049)
   - formule à la carte : « têtes de poule » connu, nombre ≥ 1 (docs/adr/0043, F4b)
   - formule à la carte : version, phases, règles de passage, taille de tableau
   - champs jugés : un réglage ancien hors bornes ne bloque pas une autre modification
@@ -11363,6 +11425,21 @@ Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - nombre de qualifiés : règle inchangée
   - « draw » (FIE o.73.2.f) : tirage au sort des ex aequo, hasard injecté, quota tenu
   - « draw » sans hasard (affichage avant la coupe) : tous les ex aequo restent
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/barrage.test.ts</code> — 7 tests</summary>
+
+- **poule de barrage (docs/adr/0049)**
+  - deux ex aequo : un match ; trois : tous contre tous ; 5 touches ; rang d’entrée retiré
+  - classement V/M puis TD-TR ; égalité absolue tirée au sort par le hasard injecté
+  - coupe à la barre en « barrage » : ordre du barrage clos, sinon tous les ex aequo restent
+  - entrée directe : « ties » d’une phase bornée seulement ; « all » et « draw » refusés
+  - épreuve par équipes : barrage refusé (team\_brick\_unsupported)
+- **barrages de l’état : un par coupe (ADR-0049, amendée le 2026-11-29)**
+  - liste relue, ancien emplacement unique relu, barrage en cours, barrage d’un match
+  - ordres d’une phase mis bout à bout ; résolution par phase et barre
 
 </details>
 
