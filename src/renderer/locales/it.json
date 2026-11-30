@@ -4908,7 +4908,7 @@
     "url_label": "Indirizzo della postazione server",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Verifica il server",
-    "fingerprint_label": "Impronta del certificato del server, da confrontare con quella mostrata sulla postazione server (Punteggio remoto → Postazioni client):",
+    "fingerprint_label": "Impronta del certificato del server, da confrontare con quella mostrata sulla postazione server (Impostazioni → Modalità Client-Server):",
     "fingerprint_confirm": "L'impronta coincide con quella della postazione server",
     "fingerprint_known": "Certificato riconosciuto: stessa impronta dell'ultima volta.",
     "insecure_warning": "Connessione HTTP non cifrata: password e dati della gara viaggiano in chiaro sulla rete.",

@@ -4908,7 +4908,7 @@
     "url_label": "Adreça del lloc servidor",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Comprovar el servidor",
-    "fingerprint_label": "Empremta del certificat del servidor, per comparar amb la que es mostra al lloc servidor (Puntuació remota → Llocs client):",
+    "fingerprint_label": "Empremta del certificat del servidor, per comparar amb la que es mostra al lloc servidor (Configuració → Mode Client-Servidor):",
     "fingerprint_confirm": "L'empremta coincideix amb la del lloc servidor",
     "fingerprint_known": "Certificat reconegut: mateixa empremta que l'última vegada.",
     "insecure_warning": "Connexió HTTP sense xifrar: la contrasenya i les dades de la competició circulen en clar per la xarxa.",

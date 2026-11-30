@@ -4908,7 +4908,7 @@
     "url_label": "Adresse des Server-Arbeitsplatzes",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Server prüfen",
-    "fingerprint_label": "Fingerabdruck des Serverzertifikats, mit dem am Server-Arbeitsplatz angezeigten vergleichen (Fernerfassung → Client-Arbeitsplätze):",
+    "fingerprint_label": "Fingerabdruck des Serverzertifikats, mit dem am Server-Arbeitsplatz angezeigten vergleichen (Einstellungen → Client-Server-Modus):",
     "fingerprint_confirm": "Der Fingerabdruck stimmt mit dem des Server-Arbeitsplatzes überein",
     "fingerprint_known": "Zertifikat erkannt: gleicher Fingerabdruck wie beim letzten Mal.",
     "insecure_warning": "Unverschlüsselte HTTP-Verbindung: Passwort und Wettbewerbsdaten werden im Klartext übertragen.",

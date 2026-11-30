@@ -4908,7 +4908,7 @@
     "url_label": "伺服器工作站地址",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "檢查伺服器",
-    "fingerprint_label": "伺服器證書指紋，請與伺服器工作站顯示的指紋比對（遙距計分 → 用戶端工作站）：",
+    "fingerprint_label": "伺服器證書指紋，請與伺服器工作站顯示的指紋比對（設定 → 客戶端－伺服器模式）：",
     "fingerprint_confirm": "指紋與伺服器工作站相同",
     "fingerprint_known": "已識別證書：與上次相同的指紋。",
     "insecure_warning": "未加密的 HTTP 連線：密碼及比賽資料以明文在網絡上傳送。",

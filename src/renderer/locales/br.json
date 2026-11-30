@@ -4908,7 +4908,7 @@
     "url_label": "Chomlec'h ar post servijer",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Gwiriañ ar servijer",
-    "fingerprint_label": "Roudoù-biz testeni ar servijer, da geñveriañ gant ar re diskouezet war ar post servijer (Skorioù a-bell → Postoù kliant) :",
+    "fingerprint_label": "Roudoù-biz testeni ar servijer, da geñveriañ gant ar re diskouezet war ar post servijer (Arventennoù → Mod Kliant-Servijer) :",
     "fingerprint_confirm": "Heñvel eo ar roudoù-biz ouzh re ar post servijer",
     "fingerprint_known": "Testeni anavezet : heñvel roudoù-biz ha ar wech diwezhañ.",
     "insecure_warning": "Kevreadur HTTP n'eo ket enrineget : ar ger-tremen hag roadennoù an abadenn a dremen sklaer war ar rouedad.",

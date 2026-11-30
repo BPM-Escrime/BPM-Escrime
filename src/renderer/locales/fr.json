@@ -4908,7 +4908,7 @@
     "url_label": "Adresse du poste serveur",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Vérifier le serveur",
-    "fingerprint_label": "Empreinte du certificat du serveur, à comparer avec celle affichée sur le poste serveur (Saisie distante → Postes clients) :",
+    "fingerprint_label": "Empreinte du certificat du serveur, à comparer avec celle affichée sur le poste serveur (Paramètres → Mode Client-Serveur) :",
     "fingerprint_confirm": "L’empreinte est identique à celle du poste serveur",
     "fingerprint_known": "Certificat reconnu : même empreinte qu’à la dernière connexion.",
     "insecure_warning": "Connexion HTTP non chiffrée : mot de passe et données de l’épreuve circulent en clair sur le réseau.",

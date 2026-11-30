@@ -4908,7 +4908,7 @@
     "url_label": "Server station address",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Check the server",
-    "fingerprint_label": "Server certificate fingerprint, to compare with the one shown on the server station (Remote scoring → Client stations):",
+    "fingerprint_label": "Server certificate fingerprint, to compare with the one shown on the server station (Settings → Client-Server mode):",
     "fingerprint_confirm": "The fingerprint matches the server station",
     "fingerprint_known": "Certificate recognised: same fingerprint as last time.",
     "insecure_warning": "Unencrypted HTTP connection: password and competition data travel in clear text on the network.",

@@ -4908,7 +4908,7 @@
     "url_label": "Dirección del puesto servidor",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Comprobar el servidor",
-    "fingerprint_label": "Huella del certificado del servidor, para comparar con la mostrada en el puesto servidor (Puntuación remota → Puestos cliente):",
+    "fingerprint_label": "Huella del certificado del servidor, para comparar con la mostrada en el puesto servidor (Ajustes → Modo Cliente-Servidor):",
     "fingerprint_confirm": "La huella coincide con la del puesto servidor",
     "fingerprint_known": "Certificado reconocido: misma huella que la última vez.",
     "insecure_warning": "Conexión HTTP sin cifrar: la contraseña y los datos de la competición circulan en claro por la red.",

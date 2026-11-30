@@ -4908,7 +4908,7 @@
     "url_label": "Endereço do posto servidor",
     "url_placeholder": "https://192.168.1.10:8065",
     "check": "Verificar o servidor",
-    "fingerprint_label": "Impressão digital do certificado do servidor, a comparar com a mostrada no posto servidor (Pontuação remota → Postos cliente):",
+    "fingerprint_label": "Impressão digital do certificado do servidor, a comparar com a mostrada no posto servidor (Definições → Modo Cliente-Servidor):",
     "fingerprint_confirm": "A impressão digital coincide com a do posto servidor",
     "fingerprint_known": "Certificado reconhecido: mesma impressão digital da última vez.",
     "insecure_warning": "Ligação HTTP não cifrada: a palavra-passe e os dados da competição circulam em claro na rede.",
