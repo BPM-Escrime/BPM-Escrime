@@ -692,6 +692,7 @@
   'error.unknown_type': 'Tipo sconosciuto',
   'error.update_failed': "Errore durante l'aggiornamento",
   'error.wrong_password': 'Password errata',
+  'error.invalid_credentials': 'Nome utente o password errati',
   'dashboard.pool_n': 'Girone {{n}}',
   'dashboard.pool_done': 'Terminato',
   'dashboard.pool_running': 'In corso',

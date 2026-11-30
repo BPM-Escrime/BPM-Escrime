@@ -700,6 +700,7 @@
   'error.unknown_type': 'Unbekannter Typ',
   'error.update_failed': 'Fehler beim Aktualisieren',
   'error.wrong_password': 'Falsches Passwort',
+  'error.invalid_credentials': 'Benutzername oder Passwort falsch',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Poule {{n}}',
   'dashboard.pool_done': 'Beendet',

@@ -694,6 +694,7 @@
   'error.unknown_type': 'Unknown type',
   'error.update_failed': 'Update failed',
   'error.wrong_password': 'Incorrect password',
+  'error.invalid_credentials': 'Incorrect login or password',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Pool {{n}}',
   'dashboard.pool_done': 'Finished',

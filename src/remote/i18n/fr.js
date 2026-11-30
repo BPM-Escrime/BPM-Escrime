@@ -698,6 +698,7 @@
   'error.unknown_type': 'Type inconnu',
   'error.update_failed': 'Erreur lors de la mise à jour',
   'error.wrong_password': 'Mot de passe incorrect',
+  'error.invalid_credentials': 'Identifiant ou mot de passe incorrect',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Poule {{n}}',
   'dashboard.pool_done': 'Terminée',

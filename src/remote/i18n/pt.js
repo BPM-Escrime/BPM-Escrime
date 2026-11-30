@@ -698,6 +698,7 @@
   'error.unknown_type': 'Tipo desconhecido',
   'error.update_failed': 'Falha na atualização',
   'error.wrong_password': 'Palavra-passe incorreta',
+  'error.invalid_credentials': 'Utilizador ou palavra-passe incorretos',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Poule {{n}}',
   'dashboard.pool_done': 'Terminada',
