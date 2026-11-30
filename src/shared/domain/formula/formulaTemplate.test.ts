@@ -27,6 +27,8 @@ import {
   templateForOrigin,
   withRetiredTemplates,
 } from './presets/bpmTemplates';
+import { formulaOf } from './formulaV2';
+import { teamFormulaIssues } from '../teams/teamMatchRule';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
   buildDefaultCompetitionSettings({ weapon, category, isTeamEvent }) as CompetitionSettings;
@@ -88,14 +90,26 @@ describe('modèles « bpm » retirés en G0 : connus pour l’origine, jamais pr
   const retired = retiredTemplates();
   const provided = providedTemplates();
 
-  it('retirés : équipes relais FIE, 2 tours et poules seules ; absents du catalogue proposé', () => {
+  it('retirés : équipes en relais FIE (Sabre Laser compris), 2 tours et poules seules ; absents du catalogue proposé', () => {
     expect(retired.length).toBeGreaterThan(0);
     for (const t of retired) {
-      expect(t.id).toMatch(/^bpm\/[EFS]\/\w+\/team\/(two_rounds|pools_only)$/);
+      expect(t.id).toMatch(/^bpm\/[EFSL]\/\w+\/team\/(two_rounds|pools_only)$/);
       expect(provided.some(p => p.id === t.id)).toBe(false);
     }
-    // 3 armes × 11 catégories × 2 variantes
-    expect(retired).toHaveLength(66);
+    // 4 armes (Sabre Laser compris, #2370) × 11 catégories × 2 variantes
+    expect(retired).toHaveLength(88);
+  });
+
+  it('modèles d’équipe proposés : aucune remarque teamFormulaIssues (#2370, docs/adr/0044)', () => {
+    for (const t of provided.filter(x => x.id.startsWith('bpm/') && x.applies?.team)) {
+      const weapon = t.applies!.weapons![0];
+      const category = t.applies!.categories![0];
+      const base = defaults(weapon, category, true);
+      const settings = { ...base, ...templateToSettings(t, weapon, base) };
+      const formula = formulaOf({ weapon, category, settings });
+      const scope = { weapon, isTeamEvent: true, teamFormat: settings.teamFormat };
+      expect(teamFormulaIssues(formula, scope), t.id).toEqual([]);
+    }
   });
 
   it('templateForOrigin : fournis, personnels, puis retirés ; withRetiredTemplates sans doublon', () => {
