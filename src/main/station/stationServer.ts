@@ -18,6 +18,7 @@ import { findFreePort } from '../remote/portProbe';
 import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
 import type { StationAccounts } from '../stationAccounts';
 import { StationApiAccess } from './stationApi';
+import type { ClientSessionInfo } from './closeGuard';
 import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 
@@ -80,6 +81,8 @@ export interface StationServer {
   stop(): Promise<void>;
   /** Serveur démarré, arrêté ou déplacé (annonce mDNS) */
   onChange(listener: (status: StationServerStatus) => void): () => void;
+  /** Postes clients connectés (confirmation de fermeture, #2483) */
+  sessions(): ClientSessionInfo[];
 }
 
 interface Running {
@@ -88,6 +91,7 @@ interface Running {
   port: number;
   useHttps: boolean;
   fingerprint?: string;
+  sessions(): ClientSessionInfo[];
   close(): Promise<void>;
 }
 
@@ -167,7 +171,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
       await close();
       throw e;
     }
-    return close;
+    return { close, sessions: () => access.sessions() };
   }
 
   async function start(s: StationServerSettings): Promise<void> {
@@ -193,9 +197,16 @@ export function createStationServer(opts: StationServerOptions): StationServer {
     }
     for (let attempt = 0; ; attempt++) {
       try {
-        const close = await listen(candidate, tls);
+        const { close, sessions } = await listen(candidate, tls);
         reserve.add(candidate);
-        running = { requested: s.port, port: candidate, useHttps: s.useHttps, fingerprint, close };
+        running = {
+          requested: s.port,
+          port: candidate,
+          useHttps: s.useHttps,
+          fingerprint,
+          close,
+          sessions,
+        };
         logger.info(
           LogCategory.NETWORK,
           `[StationServer] Mode serveur en marche sur le port ${candidate}`
@@ -251,6 +262,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
         await shutdown();
         notify();
       }),
+    sessions: () => running?.sessions() ?? [],
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

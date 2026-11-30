@@ -128,6 +128,14 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadRedirect: 'Téléchargement de la mise à jour en cours…',
     updDownloadDetail:
       "La mise à jour est téléchargée et vérifiée (SHA-256) en arrière-plan. L'installation vous sera proposée à la fin.",
+    closeClientsTitle: 'Postes clients connectés',
+    closeClientsMsg:
+      '{count} poste(s) client(s) connecté(s) au mode serveur. Fermer BPM - Escrime ?',
+    closeClientsSession: '{login} — {address} — connecté à {time}',
+    closeClientsDetail:
+      'Fermer déconnecte ces postes clients : ils reviennent au poste seul et ne peuvent plus saisir.',
+    closeClientsCancel: 'Annuler',
+    closeClientsAnyway: 'Fermer quand même',
   },
   en: {
     file: 'File',
@@ -249,6 +257,13 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadRedirect: 'Downloading the update…',
     updDownloadDetail:
       'The update is downloaded and verified (SHA-256) in the background. You will be asked to install it when done.',
+    closeClientsTitle: 'Client stations connected',
+    closeClientsMsg: '{count} client station(s) connected to server mode. Close BPM - Escrime?',
+    closeClientsSession: '{login} — {address} — connected at {time}',
+    closeClientsDetail:
+      'Closing disconnects these client stations: they go back to standalone and can no longer enter data.',
+    closeClientsCancel: 'Cancel',
+    closeClientsAnyway: 'Close anyway',
   },
   de: {
     file: 'Datei',
@@ -371,6 +386,14 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadRedirect: 'Update wird heruntergeladen…',
     updDownloadDetail:
       'Das Update wird im Hintergrund heruntergeladen und geprüft (SHA-256). Anschließend wird die Installation angeboten.',
+    closeClientsTitle: 'Client-Arbeitsplätze verbunden',
+    closeClientsMsg:
+      '{count} Client-Arbeitsplatz/-plätze mit dem Servermodus verbunden. BPM - Escrime schließen?',
+    closeClientsSession: '{login} — {address} — verbunden um {time}',
+    closeClientsDetail:
+      'Beim Schließen werden diese Client-Arbeitsplätze getrennt: Sie arbeiten wieder eigenständig und können nichts mehr erfassen.',
+    closeClientsCancel: 'Abbrechen',
+    closeClientsAnyway: 'Trotzdem schließen',
   },
   pt: {
     file: 'Ficheiro',
@@ -491,6 +514,13 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadRedirect: 'A transferir a atualização…',
     updDownloadDetail:
       'A atualização é transferida e verificada (SHA-256) em segundo plano. Em seguida ser-lhe-á proposta a instalação.',
+    closeClientsTitle: 'Postos cliente ligados',
+    closeClientsMsg: '{count} posto(s) cliente ligado(s) ao modo servidor. Fechar o BPM - Escrime?',
+    closeClientsSession: '{login} — {address} — ligado às {time}',
+    closeClientsDetail:
+      'Fechar desliga estes postos cliente: voltam a funcionar sozinhos e deixam de poder registar.',
+    closeClientsCancel: 'Cancelar',
+    closeClientsAnyway: 'Fechar mesmo assim',
   },
   it: {
     file: 'File',
@@ -612,6 +642,14 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadRedirect: "Download dell'aggiornamento in corso…",
     updDownloadDetail:
       "L'aggiornamento viene scaricato e verificato (SHA-256) in background. Al termine ti verrà proposta l'installazione.",
+    closeClientsTitle: 'Postazioni client connesse',
+    closeClientsMsg:
+      '{count} postazione/i client connessa/e alla modalità server. Chiudere BPM - Escrime?',
+    closeClientsSession: '{login} — {address} — connessa alle {time}',
+    closeClientsDetail:
+      'La chiusura disconnette queste postazioni client: tornano autonome e non possono più inserire dati.',
+    closeClientsCancel: 'Annulla',
+    closeClientsAnyway: 'Chiudi comunque',
   },
   ru: {
     file: 'Файл',
@@ -732,6 +770,13 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadRedirect: 'Загрузка обновления…',
     updDownloadDetail:
       'Обновление загружается и проверяется (SHA-256) в фоновом режиме. Затем вам будет предложено установить его.',
+    closeClientsTitle: 'Подключены клиентские места',
+    closeClientsMsg: 'К режиму сервера подключено клиентских мест: {count}. Закрыть BPM - Escrime?',
+    closeClientsSession: '{login} — {address} — подключено в {time}',
+    closeClientsDetail:
+      'Закрытие отключит эти клиентские места: они вернутся в автономный режим и не смогут вводить данные.',
+    closeClientsCancel: 'Отмена',
+    closeClientsAnyway: 'Всё равно закрыть',
   },
   'zh-HK': {
     file: '檔案',
@@ -848,6 +893,12 @@ export const MENU_LABELS: Record<MenuLang, Record<string, string>> = {
     updDownloadTitle: '📥 下載',
     updDownloadRedirect: '正在下載更新…',
     updDownloadDetail: '更新會在背景下載並驗證（SHA-256），完成後會詢問是否安裝。',
+    closeClientsTitle: '已連線的用戶端工作站',
+    closeClientsMsg: '有 {count} 個用戶端工作站連線到伺服器模式。要關閉 BPM - Escrime 嗎？',
+    closeClientsSession: '{login} — {address} — {time} 連線',
+    closeClientsDetail: '關閉後這些用戶端工作站會中斷連線：它們會回到獨立模式，不能再輸入資料。',
+    closeClientsCancel: '取消',
+    closeClientsAnyway: '仍要關閉',
   },
 };
 

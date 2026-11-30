@@ -15,6 +15,7 @@ import {
   getCyranoBadMatchLabels,
   getCyranoTeamOutLabels,
   getL,
+  getUiLanguage,
   setUiLanguage,
 } from './menuLabels';
 import { emitCompetitionEvent } from './ipc/dbHandlers';
@@ -65,6 +66,7 @@ import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import { createStationServer } from './station/stationServer';
+import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
 import { emitChangeVia } from './mcp/mcpDomain';
 import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
@@ -101,6 +103,8 @@ const createWindow = (initialLang?: string): void =>
     initialLang,
     setMainWindow: win => {
       mainWindow = win;
+      // Croix de la fenêtre avec des postes clients connectés : confirmation (#2483)
+      win?.on('close', event => closeGuard.onWindowClose(event));
       // Page (re)chargée après l'ouverture de la base (rechargement, fenêtre rouverte sous macOS)
       const contents = win?.webContents;
       contents?.on('did-finish-load', () => {
@@ -149,6 +153,32 @@ const stationServer = createStationServer({
   userDataDir: () => app.getPath('userData'),
   reserve: usedPorts,
 });
+// Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
+const closeGuard = createCloseGuard({
+  sessions: () => stationServer.sessions(),
+  labels: () => {
+    const L = getL();
+    return {
+      title: L.closeClientsTitle,
+      message: L.closeClientsMsg,
+      session: L.closeClientsSession,
+      detail: L.closeClientsDetail,
+      cancel: L.closeClientsCancel,
+      closeAnyway: L.closeClientsAnyway,
+    };
+  },
+  formatTime: ms =>
+    new Date(ms).toLocaleTimeString(getUiLanguage(), { hour: '2-digit', minute: '2-digit' }),
+  hasWindow: () => !!mainWindow && !mainWindow.isDestroyed(),
+  ask: async options =>
+    mainWindow
+      ? (await dialog.showMessageBox(mainWindow, options)).response
+      : (await dialog.showMessageBox(options)).response,
+  disconnectClients: () => stationServer.stop(),
+  quit: () => app.quit(),
+  platform: process.platform,
+});
+registerCloseGuard(closeGuard);
 // Poste : thèmes, RGPD, serveur MCP, pistes de la journée (port du contrat, docs/adr/0022)
 const stationServices = createStationPort({
   server: stationServer,
@@ -642,7 +672,9 @@ app.on('window-all-closed', () => {
   handleAllWindowsClosed(process.platform, db, () => app.quit());
 });
 
-app.on('before-quit', () => {
+app.on('before-quit', event => {
+  // Postes clients connectés : confirmation d'abord (#2483) ; arrêt suspendu tant qu'elle dure
+  if (closeGuard.onBeforeQuit(event)) return;
   lanAnnouncer.destroy();
   void stationServer.stop();
   void mcp.stop();
