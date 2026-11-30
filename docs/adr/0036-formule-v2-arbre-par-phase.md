@@ -119,7 +119,10 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 - **Écriture** : toute commande qui modifie la formule écrit `formula` **et** les réglages
   plats dérivés (`flatSettingsOf(formula)`, valeurs du premier tour et du tableau), tant que
   des lecteurs plats existent. Une version antérieure de l'application qui ouvre la base
-  continue donc de fonctionner. Un réglage plat écrit sans `formula` (`updateCompetitionSettings`)
+  continue donc de fonctionner, sauf pour les règles et le barème à zones de l'arme « Autre »,
+  qu'elle lit dans `customFormula`, plus écrite _(amendé le 2026-11-30 : remplace « continue
+  donc de fonctionner. » ; conséquence acceptée par le mainteneur avec « Une formule, un
+  format »)_. Un réglage plat écrit sans `formula` (`updateCompetitionSettings`)
   qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules de tous les
   tours, petite finale, toutes les places) est reporté dans la formule enregistrée, gardée
   (`withFlatSettings`) ; un réglage de structure (tours, qualification, tableau) ou
