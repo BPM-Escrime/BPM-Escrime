@@ -4890,5 +4890,25 @@
     "replay": "Repetir con esta semilla",
     "replay_confirm": "Se han disputado asaltos del cuadro. Repetir el sorteo con esta semilla borra sus resultados. ¿Continuar?",
     "replay_blocked": "Un equipo se ha retirado o ha sido excluido durante el cuadro: ya no se puede rehacer."
+  },
+  "cardCheckIn": {
+    "button": "Escanear tarjeta",
+    "button_title": "Registrar la presencia de un tirador escaneando su tarjeta de socio del club",
+    "title": "Registro con tarjeta de socio",
+    "help": "Muestre la tarjeta de socio (QR) a la cámara. Se registra al tirador con la misma licencia.",
+    "done": "{{name}} presente",
+    "already": "{{name}} ya presente",
+    "by_name": "Buscar por nombre",
+    "by_name_help": "Sin tarjeta: apellido y nombre. Nada se registra sin su confirmación.",
+    "search": "Buscar",
+    "no_match": "Ningún tirador de la prueba con ese nombre",
+    "confirm_one": "Un tirador coincide: confirme el registro.",
+    "choose": "Varios tiradores coinciden: elija uno.",
+    "check_in": "Registrar",
+    "error_member_card_unknown": "Tarjeta desconocida o socio archivado",
+    "error_member_license_missing": "Falta la licencia en la ficha del socio",
+    "error_fencer_not_found": "Tirador no inscrito en esta prueba",
+    "error_license_ambiguous": "Varios tiradores tienen esta licencia",
+    "error_fencer_status_locked": "Tirador retirado, excluido o con forfait: reintegrar, no registrar"
   }
 }

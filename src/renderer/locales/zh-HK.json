@@ -4890,5 +4890,25 @@
     "replay": "以此種子重新抽籤",
     "replay_confirm": "淘汰賽已有比賽完成。以此種子重新抽籤會清除其比分。是否繼續？",
     "replay_blocked": "淘汰賽期間有隊伍退出或被取消資格，無法再重新抽籤。"
+  },
+  "cardCheckIn": {
+    "button": "掃描會員卡",
+    "button_title": "掃描劍擊會會員卡為劍手報到",
+    "title": "會員卡報到",
+    "help": "將會員卡（QR）對準鏡頭。系統會為相同牌照的劍手報到。",
+    "done": "{{name}} 已報到",
+    "already": "{{name}} 早已報到",
+    "by_name": "按姓名搜尋",
+    "by_name_help": "沒有會員卡：輸入姓氏及名字。未經你確認不會報到。",
+    "search": "搜尋",
+    "no_match": "本賽事沒有此姓名的劍手",
+    "confirm_one": "找到一名劍手：請確認報到。",
+    "choose": "找到多名劍手：請選擇。",
+    "check_in": "報到",
+    "error_member_card_unknown": "不明會員卡或會員已封存",
+    "error_member_license_missing": "會員資料沒有牌照號碼",
+    "error_fencer_not_found": "劍手未報名本賽事",
+    "error_license_ambiguous": "多名劍手使用此牌照",
+    "error_fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到"
   }
 }

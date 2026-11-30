@@ -56,6 +56,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `referee_not_found` | not_found | Arbitre introuvable |
 | `pool_not_found` | not_found | Poule introuvable |
 | `match_not_found` | not_found | Match introuvable |
+| `member_card_unknown` | not_found | Carte de membre inconnue ou membre archivé |
 | `fencer_not_in_pool` | not_found | Tireur absent de cette poule |
 | `split_group_not_found` | not_found | Groupe de tableaux séparés inconnu ou extrait |
 | `team_not_found` | not_found | Équipe introuvable dans l’épreuve |
@@ -79,6 +80,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `referee_busy` | conflict | Arbitre déjà occupé sur ce créneau |
 | `file_exists` | conflict | Fichier déjà présent |
 | `club_exists` | conflict | Club de la sauvegarde déjà présent sur le poste |
+| `license_ambiguous` | conflict | Plusieurs tireurs de l’épreuve portent cette licence |
+| `fencer_status_locked` | conflict | Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas |
 | `signatures_locked` | conflict | Feuille déjà signée par tous les tireurs |
 | `competition_open` | conflict | Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement |
 | `score_invalid` | rule | Score non entier ou négatif |
@@ -103,6 +106,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `no_referees` | rule | Aucun arbitre disponible |
 | `not_enough_fencers` | rule | Pas assez de tireurs |
 | `not_enough_qualifiers` | rule | Pas assez de qualifiés |
+| `member_license_missing` | rule | Membre du club sans licence : carte inutilisable en compétition |
 | `fencer_already_in_pool` | rule | Tireur déjà dans une poule |
 | `tableau_complete` | rule | Tableau terminé |
 | `tableau_stage_not_complete` | rule | Tableau : matchs avant l’arrêt à N tireurs non terminés |

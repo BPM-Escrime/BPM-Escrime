@@ -4890,5 +4890,25 @@
     "replay": "Adc'hoari gant an hadenn-mañ",
     "replay_confirm": "C'hoariet ez eus bet krogadoù en daolenn. Adober an tennadeg gant an hadenn-mañ a ziverk o skorioù. Kenderc'hel ?",
     "replay_blocked": "Un ekip en deus dilezet pe zo bet esklosket en daolenn : n'haller ket adober anezhi en-dro."
+  },
+  "cardCheckIn": {
+    "button": "Skanañ ur gartenn",
+    "button_title": "Merkañ un hemolc'her o skanañ e gartenn ezel ar c'hlub",
+    "title": "Merkañ dre gartenn ezel",
+    "help": "Diskouezit kartenn an ezel (QR) dirak ar c'hamera. Merket e vez an hemolc'her gant an hevelep lañvaz.",
+    "done": "{{name}} merket",
+    "already": "{{name}} amañ dija",
+    "by_name": "Klask dre an anv",
+    "by_name_help": "Hep kartenn : anv-familh hag anv-bihan. Netra ne vez merket hep ho kadarnaat.",
+    "search": "Klask",
+    "no_match": "Hemolc'her ebet en abadenn gant an anv-se",
+    "confirm_one": "Un hemolc'her a glot : kadarnait.",
+    "choose": "Meur a hemolc'her a glot : dibabit.",
+    "check_in": "Merkañ",
+    "error_member_card_unknown": "Kartenn dianav pe ezel dielloù",
+    "error_member_license_missing": "Lañvaz a vank war fichenn an ezel",
+    "error_fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",
+    "error_license_ambiguous": "Meur a hemolc'her en deus al lañvaz-mañ",
+    "error_fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket"
   }
 }

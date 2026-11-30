@@ -50,11 +50,11 @@
   Le pointage après choix passe par `checkIn` existant. On ne pointe **jamais** sur le seul nom :
   un résultat = proposition confirmée à l'écran ; plusieurs = liste à choisir ; zéro = message.
 - Erreurs (catalogue `errors.ts`, catégorie entre parenthèses) :
-  `member_card_unknown` (not_found : code inconnu ou membre archivé), `member_license_missing`
-  (conflict : membre sans licence), `fencer_not_found` (existant : licence absente de l'épreuve),
-  `license_ambiguous` (conflict : plusieurs tireurs de l'épreuve, même licence), et le refus de
-  `checkIn` pour un statut spécial (`skipped` → `fencer_status_locked`, conflict, si aucun code
-  existant ne convient). L'écran et la tablette proposent alors le repli par nom.
+  `member_card_unknown` (not_found : code inconnu, QR de piste ou membre archivé),
+  `member_license_missing` (rule : membre sans licence), `fencer_not_found` (existant : licence
+  absente de l'épreuve), `license_ambiguous` (conflict : plusieurs tireurs de l'épreuve, même
+  licence), `fencer_status_locked` (conflict : retiré, exclu ou forfait, `canToggleCheckIn`).
+  Les quatre premiers ouvrent le repli par nom à l'écran.
 
 ### Postes
 
@@ -88,8 +88,11 @@
   espaces internes autres que blancs), ne se pointe que par le nom.
 - La commande lit `club_members` depuis le moteur d'épreuve : premier lien épreuve → Mode Club.
   Le test « jamais sur le réseau » d'ADR-0022 reste vrai pour `contractClub.ts`.
-- À faire : domaine (`normalizeLicense`), commande et requête, codes d'erreur + `npm run docs:mcp`,
-  écran d'appel, page distante + i18n, gabarit de badge, validation de la licence au Mode Club.
+- Lot 1 (#2383) : domaine (`src/shared/domain/fencers/memberCheckIn.ts`), commande et requête
+  (`src/main/engine/commands/memberCardCheckIn.ts`), codes d'erreur, outil MCP, bouton « Scanner
+  une carte » de l'appel et sa fenêtre (`CardCheckInModal`, repli par nom).
+- Reste : page d'appel distante (tablette, `POST /api/checkin/card`), gabarit de badge, validation
+  de la licence au Mode Club (`license_duplicate`).
 - Génération STL directe : hors lot.
 
 ## Alternatives écartées

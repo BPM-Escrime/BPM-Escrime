@@ -4890,5 +4890,25 @@
     "replay": "Rejouer avec cette graine",
     "replay_confirm": "Des matchs du tableau sont joués. Rejouer le tirage avec cette graine efface leurs scores. Continuer ?",
     "replay_blocked": "Une équipe s'est retirée ou a été exclue pendant le tableau : il ne peut plus être refait."
+  },
+  "cardCheckIn": {
+    "button": "Scanner une carte",
+    "button_title": "Pointer un tireur en scannant sa carte de membre du club",
+    "title": "Pointage par carte de membre",
+    "help": "Présentez la carte de membre (QR) devant la caméra. Le tireur de même licence est pointé présent.",
+    "done": "{{name}} pointé présent",
+    "already": "{{name}} déjà présent",
+    "by_name": "Chercher par nom",
+    "by_name_help": "Sans carte : nom et prénom. Rien n'est pointé sans votre confirmation.",
+    "search": "Chercher",
+    "no_match": "Aucun tireur de l'épreuve à ce nom",
+    "confirm_one": "Un tireur correspond : confirmez le pointage.",
+    "choose": "Plusieurs tireurs correspondent : choisissez.",
+    "check_in": "Pointer",
+    "error_member_card_unknown": "Carte inconnue ou membre archivé",
+    "error_member_license_missing": "Licence absente de la fiche du membre",
+    "error_fencer_not_found": "Tireur non inscrit à cette épreuve",
+    "error_license_ambiguous": "Plusieurs tireurs portent cette licence",
+    "error_fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer"
   }
 }
