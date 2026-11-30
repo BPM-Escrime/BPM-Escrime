@@ -3382,7 +3382,8 @@
     "member_qr_alt": "Codice QR della tessera di {{name}}",
     "print_card": "Stampa la sua tessera",
     "card_pdf": "Salva la sua tessera in PDF",
-    "weapons": "Armi del club"
+    "weapons": "Armi del club",
+    "practiced_weapons": "Armi praticate"
   },
   "clubCoach": {
     "tab": "Maestri d'armi",
@@ -3592,7 +3593,8 @@
     "backup_restore": "Ripristina",
     "backup_restore_confirm": "Ripristinare questo backup sostituisce i dati attuali di questo club su questo computer. Continuare?",
     "backup_restored": "Backup ripristinato.",
-    "backup_created": "Backup creato."
+    "backup_created": "Backup creato.",
+    "loan_alerts": "Prestiti in scadenza o scaduti: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Genera sessioni",
@@ -3770,7 +3772,7 @@
     "import_empty": "Nessuna scheda valida in questo file.",
     "import_line_error": "Riga {{line}}: {{message}}",
     "import_done": "Importazione: {{created}} aggiunta/e, {{skipped}} numero/i di serie duplicato/i saltato/i.",
-    "title": "Inventario ({{n}} schede)",
+    "title": "Inventario ({{n}})",
     "add": "Aggiungi materiale",
     "export": "Esporta (CSV)",
     "exported": "Inventario esportato: {{n}} righe",
@@ -3858,7 +3860,10 @@
     "cond_good": "Buono",
     "cond_worn": "Usurato",
     "cond_damaged": "Danneggiato",
-    "cond_out_of_service": "Fuori servizio"
+    "cond_out_of_service": "Fuori servizio",
+    "alert_overdue": "Prestiti scaduti: {{count}}",
+    "alert_due_3": "Prestiti da restituire entro 3 giorni: {{count}}",
+    "alert_due_7": "Prestiti da restituire entro 7 giorni: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Scherma artistica",
