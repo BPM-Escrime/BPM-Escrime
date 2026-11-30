@@ -64,6 +64,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0050](0050-categories-m23-plus35.md)                 | Catégories d'épreuve M23 et +35 dans `Category` (`U23`, `V35`), sans migration ; la catégorie du tireur reste une tranche d'âge                                                                         | Acceptée            |
 | [0051](0051-pointage-par-carte-club.md)               | Pointage en compétition par la carte de membre du Mode Club (`checkInByMemberCard`), lien par la licence normalisée, repli par nom sans inscription automatique, badge sans photo                       | Proposée            |
 | [0052](0052-quest-exclu-points-adversaires.md)        | Tour Quest : les adversaires d'un exclu gardent leurs points (Livret 2 ASL VIII.7), réglage `questExcludedKeepsPoints` posé à la création ; épreuves d'avant inchangées                                 | Acceptée            |
+| [0053](0053-arbitres-preparation-des-poules.md)       | Arbitres planifiés dès la préparation des poules : `refereeIds` dans la composition de `generatePools`, proposition par `assignReferees` en aperçu sur des poules provisoires, journal inchangé         | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
