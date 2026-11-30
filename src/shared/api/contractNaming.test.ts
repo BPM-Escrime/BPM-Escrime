@@ -105,10 +105,25 @@ describe('droits du contrat (ADR-0029)', () => {
   });
 
   it('score:write ne garde que la saisie de la piste', () => {
-    for (const op of ['recordScore', 'clearScore', 'giveTeamCard', 'recordRelayScore']) {
-      expect(byRight('score:write')).toContain(op);
-    }
-    expect(byRight('score:write')).not.toContain('generatePools');
+    expect(byRight('score:write')).toEqual(
+      [
+        'recordScore',
+        'clearScore',
+        'giveTeamCard',
+        'giveRelayCard',
+        'givePassivityCard',
+        'cancelTeamCard',
+        'cancelRelayCard',
+        'withdrawTeam',
+        'recordRelayScore',
+        'reopenRelay',
+        'substituteTeamFencer',
+        'signPoolSheet',
+        'signMatchSheet',
+        'recordMatchEvents',
+        'replaceSimulatedMatchEvents',
+      ].sort()
+    );
   });
 
   it('saisie, pointage et structure visent toujours une épreuve (competitionId)', () => {
