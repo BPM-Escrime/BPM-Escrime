@@ -102,8 +102,9 @@ describe('Tour Quest par la brique (domaine)', () => {
       [{ op: 'setPhase', phase: 'quest', settings: { fightsPerFencer: 0 } }],
       id
     );
-    expect(formulaV2Issues(bad, { weapon: Weapon.LASER }).map(r => r.code)).toContain(
-      'quest_settings'
+    // Remarque située sur la brique du Tour Quest (clé de la frise « quest », ADR-0041)
+    expect(formulaV2Issues(bad, { weapon: Weapon.LASER })).toContainEqual(
+      expect.objectContaining({ code: 'quest_settings', phase: 'quest' })
     );
     expect(formulaV2Issues(f, { weapon: Weapon.LASER }).map(r => r.code)).not.toContain(
       'quest_settings'
@@ -210,5 +211,17 @@ d('Tour Quest par la brique (moteur)', () => {
     } as never);
     // Formule enregistrée sans brique : un ancien questConfig resté n'est plus lu
     expect(stale.questEnabled).toBe(false);
+  });
+
+  it('réglage de structure sans rapport (tableau retiré) : formule retirée, Tour Quest gardé à la relecture', async () => {
+    const withPools = applyOperationsV2(laser, [{ op: 'insertPhase', brick: 'quest', at: 1 }], id);
+    const r = await create({ formula: withPools });
+    await call('updateCompetitionSettings', {
+      competitionId: r.competitionId,
+      settings: { hasDirectElimination: false },
+    });
+    const comp = db.getCompetition(r.competitionId)!;
+    expect(comp.settings?.formula).toBeUndefined();
+    expect(questConfigOf(comp)).toMatchObject({ enabled: true, hasPreliminaryPools: true });
   });
 });
