@@ -98,7 +98,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 82 | 886 |
+| `src/shared/utils/` | 83 | 897 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 183 | 1694 |
+| `src/main/` | 183 | 1695 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 47 | 264 |
-| `src/renderer/components/` | 166 | 997 |
+| `src/renderer/components/` | 167 | 1000 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 93 | 1200 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **746** | **6235** |
+| **Total** | **748** | **6250** |
 
-Unitaires : 723 fichiers, 6176 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 725 fichiers, 6191 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -205,6 +205,24 @@ Unitaires : 723 fichiers, 6176 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - importe depuis un CSV valide
   - importe depuis du TSV
   - détecte automatiquement le type si non fourni
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/categoriesM23Plus35.test.ts</code> — 11 tests</summary>
+
+- **catégories M23 et +35 (docs/adr/0050)**
+  - représentation : U23 et V35, valeurs existantes inchangées, ordre d’affichage
+  - catégorie d’épreuve seulement : le tireur garde une tranche d’âge
+  - en-tête fédéral « Categorie » et nom de fichier : M23 / U23, +35 / V35
+  - aller-retour export XML → import : M23 et +35 relus à l’identique
+  - libellés : court (PDF, liste des tireurs) et traduit, dans les 10 langues
+  - scores par défaut : M23 comme les seniors, +35 comme les vétérans
+  - export FFF : M23 → senior, +35 → veteran
+  - publication GREG : M23 et +35 non publiables, refus explicite
+  - durées de match : clé au code, repli sur la clé sans catégorie
+  - filtre du classement : M23 entre M20 et Senior, +35 avant V1
+  - modèles « bpm » : déclinaisons U23 et V35 ajoutées, existants inchangés
 
 </details>
 
@@ -3361,9 +3379,10 @@ Unitaires : 723 fichiers, 6176 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 10 tests</summary>
 
 - createCompetition : défauts du moteur, réglages choisis fusionnés, clé inconnue et valeur invalide refusées
+- createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)
 - createCompetition : Sabre Laser individuel et par équipes créés (score max 25)
 - Sabre Laser créé avec l’ancien repli 5 / 21 (#2174 → #2205) : lu 25 / 25 (#2208)
 - escrime olympique inchangée : poule à 5, 6-2 refusé, formule au-delà de 15 refusée
@@ -7599,6 +7618,16 @@ Unitaires : 723 fichiers, 6176 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - **AppTabBar**
   - affiche les onglets et relaie les actions
   - glisser-déposer : réordonne les onglets
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/categoriesM23Plus35.test.tsx</code> — 3 tests</summary>
+
+- **catégories M23 et +35 à l’écran (docs/adr/0050)**
+  - création : M23 et +35 proposés dans l’ordre, M23 choisi puis créé
+  - propriétés : M23 et +35 proposés dans le même ordre
+  - éditeur de scission par catégorie : ni M23 ni +35
 
 </details>
 
