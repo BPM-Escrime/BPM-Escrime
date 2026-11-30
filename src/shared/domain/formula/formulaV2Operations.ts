@@ -1382,6 +1382,34 @@ export function formulaViewV2(ctx: FormulaV2Context): {
   };
 }
 
+/**
+ * Cohérence avec la catégorie appliquée à la formule v2 (onglet Propriétés, ADR-0036, amendée le
+ * 2026-11-30, PR 3) : touches des tours de poules et du tableau joué
+ */
+export function applyCoherenceV2(f: FormulaV2, issues: readonly CoherenceIssue[]): FormulaV2 {
+  const tableau = playedTableauOf(f);
+  let next = f;
+  for (const issue of issues) {
+    next = {
+      ...next,
+      phases: next.phases.map(p =>
+        (issue.field === 'poolMaxScore' && p.kind === 'pool') ||
+        (issue.field === 'tableMaxScore' && p.kind === 'tableau' && p.id === tableau?.id)
+          ? {
+              ...p,
+              maxScore: issue.expected,
+              // Barème standard : son score suit celui de la phase (comme setPhase)
+              ...(p.scoring?.type === 'standard'
+                ? { scoring: { ...p.scoring, maxScore: issue.expected } }
+                : {}),
+            }
+          : p
+      ),
+    };
+  }
+  return next;
+}
+
 /** Résumé sur une ligne ; tours aux touches différentes : un élément par tour */
 export function summarizeFormulaV2(f: FormulaV2): FormulaSummaryPart[] {
   const parts: FormulaSummaryPart[] = [];

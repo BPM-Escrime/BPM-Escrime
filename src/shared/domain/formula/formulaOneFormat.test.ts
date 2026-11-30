@@ -23,9 +23,11 @@ import {
   usesModernRules,
 } from '../../utils/customFormulaSettings';
 import {
+  customFormulaOf,
   flatSettingsOf,
   formulaFromCustom,
   formulaOf,
+  legacyCustomView,
   legacyFormulaOf,
   tableauQualificationOf,
 } from './formulaV2';
@@ -151,5 +153,21 @@ describe('une formule, un format (ADR-0036, amendée le 2026-11-30)', () => {
     expect(flatSettingsOf.length).toBe(1);
     expect(String(flatSettingsOf)).not.toMatch(/weapon|Weapon\./);
     expect(String(formulaOf)).not.toMatch(/Weapon\./);
+  });
+});
+
+const lv1 = { ...createDefaultCustomFormula(), ruleSet: 'modern' as const };
+const lformula = formulaFromCustom(lv1);
+describe('legacyCustomView (vues v1 de compatibilité)', () => {
+  it('formule enregistrée : vue dérivée d’elle, même si une ancienne clé reste', () => {
+    const s: Partial<CompetitionSettings> = {
+      formula: lformula,
+      customFormula: { ...lv1, ruleSet: 'laser' },
+    };
+    expect(legacyCustomView(Weapon.CUSTOM, Category.SENIOR, s)).toEqual(customFormulaOf(lformula));
+  });
+  it('sans formule : ancienne clé, sinon formule par défaut', () => {
+    expect(legacyCustomView(Weapon.CUSTOM, Category.SENIOR, { customFormula: lv1 })).toBe(lv1);
+    expect(legacyCustomView(Weapon.CUSTOM, Category.SENIOR, {}).phases.length).toBeGreaterThan(0);
   });
 });

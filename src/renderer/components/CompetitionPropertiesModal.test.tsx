@@ -12,6 +12,11 @@ vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 // Onglet Formule des Propriétés : ancienne interface, réglage formulaPreview désactivé
 // (activé par défaut depuis #2397, ADR-0032 amendée ; les deux interfaces restent couvertes)
 vi.mock('../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => false }));
+// Réglages relus après la commande de formule (ADR-0036, PR 3)
+const { fresh } = vi.hoisted(() => ({ fresh: { hasDirectElimination: false, poolRounds: 1 } }));
+vi.mock('../api/competitionMapping', () => ({
+  loadCompetition: vi.fn(async () => ({ settings: fresh })),
+}));
 import CompetitionPropertiesModal from './CompetitionPropertiesModal';
 import { Weapon, Gender, Category, type Competition } from '../../shared/types';
 import { stationElectron } from '../testUtils/stationBridge';
@@ -19,6 +24,8 @@ import { PlatformProvider } from '../platform/PlatformContext';
 import { fakeDesktop, fakePlatform } from '../../shared/platform/testing';
 import { ApiError } from '../../shared/api/client';
 import { ToastProvider } from './Toast';
+import { BpmClientProvider } from '../api/BpmClientContext';
+import type { BpmClient } from '../../shared/api/client';
 import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
 import { formulaFromCustom, legacyFormulaOf } from '../../shared/domain/formula/formulaV2';
 import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
@@ -56,67 +63,79 @@ describe('CompetitionPropertiesModal', () => {
     expect(document.querySelector('#poolMaxScore')).toBeNull();
   });
 
-  it('frise Appel → Poules → Tableau → Classement ; réglages de la phase sélectionnée', () => {
+  it('onglet Formule (aperçu désactivé) : éditeur de la formule v2, quelle que soit l’arme (ADR-0036, PR 3)', () => {
     renderModal();
     formulaTab();
-    expect(screen.getByTestId('formula-step-pool-1')).toBeInTheDocument();
+    expect(screen.getByTestId('formula-step-pool-0')).toBeInTheDocument();
     expect(screen.getByTestId('formula-step-tableau')).toBeInTheDocument();
-    expect(document.querySelector('#poolMaxScore')).not.toBeNull();
-    expect(document.querySelector('#poolSizeMin')).not.toBeNull();
-    expect(document.querySelector('#tableMaxScore')).toBeNull();
-    fireEvent.click(screen.getByTestId('formula-step-tableau'));
-    expect(document.querySelector('#tableMaxScore')).not.toBeNull();
-    expect(document.querySelector('#poolMaxScore')).toBeNull();
   });
 
-  it('ajoute un tour de poules : qualifiés du tour 2 sur le tour 1, enregistrés', () => {
+  it('formule modifiée : commande de formule, puis réglages relus enregistrés (ADR-0036, PR 3)', async () => {
+    const call = vi.fn().mockResolvedValue({});
     const onSave = vi.fn();
-    renderModal(onSave);
+    render(
+      <BpmClientProvider
+        client={
+          {
+            call,
+            query: vi.fn(async () => ({})),
+            subscribe: vi.fn(() => () => {}),
+          } as unknown as BpmClient
+        }
+      >
+        <CompetitionPropertiesModal competition={competition} onSave={onSave} onClose={vi.fn()} />
+      </BpmClientProvider>
+    );
     formulaTab();
-    fireEvent.click(screen.getByText('＋ Tour de poules'));
-    expect(screen.getByTestId('formula-step-pool-2')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('formula-step-pool-1'));
-    setValue('#poolRoundQualifiers-0', '24');
+    fireEvent.click(screen.getByTestId('formula-remove-tableau'));
     save();
-    const settings = onSave.mock.calls[0][0].settings;
-    expect(settings.poolRounds).toBe(2);
-    expect(settings.poolRoundQualifiers).toEqual([24]);
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(call).toHaveBeenCalledWith('updateCompetitionFormula', {
+      competitionId: 'c1',
+      operations: [{ op: 'removePhase', phase: 'tableau' }],
+    });
+    // Réglages relus après la commande : la formule enregistrée par le moteur fait foi
+    expect(onSave.mock.calls[0][0].settings).toMatchObject(fresh);
+    expect(onSave.mock.calls[0][0].settings.customFormula).toBeUndefined();
   });
 
-  it('retire le tableau : classement final sur les poules', () => {
+  it('formule inchangée : aucune commande de formule', async () => {
+    const call = vi.fn().mockResolvedValue({});
     const onSave = vi.fn();
-    renderModal(onSave);
-    formulaTab();
-    fireEvent.click(screen.getByText('Retirer le tableau'));
-    expect(screen.queryByTestId('formula-step-tableau')).toBeNull();
+    render(
+      <BpmClientProvider
+        client={
+          {
+            call,
+            query: vi.fn(async () => ({})),
+            subscribe: vi.fn(() => () => {}),
+          } as unknown as BpmClient
+        }
+      >
+        <CompetitionPropertiesModal competition={competition} onSave={onSave} onClose={vi.fn()} />
+      </BpmClientProvider>
+    );
     save();
-    expect(onSave.mock.calls[0][0].settings.hasDirectElimination).toBe(false);
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(call).not.toHaveBeenCalled();
   });
 
-  it('taille de poule cible enregistrée dans la formule', () => {
+  it('passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8 dans la formule', async () => {
+    const call = vi.fn().mockResolvedValue({});
     const onSave = vi.fn();
-    renderModal(onSave);
-    formulaTab();
-    setValue('#poolSizeMin', '6');
-    setValue('#poolSizeMax', '7');
-    save();
-    expect(onSave.mock.calls[0][0].settings).toMatchObject({ poolSizeMin: 6, poolSizeMax: 7 });
-  });
-
-  it('relevé de cohérence : écart signalé, « Appliquer » rétablit la valeur attendue', () => {
-    const onSave = vi.fn();
-    renderModal(onSave);
-    formulaTab();
-    expect(screen.getByTestId('formula-coherence')).not.toHaveClass('has-issues');
-    setValue('#poolMaxScore', '4');
-    expect(screen.getByTestId('formula-coherence')).toHaveClass('has-issues');
-    fireEvent.click(screen.getByText('Appliquer'));
-    expect((document.querySelector('#poolMaxScore') as HTMLInputElement).value).toBe('5');
-  });
-
-  it('passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8', () => {
-    const onSave = vi.fn();
-    renderModal(onSave);
+    render(
+      <BpmClientProvider
+        client={
+          {
+            call,
+            query: vi.fn(async () => ({})),
+            subscribe: vi.fn(() => () => {}),
+          } as unknown as BpmClient
+        }
+      >
+        <CompetitionPropertiesModal competition={competition} onSave={onSave} onClose={vi.fn()} />
+      </BpmClientProvider>
+    );
     expect(screen.queryByTestId('coherence-category-alert')).toBeNull();
     fireEvent.change(document.querySelector('#category') as HTMLSelectElement, {
       target: { value: Category.U13 },
@@ -125,25 +144,40 @@ describe('CompetitionPropertiesModal', () => {
     fireEvent.click(screen.getByText('Mettre à jour'));
     expect(screen.queryByTestId('coherence-category-alert')).toBeNull();
     save();
-    expect(onSave.mock.calls[0][0].settings).toMatchObject({
-      defaultPoolMaxScore: 4,
-      defaultTableMaxScore: 8,
-    });
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    const ops = call.mock.calls.find(c => c[0] === 'updateCompetitionFormula')![1].operations;
+    expect(ops).toEqual(
+      expect.arrayContaining([
+        { op: 'setPhase', phase: 'pool-0', settings: expect.objectContaining({ maxScore: 4 }) },
+        { op: 'setPhase', phase: 'tableau', settings: expect.objectContaining({ maxScore: 8 }) },
+      ])
+    );
   });
 
-  it('« Garder » conserve les touches et masque l’alerte', () => {
+  it('« Garder » conserve les touches et masque l’alerte', async () => {
+    const call = vi.fn().mockResolvedValue({});
     const onSave = vi.fn();
-    renderModal(onSave);
+    render(
+      <BpmClientProvider
+        client={
+          {
+            call,
+            query: vi.fn(async () => ({})),
+            subscribe: vi.fn(() => () => {}),
+          } as unknown as BpmClient
+        }
+      >
+        <CompetitionPropertiesModal competition={competition} onSave={onSave} onClose={vi.fn()} />
+      </BpmClientProvider>
+    );
     fireEvent.change(document.querySelector('#category') as HTMLSelectElement, {
       target: { value: Category.U13 },
     });
     fireEvent.click(screen.getByText('Garder'));
     expect(screen.queryByTestId('coherence-category-alert')).toBeNull();
     save();
-    expect(onSave.mock.calls[0][0].settings).toMatchObject({
-      defaultPoolMaxScore: 5,
-      defaultTableMaxScore: 15,
-    });
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('signature des matchs de tableau dans Arbitrage', () => {
@@ -155,15 +189,15 @@ describe('CompetitionPropertiesModal', () => {
     expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(true);
   });
 
-  it('enregistre les valeurs saisies dans les autres onglets', () => {
+  it('enregistre les valeurs saisies dans les autres onglets', async () => {
     const onSave = vi.fn();
     renderModal(onSave);
-    formulaTab();
-    setValue('#poolMaxScore', '15');
     fireEvent.click(screen.getByRole('tab', { name: 'Arbitrage' }));
+    fireEvent.click(screen.getByLabelText(/sign/i, { selector: 'input' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Informations générales' }));
     save();
-    expect(onSave).toHaveBeenCalledTimes(1);
-    expect(onSave.mock.calls[0][0].settings.defaultPoolMaxScore).toBe(15);
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(true);
   });
 
   describe('dossier propre de l’épreuve sur ce poste (docs/adr/0030)', () => {
