@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useId } from 'react';
 import { HINT, BOLD, SMALL_BTN, TOGGLE_LABEL } from './settingsModal.styles';
 import LanguageSelector from './LanguageSelector';
 import ProxySettingsSection from './ProxySettingsSection';
@@ -46,6 +46,7 @@ import { useSettingsPreferences } from '../hooks/settingsModal/useSettingsPrefer
 import { usePlatform } from '../platform/PlatformContext';
 
 const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) => {
+  const uid = useId();
   const settingsPreferences = useSettingsPreferences({ ...props });
   const timeFormat = useTimeFormat();
   const settingsHandlers = useSettingsHandlers({ ...props, ...settingsPreferences });
@@ -186,8 +187,9 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return (
           <>
             <div className="form-group">
-              <label>{t('settings.theme')}</label>
+              <label htmlFor={`${uid}-theme`}>{t('settings.theme')}</label>
               <select
+                id={`${uid}-theme`}
                 className="form-input form-select"
                 value={settings.theme}
                 onChange={e => handleThemeChange(e.target.value as 'default' | 'light' | 'dark')}
@@ -585,10 +587,13 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return (
           <>
             <div className="form-group">
-              <label style={BOLD}>{t('settings.webhook_title')}</label>
+              <label style={BOLD} htmlFor={`${uid}-webhook`}>
+                {t('settings.webhook_title')}
+              </label>
               <p style={HINT}>{t('settings.webhook_hint')}</p>
               <p style={HINT}>{t('privacy.export_warning')}</p>
               <input
+                id={`${uid}-webhook`}
                 type="url"
                 className="form-input mb-2"
                 placeholder="https://hooks.slack.com/services/..."
@@ -641,9 +646,12 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
               <label style={BOLD}>{t('settings.tts_title')}</label>
               <p style={HINT}>{t('settings.tts_hint')}</p>
 
-              <label className="is-933a8e">{t('settings.tts_voice')}</label>
+              <label className="is-933a8e" htmlFor={`${uid}-tts-voice`}>
+                {t('settings.tts_voice')}
+              </label>
               <div className="is-98cce7">
                 <select
+                  id={`${uid}-tts-voice`}
                   className="form-input form-select flex-1"
                   value={ttsConfig.voiceName ?? ''}
                   onChange={e => handleTtsVoiceChange(e.target.value)}

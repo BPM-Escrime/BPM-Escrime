@@ -2,6 +2,8 @@
  * BPM - Escrime - Saisie d'heure au format choisi dans les réglages : 24 h ou AM/PM.
  * Remplace <input type="time">, dont le format suit la langue du système.
  * Valeur toujours "HH:MM" (24 h) ou "" (non renseignée).
+ * `label` : nom du groupe heure + minutes (role="group"), sinon perdu derrière les aria-label
+ * « Heures » / « Minutes » des listes (RGAA 11.5, #2471).
  * Licensed under GPL-3.0
  */
 import React from 'react';
@@ -12,6 +14,8 @@ interface TimeInputProps {
   value: string;
   onChange: (value: string) => void;
   id?: string;
+  /** Libellé visible du champ (« Appel »…) : nom du groupe heure + minutes */
+  label?: string;
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -52,6 +56,7 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   value,
   onChange,
   id,
+  label,
   disabled,
   className = 'form-input form-select',
   style,
@@ -68,7 +73,7 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   };
 
   return (
-    <div className="time-input" style={style}>
+    <div className="time-input" style={style} role={label ? 'group' : undefined} aria-label={label}>
       {format === '24h' ? (
         <select
           id={id}

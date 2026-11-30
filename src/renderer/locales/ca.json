@@ -5002,5 +5002,19 @@
     "accounts_change_pwd": "Canviar la contrasenya",
     "accounts_new_pwd": "Nova contrasenya · mín. 8 caràcters",
     "accounts_pwd_changed": "Contrasenya canviada: sessions del compte tancades"
+  },
+  "a11y": {
+    "pool_size_min": "Mida mínima de poule",
+    "pool_size_max": "Mida màxima de poule",
+    "zone_points": "Punts de la zona",
+    "theme_section": "Tipus de pantalla del tema",
+    "width_px": "Amplada (px)",
+    "height_px": "Alçada (px)",
+    "message_duration": "Durada del missatge",
+    "org_note_prefix": "Etiqueta de l'hora de represa",
+    "rank_of": "Posició de {{name}}",
+    "quest_points_of": "Punts Quest de {{name}}",
+    "score_of": "Marcador de {{name}}",
+    "matrix_score": "Marcador de {{a}} contra {{b}}"
   }
 }

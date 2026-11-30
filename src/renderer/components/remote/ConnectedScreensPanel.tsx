@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ConnectedClient, KioskScreenConfig } from '../../../shared/types/preload';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -41,6 +41,7 @@ const SELECT_STYLE: React.CSSProperties = {
 export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React.memo(
   ({ competitionId, isRemoteActive, arenaCount }) => {
     const { t } = useTranslation();
+    const rotationId = useId();
     const { showToast } = useToast();
     const remote = useRemoteApi();
     // Écrans connectés
@@ -191,6 +192,7 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                     <input
                       type="text"
                       placeholder={t('rsm.rename_placeholder')}
+                      aria-label={t('rsm.rename')}
                       value={renameValues[client.socketId] ?? ''}
                       onChange={e =>
                         setRenameValues(v => ({ ...v, [client.socketId]: e.target.value }))
@@ -271,8 +273,11 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                     </label>
                   ))}
                   <div className="connected-screens-panel-8">
-                    <label className="connected-screens-panel-9">{t('rsm.rotation')}</label>
+                    <label className="connected-screens-panel-9" htmlFor={rotationId}>
+                      {t('rsm.rotation')}
+                    </label>
                     <input
+                      id={rotationId}
                       type="number"
                       min={3}
                       max={300}

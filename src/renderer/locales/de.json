@@ -5002,5 +5002,19 @@
     "accounts_change_pwd": "Passwort ändern",
     "accounts_new_pwd": "Neues Passwort · mind. 8 Zeichen",
     "accounts_pwd_changed": "Passwort geändert: Sitzungen des Kontos beendet"
+  },
+  "a11y": {
+    "pool_size_min": "Minimale Poulegröße",
+    "pool_size_max": "Maximale Poulegröße",
+    "zone_points": "Punkte der Zone",
+    "theme_section": "Bildschirmtyp des Themas",
+    "width_px": "Breite (px)",
+    "height_px": "Höhe (px)",
+    "message_duration": "Anzeigedauer der Nachricht",
+    "org_note_prefix": "Bezeichnung der Wiederaufnahmezeit",
+    "rank_of": "Rang von {{name}}",
+    "quest_points_of": "Quest-Punkte von {{name}}",
+    "score_of": "Ergebnis von {{name}}",
+    "matrix_score": "Ergebnis {{a}} gegen {{b}}"
   }
 }

@@ -58,6 +58,11 @@
         text-align: left;
         font-weight: 500;
       }
+      /* Abréviation développée au survol et pour les lecteurs d'écran (#2471) */
+      th abbr {
+        text-decoration: none;
+        cursor: help;
+      }
       td {
         padding: 0.5rem 0.75rem;
         border-bottom: 1px solid var(--slate-700);
@@ -382,7 +387,16 @@
               );
             }
           }
-          if (rows.length) html += '<table><tbody>' + rows.join('') + '</tbody></table>';
+          if (rows.length)
+            html +=
+              '<table><thead><tr>' +
+              th('results.col_round') +
+              th('results.col_opponent') +
+              th('results.col_score', 'score') +
+              th('results.col_result') +
+              '</tr></thead><tbody>' +
+              rows.join('') +
+              '</tbody></table>';
           // Pas de lien vers /tireur/:id : suivi strictement personnel au tireur (#1858)
           return html + '</section>';
         }
@@ -428,18 +442,34 @@
           return html;
         }
 
+        // En-tête de colonne (RGAA 5.6, #2471) ; abréviation développée si `full` est donné
+        function th(key, cls, full) {
+          const label = esc(tk(key));
+          return (
+            '<th scope="col"' +
+            (cls ? ' class="' + cls + '"' : '') +
+            '>' +
+            (full ? '<abbr title="' + esc(tk(full)) + '">' + label + '</abbr>' : label) +
+            '</th>'
+          );
+        }
+
         function finalHtml(data) {
           if (!data.finalResults || data.finalResults.length === 0) return '';
           let html =
             '<h2 class="section-title">' +
             esc(tk('results.final_title')) +
-            '</h2><div class="pool"><table><tbody>';
+            '</h2><div class="pool"><table><thead><tr>' +
+            th('results.col_rank', 'rank') +
+            th('results.col_fencer') +
+            '</tr></thead><tbody>';
           let group = null;
           for (const r of data.finalResults) {
             const hl = selectedId && r.fencer && r.fencer.id === selectedId;
             if (r.group && r.group !== group) {
               group = r.group;
-              html += '<tr><th colspan="2">' + esc(groupLabel(group)) + '</th></tr>';
+              html +=
+                '<tr><th colspan="2" scope="colgroup">' + esc(groupLabel(group)) + '</th></tr>';
             }
             html +=
               '<tr' +
@@ -510,21 +540,15 @@
               html +=
                 cardOpen('pool-' + pool.name, pool.name, '') +
                 '<table>' +
-                '<thead><tr><th class="rank">#</th><th>' +
-                esc(tk('results.col_fencer')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_victories')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_td')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_tr')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_index')) +
-                '</th></tr></thead><tbody>';
+                '<thead><tr><th scope="col" class="rank"><abbr title="' +
+                esc(tk('results.col_rank')) +
+                '">#</abbr></th>' +
+                th('results.col_fencer') +
+                th('results.col_victories', 'num', 'results.col_victories_full') +
+                th('results.col_td', 'num', 'results.col_td_full') +
+                th('results.col_tr', 'num', 'results.col_tr_full') +
+                th('results.col_index', 'num', 'results.col_index_full') +
+                '</tr></thead><tbody>';
               pool.rankings.forEach((f, i) => {
                 const ind = f.index >= 0 ? '+' + f.index : '' + f.index;
                 const cls = f.index > 0 ? 'pos' : f.index < 0 ? 'neg' : '';

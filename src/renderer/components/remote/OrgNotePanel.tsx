@@ -137,6 +137,7 @@ export const OrgNotePanel: React.FC<OrgNotePanelProps> = React.memo(({ competiti
       </div>
       <textarea
         placeholder={t('rsm.org_note_placeholder')}
+        aria-label={t('rsm.org_note_title')}
         value={orgNoteMessage}
         onChange={e => setOrgNoteMessage(e.target.value)}
         rows={3}
@@ -145,6 +146,7 @@ export const OrgNotePanel: React.FC<OrgNotePanelProps> = React.memo(({ competiti
       {orgNoteType === 'target_time' && (
         <div style={STYLES.orgNoteTimeRow}>
           <select
+            aria-label={t('a11y.org_note_prefix')}
             value={orgNotePrefix}
             onChange={e => setOrgNotePrefix(e.target.value)}
             style={STYLES.orgNoteSelect}

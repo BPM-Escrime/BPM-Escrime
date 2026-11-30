@@ -3,7 +3,7 @@
  * Extrait de ThemeEditor.tsx (#2200).
  * Licensed under GPL-3.0
  */
-import React from 'react';
+import React, { useId } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { FONT_OPTIONS, SIZE_PRESETS } from './themeEditorDefaults';
 
@@ -20,6 +20,7 @@ interface VarRowProps {
 
 export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onChange }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const isSimpleColor = (v: string) => /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
 
   if (type === 'size') {
@@ -30,11 +31,14 @@ export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onCh
 
     return (
       <div className="var-row">
-        <label className="var-label">{label}</label>
+        <label className="var-label" htmlFor={uid}>
+          {label}
+        </label>
         <div className="var-control theme-editor-1">
           <div className="u-row">
             <span className="theme-editor-2">A</span>
             <input
+              id={uid}
               type="range"
               min={0}
               max={entries.length - 1}
@@ -68,9 +72,12 @@ export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onCh
   if (type === 'font') {
     return (
       <div className="var-row">
-        <label className="var-label">{label}</label>
+        <label className="var-label" htmlFor={uid}>
+          {label}
+        </label>
         <div className="var-control">
           <select
+            id={uid}
             value={value}
             onChange={e => onChange(e.target.value)}
             style={{
@@ -99,15 +106,19 @@ export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onCh
   if (type === 'color' || (type === 'text' && isSimpleColor(value))) {
     return (
       <div className="var-row">
-        <label className="var-label">{label}</label>
+        <label className="var-label" htmlFor={uid} id={`${uid}-label`}>
+          {label}
+        </label>
         <div className="var-control">
           <input
+            aria-labelledby={`${uid}-label`}
             type="color"
             value={isSimpleColor(value) ? value : '#000000'}
             onChange={e => onChange(e.target.value)}
             className="theme-editor-6"
           />
           <input
+            id={uid}
             type="text"
             value={value}
             onChange={e => onChange(e.target.value)}
@@ -121,7 +132,9 @@ export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onCh
   // text libre (gradients, rgba, etc.)
   return (
     <div className="var-row">
-      <label className="var-label">{label}</label>
+      <label className="var-label" htmlFor={uid}>
+        {label}
+      </label>
       <div className="var-control">
         <div
           style={{
@@ -135,6 +148,7 @@ export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onCh
           }}
         />
         <input
+          id={uid}
           type="text"
           value={value}
           onChange={e => onChange(e.target.value)}

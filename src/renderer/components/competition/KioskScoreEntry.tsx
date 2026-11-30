@@ -165,6 +165,9 @@ const KioskScoreEntry: React.FC<KioskScoreEntryProps> = ({
                       </div>
                       <div style={KIOSK_STYLES.kioskMatchScores}>
                         <input
+                          aria-label={t('a11y.score_of', {
+                            name: `${match.fencerA?.firstName ?? ''} ${match.fencerA?.lastName ?? ''}`.trim(),
+                          })}
                           type="number"
                           min="0"
                           max={poolMaxScore}
@@ -180,6 +183,9 @@ const KioskScoreEntry: React.FC<KioskScoreEntryProps> = ({
                         />
                         <span style={KIOSK_STYLES.kioskMatchSep}>-</span>
                         <input
+                          aria-label={t('a11y.score_of', {
+                            name: `${match.fencerB?.firstName ?? ''} ${match.fencerB?.lastName ?? ''}`.trim(),
+                          })}
                           type="number"
                           min="0"
                           max={poolMaxScore}

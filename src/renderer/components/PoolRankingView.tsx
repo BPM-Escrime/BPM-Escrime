@@ -589,6 +589,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                       {isEditing ? (
                         <div className="is-de14c6">
                           <input
+                            aria-label={t('a11y.rank_of', { name: ranking.fencer.lastName })}
                             type="number"
                             min={1}
                             max={editedRanking.length}
@@ -688,6 +689,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                     <td className="is-017e40">
                       {isEditing ? (
                         <input
+                          aria-label={t('a11y.quest_points_of', { name: ranking.fencer.lastName })}
                           type="number"
                           min="0"
                           value={ranking.questPoints ?? 0}
