@@ -50,16 +50,27 @@ Faits :
 
 ### Lecture seule tant que #1982 n'est pas livré
 
-- L'adaptateur WebSocket n'accepte que les requêtes et les abonnements dont le droit est
-  `competition:read` ou `cards:read`.
-- Toute commande, et toute opération d'un autre droit, est refusée avec `permission_denied`,
-  avant même la validation de l'entrée.
-- La liste des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par
-  le rôle du compte connecté.
+_(Amendé le 2026-11-30 : section remplacée par l'[ADR-0029](0029-multi-poste-roles-bail.md) pour
+un socket ouvert avec le jeton d'un compte du multi-poste ; elle reste la règle pour un socket
+sans compte.)_
+
+- Pour un socket sans compte, l'adaptateur WebSocket n'accepte que les requêtes et les
+  abonnements dont le droit est `competition:read` ou `cards:read`. _(Amendé le 2026-11-30 :
+  remplace « L'adaptateur WebSocket n'accepte que les requêtes et les abonnements dont le droit
+  est `competition:read` ou `cards:read`. »)_
+- Pour un socket sans compte, toute commande, et toute opération d'un autre droit, est refusée
+  avec `permission_denied`, avant même la validation de l'entrée. _(Amendé le 2026-11-30 :
+  remplace « Toute commande, et toute opération d'un autre droit, est refusée avec
+  `permission_denied`, avant même la validation de l'entrée. »)_
+- La liste des droits admis sans compte est une constante de l'adaptateur, testée. Avec un
+  compte, le rôle décide (`decideAccess`, ADR-0029). _(Amendé le 2026-11-30 : remplace « La liste
+  des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par le rôle du
+  compte connecté. »)_
 - Le serveur distant est lancé par épreuve. Sans compte, son `/api` ne sert que cette épreuve :
   une entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
   `permission_denied`. Un socket ouvert avec le jeton d'un compte du multi-poste est servi selon
-  la portée de son compte ([ADR-0029](0029-multi-poste-roles-bail.md)). _(Amendé le 2026-11-30 :
+  son compte ([ADR-0029](0029-multi-poste-roles-bail.md)) : lecture de toutes les épreuves de la
+  journée, écriture sur la portée du compte. _(Amendé le 2026-11-30 :
   remplace « Le serveur distant est lancé par épreuve : son `/api` ne sert que cette épreuve. Une
   entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
   `permission_denied`. »)_
@@ -82,9 +93,12 @@ Faits :
   filtre de `publicDto.ts`, comme le reste du serveur distant »)_ :
   - les noms suivent le réglage RGPD ;
   - la licence, la date de naissance et l'IP sont retirées.
-- Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`), qui couvre déjà tous
-  les paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC et le MCP local
-  gardent les données complètes.
+- Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`), qui couvre tous les
+  paquets sortants vers un socket sans compte, `/api` compris. Les handlers n'en savent rien :
+  l'IPC, le MCP local et les sockets avec compte gardent les données complètes. _(Amendé le
+  2026-11-30 : remplace « Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`),
+  qui couvre déjà tous les paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC
+  et le MCP local gardent les données complètes. »)_
 - _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ Un socket de `/api`
   ouvert avec le jeton d'un compte du multi-poste reçoit les données complètes, comme le poste
   serveur. Le filtre reste la règle pour tout socket sans compte (Vue DT, écrans, kiosque).

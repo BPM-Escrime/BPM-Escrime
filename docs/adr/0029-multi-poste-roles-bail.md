@@ -67,8 +67,8 @@ Faits :
 | `admin`               | tous                                                                                                               | tout                                                                                                            |
 | `dayDirector`         | tous sauf `station:admin`, `remote:admin` ; gère les baux                                                          | la journée                                                                                                      |
 | `competitionDirector` | lecture, `competition:write`, `fencers:write`, `referees:write`, `structure:write`, `score:write`, `checkin:write` | orchestration : épreuves désignées dont le poste tient le bail ; saisie : épreuves désignées ; lecture : toutes |
-| `assistant`           | lecture, `score:write`, `checkin:write`                                                                            | épreuves désignées                                                                                              |
-| `checkIn`             | lecture, `checkin:write`                                                                                           | épreuves désignées                                                                                              |
+| `assistant`           | lecture, `score:write`, `checkin:write`                                                                            | écriture : épreuves désignées ; lecture : toutes                                                                |
+| `checkIn`             | lecture, `checkin:write`                                                                                           | écriture : épreuves désignées ; lecture : toutes                                                                |
 | `referee`             | lecture, `score:write`                                                                                             | son arène                                                                                                       |
 | `public`              | `competition:read`, `cards:read`                                                                                   | tout, filtré par `publicDto`                                                                                    |
 
@@ -109,8 +109,8 @@ Faits :
   au lieu d'`IpcClient` : même `BpmClient`, mêmes écrans, toute l'épreuve. Le moteur local n'ouvre
   aucune épreuve. Les services du poste restent locaux : impression, PDF, dialogues
   ([ADR-0021](0021-services-plateforme.md), [ADR-0030](0030-services-de-bureau.md)).
-- `/api` sert alors les épreuves de la portée du compte, en lecture, et accepte les opérations que
-  son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
+- `/api` sert alors toutes les épreuves de la journée en lecture, et accepte, sur les épreuves de
+  la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
   l'écran : un bouton d'orchestration reste visible, le serveur le refuse (`permission_denied` ou
   `lease_required`).
 - Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
@@ -196,7 +196,7 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
 1. Cette ADR, et le domaine pur `stations/` (`roles.ts`, `lease.ts`) avec ses tests.
 2. Découpage des droits dans le contrat, `Permission = AccessRight`, test de nommage.
 3. Comptes `assistant` à identifiant et mot de passe, route de connexion, jeton ; contrôle des
-   droits dans `wsAdapter.ts` à partir du rôle ; `/api` sert les épreuves de la portée du compte,
+   droits dans `wsAdapter.ts` à partir du rôle ; `/api` sert toutes les épreuves de la journée en lecture et la portée du compte en écriture,
    plus seulement celle du serveur distant, sans filtre `publicDto` pour un compte connecté.
    Mise à jour de `docs/SECURITE_SAISIE_DISTANTE.md`. Aucun bail ne se prend encore :
    `decideAccess` refuse l'orchestration à tout poste distant (`lease_required`), et le poste

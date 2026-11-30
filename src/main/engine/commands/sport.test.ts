@@ -300,20 +300,20 @@ d('déroulé complet piloté hors écran', () => {
     expect((db.getSessionState(comp.id) as { currentPhase: number }).currentPhase).toBe(6);
   });
 
-  it('deux postes saisissent le même match (docs/adr/0029) : la dernière saisie l’emporte, le journal garde les deux', async () => {
+  it('deux saisies du même match (docs/adr/0029) : la dernière l’emporte, le journal garde les deux', async () => {
     const comp = await setup(4);
     generatePools(ctx, comp.id, { poolCount: 1 });
     const [m] = listMatches(ctx, comp.id);
-    // Source « station » au lot 3 ; aujourd'hui, tablette puis écran du poste
-    ctx.actor = { source: 'tablet', author: 'assistant-1@poste-b' };
+    // Tablette d'arène, puis écran du poste serveur (« station » viendra avec le poste client)
+    ctx.actor = { source: 'tablet', author: 'arena:3' };
     recordScore(ctx, comp.id, { matchId: m.matchId, scoreA: 5, scoreB: 3 });
-    ctx.actor = { source: 'screen', author: 'dt-m15@poste-a' };
+    ctx.actor = { source: 'screen', author: 'dt' };
     recordScore(ctx, comp.id, { matchId: m.matchId, scoreA: 2, scoreB: 5 });
     const after = listMatches(ctx, comp.id).find(x => x.matchId === m.matchId);
     expect(after).toMatchObject({ scoreA: 2, scoreB: 5 });
     expect(db.eventLog.getMatchHistory(comp.id, m.matchId).map(e => [e.author, e.source])).toEqual([
-      ['assistant-1@poste-b', 'tablet'],
-      ['dt-m15@poste-a', 'screen'],
+      ['arena:3', 'tablet'],
+      ['dt', 'screen'],
     ]);
   });
 
