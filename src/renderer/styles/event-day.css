@@ -168,3 +168,10 @@
 .event-day-competition-other {
   opacity: 0.75;
 }
+/* Champ avec libellé visible au-dessus (RGAA 11.1, #2471) */
+.event-day-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+}

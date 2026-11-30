@@ -510,7 +510,32 @@
     "reset": "Reimposta",
     "exportJson": "Esporta JSON",
     "importJson": "Importa JSON",
-    "importError": "File JSON non valido"
+    "importError": "File JSON non valido",
+    "columnsTitle": "Colonne",
+    "columnsHint": {
+      "pool": "Colonne dopo la griglia dei punteggi. Senza scelta, vengono stampate le colonne mostrate a schermo. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
+      "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale)."
+    },
+    "columns": {
+      "victories": "Vittorie (V)",
+      "ratio": "Rapporto V/A",
+      "td": "Stoccate date (SD)",
+      "tr": "Stoccate ricevute (SR)",
+      "index": "Indice",
+      "rank": "Posizione",
+      "quest": "Punti Quest (Spada Laser)",
+      "club": "Club",
+      "nation": "Nazione",
+      "region": "Regione",
+      "touches": "Stoccate da spuntare (1 … max)",
+      "signature": "Firma",
+      "letter": "Lettera (A / B)",
+      "name": "Schermidore",
+      "score": "Punteggio",
+      "cards": "Cartellini"
+    },
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù"
   },
   "cardReasons": {
     "EARLY_START": "Partenza anticipata",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Note",
     "col_level": "Livello",
     "handicap": "Para",
-    "team_places": "Posti dal {{first}} al {{last}}"
+    "team_places": "Posti dal {{first}} al {{last}}",
+    "col_touches": "Stoccate"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",
@@ -1634,7 +1660,7 @@
     "import_formats_hint": "Formati accettati: XML BPM - Escrime, elenco FFE (.fff/.csv/.txt)",
     "double_click_edit": "Doppio clic per modificare",
     "check": "Conferma presenza",
-    "uncheck": "Annulla",
+    "uncheck": "Assente",
     "checkin_failed": "Appello non salvato: {{message}}",
     "update_failed": "Schermidore non aggiornato: {{message}}",
     "delete_failed": "Schermidore non eliminato: {{message}}",
@@ -2226,6 +2252,8 @@
     "strip_n": "Pedana {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Fase",
+    "referee_label": "Arbitro",
     "title": "Cronologia dei punteggi",
     "all_phases": "Tutte le fasi",
     "pool_n": "Girone {{n}}",
@@ -3066,7 +3094,12 @@
     "referees": "Arbitri: {{list}}",
     "enter_score": "Inserisci punteggio",
     "strip_label": "Pedana",
-    "referee_label": "Arbitro"
+    "referee_label": "Arbitro",
+    "slot_empty": "da definire",
+    "winner": "vincitore",
+    "loser": "sconfitto",
+    "winner_is": "vincitore: {{name}}",
+    "seed": "Testa di serie n. {{n}}"
   },
   "seedingTable": {
     "title": "Classifica dopo i gironi",

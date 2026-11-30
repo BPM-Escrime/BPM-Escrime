@@ -91,6 +91,23 @@ function isVisible(t: PdfTemplate | undefined, id: string): boolean {
   return t.elements.find(e => e.id === id)?.visible ?? true;
 }
 
+/** Touches à cocher, de 1 au score maximum, en face d'un tireur (#2475). */
+export function touchMarksHTML(count: number): string {
+  if (count <= 0) return '';
+  const marks = Array.from({ length: count }, (_, i) => `<span class="touch-mark">${i + 1}</span>`);
+  return `<span class="touch-marks">${marks.join('')}</span>`;
+}
+
+/** Style des touches à cocher, commun aux feuilles de poule et de match. */
+export const TOUCH_MARKS_CSS = `
+    .touch-marks { display: inline-flex; flex-wrap: nowrap; gap: 0.6mm; }
+    .touch-mark {
+      display: inline-block; min-width: 3.6mm; padding: 0 0.3mm; text-align: center;
+      font-size: 6.5pt; line-height: 3.6mm; border: 0.2mm solid var(--gray-light, #d1d5db);
+      border-radius: 0.6mm; color: var(--gray, #6b7280);
+    }
+    .touches-cell { white-space: nowrap; text-align: center; }`;
+
 export function assembleBody(
   sections: Record<string, string>,
   t: PdfTemplate | undefined,

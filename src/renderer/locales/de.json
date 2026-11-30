@@ -184,7 +184,32 @@
     "importJson": "JSON importieren",
     "modalTitle": "PDF-Exporte anpassen",
     "openButton": "PDFs anpassen",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "columnsTitle": "Spalten",
+    "columnsHint": {
+      "pool": "Spalten nach dem Ergebnisraster. Ohne Auswahl werden die am Bildschirm angezeigten Spalten gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel).",
+      "tableau": "Spalten jedes Gefechtsbogens. Verein ausgeblendet: unter dem Namen gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel)."
+    },
+    "columns": {
+      "victories": "Siege (S)",
+      "ratio": "Quote S/G",
+      "td": "Gegebene Treffer (GT)",
+      "tr": "Erhaltene Treffer (ET)",
+      "index": "Index",
+      "rank": "Rang",
+      "quest": "Quest-Punkte (Lichtschwert)",
+      "club": "Verein",
+      "nation": "Nation",
+      "region": "Region",
+      "touches": "Treffer zum Abhaken (1 … max)",
+      "signature": "Unterschrift",
+      "letter": "Buchstabe (A / B)",
+      "name": "Fechter",
+      "score": "Ergebnis",
+      "cards": "Karten"
+    },
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten"
   },
   "phases": {
     "checkin": "Anmeldung",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notizen",
     "col_level": "Niveau",
     "handicap": "Para",
-    "team_places": "Plätze {{first}} bis {{last}}"
+    "team_places": "Plätze {{first}} bis {{last}}",
+    "col_touches": "Treffer"
   },
   "rsm": {
     "strip_plan": "Bahnplan",
@@ -1634,7 +1660,7 @@
     "import_formats_hint": "Akzeptierte Formate: BPM-Escrime-XML, FFE-Liste (.fff/.csv/.txt)",
     "double_click_edit": "Doppelklicken zum Bearbeiten",
     "check": "Einchecken",
-    "uncheck": "Rückgängig",
+    "uncheck": "Abwesend",
     "checkin_failed": "Anwesenheit nicht gespeichert: {{message}}",
     "update_failed": "Fechter nicht aktualisiert: {{message}}",
     "delete_failed": "Fechter nicht gelöscht: {{message}}",
@@ -2226,6 +2252,8 @@
     "strip_n": "Bahn {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Phase",
+    "referee_label": "Kampfrichter",
     "title": "Ergebnisverlauf",
     "all_phases": "Alle Phasen",
     "pool_n": "Pool {{n}}",
@@ -3066,7 +3094,12 @@
     "referees": "Kampfrichter: {{list}}",
     "enter_score": "Ergebnis eingeben",
     "strip_label": "Bahn",
-    "referee_label": "Kampfrichter"
+    "referee_label": "Kampfrichter",
+    "slot_empty": "noch offen",
+    "winner": "Sieger",
+    "loser": "besiegt",
+    "winner_is": "Sieger: {{name}}",
+    "seed": "Setzplatz {{n}}"
   },
   "seedingTable": {
     "title": "Rangliste nach den Pools",

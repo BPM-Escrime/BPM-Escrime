@@ -510,7 +510,32 @@
     "reset": "Restablecer",
     "exportJson": "Exportar JSON",
     "importJson": "Importar JSON",
-    "importError": "Archivo JSON inválido"
+    "importError": "Archivo JSON inválido",
+    "columnsTitle": "Columnas",
+    "columnsHint": {
+      "pool": "Columnas tras la tabla de resultados. Sin elección, se imprimen las columnas mostradas en pantalla. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual).",
+      "tableau": "Columnas de cada hoja de asalto. Club oculto: impreso bajo el nombre. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual)."
+    },
+    "columns": {
+      "victories": "Victorias (V)",
+      "ratio": "Ratio V/A",
+      "td": "Tocados dados (TD)",
+      "tr": "Tocados recibidos (TR)",
+      "index": "Índice",
+      "rank": "Puesto",
+      "quest": "Puntos Quest (Sable Láser)",
+      "club": "Club",
+      "nation": "Nación",
+      "region": "Región",
+      "touches": "Tocados para marcar (1 … máx.)",
+      "signature": "Firma",
+      "letter": "Letra (A / B)",
+      "name": "Tirador",
+      "score": "Resultado",
+      "cards": "Tarjetas"
+    },
+    "moveUp": "Subir",
+    "moveDown": "Bajar"
   },
   "cardReasons": {
     "EARLY_START": "Salida anticipada",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notas",
     "col_level": "Nivel",
     "handicap": "Adaptado",
-    "team_places": "Puestos {{first}} a {{last}}"
+    "team_places": "Puestos {{first}} a {{last}}",
+    "col_touches": "Tocados"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",
@@ -1634,7 +1660,7 @@
     "import_formats_hint": "Formatos aceptados: XML BPM - Escrime, lista FFE (.fff/.csv/.txt)",
     "double_click_edit": "Doble clic para editar",
     "check": "Marcar",
-    "uncheck": "Anular",
+    "uncheck": "Ausente",
     "checkin_failed": "Registro de presencia no guardado: {{message}}",
     "update_failed": "Tirador no actualizado: {{message}}",
     "delete_failed": "Tirador no eliminado: {{message}}",
@@ -2226,6 +2252,8 @@
     "strip_n": "Pista {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Fase",
+    "referee_label": "Árbitro",
     "title": "Historial de resultados",
     "all_phases": "Todas las fases",
     "pool_n": "Poule {{n}}",
@@ -3066,7 +3094,12 @@
     "referees": "Árbitros: {{list}}",
     "enter_score": "Introducir marcador",
     "strip_label": "Pista",
-    "referee_label": "Árbitro"
+    "referee_label": "Árbitro",
+    "slot_empty": "por determinar",
+    "winner": "ganador",
+    "loser": "derrotado",
+    "winner_is": "ganador: {{name}}",
+    "seed": "Cabeza de serie n.º {{n}}"
   },
   "seedingTable": {
     "title": "Clasificación tras las poules",

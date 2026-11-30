@@ -65,11 +65,21 @@ const PdfPreview: React.FC<Props> = ({ template, docType }) => {
             weapon: 'Épée',
             category: 'Senior',
             logoBase64: logo,
+            maxScore: 5,
           },
           template
         );
       case 'tableau':
-        return generateTableauHTML(PREVIEW_TABLEAU, 5, 'Tableau Élimination', logo, template);
+        return generateTableauHTML(
+          PREVIEW_TABLEAU,
+          5,
+          'Tableau Élimination',
+          logo,
+          template,
+          false,
+          undefined,
+          { maxScore: 15 }
+        );
       case 'ranking':
         return generateRankingHTML(
           PREVIEW_RANKING,

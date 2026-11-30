@@ -98,7 +98,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 83 | 901 |
+| `src/shared/utils/` | 84 | 909 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1221 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **769** | **6420** |
+| **Total** | **770** | **6428** |
 
-Unitaires : 745 fichiers, 6359 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1150,6 +1150,21 @@ Unitaires : 745 fichiers, 6359 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - poule : titre personnalisé d’un modèle « classement » ignoré
 - **exportFullCompetitionPDF – coins OCR (#1712)**
   - pas de cadre OCR fixe répété sur toutes les pages du dossier
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 8 tests</summary>
+
+- **Colonnes du modèle PDF (#2475)**
+  - sans choix de colonnes : poule et tableau inchangés
+  - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
+  - poule : touches de 1 au score maximum en face de chaque tireur
+  - poule : touches absentes si le score maximum est inconnu ou illimité
+  - tableau : ordre choisi, club en colonne, touches 1 … 15
+  - tableau : le nom reste imprimé même décoché, à sa place
+  - modèle antérieur : colonne nouvelle ajoutée masquée ; autre type ignoré
+  - touchMarksCount : entier de 1 à 45
 
 </details>
 

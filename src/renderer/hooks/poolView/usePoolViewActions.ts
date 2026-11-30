@@ -280,6 +280,7 @@ export function usePoolViewActions(ctx: Ctx) {
       competitionId,
       visibleColumns: getVisibleColumns('pool', pool.id),
       hideStatColumns: pdfHideStatColumns,
+      maxScore: maxScore || undefined,
       landscape: pdfLandscape,
       signatures,
       stripQrUrl: stripQr?.url,

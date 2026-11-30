@@ -510,7 +510,32 @@
     "reset": "Restablir",
     "exportJson": "Exportar JSON",
     "importJson": "Importar JSON",
-    "importError": "Fitxer JSON no vàlid"
+    "importError": "Fitxer JSON no vàlid",
+    "columnsTitle": "Columnes",
+    "columnsHint": {
+      "pool": "Columnes després de la graella de resultats. Sense elecció, s'imprimeixen les columnes mostrades a la pantalla. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
+      "tableau": "Columnes de cada full d'assalt. Club amagat: imprès sota el nom. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual)."
+    },
+    "columns": {
+      "victories": "Victòries (V)",
+      "ratio": "Ràtio V/A",
+      "td": "Tocats donats (TD)",
+      "tr": "Tocats rebuts (TR)",
+      "index": "Índex",
+      "rank": "Posició",
+      "quest": "Punts Quest (Sabre Làser)",
+      "club": "Club",
+      "nation": "Nació",
+      "region": "Regió",
+      "touches": "Tocats per marcar (1 … màx.)",
+      "signature": "Signatura",
+      "letter": "Lletra (A / B)",
+      "name": "Tirador",
+      "score": "Resultat",
+      "cards": "Targetes"
+    },
+    "moveUp": "Pujar",
+    "moveDown": "Baixar"
   },
   "cardReasons": {
     "EARLY_START": "Sortida anticipada",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notes",
     "col_level": "Nivell",
     "handicap": "Handi",
-    "team_places": "Llocs {{first}} a {{last}}"
+    "team_places": "Llocs {{first}} a {{last}}",
+    "col_touches": "Tocats"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",
@@ -1634,7 +1660,7 @@
     "import_formats_hint": "Formats acceptats: XML BPM - Escrime, llista FFE (.fff/.csv/.txt)",
     "double_click_edit": "Feu doble clic per editar",
     "check": "Marcar",
-    "uncheck": "Anul·lar",
+    "uncheck": "Absent",
     "checkin_failed": "Registre de presència no desat: {{message}}",
     "update_failed": "Tirador no actualitzat: {{message}}",
     "delete_failed": "Tirador no eliminat: {{message}}",
@@ -2226,6 +2252,8 @@
     "strip_n": "Pista {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Fase",
+    "referee_label": "Àrbitre",
     "title": "Historial de resultats",
     "all_phases": "Totes les fases",
     "pool_n": "Poule {{n}}",
@@ -3066,7 +3094,12 @@
     "referees": "Àrbitres: {{list}}",
     "enter_score": "Introduir marcador",
     "strip_label": "Pista",
-    "referee_label": "Àrbitre"
+    "referee_label": "Àrbitre",
+    "slot_empty": "per determinar",
+    "winner": "guanyador",
+    "loser": "derrotat",
+    "winner_is": "guanyador: {{name}}",
+    "seed": "Cap de sèrie núm. {{n}}"
   },
   "seedingTable": {
     "title": "Classificació després de les poules",

@@ -173,7 +173,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         loadDESignatures(filteredMatches),
         loadDECards(filteredMatches, competitionId),
       ]);
-      const sheetOptions = cards ? { cards } : undefined;
+      // Touches 1 … N à cocher si la colonne est choisie dans le modèle (#2475)
+      const sheetOptions = { ...(cards ? { cards } : {}), maxScore };
 
       const { printTableauHTML, exportTableauToPDF } = await import('../../shared/utils/pdfExport');
       if (pdfMode === 'print') {
@@ -591,7 +592,14 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             <div style={TV_STYLES.pendingEmpty}>{t('tableauView.all_done')}</div>
           )
         ) : pyramidViewMode ? (
-          <Bracket matches={convertToBracketMatches()} tableSize={tableauSize} />
+          <Bracket
+            matches={convertToBracketMatches()}
+            tableSize={tableauSize}
+            onMatchClick={bm => {
+              const original = matches.find(m => m.id === bm.id);
+              if (original) openScoreModal(original);
+            }}
+          />
         ) : (
           <div
             ref={bracketContentRef}

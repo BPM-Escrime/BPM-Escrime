@@ -510,7 +510,32 @@
     "reset": "重設",
     "exportJson": "匯出JSON",
     "importJson": "匯入JSON",
-    "importError": "JSON檔案無效"
+    "importError": "JSON檔案無效",
+    "columnsTitle": "欄位",
+    "columnsHint": {
+      "pool": "分數表之後的欄位。未選擇時，列印螢幕上顯示的欄位。「擊中」：在每位劍手旁列出 1 至最高分，供勾選（僅限個人賽）。",
+      "tableau": "每張對賽表的欄位。隱藏劍會：印於姓名下方。「擊中」：在每位劍手旁列出 1 至最高分，供勾選（僅限個人賽）。"
+    },
+    "columns": {
+      "victories": "勝場 (V)",
+      "ratio": "勝率 V/M",
+      "td": "擊中數 (TD)",
+      "tr": "被擊中數 (TR)",
+      "index": "指數",
+      "rank": "名次",
+      "quest": "Quest 積分（光劍）",
+      "club": "劍會",
+      "nation": "國家",
+      "region": "地區",
+      "touches": "供勾選的擊中數（1 … 最高）",
+      "signature": "簽名",
+      "letter": "字母 (A / B)",
+      "name": "劍手",
+      "score": "分數",
+      "cards": "牌"
+    },
+    "moveUp": "上移",
+    "moveDown": "下移"
   },
   "cardReasons": {
     "EARLY_START": "提前出擊",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "備註",
     "col_level": "級別",
     "handicap": "殘障",
-    "team_places": "第 {{first}} 至 {{last}} 名"
+    "team_places": "第 {{first}} 至 {{last}} 名",
+    "col_touches": "擊中"
   },
   "rsm": {
     "strip_plan": "劍道圖",
@@ -1634,7 +1660,7 @@
     "import_formats_hint": "接受格式：BPM - Escrime XML、FFE 名單（.fff/.csv/.txt）",
     "double_click_edit": "按兩下以編輯",
     "check": "報到",
-    "uncheck": "取消",
+    "uncheck": "缺席",
     "checkin_failed": "簽到未儲存：{{message}}",
     "update_failed": "劍手未更新：{{message}}",
     "delete_failed": "劍手未刪除：{{message}}",
@@ -2226,6 +2252,8 @@
     "strip_n": "劍道 {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "階段",
+    "referee_label": "裁判",
     "title": "分數紀錄",
     "all_phases": "所有階段",
     "pool_n": "小組 {{n}}",
@@ -3066,7 +3094,12 @@
     "referees": "裁判：{{list}}",
     "enter_score": "輸入比分",
     "strip_label": "劍道",
-    "referee_label": "裁判"
+    "referee_label": "裁判",
+    "slot_empty": "待定",
+    "winner": "勝方",
+    "loser": "負方",
+    "winner_is": "勝方：{{name}}",
+    "seed": "種子 {{n}} 號"
   },
   "seedingTable": {
     "title": "小組賽後排名",
