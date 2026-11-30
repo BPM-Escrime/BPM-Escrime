@@ -74,7 +74,10 @@ export async function publishResults(ctx: CommandContext, input: Input): Promise
     throw new CommandError('unavailable', 'Publication des résultats indisponible dans ce mode');
   }
   const fileName = gregFileName(competition.title);
-  const xml = toNativeRootTag(resultsXml(data), !!competition.isTeamEvent);
+  const xml = toNativeRootTag(
+    resultsXml(data, ctx.db.getTableauMatchMeta(input.competitionId)),
+    !!competition.isTeamEvent
+  );
   if (fields) {
     const result = await port.greg({ fileName, xml, fields });
     if (!result.success) throw failure('Échec de la publication GREG', result);

@@ -403,6 +403,7 @@ export function useCompetitionCore(ctx: Ctx) {
     showToast,
     tableauMatches,
     consolationBrackets,
+    tableMaxScore,
     fencers,
     referees,
   });

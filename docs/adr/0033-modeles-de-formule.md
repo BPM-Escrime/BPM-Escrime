@@ -1,6 +1,6 @@
 # ADR-0033 — Modèles de formule et formule d'une épreuve par le contrat, MCP compris
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25 : outils MCP des modèles en lecture seule) ; amendée le 2026-11-28 (critères `domains`, `championship`, `genders`, `entries`, statut `validation`, `listFormulaTemplates` avec `federal`, `score` et `reasons`, ADR-0047 ; validé par le mainteneur)
+- **Statut** : Acceptée (arbitrage du 2026-11-25 : outils MCP des modèles en lecture seule) ; amendée le 2026-11-28 (critères `domains`, `championship`, `genders`, `entries`, statut `validation`, `listFormulaTemplates` avec `federal`, `score` et `reasons`, ADR-0047 ; validé par le mainteneur) ; amendée le 2026-11-29 (`listFormulaTemplates` avec `title`, ADR-0047 étape G4 ; validé par le mainteneur)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape B2, décisions D6, D7, D8, D12 ; questions Q13, Q14, Q20, Q22), #1948 (lots 5 et 7) ; complète [ADR-0012](0012-formule-domaine.md), [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0032](0032-formule-interface-unique-apercu.md)
 
@@ -47,7 +47,7 @@ interface FormulaTemplate {
     categories?: Category[];
     team?: boolean;
     domains?: string[]; // ADR-0047 : domaines de l'en-tête fédéral (I, N, R, L, C)
-    championship?: string; // ADR-0047 : motif comparé sans casse au champ « Championnat »
+    championship?: string; // ADR-0047 : motif cherché dans « Championnat », puis dans le titre (amendé le 2026-11-29 : remplace « comparé sans casse au champ « Championnat » »)
     genders?: Gender[]; // ADR-0047
     entries?: { min?: number; max?: number }; // ADR-0047 : tranche d'effectif
   };
@@ -75,7 +75,7 @@ fonction que celle des épreuves.
 
 | Opération               | Nature   | Effet                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `listFormulaTemplates`  | requête  | Fournis puis personnels. Filtres facultatifs : arme, catégorie, type, texte. Le premier modèle compatible est marqué `standard`. Entrée facultative `federal` (en-tête fédéral) ; chaque modèle porte `score` et `reasons`, classement de `suggestTemplates` (ADR-0047) _(amendé le 2026-11-28 : ajoute `federal`, `score` et `reasons`)_ |
+| `listFormulaTemplates`  | requête  | Fournis puis personnels. Filtres facultatifs : arme, catégorie, type, texte. Le premier modèle compatible est marqué `standard`. Entrées facultatives `federal` (en-tête fédéral) et `title` (titre de l'épreuve) ; chaque modèle porte `score` et `reasons`, classement de `suggestTemplates` (ADR-0047) _(amendé le 2026-11-28 : ajoute `federal`, `score` et `reasons` ; amendé le 2026-11-29 : ajoute `title`)_ |
 | `saveFormulaTemplate`   | commande | Crée ou remplace un modèle **personnel**. Un `id` de modèle fourni est refusé (`station_refused`) : on enregistre une copie, qui garde `origin`                                                                                                                                                                                           |
 | `deleteFormulaTemplate` | commande | Supprime un modèle personnel. Modèle fourni : `station_refused` ; inconnu : `formula_template_not_found` (code ajouté, catégorie not_found)                                                                                                                                                                                               |
 

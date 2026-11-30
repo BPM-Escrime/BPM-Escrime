@@ -27,7 +27,7 @@ Tous les écrans : [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 - **Épreuves individuelles** : appel, poules, tableaux d'élimination directe, classement final et exports. Les formules sont décrites dans [docs/FORMULES.md](docs/FORMULES.md).
 - **Épreuves par équipes** : relais, poules et tableaux d'équipes. Voir [docs/TEAM_COMPETITIONS.md](docs/TEAM_COMPETITIONS.md) et [docs/PROCEDURE_SABRE_LASER.md](docs/PROCEDURE_SABRE_LASER.md) pour le Sabre Laser.
-- **Saisie des scores sur tablette** : chrono, touches et cartons depuis un navigateur, avec affichage sur les pistes. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
+- **Saisie des scores sur tablette** : chrono, touches et cartons depuis un navigateur, avec affichage sur les pistes. Voir [REMOTE_SCORE_GUIDE.md](docs/REMOTE_SCORE_GUIDE.md).
 - **Arbitrage** : interface de l'arbitre, scénarios de match, affectation des arbitres. Voir [docs/ARBITRAGE.md](docs/ARBITRAGE.md).
 - **Appareils de piste** : appareils Cyrano et OPP2 raccordés aux pistes. Voir [docs/APPAREILS_DE_PISTE.md](docs/APPAREILS_DE_PISTE.md).
 - **Journée multi-épreuves** : salles, pistes et arbitres partagés entre plusieurs épreuves. Voir [docs/JOURNEE_MULTI_EPREUVES.md](docs/JOURNEE_MULTI_EPREUVES.md).

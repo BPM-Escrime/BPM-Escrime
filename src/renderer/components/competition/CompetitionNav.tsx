@@ -27,7 +27,7 @@ import { usePhaseShortcuts } from './usePhaseShortcuts';
 import { registerPhases } from './phaseRegistry';
 import { phaseStepStates, nextBlockedReason } from './phaseStepper';
 import { Button } from '../common/Button';
-import { countCompetitionBouts } from '../../../shared/utils/tableauBouts';
+import { countCompetitionBouts } from '../../../shared/domain/tableau/tableauBouts';
 import { FencingMaskIcon } from '../common/FencingMaskIcon';
 
 interface PhaseItem {
@@ -91,7 +91,8 @@ interface CompetitionNavProps {
   /** Consolantes du mode « toutes les places » (décompte des matchs, #1817) */
   consolationBrackets?: Array<{ matches: TableauMatchItem[] }>;
   playAllPositions?: boolean;
-  onOpenPlanningAssistant?: () => void;
+  /** Raccourci vers le tableau de bord analytique, onglet Organisation (#1817) */
+  onOpenPlanning?: () => void;
   /** Engrenage avant l'appel : page Organisation (plan de salle, feuille de route) */
   onOpenOrganization?: () => void;
   /** Pastille sur l'engrenage : incidents et améliorations non traités (Notes & retours) */
@@ -126,7 +127,7 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
   tableauMatches,
   consolationBrackets = [],
   playAllPositions = false,
-  onOpenPlanningAssistant,
+  onOpenPlanning,
   onOpenOrganization,
   organizationBadge = 0,
   isTeamEvent = false,
@@ -348,17 +349,13 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
               {rankingTableauAction.label.replace(/\s*→$/, '')} <ChevronRight size={15} />
             </Button>
           )}
-          {onOpenPlanningAssistant &&
+          {onOpenPlanning &&
             ((currentPhase === 'pools' && pools.length > 0) ||
               (currentPhase === 'tableau' && tableauMatches.length > 0)) && (
               <Button
                 className="btn-icon-label"
-                onClick={onOpenPlanningAssistant}
-                title={
-                  currentPhase === 'tableau'
-                    ? 'Estimation du nombre de pistes et de la durée des duels prêts et en attente'
-                    : 'Estimation de fin de tournoi et recommandations de répartition des pistes'
-                }
+                onClick={onOpenPlanning}
+                title={t('analytics.tab_organisation')}
                 style={{ fontSize: '0.8rem', padding: '0.3rem 0.6rem' }}
               >
                 <CalendarClock size={14} /> {t('competitionNav.planning')}

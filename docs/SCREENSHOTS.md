@@ -96,7 +96,7 @@ Phase **Résultats** : podium et classement final.
 
 ## Saisie distante
 
-Bouton **Saisie distante / Piste** du bandeau de la compétition : serveur démarré, volets **Basique** / **Expert**, pistes (intervalle, plan, mots de passe), kiosque, thème global, écrans connectés. Voir [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+Bouton **Saisie distante / Piste** du bandeau de la compétition : serveur démarré, volets **Basique** / **Expert**, pistes (intervalle, plan, mots de passe), kiosque, thème global, écrans connectés. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 
 ![Saisie distante](screenshots/10-saisie-distante.png)
 
@@ -114,7 +114,7 @@ Bouton **⋯** de l'en-tête : comparaisons, analytics, partage, kiosque public,
 
 ## Menu Outils
 
-Barre supérieure : **QR Code WiFi** ([guide de saisie distante](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)), **Télécommande TV** ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
+Barre supérieure : **QR Code WiFi** ([guide de saisie distante](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code)), **Télécommande TV** ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
 
 ![Menu Outils](screenshots/13-menu-outils.png)
 
@@ -144,7 +144,7 @@ Saisie distante, bloc **Pistes**, dès qu'un pilote tourne : salle de l'épreuve
 
 ## Tableau de bord analytique
 
-Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi.
+Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi. Le bouton **Planning** des onglets Poules et Tableau ouvre directement ce tableau de bord sur l'onglet **Organisation** (fin estimée, pause entre poules et tableau, écart au planning).
 
 ![Tableau de bord analytique](screenshots/18-analytics.png)
 
@@ -210,7 +210,7 @@ Premier écran de la tablette : matchs de la poule affectés à la piste, recher
 
 ## Écran d'arène
 
-Page `/arene{N}` affichée sur la TV de la piste : noms, score, chrono et cartons du match en cours (capture en 1920×1080). Voir [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+Page `/arene{N}` affichée sur la TV de la piste : noms, score, chrono et cartons du match en cours (capture en 1920×1080). Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 
 ![Écran d'arène](screenshots/29-ecran-arene.png)
 
@@ -228,7 +228,7 @@ Page `/competition/:id/results`, atteinte par le QR code de **⋯**, **Partager*
 
 ## QR code Wi-Fi
 
-Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau masqué ; les tablettes scannent le QR code pour rejoindre le réseau sans saisir le mot de passe. Voir [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code).
+Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau masqué ; les tablettes scannent le QR code pour rejoindre le réseau sans saisir le mot de passe. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code).
 
 ![QR code Wi-Fi](screenshots/32-qr-wifi.png)
 

@@ -21,7 +21,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
-| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
 | Lint (erreurs) | `npm run lint:errors` (`eslint . --quiet`) | erreur ESLint : import d'une couche interdite (`src/main`, `src/shared`, `src/database` → `src/renderer` ou `src/features` ; `src/shared/domain` → React, Electron, Node, base ; dans le domaine, `Date.now`, `new Date()`, `Math.random`, `window`, `document`, `localStorage` interdits ; #1979, `docs/adr/0002`), `alert`/`confirm`, E/S fs synchrone dans le serveur distant (#1776), accès à `electronAPI` (`window.electronAPI`, `globalThis.electronAPI`, déstructuration, transtypage) dans `src/renderer`, `src/features` et `src/shared`, hors `src/shared/platform`, `src/shared/types`, `src/renderer/api` et les tests (`no-restricted-syntax`, ADR-0030, #2252). Les avertissements n'échouent pas |
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
@@ -98,8 +98,8 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 915 |
-| `src/shared/services/` | 8 | 83 |
+| `src/shared/utils/` | 82 | 886 |
+| `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
 | Feature `latefencers` (`src/features/latefencers/`) | 1 | 14 |
@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 177 | 1644 |
+| `src/main/` | 180 | 1667 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 46 | 255 |
-| `src/renderer/components/` | 165 | 988 |
+| `src/renderer/hooks/` | 47 | 260 |
+| `src/renderer/components/` | 165 | 990 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 12 |
-| `src/shared/domain/` | 88 | 1152 |
+| `src/shared/domain/` | 91 | 1189 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **736** | **6171** |
+| **Total** | **740** | **6185** |
 
-Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 717 fichiers, 6126 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -971,7 +971,7 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 60 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 64 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1040,6 +1040,11 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - exporte le score cible réel du tableau (maxScore), 15 par défaut
   - un exempt produit deux \<Tireur\>, le second vide
   - ajoute Date et Heure au match à partir de startTime
+  - withTableauMaxScore : score cible posé sur les matchs qui n’en ont pas, ScoreMax écrit
+  - **statuts abandon / forfait / exclusion en tableau (#1957, lot 2)**
+    - %s du tireur A : « %s », adversaire « V » _(each)_
+    - statut du tireur B : le code va au bon côté, même si son score est le plus haut
+    - sans statut spécial (ou tireur inconnu du match) : V / D selon le score
 - **tireur-binôme : exports fédéraux et CSV sans membres (docs/adr/0043, F4c)**
   - XML FFE : le binôme est exporté sous son nom, sans ses membres
   - CSV du classement et CSV des statistiques : sans membres
@@ -1299,36 +1304,6 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - plus de poules que de pistes : répartition sur la piste la moins chargée
   - aucun groupe → 0 vague
   - estimatePhaseEta tient compte des pistes pour les poules
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/poolBoutOrder.test.ts</code> — 21 tests</summary>
-
-- **tables officielles (o.69, o.70)**
-  - poules de 6 et 7 : tables o.69
-  - tables spéciales o.70.3.b, o.70.3.c et o.70.4.b
-  - tables 3 à 8 inchangées (non-régression)
-  - tables 9 à 12 : première et dernière rencontre de la table d’usage
-  - chaque table est un tournoi complet, sans match consécutif dès 5 tireurs
-- **detectTeammateGroups**
-  - suit l’ordre des critères ; un tireur appartient au premier groupe trouvé
-  - ignore la casse et les espaces, pas les valeurs vides
-- **planPoolBouts**
-  - sans coéquipiers : numéros et ordre identiques à aujourd’hui
-  - poule de 6, deux tireurs du même club : n°1 et 2, premier match, table o.69
-  - poule de 6, trois paires : (1,2) (3,4) (5,6), chacune tire son premier match entre elle
-  - poule de 6, trio + paire : trio en 1-2-3, paire en 4-5, table trio de 6
-  - poule de 6, deux trios : 1-2-3 et 4-5-6
-  - poule de 6, quatuor : 1 à 4, table quatuor de 6
-  - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
-  - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
-  - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
-  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
-  - groupe majoritaire (o.70.2) : pas de placement automatique
-  - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
-  - ordre libre : rondes de Berger, numéros du serpentin
-  - au-delà de 12 tireurs : pas de placement
 
 </details>
 
@@ -1683,26 +1658,6 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/tableauBouts.test.ts</code> — 12 tests</summary>
-
-- **tableauBouts (#1817)**
-  - premier tour = plus grand numéro de tour
-  - compte les tours suivants même sans tireurs connus, exempts exclus
-  - tableau de 64 complet : 63 matchs dès le premier tour
-  - qualification d’office (vainqueur sans adversaire) hors décompte
-  - petite finale comptée avec la finale
-  - sans numéro de tour : seuls les matchs aux deux tireurs connus
-  - vagues restantes : tours enchaînés, pistes partagées dans un tour
-- **toutes les places (#1817)**
-  - tableau complet de 2^k : 2^(k−1) × k matchs
-  - exempts au premier tour
-  - barrages : tireurs au-delà de la puissance de 2
-  - taille du champ déduite des barrages
-  - deux décomptes : principal et compétition, consolantes jouées comprises
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/tieBreak.test.ts</code> — 2 tests</summary>
 
 - **allowsVictoryTieBreak**
@@ -1929,41 +1884,6 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - **generateRotationReport**
     - rapport vide si aucun arbitre
     - rapport contient toutes les infos
-
-</details>
-
-<details>
-<summary><code>src/shared/services/tournamentFlow.test.ts</code> — 24 tests</summary>
-
-- **TournamentFlowManager**
-  - constructeur avec config par défaut crée une instance
-  - DEFAULT\_TOURNAMENT\_CONFIG a les valeurs attendues
-  - constructeur avec config personnalisée
-  - 0 matchs → schedule vide
-  - 0 matchs → metrics.totalDuration = 0
-  - plusieurs matchs non terminés → schedule non vide
-  - matchs FINISHED exclus du schedule
-  - 0 arènes disponibles → schedule vide
-  - arène unavailable ignorée
-  - 1 arène disponible → schedule contient arenaId correct
-  - résultat contient metrics avec arenaUtilization
-  - schedule trié par scheduledTime croissant
-  - updateHistoricalData ne plante pas sur match FINISHED
-  - updateHistoricalData ignoré si match pas FINISHED
-- **TournamentFlowManager — calculs successifs (#1018)**
-  - un second calcul ne plante pas et repart de maintenant
-  - planning vide : pas de NaN ni d’exception
-- **TournamentFlowManager — estimations du planning (#1018)**
-  - fin estimée = fin du dernier match planifié, pas maintenant
-  - pas de « pistes sous-utilisées » quand toutes les pistes servent
-  - signale les pistes inutilisées quand il y en a trop
-  - calcule l'attente des tireurs entre deux matchs
-- **TournamentFlowManager — ordre officiel des poules (#1018)**
-  - conserve l’ordre des matchs de chaque poule, une piste par poule
-  - attente calculée sur la poule la plus grande, selon son ordre
-- **TournamentFlowManager — planning du tableau (#1018)**
-  - compte les duels prêts et en attente, enchaîne les tours
-  - une seule piste : les duels se suivent
 
 </details>
 
@@ -3373,12 +3293,13 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 36 tests</summary>
 
 - liste : fournis puis personnels, standard du contexte
 - enregistrer une copie, la retrouver, la supprimer ; un modèle fourni est refusé
 - formule hors bornes refusée à l’entrée
 - liste avec « federal » : classement de suggestTemplates, score et raisons (docs/adr/0047)
+- liste avec « title » : motif cherché dans le titre (Championnat=FFE) ; sans « federal », standard en tête (docs/adr/0047, G4)
 - liste sans « federal » : standard en tête, score et raisons sur chaque modèle
 - un modèle personnel plus précis reste après les fournis (docs/adr/0033)
 - en-tête fédéral hors schéma refusé à l’entrée
@@ -3508,6 +3429,16 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - vue d’ensemble : statut commun et conflits
   - occupé ailleurs : vide hors journée, sinon autres épreuves seulement
   - réservation et affectation automatique : écrites par la commande (#2134)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/exportXmlTableau.test.ts</code> — 4 tests</summary>
+
+- statut %s : perdant « %s », adversaire « V » _(each)_
+- victoire normale : V / D selon le score, sans statut spécial
+- ScoreMax : le score cible de l’épreuve (10), pas le 15 par défaut
+- Date et Heure : l’heure de début enregistrée du match de tableau
 
 </details>
 
@@ -4403,11 +4334,12 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpWriteTools.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/mcp/mcpWriteTools.test.ts</code> — 6 tests</summary>
 
 - **outils d’écriture MCP**
   - écriture non autorisée : outil refusé et absent de tools/list
   - create\_competition : dryRun sans écriture, puis création avec réglages par défaut
+  - create\_competition : Sabre Laser et arme « Autre » acceptés, templateId transmis (docs/adr/0033)
   - check\_in : pointe par id ou dossard, laisse les abandons
   - import\_fencers : doublons ignorés, dryRun, chemin et extension contrôlés
 - **import\_day (#1880)**
@@ -5168,6 +5100,23 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/portProbe.test.ts</code> — 9 tests</summary>
+
+- **isPortFree**
+  - port libre : vrai
+  - tenu sur 127.0.0.1 alors qu’on écoute sur 0.0.0.0 : faux
+  - tenu sur 127.0.0.1 alors qu’on écoute sur une autre interface : faux
+  - tenu sur ::1 : faux (si IPv6 disponible)
+- **findFreePort**
+  - prend le port demandé s’il est libre
+  - saute un port tenu par un programme tiers sur 127.0.0.1
+  - saute les ports réservés par BPM
+  - aucun port libre dans la plage : undefined
+  - port demandé invalide : repart du port par défaut
+
+</details>
+
+<details>
 <summary><code>src/main/remote/prevMatch.test.ts</code> — 7 tests</summary>
 
 - **checkPrevEligibility**
@@ -5418,10 +5367,27 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 1 test</summary>
+<summary><code>src/main/remoteLifecyclePort.test.ts</code> — 7 tests</summary>
+
+- **startRemoteServer : port tenu par un autre programme**
+  - webpack serve sur 127.0.0.1:P, écoute demandée sur 0.0.0.0:P : repli sur le port suivant
+  - port pris entre le sondage et l’écoute : nouvelle tentative sur le port suivant, serveur raté nettoyé
+  - échec persistant : port\_in\_use, rien au registre, serveurs nettoyés
+  - autre erreur d’écoute : message conservé, serveur nettoyé, registre vide
+  - après un échec, un nouveau démarrage est possible (pas d’état résiduel)
+  - refus rendu au contrat par le code port\_in\_use avec le port
+- **reloadRemoteServer : port tenu par un autre programme**
+  - refusé port\_in\_use sans toucher à l’écoute courante
+
+</details>
+
+<details>
+<summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 2 tests</summary>
 
 - **RemoteScoreServer.restart**
   - nouveau port, session et pistes conservées
+- **RemoteScoreServer.start : port tenu par un autre programme (#2423)**
+  - 127.0.0.1 tenu, écoute sur 0.0.0.0 : EADDRINUSE puis stop() sans erreur
 
 </details>
 
@@ -6047,6 +6013,18 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerFailure.test.tsx</code> — 4 tests</summary>
+
+- **démarrage refusé**
+  - port occupé : l’écran repasse à l’état inactif
+  - déjà démarré (sans session) : l’écran reste actif
+- **arrêt**
+  - serveur absent (remote\_not\_started) : écran remis à l’état arrêté
+  - autre erreur d’arrêt : l’écran reste actif
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerState.test.tsx</code> — 7 tests</summary>
 
 - **fetchVenueStripCount**
@@ -6277,7 +6255,7 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 11 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -6291,6 +6269,7 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - refus du moteur : message pour l’opérateur
 - **exportResultsXML (#2394, ADR-0021)**
   - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
+  - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
   - annulation du dialogue (saveFile rend false) : pas de message de succès
 
 </details>
@@ -6639,10 +6618,11 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/AnalyticsDashboard.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/AnalyticsDashboard.test.tsx</code> — 2 tests</summary>
 
 - **AnalyticsDashboard**
   - n'avance l'horodatage que lorsque les données changent, sans timer
+  - ouvre l'onglet demandé (raccourci « Planning » → Organisation, #1817)
 
 </details>
 
@@ -7180,12 +7160,13 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 6 tests</summary>
 
 - **Résultats après un tableau arrêté (ADR-0037)**
   - écran : restants, puis éliminés du tableau « Tableau de 4 »
   - CSV : même classement et même libellé
   - XML FFE : classement final et tableau clos
+  - XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)
   - PDF du classement et livret : classement final, tableau clos
 - **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
   - livret : tableau en cours, puis le préliminaire clos
@@ -10993,6 +10974,17 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/formula/templateSelectionTitle.test.ts</code> — 4 tests</summary>
+
+- **motif de championnat : champ « Championnat », puis titre de l’épreuve**
+  - championshipMatch lit le titre réel, mot entier, sans casse ni accents
+  - demi-finale par équipes : le modèle ½ finale passe en tête par le titre (fleuret, même en-tête)
+  - épreuve du circuit national (« Epreuve National(e) 3 ») : aucun championnat N3 reconnu
+  - titre donné par le contexte (\`title\`) : prioritaire sur celui de l’en-tête
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/formula/validateFormulaSettings.test.ts</code> — 9 tests</summary>
 
 - **validateFormulaSettings**
@@ -11208,6 +11200,36 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - tourne sur les pistes disponibles de l’intervalle
   - saute exemptions, matchs joués, matchs incomplets et ceux que le filtre écarte
   - aucune piste : rien ne change
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolBoutOrder.test.ts</code> — 21 tests</summary>
+
+- **tables officielles (o.69, o.70)**
+  - poules de 6 et 7 : tables o.69
+  - tables spéciales o.70.3.b, o.70.3.c et o.70.4.b
+  - tables 3 à 8 inchangées (non-régression)
+  - tables 9 à 12 : première et dernière rencontre de la table d’usage
+  - chaque table est un tournoi complet, sans match consécutif dès 5 tireurs
+- **detectTeammateGroups**
+  - suit l’ordre des critères ; un tireur appartient au premier groupe trouvé
+  - ignore la casse et les espaces, pas les valeurs vides
+- **planPoolBouts**
+  - sans coéquipiers : numéros et ordre identiques à aujourd’hui
+  - poule de 6, deux tireurs du même club : n°1 et 2, premier match, table o.69
+  - poule de 6, trois paires : (1,2) (3,4) (5,6), chacune tire son premier match entre elle
+  - poule de 6, trio + paire : trio en 1-2-3, paire en 4-5, table trio de 6
+  - poule de 6, deux trios : 1-2-3 et 4-5-6
+  - poule de 6, quatuor : 1 à 4, table quatuor de 6
+  - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
+  - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
+  - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
+  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
+  - groupe majoritaire (o.70.2) : pas de placement automatique
+  - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
+  - ordre libre : rondes de Berger, numéros du serpentin
+  - au-delà de 12 tireurs : pas de placement
 
 </details>
 
@@ -11685,6 +11707,26 @@ Unitaires : 713 fichiers, 6112 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - export puis lecture : lignes numérotées
   - ancien export Cyrano repris ; tableau nu accepté ; erreurs de format
   - doublons ; déclarations d’une salle triées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 12 tests</summary>
+
+- **tableauBouts (#1817)**
+  - premier tour = plus grand numéro de tour
+  - compte les tours suivants même sans tireurs connus, exempts exclus
+  - tableau de 64 complet : 63 matchs dès le premier tour
+  - qualification d’office (vainqueur sans adversaire) hors décompte
+  - petite finale comptée avec la finale
+  - sans numéro de tour : seuls les matchs aux deux tireurs connus
+  - vagues restantes : tours enchaînés, pistes partagées dans un tour
+- **toutes les places (#1817)**
+  - tableau complet de 2^k : 2^(k−1) × k matchs
+  - exempts au premier tour
+  - barrages : tireurs au-delà de la puissance de 2
+  - taille du champ déduite des barrages
+  - deux décomptes : principal et compétition, consolantes jouées comprises
 
 </details>
 

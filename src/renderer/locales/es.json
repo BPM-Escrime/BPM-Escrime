@@ -2232,22 +2232,6 @@
     "default_strip": "Pista por defecto (Pista {{n}})",
     "strip_n": "Pista {{n}}"
   },
-  "planning": {
-    "title": "Asistente de planificación",
-    "strips": "Número de pistas disponibles",
-    "finish": "Fin estimada:",
-    "ready": "Combates listos:",
-    "waiting": "en espera:",
-    "useful": "Pistas útiles:",
-    "no_issue": "No se ha detectado ningún punto de atención con esta configuración.",
-    "rest": "Estimación: {{n}} min de descanso entre dos combates de un tirador.",
-    "computing": "Calculando…",
-    "error": "Cálculo imposible: {{error}}",
-    "remaining": "Combates restantes:",
-    "wait": "Espera entre dos combates (poule más grande, orden oficial): media {{avg}} min, máx. {{max}} min",
-    "planned_end": "Fin planificado: {{time}}",
-    "set_planned_end": "Fijar como fin planificado"
-  },
   "scoreAudit": {
     "title": "Historial de resultados",
     "all_phases": "Todas las fases",

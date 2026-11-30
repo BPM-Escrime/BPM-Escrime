@@ -2,7 +2,7 @@
 
 Code : `src/main/autoUpdater.ts`, `src/main/updateIntegrity.ts`,
 `src/renderer/components/UpdateNotification.tsx`. Versionnage et canaux :
-[docs/VERSIONING.md](docs/VERSIONING.md).
+[VERSIONING.md](VERSIONING.md).
 
 ## Utilisateur
 

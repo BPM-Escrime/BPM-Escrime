@@ -43,7 +43,7 @@ Merci de votre intérêt pour le projet !
 - **CSS plain** — fichiers `.css` uniquement. Ne pas introduire Tailwind CSS ni d'autres frameworks CSS.
 - **Nommage** — camelCase pour les variables/fonctions, PascalCase pour les composants et types.
 - **Tests** — toute nouvelle logique métier doit être couverte par des tests Vitest (`src/shared/utils/*.test.ts`).
-- **Commits** — messages en anglais, au présent (`Fix crash when…`, `Add export for…`).
+- **Commits** — messages en français ou en anglais, qui disent ce qui change. Les commits `🔖 Dev Build #…` sont réservés à la CI.
 
 ## Écrire la documentation
 
@@ -60,7 +60,7 @@ La documentation est publiée sur [bpm-escrime.github.io/BPM-Escrime](https://bp
 
 ## Pour les développeurs
 
-- **Technologies et versions** : [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Architecture : [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Technologies et versions** : [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md). Architecture : [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Installer depuis les sources** (cloner, `npm install`, `npm start`, `npm run dev`, vérifications) : [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md).
 - **Builds automatiques, branches `dev` et `main`, pré-releases** : [docs/VERSIONING.md](docs/VERSIONING.md).
 - **Générer ses propres exécutables** : lancer `npm run build`, puis `npm run package` (ou `package:win`, `package:mac`, `package:linux` pour une seule plateforme). Les fichiers sont écrits dans `release/`. Détails : [INSTALLATION.md](INSTALLATION.md).

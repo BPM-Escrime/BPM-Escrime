@@ -2,7 +2,7 @@
 
 > Architecture et opérations techniques :
 > [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md#9-télécommande-tv--architecture).
-> Mise en place de la saisie distante : [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+> Mise en place de la saisie distante : [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 
 Fonctionnalité accessible via **Outils → Télécommande TV** depuis n'importe quelle phase de
 compétition.

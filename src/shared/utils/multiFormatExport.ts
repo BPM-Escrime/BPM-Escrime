@@ -29,7 +29,7 @@ import {
   type TeamBracketMatchState,
   type TeamBracketTable,
 } from '../domain/teams/teamClassification';
-import { generateSeedingChart } from './tableCalculations';
+import { generateSeedingChart } from '../domain/tableau/tableSeeding';
 
 /** Ligne du classement final lue par les exports (sous-ensemble de FinalResult) */
 export interface ExportFinalResult {
@@ -263,11 +263,17 @@ export function exportRankingCSV(
 /** Sous-ensemble de TableauMatch nécessaire à l'export XML (évite l'import croisé). */
 export interface TableauMatchForXML {
   round: number; // Taille du tableau : 32, 16, 8, 4, 2 (3 = petite finale)
-  fencerA: { ref: number } | null;
-  fencerB: { ref: number } | null;
+  fencerA: { ref: number; id?: string } | null;
+  fencerB: { ref: number; id?: string } | null;
   scoreA: number | null;
   scoreB: number | null;
   isBye: boolean;
+  /**
+   * Match perdu sur abandon / forfait / exclusion (#1012, #1957) : tireur concerné. Il reçoit le
+   * statut `A` / `F` / `E` (comme les poules), son adversaire `V`. Sans `id` sur les tireurs,
+   * le statut retombe sur la règle du score.
+   */
+  specialStatus?: { fencerId: string; status: 'abandon' | 'forfait' | 'exclusion' } | null;
   /** Piste du match (#1328) */
   arena?: number | null;
   /** Arbitre principal + arbitres multiples (#1328 : publiés sur GREG) */
@@ -277,6 +283,36 @@ export interface TableauMatchForXML {
   maxScore?: number;
   /** Heure de début prévue du match (#1957) → attributs Date / Heure */
   startTime?: Date | string;
+}
+
+/** Statut FIE du tireur qui perd sur abandon (A), forfait (F) ou exclusion (E) — comme les poules */
+const SPECIAL_STATUS_CODE = { abandon: 'A', forfait: 'F', exclusion: 'E' } as const;
+
+/**
+ * Statuts `V` / `D` (ou `A` / `F` / `E` pour le perdant d'un abandon, forfait ou exclusion) des
+ * deux tireurs d'un match de tableau (#1957). Hors statut spécial : le score décide.
+ */
+export function tableauMatchStatuses(m: TableauMatchForXML): [string, string] {
+  const special = m.specialStatus;
+  if (special) {
+    const loserIsA = m.fencerA?.id === special.fencerId;
+    const loserIsB = m.fencerB?.id === special.fencerId;
+    if (loserIsA !== loserIsB) {
+      const code = SPECIAL_STATUS_CODE[special.status];
+      return loserIsA ? [code, 'V'] : ['V', code];
+    }
+  }
+  const stA = (m.scoreA ?? 0) > (m.scoreB ?? 0) ? 'V' : 'D';
+  return [stA, stA === 'V' ? 'D' : 'V'];
+}
+
+/** Applique le score cible du tableau aux matchs qui n'en portent pas (#1957) */
+export function withTableauMaxScore<T extends TableauMatchForXML>(
+  matches: T[] | undefined,
+  maxScore: number | undefined
+): T[] | undefined {
+  if (!matches || !maxScore || maxScore <= 0) return matches;
+  return matches.map(m => (m.maxScore != null ? m : { ...m, maxScore }));
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -588,8 +624,7 @@ export function exportResultsXMLFFE(
             `</Match>`,
           ];
         }
-        const stA = (m.scoreA ?? 0) > (m.scoreB ?? 0) ? 'V' : 'D';
-        const stB = stA === 'V' ? 'D' : 'V';
+        const [stA, stB] = tableauMatchStatuses(m);
         const piste = m.arena != null ? ` Piste="${m.arena}"` : '';
         return [
           `<Match ID="${idx}"${piste}${matchDateAttrs(m.startTime)}>`,

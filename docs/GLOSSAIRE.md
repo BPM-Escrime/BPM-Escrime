@@ -75,7 +75,7 @@ Deux abréviations de la légende des résultats : **DNS** pour un tireur sorti 
 ## E
 
 **Écran d'arène**
-L'écran de télévision ou de moniteur posé près d'une piste, qui montre le score, le chrono, les cartons et les noms des tireurs. Il se connecte à l'ordinateur de l'organisateur avec un simple navigateur, grâce à la **saisie distante**. Voir [Saisie distante](../REMOTE_SCORE_GUIDE.md#3-pages-disponibles).
+L'écran de télévision ou de moniteur posé près d'une piste, qui montre le score, le chrono, les cartons et les noms des tireurs. Il se connecte à l'ordinateur de l'organisateur avec un simple navigateur, grâce à la **saisie distante**. Voir [Saisie distante](REMOTE_SCORE_GUIDE.md#3-pages-disponibles).
 
 **Éliminé**
 Statut d'un tireur qui a perdu un match du tableau. Le **classement final** indique le tour où il a été éliminé. Voir **Tableau** et **Qualifié**.
@@ -131,7 +131,7 @@ Un regroupement de plusieurs épreuves qui se déroulent dans la même salle le 
 ## K
 
 **Kiosque**
-Un affichage public destiné aux spectateurs : tableau, poules, classement. Il tourne dans un navigateur et se règle depuis l'application (**Mode kiosque**, **Kiosque public**). Il fait partie de la **saisie distante**. Voir [Saisie distante](../REMOTE_SCORE_GUIDE.md#3-pages-disponibles).
+Un affichage public destiné aux spectateurs : tableau, poules, classement. Il tourne dans un navigateur et se règle depuis l'application (**Mode kiosque**, **Kiosque public**). Il fait partie de la **saisie distante**. Voir [Saisie distante](REMOTE_SCORE_GUIDE.md#3-pages-disponibles).
 
 ## M
 
@@ -197,7 +197,7 @@ Une des trois armes de l'escrime olympique. Elle est choisie à la création de 
 Une discipline à part, avec ses propres règles : trois zones de cible valant 1, 3 et 5 points (zones A, B et C), des cartons et un barème de points Quest. L'application la propose comme arme à part entière. Voir **Point Quest** et [Procédure Sabre Laser](PROCEDURE_SABRE_LASER.md).
 
 **Saisie distante**
-La fonction qui transforme l'ordinateur de l'organisateur en serveur web local. Les tablettes d'arbitrage, les écrans d'arène, le kiosque et les spectateurs s'y connectent avec un simple navigateur, sans rien installer. Dans l'application, on la démarre avec le bouton **Saisie distante / Piste** de l'en-tête. Voir [Saisie distante](../REMOTE_SCORE_GUIDE.md).
+La fonction qui transforme l'ordinateur de l'organisateur en serveur web local. Les tablettes d'arbitrage, les écrans d'arène, le kiosque et les spectateurs s'y connectent avec un simple navigateur, sans rien installer. Dans l'application, on la démarre avec le bouton **Saisie distante / Piste** de l'en-tête. Voir [Saisie distante](REMOTE_SCORE_GUIDE.md).
 
 **Salle**
 Le lieu de la compétition, déclaré une fois dans **Paramètres**, section **Salles et pistes**. Elle porte les pistes et les appareils de piste. Toutes les épreuves de la salle reprennent ces réglages sans nouvelle saisie. Voir [Journée multi-épreuves](JOURNEE_MULTI_EPREUVES.md) et [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
@@ -220,7 +220,7 @@ La phase à élimination directe : on joue en un seul match, le vainqueur avance
 La taille du premier tour du tableau, c'est-à-dire le nombre de places au départ. Un **tableau de 32** compte 32 places (16 matchs) au premier tour, un **tableau de 64** en compte 64. Les cases s'adaptent au nombre de qualifiés. Quand il y a moins de tireurs que de places, les mieux classés sont **exempts** du premier tour. Les tours suivants s'appellent **Tableau de 16**, **Quarts de finale**, **Demi-finales** et **Finale**. Voir **Exempt**.
 
 **Tablette d'arbitre**
-La tablette (ou le smartphone) sur laquelle l'arbitre saisit les touches, les cartons et la fin du match. C'est une page web servie par l'ordinateur de l'organisateur : rien à installer. L'arbitre se connecte en scannant un **QR code**, et un mot de passe peut protéger l'accès. En cas de coupure du réseau, elle garde les actions en attente et les envoie ensuite. Voir [Interface d'arbitrage](ARBITRAGE.md) et [Saisie distante](../REMOTE_SCORE_GUIDE.md).
+La tablette (ou le smartphone) sur laquelle l'arbitre saisit les touches, les cartons et la fin du match. C'est une page web servie par l'ordinateur de l'organisateur : rien à installer. L'arbitre se connecte en scannant un **QR code**, et un mot de passe peut protéger l'accès. En cas de coupure du réseau, elle garde les actions en attente et les envoie ensuite. Voir [Interface d'arbitrage](ARBITRAGE.md) et [Saisie distante](REMOTE_SCORE_GUIDE.md).
 
 **TD et TR**
 **Touches données** (TD) et **touches reçues** (TR) : le nombre de touches qu'un tireur a marquées et subies. Leur différence est l'**indice**. Les colonnes **TD** et **TR** figurent sur la feuille de poule et dans le classement. Voir **Indice**.

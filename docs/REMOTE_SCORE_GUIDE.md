@@ -1,14 +1,14 @@
 # BPM - Escrime (Base de Poules et Management) : saisie distante (guide organisateur)
 
-> Avant la compétition : [Préparer la salle](docs/PREPARER_LA_SALLE.md) · pendant la compétition :
-> [Le jour J : réagir en cas de problème](docs/JOUR_J.md).
+> Avant la compétition : [Préparer la salle](PREPARER_LA_SALLE.md) · pendant la compétition :
+> [Le jour J : réagir en cas de problème](JOUR_J.md).
 
-> Côté arbitre : [docs/ARBITRAGE.md](docs/ARBITRAGE.md) · cas pratiques :
-> [docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md) · sécurité :
-> [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md) · écrans de salle :
-> [docs/TELECOMMANDE_TV.md](docs/TELECOMMANDE_TV.md).
+> Côté arbitre : [ARBITRAGE.md](ARBITRAGE.md) · cas pratiques :
+> [SCENARIOS_MATCH.md](SCENARIOS_MATCH.md) · sécurité :
+> [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md) · écrans de salle :
+> [TELECOMMANDE_TV.md](TELECOMMANDE_TV.md).
 > Référence technique (API, options en clés internes) :
-> [docs/SAISIE_DISTANTE_TECHNIQUE.md](docs/SAISIE_DISTANTE_TECHNIQUE.md).
+> [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md).
 
 La saisie distante transforme le poste organisateur en serveur web local. Tablettes
 d'arbitrage, écrans d'arène, kiosque, spectateurs et overlays de streaming s'y connectent
@@ -44,10 +44,10 @@ avec un simple navigateur.
 | ⇄ | Inverse rouge/vert |
 | 📣 | Appel DT (appui long = annuler) |
 
-![Tablette d'arbitre pendant un match](docs/screenshots/27-tablette-arbitre.png)
+![Tablette d'arbitre pendant un match](screenshots/27-tablette-arbitre.png)
 
-Détails : [docs/ARBITRAGE.md](docs/ARBITRAGE.md) · cas concrets :
-[docs/SCENARIOS_MATCH.md](docs/SCENARIOS_MATCH.md).
+Détails : [ARBITRAGE.md](ARBITRAGE.md) · cas concrets :
+[SCENARIOS_MATCH.md](SCENARIOS_MATCH.md).
 
 ### Adresses des pages
 
@@ -91,7 +91,7 @@ ses résultats.
 
 > HTTPS : à la première connexion, chaque appareil affiche un avertissement de
 > certificat. L'accepter après avoir comparé l'empreinte (voir
-> [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md)).
+> [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md)).
 
 5. **Recharger** (serveur actif, mode expert, en-tête) : applique interface, port, HTTPS et
    pistes en attente **sans arrêter la session** (pistes, matchs, scores et accès des
@@ -120,7 +120,7 @@ ses résultats.
 | `/competition/:id/results` | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre |
 | `/competition/:id/checkin` | Pointage autonome du tireur (QR « Partager ») : numéro de licence + date de naissance | libre ; les essais ratés sont limités |
 
-![Écran d'arène](docs/screenshots/29-ecran-arene.png)
+![Écran d'arène](screenshots/29-ecran-arene.png)
 
 Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}/public` ou
 `/arene{N}/overlay` masque menu, réglages et bascules (lecture seule).
@@ -150,7 +150,7 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.
 
 - **Écrans connectés** : liste des appareils (type, arène, adresse, batterie),
   identification à l'écran (l'écran clignote), renommage, commandes à distance
-  ([docs/TELECOMMANDE_TV.md](docs/TELECOMMANDE_TV.md)).
+  ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
 - **Appels DT** : notification à chaque 📣 d'une tablette (et à chaque carton noir) ;
   acquittement depuis l'application.
 - **Résultats** : chaque match terminé sur tablette met à jour la poule ou le tableau dans
@@ -163,7 +163,7 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.
 
 ## 6. Sécurité
 
-Détails : [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md).
+Détails : [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md).
 
 - Les connexions sont limitées au réseau local.
 - Mots de passe de 8 caractères minimum ; l'accès d'un arbitre reste valable 8 heures.
@@ -194,7 +194,7 @@ passe.
 5. Afficher le QR code sur l'écran, ou l'imprimer avec **Télécharger**.
 6. Les arbitres le scannent avec leur tablette : la connexion Wi-Fi se fait toute seule.
 
-![Générateur de QR code Wi-Fi](docs/screenshots/32-qr-wifi.png)
+![Générateur de QR code Wi-Fi](screenshots/32-qr-wifi.png)
 
 Compatibilité : Android 10 et suivants, iOS 11 et suivants (scan avec l'appareil photo), ou
 tout lecteur de QR code qui comprend le format Wi-Fi.
@@ -213,6 +213,6 @@ tout lecteur de QR code qui comprend le format Wi-Fi.
 | Boutons +3/+5 absents | Arme olympique | Normal (1 touche) |
 | Bouton N absent | Carton noir désactivé | Cocher **Activer le carton noir** dans les Propriétés de la compétition |
 
-Voir aussi [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+Voir aussi [TROUBLESHOOTING.md](../TROUBLESHOOTING.md).
 
-Appareils de piste (Cyrano, OPP2) : [docs/APPAREILS_DE_PISTE.md](docs/APPAREILS_DE_PISTE.md).
+Appareils de piste (Cyrano, OPP2) : [APPAREILS_DE_PISTE.md](APPAREILS_DE_PISTE.md).

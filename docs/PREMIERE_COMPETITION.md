@@ -159,7 +159,7 @@ Les réglages de saisie (saisie directe dans la case, saisie enchaînée, saisie
 
 ### Sur tablette
 
-Les arbitres peuvent saisir les scores sur une tablette, qui renvoie le résultat à l'application en direct. On démarre cela avec le bouton **Saisie distante / Piste** de l'en-tête. Le guide [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md#démarrage-express) explique la mise en place (réseau, QR codes, mots de passe), et [ARBITRAGE.md](ARBITRAGE.md) décrit l'écran de l'arbitre.
+Les arbitres peuvent saisir les scores sur une tablette, qui renvoie le résultat à l'application en direct. On démarre cela avec le bouton **Saisie distante / Piste** de l'en-tête. Le guide [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md#démarrage-express) explique la mise en place (réseau, QR codes, mots de passe), et [ARBITRAGE.md](ARBITRAGE.md) décrit l'écran de l'arbitre.
 
 ### Imprimer les feuilles de poule
 
@@ -280,7 +280,7 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 
 - [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md) : vérifier le classement, l'envoyer à la fédération, le publier, archiver la compétition.
 - [FORMULES.md](FORMULES.md) : choisir ou construire la formule d'une épreuve (deux tours de poules, tableau arrêté, scission par sexe ou par catégorie).
-- [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) : saisie des scores sur tablette, écrans de piste, QR codes.
+- [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) : saisie des scores sur tablette, écrans de piste, QR codes.
 - [ARBITRAGE.md](ARBITRAGE.md) : l'écran de l'arbitre sur tablette, bouton par bouton.
 - [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md) : documents PDF et modèles personnalisés.
 - [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md) : plusieurs épreuves dans la même salle, le même jour.

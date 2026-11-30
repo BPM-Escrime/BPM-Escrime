@@ -21,7 +21,7 @@ export const PAGES = {
   'docs/JOURNEE_MULTI_EPREUVES.md': 'guides/journee-multi-epreuves.md',
   'docs/GUIDE_PHOTOS.md': 'guides/photos.md',
   'docs/PREPARER_LA_SALLE.md': 'guides/preparer-la-salle.md',
-  'REMOTE_SCORE_GUIDE.md': 'guides/saisie-distante.md',
+  'docs/REMOTE_SCORE_GUIDE.md': 'guides/saisie-distante.md',
   'docs/APPAREILS_DE_PISTE.md': 'guides/appareils-de-piste.md',
   'docs/TELECOMMANDE_TV.md': 'guides/telecommande-tv.md',
   'docs/ARBITRAGE.md': 'guides/arbitrage.md',
@@ -40,7 +40,7 @@ export const PAGES = {
   'docs/AGENT_IA.md': 'guides/agent-ia.md',
   // Référence
   'docs/COMMANDES.md': 'reference/commandes.md',
-  'UPDATE_SYSTEM.md': 'reference/mises-a-jour.md',
+  'docs/UPDATE_SYSTEM.md': 'reference/mises-a-jour.md',
   'docs/FORMULES_TECHNIQUE.md': 'reference/formules.md',
   'docs/TEAM_COMPETITIONS_TECHNIQUE.md': 'reference/equipes.md',
   'docs/JOURNEE_MULTI_EPREUVES_TECHNIQUE.md': 'reference/journee-multi-epreuves.md',
@@ -52,7 +52,7 @@ export const PAGES = {
   'docs/RGPD_TECHNIQUE.md': 'reference/rgpd.md',
   'docs/MCP.md': 'reference/agent-ia-outils.md',
   // Développeurs
-  'ARCHITECTURE.md': 'developpeurs/architecture.md',
+  'docs/ARCHITECTURE.md': 'developpeurs/architecture.md',
   'docs/STACK_TECHNIQUE.md': 'developpeurs/stack-technique.md',
   'DEVELOPMENT_GUIDE.md': 'developpeurs/guide.md',
   'docs/adr/README.md': 'developpeurs/adr/index.md',

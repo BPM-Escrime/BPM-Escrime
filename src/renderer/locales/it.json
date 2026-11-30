@@ -2232,22 +2232,6 @@
     "default_strip": "Pedana predefinita (Pedana {{n}})",
     "strip_n": "Pedana {{n}}"
   },
-  "planning": {
-    "title": "Assistente di pianificazione",
-    "strips": "Numero di pedane disponibili",
-    "finish": "Fine stimata:",
-    "ready": "Duelli pronti:",
-    "waiting": "in attesa:",
-    "useful": "Pedane utili:",
-    "no_issue": "Nessun punto di attenzione rilevato con questa configurazione.",
-    "rest": "Stima: {{n}} min di riposo tra due duelli di uno schermidore.",
-    "computing": "Calcolo in corso…",
-    "error": "Calcolo impossibile: {{error}}",
-    "remaining": "Incontri rimanenti:",
-    "wait": "Attesa tra due incontri (girone più grande, ordine ufficiale): media {{avg}} min, max {{max}} min",
-    "planned_end": "Fine pianificata: {{time}}",
-    "set_planned_end": "Imposta come fine pianificata"
-  },
   "scoreAudit": {
     "title": "Cronologia dei punteggi",
     "all_phases": "Tutte le fasi",

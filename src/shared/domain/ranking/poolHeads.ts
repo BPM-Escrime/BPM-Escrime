@@ -6,7 +6,7 @@
  * Licensed under GPL-3.0
  */
 import type { Pool, PoolRanking, TiesAtBar } from '../../types';
-import { calculatePoolRanking } from '../../utils/poolCalculations';
+import { calculatePoolRanking } from '../pools/poolRanking';
 import { isWithdrawn } from '../fencers/fencerStatus';
 import { cutAtBar, type TiedAtBar } from './advancement';
 

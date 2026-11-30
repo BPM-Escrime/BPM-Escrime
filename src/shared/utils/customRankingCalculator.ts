@@ -19,7 +19,7 @@ import {
 } from '../types';
 
 import { FencerStatus } from '../types';
-import { calculateFencerPoolStats } from './poolCalculations';
+import { calculateFencerPoolStats } from '../domain/pools/poolStats';
 import { referenceDuration, type DurationSources } from '../domain/durations/matchDurations';
 import { POOL_ROUNDS_WARNING } from '../domain/formula/formulaDraft';
 import {

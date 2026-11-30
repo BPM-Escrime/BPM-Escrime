@@ -15,7 +15,7 @@ Pour installer depuis les sources (développeurs), voir [Installer depuis les so
 
 - Un processeur 64 bits est obligatoire (x64 ou ARM 64 bits).
 - Internet n'est pas nécessaire pour gérer une compétition. Il sert au téléchargement, aux mises à jour et à quelques fonctions optionnelles.
-- Pour la saisie sur tablettes, tous les appareils doivent être sur le même réseau que l'ordinateur de l'organisateur. Voir le [guide de la saisie distante](REMOTE_SCORE_GUIDE.md).
+- Pour la saisie sur tablettes, tous les appareils doivent être sur le même réseau que l'ordinateur de l'organisateur. Voir le [guide de la saisie distante](docs/REMOTE_SCORE_GUIDE.md).
 
 ## Choisir sa version
 
@@ -122,7 +122,7 @@ Le guide complet est dans [Choisir la bonne version pour macOS](docs/MAC_VERSION
 
 ### Pare-feu
 
-Quand vous démarrez la saisie sur tablettes, le système peut demander s'il faut autoriser BPM - Escrime à communiquer sur le réseau. Acceptez, au moins pour les réseaux privés. Sans cela, les tablettes ne peuvent pas se connecter. Le logiciel utilise par défaut le port 8066 (ou le suivant s'il est occupé). Si votre réseau filtre les accès, voir le [guide de la saisie distante](REMOTE_SCORE_GUIDE.md).
+Quand vous démarrez la saisie sur tablettes, le système peut demander s'il faut autoriser BPM - Escrime à communiquer sur le réseau. Acceptez, au moins pour les réseaux privés. Sans cela, les tablettes ne peuvent pas se connecter. Le logiciel utilise par défaut le port 8066 (ou le suivant s'il est occupé). Si votre réseau filtre les accès, voir le [guide de la saisie distante](docs/REMOTE_SCORE_GUIDE.md).
 
 ## Mises à jour
 
@@ -130,7 +130,7 @@ Le logiciel vérifie quelques secondes après son démarrage, puis une fois par 
 
 Vous pouvez aussi installer une nouvelle version à la main : téléchargez-la et installez-la comme la première fois. Vos épreuves sont conservées.
 
-Le fonctionnement détaillé est dans [UPDATE_SYSTEM.md](UPDATE_SYSTEM.md).
+Le fonctionnement détaillé est dans [UPDATE_SYSTEM.md](docs/UPDATE_SYSTEM.md).
 
 ## Où sont mes données
 

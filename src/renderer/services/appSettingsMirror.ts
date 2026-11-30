@@ -5,7 +5,7 @@
  * et le MCP. Reprise au démarrage (clés absentes de la base), puis à chaque écriture.
  * Licensed under GPL-3.0
  */
-import { LEGACY_LOCAL_STORAGE_KEYS } from '../../shared/types/appSettings';
+import { LEGACY_LOCAL_STORAGE_KEYS } from '../../shared/types/appSettingsLegacy';
 import { stationApi, stationAvailable } from '../api/stationApi';
 
 const KEYS = Object.keys(LEGACY_LOCAL_STORAGE_KEYS);

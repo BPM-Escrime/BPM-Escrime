@@ -1,7 +1,7 @@
 # Interface d'arbitrage (tablette)
 
 > Voir aussi : [SCENARIOS_MATCH.md](SCENARIOS_MATCH.md) (cas concrets pas à pas),
-> [../REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md) (mise en place côté organisateur).
+> [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) (mise en place côté organisateur).
 > Protocole et détails d'implémentation :
 > [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md#6-protocole-de-linterface-darbitrage-arena_control).
 

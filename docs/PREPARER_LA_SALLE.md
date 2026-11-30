@@ -34,7 +34,7 @@ Pour éviter de saisir le mot de passe du Wi-Fi sur chaque tablette, générez u
 
 ![Générateur de QR code Wi-Fi](screenshots/32-qr-wifi.png)
 
-Le détail du formulaire est dans [Connecter les tablettes au Wi-Fi par QR code](../REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code).
+Le détail du formulaire est dans [Connecter les tablettes au Wi-Fi par QR code](REMOTE_SCORE_GUIDE.md#connecter-les-tablettes-au-wi-fi-par-qr-code).
 
 Si le poste est branché sur plusieurs réseaux (câble du bureau et Wi-Fi de la salle, par exemple), vous choisirez le bon à l'étape suivante.
 

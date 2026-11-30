@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { Fencer, FencerStatus, Gender, Match, MatchStatus, Pool } from '../../types';
 import { rapieresTableauQualifiers, rapieresTableauSettings } from './tableauQualifiers';
 import { waveMatchOrder } from '../pools/waves';
-import { calculateOverallRanking } from '../../utils/poolCalculations';
+import { calculateOverallRanking } from '../pools/poolRanking';
 
 const fencer = (id: string, status = FencerStatus.CHECKED_IN): Fencer =>
   ({

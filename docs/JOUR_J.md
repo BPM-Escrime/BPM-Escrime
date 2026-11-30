@@ -222,7 +222,7 @@ Vérifiez ensuite sur la tablette concernée que les bons matchs sont proposés.
 ## Pour aller plus loin
 
 - [Dépannage](../TROUBLESHOOTING.md) : tous les symptômes, classés par catégorie.
-- [Saisie distante : guide organisateur](../REMOTE_SCORE_GUIDE.md) : réglages et pages disponibles.
+- [Saisie distante : guide organisateur](REMOTE_SCORE_GUIDE.md) : réglages et pages disponibles.
 - [Sécurité de la saisie distante](SECURITE_SAISIE_DISTANTE.md) : certificat, mots de passe, vue DT.
 - [Interface d'arbitrage](ARBITRAGE.md) : ce que voit et fait l'arbitre sur la tablette.
 - [Journée multi-épreuves](JOURNEE_MULTI_EPREUVES.md) : salle partagée entre plusieurs épreuves.

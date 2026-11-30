@@ -194,7 +194,7 @@ Feature Modules (src/features/)
 └── teams/               # useTeamStore + baril index.ts ; règles → shared/domain/teams (#1979)
 
 Shared (src/shared/)
-├── domain/                   # Règles métier pures (#1979, docs/adr/0002) : tableau/ (construction, propagation, classement final, génération : planTableau), ranking/ (qualifiés du tableau), fencers/ (statuts : retiré, éligible au tableau, carton noir), match/ (fin de match et vainqueur : écran, MCP, tablettes, appareils de piste), pools/ (poule terminée, tirage des poules : drawPools, ordre des matchs, forfaits, statistiques, points Quest, classements, répartition, validation — #2197), rapieres/ (vagues, ordre classique, âges, qualification), analytics/ (KPI d’épreuve), teams/ (relais, poules et tableau d'équipes, arène Sabre Laser), penalties/ (types), referees/ (affectation des arbitres : couplage optimal, neutralité, seul moteur — ADR-0014), journal/ (rejeu du journal : projectCompetition, écarts avec l'état — ADR-0017), durations/ (durées de match de référence : clé arme · sexe · catégorie · phase · score, réglage du DT > historique du poste > défaut, mélange en direct — #1965 ; paramètre `matchDurations`, opérations `getMatchDurations` …), stripDevices/ (appareils de piste de la salle : lecture des déclarations, salle d'une épreuve, appareils effectifs et pistes manuelles, tables des pilotes — ADR-0023) — ni React, ni Electron, ni Node, ni base, ni window / localStorage ; heure et hasard injectés (ESLint)
+├── domain/                   # Règles métier pures (#1979, docs/adr/0002) : tableau/ (construction, propagation, classement final, génération : planTableau, taille et placement FIE : tableSeeding, décompte des matchs : tableauBouts), ranking/ (qualifiés du tableau), fencers/ (statuts : retiré, éligible au tableau, carton noir), match/ (fin de match et vainqueur : écran, MCP, tablettes, appareils de piste), pools/ (poule terminée, tirage des poules : drawPools, ordre des matchs et placement des coéquipiers : poolBoutOrder, forfaits, statistiques, points Quest, classements, répartition, validation — #2197), rapieres/ (vagues, ordre classique, âges, qualification), analytics/ (KPI d’épreuve), teams/ (relais, poules et tableau d'équipes, arène Sabre Laser), penalties/ (types), referees/ (affectation des arbitres : couplage optimal, neutralité, seul moteur — ADR-0014), journal/ (rejeu du journal : projectCompetition, écarts avec l'état — ADR-0017), durations/ (durées de match de référence : clé arme · sexe · catégorie · phase · score, réglage du DT > historique du poste > défaut, mélange en direct — #1965 ; paramètre `matchDurations`, opérations `getMatchDurations` …), stripDevices/ (appareils de piste de la salle : lecture des déclarations, salle d'une épreuve, appareils effectifs et pistes manuelles, tables des pilotes — ADR-0023) — ni React, ni Electron, ni Node, ni base, ni window / localStorage ; heure et hasard injectés (ESLint)
 ├── types/
 │   ├── index.ts              # All TypeScript definitions (enums, interfaces)
 │   ├── pdfTemplate.types.ts
@@ -207,15 +207,14 @@ Shared (src/shared/)
 │   ├── logger.ts              # Logging service
 │   ├── notificationService.ts # Browser + Discord/Slack webhooks
 │   ├── performanceService.ts  # Monitoring, caching, virtual lists
-│   ├── refereeManager.ts      # Auto referee assignment + conflict detection
-│   └── tournamentFlow.ts      # Tournament state machine
+│   └── refereeManager.ts      # Auto referee assignment + conflict detection
 └── utils/
-    ├── poolCalculations.ts       # Formatage (ratio, indice, Q/M) + réexports temporaires de shared/domain/pools (#2197)
+    ├── poolCalculations.ts       # Formatage (ratio, indice, Q/M) ; règles de poule dans shared/domain/pools (#2197)
     ├── pdfExport.ts              # jsPDF generation
     ├── pdfTemplates.ts           # PDF template system
     ├── pdfPreviewData.ts         # Preview data for PDF templates
     ├── fencerDetailPdfExport.ts  # Per-fencer PDF export
-    ├── tableCalculations.ts      # Direct elimination bracket logic
+    ├── tableCalculations.ts      # Tableau en arbre hérité, pour le simulateur ; taille et placement FIE : shared/domain/tableau/tableSeeding (#2291)
     ├── cardSystem.ts             # Yellow/red/black card rules
     ├── (matchEndValidation → shared/domain/match, #1979) Fin de match unifiée (#1829) : fin valide, vainqueur, score limite, P-noir, pause sabre
     ├── suddenDeath.ts            # Overtime / sudden death logic
@@ -262,7 +261,7 @@ Database (src/database/)
 
 2. **Database**: better-sqlite3-multiple-ciphers (SQLCipher, clé dans safeStorage, #1882) provides synchronous native SQLite (rebuilt via electron-rebuild postinstall). All operations go through `DatabaseManager`. Atomic writes (temp file + rename). Autosave every 2 minutes; save on quit.
 
-3. **Remote Scoring**: Express server with Socket.IO on port 8066 (next free port if busy), HTTPS optional (on by default in UI). Arena display at `/arene{N}`, referee interface at `/arene{N}/arbitre` (password → `bp_token_arena{N}` cookie). Referee actions go through the `arena_control` socket event. HTML served in-memory. Docs: `REMOTE_SCORE_GUIDE.md`, `docs/ARBITRAGE.md`.
+3. **Remote Scoring**: Express server with Socket.IO on port 8066 (next free port if busy), HTTPS optional (on by default in UI). Arena display at `/arene{N}`, referee interface at `/arene{N}/arbitre` (password → `bp_token_arena{N}` cookie). Referee actions go through the `arena_control` socket event. HTML served in-memory. Docs: `docs/REMOTE_SCORE_GUIDE.md`, `docs/ARBITRAGE.md`.
 
 4. **State**: Zustand stores per feature module (`src/features/*/hooks/use*Store.ts`). App-level state in `App.tsx` via `useState`/`useReducer`.
 

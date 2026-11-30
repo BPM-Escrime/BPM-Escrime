@@ -2232,22 +2232,6 @@
     "default_strip": "Piste par défaut (Piste {{n}})",
     "strip_n": "Piste {{n}}"
   },
-  "planning": {
-    "title": "Assistant de planning",
-    "strips": "Nombre de pistes disponibles",
-    "finish": "Fin estimée :",
-    "ready": "Duels prêts :",
-    "waiting": "en attente :",
-    "useful": "Pistes utiles :",
-    "no_issue": "Aucun point de vigilance détecté avec cette configuration.",
-    "rest": "Estimation : {{n}} min de repos entre deux duels d'un tireur.",
-    "computing": "Calcul en cours…",
-    "error": "Calcul impossible : {{error}}",
-    "remaining": "Matchs restants :",
-    "wait": "Attente entre deux matchs (poule la plus grande, ordre officiel) : moyenne {{avg}} min, max {{max}} min",
-    "planned_end": "Fin planifiée retenue : {{time}}",
-    "set_planned_end": "Retenir comme fin planifiée"
-  },
   "scoreAudit": {
     "title": "Historique des scores",
     "all_phases": "Toutes les phases",

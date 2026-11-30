@@ -41,7 +41,11 @@ describe('trainingThemes (#1500)', () => {
   });
 
   it('carte du match arbitre (#1808) : suit le thème choisi, pas le thème du téléphone', () => {
-    const html = readFileSync(join(__dirname, '../../remote/referee.html'), 'utf-8');
+    // Page + feuille des classes ex-inline (refereeInline.css), chargée par la page
+    const remote = join(__dirname, '../../remote');
+    const html = ['referee.html', 'refereeInline.css']
+      .map(f => readFileSync(join(remote, f), 'utf-8'))
+      .join('\n');
     expect(html).not.toContain('prefers-color-scheme');
     for (const key of Object.keys(REFEREE_DARK_MATCH_VARS)) {
       expect(html, key).toContain(`${key}:`);

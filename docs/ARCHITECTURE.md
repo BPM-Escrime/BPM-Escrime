@@ -1,9 +1,9 @@
 # BPM - Escrime (Base de Poules et Management) — Architecture
 
 > Version **3.0.0**, build **#2041** (novembre 2026).
-> Dépendances et versions : [docs/STACK_TECHNIQUE.md](docs/STACK_TECHNIQUE.md).
-> Interface d'arbitrage : [docs/ARBITRAGE.md](docs/ARBITRAGE.md).
-> Décisions d'architecture : [docs/adr/](docs/adr/README.md) ; couches et inventaire du renderer : [§ 9](#9-couches-dépendances-et-inventaire-du-renderer-1979).
+> Dépendances et versions : [STACK_TECHNIQUE.md](STACK_TECHNIQUE.md).
+> Interface d'arbitrage : [ARBITRAGE.md](ARBITRAGE.md).
+> Décisions d'architecture : [adr/](adr/README.md) ; couches et inventaire du renderer : [§ 9](#9-couches-dépendances-et-inventaire-du-renderer-1979).
 
 ## 1. Vue d'ensemble
 
@@ -61,7 +61,7 @@ bpm-escrime/
 │   │   │   ├── analytics/        # AnalyticsCharts, TouchZoneHeatmap
 │   │   │   ├── common/           # CollapseToggle, NumericKeypad
 │   │   │   ├── competition/      # CompetitionHeader, CompetitionNav, ExportCenterModal,
-│   │   │   │                     # KioskScoreEntry, PlanningAssistant
+│   │   │   │                     # KioskScoreEntry
 │   │   │   ├── formula/          # FormulaBuilder, FormulaPhaseCard, AdvancementRuleEditor,
 │   │   │   │                     # RankingCriteriaEditor, ScoringZoneEditor, ...
 │   │   │   ├── pool/             # PoolMatchList, PoolScoreMatrix, PoolMatchOrderModal, ...
@@ -91,7 +91,7 @@ bpm-escrime/
 │   ├── shared/                   # Code commun main/renderer
 │   │   ├── types/                # index.ts (domaine), remote.ts, preload.ts, pdfTemplate.types.ts
 │   │   ├── services/             # errorService, ffeConnect, logger,
-│   │   │                         # notification, performance, refereeManager, tournamentFlow
+│   │   │                         # notification, performance, refereeManager
 │   │   └── utils/
 │   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,
 │   │       │                     # rankingParser, common
@@ -183,7 +183,7 @@ SQLite via better-sqlite3 (synchrone). Migrations versionnées (`schema_migratio
 
 ## 6. Serveur distant
 
-Détails : [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) et [docs/ARBITRAGE.md](docs/ARBITRAGE.md).
+Détails : [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) et [ARBITRAGE.md](ARBITRAGE.md).
 
 - **Sécurité** : CORS et origine Socket.IO limités au réseau local ; mots de passe
   d'arène (≥ 8 caractères) → cookie HttpOnly `bp_token_arena{N}` (8 h) ; limitation des
@@ -201,7 +201,7 @@ Détails : [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) et [docs/ARBITRAGE.md]
   `immer`.
 - État applicatif dans `App.tsx` / `useAppState`.
 - Calculs purs dans `src/shared/utils` (testés unitairement) ; cible : `src/shared/domain`
-  ([ADR-0002](docs/adr/0002-couches-et-dependances.md), § 9).
+  ([ADR-0002](adr/0002-couches-et-dependances.md), § 9).
 - i18n : `TranslationContext` + `src/renderer/locales/*.json` (complétude vérifiée par
   `npm run check:i18n`).
 
@@ -214,16 +214,16 @@ Détails : [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) et [docs/ARBITRAGE.md]
 
 ## 9. Couches, dépendances et inventaire du renderer (#1979)
 
-Décisions : [docs/adr/](docs/adr/README.md). Ce paragraphe en est le résumé opérationnel.
+Décisions : [adr/](adr/README.md). Ce paragraphe en est le résumé opérationnel.
 
 ### 9.1 Couches
 
 | Couche | Dossier | Contient | N'importe pas |
 |---|---|---|---|
-| Interface | `src/renderer`, `src/features` ([ADR-0004](docs/adr/0004-features-couche-interface.md)), `src/remote` | Vues, état d'écran, appels au client d'API (`BpmClient`) | `src/database`, `src/main` |
-| Moteur | `src/main` (contrat : `src/main/engine/api` ; commandes : `src/main/engine/commands`, ex-`src/main/domain`, [ADR-0003](docs/adr/0003-main-domain-couche-application.md)) | Contrat d'API, commandes, serveurs, pilotes | `src/renderer`, `src/features` |
-| Domaine pur | `src/shared/domain` ([ADR-0002](docs/adr/0002-couches-et-dependances.md)) | Règles : tirage, placement, classement, fin de match, cartons, qualification, formule | React, Electron, `src/database`, Node, date système, hasard non injecté |
-| Persistance | `src/database` | Dépôts, migrations ([ADR-0011](docs/adr/0011-migrations-schema-3-0.md)) | `src/renderer`, `src/features`, `src/main` |
+| Interface | `src/renderer`, `src/features` ([ADR-0004](adr/0004-features-couche-interface.md)), `src/remote` | Vues, état d'écran, appels au client d'API (`BpmClient`) | `src/database`, `src/main` |
+| Moteur | `src/main` (contrat : `src/main/engine/api` ; commandes : `src/main/engine/commands`, ex-`src/main/domain`, [ADR-0003](adr/0003-main-domain-couche-application.md)) | Contrat d'API, commandes, serveurs, pilotes | `src/renderer`, `src/features` |
+| Domaine pur | `src/shared/domain` ([ADR-0002](adr/0002-couches-et-dependances.md)) | Règles : tirage, placement, classement, fin de match, cartons, qualification, formule | React, Electron, `src/database`, Node, date système, hasard non injecté |
+| Persistance | `src/database` | Dépôts, migrations ([ADR-0011](adr/0011-migrations-schema-3-0.md)) | `src/renderer`, `src/features`, `src/main` |
 
 ```text
 renderer, features ──▶ shared (domain, api, types, utils)
@@ -233,7 +233,7 @@ shared/domain ────────▶ shared/types
 ```
 
 Une règle métier nouvelle naît dans `src/shared/domain`. Une écriture passe par une commande du
-contrat ([ADR-0005](docs/adr/0005-journal-un-fait-un-chemin.md), [ADR-0008](docs/adr/0008-nommage-contrat.md)).
+contrat ([ADR-0005](adr/0005-journal-un-fait-un-chemin.md), [ADR-0008](adr/0008-nommage-contrat.md)).
 
 **Garde-fous** (lot 2) :
 - ESLint `no-restricted-imports` (`eslint.config.js`), bloquant en CI (`npm run lint:errors`). Les exceptions sont nommées dans la configuration et disparaissent au lot 3.
@@ -272,7 +272,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 | ✅ `components/tableau/tableauCalculations.ts` → `shared/domain/tableau/` (mise en page restée dans `components/tableau/tableauLayout.ts` ; heure et hasard injectés) | Règle | Taille, têtes de série FIE, construction, consolantes, classement final | `shared/domain/tableau` | `shared/utils/tableCalculations.ts` (taille, têtes de série, nom de tour, classement) | MCP (`sport.ts` l'importe), tablettes, #1966 | M | 3 |
 | ✅ `components/tableau/tableauTypes.ts` → `shared/domain/tableau/` | Règle | Vainqueur, propagation, premier tour, remise à zéro d'un match | `shared/domain/tableau` | `tableCalculations.updateTableAfterMatch` ; vainqueur recalculé dans `hooks/useRemoteScoreSync.ts` | MCP, tablettes, #1966 | S (42 importeurs) | 3 |
 | ✅ `components/competition/competitionDerived.ts` → `shared/domain/ranking/tableauRanking.ts` (qualification des rapières → `shared/domain/rapieres/`) ; l'action de vue `rankingTableauNavAction` reste | Règle | Qualifiés du tableau (vainqueurs de poule, formule, rapières, séparation par genre) | `shared/domain/ranking` | — (`sport.ts` l'importe) | MCP, #1948 | XS | 3 |
-| ✅ `components/formula/formulaDraft.ts` → `shared/domain/formula/formulaDraft.ts` (reste : recopie `useEffect` de la taille de poule, validation à l'écriture) | Règle | Tours de poules, Tour Quest, cohérence, conversion en réglages | `shared/domain/formula` | `shared/utils/formulaCoherence`, `defaultCompetitionSettings` | #1948, #2013 | S | 3 ([ADR-0012](docs/adr/0012-formule-domaine.md)) |
+| ✅ `components/formula/formulaDraft.ts` → `shared/domain/formula/formulaDraft.ts` (reste : recopie `useEffect` de la taille de poule, validation à l'écriture) | Règle | Tours de poules, Tour Quest, cohérence, conversion en réglages | `shared/domain/formula` | `shared/utils/formulaCoherence`, `defaultCompetitionSettings` | #1948, #2013 | S | 3 ([ADR-0012](adr/0012-formule-domaine.md)) |
 | `components/PoolPrepView.tsx` | Vue + règle | Tirage des poules (critères, niveau), ré-génération des matchs, statistiques de répartition | `shared/domain/pools` (étendre `buildPools`) | `shared/utils/poolOrchestration.buildPools` : critères figés, utilisé par le MCP et `usePoolManagement` | MCP, #1964 | M | 4 |
 | `hooks/usePoolManagement.ts` | Orchestration | Annulation de match, tour suivant, poules terminées, forfait, annulation d'abandon, score distant | commandes `recordScore`, `setFencerStatus`, `closePoolRound` | `poolOrchestration` ; `main/remote/poolScore.ts` (scores reconstruits) | MCP, tablettes, #1964 | L | 4 |
 | `hooks/poolView/usePoolViewActions.ts` | Orchestration | Saisie d'un score de poule : plafond, égalité au max, égalité Laser, priorité | commande `recordScore` | `poolOrchestration.validatePoolScore` (« identique à l'écran », appelé par le MCP seulement) | MCP, tablettes | S | 4 |
@@ -280,7 +280,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 | ✅ (génération : `planTableau`, lot 4e) `hooks/tableauView/useTableauViewScoring.ts` | Orchestration | Génération du tableau, éligibles, score et annulation d'un match | commandes `generateTableau`, `recordScore` | `sport.ts` (construction du tableau, statuts éliminés) | MCP, #1966 | M | 4 |
 | `hooks/useCompetitionNavigation.ts` | Orchestration | Passage au tableau (reprise, remise à zéro), tour de poules suivant (qualifiés, minimum 4) | commandes `closePools`, `generateTableau`, `startNextPoolRound` | `sport.ts` (clôture des poules, partielle) ; `shared/utils/poolRounds` | MCP, #1948, #1966 | L | 4 |
 | `hooks/useCompetitionPhases.ts` | État + règle | Ordre des phases par format, déverrouillages | `shared/domain/formula` | `sport.ts` (`PHASE`, `PHASE_LABEL`) ; `hooks/useCompetitionSession.ts` (`PHASE_NUMBERS`) | MCP, #1948 | M | 3 |
-| `components/RefereeManager.tsx` | Vue + orchestration | Affectation automatique et manuelle, conflit de club | commandes `autoAssignReferees`, `assignReferee` | 3 moteurs : `shared/utils/refereeAutoAssign`, `shared/utils/refereeStats.autoAssignReferees`, `shared/services/refereeManager` ; conflit recodé (`refereeMatching.neutralityConflicts` existe) | #1959, #1958, MCP | M | [ADR-0014](docs/adr/0014-affectation-arbitres-moteur-unique.md) |
+| `components/RefereeManager.tsx` | Vue + orchestration | Affectation automatique et manuelle, conflit de club | commandes `autoAssignReferees`, `assignReferee` | 3 moteurs : `shared/utils/refereeAutoAssign`, `shared/utils/refereeStats.autoAssignReferees`, `shared/services/refereeManager` ; conflit recodé (`refereeMatching.neutralityConflicts` existe) | #1959, #1958, MCP | M | [ADR-0014](adr/0014-affectation-arbitres-moteur-unique.md) |
 | `hooks/useCompetitionReferees.ts` | Orchestration | Arbitre de poule propagé aux matchs | commande `assignPoolReferees` | `sport.ts` assignPoolReferees ; `refereeStats.propagatePoolReferee` | #1959, MCP | S | ADR-0014 |
 | `components/TeamManagerView.tsx` | Vue + orchestration | Poule d'équipes, ordre de relais, palier de relais, arène Laser | commandes `generateTeamPool`, `scoreTeamBout` ; règle → `shared/domain/teams` | `shared/domain/teams/teamRelayLive.relayCapFor` (tablettes), `teamCalculations.getRelayCap` | tablettes, MCP | L | 3 + 5 |
 | `hooks/competitionView/usePoolCorrection.tsx` | Orchestration | Correction de score après tirage du tableau | commande `correctPoolScore` | `shared/utils/poolCorrectionImpact` | MCP, tablettes | M | 4 |
@@ -290,7 +290,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 | `components/pool/poolSpecialStatus.ts` | Règle | Score imposé par abandon, forfait, exclusion | `shared/domain/pools` | `shared/utils/forfeit.specialStatusPatch`, `poolOrchestration.applyFencerForfeit` | tablettes, MCP | XS | 3 |
 | `components/ResultsView.tsx` | Vue + règle | Classement final (tableau puis éliminés de poule) | `shared/domain/ranking` | `KioskDisplay` ; `sport.ts` resultsData | MCP, tablettes | S | 3 |
 | `components/KioskDisplay.tsx` | Vue + règle | Podium, classement des éliminés, nom de tour | `shared/domain/tableau` | `tableauCalculations.calculateFinalResults`, `getRoundName` | tablettes | S | 3 |
-| `hooks/tableauView/useTableauViewState.tsx` | État + règle | Répartition des pistes du tableau | `shared/domain/planning` | `shared/utils/stripRange`, `poolStrips`, `main/remote/stripPlan.ts` | #1958, tablettes | S | [ADR-0015](docs/adr/0015-plan-des-pistes-moteur.md) |
+| `hooks/tableauView/useTableauViewState.tsx` | État + règle | Répartition des pistes du tableau | `shared/domain/planning` | `shared/utils/stripRange`, `poolStrips`, `main/remote/stripPlan.ts` | #1958, tablettes | S | [ADR-0015](adr/0015-plan-des-pistes-moteur.md) |
 | `hooks/useStripAvailability.ts` | État | Pistes indisponibles, stockées par poste (localStorage) | donnée du moteur (commande `setStripAvailability`) | `main/remote/stripPlan.ts` (copie poussée par l'écran) | #1958, #1878, tablettes | S | ADR-0015 |
 | ✅ (pointage : commande `checkIn` seule, #1980) `hooks/useFencerManagement.ts` | Orchestration | Pointage (déjà `checkIn` pour le pointage groupé), import de classement | commande `checkIn` | `main/engine/commands/checkIn.ts` | MCP, tablettes | S | rattrapage #2020 |
 | `hooks/useSplitGroups.ts` | Orchestration | Scission d'une épreuve (`currentPhase: 3` en dur) | commande `splitCompetition` | `shared/utils/splitCompetition` | #1948, MCP | S | 4 |
@@ -320,7 +320,7 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 | ✅ Vainqueur d'un match de tableau → `decideMatchWinner` (`shared/domain/match/matchEndValidation`) pour l'écran, le MCP, les tablettes et les appareils de piste (lot 4c) | `tableauTypes.ts` (écran, MCP), `main/remote/routes/matchRoutes.ts` (tablettes), `useRemoteScoreSync.ts`, `usePoolManagement.ts` | Vainqueur différent selon la source du score |
 | Objets score d'un match de poule | `poolOrchestration.buildMatchScores`, `usePoolManagement.ts`, `main/remote/poolScore.ts` | — |
 | ✅ Tirage des poules → `drawPools` (`shared/domain/pools/poolDraw`) pour l'écran et le MCP, critères ordonnés transmissibles au MCP (`separation`), tirage des positions injecté (lot 4d) | `PoolPrepView.tsx` (critères configurables, niveau), `poolOrchestration.buildPools` (MCP, critères figés) | Tirage différent selon le client |
-| ✅ Affectation des arbitres | ~~`refereeStats.autoAssignReferees`, `shared/services/refereeManager.assignRefereesToMatches`, `sport.ts` chooseNeutralReferee~~ → un seul moteur `shared/domain/referees` (lot 3e) ; réglages enregistrés (`setRefereeingSettings`), commandes `assignReferees` / `assignReferee` | [ADR-0014](docs/adr/0014-affectation-arbitres-moteur-unique.md) ; le bouton « Affecter » de l'écran passera par la commande quand le moteur gérera plusieurs tours, les équipes et les rapières (lot 4) |
+| ✅ Affectation des arbitres | ~~`refereeStats.autoAssignReferees`, `shared/services/refereeManager.assignRefereesToMatches`, `sport.ts` chooseNeutralReferee~~ → un seul moteur `shared/domain/referees` (lot 3e) ; réglages enregistrés (`setRefereeingSettings`), commandes `assignReferees` / `assignReferee` | [ADR-0014](adr/0014-affectation-arbitres-moteur-unique.md) ; le bouton « Affecter » de l'écran passera par la commande quand le moteur gérera plusieurs tours, les équipes et les rapières (lot 4) |
 | Numéros et ordre des phases | `useCompetitionSession.ts`, `useCompetitionPhases.ts`, `sport.ts`, `useSplitGroups.ts` (en dur) | — |
 | Palier de relais d'équipe | `TeamManagerView.tsx`, `teamRelayLive.relayCapFor`, `teamCalculations.getRelayCap` | Écran et tablettes divergents |
 

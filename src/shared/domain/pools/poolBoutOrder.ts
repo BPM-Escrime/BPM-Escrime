@@ -11,14 +11,10 @@
  * eux viennent le plus tôt (application générale de o.70.1).
  */
 
-import type { Fencer, PoolBoutOrder } from '../types';
-import { isWavesOrder, wavesBoutOrder } from '../domain/pools/waves';
-import {
-  generatePoolMatchOrder,
-  generateRoundRobinOrder,
-  parseBoutTable,
-  type SeparationCriterionKey,
-} from './poolCalculations';
+import type { Fencer, PoolBoutOrder } from '../../types';
+import { isWavesOrder, wavesBoutOrder } from './waves';
+import { generatePoolMatchOrder, generateRoundRobinOrder, parseBoutTable } from './poolMatchOrder';
+import type { SeparationCriterionKey } from './poolDistribution';
 
 /**
  * Ordre des matchs : règlement (défaut), rondes de Berger sans placement (club, entraînement)

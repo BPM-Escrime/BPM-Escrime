@@ -24,7 +24,12 @@ vi.mock('./Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('../../features/pdfTemplates/hooks/usePdfTemplateStore', () => ({
   usePdfTemplateStore: (sel: (s: unknown) => unknown) => sel({ templates: {} }),
 }));
-vi.mock('../../shared/utils/multiFormatExport', () => ({ exportResultsXMLFFE: xml }));
+vi.mock('../../shared/utils/multiFormatExport', async importOriginal => ({
+  exportResultsXMLFFE: xml,
+  withTableauMaxScore: (
+    await importOriginal<typeof import('../../shared/utils/multiFormatExport')>()
+  ).withTableauMaxScore,
+}));
 vi.mock('../../shared/utils/pdfExport', () => ({
   exportResultsToPDF: rankingPdf,
   exportFullCompetitionPDF: fullPdf,
@@ -68,7 +73,7 @@ const stage: TableauStageRecord = {
 const merged = [B, A, D, C].map((f, i) => ({ fencer: f, rank: i + 1 }) as PoolRanking);
 const staged = rankAfterStages(merged, [stage]);
 
-const view = () =>
+const view = (extra: Partial<React.ComponentProps<typeof ResultsView>> = {}) =>
   render(
     <ResultsView
       competition={{ id: 'c', title: 'Arrêt' } as Competition}
@@ -80,6 +85,7 @@ const view = () =>
       tableauMatches={stage.matches}
       consolationBrackets={[]}
       isLaserSabre={false}
+      {...extra}
     />
   );
 
@@ -134,6 +140,34 @@ describe('Résultats après un tableau arrêté (ADR-0037)', () => {
       ['D', 'Tableau de 4'],
     ]);
     expect(matches).toBe(stage.matches);
+  });
+
+  it('XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:x' });
+    const bracket = {
+      id: 'c5',
+      name: 'Tableau 5-8',
+      firstPlace: 5,
+      matches: [match(C, D, C, [3, 4])],
+      size: 2,
+      isComplete: true,
+      sourceRound: 4,
+      parentBracketId: 'main',
+    };
+    view({ tableMaxScore: 10, consolationBrackets: [bracket] });
+    exportMenu('results.export_xml_ffe');
+    const call = xml.mock.calls[0] as unknown as [
+      unknown,
+      unknown,
+      unknown,
+      unknown,
+      TableauMatch[],
+      unknown,
+      unknown,
+      Array<{ id: string; matches: Array<TableauMatch & { maxScore?: number }> }>,
+    ];
+    expect(call[4].map((m: TableauMatch & { maxScore?: number }) => m.maxScore)).toEqual([10, 10]);
+    expect(call[7].map(b => [b.id, b.matches[0].maxScore])).toEqual([['c5', 10]]);
   });
 
   it('PDF du classement et livret : classement final, tableau clos', async () => {
