@@ -44,10 +44,13 @@ recordScore: command({
 | WebSocket | `src/main/engine/api/wsAdapter.ts`  | espace de noms Socket.IO `/api`, mêmes messages que l'IPC ; client `WsClient` |
 
 WebSocket ([ADR-0020](adr/0020-transport-websocket-contrat.md)) : servi par le serveur distant de
-l'épreuve, derrière l'espace « Vue DT » (cookie `bp_dt_token`). Lecture seule jusqu'à #1982 :
-requêtes et abonnements `competition:read` / `cards:read` de l'épreuve du serveur ; le reste →
-`permission_denied`. Données filtrées par `publicDto` (noms selon le réglage RGPD, licence et
-date de naissance retirées).
+l'épreuve, derrière l'espace « Vue DT » (cookie `bp_dt_token`) ou un compte du multi-poste
+(jeton de session, [ADR-0029](adr/0029-multi-poste-roles-bail.md)). Vue DT : lecture seule,
+requêtes et abonnements `competition:read` / `cards:read` de l'épreuve du serveur, données
+filtrées par `publicDto` (noms selon le réglage RGPD, licence et date de naissance retirées).
+Compte `assistant` : lecture de toutes les épreuves du poste serveur, sans filtre `publicDto`,
+`score:write` et `checkin:write` sur les épreuves désignées. Le reste → `permission_denied` ou
+`lease_required`.
 
 Même validation partout. Erreur : `ApiError { code, message, data? }`. Les codes viennent d'un
 catalogue unique, `src/shared/api/errors.ts` ([ADR-0009](adr/0009-codes-erreur.md)) : un code

@@ -159,4 +159,4 @@ Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1 : pas e
 
 - Onglet Planning (tableau des épreuves, alertes, Gantt), heures prévues sur le kiosque, les tablettes et le MCP (#1958, lots 2 et 3).
 
-- Pilotage de chaque épreuve depuis un poste différent (multi-poste réseau).
+- Pilotage de chaque épreuve depuis un poste différent : bail par épreuve, rôles DT d'épreuve et DT de la journée (#2456, ADR-0029). Livré : saisie et pointage depuis un poste client (compte `assistant`), l'orchestration reste au poste serveur.

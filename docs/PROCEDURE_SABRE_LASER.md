@@ -13,7 +13,7 @@
 |---|---|---|
 | [0. Préparer le matériel](#0-préparer-le-matériel) | Salle | J-1 |
 | [1. Créer la compétition](#1-créer-la-compétition) | Liste des compétitions | 2 min |
-| [2. Régler la formule](#2-régler-la-formule) | ⚙️ Propriétés | 5 min |
+| [2. Régler la formule](#2-régler-la-formule) | **Organisation ▸ Formule**, ⚙️ Propriétés | 5 min |
 | [3. Inscrire les tireurs](#3-inscrire-les-tireurs) | Onglet **Appel** | 5–15 min |
 | [4. Pointer (appel)](#4-pointer-appel) | Onglet **Appel** | selon effectif |
 | [5. Lancer la saisie distante](#5-lancer-la-saisie-distante) | Onglet **Saisie distante** | 5 min |
@@ -55,40 +55,47 @@ Vérifier la veille :
 
 ## 2. Régler la formule
 
-Compétition ouverte → **Propriétés**.
+Compétition ouverte → **Organisation ▸ Formule** (ou **Personnaliser la formule** à la
+création). Réglage **Nouvelle interface de formule (aperçu)** décoché sur le poste :
+**Propriétés ▸ Formule de compétition**, même éditeur.
 
 ### 2.1 Formule de base
 
-| Champ | Recommandé Sabre Laser | Remarque |
+L'éditeur affiche la frise Appel → phases → Classement final ; **＋** ajoute une phase.
+
+| Réglage | Recommandé Sabre Laser | Remarque |
 |---|---|---|
-| Tours de poules | `1` | `0` possible avec Tour Quest direct |
-| Élimination directe | Activée | |
-| Score max poules | `25` (de `15` à `50`) | Combat en 15, score saisi au-delà possible (touche finale, sortie, cartons) ; refusé au-delà du réglage ; défaut `25` |
-| Chrono poules (s) | `180` | Chrono tablette en poule |
-| Score max tableau | `25` (de `15` à `50`) | Défaut `25` ; épreuve créée avec l'ancien repli 5 / 21 : lue 25 / 25 |
-| Chrono tableau (s) | `180` | Chrono tablette en tableau |
-| Match pour la 3ᵉ place | selon règlement | |
-| Signature des matchs de tableau | conseillé | Écran signatures sur tablette après chaque match |
+| Phases | 1 tour de poules → Tableau | Tour Quest : §2.2 |
+| Touches (tour de poules) | `25` (de `15` à `50`) | Combat en 15, score saisi au-delà possible (touche finale, sortie, cartons) ; refusé au-delà du réglage ; défaut `25` |
+| Durée (tour de poules, s) | `180` | Chrono tablette en poule |
+| Touches (tableau) | `25` (de `15` à `50`) | Défaut `25` ; épreuve créée avec l'ancien repli 5 / 21 : lue 25 / 25 |
+| Durée (tableau, s) | `180` | Chrono tablette en tableau |
+| Match pour la 3ᵉ place | selon règlement | Réglage du tableau |
 
 > En Sabre Laser, le match se joue **au temps** : aucune limite de score automatique sur
 > la tablette, l'arbitre termine le match. Le serveur accepte des scores de 0 à 50.
 
 ### 2.2 Tour Quest
 
-Section **Tour Quest** (visible uniquement en Sabre Laser) :
+Brique **Tour Quest** de la frise (Sabre Laser, mode expert de l'éditeur) :
 
-| Choix | Formule obtenue |
+| Place de la brique | Formule obtenue |
 |---|---|
-| Tour Quest **Non** | Poules → Tableau |
-| **Oui**, poules préliminaires **Sans** | Tour Quest → Tableau (tours de poules forcés à 0) |
-| **Oui**, poules préliminaires **Avec** | 1 tour de poules → Top *N* qualifiés → Tour Quest → Tableau |
+| Pas de Tour Quest | Poules → Tableau |
+| Juste après l'Appel | Tour Quest → Tableau (zéro tour de poules) |
+| Après un seul tour de poules | 1 tour de poules → Top *N* qualifiés → Tour Quest → Tableau |
 
-*N* = **Nombre de qualifiés des poules vers le Tour Quest** (min. 2, défaut 8).
+*N* = **Nombre de qualifiés des poules vers le Tour Quest** (min. 2, défaut 8), réglé sur la
+brique. Temps, arènes et contrainte d'opposition se règlent dans l'onglet **Tour Quest** (§7) et
+sont gardés dans la formule.
 
 ### 2.3 Arbitrage et options
 
+**Propriétés** (⚙️) → onglet **Arbitrage** :
+
 | Option | Effet |
 |---|---|
+| Signature des combattants sur tablette (tableau) | Écran signatures sur tablette après chaque match de tableau (conseillé) |
 | Activer la gestion des arbitres | Arbitres affectés aux poules/matchs, barre arbitre sur la tablette, onglet **Arbitres** |
 | Carton noir | Bouton **N** sur la tablette (exclusion + appel DT automatique). Désactivé par défaut |
 | Commentaires entraîneurs | Interface `/trainer` |
@@ -223,7 +230,7 @@ Tireurs forfait / abandon / exclus : classés en fin de classement.
 
 ## 7. Tour Quest (optionnel)
 
-Onglet **Quest** (si activé en §2.2).
+Onglet **Tour Quest** (si la formule a sa brique, §2.2).
 
 1. **Temps disponible (min)** et **Nombre d'arènes** → nombre de combats par tireur
    calculé : `(2 × temps × arènes) / (tireurs × 5 min)`.
@@ -295,7 +302,7 @@ Centre d'export (sections **Tireurs**, **Poules**, **Tableau d'élimination**,
 | Tablette « Déconnecté » | Même Wi-Fi ? IP/port corrects ? Pare-feu port 8066 |
 | Avertissement certificat | Normal en HTTPS auto-signé : accepter (empreinte visible dans l'app) |
 | Coupure Wi-Fi en match | Continuer : file hors-ligne (📴 N), synchro auto au retour ([§12](SCENARIOS_MATCH.md#12-coupure-wi-fi-pendant-le-match)) |
-| Score refusé en saisie manuelle | Augmenter **Score max poules** / **Score max tableau élimination** (§2.1) |
+| Score refusé en saisie manuelle | Augmenter les **touches** du tour de poules ou du tableau dans la formule (§2.1) |
 | Égalité refusée en saisie manuelle | Désigner le vainqueur avec **V** (§6.4) |
 | Onglet Tableau grisé | Terminer toutes les poules et valider le classement (§8) |
 | Mauvais point / carton | Appui long sur le bouton concerné ou **Annuler** |

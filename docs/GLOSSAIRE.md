@@ -25,7 +25,7 @@ La personne qui dirige un match, compte les touches et décide des cartons. Dans
 Le mot employé pour la zone de combat en Sabre Laser. Pour l'épée, le fleuret et le sabre, l'application dit **Piste**. Chaque arène a son numéro, son écran et sa tablette d'arbitre. Voir **Piste**.
 
 **Arme**
-Le type d'escrime pratiqué : **épée**, **fleuret**, **sabre**, ou **Sabre Laser**. L'application propose aussi **À la carte** (formule personnalisée) et **Autre**. L'arme se choisit à la création de la compétition et influence les règles appliquées (cartons, temps supplémentaire, classement).
+Le type d'escrime pratiqué : **épée**, **fleuret**, **sabre**, ou **Sabre Laser**. L'application propose aussi **Autre** (formule libre, rapières), nommée **À la carte** dans l'ancienne interface de formule. L'arme se choisit à la création de la compétition et influence les règles appliquées (cartons, temps supplémentaire, classement).
 
 ## B
 
@@ -116,7 +116,7 @@ Une des trois armes de l'escrime olympique. Elle est choisie à la création de 
 Un tireur qui ne tire pas, par exemple parce qu'il est absent. Dans l'application, on le déclare dans l'appel (bouton **Forfait**) ou dans la fenêtre de saisie d'un match. Le bouton **Réactiver** annule cette décision. Les matchs non disputés sont signalés comme tels dans les poules. Voir [Ma première compétition](PREMIERE_COMPETITION.md#3-lappel-pointage).
 
 **Formule**
-La façon dont se déroule l'épreuve : poules puis tableau, deux tours de poules, poules seules, etc. Une formule standard est choisie d'après l'arme et la catégorie. On peut la modifier ou en construire une autre dans les **Propriétés** de la compétition, onglet **Formule de compétition**. Voir [Guide des formules](FORMULES.md).
+La façon dont se déroule l'épreuve : poules puis tableau, deux tours de poules, poules seules, etc. Une formule standard est choisie d'après l'arme et la catégorie. On peut la modifier ou en construire une autre à la création (**Personnaliser la formule**), puis dans la compétition, **Organisation ▸ Formule**. Voir [Guide des formules](FORMULES.md).
 
 ## I
 
@@ -171,6 +171,9 @@ Voir **Appel (pointage)**.
 
 **Poule**
 Un petit groupe de tireurs dans lequel chacun rencontre tous les autres. Les résultats des poules donnent le classement qui sert à construire le tableau. Dans l'application, il faut au moins 4 tireurs pointés pour préparer les poules. Elles sont tirées dans l'onglet **Préparation**, puis saisies dans l'onglet **Poules**. Voir [Ma première compétition](PREMIERE_COMPETITION.md#4-préparer-et-tirer-les-poules).
+
+**Poste client**
+Un second ordinateur, avec la même application, connecté au poste de l'organisateur (le **poste serveur**) par un compte **assistant** : identifiant et mot de passe créés sur le poste serveur. Il voit toute l'épreuve, saisit les scores et pointe ; le poste serveur seul tire les poules et le tableau. Le bandeau de l'application change alors de couleur et affiche « Client ». Voir [Saisie distante](REMOTE_SCORE_GUIDE.md#poste-client-second-ordinateur).
 
 **Priorité**
 Un avantage donné à l'un des deux tireurs, par tirage au sort **avant** la minute supplémentaire, à l'épée, au fleuret et au sabre : si personne ne marque pendant cette minute, le tireur prioritaire l'emporte. Le Sabre Laser n'a pas de priorité. L'application affiche le tireur concerné (**Prioritaire**) et propose le **tirage au sort**. Voir **Minute supplémentaire** et [Interface d'arbitrage](ARBITRAGE.md#36-fin-de-temps-temps-supplémentaire-mort-subite).

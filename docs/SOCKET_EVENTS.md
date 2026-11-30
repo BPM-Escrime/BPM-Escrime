@@ -74,11 +74,13 @@ Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
 
 ## Espace de noms `/api` : contrat d'API (ADR-0020)
 
-Vue DT dans un navigateur (`/dt/`, client `WsClient`), servie par
+Vue DT dans un navigateur (`/dt/`, client `WsClient`) et poste client Electron, servis par
 `src/main/engine/api/wsAdapter.ts`. Poignée de main refusée sans le cookie `bp_dt_token` de
-l'espace « Vue DT » (`POST /api/dt/login`). Lecture seule jusqu'à #1982 : requêtes et
-abonnements `competition:read` / `cards:read` de l'épreuve du serveur ; le reste répond
-`permission_denied`. Même enveloppe et mêmes codes d'erreur que l'IPC
+l'espace « Vue DT » (`POST /api/dt/login`) ou le jeton de session d'un compte du multi-poste
+([ADR-0029](adr/0029-multi-poste-roles-bail.md)). Vue DT : lecture seule, requêtes et
+abonnements `competition:read` / `cards:read` de l'épreuve du serveur. Compte `assistant` :
+lecture de toutes les épreuves du poste serveur, `score:write` et `checkin:write` sur sa
+portée. Le reste répond `permission_denied` ou `lease_required`. Même enveloppe et mêmes codes d'erreur que l'IPC
 ([API_CONTRACT.md](API_CONTRACT.md)).
 
 | Événement | Sens | Données |
