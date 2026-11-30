@@ -10,7 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   Columns3,
-  Download,
+  Upload,
   HandCoins,
   Lock,
   Pencil,
@@ -20,7 +20,7 @@ import {
   Trash2,
   Undo2,
   Unlock,
-  Upload,
+  Download,
 } from 'lucide-react';
 import type {
   ClubItem,
@@ -36,9 +36,12 @@ import {
   WARRANTY_ALERT_DAYS,
   computeInventorySummary,
   localIsoDate,
+  loanDueLevel,
+  type LoanDueLevel,
 } from '../../../shared/utils/clubInventory';
 import {
   buildLoanContractHtml,
+  loansOfSameContract,
   type LoanContractLabels,
 } from '../../../shared/utils/clubLoanContract';
 import { toCsv } from '../../../shared/utils/clubInventory';
@@ -57,6 +60,7 @@ import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { usePlatform } from '../../platform/PlatformContext';
 import { ClubListModal } from './ClubListModal';
+import { ClubExchangeMenu } from './ClubExchangeMenu';
 import { ClubItemEditor } from './ClubItemEditor';
 import { ClubLoanModal } from './ClubLoanModal';
 import { ClubGroupLoanModal } from './ClubGroupLoanModal';
@@ -71,6 +75,14 @@ import {
   loadInventoryColumns,
   saveInventoryColumns,
 } from './InventoryColumns';
+
+/** Ligne d'un prêt en cours : orangée à J-3, rouge en retard (J-7 : alerte seulement) */
+const LOAN_ROW_CLASS: Record<LoanDueLevel, string | undefined> = {
+  none: undefined,
+  week: undefined,
+  soon: 'club-row-due-soon',
+  overdue: 'club-row-overdue',
+};
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -334,7 +346,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
   };
 
   /** Contrat de prêt imprimable (qui, à qui, quoi, quand, signatures) */
-  const printContract = (l: ClubLoan) => {
+  const printContract = (l: ClubLoan | ClubLoan[]) => {
     const labels: LoanContractLabels = {
       title: t('clubInventory.contract_title'),
       intro: t('clubInventory.contract_intro'),
@@ -354,12 +366,16 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       formatDate: fmtDate,
       none: '—',
     };
-    const html = buildLoanContractHtml(l, labels, localIsoDate());
+    const html = buildLoanContractHtml(
+      Array.isArray(l) ? l : loansOfSameContract(l, loans),
+      labels,
+      localIsoDate()
+    );
     platform.print(html).catch((e: Error) => showToast(e.message, 'error'));
   };
 
   const loanRow = (l: ClubLoan, open: boolean) => (
-    <tr key={l.id} className={l.overdue ? 'club-row-archived' : undefined}>
+    <tr key={l.id} className={LOAN_ROW_CLASS[loanDueLevel(l, today)]}>
       <td>{l.itemName}</td>
       <td>
         {l.memberName ?? <span className="club-muted">{t('clubInventory.deleted_member')}</span>}
@@ -419,107 +435,100 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
     <div className="club-members">
       <section className="club-card" aria-labelledby="club-inventory-title">
         <div className="club-row club-row--between">
-          <h2 id="club-inventory-title" className="club-card-title">
-            {t('clubInventory.title', { n: summary.lines })}
-          </h2>
-          <Button
-            variant={locked ? 'warning' : 'ghost'}
-            icon={
-              locked ? (
-                <Lock size={15} aria-hidden="true" />
-              ) : (
-                <Unlock size={15} aria-hidden="true" />
-              )
-            }
-            aria-pressed={locked}
-            onClick={() => void toggleLock()}
-          >
-            {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
-          </Button>
-          {locked && (
-            <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
-          )}
-          <Button
-            icon={<Upload size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => void importFile()}
-          >
-            {t('clubInventory.import')}
-          </Button>
-          <Button
-            icon={<Download size={15} aria-hidden="true" />}
-            disabled={visible.length === 0}
-            onClick={() => void exportFile('csv')}
-          >
-            {t('clubInventory.export')}
-          </Button>
-          <Button
-            icon={<Download size={15} aria-hidden="true" />}
-            disabled={visible.length === 0}
-            onClick={() => void exportFile('xlsx')}
-          >
-            {t('clubInventory.export_excel')}
-          </Button>
-          <Button
-            icon={<Tags size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setShowCategories(true)}
-          >
-            {t('clubInventory.categories_button')}
-          </Button>
-          <Button
-            icon={<Tags size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setShowBrands(true)}
-          >
-            {t('clubInventory.brands_button')}
-          </Button>
-          <Button
-            variant="primary"
-            icon={<Plus size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setEditing({ item: null })}
-          >
-            {t('clubInventory.add')}
-          </Button>
+          <div className="club-title-group">
+            <h2 id="club-inventory-title" className="club-card-title">
+              {t('clubInventory.title', { n: summary.lines })}
+            </h2>
+            <Button
+              variant="primary"
+              icon={<Plus size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setEditing({ item: null })}
+            >
+              {t('clubInventory.add')}
+            </Button>
+            {locked && (
+              <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
+            )}
+          </div>
+          <div className="club-row club-row-buttons">
+            <Button
+              icon={<Tags size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setShowCategories(true)}
+            >
+              {t('clubInventory.categories_button')}
+            </Button>
+            <Button
+              icon={<Tags size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setShowBrands(true)}
+            >
+              {t('clubInventory.brands_button')}
+            </Button>
+            <Button
+              icon={<Download size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => void importFile()}
+            >
+              {t('clubInventory.import')}
+            </Button>
+            <ClubExchangeMenu
+              label={t('club.export_menu')}
+              icon={<Upload size={15} aria-hidden="true" />}
+              disabled={visible.length === 0}
+              items={[
+                {
+                  key: 'csv',
+                  label: t('clubInventory.export'),
+                  onSelect: () => void exportFile('csv'),
+                },
+                {
+                  key: 'xlsx',
+                  label: t('clubInventory.export_excel'),
+                  onSelect: () => void exportFile('xlsx'),
+                },
+              ]}
+            />
+            <Button
+              variant={locked ? 'warning' : 'ghost'}
+              icon={
+                locked ? (
+                  <Lock size={15} aria-hidden="true" />
+                ) : (
+                  <Unlock size={15} aria-hidden="true" />
+                )
+              }
+              aria-pressed={locked}
+              onClick={() => void toggleLock()}
+            >
+              {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
+            </Button>
+          </div>
         </div>
 
-        <div className="club-tiles" data-testid="club-inventory-summary">
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.units}</div>
-              <div className="club-tile-meta">{t('clubInventory.units')}</div>
-            </div>
+        <dl className="club-kpis club-kpis--tiles" data-testid="club-inventory-summary">
+          <div>
+            <dt>{t('clubInventory.units')}</dt>
+            <dd>{summary.units}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.lentUnits}</div>
-              <div className="club-tile-meta">{t('clubInventory.lent_units')}</div>
-            </div>
+          <div>
+            <dt>{t('clubInventory.lent_units')}</dt>
+            <dd>{summary.lentUnits}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{fmtMoney(summary.value)}</div>
-              <div className="club-tile-meta">
-                {t('clubInventory.value', { n: summary.valued })}
-              </div>
-            </div>
+          <div>
+            <dt>{t('clubInventory.value', { n: summary.valued })}</dt>
+            <dd>{fmtMoney(summary.value)}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.overdueLoans}</div>
-              <div className="club-tile-meta">{t('clubInventory.overdue_loans')}</div>
-            </div>
+          <div className={summary.overdueLoans > 0 ? 'is-alert' : undefined}>
+            <dt>{t('clubInventory.overdue_loans')}</dt>
+            <dd>{summary.overdueLoans}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.warrantyAlerts}</div>
-              <div className="club-tile-meta">
-                {t('clubInventory.warranty_alerts', { days: WARRANTY_ALERT_DAYS })}
-              </div>
-            </div>
+          <div className={summary.warrantyAlerts > 0 ? 'is-alert' : undefined}>
+            <dt>{t('clubInventory.warranty_alerts', { days: WARRANTY_ALERT_DAYS })}</dt>
+            <dd>{summary.warrantyAlerts}</dd>
           </div>
-        </div>
+        </dl>
 
         <div className="club-row club-row--align-end club-inventory-toolbar">
           <label className="form-label club-grow">
@@ -867,14 +876,18 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
         <ClubGroupLoanModal
           items={items.filter(i => selected.has(i.id))}
           members={members.filter(m => m.active)}
-          onClose={() => {
-            setGroupLending(false);
-            setSelected(new Set());
-          }}
+          // Annulation : la sélection est conservée
+          onClose={() => setGroupLending(false)}
           onLend={async data => {
             const { itemId, ...rest } = data;
-            await api.lendItem({ itemId, ...rest });
+            return api.lendItem({ itemId, ...rest });
+          }}
+          onDone={async lent => {
+            setGroupLending(false);
+            setSelected(new Set());
             await load();
+            // Un seul contrat pour tout le matériel prêté
+            if (lent.length > 0) printContract(lent);
           }}
         />
       )}
