@@ -178,8 +178,9 @@ fournis sont réécrits en v2.
 - **Écriture** : `flatSettingsOf(f)` ne prend plus l'arme. Une même formule donne les mêmes
   réglages plats pour toutes les armes ; `customFormula` n'est plus écrite par la formule.
   Phasage : `questConfig` reste écrit d'après la brique `quest` (sans regarder l'arme) jusqu'à la
-  PR 2, puis n'est plus écrit ; l'onglet « Formule » des Propriétés écrit encore `customFormula`
-  (arme « Autre ») jusqu'à la PR 3.
+  PR 2, puis n'est plus écrit ; jusqu'à la PR 3, l'onglet « Formule » des Propriétés
+  (`FormulaDraft`) écrit encore `customFormula` et `questConfig` selon l'arme ; un `questConfig`
+  désactivé n'y remplace pas un `questConfig` absent.
 - **Création** : toute épreuve créée par `createCompetition` reçoit `formula` (modèle choisi,
   formule du patch, sinon formule construite depuis ses réglages par `formulaOf`), sauf l'arène
   Sabre Laser créée sans modèle, qui reste hors formule ([ADR-0044](0044-equipes-formule-v2.md)).
