@@ -88,8 +88,8 @@ Faits :
 | `referee`             | lecture, `score:write`                                                                                             | son arène                                                                                                       |
 | `public`              | `competition:read`, `cards:read`                                                                                   | tout, filtré par `publicDto`                                                                                    |
 
-- « Épreuves désignées » : liste d'épreuves du compte. Liste vide = toutes les épreuves de la
-  journée.
+- « Épreuves désignées » : liste d'épreuves du compte. Liste vide = toutes les épreuves du poste
+  serveur (sa base, journée ou non : précision du mainteneur, 2026-11-30).
 - Le moteur vérifie le droit dans l'adaptateur, avant la validation de l'entrée, comme
   `wsRefusal` aujourd'hui. Un refus rend `permission_denied`. L'écran ne vérifie rien.
 - Le rôle `referee` reste le mot de passe par arène existant (question 3 de #1982) : un jeton
@@ -121,27 +121,35 @@ Faits :
 
 - Au démarrage, l'application propose « Se connecter à un serveur » : URL, identifiant, mot de
   passe. Sans connexion, elle reste un poste seul, comme aujourd'hui.
-- En mode client, l'écran passe par `WsClient` ([ADR-0020](0020-transport-websocket-contrat.md))
-  au lieu d'`IpcClient` : même `BpmClient`, mêmes écrans, toute l'épreuve. Le moteur local n'ouvre
-  aucune épreuve. Les services du poste restent locaux : impression, PDF, dialogues
-  ([ADR-0021](0021-services-plateforme.md), [ADR-0030](0030-services-de-bureau.md)).
-- `/api` sert alors toutes les épreuves de la journée en lecture, et accepte, sur les épreuves de
+- En mode client, l'écran garde `IpcClient` : mêmes écrans, toute l'épreuve. Le processus
+  principal relaie au `/api` du serveur ([ADR-0020](0020-transport-websocket-contrat.md)) chaque
+  opération d'épreuve, et exécute en local les fonctions du poste (`STATION_PERMISSIONS` :
+  réglages, thèmes, comptes, connexion elle-même). Règle unique, testée : `relayed()` de
+  `ipcAdapter.ts`. Les services du poste restent locaux : impression, PDF, dialogues
+  ([ADR-0021](0021-services-plateforme.md), [ADR-0030](0030-services-de-bureau.md)). Choix du
+  mainteneur, 2026-11-30 : le socket (`socket.io-client`), le jeton et la vérification du
+  certificat restent dans le main ; la CSP de l'écran ne s'ouvre pas au réseau.
+- Opérations du poste (`contractClient.ts`, `station:admin`, jamais relayées) :
+  `getServerCertificate`, `connectServer`, `disconnectServer`, `getClientConnection`,
+  `onClientConnection`. Connexion ou déconnexion : l'écran se recharge sur sa nouvelle source.
+- `/api` sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
   la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
-  l'écran : un bouton d'orchestration reste visible, le serveur le refuse (`permission_denied` ou
-  `lease_required`).
+  l'écran : l'écran ne connaît pas le rôle, le serveur refuse ce qu'il ne permet pas
+  (`permission_denied` ou `lease_required`).
 - Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
-  `--banner-client`, clair et sombre) et affiche « Client · `<identifiant>` @ `<serveur>` ». Une
-  coupure s'y affiche aussi, avec la reconnexion automatique de `WsClient`.
+  `--banner-client`, clair et sombre) et affiche « Client · `<identifiant>` @ `<serveur>` ». Une coupure s'y affiche aussi, avec la reconnexion automatique du socket ; ses abonnements
+  sont rouverts. Session fermée par le serveur : retour au poste seul, annoncé.
 - Sécurité du lien :
   - HTTPS par défaut. Le certificat du serveur est celui de `certManager.ts`, auto-signé.
   - HTTP reste permis pour un réseau de salle de confiance, après un avertissement explicite à
     chaque connexion : mot de passe et données de l'épreuve circulent en clair. Le bandeau du mode
     client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale.
-  - Le poste serveur affiche l'empreinte SHA-256 de son certificat. À la première connexion, le
-    client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte
-    différente ensuite → connexion refusée, avec un message clair.
+  - Le poste serveur affiche l'empreinte SHA-256 de son certificat (carte « Postes clients »). À
+    la première connexion, le client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion refusée, avec un message clair
+    (`certificate_mismatch`). Épinglage : le certificat est l'unique autorité acceptée (`ca`)
+    et `checkServerIdentity` compare l'empreinte, pour la connexion comme pour le socket.
   - Le client retient l'URL et l'empreinte (`<userData>/client-connection.json`), jamais le mot
-    de passe. Le jeton reste en mémoire.
+    de passe. Le jeton reste en mémoire du processus principal, jamais dans l'écran.
 - Le filtre `publicDto.ts` ne s'applique pas à un compte connecté : un assistant voit l'épreuve
   comme le poste serveur (noms, licence, date de naissance), sinon il ne pourrait pas la saisir ni
   pointer. Amendement de l'[ADR-0020](0020-transport-websocket-contrat.md), validé par le
@@ -186,22 +194,38 @@ Faits :
 - `createStationAccount` (`login`, `password`, `role`, `competitionIds`), `updateStationAccount`,
   `deleteStationAccount`, `listStationAccounts` — en `station:admin`. `createStationInvite` (QR)
   est reporté avec le PIN.
-- Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_held`,
-  `lease_required` (catégorie `conflict`), `invalid_credentials` (catégorie `permission`).
+- Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_required`
+  (catégorie `conflict`), `invalid_credentials` (catégorie `permission`) ; `lease_held`
+  (`conflict`) entre avec la prise du bail (#2456).
 
 ### Journal
 
-- `author` = identifiant du compte, `source` = `station` pour un poste distant (Electron client ou
+- `author` = identifiant technique du compte (`id`, UUID, pas son identifiant de connexion ni
+  son nom), `source` = `station` pour un poste distant (Electron client ou
   navigateur), `tablet` inchangé pour les arènes. Identifiants seulement, pas de nom
   ([ADR-0007](0007-format-evenement.md)). L'appareil est l'identifiant de session du poste,
-  ajouté à `author` (`<compte>@<poste>`). **Pas de nouvelle colonne.**
+  ajouté à `author` (`<id du compte>@<session>`). **Pas de nouvelle colonne.** La source `station`
+  entre à l'[ADR-0007](0007-format-evenement.md) (amendée le 2026-11-30).
 
 ### Serveur headless
 
 - `--headless` reste le seul mode serveur. Le même binaire sert de poste et de serveur.
 - Image Docker `bellepoule-modern-server` : Electron sous `xvfb-run`, base dans un volume monté
-  sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi.
-- Annonce mDNS `_bpm-escrime._tcp` du port du serveur distant, plus un QR « Rejoindre la salle ».
+  sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi (#2457).
+
+### Annonce mDNS
+
+- Chaque serveur distant d'épreuve en marche est annoncé `_bpm-escrime._tcp` sur le réseau de la
+  salle (`src/main/mdns/lanAnnouncer.ts`, `bonjour-service`), retiré à son arrêt. Le serveur
+  d'entraînement n'est pas annoncé.
+- L'annonce ne porte que le nom de la machine, le port et le protocole (`txt` : `proto`, `v`) :
+  ni épreuve, ni tireur, ni compte.
+- Le poste client la découvre (`listLanServers`, `station:admin`, local) dans la fenêtre de
+  connexion. Un poste trouvé remplit l'adresse ; la suite ne change pas : empreinte du
+  certificat confirmée, compte, mot de passe. L'annonce ne vaut pas confiance.
+- Multicast bloqué : ni annonce ni découverte, sans erreur ; la saisie de l'adresse reste possible.
+- Le QR « Rejoindre la salle » est reporté (précision du mainteneur, 2026-11-30 : lot 6 réduit au
+  mDNS).
 - Pas de bascule automatique vers un second moteur (question 2 de #1982) : reprise manuelle depuis
   une sauvegarde.
 
@@ -212,17 +236,20 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
 1. Cette ADR, et le domaine pur `stations/` (`roles.ts`, `lease.ts`) avec ses tests.
 2. Découpage des droits dans le contrat, `Permission = AccessRight`, test de nommage.
 3. Comptes `assistant` à identifiant et mot de passe, route de connexion, jeton ; contrôle des
-   droits dans `wsAdapter.ts` à partir du rôle ; `/api` sert toutes les épreuves de la journée en lecture et la portée du compte en écriture,
+   droits dans `wsAdapter.ts` à partir du rôle ; `/api` sert toutes les épreuves du poste serveur en lecture et la portée du compte en écriture,
    plus seulement celle du serveur distant, sans filtre `publicDto` pour un compte connecté.
    Mise à jour de `docs/SECURITE_SAISIE_DISTANTE.md`. Aucun bail ne se prend encore :
    `decideAccess` refuse l'orchestration à tout poste distant (`lease_required`), et le poste
    local, qui tient implicitement le bail, reste seul à orchestrer.
-4. Electron en mode client : écran de connexion, `WsClient` à la place d'`IpcClient`, empreinte
-   du certificat, bandeau du mode client. Test E2E : un poste client saisit une poule, le poste
-   serveur la voit. Ce lot livre la saisie des poules d'une même épreuve sur deux PC.
+4. Electron en mode client : écran de connexion, relais du processus principal, empreinte du
+   certificat, bandeau du mode client, changement du mot de passe d'un compte. Test d'écran
+   (`e2e/electron/client-station.spec.ts`, deux applications réelles, HTTPS) : un poste client
+   saisit un score de poule, le poste serveur le voit ; test d'intégration HTTP et HTTPS
+   (`clientConnection.test.ts`). Ce lot livre la saisie des poules d'une même épreuve sur deux PC.
 5. Bail dans le moteur, battement, transfert, rôles `competitionDirector` et `dayDirector`,
-   écran « Postes connectés ».
-6. Docker, systemd, mDNS ; `docs/JOURNEE_MULTI_EPREUVES.md`.
+   écran « Postes connectés » : sorti dans #2456.
+6. Annonce mDNS et découverte par le poste client.
+7. Docker, paquet Raspberry Pi (systemd), `docs/JOURNEE_MULTI_EPREUVES.md` : sorti dans #2457.
 
 Points de vigilance :
 
@@ -230,8 +257,8 @@ Points de vigilance :
   rôle doit l'être avant la validation de l'entrée, et testée.
 - Les tablettes et appareils de piste gardent leurs chemins actuels (`recordScore` par
   `scoreCommand.ts`) : pas de bail, droit `score:write`.
-- Le poste client ne doit appeler aucun canal IPC de données : le cliquet `ipcChannels` et
-  `lint:errors` (ADR-0030) le garantissent déjà ; un écran qui contournerait `BpmClient`
+- Le poste client n'a pas d'autre chemin de données que le contrat : le cliquet `ipcChannels`
+  et `lint:errors` (ADR-0030) le garantissent déjà ; un écran qui contournerait `BpmClient`
   écrirait dans la base locale.
 - Interdit : contrôler un droit dans l'écran ; stocker un mot de passe en clair ou sur le client ;
   se connecter en HTTP sans avertissement hors de la boucle locale ; servir les données complètes

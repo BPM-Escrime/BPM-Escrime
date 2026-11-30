@@ -66,6 +66,8 @@ import { configureDtView, getDtViewStatus } from '../commands/dtView';
 import { clubHandlers } from '../commands/club';
 import { clubStationHandlers, onClubSynced } from '../commands/clubStation';
 import { onStationSettingsChanged, stationHandlers } from '../commands/station';
+import { stationAccountHandlers } from '../commands/stationAccounts';
+import { clientHandlers, onClientConnection } from '../commands/clientConnection';
 import {
   applyFormulaTemplate,
   getCompetitionFormula,
@@ -301,6 +303,9 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   onClubSynced,
   // Poste (docs/adr/0022) : réglages, salles, thèmes, journée, RGPD, agent ; sans journal
   ...stationHandlers,
+  ...stationAccountHandlers,
+  ...clientHandlers,
+  onClientConnection,
   onStationSettingsChanged,
   // Serveur distant (docs/adr/0022) : pilotage, thèmes, clients, avis ; sans journal
   ...remoteHandlers,

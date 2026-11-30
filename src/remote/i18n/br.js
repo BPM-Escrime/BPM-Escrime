@@ -694,6 +694,7 @@
   'error.unknown_type': 'Seurt dianav',
   'error.update_failed': 'Fazi en ur hizivaat',
   'error.wrong_password': 'Ger-tremen faos',
+  'error.invalid_credentials': 'Anv-implijer pe ger-tremen faos',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Poull {{n}}',
   'dashboard.pool_done': 'Echuet',

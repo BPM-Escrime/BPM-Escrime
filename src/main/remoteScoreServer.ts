@@ -1275,6 +1275,7 @@ export class RemoteScoreServer {
   }
 
   public stop(): void {
+    this.dtView.detach();
     return stopServer(this.lifecycleCtx);
   }
 

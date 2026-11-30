@@ -44,7 +44,22 @@ export function buildAltNames(
   return [{ type: 2, value: 'localhost' }, ...Array.from(ips, ip => ({ type: 7 as const, ip }))];
 }
 
-export async function ensureCert(userDataPath: string): Promise<CertBundle> {
+/**
+ * Génération en cours par dossier : deux appels simultanés au premier démarrage (serveur
+ * distant et affichage de l'empreinte) produisaient deux certificats, l'un servi, l'autre
+ * enregistré ; l'empreinte montrée au poste client ne correspondait plus (#1982).
+ */
+const pending = new Map<string, Promise<CertBundle>>();
+
+export function ensureCert(userDataPath: string): Promise<CertBundle> {
+  const running = pending.get(userDataPath);
+  if (running) return running;
+  const job = loadOrCreateCert(userDataPath).finally(() => pending.delete(userDataPath));
+  pending.set(userDataPath, job);
+  return job;
+}
+
+async function loadOrCreateCert(userDataPath: string): Promise<CertBundle> {
   const certsDir = path.join(userDataPath, 'certs');
   const certPath = path.join(certsDir, 'server.pem');
   const keyPath = path.join(certsDir, 'server.key');

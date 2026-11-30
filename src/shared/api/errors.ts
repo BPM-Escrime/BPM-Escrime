@@ -51,10 +51,16 @@ export const ERRORS = {
   venue_not_found: e('not_found', 'Salle introuvable'),
   formula_template_not_found: e('not_found', 'Modèle de formule introuvable'),
   event_day_not_found: e('not_found', 'Journée multi-épreuves introuvable'),
+  account_not_found: e('not_found', 'Compte du multi-poste introuvable'),
 
   // ── conflict ──
   revision_conflict: e('conflict', 'Révision attendue périmée : relire le journal puis renvoyer'),
   command_already_applied: e('conflict', 'Commande déjà appliquée (même commandId)'),
+  login_taken: e('conflict', 'Identifiant de compte déjà pris'),
+  lease_required: e(
+    'conflict',
+    'Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029)'
+  ),
   bracket_exists: e('conflict', 'Tableau déjà construit'),
   bracket_has_scores: e('conflict', 'Tableau déjà commencé : scores saisis'),
   pools_have_scores: e('conflict', 'Poules déjà commencées : scores saisis'),
@@ -158,6 +164,14 @@ export const ERRORS = {
   ),
   remote_refused: e('rule', 'Serveur distant : demande refusée (message pour l’opérateur)'),
   weak_password: e('rule', 'Mot de passe trop court'),
+  insecure_not_accepted: e(
+    'rule',
+    'Poste client : connexion HTTP hors boucle locale non acceptée (données en clair)'
+  ),
+  certificate_not_confirmed: e(
+    'rule',
+    'Poste client : empreinte du certificat du serveur à confirmer (première connexion)'
+  ),
   password_required: e('rule', 'Archive chiffrée : mot de passe requis'),
   wrong_password: e('rule', 'Mot de passe faux ou archive altérée'),
   invalid_file: e('rule', 'Fichier illisible ou au format inattendu'),
@@ -178,6 +192,14 @@ export const ERRORS = {
 
   // ── permission ──
   permission_denied: e('permission', 'Droit manquant pour cette opération'),
+  certificate_mismatch: e(
+    'permission',
+    'Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée'
+  ),
+  invalid_credentials: e(
+    'permission',
+    'Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste)'
+  ),
 
   // ── internal ──
   internal: e('internal', 'Panne interne, journalisée'),
@@ -191,6 +213,7 @@ export interface ApiErrorDataByCode {
   revision_conflict: { revision: number; missing: unknown[] };
   command_already_applied: { revision: number; commandId: string };
   port_in_use: { port: number };
+  certificate_not_confirmed: { fingerprint: string };
 }
 
 export const isApiErrorCode = (code: unknown): code is ApiErrorCode =>

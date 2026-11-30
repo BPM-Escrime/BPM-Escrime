@@ -696,6 +696,7 @@
   'error.unknown_type': 'Tipus desconegut',
   'error.update_failed': 'Error en actualitzar',
   'error.wrong_password': 'Contrasenya incorrecta',
+  'error.invalid_credentials': 'Usuari o contrasenya incorrectes',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Poule {{n}}',
   'dashboard.pool_done': 'Acabada',

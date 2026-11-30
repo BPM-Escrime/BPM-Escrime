@@ -40,6 +40,8 @@ import type {
 } from '../../../shared/types/stripDevice';
 import type { RemoteScoreServer } from '../../remoteScoreServer';
 import type { StripControlTarget } from '../../piste/stripControl';
+import type { StationAccounts } from '../../stationAccounts';
+import type { ClientConnection } from '../../client/clientConnection';
 
 /** Écriture faite hors de l'écran : l'écran ouvert recharge les données concernées */
 export interface DomainChange {
@@ -103,6 +105,11 @@ export interface CommandContext {
    * (docs/adr/0023). Absent : tests, MCP ; le pilotage refuse alors par « unavailable ».
    */
   devices?: DevicesPort;
+  /**
+   * Poste client : connexion à un poste serveur, relais des opérations d'épreuve (docs/adr/0029).
+   * Branché par main.ts ; absent : tests, MCP, serveur headless.
+   */
+  client?: ClientConnection;
 }
 
 /** Ce que les opérations du serveur distant appellent sur un RemoteScoreServer */
@@ -337,6 +344,11 @@ export interface StationPort {
       password: string;
     }): Promise<SendResult>;
   };
+  /**
+   * Comptes du multi-poste (<userData>/station-accounts.json, docs/adr/0029). Absent : tests,
+   * MCP ; les opérations refusent alors par « unavailable ».
+   */
+  accounts?: StationAccounts;
   /** Bibliothèque de logos (<userData>/logos.json) ; le logo actif est le paramètre `logo` */
   logos: {
     list(): Promise<LogoLibraryEntry[]>;

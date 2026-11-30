@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+/**
+ * Poste client (docs/adr/0029, lot 4) : fenêtre de connexion (empreinte à confirmer,
+ * avertissement HTTP, refus traduits) et bandeau de l'en-tête (compte, serveur, HTTP, coupure).
+ */
+import '@testing-library/jest-dom';
+import React from 'react';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { ConnectServerModal } from './ConnectServerModal';
+import { ClientConnectionControl, useClientConnection } from './ClientConnectionControl';
+import { fakeApiBridge } from '../../testUtils/apiBridge';
+import { ApiError } from '../../../shared/api/client';
+
+vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
+const showToast = vi.fn();
+vi.mock('../Toast', () => ({ useToast: () => ({ showToast }) }));
+
+const FP = 'AB:CD:EF';
+let cert: Record<string, unknown>;
+let connect: Mock<(input: any) => Promise<unknown>>;
+
+beforeEach(() => {
+  cert = {
+    url: 'https://192.168.1.10:8066',
+    secure: true,
+    loopback: false,
+    fingerprint: FP,
+    pinned: 'none',
+  };
+  connect = vi.fn(async (input: any) => {
+    if (input.password !== 'mot-de-passe-1') {
+      throw new ApiError('invalid_credentials', 'Identifiant ou mot de passe incorrect');
+    }
+    return { status: 'connected', url: cert.url, login: input.login };
+  });
+  (window as any).electronAPI = {
+    api: fakeApiBridge({
+      getServerCertificate: async () => ({ ...cert }),
+      listLanServers: async () => [
+        { name: 'BPM - Escrime · pc-dt · 8066', url: 'https://192.168.1.10:8066', secure: true },
+      ],
+      connectServer: connect,
+      disconnectServer: async () => ({ status: 'disconnected' }),
+    }),
+  };
+});
+
+afterEach(() => {
+  delete (window as any).electronAPI;
+});
+
+const fillAccount = (password = 'mot-de-passe-1') => {
+  fireEvent.change(screen.getByLabelText('Identifiant'), { target: { value: 'assistant-1' } });
+  fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: password } });
+};
+
+const checkServer = async (url = '192.168.1.10:8066') => {
+  fireEvent.change(screen.getByLabelText('Adresse du poste serveur'), { target: { value: url } });
+  fireEvent.click(screen.getByText('Vérifier le serveur'));
+};
+
+describe('ConnectServerModal (docs/adr/0029)', () => {
+  it('HTTPS, première fois : empreinte affichée, connexion après confirmation', async () => {
+    const onConnected = vi.fn();
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={onConnected} />);
+    await checkServer();
+    await screen.findByText(FP);
+    fillAccount();
+    const button = screen.getByText('Se connecter');
+    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByLabelText('L’empreinte est identique à celle du poste serveur'));
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    await waitFor(() => expect(onConnected).toHaveBeenCalled());
+    expect(connect).toHaveBeenCalledWith(
+      expect.objectContaining({ url: cert.url, login: 'assistant-1', confirmFingerprint: FP })
+    );
+  });
+
+  it('recherche sur le réseau (mDNS) : un poste trouvé remplit l’adresse et vérifie', async () => {
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    fireEvent.click(screen.getByText('Rechercher sur le réseau'));
+    fireEvent.click(
+      await screen.findByText('BPM - Escrime · pc-dt · 8066 — https://192.168.1.10:8066')
+    );
+    await screen.findByText(FP);
+    expect(screen.getByLabelText('Adresse du poste serveur')).toHaveValue(
+      'https://192.168.1.10:8066'
+    );
+  });
+
+  it('empreinte différente de celle retenue : connexion impossible', async () => {
+    cert.pinned = 'mismatch';
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    await checkServer();
+    await screen.findByRole('alert');
+    expect(screen.queryByLabelText('Mot de passe')).not.toBeInTheDocument();
+    expect(screen.getByText('Se connecter')).toBeDisabled();
+  });
+
+  it('HTTP hors boucle locale : avertissement à accepter, puis refus traduit', async () => {
+    cert = { ...cert, url: 'http://192.168.1.10:8066', secure: false, fingerprint: null };
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    await checkServer('http://192.168.1.10:8066');
+    await screen.findByText(/Connexion HTTP non chiffrée/);
+    fillAccount('mauvais');
+    expect(screen.getByText('Se connecter')).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/J’accepte une connexion non chiffrée/));
+    fireEvent.click(screen.getByText('Se connecter'));
+    await screen.findByText(/Identifiant ou mot de passe incorrect/);
+    expect(connect).toHaveBeenCalledWith(expect.objectContaining({ acceptInsecure: true }));
+    expect(connect.mock.calls[0][0]).not.toHaveProperty('confirmFingerprint');
+  });
+});
+
+describe('bandeau du mode client (docs/adr/0029)', () => {
+  it('hors Electron (navigateur) : poste seul, sans erreur', async () => {
+    delete (window as any).electronAPI;
+    const Probe = () => <span>{useClientConnection().status}</span>;
+    render(<Probe />);
+    expect(await screen.findByText('disconnected')).toBeInTheDocument();
+  });
+
+  it('session fermée par le serveur : retour au poste seul annoncé après rechargement', () => {
+    sessionStorage.setItem('bpm_client_closed_by_server', '1');
+    render(<ClientConnectionControl state={{ status: 'disconnected' }} />);
+    expect(showToast).toHaveBeenCalledWith(
+      'Session fermée par le poste serveur : retour au poste seul',
+      'warning'
+    );
+    expect(sessionStorage.getItem('bpm_client_closed_by_server')).toBeNull();
+  });
+
+  it('poste seul : bouton de connexion', () => {
+    render(<ClientConnectionControl state={{ status: 'disconnected' }} />);
+    expect(screen.getByTitle('Se connecter à un poste serveur')).toBeInTheDocument();
+  });
+
+  it('connecté : compte, serveur, HTTP et coupure signalés', () => {
+    render(
+      <ClientConnectionControl
+        state={{
+          status: 'reconnecting',
+          url: 'http://192.168.1.10:8066',
+          login: 'assistant-1',
+          insecure: true,
+        }}
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Client · assistant-1 @ 192.168.1.10:8066'
+    );
+    expect(screen.getByText('HTTP non chiffré')).toBeInTheDocument();
+    expect(screen.getByText('Connexion coupée, reconnexion…')).toBeInTheDocument();
+    expect(screen.getByLabelText('Se déconnecter du serveur')).toBeInTheDocument();
+  });
+});

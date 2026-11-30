@@ -373,7 +373,16 @@ export type JournalEventBody = z.infer<typeof JournalEventBodySchema>;
 export type JournalEventType = JournalEventBody['type'];
 
 /** Origine d'une écriture */
-export const EventSourceSchema = z.enum(['screen', 'mcp', 'tablet', 'cyrano', 'opp2', 'engine']);
+/** Origine d'un fait ; `station` : poste distant connecté par un compte (docs/adr/0029) */
+export const EventSourceSchema = z.enum([
+  'screen',
+  'mcp',
+  'tablet',
+  'cyrano',
+  'opp2',
+  'engine',
+  'station',
+]);
 export type EventSource = z.infer<typeof EventSourceSchema>;
 
 /** Événement tel que le contrat l'expose (épreuve implicite) */

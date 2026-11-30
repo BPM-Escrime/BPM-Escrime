@@ -50,7 +50,7 @@ beforeEach(async () => {
     { db, emitChange: () => undefined },
     {
       competitionId,
-      authorize: () => true,
+      authenticate: () => ({ kind: 'dtView' }),
     }
   );
   await new Promise<void>(r => http.listen(0, '127.0.0.1', r));

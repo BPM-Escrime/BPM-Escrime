@@ -31,6 +31,7 @@ import { createPlaceSearch } from './placeSearch';
 import { createLogoLibraryStore } from './logoLibraryStore';
 import { parseGregRequest, publishToGreg } from './publication/gregUpload';
 import { parseFtpRequest, publishRemote } from './publication/ftpUpload';
+import { createStationAccounts, registerStationAccounts } from './stationAccounts';
 
 export interface StationPortOptions {
   db: DatabaseManager;
@@ -57,7 +58,11 @@ export interface StationServices {
 
 export function createStationPort(opts: StationPortOptions): StationServices {
   const dayStrips = createDayStripService({ db: opts.db, getServer: opts.getServer });
+  // Comptes du multi-poste : aussi lus par le serveur distant (connexion, /api, docs/adr/0029)
+  const accounts = createStationAccounts(opts.userDataDir);
+  registerStationAccounts(accounts);
   const port: StationPort = {
+    accounts,
     defaultAgentFolders: () => opts.defaultAgentFolders,
     themes: createThemesStore(opts.userDataDir),
     privacy: {

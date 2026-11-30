@@ -35,6 +35,8 @@ import { reportOperations } from './contractReports';
 import { dtViewOperations } from './contractDtView';
 import { clubOperations } from './contractClub';
 import { stationOperations } from './contractStation';
+import { stationAccountOperations } from './contractStationAccounts';
+import { clientOperations } from './contractClient';
 import { remoteOperations } from './contractRemote';
 import { trainingOperations } from './contractTraining';
 import { devicesOperations } from './contractDevices';
@@ -1440,6 +1442,8 @@ export const contract = {
   // Poste : réglages, salles, thèmes, journée, RGPD, agent ; jamais sur le réseau (docs/adr/0022)
   ...formulaOperations,
   ...stationOperations,
+  ...stationAccountOperations, // Comptes du multi-poste (docs/adr/0029)
+  ...clientOperations, // Poste client : connexion à un poste serveur (docs/adr/0029)
   // Serveur distant : pilotage et avis, jamais sur le réseau (docs/adr/0022)
   ...remoteOperations,
   // Serveur d'entraînement : pilotage et avis, jamais sur le réseau (docs/adr/0022)

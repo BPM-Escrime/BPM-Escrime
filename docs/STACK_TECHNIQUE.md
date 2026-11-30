@@ -28,7 +28,7 @@ reste est intégré par Webpack.
 | Paquet | Version | Rôle |
 |---|---|---|
 | better-sqlite3-multiple-ciphers | 13.2.0 | SQLite synchrone natif avec chiffrement SQLCipher (`src/database/index.ts`, `src/database/encryption.ts`). Fork de better-sqlite3. Externe Webpack, décompressé hors asar. |
-| lucide-react | 1.61.0 | Icônes React. |
+| lucide-react | 1.84.0 | Icônes React. |
 | selfsigned | 5.5.0 | Certificat TLS auto-signé du serveur HTTPS (`src/main/certManager.ts`). |
 
 ## 3. Dépendances de build / bundlées (`devDependencies`)

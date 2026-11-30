@@ -16,8 +16,9 @@ test.describe('Flow remote scoring', () => {
   });
 
   test('naviguer vers les paramètres remote', async ({ page }) => {
-    // Chercher le bouton ou onglet "Remote" / "Serveur" / "Arbitrage distant"
-    const remoteBtn = page.getByRole('button', { name: /remote|serveur|arbitrage distant/i })
+    // Chercher le bouton ou onglet "Remote" / "Saisie distante" / "Arbitrage distant" ; pas le
+    // bouton « Serveur » de l'en-tête (connexion du poste client à un poste serveur, #1982)
+    const remoteBtn = page.getByRole('button', { name: /remote|saisie distante|arbitrage distant/i })
       .or(page.getByRole('tab', { name: /remote|serveur|arbitrage/i }))
       .or(page.getByText(/remote|serveur.*distant|arbitrage/i).first());
 

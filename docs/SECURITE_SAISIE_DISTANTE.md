@@ -65,10 +65,45 @@ réseau de la salle, en lecture seule : aucune modification n'est possible depui
   avec un mot de passe obligatoire.
 - La fermer, ou changer son mot de passe, déconnecte les vues ouvertes.
 
+## Postes clients (comptes assistant)
+
+Un poste client se connecte au poste serveur avec un **compte** : identifiant et mot de passe,
+créés sur le poste serveur, panneau Saisie distante, carte **Postes clients** (mode expert).
+Sans compte, rien ne change : le poste reste seul.
+
+- Le compte **assistant** saisit les scores et pointe, sur les épreuves désignées (cette épreuve,
+  ou toutes). Il lit toutes les épreuves. Il ne peut ni tirer les poules, ni clore un tour, ni
+  générer le tableau, ni toucher aux réglages du poste : le serveur refuse, quel que soit l'écran.
+- Le mot de passe est haché (scrypt), jamais enregistré en clair, jamais renvoyé. 8 caractères
+  minimum. Les tentatives de connexion sont limitées, comme pour les arènes.
+- La connexion ouvre une session de 8 h. Supprimer le compte, ou changer son mot de passe,
+  ferme ses sessions et déconnecte le poste client.
+- Chaque saisie d'un poste client est inscrite au journal de l'épreuve au nom du compte.
+- Un compte connecté voit l'épreuve **en entier**, comme le poste serveur (noms, licence, date
+  de naissance) : il en a besoin pour saisir et pointer. Préférer HTTPS.
+
+Sur le poste client (bouton **Serveur** de l'en-tête) :
+
+- **Rechercher sur le réseau** liste les postes serveurs annoncés dans la salle (mDNS : nom de
+  la machine et port seulement). Choisir un poste remplit son adresse ; une annonce ne vaut pas
+  confiance : l'empreinte du certificat reste à comparer.
+- Sinon, on saisit l'adresse du poste serveur, puis on vérifie le serveur. En HTTPS, la première
+  connexion montre l'**empreinte du certificat** : la comparer avec celle affichée sur le poste
+  serveur (carte **Postes clients**) avant de confirmer. Elle est ensuite retenue pour cette
+  adresse ; si le certificat change, la connexion est refusée.
+- En HTTP hors de la machine elle-même, un avertissement demande d'accepter une connexion non
+  chiffrée ; le bandeau le rappelle tant que la connexion dure.
+- Le mot de passe n'est jamais retenu par le poste client. Le jeton de session reste dans le
+  processus principal de l'application, jamais dans les pages.
+- Connecté, le bandeau de l'application change de couleur et affiche « Client · compte @
+  serveur ». Si le poste serveur ferme la session (compte supprimé, mot de passe changé), le
+  poste client revient au poste seul.
+
 ## Données personnelles
 
-Rien de sensible ne circule sur le réseau de la salle : ni date de naissance, ni numéro de
-licence, ni adresse des tablettes. Les photos des tireurs ne sont envoyées aux écrans que si
+Rien de sensible ne circule sur le réseau de la salle vers les écrans, tablettes et vues sans
+compte : ni date de naissance, ni numéro de licence, ni adresse des tablettes. Seule
+exception : un poste client connecté avec un compte (ci-dessus). Les photos des tireurs ne sont envoyées aux écrans que si
 l'affichage des photos est activé.
 
 Les noms peuvent être abrégés (`DUPONT L.` ou `D. L.`) : **Paramètres → Confidentialité →

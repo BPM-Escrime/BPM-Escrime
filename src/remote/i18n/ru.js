@@ -695,6 +695,7 @@
   'error.unknown_type': 'Неизвестный тип',
   'error.update_failed': 'Не удалось обновить',
   'error.wrong_password': 'Неверный пароль',
+  'error.invalid_credentials': 'Неверный логин или пароль',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': 'Пул {{n}}',
   'dashboard.pool_done': 'Завершён',

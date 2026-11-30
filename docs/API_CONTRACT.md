@@ -82,8 +82,11 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `venue_not_found` | not_found | Salle introuvable |
 | `formula_template_not_found` | not_found | Modèle de formule introuvable |
 | `event_day_not_found` | not_found | Journée multi-épreuves introuvable |
+| `account_not_found` | not_found | Compte du multi-poste introuvable |
 | `revision_conflict` | conflict | Révision attendue périmée : relire le journal puis renvoyer |
 | `command_already_applied` | conflict | Commande déjà appliquée (même commandId) |
+| `login_taken` | conflict | Identifiant de compte déjà pris |
+| `lease_required` | conflict | Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029) |
 | `bracket_exists` | conflict | Tableau déjà construit |
 | `bracket_has_scores` | conflict | Tableau déjà commencé : scores saisis |
 | `pools_have_scores` | conflict | Poules déjà commencées : scores saisis |
@@ -164,6 +167,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `invalid_url` | rule | URL refusée (webhook : https vers un hôte public ; dépôt des résultats : ftp, ftps, http ou https sans identifiants) |
 | `remote_refused` | rule | Serveur distant : demande refusée (message pour l’opérateur) |
 | `weak_password` | rule | Mot de passe trop court |
+| `insecure_not_accepted` | rule | Poste client : connexion HTTP hors boucle locale non acceptée (données en clair) |
+| `certificate_not_confirmed` | rule | Poste client : empreinte du certificat du serveur à confirmer (première connexion) |
 | `password_required` | rule | Archive chiffrée : mot de passe requis |
 | `wrong_password` | rule | Mot de passe faux ou archive altérée |
 | `invalid_file` | rule | Fichier illisible ou au format inattendu |
@@ -173,6 +178,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `publication_failed` | rule | Publication des résultats impossible : serveur ou réseau (message pour l’opérateur) |
 | `station_refused` | rule | Réglages du poste, salles, journée, RGPD ou agent : demande refusée (message pour l’opérateur) |
 | `permission_denied` | permission | Droit manquant pour cette opération |
+| `certificate_mismatch` | permission | Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée |
+| `invalid_credentials` | permission | Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste) |
 | `internal` | internal | Panne interne, journalisée |
 | `write_failed` | internal | Écriture impossible |
 
