@@ -10,7 +10,7 @@ import {
   formulaFromCustom,
   legacyCustomView,
 } from '../../../shared/domain/formula/formulaV2';
-import { customFormulaPatch } from './customFormulaPatch';
+import { customFormulaPatch, questConfigKept } from './customFormulaPatch';
 
 const v1 = { ...createDefaultCustomFormula(), ruleSet: 'modern' as const };
 const formula = formulaFromCustom(v1);
@@ -42,5 +42,18 @@ describe('customFormulaPatch (Propriétés, arme « Autre »)', () => {
   });
   it('autre arme : rien', () => {
     expect(customFormulaPatch(Weapon.EPEE, view, { ...view, ruleSet: 'laser' })).toEqual({});
+  });
+});
+
+describe('questConfigKept (Propriétés, Tour Quest)', () => {
+  const off = { enabled: false, hasPreliminaryPools: false, opponentConstraint: 'none' as const };
+  const on = { ...off, enabled: true };
+  it('absent et désactivé : valeur enregistrée gardée (formule pas retirée)', () => {
+    expect(questConfigKept(undefined, off)).toEqual({ questConfig: undefined });
+    expect(questConfigKept(off, off)).toEqual({ questConfig: off });
+  });
+  it('Tour Quest activé ou retiré : valeur de l’onglet', () => {
+    expect(questConfigKept(undefined, on)).toEqual({ questConfig: on });
+    expect(questConfigKept(on, off)).toEqual({ questConfig: off });
   });
 });

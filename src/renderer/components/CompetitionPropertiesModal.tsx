@@ -27,7 +27,7 @@ import { usePlatform } from '../platform/PlatformContext';
 import { useDirectoryRefusal } from '../hooks/useDirectoryRefusal';
 import { GREG_DEFAULT_LEVEL, GREG_LEVELS, GregLevel } from '../../shared/utils/gregPublication';
 import { legacyCustomView } from '../../shared/domain/formula/formulaV2';
-import { customFormulaPatch } from './formula/customFormulaPatch';
+import { customFormulaPatch, questConfigKept } from './formula/customFormulaPatch';
 import { isLegacyRapieres } from '../../shared/domain/formula/rapieresFormula';
 import { FormulaBuilder } from './formula/FormulaBuilder';
 import { Button } from './common/Button';
@@ -147,9 +147,12 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       return;
     }
 
+    const fromDraft = draftToSettings(formula, weapon, competition.settings?.questConfig);
     const settings: CompetitionSettings = {
       ...(competition.settings || {}),
-      ...draftToSettings(formula, weapon, competition.settings?.questConfig),
+      ...fromDraft,
+      // Tour Quest absent ou désactivé : valeur enregistrée gardée (ADR-0036, 2026-11-30)
+      ...questConfigKept(competition.settings?.questConfig, fromDraft.questConfig),
       signTableauMatches,
       manualRanking: competition.settings?.manualRanking ?? false,
       defaultRanking: competition.settings?.defaultRanking ?? 9999,

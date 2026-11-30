@@ -20,7 +20,8 @@ import { fakeDesktop, fakePlatform } from '../../shared/platform/testing';
 import { ApiError } from '../../shared/api/client';
 import { ToastProvider } from './Toast';
 import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
-import { formulaFromCustom } from '../../shared/domain/formula/formulaV2';
+import { formulaFromCustom, legacyFormulaOf } from '../../shared/domain/formula/formulaV2';
+import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
 
 const competition = {
   id: 'c1',
@@ -278,5 +279,29 @@ describe('CompetitionPropertiesModal', () => {
     const saved = onSave.mock.calls[0][0].settings;
     expect(saved.customFormula).toBeUndefined();
     expect(saved.formula).toEqual(other.settings!.formula);
+  });
+
+  it('Sabre Laser créé avec sa formule, sans Tour Quest : enregistrer ne renvoie pas de questConfig (ADR-0036, 2026-11-30)', () => {
+    const settings = {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.LASER, category: Category.SENIOR }),
+    } as Record<string, unknown>;
+    delete settings.questConfig;
+    const laser = {
+      ...competition,
+      weapon: Weapon.LASER,
+      settings: {
+        ...settings,
+        formula: legacyFormulaOf({ weapon: Weapon.LASER, category: Category.SENIOR, settings }),
+      },
+    } as unknown as Competition;
+    const onSave = vi.fn();
+    render(<CompetitionPropertiesModal competition={laser} onSave={onSave} onClose={vi.fn()} />);
+    fireEvent.change(document.querySelector('#title') as HTMLInputElement, {
+      target: { value: 'Open 2' },
+    });
+    save();
+    const saved = onSave.mock.calls[0][0].settings;
+    expect(saved.questConfig).toBeUndefined();
+    expect(saved.formula).toEqual(laser.settings!.formula);
   });
 });
