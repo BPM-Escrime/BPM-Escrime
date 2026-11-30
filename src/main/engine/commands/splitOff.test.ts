@@ -335,7 +335,7 @@ d('splitOffGroup : groupe extrait en épreuve séparée (docs/adr/0024, lot A3)'
     }
   });
 
-  it('épreuve extraite : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0051)', async () => {
+  it('épreuve extraite : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)', async () => {
     const comp = await poolsPlayed();
     db.updateCompetition(comp.id, {
       settings: { ...db.getCompetition(comp.id)!.settings, questExcludedKeepsPoints: true },

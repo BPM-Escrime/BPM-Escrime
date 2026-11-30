@@ -21,7 +21,7 @@ export interface FencerPoolStatsOptions {
    */
   keepPlayedForfeitMatches?: boolean;
   /**
-   * Tour Quest (Livret 2 ASL VIII.7, docs/adr/0051) : un match disputé contre un exclu compte
+   * Tour Quest (Livret 2 ASL VIII.7, docs/adr/0052) : un match disputé contre un exclu compte
    * pour l'adversaire ; un match annulé (sans score) reste ignoré. Absent : match annulé.
    */
   keepExcludedMatches?: boolean;

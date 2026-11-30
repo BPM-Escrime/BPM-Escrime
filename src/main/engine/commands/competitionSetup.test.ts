@@ -85,7 +85,7 @@ d('épreuves (docs/adr/0018)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
-  it('createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0051)', async () => {
+  it('createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0052)', async () => {
     const base = { title: 'Quest', date: '2026-12-13', gender: 'X', category: 'SEN' };
     for (const input of [
       { ...base, weapon: 'L' },

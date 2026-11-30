@@ -800,7 +800,7 @@ export interface CompetitionSettings {
   questConfig?: QuestPhaseConfig; // Configuration du Tour Quest (Sabre Laser uniquement)
   /**
    * Tour Quest : un match disputé contre un exclu compte pour l'adversaire (Livret 2 ASL VIII.7,
-   * docs/adr/0051). Posé par createCompetition ; absent (épreuve d'avant) : matchs de l'exclu annulés
+   * docs/adr/0052). Posé par createCompetition ; absent (épreuve d'avant) : matchs de l'exclu annulés
    */
   questExcludedKeepsPoints?: boolean;
   refereeFeatureEnabled?: boolean; // Activer la gestion des arbitres sur arènes et saisie distante

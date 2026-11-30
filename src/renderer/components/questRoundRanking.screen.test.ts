@@ -1,5 +1,5 @@
 /**
- * Classement du Tour Quest de l'écran (QuestPhaseView, docs/adr/0051) : la règle de l'exclu suit
+ * Classement du Tour Quest de l'écran (QuestPhaseView, docs/adr/0052) : la règle de l'exclu suit
  * le réglage reçu ; sans lui, les matchs de l'exclu restent annulés (épreuve d'avant la règle).
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -26,7 +26,7 @@ const score = (value: number, victory: boolean) => ({
   isForfait: false,
 });
 
-describe('questRoundRanking (écran du Tour Quest, docs/adr/0051)', () => {
+describe('questRoundRanking (écran du Tour Quest, docs/adr/0052)', () => {
   const a = fencer('a');
   const b = fencer('b');
   const x = fencer('x', FencerStatus.EXCLUDED);

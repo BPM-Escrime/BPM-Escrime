@@ -806,7 +806,7 @@ d('tirage du tableau d’une compétition fille (docs/adr/0039, docs/adr/0045)',
     }
   });
 
-  it('fille de scission : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0051)', async () => {
+  it('fille de scission : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)', async () => {
     for (const keep of [true, false]) {
       const comp = competition(rankSplit(3));
       if (keep) {

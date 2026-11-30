@@ -183,7 +183,7 @@ export function calculatePoolRankingQuest(
  * 2. Nombre de victoires
  * 3. Victoires à la cotation la plus haute (V4, puis V3, V2, V1)
  * 4. Moins de cartons, puis classement initial
- * Exclu (VIII.7, docs/adr/0051) : classé dernier ; avec `excludedKeepsPoints` (réglage
+ * Exclu (VIII.7, docs/adr/0052) : classé dernier ; avec `excludedKeepsPoints` (réglage
  * `questExcludedKeepsPoints` de l'épreuve), ses adversaires gardent ce qu'ils ont acquis contre
  * lui sur les matchs disputés ; sans (épreuve d'avant la règle), ces matchs sont annulés.
  */

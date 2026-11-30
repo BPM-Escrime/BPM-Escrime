@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Tour Quest (docs/adr/0051) : le réglage questExcludedKeepsPoints des réglages de l'épreuve est
+ * Tour Quest (docs/adr/0052) : le réglage questExcludedKeepsPoints des réglages de l'épreuve est
  * passé au Tour Quest (QuestPhaseView) ; absent : faux (épreuve d'avant la règle).
  */
 import '@testing-library/jest-dom';
@@ -33,7 +33,7 @@ const props = (keep?: boolean) => ({
   handleQuestConfigUpdate: vi.fn(),
 });
 
-describe('QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0051)', () => {
+describe('QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0052)', () => {
   it.each([
     [true, true],
     [false, false],

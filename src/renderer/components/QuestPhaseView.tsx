@@ -44,7 +44,7 @@ interface QuestPhaseViewProps {
   questConfig: QuestPhaseConfig;
   competitionWeapon: Weapon;
   maxScore: number;
-  /** Réglage `questExcludedKeepsPoints` de l'épreuve (Livret 2 ASL VIII.7, docs/adr/0051) */
+  /** Réglage `questExcludedKeepsPoints` de l'épreuve (Livret 2 ASL VIII.7, docs/adr/0052) */
   excludedKeepsPoints?: boolean;
   onQuestComplete: (ranking: PoolRanking[]) => void;
   onConfigUpdate?: (updates: Partial<QuestPhaseConfig>) => void;
@@ -54,7 +54,7 @@ type QuestState = 'config' | 'running';
 
 /**
  * Classement du Tour Quest affiché et validé : règle de l'exclu selon le réglage de l'épreuve
- * (Livret 2 ASL VIII.7, docs/adr/0051)
+ * (Livret 2 ASL VIII.7, docs/adr/0052)
  */
 export const questRoundRanking = (
   pool: Pool,

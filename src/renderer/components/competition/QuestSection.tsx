@@ -23,7 +23,7 @@ interface QuestSectionProps {
   questConfig: QuestPhaseConfig;
   weapon: Weapon;
   poolMaxScore: number;
-  /** Réglages de l'épreuve : `questExcludedKeepsPoints` (docs/adr/0051 ; absent : faux) */
+  /** Réglages de l'épreuve : `questExcludedKeepsPoints` (docs/adr/0052 ; absent : faux) */
   competitionSettings?: Pick<CompetitionSettings, 'questExcludedKeepsPoints'>;
   getCheckedInFencers: () => Fencer[];
   overallRanking: PoolRanking[];

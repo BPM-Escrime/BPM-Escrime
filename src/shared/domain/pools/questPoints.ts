@@ -69,7 +69,7 @@ export function calculateQuestPoints(winnerScore: number, loserScore: number): n
  * Calcule les statistiques Quest d'un tireur (Sabre Laser)
  * Règle forfait : les matchs disputés avant le forfait/abandon sont conservés,
  * les matchs annulés ensuite ne comptent pas ; adversaire exclu → match annulé, sauf
- * `keepExcludedMatches` (Tour Quest, Livret 2 ASL VIII.7, docs/adr/0051 : points conservés).
+ * `keepExcludedMatches` (Tour Quest, Livret 2 ASL VIII.7, docs/adr/0052 : points conservés).
  */
 export function calculateFencerQuestStats(
   fencer: Fencer,
@@ -96,7 +96,7 @@ export function calculateFencerQuestStats(
     if (!myScore || !oppScore) continue;
     if (isMatchCancelledByForfeit(match)) continue;
 
-    // Adversaire exclu : match annulé, sauf au Tour Quest réglé VIII.7 (docs/adr/0051)
+    // Adversaire exclu : match annulé, sauf au Tour Quest réglé VIII.7 (docs/adr/0052)
     if (
       !(options.keepExcludedMatches && opponent?.status === FencerStatus.EXCLUDED) &&
       voidsMatchForOpponent(opponent?.status, true)

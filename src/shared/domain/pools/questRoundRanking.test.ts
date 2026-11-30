@@ -128,7 +128,7 @@ describe('calculateQuestRoundRanking (VIII.5)', () => {
   });
 });
 
-describe('Tour Quest : exclu (Livret 2 ASL VIII.7, docs/adr/0051)', () => {
+describe('Tour Quest : exclu (Livret 2 ASL VIII.7, docs/adr/0052)', () => {
   // A bat X (exclu) 15-3 (4 pts), B bat C 15-14 (1 pt), A perd contre B 14-15 ; X bat B 15-10
   const setup = () => {
     const a = fencer('a', 1);
