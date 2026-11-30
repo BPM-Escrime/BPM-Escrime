@@ -43,7 +43,7 @@ Une compétition se déroule toujours dans le même ordre. Les onglets sont dans
    - **Titre** : le nom de l'épreuve. Laissé vide, l'application met « Compétition du » suivi de la date.
    - **Date** de l'épreuve.
    - **Appel**, **Scratch** et **Début** : les horaires de l'épreuve (facultatifs).
-   - **Arme** : Épée, Fleuret, Sabre, Sabre Laser, ou À la carte (formule personnalisée).
+   - **Arme** : Épée, Fleuret, Sabre, Sabre Laser, ou Autre (formule libre, rapières).
    - **Genre** : Masculin, Féminin ou Mixte.
    - **Catégorie** : M9, M11, M13, M15, M17, M20, Seniors, Vétérans 1, 2, 3 ou 4.
    - **Compétition par équipes** : à cocher pour une épreuve par équipes (voir [TEAM_COMPETITIONS.md](TEAM_COMPETITIONS.md)).
@@ -54,12 +54,7 @@ Une compétition se déroule toujours dans le même ordre. Les onglets sont dans
 
 **Partir des fichiers de la fédération.** En haut de la fenêtre, le cadre **Partir des fichiers de la fédération** accepte le fichier d'inscription fourni par la fédération (un `.zip` ou un `.xml`, éventuellement avec un `.fff` ou un `.txt` d'arbitres). Cliquez sur **Choisir des fichiers…** ou déposez-les dans le cadre. L'application remplit alors l'arme, le genre, la catégorie, la date, et prépare la liste des tireurs. Les champs lus dans le fichier sont verrouillés, car la fédération peut refuser les résultats si l'épreuve est modifiée. Le bouton **Déverrouiller** permet de les changer malgré tout.
 
-**La formule.** La formule dit comment se déroule l'épreuve : poules puis tableau, deux tours de poules, poules seules, etc. Une formule standard est choisie d'après l'arme et la catégorie. Pour la changer, cliquez sur **Propriétés** en bas de la fenêtre (ou plus tard sur l'icône d'engrenage **Propriétés** de l'en-tête de la compétition), puis sur l'onglet **Formule de compétition**. Vous y réglez notamment :
-
-- la taille des poules (**minimum** et **maximum**) ;
-- le **score max** des poules et du tableau ;
-- le nombre de tours de poules (**＋ Tour de poules**, **Retirer ce tour**) ;
-- la présence du tableau (**＋ Tableau**, **Retirer le tableau**) et de la petite finale.
+**La formule.** La formule dit comment se déroule l'épreuve : poules puis tableau, deux tours de poules, poules seules, etc. Un modèle est choisi d'après l'arme, la catégorie et le type, et résumé sur une ligne (par exemple « Poules 5 touches → Tableau 15 touches »). Pour la changer, cliquez sur **Personnaliser la formule**, ou plus tard sur **Organisation ▸ Formule** dans la compétition. L'éditeur affiche les phases en frise : le bouton **＋** ajoute un tour de poules ou un tableau, chaque phase porte ses réglages (taille des poules, touches, durée, qualifiés). Détails : [Guide des formules](FORMULES.md).
 
 Cliquez sur **Enregistrer** pour valider. Pour une formule plus élaborée (deux tableaux, scission de l'épreuve, tableau arrêté en cours de route), voir [FORMULES.md](FORMULES.md).
 

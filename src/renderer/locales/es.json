@@ -430,7 +430,7 @@
     "durations_reset_confirm": "¿Borrar el historial de duración de asaltos del puesto? Se conservan los ajustes del DT.",
     "durations_error": "Duración rechazada: formato m:ss, 30 s como mínimo",
     "formula_preview_title": "Nueva interfaz de fórmula (vista previa)",
-    "formula_preview_hint": "Activada por defecto. Una sola interfaz de fórmula para todas las armas: fórmula plegada al crear, luego editable en Organización ▸ Fórmula. Desmárquela para volver a la interfaz anterior en este puesto; las competiciones siguen siendo compatibles con ambas.",
+    "formula_preview_hint": "Activada por defecto. Una sola interfaz de fórmula para todas las armas: fórmula plegada al crear, luego editable en Organización ▸ Fórmula. Desmárquela para volver a la interfaz de creación anterior en este puesto; la fórmula se modifica entonces en Propiedades ▸ Fórmula de competición, con el mismo editor. Las competiciones siguen siendo compatibles con ambas.",
     "formula_preview_enable": "Activar la nueva interfaz",
     "formula_preview_error": "No se pudo guardar el ajuste."
   },

@@ -507,7 +507,7 @@
     "durations_reset_confirm": "Verlauf der Gefechtsdauern dieses Rechners löschen? Die Einstellungen der Turnierleitung bleiben erhalten.",
     "durations_error": "Dauer abgelehnt: Format m:ss, mindestens 30 s",
     "formula_preview_title": "Neue Formel-Oberfläche (Vorschau)",
-    "formula_preview_hint": "Standardmäßig aktiviert. Eine einzige Formel-Oberfläche für alle Waffen: Formel beim Erstellen eingeklappt, danach bearbeitbar unter Organisation ▸ Formel. Deaktivieren, um an diesem Arbeitsplatz zur bisherigen Oberfläche zurückzukehren; Wettbewerbe bleiben mit beiden kompatibel.",
+    "formula_preview_hint": "Standardmäßig aktiviert. Eine einzige Formel-Oberfläche für alle Waffen: Formel beim Erstellen eingeklappt, danach bearbeitbar unter Organisation ▸ Formel. Deaktivieren, um an diesem Arbeitsplatz zur bisherigen Oberfläche beim Erstellen zurückzukehren; die Formel wird dann unter Eigenschaften ▸ Wettbewerbsformel mit demselben Editor bearbeitet. Wettbewerbe bleiben mit beiden kompatibel.",
     "formula_preview_enable": "Neue Oberfläche aktivieren",
     "formula_preview_error": "Einstellung konnte nicht gespeichert werden."
   },

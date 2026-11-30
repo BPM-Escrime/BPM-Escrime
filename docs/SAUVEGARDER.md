@@ -143,9 +143,11 @@ Les fichiers déjà produits (`.bpm`, PDF, CSV, XML) ne sont pas suivis par l'ap
 
 ## Plusieurs ordinateurs le jour de la compétition
 
-**Un seul ordinateur pilote une compétition.** Il n'existe pas aujourd'hui de mode où plusieurs ordinateurs modifient la même compétition en même temps. Ne copiez pas la compétition sur deux postes pour la saisir en parallèle : les deux versions divergeraient, et rouvrir l'une remplacerait l'autre.
+**Un seul ordinateur pilote une compétition** : lui seul tire les poules, clôt les tours et génère le tableau. Ne copiez pas la compétition sur deux postes pour la saisir en parallèle : les deux versions divergeraient, et rouvrir l'une remplacerait l'autre.
 
 Pour répartir le travail :
+
+- **Poste client** : un second ordinateur se connecte au poste principal avec un compte assistant. Il saisit les scores et pointe dans la même compétition, sans copie. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md#poste-client-second-ordinateur).
 
 - **Tablettes d'arbitres** : les arbitres saisissent les scores sur tablette, qui les renvoie à l'ordinateur principal en direct. C'est le moyen normal de partager la saisie. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).
 - **Vue DT** : le directoire technique consulte la compétition dans un navigateur, en lecture seule. Voir [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md#vue-dt).

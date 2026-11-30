@@ -419,8 +419,9 @@ Consultation de l'épreuve dans un navigateur du réseau de la salle : espace de
   `/api/dt/*`), cookie `bp_dt_token` (`HttpOnly`, `SameSite=Strict`, 8 h). Poignée de main de
   `/api` refusée sans jeton valide.
 - Fermeture ou nouveau mot de passe : jetons invalidés, vues ouvertes déconnectées.
-- **Lecture seule** jusqu'aux comptes et rôles (#1982) : aucune commande, épreuve du serveur
-  seulement.
+- **Lecture seule** : aucune commande, épreuve du serveur seulement. Les postes clients
+  (comptes `assistant`, ADR-0029) passent par le même `/api` avec leur propre jeton : voir
+  [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md#postes-clients-comptes-assistant).
 - Mêmes plafonds que les autres sockets (30 connexions par IP, 20 événements/s, rafale 40).
 
 ### Données personnelles (#1194)
