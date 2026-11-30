@@ -179,6 +179,39 @@ d('épreuves (docs/adr/0018)', () => {
     expect(s.customFormula).toBeUndefined();
     expect(s.formula).toEqual(formulaFromCustom(cf));
     expect(s.formula?.general.ruleSet).toBe('modern');
+    // Réglages plats dérivés de cette formule (ils primaient dans l'ancien format) : 2 tours, 4 touches
+    const two = {
+      ...createDefaultCustomFormula(),
+      phases: [
+        createDefaultCustomFormula().phases[0],
+        {
+          ...createDefaultCustomFormula().phases[0],
+          id: 'p2',
+          config: { ...(createDefaultCustomFormula().phases[0].config as object), roundIndex: 1 },
+        },
+        createDefaultCustomFormula().phases[1],
+      ].map(p =>
+        p.type === 'pool_round' ? { ...p, config: { ...(p.config as object), maxScore: 4 } } : p
+      ),
+    };
+    const r2 = await invoke(
+      ctx,
+      'createCompetition' as never,
+      {
+        title: 'Autre 2',
+        date: '2026-12-13',
+        weapon: 'C',
+        gender: 'X',
+        category: 'SEN',
+        settings: { customFormula: two },
+      } as never
+    );
+    const s2 = db.getCompetition((r2 as any).competitionId)!.settings;
+    expect(s2.customFormula).toBeUndefined();
+    const derived = Object.fromEntries(
+      Object.entries(flatSettingsOf(s2.formula!)).filter(([, v]) => v !== undefined)
+    );
+    expect(s2).toMatchObject({ ...derived, poolRounds: 2, defaultPoolMaxScore: 4 });
   });
 
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {
