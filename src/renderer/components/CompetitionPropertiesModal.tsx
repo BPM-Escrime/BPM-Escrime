@@ -13,33 +13,22 @@ import {
   SM,
   GRID2,
 } from './competitionPropertiesModal.styles';
-import {
-  Competition,
-  CustomFormulaConfig,
-  Weapon,
-  Gender,
-  Category,
-  CompetitionSettings,
-} from '../../shared/types';
+import { Competition, Weapon, Gender, Category, CompetitionSettings } from '../../shared/types';
 import { useTranslation } from '../hooks/useTranslation';
 import { useStationApi } from '../api/stationApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { useDirectoryRefusal } from '../hooks/useDirectoryRefusal';
 import { GREG_DEFAULT_LEVEL, GREG_LEVELS, GregLevel } from '../../shared/utils/gregPublication';
-import { legacyCustomView, questConfigOf } from '../../shared/domain/formula/formulaV2';
-import { customFormulaPatch, questConfigKept } from './formula/customFormulaPatch';
-import { isLegacyRapieres } from '../../shared/domain/formula/rapieresFormula';
-import { FormulaBuilder } from './formula/FormulaBuilder';
+import { flatSettingsOf, formulaOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
+import { applyCoherenceV2, formulaViewV2 } from '../../shared/domain/formula/formulaV2Operations';
+import { operationsBetweenV2 } from '../../shared/domain/formula/formulaV2Diff';
 import { Button } from './common/Button';
-import { PropertiesFormulaTab } from './formula/PropertiesFormulaTab';
-import {
-  FormulaDraft,
-  applyCoherence,
-  draftCoherenceIssues,
-  draftFromSettings,
-  draftToSettings,
-} from '../../shared/domain/formula/formulaDraft';
+import { FormulaEditor } from './formula/FormulaEditor';
 import { useFormulaPreview } from '../hooks/useFormulaPreview';
+import { useBpmClient } from '../api/BpmClientContext';
+import { loadCompetition } from '../api/competitionMapping';
+import { useToast } from './Toast';
+import { ApiError } from '../../shared/api/client';
 
 interface CompetitionPropertiesModalProps {
   competition: Competition;
@@ -64,12 +53,13 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   const [gender, setGender] = useState<Gender>(competition.gender);
   const [category, setCategory] = useState<Category>(competition.category);
 
-  // Formule : structure et réglages par phase (#2013), repli unifié
-  const [formula, setFormula] = useState<FormulaDraft>(() =>
-    draftFromSettings(competition.weapon, competition.category, competition.settings)
-  );
-  const patchFormula = (patch: Partial<FormulaDraft>) =>
-    setFormula(prev => ({ ...prev, ...patch }));
+  // Formule v2 de l'épreuve, quelle que soit l'arme (ADR-0036, amendée le 2026-11-30, PR 3) :
+  // écrite par la commande de formule, comme la fenêtre de formule
+  const client = useBpmClient();
+  const { showToast } = useToast();
+  const [storedFormula] = useState<FormulaV2>(() => formulaOf(competition));
+  const [formula, setFormula] = useState<FormulaV2>(storedFormula);
+  const [saving, setSaving] = useState(false);
   // Signature des matchs de tableau : onglet Arbitrage (#2013, Q10)
   const [signTableauMatches, setSignTableauMatches] = useState(
     competition.settings?.signTableauMatches ?? false
@@ -133,31 +123,36 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
     competition.settings?.maxRefereesPerMatch ?? 1
   );
 
-  // Formule personnalisée (arme CUSTOM)
-  // Vue v1 de la formule enregistrée (ADR-0036, amendée le 2026-11-30 ; onglet en v2 : PR 3)
-  const [initialCustomFormula] = useState<CustomFormulaConfig>(() =>
-    legacyCustomView(competition.weapon, competition.category, competition.settings)
-  );
-  const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(initialCustomFormula);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
       setActiveTab('general');
       return;
     }
+    // Formule modifiée : épreuve enregistrée, commande de formule (même arme) puis réglages relus ;
+    // à la création (pas encore d'épreuve), la formule part avec les réglages
+    const operations = operationsBetweenV2(storedFormula, formula);
+    let base: Partial<CompetitionSettings> = competition.settings || {};
+    if (operations.length > 0 && competition.id && weapon === competition.weapon) {
+      setSaving(true);
+      try {
+        await client.call('updateCompetitionFormula', {
+          competitionId: competition.id,
+          operations,
+        });
+        base = (await loadCompetition(client, competition.id))?.settings ?? base;
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : String(err), 'error');
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
+    } else if (operations.length > 0 && !competition.id) {
+      base = { ...base, ...flatSettingsOf(formula), formula };
+    }
 
-    // Tour Quest de la brique enregistrée (sinon ancien `questConfig`) : ses réglages gardés
-    const fromDraft = draftToSettings(
-      formula,
-      weapon,
-      questConfigOf(competition) ?? competition.settings?.questConfig
-    );
     const settings: CompetitionSettings = {
-      ...(competition.settings || {}),
-      ...fromDraft,
-      // Tour Quest absent ou désactivé : valeur enregistrée gardée (ADR-0036, 2026-11-30)
-      ...questConfigKept(competition.settings?.questConfig, fromDraft.questConfig),
+      ...base,
       signTableauMatches,
       manualRanking: competition.settings?.manualRanking ?? false,
       defaultRanking: competition.settings?.defaultRanking ?? 9999,
@@ -169,9 +164,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       expertMode,
       gregLevel,
       ...(expertMode ? { maxRefereesPerPool, maxRefereesPerMatch } : {}),
-      // Arme « Autre » : ancienne formule v1 envoyée seulement si modifiée (ADR-0036)
-      ...customFormulaPatch(weapon, initialCustomFormula, customFormula),
-    };
+    } as CompetitionSettings;
 
     onSave({
       title,
@@ -186,10 +179,12 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
     onClose();
   };
 
-  const isCustomWeapon = weapon === Weapon.CUSTOM;
-  // Épreuve enregistrée en mode spécial rapières : lue comme sa formule, l'avancement n'y est pas réglé
-  const legacySpecial = isLegacyRapieres(competition.weapon, competition.settings);
-  const coherenceIssues = isCustomWeapon ? [] : draftCoherenceIssues(formula, weapon, category);
+  // Cohérence avec la catégorie, jugée sur la formule v2 (vide pour l'arme « Autre »)
+  const coherenceIssues = formulaViewV2({
+    weapon,
+    category,
+    settings: { ...competition.settings, formula },
+  }).coherence;
   const contextChanged = category !== competition.category || weapon !== competition.weapon;
 
   type TabId = 'general' | 'formula' | 'refereeing';
@@ -358,7 +353,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
                 type="button"
                 variant="primary"
                 style={SM}
-                onClick={() => patchFormula(applyCoherence(coherenceIssues))}
+                onClick={() => setFormula(applyCoherenceV2(formula, coherenceIssues))}
               >
                 {t('properties.coherence_apply_all')}
               </Button>
@@ -379,25 +374,15 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
 
   function renderFormula() {
     return (
-      <div>
-        {isCustomWeapon && (
-          <FormulaBuilder
-            formula={customFormula}
-            fencerCount={32}
-            onChange={setCustomFormula}
-            advancementDisabled={legacySpecial}
-            defaultRuleSet={legacySpecial ? 'modern' : 'laser'}
-          />
-        )}
-        {!isCustomWeapon && (
-          <PropertiesFormulaTab
-            draft={formula}
-            onChange={patchFormula}
-            weapon={weapon}
-            category={category}
-          />
-        )}
-      </div>
+      <FormulaEditor
+        weapon={weapon}
+        category={category}
+        formula={formula}
+        onChange={setFormula}
+        fencerCount={competition.fencerCount || 32}
+        isTeamEvent={!!competition.isTeamEvent}
+        stored={competition.id ? storedFormula : undefined}
+      />
     );
   }
 
@@ -518,7 +503,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-body">
+        <form onSubmit={e => void handleSubmit(e)} className="modal-body">
           <div className="settings-layout">
             <nav className="settings-nav" role="tablist" aria-orientation="vertical">
               {TABS.map(tab => (
@@ -552,7 +537,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
             <Button type="button" onClick={onClose}>
               {t('actions.cancel')}
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="primary" disabled={saving}>
               {t('properties.save')}
             </Button>
           </div>

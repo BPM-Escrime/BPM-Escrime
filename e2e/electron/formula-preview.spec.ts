@@ -1,9 +1,11 @@
 import { test, expect, addFencers, type Page } from './app';
 
 /**
- * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : les deux écrans
- * coexistent jusqu'à la 3.0, chacun est couvert ici. La nouvelle interface est celle par
- * défaut depuis #2397 (ADR-0032 amendée) ; l'ancienne s'obtient en désactivant le réglage.
+ * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : à la création, les deux
+ * écrans coexistent jusqu'à la 3.0, chacun est couvert ici. La nouvelle interface est celle par
+ * défaut depuis #2397 (ADR-0032 amendée) ; l'ancienne s'obtient en désactivant le réglage. Dans
+ * les Propriétés, l'onglet Formule (réglage désactivé) est l'éditeur v2 depuis #2350 (ADR-0032
+ * et ADR-0036 amendées le 2026-11-30).
  */
 
 async function setFormulaPreview(win: Page, enabled: boolean): Promise<void> {
@@ -94,6 +96,40 @@ test.describe('Formule : interface actuelle et aperçu (application Electron)', 
       ok: true,
       data: { phases: [{ key: 'pool-0' }, { key: 'pool-1' }], state: 'adapted' },
     });
+  });
+
+  test('réglage désactivé : onglet Formule des Propriétés sur la formule v2, enregistrée par la commande de formule (ADR-0036)', async ({
+    win,
+  }) => {
+    await setFormulaPreview(win, false);
+    await openNewCompetition(win);
+    await win.getByLabel('Titre').fill('E2E Propriétés formule');
+    await win.getByRole('button', { name: /cr[eé]er la comp[eé]tition/i }).click();
+    await expect(win.getByRole('heading', { name: 'Appel' })).toBeVisible();
+
+    // Bouton de l'en-tête recouvert par la barre d'actions à cette largeur : clic dispatché
+    await win.getByRole('button', { name: 'Propriétés' }).first().dispatchEvent('click');
+    await win.getByRole('tab', { name: 'Formule de compétition' }).click();
+    await expect(win.getByTestId('formula-step-tableau')).toBeVisible();
+    await win.getByTestId('formula-remove-tableau').click();
+    await expect(win.getByTestId('formula-step-tableau')).toHaveCount(0);
+    await win.getByRole('button', { name: 'Enregistrer' }).click();
+
+    // Écrit en base par la commande de formule : relu par le contrat, sans tableau
+    await expect
+      .poll(async () =>
+        win.evaluate(async () => {
+          const list = (await window.electronAPI.api.invoke('listCompetitions', {})) as {
+            data: Array<{ id: string; title: string }>;
+          };
+          const comp = list.data.find(c => c.title === 'E2E Propriétés formule')!;
+          const env = (await window.electronAPI.api.invoke('getCompetitionFormula', {
+            competitionId: comp.id,
+          })) as { data: { phases: Array<{ key: string }> } };
+          return env.data.phases.map(p => p.key);
+        })
+      )
+      .toEqual(['pool-0']);
   });
 
   test('0 tour de poules : l’appel mène au classement d’entrée puis au tableau (ADR-0037)', async ({

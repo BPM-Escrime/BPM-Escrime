@@ -1,17 +1,15 @@
 /**
- * Cliquet (ADR-0036, amendée le 2026-11-30, #2350) : à l'écran, l'onglet « Formule » des
- * Propriétés est le dernier lecteur de `FormulaDraft` (passage à la formule v2 : PR 3). Aucun
- * nouveau composant ne lit ni n'écrit la formule par `FormulaDraft`.
+ * Cliquet (ADR-0036, amendée le 2026-11-30, #2350) : plus aucun composant de l'écran ne lit ni
+ * n'écrit la formule par `FormulaDraft` ; l'onglet « Formule » des Propriétés, dernier lecteur,
+ * est passé à la formule v2 (PR 3).
  */
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = join(__dirname);
-const ALLOWED = [
-  'components/CompetitionPropertiesModal.tsx',
-  'components/formula/PropertiesFormulaTab.tsx',
-];
+/** Plus aucun lecteur à l'écran depuis la PR 3 (onglet Formule sur la formule v2) */
+const ALLOWED: string[] = [];
 const DRAFT = /\bFormulaDraft\b|\bdraftFromSettings\b|\bdraftToSettings\b/;
 
 function files(dir: string): string[] {
@@ -23,7 +21,7 @@ function files(dir: string): string[] {
 }
 
 describe('lecteurs de FormulaDraft à l’écran (ADR-0036)', () => {
-  it('seulement l’onglet « Formule » des Propriétés', () => {
+  it('aucun (onglet Formule des Propriétés sur la formule v2)', () => {
     const readers = files(ROOT)
       .filter(f => DRAFT.test(readFileSync(f, 'utf8')))
       .map(f => relative(ROOT, f).replace(/\\\\/g, '/'))
