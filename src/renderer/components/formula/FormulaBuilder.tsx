@@ -4,7 +4,7 @@
  */
 
 import { useDurationSources } from '../../hooks/useDurationSources';
-import React, { useMemo, useState, memo } from 'react';
+import React, { useId, useMemo, useState, memo } from 'react';
 import {
   CustomDEConfig,
   CustomFormulaConfig,
@@ -106,6 +106,7 @@ const FormulaBuilder_: React.FC<Props> = ({
   defaultRuleSet,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const advancementDisabled = advancementDisabledProp ?? false;
   const [templateModal, setTemplateModal] = useState<'save' | 'load' | null>(null);
 
@@ -175,6 +176,7 @@ const FormulaBuilder_: React.FC<Props> = ({
             value={formula.formulaName ?? ''}
             onChange={e => updateFormulaName(e.target.value)}
             placeholder={t('formulaBuilder.name_ph')}
+            aria-label={t('formulaBuilder.name_ph')}
             disabled={readOnly}
           />
         </div>
@@ -314,8 +316,11 @@ const FormulaBuilder_: React.FC<Props> = ({
           </div>
 
           <div className="formula-notes-group">
-            <label className="form-label">{t('formulaBuilder.notes')}</label>
+            <label htmlFor={`${uid}-notes`} className="form-label">
+              {t('formulaBuilder.notes')}
+            </label>
             <textarea
+              id={`${uid}-notes`}
               className="form-input formula-notes-input"
               value={formula.notes ?? ''}
               onChange={e => updateNotes(e.target.value)}

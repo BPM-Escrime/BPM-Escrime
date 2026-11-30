@@ -5002,5 +5002,19 @@
     "accounts_change_pwd": "Change password",
     "accounts_new_pwd": "New password · 8 chars min.",
     "accounts_pwd_changed": "Password changed: account sessions closed"
+  },
+  "a11y": {
+    "pool_size_min": "Minimum pool size",
+    "pool_size_max": "Maximum pool size",
+    "zone_points": "Zone points",
+    "theme_section": "Theme screen type",
+    "width_px": "Width (px)",
+    "height_px": "Height (px)",
+    "message_duration": "Message display duration",
+    "org_note_prefix": "Resume time label",
+    "rank_of": "Rank of {{name}}",
+    "quest_points_of": "Quest points of {{name}}",
+    "score_of": "Score of {{name}}",
+    "matrix_score": "Score of {{a}} against {{b}}"
   }
 }

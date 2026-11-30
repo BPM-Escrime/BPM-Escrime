@@ -594,6 +594,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
             »
           </Button>
           <select
+            aria-label={t('competitionList.per_page', { n: pageSize })}
             className="form-select form-select-sm competition-list-17"
             value={pageSize}
             onChange={e => setPageSize(Number(e.target.value))}

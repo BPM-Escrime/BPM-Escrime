@@ -419,7 +419,12 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     <label className="form-label" htmlFor={`new-competition-${key}`}>
                       {t(`federalImport.${key}`)}
                     </label>
-                    <TimeInput id={`new-competition-${key}`} value={value} onChange={setValue} />
+                    <TimeInput
+                      id={`new-competition-${key}`}
+                      label={t(`federalImport.${key}`)}
+                      value={value}
+                      onChange={setValue}
+                    />
                   </div>
                 ))}
               </div>

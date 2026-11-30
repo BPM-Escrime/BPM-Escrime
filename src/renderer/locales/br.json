@@ -5002,5 +5002,19 @@
     "accounts_change_pwd": "Cheñch ar ger-tremen",
     "accounts_new_pwd": "Ger-tremen nevez · 8 arouezenn d'an nebeutañ",
     "accounts_pwd_changed": "Ger-tremen cheñchet : dalc'hioù ar gont serret"
+  },
+  "a11y": {
+    "pool_size_min": "Ment izelañ ar poull",
+    "pool_size_max": "Ment uhelañ ar poull",
+    "zone_points": "Poentoù an takad",
+    "theme_section": "Seurt skramm an tem",
+    "width_px": "Ledander (px)",
+    "height_px": "Uhelder (px)",
+    "message_duration": "Padelezh diskouez ar gemennadenn",
+    "org_note_prefix": "Tikedenn eur an adkregiñ",
+    "rank_of": "Renk {{name}}",
+    "quest_points_of": "Poentoù Quest {{name}}",
+    "score_of": "Skor {{name}}",
+    "matrix_score": "Skor {{a}} a-enep {{b}}"
   }
 }

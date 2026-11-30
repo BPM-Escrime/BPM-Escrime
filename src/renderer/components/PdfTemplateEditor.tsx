@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useId } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { SM, SUBHEAD, HIDDEN } from './pdfTemplateEditor.styles';
 import { ArrowDown, ArrowUp } from 'lucide-react';
@@ -141,6 +141,7 @@ const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked })
 
 const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => {
   const { t } = useTranslation();
+  const titleId = useId();
   const [importError, setImportError] = useState<string | null>(null);
   const [logo, setLogo] = useState<string | null>(() => localStorage.getItem(LOGO_KEY));
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -224,8 +225,11 @@ const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => 
     <div className="u-stack-4">
       {/* Titre personnalisé */}
       <div className="form-group pdf-template-editor-1">
-        <label className="pdf-template-editor-2">{t('pdfTemplate.customTitle')}</label>
+        <label className="pdf-template-editor-2" htmlFor={titleId}>
+          {t('pdfTemplate.customTitle')}
+        </label>
         <input
+          id={titleId}
           className="form-input pdf-template-editor-3"
           type="text"
           value={template.customTitle}

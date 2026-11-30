@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 193 | 1792 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 172 | 1044 |
+| `src/renderer/components/` | 172 | 1046 |
 | E2E Playwright (`e2e/`) | 24 | 61 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **771** | **6458** |
+| **Total** | **771** | **6460** |
 
-Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 747 fichiers, 6399 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -8140,7 +8140,7 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/common/TimeInput.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/common/TimeInput.test.tsx</code> — 8 tests</summary>
 
 - **conversions**
   - splitTime
@@ -8150,6 +8150,9 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - 24 h : heures 00–23, pas de AM/PM
   - AM/PM : affiche 03 PM, renvoie toujours HH:MM en 24 h
   - vider l’heure vide la valeur
+- **TimeInput : groupe nommé (#2471)**
+  - label → groupe heure + minutes nommé, listes nommées
+  - sans label : pas de groupe
 
 </details>
 

@@ -175,6 +175,10 @@ const ScoreCell = React.memo<ScoreCellProps>(
         >
           <input
             ref={inputRef}
+            aria-label={t('a11y.matrix_score', {
+              a: `${rowFencer.lastName} ${rowFencer.firstName ?? ''}`.trim(),
+              b: `${colFencer.lastName} ${colFencer.firstName ?? ''}`.trim(),
+            })}
             type="text"
             inputMode="text"
             maxLength={5}

@@ -85,6 +85,9 @@ export function usePoolScoreModal(ctx: Ctx) {
     first?.select();
   }, [editingMatch, modalRef]);
 
+  const fencerLabel = (f?: { firstName?: string | null; lastName?: string } | null) =>
+    `${f?.firstName ?? ''} ${f?.lastName ?? ''}`.trim();
+
   // Render Score Modal
   const renderScoreModal = () => {
     if (editingMatch === null) return null;
@@ -149,6 +152,9 @@ export function usePoolScoreModal(ctx: Ctx) {
 
               {/* Input Score A */}
               <input
+                aria-label={t('a11y.score_of', {
+                  name: fencerLabel(isMatchInverted ? match.fencerB : match.fencerA),
+                })}
                 type="number"
                 className="form-input"
                 style={scoreInput(
@@ -184,6 +190,9 @@ export function usePoolScoreModal(ctx: Ctx) {
 
               {/* Input Score B */}
               <input
+                aria-label={t('a11y.score_of', {
+                  name: fencerLabel(isMatchInverted ? match.fencerA : match.fencerB),
+                })}
                 type="number"
                 className="form-input"
                 style={scoreInput(

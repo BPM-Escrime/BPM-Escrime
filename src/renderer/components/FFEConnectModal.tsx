@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Fencer } from '../../shared/types';
 import { FFEConnectService, FFEParticipant } from '@shared/services/ffeConnectService';
 import { useTranslation } from '../hooks/useTranslation';
@@ -18,6 +18,7 @@ interface FFEConnectModalProps {
 
 const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) => {
   const { t } = useTranslation();
+  const fieldId = useId();
   const [competitionCode, setCompetitionCode] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [loading, setLoading] = useState(false);
@@ -95,8 +96,11 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
     >
       <div className="form-row ffe-connect-modal-1">
         <div className="form-group ffe-connect-modal-2">
-          <label className="form-label">{t('ffeConnect.code')}</label>
+          <label className="form-label" htmlFor={`${fieldId}-code`}>
+            {t('ffeConnect.code')}
+          </label>
           <input
+            id={`${fieldId}-code`}
             className="form-input"
             type="text"
             placeholder={t('ffeConnect.code_ph')}
@@ -107,8 +111,11 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
           />
         </div>
         <div className="form-group ffe-connect-modal-2">
-          <label className="form-label">{t('ffeConnect.api_key')}</label>
+          <label className="form-label" htmlFor={`${fieldId}-key`}>
+            {t('ffeConnect.api_key')}
+          </label>
           <input
+            id={`${fieldId}-key`}
             className="form-input"
             type="password"
             placeholder={t('ffeConnect.api_key_ph')}

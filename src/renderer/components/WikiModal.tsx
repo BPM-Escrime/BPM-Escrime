@@ -91,6 +91,7 @@ const WikiModal: React.FC<Props> = ({ onClose, initialArticleId, initialAnchor }
           <h1 className="is-34f232">{t('wiki.title')}</h1>
           <input
             type="search"
+            aria-label={t('actions.search')}
             placeholder={SEARCH_PLACEHOLDER[lang]}
             value={query}
             onChange={e => {

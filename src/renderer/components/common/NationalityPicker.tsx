@@ -12,11 +12,21 @@ import { Button } from './Button';
 interface NationalityPickerProps {
   value: string;
   onChange: (code: string) => void;
+  id?: string;
+  /** Étiquette accessible du champ code (défaut : « Nationalité ») */
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
 }
 
 const TYPEAHEAD_RESET_MS = 700;
 
-const NationalityPicker: React.FC<NationalityPickerProps> = ({ value, onChange }) => {
+const NationalityPicker: React.FC<NationalityPickerProps> = ({
+  value,
+  onChange,
+  id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+}) => {
   const { t, language } = useTranslation();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -83,6 +93,9 @@ const NationalityPicker: React.FC<NationalityPickerProps> = ({ value, onChange }
       <div className="u-row">
         <Flag code={value} />
         <input
+          id={id}
+          aria-label={ariaLabelledby ? undefined : (ariaLabel ?? t('fencer.nationality'))}
+          aria-labelledby={ariaLabelledby}
           type="text"
           className="form-input"
           placeholder="FRA"
