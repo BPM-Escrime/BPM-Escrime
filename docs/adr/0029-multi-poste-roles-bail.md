@@ -10,6 +10,10 @@
 #1982 demande de piloter chaque épreuve d'une journée depuis un poste différent, avec des rôles
 (DT général, DT d'épreuve, assistant, pointage, arbitre, public) et un bail par épreuve.
 
+Besoin précisé par le mainteneur le 2026-11-30 : **plusieurs postes saisissent en même temps les
+retours de poules d'une même épreuve** (feuilles réparties sur deux PC). La lecture seule ne vise
+que l'orchestration de l'épreuve, jamais la saisie.
+
 Faits :
 
 - Le contrat déclare un droit (`Permission`, `contractDef.ts`) sur chaque opération. Aucun
@@ -21,6 +25,9 @@ Faits :
   sert que l'épreuve du serveur distant. Son seul accès est le mot de passe « Vue DT ».
 - Le journal a déjà les colonnes `author` et `source` ([ADR-0007](0007-format-evenement.md)).
 - Les tablettes d'arbitre ont un mot de passe par arène et un jeton `bp_token_arena{N}`.
+- Les commandes portent `expectedRevision` ([ADR-0006](0006-expected-revision.md)), et l'écran
+  relit l'état de l'épreuve à chaque signal du moteur (`onCompetitionEvents`,
+  `useCompetitionSession.ts`) : un poste voit les scores saisis par un autre.
 - `--headless` existe (`cliArgs.ts`) : moteur, serveur distant et MCP sans fenêtre.
 - Les réglages du poste vivent dans des fichiers de `<userData>` (`privacy-settings.json`), pas
   dans la base de l'épreuve.
@@ -44,15 +51,15 @@ Faits :
 
 - La matrice rôle → droits est une règle pure : `src/shared/domain/stations/roles.ts`.
 
-| Rôle                  | Droits                                                                                                             | Portée                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `admin`               | tous                                                                                                               | tout                                           |
-| `dayDirector`         | tous sauf `station:admin`, `remote:admin` ; gère les baux                                                          | la journée                                     |
-| `competitionDirector` | lecture, `competition:write`, `fencers:write`, `referees:write`, `structure:write`, `score:write`, `checkin:write` | écriture : épreuves du bail ; lecture : toutes |
-| `assistant`           | lecture, `score:write`, `checkin:write`                                                                            | épreuves désignées                             |
-| `checkIn`             | lecture, `checkin:write`                                                                                           | épreuves désignées                             |
-| `referee`             | lecture, `score:write`                                                                                             | son arène                                      |
-| `public`              | `competition:read`, `cards:read`                                                                                   | tout, filtré par `publicDto`                   |
+| Rôle                  | Droits                                                                                                             | Portée                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `admin`               | tous                                                                                                               | tout                                                                              |
+| `dayDirector`         | tous sauf `station:admin`, `remote:admin` ; gère les baux                                                          | la journée                                                                        |
+| `competitionDirector` | lecture, `competition:write`, `fencers:write`, `referees:write`, `structure:write`, `score:write`, `checkin:write` | orchestration : épreuves du bail ; saisie : épreuves désignées ; lecture : toutes |
+| `assistant`           | lecture, `score:write`, `checkin:write`                                                                            | épreuves désignées                                                                |
+| `checkIn`             | lecture, `checkin:write`                                                                                           | épreuves désignées                                                                |
+| `referee`             | lecture, `score:write`                                                                                             | son arène                                                                         |
+| `public`              | `competition:read`, `cards:read`                                                                                   | tout, filtré par `publicDto`                                                      |
 
 - « Épreuves désignées » : liste d'épreuves du compte. Liste vide = toutes les épreuves de la
   journée.
@@ -85,12 +92,18 @@ Faits :
   (`LEASE_HEARTBEAT_MS`) ; `orphaned` après 60 s sans battement (`LEASE_ORPHAN_MS`).
 - Prendre : permis si l'épreuve est libre, ou si le bail (même orphelin) est déjà au même poste.
   Une épreuve `held` ou `orphaned` chez un autre poste est refusée (`lease_held`).
-- Transférer : `dayDirector` ou `admin` seulement, quel que soit l'état. L'ancien poste passe en
-  lecture seule à son prochain appel.
+- Transférer : `dayDirector` ou `admin` seulement, quel que soit l'état. L'ancien poste perd
+  l'orchestration à son prochain appel ; il garde la saisie que son rôle permet.
 - Rendre : le poste qui tient le bail seulement.
 - Les commandes d'orchestration exigent le bail du poste appelant : droits `structure:write`,
   `competition:write`, `fencers:write`, `referees:write` sur une épreuve. Sinon `lease_required`.
-- Les saisies (`score:write`, `checkin:write`) ne demandent pas de bail.
+- Les saisies (`score:write`, `checkin:write`) ne demandent pas de bail. Plusieurs postes
+  saisissent en même temps sur la même épreuve : un poste tient le bail et orchestre, les autres
+  (`assistant`, ou `competitionDirector` sans le bail) saisissent les feuilles de poule en
+  parallèle. Deux saisies du même match se départagent par `expectedRevision` : la seconde est
+  refusée (`revision_conflict`) et le poste relit l'état.
+- « Lecture seule » ne désigne donc que l'orchestration d'une épreuve dont le poste n'a pas le
+  bail, jamais la saisie.
 - `admin` et `dayDirector` ne passent pas outre le bail : ils le transfèrent d'abord. Un seul
   poste orchestre une épreuve à un instant donné.
 - Le bail vit en mémoire du moteur, jamais en base : un redémarrage du moteur rend toutes les
@@ -130,8 +143,11 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
 
 1. Cette ADR, et le domaine pur `stations/` (`roles.ts`, `lease.ts`) avec ses tests.
 2. Découpage des droits dans le contrat, `Permission = AccessRight`, test de nommage.
-3. Comptes, PIN, QR, jeton ; contrôle des droits dans `wsAdapter.ts` à partir du rôle.
-   Mise à jour de `docs/SECURITE_SAISIE_DISTANTE.md`.
+3. Comptes, PIN, QR, jeton ; contrôle des droits dans `wsAdapter.ts` à partir du rôle ;
+   `/api` sert les épreuves de la portée du compte, plus seulement celle du serveur distant.
+   Mise à jour de `docs/SECURITE_SAISIE_DISTANTE.md`. Ce lot suffit à la saisie des poules d'une
+   même épreuve sur plusieurs postes : le bail n'est pas encore contrôlé, le poste local reste seul
+   à orchestrer.
 4. Bail dans le moteur, battement, transfert, écran « Postes connectés ».
 5. Electron en mode client (`WsClient` vers un moteur distant).
 6. Docker, systemd, mDNS ; `docs/JOURNEE_MULTI_EPREUVES.md`.

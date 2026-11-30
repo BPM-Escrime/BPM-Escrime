@@ -107,7 +107,7 @@ describe('rôles et droits', () => {
     ).toEqual({ ok: true });
   });
 
-  it('DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir y écrire', () => {
+  it('DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer', () => {
     const dt = account('competitionDirector');
     const m15 = { competitionId: 'm15', stationId: A.stationId, lease: heldBy() };
     expect(decideAccess(dt, { ...m15, right: 'structure:write' })).toEqual({ ok: true });
@@ -117,6 +117,33 @@ describe('rôles et droits', () => {
       ok: false,
       code: 'lease_required',
     });
+  });
+
+  it('même épreuve sur deux postes : B saisit les poules sans bail, A seul orchestre', () => {
+    const m15 = { competitionId: 'm15', lease: heldBy() };
+    const postes = [
+      { compte: account('competitionDirector'), stationId: B.stationId },
+      { compte: account('assistant', { competitionIds: ['m15'] }), stationId: 'poste-c' },
+    ];
+    for (const { compte, stationId } of postes) {
+      expect(decideAccess(compte, { ...m15, stationId, right: 'score:write' })).toEqual({
+        ok: true,
+      });
+    }
+    expect(
+      decideAccess(account('competitionDirector'), {
+        ...m15,
+        stationId: B.stationId,
+        right: 'structure:write',
+      })
+    ).toEqual({ ok: false, code: 'lease_required' });
+    expect(
+      decideAccess(account('competitionDirector'), {
+        ...m15,
+        stationId: A.stationId,
+        right: 'structure:write',
+      })
+    ).toEqual({ ok: true });
   });
 
   it('DT général : gère les baux, transfère au lieu de passer outre', () => {
