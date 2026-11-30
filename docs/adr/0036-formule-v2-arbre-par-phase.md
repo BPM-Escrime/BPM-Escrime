@@ -120,7 +120,8 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
   plats dérivés (`flatSettingsOf(formula)`, valeurs du premier tour et du tableau), tant que
   des lecteurs plats existent. Une version antérieure de l'application qui ouvre la base
   continue donc de fonctionner, sauf pour les règles et le barème à zones de l'arme « Autre »,
-  qu'elle lit dans `customFormula`, plus écrite _(amendé le 2026-11-30 : remplace « continue
+  qu'elle lit dans `customFormula`, plus écrite, et pour le Tour Quest, qu'elle lit dans
+  `questConfig`, plus écrit (elle peut aussi y lire zéro tour de poules) _(amendé le 2026-11-30 : remplace « continue
   donc de fonctionner. » ; conséquence acceptée par le mainteneur avec « Une formule, un
   format »)_. Un réglage plat écrit sans `formula` (`updateCompetitionSettings`)
   qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules de tous les
@@ -202,7 +203,8 @@ fournis sont réécrits en v2.
   tablettes) : ils lisent la formule enregistrée (`settings.formula` : règles `general.ruleSet`,
   barème `scoring` des phases), sinon l'ancien format.
 - **Tour Quest** : il se lance quand la formule contient la brique `quest` (plus
-  `questConfig.enabled` ni l'arme). Ses réglages s'écrivent dans la brique, par les opérations
+  `questConfig.enabled` ni l'arme). Ajouter ou retirer le Tour Quest, ou ses poules
+  préliminaires, reste un changement de structure. Ses réglages s'écrivent dans la brique, par les opérations
   de formule ; ils ne retirent plus la formule (PR 2).
 - **Onglet « Formule » des Propriétés** : il lit et écrit la formule v2 par la commande de
   formule (`updateCompetitionFormula`), comme la fenêtre de formule ; `FormulaDraft` et
