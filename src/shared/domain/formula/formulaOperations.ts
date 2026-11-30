@@ -14,9 +14,8 @@ import {
   CustomPoolRoundConfig,
   Weapon,
 } from '../../types';
-import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
-import { legacyCustomView } from './formulaV2';
+import { flatSettingsOf, formulaFromCustom, legacyCustomView } from './formulaV2';
 import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
 import {
   FormulaDraft,
@@ -152,7 +151,9 @@ export function applyFormulaOperations(
         f = { ...f, ...(o.settings as Partial<CustomFormulaConfig>) };
       }
     });
-    return { customFormula: f, ...deriveSettingsFromFormula(f) };
+    // Formule v2 écrite, jamais l'ancien format (ADR-0036, amendée le 2026-11-30)
+    const formula = formulaFromCustom(f);
+    return { ...flatSettingsOf(formula), formula };
   }
 
   let d = draftFromSettings(ctx.weapon, ctx.category, ctx.settings as CompetitionSettings);

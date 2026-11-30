@@ -19,6 +19,8 @@ import { PlatformProvider } from '../platform/PlatformContext';
 import { fakeDesktop, fakePlatform } from '../../shared/platform/testing';
 import { ApiError } from '../../shared/api/client';
 import { ToastProvider } from './Toast';
+import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
+import { formulaFromCustom } from '../../shared/domain/formula/formulaV2';
 
 const competition = {
   id: 'c1',
@@ -257,5 +259,24 @@ describe('CompetitionPropertiesModal', () => {
       expect(onSave).toHaveBeenCalledTimes(1);
       delete (window as { electronAPI?: unknown }).electronAPI;
     });
+  });
+
+  it('arme « Autre » avec sa seule formule enregistrée : enregistrer ne renvoie pas d’ancien format (ADR-0036, 2026-11-30)', () => {
+    const v1 = createDefaultCustomFormula();
+    const other = {
+      ...competition,
+      weapon: Weapon.CUSTOM,
+      settings: { hasDirectElimination: true, formula: formulaFromCustom(v1) },
+    } as unknown as Competition;
+    const onSave = vi.fn();
+    render(<CompetitionPropertiesModal competition={other} onSave={onSave} onClose={vi.fn()} />);
+    fireEvent.change(document.querySelector('#title') as HTMLInputElement, {
+      target: { value: 'Open 2' },
+    });
+    save();
+    expect(onSave).toHaveBeenCalled();
+    const saved = onSave.mock.calls[0][0].settings;
+    expect(saved.customFormula).toBeUndefined();
+    expect(saved.formula).toEqual(other.settings!.formula);
   });
 });

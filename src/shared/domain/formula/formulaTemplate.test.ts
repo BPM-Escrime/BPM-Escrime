@@ -27,7 +27,7 @@ import {
   templateForOrigin,
   withRetiredTemplates,
 } from './presets/bpmTemplates';
-import { flatSettingsOf, formulaFromCustom, formulaOf } from './formulaV2';
+import { customFormulaOf, flatSettingsOf, formulaFromCustom, formulaOf } from './formulaV2';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
@@ -293,8 +293,10 @@ describe('opérations de formule (updateCompetitionFormula)', () => {
       id
     );
     expect(out.defaultTableMaxScore).toBe(10);
-    expect(out.customFormula?.ruleSet).toBe('modern');
-    expect(out.customFormula?.phases.some(p => p.type === 'classification')).toBe(false);
+    // Formule v2 écrite, jamais l'ancien format (ADR-0036, amendée le 2026-11-30)
+    expect(out.customFormula).toBeUndefined();
+    expect(out.formula?.general.ruleSet).toBe('modern');
+    expect(customFormulaOf(out.formula!).phases.some(p => p.type === 'classification')).toBe(false);
   });
 
   it('vue : briques autorisées à chaque position, relevé de cohérence', () => {
@@ -394,7 +396,9 @@ describe('opérations entre deux formules (écran → updateCompetitionFormula)'
       { customFormula: base },
       { customFormula: to }
     );
-    const f = result.customFormula!;
+    // Formule v2 écrite (ADR-0036, amendée le 2026-11-30) : vue v1 pour comparer
+    expect(result.customFormula).toBeUndefined();
+    const f = customFormulaOf(result.formula!);
     expect(f.ruleSet).toBe('modern');
     expect(f.phases.map(p => p.type)).toEqual(['pool_round', 'pool_round', 'direct_elimination']);
     expect((f.phases[1].config as CustomPoolRoundConfig).advancementRule).toEqual({
