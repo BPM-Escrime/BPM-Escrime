@@ -4,7 +4,8 @@
  */
 
 import { usePrintShortcut } from '../usePrintShortcut';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
+import { questStateOf } from './questState';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import {
@@ -551,9 +552,12 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     showSplitGroup,
   });
 
-  const questConfig = competition.settings?.questConfig;
-  const questEnabled = isLaserSabre && questConfig?.enabled === true;
-  const questNoPool = questEnabled && !questConfig?.hasPreliminaryPools;
+  // Tour Quest lancé par la brique de la formule, sans regarder l'arme (ADR-0036, PR 2)
+  const { questConfig, questEnabled, questNoPool } = useMemo(
+    () => questStateOf(competition),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcul sur l'arme, la catégorie et les réglages
+    [competition.weapon, competition.category, competition.settings]
+  );
 
   // Arbitres proposés au remplissage automatique (tests) — uniquement si la gestion des arbitres est active
   const autoFillReferees = competition.settings?.refereeFeatureEnabled ? referees : undefined;

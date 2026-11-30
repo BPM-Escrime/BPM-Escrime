@@ -58,7 +58,16 @@ export function draftFromSettings(
 ): FormulaDraft {
   const fallback = getFallbackCompetitionSettings(weapon, category);
   const s = { ...fallback, ...(settings ?? {}) };
-  const quest = settings?.questConfig;
+  // Tour Quest : brique de la formule enregistrée, sinon ancien `questConfig` (ADR-0036,
+  // amendée le 2026-11-30, PR 2)
+  const stored = settings?.formula?.version === 2 ? settings.formula : undefined;
+  const brick = stored?.phases.find(p => p.kind === 'quest');
+  const quest =
+    stored && brick?.kind === 'quest'
+      ? { ...brick.config, enabled: true }
+      : stored
+        ? undefined
+        : settings?.questConfig;
   return {
     poolRounds: s.poolRounds ?? 1,
     poolRoundQualifiers: s.poolRoundQualifiers ?? [],

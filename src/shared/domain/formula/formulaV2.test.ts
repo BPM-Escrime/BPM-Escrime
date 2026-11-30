@@ -22,6 +22,7 @@ import {
   flatSettingsOf,
   formulaFromCustom,
   formulaOf,
+  questConfigOf,
   phaseSettings,
   playedTableauOf,
   poolBoutOrderOfRound,
@@ -169,10 +170,14 @@ describe('formule v2 construite à la lecture (épée… Sabre Laser)', () => {
           (expected.poolRounds !== 0 || !POOL.includes(k))
       ) as Array<keyof CompetitionSettings>;
       for (const k of keys) {
-        // Tour Quest absent : plus de `questConfig` désactivé écrit (ADR-0036, amendée le
-        // 2026-11-30) ; un Tour Quest présent garde sa configuration
-        if (k === 'questConfig' && !expected.questConfig?.enabled) {
+        // `questConfig` plus écrit (ADR-0036, amendée le 2026-11-30, PR 2) : un Tour Quest
+        // présent est dans la brique de la formule, avec sa configuration
+        if (k === 'questConfig') {
           expect(flat.questConfig, `${c.label} · ${k}`).toBeUndefined();
+          if (expected.questConfig?.enabled)
+            expect(questConfigOf({ ...c, settings: { formula: formulaOf(c) } })).toEqual(
+              expected.questConfig
+            );
           continue;
         }
         expect(flat[k], `${c.label} · ${k}`).toEqual(expected[k]);

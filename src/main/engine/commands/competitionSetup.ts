@@ -30,6 +30,7 @@ import { templateToSettings } from '../../../shared/domain/formula/formulaTempla
 import {
   flatSettingsOf,
   formulaOf,
+  questConfigOf,
   withFlatSettings,
 } from '../../../shared/domain/formula/formulaV2';
 import {
@@ -401,7 +402,19 @@ export function updateCompetitionSettings(
       } as CompetitionSettings;
     } else {
       const { formula: _stale, ...rest } = base;
-      update.settings = rest as CompetitionSettings;
+      // Tour Quest de la formule retirée par un réglage de structure : gardé pour la relecture
+      // plate (ancien `questConfig`), sauf si le patch le règle lui-même ; pas au changement
+      // d'arme (ADR-0036, amendée le 2026-11-30, PR 2)
+      const quest = questConfigOf({
+        weapon: comp.weapon,
+        category: comp.category,
+        settings: comp.settings,
+      });
+      update.settings = (
+        quest && !weaponChanged && !('questConfig' in patch)
+          ? { ...rest, questConfig: quest }
+          : rest
+      ) as CompetitionSettings;
     }
   }
   // Épreuve devenue individuelle ou arène : règle de rencontre retirée de la formule

@@ -165,9 +165,10 @@ describe('frise sur la formule v2 (ADR-0036)', () => {
     const two = applyOperationsV2(laser, [{ op: 'insertPhase', brick: 'pool', at: 1 }], id);
     expect(insertOptionsV2(two, Weapon.LASER, 2)).not.toContain('quest');
     const f = applyOperationsV2(laser, [{ op: 'insertPhase', brick: 'quest', at: 1 }], id);
-    expect(flatSettingsOf(f).questConfig).toMatchObject({
-      enabled: true,
-      hasPreliminaryPools: true,
+    // Tour Quest dans sa brique, plus de `questConfig` écrit (ADR-0036, 2026-11-30, PR 2)
+    expect(flatSettingsOf(f).questConfig).toBeUndefined();
+    expect(f.phases.find(p => p.kind === 'quest')).toMatchObject({
+      config: { hasPreliminaryPools: true },
     });
   });
 });

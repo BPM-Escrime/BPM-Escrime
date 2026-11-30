@@ -500,6 +500,14 @@ export const QUEST_FIELDS = [
   'numberOfArenas',
   'opponentConstraint',
 ] as const;
+/**
+ * Réglages d'un Tour Quest à écrire dans sa brique (setPhase « quest », ADR-0036, amendée le
+ * 2026-11-30, PR 2) : champs modifiables seulement, valeurs absentes écartées
+ */
+export function questPhaseSettings(c: Partial<QuestPhaseConfig>): Record<string, unknown> {
+  return Object.fromEntries(QUEST_FIELDS.filter(k => c[k] !== undefined).map(k => [k, c[k]]));
+}
+
 export const GENERAL_FIELDS = [
   'restTimeSeconds',
   'ruleSet',
@@ -1107,6 +1115,16 @@ function formulaIssues(
       )
     );
   });
+  // Tour Quest : mêmes bornes que l'ancien `questConfig` (ADR-0036, amendée le 2026-11-30, PR 2)
+  const quest = f.phases.find(isQuest);
+  if (quest) {
+    const issues = validateFormulaSettings({ questConfig: { ...quest.config, enabled: true } });
+    out.push(
+      ...issues.map(i =>
+        remark('quest_settings', 'quest', `Tour Quest : ${i.field} (${i.message})`)
+      )
+    );
+  }
   // Chaque tableau (un tableau peut suivre un tableau arrêté, ADR-0048)
   const tableaux = f.phases.filter(isTableau);
   tableaux.forEach((tableau, n) => {

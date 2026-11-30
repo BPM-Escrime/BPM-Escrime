@@ -24,7 +24,13 @@ import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
 import { useConfirm } from '../components/ConfirmDialog';
 import { TIES_CHOICES, tiesNotice, type TiesChoice } from '../components/ties/TiesAtBar';
 import { setTableauTies } from './tableauTiesChoice';
-import { tableauQualificationOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
+import {
+  questConfigOf,
+  tableauQualificationOf,
+  type FormulaV2,
+} from '../../shared/domain/formula/formulaV2';
+import { questPhaseSettings } from '../../shared/domain/formula/formulaV2Operations';
+import { loadCompetition } from '../api/competitionMapping';
 import type { TiedAtBar } from '../../shared/domain/ranking/advancement';
 import {
   getActiveFormula,
@@ -127,20 +133,24 @@ export function useCompetitionNavigation({
     cutPhaseKey(competition.settings?.formula, currentPoolRound)
   );
 
+  // Réglages du Tour Quest : écrits dans sa brique par la commande de formule, sans retirer la
+  // formule (ADR-0036, amendée le 2026-11-30, PR 2)
   const handleQuestConfigUpdate = useCallback(
     async (updates: Partial<QuestPhaseConfig>) => {
-      if (!competition.settings?.questConfig) return;
-      const updatedCompetition = {
-        ...competition,
-        settings: {
-          ...competition.settings,
-          questConfig: { ...competition.settings.questConfig, ...updates },
-        },
-      };
-      onUpdate(updatedCompetition);
-      await persistCompetitionUpdate(client, competition, updatedCompetition);
+      const settings = questPhaseSettings(updates);
+      if (!Object.keys(settings).length || !questConfigOf(competition)) return;
+      try {
+        await client.call('updateCompetitionFormula', {
+          competitionId: competition.id,
+          operations: [{ op: 'setPhase', phase: 'quest', settings }],
+        });
+        const fresh = await loadCompetition(client, competition.id);
+        if (fresh) onUpdate({ ...competition, settings: fresh.settings });
+      } catch (e) {
+        showToast((e as Error).message, 'error');
+      }
     },
-    [client, competition, onUpdate]
+    [client, competition, onUpdate, showToast]
   );
 
   const handleGoToRanking = () => {

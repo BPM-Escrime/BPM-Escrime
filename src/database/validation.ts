@@ -185,7 +185,8 @@ export const validateCompetitionSettings = (
 ): void => {
   validateNumber(settings.defaultPoolMaxScore, 'defaultPoolMaxScore', 1, 50);
   validateNumber(settings.defaultTableMaxScore, 'defaultTableMaxScore', 1, 50);
-  validateNumber(settings.poolRounds, 'poolRounds', 1, 5);
+  // 0 : Tour Quest → Tableau, sans poules préliminaires (bornes de la formule : validateFormulaSettings)
+  validateNumber(settings.poolRounds, 'poolRounds', 0, 5);
   if (settings.poolRoundQualifiers !== undefined) {
     if (!Array.isArray(settings.poolRoundQualifiers))
       throw new ValidationError('poolRoundQualifiers must be an array', 'poolRoundQualifiers');

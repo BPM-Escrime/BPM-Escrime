@@ -23,6 +23,7 @@ import {
 import {
   customFormulaOf,
   formulaOf,
+  questConfigOf,
   legacyCustomView,
   legacyFormulaOf,
 } from '../../../shared/domain/formula/formulaV2';
@@ -125,8 +126,11 @@ d('épreuves enregistrées avant la formule unique (ADR-0036, amendée le 2026-1
       expect(
         pool ? after.settings?.defaultPoolTimerSeconds : after.settings?.defaultTableTimerSeconds
       ).toBe(240);
-      // Tour Quest gardé : brique de la formule et configuration lue par l'écran (PR 2)
-      if (weapon === Weapon.LASER) expect(after.settings?.questConfig?.enabled).toBe(true);
+      // Tour Quest gardé dans la brique de la formule ; `questConfig` plus écrit (PR 2)
+      if (weapon === Weapon.LASER) {
+        expect(after.settings?.questConfig).toBeUndefined();
+        expect(questConfigOf(after)).toEqual(questConfigOf({ ...src }));
+      }
     }
   );
 
