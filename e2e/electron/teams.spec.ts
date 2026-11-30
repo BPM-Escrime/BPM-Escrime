@@ -49,8 +49,8 @@ async function competitionId(win: Page): Promise<string> {
   }, TITLE);
 }
 
-/** Deux équipes de trois titulaires, composées par le contrat */
-async function teamsComposed(win: Page, id: string): Promise<void> {
+/** Deux équipes de trois titulaires, composées par le contrat ; identifiant d'Alpha */
+async function teamsComposed(win: Page, id: string): Promise<string> {
   await api(win, 'registerFencers', {
     competitionId: id,
     fencers: ['ALPHA', 'BRAVO'].flatMap(team =>
@@ -66,11 +66,13 @@ async function teamsComposed(win: Page, id: string): Promise<void> {
   const fencers = await api<Array<{ id: string; lastName: string }>>(win, 'listFencers', {
     competitionId: id,
   });
+  const ids: Record<string, string> = {};
   for (const name of ['Alpha', 'Bravo']) {
     const { team } = await api<{ team: { id: string } }>(win, 'registerTeam', {
       competitionId: id,
       name,
     });
+    ids[name] = team.id;
     const own = fencers
       .filter(f => f.lastName.startsWith(name.toUpperCase()))
       .sort((a, b) => a.lastName.localeCompare(b.lastName));
@@ -83,33 +85,43 @@ async function teamsComposed(win: Page, id: string): Promise<void> {
       });
     }
   }
+  return ids.Alpha;
 }
 
-/** Relais de la rencontre affichée : premier au palier (A), les suivants terminés à la main */
-async function playMatch(win: Page, lastTouchA = false): Promise<void> {
+/**
+ * Côté d'Alpha dans la rencontre (0 : A, à gauche ; 1 : B) : positions dans la poule tirées au
+ * sort (FIE §3), tableau tiré au sort. Le test ne suppose jamais Alpha à gauche.
+ */
+const sideOf = (m: TeamMatch, alphaId: string): 0 | 1 => (m.teamBId === alphaId ? 1 : 0);
+/** Score de la rencontre vu du côté A, Alpha à `side` */
+const scoreFor = (side: 0 | 1, alpha: number, other: number) =>
+  side === 0
+    ? { scoreBoutsA: alpha, scoreBoutsB: other }
+    : { scoreBoutsA: other, scoreBoutsB: alpha };
+
+/**
+ * Relais de la rencontre affichée : premier au palier (Alpha), les suivants terminés à la main.
+ * `side` : côté d'Alpha (0 : gauche, 1 : droite), bouton « Ajouter » du relais en cours.
+ */
+async function playMatch(win: Page, side: 0 | 1, lastTouchAlpha = false): Promise<void> {
   await win.getByRole('button', { name: 'Scorer' }).first().click();
   const end = win.getByRole('button', { name: /Terminer le relais/ });
+  // Relais en cours : seuls ses deux boutons « Ajouter » sont actifs (gauche, droite)
+  const touchAlpha = () =>
+    win
+      .getByRole('button', { name: 'Ajouter', exact: true })
+      .and(win.locator(':enabled'))
+      .nth(side)
+      .click();
   for (let relay = 1; relay <= 9; relay++) {
     await expect(win.getByText(new RegExp(`· A${relay}$`))).toBeVisible();
     const row = win.getByText(new RegExp(`· A${relay}$`)).locator('..');
     await expect(row.getByRole('button', { name: /Terminer le relais/ })).toBeVisible();
-    if (relay === 1 && !lastTouchA) {
+    if (relay === 1 && !lastTouchAlpha) {
       // Palier atteint : fin envoyée d'elle-même
-      for (let k = 0; k < 5; k++) {
-        await win
-          .getByRole('button', { name: 'Ajouter', exact: true })
-          .and(win.locator(':enabled'))
-          .first()
-          .click();
-      }
+      for (let k = 0; k < 5; k++) await touchAlpha();
     } else {
-      if (relay === 9 && lastTouchA) {
-        await win
-          .getByRole('button', { name: 'Ajouter', exact: true })
-          .and(win.locator(':enabled'))
-          .first()
-          .click();
-      }
+      if (relay === 9 && lastTouchAlpha) await touchAlpha();
       await end.click();
     }
   }
@@ -127,17 +139,20 @@ test('équipes : poule et tableau joués à l’écran par le moteur, retrouvés
   await win.getByRole('button', { name: /cr[eé]er la comp[eé]tition/i }).click();
   await expect(win.getByRole('heading', { name: 'Appel' })).toBeVisible();
   const id = await competitionId(win);
-  await teamsComposed(win, id);
+  const alphaId = await teamsComposed(win, id);
+  const read = () => api<TeamsRead>(win, 'getCompetitionState', { competitionId: id });
 
   await win.getByRole('button', { name: /Composer les équipes/ }).click();
   await expect(win.getByText('Alpha', { exact: true }).first()).toBeVisible();
   await expect(win.getByText('Bravo', { exact: true }).first()).toBeVisible();
   await win.getByRole('button', { name: 'Générer la poule' }).click();
+  await expect(win.getByRole('button', { name: 'Scorer' }).first()).toBeVisible();
+  const poolSide = sideOf((await read()).state.teams.poolMatches[0], alphaId);
 
   // Poule : Alpha gagne 5-0
-  await playMatch(win);
+  await playMatch(win, poolSide);
   await expect(win.getByText('Alpha gagne')).toBeVisible();
-  await expect(win.getByText('5 – 0')).toBeVisible();
+  await expect(win.getByText(poolSide === 0 ? '5 – 0' : '0 – 5')).toBeVisible();
 
   // Carton au dernier relais terminé (rencontre suivante pas commencée), par giveRelayCard
   // (docs/adr/0028, lot C2) : affiché après la réponse du moteur
@@ -154,10 +169,11 @@ test('équipes : poule et tableau joués à l’écran par le moteur, retrouvés
   await win.locator('.phase-step', { hasText: 'Tableau équipes' }).click();
   const draw = win.getByRole('button', { name: 'Générer le tableau (2 équipes)' });
   await expect(draw).toBeVisible();
-  const before = await api<TeamsRead>(win, 'getCompetitionState', { competitionId: id });
-  expect(before.state.teams.tableauMatches).toEqual([]);
+  expect((await read()).state.teams.tableauMatches).toEqual([]);
   await draw.click();
-  await playMatch(win, true);
+  await expect(win.getByRole('button', { name: 'Scorer' }).first()).toBeVisible();
+  const tableauSide = sideOf((await read()).state.teams.tableauMatches[0], alphaId);
+  await playMatch(win, tableauSide, true);
   await expect(win.getByText('Alpha gagne')).toBeVisible();
 
   // Rechargement : rencontres et scores retrouvés ; journal rejoué sans écart
@@ -173,15 +189,15 @@ test('équipes : poule et tableau joués à l’écran par le moteur, retrouvés
     await win.locator('.phase-step', { hasText: 'Tableau équipes' }).click();
   }
   await expect(win.getByText('Alpha gagne')).toBeVisible();
-  const after = await api<TeamsRead>(win, 'getCompetitionState', { competitionId: id });
-  expect(after.state.teams.poolMatches[0]).toMatchObject({ scoreBoutsA: 5, scoreBoutsB: 0 });
+  const after = await read();
+  expect(after.state.teams.poolMatches[0]).toMatchObject(scoreFor(poolSide, 5, 0));
   expect(after.state.teams.poolMatches[0].bouts?.[8].cards).toMatchObject([
     { type: 'YELLOW', reason: 'fie_body_contact' },
   ]);
   expect(after.state.teams.tableauMatches[0]).toMatchObject({
     status: 'finished',
-    scoreBoutsA: 1,
-    scoreBoutsB: 0,
+    ...scoreFor(tableauSide, 1, 0),
+    winnerId: alphaId,
   });
   const rebuild = await api<{ complete: boolean; divergences: unknown[] }>(
     win,
