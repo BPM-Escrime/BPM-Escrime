@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 302 |
-| `src/main/` | 191 | 1772 |
+| `src/main/` | 192 | 1785 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 172 | 1029 |
+| `src/renderer/components/` | 173 | 1034 |
 | E2E Playwright (`e2e/`) | 24 | 61 |
 | `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1221 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **767** | **6402** |
+| **Total** | **769** | **6420** |
 
-Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 745 fichiers, 6359 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3273,7 +3273,7 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 12 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3285,7 +3285,6 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 - lit toutes les épreuves de la journée, pas seulement celle du serveur
 - pointe dans ses épreuves, au journal au nom du compte (source station)
 - refuse hors portée, l’orchestration sans bail et les fonctions du poste
-- données complètes pour le compte, filtrées pour la vue DT au même moment
 - compte supprimé : appel refusé, socket fermé
 - wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
 
@@ -3997,7 +3996,7 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 74 opérations (dont 4 comptes et 6 du poste client), chacune avec son gestionnaire
+  - 76 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -4005,11 +4004,13 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 5 tests</summary>
 
 - créer, lister, modifier, supprimer : jamais le mot de passe, rien au journal
 - refus du moteur : login\_taken, weak\_password, account\_not\_found, rôle hors contrat
 - sans port du poste (MCP, tests) : unavailable
+- état et réglages par le port \`ctx.station.server\`, rien au journal
+- entrée hors contrat refusée ; sans port du poste : unavailable
 
 </details>
 
@@ -4515,17 +4516,15 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/mdns/lanAnnouncer.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/mdns/lanAnnouncer.test.ts</code> — 6 tests</summary>
 
 - **annonce mDNS du poste serveur (docs/adr/0029, lot 6)**
   - un service par serveur en marche, retiré à l’arrêt ; machine, port, protocole seulement
   - découverte : adresse IPv4, protocole annoncé, doublons fusionnés
   - multicast indisponible : ni annonce ni découverte, sans exception
   - vrai mDNS sur cette machine : un poste annoncé est trouvé
-- **registre des serveurs distants : changements annoncés**
-  - arrêt d’un serveur : les auditeurs (annonce mDNS) sont prévenus
-- **serveurs annoncés (docs/adr/0029, lot 6)**
-  - épreuves en marche seulement : le serveur d’entraînement n’est pas annoncé
+- **serveur annoncé (docs/adr/0029)**
+  - mode Client-Serveur en marche seulement, sur le port écouté
 - **écran du poste client : CSP fermée au réseau (docs/adr/0029, lot 4)**
   - index.html : ni connexion ni ressource hors de l’application
 
@@ -5160,7 +5159,7 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/dtView.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/remote/dtView.test.ts</code> — 11 tests</summary>
 
 - fermé par défaut : connexion refusée, statut
 - mot de passe faux refusé ; juste : cookie, puis /api servi
@@ -5168,14 +5167,12 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 - page /dt/ : coquille en mémoire avec CSP ; épreuve donnée une fois connecté
 - session non démarrée : rien n’est servi
 - fermeture ou nouveau mot de passe : vues déconnectées, jeton invalidé
-- sans compte : connexion fermée
-- identifiants faux refusés ; justes : jeton et cookie, /api servi sans la Vue DT
-- mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
-- tentatives limitées comme pour les arènes : 429 après plusieurs échecs
-- pointage d’un compte : journal au nom du compte (source station), code d’échec stable
-- fermer la Vue DT ne ferme pas les sockets des comptes
+- jeton de session valide d’un compte refusé à la poignée de main de /api
 - serveur arrêté : statut éteint, réglage refusé
 - ouvrir exige un mot de passe robuste ; dryRun sans effet
+- **limites des sockets de /api (docs/adr/0020, serveur du mode Client-Serveur)**
+  - plafond par IP du réseau : refus au-delà, place rendue à la déconnexion
+  - boucle locale non plafonnée
 
 </details>
 
@@ -5773,6 +5770,28 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - splash activé par défaut
   - désactivation du splash conserve la langue
   - closeSplash sans fenêtre appelle le rappel immédiatement
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationServer.test.ts</code> — 16 tests</summary>
+
+- désactivé par défaut : port 8065, HTTPS, rien n’écoute
+- activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
+- port pris : port libre suivant
+- ports des serveurs distants réservés : sautés
+- serveur unique : connexion des comptes et /api, rien d’autre
+- démarrage impossible : codes du catalogue (port\_in\_use, internal), rien n’écoute
+- HTTPS : empreinte du certificat du poste
+- réglages enregistrés appliqués au démarrage de l’application
+- sans compte : connexion fermée
+- identifiants faux refusés ; justes : jeton et cookie, /api servi
+- mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
+- tentatives limitées comme pour les arènes : 429 après plusieurs échecs
+- pointage d’un compte : journal au nom du compte (source station), code d’échec stable
+- désactiver le mode serveur ferme les connexions des postes clients
+- seau à jetons par socket : rafale au-delà de 40 appels, socket fermé
+- données complètes pour un compte, sans le masquage des noms du réseau public
 
 </details>
 
@@ -6925,6 +6944,21 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - liste les autres poules (pas la poule courante)
   - le bouton déplacer est désactivé tant qu’aucune poule n’est choisie
   - sélectionner une poule puis déplacer appelle onMove + onClose
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 7 tests</summary>
+
+- **mode serveur (docs/adr/0029)**
+  - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
+  - port changé à la sortie du champ ; HTTP signalé, sans empreinte
+  - démarrage impossible : motif affiché
+- **comptes des postes clients (docs/adr/0029)**
+  - sans compte : poste seul ; compte créé pour toutes les épreuves
+  - refus du moteur traduit (ADR-0009), saisie gardée
+  - compte créé avant le mode Client-Serveur : épreuves désignées gardées
+  - mot de passe changé par updateStationAccount
 
 </details>
 
@@ -8738,17 +8772,6 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/StationAccountsPanel.test.tsx</code> — 4 tests</summary>
-
-- **StationAccountsPanel (docs/adr/0029)**
-  - sans compte : poste seul ; création limitée à cette épreuve par défaut
-  - toutes les épreuves si décoché ; suppression
-  - refus du moteur traduit (ADR-0009), saisie gardée
-  - empreinte du poste affichée ; mot de passe changé par updateStationAccount
-
-</details>
-
-<details>
 <summary><code>src/renderer/components/remote/StripDevicesCard.test.tsx</code> — 7 tests</summary>
 
 - **devicesInRange**
@@ -8850,6 +8873,14 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/remote/remoteSections.test.ts</code> — 1 test</summary>
+
+- **volets de la saisie distante (docs/adr/0029)**
+  - pas de volet « Postes clients », en mode simple comme en expert
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/remote/remoteViewMode.test.tsx</code> — 4 tests</summary>
 
 - **remoteViewMode**
@@ -8904,7 +8935,7 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 5 tests</summary>
+<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 6 tests</summary>
 
 - **readInputModes (saisie simplifiée / enchaînée exclusives)**
   - défaut : enchaînée active, simplifiée annulée
@@ -8913,6 +8944,8 @@ Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - exactement un mode actif dans tous les cas
 - **réglage formulaPreview (docs/adr/0032)**
   - rubrique de Paramètres ▸ Système, avec le libellé « Nouvelle interface de formule »
+- **Mode Client-Serveur (docs/adr/0029)**
+  - section entre « Salles et pistes » et « Système » : mode serveur, puis comptes
 
 </details>
 
