@@ -510,7 +510,32 @@
     "reset": "Restablecer",
     "exportJson": "Exportar JSON",
     "importJson": "Importar JSON",
-    "importError": "Archivo JSON inválido"
+    "importError": "Archivo JSON inválido",
+    "columnsTitle": "Columnas",
+    "columnsHint": {
+      "pool": "Columnas tras la tabla de resultados. Sin elección, se imprimen las columnas mostradas en pantalla. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual).",
+      "tableau": "Columnas de cada hoja de asalto. Club oculto: impreso bajo el nombre. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual)."
+    },
+    "columns": {
+      "victories": "Victorias (V)",
+      "ratio": "Ratio V/A",
+      "td": "Tocados dados (TD)",
+      "tr": "Tocados recibidos (TR)",
+      "index": "Índice",
+      "rank": "Puesto",
+      "quest": "Puntos Quest (Sable Láser)",
+      "club": "Club",
+      "nation": "Nación",
+      "region": "Región",
+      "touches": "Tocados para marcar (1 … máx.)",
+      "signature": "Firma",
+      "letter": "Letra (A / B)",
+      "name": "Tirador",
+      "score": "Resultado",
+      "cards": "Tarjetas"
+    },
+    "moveUp": "Subir",
+    "moveDown": "Bajar"
   },
   "cardReasons": {
     "EARLY_START": "Salida anticipada",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notas",
     "col_level": "Nivel",
     "handicap": "Adaptado",
-    "team_places": "Puestos {{first}} a {{last}}"
+    "team_places": "Puestos {{first}} a {{last}}",
+    "col_touches": "Tocados"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",

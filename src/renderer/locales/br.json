@@ -510,7 +510,32 @@
     "reset": "Adderaouiñ",
     "exportJson": "Ezporzhiañ JSON",
     "importJson": "Enporzhiañ JSON",
-    "importError": "Restr JSON fall"
+    "importError": "Restr JSON fall",
+    "columnsTitle": "Bannoù",
+    "columnsHint": {
+      "pool": "Bannoù goude kael ar skorioù. Hep dibab e vez moullet ar bannoù diskouezet war ar skramm. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken).",
+      "tableau": "Bannoù pep follenn emgann. Klub kuzhet : moullet dindan an anv. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken)."
+    },
+    "columns": {
+      "victories": "Trec'hioù (T)",
+      "ratio": "Feur T/E",
+      "td": "Taolioù roet (TR)",
+      "tr": "Taolioù resevet (TRe)",
+      "index": "Meneger",
+      "rank": "Renk",
+      "quest": "Poentoù Quest (Sabrenn Laser)",
+      "club": "Klub",
+      "nation": "Broad",
+      "region": "Rannvro",
+      "touches": "Taolioù da verkañ (1 … uhelañ)",
+      "signature": "Sinadur",
+      "letter": "Lizherenn (A / B)",
+      "name": "Klezeier",
+      "score": "Skor",
+      "cards": "Kartennoù"
+    },
+    "moveUp": "Pignat",
+    "moveDown": "Diskenn"
   },
   "cardReasons": {
     "EARLY_START": "Loc'h a-raok",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notennoù",
     "col_level": "Live",
     "handicap": "Handi",
-    "team_places": "Plasoù {{first}} da {{last}}"
+    "team_places": "Plasoù {{first}} da {{last}}",
+    "col_touches": "Taolioù"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",

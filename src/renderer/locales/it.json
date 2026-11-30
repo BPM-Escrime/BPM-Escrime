@@ -510,7 +510,32 @@
     "reset": "Reimposta",
     "exportJson": "Esporta JSON",
     "importJson": "Importa JSON",
-    "importError": "File JSON non valido"
+    "importError": "File JSON non valido",
+    "columnsTitle": "Colonne",
+    "columnsHint": {
+      "pool": "Colonne dopo la griglia dei punteggi. Senza scelta, vengono stampate le colonne mostrate a schermo. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
+      "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale)."
+    },
+    "columns": {
+      "victories": "Vittorie (V)",
+      "ratio": "Rapporto V/A",
+      "td": "Stoccate date (SD)",
+      "tr": "Stoccate ricevute (SR)",
+      "index": "Indice",
+      "rank": "Posizione",
+      "quest": "Punti Quest (Spada Laser)",
+      "club": "Club",
+      "nation": "Nazione",
+      "region": "Regione",
+      "touches": "Stoccate da spuntare (1 … max)",
+      "signature": "Firma",
+      "letter": "Lettera (A / B)",
+      "name": "Schermidore",
+      "score": "Punteggio",
+      "cards": "Cartellini"
+    },
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù"
   },
   "cardReasons": {
     "EARLY_START": "Partenza anticipata",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Note",
     "col_level": "Livello",
     "handicap": "Para",
-    "team_places": "Posti dal {{first}} al {{last}}"
+    "team_places": "Posti dal {{first}} al {{last}}",
+    "col_touches": "Stoccate"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",
