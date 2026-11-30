@@ -1,6 +1,6 @@
 /**
- * Annonce mDNS du poste serveur (docs/adr/0029, lot 6) : un service `_bpm-escrime._tcp` par
- * serveur distant d'épreuve, retiré à l'arrêt ; découverte par le poste client ; annonce sans
+ * Annonce mDNS du poste serveur (docs/adr/0029, lot 6) : un service `_bpm-escrime._tcp` pour le
+ * serveur du mode Client-Serveur, retiré à l'arrêt ; découverte par le poste client ; annonce sans
  * donnée de l'épreuve ; panne du multicast sans effet sur le reste.
  */
 import { describe, it, expect, vi } from 'vitest';
@@ -11,7 +11,6 @@ import {
   LAN_SERVICE_TYPE,
   type MdnsBackend,
 } from './lanAnnouncer';
-import { TRAINING_ID } from '../trainingServer';
 
 function fakeBackend() {
   const published: Array<{ config: any; stop: ReturnType<typeof vi.fn> }> = [];
@@ -132,37 +131,12 @@ describe('annonce mDNS du poste serveur (docs/adr/0029, lot 6)', () => {
   );
 });
 
-describe('registre des serveurs distants : changements annoncés', () => {
-  it('arrêt d’un serveur : les auditeurs (annonce mDNS) sont prévenus', async () => {
-    const { onRemoteServersChanged, remoteServers, stopRemoteServer } =
-      await import('../remoteRegistry');
-    const changed = vi.fn();
-    const off = onRemoteServersChanged(changed);
-    remoteServers.set('c1', {
-      server: { stop: vi.fn() } as never,
-      port: 8099,
-      host: '0.0.0.0',
-      useHttps: true,
-    });
-    expect(stopRemoteServer('c1')).toBe(true);
-    expect(changed).toHaveBeenCalledTimes(1);
-    off();
-    expect(stopRemoteServer('c1')).toBe(false);
-    expect(changed).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('serveurs annoncés (docs/adr/0029, lot 6)', () => {
-  it('épreuves en marche seulement : le serveur d’entraînement n’est pas annoncé', () => {
-    const servers = new Map([
-      ['c1', { port: 8066, useHttps: true }],
-      [TRAINING_ID, { port: 8070, useHttps: false }],
-      ['c2', { port: 8067, useHttps: false }],
-    ]);
-    expect(announcedEndpoints(servers, TRAINING_ID)).toEqual([
+describe('serveur annoncé (docs/adr/0029)', () => {
+  it('mode Client-Serveur en marche seulement, sur le port écouté', () => {
+    expect(announcedEndpoints({ running: true, actualPort: 8066, useHttps: true })).toEqual([
       { port: 8066, secure: true },
-      { port: 8067, secure: false },
     ]);
+    expect(announcedEndpoints({ running: false, useHttps: false })).toEqual([]);
   });
 });
 

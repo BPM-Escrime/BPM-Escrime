@@ -1,0 +1,145 @@
+/**
+ * BPM - Escrime - Accès des comptes au serveur du mode Client-Serveur (#1982, docs/adr/0029)
+ * Connexion par identifiant et mot de passe (POST /api/station/login), jeton présenté à la
+ * poignée de main de /api (`auth.token` ou cookie bp_station_token), droits du rôle
+ * (wsAdapter, decideAccess), toutes les épreuves du poste ; sessions fermées à la révocation.
+ * Servi par le seul serveur du mode Client-Serveur (stationServer.ts), jamais par les serveurs
+ * distants des épreuves.
+ * Licensed under GPL-3.0
+ */
+import type express from 'express';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import type { Server as SocketIOServer, Namespace } from 'socket.io';
+import { readCookie, sendLoginLimited, TOKEN_TTL_MS, type LoginGuard } from '../remote/auth';
+import { limitSockets, type DtViewLimits } from '../remote/dtView';
+import { registerWsApi, WS_API_NAMESPACE, type WsPrincipal } from '../engine/api/wsAdapter';
+import type { CommandContext } from '../engine/commands/context';
+import { stationAccounts, type StationAccounts } from '../stationAccounts';
+import { emitChangeVia } from '../mcp/mcpDomain';
+import { emitCompetitionEvent } from '../ipc/dbHandlers';
+import { logger, LogCategory } from '../../shared/services/logger';
+
+export const STATION_COOKIE = 'bp_station_token';
+export const STATION_LOGIN_PATH = '/api/station/login';
+const LOGIN_TARGET = 'station';
+
+export class StationApiAccess {
+  private nsp: Namespace | null = null;
+  private offRevoked: (() => void) | null = null;
+
+  /** Comptes du poste (port du poste) ; remplaçable par les tests */
+  constructor(private readonly accounts: () => StationAccounts | null = stationAccounts) {}
+
+  /** Appelant de /api : compte au jeton de session valide, sinon refusé */
+  authenticate(handshake: {
+    headers: { cookie?: string };
+    auth?: Record<string, unknown>;
+  }): WsPrincipal | null {
+    const token =
+      typeof handshake.auth?.token === 'string'
+        ? handshake.auth.token
+        : readCookie(handshake.headers.cookie, STATION_COOKIE);
+    const session = this.accounts()?.resolveSession(token);
+    return session
+      ? { kind: 'account', accountId: session.account.id, sessionId: session.sessionId }
+      : null;
+  }
+
+  /** Serveur arrêté : plus d'écoute des révocations */
+  detach(): void {
+    this.offRevoked?.();
+    this.offRevoked = null;
+    this.nsp = null;
+  }
+
+  /** Route de connexion : jeton en réponse (client Electron) et en cookie HttpOnly */
+  registerRoutes(
+    app: express.Application,
+    deps: { loginGuard: LoginGuard; clientIp: (req: express.Request) => string }
+  ): void {
+    // Débit par IP, en plus de LoginGuard : 60 requêtes/min
+    const limiter = rateLimit({
+      windowMs: 60_000,
+      limit: 60,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      keyGenerator: req => ipKeyGenerator(deps.clientIp(req)),
+      message: { success: false, error: 'too_many_attempts' },
+    });
+    app.post(STATION_LOGIN_PATH, limiter, async (req, res) => {
+      const ip = deps.clientIp(req);
+      const limited = deps.loginGuard.check(ip, LOGIN_TARGET);
+      if (limited) return sendLoginLimited(res, limited);
+      const accounts = this.accounts();
+      if (!accounts?.hasAccounts()) {
+        return res.status(403).json({ success: false, closed: true });
+      }
+      const { login, password } = (req.body ?? {}) as { login?: unknown; password?: unknown };
+      const account = await accounts.authenticate(login, password);
+      if (!account) {
+        await deps.loginGuard.recordFailure(ip, LOGIN_TARGET);
+        return res.status(401).json({ success: false, error: 'invalid_credentials' });
+      }
+      deps.loginGuard.recordSuccess(ip);
+      const session = accounts.openSession(account.id);
+      logger.info(LogCategory.NETWORK, `[StationServer] Compte connecté : ${account.id}`);
+      res.setHeader(
+        'Set-Cookie',
+        `${STATION_COOKIE}=${session.token}; HttpOnly; SameSite=Strict; Max-Age=${TOKEN_TTL_MS / 1000}; Path=/${req.secure ? '; Secure' : ''}`
+      );
+      res.json({
+        success: true,
+        token: session.token,
+        sessionId: session.sessionId,
+        expiresAt: session.expiresAt,
+        account: {
+          id: account.id,
+          login: account.login,
+          role: account.role,
+          competitionIds: account.competitionIds,
+        },
+      });
+    });
+  }
+
+  /** Espace de noms /api : jeton exigé à la poignée de main, limites des sockets */
+  attach(io: SocketIOServer, ctx: CommandContext, limits: DtViewLimits): void {
+    const nsp = io.of(WS_API_NAMESPACE);
+    this.nsp = nsp;
+    // Jeton d'abord : un socket refusé n'entre pas dans le décompte par IP
+    registerWsApi(nsp, ctx, {
+      // Pas d'épreuve propre : toutes celles du poste, portée du compte en écriture
+      competitionId: () => undefined,
+      authenticate: handshake => this.authenticate(handshake),
+      account: id => {
+        const account = this.accounts()?.get(id);
+        return account
+          ? { id: account.id, role: account.role, competitionIds: account.competitionIds }
+          : null;
+      },
+      // Écritures d'un compte : journal à son nom, écran du poste serveur prévenu
+      accountContext: author => ({
+        db: ctx.db,
+        actor: { source: 'station', author },
+        emitChange: emitChangeVia((type, id) => emitCompetitionEvent(type, id)),
+      }),
+    });
+    // Compte supprimé ou mot de passe changé : ses sockets sont fermés
+    this.offRevoked?.();
+    this.offRevoked =
+      this.accounts()?.onRevoked(accountId => {
+        void this.disconnectAccount(accountId);
+      }) ?? null;
+    limitSockets(nsp, limits);
+  }
+
+  private async disconnectAccount(accountId: string): Promise<void> {
+    if (!this.nsp) return;
+    for (const socket of await this.nsp.fetchSockets()) {
+      const principal = (socket.data as { principal?: WsPrincipal }).principal;
+      if (principal?.kind === 'account' && principal.accountId === accountId) {
+        socket.disconnect(true);
+      }
+    }
+  }
+}

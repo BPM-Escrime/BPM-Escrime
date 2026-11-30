@@ -68,11 +68,14 @@ réseau de la salle, en lecture seule : aucune modification n'est possible depui
 ## Postes clients (comptes assistant)
 
 Un poste client se connecte au poste serveur avec un **compte** : identifiant et mot de passe,
-créés sur le poste serveur, panneau Saisie distante, carte **Postes clients** (mode expert).
-Sans compte, rien ne change : le poste reste seul.
+créés une seule fois sur le poste serveur, dans **Paramètres → Mode Client-Serveur**.
 
-- Le compte **assistant** saisit les scores et pointe, sur les épreuves désignées (cette épreuve,
-  ou toutes). Il lit toutes les épreuves. Il ne peut ni tirer les poules, ni clore un tour, ni
+- Le **mode serveur** est désactivé par défaut. Activé, il ouvre un seul port pour toutes les
+  épreuves : 8065, ou le port libre suivant s'il est pris. HTTPS par défaut. Ce port ne sert que
+  la connexion des comptes et leurs échanges ; les tablettes et écrans gardent la saisie distante
+  de chaque épreuve. Désactiver le mode serveur ferme toutes les connexions des postes clients.
+- Le compte **assistant** saisit les scores et pointe sur toutes les épreuves du poste. Il lit
+  toutes les épreuves. Il ne peut ni tirer les poules, ni clore un tour, ni
   générer le tableau, ni toucher aux réglages du poste : le serveur refuse, quel que soit l'écran.
 - Le mot de passe est haché (scrypt), jamais enregistré en clair, jamais renvoyé. 8 caractères
   minimum. Les tentatives de connexion sont limitées, comme pour les arènes.
@@ -88,8 +91,8 @@ Sur le poste client (bouton **Serveur** de l'en-tête) :
   la machine et port seulement). Choisir un poste remplit son adresse ; une annonce ne vaut pas
   confiance : l'empreinte du certificat reste à comparer.
 - Sinon, on saisit l'adresse du poste serveur, puis on vérifie le serveur. En HTTPS, la première
-  connexion montre l'**empreinte du certificat** : la comparer avec celle affichée sur le poste
-  serveur (carte **Postes clients**) avant de confirmer. Elle est ensuite retenue pour cette
+  connexion montre l'**empreinte du certificat** : la comparer avec celle du poste serveur
+  (infobulle de l'adresse, **Paramètres → Mode Client-Serveur**) avant de confirmer. Elle est ensuite retenue pour cette
   adresse ; si le certificat change, la connexion est refusée.
 - En HTTP hors de la machine elle-même, un avertissement demande d'accepter une connexion non
   chiffrée ; le bandeau le rappelle tant que la connexion dure.

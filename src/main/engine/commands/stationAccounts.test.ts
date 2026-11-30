@@ -110,3 +110,38 @@ d('comptes du multi-poste par le moteur (docs/adr/0029)', () => {
     ).rejects.toMatchObject({ code: 'unavailable' });
   });
 });
+
+d('mode Client-Serveur par le moteur (docs/adr/0029)', () => {
+  const status = { enabled: false, port: 8065, useHttps: true, running: false };
+  const server = {
+    status: vi.fn(() => status),
+    update: vi.fn(async (patch: object) => ({ ...status, ...patch, running: true })),
+  };
+  const withServer = (): CommandContext => ({
+    db,
+    station: { server } as unknown as StationPort,
+  });
+
+  it('état et réglages par le port `ctx.station.server`, rien au journal', async () => {
+    expect(await run(withServer(), 'getStationServerStatus', {})).toEqual(status);
+    expect(
+      await run(withServer(), 'updateStationServerSettings', { enabled: true, port: 9000 })
+    ).toMatchObject({ enabled: true, port: 9000, running: true });
+    expect(server.update).toHaveBeenCalledWith({ enabled: true, port: 9000 });
+    expect(db.eventLog.getSince(competitionId)).toEqual([]);
+  });
+
+  it('entrée hors contrat refusée ; sans port du poste : unavailable', async () => {
+    for (const input of [{ port: 80 }, { port: 70_000 }, { host: '0.0.0.0' }]) {
+      await expect(run(withServer(), 'updateStationServerSettings', input)).rejects.toMatchObject({
+        code: 'invalid_input',
+      });
+    }
+    await expect(run({ db }, 'getStationServerStatus', {})).rejects.toMatchObject({
+      code: 'unavailable',
+    });
+    await expect(
+      run({ db, station: {} as StationPort }, 'updateStationServerSettings', { enabled: true })
+    ).rejects.toMatchObject({ code: 'unavailable' });
+  });
+});

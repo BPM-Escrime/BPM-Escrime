@@ -39,6 +39,7 @@ Aperçu des principaux écrans et menus de BPM - Escrime, sur une compétition d
 31. [Résultats publics (téléphone)](#résultats-publics-téléphone)
 32. [QR code Wi-Fi](#qr-code-wi-fi)
 33. [Centre d'export](#centre-dexport)
+34. [Mode Client-Serveur](#mode-client-serveur)
 
 ## Accueil
 
@@ -237,3 +238,9 @@ Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau 
 **⋯** (Actions) → **Exporter** : sauvegarde `.bpm`, listes de tireurs, poules, classement (CSV, JSON, **Envoyer à la FFE**), résultats finaux, publication GREG et serveur FTP. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#depuis-le-centre-dexport).
 
 ![Centre d'export](screenshots/33-centre-export.png)
+
+## Mode Client-Serveur
+
+Paramètres → **Mode Client-Serveur** : mode serveur (désactivé par défaut, port 8065, HTTPS), adresse à saisir sur le poste client avec l'empreinte du certificat en infobulle, comptes des postes clients valables pour toutes les épreuves. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md#poste-client-second-ordinateur).
+
+![Mode Client-Serveur](screenshots/34-mode-client-serveur.png)

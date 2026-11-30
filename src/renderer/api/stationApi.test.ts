@@ -202,8 +202,8 @@ describe('createStationApi : entrées du contrat', () => {
     api.settings.onChanged(() => undefined);
     used.add('onStationSettingsChanged');
     // Fichiers de données : appelés par filesApi (filesApi.test.ts) ; publication des
-    // résultats : appelée par useExport (useExport.test.tsx) ; comptes du multi-poste : carte
-    // « Postes clients » (StationAccountsPanel.test.tsx) ; poste client : connexion et bandeau
+    // résultats : appelée par useExport (useExport.test.tsx) ; mode Client-Serveur :
+    // Paramètres (ClientServerSettingsSection.test.tsx) ; poste client : connexion et bandeau
     // (ClientConnection.test.tsx, docs/adr/0029)
     const declared = (Object.keys(contract) as OperationName[]).filter(
       n =>

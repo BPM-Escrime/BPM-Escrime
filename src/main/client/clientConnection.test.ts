@@ -1,5 +1,5 @@
 /**
- * Poste client (docs/adr/0029, lot 4) : vrai poste serveur (route de connexion, /api, comptes,
+ * Poste client (docs/adr/0029, lot 4) : vrai poste serveur (mode Client-Serveur : route de connexion, /api, comptes,
  * base SQLite), en HTTP sur la boucle locale et en HTTPS avec le certificat auto-signé du poste.
  * Empreinte confirmée puis retenue, empreinte changée refusée, HTTP hors boucle locale à
  * accepter, relais des opérations d'épreuve, journal au nom du compte, fermeture par le serveur.
@@ -19,7 +19,7 @@ import { invoke } from '../engine/api/engine';
 import { listMatches } from '../engine/commands/sport';
 import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
 import { LoginGuard } from '../remote/auth';
-import { DtViewAccess } from '../remote/dtView';
+import { StationApiAccess } from '../station/stationApi';
 import { createStationAccounts, type StationAccounts } from '../stationAccounts';
 import { ensureCert } from '../certManager';
 import {
@@ -55,8 +55,8 @@ async function startServer(secure: boolean) {
   app.use(express.json());
   const guard = new LoginGuard();
   guard.failureDelayMs = 0;
-  const dt = new DtViewAccess(() => accounts);
-  dt.registerRoutes(app, { loginGuard: guard, clientIp: () => '192.168.1.20' });
+  const station = new StationApiAccess(() => accounts);
+  station.registerRoutes(app, { loginGuard: guard, clientIp: () => '192.168.1.20' });
   if (secure) {
     const cert = await ensureCert(serverDir);
     fingerprint = cert.fingerprint;
@@ -65,11 +65,15 @@ async function startServer(secure: boolean) {
     httpServer = http.createServer(app);
   }
   io = new Server(httpServer);
-  dt.attach(io, { db, emitChange: () => undefined }, () => competitionId, {
-    maxSocketsPerIp: 30,
-    eventBurst: 40,
-    eventsPerSec: 20,
-  });
+  station.attach(
+    io,
+    { db, emitChange: () => undefined },
+    {
+      maxSocketsPerIp: 30,
+      eventBurst: 40,
+      eventsPerSec: 20,
+    }
+  );
   await new Promise<void>(r => httpServer.listen(0, '127.0.0.1', r));
   const port = (httpServer.address() as { port: number }).port;
   base = `${secure ? 'https' : 'http'}://127.0.0.1:${port}`;
@@ -249,14 +253,15 @@ d('poste client en HTTPS : empreinte épinglée (docs/adr/0029, lot 4)', () => {
     const attempt = (tlsOptions: object) =>
       new Promise<number>((resolve, reject) => {
         https
-          .get(`${base}/api/dt/status`, tlsOptions, res => {
+          .get(`${base}/`, tlsOptions, res => {
             res.resume();
             resolve(res.statusCode ?? 0);
           })
           .on('error', reject);
       });
     const served = await ensureCert(serverDir);
-    expect(await attempt(pinnedTls(served.cert, fingerprint))).toBe(200);
+    // TLS accepté : réponse HTTP du serveur (page absente)
+    expect(await attempt(pinnedTls(served.cert, fingerprint))).toBe(404);
     await expect(attempt(pinnedTls(other.cert, other.fingerprint))).rejects.toThrow();
     // Bonne autorité mais empreinte attendue différente : checkServerIdentity refuse
     await expect(attempt(pinnedTls(served.cert, other.fingerprint))).rejects.toThrow(

@@ -463,6 +463,23 @@ async function main() {
     await win.locator('.strip-control-table').evaluate(el => el.scrollIntoView({ block: 'start' }));
     await shot('26-pilotage-salle');
     await click('button:has-text("Fermer")');
+
+    // Mode Client-Serveur (docs/adr/0029) : mode serveur activé, un compte assistant,
+    // empreinte du certificat en infobulle de l'adresse (adresse de la capture fixée)
+    await click('.settings-nav-item:has-text("Mode Client-Serveur")');
+    await win.getByLabel('Activer le mode serveur').click();
+    const stationUrl = win.locator('.station-server-url');
+    await stationUrl.waitFor({ timeout: 15000 });
+    await win.getByLabel('Identifiant').fill('assistant-1');
+    await win.getByLabel('Mot de passe · 8 car. min.').fill('mot-de-passe-assistant');
+    await click('button:has-text("Créer le compte")');
+    await win.locator('text=Toutes les épreuves').first().waitFor({ timeout: 10000 });
+    await stationUrl.evaluate(el => {
+      el.textContent = 'https://192.168.1.10:8065';
+    });
+    await stationUrl.focus();
+    await shot('34-mode-client-serveur');
+    await win.getByLabel('Activer le mode serveur').click();
     await click('.settings-nav-item:has-text("Système")');
     await win
       .locator('text=Agent IA (MCP)')

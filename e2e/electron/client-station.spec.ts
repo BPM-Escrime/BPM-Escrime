@@ -2,11 +2,12 @@ import type { Page } from '@playwright/test';
 import { test, expect, createCompetition, addFencers, launchApp, readyWindow } from './app';
 
 /**
- * Poste client (#1982, docs/adr/0029, lot 4) : deux applications réelles. Le poste serveur
- * lance les poules, démarre la saisie distante en HTTPS et crée un compte assistant. Le poste
- * client s'y connecte par l'en-tête (empreinte du certificat confirmée), prend le bandeau du
- * mode client, ouvre l'épreuve du serveur et saisit un score de poule ; le poste serveur le voit.
- * Le tirage reste refusé au poste client.
+ * Poste client (#1982, docs/adr/0029) : deux applications réelles. Le poste serveur lance les
+ * poules, puis, dans Paramètres → Mode Client-Serveur, active le mode serveur (HTTPS) et crée un
+ * compte assistant. Le poste client s'y connecte par l'en-tête (empreinte du certificat, lue en
+ * infobulle de l'adresse sur le poste serveur, confirmée), prend le bandeau du mode client, ouvre
+ * l'épreuve du serveur et saisit un score de poule ; le poste serveur le voit. Le tirage reste
+ * refusé au poste client.
  */
 const TITLE = 'E2E Poste client';
 const LOGIN = 'assistant-1';
@@ -32,10 +33,10 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
   win: server,
 }, testInfo) => {
   test.setTimeout(240_000);
-  // Port propre au processus de test (le serveur de dev occupe 8066)
-  const remotePort = 19500 + (testInfo.workerIndex % 50) * 20;
+  // Port propre au processus de test (8065 peut être pris sur le poste de développement)
+  const stationPort = 19500 + (testInfo.workerIndex % 50) * 20;
 
-  // ── Poste serveur : épreuve, poules, saisie distante en HTTPS, compte assistant ──
+  // ── Poste serveur : épreuve, poules, mode serveur en HTTPS, compte assistant ──
   await createCompetition(server, TITLE);
   await addFencers(server, 6);
   await server.getByRole('button', { name: /tout pointer/i }).click();
@@ -45,21 +46,33 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
 
   const comps = await api<Array<{ id: string; title: string }>>(server, 'listCompetitions', {});
   const id = comps.find(c => c.title === TITLE)!.id;
-  await server.evaluate(
-    ({ cid, port }) => localStorage.setItem(`bellepoule-remote-port-${cid}`, String(port)),
-    { cid: id, port: remotePort }
-  );
-  await server
-    .getByRole('button', { name: /saisie distante/i })
-    .first()
-    .click();
-  await expect(server.getByLabel(/activer https/i)).toBeChecked();
-  await server.getByRole('button', { name: /d[eé]marrer la saisie distante/i }).click();
-  await expect(
-    server.getByRole('button', { name: /arr[eê]ter la saisie distante/i })
-  ).toBeVisible();
-  await api(server, 'createStationAccount', { login: LOGIN, password: PASSWORD });
-  const fingerprint = await api<string>(server, 'getRemoteCertFingerprint', {});
+
+  // Paramètres → Mode Client-Serveur : désactivé par défaut, port 8065 proposé
+  await server.getByRole('button', { name: 'Paramètres' }).first().click();
+  await server.locator('.settings-nav-item', { hasText: 'Mode Client-Serveur' }).click();
+  const port = server.getByLabel('Port', { exact: true });
+  await expect(port).toHaveValue('8065');
+  await expect(server.getByText('Arrêté.')).toBeVisible();
+  await expect(server.getByLabel('HTTPS (recommandé)')).toBeChecked();
+  await port.fill(String(stationPort));
+  await port.blur();
+  // Case pilotée par l'état du serveur : cochée une fois le serveur démarré
+  await server.getByLabel('Activer le mode serveur').click();
+  const address = server.locator('.station-server-url');
+  await expect(address).toHaveText(new RegExp(`^https://[\\d.]+:${stationPort}$`));
+  // Empreinte du certificat en infobulle de l'adresse
+  await address.hover();
+  const tooltip = (await address.getAttribute('data-tooltip')) ?? '';
+  const fingerprint = tooltip.split(': ').pop()!;
+  expect(fingerprint).toBe(await api<string>(server, 'getRemoteCertFingerprint', {}));
+  // Compte déclaré une fois, pour toutes les épreuves du poste
+  await server.getByLabel('Identifiant').fill(LOGIN);
+  await server.getByLabel('Mot de passe · 8 car. min.').fill(PASSWORD);
+  await server.getByRole('button', { name: 'Créer le compte' }).click();
+  await expect(server.getByText('Toutes les épreuves', { exact: true })).toBeVisible();
+  // Réglages appliqués aussitôt : fermer les paramètres ne les annule pas
+  await server.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(server.locator('.modal-overlay')).toHaveCount(0);
 
   // ── Poste client : seconde application, connexion par l'en-tête ──
   const second = await launchApp();
@@ -73,11 +86,11 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
       await client.getByRole('button', { name: 'Rechercher sur le réseau' }).click();
       await expect(
         client.getByRole('button', {
-          name: new RegExp(`BPM - Escrime · .* · ${remotePort} — https://`),
+          name: new RegExp(`BPM - Escrime · .* · ${stationPort} — https://`),
         })
       ).toBeVisible();
     }
-    await client.getByLabel('Adresse du poste serveur').fill(`https://127.0.0.1:${remotePort}`);
+    await client.getByLabel('Adresse du poste serveur').fill(`https://127.0.0.1:${stationPort}`);
     await client.getByRole('button', { name: 'Vérifier le serveur' }).click();
     // Empreinte montrée au client : celle du poste serveur
     await expect(client.getByText(fingerprint)).toBeVisible();
@@ -89,7 +102,7 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
     // Bandeau du mode client (l'écran s'est rechargé sur les données du serveur)
     await expect(client.locator('header.header--client')).toBeVisible();
     await expect(client.locator('.client-banner')).toContainText(
-      `Client · ${LOGIN} @ 127.0.0.1:${remotePort}`
+      `Client · ${LOGIN} @ 127.0.0.1:${stationPort}`
     );
 
     // Couleur propre du bandeau (jeton --banner-client), en clair puis en sombre

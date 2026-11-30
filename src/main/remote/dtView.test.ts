@@ -1,16 +1,12 @@
 /**
  * Espace « Vue DT » (docs/adr/0020) : connexion par mot de passe, cookie, poignée de main de
  * /api, fermeture et changement de mot de passe ; commandes configureDtView / getDtViewStatus.
- * Comptes du multi-poste (docs/adr/0029, lot 3) : connexion, jeton, révocation.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import express from 'express';
 import { createServer, type Server as HttpServer } from 'http';
 import { Server } from 'socket.io';
 import { io, type Socket as ClientSocket } from 'socket.io-client';
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
 import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../shared/types';
@@ -19,8 +15,7 @@ import type { ApiEnvelope } from '../../shared/api/client';
 import { invoke } from '../engine/api/engine';
 import type { CommandContext } from '../engine/commands/context';
 import { LoginGuard } from './auth';
-import { DT_COOKIE, DtViewAccess, STATION_COOKIE, STATION_LOGIN_PATH } from './dtView';
-import { createStationAccounts, type StationAccounts } from '../stationAccounts';
+import { DT_COOKIE, DtViewAccess } from './dtView';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -37,8 +32,6 @@ let server: Server;
 let base: string;
 let sessionId: string | undefined;
 const sockets: ClientSocket[] = [];
-let accountsDir: string;
-let accounts: StationAccounts;
 
 beforeEach(async () => {
   db = new DatabaseManager(':memory:');
@@ -55,9 +48,7 @@ beforeEach(async () => {
     }) as never,
   }).id;
   sessionId = competitionId;
-  accountsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-accounts-'));
-  accounts = createStationAccounts(() => accountsDir);
-  dt = new DtViewAccess(() => accounts);
+  dt = new DtViewAccess();
   const app = express();
   app.use(express.json());
   const guard = new LoginGuard();
@@ -82,7 +73,6 @@ afterEach(async () => {
   for (const s of sockets.splice(0)) s.close();
   await new Promise<void>(r => server.close(() => r()));
   db.close();
-  fs.rmSync(accountsDir, { recursive: true, force: true });
 });
 
 const login = (password: string) =>
@@ -189,107 +179,6 @@ d('espace Vue DT (docs/adr/0020)', () => {
     dt.setEnabled(false);
     await gone2;
     expect(dt.isAuthorized(fresh)).toBe(false);
-  });
-});
-
-d('comptes du multi-poste : connexion et /api (docs/adr/0029, lot 3)', () => {
-  const ACCOUNT_PASSWORD = 'mot-de-passe-assistant';
-  const stationLogin = (login: string, password: string) =>
-    fetch(`${base}${STATION_LOGIN_PATH}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ login, password }),
-    });
-  const getCompetition = (s: ClientSocket) =>
-    new Promise<ApiEnvelope<any>>(res =>
-      s.emit('api:invoke', 'getCompetition', { competitionId }, res)
-    );
-
-  it('sans compte : connexion fermée', async () => {
-    const res = await stationLogin('assistant-1', ACCOUNT_PASSWORD);
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ success: false, closed: true });
-  });
-
-  it('identifiants faux refusés ; justes : jeton et cookie, /api servi sans la Vue DT', async () => {
-    const account = accounts.create({
-      login: 'Assistant-1',
-      password: ACCOUNT_PASSWORD,
-      role: 'assistant',
-    });
-    expect((await stationLogin('assistant-1', 'mauvais-mot-de-passe')).status).toBe(401);
-    expect((await stationLogin('inconnu', ACCOUNT_PASSWORD)).status).toBe(401);
-    const res = await stationLogin(' assistant-1 ', ACCOUNT_PASSWORD);
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toMatchObject({ success: true, account: { id: account.id, role: 'assistant' } });
-    expect(JSON.stringify(body)).not.toContain('scrypt');
-    expect(res.headers.get('set-cookie')).toContain(`${STATION_COOKIE}=${body.token}; HttpOnly`);
-    // Vue DT fermée : le compte passe par son jeton (client) ou son cookie (navigateur)
-    expect(await getCompetition(await connect(undefined, body.token))).toMatchObject({ ok: true });
-    const cookie = `${STATION_COOKIE}=${body.token}`;
-    expect(await getCompetition(await connect(cookie))).toMatchObject({ ok: true });
-    await expect(connect(undefined, 'jeton-inconnu')).rejects.toThrow('auth_required');
-  });
-
-  it('mot de passe changé ou compte supprimé : sockets fermés, jeton refusé', async () => {
-    const account = accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
-    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
-    const s = await connect(undefined, token);
-    const gone = new Promise<string>(r => s.once('disconnect', r));
-    accounts.update(account.id, { password: 'nouveau-mot-de-passe' });
-    await gone;
-    await expect(connect(undefined, token)).rejects.toThrow('auth_required');
-
-    const { token: t2 } = await (await stationLogin('a1', 'nouveau-mot-de-passe')).json();
-    const s2 = await connect(undefined, t2);
-    const gone2 = new Promise<string>(r => s2.once('disconnect', r));
-    accounts.remove(account.id);
-    await gone2;
-    await expect(connect(undefined, t2)).rejects.toThrow('auth_required');
-  });
-
-  it('tentatives limitées comme pour les arènes : 429 après plusieurs échecs', async () => {
-    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
-    const codes: number[] = [];
-    for (let i = 0; i < 8; i++)
-      codes.push((await stationLogin('a1', 'mauvais-mot-de-passe')).status);
-    expect(codes[0]).toBe(401);
-    expect(codes).toContain(429);
-    // Bloqué même avec le bon mot de passe
-    expect((await stationLogin('a1', ACCOUNT_PASSWORD)).status).toBe(429);
-  });
-
-  it('pointage d’un compte : journal au nom du compte (source station), code d’échec stable', async () => {
-    const account = accounts.create({
-      login: 'a1',
-      password: ACCOUNT_PASSWORD,
-      role: 'assistant',
-    });
-    const bad = await stationLogin('a1', 'mauvais-mot-de-passe');
-    expect(await bad.json()).toEqual({ success: false, error: 'invalid_credentials' });
-    const { token, sessionId: session } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
-    db.addFencer(competitionId, { firstName: 'Léa', lastName: 'Dupont' } as never);
-    const [fencer] = db.getFencersByCompetition(competitionId);
-    const s = await connect(undefined, token);
-    const r = await new Promise<ApiEnvelope<any>>(res =>
-      s.emit('api:invoke', 'checkIn', { competitionId, fencers: [fencer.id], present: true }, res)
-    );
-    expect(r.ok).toBe(true);
-    const events = db.eventLog.getSince(competitionId);
-    expect(events[events.length - 1]).toMatchObject({
-      source: 'station',
-      author: `${account.id}@${session}`,
-    });
-  });
-
-  it('fermer la Vue DT ne ferme pas les sockets des comptes', async () => {
-    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
-    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
-    const s = await connect(undefined, token);
-    dt.setPassword(PASSWORD);
-    dt.setEnabled(false);
-    expect(await getCompetition(s)).toMatchObject({ ok: true });
   });
 });
 

@@ -21,19 +21,6 @@ export const remoteServers = new Map<
 >();
 export const usedPorts = new Set<number>();
 
-/** Auditeurs d'un changement des serveurs en marche (annonce mDNS, docs/adr/0029) */
-const changeListeners = new Set<() => void>();
-
-export function onRemoteServersChanged(listener: () => void): () => void {
-  changeListeners.add(listener);
-  return () => changeListeners.delete(listener);
-}
-
-/** Serveur démarré, arrêté ou déplacé : prévient les auditeurs */
-export function notifyRemoteServersChanged(): void {
-  for (const l of changeListeners) l();
-}
-
 // Port libre à partir de 8066 : sondage du poste dans remote/portProbe.ts (#2423)
 
 export function stopRemoteServer(competitionId: string): boolean {
@@ -42,7 +29,6 @@ export function stopRemoteServer(competitionId: string): boolean {
   entry.server.stop();
   usedPorts.delete(entry.port);
   remoteServers.delete(competitionId);
-  notifyRemoteServersChanged();
   return true;
 }
 

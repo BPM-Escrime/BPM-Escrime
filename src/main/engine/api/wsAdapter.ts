@@ -4,8 +4,8 @@
  * api:subscribe / api:unsubscribe, événements sur api:event), même enveloppe ApiEnvelope.
  * Sans compte (Vue DT) : lecture seule, limitée à l'épreuve du serveur, données filtrées par
  * l'analyseur Socket.IO du serveur (publicDto). Avec un compte du multi-poste (docs/adr/0029) :
- * droits du rôle (decideAccess) avant toute validation, journal au nom du compte, données
- * complètes (`fullData` : marque du serveur distant, sendFullData de publicDto).
+ * droits du rôle (decideAccess) avant toute validation, journal au nom du compte ; servi par le
+ * serveur du mode Client-Serveur (station/stationApi.ts), sans filtre publicDto.
  * Licensed under GPL-3.0
  */
 import type { Namespace, Socket } from 'socket.io';
@@ -49,8 +49,6 @@ export interface WsApiOptions {
   account?: (accountId: string) => StationAccount | null;
   /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
   accountContext?: (author: string) => CommandContext;
-  /** Copie marquée « données complètes » pour un compte (sinon filtrée par publicDto) */
-  fullData?: <T extends object>(value: T) => T;
 }
 
 /**
@@ -140,9 +138,9 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
     const gate = (
       name: unknown,
       input: unknown
-    ): { refusal: ApiError | null; ctx: CommandContext; full: boolean; close?: true } => {
+    ): { refusal: ApiError | null; ctx: CommandContext; close?: true } => {
       if (principal.kind === 'dtView') {
-        return { refusal: wsRefusal(name, input, served()), ctx, full: false };
+        return { refusal: wsRefusal(name, input, served()), ctx };
       }
       const account = opts.account?.(principal.accountId) ?? null;
       if (!account) {
@@ -150,7 +148,6 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
         return {
           refusal: new ApiError('permission_denied', 'Session fermée'),
           ctx,
-          full: false,
           close: true,
         };
       }
@@ -158,13 +155,8 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       return {
         refusal: wsAccountRefusal(name, input, account, principal.sessionId),
         ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
-        full: true,
       };
     };
-    const out = <T>(value: T, full: boolean): T =>
-      full && opts.fullData && typeof value === 'object' && value !== null
-        ? opts.fullData(value)
-        : value;
 
     const subs = new Map<string, () => void>();
     const release = (id?: string) => {
@@ -178,14 +170,14 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
 
     socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
       const reply = ackOf(ack);
-      const { refusal, ctx: callCtx, full, close } = gate(name, input);
+      const { refusal, ctx: callCtx, close } = gate(name, input);
       if (refusal) {
         reply(fail(refusal));
         if (close) socket.disconnect(true);
         return;
       }
       try {
-        reply(out(await invokeEnvelope(callCtx, name, input), full));
+        reply(await invokeEnvelope(callCtx, name, input));
       } catch (e) {
         reply(fail(e));
       }
@@ -199,14 +191,14 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
           if (typeof id !== 'string' || !id || id.length > 100) {
             throw new ApiError('invalid_input', 'Identifiant d’abonnement invalide');
           }
-          const { refusal, ctx: callCtx, full, close } = gate(name, input);
+          const { refusal, ctx: callCtx, close } = gate(name, input);
           if (close) setImmediate(() => socket.disconnect(true));
           if (refusal) throw refusal;
           if (!subs.has(id) && subs.size >= WS_MAX_SUBSCRIPTIONS) {
             throw new ApiError('invalid_input', 'Trop d’abonnements sur cette connexion');
           }
           const off = subscribe(callCtx, name, input, event => {
-            socket.emit(WS_API_EVENTS.event, id, out(event, full));
+            socket.emit(WS_API_EVENTS.event, id, event);
           });
           subs.get(id)?.();
           subs.set(id, off);

@@ -1,0 +1,258 @@
+/**
+ * BPM - Escrime - Serveur du mode Client-Serveur (#1982, docs/adr/0029)
+ * Un seul serveur par poste pour les postes clients, distinct des serveurs distants des épreuves :
+ * route de connexion des comptes et /api (stationApi.ts), toutes les épreuves du poste.
+ * Désactivé par défaut ; port 8065, ou le port libre suivant s'il est pris ; HTTPS par défaut
+ * (certificat du poste, certManager.ts). Réglages : <userData>/station-server.json.
+ * Licensed under GPL-3.0
+ */
+import fs from 'fs';
+import path from 'path';
+import express from 'express';
+import { Server as SocketIOServer } from 'socket.io';
+import type { DatabaseManager } from '../../database';
+import { ensureCert } from '../certManager';
+import { LoginGuard } from '../remote/auth';
+import { normalizeIp, localIPv4Address } from '../remote/network';
+import { findFreePort } from '../remote/portProbe';
+import { createHttpListener, isAllowedOrigin } from '../remote/serverSetup';
+import type { StationAccounts } from '../stationAccounts';
+import { StationApiAccess } from './stationApi';
+import type { StationServerSettings, StationServerStatus } from '../../shared/types/stationServer';
+import { logger, LogCategory, toError } from '../../shared/services/logger';
+
+export const DEFAULT_STATION_PORT = 8065;
+export const DEFAULT_STATION_SERVER_SETTINGS: StationServerSettings = {
+  enabled: false,
+  port: DEFAULT_STATION_PORT,
+  useHttps: true,
+};
+const FILE = 'station-server.json';
+/** Nouvelles tentatives sur le port suivant quand l'écoute échoue malgré le sondage (course) */
+const START_RETRIES = 3;
+const LIMITS = { maxSocketsPerIp: 30, eventBurst: 40, eventsPerSec: 20 };
+
+export function sanitizeStationServerSettings(
+  input: Partial<StationServerSettings> | null | undefined
+): StationServerSettings {
+  const port = Number(input?.port);
+  return {
+    enabled: input?.enabled === true,
+    useHttps: input?.useHttps !== false,
+    port: Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : DEFAULT_STATION_PORT,
+  };
+}
+
+export function readStationServerSettings(dir: string): StationServerSettings {
+  try {
+    return sanitizeStationServerSettings(
+      JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8')) as Partial<StationServerSettings>
+    );
+  } catch {
+    return { ...DEFAULT_STATION_SERVER_SETTINGS };
+  }
+}
+
+function writeStationServerSettings(dir: string, settings: StationServerSettings): void {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, FILE), JSON.stringify(settings, null, 2));
+}
+
+export interface StationServerOptions {
+  db: DatabaseManager;
+  userDataDir: () => string;
+  /** Comptes du poste ; par défaut ceux enregistrés par le port du poste */
+  accounts?: () => StationAccounts | null;
+  /** Interface d'écoute (toutes par défaut) */
+  host?: string;
+  /** Ports déjà pris par BPM (serveurs distants des épreuves) */
+  reserve?: { has(port: number): boolean; add(port: number): void; delete(port: number): void };
+  /** Adresse du poste montrée au DT (première adresse IPv4 du réseau local) */
+  localAddress?: () => string;
+}
+
+export interface StationServer {
+  status(): StationServerStatus;
+  /** Enregistre les réglages, puis démarre, redémarre ou arrête le serveur */
+  update(patch: Partial<StationServerSettings>): Promise<StationServerStatus>;
+  /** Applique les réglages enregistrés (démarrage de l'application) */
+  apply(): Promise<StationServerStatus>;
+  stop(): Promise<void>;
+  /** Serveur démarré, arrêté ou déplacé (annonce mDNS) */
+  onChange(listener: (status: StationServerStatus) => void): () => void;
+}
+
+interface Running {
+  /** Port demandé dans les réglages (le port écouté peut être le suivant) */
+  requested: number;
+  port: number;
+  useHttps: boolean;
+  fingerprint?: string;
+  close(): Promise<void>;
+}
+
+const isAddressInUse = (e: unknown): boolean =>
+  (e as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE';
+
+export function createStationServer(opts: StationServerOptions): StationServer {
+  const host = opts.host ?? '0.0.0.0';
+  const reserve = opts.reserve ?? new Set<number>();
+  const localAddress = opts.localAddress ?? localIPv4Address;
+  const listeners = new Set<(status: StationServerStatus) => void>();
+  let running: Running | null = null;
+  let error: string | undefined;
+  // Démarrages et arrêts l'un après l'autre
+  let queue: Promise<unknown> = Promise.resolve();
+  const serial = <T>(job: () => Promise<T>): Promise<T> => {
+    const next = queue.then(job, job);
+    queue = next.catch(() => undefined);
+    return next;
+  };
+
+  const settings = () => readStationServerSettings(opts.userDataDir());
+
+  const status = (): StationServerStatus => {
+    const s = settings();
+    if (!running) return { ...s, running: false, ...(error ? { error } : {}) };
+    return {
+      ...s,
+      running: true,
+      actualPort: running.port,
+      url: `${running.useHttps ? 'https' : 'http'}://${host === '0.0.0.0' ? localAddress() : host}:${running.port}`,
+      ...(running.fingerprint ? { fingerprint: running.fingerprint } : {}),
+    };
+  };
+
+  const notify = () => {
+    const current = status();
+    for (const l of listeners) l(current);
+  };
+
+  async function listen(port: number, tls: { cert: string; key: string } | undefined) {
+    const app = express();
+    app.disable('x-powered-by');
+    app.use(express.json({ limit: '10kb' }));
+    const server = createHttpListener(app, tls);
+    const io = new SocketIOServer(server, {
+      maxHttpBufferSize: 1e6,
+      // Origine vérifiée à la poignée de main (WebSocket n'est pas soumis au CORS navigateur)
+      allowRequest: (req, callback) => {
+        callback(null, isAllowedOrigin(req.headers.origin, req.headers.host));
+      },
+    });
+    const loginGuard = new LoginGuard(msg => logger.warn(LogCategory.NETWORK, msg));
+    const access = new StationApiAccess(opts.accounts);
+    access.registerRoutes(app, {
+      loginGuard,
+      clientIp: req => normalizeIp(req.socket?.remoteAddress ?? 'unknown'),
+    });
+    access.attach(io, { db: opts.db, emitChange: () => undefined }, LIMITS);
+    const purge = setInterval(() => loginGuard.purge(Date.now()), 5 * 60_000);
+    purge.unref?.();
+    const close = () =>
+      new Promise<void>(resolve => {
+        clearInterval(purge);
+        access.detach();
+        void io.close(() => resolve());
+      });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(port, host, () => {
+          server.off('error', reject);
+          resolve();
+        });
+      });
+    } catch (e) {
+      await close();
+      throw e;
+    }
+    return close;
+  }
+
+  async function start(s: StationServerSettings): Promise<void> {
+    error = undefined;
+    const first = await findFreePort(s.port, host, p => reserve.has(p));
+    if (first === undefined) {
+      error = 'port_in_use';
+      return;
+    }
+    let candidate: number = first;
+    let tls: { cert: string; key: string } | undefined;
+    let fingerprint: string | undefined;
+    if (s.useHttps) {
+      try {
+        const bundle = await ensureCert(opts.userDataDir());
+        tls = { cert: bundle.cert, key: bundle.key };
+        fingerprint = bundle.fingerprint;
+      } catch (e) {
+        logger.error(LogCategory.NETWORK, '[StationServer] Certificat TLS', toError(e));
+        error = 'tls_cert_failed';
+        return;
+      }
+    }
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const close = await listen(candidate, tls);
+        reserve.add(candidate);
+        running = { requested: s.port, port: candidate, useHttps: s.useHttps, fingerprint, close };
+        logger.info(
+          LogCategory.NETWORK,
+          `[StationServer] Mode serveur en marche sur le port ${candidate}`
+        );
+        return;
+      } catch (e) {
+        const next: number | undefined =
+          isAddressInUse(e) && attempt < START_RETRIES
+            ? await findFreePort(candidate + 1, host, p => reserve.has(p))
+            : undefined;
+        if (next === undefined) {
+          logger.error(LogCategory.NETWORK, '[StationServer] Écoute impossible', toError(e));
+          error = isAddressInUse(e) ? 'port_in_use' : toError(e).message;
+          return;
+        }
+        candidate = next;
+      }
+    }
+  }
+
+  async function shutdown(): Promise<void> {
+    if (!running) return;
+    const { port, close } = running;
+    running = null;
+    reserve.delete(port);
+    await close();
+    logger.info(LogCategory.NETWORK, '[StationServer] Mode serveur arrêté');
+  }
+
+  /** État voulu par les réglages : démarré, redémarré (port, HTTPS) ou arrêté */
+  async function reconcile(): Promise<StationServerStatus> {
+    const s = settings();
+    const same = running && running.useHttps === s.useHttps && running.requested === s.port;
+    if (!s.enabled || !same) await shutdown();
+    if (s.enabled && !running) await start(s);
+    if (!s.enabled) error = undefined;
+    notify();
+    return status();
+  }
+
+  return {
+    status,
+    update: patch =>
+      serial(() => {
+        const next = sanitizeStationServerSettings({ ...settings(), ...patch });
+        writeStationServerSettings(opts.userDataDir(), next);
+        return reconcile();
+      }),
+    apply: () => serial(reconcile),
+    stop: () =>
+      serial(async () => {
+        await shutdown();
+        notify();
+      }),
+    onChange(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}

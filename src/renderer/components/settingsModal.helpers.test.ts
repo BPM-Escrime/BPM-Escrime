@@ -50,3 +50,17 @@ describe('réglage formulaPreview (docs/adr/0032)', () => {
     expect(item.keys).toContain('settings.formula_preview_title');
   });
 });
+
+describe('Mode Client-Serveur (docs/adr/0029)', () => {
+  it('section entre « Salles et pistes » et « Système » : mode serveur, puis comptes', () => {
+    const ids = SETTINGS_SECTIONS.map(s => s.id);
+    expect(ids.slice(ids.indexOf('venues'), ids.indexOf('system') + 1)).toEqual([
+      'venues',
+      'client_server',
+      'system',
+    ]);
+    const section = SETTINGS_SECTIONS.find(s => s.id === 'client_server')!;
+    expect(section.labelKey).toBe('settings.section_client_server');
+    expect(section.items.map(i => i.id)).toEqual(['station_server', 'station_accounts']);
+  });
+});
