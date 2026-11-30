@@ -384,7 +384,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           <span style={TV_STYLES.roundHeaderChevron} aria-hidden="true">
             <Icon icon={isExpanded ? ChevronDown : ChevronRight} />
           </span>
-          {getRoundName(round, t)}
+          <span>{getRoundName(round, t)}</span>
           {progress.total > 0 && (
             <span
               style={
