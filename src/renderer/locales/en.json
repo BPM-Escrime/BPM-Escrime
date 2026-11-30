@@ -3221,6 +3221,7 @@
     "select_hint": "Select or create a day.",
     "competitions": "Events",
     "competitions_hint": "Select the events of the day. Their referees are imported into the day (namesakes merged, weapons combined), then copied into each event according to their weapon.",
+    "new_competition": "New event",
     "other_day": "day {{name}}",
     "referees": "Day referees",
     "referees_hint": "Entered once, copied into every event of their weapon. No weapon selected = all weapons.",

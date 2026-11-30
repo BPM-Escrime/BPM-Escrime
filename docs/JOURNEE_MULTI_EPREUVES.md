@@ -26,6 +26,8 @@ Les appareils de piste de la salle (Cyrano, OPP2) se déclarent une fois dans Pa
 
 Sous « Épreuves », chaque épreuve est une carte avec son titre et son arme. Cliquez sur une carte pour l'ajouter à la journée, cliquez à nouveau pour la retirer. Une épreuve ne peut appartenir qu'à une seule journée : si elle est déjà dans une autre, la carte l'indique (« journée … »).
 
+Pour une épreuve qui n'existe pas encore, cliquez sur **Nouvelle épreuve** à côté du titre « Épreuves ». La fenêtre de création habituelle s'ouvre : formule proposée selon l'arme, la catégorie et le fichier fédéral importé, que vous pouvez changer. L'épreuve créée est ajoutée à la journée et vous restez dans la fenêtre « Journées multi-épreuves » pour créer la suivante. Elle s'ouvre ensuite depuis la liste des compétitions.
+
 Quand vous ajoutez une épreuve, ses arbitres entrent dans la liste des arbitres de la journée. Un message indique combien ont été importés, ajoutés et mis à jour.
 
 ## 3. Saisir les arbitres une seule fois

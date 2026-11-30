@@ -3221,6 +3221,7 @@
     "select_hint": "Dibabit pe krouit un devezh.",
     "competitions": "Kenstrivadegoù",
     "competitions_hint": "Askit kenstrivadegoù an devezh. Eilet e vez barnerien an devezh enno hervez o arm.",
+    "new_competition": "Kenstrivadeg nevez",
     "other_day": "devezh {{name}}",
     "referees": "Barnerien an devezh",
     "referees_hint": "Enanket ur wech hepken, eilet e pep kenstrivadeg eus o arm. Arm ebet asket = an holl armoù.",

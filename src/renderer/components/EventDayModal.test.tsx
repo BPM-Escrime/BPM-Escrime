@@ -120,4 +120,41 @@ describe('EventDayModal', () => {
       })
     );
   });
+
+  it('nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus', async () => {
+    const onNewCompetition = vi.fn();
+    const { rerender } = render(
+      <EventDayModal
+        competitions={competitions}
+        onClose={vi.fn()}
+        onNewCompetition={onNewCompetition}
+      />
+    );
+    fireEvent.click(await screen.findByTestId('event-day-new-competition'));
+    expect(onNewCompetition).toHaveBeenCalledWith('d1');
+    // Épreuve créée et rattachée : la liste change, les journées sont relues
+    api.list.mockResolvedValue([{ ...day, competitionIds: ['c1', 'c3'] }]);
+    const calls = api.list.mock.calls.length;
+    rerender(
+      <EventDayModal
+        competitions={[
+          ...competitions,
+          { id: 'c3', title: 'M20 Sabre', weapon: Weapon.SABRE } as never,
+        ]}
+        onClose={vi.fn()}
+        onNewCompetition={onNewCompetition}
+      />
+    );
+    await waitFor(() => expect(api.list.mock.calls.length).toBeGreaterThan(calls));
+    expect(await screen.findByRole('button', { name: /M20 Sabre/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('sans création possible : pas de bouton', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    expect(screen.queryByTestId('event-day-new-competition')).toBeNull();
+  });
 });

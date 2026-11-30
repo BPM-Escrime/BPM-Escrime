@@ -3221,6 +3221,7 @@
     "select_hint": "Turniertag auswählen oder erstellen.",
     "competitions": "Wettbewerbe",
     "competitions_hint": "Wettbewerbe des Tages ankreuzen. Die Kampfrichter des Tages werden je nach Waffe übernommen.",
+    "new_competition": "Neuer Wettbewerb",
     "other_day": "Turniertag {{name}}",
     "referees": "Kampfrichter des Tages",
     "referees_hint": "Einmal erfasst, in jeden Wettbewerb ihrer Waffe übernommen. Keine Waffe angekreuzt = alle Waffen.",

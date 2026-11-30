@@ -58,7 +58,15 @@ export function useCompetitionTabs({
   const files = useFilesApi();
   const platform = usePlatform();
   const handleCreateCompetition = useCallback(
-    async (data: Partial<Competition>, imported?: FederalCreationPayload) => {
+    async (
+      data: Partial<Competition>,
+      imported?: FederalCreationPayload,
+      /**
+       * Création depuis une Journée (#2369) : épreuve rattachée à la journée, onglet non ouvert
+       * (le DT reste dans la Journée pour créer les suivantes)
+       */
+      options?: { dayId?: string }
+    ) => {
       try {
         const created = await client.call('createCompetition', {
           title: data.title || 'Nouvelle compétition',
@@ -73,6 +81,13 @@ export function useCompetitionTabs({
             ? { settings: data.settings as unknown as Record<string, unknown> }
             : {}),
         });
+        // Journée : rattachement avant la mise à jour de la liste (la Journée la relit)
+        if (options?.dayId) {
+          await client.call('assignCompetitionToDay', {
+            competitionId: created.competitionId!,
+            dayId: options.dayId,
+          });
+        }
         const newComp = await loadCompetition(client, created.competitionId!);
         if (!newComp) throw new Error('Épreuve créée introuvable');
         // L'avis competitions:changed recharge déjà la liste : pas de doublon
@@ -91,6 +106,12 @@ export function useCompetitionTabs({
             newComp.settings?.minTeamSize ?? 3
           );
           showToast(translateStatic('federalImport.imported', { ...counts }), 'success');
+        }
+
+        // Journée : on reste dans la Journée, l'épreuve s'ouvre plus tard depuis la liste
+        if (options?.dayId) {
+          setShowNewCompetitionModal(false);
+          return;
         }
 
         // Ouvrir la compétition dans un nouvel onglet (tireurs importés compris)
