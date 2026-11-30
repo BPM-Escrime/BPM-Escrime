@@ -134,8 +134,8 @@ Faits :
   `onClientConnection`. Connexion ou déconnexion : l'écran se recharge sur sa nouvelle source.
 - `/api` sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
   la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
-  l'écran : un bouton d'orchestration reste visible, le serveur le refuse (`permission_denied` ou
-  `lease_required`).
+  l'écran : l'écran ne connaît pas le rôle, le serveur refuse ce qu'il ne permet pas
+  (`permission_denied` ou `lease_required`).
 - Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
   `--banner-client`, clair et sombre) et affiche « Client · `<identifiant>` @ `<serveur>` ». Une coupure s'y affiche aussi, avec la reconnexion automatique du socket ; ses abonnements
   sont rouverts. Session fermée par le serveur : retour au poste seul, annoncé.
@@ -194,8 +194,9 @@ Faits :
 - `createStationAccount` (`login`, `password`, `role`, `competitionIds`), `updateStationAccount`,
   `deleteStationAccount`, `listStationAccounts` — en `station:admin`. `createStationInvite` (QR)
   est reporté avec le PIN.
-- Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_held`,
-  `lease_required` (catégorie `conflict`), `invalid_credentials` (catégorie `permission`).
+- Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_required`
+  (catégorie `conflict`), `invalid_credentials` (catégorie `permission`) ; `lease_held`
+  (`conflict`) entre avec la prise du bail (#2456).
 
 ### Journal
 

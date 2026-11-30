@@ -5,7 +5,13 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { Bonjour } from 'bonjour-service';
-import { createLanAnnouncer, LAN_SERVICE_TYPE, type MdnsBackend } from './lanAnnouncer';
+import {
+  announcedEndpoints,
+  createLanAnnouncer,
+  LAN_SERVICE_TYPE,
+  type MdnsBackend,
+} from './lanAnnouncer';
+import { TRAINING_ID } from '../trainingServer';
 
 function fakeBackend() {
   const published: Array<{ config: any; stop: ReturnType<typeof vi.fn> }> = [];
@@ -143,5 +149,34 @@ describe('registre des serveurs distants : changements annoncés', () => {
     off();
     expect(stopRemoteServer('c1')).toBe(false);
     expect(changed).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('serveurs annoncés (docs/adr/0029, lot 6)', () => {
+  it('épreuves en marche seulement : le serveur d’entraînement n’est pas annoncé', () => {
+    const servers = new Map([
+      ['c1', { port: 8066, useHttps: true }],
+      [TRAINING_ID, { port: 8070, useHttps: false }],
+      ['c2', { port: 8067, useHttps: false }],
+    ]);
+    expect(announcedEndpoints(servers, TRAINING_ID)).toEqual([
+      { port: 8066, secure: true },
+      { port: 8067, secure: false },
+    ]);
+  });
+});
+
+describe('écran du poste client : CSP fermée au réseau (docs/adr/0029, lot 4)', () => {
+  it('index.html : ni connexion ni ressource hors de l’application', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const html = fs.readFileSync(
+      path.join(__dirname, '..', '..', 'renderer', 'index.html'),
+      'utf8'
+    );
+    const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).not.toMatch(/connect-src/);
+    expect(csp).not.toMatch(/https?:|wss?:|\*/);
   });
 });

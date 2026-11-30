@@ -42,6 +42,16 @@ export interface MdnsBackend {
   destroy(): void;
 }
 
+/** Serveurs à annoncer : ceux des épreuves en marche, jamais celui de l'entraînement */
+export function announcedEndpoints(
+  servers: Iterable<[string, { port: number; useHttps: boolean }]>,
+  trainingId: string
+): LanEndpoint[] {
+  return [...servers]
+    .filter(([id]) => id !== trainingId)
+    .map(([, entry]) => ({ port: entry.port, secure: entry.useHttps }));
+}
+
 export interface LanAnnouncer {
   /** Annonce exactement ces serveurs (ports) ; retire les autres */
   sync(endpoints: LanEndpoint[]): void;

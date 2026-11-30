@@ -63,7 +63,7 @@ import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { createClientConnection } from './client/clientConnection';
-import { createLanAnnouncer } from './mdns/lanAnnouncer';
+import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import { emitChangeVia } from './mcp/mcpDomain';
 import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
@@ -167,13 +167,7 @@ watchStripPlans(db, id => remoteServers.get(id)?.server);
 watchTeamArenas(id => remoteServers.get(id)?.server.teamArenaCtx);
 // Annonce mDNS des serveurs distants d'épreuve, découverte par le poste client (docs/adr/0029)
 const lanAnnouncer = createLanAnnouncer();
-onRemoteServersChanged(() =>
-  lanAnnouncer.sync(
-    [...remoteServers]
-      .filter(([id]) => id !== TRAINING_ID)
-      .map(([, entry]) => ({ port: entry.port, secure: entry.useHttps }))
-  )
-);
+onRemoteServersChanged(() => lanAnnouncer.sync(announcedEndpoints(remoteServers, TRAINING_ID)));
 // Contrat d'API unique (#1981) : api:invoke / api:subscribe
 registerApiHandlers({
   db,
