@@ -223,8 +223,10 @@ fournis sont réécrits en v2.
   3. **Écran (aperçu) et MCP** : réglages par tour ouverts dans la frise et dans `setPhase`,
      répartition du tour suivant (Q4) en réglage avancé.
 - `FormulaDraft` et la frise sur deux modèles (ADR-0032) disparaissent ; la frise ne connaît
-  plus que `FormulaV2`. Dernier lecteur, l'onglet « Formule » des Propriétés : PR 3 de « Une
-  formule, un format » _(amendé le 2026-11-30 : remplace « disparaissent à la fin de la PR 2 »)_.
+  plus que `FormulaV2`. Dernier lecteur à l'écran : l'onglet « Formule » des Propriétés (PR 3 de
+  « Une formule, un format »). Restent des lectures de compatibilité : le champ `draft` de
+  `getCompetitionFormula` jusqu'à la 3.0, et les corps `draft` des modèles, convertis en
+  formule _(amendé le 2026-11-30 : remplace « disparaissent à la fin de la PR 2 »)_.
 - `getCompetitionFormula` rend `formula` ; ses champs `draft` / `customFormula` restent une
   version pour la compatibilité de l'agent, puis disparaissent à la 3.0.
 - `docs/MCP.md` et `docs/API_CONTRACT.md` régénérés à chaque PR qui touche le contrat.
