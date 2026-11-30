@@ -3761,22 +3761,25 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.</p>
 <h3 id="poste-client-second-ordinateur">Poste client (second ordinateur)<a class="headerlink" href="#poste-client-second-ordinateur" title="Permanent link">&para;</a></h3>
 <p>Un autre ordinateur, avec la même application BPM - Escrime, se connecte au poste
 organisateur (le <strong>poste serveur</strong>) et saisit les feuilles de poule en même temps que lui.
-Il voit toute l'épreuve, dans les écrans habituels. Sans compte créé, rien ne change : chaque
-poste reste seul.</p>
-<p>Sur le poste serveur :</p>
+Il voit toutes les épreuves du poste serveur, dans les écrans habituels. Le mode serveur est
+désactivé par défaut : chaque poste reste seul.</p>
+<p>Sur le poste serveur, <strong>Paramètres → Mode Client-Serveur</strong> (entre <strong>Salles et pistes</strong> et
+<strong>Système</strong>) :</p>
 <ol>
-<li>Démarrer la saisie distante, puis passer en mode <strong>Expert</strong>.</li>
-<li>Carte <strong>Postes clients (comptes assistant)</strong> : saisir un <strong>Identifiant</strong> et un mot de passe
-   (8 caractères minimum), choisir <strong>Cette épreuve seulement</strong> ou toutes les épreuves, puis
-   <strong>Créer le compte</strong>.</li>
-<li>Noter l'adresse du serveur et l'<strong>empreinte du certificat</strong> affichées sur la carte.</li>
+<li><strong>Activer le mode serveur</strong>. Un seul port pour toutes les épreuves : <strong>8065</strong>, ou le port libre
+   suivant s'il est pris. <strong>HTTPS</strong> est recommandé.</li>
+<li><strong>Comptes des postes clients</strong> : saisir un <strong>Identifiant</strong> et un mot de passe (8 caractères
+   minimum), puis <strong>Créer le compte</strong>. Un compte est déclaré une seule fois et vaut pour toutes
+   les épreuves.</li>
+<li>Noter l'adresse affichée. L'<strong>empreinte du certificat</strong> s'affiche en infobulle de l'adresse.</li>
 </ol>
+<p><img alt="Paramètres → Mode Client-Serveur" src="../../assets/captures/34-mode-client-serveur.png" /></p>
 <p>Sur le poste client :</p>
 <ol>
 <li>Bouton <strong>Serveur</strong> de l'en-tête. <strong>Rechercher sur le réseau</strong> trouve le poste serveur ; sinon,
-   saisir son adresse (par exemple <code>https://192.168.1.10:8066</code>).</li>
+   saisir son adresse (par exemple <code>https://192.168.1.10:8065</code>).</li>
 <li><strong>Vérifier le serveur</strong>. À la première connexion, comparer l'empreinte affichée avec celle
-   du poste serveur, puis la confirmer.</li>
+   du poste serveur (infobulle de l'adresse), puis la confirmer.</li>
 <li>Saisir l'identifiant et le mot de passe, puis <strong>Se connecter</strong>.</li>
 </ol>
 <p>Connecté, le bandeau change de couleur et affiche « Client · identifiant @ serveur ». Le
@@ -3784,7 +3787,7 @@ compte <strong>assistant</strong> saisit les scores et pointe. Il ne tire pas le
 tour, ne génère pas le tableau : le poste serveur garde l'orchestration. Deux postes peuvent
 saisir des poules différentes de la même épreuve ; si les deux saisissent le même match, la
 dernière saisie l'emporte. <strong>Se déconnecter du serveur</strong> rend le poste seul. Supprimer le
-compte, ou changer son mot de passe, déconnecte le poste client.</p>
+compte, changer son mot de passe ou désactiver le mode serveur déconnecte le poste client.</p>
 <p>Détails de sécurité : <a href="../securite-saisie-distante/#postes-clients-comptes-assistant">Sécurité de la saisie distante</a>.</p>
 <h2 id="6-sécurité">6. Sécurité<a class="headerlink" href="#6-sécurité" title="Permanent link">&para;</a></h2>
 <p>Détails : <a href="../securite-saisie-distante/">Sécurité de la saisie distante</a>.</p>

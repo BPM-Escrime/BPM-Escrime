@@ -3046,7 +3046,7 @@
 
 <h1 id="adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve">ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve<a class="headerlink" href="#adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, <code>--headless</code> restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30)</li>
 <li><strong>Date</strong> : 2026-11-24</li>
 <li><strong>Tickets</strong> : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'<a href="../0020-transport-websocket-contrat/">ADR-0020</a></li>
@@ -3185,16 +3185,44 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li>Mot de passe haché (scrypt, comme <code>auth.ts</code>), même exigence de robustesse que les espaces du
   serveur distant (<code>assertPasswordStrength</code>), mêmes limites de tentatives. Jamais stocké en clair,
   ni sur le serveur ni sur le client.</li>
-<li>La connexion passe par une route du serveur distant, comme celle des arènes. Elle rend un jeton
-  de session (8 h), présenté au handshake de <code>/api</code>. Le jeton est révoqué quand le compte est
+<li>La connexion passe par une route du serveur du mode Client-Serveur (ci-dessous). Elle rend un
+  jeton de session (8 h), présenté au handshake de <code>/api</code>. <em>(Amendé le 2026-11-30 : remplace « La
+  connexion passe par une route du serveur distant, comme celle des arènes. »)</em> Le jeton est révoqué quand le compte est
   supprimé ou son mot de passe changé ; le client est alors déconnecté.</li>
 <li>Le PIN et le QR à usage unique sont reportés : à décider avec les rôles de salle (pointage).</li>
 <li>Les comptes sont une fonction du poste qui héberge le moteur
   (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) : fichier <code>&lt;userData&gt;/station-accounts.json</code>,
   commandes du contrat en <code>station:admin</code>, jamais servies sur le réseau. <strong>Aucune migration SQL.</strong></li>
 <li><strong>Sans compte, rien ne change</strong> : pas de fichier ou fichier vide → le poste local est <code>admin</code>,
-  <code>/api</code> n'accepte aucune commande (ADR-0020). Le mode multi-poste s'active à la création du premier
-  compte.</li>
+  <code>/api</code> n'accepte aucune commande (ADR-0020).</li>
+<li>Les comptes sont déclarés une seule fois, dans les paramètres de l'application, et valent pour
+  toutes les épreuves du poste : l'écran crée un compte sans épreuves désignées. Un compte qui en
+  porte (créé avant cet amendement) les garde. <em>(Amendé le 2026-11-30 : remplace « Le mode
+  multi-poste s'active à la création du premier compte. » ; le mode s'active désormais par le
+  mode serveur, ci-dessous.)</em></li>
+</ul>
+<h3 id="mode-client-serveur--un-serveur-un-port">Mode Client-Serveur : un serveur, un port<a class="headerlink" href="#mode-client-serveur--un-serveur-un-port" title="Permanent link">&para;</a></h3>
+<p><em>(Ajouté le 2026-11-30, validé par le mainteneur.)</em></p>
+<ul>
+<li>Les postes clients ne passent plus par les serveurs distants des épreuves, mais par un serveur
+  unique du poste (<code>src/main/station/stationServer.ts</code>) : route de connexion des comptes et
+  <code>/api</code> (<code>stationApi.ts</code>, même adaptateur <code>wsAdapter.ts</code>), rien d'autre. Les tablettes, écrans
+  et la Vue DT gardent le serveur distant de chaque épreuve.</li>
+<li>Désactivé par défaut. Il s'active dans <strong>Paramètres → Mode Client-Serveur</strong>, section placée
+  entre « Salles et pistes » et « Système », avec les comptes des postes clients. Le volet
+  « Postes clients » de la saisie distante (mode expert) disparaît.</li>
+<li>Un seul port pour toutes les épreuves : 8065 par défaut, ou le premier port libre suivant
+  s'il est pris (sondage de <code>portProbe.ts</code>, ports des serveurs distants réservés). HTTPS par
+  défaut, avec le certificat du poste (<code>certManager.ts</code>) ; HTTP reste permis avec l'avertissement
+  du poste client.</li>
+<li>Réglages du poste (<code>&lt;userData&gt;/station-server.json</code> : activé, port, HTTPS), appliqués au
+  démarrage de l'application. Opérations du contrat en <code>station:admin</code>, jamais servies sur le
+  réseau : <code>getStationServerStatus</code>, <code>updateStationServerSettings</code>.</li>
+<li>L'adresse du serveur s'affiche dans les paramètres ; l'empreinte SHA-256 du certificat s'affiche
+  en infobulle de cette adresse.</li>
+<li>Ce serveur n'a pas le filtre <code>publicDto.ts</code> : il ne sert que des comptes, qui reçoivent les
+  données complètes. Le serveur distant d'une épreuve filtre tous ses paquets, sans exception.</li>
+<li>Désactiver le mode serveur ferme toutes les connexions des postes clients.</li>
 </ul>
 <h3 id="poste-client--le-même-logiciel-branché-sur-api">Poste client : le même logiciel, branché sur <code>/api</code><a class="headerlink" href="#poste-client--le-même-logiciel-branché-sur-api" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3223,10 +3251,13 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li>HTTP reste permis pour un réseau de salle de confiance, après un avertissement explicite à
     chaque connexion : mot de passe et données de l'épreuve circulent en clair. Le bandeau du mode
     client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale.</li>
-<li>Le poste serveur affiche l'empreinte SHA-256 de son certificat (carte « Postes clients »). À
-    la première connexion, le client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion refusée, avec un message clair
-    (<code>certificate_mismatch</code>). Épinglage : le certificat est l'unique autorité acceptée (<code>ca</code>)
-    et <code>checkServerIdentity</code> compare l'empreinte, pour la connexion comme pour le socket.</li>
+<li>Le poste serveur affiche l'empreinte SHA-256 de son certificat (infobulle de l'adresse du
+    mode serveur, dans les paramètres). À la première connexion, le client la montre et demande
+    de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion
+    refusée, avec un message clair (<code>certificate_mismatch</code>). Épinglage : le certificat est
+    l'unique autorité acceptée (<code>ca</code>) et <code>checkServerIdentity</code> compare l'empreinte, pour la
+    connexion comme pour le socket. <em>(Amendé le 2026-11-30 : remplace « Le poste serveur affiche
+    l'empreinte SHA-256 de son certificat (carte « Postes clients »). »)</em></li>
 <li>Le client retient l'URL et l'empreinte (<code>&lt;userData&gt;/client-connection.json</code>), jamais le mot
     de passe. Le jeton reste en mémoire du processus principal, jamais dans l'écran.</li>
 <li>Le filtre <code>publicDto.ts</code> ne s'applique pas à un compte connecté : un assistant voit l'épreuve
@@ -3288,15 +3319,21 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 </ul>
 <h3 id="serveur-headless">Serveur headless<a class="headerlink" href="#serveur-headless" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>--headless</code> reste le seul mode serveur. Le même binaire sert de poste et de serveur.</li>
+<li><code>--headless</code> reste le seul mode sans fenêtre. Le même binaire sert de poste et de serveur : le
+  mode Client-Serveur (ci-dessus) s'active aussi sur un poste avec fenêtre. <em>(Amendé le
+  2026-11-30 : remplace « <code>--headless</code> reste le seul mode serveur. Le même binaire sert de poste
+  et de serveur. »)</em></li>
 <li>Image Docker <code>bellepoule-modern-server</code> : Electron sous <code>xvfb-run</code>, base dans un volume monté
   sur <code>&lt;userData&gt;</code>. Paquet <code>deb</code> arm64 avec un service systemd pour le Raspberry Pi (#2457).</li>
 </ul>
 <h3 id="annonce-mdns">Annonce mDNS<a class="headerlink" href="#annonce-mdns" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Chaque serveur distant d'épreuve en marche est annoncé <code>_bpm-escrime._tcp</code> sur le réseau de la
-  salle (<code>src/main/mdns/lanAnnouncer.ts</code>, <code>bonjour-service</code>), retiré à son arrêt. Le serveur
-  d'entraînement n'est pas annoncé.</li>
+<li>Le serveur du mode Client-Serveur en marche est annoncé <code>_bpm-escrime._tcp</code> sur le réseau de la
+  salle (<code>src/main/mdns/lanAnnouncer.ts</code>, <code>bonjour-service</code>), retiré à son arrêt. Les serveurs
+  distants des épreuves et celui de l'entraînement ne sont pas annoncés. <em>(Amendé le 2026-11-30 :
+  remplace « Chaque serveur distant d'épreuve en marche est annoncé <code>_bpm-escrime._tcp</code> sur le
+  réseau de la salle (<code>src/main/mdns/lanAnnouncer.ts</code>, <code>bonjour-service</code>), retiré à son arrêt. Le
+  serveur d'entraînement n'est pas annoncé. »)</em></li>
 <li>L'annonce ne porte que le nom de la machine, le port et le protocole (<code>txt</code> : <code>proto</code>, <code>v</code>) :
   ni épreuve, ni tireur, ni compte.</li>
 <li>Le poste client la découvre (<code>listLanServers</code>, <code>station:admin</code>, local) dans la fenêtre de
@@ -3328,6 +3365,10 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
    écran « Postes connectés » : sorti dans #2456.</li>
 <li>Annonce mDNS et découverte par le poste client.</li>
 <li>Docker, paquet Raspberry Pi (systemd), <code>docs/JOURNEE_MULTI_EPREUVES.md</code> : sorti dans #2457.</li>
+<li><em>(Ajouté le 2026-11-30.)</em> Mode Client-Serveur : serveur unique du poste (port 8065, HTTPS),
+   section des paramètres, comptes pour toutes les épreuves, annonce mDNS de ce seul serveur.
+   Tests : <code>stationServer.test.ts</code> (réglages, port libre suivant, empreinte, comptes, données
+   complètes), <code>ClientServerSettingsSection.test.tsx</code>, <code>client-station.spec.ts</code>.</li>
 </ol>
 <p>Points de vigilance :</p>
 <ul>

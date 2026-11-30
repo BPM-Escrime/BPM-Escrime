@@ -3140,7 +3140,7 @@
 
 <h1 id="adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord">ADR-0020 — Le contrat passe aussi par Socket.IO : <code>WsClient</code>, en lecture seule d'abord<a class="headerlink" href="#adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #1981 (lot 3), #1982, épique #1978</li>
 </ul>
@@ -3174,7 +3174,11 @@ un navigateur sur le réseau de la salle, branchée sur le moteur d'un autre pos
 <ul>
 <li>On garde Socket.IO, ce qui répond à la question de #1981. Il est déjà servi, protégé et
   relancé par le serveur distant, et il gère la reconnexion.</li>
-<li>On ajoute un espace de noms dédié, <code>/api</code>, sur le serveur existant, sans nouveau port.</li>
+<li>On ajoute un espace de noms dédié, <code>/api</code>, sur le serveur existant, sans nouveau port. Le
+  serveur du mode Client-Serveur (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>) porte le même
+  <code>/api</code> sur son propre port, pour les seuls comptes du multi-poste. <em>(Amendé le 2026-11-30 :
+  remplace « On ajoute un espace de noms dédié, <code>/api</code>, sur le serveur existant, sans nouveau
+  port. »)</em></li>
 <li>Trois messages, qui reprennent les trois canaux de l'IPC :</li>
 <li><code>api:invoke</code> avec <code>(name, input)</code> → <code>ApiEnvelope</code> ;</li>
 <li><code>api:subscribe</code> avec <code>(id, name, input)</code>, puis des émissions <code>api:event</code> avec <code>(id, event)</code> ;</li>
@@ -3202,13 +3206,16 @@ sans compte.)</em></p>
   compte, le rôle décide (<code>decideAccess</code>, ADR-0029). <em>(Amendé le 2026-11-30 : remplace « La liste
   des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par le rôle du
   compte connecté. »)</em></li>
-<li>Le serveur distant est lancé par épreuve. Sans compte, son <code>/api</code> ne sert que cette épreuve :
-  une entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
-  <code>permission_denied</code>. Un socket ouvert avec le jeton d'un compte du multi-poste est servi selon
-  son compte (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>) : lecture de toutes les épreuves du poste serveur, écriture sur la portée du compte. <em>(Amendé le 2026-11-30 :
-  remplace « Le serveur distant est lancé par épreuve : son <code>/api</code> ne sert que cette épreuve. Une
-  entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
-  <code>permission_denied</code>. »)</em></li>
+<li>Le serveur distant est lancé par épreuve. Son <code>/api</code> ne sert que cette épreuve, et seulement à
+  la Vue DT : une entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
+  <code>permission_denied</code>. Un compte du multi-poste n'y entre pas : il passe par le serveur du mode
+  Client-Serveur (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>), même adaptateur <code>/api</code>, lecture
+  de toutes les épreuves du poste serveur, écriture sur la portée du compte. <em>(Amendé le
+  2026-11-30, mode Client-Serveur : remplace « Le serveur distant est lancé par épreuve. Sans
+  compte, son <code>/api</code> ne sert que cette épreuve : une entrée sans <code>competitionId</code>, ou avec celui
+  d'une autre épreuve, est refusée avec <code>permission_denied</code>. Un socket ouvert avec le jeton d'un
+  compte du multi-poste est servi selon son compte : lecture de toutes les épreuves du poste
+  serveur, écriture sur la portée du compte. »)</em></li>
 </ul>
 <h3 id="accès">Accès<a class="headerlink" href="#accès" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3228,15 +3235,19 @@ sans compte.)</em></p>
   filtre de <code>publicDto.ts</code>, comme le reste du serveur distant »)</em> :</li>
 <li>les noms suivent le réglage RGPD ;</li>
 <li>la licence, la date de naissance et l'IP sont retirées.</li>
-<li>Le filtre est l'analyseur Socket.IO du serveur (<code>createPublicParser</code>), qui couvre tous les
-  paquets sortants vers un socket sans compte, <code>/api</code> compris. Les handlers n'en savent rien :
-  l'IPC, le MCP local et les sockets avec compte gardent les données complètes. <em>(Amendé le
-  2026-11-30 : remplace « Le filtre est l'analyseur Socket.IO du serveur (<code>createPublicParser</code>),
-  qui couvre déjà tous les paquets sortants, <code>/api</code> compris. Les handlers n'en savent rien : l'IPC
-  et le MCP local gardent les données complètes. »)</em></li>
-<li><em>(Ajouté le 2026-11-30, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>.)</em> Un socket de <code>/api</code>
-  ouvert avec le jeton d'un compte du multi-poste reçoit les données complètes, comme le poste
-  serveur. Le filtre reste la règle pour tout socket sans compte (Vue DT, écrans, kiosque).</li>
+<li>Le filtre est l'analyseur Socket.IO du serveur distant (<code>createPublicParser</code>), qui couvre tous
+  ses paquets sortants, <code>/api</code> compris. Les handlers n'en savent rien : l'IPC, le MCP local et le
+  serveur du mode Client-Serveur gardent les données complètes. <em>(Amendé le 2026-11-30, mode
+  Client-Serveur : remplace « Le filtre est l'analyseur Socket.IO du serveur
+  (<code>createPublicParser</code>), qui couvre tous les paquets sortants vers un socket sans compte, <code>/api</code>
+  compris. Les handlers n'en savent rien : l'IPC, le MCP local et les sockets avec compte gardent
+  les données complètes. »)</em></li>
+<li><em>(Ajouté le 2026-11-30, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>.)</em> Un compte du multi-poste reçoit les données complètes, comme le poste
+  serveur, par le serveur du mode Client-Serveur, qui n'a pas le filtre <code>publicDto.ts</code>. Le
+  serveur distant de l'épreuve filtre tous ses paquets, sans exception (Vue DT, écrans,
+  kiosque). <em>(Amendé le 2026-11-30, mode Client-Serveur : remplace « Un socket de <code>/api</code> ouvert avec le jeton d'un compte du multi-poste
+  reçoit les données complètes, comme le poste serveur. Le filtre reste la règle pour tout socket
+  sans compte (Vue DT, écrans, kiosque). »)</em></li>
 </ul>
 <h3 id="client-et-page">Client et page<a class="headerlink" href="#client-et-page" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3292,9 +3303,10 @@ sans compte.)</em></p>
 <li><strong>Servir l'application React entière tout de suite</strong> : 112 fichiers appellent encore
   <code>window.electronAPI</code>. Ces écrans tomberaient en erreur dans le navigateur.</li>
 <li><strong>Données complètes pour la vue DT, sans <code>publicDto</code></strong> : la licence et la date de naissance
-  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant, sauf
-  aux comptes du multi-poste (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>). <em>(Amendé le
-  2026-11-30 : remplace « Le réglage RGPD s'applique à tout le serveur distant. »)</em></li>
+  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant,
+  sans exception ; les comptes du multi-poste passent par le serveur du mode Client-Serveur
+  (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>). <em>(Amendé le 2026-11-30 : remplace « Le réglage
+  RGPD s'applique à tout le serveur distant, sauf aux comptes du multi-poste. »)</em></li>
 </ul>
 
 
