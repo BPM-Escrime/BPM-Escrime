@@ -35,7 +35,7 @@
 ### Commande
 
 - On ajoute la commande `checkInByMemberCard` au contrat d'épreuve (`contract.ts`), droit
-  `fencers:write` (`checkin:write` quand ADR-0029 sera acceptée), outil MCP
+  `checkin:write` (ADR-0029), outil MCP
   `check_in_by_member_card`.
   - Entrée : `competitionId`, `card` (QR lu `BPC1:M:<code>` ou code seul, normalisé par `parseClubQr` /
     `normalizeCardCode`), `dryRun`, `expectedRevision`, `commandId`.

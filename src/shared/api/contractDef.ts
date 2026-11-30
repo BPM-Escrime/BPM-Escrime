@@ -6,30 +6,16 @@
  */
 import { z } from 'zod';
 import { FENCER_CATEGORIES } from '../domain/fencers/fencerCategory';
+import { STATION_RIGHTS, type AccessRight } from '../domain/stations/roles';
 
-/** Droits (utilisés par le sous-ticket 4, rôles et permissions) */
-export type Permission =
-  | 'competition:read'
-  | 'competition:write'
-  | 'fencers:write'
-  | 'score:write'
-  | 'cards:read'
-  | 'referees:write'
-  | 'club:read'
-  | 'club:write'
-  | 'station:admin'
-  | 'remote:admin';
+/** Droits d'une opération : une seule liste, celle des rôles du multi-poste (docs/adr/0029) */
+export type Permission = AccessRight;
 
 /**
  * Droits des fonctions du poste (docs/adr/0022) : jamais servis sur le réseau, jamais journalisés
  * (ce ne sont pas des faits de l'épreuve), hors de la transaction du journal (runCommand).
  */
-export const STATION_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
-  'club:read',
-  'club:write',
-  'station:admin',
-  'remote:admin',
-]);
+export const STATION_PERMISSIONS: ReadonlySet<Permission> = STATION_RIGHTS;
 
 export type OperationKind = 'command' | 'query' | 'subscription';
 

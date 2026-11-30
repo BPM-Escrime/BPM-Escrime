@@ -203,6 +203,9 @@ d('épreuves enregistrées avant la formule unique (ADR-0036, amendée le 2026-1
       isTeamEvent: true,
       settings: { teamFormat: 'laser-arena' },
     });
-    expect(db.getCompetition(r.competitionId)!.settings?.formula).toBeUndefined();
+    const s = db.getCompetition(r.competitionId)!.settings;
+    expect(s?.formula).toBeUndefined();
+    // Tour Quest : marqueur posé aussi hors formule (ADR-0052)
+    expect(s?.questExcludedKeepsPoints).toBe(true);
   });
 });

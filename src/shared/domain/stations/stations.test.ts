@@ -92,6 +92,12 @@ describe('rôles et droits', () => {
       ok: false,
       code: 'permission_denied',
     });
+    // Épreuves désignées : pointe dans sa liste, lit les autres sans y pointer
+    const porte = account('checkIn', { competitionIds: ['m15'] });
+    const m17 = { ...base, competitionId: 'm17', lease: null };
+    expect(decideAccess(porte, { ...base, right: 'checkin:write' })).toEqual({ ok: true });
+    expect(decideAccess(porte, { ...m17, right: 'checkin:write' }).ok).toBe(false);
+    expect(decideAccess(porte, { ...m17, right: 'competition:read' })).toEqual({ ok: true });
   });
 
   it('assistant : saisit, ne génère pas de tirage, reste dans ses épreuves', () => {
@@ -107,7 +113,7 @@ describe('rôles et droits', () => {
     ).toEqual({ ok: true });
   });
 
-  it('DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir y écrire', () => {
+  it('DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer', () => {
     const dt = account('competitionDirector');
     const m15 = { competitionId: 'm15', stationId: A.stationId, lease: heldBy() };
     expect(decideAccess(dt, { ...m15, right: 'structure:write' })).toEqual({ ok: true });
@@ -117,6 +123,76 @@ describe('rôles et droits', () => {
       ok: false,
       code: 'lease_required',
     });
+  });
+
+  it('même épreuve sur deux postes : B saisit les poules sans bail, A seul orchestre', () => {
+    const m15 = { competitionId: 'm15', lease: heldBy() };
+    const postes = [
+      { compte: account('competitionDirector'), stationId: B.stationId },
+      { compte: account('assistant', { competitionIds: ['m15'] }), stationId: 'poste-c' },
+    ];
+    for (const { compte, stationId } of postes) {
+      expect(decideAccess(compte, { ...m15, stationId, right: 'score:write' })).toEqual({
+        ok: true,
+      });
+    }
+    expect(
+      decideAccess(account('competitionDirector'), {
+        ...m15,
+        stationId: B.stationId,
+        right: 'structure:write',
+      })
+    ).toEqual({ ok: false, code: 'lease_required' });
+    expect(
+      decideAccess(account('competitionDirector'), {
+        ...m15,
+        stationId: A.stationId,
+        right: 'structure:write',
+      })
+    ).toEqual({ ok: true });
+  });
+
+  it('DT d’épreuve à épreuves désignées : saisit dans sa liste, ni saisie ni bail ailleurs', () => {
+    const dt = account('competitionDirector', { competitionIds: ['m15'] });
+    const m17 = { competitionId: 'm17', stationId: A.stationId, lease: null };
+    expect(decideAccess(dt, { ...m17, right: 'score:write' }).ok).toBe(false);
+    expect(decideAccess(dt, { ...m17, right: 'competition:read' })).toEqual({ ok: true });
+    const m15 = { competitionId: 'm15', stationId: B.stationId, lease: heldBy() };
+    expect(decideAccess(dt, { ...m15, right: 'score:write' })).toEqual({ ok: true });
+    expect(decideAccess(dt, { ...m15, right: 'structure:write' })).toEqual({
+      ok: false,
+      code: 'lease_required',
+    });
+    // Bail tenu sur une épreuve hors de la liste : l'orchestration reste refusée
+    const m17Tenue = {
+      competitionId: 'm17',
+      stationId: A.stationId,
+      lease: { ...heldBy(), competitionId: 'm17' },
+    };
+    expect(decideAccess(dt, { ...m17Tenue, right: 'structure:write' })).toEqual({
+      ok: false,
+      code: 'permission_denied',
+    });
+  });
+
+  it('sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration', () => {
+    const dt = account('competitionDirector');
+    expect(
+      decideAccess(dt, {
+        competitionId: 'm15',
+        stationId: B.stationId,
+        lease: null,
+        right: 'structure:write',
+      })
+    ).toEqual({ ok: false, code: 'lease_required' });
+    expect(
+      decideAccess(dt, {
+        competitionId: 'm15',
+        stationId: B.stationId,
+        lease: null,
+        right: 'score:write',
+      })
+    ).toEqual({ ok: true });
   });
 
   it('DT général : gère les baux, transfère au lieu de passer outre', () => {
