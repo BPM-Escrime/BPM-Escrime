@@ -413,6 +413,9 @@ class ArenaDisplay {
 
   updatePhotoIntro() {
     BPArenaPanels.updatePhotoIntro(document, this.currentMatch, this.aOnLeft());
+    document
+      .getElementById('photo-intro')
+      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
   }
 
   setFencerPhoto(side, photo) {
@@ -420,7 +423,17 @@ class ArenaDisplay {
   }
 
   updateIdleNextMatchDisplay() {
-    BPArenaPanels.updateIdleNextMatchDisplay(document, this.nextMatch, this.inversionEnabled);
+    const { match, aLeft } = BPArenaPanels.idlePreview(
+      this.matchStatus,
+      this.currentMatch,
+      this.nextMatch,
+      this.aOnLeft(),
+      this.inversionEnabled
+    );
+    BPArenaPanels.updateIdleNextMatchDisplay(document, match, aLeft);
+    document
+      .getElementById('next-idle-preview')
+      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
   }
 
   setIdleFencerPhoto(side, photo) {
