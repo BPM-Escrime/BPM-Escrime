@@ -10,7 +10,12 @@ import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { effectiveSettings } from './sport';
 import { validatePoolScore } from '../../../shared/utils/poolOrchestration';
-import { flatSettingsOf, legacyFormulaOf } from '../../../shared/domain/formula/formulaV2';
+import {
+  flatSettingsOf,
+  formulaFromCustom,
+  legacyFormulaOf,
+} from '../../../shared/domain/formula/formulaV2';
+import { createDefaultCustomFormula } from '../../../shared/utils/tournamentTemplates';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -150,6 +155,30 @@ d('épreuves (docs/adr/0018)', () => {
     }
     expect(flats[1]).toEqual(flats[0]);
     expect(flats[2]).toEqual(flats[0]);
+  });
+
+  it('createCompetition « Autre » avec customFormula dans le patch (défauts de l’écran) : formule v2 écrite, ancien format effacé (ADR-0036, 2026-11-30)', async () => {
+    const defaults = buildDefaultCompetitionSettings({
+      weapon: Weapon.CUSTOM,
+      category: Category.SENIOR,
+    })!;
+    const cf = { ...createDefaultCustomFormula(), ruleSet: 'modern' as const };
+    const r = await invoke(
+      ctx,
+      'createCompetition' as never,
+      {
+        title: 'Autre',
+        date: '2026-12-13',
+        weapon: 'C',
+        gender: 'X',
+        category: 'SEN',
+        settings: { ...defaults, customFormula: cf },
+      } as never
+    );
+    const s = db.getCompetition((r as any).competitionId)!.settings;
+    expect(s.customFormula).toBeUndefined();
+    expect(s.formula).toEqual(formulaFromCustom(cf));
+    expect(s.formula?.general.ruleSet).toBe('modern');
   });
 
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {
