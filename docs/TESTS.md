@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 185 | 1711 |
+| `src/main/` | 185 | 1712 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 48 | 268 |
 | `src/renderer/components/` | 170 | 1013 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 13 |
-| `src/shared/domain/` | 94 | 1209 |
+| `src/shared/domain/` | 94 | 1212 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **755** | **6297** |
+| **Total** | **755** | **6301** |
 
-Unitaires : 732 fichiers, 6238 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3857,7 +3857,7 @@ Unitaires : 732 fichiers, 6238 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/sport.test.ts</code> — 33 tests</summary>
+<summary><code>src/main/engine/commands/sport.test.ts</code> — 34 tests</summary>
 
 - poules → arbitres → scores → tableau → classement final → exports
 - régénérer des poules jouées exige replace
@@ -3867,6 +3867,7 @@ Unitaires : 732 fichiers, 6238 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - abandon en poule : statut du tireur, ses autres matchs perdus, écarté du tableau
 - Sabre Laser : score max 25 par défaut en poule et au tableau, réglable (#2208)
 - tableau terminé : phase Résultats
+- deux saisies du même match (docs/adr/0029) : la dernière l’emporte, le journal garde les deux
 - journal de l’épreuve (#1980) : scores, poule terminée, tableau, auteur et source
 - révision : une sauvegarde de l’écran sur un état périmé est refusée
 - export : dossier hors périmètre refusé, pas d’écrasement par défaut
@@ -11856,7 +11857,7 @@ Unitaires : 732 fichiers, 6238 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/stations.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 14 tests</summary>
 
 - **bail par épreuve**
   - libre, tenu, orphelin après 60 s sans battement
@@ -11868,7 +11869,10 @@ Unitaires : 732 fichiers, 6238 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - seul admin a les fonctions du poste
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
-  - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir y écrire
+  - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
+  - même épreuve sur deux postes : B saisit les poules sans bail, A seul orchestre
+  - DT d’épreuve à épreuves désignées : saisit dans sa liste, ni saisie ni bail ailleurs
+  - sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration
   - DT général : gère les baux, transfère au lieu de passer outre
   - arbitre : saisie limitée à son arène ; public : lecture seule
 
