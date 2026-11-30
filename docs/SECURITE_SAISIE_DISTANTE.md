@@ -69,8 +69,7 @@ réseau de la salle, en lecture seule : aucune modification n'est possible depui
 
 Un poste client se connecte au poste serveur avec un **compte** : identifiant et mot de passe,
 créés sur le poste serveur, panneau Saisie distante, carte **Postes clients** (mode expert).
-Sans compte, rien ne change : le poste reste seul. Voir
-[ADR-0029](adr/0029-multi-poste-roles-bail.md).
+Sans compte, rien ne change : le poste reste seul.
 
 - Le compte **assistant** saisit les scores et pointe, sur les épreuves désignées (cette épreuve,
   ou toutes). Il lit toutes les épreuves. Il ne peut ni tirer les poules, ni clore un tour, ni
