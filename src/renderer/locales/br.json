@@ -1772,7 +1772,11 @@
     "scope_pools": "Poulennoù",
     "scope_tableau": "Taolenn",
     "completed_detail": "Poulennoù {{pools}} · Taolenn bennañ {{main}}",
-    "completed_all_places": "An holl lec'hioù {{n}}"
+    "completed_all_places": "An holl lec'hioù {{n}}",
+    "form_excellent": "dreist",
+    "form_good": "mat",
+    "form_average": "etre",
+    "form_poor": "gwan"
   },
   "refereeManager": {
     "title": "Merañ an arbitred",

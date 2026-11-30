@@ -80,3 +80,63 @@ describe('contraste AA des teintes sémantiques (#1531)', () => {
     expect(check(tokens, from, surfaces)).toEqual([]);
   });
 });
+
+// Jetons de texte et de bordure (RGAA 3.2 / 3.3, #2471) : texte >= 4.5:1, bordure de champ >= 3:1,
+// écran et pages distantes, clair et sombre
+const remote = fs.readFileSync(path.join(__dirname, '../../remote/tokens.css'), 'utf8');
+
+function tokenRows(css: string, from: number, texts: string[], borders: string[]) {
+  const surfaces = ['--color-bg', '--color-surface', '--color-surface-2'].map(s => ({
+    name: s,
+    rgb: parse(decl(css, s, from)).rgb,
+  }));
+  const rows: string[] = [];
+  for (const [vars, min] of [
+    [texts, 4.5],
+    [borders, 3],
+  ] as const) {
+    for (const v of vars) {
+      const fg = parse(decl(css, v, from)).rgb;
+      for (const s of surfaces) {
+        const r = ratio(fg, s.rgb);
+        if (r < min) rows.push(`${v} sur ${s.name} : ${r.toFixed(2)}`);
+      }
+    }
+  }
+  return rows;
+}
+
+const TEXTS = ['--color-text', '--color-text-light', '--color-text-muted'];
+
+describe('contraste des jetons de texte et de bordure (#2471)', () => {
+  it('écran, thème clair', () => {
+    expect(tokenRows(design, design.indexOf(':root {'), TEXTS, [])).toEqual([]);
+    // Bordure de champ : déclarée dans tokens.css, mesurée sur les surfaces de design.css
+    const border = parse(decl(tokens, '--color-border-input', tokens.indexOf(':root {'))).rgb;
+    for (const s of ['--color-bg', '--color-surface', '--color-surface-2']) {
+      expect(ratio(border, parse(decl(design, s)).rgb)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('écran, thème sombre', () => {
+    const from = tokens.indexOf('.theme-dark {');
+    expect(tokenRows(tokens, from, TEXTS, ['--color-border-input'])).toEqual([]);
+  });
+
+  it('pages distantes, clair et sombre', () => {
+    expect(tokenRows(remote, remote.indexOf(':root {'), TEXTS, [])).toEqual([]);
+    expect(tokenRows(remote, remote.indexOf('.theme-dark {'), TEXTS, [])).toEqual([]);
+  });
+
+  it('bandeau du champion : texte lisible sur les deux teintes du dégradé', () => {
+    for (const [css, from, textFrom] of [
+      [design, design.indexOf(':root {'), tokens.indexOf(':root {')],
+      [tokens, tokens.indexOf('.theme-dark {'), tokens.indexOf('.theme-dark {')],
+    ] as const) {
+      const text = parse(decl(tokens, '--color-champion-text', textFrom)).rgb;
+      const stops = decl(css, '--color-champion-bg', from).match(/#[0-9a-f]{6}/gi) ?? [];
+      expect(stops.length).toBe(2);
+      for (const s of stops) expect(ratio(text, parse(s).rgb)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

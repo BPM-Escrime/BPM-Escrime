@@ -1772,7 +1772,11 @@
     "scope_pools": "Poules",
     "scope_tableau": "Quadro",
     "completed_detail": "Poules {{pools}} · Quadro principal {{main}}",
-    "completed_all_places": "Todos os lugares {{n}}"
+    "completed_all_places": "Todos os lugares {{n}}",
+    "form_excellent": "excelente",
+    "form_good": "boa",
+    "form_average": "média",
+    "form_poor": "fraca"
   },
   "refereeManager": {
     "title": "Gestão de árbitros",

@@ -1772,7 +1772,11 @@
     "scope_pools": "小組賽",
     "scope_tableau": "淘汰賽",
     "completed_detail": "小組賽 {{pools}} · 主淘汰賽 {{main}}",
-    "completed_all_places": "全部名次 {{n}}"
+    "completed_all_places": "全部名次 {{n}}",
+    "form_excellent": "極佳",
+    "form_good": "良好",
+    "form_average": "一般",
+    "form_poor": "欠佳"
   },
   "refereeManager": {
     "title": "裁判管理",

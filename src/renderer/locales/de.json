@@ -1772,7 +1772,11 @@
     "scope_pools": "Runden",
     "scope_tableau": "Tableau",
     "completed_detail": "Runden {{pools}} · Haupttableau {{main}}",
-    "completed_all_places": "Alle Plätze {{n}}"
+    "completed_all_places": "Alle Plätze {{n}}",
+    "form_excellent": "ausgezeichnet",
+    "form_good": "gut",
+    "form_average": "mittel",
+    "form_poor": "schwach"
   },
   "refereeManager": {
     "title": "Kampfrichterverwaltung",
