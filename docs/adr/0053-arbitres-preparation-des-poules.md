@@ -1,6 +1,6 @@
 # ADR-0053 — Les arbitres se planifient dès la préparation des poules : la composition porte l'arbitre, le moteur propose et écrit au lancement
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-01, validée par le mainteneur, PR #2488)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
