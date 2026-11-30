@@ -1,6 +1,6 @@
 # ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par `replace` ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie `rule` de `barrage_pending` ; `'draw'` retiré de `entries[].ties` ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, `barrages` ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par `replace` ; validé par le mainteneur) ; amendée le 2026-11-30 (barrage ouvert effacé par la coupe ou le tirage qui passe sans lui ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (barrage, après G5), #2356, #2357 ; précise [ADR-0040](0040-ex-aequo-a-la-barre.md) (réglage `ties`, valeur `'barrage'`) et [ADR-0048](0048-entrees-directes-tableau-preliminaire.md) (plage d'une entrée directe) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0007](0007-format-evenement.md), [ADR-0008](0008-nommage-contrat.md), [ADR-0009](0009-codes-erreur.md), [ADR-0017](0017-projections-etat-epreuve.md)
 
@@ -83,6 +83,13 @@
   barrage ouvert (non clos) et le recrée sur les ex aequo restants (nouveau `BarrageGenerated`,
   qui remplace le précédent au rejeu) _(ajout du 2026-11-29, amendé le même jour : remplace
   « avant de lancer ou de relancer le barrage »)_.
+- Barrage ouvert devenu inutile : si, après un retrait, les ex aequo restants tiennent dans les
+  places, la relance est refusée (`invalid_settings`) et la coupe passe sans barrage. La coupe
+  ou le tirage alors écrit (`PoolRoundClosed`, `PoolsGenerated`, `TableauGenerated`,
+  `GroupSplitOff`, `SplitRankingImported`) efface de l'état le barrage ouvert (non clos), sans
+  nouvel événement : la projection le retire au même événement, `rebuildCompetitionState` ne le
+  recrée pas, et un score envoyé ensuite sur l'un de ses matchs est refusé. Un autre barrage
+  peut alors être lancé _(ajout du 2026-11-30)_.
 - `clearScore` sur un match d'un barrage clos rouvre le barrage, tant que la coupe n'a pas été
   appliquée.
 
