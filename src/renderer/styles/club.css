@@ -232,6 +232,28 @@
   font-size: var(--fs-xl);
   font-weight: 700;
 }
+/* Indicateurs en tuiles (inventaire) : valeur en avant, libellé dessous */
+.club-kpis--tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+.club-kpis--tiles > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.club-kpis--tiles > div.is-alert {
+  border-color: var(--color-warning);
+}
+.club-kpis--tiles > div.is-alert dd {
+  color: var(--color-warning);
+}
 /* Plusieurs clubs : tuiles (onglet Club, accueil) */
 .club-tiles {
   display: grid;
@@ -385,7 +407,7 @@
   color: var(--color-text-light);
 }
 .club-star.is-on {
-  color: var(--color-warning, #d97706);
+  color: var(--color-warning);
 }
 .club-star.is-on svg {
   fill: currentColor;

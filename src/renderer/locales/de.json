@@ -3770,7 +3770,7 @@
     "import_empty": "Keine gültigen Einträge in dieser Datei.",
     "import_line_error": "Zeile {{line}}: {{message}}",
     "import_done": "Import: {{created}} hinzugefügt, {{skipped}} doppelte Seriennummer(n) übersprungen.",
-    "title": "Inventar ({{n}} Einträge)",
+    "title": "Inventar ({{n}})",
     "add": "Gegenstand hinzufügen",
     "export": "Exportieren (CSV)",
     "exported": "Inventar exportiert: {{n}} Zeilen",
