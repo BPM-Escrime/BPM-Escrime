@@ -65,3 +65,18 @@ describe('TimeInput', () => {
     expect(onChange).toHaveBeenCalledWith('');
   });
 });
+
+describe('TimeInput : groupe nommé (#2471)', () => {
+  it('label → groupe heure + minutes nommé, listes nommées', () => {
+    act(() => saveTimeFormat('24h'));
+    render(<TimeInput label="Appel" value="08:30" onChange={() => {}} />);
+    const group = screen.getByRole('group', { name: 'Appel' });
+    expect(group).toContainElement(screen.getAllByRole('combobox')[0]);
+    expect(screen.getAllByRole('combobox')).toHaveLength(2);
+  });
+
+  it('sans label : pas de groupe', () => {
+    render(<TimeInput value="" onChange={() => {}} />);
+    expect(screen.queryByRole('group')).toBeNull();
+  });
+});

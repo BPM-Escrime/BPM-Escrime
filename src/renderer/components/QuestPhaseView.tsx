@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useId } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   Fencer,
@@ -72,6 +72,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
   onConfigUpdate,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const [state, setState] = useState<QuestState>('config');
 
   // Config
@@ -394,8 +395,11 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
 
         <div className="is-007ec8">
           <div>
-            <label style={labelStyle}>{t('questPhase.time_available')}</label>
+            <label htmlFor={`${uid}-time`} style={labelStyle}>
+              {t('questPhase.time_available')}
+            </label>
             <input
+              id={`${uid}-time`}
               type="number"
               style={inputStyle}
               value={timeMinutes}
@@ -408,8 +412,11 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
             />
           </div>
           <div>
-            <label style={labelStyle}>{t('questPhase.arena_count')}</label>
+            <label htmlFor={`${uid}-arenas`} style={labelStyle}>
+              {t('questPhase.arena_count')}
+            </label>
             <input
+              id={`${uid}-arenas`}
               type="number"
               style={inputStyle}
               value={arenas}
@@ -422,8 +429,16 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
             />
           </div>
           <div>
-            <label style={labelStyle}>{t('questPhase.qualified')}</label>
-            <input type="number" style={inputStyle} value={fencers.length} disabled />
+            <label htmlFor={`${uid}-qualified`} style={labelStyle}>
+              {t('questPhase.qualified')}
+            </label>
+            <input
+              id={`${uid}-qualified`}
+              type="number"
+              style={inputStyle}
+              value={fencers.length}
+              disabled
+            />
           </div>
         </div>
 
@@ -435,8 +450,11 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
         </div>
 
         <div>
-          <label style={labelStyle}>{t('questPhase.manual_override')}</label>
+          <label htmlFor={`${uid}-manual`} style={labelStyle}>
+            {t('questPhase.manual_override')}
+          </label>
           <input
+            id={`${uid}-manual`}
             type="number"
             style={{ ...inputStyle, maxWidth: '200px' }}
             value={manualFights}

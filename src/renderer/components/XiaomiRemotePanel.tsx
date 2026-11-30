@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { ArrowLeftRight, Lightbulb, Lock, Monitor, Pencil, QrCode, Tv } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -129,6 +129,7 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
 }) => {
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const { t } = useTranslation();
+  const rotationId = useId();
   const remote = useRemoteApi();
   const [clients, setClients] = useState<ConnectedClient[]>([]);
   const [message, setMessage] = useState('');
@@ -386,6 +387,7 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
                           }
                         }}
                         placeholder={t('xiaomi.screen_name')}
+                        aria-label={t('xiaomi.rename')}
                         className="is-a5a491"
                       />
                     ) : (
@@ -585,9 +587,11 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
                 if (e.key === 'Enter') sendMessage();
               }}
               placeholder={t('xiaomi.bottom_text')}
+              aria-label={t('xiaomi.global_message_label')}
               className="xiaomi-remote-panel-1"
             />
             <select
+              aria-label={t('a11y.message_duration')}
               value={msgDuration}
               onChange={e => setMsgDuration(Number(e.target.value))}
               className="xiaomi-remote-panel-2"
@@ -631,8 +635,11 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
               </label>
             ))}
             <div className="xiaomi-remote-panel-8">
-              <label className="xiaomi-remote-panel-9">{t('ui.rotation_label')}</label>
+              <label className="xiaomi-remote-panel-9" htmlFor={rotationId}>
+                {t('ui.rotation_label')}
+              </label>
               <input
+                id={rotationId}
                 type="number"
                 min={3}
                 max={300}

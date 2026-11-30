@@ -510,24 +510,28 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
             >
               <input
                 placeholder={t('refereeManager.ph_name')}
+                aria-label={t('refereeManager.ph_name')}
                 value={newReferee.name}
                 onChange={e => setNewReferee({ ...newReferee, name: e.target.value })}
                 style={INPUT}
               />
               <input
                 placeholder={t('refereeManager.ph_club')}
+                aria-label={t('refereeManager.ph_club')}
                 value={newReferee.club}
                 onChange={e => setNewReferee({ ...newReferee, club: e.target.value })}
                 style={INPUT}
               />
               <input
                 placeholder={t('refereeManager.ph_license')}
+                aria-label={t('refereeManager.ph_license')}
                 value={newReferee.license}
                 onChange={e => setNewReferee({ ...newReferee, license: e.target.value })}
                 style={INPUT}
               />
               <input
                 placeholder={t('refereeManager.ph_category')}
+                aria-label={t('refereeManager.ph_category')}
                 value={newReferee.category}
                 onChange={e => setNewReferee({ ...newReferee, category: e.target.value })}
                 style={INPUT}
@@ -1199,6 +1203,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                         </button>
                       )}
                       <select
+                        aria-label={t('refereeManager.col_referee')}
                         value={assignedReferee?.id || ''}
                         onChange={e => handleManualAssign(match.id, e.target.value)}
                         className="referee-manager-10"

@@ -2,7 +2,7 @@
  * BPM - Escrime - Carte d'une phase dans le pipeline de formule
  */
 
-import React, { useState, memo } from 'react';
+import React, { useId, useState, memo } from 'react';
 import {
   CustomDEConfig,
   CustomPoolRoundConfig,
@@ -21,13 +21,16 @@ const MaxScoreField: React.FC<{
   options: number[];
   onChange: (v: number) => void;
   disabled?: boolean;
-}> = ({ value, options, onChange, disabled }) => {
+  /** id de l'étiquette visible du champ (aria-labelledby) */
+  labelId: string;
+}> = ({ value, options, onChange, disabled, labelId }) => {
   const { t } = useTranslation();
   const [custom, setCustom] = useState(!options.includes(value));
   return (
     <>
       <select
         className="form-input"
+        aria-labelledby={labelId}
         value={custom ? 'custom' : value}
         onChange={e => {
           if (e.target.value === 'custom') setCustom(true);
@@ -49,6 +52,7 @@ const MaxScoreField: React.FC<{
         <input
           type="number"
           className="form-input"
+          aria-labelledby={labelId}
           min={1}
           max={99}
           value={value}
@@ -107,6 +111,7 @@ const FormulaPhaseCard_: React.FC<Props> = ({
   embedded,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const [expandedState, setExpanded] = useState(index === 0);
   const expanded = embedded || expandedState;
   // Nouvelle interface (docs/adr/0032) : seuls les réglages que le moteur exécute (P2).
@@ -142,6 +147,7 @@ const FormulaPhaseCard_: React.FC<Props> = ({
           <input
             type="text"
             className="phase-label-input"
+            aria-label={t('formulaPhase.phase_name')}
             value={node.label ?? t(NODE_TYPE_LABELS[node.type])}
             onChange={e => onUpdate({ ...node, label: e.target.value })}
             disabled={readOnly}
@@ -210,6 +216,7 @@ const FormulaPhaseCard_: React.FC<Props> = ({
                       <input
                         type="number"
                         className="form-input"
+                        aria-label={t('a11y.pool_size_min')}
                         min={3}
                         max={poolCfg.maxPoolSize}
                         value={poolCfg.minPoolSize}
@@ -220,6 +227,7 @@ const FormulaPhaseCard_: React.FC<Props> = ({
                       <input
                         type="number"
                         className="form-input"
+                        aria-label={t('a11y.pool_size_max')}
                         min={poolCfg.minPoolSize}
                         max={20}
                         value={poolCfg.maxPoolSize}
@@ -232,8 +240,11 @@ const FormulaPhaseCard_: React.FC<Props> = ({
 
                 {roundSettings && (
                   <div className="form-group">
-                    <label className="form-label">{t('formulaPhase.max_score')}</label>
+                    <label id={`${uid}-max-score`} className="form-label">
+                      {t('formulaPhase.max_score')}
+                    </label>
                     <MaxScoreField
+                      labelId={`${uid}-max-score`}
                       value={poolCfg.maxScore}
                       options={[3, 5, 8, 10, 15, 20]}
                       onChange={maxScore => updatePoolConfig({ maxScore })}
@@ -244,8 +255,11 @@ const FormulaPhaseCard_: React.FC<Props> = ({
 
                 {roundSettings && (
                   <div className="form-group">
-                    <label className="form-label">{t('formulaPhase.timer')}</label>
+                    <label htmlFor={`${uid}-timer`} className="form-label">
+                      {t('formulaPhase.timer')}
+                    </label>
                     <input
+                      id={`${uid}-timer`}
                       type="number"
                       className="form-input"
                       min={60}
@@ -260,8 +274,11 @@ const FormulaPhaseCard_: React.FC<Props> = ({
 
                 {full && (
                   <div className="form-group">
-                    <label className="form-label">{t('formulaPhase.distribution')}</label>
+                    <label htmlFor={`${uid}-distribution`} className="form-label">
+                      {t('formulaPhase.distribution')}
+                    </label>
                     <select
+                      id={`${uid}-distribution`}
                       className="form-input"
                       value={poolCfg.seeding}
                       onChange={e =>
@@ -350,8 +367,11 @@ const FormulaPhaseCard_: React.FC<Props> = ({
             <>
               <div className="phase-config-grid">
                 <div className="form-group">
-                  <label className="form-label">{t('formulaPhase.max_score')}</label>
+                  <label id={`${uid}-max-score`} className="form-label">
+                    {t('formulaPhase.max_score')}
+                  </label>
                   <MaxScoreField
+                    labelId={`${uid}-max-score`}
                     value={deCfg.maxScore}
                     options={[5, 10, 15, 20, 25]}
                     onChange={maxScore => updateDEConfig({ maxScore })}
@@ -360,8 +380,11 @@ const FormulaPhaseCard_: React.FC<Props> = ({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">{t('formulaPhase.timer')}</label>
+                  <label htmlFor={`${uid}-timer`} className="form-label">
+                    {t('formulaPhase.timer')}
+                  </label>
                   <input
+                    id={`${uid}-timer`}
                     type="number"
                     className="form-input"
                     min={60}
@@ -375,8 +398,11 @@ const FormulaPhaseCard_: React.FC<Props> = ({
 
                 {full && (
                   <div className="form-group">
-                    <label className="form-label">{t('formulaPhase.bracket_size')}</label>
+                    <label htmlFor={`${uid}-bracket-size`} className="form-label">
+                      {t('formulaPhase.bracket_size')}
+                    </label>
                     <select
+                      id={`${uid}-bracket-size`}
                       className="form-input"
                       value={deCfg.bracketSizeOverride ?? 0}
                       onChange={e => {

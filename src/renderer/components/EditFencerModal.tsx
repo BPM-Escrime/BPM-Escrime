@@ -7,7 +7,7 @@ import {
   FENCER_CATEGORIES,
   normalizeFencerCategory,
 } from '../../shared/domain/fencers/fencerCategory';
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useId, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useTranslation } from '../hooks/useTranslation';
 import { Fencer, Gender, FencerStatus } from '../../shared/types';
@@ -36,6 +36,7 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const { showToast } = useToast();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [lastName, setLastName] = useState(fencer.lastName);
@@ -120,10 +121,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
 
           <div className="u-grid-2">
             <div className="form-group">
-              <label className="form-label">
+              <label className="form-label" htmlFor={`${uid}-last-name`}>
                 {teamLevels ? t('teamEntry.team_name') : t('fencer.last_name')} *
               </label>
               <input
+                id={`${uid}-last-name`}
                 type="text"
                 className="form-input"
                 value={lastName}
@@ -134,8 +136,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
 
             {!teamLevels && (
               <div className="form-group">
-                <label className="form-label">{t('fencer.first_name')} *</label>
+                <label className="form-label" htmlFor={`${uid}-first-name`}>
+                  {t('fencer.first_name')} *
+                </label>
                 <input
+                  id={`${uid}-first-name`}
                   type="text"
                   className="form-input"
                   value={firstName}
@@ -159,8 +164,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
 
           <div className="u-grid-2">
             <div className="form-group">
-              <label className="form-label">{t('editFencer.sex')}</label>
+              <label className="form-label" htmlFor={`${uid}-sex`}>
+                {t('editFencer.sex')}
+              </label>
               <select
+                id={`${uid}-sex`}
                 className="form-input form-select"
                 value={gender}
                 onChange={e => {
@@ -197,8 +205,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
             </div>
 
             <div className="form-group">
-              <label className="form-label">{t('editFencer.status')}</label>
+              <label className="form-label" htmlFor={`${uid}-status`}>
+                {t('editFencer.status')}
+              </label>
               <select
+                id={`${uid}-status`}
                 className="form-input form-select"
                 value={status}
                 onChange={e => setStatus(e.target.value as FencerStatus)}
@@ -213,8 +224,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
           </div>
 
           <div className="form-group">
-            <label className="form-label">{t('fencer.club')}</label>
+            <label className="form-label" htmlFor={`${uid}-club`}>
+              {t('fencer.club')}
+            </label>
             <input
+              id={`${uid}-club`}
               type="text"
               className="form-input"
               value={club}
@@ -225,8 +239,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
 
           <div className="u-grid-2">
             <div className="form-group">
-              <label className="form-label">{t('fencer.league')}</label>
+              <label className="form-label" htmlFor={`${uid}-league`}>
+                {t('fencer.league')}
+              </label>
               <input
+                id={`${uid}-league`}
                 type="text"
                 className="form-input"
                 value={region}
@@ -254,8 +271,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
 
           <div className="u-grid-2">
             <div className="form-group">
-              <label className="form-label">{t('fencer.ranking')}</label>
+              <label className="form-label" htmlFor={`${uid}-ranking`}>
+                {t('fencer.ranking')}
+              </label>
               <input
+                id={`${uid}-ranking`}
                 type="number"
                 className="form-input"
                 value={ranking}
@@ -266,8 +286,11 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
             </div>
 
             <div className="form-group">
-              <label className="form-label">{t('editFencer.license_no')}</label>
+              <label className="form-label" htmlFor={`${uid}-license`}>
+                {t('editFencer.license_no')}
+              </label>
               <input
+                id={`${uid}-license`}
                 type="text"
                 className="form-input"
                 value={license}

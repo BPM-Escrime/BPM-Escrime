@@ -43,7 +43,7 @@ describe('éditeur de formule : ex aequo à la barre (ADR-0040)', () => {
       />
     );
     expect(screen.getByTestId('advancement-ties')).toHaveValue('initial_ranking');
-    fireEvent.change(screen.getByRole('combobox', { name: '' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'formulaPhase.advancement' }), {
       target: { value: 'percentage' },
     });
     expect(onChange).toHaveBeenLastCalledWith({

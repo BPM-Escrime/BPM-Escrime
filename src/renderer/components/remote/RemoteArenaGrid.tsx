@@ -13,6 +13,7 @@ import type { RemoteScoreManagerCtx } from '../remote/remoteScoreManagerCtx';
 
 /** Grille des pistes : URL, mot de passe et thème de chaque écran (extrait de RemoteScoreManager, #1599) */
 export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
+  const pwdIdPrefix = React.useId();
   const {
     arenaUrls,
     arenaThemes,
@@ -319,8 +320,11 @@ export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
                 </button>
               </div>
               <div className="arena-url-row">
-                <span className="arena-url-label">{t('rsm.pwd')}</span>
+                <label className="arena-url-label" htmlFor={`${pwdIdPrefix}-${arena.number}`}>
+                  {t('rsm.pwd')}
+                </label>
                 <input
+                  id={`${pwdIdPrefix}-${arena.number}`}
                   type="password"
                   className="arena-password-input"
                   placeholder={t('rsm.strip_pwd_placeholder')}

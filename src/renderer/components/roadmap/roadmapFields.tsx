@@ -98,7 +98,13 @@ export const TextField: React.FC<TextFieldProps> = ({
     focus?.register({ el: e.currentTarget, set: onChange });
   const control =
     type === 'time' ? (
-      <TimeInput id={id} className="roadmap-input" value={value} onChange={onChange} />
+      <TimeInput
+        id={id}
+        label={label || ariaLabel}
+        className="roadmap-input"
+        value={value}
+        onChange={onChange}
+      />
     ) : multiline ? (
       <textarea
         id={id}

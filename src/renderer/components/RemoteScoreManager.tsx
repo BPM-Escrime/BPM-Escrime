@@ -45,6 +45,7 @@ export function visibleSections(isExpert: boolean, trainerEnabled: boolean): Rem
 
 const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScoreManagerProps) => {
   const remote = useRemoteApi();
+  const pwdFieldId = React.useId();
   const remoteServerState = useRemoteServerState({ ...props });
   const remoteServerActions = useRemoteServerActions({ ...props, ...remoteServerState });
   const {
@@ -168,6 +169,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
               <div className="rsm-network-grid">
                 <select
                   id="remote-interface"
+                  aria-label={t('rsm.section_network')}
                   value={selectedInterface}
                   onChange={e => {
                     setSelectedInterface(e.target.value);
@@ -183,6 +185,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 </select>
                 <input
                   id="remote-port"
+                  aria-label={t('rsm.port')}
                   type="number"
                   min={1}
                   max={65535}
@@ -373,6 +376,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                   </div>
                   <div className="remote-score-manager-5">
                     <select
+                      aria-label={t('a11y.theme_section')}
                       value={globalThemeSection}
                       onChange={e => {
                         setGlobalThemeSection(e.target.value as typeof globalThemeSection);
@@ -388,6 +392,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                       <option value="pool">{t('rsm.gt_pool')}</option>
                     </select>
                     <select
+                      aria-label={t('rsm.global_theme')}
                       value={globalThemeId}
                       onChange={e => setGlobalThemeId(e.target.value)}
                       className="remote-score-manager-7"
@@ -475,8 +480,11 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                   onQr={() => setActiveQR({ url: checkinUrl, label: t('rsm.checkin_qr') })}
                 />
                 <div className="arena-url-row">
-                  <span className="arena-url-label">{t('rsm.pwd')}</span>
+                  <label className="arena-url-label" htmlFor={`${pwdFieldId}-checkin`}>
+                    {t('rsm.pwd')}
+                  </label>
                   <input
+                    id={`${pwdFieldId}-checkin`}
                     type="password"
                     className="arena-password-input"
                     placeholder={t('rsm.checkin_pwd_placeholder')}
@@ -524,8 +532,11 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 onQr={() => setActiveQR({ url: trainerUrl, label: t('rsm.trainers') })}
               />
               <div className="arena-url-row">
-                <span className="arena-url-label">{t('rsm.pwd')}</span>
+                <label className="arena-url-label" htmlFor={`${pwdFieldId}-trainer`}>
+                  {t('rsm.pwd')}
+                </label>
                 <input
+                  id={`${pwdFieldId}-trainer`}
                   type="password"
                   className="arena-password-input"
                   placeholder={t('rsm.trainer_pwd_placeholder')}

@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import type { FtpPublishConfig } from '../../hooks/useExport';
 import { Button } from '../common/Button';
@@ -50,6 +50,7 @@ interface FtpPublishFormProps {
 
 const FtpPublishForm: React.FC<FtpPublishFormProps> = ({ onPublish }) => {
   const { t } = useTranslation();
+  const fieldId = useId();
   const [saved] = useState<SavedFields>(loadSaved);
   const [url, setUrl] = useState(saved.url);
   const [user, setUser] = useState(saved.user);
@@ -70,8 +71,11 @@ const FtpPublishForm: React.FC<FtpPublishFormProps> = ({ onPublish }) => {
   return (
     <div>
       <div className="form-group mb-2">
-        <label className="form-label">{t('exportCenter.ftp_url')}</label>
+        <label className="form-label" htmlFor={`${fieldId}-url`}>
+          {t('exportCenter.ftp_url')}
+        </label>
         <input
+          id={`${fieldId}-url`}
           className="form-input"
           type="text"
           placeholder={URL_EXAMPLE}
@@ -81,8 +85,11 @@ const FtpPublishForm: React.FC<FtpPublishFormProps> = ({ onPublish }) => {
         />
       </div>
       <div className="form-group mb-2">
-        <label className="form-label">{t('exportCenter.ftp_user')}</label>
+        <label className="form-label" htmlFor={`${fieldId}-user`}>
+          {t('exportCenter.ftp_user')}
+        </label>
         <input
+          id={`${fieldId}-user`}
           className="form-input"
           type="text"
           autoComplete="username"
@@ -92,8 +99,11 @@ const FtpPublishForm: React.FC<FtpPublishFormProps> = ({ onPublish }) => {
         />
       </div>
       <div className="form-group mb-2">
-        <label className="form-label">{t('exportCenter.ftp_password')}</label>
+        <label className="form-label" htmlFor={`${fieldId}-password`}>
+          {t('exportCenter.ftp_password')}
+        </label>
         <input
+          id={`${fieldId}-password`}
           className="form-input"
           type="password"
           autoComplete="current-password"
