@@ -10,7 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   Columns3,
-  Download,
+  Upload,
   HandCoins,
   Lock,
   Pencil,
@@ -20,7 +20,7 @@ import {
   Trash2,
   Undo2,
   Unlock,
-  Upload,
+  Download,
 } from 'lucide-react';
 import type {
   ClubItem,
@@ -36,9 +36,12 @@ import {
   WARRANTY_ALERT_DAYS,
   computeInventorySummary,
   localIsoDate,
+  loanDueLevel,
+  type LoanDueLevel,
 } from '../../../shared/utils/clubInventory';
 import {
   buildLoanContractHtml,
+  loansOfSameContract,
   type LoanContractLabels,
 } from '../../../shared/utils/clubLoanContract';
 import { toCsv } from '../../../shared/utils/clubInventory';
@@ -72,6 +75,14 @@ import {
   loadInventoryColumns,
   saveInventoryColumns,
 } from './InventoryColumns';
+
+/** Ligne d'un prêt en cours : orangée à J-3, rouge en retard (J-7 : alerte seulement) */
+const LOAN_ROW_CLASS: Record<LoanDueLevel, string | undefined> = {
+  none: undefined,
+  week: undefined,
+  soon: 'club-row-due-soon',
+  overdue: 'club-row-overdue',
+};
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -335,7 +346,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
   };
 
   /** Contrat de prêt imprimable (qui, à qui, quoi, quand, signatures) */
-  const printContract = (l: ClubLoan) => {
+  const printContract = (l: ClubLoan | ClubLoan[]) => {
     const labels: LoanContractLabels = {
       title: t('clubInventory.contract_title'),
       intro: t('clubInventory.contract_intro'),
@@ -355,12 +366,16 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       formatDate: fmtDate,
       none: '—',
     };
-    const html = buildLoanContractHtml(l, labels, localIsoDate());
+    const html = buildLoanContractHtml(
+      Array.isArray(l) ? l : loansOfSameContract(l, loans),
+      labels,
+      localIsoDate()
+    );
     platform.print(html).catch((e: Error) => showToast(e.message, 'error'));
   };
 
   const loanRow = (l: ClubLoan, open: boolean) => (
-    <tr key={l.id} className={l.overdue ? 'club-row-archived' : undefined}>
+    <tr key={l.id} className={LOAN_ROW_CLASS[loanDueLevel(l, today)]}>
       <td>{l.itemName}</td>
       <td>
         {l.memberName ?? <span className="club-muted">{t('clubInventory.deleted_member')}</span>}
@@ -452,7 +467,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
               {t('clubInventory.brands_button')}
             </Button>
             <Button
-              icon={<Upload size={15} aria-hidden="true" />}
+              icon={<Download size={15} aria-hidden="true" />}
               disabled={locked}
               onClick={() => void importFile()}
             >
@@ -460,7 +475,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
             </Button>
             <ClubExchangeMenu
               label={t('club.export_menu')}
-              icon={<Download size={15} aria-hidden="true" />}
+              icon={<Upload size={15} aria-hidden="true" />}
               disabled={visible.length === 0}
               items={[
                 {
@@ -861,14 +876,18 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
         <ClubGroupLoanModal
           items={items.filter(i => selected.has(i.id))}
           members={members.filter(m => m.active)}
-          onClose={() => {
-            setGroupLending(false);
-            setSelected(new Set());
-          }}
+          // Annulation : la sélection est conservée
+          onClose={() => setGroupLending(false)}
           onLend={async data => {
             const { itemId, ...rest } = data;
-            await api.lendItem({ itemId, ...rest });
+            return api.lendItem({ itemId, ...rest });
+          }}
+          onDone={async lent => {
+            setGroupLending(false);
+            setSelected(new Set());
             await load();
+            // Un seul contrat pour tout le matériel prêté
+            if (lent.length > 0) printContract(lent);
           }}
         />
       )}
