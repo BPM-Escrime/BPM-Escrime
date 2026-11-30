@@ -1,0 +1,72 @@
+/* ============================================================
+   POSTE CLIENT (#1982, docs/adr/0029, lot 4)
+   Bandeau d'une autre couleur quand ce poste est connecté à un poste serveur,
+   fenêtre de connexion (empreinte du certificat, avertissement HTTP).
+   ============================================================ */
+
+:root {
+  --banner-client: #e8f0fe;
+  --banner-client-border: #4c6ef5;
+  --banner-client-text: #1c3a8a;
+  --banner-client-alert: #c92a2a;
+}
+
+/* Palette sombre : bloc unique de tokens.css (#1531) */
+
+.header.header--client {
+  background: var(--banner-client);
+  border-bottom: 3px solid var(--banner-client-border);
+}
+
+.client-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--banner-client-text);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.client-banner-chip {
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+}
+
+.client-banner-chip--alert {
+  color: var(--banner-client-alert);
+}
+
+.client-connect-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.client-connect-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.client-connect-cert {
+  padding: var(--space-3);
+  border: 1px solid var(--banner-client-border);
+  border-radius: 6px;
+}
+
+.client-connect-cert--warn {
+  border-color: var(--banner-client-alert);
+}
+
+.client-connect-fingerprint {
+  display: block;
+  word-break: break-all;
+  font-size: var(--fs-xs);
+  margin: var(--space-2) 0;
+}
+
+.client-connect-error {
+  color: var(--banner-client-alert);
+}

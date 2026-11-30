@@ -167,6 +167,8 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `invalid_url` | rule | URL refusée (webhook : https vers un hôte public ; dépôt des résultats : ftp, ftps, http ou https sans identifiants) |
 | `remote_refused` | rule | Serveur distant : demande refusée (message pour l’opérateur) |
 | `weak_password` | rule | Mot de passe trop court |
+| `insecure_not_accepted` | rule | Poste client : connexion HTTP hors boucle locale non acceptée (données en clair) |
+| `certificate_not_confirmed` | rule | Poste client : empreinte du certificat du serveur à confirmer (première connexion) |
 | `password_required` | rule | Archive chiffrée : mot de passe requis |
 | `wrong_password` | rule | Mot de passe faux ou archive altérée |
 | `invalid_file` | rule | Fichier illisible ou au format inattendu |
@@ -176,6 +178,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `publication_failed` | rule | Publication des résultats impossible : serveur ou réseau (message pour l’opérateur) |
 | `station_refused` | rule | Réglages du poste, salles, journée, RGPD ou agent : demande refusée (message pour l’opérateur) |
 | `permission_denied` | permission | Droit manquant pour cette opération |
+| `certificate_mismatch` | permission | Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée |
 | `invalid_credentials` | permission | Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste) |
 | `internal` | internal | Panne interne, journalisée |
 | `write_failed` | internal | Écriture impossible |

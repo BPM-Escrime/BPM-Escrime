@@ -686,8 +686,8 @@ describe('contrat du poste', () => {
     n => contract[n].permission === 'station:admin' && !(n in fileOperations)
   );
 
-  it('68 opérations (dont 4 comptes du multi-poste), chacune avec son gestionnaire', () => {
-    expect(ops).toHaveLength(68);
+  it('73 opérations (dont 4 comptes et 5 du poste client), chacune avec son gestionnaire', () => {
+    expect(ops).toHaveLength(73);
     for (const name of ops) expect(typeof handlers[name], name).toBe('function');
   });
 });

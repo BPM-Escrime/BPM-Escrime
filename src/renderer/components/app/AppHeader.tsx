@@ -22,6 +22,7 @@ import { Tooltip } from '../Tooltip';
 import { BrandLogo } from '../common/BrandLogo';
 import UpdateMenuButton from '../UpdateMenuButton';
 import { ToolsMenu } from './ToolsMenu';
+import { ClientConnectionControl, useClientConnection } from './ClientConnectionControl';
 import { useTranslation, type Theme } from '../../contexts/TranslationContext';
 import { SHOW_SHORTCUTS_EVENT } from '../../services/slashCommands';
 
@@ -78,8 +79,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onSettings,
 }) => {
   const { t, theme, changeTheme } = useTranslation();
+  // Poste client (docs/adr/0029) : bandeau d'une autre couleur tant qu'il est connecté
+  const clientState = useClientConnection();
   return (
-    <header className="header">
+    <header className={clientState.status === 'disconnected' ? 'header' : 'header header--client'}>
       <div className="header-title">
         <span className="brand-logo-wrap" aria-hidden="true">
           <BrandLogo size={30} />
@@ -122,6 +125,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             {t('menu.new_competition')}
           </Button>
         )}
+        <ClientConnectionControl state={clientState} />
         <UpdateMenuButton />
         <Button
           variant={clubActive ? 'primary' : 'secondary'}
