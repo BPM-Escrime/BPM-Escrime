@@ -9,8 +9,8 @@ import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
-// Onglet Formule des Propriétés : ancienne interface, réglage formulaPreview désactivé
-// (activé par défaut depuis #2397, ADR-0032 amendée ; les deux interfaces restent couvertes)
+// Onglet Formule des Propriétés, réglage formulaPreview désactivé (activé par défaut depuis
+// #2397) : éditeur de la formule v2 depuis #2350 (ADR-0032 et ADR-0036 amendées le 2026-11-30)
 vi.mock('../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => false }));
 // Réglages relus après la commande de formule (ADR-0036, PR 3)
 const { fresh } = vi.hoisted(() => ({ fresh: { hasDirectElimination: false, poolRounds: 1 } }));
