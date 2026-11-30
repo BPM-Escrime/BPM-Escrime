@@ -381,4 +381,70 @@ describe('CompetitionPropertiesModal', () => {
       numberOfArenas: 4,
     });
   });
+
+  const renderWithClient = (comp: Competition, onSave = vi.fn()) => {
+    const call = vi.fn().mockResolvedValue({});
+    render(
+      <BpmClientProvider
+        client={
+          {
+            call,
+            query: vi.fn(async () => ({})),
+            subscribe: vi.fn(() => () => {}),
+          } as unknown as BpmClient
+        }
+      >
+        <CompetitionPropertiesModal competition={comp} onSave={onSave} onClose={vi.fn()} />
+      </BpmClientProvider>
+    );
+    return { call, onSave };
+  };
+
+  it('arme « Autre » : onglet Formule sur l’éditeur v2, commande de formule, jamais l’ancien format (ADR-0036, PR 3)', async () => {
+    const other = {
+      ...competition,
+      weapon: Weapon.CUSTOM,
+      settings: {
+        hasDirectElimination: true,
+        formula: formulaFromCustom(createDefaultCustomFormula()),
+      },
+    } as unknown as Competition;
+    const { call, onSave } = renderWithClient(other);
+    formulaTab();
+    expect(screen.getByTestId('formula-step-pool-0')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('formula-remove-tableau'));
+    save();
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(call).toHaveBeenCalledWith('updateCompetitionFormula', {
+      competitionId: 'c1',
+      operations: [{ op: 'removePhase', phase: 'tableau' }],
+    });
+    expect(onSave.mock.calls[0][0].settings.customFormula).toBeUndefined();
+  });
+
+  it('à la création (épreuve sans identifiant) : formule modifiée envoyée avec ses réglages, sans commande', async () => {
+    const { call, onSave } = renderWithClient({ ...competition, id: '' } as Competition);
+    formulaTab();
+    fireEvent.click(screen.getByTestId('formula-remove-tableau'));
+    save();
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(call).not.toHaveBeenCalled();
+    const saved = onSave.mock.calls[0][0].settings;
+    expect(saved.formula.phases.map((p: { kind: string }) => p.kind)).toEqual(['pool']);
+    expect(saved.hasDirectElimination).toBe(false);
+  });
+
+  it('arme changée en même temps que la formule : pas de commande de formule (le changement d’arme la retire)', async () => {
+    const { call, onSave } = renderWithClient(competition);
+    formulaTab();
+    fireEvent.click(screen.getByTestId('formula-remove-tableau'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Informations générales' }));
+    fireEvent.change(document.querySelector('#weapon') as HTMLSelectElement, {
+      target: { value: Weapon.FOIL },
+    });
+    save();
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(call).not.toHaveBeenCalledWith('updateCompetitionFormula', expect.anything());
+    expect(onSave.mock.calls[0][0].weapon).toBe(Weapon.FOIL);
+  });
 });
