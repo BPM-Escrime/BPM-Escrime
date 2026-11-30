@@ -173,7 +173,7 @@ Points communs :
 
 | Modèle | Formule | Articles | Statut |
 |---|---|---|---|
-| Mixte A · Championnats du monde, Coupe du monde et Grand Prix seniors | 16 exemptés (rang d'entrée 1 à 16), poules de 7 et 6, 30 % d'éliminés (DT, 20 à 30 %), tableau préliminaire jusqu'à 32 sans les 16 premiers des poules, tableau de 64 en trois blocs (exemptés tirés par paires jusqu'au rang 16), sans 3e place ; barrage de la 16e place non géré (départage à la coupe) | o.67, o.68, o.72, o.73, o.83-o.88 | À valider |
+| Mixte A · Championnats du monde, Coupe du monde et Grand Prix seniors | 16 exemptés (rang d'entrée 1 à 16), poules de 7 et 6, 30 % d'éliminés (DT, 20 à 30 %), tableau préliminaire jusqu'à 32 sans les 16 premiers des poules, tableau de 64 en trois blocs (exemptés tirés par paires jusqu'au rang 16), sans 3e place ; barrage en 5 touches pour la 16e place des poules (o.86.2) | o.67, o.68, o.72, o.73, o.83-o.88 | À valider |
 | Mixte B · Mondiaux et Coupe du monde M17 / M20 | Poules de 7 et 6, 20 % d'éliminés (DT), tableau intégral sans 3e place | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
 | Mixte B · Championnats de zone (M17, M20, seniors) | Idem | o.67, o.68, o.72, o.73, o.76, o.89-o.94 | À valider |
 | Vétérans individuel | Poules de 7 et 6 sans éliminé (poule unique sous 10), tableau en 10 touches | o.67, o.118 | À valider |
@@ -387,10 +387,15 @@ Quand plusieurs tireurs sont à égalité à la dernière place qualificative, l
 | **Tous qualifiés** (défaut) | Tous les ex aequo passent, quitte à dépasser le quota. |
 | **Départagés au classement d'entrée** | Le quota est tenu. Les ex aequo sont départagés par leur rang d'entrée dans le tour : classement initial au premier tour, place au tour précédent ensuite. |
 | **Tirage au sort** | Le quota est tenu. Le tirage départage les ex aequo (FIE o.73.2.f). Il est fait une fois, au moment de la coupe, et n'est jamais refait. |
+| **Barrage en 5 touches** | Le quota est tenu. Les ex aequo jouent une poule de barrage (voir plus bas). |
 
 Au moment de couper, l'écran liste les ex aequo avant de confirmer. Vous gardez le réglage de la formule, ou vous en choisissez un autre pour cette coupe seulement. La coupe retenue est ensuite figée.
 
-Le **barrage** n'existe pas encore dans l'application. La règle FIE par défaut est « tous qualifiés » (o.73.3).
+La règle FIE par défaut est « tous qualifiés » (o.73.3).
+
+**Barrage.** Avec le réglage **Barrage en 5 touches**, les ex aequo qui dépassent les places restantes jouent une poule de barrage avant la coupe : deux ex aequo, un match ; trois ou plus, tous contre tous. Au moment de couper, l'écran liste les ex aequo et propose **Lancer le barrage**. La poule de barrage s'affiche au-dessus de la phase ; ses matchs se saisissent à l'écran, sur les tablettes d'arène ou par l'appareil de piste. Le classement du barrage suit les victoires, puis la différence de touches, puis les touches données ; une égalité absolue est tirée au sort. Une fois le barrage clos, relancez la coupe (tour suivant, tableau ou scission). Les matchs du barrage ne comptent pas dans les poules ni dans le classement général.
+
+Une entrée directe prise dans le classement d'une phase (par exemple les 16 premiers des poules) peut aussi se départager à sa dernière place, par le classement d'entrée ou par un barrage. Le modèle FIE mixte A règle ainsi la 16e place des poules (barrage en 5 touches, o.86.2). Référence : [FORMULES_TECHNIQUE.md](FORMULES_TECHNIQUE.md#barrage-des-ex-aequo).
 
 ## Les vérifications de l'éditeur
 

@@ -4,7 +4,8 @@
  * critère), confirmation, puis scission. Scission manuelle (E3) : classement d'entrée rendu par
  * la simulation, une branche par tireur (tri, « Tout dans… »), simulation relancée avec les
  * affectations à chaque changement ; confirmation tant qu'un tireur n'est pas affecté : non.
- * Ex aequo à une borne (docs/adr/0040) : listés, choix pour cette scission (« ties »).
+ * Ex aequo à une borne (docs/adr/0040) : listés, choix pour cette scission (« ties ») ; barrage
+ * en attente (docs/adr/0049) : « Lancer le barrage » (generateBarrage), scission suspendue.
  * L'écran n'écrit rien d'autre ; la répartition reste celle du moteur (planSplit).
  * Licensed under GPL-3.0
  */
@@ -128,7 +129,24 @@ export const SplitLaunchDialog: React.FC<SplitLaunchDialogProps> = ({
     setAssigned(Object.fromEntries(plan.entrants.map(e => [e.id, allTo])));
   };
 
-  const blocked = !!plan && plan.missing.length > 0;
+  // Barrage à jouer avant la scission (docs/adr/0049) : la commande refuserait barrage_pending
+  const pendingBarrage = plan?.barrage ?? null;
+  const launchBarrage = async () => {
+    if (!pendingBarrage) return;
+    setBusy(true);
+    try {
+      await client.call('generateBarrage', {
+        competitionId,
+        at: { phase: pendingBarrage.phase, bar: pendingBarrage.bar },
+      });
+      showToast(t('barrage.launched'), 'success');
+      onClose();
+    } catch (e) {
+      showToast((e as Error).message ?? String(e), 'error');
+      setBusy(false);
+    }
+  };
+  const blocked = !!plan && (plan.missing.length > 0 || !!pendingBarrage);
   return (
     <Modal
       title={t('splitLaunch.title')}
@@ -185,6 +203,31 @@ export const SplitLaunchDialog: React.FC<SplitLaunchDialogProps> = ({
                 testId="split-launch-ties-select"
                 onChange={setTies}
               />
+            </div>
+          )}
+          {pendingBarrage && (
+            <div className="split-launch__ties" role="status" data-testid="split-launch-barrage">
+              <p>
+                {tiesNotice(
+                  t,
+                  {
+                    rank: pendingBarrage.bar,
+                    places: pendingBarrage.places,
+                    fencerIds: pendingBarrage.fencerIds,
+                  },
+                  nameOf
+                )}
+              </p>
+              <p>{t('barrage.launch_confirm')}</p>
+              <Button
+                type="button"
+                variant="primary"
+                data-testid="split-launch-barrage-launch"
+                disabled={busy}
+                onClick={() => void launchBarrage()}
+              >
+                {t('barrage.launch')}
+              </Button>
             </div>
           )}
           {manual && (

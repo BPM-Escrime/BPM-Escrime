@@ -41,6 +41,7 @@ import {
   type Divergence,
 } from '../../../shared/domain/journal/compareWithState';
 import type { CommandContext } from './context';
+import { barragesFromFacts, barragesKey, barragesPatch, sessionBarrages } from './barrage';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { readJournal } from './eventLog';
@@ -88,7 +89,15 @@ function diagnose(ctx: CommandContext, competitionId: string) {
     { ...stateView(session, settings), ...teams, strips },
     statusesOf(ctx, competitionId)
   );
-  return { facts, session, divergences };
+  // Barrages (docs/adr/0049) : liste de l'état face à celle reconstruite d'après le journal
+  const barrages =
+    comp && !comp.isTeamEvent
+      ? barragesFromFacts(comp, facts, ctx.db.getFencersByCompetition(competitionId))
+      : [];
+  if (barragesKey(barrages) !== barragesKey(sessionBarrages(session))) {
+    divergences.push({ kind: 'barrage', id: 'barrages', expected: barrages.length });
+  }
+  return { facts, session, divergences, barrages };
 }
 
 interface PoolRepair {
@@ -182,7 +191,7 @@ export function rebuildCompetitionState(
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   // Épreuve par équipes (docs/adr/0024, lot E1) : écarts des rencontres rendus, sans correction
   if (!comp.isTeamEvent) assertScoreSupported(comp);
-  const { facts, session, divergences } = diagnose(ctx, comp.id);
+  const { facts, session, divergences, barrages } = diagnose(ctx, comp.id);
   const report = (remaining: Divergence[], repaired: Divergence[], dryRun: boolean) => ({
     dryRun,
     complete: facts.complete,
@@ -196,6 +205,9 @@ export function rebuildCompetitionState(
   }
 
   const plan = planRepair(comp, session, facts, divergences);
+  // Barrages reconstruits d'après le journal (cache de l'état, docs/adr/0049)
+  const barrageGap = divergences.filter(d => d.kind === 'barrage');
+  plan.repaired.push(...barrageGap);
   if (plan.repaired.length === 0) return report(divergences, [], false);
 
   ctx.db.transaction(() => {
@@ -249,6 +261,7 @@ export function rebuildCompetitionState(
     if (plan.importRanking && facts.importedRanking) {
       patch.overallRanking = rebuildImportedRanking(ctx, comp.id, facts.importedRanking);
     }
+    if (barrageGap.length > 0) Object.assign(patch, barragesPatch(barrages));
     if (Object.keys(patch).length > 0) writeSession(ctx, comp.id, patch);
   });
   emitSession(ctx, comp.id);

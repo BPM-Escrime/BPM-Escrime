@@ -8,7 +8,7 @@
  *   tirage des poules, il n'est pas porté par la formule ;
  * - motifs de championnat : à confirmer sur des XML réels de l'extranet.
  * Formule mixte A (o.83-o.88) : entrées directes et tableau préliminaire (docs/adr/0048) ;
- * barrage pour la 16e place après les poules (o.86.2) hors G5, départage à la coupe d'ADR-0040.
+ * barrage en 5 touches pour la 16e place après les poules (o.86.2, docs/adr/0049).
  * Non livré : équipes de zone (o.102.2), Jeux olympiques (o.95, o.104).
  * Licensed under GPL-3.0
  */
@@ -87,7 +87,8 @@ const mixteA = () =>
       drawUpTo: 16,
       entries: [
         { from: 'initial', ranks: { from: 1, to: 16 } },
-        { from: 'poules', ranks: { from: 1, to: 16 } },
+        // Égalité à la 16e place : barrage en 5 touches (o.86.2, docs/adr/0049)
+        { from: 'poules', ranks: { from: 1, to: 16 }, ties: 'barrage' },
       ],
     }),
   ]);
@@ -106,7 +107,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.83-o.88 (p. 20-26). Exemptés : les 16 premiers du rang d’entrée (classement FIE, o.85.2) ; éliminés après les poules (o.86.1) : 30 % par défaut, à régler par le DT (20 à 30 %, 30 % pour un Grand Prix) ; barrage pour la 16e place après les poules (o.86.2) non géré : départage à la coupe d’ADR-0040`,
+    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.83-o.88 (p. 20-26). Exemptés : les 16 premiers du rang d’entrée (classement FIE, o.85.2) ; éliminés après les poules (o.86.1) : 30 % par défaut, à régler par le DT (20 à 30 %, 30 % pour un Grand Prix) ; barrage en 5 touches pour la 16e place après les poules (o.86.2, ADR-0049)`,
     body: { kind: 'formula', formula: mixteA() },
   },
   {

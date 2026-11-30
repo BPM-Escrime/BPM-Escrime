@@ -17,6 +17,8 @@ export interface PoolHeadsOptions {
   entryRank?: (row: PoolRanking) => number | undefined;
   /** Hasard injecté pour le tirage au sort des ex aequo ('draw') */
   random?: () => number;
+  /** Ordre du barrage clos (docs/adr/0049) */
+  barrageOrder?: readonly string[];
 }
 
 export interface PoolHeadsCut {
@@ -40,7 +42,7 @@ export function poolHeadsCut(
   pools: readonly Pool[],
   overall: readonly PoolRanking[],
   count: number | undefined,
-  { ties, entryRank, random }: PoolHeadsOptions = {}
+  { ties, entryRank, random, barrageOrder }: PoolHeadsOptions = {}
 ): PoolHeadsCut {
   const poolRankings = pools.map(p =>
     (p.ranking?.length ? p.ranking : calculatePoolRanking(p))
@@ -74,7 +76,7 @@ export function poolHeadsCut(
     // Dernier rang de poule pris : meilleurs du général, coupe à la barre (docs/adr/0040)
     allComplete = false;
     const sorted = [...group].sort((a, b) => a.rank - b.rank);
-    const cut = cutAtBar(sorted, places, ties, entryRank, random);
+    const cut = cutAtBar(sorted, places, ties, entryRank, random, barrageOrder);
     picked.push(...cut.qualified);
     tiedAtBar = cut.tiedAtBar;
   }

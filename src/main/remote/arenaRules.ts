@@ -51,7 +51,7 @@ function passivityRanks(
 export function arenaMatchRules(
   ctx: ArenaRulesContext,
   match: ArenaMatch | null | undefined
-): Pick<ArenaUpdate, 'scoreLimit' | 'passivityRanks'> {
+): Pick<ArenaUpdate, 'scoreLimit' | 'passivityRanks' | 'timerDuration'> {
   if (!match) return {};
   const session = ctx.sessionMatches.find(m => m.id === match.id);
   // Même lecture que `getScoreLimit` (arenaOps.ts)
@@ -59,7 +59,8 @@ export function arenaMatchRules(
   const limit = resolveScoreLimit({
     isLaser: ctx.sessionWeapon === Weapon.LASER,
     isTableau,
-    poolMaxScore: ctx.sessionPoolMaxScore,
+    // Barrage des ex aequo (docs/adr/0049) : 5 touches du match, pas le score des poules
+    poolMaxScore: session?.barrageId ? session.maxScore : ctx.sessionPoolMaxScore,
     tableMaxScore: ctx.sessionTableMaxScore,
     matchMaxScore: session?.maxScore,
   });
@@ -68,5 +69,7 @@ export function arenaMatchRules(
     // JSON : Infinity deviendrait null ; 0 = sans limite
     scoreLimit: Number.isFinite(limit) ? limit : 0,
     passivityRanks: bySeed ? passivityRanks(ctx, match, session) : null,
+    // Barrage (docs/adr/0049) : durée du tour de poules coupé, portée par le match
+    ...(session?.barrageId && session.timerSeconds ? { timerDuration: session.timerSeconds } : {}),
   };
 }

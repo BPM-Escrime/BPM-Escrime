@@ -66,14 +66,17 @@ const nameOf = (r: CutRow) => `${r.fencer.lastName ?? ''} ${r.fencer.firstName ?
  * (`entryRank`, par défaut `fencer.ranking`) ; rang d'entrée égal ou absent : ordre du
  * classement (rang), puis nom ; le quota est tenu. 'draw' les tire au sort avec le hasard
  * injecté `random` (quota tenu) ; sans `random` (affichage avant la coupe), ils restent tous.
- * 'barrage' (reporté) est refusé par la grammaire et les commandes : traité comme 'all'.
+ * 'barrage' (docs/adr/0049) : ordre du barrage clos `barrageOrder` (quota tenu) ; sans barrage
+ * clos, ils restent tous (la commande refuse alors `barrage_pending`).
  */
 export function cutAtBar<T extends CutRow>(
   sorted: readonly T[],
   count: number | undefined,
   ties: TiesAtBar | undefined = 'all',
   entryRank: (row: T) => number | undefined = fencerEntryRank,
-  random?: () => number
+  random?: () => number,
+  /** Ordre du barrage clos (identifiants des ex aequo, ADR-0049) */
+  barrageOrder?: readonly string[]
 ): { qualified: T[]; eliminated: T[]; tiedAtBar: TiedAtBar | null } {
   if (count === undefined || count >= sorted.length) {
     return { qualified: [...sorted], eliminated: [], tiedAtBar: null };
@@ -103,6 +106,15 @@ export function cutAtBar<T extends CutRow>(
       tiedAtBar,
     };
   }
+  if (ties === 'barrage' && barrageOrder && tied.every(r => barrageOrder.includes(r.fencer.id))) {
+    const at = (r: T) => barrageOrder.indexOf(r.fencer.id);
+    const ordered = [...tied].sort((a, b) => at(a) - at(b));
+    return {
+      qualified: [...sorted.slice(0, start), ...ordered.slice(0, places)],
+      eliminated: [...ordered.slice(places), ...sorted.slice(end)],
+      tiedAtBar,
+    };
+  }
   if (ties !== 'initial_ranking') {
     return { qualified: sorted.slice(0, end), eliminated: sorted.slice(end), tiedAtBar };
   }
@@ -125,10 +137,15 @@ export function cutAtBar<T extends CutRow>(
   };
 }
 
-/** Réglage des ex aequo à la barre (ADR-0040) : 'all', 'initial_ranking', 'draw' ; 'barrage' reporté */
+/** Réglage des ex aequo à la barre (ADR-0040, ADR-0049) : 'all', 'initial_ranking', 'draw', 'barrage' */
 export function tiesIssue(ties: unknown): string | null {
-  if (ties === undefined || ties === 'all' || ties === 'initial_ranking' || ties === 'draw')
+  if (
+    ties === undefined ||
+    ties === 'all' ||
+    ties === 'initial_ranking' ||
+    ties === 'draw' ||
+    ties === 'barrage'
+  )
     return null;
-  if (ties === 'barrage') return 'ex aequo à la barre : barrage pas encore disponible';
-  return 'ex aequo à la barre : all, initial_ranking ou draw attendu';
+  return 'ex aequo à la barre : all, initial_ranking, draw ou barrage attendu';
 }

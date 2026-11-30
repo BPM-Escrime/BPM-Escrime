@@ -63,6 +63,8 @@ export interface TableauRankingOptions {
   ties?: TiesAtBar;
   /** Hasard injecté pour le tirage au sort des ex aequo ('draw') */
   random?: () => number;
+  /** Ordre du barrage clos (docs/adr/0049) */
+  barrageOrder?: readonly string[];
   postPoolSplitCriteria: string | undefined;
   activeSplitGroup: string | null;
   splitOffCompetitionIds: Partial<Record<string, string>> | undefined;
@@ -96,6 +98,7 @@ export function tableauCut(
     tableauQualification,
     ties,
     random,
+    barrageOrder,
     postPoolSplitCriteria,
     activeSplitGroup,
     splitOffCompetitionIds,
@@ -114,7 +117,8 @@ export function tableauCut(
     ({ ranking, tiedAtBar } = tableauAdvancementCut(
       entrantQualifiers(ranking, entries.plan),
       { mode: 'fixed_count', count: entries.plan.qualifierCount, ties },
-      random
+      random,
+      barrageOrder
     ));
   } else if (legacyRapieres && pools.length > 0) {
     // Épreuve du mode spécial : « têtes de poule » de la formule (demi-finales, docs/adr/0043,
@@ -124,6 +128,7 @@ export function tableauCut(
       ({ ranking, tiedAtBar } = poolHeadsCut(pools, ranking, withTies.count, {
         ties: withTies.ties,
         random,
+        barrageOrder,
       }));
     } else {
       ranking = rapieresTableauQualifiers(pools, ranking, legacyRapieres.mode);
@@ -135,11 +140,12 @@ export function tableauCut(
     ({ ranking, tiedAtBar } = poolHeadsCut(pools, ranking, withTies.count, {
       ties: withTies.ties,
       random,
+      barrageOrder,
     }));
   } else if (customFormula || tableauQualification) {
     // Qualifiés pour le tableau selon la formule (pourcentage, nombre, taille de tableau) :
     // arme « Autre » (v1), sinon formule v2 pour toutes les armes (#2013 R1)
-    ({ ranking, tiedAtBar } = tableauAdvancementCut(ranking, withTies, random));
+    ({ ranking, tiedAtBar } = tableauAdvancementCut(ranking, withTies, random, barrageOrder));
   }
   // Ordre d'entrée en blocs (ADR-0048) : entrées directes, puis qualifiés (sans les écartés)
   if (entries)

@@ -552,7 +552,8 @@ describe('entrées directes et tableau préliminaire (docs/adr/0048)', () => {
     const t = byId('fie-2026-2027/ind-mixte-a-seniors');
     expect(t.applies).toMatchObject({ categories: [Category.SENIOR], team: false });
     expect(t.reference).toMatch(/o\.83-o\.88/);
-    expect(t.reference).toMatch(/ADR-0040/);
+    // Barrage de la 16e place des poules (o.86.2, docs/adr/0049)
+    expect(t.reference).toMatch(/ADR-0049/);
     const f = formulaOfTemplate(t);
     expect(f.phases.map(p => p.kind)).toEqual(['pool', 'tableau', 'tableau']);
     expect(pool(f)).toMatchObject({ sizeMin: 6, sizeMax: 7 });
@@ -563,7 +564,7 @@ describe('entrées directes et tableau préliminaire (docs/adr/0048)', () => {
     expect(main).toMatchObject({ draw: 'pairs', drawUpTo: 16, thirdPlace: false });
     expect(main.entries).toEqual([
       { from: 'initial', ranks: { from: 1, to: 16 } },
-      { from: pool(f)!.id, ranks: { from: 1, to: 16 } },
+      { from: pool(f)!.id, ranks: { from: 1, to: 16 }, ties: 'barrage' },
     ]);
     // 100 tireurs : 84 en poules (12 de 7, 252 matchs), 59 qualifiés (70 %) ; préliminaire de
     // 43 (59 − 16) jusqu'à 32 : 11 matchs ; tableau de 64 (16 + 16 + 32) : 63 matchs

@@ -36,6 +36,7 @@ export function useScreenTableauRanking({
     activeSplitGroup,
     splitOffCompetitionIds,
     entries,
+    barrageOrder,
   } = options;
   // Épreuve enregistrée en mode spécial : mode de tableau hérité (docs/adr/0043, F4e)
   const isLegacy = !!legacyRapieres;
@@ -58,6 +59,8 @@ export function useScreenTableauRanking({
           splitOffCompetitionIds,
           // Entrées directes du tableau (docs/adr/0048)
           entries,
+          // Ordre du barrage clos de la coupe, comme le moteur (docs/adr/0049)
+          barrageOrder,
         },
         tableauMatches
       ),
@@ -75,6 +78,7 @@ export function useScreenTableauRanking({
       activeSplitGroup,
       splitOffCompetitionIds,
       entries,
+      barrageOrder,
     ]
   );
 }

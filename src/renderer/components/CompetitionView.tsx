@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { BarragePanel } from './ties/BarragePanel';
 import { entrySeeds } from '../../shared/domain/tableau/tableauStage';
 import { closedStageView } from './competition/closedStageView';
 import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
@@ -655,6 +656,12 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             />
           </Suspense>
         )}
+
+        {/* Barrage des ex aequo à une barre (docs/adr/0049) */}
+        <BarragePanel
+          competitionId={competition.id}
+          onError={message => competitionCore.showToast(message, 'error')}
+        />
 
         {currentPhase === 'pools' && (
           <PoolsPhase

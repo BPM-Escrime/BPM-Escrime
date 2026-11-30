@@ -171,13 +171,15 @@ export function tableauAdvancementCut(
   ranking: PoolRanking[],
   rule: AdvancementRule | undefined,
   /** Hasard injecté pour le tirage au sort des ex aequo ('draw') */
-  random?: () => number
+  random?: () => number,
+  /** Ordre du barrage clos (docs/adr/0049) */
+  barrageOrder?: readonly string[]
 ): { ranking: PoolRanking[]; tiedAtBar: TiedAtBar | null } {
   const active = [...ranking]
     .filter(r => !INACTIVE.has(r.fencer.status))
     .sort((a, b) => a.rank - b.rank);
   const count = getAdvancementCount(active.length, rule);
   if (count === undefined || count >= active.length) return { ranking, tiedAtBar: null };
-  const cut = cutAtBar(active, count, rule?.ties, undefined, random);
+  const cut = cutAtBar(active, count, rule?.ties, undefined, random, barrageOrder);
   return { ranking: cut.qualified, tiedAtBar: cut.tiedAtBar };
 }

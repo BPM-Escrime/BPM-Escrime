@@ -4750,10 +4750,24 @@
     "all": "Tots classificats",
     "initial_ranking": "Desempatats per la classificació d'entrada",
     "draw": "Sorteig",
+    "barrage": "Desempat a 5 tocats",
     "keep": "Segons la fórmula",
     "notice": "{{n}} tiradors empatats a la {{rank}}a posició per a {{places}} plaça(es): {{names}}",
     "choose": "Què cal fer amb aquests empats en aquest tall?",
     "formula": "{{label}} (fórmula)"
+  },
+  "barrage": {
+    "relaunch": "Tornar a llançar el desempat",
+    "relaunch_confirm": "Tornar a llançar el desempat amb els empatats que encara competeixen? Els combats ja introduïts s'esborren. Retireu primer el tirador que ja no pot tirar.",
+    "launch": "Iniciar el desempat",
+    "title": "Desempat dels empatats",
+    "places": "{{n}} empatats per a {{places}} lloc(s), assalts a {{max}} tocats. Els assalts del desempat no compten a les poules.",
+    "score_of": "Tocats de {{name}}",
+    "save": "Desa",
+    "closed": "Desempat tancat. Torneu a llançar el tall (ronda següent, quadre o divisió).",
+    "closed_drawn": "Desempat tancat, empat absolut sortejat. Torneu a llançar el tall (ronda següent, quadre o divisió).",
+    "launch_confirm": "Aquests empatats es desempaten amb un desempat a 5 tocats. Llançar el desempat?",
+    "launched": "Desempat llançat: introduïu-ne els assalts i torneu a llançar el tall."
   },
   "teamEntry": {
     "team_name": "Nom de l'equip",

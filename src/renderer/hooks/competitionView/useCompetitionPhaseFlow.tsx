@@ -26,6 +26,8 @@ import { startsWithTableau } from '../../../shared/domain/formula/formulaSteps';
 import { hasTeamPools } from '../../../shared/domain/teams/teamMatchRule';
 import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
 import { useDirectEntries } from './useDirectEntries';
+import { useClosedBarrageOrder } from './useClosedBarrageOrder';
+import { cutPhaseKey } from '../../../shared/domain/formula/directEntries';
 
 type Ctx = CompetitionViewProps &
   ReturnType<typeof useCompetitionCore> &
@@ -232,6 +234,12 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     [storedFormula, hasDirectElimination, directEntries.stages]
   );
 
+  // Barrage clos de la coupe du tableau (docs/adr/0049) : même ordre que le moteur
+  const barrageOrder = useClosedBarrageOrder(
+    competition.id,
+    cutPhaseKey(storedFormula, currentPoolRound)
+  );
+
   // Classement effectif pour le tableau (vainqueurs de poule, groupe actif, ex aequo à la barre)
   const effectiveTableauRanking = useScreenTableauRanking({
     competitionId: competition.id,
@@ -252,6 +260,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       activeSplitGroup,
       splitOffCompetitionIds,
       entries: directEntries.tableauEntries,
+      barrageOrder,
     },
   });
 

@@ -85,7 +85,7 @@ describe('validateFormulaSettings', () => {
     ]);
   });
 
-  it('formule à la carte : ex aequo à la barre (ADR-0040), « barrage » refusé jusqu’à F1b', () => {
+  it('formule à la carte : ex aequo à la barre (ADR-0040), « barrage » accepté (ADR-0049)', () => {
     const v1 = (ties: string) =>
       fields({
         ...base(),
@@ -103,7 +103,7 @@ describe('validateFormulaSettings', () => {
       });
     expect(v1('initial_ranking')).toEqual([]);
     expect(v1('all')).toEqual([]);
-    expect(v1('barrage')).toEqual(['customFormula.phases[0].config.advancementRule.ties']);
+    expect(v1('barrage')).toEqual([]);
     expect(v1('tirage')).toEqual(['customFormula.phases[0].config.advancementRule.ties']);
   });
 

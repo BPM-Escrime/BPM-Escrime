@@ -95,6 +95,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `correction_special_refused` | rule | Correction après tirage : pas de statut spécial |
 | `match_not_ready` | rule | Match pas encore formé |
 | `pools_not_complete` | rule | Poules non terminées |
+| `barrage_pending` | rule | Barrage des ex aequo à jouer avant la coupe (docs/adr/0049) |
 | `no_pools` | rule | Aucune poule |
 | `no_ranking` | rule | Aucun classement |
 | `no_direct_elimination` | rule | Pas de tableau dans la formule |

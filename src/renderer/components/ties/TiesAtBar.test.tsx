@@ -53,6 +53,17 @@ describe('éditeur de formule : ex aequo à la barre (ADR-0040)', () => {
     });
   });
 
+  it('barrage proposé dans l’éditeur (docs/adr/0049) : enregistré dans la règle', () => {
+    const onChange = vi.fn();
+    render(
+      <AdvancementRuleEditor rule={{ mode: 'fixed_count', count: 16 }} onChange={onChange} expert />
+    );
+    const select = screen.getByTestId('advancement-ties');
+    expect(select.querySelector('option[value="barrage"]')).not.toBeNull();
+    fireEvent.change(select, { target: { value: 'barrage' } });
+    expect(onChange).toHaveBeenLastCalledWith({ mode: 'fixed_count', count: 16, ties: 'barrage' });
+  });
+
   it('tous qualifiés : pas de réglage (aucune barre)', () => {
     render(<AdvancementRuleEditor rule={{ mode: 'all' }} onChange={vi.fn()} expert />);
     expect(screen.queryByTestId('advancement-ties')).toBeNull();
