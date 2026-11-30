@@ -60,6 +60,11 @@ describe('registerWindowPrintHandlers (#1341)', () => {
     expect(openExternal).toHaveBeenCalledWith('https://github.com/klinnex');
   });
 
+  it('file:printHtmlToPDF : refuse un chemin non choisi par une boîte de dialogue (ADR-0021, #2432)', async () => {
+    const r = await handlers.get('file:printHtmlToPDF')!({}, '<p>x</p>', '/etc/rapport.pdf');
+    expect(r.success).toBe(false);
+  });
+
   it('sans fenêtre : setSize et print sont sans effet', async () => {
     expect(handlers.get('window:setSize')!({}, 1200, 800)).toBeUndefined();
     await expect(handlers.get('window:print')!({})).resolves.toBeUndefined();
