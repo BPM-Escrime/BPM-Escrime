@@ -114,7 +114,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 48 | 268 |
 | `src/renderer/components/` | 167 | 1002 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
-| `src/remote/` | 60 | 446 |
+| `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 93 | 1200 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **749** | **6256** |
+| **Total** | **749** | **6257** |
 
-Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 726 fichiers, 6198 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9303,7 +9303,7 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaPanels.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/arenaPanels.test.ts</code> — 9 tests</summary>
 
 - **arenaPanels.js**
   - photoSrc : préfixe ajouté seulement si absent
@@ -9312,6 +9312,7 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - applyVisibility : pose les classes
   - updatePhotoIntro : inversion et noms par défaut
   - updateNextMatchPanel : arbitre affiché seulement si la fonction est active
+  - idlePreview : en « ready », match chargé et ses côtés, pas le match suivant figé
   - updateIdleNextMatchDisplay : aperçu ou numéro d’arène
   - arena.html charge le module
 
