@@ -123,12 +123,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 20 |
-| `src/shared/domain/` | 95 | 1221 |
+| `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **771** | **6453** |
+| **Total** | **771** | **6458** |
 
-Unitaires : 747 fichiers, 6392 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -12216,7 +12216,7 @@ Unitaires : 747 fichiers, 6392 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 17 tests</summary>
 
 - **tableauBouts (#1817)**
   - premier tour = plus grand numéro de tour
@@ -12232,6 +12232,12 @@ Unitaires : 747 fichiers, 6392 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - barrages : tireurs au-delà de la puissance de 2
   - taille du champ déduite des barrages
   - deux décomptes : principal et compétition, consolantes jouées comprises
+- **avancement d’un tour (#2479)**
+  - tour avec exempts : exempts exclus du numérateur et du dénominateur
+  - exempt signalé isBye exclu
+  - tour complet : saisis = total
+  - match à venir sans tireurs connus compté dans le total
+  - tour vide ou absent : 0/0
 
 </details>
 
