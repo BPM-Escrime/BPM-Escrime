@@ -39,7 +39,7 @@
     "settings": "Configuració",
     "third_place_match_label": "Petita final (combat pel 3r lloc)",
     "comparisons": "Comparacions",
-    "analytics": "Analytics",
+    "analytics": "Anàlisi",
     "sign_tableau_matches_label": "Signatura dels tiradors a la tauleta (quadre)",
     "sign_tableau_matches_description": "Mostra una pantalla de signatura per als dos tiradors a la tauleta després de cada combat del quadre d’eliminació directa",
     "export_bpm": "Exportar (.bpm)",
@@ -1746,7 +1746,11 @@
     "scope_pools": "Poules",
     "scope_tableau": "Quadre",
     "completed_detail": "Poules {{pools}} · Quadre principal {{main}}",
-    "completed_all_places": "Tots els llocs {{n}}"
+    "completed_all_places": "Tots els llocs {{n}}",
+    "form_excellent": "excel·lent",
+    "form_good": "bona",
+    "form_average": "mitjana",
+    "form_poor": "fluixa"
   },
   "refereeManager": {
     "title": "Gestió d'àrbitres",

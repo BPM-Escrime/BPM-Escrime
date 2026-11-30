@@ -1746,7 +1746,11 @@
     "scope_pools": "Пулы",
     "scope_tableau": "Таблица",
     "completed_detail": "Пулы {{pools}} · Основная таблица {{main}}",
-    "completed_all_places": "Все места {{n}}"
+    "completed_all_places": "Все места {{n}}",
+    "form_excellent": "отличная",
+    "form_good": "хорошая",
+    "form_average": "средняя",
+    "form_poor": "слабая"
   },
   "refereeManager": {
     "title": "Управление судьями",

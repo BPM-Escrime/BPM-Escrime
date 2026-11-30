@@ -760,7 +760,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
                               <div
                                 className={`text-xs px-2 py-1 rounded-full ${getFormColor(perf.recentForm)}`}
                               >
-                                {perf.recentForm}
+                                {t(`analytics.form_${perf.recentForm}`)}
                               </div>
                             </div>
                           </div>

@@ -39,7 +39,7 @@
     "settings": "Ajustes",
     "third_place_match_label": "Pequeña final (partido por el 3er lugar)",
     "comparisons": "Comparaciones",
-    "analytics": "Analytics",
+    "analytics": "Análisis",
     "sign_tableau_matches_label": "Firma de los tiradores en tableta (cuadro)",
     "sign_tableau_matches_description": "Muestra una pantalla de firma para ambos tiradores en la tableta después de cada combate del cuadro de eliminación directa",
     "export_bpm": "Exportar (.bpm)",
@@ -1746,7 +1746,11 @@
     "scope_pools": "Poules",
     "scope_tableau": "Cuadro",
     "completed_detail": "Poules {{pools}} · Cuadro principal {{main}}",
-    "completed_all_places": "Todos los puestos {{n}}"
+    "completed_all_places": "Todos los puestos {{n}}",
+    "form_excellent": "excelente",
+    "form_good": "buena",
+    "form_average": "regular",
+    "form_poor": "floja"
   },
   "refereeManager": {
     "title": "Gestión de árbitros",

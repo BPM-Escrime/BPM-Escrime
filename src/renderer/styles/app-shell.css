@@ -30,3 +30,12 @@
   font-size: 0.8rem;
   word-break: break-all;
 }
+
+/* Focus des menus : contour intérieur, le conteneur coupe le débord (RGAA 10.7, #2471) */
+.comp-header-dropdown-item:focus-visible,
+.tools-menu-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: 0;
+  background: var(--color-bg);
+}

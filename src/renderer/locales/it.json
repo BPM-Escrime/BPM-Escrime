@@ -39,7 +39,7 @@
     "settings": "Impostazioni",
     "third_place_match_label": "Finalina (incontro per il 3° posto)",
     "comparisons": "Confronti",
-    "analytics": "Analytics",
+    "analytics": "Analisi",
     "sign_tableau_matches_label": "Firma degli schermidori su tablet (tabellone)",
     "sign_tableau_matches_description": "Mostra una schermata di firma per i due schermidori sul tablet dopo ogni incontro del tabellone a eliminazione diretta",
     "export_bpm": "Esporta (.bpm)",
@@ -1746,7 +1746,11 @@
     "scope_pools": "Gironi",
     "scope_tableau": "Tabellone",
     "completed_detail": "Gironi {{pools}} · Tabellone principale {{main}}",
-    "completed_all_places": "Tutti i posti {{n}}"
+    "completed_all_places": "Tutti i posti {{n}}",
+    "form_excellent": "eccellente",
+    "form_good": "buona",
+    "form_average": "media",
+    "form_poor": "scarsa"
   },
   "refereeManager": {
     "title": "Gestione degli arbitri",

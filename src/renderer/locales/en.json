@@ -1746,7 +1746,11 @@
     "scope_pools": "Pools",
     "scope_tableau": "Table",
     "completed_detail": "Pools {{pools}} · Main table {{main}}",
-    "completed_all_places": "All places {{n}}"
+    "completed_all_places": "All places {{n}}",
+    "form_excellent": "excellent",
+    "form_good": "good",
+    "form_average": "average",
+    "form_poor": "poor"
   },
   "refereeManager": {
     "title": "Referee management",

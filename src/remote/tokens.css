@@ -14,8 +14,8 @@
   --color-border-dark: #cfc9bc;
 
   --color-text: #1a1916;
-  --color-text-light: #7c7163;
-  --color-text-muted: #a89f91;
+  --color-text-light: #766b5d; /* AA sur --color-bg (RGAA 3.2, #2471) */
+  --color-text-muted: #776c5e;
 
   --color-primary: #3b5bdb;
   --color-primary-dark: #2f4ac4;
@@ -239,7 +239,7 @@
   --color-border-dark: #3d3b34;
   --color-text: #f5f3ef;
   --color-text-light: #a39e93;
-  --color-text-muted: #6e6860;
+  --color-text-muted: #968e81;
   --color-primary-glow: rgba(59, 91, 219, 0.25);
   --color-info-bg: #1e3a8a;
   --color-info-text: #dbeafe;

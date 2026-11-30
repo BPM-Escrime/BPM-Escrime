@@ -6,6 +6,9 @@
    ============================================================ */
 
 :root {
+  /* Contraste RGAA (#2471) : bordure de champ ≥ 3:1, texte foncé sur le bandeau or du champion */
+  --color-border-input: #8c8274;
+  --color-champion-text: #451a03;
   /* Échelle de l'interface : réglage « Taille du texte » (Paramètres), 1 = 16 px */
   --ui-scale: 1;
 
@@ -49,9 +52,10 @@
   --color-surface-2: #242320;
   --color-border: #2e2c27;
   --color-border-dark: #3d3b34;
+  --color-border-input: #7a7365;
   --color-text: #f5f3ef;
   --color-text-light: #a39e93;
-  --color-text-muted: #6e6860;
+  --color-text-muted: #968e81;
   --color-primary-glow: rgba(59, 91, 219, 0.25);
 
   /* Bandeau du mode client (docs/adr/0029, clientMode.css) */
@@ -76,6 +80,7 @@
   --color-silver-bg: #4b5563;
   --color-bronze-bg: #6e3f1c;
   --color-champion-bg: linear-gradient(135deg, #8a6d14 0%, #5c470c 100%);
+  --color-champion-text: #ffffff;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -167,6 +172,7 @@ html {
   :root {
     --color-border: #6b6458;
     --color-border-dark: #4a443b;
+    --color-border-input: #4a443b;
     --color-text-light: #3d382f;
     --color-text-muted: #4a443b;
   }
@@ -174,6 +180,7 @@ html {
   .theme-dark {
     --color-border: #a39e93;
     --color-border-dark: #c9c4b9;
+    --color-border-input: #c9c4b9;
     --color-text-light: #e2ded6;
     --color-text-muted: #cfc9bc;
   }
