@@ -3213,8 +3213,8 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   <code>onClientConnection</code>. Connexion ou déconnexion : l'écran se recharge sur sa nouvelle source.</li>
 <li><code>/api</code> sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
   la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (<code>decideAccess</code>), jamais par
-  l'écran : un bouton d'orchestration reste visible, le serveur le refuse (<code>permission_denied</code> ou
-  <code>lease_required</code>).</li>
+  l'écran : l'écran ne connaît pas le rôle, le serveur refuse ce qu'il ne permet pas
+  (<code>permission_denied</code> ou <code>lease_required</code>).</li>
 <li>Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
   <code>--banner-client</code>, clair et sombre) et affiche « Client · <code>&lt;identifiant&gt;</code> @ <code>&lt;serveur&gt;</code> ». Une coupure s'y affiche aussi, avec la reconnexion automatique du socket ; ses abonnements
   sont rouverts. Session fermée par le serveur : retour au poste seul, annoncé.</li>
@@ -3273,8 +3273,9 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li><code>createStationAccount</code> (<code>login</code>, <code>password</code>, <code>role</code>, <code>competitionIds</code>), <code>updateStationAccount</code>,
   <code>deleteStationAccount</code>, <code>listStationAccounts</code> — en <code>station:admin</code>. <code>createStationInvite</code> (QR)
   est reporté avec le PIN.</li>
-<li>Codes d'erreur ajoutés au catalogue (<a href="../0009-codes-erreur/">ADR-0009</a>) : <code>lease_held</code>,
-  <code>lease_required</code> (catégorie <code>conflict</code>), <code>invalid_credentials</code> (catégorie <code>permission</code>).</li>
+<li>Codes d'erreur ajoutés au catalogue (<a href="../0009-codes-erreur/">ADR-0009</a>) : <code>lease_required</code>
+  (catégorie <code>conflict</code>), <code>invalid_credentials</code> (catégorie <code>permission</code>) ; <code>lease_held</code>
+  (<code>conflict</code>) entre avec la prise du bail (#2456).</li>
 </ul>
 <h3 id="journal">Journal<a class="headerlink" href="#journal" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3289,8 +3290,21 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <ul>
 <li><code>--headless</code> reste le seul mode serveur. Le même binaire sert de poste et de serveur.</li>
 <li>Image Docker <code>bellepoule-modern-server</code> : Electron sous <code>xvfb-run</code>, base dans un volume monté
-  sur <code>&lt;userData&gt;</code>. Paquet <code>deb</code> arm64 avec un service systemd pour le Raspberry Pi.</li>
-<li>Annonce mDNS <code>_bpm-escrime._tcp</code> du port du serveur distant, plus un QR « Rejoindre la salle ».</li>
+  sur <code>&lt;userData&gt;</code>. Paquet <code>deb</code> arm64 avec un service systemd pour le Raspberry Pi (#2457).</li>
+</ul>
+<h3 id="annonce-mdns">Annonce mDNS<a class="headerlink" href="#annonce-mdns" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Chaque serveur distant d'épreuve en marche est annoncé <code>_bpm-escrime._tcp</code> sur le réseau de la
+  salle (<code>src/main/mdns/lanAnnouncer.ts</code>, <code>bonjour-service</code>), retiré à son arrêt. Le serveur
+  d'entraînement n'est pas annoncé.</li>
+<li>L'annonce ne porte que le nom de la machine, le port et le protocole (<code>txt</code> : <code>proto</code>, <code>v</code>) :
+  ni épreuve, ni tireur, ni compte.</li>
+<li>Le poste client la découvre (<code>listLanServers</code>, <code>station:admin</code>, local) dans la fenêtre de
+  connexion. Un poste trouvé remplit l'adresse ; la suite ne change pas : empreinte du
+  certificat confirmée, compte, mot de passe. L'annonce ne vaut pas confiance.</li>
+<li>Multicast bloqué : ni annonce ni découverte, sans erreur ; la saisie de l'adresse reste possible.</li>
+<li>Le QR « Rejoindre la salle » est reporté (précision du mainteneur, 2026-11-30 : lot 6 réduit au
+  mDNS).</li>
 <li>Pas de bascule automatique vers un second moteur (question 2 de #1982) : reprise manuelle depuis
   une sauvegarde.</li>
 </ul>
@@ -3311,8 +3325,9 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
    saisit un score de poule, le poste serveur le voit ; test d'intégration HTTP et HTTPS
    (<code>clientConnection.test.ts</code>). Ce lot livre la saisie des poules d'une même épreuve sur deux PC.</li>
 <li>Bail dans le moteur, battement, transfert, rôles <code>competitionDirector</code> et <code>dayDirector</code>,
-   écran « Postes connectés ».</li>
-<li>Docker, systemd, mDNS ; <code>docs/JOURNEE_MULTI_EPREUVES.md</code>.</li>
+   écran « Postes connectés » : sorti dans #2456.</li>
+<li>Annonce mDNS et découverte par le poste client.</li>
+<li>Docker, paquet Raspberry Pi (systemd), <code>docs/JOURNEE_MULTI_EPREUVES.md</code> : sorti dans #2457.</li>
 </ol>
 <p>Points de vigilance :</p>
 <ul>
