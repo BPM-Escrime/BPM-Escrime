@@ -240,6 +240,8 @@ Réservé au **Sabre Laser**, en mode expert.
 
 Le Tour Quest se place juste après l'Appel, ou après un seul tour de poules. Avec des poules préliminaires, vous réglez le **nombre de qualifiés des poules vers le Tour Quest**. Sans poules préliminaires, la formule est Tour Quest → Tableau.
 
+Un combattant exclu (carton noir) sort du classement du Tour Quest, classé dernier. Ses adversaires gardent les points, victoires et touches acquis contre lui sur les combats disputés (livret 2 de l'ASL, VIII.7). Une épreuve créée avant cette règle garde l'ancien calcul : les combats de l'exclu y sont annulés. Les poules Sabre Laser ne changent pas : les combats d'un exclu y restent annulés.
+
 Il ne se combine ni avec un tableau arrêté, ni avec une scission. Le déroulé complet du Sabre Laser est dans [PROCEDURE_SABRE_LASER.md](PROCEDURE_SABRE_LASER.md).
 
 ### Tableau complet
