@@ -114,7 +114,8 @@ function inScope(account: StationAccount, competitionId: string | undefined): bo
 
 /**
  * Décision d'accès. Ordre : droit du rôle, portée du compte, puis bail pour l'orchestration.
- * Le DT d'épreuve n'écrit que sur les épreuves dont son poste tient le bail ; il lit les autres.
+ * Le DT d'épreuve orchestre les épreuves dont son poste tient le bail ; il saisit sans bail dans ses
+ * épreuves désignées et lit toutes les autres.
  * Admin et DT général ne passent pas outre le bail : ils le transfèrent d'abord.
  */
 export function decideAccess(account: StationAccount, req: AccessRequest): AccessDecision {

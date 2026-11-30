@@ -300,6 +300,23 @@ d('déroulé complet piloté hors écran', () => {
     expect((db.getSessionState(comp.id) as { currentPhase: number }).currentPhase).toBe(6);
   });
 
+  it('deux saisies du même match (docs/adr/0029) : la dernière l’emporte, le journal garde les deux', async () => {
+    const comp = await setup(4);
+    generatePools(ctx, comp.id, { poolCount: 1 });
+    const [m] = listMatches(ctx, comp.id);
+    // Tablette d'arène, puis écran du poste serveur (« station » viendra avec le poste client)
+    ctx.actor = { source: 'tablet', author: 'arena:3' };
+    recordScore(ctx, comp.id, { matchId: m.matchId, scoreA: 5, scoreB: 3 });
+    ctx.actor = { source: 'screen', author: 'dt' };
+    recordScore(ctx, comp.id, { matchId: m.matchId, scoreA: 2, scoreB: 5 });
+    const after = listMatches(ctx, comp.id).find(x => x.matchId === m.matchId);
+    expect(after).toMatchObject({ scoreA: 2, scoreB: 5 });
+    expect(db.eventLog.getMatchHistory(comp.id, m.matchId).map(e => [e.author, e.source])).toEqual([
+      ['arena:3', 'tablet'],
+      ['dt', 'screen'],
+    ]);
+  });
+
   it('journal de l’épreuve (#1980) : scores, poule terminée, tableau, auteur et source', async () => {
     const comp = await setup(4);
     ctx.actor = { source: 'mcp', author: 'agent' };
