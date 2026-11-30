@@ -4556,7 +4556,7 @@ Socket.IO <code>createPublicParser</code>).</p>
 <li>Le renderer ne peut lire/écrire que des chemins renvoyés par une boîte de dialogue native
   (<code>dialog:openFile</code>, <code>dialog:saveFile</code>) ou par le menu Importer (<code>.bpf</code>).
   <code>src/main/pathAuthorization.ts</code> les mémorise (10 min, 200 max, sens lecture/écriture).</li>
-<li><code>file:writeContent</code>, <code>file:export/import</code>, <code>file:exportPhotos/importPhotos</code>,
+<li><code>file:writeContent</code>, <code>file:exportPhotos/importPhotos</code>,
   <code>file:exportFencersArchive/importFencersArchive</code>, <code>file:printHtmlToPDF</code> refusent tout autre
   chemin, les liens symboliques, les extensions exécutables en écriture (<code>.exe</code>, <code>.sh</code>,
   <code>.js</code>…) et exigent <code>.zip</code> / <code>.bpf</code> / <code>.pdf</code> selon l'usage.</li>
