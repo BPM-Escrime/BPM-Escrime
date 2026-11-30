@@ -118,8 +118,14 @@ describe('mode serveur (docs/adr/0029)', () => {
 
   it('démarrage impossible : motif affiché', async () => {
     server = { ...server, enabled: true, error: 'port_in_use' };
-    render(<StationServerSettings />);
+    const { unmount } = render(<StationServerSettings />);
     expect(await screen.findByText('Démarrage impossible : aucun port libre')).toBeInTheDocument();
+    unmount();
+    server = { ...server, error: 'tls_cert_failed' };
+    render(<StationServerSettings />);
+    expect(
+      await screen.findByText('Démarrage impossible : certificat TLS impossible à générer')
+    ).toBeInTheDocument();
   });
 });
 

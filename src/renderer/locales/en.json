@@ -4934,7 +4934,8 @@
     "member_license_missing": "No licence on the member's record",
     "fencer_not_found": "Fencer not entered in this event",
     "license_ambiguous": "Several fencers share this licence",
-    "fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in"
+    "fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in",
+    "tls_cert_failed": "TLS certificate could not be generated"
   },
   "clientServer": {
     "server_title": "Server mode",

@@ -4934,7 +4934,8 @@
     "member_license_missing": "Lañvaz a vank war fichenn an ezel",
     "fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",
     "license_ambiguous": "Meur a hemolc'her en deus al lañvaz-mañ",
-    "fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket"
+    "fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket",
+    "tls_cert_failed": "n'eus ket bet gallet krouiñ an testeni TLS"
   },
   "clientServer": {
     "server_title": "Mod servijer",

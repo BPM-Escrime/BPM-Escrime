@@ -15,7 +15,7 @@ import type { ApiEnvelope } from '../../shared/api/client';
 import { invoke } from '../engine/api/engine';
 import type { CommandContext } from '../engine/commands/context';
 import { LoginGuard } from './auth';
-import { DT_COOKIE, DtViewAccess } from './dtView';
+import { DT_COOKIE, DtViewAccess, limitSockets } from './dtView';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -256,5 +256,45 @@ d('configureDtView, getDtViewStatus (docs/adr/0020)', () => {
       enabled: false,
       configured: false,
     });
+  });
+});
+
+describe('limites des sockets de /api (docs/adr/0020, serveur du mode Client-Serveur)', () => {
+  /** Espace de noms simulé : middleware capturé, sockets d'une adresse donnée */
+  function harness(maxSocketsPerIp: number) {
+    let middleware: ((socket: any, next: (err?: Error) => void) => void) | undefined;
+    limitSockets({ use: (fn: any) => (middleware = fn) } as never, {
+      maxSocketsPerIp,
+      eventBurst: 40,
+      eventsPerSec: 20,
+    });
+    return (address: string) => {
+      const handlers: Record<string, () => void> = {};
+      let error: Error | undefined;
+      middleware!(
+        {
+          handshake: { address },
+          on: (event: string, fn: () => void) => (handlers[event] = fn),
+          use: () => undefined,
+        },
+        err => (error = err)
+      );
+      return { error, disconnect: () => handlers.disconnect?.() };
+    };
+  }
+
+  it('plafond par IP du réseau : refus au-delà, place rendue à la déconnexion', () => {
+    const open = harness(2);
+    const first = open('192.168.1.20');
+    expect(open('192.168.1.20').error).toBeUndefined();
+    expect(open('192.168.1.20').error?.message).toBe('too_many_connections');
+    expect(open('192.168.1.21').error).toBeUndefined();
+    first.disconnect();
+    expect(open('192.168.1.20').error).toBeUndefined();
+  });
+
+  it('boucle locale non plafonnée', () => {
+    const open = harness(1);
+    for (let i = 0; i < 5; i++) expect(open('127.0.0.1').error).toBeUndefined();
   });
 });

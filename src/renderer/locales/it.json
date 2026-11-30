@@ -4934,7 +4934,8 @@
     "member_license_missing": "Licenza assente nella scheda del socio",
     "fencer_not_found": "Tiratore non iscritto a questa gara",
     "license_ambiguous": "Più tiratori hanno questa licenza",
-    "fencer_status_locked": "Tiratore ritirato, escluso o forfait: da reintegrare, non da registrare"
+    "fencer_status_locked": "Tiratore ritirato, escluso o forfait: da reintegrare, non da registrare",
+    "tls_cert_failed": "impossibile generare il certificato TLS"
   },
   "clientServer": {
     "server_title": "Modalità server",

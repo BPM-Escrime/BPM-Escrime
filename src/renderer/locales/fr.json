@@ -4934,7 +4934,8 @@
     "member_license_missing": "Licence absente de la fiche du membre",
     "fencer_not_found": "Tireur non inscrit à cette épreuve",
     "license_ambiguous": "Plusieurs tireurs portent cette licence",
-    "fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer"
+    "fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer",
+    "tls_cert_failed": "certificat TLS impossible à générer"
   },
   "clientServer": {
     "server_title": "Mode serveur",

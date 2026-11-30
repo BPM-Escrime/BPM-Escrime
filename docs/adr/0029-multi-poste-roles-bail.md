@@ -1,6 +1,6 @@
 # ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
 
-- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application ; validé par le mainteneur le 2026-11-30)
+- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30)
 - **Date** : 2026-11-24
 - **Tickets** : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'[ADR-0020](0020-transport-websocket-contrat.md)
@@ -174,10 +174,12 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
     chaque connexion : mot de passe et données de l'épreuve circulent en clair. Le bandeau du mode
     client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale.
   - Le poste serveur affiche l'empreinte SHA-256 de son certificat (infobulle de l'adresse du
-    mode serveur, amendé le 2026-11-30 : remplace « carte « Postes clients » »). À
-    la première connexion, le client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion refusée, avec un message clair
-    (`certificate_mismatch`). Épinglage : le certificat est l'unique autorité acceptée (`ca`)
-    et `checkServerIdentity` compare l'empreinte, pour la connexion comme pour le socket.
+    mode serveur, dans les paramètres). À la première connexion, le client la montre et demande
+    de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion
+    refusée, avec un message clair (`certificate_mismatch`). Épinglage : le certificat est
+    l'unique autorité acceptée (`ca`) et `checkServerIdentity` compare l'empreinte, pour la
+    connexion comme pour le socket. _(Amendé le 2026-11-30 : remplace « Le poste serveur affiche
+    l'empreinte SHA-256 de son certificat (carte « Postes clients »). »)_
   - Le client retient l'URL et l'empreinte (`<userData>/client-connection.json`), jamais le mot
     de passe. Le jeton reste en mémoire du processus principal, jamais dans l'écran.
 - Le filtre `publicDto.ts` ne s'applique pas à un compte connecté : un assistant voit l'épreuve
@@ -251,8 +253,9 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - Le serveur du mode Client-Serveur en marche est annoncé `_bpm-escrime._tcp` sur le réseau de la
   salle (`src/main/mdns/lanAnnouncer.ts`, `bonjour-service`), retiré à son arrêt. Les serveurs
   distants des épreuves et celui de l'entraînement ne sont pas annoncés. _(Amendé le 2026-11-30 :
-  remplace « Chaque serveur distant d'épreuve en marche est annoncé […] Le serveur
-  d'entraînement n'est pas annoncé. »)_
+  remplace « Chaque serveur distant d'épreuve en marche est annoncé `_bpm-escrime._tcp` sur le
+  réseau de la salle (`src/main/mdns/lanAnnouncer.ts`, `bonjour-service`), retiré à son arrêt. Le
+  serveur d'entraînement n'est pas annoncé. »)_
 - L'annonce ne porte que le nom de la machine, le port et le protocole (`txt` : `proto`, `v`) :
   ni épreuve, ni tireur, ni compte.
 - Le poste client la découvre (`listLanServers`, `station:admin`, local) dans la fenêtre de

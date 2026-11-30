@@ -4934,7 +4934,8 @@
     "member_license_missing": "Keine Lizenz im Mitgliedsdatensatz",
     "fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
     "license_ambiguous": "Mehrere Fechter haben diese Lizenz",
-    "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken"
+    "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken",
+    "tls_cert_failed": "TLS-Zertifikat konnte nicht erstellt werden"
   },
   "clientServer": {
     "server_title": "Servermodus",

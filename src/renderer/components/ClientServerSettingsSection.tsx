@@ -24,6 +24,12 @@ const ERROR_KEYS = {
   weak_password: 'apiError.weak_password',
 } as const;
 
+/** Démarrage impossible : codes du catalogue traduits (ADR-0009), sinon le message du système */
+const START_ERROR_KEYS = {
+  port_in_use: 'clientServer.error_port_in_use',
+  tls_cert_failed: 'apiError.tls_cert_failed',
+} as const;
+
 /** Mode serveur : activation, port, HTTPS, adresse (empreinte en infobulle) */
 export const StationServerSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -108,7 +114,9 @@ export const StationServerSettings: React.FC = () => {
         ) : status.error ? (
           t('clientServer.error', {
             error:
-              status.error === 'port_in_use' ? t('clientServer.error_port_in_use') : status.error,
+              status.error in START_ERROR_KEYS
+                ? t(START_ERROR_KEYS[status.error as keyof typeof START_ERROR_KEYS])
+                : status.error,
           })
         ) : (
           t('clientServer.stopped')

@@ -4934,7 +4934,8 @@
     "member_license_missing": "會員資料沒有牌照號碼",
     "fencer_not_found": "劍手未報名本賽事",
     "license_ambiguous": "多名劍手使用此牌照",
-    "fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到"
+    "fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到",
+    "tls_cert_failed": "無法產生 TLS 證書"
   },
   "clientServer": {
     "server_title": "伺服器模式",

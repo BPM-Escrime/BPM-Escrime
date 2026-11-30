@@ -4934,7 +4934,8 @@
     "member_license_missing": "Licença em falta na ficha do sócio",
     "fencer_not_found": "Atirador não inscrito nesta prova",
     "license_ambiguous": "Vários atiradores têm esta licença",
-    "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar"
+    "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar",
+    "tls_cert_failed": "não foi possível gerar o certificado TLS"
   },
   "clientServer": {
     "server_title": "Modo servidor",
