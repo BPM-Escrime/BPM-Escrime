@@ -24,7 +24,7 @@
     
     
       
-        <title>ADR-0029 — Multi-poste : comptes par fonction, droits fins, bail par épreuve en mémoire - BPM - Escrime</title>
+        <title>ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve - BPM - Escrime</title>
       
     
     
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ADR-0029 — Multi-poste : comptes par fonction, droits fins, bail par épreuve en mémoire
+              ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
             
           </span>
         </div>
@@ -3044,9 +3044,9 @@
   
 
 
-<h1 id="adr-0029--multi-poste--comptes-par-fonction-droits-fins-bail-par-épreuve-en-mémoire">ADR-0029 — Multi-poste : comptes par fonction, droits fins, bail par épreuve en mémoire<a class="headerlink" href="#adr-0029--multi-poste--comptes-par-fonction-droits-fins-bail-par-épreuve-en-mémoire" title="Permanent link">&para;</a></h1>
+<h1 id="adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve">ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve<a class="headerlink" href="#adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-24</li>
 <li><strong>Tickets</strong> : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'<a href="../0020-transport-websocket-contrat/">ADR-0020</a></li>
@@ -3054,6 +3054,20 @@
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <h1 id="1982-demande-de-piloter-chaque-épreuve-dune-journée-depuis-un-poste-différent-avec-des-rôles">1982 demande de piloter chaque épreuve d'une journée depuis un poste différent, avec des rôles<a class="headerlink" href="#1982-demande-de-piloter-chaque-épreuve-dune-journée-depuis-un-poste-différent-avec-des-rôles" title="Permanent link">&para;</a></h1>
 <p>(DT général, DT d'épreuve, assistant, pointage, arbitre, public) et un bail par épreuve.</p>
+<p>Besoin précisé par le mainteneur le 2026-11-30 : <strong>plusieurs postes saisissent en même temps les
+retours de poules d'une même épreuve</strong> (feuilles réparties sur deux PC). La lecture seule ne vise
+que l'orchestration de l'épreuve, jamais la saisie.</p>
+<p>Précisions du mainteneur le 2026-11-30, qui fixent la première livraison :</p>
+<ul>
+<li>Le poste client est <strong>le même logiciel</strong> (Electron), connecté au poste serveur par une URL,
+  HTTPS de préférence. Il donne accès à <strong>toute l'épreuve</strong> dans l'interface habituelle, pas à des
+  pages distantes séparées (<code>pool.html</code>, <code>/arene{N}</code>…).</li>
+<li>Le mode client se voit : bandeau de l'application d'une autre couleur, avec l'identifiant du
+  client.</li>
+<li>Un seul rôle distant d'abord : <code>assistant</code>. Comptes créés avec un identifiant et un mot de
+  passe.</li>
+<li>L'accès au poste serveur est sécurisé.</li>
+</ul>
 <p>Faits :</p>
 <ul>
 <li>Le contrat déclare un droit (<code>Permission</code>, <code>contractDef.ts</code>) sur chaque opération. Aucun
@@ -3065,6 +3079,9 @@
   sert que l'épreuve du serveur distant. Son seul accès est le mot de passe « Vue DT ».</li>
 <li>Le journal a déjà les colonnes <code>author</code> et <code>source</code> (<a href="../0007-format-evenement/">ADR-0007</a>).</li>
 <li>Les tablettes d'arbitre ont un mot de passe par arène et un jeton <code>bp_token_arena{N}</code>.</li>
+<li>Les commandes portent <code>expectedRevision</code> (<a href="../0006-expected-revision/">ADR-0006</a>), et l'écran
+  relit l'état de l'épreuve à chaque signal du moteur (<code>onCompetitionEvents</code>,
+  <code>useCompetitionSession.ts</code>) : un poste voit les scores saisis par un autre.</li>
 <li><code>--headless</code> existe (<code>cliArgs.ts</code>) : moteur, serveur distant et MCP sans fenêtre.</li>
 <li>Les réglages du poste vivent dans des fichiers de <code>&lt;userData&gt;</code> (<code>privacy-settings.json</code>), pas
   dans la base de l'épreuve.</li>
@@ -3109,17 +3126,17 @@
 <tr>
 <td><code>competitionDirector</code></td>
 <td>lecture, <code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code>, <code>structure:write</code>, <code>score:write</code>, <code>checkin:write</code></td>
-<td>écriture : épreuves du bail ; lecture : toutes</td>
+<td>orchestration : épreuves désignées dont le poste tient le bail ; saisie : épreuves désignées ; lecture : toutes</td>
 </tr>
 <tr>
 <td><code>assistant</code></td>
 <td>lecture, <code>score:write</code>, <code>checkin:write</code></td>
-<td>épreuves désignées</td>
+<td>écriture : épreuves désignées ; lecture : toutes</td>
 </tr>
 <tr>
 <td><code>checkIn</code></td>
 <td>lecture, <code>checkin:write</code></td>
-<td>épreuves désignées</td>
+<td>écriture : épreuves désignées ; lecture : toutes</td>
 </tr>
 <tr>
 <td><code>referee</code></td>
@@ -3142,21 +3159,57 @@
   <code>bp_token_arena{N}</code> vaut un compte <code>referee</code> limité à l'arène <code>N</code>. Pas de migration des
   tablettes.</li>
 </ul>
-<h3 id="comptes--par-fonction-pin-ou-qr-hors-de-la-base">Comptes : par fonction, PIN ou QR, hors de la base<a class="headerlink" href="#comptes--par-fonction-pin-ou-qr-hors-de-la-base" title="Permanent link">&para;</a></h3>
+<h3 id="comptes--identifiant-et-mot-de-passe-hors-de-la-base">Comptes : identifiant et mot de passe, hors de la base<a class="headerlink" href="#comptes--identifiant-et-mot-de-passe-hors-de-la-base" title="Permanent link">&para;</a></h3>
 <ul>
-<li>On crée des comptes <strong>par fonction</strong> (« Pointage-1 », « DT M15 H »), avec un nom libre
-  facultatif (question 1 de #1982). Pas de compte nominatif obligatoire le jour J.</li>
-<li>Connexion par code PIN de 6 chiffres, haché (scrypt, comme <code>auth.ts</code>), avec les limites de
-  tentatives du serveur distant. Ou par QR code à usage unique, valide 5 minutes, affiché par le
-  DT général.</li>
-<li>La connexion rend un jeton de session (cookie <code>bp_station_token</code>, 8 h), révoqué quand le compte
-  est supprimé ou son PIN changé.</li>
+<li>Le poste serveur crée les comptes : identifiant libre et unique (« assistant-1 », « Marc »), mot
+  de passe, rôle, épreuves désignées. Un compte par personne ou par fonction, au choix du DT
+  (question 1 de #1982).</li>
+<li>Première livraison : le seul rôle proposé à la création est <code>assistant</code>. Les autres rôles de la
+  matrice restent dans le domaine et viendront avec le bail (lot 5).</li>
+<li>Mot de passe haché (scrypt, comme <code>auth.ts</code>), même exigence de robustesse que les espaces du
+  serveur distant (<code>assertPasswordStrength</code>), mêmes limites de tentatives. Jamais stocké en clair,
+  ni sur le serveur ni sur le client.</li>
+<li>La connexion passe par une route du serveur distant, comme celle des arènes. Elle rend un jeton
+  de session (8 h), présenté au handshake de <code>/api</code>. Le jeton est révoqué quand le compte est
+  supprimé ou son mot de passe changé ; le client est alors déconnecté.</li>
+<li>Le PIN et le QR à usage unique sont reportés : à décider avec les rôles de salle (pointage).</li>
 <li>Les comptes sont une fonction du poste qui héberge le moteur
   (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) : fichier <code>&lt;userData&gt;/station-accounts.json</code>,
   commandes du contrat en <code>station:admin</code>, jamais servies sur le réseau. <strong>Aucune migration SQL.</strong></li>
 <li><strong>Sans compte, rien ne change</strong> : pas de fichier ou fichier vide → le poste local est <code>admin</code>,
-  <code>/api</code> reste en lecture seule (ADR-0020). Le mode multi-poste s'active à la création du premier
+  <code>/api</code> n'accepte aucune commande (ADR-0020). Le mode multi-poste s'active à la création du premier
   compte.</li>
+</ul>
+<h3 id="poste-client--le-même-logiciel-branché-sur-api">Poste client : le même logiciel, branché sur <code>/api</code><a class="headerlink" href="#poste-client--le-même-logiciel-branché-sur-api" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Au démarrage, l'application propose « Se connecter à un serveur » : URL, identifiant, mot de
+  passe. Sans connexion, elle reste un poste seul, comme aujourd'hui.</li>
+<li>En mode client, l'écran passe par <code>WsClient</code> (<a href="../0020-transport-websocket-contrat/">ADR-0020</a>)
+  au lieu d'<code>IpcClient</code> : même <code>BpmClient</code>, mêmes écrans, toute l'épreuve. Le moteur local n'ouvre
+  aucune épreuve. Les services du poste restent locaux : impression, PDF, dialogues
+  (<a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0030-services-de-bureau/">ADR-0030</a>).</li>
+<li><code>/api</code> sert alors toutes les épreuves de la journée en lecture, et accepte, sur les épreuves de
+  la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (<code>decideAccess</code>), jamais par
+  l'écran : un bouton d'orchestration reste visible, le serveur le refuse (<code>permission_denied</code> ou
+  <code>lease_required</code>).</li>
+<li>Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
+  <code>--banner-client</code>, clair et sombre) et affiche « Client · <code>&lt;identifiant&gt;</code> @ <code>&lt;serveur&gt;</code> ». Une
+  coupure s'y affiche aussi, avec la reconnexion automatique de <code>WsClient</code>.</li>
+<li>Sécurité du lien :</li>
+<li>HTTPS par défaut. Le certificat du serveur est celui de <code>certManager.ts</code>, auto-signé.</li>
+<li>HTTP reste permis pour un réseau de salle de confiance, après un avertissement explicite à
+    chaque connexion : mot de passe et données de l'épreuve circulent en clair. Le bandeau du mode
+    client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale.</li>
+<li>Le poste serveur affiche l'empreinte SHA-256 de son certificat. À la première connexion, le
+    client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte
+    différente ensuite → connexion refusée, avec un message clair.</li>
+<li>Le client retient l'URL et l'empreinte (<code>&lt;userData&gt;/client-connection.json</code>), jamais le mot
+    de passe. Le jeton reste en mémoire.</li>
+<li>Le filtre <code>publicDto.ts</code> ne s'applique pas à un compte connecté : un assistant voit l'épreuve
+  comme le poste serveur (noms, licence, date de naissance), sinon il ne pourrait pas la saisir ni
+  pointer. Amendement de l'<a href="../0020-transport-websocket-contrat/">ADR-0020</a>, validé par le
+  mainteneur le 2026-11-30. Les espaces publics (Vue DT sans
+  compte, écrans, kiosque) restent filtrés.</li>
 </ul>
 <h3 id="bail-par-épreuve--en-mémoire-dans-le-moteur">Bail par épreuve : en mémoire, dans le moteur<a class="headerlink" href="#bail-par-épreuve--en-mémoire-dans-le-moteur" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3165,17 +3218,27 @@
   (<code>LEASE_HEARTBEAT_MS</code>) ; <code>orphaned</code> après 60 s sans battement (<code>LEASE_ORPHAN_MS</code>).</li>
 <li>Prendre : permis si l'épreuve est libre, ou si le bail (même orphelin) est déjà au même poste.
   Une épreuve <code>held</code> ou <code>orphaned</code> chez un autre poste est refusée (<code>lease_held</code>).</li>
-<li>Transférer : <code>dayDirector</code> ou <code>admin</code> seulement, quel que soit l'état. L'ancien poste passe en
-  lecture seule à son prochain appel.</li>
+<li>Transférer : <code>dayDirector</code> ou <code>admin</code> seulement, quel que soit l'état. L'ancien poste perd
+  l'orchestration à son prochain appel ; il garde la saisie que son rôle permet.</li>
 <li>Rendre : le poste qui tient le bail seulement.</li>
 <li>Les commandes d'orchestration exigent le bail du poste appelant : droits <code>structure:write</code>,
   <code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code> sur une épreuve. Sinon <code>lease_required</code>.</li>
-<li>Les saisies (<code>score:write</code>, <code>checkin:write</code>) ne demandent pas de bail.</li>
+<li>Les saisies (<code>score:write</code>, <code>checkin:write</code>) ne demandent pas de bail. Plusieurs postes
+  saisissent en même temps sur la même épreuve : un poste tient le bail et orchestre, les autres
+  (<code>assistant</code>, ou <code>competitionDirector</code> sans le bail) saisissent les feuilles de poule en
+  parallèle. Chaque poste relit l'état sur les signaux du moteur.</li>
+<li>Une saisie n'envoie pas <code>expectedRevision</code> : la révision attendue est celle du journal de
+  l'épreuve (<a href="../0006-expected-revision/">ADR-0006</a>), et deux saisies de matchs différents se
+  refuseraient l'une l'autre. Deux saisies du même match : la dernière l'emporte, comme
+  aujourd'hui entre l'écran et une tablette ; le journal garde les deux, avec leur auteur.</li>
+<li>Pour un poste qui n'a pas le bail d'une épreuve, « lecture seule » ne désigne que
+  l'orchestration de cette épreuve, jamais la saisie que son rôle permet.</li>
 <li><code>admin</code> et <code>dayDirector</code> ne passent pas outre le bail : ils le transfèrent d'abord. Un seul
   poste orchestre une épreuve à un instant donné.</li>
 <li>Le bail vit en mémoire du moteur, jamais en base : un redémarrage du moteur rend toutes les
   épreuves libres. Le journal et <code>expectedRevision</code> (<a href="../0006-expected-revision/">ADR-0006</a>)
-  protègent déjà les données contre deux écritures croisées.</li>
+  protègent déjà les commandes d'orchestration contre deux écritures croisées ; les saisies, qui
+  n'envoient pas de révision, suivent la règle de la dernière saisie ci-dessus.</li>
 <li>En mode poste seul, le poste local tient implicitement le bail de toutes les épreuves.</li>
 </ul>
 <h3 id="opérations-du-contrat-nommage-adr-0008">Opérations du contrat (nommage <a href="../0008-nommage-contrat/">ADR-0008</a>)<a class="headerlink" href="#opérations-du-contrat-nommage-adr-0008" title="Permanent link">&para;</a></h3>
@@ -3183,8 +3246,9 @@
 <li><code>takeCompetitionLease</code>, <code>renewCompetitionLease</code>, <code>releaseCompetitionLease</code>,
   <code>transferCompetitionLease</code> (<code>competitionId</code>, <code>stationId</code>) ;</li>
 <li><code>listStations</code> (appareil, compte, rôle, baux, dernier contact) et <code>onStations</code> ;</li>
-<li><code>createStationAccount</code>, <code>updateStationAccount</code>, <code>deleteStationAccount</code>, <code>listStationAccounts</code>,
-  <code>createStationInvite</code> (QR à usage unique) — en <code>station:admin</code>.</li>
+<li><code>createStationAccount</code> (<code>login</code>, <code>password</code>, <code>role</code>, <code>competitionIds</code>), <code>updateStationAccount</code>,
+  <code>deleteStationAccount</code>, <code>listStationAccounts</code> — en <code>station:admin</code>. <code>createStationInvite</code> (QR)
+  est reporté avec le PIN.</li>
 <li>Codes d'erreur ajoutés au catalogue (<a href="../0009-codes-erreur/">ADR-0009</a>) : <code>lease_held</code>,
   <code>lease_required</code> (catégorie <code>conflict</code>), <code>invalid_credentials</code> (catégorie <code>permission</code>).</li>
 </ul>
@@ -3209,10 +3273,17 @@
 <ol>
 <li>Cette ADR, et le domaine pur <code>stations/</code> (<code>roles.ts</code>, <code>lease.ts</code>) avec ses tests.</li>
 <li>Découpage des droits dans le contrat, <code>Permission = AccessRight</code>, test de nommage.</li>
-<li>Comptes, PIN, QR, jeton ; contrôle des droits dans <code>wsAdapter.ts</code> à partir du rôle.
-   Mise à jour de <code>docs/SECURITE_SAISIE_DISTANTE.md</code>.</li>
-<li>Bail dans le moteur, battement, transfert, écran « Postes connectés ».</li>
-<li>Electron en mode client (<code>WsClient</code> vers un moteur distant).</li>
+<li>Comptes <code>assistant</code> à identifiant et mot de passe, route de connexion, jeton ; contrôle des
+   droits dans <code>wsAdapter.ts</code> à partir du rôle ; <code>/api</code> sert toutes les épreuves de la journée en lecture et la portée du compte en écriture,
+   plus seulement celle du serveur distant, sans filtre <code>publicDto</code> pour un compte connecté.
+   Mise à jour de <code>docs/SECURITE_SAISIE_DISTANTE.md</code>. Aucun bail ne se prend encore :
+   <code>decideAccess</code> refuse l'orchestration à tout poste distant (<code>lease_required</code>), et le poste
+   local, qui tient implicitement le bail, reste seul à orchestrer.</li>
+<li>Electron en mode client : écran de connexion, <code>WsClient</code> à la place d'<code>IpcClient</code>, empreinte
+   du certificat, bandeau du mode client. Test E2E : un poste client saisit une poule, le poste
+   serveur la voit. Ce lot livre la saisie des poules d'une même épreuve sur deux PC.</li>
+<li>Bail dans le moteur, battement, transfert, rôles <code>competitionDirector</code> et <code>dayDirector</code>,
+   écran « Postes connectés ».</li>
 <li>Docker, systemd, mDNS ; <code>docs/JOURNEE_MULTI_EPREUVES.md</code>.</li>
 </ol>
 <p>Points de vigilance :</p>
@@ -3221,13 +3292,24 @@
   rôle doit l'être avant la validation de l'entrée, et testée.</li>
 <li>Les tablettes et appareils de piste gardent leurs chemins actuels (<code>recordScore</code> par
   <code>scoreCommand.ts</code>) : pas de bail, droit <code>score:write</code>.</li>
-<li>Interdit : contrôler un droit dans l'écran ; stocker un PIN en clair ; écrire le bail en base.</li>
+<li>Le poste client ne doit appeler aucun canal IPC de données : le cliquet <code>ipcChannels</code> et
+  <code>lint:errors</code> (ADR-0030) le garantissent déjà ; un écran qui contournerait <code>BpmClient</code>
+  écrirait dans la base locale.</li>
+<li>Interdit : contrôler un droit dans l'écran ; stocker un mot de passe en clair ou sur le client ;
+  se connecter en HTTP sans avertissement hors de la boucle locale ; servir les données complètes
+  à un socket sans compte ; écrire le bail en base.</li>
 </ul>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Garder les droits actuels et vérifier le nom de l'opération par rôle</strong> : la règle quitterait
   le contrat ; chaque nouvelle commande demanderait une liste à part.</li>
-<li><strong>Comptes nominatifs obligatoires</strong> : trop lent à créer le jour J ; le nom reste facultatif.</li>
+<li><strong>Comptes nominatifs obligatoires</strong> : trop lent à créer le jour J ; l'identifiant est libre.</li>
+<li><strong>PIN à 6 chiffres comme seule connexion</strong> : trop faible pour un accès qui écrit sur toute
+  l'épreuve ; reporté pour les rôles de salle.</li>
+<li><strong>Pages distantes dédiées (<code>pool.html</code>, arènes) pour la saisie déportée</strong> : une page par usage,
+  pas l'épreuve entière ; le poste client réutilise les écrans existants.</li>
+<li><strong>Accepter tout certificat auto-signé sans confirmation</strong> : un poste du réseau pourrait se faire
+  passer pour le serveur et recevoir le mot de passe.</li>
 <li><strong>Comptes et baux en base SQL</strong> : migration de schéma pour des données du poste et de la
   journée, pas de l'épreuve ; le bail est éphémère par nature.</li>
 <li><strong>Bail persistant</strong> : après une panne du moteur, des baux fantômes bloqueraient les épreuves.</li>

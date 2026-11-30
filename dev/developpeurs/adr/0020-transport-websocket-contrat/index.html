@@ -3140,7 +3140,7 @@
 
 <h1 id="adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord">ADR-0020 — Le contrat passe aussi par Socket.IO : <code>WsClient</code>, en lecture seule d'abord<a class="headerlink" href="#adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toute la journée et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #1981 (lot 3), #1982, épique #1978</li>
 </ul>
@@ -3186,15 +3186,30 @@ un navigateur sur le réseau de la salle, branchée sur le moteur d'un autre pos
   jetons des sockets existants s'appliquent aussi à <code>/api</code>.</li>
 </ul>
 <h3 id="lecture-seule-tant-que-1982-nest-pas-livré">Lecture seule tant que #1982 n'est pas livré<a class="headerlink" href="#lecture-seule-tant-que-1982-nest-pas-livré" title="Permanent link">&para;</a></h3>
+<p><em>(Amendé le 2026-11-30 : section remplacée par l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> pour
+un socket ouvert avec le jeton d'un compte du multi-poste ; elle reste la règle pour un socket
+sans compte.)</em></p>
 <ul>
-<li>L'adaptateur WebSocket n'accepte que les requêtes et les abonnements dont le droit est
-  <code>competition:read</code> ou <code>cards:read</code>.</li>
-<li>Toute commande, et toute opération d'un autre droit, est refusée avec <code>permission_denied</code>,
-  avant même la validation de l'entrée.</li>
-<li>La liste des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par
-  le rôle du compte connecté.</li>
-<li>Le serveur distant est lancé par épreuve : son <code>/api</code> ne sert que cette épreuve. Une entrée
-  sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec <code>permission_denied</code>.</li>
+<li>Pour un socket sans compte, l'adaptateur WebSocket n'accepte que les requêtes et les
+  abonnements dont le droit est <code>competition:read</code> ou <code>cards:read</code>. <em>(Amendé le 2026-11-30 :
+  remplace « L'adaptateur WebSocket n'accepte que les requêtes et les abonnements dont le droit
+  est <code>competition:read</code> ou <code>cards:read</code>. »)</em></li>
+<li>Pour un socket sans compte, toute commande, et toute opération d'un autre droit, est refusée
+  avec <code>permission_denied</code>, avant même la validation de l'entrée. <em>(Amendé le 2026-11-30 :
+  remplace « Toute commande, et toute opération d'un autre droit, est refusée avec
+  <code>permission_denied</code>, avant même la validation de l'entrée. »)</em></li>
+<li>La liste des droits admis sans compte est une constante de l'adaptateur, testée. Avec un
+  compte, le rôle décide (<code>decideAccess</code>, ADR-0029). <em>(Amendé le 2026-11-30 : remplace « La liste
+  des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par le rôle du
+  compte connecté. »)</em></li>
+<li>Le serveur distant est lancé par épreuve. Sans compte, son <code>/api</code> ne sert que cette épreuve :
+  une entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
+  <code>permission_denied</code>. Un socket ouvert avec le jeton d'un compte du multi-poste est servi selon
+  son compte (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>) : lecture de toutes les épreuves de la
+  journée, écriture sur la portée du compte. <em>(Amendé le 2026-11-30 :
+  remplace « Le serveur distant est lancé par épreuve : son <code>/api</code> ne sert que cette épreuve. Une
+  entrée sans <code>competitionId</code>, ou avec celui d'une autre épreuve, est refusée avec
+  <code>permission_denied</code>. »)</em></li>
 </ul>
 <h3 id="accès">Accès<a class="headerlink" href="#accès" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3209,12 +3224,20 @@ un navigateur sur le réseau de la salle, branchée sur le moteur d'un autre pos
 </ul>
 <h3 id="données">Données<a class="headerlink" href="#données" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Chaque sortie passe par le filtre de <code>publicDto.ts</code>, comme le reste du serveur distant :</li>
+<li>Chaque sortie vers un socket sans compte du multi-poste passe par le filtre de <code>publicDto.ts</code>,
+  comme le reste du serveur distant <em>(Amendé le 2026-11-30 : remplace « Chaque sortie passe par le
+  filtre de <code>publicDto.ts</code>, comme le reste du serveur distant »)</em> :</li>
 <li>les noms suivent le réglage RGPD ;</li>
 <li>la licence, la date de naissance et l'IP sont retirées.</li>
-<li>Le filtre est l'analyseur Socket.IO du serveur (<code>createPublicParser</code>), qui couvre déjà tous
-  les paquets sortants, <code>/api</code> compris. Les handlers n'en savent rien : l'IPC et le MCP local
-  gardent les données complètes.</li>
+<li>Le filtre est l'analyseur Socket.IO du serveur (<code>createPublicParser</code>), qui couvre tous les
+  paquets sortants vers un socket sans compte, <code>/api</code> compris. Les handlers n'en savent rien :
+  l'IPC, le MCP local et les sockets avec compte gardent les données complètes. <em>(Amendé le
+  2026-11-30 : remplace « Le filtre est l'analyseur Socket.IO du serveur (<code>createPublicParser</code>),
+  qui couvre déjà tous les paquets sortants, <code>/api</code> compris. Les handlers n'en savent rien : l'IPC
+  et le MCP local gardent les données complètes. »)</em></li>
+<li><em>(Ajouté le 2026-11-30, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>.)</em> Un socket de <code>/api</code>
+  ouvert avec le jeton d'un compte du multi-poste reçoit les données complètes, comme le poste
+  serveur. Le filtre reste la règle pour tout socket sans compte (Vue DT, écrans, kiosque).</li>
 </ul>
 <h3 id="client-et-page">Client et page<a class="headerlink" href="#client-et-page" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3252,7 +3275,9 @@ un navigateur sur le réseau de la salle, branchée sur le moteur d'un autre pos
 <li>La CSP du serveur distant (<code>csp.ts</code>) n'autorise aucun script en ligne : la page <code>dt</code> charge
   uniquement ses fichiers.</li>
 <li>Interdit : exposer une commande sur <code>/api</code> avant #1982, ou contourner le filtre <code>publicDto</code>
-  pour la vue DT.</li>
+  pour la vue DT ou pour tout socket sans compte du multi-poste. <em>(Amendé le 2026-11-30 : remplace
+  « Interdit : exposer une commande sur <code>/api</code> avant #1982, ou contourner le filtre <code>publicDto</code>
+  pour la vue DT. »)</em></li>
 <li>Reste à faire : #2100 (tableaux séparés, équipes) et la suite du lot 2 pour que l'application
   entière passe par <code>WsClient</code>.</li>
 </ul>
@@ -3268,7 +3293,9 @@ un navigateur sur le réseau de la salle, branchée sur le moteur d'un autre pos
 <li><strong>Servir l'application React entière tout de suite</strong> : 112 fichiers appellent encore
   <code>window.electronAPI</code>. Ces écrans tomberaient en erreur dans le navigateur.</li>
 <li><strong>Données complètes pour la vue DT, sans <code>publicDto</code></strong> : la licence et la date de naissance
-  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant.</li>
+  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant, sauf
+  aux comptes du multi-poste (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>). <em>(Amendé le
+  2026-11-30 : remplace « Le réglage RGPD s'applique à tout le serveur distant. »)</em></li>
 </ul>
 
 
