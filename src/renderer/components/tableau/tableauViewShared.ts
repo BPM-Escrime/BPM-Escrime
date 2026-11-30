@@ -186,6 +186,16 @@ export const TV_STYLES = {
     fontWeight: 'bold',
     marginRight: '0.25rem',
   } satisfies React.CSSProperties,
+  roundProgress: {
+    fontWeight: 'normal',
+    fontVariantNumeric: 'tabular-nums',
+    opacity: 0.8,
+  } satisfies React.CSSProperties,
+  roundProgressComplete: {
+    fontWeight: '600',
+    fontVariantNumeric: 'tabular-nums',
+    color: 'var(--color-success, #16a34a)',
+  } satisfies React.CSSProperties,
   fullRoundsRow: {
     display: 'flex',
     gap: '1rem',

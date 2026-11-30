@@ -30,6 +30,7 @@ async function api<T>(win: Page, name: string, input: Record<string, unknown>): 
 }
 
 test('poste client : connexion au poste serveur, bandeau, saisie d’une poule', async ({
+  app: serverApp,
   win: server,
 }, testInfo) => {
   test.setTimeout(240_000);
@@ -146,6 +147,46 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
     // Tirage refusé au poste client (orchestration du poste serveur seulement)
     const denied = await call(client, 'generatePools', { competitionId: id });
     expect(denied).toMatchObject({ ok: false, error: { code: 'permission_denied' } });
+
+    // Croix du poste serveur avec un poste client connecté : confirmation listant la session,
+    // « Annuler » garde l'application et la connexion (#2483). Boîte native remplacée par une
+    // réponse enregistrée (elle bloquerait le test)
+    await serverApp.evaluate(({ dialog }) => {
+      const asked: unknown[] = [];
+      (globalThis as { asked?: unknown[] }).asked = asked;
+      dialog.showMessageBox = (async (...args: unknown[]) => {
+        asked.push(args[args.length - 1]);
+        return { response: 0, checkboxChecked: false };
+      }) as typeof dialog.showMessageBox;
+    });
+    await serverApp.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()
+        .find(w => w.isVisible())
+        ?.close();
+    });
+    const asked = await serverApp.evaluate(
+      () => (globalThis as { asked?: Array<Record<string, unknown>> }).asked ?? []
+    );
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatchObject({
+      message: expect.stringContaining('1 poste(s) client(s)'),
+      detail: expect.stringContaining(`${LOGIN} — 127.0.0.1 — connecté à`),
+      buttons: ['Annuler', 'Fermer quand même'],
+      cancelId: 0,
+      defaultId: 0,
+    });
+    expect(
+      await serverApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
+    ).toBeGreaterThan(0);
+    await expect(server.getByRole('button', { name: /^Poules/ }).first()).toBeVisible();
+    await expect(client.locator('header.header--client')).toBeVisible();
+    // Fin du test : la fermeture du poste serveur ne doit plus attendre de réponse
+    await serverApp.evaluate(({ dialog }) => {
+      dialog.showMessageBox = (async () => ({
+        response: 1,
+        checkboxChecked: false,
+      })) as typeof dialog.showMessageBox;
+    });
 
     // Déconnexion : l'écran se recharge en poste seul, sans l'épreuve du serveur
     // Saisie rapide du match suivant, ouverte d'elle-même après la validation : refermée

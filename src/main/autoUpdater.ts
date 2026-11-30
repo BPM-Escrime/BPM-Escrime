@@ -45,6 +45,13 @@ import {
 } from './updaterSettings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 import { getVersionInfo } from './versionInfo';
+import { allowQuit } from './station/closeGuard';
+
+/** Installation demandée par l'utilisateur : arrêt sans confirmation des postes clients (#2483) */
+function quitForUpdate(): void {
+  allowQuit();
+  app.quit();
+}
 
 /** Libellé unique par build (les builds dev partagent la même version X.Y.Z). */
 function pendingVersionLabel(info: { latestVersion: string; latestBuild: number }): string {
@@ -661,7 +668,7 @@ export class AutoUpdater {
         writeUpdaterSettings(userData, { ...readUpdaterSettings(userData), cleanupExe: target });
         logger.info(LogCategory.SYSTEM, `✅ Nouvelle version portable : ${newExe}`);
         app.relaunch({ execPath: newExe, args: [] });
-        app.quit();
+        quitForUpdate();
         return;
       }
 
@@ -671,7 +678,7 @@ export class AutoUpdater {
           fs.rmSync(installerPath, { force: true });
           logger.info(LogCategory.SYSTEM, `✅ Application remplacée en place : ${target}`);
           app.relaunch({ execPath: target, args: [] });
-          app.quit();
+          quitForUpdate();
           return;
         }
         logger.warn(LogCategory.SYSTEM, `[AutoUpdater] Dossier non inscriptible : ${target}`);
@@ -685,7 +692,7 @@ export class AutoUpdater {
         fs.rmSync(installerPath, { force: true });
         logger.info(LogCategory.SYSTEM, `✅ Application remplacée en place : ${target}`);
         app.relaunch();
-        app.quit();
+        quitForUpdate();
         return;
       }
 
@@ -723,7 +730,7 @@ export class AutoUpdater {
 
       // Quitter l'application pour permettre l'installation (macOS/Linux uniquement)
       setTimeout(() => {
-        app.quit();
+        quitForUpdate();
       }, 2000);
     } catch (error) {
       logger.error(LogCategory.SYSTEM, 'Failed to launch installer:', toError(error));
@@ -745,7 +752,7 @@ export class AutoUpdater {
       }
       logger.info(LogCategory.SYSTEM, '✅ Installateur Windows lancé');
       // Laisser l'installeur démarrer puis libérer les fichiers de l'application
-      setTimeout(() => app.quit(), 3000);
+      setTimeout(() => quitForUpdate(), 3000);
     });
   }
 
@@ -768,7 +775,7 @@ export class AutoUpdater {
       fs.rmSync(installerPath, { force: true });
       logger.info(LogCategory.SYSTEM, '✅ Paquet installé');
       app.relaunch();
-      app.quit();
+      quitForUpdate();
     });
   }
 

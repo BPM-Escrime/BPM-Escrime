@@ -13,7 +13,6 @@
       "xiaomi.client_type_lobby"
     ],
     "ca": [
-      "competition.analytics",
       "kiosk.defeat_short",
       "kiosk.victory_short",
       "phases.pools_round",
@@ -72,7 +71,6 @@
       "xiaomi.client_type_public"
     ],
     "es": [
-      "competition.analytics",
       "kiosk.defeat_short",
       "kiosk.victory_short",
       "phases.pools_round",

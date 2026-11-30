@@ -103,6 +103,19 @@ describe('Button', () => {
     expect(btn).toHaveClass('btn-icon-only');
     expect(btn).not.toHaveClass('btn-icon-label');
   });
+
+  it('icône seule : le nom est repris en infobulle, sauf infobulle explicite (#2471)', () => {
+    render(
+      <>
+        <Button icon={<span>*</span>} aria-label="Fermer" />
+        <Button icon={<span>*</span>} aria-label="Aide" title="Ouvrir l'aide" />
+        <Button aria-label="Valider la saisie">Valider</Button>
+      </>
+    );
+    expect(screen.getByRole('button', { name: 'Fermer' })).toHaveAttribute('title', 'Fermer');
+    expect(screen.getByRole('button', { name: 'Aide' })).toHaveAttribute('title', "Ouvrir l'aide");
+    expect(screen.getByRole('button', { name: 'Valider la saisie' })).not.toHaveAttribute('title');
+  });
 });
 
 describe('Card', () => {

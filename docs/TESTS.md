@@ -109,26 +109,26 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 302 |
-| `src/main/` | 192 | 1785 |
+| `src/main/` | 193 | 1792 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 173 | 1034 |
+| `src/renderer/components/` | 172 | 1044 |
 | E2E Playwright (`e2e/`) | 24 | 61 |
-| `src/remote/` | 60 | 447 |
+| `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
 | `src/renderer/locales/` | 2 | 11 |
-| `src/renderer/styles/` | 5 | 17 |
+| `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 20 |
-| `src/shared/domain/` | 95 | 1221 |
+| `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **770** | **6428** |
+| **Total** | **771** | **6458** |
 
-Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5789,7 +5789,20 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/station/closeGuard.test.ts</code> — 6 tests</summary>
+
+- **confirmation de fermeture du poste serveur (#2483)**
+  - sessions listées par heure de connexion ; Annuler par défaut et à Échap
+  - croix : Annuler garde l’application, aucun poste client déconnecté
+  - Fermer quand même : postes clients déconnectés, puis arrêt sans nouvelle question
+  - Quitter (menu, raccourci) pendant une question en cours : une seule question
+  - sans session, sans fenêtre (--headless), macOS à la croix : pas de confirmation
+  - installation d’une mise à jour : arrêt sans confirmation (allowQuit)
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationServer.test.ts</code> — 17 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -5806,6 +5819,7 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
 - désactiver le mode serveur ferme les connexions des postes clients
 - seau à jetons par socket : rafale au-delà de 40 appels, socket fermé
+- sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
 - données complètes pour un compte, sans le masquage des noms du réseau public
 
 </details>
@@ -7508,7 +7522,7 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 14 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
@@ -7521,6 +7535,11 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - playAllPositions : notifie les brackets de consolation sans erreur
   - tableau à tirer par le moteur, sans poule : taille prévue et « Classement d’entrée »
   - après des poules : titre « Classement après poules » inchangé
+  - **vue pyramidale (#2480)**
+    - disposition horizontale : un clic sur un match à deux tireurs ouvre la saisie
+    - disposition pyramide : un clic sur un match à deux tireurs ouvre la saisie
+    - un exempt n’ouvre pas la saisie
+    - le score validé apparaît dans la vue pyramidale
 
 </details>
 
@@ -8135,7 +8154,7 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/common/primitives.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/common/primitives.test.tsx</code> — 12 tests</summary>
 
 - **Modal**
   - rend titre, corps et pied ; le dialogue est nommé par son titre
@@ -8148,6 +8167,7 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - loading : désactivé, aria-busy, spinner masqué aux lecteurs, libellé conservé
   - sans loading : ni aria-busy ni spinner
   - icône seule : classe btn-icon-only et nom accessible via aria-label
+  - icône seule : le nom est repris en infobulle, sauf infobulle explicite (#2471)
 - **Card**
   - en-tête, corps et pied
   - sans titre ni actions : pas d’en-tête
@@ -8155,7 +8175,7 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 8 tests</summary>
 
 - **CompetitionHeader - bouton propriétés (#1505)**
   - affiche le bouton directement dans le bandeau et ouvre les propriétés
@@ -8164,6 +8184,10 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - reste surligné (aria-current) quand la vue saisie distante est active
   - non surligné hors de la vue saisie distante
   - sans gestionnaire : pas de bouton
+- **CompetitionHeader - publication GREG dans le menu (#2471)**
+  - case à cocher de menu, état lu par aria-checked, bascule au clic
+  - activée : aria-checked vrai, clic la coupe
+  - sans gestionnaire : pas d’entrée GREG
 
 </details>
 
@@ -8767,15 +8791,6 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/GregAutoPublishToggle.test.tsx</code> — 2 tests</summary>
-
-- **GregAutoPublishToggle**
-  - affiche OFF puis bascule en ON au clic
-  - affiche ON quand actif
-
-</details>
-
-<details>
 <summary><code>src/renderer/components/remote/RemoteFoldAll.test.tsx</code> — 4 tests</summary>
 
 - **RemoteFoldAllButton**
@@ -8965,13 +8980,18 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 8 tests</summary>
 
 - **MatchCard clavier**
   - Entrée sur la carte ouvre la saisie
   - Espace ouvre aussi la saisie
   - Entrée sur le bouton piste n'ouvre pas la saisie
   - lecture seule : carte non focusable
+- **MatchCard accessibilité (RGAA, #2471)**
+  - état du match : forme dédiée et nom accessible, pas la couleur seule
+  - vainqueur et battu annoncés en texte, coche masquée aux lecteurs d’écran
+  - carte cliquable : état et vainqueur dans le nom accessible
+  - tête de série lue en clair, place vide « à déterminer »
 
 </details>
 
@@ -10301,6 +10321,17 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/remoteUnnamedButton.test.ts</code> — 4 tests</summary>
+
+- **remoteUnnamedButtons (#2471)**
+  - icône seule sans nom : comptée, à sa ligne
+  - icône de gabarit sans nom : comptée
+  - nommé par attribut, data-i18n, texte ou expression : ignoré
+  - symbole seul (×) sans nom : compté
+
+</details>
+
+<details>
 <summary><code>src/remote/swPrecache.test.ts</code> — 2 tests</summary>
 
 - **sw.js précache (#1600)**
@@ -10531,11 +10562,16 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 ### `src/renderer/styles/`
 
 <details>
-<summary><code>src/renderer/styles/contrast.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/styles/contrast.test.ts</code> — 6 tests</summary>
 
 - **contraste AA des teintes sémantiques (#1531)**
   - thème clair
   - thème sombre
+- **contraste des jetons de texte et de bordure (#2471)**
+  - écran, thème clair
+  - écran, thème sombre
+  - pages distantes, clair et sombre
+  - bandeau du champion : texte lisible sur les deux teintes du dégradé
 
 </details>
 
@@ -12180,7 +12216,7 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 17 tests</summary>
 
 - **tableauBouts (#1817)**
   - premier tour = plus grand numéro de tour
@@ -12196,6 +12232,12 @@ Unitaires : 746 fichiers, 6367 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - barrages : tireurs au-delà de la puissance de 2
   - taille du champ déduite des barrages
   - deux décomptes : principal et compétition, consolantes jouées comprises
+- **avancement d’un tour (#2479)**
+  - tour avec exempts : exempts exclus du numérateur et du dénominateur
+  - exempt signalé isBye exclu
+  - tour complet : saisis = total
+  - match à venir sans tireurs connus compté dans le total
+  - tour vide ou absent : 0/0
 
 </details>
 

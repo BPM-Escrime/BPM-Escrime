@@ -39,7 +39,7 @@
     "settings": "Paramètres",
     "third_place_match_label": "Petite finale (match pour la 3ème place)",
     "comparisons": "Comparaisons",
-    "analytics": "Analytics",
+    "analytics": "Analyse",
     "sign_tableau_matches_label": "Signature des combattants sur tablette (tableau)",
     "sign_tableau_matches_description": "Affiche un écran de signature pour les deux tireurs sur la tablette après chaque match du tableau d’élimination directe",
     "export_bpm": "Exporter (.bpm)",
@@ -1661,7 +1661,7 @@
     "import_formats_hint": "Formats acceptés : XML BPM - Escrime, liste FFE (.fff/.csv/.txt)",
     "double_click_edit": "Double-cliquer pour modifier",
     "check": "Pointer",
-    "uncheck": "Annuler",
+    "uncheck": "Absent",
     "checkin_failed": "Pointage non enregistré : {{message}}",
     "update_failed": "Tireur non mis à jour : {{message}}",
     "delete_failed": "Tireur non supprimé : {{message}}",
@@ -1773,7 +1773,11 @@
     "scope_pools": "Poules",
     "scope_tableau": "Tableau",
     "completed_detail": "Poules {{pools}} · Tableau principal {{main}}",
-    "completed_all_places": "Toutes les places {{n}}"
+    "completed_all_places": "Toutes les places {{n}}",
+    "form_excellent": "excellente",
+    "form_good": "bonne",
+    "form_average": "moyenne",
+    "form_poor": "faible"
   },
   "refereeManager": {
     "title": "Gestion des Arbitres",
@@ -2249,6 +2253,8 @@
     "strip_n": "Piste {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Phase",
+    "referee_label": "Arbitre",
     "title": "Historique des scores",
     "all_phases": "Toutes les phases",
     "pool_n": "Poule {{n}}",
@@ -3089,7 +3095,12 @@
     "referees": "Arbitres : {{list}}",
     "enter_score": "Saisir score",
     "strip_label": "Piste",
-    "referee_label": "Arbitre"
+    "referee_label": "Arbitre",
+    "slot_empty": "à déterminer",
+    "winner": "vainqueur",
+    "loser": "battu",
+    "winner_is": "vainqueur : {{name}}",
+    "seed": "Tête de série n° {{n}}"
   },
   "seedingTable": {
     "title": "Classement après poules",

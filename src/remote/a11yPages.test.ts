@@ -19,6 +19,19 @@ const PAGES = [
   'teamReferee',
   'teamArena',
   'pool',
+  // Pages ajoutées par la revue RGAA (#2471)
+  'demo',
+  'journal',
+  'journee',
+  'matchs',
+  'overlay',
+  'overlay-config',
+  'pool-ocr',
+  'results',
+  'selfcheckin',
+  'tireur',
+  'trainer',
+  'trainingLobby',
 ];
 const RULES = [
   'button-name',

@@ -303,6 +303,22 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
     expect(await gone).toBe('io server disconnect');
   });
 
+  it('sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    expect(station.sessions()).toEqual([]);
+    const before = Date.now();
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const [session] = station.sessions();
+    expect(session).toMatchObject({ login: 'a1', address: '127.0.0.1' });
+    expect(session.connectedAt).toBeGreaterThanOrEqual(before - 1000);
+    // « io server disconnect » : le poste client revient au poste seul, sans reconnexion
+    const gone = new Promise<string>(r => s.once('disconnect', r));
+    await station.stop();
+    expect(await gone).toBe('io server disconnect');
+    expect(station.sessions()).toEqual([]);
+  });
+
   it('données complètes pour un compte, sans le masquage des noms du réseau public', async () => {
     setNameMasking('initials');
     accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });

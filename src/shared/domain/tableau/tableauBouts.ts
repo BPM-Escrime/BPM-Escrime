@@ -12,6 +12,7 @@ export interface TableauBoutLike {
   fencerA: unknown;
   fencerB: unknown;
   winner: unknown;
+  isBye?: boolean;
 }
 
 /** Premier tour = plus grand numéro de tour (64, 32, …). */
@@ -51,6 +52,29 @@ export function countTableauBouts(matches: TableauBoutLike[]): TableauBoutCount 
     remainingByRound.set(key, (remainingByRound.get(key) ?? 0) + 1);
   }
   return { done, total, remainingByRound };
+}
+
+export interface RoundProgress {
+  /** Matchs du tour terminés (vainqueur connu, forfaits et abandons compris) */
+  done: number;
+  /** Matchs du tour à disputer, exempts exclus ; matchs à venir sans tireurs connus compris */
+  total: number;
+}
+
+/**
+ * Avancement d'un tour (#2479) : saisis / à disputer. Calculé sur le tour entier, sans filtre
+ * d'affichage. `allMatches` sert à situer le premier tour (exempts du premier tour exclus).
+ */
+export function countRoundProgress(allMatches: TableauBoutLike[], round: number): RoundProgress {
+  const first = firstTableauRound(allMatches);
+  let done = 0;
+  let total = 0;
+  for (const m of allMatches) {
+    if (m.round !== round || m.isBye || !isTableauBout(m, first)) continue;
+    total++;
+    if (m.winner) done++;
+  }
+  return { done, total };
 }
 
 /** Vagues restantes : les tours s'enchaînent, les matchs d'un tour se partagent les pistes. */
