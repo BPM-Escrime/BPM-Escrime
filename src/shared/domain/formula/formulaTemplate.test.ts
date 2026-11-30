@@ -253,6 +253,10 @@ describe('opérations de formule (updateCompetitionFormula)', () => {
       defaultTableMaxScore: 10,
       thirdPlaceMatch: true,
     });
+    // Formule v2 écrite pour toute arme, comme pour « Autre » (ADR-0036, amendée le 2026-11-30)
+    expect(out.formula?.phases.map(p => p.kind)).toEqual(['pool', 'pool', 'tableau']);
+    expect(out.formula?.phases[2]).toMatchObject({ maxScore: 10, thirdPlace: true });
+    expect(out).toMatchObject(flatSettingsOf(out.formula!));
   });
 
   it('refus : brique interdite, phase inconnue, réglage non modifiable ici', () => {

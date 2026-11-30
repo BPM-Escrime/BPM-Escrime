@@ -15,7 +15,7 @@ import {
   Weapon,
 } from '../../types';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
-import { flatSettingsOf, formulaFromCustom, legacyCustomView } from './formulaV2';
+import { flatSettingsOf, formulaFromCustom, legacyCustomView, legacyFormulaOf } from './formulaV2';
 import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
 import {
   FormulaDraft,
@@ -192,7 +192,14 @@ export function applyFormulaOperations(
       d = { ...d, ...(o.settings as Partial<FormulaDraft>) };
     }
   });
-  return draftToSettings(d, ctx.weapon, ctx.settings?.questConfig);
+  // Formule v2 écrite pour toute arme, comme pour « Autre » (ADR-0036, amendée le 2026-11-30)
+  const flat = draftToSettings(d, ctx.weapon, ctx.settings?.questConfig);
+  const formula = legacyFormulaOf({
+    weapon: ctx.weapon,
+    category: ctx.category,
+    settings: { ...ctx.settings, ...flat, formula: undefined, customFormula: undefined },
+  });
+  return { ...flat, ...flatSettingsOf(formula), formula };
 }
 
 // ── Opérations qui mènent d'une formule à une autre (écran, « un fait, un chemin ») ──
