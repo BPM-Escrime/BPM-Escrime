@@ -196,6 +196,8 @@ d('épreuves (docs/adr/0018)', () => {
       );
       const s = read((r as any).competitionId).settings;
       expect(s.formula).toEqual(formula);
+      // Tour Quest : marqueur posé aussi avec une formule dans le patch (ADR-0052)
+      expect(s.questExcludedKeepsPoints).toBe(true);
       flats.push(flatSettingsOf(s.formula!));
       for (const [k, v] of Object.entries(flatSettingsOf(formula)))
         if (v !== undefined) expect((s as any)[k], `${weapon} · ${k}`).toEqual(v);
@@ -225,6 +227,8 @@ d('épreuves (docs/adr/0018)', () => {
     const s = db.getCompetition((r as any).competitionId)!.settings;
     expect(s.customFormula).toBeUndefined();
     expect(s.formula).toEqual(formulaFromCustom(cf));
+    // Tour Quest : marqueur posé aussi avec l'ancien format dans le patch (ADR-0052)
+    expect(s.questExcludedKeepsPoints).toBe(true);
     expect(s.formula?.general.ruleSet).toBe('modern');
     // Réglages plats dérivés de cette formule (ils primaient dans l'ancien format) : 2 tours, 4 touches
     const two = {
