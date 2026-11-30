@@ -195,4 +195,20 @@ describe('Tour Quest : exclu (Livret 2 ASL VIII.7, docs/adr/0051)', () => {
     const r = calculatePoolRanking(setup().p);
     expect(row(r, 'a')).toMatchObject({ victories: 0, matchesPlayed: 1 });
   });
+
+  it('adversaire en forfait ou abandon : règle inchangée avec le réglage (match annulé ignoré, disputé gardé)', () => {
+    for (const status of [FencerStatus.FORFAIT, FencerStatus.ABANDONED]) {
+      const { p } = setup();
+      const quitter = { ...p.fencers[2], status };
+      const cancelled = match('m6', p.fencers[0], quitter, 0, 0);
+      cancelled.scoreA = { ...cancelled.scoreA!, value: null as never };
+      cancelled.scoreB = { ...cancelled.scoreB!, value: null as never, isForfait: true };
+      const withFlag = { ...p, matches: [...p.matches, cancelled] };
+      const on = calculateQuestRoundRanking(withFlag, {}, { excludedKeepsPoints: true });
+      const off = calculateQuestRoundRanking(withFlag);
+      // A : le match annulé contre le forfait/abandon ne compte ni avec ni sans le réglage
+      expect(row(on, 'a').matchesPlayed).toBe(2);
+      expect(row(off, 'a').matchesPlayed).toBe(1);
+    }
+  });
 });

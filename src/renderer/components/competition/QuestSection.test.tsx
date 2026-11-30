@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Tour Quest (docs/adr/0051) : le réglage questExcludedKeepsPoints de l'épreuve est passé au
- * calcul du classement (QuestPhaseView) ; absent : faux (épreuve d'avant la règle).
+ * Tour Quest (docs/adr/0051) : le réglage questExcludedKeepsPoints des réglages de l'épreuve est
+ * passé au Tour Quest (QuestPhaseView) ; absent : faux (épreuve d'avant la règle).
  */
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -19,12 +19,12 @@ vi.mock('../QuestPhaseView', () => ({
 
 import QuestSection from './QuestSection';
 
-const props = (excludedKeepsPoints?: boolean) => ({
+const props = (keep?: boolean) => ({
   isActive: true,
   questConfig: {} as never,
   weapon: Weapon.LASER,
   poolMaxScore: 25,
-  excludedKeepsPoints,
+  competitionSettings: keep === undefined ? undefined : { questExcludedKeepsPoints: keep },
   getCheckedInFencers: () => [],
   overallRanking: [],
   setOverallRanking: vi.fn(),
@@ -34,10 +34,14 @@ const props = (excludedKeepsPoints?: boolean) => ({
 });
 
 describe('QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0051)', () => {
-  it.each([true, false, undefined])('réglage %s transmis tel quel', async value => {
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])('réglage de l’épreuve %s → règle %s', async (value, expected) => {
     seen.length = 0;
     const { findByTestId } = render(<QuestSection {...props(value)} />);
     await findByTestId('quest-view');
-    await waitFor(() => expect(seen[seen.length - 1]).toBe(value));
+    await waitFor(() => expect(seen[seen.length - 1]).toBe(expected));
   });
 });

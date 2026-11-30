@@ -98,6 +98,38 @@ d('épreuves (docs/adr/0018)', () => {
     }
     // Épreuve d'avant la règle (créée sans la commande) : réglage absent
     expect(db.getCompetition(competitionId)!.settings.questExcludedKeepsPoints).toBeUndefined();
+    // Non modifiable ensuite : changement refusé, même valeur acceptée (écran qui renvoie tout)
+    await expect(
+      call('updateCompetitionSettings', { settings: { questExcludedKeepsPoints: true } })
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    const created = await invoke(
+      ctx,
+      'createCompetition' as never,
+      { ...base, weapon: 'L' } as never
+    );
+    const id = (created as any).competitionId as string;
+    await expect(
+      invoke(
+        ctx,
+        'updateCompetitionSettings' as never,
+        {
+          competitionId: id,
+          settings: { questExcludedKeepsPoints: false },
+        } as never
+      )
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    await invoke(
+      ctx,
+      'updateCompetitionSettings' as never,
+      {
+        competitionId: id,
+        settings: { ...db.getCompetition(id)!.settings, thirdPlaceMatch: true },
+      } as never
+    );
+    expect(db.getCompetition(id)!.settings).toMatchObject({
+      questExcludedKeepsPoints: true,
+      thirdPlaceMatch: true,
+    });
   });
 
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {

@@ -271,6 +271,16 @@ export function updateCompetitionSettings(
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const patch = input.settings ?? {};
   assertNoSpecialMode(patch, comp.settings);
+  // Règle de l'exclu au Tour Quest : posée à la création, jamais changée ensuite (docs/adr/0051)
+  if (
+    'questExcludedKeepsPoints' in patch &&
+    patch.questExcludedKeepsPoints !== comp.settings?.questExcludedKeepsPoints
+  ) {
+    throw new CommandError(
+      'invalid_settings',
+      'Règle de l’exclu au Tour Quest : fixée à la création de l’épreuve, non modifiable'
+    );
+  }
   const frozen = [
     ...(input.weapon !== undefined && input.weapon !== comp.weapon ? ['weapon'] : []),
     ...(input.isTeamEvent !== undefined && input.isTeamEvent !== !!comp.isTeamEvent

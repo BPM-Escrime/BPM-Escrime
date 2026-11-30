@@ -52,6 +52,16 @@ interface QuestPhaseViewProps {
 
 type QuestState = 'config' | 'running';
 
+/**
+ * Classement du Tour Quest affiché et validé : règle de l'exclu selon le réglage de l'épreuve
+ * (Livret 2 ASL VIII.7, docs/adr/0051)
+ */
+export const questRoundRanking = (
+  pool: Pool,
+  cards: Record<string, number>,
+  excludedKeepsPoints: boolean
+): PoolRanking[] => calculateQuestRoundRanking(pool, cards, { excludedKeepsPoints });
+
 const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
   fencers,
   questConfig,
@@ -214,7 +224,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
     const questPool = pools[0] ?? null;
     const ranking =
       allComplete && questPool
-        ? calculateQuestRoundRanking(questPool, cardCounts, { excludedKeepsPoints })
+        ? questRoundRanking(questPool, cardCounts, excludedKeepsPoints)
         : null;
 
     const addCard = (fencerId: string) =>
