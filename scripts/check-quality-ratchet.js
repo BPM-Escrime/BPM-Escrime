@@ -26,6 +26,9 @@
  *   - remoteHardColor : couleur hexadécimale (#rgb, #rrggbb, #rrggbbaa) en dur dans les pages
  *                  distantes (src/remote, hors tokens.css) → `var(--…)` de /tokens.css (#1538)
  *   - emojiLocale : emoji en tête d'une valeur de locale (src/renderer/locales/*.json) → icône lucide (#1532)
+ *   - remoteUnnamedButton : `<button>` sans nom accessible dans les pages distantes (src/remote :
+ *                  html, js, gabarits) — ni texte, ni `data-i18n`, ni aria-label / aria-labelledby /
+ *                  title : icône seule muette pour un lecteur d'écran (RGAA 11.9, #2471)
  *   - remoteEmoji : emoji n'importe où dans les pages distantes (src/remote : html, js, css, i18n/)
  *                  → icône SVG partagée /js/icons.js (bpIcon, data-icon), texte sans emoji (#1532)
  *   - inlineStyle : objets `style={{…}}` dans le JSX (renderer) → classes / tokens CSS (#1157)
@@ -527,6 +530,46 @@ function remoteEmojiFindings() {
   return out;
 }
 
+const BUTTON_RE = /<button\b([^>]*)>([\s\S]*?)<\/button>/g;
+const BUTTON_NAME_ATTR_RE = /\b(aria-label|aria-labelledby|title|data-i18n)\s*=/;
+/** Icône seule dans un gabarit : `${bpIcon('x')}`, `${icon(...)}` (aucun texte) */
+const TEMPLATE_ICON_RE = /\$\{\s*(?:bpIcon|icon)\s*\([^}]*\}/g;
+
+/**
+ * Lignes des `<button>` sans nom accessible d'un fichier des pages distantes (#2471) : nom par
+ * attribut (aria-label, aria-labelledby, title, data-i18n), par un descendant qui en porte un,
+ * par du texte (lettre ou chiffre) ou par une expression de gabarit autre qu'une icône.
+ */
+function remoteUnnamedButtons(text) {
+  const lines = [];
+  for (const m of text.matchAll(BUTTON_RE)) {
+    const [, attrs, inner] = m;
+    if (BUTTON_NAME_ATTR_RE.test(attrs) || BUTTON_NAME_ATTR_RE.test(inner)) continue;
+    const visible = inner
+      .replace(TEMPLATE_ICON_RE, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&[a-z]+;|&#x?[0-9a-f]+;/gi, '');
+    if (/[\p{L}\p{N}]/u.test(visible) || visible.includes('${')) continue;
+    lines.push(text.slice(0, m.index).split('\n').length);
+  }
+  return lines;
+}
+
+/** Boutons sans nom accessible des pages distantes : html/js de src/remote et js/ (hors tests) */
+function remoteUnnamedButtonFindings() {
+  const out = [];
+  for (const sub of ['', 'js']) {
+    const dir = path.join(REMOTE_DIR, sub);
+    for (const n of fs.readdirSync(dir).sort()) {
+      if (!/\.(html|js)$/.test(n) || /\.test\./.test(n)) continue;
+      const name = sub ? `${sub}/${n}` : n;
+      const lines = remoteUnnamedButtons(fs.readFileSync(path.join(REMOTE_DIR, name), 'utf8'));
+      if (lines.length) out.push({ file: `src/remote/${name}`, lines });
+    }
+  }
+  return out;
+}
+
 const DIAG_PROBE_RE = /DIAGNOSTIC|remote:diag/;
 
 /** Sondes de débogage temporaires restées dans src/ (hors tests, #1773) */
@@ -590,6 +633,7 @@ function collect() {
     'remoteHardColor',
     'emojiLocale',
     'remoteEmoji',
+    'remoteUnnamedButton',
     'diagProbe',
   ]) {
     totals[key] = 0;
@@ -613,6 +657,8 @@ function collect() {
   totals.emojiLocale = details.emojiLocale.reduce((n, f) => n + f.lines.length, 0);
   details.remoteEmoji = remoteEmojiFindings();
   totals.remoteEmoji = details.remoteEmoji.reduce((n, f) => n + f.lines.length, 0);
+  details.remoteUnnamedButton = remoteUnnamedButtonFindings();
+  totals.remoteUnnamedButton = details.remoteUnnamedButton.reduce((n, f) => n + f.lines.length, 0);
   details.diagProbe = diagProbeFindings();
   totals.diagProbe = details.diagProbe.reduce((n, f) => n + f.lines.length, 0);
   return { totals, details, ipcRegistrations };
@@ -783,4 +829,4 @@ function main() {
 // Exécuté en ligne de commande ; importé par les tests (ipcChannelAllowlist.test.ts)
 if (require.main === module) main();
 
-module.exports = { ipcAllowlistFindings, collect, BASELINE };
+module.exports = { ipcAllowlistFindings, remoteUnnamedButtons, collect, BASELINE };
