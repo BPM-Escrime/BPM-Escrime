@@ -38,6 +38,15 @@ const ClubCard: React.FC<{ club: ClubSummary; onOpen: () => void }> = ({ club, o
   const { t } = useTranslation();
   return (
     <button type="button" className="club-tile" onClick={onOpen}>
+      {club.loanAlerts > 0 && (
+        <span
+          className="club-tile-alert"
+          title={t('clubs.loan_alerts', { count: club.loanAlerts })}
+          aria-label={t('clubs.loan_alerts', { count: club.loanAlerts })}
+        >
+          {club.loanAlerts}
+        </span>
+      )}
       {club.logo ? (
         <img className="club-tile-logo" src={club.logo} alt="" />
       ) : (

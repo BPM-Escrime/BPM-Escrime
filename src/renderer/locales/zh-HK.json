@@ -3400,7 +3400,8 @@
     "member_qr_alt": "{{name}} 會員證的 QR 碼",
     "print_card": "列印此會員證",
     "card_pdf": "將此會員證儲存為 PDF",
-    "weapons": "俱樂部武器"
+    "weapons": "俱樂部武器",
+    "practiced_weapons": "練習劍種"
   },
   "clubCoach": {
     "tab": "劍擊教練",
@@ -3610,7 +3611,8 @@
     "backup_restore": "還原",
     "backup_restore_confirm": "還原此備份會取代本機上此俱樂部目前的資料。繼續？",
     "backup_restored": "已還原備份。",
-    "backup_created": "已建立備份。"
+    "backup_created": "已建立備份。",
+    "loan_alerts": "即將到期或逾期的借用：{{count}}"
   },
   "clubSchedule": {
     "open_btn": "生成課節",
@@ -3788,7 +3790,7 @@
     "import_empty": "此檔案沒有有效的器材。",
     "import_line_error": "第 {{line}} 行：{{message}}",
     "import_done": "匯入：已新增 {{created}} 項，略過 {{skipped}} 個重複序號。",
-    "title": "器材庫存（{{n}} 項）",
+    "title": "器材庫存（{{n}}）",
     "add": "新增器材",
     "export": "匯出 (CSV)",
     "exported": "已匯出器材清單：{{n}} 行",
@@ -3876,7 +3878,10 @@
     "cond_good": "良好",
     "cond_worn": "有磨損",
     "cond_damaged": "損壞",
-    "cond_out_of_service": "停用"
+    "cond_out_of_service": "停用",
+    "alert_overdue": "逾期借用：{{count}}",
+    "alert_due_3": "3 日內到期的借用：{{count}}",
+    "alert_due_7": "7 日內到期的借用：{{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "花式劍擊",

@@ -3400,7 +3400,8 @@
     "member_qr_alt": "Ausweis-QR-Code von {{name}}",
     "print_card": "Ausweis drucken",
     "card_pdf": "Ausweis als PDF speichern",
-    "weapons": "Vereinswaffen"
+    "weapons": "Vereinswaffen",
+    "practiced_weapons": "Gefochtene Waffen"
   },
   "clubCoach": {
     "tab": "Fechtmeister",
@@ -3610,7 +3611,8 @@
     "backup_restore": "Wiederherstellen",
     "backup_restore_confirm": "Diese Sicherung wiederherzustellen ersetzt die aktuellen Daten dieses Vereins auf diesem Rechner. Fortfahren?",
     "backup_restored": "Sicherung wiederhergestellt.",
-    "backup_created": "Sicherung erstellt."
+    "backup_created": "Sicherung erstellt.",
+    "loan_alerts": "Fällige oder überfällige Ausleihen: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Trainings erzeugen",
@@ -3788,7 +3790,7 @@
     "import_empty": "Keine gültigen Einträge in dieser Datei.",
     "import_line_error": "Zeile {{line}}: {{message}}",
     "import_done": "Import: {{created}} hinzugefügt, {{skipped}} doppelte Seriennummer(n) übersprungen.",
-    "title": "Inventar ({{n}} Einträge)",
+    "title": "Inventar ({{n}})",
     "add": "Gegenstand hinzufügen",
     "export": "Exportieren (CSV)",
     "exported": "Inventar exportiert: {{n}} Zeilen",
@@ -3876,7 +3878,10 @@
     "cond_good": "Guter Zustand",
     "cond_worn": "Abgenutzt",
     "cond_damaged": "Beschädigt",
-    "cond_out_of_service": "Außer Betrieb"
+    "cond_out_of_service": "Außer Betrieb",
+    "alert_overdue": "Überfällige Ausleihen: {{count}}",
+    "alert_due_3": "Ausleihen fällig in 3 Tagen: {{count}}",
+    "alert_due_7": "Ausleihen fällig in 7 Tagen: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Künstlerisches Fechten",

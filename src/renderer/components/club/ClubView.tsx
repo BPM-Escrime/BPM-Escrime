@@ -40,6 +40,7 @@ import { ClubInventoryPanel } from './ClubInventoryPanel';
 import { ClubTour } from './ClubTour';
 import type { ClubTourStepId } from './clubTourFlags';
 import { markCardsPrinted, readCardsPrinted, restartClubTour } from './clubTourFlags';
+import { loanDueLevel, localIsoDate } from '../../../shared/utils/clubInventory';
 
 type ClubTab =
   'identity' | 'members' | 'coaches' | 'sessions' | 'stats' | 'exercises' | 'inventory';
@@ -177,6 +178,35 @@ const ClubSpace: React.FC<{
     }
     return () => off?.();
   }, [api, clubId, loadSettings, bumpPanel, loadSyncState]);
+
+  // Alertes d'échéance des prêts (J-7, J-3, retard) : à l'ouverture du club seulement
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const loans = await api.listLoans(clubId, { open: true });
+        if (cancelled) return;
+        const today = localIsoDate();
+        const count = { week: 0, soon: 0, overdue: 0 };
+        for (const l of loans) {
+          const level = loanDueLevel(l, today);
+          if (level !== 'none') count[level]++;
+        }
+        if (count.overdue > 0)
+          showToast(t('clubInventory.alert_overdue', { count: count.overdue }), 'error');
+        if (count.soon > 0)
+          showToast(t('clubInventory.alert_due_3', { count: count.soon }), 'warning');
+        if (count.week > 0)
+          showToast(t('clubInventory.alert_due_7', { count: count.week }), 'info');
+      } catch {
+        /* hors Electron : pas de prêts */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par ouverture du club
+  }, [clubId]);
 
   // Couleur du bouton Synchronisation : relue à l'ouverture et toutes les 30 s (cycle de synchro)
   useEffect(() => {

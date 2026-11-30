@@ -7,7 +7,7 @@ import React from 'react';
 import {
   CalendarDays,
   ChevronRight,
-  Download,
+  Upload,
   Pin,
   FolderOpen,
   LayoutGrid,
@@ -509,7 +509,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
                     title={t('competition.export_bpm')}
                     aria-label={t('competition.export_bpm')}
                   >
-                    <Download size={16} />
+                    <Upload size={16} />
                   </Button>
                 )}
                 <Button

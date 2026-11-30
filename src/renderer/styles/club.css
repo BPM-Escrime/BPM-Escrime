@@ -84,6 +84,13 @@
   color: var(--color-text-light);
   font-style: italic;
 }
+/* Prêt en cours : orangé à J-3, rouge une fois l'échéance dépassée (#1872) */
+.club-row-due-soon td {
+  background: color-mix(in srgb, var(--color-warning, #d97706) 22%, transparent);
+}
+.club-row-overdue td {
+  background: color-mix(in srgb, var(--color-danger, #dc2626) 22%, transparent);
+}
 /* Onglet permanent du club dans la barre d'onglets */
 .club-tab {
   display: flex;
@@ -232,6 +239,28 @@
   font-size: var(--fs-xl);
   font-weight: 700;
 }
+/* Indicateurs en tuiles (inventaire) : valeur en avant, libellé dessous */
+.club-kpis--tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+.club-kpis--tiles > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.club-kpis--tiles > div.is-alert {
+  border-color: var(--color-warning);
+}
+.club-kpis--tiles > div.is-alert dd {
+  color: var(--color-warning);
+}
 /* Plusieurs clubs : tuiles (onglet Club, accueil) */
 .club-tiles {
   display: grid;
@@ -240,6 +269,7 @@
   gap: 0.75rem;
 }
 .club-tile {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -255,6 +285,22 @@
 .club-tile:hover,
 .club-tile:focus-visible {
   background: var(--color-surface-2);
+}
+/* Pastille : prêts arrivant à échéance (J-7, J-3) ou en retard (#1872) */
+.club-tile-alert {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--color-danger, #dc2626);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
 }
 .club-tile-logo {
   width: 40px;
@@ -385,7 +431,7 @@
   color: var(--color-text-light);
 }
 .club-star.is-on {
-  color: var(--color-warning, #d97706);
+  color: var(--color-warning);
 }
 .club-star.is-on svg {
   fill: currentColor;
@@ -1058,4 +1104,24 @@
 }
 .theme-dark .club-list-toggle {
   color: #fff;
+}
+
+/* « Pointage » : pulsation bleue tant que personne n'est pointé (#1872) */
+@keyframes club-pulse-blue {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary, #2563eb) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary, #2563eb) 0%, transparent);
+  }
+}
+.club-pulse-blue {
+  animation: club-pulse-blue 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .club-pulse-blue {
+    animation: none;
+    outline: 2px solid var(--color-primary, #2563eb);
+  }
 }
