@@ -40,6 +40,7 @@ import type {
 } from '../../../shared/types/stripDevice';
 import type { RemoteScoreServer } from '../../remoteScoreServer';
 import type { StripControlTarget } from '../../piste/stripControl';
+import type { StationAccounts } from '../../stationAccounts';
 
 /** Écriture faite hors de l'écran : l'écran ouvert recharge les données concernées */
 export interface DomainChange {
@@ -337,6 +338,11 @@ export interface StationPort {
       password: string;
     }): Promise<SendResult>;
   };
+  /**
+   * Comptes du multi-poste (<userData>/station-accounts.json, docs/adr/0029). Absent : tests,
+   * MCP ; les opérations refusent alors par « unavailable ».
+   */
+  accounts?: StationAccounts;
   /** Bibliothèque de logos (<userData>/logos.json) ; le logo actif est le paramètre `logo` */
   logos: {
     list(): Promise<LogoLibraryEntry[]>;

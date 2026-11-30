@@ -65,10 +65,29 @@ réseau de la salle, en lecture seule : aucune modification n'est possible depui
   avec un mot de passe obligatoire.
 - La fermer, ou changer son mot de passe, déconnecte les vues ouvertes.
 
+## Postes clients (comptes assistant)
+
+Un poste client se connecte au poste serveur avec un **compte** : identifiant et mot de passe,
+créés sur le poste serveur, panneau Saisie distante, carte **Postes clients** (mode expert).
+Sans compte, rien ne change : le poste reste seul. Voir
+[ADR-0029](adr/0029-multi-poste-roles-bail.md).
+
+- Le compte **assistant** saisit les scores et pointe, sur les épreuves désignées (cette épreuve,
+  ou toutes). Il lit toutes les épreuves. Il ne peut ni tirer les poules, ni clore un tour, ni
+  générer le tableau, ni toucher aux réglages du poste : le serveur refuse, quel que soit l'écran.
+- Le mot de passe est haché (scrypt), jamais enregistré en clair, jamais renvoyé. 8 caractères
+  minimum. Les tentatives de connexion sont limitées, comme pour les arènes.
+- La connexion ouvre une session de 8 h. Supprimer le compte, ou changer son mot de passe,
+  ferme ses sessions et déconnecte le poste client.
+- Chaque saisie d'un poste client est inscrite au journal de l'épreuve au nom du compte.
+- Un compte connecté voit l'épreuve **en entier**, comme le poste serveur (noms, licence, date
+  de naissance) : il en a besoin pour saisir et pointer. Préférer HTTPS.
+
 ## Données personnelles
 
-Rien de sensible ne circule sur le réseau de la salle : ni date de naissance, ni numéro de
-licence, ni adresse des tablettes. Les photos des tireurs ne sont envoyées aux écrans que si
+Rien de sensible ne circule sur le réseau de la salle vers les écrans, tablettes et vues sans
+compte : ni date de naissance, ni numéro de licence, ni adresse des tablettes. Seule
+exception : un poste client connecté avec un compte (ci-dessus). Les photos des tireurs ne sont envoyées aux écrans que si
 l'affichage des photos est activé.
 
 Les noms peuvent être abrégés (`DUPONT L.` ou `D. L.`) : **Paramètres → Confidentialité →

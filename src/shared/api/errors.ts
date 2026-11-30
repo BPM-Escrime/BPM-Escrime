@@ -51,10 +51,16 @@ export const ERRORS = {
   venue_not_found: e('not_found', 'Salle introuvable'),
   formula_template_not_found: e('not_found', 'Modèle de formule introuvable'),
   event_day_not_found: e('not_found', 'Journée multi-épreuves introuvable'),
+  account_not_found: e('not_found', 'Compte du multi-poste introuvable'),
 
   // ── conflict ──
   revision_conflict: e('conflict', 'Révision attendue périmée : relire le journal puis renvoyer'),
   command_already_applied: e('conflict', 'Commande déjà appliquée (même commandId)'),
+  login_taken: e('conflict', 'Identifiant de compte déjà pris'),
+  lease_required: e(
+    'conflict',
+    'Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029)'
+  ),
   bracket_exists: e('conflict', 'Tableau déjà construit'),
   bracket_has_scores: e('conflict', 'Tableau déjà commencé : scores saisis'),
   pools_have_scores: e('conflict', 'Poules déjà commencées : scores saisis'),

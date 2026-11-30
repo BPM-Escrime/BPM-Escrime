@@ -49,6 +49,7 @@ const SOURCE_LABELS: Record<EventSource, string> = {
   opp2: 'Appareil de piste (OPP2)',
   mcp: 'Agent (MCP)',
   engine: 'BPM - Escrime',
+  station: 'Poste distant (compte du multi-poste)',
 };
 
 interface JournalBlackCard {
