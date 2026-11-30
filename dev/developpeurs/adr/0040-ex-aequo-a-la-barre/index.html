@@ -3119,10 +3119,12 @@
 </ul>
 <p><strong>Une seule coupe, dans le domaine</strong></p>
 <ul>
-<li><code>cutAtBar(ranking, count, ties, entryRank, random)</code> dans <code>shared/domain/ranking/advancement.ts</code>
+<li><code>cutAtBar(ranking, count, ties, entryRank, random, barrageOrder)</code> dans <code>shared/domain/ranking/advancement.ts</code>
   (domaine pur, ADR-0002) rend <code>{ qualified, eliminated, tiedAtBar }</code> ; <code>tiedAtBar</code> liste les
   ex aequo à la barre quand ils dépassent le quota (vide sinon). <em>(Amendé le 2026-11-26 :
-  remplace « <code>cutAtBar(ranking, count, ties, entryRank)</code> » ; hasard injecté pour <code>'draw'</code>.)</em></li>
+  remplace « <code>cutAtBar(ranking, count, ties, entryRank)</code> » ; hasard injecté pour <code>'draw'</code>.)</em>
+  <em>(Amendé le 2026-11-29 : remplace « <code>cutAtBar(ranking, count, ties, entryRank, random)</code> » ;
+  <code>barrageOrder</code> : ordre d'un barrage clos, appliqué aux ex aequo pour <code>'barrage'</code>, ADR-0049.)</em></li>
 <li><code>selectNextRoundFencers</code>, <code>applyTableauAdvancement</code> et la scission par rang l'appellent ;
   plus de boucle « ex aequo gardés » recopiée.</li>
 </ul>
@@ -3154,14 +3156,18 @@
   <code>'initial_ranking'</code>, la proposition à l'exécution, l'éditeur et le MCP. <code>'barrage'</code> est
   refusé par la grammaire de la formule et par les commandes (<code>invalid_settings</code>) jusqu'au lot
   F1b. »)</em></li>
-<li>Barrage (F1b) reporté (arbitrage du 2026-11-26), puis décidé par l'ADR-0049 le 2026-11-29 (formule mixte A, FIE o.86.2) <em>(amendé le 2026-11-29 : ajoute « puis décidé par l'ADR-0049 »)</em> : la règle FIE par défaut est « tous
-  qualifiés » (o.73.3) ; le barrage en 5 touches de la FIE (o.86.2) vise la 16ᵉ place exemptée du
-  tableau préliminaire, et le livret 2 du Sabre Laser ne fixe ni format ni score. Il reviendra
-  avec un cas réel (pré-tournoi laser, exemptés du tableau), par un amendement validé avant le
-  code : format, état de session, événements (ADR-0007), tablettes. <em>(Amendé le 2026-11-26 :
-  remplace « F1b (barrage) demande un amendement validé avant le code : format des matchs de
-  barrage (poule des ex aequo ou matchs à une touche), état de session, événements (ADR-0007),
-  tablettes. »)</em></li>
+<li>Barrage (F1b) : reporté par l'arbitrage du 2026-11-26, puis décidé par l'ADR-0049 le
+  2026-11-29 (formule mixte A, FIE o.86.2 : barrage en 5 touches pour la 16ᵉ place exemptée du
+  tableau préliminaire). La règle FIE par défaut reste « tous qualifiés » (o.73.3) ; le format,
+  l'état de session, les événements (ADR-0007) et les tablettes sont ceux de l'ADR-0049
+  <em>(amendé le 2026-11-29 : remplace « Barrage (F1b) reporté (arbitrage du 2026-11-26) : la règle
+  FIE par défaut est « tous qualifiés » (o.73.3) ; le barrage en 5 touches de la FIE (o.86.2)
+  vise la 16ᵉ place exemptée du tableau préliminaire, et le livret 2 du Sabre Laser ne fixe ni
+  format ni score. Il reviendra avec un cas réel (pré-tournoi laser, exemptés du tableau), par
+  un amendement validé avant le code : format, état de session, événements (ADR-0007),
+  tablettes. » ; cette phrase avait été amendée le 2026-11-26 : elle remplaçait « F1b (barrage)
+  demande un amendement validé avant le code : format des matchs de barrage (poule des ex aequo
+  ou matchs à une touche), état de session, événements (ADR-0007), tablettes. »)</em>.</li>
 <li>Les PDF et le classement final ne changent pas : ils lisent la coupe figée.</li>
 <li>Chaque PR en draft, sans auto-merge (ticket <code>refactor</code>).</li>
 </ul>

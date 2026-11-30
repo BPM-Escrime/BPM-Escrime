@@ -2296,6 +2296,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#barrage-des-ex-aequo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Barrage des ex aequo
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes-dimplémentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3282,6 +3293,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#barrage-des-ex-aequo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Barrage des ex aequo
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes-dimplémentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3334,6 +3356,7 @@
 <li><a href="#toutes-les-places-et-export-xml">Toutes les places et export XML</a></li>
 <li><a href="#entrées-directes-et-effectif-cible">Entrées directes et effectif cible</a></li>
 <li><a href="#catalogue-fédéral-et-sélection-du-modèle">Catalogue fédéral et sélection du modèle</a></li>
+<li><a href="#barrage-des-ex-aequo">Barrage des ex aequo</a></li>
 <li><a href="#notes-dimplémentation">Notes d'implémentation</a></li>
 <li><a href="#référence-technique">Référence technique</a></li>
 </ul>
@@ -3445,6 +3468,15 @@
 <li>Aucun attribut de série, ni de formule.</li>
 <li>Les inscriptions n'ont pas de <code>&lt;Phases&gt;</code>. Les résultats en ont (<code>TourDePoules</code> : <code>NbDePoules</code>, <code>NbQualifiesParIndice</code>, <code>NbExemptes</code> ; <code>PhaseDeTableaux</code> et ses <code>SuiteDeTableaux</code>), mais BPM ne les lit pas pour reconstruire une formule (arbitrage du mainteneur).</li>
 </ul>
+<h2 id="barrage-des-ex-aequo">Barrage des ex aequo<a class="headerlink" href="#barrage-des-ex-aequo" title="Permanent link">&para;</a></h2>
+<p>Décision : <a href="../../developpeurs/adr/0049-barrage-ex-aequo/">ADR-0049</a>.</p>
+<ul>
+<li>Déclenchement : <code>ties: 'barrage'</code> sur une règle de qualification (tour de poules, tableau, scission par rang) ou dans le champ <code>ties</code> de <code>closePoolRound</code>, <code>generateTableau</code>, <code>splitCompetition</code> ; <code>ties</code> d'une entrée directe <code>from: &lt;phase&gt;</code> bornée (<code>'initial_ranking'</code> ou <code>'barrage'</code> ; <code>'all'</code> et <code>'draw'</code> refusés), appliqué à sa borne de fin. Un match de barrage n'accepte ni abandon, ni forfait, ni exclusion (<code>unsupported_format</code>) : retirer le tireur avant de lancer le barrage. <code>barrage_pending</code> : catégorie <code>rule</code>.</li>
+<li>La simulation de la coupe rend <code>barrage</code> (<code>phase</code>, <code>bar</code>, <code>places</code>, <code>fencerIds</code>, <code>entry</code> pour une borne d'entrée) ; sans barrage clos, la coupe refuse <code>barrage_pending</code>.</li>
+<li><code>generateBarrage</code> (<code>at: { phase, bar }</code>) crée la poule de barrage (état de session <code>barrages</code>, un barrage par coupe, phase et barre ; un seul en cours, sinon <code>barrage_pending</code> ; <code>replace: true</code> relance le barrage ouvert de la même coupe sur les ex aequo restants, après <code>withdrawFencer</code>, le nouveau <code>BarrageGenerated</code> remplaçant l'ancien au rejeu ; barrage clos : <code>round_closed</code> ; plus assez d'ex aequo en lice : <code>invalid_settings</code> ; <code>BarrageGenerated</code>) ; scores par <code>recordScore</code> / <code>clearScore</code> (<code>barrageId</code> dans <code>ScoreRecorded</code>, <code>ScoreCleared</code>), <code>listMatches</code> avec <code>kind: 'barrage'</code> ; le dernier score écrit <code>BarrageCompleted</code> (<code>order</code>, <code>drawn</code>). La coupe relancée applique l'ordre puis retire ce barrage de l'état (coupe de qualification) ; un barrage de borne d'entrée y reste, à côté des suivants, marqué <code>applied</code> dès qu'une coupe ou un tirage est écrit après sa clôture (le tableau préliminaire, tiré sans les exemptés, en dépend déjà). <code>rebuildCompetitionState</code> reconstruit la liste d'après le journal. Simulation à la borne d'une entrée : <code>tiedAtBar</code> porte les ex aequo de la borne, <code>barrage: true</code>. Scission : « Lancer le barrage » dans la fenêtre de scission. Simulation : <code>tiedAtBar.barrage: true</code> pour les ex aequo d'un barrage en attente ; refus <code>barrage_pending</code> avec <code>data</code> (<code>phase</code>, <code>bar</code>, <code>places</code>, <code>fencerIds</code>). Durée d'un match : <code>timerSeconds</code> du tour de poules coupé (<code>timerDuration</code> des tablettes). Une fois la coupe d'une borne d'entrée appliquée, <code>clearScore</code> sur le barrage est refusé (<code>round_closed</code>).</li>
+<li>Tablettes : la poule de barrage part au serveur distant (<code>assignPools</code>), matchs marqués <code>barrageId</code>, limite du match (5 touches).</li>
+<li>Épreuves par équipes : refusé (<code>team_brick_unsupported</code>).</li>
+</ul>
 <h2 id="notes-dimplémentation">Notes d'implémentation<a class="headerlink" href="#notes-dimplémentation" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Origine des exemples.</strong> Les exemples A à G du guide viennent de la conception de la formule (#2013). A à D se construisent sans mode expert, E à G demandent le mode expert.</li>
@@ -3452,7 +3484,7 @@
 <li><strong>S3 et pourcentage.</strong> Le contrôle S3 d'un pourcentage dépend de l'effectif : il ne bloque pas, il alimente les avertissements de la simulation.</li>
 <li><strong>Modèle du Tournoi des rapières.</strong> Modèle fourni <code>bpm/C/rapieres</code>, arme « Autre ». Le modèle porte les règles modernes, un tour en vagues (poules de 2 à 10, répartition par niveau, 5 touches et 180 secondes par défaut), l'entrée en binômes (niveaux Débutant, Intermédiaire, Expert), la qualification de tous les binômes vers un tableau (15 touches, 180 secondes, match pour la 3ᵉ place), les filtres du classement (catégorie, sexe, niveau, HANDI) et le départage d'une égalité en fin de temps par la victoire.</li>
 <li><strong>Mode de tableau des rapières.</strong> C'est un réglage de la formule, modifiable tant que le tableau n'est pas tiré : Normal = tous qualifiés ; 3ᵉ place = match pour la 3ᵉ place ; Toutes les places = tous les classements ; Demi-finales = têtes de poule, 4 qualifiés, et match pour la 3ᵉ place. <code>specialMode</code> n'est plus écrit, il est lu en compatibilité (<code>src/shared/domain/formula/rapieresFormula.ts</code>).</li>
-<li><strong>Ex aequo à la barre.</strong> Valeurs du réglage : <code>all</code> (défaut), <code>initial_ranking</code>, <code>draw</code> (tirage fait une fois à la coupe, jamais retiré, FIE o.73.2.f). Le barrage est reporté : la règle FIE par défaut est « tous qualifiés » (o.73.3) ; le barrage en 5 touches (o.86.2) concerne la 16ᵉ place exemptée du tableau préliminaire, et le livret 2 du Sabre Laser n'en fixe ni le format ni le score.</li>
+<li><strong>Ex aequo à la barre.</strong> Valeurs du réglage : <code>all</code> (défaut), <code>initial_ranking</code>, <code>draw</code> (tirage fait une fois à la coupe, jamais retiré, FIE o.73.2.f), <code>barrage</code> (poule de barrage en 5 touches, voir plus haut). La règle FIE par défaut reste « tous qualifiés » (o.73.3) ; le barrage en 5 touches (o.86.2) concerne la 16ᵉ place exemptée du tableau préliminaire.</li>
 <li><strong>Épreuves existantes.</strong> Une épreuve créée avant les formules se déroule à l'identique, rien n'est réécrit tant que sa formule n'est pas modifiée. Une épreuve de rapières enregistrée avant ces formules se rejoue et s'affiche à l'identique.</li>
 </ul>
 <h2 id="référence-technique">Référence technique<a class="headerlink" href="#référence-technique" title="Permanent link">&para;</a></h2>
@@ -3461,7 +3493,7 @@
 <li><a href="../../developpeurs/adr/0036-formule-v2-arbre-par-phase/">ADR-0036</a> : le modèle de formule (arbre de phases, lecture par phase, stockage).</li>
 <li><a href="../../developpeurs/adr/0037-deroule-genere-par-la-formule/">ADR-0037</a> : déroulé généré par la formule, zéro tour de poules, tableau arrêté à N.</li>
 <li><a href="../../developpeurs/adr/0039-scission-competitions-filles/">ADR-0039</a> : scission, compétitions filles, compétition couplée, catégorie du tireur.</li>
-<li><a href="../../developpeurs/adr/0040-ex-aequo-a-la-barre/">ADR-0040</a> : ex aequo à la barre (<code>all</code>, <code>initial_ranking</code>, <code>draw</code> ; barrage reporté).</li>
+<li><a href="../../developpeurs/adr/0040-ex-aequo-a-la-barre/">ADR-0040</a> : ex aequo à la barre (<code>all</code>, <code>initial_ranking</code>, <code>draw</code>, <code>barrage</code>).</li>
 <li><a href="../../developpeurs/adr/0041-controles-structure-mode-expert/">ADR-0041</a> : contrôles S1 à S6 et mode expert.</li>
 <li><a href="../../developpeurs/adr/0042-moteur-formules-multi-tours/">ADR-0042</a> : le moteur pilote les formules à plusieurs tours.</li>
 <li><a href="../../developpeurs/adr/0043-rapieres-briques-generiques/">ADR-0043</a> : tour en vagues, têtes de poule, binômes, classements filtrés, fin du mode spécial.</li>

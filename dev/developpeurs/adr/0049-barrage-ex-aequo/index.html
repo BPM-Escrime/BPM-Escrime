@@ -3068,7 +3068,7 @@
 
 <h1 id="adr-0049--barrage-des-ex-aequo-à-une-barre--poule-de-barrage-en-5-touches-à-la-coupe-de-qualification-et-à-la-borne-dune-entrée-directe">ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe<a class="headerlink" href="#adr-0049--barrage-des-ex-aequo-à-une-barre--poule-de-barrage-en-5-touches-à-la-coupe-de-qualification-et-à-la-borne-dune-entrée-directe" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie <code>rule</code> de <code>barrage_pending</code> ; <code>'draw'</code> retiré de <code>entries[].ties</code> ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie <code>rule</code> de <code>barrage_pending</code> ; <code>'draw'</code> retiré de <code>entries[].ties</code> ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, <code>barrages</code> ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par <code>replace</code> ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-29</li>
 <li><strong>Tickets</strong> : #1948 (barrage, après G5), #2356, #2357 ; précise <a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a> (réglage <code>ties</code>, valeur <code>'barrage'</code>) et <a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a> (plage d'une entrée directe) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0005-journal-un-fait-un-chemin/">ADR-0005</a>, <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0008-nommage-contrat/">ADR-0008</a>, <a href="../0009-codes-erreur/">ADR-0009</a>, <a href="../0017-projections-etat-epreuve/">ADR-0017</a></li>
 </ul>
@@ -3130,8 +3130,12 @@
   comme <code>pools_not_complete</code> ; <em>amendé le 2026-11-29 : remplace « catégorie <code>state</code> »</em>),
   avec les ex aequo et le nombre de places.</li>
 <li>Nouvelle commande <code>generateBarrage</code> (<code>competitionId</code>, <code>at</code> : la coupe en attente, désignée
-  par la phase et la borne) : crée la poule de barrage dans l'état de session (<code>barrage</code>) et
-  écrit <code>BarrageGenerated</code>.</li>
+  par la phase et la borne) : crée la poule de barrage dans l'état de session et écrit
+  <code>BarrageGenerated</code>. L'état garde un barrage par coupe, <code>barrages</code> (liste, une entrée par
+  phase et barre) : un barrage d'entrée clos reste à côté d'un nouveau barrage. Un seul barrage
+  est en cours à la fois : <code>generateBarrage</code> est refusé (<code>barrage_pending</code>) tant qu'un autre
+  n'est pas clos <em>(amendé le 2026-11-29 : remplace « crée la poule de barrage dans l'état de
+  session (<code>barrage</code>) et écrit <code>BarrageGenerated</code> »)</em>.</li>
 <li>Les scores passent par <code>recordScore</code> et <code>clearScore</code>, comme un match de poule (ADR-0005 : un
   fait, un chemin) ; <code>listMatches</code> rend ces matchs avec <code>kind: 'barrage'</code>.</li>
 <li>Le dernier score joué clôt le barrage : le moteur classe la poule, tire au sort une égalité
@@ -3141,8 +3145,11 @@
   phase qui reçoit l'entrée (après le tableau préliminaire, ou à un nouveau tirage) <em>(amendé le
   2026-11-29 : remplace « puis efface l'état <code>barrage</code> »)</em>.</li>
 <li>Un match de barrage n'accepte ni abandon, ni forfait, ni exclusion (<code>unsupported_format</code>) :
-  le DT retire le tireur (<code>withdrawFencer</code>) avant de lancer ou de relancer le barrage <em>(ajout
-  du 2026-11-29)</em>.</li>
+  le DT retire le tireur (<code>withdrawFencer</code>) avant de lancer le barrage, ou, barrage lancé, le
+  retire puis relance le barrage par <code>generateBarrage</code> avec <code>replace: true</code>, qui annule le
+  barrage ouvert (non clos) et le recrée sur les ex aequo restants (nouveau <code>BarrageGenerated</code>,
+  qui remplace le précédent au rejeu) <em>(ajout du 2026-11-29, amendé le même jour : remplace
+  « avant de lancer ou de relancer le barrage »)</em>.</li>
 <li><code>clearScore</code> sur un match d'un barrage clos rouvre le barrage, tant que la coupe n'a pas été
   appliquée.</li>
 </ul>
@@ -3155,7 +3162,13 @@
 <li><code>BarrageCompleted</code> : <code>{ barrageId, order, drawn }</code> (<code>order</code> : identifiants dans l'ordre du
   barrage ; <code>drawn</code> : vrai si un tirage au sort a départagé).</li>
 <li>Identifiants et nombres seulement. La projection rejoue les trois ; l'état de session
-  <code>barrage</code> est un cache, sans migration de schéma.</li>
+  <code>barrages</code> est un cache, sans migration de schéma, reconstruit par
+  <code>rebuildCompetitionState</code>. Un barrage d'entrée y porte <code>applied</code> dès qu'une coupe ou un
+  tirage est écrit après <code>BarrageCompleted</code> (refus de <code>clearScore</code>) : le tableau préliminaire,
+  tiré sans les exemptés, en dépend déjà ; ce marqueur se déduit du journal <em>(amendé le
+  2026-11-29 : remplace « une fois la phase qui reçoit l'entrée tirée (refus de <code>clearScore</code>) ;
+  ce marqueur se déduit du journal (tirage écrit après <code>BarrageCompleted</code>) »)</em> <em>(amendé le 2026-11-29 : remplace « l'état de session <code>barrage</code> est un
+  cache, sans migration de schéma »)</em>.</li>
 </ul>
 <p><strong>Écran, tablettes, MCP</strong></p>
 <ul>
