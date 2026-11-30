@@ -46,7 +46,7 @@ import {
   resolveBackupDir,
 } from './backupSettings';
 import { runBackupAutosave } from './autosaveBackup';
-import { remoteServers, stopRemoteServer } from './remoteRegistry';
+import { onRemoteServersChanged, remoteServers, stopRemoteServer } from './remoteRegistry';
 import { remoteArenaCount } from './engine/commands/settings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 import { handleAllWindowsClosed, shutdownDb } from './appLifecycle';
@@ -63,6 +63,7 @@ import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { createClientConnection } from './client/clientConnection';
+import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import { emitChangeVia } from './mcp/mcpDomain';
 import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
@@ -164,6 +165,9 @@ const stationServices = createStationPort({
 watchStripPlans(db, id => remoteServers.get(id)?.server);
 // Arènes équipe : rafraîchies après toute commande d'équipe, d'où qu'elle vienne (#2267)
 watchTeamArenas(id => remoteServers.get(id)?.server.teamArenaCtx);
+// Annonce mDNS des serveurs distants d'épreuve, découverte par le poste client (docs/adr/0029)
+const lanAnnouncer = createLanAnnouncer();
+onRemoteServersChanged(() => lanAnnouncer.sync(announcedEndpoints(remoteServers, TRAINING_ID)));
 // Contrat d'API unique (#1981) : api:invoke / api:subscribe
 registerApiHandlers({
   db,
@@ -208,7 +212,10 @@ registerApiHandlers({
     return devicesPort;
   },
   // Poste client : connexion à un poste serveur, relais des opérations d'épreuve (docs/adr/0029)
-  client: createClientConnection({ userDataDir: () => app.getPath('userData') }),
+  client: createClientConnection({
+    userDataDir: () => app.getPath('userData'),
+    discover: () => lanAnnouncer.discover(),
+  }),
 });
 registerFileHandlers({ getMainWindow: () => mainWindow });
 
@@ -626,6 +633,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  lanAnnouncer.destroy();
   void mcp.stop();
   clubStation.stop();
   stationServices.stop();

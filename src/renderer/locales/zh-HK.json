@@ -4930,6 +4930,10 @@
     "check_in": "報到"
   },
   "client": {
+    "search": "在網絡上搜尋",
+    "searching": "搜尋中…",
+    "none_found": "沒有發現伺服器工作站：請輸入地址",
+    "found": "已找到的伺服器工作站",
     "connect_button": "伺服器",
     "connect_title": "連接至伺服器工作站",
     "url_label": "伺服器工作站地址",

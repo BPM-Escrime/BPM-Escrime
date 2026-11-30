@@ -4930,6 +4930,10 @@
     "check_in": "Einchecken"
   },
   "client": {
+    "search": "Im Netzwerk suchen",
+    "searching": "Suche…",
+    "none_found": "Kein Server-Arbeitsplatz gefunden: Adresse eingeben",
+    "found": "Gefundene Server-Arbeitsplätze",
     "connect_button": "Server",
     "connect_title": "Mit einem Server-Arbeitsplatz verbinden",
     "url_label": "Adresse des Server-Arbeitsplatzes",

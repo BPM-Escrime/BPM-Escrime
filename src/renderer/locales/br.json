@@ -4930,6 +4930,10 @@
     "check_in": "Merkañ"
   },
   "client": {
+    "search": "Klask war ar rouedad",
+    "searching": "O klask…",
+    "none_found": "Post servijer ebet kemennet : skrivit e chomlec'h",
+    "found": "Postoù servijer kavet",
     "connect_button": "Servijer",
     "connect_title": "En em gevreañ ouzh ur post servijer",
     "url_label": "Chomlec'h ar post servijer",

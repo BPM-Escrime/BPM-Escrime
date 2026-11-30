@@ -4930,6 +4930,10 @@
     "check_in": "Check in"
   },
   "client": {
+    "search": "Search the network",
+    "searching": "Searching…",
+    "none_found": "No server station announced: enter its address",
+    "found": "Server stations found",
     "connect_button": "Server",
     "connect_title": "Connect to a server station",
     "url_label": "Server station address",

@@ -158,6 +158,15 @@ d('poste client en HTTP sur la boucle locale (docs/adr/0029, lot 4)', () => {
     expect(r.ok).toBe(true);
     const after = listMatches(serverCtx, competitionId).find(m => m.matchId === match.matchId);
     expect(after).toMatchObject({ scoreA: 5, scoreB: 3 });
+    // Saisie sans expectedRevision : un autre match passe aussi, sans conflit de révision
+    const other = listMatches(serverCtx, competitionId).find(m => m.matchId !== match.matchId)!;
+    const second = await client.relay()!.invoke('recordScore', {
+      competitionId,
+      matchId: other.matchId,
+      scoreA: 2,
+      scoreB: 5,
+    });
+    expect(second.ok).toBe(true);
     const history = db.eventLog.getMatchHistory(competitionId, match.matchId);
     expect(history[history.length - 1]).toMatchObject({ type: 'ScoreRecorded', source: 'station' });
   });

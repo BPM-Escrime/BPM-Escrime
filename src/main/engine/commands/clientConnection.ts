@@ -19,6 +19,8 @@ function clientOf(ctx: CommandContext): ClientConnection {
 }
 
 export const clientHandlers = {
+  listLanServers: (ctx: CommandContext): Promise<Out<'listLanServers'>> =>
+    ctx.client?.discover() ?? Promise.resolve([]),
   getServerCertificate: (
     ctx: CommandContext,
     { url }: In<'getServerCertificate'>

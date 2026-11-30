@@ -187,6 +187,7 @@
     "@typescript-eslint/parser": "^8.72.2",
     "@vitest/coverage-v8": "^5.1.1",
     "basic-ftp": "^6.2.6",
+    "bonjour-service": "^1.4.2",
     "concurrently": "^10.0.7",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",

@@ -134,8 +134,8 @@ Faits :
   `onClientConnection`. Connexion ou déconnexion : l'écran se recharge sur sa nouvelle source.
 - `/api` sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
   la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
-  l'écran : un bouton d'orchestration reste visible, le serveur le refuse (`permission_denied` ou
-  `lease_required`).
+  l'écran : l'écran ne connaît pas le rôle, le serveur refuse ce qu'il ne permet pas
+  (`permission_denied` ou `lease_required`).
 - Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
   `--banner-client`, clair et sombre) et affiche « Client · `<identifiant>` @ `<serveur>` ». Une coupure s'y affiche aussi, avec la reconnexion automatique du socket ; ses abonnements
   sont rouverts. Session fermée par le serveur : retour au poste seul, annoncé.
@@ -194,8 +194,9 @@ Faits :
 - `createStationAccount` (`login`, `password`, `role`, `competitionIds`), `updateStationAccount`,
   `deleteStationAccount`, `listStationAccounts` — en `station:admin`. `createStationInvite` (QR)
   est reporté avec le PIN.
-- Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_held`,
-  `lease_required` (catégorie `conflict`), `invalid_credentials` (catégorie `permission`).
+- Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_required`
+  (catégorie `conflict`), `invalid_credentials` (catégorie `permission`) ; `lease_held`
+  (`conflict`) entre avec la prise du bail (#2456).
 
 ### Journal
 
@@ -210,8 +211,21 @@ Faits :
 
 - `--headless` reste le seul mode serveur. Le même binaire sert de poste et de serveur.
 - Image Docker `bellepoule-modern-server` : Electron sous `xvfb-run`, base dans un volume monté
-  sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi.
-- Annonce mDNS `_bpm-escrime._tcp` du port du serveur distant, plus un QR « Rejoindre la salle ».
+  sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi (#2457).
+
+### Annonce mDNS
+
+- Chaque serveur distant d'épreuve en marche est annoncé `_bpm-escrime._tcp` sur le réseau de la
+  salle (`src/main/mdns/lanAnnouncer.ts`, `bonjour-service`), retiré à son arrêt. Le serveur
+  d'entraînement n'est pas annoncé.
+- L'annonce ne porte que le nom de la machine, le port et le protocole (`txt` : `proto`, `v`) :
+  ni épreuve, ni tireur, ni compte.
+- Le poste client la découvre (`listLanServers`, `station:admin`, local) dans la fenêtre de
+  connexion. Un poste trouvé remplit l'adresse ; la suite ne change pas : empreinte du
+  certificat confirmée, compte, mot de passe. L'annonce ne vaut pas confiance.
+- Multicast bloqué : ni annonce ni découverte, sans erreur ; la saisie de l'adresse reste possible.
+- Le QR « Rejoindre la salle » est reporté (précision du mainteneur, 2026-11-30 : lot 6 réduit au
+  mDNS).
 - Pas de bascule automatique vers un second moteur (question 2 de #1982) : reprise manuelle depuis
   une sauvegarde.
 
@@ -233,8 +247,9 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
    saisit un score de poule, le poste serveur le voit ; test d'intégration HTTP et HTTPS
    (`clientConnection.test.ts`). Ce lot livre la saisie des poules d'une même épreuve sur deux PC.
 5. Bail dans le moteur, battement, transfert, rôles `competitionDirector` et `dayDirector`,
-   écran « Postes connectés ».
-6. Docker, systemd, mDNS ; `docs/JOURNEE_MULTI_EPREUVES.md`.
+   écran « Postes connectés » : sorti dans #2456.
+6. Annonce mDNS et découverte par le poste client.
+7. Docker, paquet Raspberry Pi (systemd), `docs/JOURNEE_MULTI_EPREUVES.md` : sorti dans #2457.
 
 Points de vigilance :
 

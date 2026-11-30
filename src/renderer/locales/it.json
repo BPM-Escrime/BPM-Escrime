@@ -4930,6 +4930,10 @@
     "check_in": "Registra"
   },
   "client": {
+    "search": "Cerca nella rete",
+    "searching": "Ricerca…",
+    "none_found": "Nessuna postazione server annunciata: inserisci l'indirizzo",
+    "found": "Postazioni server trovate",
     "connect_button": "Server",
     "connect_title": "Connettiti a una postazione server",
     "url_label": "Indirizzo della postazione server",

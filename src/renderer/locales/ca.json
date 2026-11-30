@@ -4930,6 +4930,10 @@
     "check_in": "Marcar present"
   },
   "client": {
+    "search": "Cercar a la xarxa",
+    "searching": "Cercant…",
+    "none_found": "Cap lloc servidor anunciat: introduïu-ne l'adreça",
+    "found": "Llocs servidor trobats",
     "connect_button": "Servidor",
     "connect_title": "Connectar-se a un lloc servidor",
     "url_label": "Adreça del lloc servidor",
