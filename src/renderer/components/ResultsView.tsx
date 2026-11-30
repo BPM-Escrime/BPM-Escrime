@@ -702,10 +702,18 @@ const ResultsView: React.FC<ResultsViewProps> = ({
           <table style={RV_STYLES.table}>
             <thead>
               <tr style={RV_STYLES.thead}>
-                <th style={RV_STYLES.thRank}>{t('resultsView.rank')}</th>
-                <th style={RV_STYLES.thLeft}>{t('resultsView.fencer')}</th>
-                <th style={RV_STYLES.thLeft}>{t('resultsView.club')}</th>
-                <th style={RV_STYLES.thCenter}>{t('resultsView.eliminated_in')}</th>
+                <th scope="col" style={RV_STYLES.thRank}>
+                  {t('resultsView.rank')}
+                </th>
+                <th scope="col" style={RV_STYLES.thLeft}>
+                  {t('resultsView.fencer')}
+                </th>
+                <th scope="col" style={RV_STYLES.thLeft}>
+                  {t('resultsView.club')}
+                </th>
+                <th scope="col" style={RV_STYLES.thCenter}>
+                  {t('resultsView.eliminated_in')}
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -327,15 +327,19 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
             <table className="is-81776f">
               <thead>
                 <tr className="is-0727f9">
-                  <th className="is-750d9b">{t('questPhase.rank')}</th>
-                  <th style={TH_LEFT}>{t('questPhase.fencer')}</th>
-                  <th style={TH_CENTER} title={t('questPhase.vm_title')}>
+                  <th scope="col" className="is-750d9b">
+                    {t('questPhase.rank')}
+                  </th>
+                  <th scope="col" style={TH_LEFT}>
+                    {t('questPhase.fencer')}
+                  </th>
+                  <th scope="col" style={TH_CENTER} title={t('questPhase.vm_title')}>
                     {t('questPhase.vm')}
                   </th>
-                  <th style={TH_CENTER} title={t('questPhase.pts_title')}>
+                  <th scope="col" style={TH_CENTER} title={t('questPhase.pts_title')}>
                     {t('questPhase.pts')}
                   </th>
-                  <th style={TH_CENTER} title={t('questPhase.cards_title')}>
+                  <th scope="col" style={TH_CENTER} title={t('questPhase.cards_title')}>
                     {t('questPhase.cards')}
                   </th>
                 </tr>

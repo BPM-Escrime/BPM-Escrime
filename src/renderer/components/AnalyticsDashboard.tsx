@@ -610,41 +610,65 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
                     <table className="w-full text-sm border-collapse">
                       <thead>
                         <tr className="bg-gray-50 border-b-2 border-gray-200">
-                          <th className="text-left px-3 py-2 font-semibold text-gray-500">
+                          <th
+                            scope="col"
+                            className="text-left px-3 py-2 font-semibold text-gray-500"
+                          >
                             {t('analytics.referee')}
                           </th>
                           {refCols.isVisible('matches') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.matches')}
                             </th>
                           )}
                           {refCols.isVisible('duration') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.avg_duration_short')}
                             </th>
                           )}
                           {refCols.isVisible('rest') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.avg_rest')}
                             </th>
                           )}
                           {refCols.isVisible('dt') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.dt_calls')}
                             </th>
                           )}
                           {refCols.isVisible('yellow') && (
-                            <th className="text-right px-3 py-2 font-semibold text-yellow-600">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-yellow-600"
+                            >
                               <Icon icon={Square} className="icon-fill icon-yellow" />
                             </th>
                           )}
                           {refCols.isVisible('red') && (
-                            <th className="text-right px-3 py-2 font-semibold text-red-600">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-red-600"
+                            >
                               <Icon icon={Square} className="icon-fill icon-red" />
                             </th>
                           )}
                           {refCols.isVisible('black') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-800">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-800"
+                            >
                               <Icon icon={Square} className="icon-fill icon-black" />
                             </th>
                           )}

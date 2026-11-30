@@ -112,17 +112,43 @@ export const LiveInterPoolRanking: React.FC<LiveInterPoolRankingProps> = ({
           <table className="live-inter-pool-ranking-10">
             <thead>
               <tr className="live-inter-pool-ranking-11">
-                <th style={thStyle}>{t('ranking.rank')}</th>
-                <th style={{ ...thStyle, textAlign: 'left' }}>{t('ranking.name')}</th>
-                <th style={{ ...thStyle, textAlign: 'left' }}>{t('ranking.club')}</th>
-                <th style={thStyle}>{t('liveInterPool.pool')}</th>
-                <th style={thStyle}>{t('ranking.victories')}</th>
-                <th style={thStyle}>{t('liveInterPool.defeats')}</th>
-                <th style={thStyle}>{t('ranking.touches_scored')}</th>
-                <th style={thStyle}>{t('ranking.touches_received')}</th>
-                <th style={thStyle}>{t('liveInterPool.ind')}</th>
-                {isLaserSabre && <th style={thStyle}>Quest</th>}
-                {isLaserSabre && <th style={thStyle}>{t('liveInterPool.qm')}</th>}
+                <th scope="col" style={thStyle}>
+                  {t('ranking.rank')}
+                </th>
+                <th scope="col" style={{ ...thStyle, textAlign: 'left' }}>
+                  {t('ranking.name')}
+                </th>
+                <th scope="col" style={{ ...thStyle, textAlign: 'left' }}>
+                  {t('ranking.club')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('liveInterPool.pool')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('ranking.victories')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('liveInterPool.defeats')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('ranking.touches_scored')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('ranking.touches_received')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('liveInterPool.ind')}
+                </th>
+                {isLaserSabre && (
+                  <th scope="col" style={thStyle}>
+                    Quest
+                  </th>
+                )}
+                {isLaserSabre && (
+                  <th scope="col" style={thStyle}>
+                    {t('liveInterPool.qm')}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>

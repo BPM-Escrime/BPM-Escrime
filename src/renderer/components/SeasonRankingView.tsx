@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { SortButton, sortAria } from './common/SortButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Competition } from '../../shared/types';
 import { useBpmClient } from '../api/BpmClientContext';
@@ -186,12 +187,14 @@ export const SeasonRankingView: React.FC<SeasonRankingViewProps> = ({
     title,
   }) => (
     <th
-      className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase cursor-pointer select-none hover:bg-gray-100 whitespace-nowrap"
-      onClick={() => handleSort(k)}
+      scope="col"
+      className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase select-none hover:bg-gray-100 whitespace-nowrap"
       title={title}
+      aria-sort={sortAria(sortKey === k, sortAsc)}
     >
-      {label}
-      {sortKey === k ? (sortAsc ? ' ↑' : ' ↓') : ''}
+      <SortButton active={sortKey === k} asc={sortAsc} onClick={() => handleSort(k)}>
+        {label}
+      </SortButton>
     </th>
   );
 
@@ -267,13 +270,22 @@ export const SeasonRankingView: React.FC<SeasonRankingViewProps> = ({
                 <table className="min-w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8">
+                      <th
+                        scope="col"
+                        className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8"
+                      >
                         #
                       </th>
-                      <th className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase text-left">
+                      <th
+                        scope="col"
+                        className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase text-left"
+                      >
                         {t('season.col_name')}
                       </th>
-                      <th className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase text-left">
+                      <th
+                        scope="col"
+                        className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase text-left"
+                      >
                         {t('season.col_club')}
                       </th>
                       <Th k="ratio" label="V/M" title={t('season.t_ratio')} />

@@ -329,13 +329,29 @@ const PoolResultsCard_: React.FC<{ pool: Pool; isLaserSabre?: boolean }> = ({
         <table style={TABLE}>
           <thead>
             <tr className="ld-head-row">
-              <th className="ld-th ld-th--left">{t('liveDashboard.rank')}</th>
-              <th className="ld-th ld-th--left">{t('liveDashboard.fencer')}</th>
-              <th className="ld-th">V</th>
-              {isLaserSabre && <th className="ld-th ld-th--quest">{t('liveDashboard.quest')}</th>}
-              <th className="ld-th">{t('ranking.touches_scored')}</th>
-              <th className="ld-th">{t('ranking.touches_received')}</th>
-              <th className="ld-th">{t('liveDashboard.ind')}</th>
+              <th scope="col" className="ld-th ld-th--left">
+                {t('liveDashboard.rank')}
+              </th>
+              <th scope="col" className="ld-th ld-th--left">
+                {t('liveDashboard.fencer')}
+              </th>
+              <th scope="col" className="ld-th">
+                V
+              </th>
+              {isLaserSabre && (
+                <th scope="col" className="ld-th ld-th--quest">
+                  {t('liveDashboard.quest')}
+                </th>
+              )}
+              <th scope="col" className="ld-th">
+                {t('ranking.touches_scored')}
+              </th>
+              <th scope="col" className="ld-th">
+                {t('ranking.touches_received')}
+              </th>
+              <th scope="col" className="ld-th">
+                {t('liveDashboard.ind')}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -444,10 +460,18 @@ const FinalRankingView_: React.FC<{ results: LiveFinalResult[] }> = ({ results }
         <table style={TABLE}>
           <thead>
             <tr className="ld-final-head">
-              <th className="ld-final-th">{t('liveDashboard.rank')}</th>
-              <th style={TH}>{t('liveDashboard.fencer')}</th>
-              <th style={TH}>{t('liveDashboard.club')}</th>
-              <th className="ld-final-th">{t('liveDashboard.phase')}</th>
+              <th scope="col" className="ld-final-th">
+                {t('liveDashboard.rank')}
+              </th>
+              <th scope="col" style={TH}>
+                {t('liveDashboard.fencer')}
+              </th>
+              <th scope="col" style={TH}>
+                {t('liveDashboard.club')}
+              </th>
+              <th scope="col" className="ld-final-th">
+                {t('liveDashboard.phase')}
+              </th>
             </tr>
           </thead>
           <tbody>

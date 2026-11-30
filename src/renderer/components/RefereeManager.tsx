@@ -625,7 +625,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     t('refereeManager.h_status'),
                     '',
                   ].map(h => (
-                    <th key={h} style={TH}>
+                    <th scope="col" key={h} style={TH}>
                       {h}
                     </th>
                   ))}
@@ -749,7 +749,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     t('refereeManager.h_total_refereed'),
                     t('refereeManager.h_pending'),
                   ].map(h => (
-                    <th key={h} style={TH}>
+                    <th scope="col" key={h} style={TH}>
                       {h}
                     </th>
                   ))}
@@ -810,7 +810,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     t('refereeManager.h_status'),
                     t('refereeManager.col_referee'),
                   ].map(h => (
-                    <th key={h} style={TH}>
+                    <th scope="col" key={h} style={TH}>
                       {h}
                     </th>
                   ))}
@@ -997,6 +997,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                       ] as const
                     ).map(h => (
                       <th
+                        scope="col"
                         key={h}
                         style={{
                           padding: '0.5rem',

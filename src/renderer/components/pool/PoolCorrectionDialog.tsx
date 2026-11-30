@@ -150,9 +150,9 @@ export const PoolCorrectionDialog: React.FC<PoolCorrectionDialogProps> = ({
         <table className="pool-correction-table">
           <thead>
             <tr>
-              <th>{t('poolCorrection.col_fencer')}</th>
-              <th>{t('poolCorrection.col_before')}</th>
-              <th>{t('poolCorrection.col_after')}</th>
+              <th scope="col">{t('poolCorrection.col_fencer')}</th>
+              <th scope="col">{t('poolCorrection.col_before')}</th>
+              <th scope="col">{t('poolCorrection.col_after')}</th>
             </tr>
           </thead>
           <tbody>

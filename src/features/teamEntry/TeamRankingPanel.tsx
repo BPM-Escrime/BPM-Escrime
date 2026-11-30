@@ -251,7 +251,9 @@ const TeamRankingPanel: React.FC<TeamRankingPanelProps> = ({
           <thead>
             <tr>
               {headers.map(h => (
-                <th key={h}>{h}</th>
+                <th scope="col" key={h}>
+                  {h}
+                </th>
               ))}
             </tr>
           </thead>

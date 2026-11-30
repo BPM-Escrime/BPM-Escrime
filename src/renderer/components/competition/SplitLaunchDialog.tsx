@@ -179,8 +179,8 @@ export const SplitLaunchDialog: React.FC<SplitLaunchDialogProps> = ({
           <table className="split-launch__table">
             <thead>
               <tr>
-                <th>{t('splitLaunch.col_branch')}</th>
-                <th>{t('splitLaunch.col_fencers')}</th>
+                <th scope="col">{t('splitLaunch.col_branch')}</th>
+                <th scope="col">{t('splitLaunch.col_fencers')}</th>
               </tr>
             </thead>
             <tbody>
@@ -277,12 +277,12 @@ export const SplitLaunchDialog: React.FC<SplitLaunchDialogProps> = ({
               <table className="split-launch__table" data-testid="split-launch-entrants">
                 <thead>
                   <tr>
-                    <th>{t('splitLaunch.col_rank')}</th>
-                    <th>{t('splitLaunch.col_fencer')}</th>
-                    <th>{t('splitLaunch.sort_gender')}</th>
-                    <th>{t('splitLaunch.sort_club')}</th>
-                    <th>{t('splitLaunch.sort_birthDate')}</th>
-                    <th>{t('splitLaunch.col_branch')}</th>
+                    <th scope="col">{t('splitLaunch.col_rank')}</th>
+                    <th scope="col">{t('splitLaunch.col_fencer')}</th>
+                    <th scope="col">{t('splitLaunch.sort_gender')}</th>
+                    <th scope="col">{t('splitLaunch.sort_club')}</th>
+                    <th scope="col">{t('splitLaunch.sort_birthDate')}</th>
+                    <th scope="col">{t('splitLaunch.col_branch')}</th>
                   </tr>
                 </thead>
                 <tbody>

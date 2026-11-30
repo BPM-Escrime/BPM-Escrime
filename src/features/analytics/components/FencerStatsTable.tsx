@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { SortButton, sortAria } from '../../../renderer/components/common/SortButton';
 import { Button } from '../../../renderer/components/common/Button';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Competition, FencerCompetitionStats, Weapon } from '../../../shared/types';
@@ -214,10 +215,13 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
     label,
   }) => (
     <th
-      className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100 select-none"
-      onClick={() => handleSort(k)}
+      scope="col"
+      className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase hover:bg-gray-100 select-none"
+      aria-sort={sortAria(sortKey === k, sortAsc)}
     >
-      {label} {sortKey === k ? (sortAsc ? '↑' : '↓') : ''}
+      <SortButton active={sortKey === k} asc={sortAsc} onClick={() => handleSort(k)}>
+        {label}
+      </SortButton>
     </th>
   );
 
@@ -297,7 +301,7 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
                   <Th k="averageDurationSeconds" label={t('stats.avg_duration')} />
                 )}
                 {show('early') && <Th k="matchesFinishedEarly" label={t('stats.early_finishes')} />}
-                <th className="px-2 py-2" aria-label={t('stats.export_fencer_pdf')} />
+                <th scope="col" className="px-2 py-2" aria-label={t('stats.export_fencer_pdf')} />
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-100">

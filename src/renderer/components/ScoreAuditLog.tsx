@@ -291,13 +291,27 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
         <table className="score-audit-log-7">
           <thead>
             <tr className="score-audit-log-8">
-              <th style={th}>{t('scoreAudit.h_time')}</th>
-              <th style={th}>{t('scoreAudit.h_round')}</th>
-              <th style={th}>{t('scoreAudit.h_match')}</th>
-              <th style={th}>{t('scoreAudit.h_before')}</th>
-              <th style={th}>{t('scoreAudit.h_after')}</th>
-              <th style={th}>{t('scoreAudit.h_referee')}</th>
-              <th style={th}>IP</th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_time')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_round')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_match')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_before')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_after')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_referee')}
+              </th>
+              <th scope="col" style={th}>
+                IP
+              </th>
             </tr>
           </thead>
           <tbody>
