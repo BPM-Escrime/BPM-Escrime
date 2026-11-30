@@ -42,6 +42,8 @@
     .topbar .back { color: var(--gold); text-decoration: none; font-size: 0.85rem; }
 
     /* ── Stages ── */
+    /* Repère principal (RGAA 12.6, #2471) : prend la place des étapes dans la colonne */
+    .ocr-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .stage { display: none; flex: 1; flex-direction: column; padding: 16px; gap: 14px; overflow-y: auto; }
     .stage.active { display: flex; }
 
@@ -204,6 +206,7 @@
   <h1><span data-icon="camera"></span> <span data-i18n="ocr.title">Saisie par photo</span></h1>
 </div>
 
+<main class="ocr-main">
 <!-- ════ STAGE : SCAN ════ -->
 <div id="stage-scan" class="stage active">
   <label class="upload-zone" for="photo-input" id="upload-zone">
@@ -269,6 +272,8 @@
     <a href="#" data-click="history.back" class="btn btn-secondary" data-i18n="ocr.back_short">Retour</a>
   </div>
 </div>
+
+</main>
 
 <div id="toast"></div>
 

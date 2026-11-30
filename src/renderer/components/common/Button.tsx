@@ -2,7 +2,8 @@
  * BPM - Escrime - Bouton standard (#1157, #1529)
  * Variantes et tailles des classes .btn-* (design.css) ; type="button" par défaut.
  * État `loading` : bouton désactivé, aria-busy, libellé conservé (pas de saut de mise en page).
- * Icône seule (sans enfants) : classe .btn-icon-only ; un aria-label est alors requis par le type.
+ * Icône seule (sans enfants) : classe .btn-icon-only ; un aria-label est alors requis par le type,
+ * et repris en infobulle (title) si aucune n'est donnée : le nom se voit au survol (RGAA 11.9, #2471).
  * Licensed under GPL-3.0
  */
 
@@ -43,6 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     type = 'button',
     children,
     disabled,
+    title,
     ...rest
   },
   ref
@@ -66,6 +68,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={classes}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      title={title ?? (iconOnly ? rest['aria-label'] : undefined)}
       {...rest}
     >
       {loading && <span className="btn-spinner" aria-hidden="true" />}
