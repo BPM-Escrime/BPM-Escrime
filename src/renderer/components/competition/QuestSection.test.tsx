@@ -8,6 +8,8 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { Weapon } from '../../../shared/types';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const { seen } = vi.hoisted(() => ({ seen: [] as Array<boolean | undefined> }));
 vi.mock('../QuestPhaseView', () => ({
@@ -43,5 +45,14 @@ describe('QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0052)',
     const { findByTestId } = render(<QuestSection {...props(value)} />);
     await findByTestId('quest-view');
     await waitFor(() => expect(seen[seen.length - 1]).toBe(expected));
+  });
+
+  it('CompetitionView transmet les réglages de l’épreuve à la section (ADR-0052)', () => {
+    const view = readFileSync(join(__dirname, '..', 'CompetitionView.tsx'), 'utf8');
+    const block = view.slice(
+      view.indexOf('<QuestSection'),
+      view.indexOf('/>', view.indexOf('<QuestSection'))
+    );
+    expect(block).toContain('competitionSettings={competition.settings}');
   });
 });
