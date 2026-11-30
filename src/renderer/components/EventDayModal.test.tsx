@@ -105,7 +105,7 @@ describe('EventDayModal', () => {
     await screen.findByText('Anne Martin');
     fireEvent.change(screen.getByLabelText('Prénom'), { target: { value: 'Paul' } });
     // « Nom » : nom de la journée puis nom de famille de l'arbitre
-    fireEvent.change(screen.getAllByPlaceholderText('Nom').slice(-1)[0], {
+    fireEvent.change(screen.getAllByLabelText('Nom').slice(-1)[0], {
       target: { value: 'Durand' },
     });
     // Première carte « Épée » : formulaire d'ajout (avant le tableau des arbitres)

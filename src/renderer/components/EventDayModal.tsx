@@ -264,20 +264,24 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
           </ul>
           <form onSubmit={createDay}>
             <h3 className="form-label">{t('eventDay.new_day')}</h3>
-            <input
-              className="form-input"
-              aria-label={t('eventDay.name')}
-              placeholder={t('eventDay.name')}
-              value={draft.name}
-              onChange={e => setDraft({ ...draft, name: e.target.value })}
-            />
-            <input
-              className="form-input"
-              type="date"
-              aria-label={t('eventDay.date')}
-              value={draft.date}
-              onChange={e => setDraft({ ...draft, date: e.target.value })}
-            />
+            {/* Libellés visibles, pas de placeholder pour libellé (RGAA 11.1, 11.2, #2471) */}
+            <label className="form-label">
+              {t('eventDay.name')}
+              <input
+                className="form-input"
+                value={draft.name}
+                onChange={e => setDraft({ ...draft, name: e.target.value })}
+              />
+            </label>
+            <label className="form-label">
+              {t('eventDay.date')}
+              <input
+                className="form-input"
+                type="date"
+                value={draft.date}
+                onChange={e => setDraft({ ...draft, date: e.target.value })}
+              />
+            </label>
             <label className="form-label">
               {t('eventDay.strips')}
               <input
@@ -415,28 +419,31 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                 </p>
               )}
 
-              <form onSubmit={addReferee} className="event-day-row">
-                <input
-                  className="form-input event-day-input--md"
-                  aria-label={t('eventDay.first_name')}
-                  placeholder={t('eventDay.first_name')}
-                  value={newRef.firstName}
-                  onChange={e => setNewRef({ ...newRef, firstName: e.target.value })}
-                />
-                <input
-                  className="form-input event-day-input--md"
-                  aria-label={t('eventDay.last_name')}
-                  placeholder={t('eventDay.last_name')}
-                  value={newRef.lastName}
-                  onChange={e => setNewRef({ ...newRef, lastName: e.target.value })}
-                />
-                <input
-                  className="form-input event-day-input--md"
-                  aria-label={t('eventDay.club')}
-                  placeholder={t('eventDay.club')}
-                  value={newRef.club}
-                  onChange={e => setNewRef({ ...newRef, club: e.target.value })}
-                />
+              <form onSubmit={addReferee} className="event-day-row event-day-row--end">
+                <label className="form-label event-day-field">
+                  {t('eventDay.first_name')}
+                  <input
+                    className="form-input event-day-input--md"
+                    value={newRef.firstName}
+                    onChange={e => setNewRef({ ...newRef, firstName: e.target.value })}
+                  />
+                </label>
+                <label className="form-label event-day-field">
+                  {t('eventDay.last_name')}
+                  <input
+                    className="form-input event-day-input--md"
+                    value={newRef.lastName}
+                    onChange={e => setNewRef({ ...newRef, lastName: e.target.value })}
+                  />
+                </label>
+                <label className="form-label event-day-field">
+                  {t('eventDay.club')}
+                  <input
+                    className="form-input event-day-input--md"
+                    value={newRef.club}
+                    onChange={e => setNewRef({ ...newRef, club: e.target.value })}
+                  />
+                </label>
                 <WeaponChecks
                   value={newRef.weapons}
                   onChange={weapons => setNewRef({ ...newRef, weapons })}

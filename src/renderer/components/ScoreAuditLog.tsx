@@ -238,6 +238,7 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
         <select
           value={filterPool}
           onChange={e => setFilterPool(e.target.value)}
+          aria-label={t('scoreAudit.phase_aria')}
           className="score-audit-log-4"
         >
           <option value="">{t('scoreAudit.all_phases')}</option>
@@ -261,13 +262,17 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
           <option value="referee">{t('scoreAudit.sort_referee')}</option>
         </select>
 
-        <input
-          type="text"
-          placeholder={t('scoreAudit.filter_referee')}
-          value={filterReferee}
-          onChange={e => setFilterReferee(e.target.value)}
-          className="score-audit-log-5"
-        />
+        {/* Libellé visible : le placeholder ne sert plus de libellé (RGAA 11.1, #2471) */}
+        <label className="score-audit-filter">
+          {t('scoreAudit.referee_label')}
+          <input
+            type="text"
+            placeholder={t('scoreAudit.filter_referee')}
+            value={filterReferee}
+            onChange={e => setFilterReferee(e.target.value)}
+            className="score-audit-log-5"
+          />
+        </label>
 
         <Button onClick={exportCsv} disabled={filtered.length === 0}>
           {t('scoreAudit.export_csv')}

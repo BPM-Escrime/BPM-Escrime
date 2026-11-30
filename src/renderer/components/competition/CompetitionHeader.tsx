@@ -18,6 +18,7 @@ import {
   Trophy,
   Upload,
   Radio,
+  Globe,
 } from 'lucide-react';
 import { Competition, MatchStatus } from '../../../shared/types';
 import Confetti from '../Confetti';
@@ -57,6 +58,9 @@ interface CompetitionHeaderProps {
   setShowExportCenter: React.Dispatch<React.SetStateAction<boolean>>;
   /** Ouvre l'onglet Saisie distante / Piste (#1414) */
   onOpenRemote?: () => void;
+  /** Publication GREG automatique (#1328), dans le menu d'actions (#2471) */
+  gregAutoOn?: boolean;
+  onGregAutoChange?: (on: boolean) => void;
 }
 
 const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
@@ -83,6 +87,8 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
   setShowPropertiesModal,
   setShowExportCenter,
   onOpenRemote,
+  gregAutoOn,
+  onGregAutoChange,
 }) => {
   const storageKey = `bellepoule-header-expanded-${competition.id}`;
   const [expanded, setExpanded] = useState(() => {
@@ -302,6 +308,22 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
                   >
                     <Upload size={14} /> {t('actions.export')}
                   </button>
+                  {onGregAutoChange && (
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={!!gregAutoOn}
+                      className="comp-header-dropdown-item"
+                      onClick={() => {
+                        onGregAutoChange(!gregAutoOn);
+                        setShowActionsMenu(false);
+                      }}
+                    >
+                      <Globe size={14} aria-hidden="true" /> {t('exportCenter.greg_auto_title')}
+                      {' · '}
+                      {gregAutoOn ? 'ON' : 'OFF'}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

@@ -19,7 +19,6 @@ import {
   rankingFiltersOf,
 } from '../../shared/domain/formula/formulaV2';
 import { screenFormulaProgress } from './formula/screenFormulaProgress';
-import GregAutoPublishToggle from './remote/GregAutoPublishToggle';
 import { useGregAutoPublish } from '../hooks/useGregAutoPublish';
 import React, { Suspense, useState } from 'react';
 import { Gender, type Pool } from '../../shared/types';
@@ -494,6 +493,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         setShowPropertiesModal={modals.setShowPropertiesModal}
         setShowExportCenter={modals.setShowExportCenter}
         onOpenRemote={() => setCurrentPhase('remote')}
+        gregAutoOn={gregAutoOn}
+        onGregAutoChange={setGregAutoOn}
       />
       <CompetitionNav
         competition={competition}
@@ -885,9 +886,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               onOpenCompetition={props.onOpenCompetition}
             />
           </Suspense>
-        )}
-        {currentPhase === 'remote' && (
-          <GregAutoPublishToggle on={gregAutoOn} onChange={setGregAutoOn} />
         )}
         <Suspense fallback={null}>
           <RemoteScoreManager

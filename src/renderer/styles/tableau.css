@@ -181,8 +181,8 @@
 }
 .match-badges {
   top: 2px;
-  opacity: 0.55;
-  transition: opacity var(--duration-fast) ease;
+  /* Pleine opacité : libellés Piste / Arbitre lisibles hors survol (RGAA 3.2, #2471) */
+  opacity: 1;
 }
 
 /* Boutons Piste / Arbitre répartis sur toute la largeur de la carte (#1826) */
@@ -196,11 +196,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.match-card:hover .match-badges,
-.match-card:focus-within .match-badges {
-  opacity: 1;
 }
 
 .match-card:focus-visible {
@@ -308,4 +303,22 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-left: auto;
+}
+
+/* État du match : forme + couleur (RGAA 3.1, 3.3 ; #2471) — terminé = plein, à jouer = anneau, en attente = creux */
+.match-card .match-status-dot {
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+}
+.match-status-dot--done {
+  background: #059669;
+}
+.match-status-dot--ready {
+  border: 3px solid #b45309;
+}
+.match-status-dot--waiting {
+  border: 1.5px solid #868e96;
 }
