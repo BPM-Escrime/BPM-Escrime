@@ -189,7 +189,12 @@ export function appliedBarragePatch(session: Session, phase: string): Session {
   const list = sessionBarrages(session);
   let changed = false;
   const next = list.flatMap(b => {
-    if (!b.order || b.phase !== phase) return [b];
+    // Barrage ouvert devenu inutile : effacé par la coupe qui passe sans lui (amendée le 2026-11-30)
+    if (!b.order) {
+      changed = true;
+      return [];
+    }
+    if (b.phase !== phase) return [b];
     // Borne d'entrée : gardé (son ordre resservira), marqué appliqué (plus de réouverture)
     if (b.entry) {
       if (b.applied) return [b];
@@ -201,6 +206,17 @@ export function appliedBarragePatch(session: Session, phase: string): Session {
     return [];
   });
   return changed ? barragesPatch(next) : {};
+}
+
+/**
+ * Barrage ouvert (non clos) effacé par une coupe ou un tirage qui passe sans lui (docs/adr/0049,
+ * amendée le 2026-11-30) : la commande aurait refusé `barrage_pending` s'il était encore exigé.
+ * Pour les écritures qui ne coupent pas de classement (tirage des poules, groupe extrait).
+ */
+export function openBarrageDropPatch(session: Session): Session {
+  const list = sessionBarrages(session);
+  const next = list.filter(b => !!b.order);
+  return next.length === list.length ? {} : barragesPatch(next);
 }
 
 /** Écriture de la liste (l'ancien emplacement unique `barrage` est retiré) */

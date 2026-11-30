@@ -302,7 +302,9 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
   for (const event of events) {
     if (typeof event.revision === 'number') facts.revision = event.revision;
     if (BARRAGE_APPLYING.has(event.type)) {
-      for (const b of facts.barrages) if (b.order) b.applied = true;
+      // Barrage ouvert devenu inutile : effacé par la coupe ou le tirage (amendée le 2026-11-30)
+      facts.barrages = facts.barrages.filter(b => !!b.order);
+      for (const b of facts.barrages) b.applied = true;
     }
     switch (event.type) {
       case JOURNAL_EVENT.fencerCheckedIn:

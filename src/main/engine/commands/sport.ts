@@ -72,7 +72,13 @@ import {
 } from '../../../shared/domain/ranking/splitGroups';
 import { CommandError, type CommandContext } from './context';
 import { scoreAudit } from './scoreAudit';
-import { appliedBarragePatch, assertBarrage, barrageOrderFor, simulatedTiedAtBar } from './barrage';
+import {
+  appliedBarragePatch,
+  assertBarrage,
+  barrageOrderFor,
+  openBarrageDropPatch,
+  simulatedTiedAtBar,
+} from './barrage';
 import { assertCompositionFollowsBarrage, tableauBarrage } from './barrage';
 import { tableauCutPhase, recordBarrageScore, barrageMatchItems } from './barrage';
 import { getCompetitionOrThrow } from './competitions';
@@ -471,6 +477,8 @@ export function generatePools(
       tableauDraw: undefined,
       skipPoolPhase: false,
       poolsLaunched: true,
+      // Barrage ouvert devenu inutile effacé (docs/adr/0049, amendée le 2026-11-30)
+      ...openBarrageDropPatch(session),
       // Composition de l'écran : bornes de taille choisies à la préparation conservées
       poolPrepParams: {
         minFencersPerPool: min,
