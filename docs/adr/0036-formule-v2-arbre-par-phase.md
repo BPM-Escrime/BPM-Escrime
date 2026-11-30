@@ -117,8 +117,10 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
   continue donc de fonctionner. Un réglage plat écrit sans `formula` (`updateCompetitionSettings`)
   qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules de tous les
   tours, petite finale, toutes les places) est reporté dans la formule enregistrée, gardée
-  (`withFlatSettings`) ; un réglage de structure (tours, qualification, tableau, Tour Quest) ou
-  un changement d'arme la retire, et elle est relue depuis les réglages plats. Exceptions
+  (`withFlatSettings`) ; un réglage de structure (tours, qualification, tableau) ou
+  un changement d'arme la retire _(amendé le 2026-11-30 : remplace « (tours, qualification,
+  tableau, Tour Quest) » ; les réglages du Tour Quest s'écrivent dans sa brique, voir « Une
+  formule, un format », à partir de la PR 2)_, et elle est relue depuis les réglages plats. Exceptions
   ([ADR-0044](0044-equipes-formule-v2.md)) : formule d'une épreuve par équipes en relais FIE, où un
   réglage de structure qui la retirerait est refusé ; formule figée d'une épreuve en arène Sabre
   Laser, ni reportée ni retirée. _(Amendé le 2026-11-27 : remplace « Une version antérieure de
@@ -169,22 +171,27 @@ fournis sont réécrits en v2.
   sans `formula` ; plusieurs lecteurs lisent `customFormula` **avant** `formula`
   (`getActiveFormula`, barème des tablettes, règle du tableau).
 - **Écriture** : `flatSettingsOf(f)` ne prend plus l'arme. Une même formule donne les mêmes
-  réglages plats pour toutes les armes ; `customFormula` et `questConfig` ne sont plus écrits.
+  réglages plats pour toutes les armes ; `customFormula` n'est plus écrite par la formule.
+  Phasage : `questConfig` reste écrit d'après la brique `quest` (sans regarder l'arme) jusqu'à la
+  PR 2, puis n'est plus écrit ; l'onglet « Formule » des Propriétés écrit encore `customFormula`
+  (arme « Autre ») jusqu'à la PR 3.
 - **Création** : toute épreuve créée par `createCompetition` reçoit `formula` (modèle choisi,
   formule du patch, sinon formule construite depuis ses réglages par `formulaOf`).
 - **Lecture** : `formulaOf` rend `formula` ; sans elle, une épreuve enregistrée avant est
   décodée par `legacyFormulaOf` : `customFormula` (arme « Autre »), réglages plats et
-  `questConfig` (Sabre Laser), rapières (ADR-0043). C'est le seul endroit où l'arme dit
-  **comment les données ont été enregistrées** ; aucune autre branche sur l'arme ne choisit un
-  format. Les règles propres à une arme (brique Tour Quest proposée au seul Sabre Laser, scores
-  par défaut, barème Laser) restent des règles d'arme.
+  `questConfig` (Sabre Laser), rapières (ADR-0043) ; `getActiveFormula` en est la vue v1, pour
+  une épreuve « Autre » sans `formula`. Ce décodage est le seul endroit où l'arme dit **comment
+  les données ont été enregistrées** ; aucune autre branche sur l'arme ne choisit un format. Les
+  règles propres à une arme restent des règles d'arme : brique Tour Quest proposée au seul Sabre
+  Laser, scores par défaut, barème Laser, et, pour l'arme « Autre », le jeu de règles
+  (`ruleSet` : modernes ou Laser) et le barème à zones.
 - **Lecteurs de `customFormula`** (`getActiveFormula`, `usesModernRules`, `remoteCustomScoring`,
   `resolveCompetitionSettings`, règle du tableau à l'écran et au moteur, réglages des
-  tablettes) : ils lisent `formulaOf` (règles `general.ruleSet`, barème `scoring` des phases).
+  tablettes) : ils lisent la formule enregistrée (`settings.formula` : règles `general.ruleSet`,
+  barème `scoring` des phases), sinon l'ancien format.
 - **Tour Quest** : il se lance quand la formule contient la brique `quest` (plus
   `questConfig.enabled` ni l'arme). Ses réglages s'écrivent dans la brique, par les opérations
-  de formule ; ils ne retirent plus la formule. _(Remplace, pour le Tour Quest, « un réglage
-  de structure (tours, qualification, tableau, Tour Quest) […] la retire ».)_
+  de formule ; ils ne retirent plus la formule (PR 2).
 - **Onglet « Formule » des Propriétés** : il lit et écrit la formule v2 par la commande de
   formule (`updateCompetitionFormula`), comme la fenêtre de formule ; `FormulaDraft` et
   l'éditeur v1 de l'arme « Autre » n'y écrivent plus.
@@ -195,8 +202,7 @@ fournis sont réécrits en v2.
   relecture : arme « Autre », Sabre Laser avec Tour Quest, épée 2.0, et une archive `.bpm`
   d'une épreuve ancienne.
 - Livraison en trois PR (draft, sans auto-merge) : 1. écriture et lecture sans arme
-  (`flatSettingsOf`, `legacyFormulaOf`, création, modèles, lecteurs de `customFormula`) ;
-  2. Tour Quest par la brique ; 3. onglet « Formule » des Propriétés sur la formule v2.
+  (`flatSettingsOf`, `legacyFormulaOf`, création, modèles, lecteurs de `customFormula`) ; 2. Tour Quest par la brique ; 3. onglet « Formule » des Propriétés sur la formule v2.
 
 ## Conséquences
 
@@ -208,8 +214,9 @@ fournis sont réécrits en v2.
      moteur, des tablettes et de la préparation des poules par `phaseSettings`.
   3. **Écran (aperçu) et MCP** : réglages par tour ouverts dans la frise et dans `setPhase`,
      répartition du tour suivant (Q4) en réglage avancé.
-- `FormulaDraft` et la frise sur deux modèles (ADR-0032) disparaissent à la fin de la PR 2 ; la
-  frise ne connaît plus que `FormulaV2`.
+- `FormulaDraft` et la frise sur deux modèles (ADR-0032) disparaissent ; la frise ne connaît
+  plus que `FormulaV2`. Dernier lecteur, l'onglet « Formule » des Propriétés : PR 3 de « Une
+  formule, un format » _(amendé le 2026-11-30 : remplace « disparaissent à la fin de la PR 2 »)_.
 - `getCompetitionFormula` rend `formula` ; ses champs `draft` / `customFormula` restent une
   version pour la compatibilité de l'agent, puis disparaissent à la 3.0.
 - `docs/MCP.md` et `docs/API_CONTRACT.md` régénérés à chaque PR qui touche le contrat.
