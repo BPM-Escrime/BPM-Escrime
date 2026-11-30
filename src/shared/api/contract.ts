@@ -329,6 +329,7 @@ export const contract = {
     }),
     output: z.array(FencerSchema),
     permission: 'competition:read',
+    mcp: { name: 'list_check_in_candidates', title: 'Tireurs à pointer, par nom' },
   }),
 
   recordScore: command({
