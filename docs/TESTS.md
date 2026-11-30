@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 183 | 1689 |
+| `src/main/` | 183 | 1694 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 47 | 264 |
 | `src/renderer/components/` | 166 | 997 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 13 |
-| `src/shared/domain/` | 92 | 1196 |
+| `src/shared/domain/` | 93 | 1200 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **745** | **6226** |
+| **Total** | **746** | **6235** |
 
-Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 723 fichiers, 6176 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3264,12 +3264,15 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/barrage.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/commands/barrage.test.ts</code> — 19 tests</summary>
 
 - coupe du tour (2 ex aequo) : simulation, barrage\_pending, generateBarrage, score, coupe relancée
 - tableau (3 ex aequo, égalité absolue tirée au sort), réouverture par clearScore
 - ADR-0007 : BarrageGenerated et BarrageCompleted au passé en PascalCase, charges en identifiants et nombres
 - relance (replace) après un retrait pendant un barrage à 3 : barrage à 2, le premier remplacé ; clos : replace refusé
+- barrage ouvert devenu inutile (amendée le 2026-11-30) : relance refusée, coupe sans lui, barrage effacé de l’état et de la projection
+- nouveau tirage des poules (PoolsGenerated, amendée le 2026-11-30) : barrage encore exigé gardé, devenu inutile effacé
+- clôture du tour (PoolRoundClosed, amendée le 2026-11-30) : barrage devenu inutile effacé, un autre barrage se lance ensuite
 - borne d’une entrée directe (mixte A, o.86.2) : préliminaire refusé avant le barrage, ordre gardé
 - refus : aucun barrage en attente ; formule d’équipe ; MCP generate\_barrage
 - tablettes : la poule de barrage part au serveur distant, matchs marqués, 5 touches
@@ -3350,7 +3353,7 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - ADR-0043 F4b : petite finale et « toutes les places » modifiables jusqu’au tirage du tableau
 - S6 : après un tour joué, la phase commencée ne se retire plus
 - **modèles « bpm » retirés en G0 (docs/adr/0047, « Les modèles « bpm » ne changent pas »)**
-  - connus : 2 tours et poules seules des équipes relais FIE, épée, fleuret et sabre
+  - connus : 2 tours et poules seules des équipes relais FIE, épée, fleuret, sabre et Sabre Laser (#2370)
   - épreuve d’origine retirée : « Standard » tant que la formule est celle du modèle, « Adaptée » si elle diffère
   - jamais proposés : absents de la liste, avec ou sans contexte
   - jamais appliqués : formula\_template\_not\_found, comme pour un identifiant inconnu
@@ -3770,7 +3773,7 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/splitCompetition.test.ts</code> — 18 tests</summary>
+<summary><code>src/main/engine/commands/splitCompetition.test.ts</code> — 19 tests</summary>
 
 - outil MCP split\_competition, droit competition:write
 - qualification du tour appliquée : les non-qualifiés restent classés dans l’origine
@@ -3790,11 +3793,12 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - par sexe, toutes les branches partent : deux filles, aucun groupe extrait par sexe
 - qualifiés du deuxième tour dans l’ordre de son classement
 - la fille tire selon le mode de sa branche : graine, aperçu rejouable, journal, rang d’entrée
+- barrage ouvert devenu inutile effacé par la scission, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/splitOff.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/engine/commands/splitOff.test.ts</code> — 7 tests</summary>
 
 - crée l’épreuve séparée en une commande, journalise les deux faits, rejoue sans écart
 - après l’extraction : le groupe n’a plus de tableau ici, l’épreuve séparée tire le sien
@@ -3802,6 +3806,7 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - échec au milieu : tout est annulé (ni épreuve, ni tireurs, ni marque, ni journal)
 - rebuildCompetitionState : marque et classement importé rendus d’après le journal
 - outil MCP split\_off\_group (écriture)
+- barrage ouvert devenu inutile effacé par l’extraction, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
 
 </details>
 
@@ -10818,7 +10823,7 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 20 tests</summary>
+<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 21 tests</summary>
 
 - **catalogue fourni (docs/adr/0033)**
   - identifiants uniques, modèles valides, lecture seule
@@ -10827,7 +10832,8 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - arme « Autre » : standard et Tournoi des rapières, rien d’autre
   - recherche sans accents ni casse
 - **modèles « bpm » retirés en G0 : connus pour l’origine, jamais proposés (docs/adr/0047)**
-  - retirés : équipes relais FIE, 2 tours et poules seules ; absents du catalogue proposé
+  - retirés : équipes en relais FIE (Sabre Laser compris), 2 tours et poules seules ; absents du catalogue proposé
+  - modèles d’équipe proposés : aucune remarque teamFormulaIssues (#2370, docs/adr/0044)
   - templateForOrigin : fournis, personnels, puis retirés ; withRetiredTemplates sans doublon
   - formulaDeviations : origine retirée = Standard ; sans les retirés, Libre
 - **compatibilité, modèles personnels**
@@ -11059,6 +11065,16 @@ Unitaires : 722 fichiers, 6167 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - formule à la carte : « têtes de poule » connu, nombre ≥ 1 (docs/adr/0043, F4b)
   - formule à la carte : version, phases, règles de passage, taille de tableau
   - champs jugés : un réglage ancien hors bornes ne bloque pas une autre modification
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/journal/projectCompetition.barrage.test.ts</code> — 3 tests</summary>
+
+- **projection : barrage ouvert effacé par la coupe (ADR-0049, amendée le 2026-11-30)**
+  - %s retire le barrage ouvert devenu inutile (retrait), garde le barrage clos (appliqué) _(each)_
+  - %s garde un barrage ouvert encore exigé (aucun retrait) _(each)_
+  - sans coupe ni tirage : le barrage ouvert reste, même après un retrait
 
 </details>
 
