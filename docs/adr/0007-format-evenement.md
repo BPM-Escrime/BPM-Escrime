@@ -1,6 +1,6 @@
 # ADR-0007 — Format d'événement du journal et migration 46
 
-- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20)
+- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
 - **Date** : 2026-11-20
 - **Tickets** : #1980, #1981, #1982, #2023
 
@@ -55,12 +55,15 @@ CREATE TABLE competition_events_v46 (
   schema_version INTEGER NOT NULL DEFAULT 1,-- version de la charge de CE type
   payload        TEXT NOT NULL,             -- JSON, identifiants seulement
   author         TEXT,
-  source         TEXT NOT NULL,             -- screen | mcp | tablet | cyrano | opp2 | engine
+  source         TEXT NOT NULL,             -- screen | mcp | tablet | cyrano | opp2 | engine | station
   at             TEXT NOT NULL,             -- ISO 8601 UTC
   UNIQUE (competition_id, revision)
 );
 CREATE INDEX idx_competition_events_command ON competition_events_v46 (command_id);
 ```
+
+_(Amendé le 2026-11-30 : commentaire de `source` complété par `station` ; remplace « -- screen |
+mcp | tablet | cyrano | opp2 | engine ».)_
 
 Les lignes de la migration 45 sont recopiées ainsi :
 
@@ -94,6 +97,9 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
 - **Évolution d'une charge** : on incrémente `schema_version` et on ajoute un membre à l'union.
   Un lecteur sait lire toutes les versions d'un type. On ne réécrit jamais un événement stocké.
 - `source` gagne `opp2` (#1960).
+- _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ `source` gagne
+  `station` : poste distant connecté par un compte du multi-poste ; `author` = `<id du
+  compte>@<session>`, identifiants seulement.
 
 ## Conséquences
 

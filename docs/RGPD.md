@@ -111,6 +111,11 @@ Toujours retirés, quel que soit le réglage : date de naissance, licence, adres
 tablettes et photo (sauf affichage des photos activé pour la session). Le changement est appliqué
 immédiatement.
 
+Exception : un **poste client** connecté avec un compte du poste serveur (identifiant et mot de
+passe, [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md)) reçoit l'épreuve en entier,
+comme le poste serveur, pour saisir et pointer. Créer ces comptes pour les seules personnes de
+l'organisation ; préférer HTTPS.
+
 **Recherche de lieu** : le texte tapé dans un champ « Lieu » (création de compétition, feuille
 de route) part du poste vers un service de recherche de lieux (Photon, puis la Géoplateforme de
 l'IGN en secours) pour proposer des adresses. Rien d'autre n'est envoyé : ni nom de personne, ni

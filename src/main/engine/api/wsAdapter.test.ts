@@ -11,11 +11,18 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { ApiEnvelope } from '../../../shared/api/client';
-import { createPublicParser, setNameMasking } from '../../remote/publicDto';
+import { createPublicParser, sendFullData, setNameMasking } from '../../remote/publicDto';
+import type { StationAccount } from '../../../shared/domain/stations/roles';
 import type { CommandContext } from '../commands/context';
 import { invokeEnvelope } from './ipcAdapter';
 import { publishCompetitionEvent } from './events';
-import { registerWsApi, wsRefusal, WS_API_EVENTS, WS_API_NAMESPACE } from './wsAdapter';
+import {
+  registerWsApi,
+  wsAccountRefusal,
+  wsRefusal,
+  WS_API_EVENTS,
+  WS_API_NAMESPACE,
+} from './wsAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -31,6 +38,8 @@ let http: HttpServer;
 let server: Server;
 let url: string;
 const clients: ClientSocket[] = [];
+/** Comptes du multi-poste connus du serveur de test (jeton `acct:<id>`) */
+const accounts = new Map<string, StationAccount>();
 
 const newCompetition = (title: string) =>
   db.createCompetition({
@@ -61,7 +70,15 @@ beforeEach(async () => {
   server = new Server(http, { parser: createPublicParser(() => false) });
   registerWsApi(server.of(WS_API_NAMESPACE), ctx, {
     competitionId,
-    authorize: hs => hs.auth?.token === 'ok',
+    authenticate: hs => {
+      const token = String(hs.auth?.token ?? '');
+      if (token === 'ok') return { kind: 'dtView' };
+      return token.startsWith('acct:')
+        ? { kind: 'account', accountId: token.slice(5), sessionId: 's1' }
+        : null;
+    },
+    account: id => accounts.get(id) ?? null,
+    fullData: sendFullData,
   });
   await new Promise<void>(r => http.listen(0, '127.0.0.1', r));
   url = `http://127.0.0.1:${(http.address() as { port: number }).port}${WS_API_NAMESPACE}`;
@@ -69,6 +86,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   setNameMasking('full');
+  accounts.clear();
   for (const c of clients.splice(0)) c.close();
   await new Promise<void>(r => server.close(() => r()));
   db.close();
@@ -175,5 +193,85 @@ d('adaptateur WebSocket du contrat (docs/adr/0020)', () => {
       'permission_denied'
     );
     expect(wsRefusal('inconnue', {}, competitionId)).toBeNull();
+  });
+});
+
+d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => {
+  const assistant = (competitionIds: string[] = []) => {
+    accounts.set('a1', { id: 'a1', role: 'assistant', competitionIds });
+    return connect('acct:a1');
+  };
+
+  it('lit toutes les épreuves de la journée, pas seulement celle du serveur', async () => {
+    const c = await assistant([competitionId]);
+    expect(await call(c, 'getCompetition', { competitionId: other })).toMatchObject({
+      ok: true,
+      data: { id: other },
+    });
+    expect((await call(c, 'listCompetitions', {})).ok).toBe(true);
+  });
+
+  it('pointe dans ses épreuves, au journal au nom du compte (source station)', async () => {
+    const c = await assistant([competitionId]);
+    const [fencer] = db.getFencersByCompetition(competitionId);
+    const r = await call(c, 'checkIn', { competitionId, fencers: [fencer.id], present: true });
+    expect(r.ok).toBe(true);
+    const events = db.eventLog.getSince(competitionId);
+    const last = events[events.length - 1];
+    expect(last).toMatchObject({ source: 'station', author: 'a1@s1' });
+  });
+
+  it('refuse hors portée, l’orchestration sans bail et les fonctions du poste', async () => {
+    const c = await assistant([competitionId]);
+    const [fencer] = db.getFencersByCompetition(competitionId);
+    const cases: [string, unknown, string][] = [
+      [
+        'checkIn',
+        { competitionId: other, fencers: [fencer.id], present: true },
+        'permission_denied',
+      ],
+      ['generatePools', { competitionId }, 'permission_denied'],
+      ['registerFencers', { competitionId, fencers: [{ lastName: 'X' }] }, 'permission_denied'],
+      ['listStationAccounts', {}, 'permission_denied'],
+      ['getRemoteSession', { competitionId }, 'permission_denied'],
+    ];
+    for (const [name, input, code] of cases) {
+      expect(await call(c, name, input)).toMatchObject({ ok: false, error: { code } });
+    }
+    expect(db.getFencersByCompetition(competitionId)).toHaveLength(1);
+  });
+
+  it('données complètes pour le compte, filtrées pour la vue DT au même moment', async () => {
+    setNameMasking('initials');
+    const account = await assistant();
+    const dt = await connect();
+    const full = await call(account, 'listFencers', { competitionId });
+    expect(full.ok && full.data[0]).toMatchObject({ lastName: 'Dupont', license: 'L123' });
+    const masked = await call(dt, 'listFencers', { competitionId });
+    expect(masked.ok && masked.data[0]).not.toHaveProperty('license');
+  });
+
+  it('compte supprimé : appel refusé, socket fermé', async () => {
+    const c = await assistant();
+    accounts.delete('a1');
+    const closed = new Promise<void>(r => c.once('disconnect', () => r()));
+    expect(await call(c, 'getCompetition', { competitionId })).toMatchObject({
+      ok: false,
+      error: { code: 'permission_denied' },
+    });
+    await closed;
+  });
+
+  it('wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi', () => {
+    const dt: StationAccount = { id: 'd', role: 'competitionDirector', competitionIds: [] };
+    expect(wsAccountRefusal('generatePools', { competitionId }, dt, 's')?.code).toBe(
+      'lease_required'
+    );
+    expect(wsAccountRefusal('recordScore', { competitionId }, dt, 's')).toBeNull();
+    expect(wsAccountRefusal('getCompetition', { competitionId: 42 }, dt, 's')?.code).toBe(
+      'permission_denied'
+    );
+    const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
+    expect(wsAccountRefusal('listStationAccounts', {}, admin, 's')?.code).toBe('permission_denied');
   });
 });

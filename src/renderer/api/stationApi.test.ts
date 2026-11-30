@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { contract, type OperationName } from '../../shared/api/contract';
 import { fileOperations } from '../../shared/api/contractFiles';
 import { publicationOperations } from '../../shared/api/contractPublication';
+import { stationAccountOperations } from '../../shared/api/contractStationAccounts';
 import type { ApiBridge } from '../../shared/api/client';
 import { Category, Weapon } from '../../shared/types';
 import { IpcClient } from './IpcClient';
@@ -200,12 +201,14 @@ describe('createStationApi : entrées du contrat', () => {
     api.settings.onChanged(() => undefined);
     used.add('onStationSettingsChanged');
     // Fichiers de données : appelés par filesApi (filesApi.test.ts) ; publication des
-    // résultats : appelée par useExport (useExport.test.tsx)
+    // résultats : appelée par useExport (useExport.test.tsx) ; comptes du multi-poste : carte
+    // « Postes clients » (StationAccountsPanel.test.tsx, docs/adr/0029)
     const declared = (Object.keys(contract) as OperationName[]).filter(
       n =>
         contract[n].permission === 'station:admin' &&
         !(n in fileOperations) &&
-        !(n in publicationOperations)
+        !(n in publicationOperations) &&
+        !(n in stationAccountOperations)
     );
     expect(declared.filter(n => !used.has(n))).toEqual([]);
   });

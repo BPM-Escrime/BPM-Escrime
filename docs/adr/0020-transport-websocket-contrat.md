@@ -1,6 +1,6 @@
 # ADR-0020 — Le contrat passe aussi par Socket.IO : `WsClient`, en lecture seule d'abord
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toute la journée et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 3), #1982, épique #1978
 
@@ -69,8 +69,7 @@ sans compte.)_
 - Le serveur distant est lancé par épreuve. Sans compte, son `/api` ne sert que cette épreuve :
   une entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
   `permission_denied`. Un socket ouvert avec le jeton d'un compte du multi-poste est servi selon
-  son compte ([ADR-0029](0029-multi-poste-roles-bail.md)) : lecture de toutes les épreuves de la
-  journée, écriture sur la portée du compte. _(Amendé le 2026-11-30 :
+  son compte ([ADR-0029](0029-multi-poste-roles-bail.md)) : lecture de toutes les épreuves du poste serveur, écriture sur la portée du compte. _(Amendé le 2026-11-30 :
   remplace « Le serveur distant est lancé par épreuve : son `/api` ne sert que cette épreuve. Une
   entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
   `permission_denied`. »)_

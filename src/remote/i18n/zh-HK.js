@@ -677,6 +677,7 @@
   'error.unknown_type': '未知類型',
   'error.update_failed': '更新失敗',
   'error.wrong_password': '密碼錯誤',
+  'error.invalid_credentials': '登入名稱或密碼錯誤',
   /* textes distants traduits (#1158) */
   'dashboard.pool_n': '第 {{n}} 組',
   'dashboard.pool_done': '已完成',

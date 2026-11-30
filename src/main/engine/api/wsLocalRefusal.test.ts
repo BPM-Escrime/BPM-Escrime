@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contract, type OperationName } from '../../../shared/api/contract';
-import { WS_READ_PERMISSIONS, wsRefusal } from './wsAdapter';
+import { WS_READ_PERMISSIONS, wsAccountRefusal, wsRefusal } from './wsAdapter';
+import type { StationAccount } from '../../../shared/domain/stations/roles';
 
 const LOCAL = ['club:', 'station:', 'remote:'] as const;
 const isLocal = (permission: string) => LOCAL.some(prefix => permission.startsWith(prefix));
@@ -31,6 +32,13 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
     const refusal = wsRefusal(name, { competitionId: 'c1', clubId: 'club1', dayId: 'd1' }, 'c1');
     expect(refusal).not.toBeNull();
     expect(refusal?.code).toBe('permission_denied');
+  });
+
+  // Compte du multi-poste (docs/adr/0029), même le rôle admin : jamais sur le réseau
+  it.each(ops)('%s est refusé à un compte, même admin (permission_denied)', name => {
+    const admin: StationAccount = { id: 'x', role: 'admin', competitionIds: [] };
+    const input = { competitionId: 'c1', clubId: 'club1', dayId: 'd1' };
+    expect(wsAccountRefusal(name, input, admin, 's1')?.code).toBe('permission_denied');
   });
 });
 

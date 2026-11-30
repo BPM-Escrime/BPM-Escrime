@@ -88,8 +88,8 @@ Faits :
 | `referee`             | lecture, `score:write`                                                                                             | son arène                                                                                                       |
 | `public`              | `competition:read`, `cards:read`                                                                                   | tout, filtré par `publicDto`                                                                                    |
 
-- « Épreuves désignées » : liste d'épreuves du compte. Liste vide = toutes les épreuves de la
-  journée.
+- « Épreuves désignées » : liste d'épreuves du compte. Liste vide = toutes les épreuves du poste
+  serveur (sa base, journée ou non : précision du mainteneur, 2026-11-30).
 - Le moteur vérifie le droit dans l'adaptateur, avant la validation de l'entrée, comme
   `wsRefusal` aujourd'hui. Un refus rend `permission_denied`. L'écran ne vérifie rien.
 - Le rôle `referee` reste le mot de passe par arène existant (question 3 de #1982) : un jeton
@@ -125,7 +125,7 @@ Faits :
   au lieu d'`IpcClient` : même `BpmClient`, mêmes écrans, toute l'épreuve. Le moteur local n'ouvre
   aucune épreuve. Les services du poste restent locaux : impression, PDF, dialogues
   ([ADR-0021](0021-services-plateforme.md), [ADR-0030](0030-services-de-bureau.md)).
-- `/api` sert alors toutes les épreuves de la journée en lecture, et accepte, sur les épreuves de
+- `/api` sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
   la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
   l'écran : un bouton d'orchestration reste visible, le serveur le refuse (`permission_denied` ou
   `lease_required`).
@@ -191,10 +191,12 @@ Faits :
 
 ### Journal
 
-- `author` = identifiant du compte, `source` = `station` pour un poste distant (Electron client ou
+- `author` = identifiant technique du compte (`id`, UUID, pas son identifiant de connexion ni
+  son nom), `source` = `station` pour un poste distant (Electron client ou
   navigateur), `tablet` inchangé pour les arènes. Identifiants seulement, pas de nom
   ([ADR-0007](0007-format-evenement.md)). L'appareil est l'identifiant de session du poste,
-  ajouté à `author` (`<compte>@<poste>`). **Pas de nouvelle colonne.**
+  ajouté à `author` (`<id du compte>@<session>`). **Pas de nouvelle colonne.** La source `station`
+  entre à l'[ADR-0007](0007-format-evenement.md) (amendée le 2026-11-30).
 
 ### Serveur headless
 
@@ -212,7 +214,7 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
 1. Cette ADR, et le domaine pur `stations/` (`roles.ts`, `lease.ts`) avec ses tests.
 2. Découpage des droits dans le contrat, `Permission = AccessRight`, test de nommage.
 3. Comptes `assistant` à identifiant et mot de passe, route de connexion, jeton ; contrôle des
-   droits dans `wsAdapter.ts` à partir du rôle ; `/api` sert toutes les épreuves de la journée en lecture et la portée du compte en écriture,
+   droits dans `wsAdapter.ts` à partir du rôle ; `/api` sert toutes les épreuves du poste serveur en lecture et la portée du compte en écriture,
    plus seulement celle du serveur distant, sans filtre `publicDto` pour un compte connecté.
    Mise à jour de `docs/SECURITE_SAISIE_DISTANTE.md`. Aucun bail ne se prend encore :
    `decideAccess` refuse l'orchestration à tout poste distant (`lease_required`), et le poste

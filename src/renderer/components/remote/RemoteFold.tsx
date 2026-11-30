@@ -13,6 +13,7 @@ export type RemoteSectionId =
   | 'overlay'
   | 'checkin'
   | 'dtView'
+  | 'stationAccounts'
   | 'trainer'
   | 'lobby'
   | 'screens';
@@ -28,6 +29,7 @@ const SECTION_LABEL_KEYS: Record<RemoteSectionId, string> = {
   overlay: 'rsm.overlay_card',
   checkin: 'rsm.checkin_card',
   dtView: 'rsm.dt_card',
+  stationAccounts: 'rsm.accounts_card',
   trainer: 'rsm.trainer_card',
   lobby: 'rsm.lobby_card',
   screens: 'rsm.sec_screens',

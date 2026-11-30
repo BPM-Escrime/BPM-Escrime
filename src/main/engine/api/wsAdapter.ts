@@ -2,12 +2,16 @@
  * BPM - Escrime - Adaptateur WebSocket du contrat d'API (#1981 lot 3, docs/adr/0020)
  * Espace de noms Socket.IO `/api` du serveur distant : mêmes messages que l'IPC (api:invoke,
  * api:subscribe / api:unsubscribe, événements sur api:event), même enveloppe ApiEnvelope.
- * Lecture seule jusqu'aux comptes et rôles de #1982, limitée à l'épreuve du serveur.
- * Les données personnelles sont filtrées par l'analyseur Socket.IO du serveur (publicDto).
+ * Sans compte (Vue DT) : lecture seule, limitée à l'épreuve du serveur, données filtrées par
+ * l'analyseur Socket.IO du serveur (publicDto). Avec un compte du multi-poste (docs/adr/0029) :
+ * droits du rôle (decideAccess) avant toute validation, journal au nom du compte, données
+ * complètes (`fullData` : marque du serveur distant, sendFullData de publicDto).
  * Licensed under GPL-3.0
  */
 import type { Namespace, Socket } from 'socket.io';
 import { contract, type Permission } from '../../../shared/api/contract';
+import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { decideAccess, type StationAccount } from '../../../shared/domain/stations/roles';
 import {
   ApiError,
   WS_API_EVENTS,
@@ -20,7 +24,7 @@ import { isOperation, subscribe, toApiError } from './engine';
 
 export { WS_API_EVENTS, WS_API_NAMESPACE };
 
-/** Droits servis sur le réseau tant que #1982 n'est pas livré (docs/adr/0020) */
+/** Droits servis à un socket sans compte (Vue DT, docs/adr/0020) */
 export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
   'competition:read',
   'cards:read',
@@ -29,16 +33,29 @@ export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>(
 /** Abonnements simultanés par socket (borne mémoire) */
 export const WS_MAX_SUBSCRIPTIONS = 20;
 
+/**
+ * Qui appelle : la Vue DT (mot de passe de l'espace, sans compte), ou un compte du multi-poste
+ * (docs/adr/0029), relu à chaque appel par `accountId`.
+ */
+export type WsPrincipal =
+  { kind: 'dtView' } | { kind: 'account'; accountId: string; sessionId: string };
+
 export interface WsApiOptions {
   /** Épreuve du serveur distant (lue à chaque appel : session démarrée ou non) */
   competitionId: string | (() => string | undefined);
-  /** Poignée de main acceptée (jeton de l'espace Vue DT, docs/adr/0020) */
-  authorize: (handshake: Socket['handshake']) => boolean;
+  /** Poignée de main : appelant reconnu, sinon null (refus `auth_required`) */
+  authenticate: (handshake: Socket['handshake']) => WsPrincipal | null;
+  /** Compte encore valide (rôle, épreuves désignées) ; null : supprimé, socket fermé */
+  account?: (accountId: string) => StationAccount | null;
+  /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
+  accountContext?: (author: string) => CommandContext;
+  /** Copie marquée « données complètes » pour un compte (sinon filtrée par publicDto) */
+  fullData?: <T extends object>(value: T) => T;
 }
 
 /**
- * Refus avant toute validation de l'entrée : commande, droit non servi, autre épreuve.
- * Une opération absente du contrat est laissée au moteur (unknown_operation, comme l'IPC).
+ * Socket sans compte. Refus avant toute validation de l'entrée : commande, droit non servi,
+ * autre épreuve. Une opération absente du contrat est laissée au moteur (unknown_operation).
  */
 export function wsRefusal(
   name: unknown,
@@ -61,6 +78,43 @@ export function wsRefusal(
   return null;
 }
 
+/**
+ * Socket d'un compte du multi-poste (docs/adr/0029). Refus avant toute validation de l'entrée :
+ * fonction du poste (jamais sur le réseau), puis droits du rôle et portée du compte
+ * (decideAccess). Aucun bail ne se prend encore : l'orchestration est refusée (lease_required).
+ */
+export function wsAccountRefusal(
+  name: unknown,
+  input: unknown,
+  account: StationAccount,
+  sessionId: string
+): ApiError | null {
+  if (!isOperation(name)) return null;
+  const def = contract[name];
+  if (STATION_PERMISSIONS.has(def.permission)) {
+    return new ApiError('permission_denied', `« ${name} » n'est pas servi sur le réseau`);
+  }
+  // Épreuve visée lue dans l'entrée brute, seulement si le schéma la porte
+  const shape = (def.input as { shape?: Record<string, unknown> }).shape;
+  const raw =
+    shape && 'competitionId' in shape && input && typeof input === 'object'
+      ? (input as { competitionId?: unknown }).competitionId
+      : undefined;
+  if (shape && 'competitionId' in shape && typeof raw !== 'string') {
+    return new ApiError('permission_denied', 'Épreuve non désignée');
+  }
+  const decision = decideAccess(account, {
+    right: def.permission,
+    ...(typeof raw === 'string' ? { competitionId: raw } : {}),
+    stationId: sessionId,
+    lease: null,
+  });
+  if (decision.ok) return null;
+  return decision.code === 'lease_required'
+    ? new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve')
+    : new ApiError('permission_denied', `« ${name} » refusé pour ce compte`);
+}
+
 const fail = (e: unknown): ApiEnvelope<never> => ({ ok: false, error: toApiError(e).toJSON() });
 
 /** Accusé de réception Socket.IO, s'il est fourni par le client */
@@ -71,11 +125,47 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
   const served = () =>
     typeof opts.competitionId === 'function' ? opts.competitionId() : opts.competitionId;
   nsp.use((socket, next) => {
-    if (opts.authorize(socket.handshake)) next();
-    else next(new Error('auth_required'));
+    const principal = opts.authenticate(socket.handshake);
+    if (!principal) return next(new Error('auth_required'));
+    (socket.data as { principal?: WsPrincipal }).principal = principal;
+    next();
   });
 
   nsp.on('connection', socket => {
+    const principal = (socket.data as { principal: WsPrincipal }).principal;
+    /**
+     * Refus, contexte des écritures et emballage des sorties de l'appelant. Compte relu à
+     * chaque appel : supprimé, le socket est fermé ; rôle ou épreuves changés, pris en compte.
+     */
+    const gate = (
+      name: unknown,
+      input: unknown
+    ): { refusal: ApiError | null; ctx: CommandContext; full: boolean; close?: true } => {
+      if (principal.kind === 'dtView') {
+        return { refusal: wsRefusal(name, input, served()), ctx, full: false };
+      }
+      const account = opts.account?.(principal.accountId) ?? null;
+      if (!account) {
+        // Refus rendu, puis socket fermé
+        return {
+          refusal: new ApiError('permission_denied', 'Session fermée'),
+          ctx,
+          full: false,
+          close: true,
+        };
+      }
+      const author = `${principal.accountId}@${principal.sessionId}`;
+      return {
+        refusal: wsAccountRefusal(name, input, account, principal.sessionId),
+        ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
+        full: true,
+      };
+    };
+    const out = <T>(value: T, full: boolean): T =>
+      full && opts.fullData && typeof value === 'object' && value !== null
+        ? opts.fullData(value)
+        : value;
+
     const subs = new Map<string, () => void>();
     const release = (id?: string) => {
       for (const [key, off] of subs) {
@@ -88,10 +178,14 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
 
     socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
       const reply = ackOf(ack);
-      const refusal = wsRefusal(name, input, served());
-      if (refusal) return reply(fail(refusal));
+      const { refusal, ctx: callCtx, full, close } = gate(name, input);
+      if (refusal) {
+        reply(fail(refusal));
+        if (close) socket.disconnect(true);
+        return;
+      }
       try {
-        reply(await invokeEnvelope(ctx, name, input));
+        reply(out(await invokeEnvelope(callCtx, name, input), full));
       } catch (e) {
         reply(fail(e));
       }
@@ -105,13 +199,14 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
           if (typeof id !== 'string' || !id || id.length > 100) {
             throw new ApiError('invalid_input', 'Identifiant d’abonnement invalide');
           }
-          const refusal = wsRefusal(name, input, served());
+          const { refusal, ctx: callCtx, full, close } = gate(name, input);
+          if (close) setImmediate(() => socket.disconnect(true));
           if (refusal) throw refusal;
           if (!subs.has(id) && subs.size >= WS_MAX_SUBSCRIPTIONS) {
             throw new ApiError('invalid_input', 'Trop d’abonnements sur cette connexion');
           }
-          const off = subscribe(ctx, name, input, event => {
-            socket.emit(WS_API_EVENTS.event, id, event);
+          const off = subscribe(callCtx, name, input, event => {
+            socket.emit(WS_API_EVENTS.event, id, out(event, full));
           });
           subs.get(id)?.();
           subs.set(id, off);
