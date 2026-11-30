@@ -1,6 +1,6 @@
 # ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
 
-- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application ; demande du mainteneur)
+- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application ; validé par le mainteneur le 2026-11-30)
 - **Date** : 2026-11-24
 - **Tickets** : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'[ADR-0020](0020-transport-websocket-contrat.md)
@@ -124,7 +124,7 @@ Faits :
 
 ### Mode Client-Serveur : un serveur, un port
 
-_(Ajouté le 2026-11-30, demande du mainteneur.)_
+_(Ajouté le 2026-11-30, validé par le mainteneur.)_
 
 - Les postes clients ne passent plus par les serveurs distants des épreuves, mais par un serveur
   unique du poste (`src/main/station/stationServer.ts`) : route de connexion des comptes et
