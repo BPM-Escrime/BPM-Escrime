@@ -432,7 +432,8 @@ describe('déroulé et lecteurs (ADR-0039)', () => {
       'pool_round',
       'direct_elimination',
     ]);
-    expect(flatSettingsOf(afterStopped())).toHaveProperty('customFormula');
+    // Ancien format v1 plus écrit (ADR-0036, amendée le 2026-11-30) : seulement effacé
+    expect(flatSettingsOf(afterStopped()).customFormula).toBeUndefined();
   });
 });
 

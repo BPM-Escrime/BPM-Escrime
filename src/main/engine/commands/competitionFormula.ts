@@ -294,11 +294,15 @@ export function writeFormula(
   // Épreuve enregistrée en mode spécial rapières : la formule écrite fait désormais foi, le mode
   // n'est plus lu (docs/adr/0043, F4e) ; après le tirage, la clé reste (figée), la formule gardant
   // ses briques par la lecture de compatibilité
-  const clearSpecial =
-    comp.settings?.specialMode && !drawDone(ctx, comp.id) ? { specialMode: undefined } : {};
+  const drawn = drawDone(ctx, comp.id);
+  const clearSpecial = comp.settings?.specialMode && !drawn ? { specialMode: undefined } : {};
+  // Ancien format « Autre » (ADR-0036, amendée le 2026-11-30) : effacé par la formule écrite ;
+  // après le tirage, la clé figée est réécrite telle quelle (plus lue : la formule fait foi)
+  const keepCustom =
+    drawn && comp.settings?.customFormula ? { customFormula: comp.settings.customFormula } : {};
   return updateCompetitionSettings(ctx, {
     competitionId: comp.id,
-    settings: { ...extra, ...flatSettingsOf(formula), formula, ...clearSpecial },
+    settings: { ...extra, ...flatSettingsOf(formula), formula, ...clearSpecial, ...keepCustom },
     dryRun,
   });
 }

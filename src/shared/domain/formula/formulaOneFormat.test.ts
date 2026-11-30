@@ -17,11 +17,18 @@ import { buildDefaultCompetitionSettings } from '../../utils/defaultCompetitionS
 import {
   deriveSettingsFromFormula,
   getActiveFormula,
+  getTableauAdvancement,
   remoteCustomScoring,
   resolveCompetitionSettings,
   usesModernRules,
 } from '../../utils/customFormulaSettings';
-import { flatSettingsOf, formulaFromCustom, formulaOf, legacyFormulaOf } from './formulaV2';
+import {
+  flatSettingsOf,
+  formulaFromCustom,
+  formulaOf,
+  legacyFormulaOf,
+  tableauQualificationOf,
+} from './formulaV2';
 
 const base = createDefaultCustomFormula();
 const [pool, de] = base.phases;
@@ -105,5 +112,44 @@ describe('une formule, un format (ADR-0036, amendée le 2026-11-30)', () => {
     };
     expect(usesModernRules(Weapon.CUSTOM, settings)).toBe(true);
     expect(getActiveFormula(Weapon.CUSTOM, settings)).toBeUndefined();
+  });
+
+  it.each([
+    ['pourcentage', { mode: 'percentage' as const, percentage: 70 }],
+    ['nombre fixe', { mode: 'fixed_count' as const, count: 8 }],
+    ['vainqueurs de poule', { mode: 'pool_winner' as const }],
+    ['tous', { mode: 'all' as const }],
+  ])(
+    'règle du tableau « Autre » (%s) : lue dans la formule enregistrée, identique à la v1',
+    (_l, rule) => {
+      const custom: CustomFormulaConfig = {
+        ...base,
+        phases: [{ ...pool, config: { ...poolCfg, advancementRule: rule } }, de],
+      };
+      const formula = formulaFromCustom(custom);
+      const stored: Partial<CompetitionSettings> = { formula, customFormula: custom };
+      // Écran et moteur : v1 plus passée quand la formule est enregistrée, règle de la v2
+      expect(getActiveFormula(Weapon.CUSTOM, stored)).toBeUndefined();
+      const v2 = tableauQualificationOf(formula);
+      // « Tous » : aucune coupe, règle absente en v2
+      if (rule.mode === 'all') expect(v2?.mode ?? 'all').toBe('all');
+      else expect(v2).toMatchObject(getTableauAdvancement(custom)!);
+    }
+  );
+
+  it('archive .bpm d’une épreuve « Autre » d’avant : réglages JSON bruts relus à l’identique', () => {
+    // L'ouverture d'un .bpm recopie la ligne telle quelle (competitionArchive) : relecture pure
+    const raw = JSON.stringify({ customFormula: base, ...deriveSettingsFromFormula(base) });
+    const settings = JSON.parse(raw) as Partial<CompetitionSettings>;
+    const src = { weapon: Weapon.CUSTOM, category: Category.SENIOR, settings };
+    expect(settings.formula).toBeUndefined();
+    expect(formulaOf(src)).toEqual(legacyFormulaOf(src));
+    expect(formulaOf(src)).toEqual(formulaFromCustom(base));
+  });
+
+  it('cliquet : ni formulaOf ni flatSettingsOf ne regardent l’arme', () => {
+    expect(flatSettingsOf.length).toBe(1);
+    expect(String(flatSettingsOf)).not.toMatch(/weapon|Weapon\./);
+    expect(String(formulaOf)).not.toMatch(/Weapon\./);
   });
 });

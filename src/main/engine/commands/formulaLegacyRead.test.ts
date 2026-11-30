@@ -7,7 +7,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
-import { Category, Gender, Weapon, type CompetitionSettings } from '../../../shared/types';
+import {
+  Category,
+  FencerStatus,
+  Gender,
+  Weapon,
+  type CompetitionSettings,
+} from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import { createDefaultCustomFormula } from '../../../shared/utils/tournamentTemplates';
 import {
@@ -117,4 +123,29 @@ d('épreuves enregistrées avant la formule unique (ADR-0036, amendée le 2026-1
       if (weapon === Weapon.LASER) expect(after.settings?.questConfig?.enabled).toBe(true);
     }
   );
+
+  it('arme « Autre » d’avant, poules tirées : formule enregistrée, ancienne clé figée réécrite telle quelle', async () => {
+    const [, , settings] = OLD[0];
+    const comp = stored(Weapon.CUSTOM, settings);
+    for (let i = 0; i < 6; i++)
+      db.addFencer(comp.id, {
+        lastName: `N${i}`,
+        firstName: 'P',
+        gender: Gender.MALE,
+        club: `C${i}`,
+        ranking: i + 1,
+        status: FencerStatus.CHECKED_IN,
+      });
+    await call('generatePools', { competitionId: comp.id, poolCount: 1 });
+    await call('updateCompetitionFormula', {
+      competitionId: comp.id,
+      operations: [{ op: 'setPhase', phase: 'tableau', settings: { timerSeconds: 240 } }],
+    });
+    const after = db.getCompetition(comp.id)!.settings!;
+    expect(after.formula?.version).toBe(2);
+    expect(after.defaultTableTimerSeconds).toBe(240);
+    expect(after.customFormula).toEqual(settings.customFormula);
+    // Plus lue : la formule enregistrée fait foi
+    expect(formulaOf(db.getCompetition(comp.id)!)).toEqual(after.formula);
+  });
 });
