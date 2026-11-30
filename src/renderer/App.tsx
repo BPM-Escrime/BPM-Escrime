@@ -56,7 +56,7 @@ import { announceOpenedCompetitions, useAppMenuHandlers } from './hooks/useAppMe
 import { useCompetitionFileOpen } from './hooks/useCompetitionFileOpen';
 import { useTrainingSession } from './hooks/useTrainingSession';
 import { useClubTab } from './hooks/useClubTab';
-import { useCompetitionTabs } from './hooks/useCompetitionTabs';
+import { creationHandler, useCompetitionTabs } from './hooks/useCompetitionTabs';
 import { useAppGlobalEffects } from './hooks/useAppGlobalEffects';
 import { AppTabBar } from './components/app/AppTabBar';
 import { AppHeader } from './components/app/AppHeader';
@@ -411,13 +411,9 @@ const AppContent: React.FC = () => {
                 setShowNewCompetitionModal(false);
                 setNewCompetitionDayId(null);
               }}
-              onCreate={(data, imported) =>
-                void handleCreateCompetition(
-                  data,
-                  imported,
-                  newCompetitionDayId ? { dayId: newCompetitionDayId } : undefined
-                ).finally(() => setNewCompetitionDayId(null))
-              }
+              onCreate={creationHandler(handleCreateCompetition, newCompetitionDayId, () =>
+                setNewCompetitionDayId(null)
+              )}
             />
           </Suspense>
         )}

@@ -37,6 +37,23 @@ interface CompetitionTabsParams
   confirm: (messageOrOptions: string | ConfirmOptions) => Promise<boolean>;
 }
 
+/**
+ * Rappel de la fenêtre de création (#2369) : données et import fédéral transmis tels quels
+ * (formule proposée comprise), journée d'origine ajoutée ; `done` une fois la création finie
+ */
+export const creationHandler =
+  (
+    create: (
+      data: Partial<Competition>,
+      imported?: FederalCreationPayload,
+      options?: { dayId?: string }
+    ) => Promise<void>,
+    dayId: string | null,
+    done: () => void
+  ) =>
+  (data: Partial<Competition>, imported?: FederalCreationPayload): void =>
+    void create(data, imported, dayId ? { dayId } : undefined).finally(done);
+
 export function useCompetitionTabs({
   openCompetitions,
   activeTabId,
