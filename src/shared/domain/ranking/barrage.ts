@@ -156,6 +156,16 @@ export function barragesStateOf(session: {
 export const openBarrage = (list: readonly BarrageState[]): BarrageState | null =>
   list.find(b => !b.order) ?? null;
 
+/**
+ * Barrage ouvert devenu inutile (docs/adr/0049, amendée le 2026-11-30) : après un retrait, les
+ * ex aequo restants tiennent dans les places. Seul ce barrage-là est effacé par la coupe ou le
+ * tirage écrit ensuite (moteur et projection, même règle) ; un barrage encore exigé reste.
+ */
+export const isObsoleteOpenBarrage = (
+  b: { order?: readonly string[] | null; fencerIds: readonly string[]; places: number },
+  isWithdrawnFencer: (fencerId: string) => boolean
+): boolean => !b.order && b.fencerIds.filter(id => !isWithdrawnFencer(id)).length <= b.places;
+
 /** Barrage dont la poule contient le match ; null : aucun */
 export const barrageOfMatch = (
   list: readonly BarrageState[],

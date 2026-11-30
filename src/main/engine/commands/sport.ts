@@ -72,7 +72,14 @@ import {
 } from '../../../shared/domain/ranking/splitGroups';
 import { CommandError, type CommandContext } from './context';
 import { scoreAudit } from './scoreAudit';
-import { appliedBarragePatch, assertBarrage, barrageOrderFor, simulatedTiedAtBar } from './barrage';
+import {
+  appliedBarragePatch,
+  assertBarrage,
+  barrageOrderFor,
+  openBarrageDropPatch,
+  simulatedTiedAtBar,
+  withdrawnFencerOf,
+} from './barrage';
 import { assertCompositionFollowsBarrage, tableauBarrage } from './barrage';
 import { tableauCutPhase, recordBarrageScore, barrageMatchItems } from './barrage';
 import { getCompetitionOrThrow } from './competitions';
@@ -471,6 +478,8 @@ export function generatePools(
       tableauDraw: undefined,
       skipPoolPhase: false,
       poolsLaunched: true,
+      // Barrage ouvert devenu inutile effacé (docs/adr/0049, amendée le 2026-11-30)
+      ...openBarrageDropPatch(session, withdrawnFencerOf(ctx, competitionId)),
       // Composition de l'écran : bornes de taille choisies à la préparation conservées
       poolPrepParams: {
         minFencersPerPool: min,
@@ -1152,7 +1161,11 @@ export function buildBracket(
       tableauDraw: draw,
     };
     writeSession(ctx, competitionId, {
-      ...appliedBarragePatch(session, tableauCutPhase(comp, session)),
+      ...appliedBarragePatch(
+        session,
+        tableauCutPhase(comp, session),
+        withdrawnFencerOf(ctx, comp.id)
+      ),
       currentPhase: PHASE.tableau,
       ...frozenAt(order), // ordre d'entrée figé avant le tirage, sinon celui du tirage (ADR-0048)
       // Groupe : rangé dans groupTableaux ; un tableau repris du même groupe quitte la racine

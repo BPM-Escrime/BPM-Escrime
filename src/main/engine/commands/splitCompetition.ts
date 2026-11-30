@@ -18,6 +18,7 @@
  */
 import {
   appliedBarragePatch,
+  withdrawnFencerOf,
   assertBarrage,
   barrageOrderFor,
   cutBarrage,
@@ -390,7 +391,10 @@ export function splitCompetition(
   ctx.db.updateCompetition(source.id, {
     settings: { ...source.settings, splitOffCompetitionIds } as CompetitionSettings,
   });
-  writeSession(ctx, source.id, { splitHistory: history, ...appliedBarragePatch(session, phase) });
+  writeSession(ctx, source.id, {
+    splitHistory: history,
+    ...appliedBarragePatch(session, phase, withdrawnFencerOf(ctx, source.id)),
+  });
   recordEvents(
     ctx,
     source.id,

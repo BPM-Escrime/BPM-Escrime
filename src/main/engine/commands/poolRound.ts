@@ -8,6 +8,7 @@
  */
 import {
   appliedBarragePatch,
+  withdrawnFencerOf,
   assertBarrage,
   barrageOrderFor,
   cutBarrage,
@@ -153,7 +154,7 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
       appelHistory,
       overallRanking: computeOverallRankingAllRoundsFor([], history, isLaser(comp)),
       poolsLaunched: false,
-      ...appliedBarragePatch(session, phase),
+      ...appliedBarragePatch(session, phase, withdrawnFencerOf(ctx, comp.id)),
     });
     // Tablettes : chrono et score max du nouveau tour (formule lue par phase, ADR-0036)
     if (comp.settings?.formula) ctx.remote?.settingsChanged(comp.id, {});

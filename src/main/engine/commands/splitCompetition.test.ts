@@ -132,6 +132,24 @@ async function playPools(competitionId: string) {
   }
 }
 
+/** Barrage ouvert injecté dans l'état (docs/adr/0049) : deux ex aequo pour une place */
+function injectOpenBarrage(competitionId: string, fencerIds: string[]) {
+  db.saveSessionState(competitionId, {
+    ...session(competitionId),
+    barrages: [
+      {
+        barrageId: 'b-open',
+        phase: 'poules',
+        bar: 3,
+        places: 1,
+        fencerIds,
+        pool: { matches: [] },
+        maxScore: 5,
+      },
+    ],
+  });
+}
+
 /** Journal rejoué comparé à l'état (réglages compris : filles notées) */
 function replay(competitionId: string) {
   const facts = projectCompetition(events(competitionId));
@@ -771,6 +789,20 @@ d('tirage du tableau d’une compétition fille (docs/adr/0039, docs/adr/0045)',
         expect(m.seedB).toBe(rankOf.get(m.fencerB.id));
       }
       expect(replay(id).divergences).toEqual([]);
+    }
+  });
+
+  it('barrage ouvert devenu inutile effacé par la scission, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)', async () => {
+    for (const withdraw of [true, false]) {
+      const comp = competition(rankSplit(3));
+      await playPools(comp.id);
+      const [f1, f2] = db.getFencersByCompetition(comp.id).map(f => f.id);
+      injectOpenBarrage(comp.id, [f1, f2]);
+      if (withdraw) db.updateFencer(f2, { status: FencerStatus.ABANDONED });
+      await call('splitCompetition', { competitionId: comp.id });
+      expect(session(comp.id).barrages?.map((b: any) => b.barrageId)).toEqual(
+        withdraw ? undefined : ['b-open']
+      );
     }
   });
 });
