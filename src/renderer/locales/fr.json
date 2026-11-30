@@ -1660,7 +1660,7 @@
     "import_formats_hint": "Formats acceptés : XML BPM - Escrime, liste FFE (.fff/.csv/.txt)",
     "double_click_edit": "Double-cliquer pour modifier",
     "check": "Pointer",
-    "uncheck": "Annuler",
+    "uncheck": "Absent",
     "checkin_failed": "Pointage non enregistré : {{message}}",
     "update_failed": "Tireur non mis à jour : {{message}}",
     "delete_failed": "Tireur non supprimé : {{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "Piste {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Phase",
+    "referee_label": "Arbitre",
     "title": "Historique des scores",
     "all_phases": "Toutes les phases",
     "pool_n": "Poule {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "Arbitres : {{list}}",
     "enter_score": "Saisir score",
     "strip_label": "Piste",
-    "referee_label": "Arbitre"
+    "referee_label": "Arbitre",
+    "slot_empty": "à déterminer",
+    "winner": "vainqueur",
+    "loser": "battu",
+    "winner_is": "vainqueur : {{name}}",
+    "seed": "Tête de série n° {{n}}"
   },
   "seedingTable": {
     "title": "Classement après poules",

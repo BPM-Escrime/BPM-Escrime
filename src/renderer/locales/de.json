@@ -1660,7 +1660,7 @@
     "import_formats_hint": "Akzeptierte Formate: BPM-Escrime-XML, FFE-Liste (.fff/.csv/.txt)",
     "double_click_edit": "Doppelklicken zum Bearbeiten",
     "check": "Einchecken",
-    "uncheck": "Rückgängig",
+    "uncheck": "Abwesend",
     "checkin_failed": "Anwesenheit nicht gespeichert: {{message}}",
     "update_failed": "Fechter nicht aktualisiert: {{message}}",
     "delete_failed": "Fechter nicht gelöscht: {{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "Bahn {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Phase",
+    "referee_label": "Kampfrichter",
     "title": "Ergebnisverlauf",
     "all_phases": "Alle Phasen",
     "pool_n": "Pool {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "Kampfrichter: {{list}}",
     "enter_score": "Ergebnis eingeben",
     "strip_label": "Bahn",
-    "referee_label": "Kampfrichter"
+    "referee_label": "Kampfrichter",
+    "slot_empty": "noch offen",
+    "winner": "Sieger",
+    "loser": "besiegt",
+    "winner_is": "Sieger: {{name}}",
+    "seed": "Setzplatz {{n}}"
   },
   "seedingTable": {
     "title": "Rangliste nach den Pools",

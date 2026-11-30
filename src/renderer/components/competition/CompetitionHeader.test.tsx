@@ -93,3 +93,58 @@ describe('CompetitionHeader - bouton saisie distante', () => {
     expect(screen.queryByText('competitionHeader.remote_button')).toBeNull();
   });
 });
+
+describe('CompetitionHeader - publication GREG dans le menu (#2471)', () => {
+  const renderMenu = (gregAutoOn: boolean, onGregAutoChange?: (on: boolean) => void) =>
+    render(
+      <CompetitionHeader
+        competition={competition}
+        language="fr"
+        t={(k: string) => k}
+        matchProgress={null}
+        showConfetti={false}
+        showActionsMenu={true}
+        setShowActionsMenu={noop}
+        actionsMenuRef={{ current: null }}
+        currentPhase="checkin"
+        pools={[]}
+        tableauMatches={[]}
+        fencersCount={0}
+        checkedInCount={0}
+        setShowFencerComparison={noop}
+        setShowAnalytics={noop}
+        setShowSeasonRanking={noop}
+        setShowQRCode={noop}
+        setShowPresentation={noop}
+        setShowKiosk={noop}
+        setShowKioskDisplay={noop}
+        setShowPropertiesModal={noop}
+        setShowExportCenter={noop}
+        gregAutoOn={gregAutoOn}
+        onGregAutoChange={onGregAutoChange}
+      />
+    );
+
+  it('case à cocher de menu, état lu par aria-checked, bascule au clic', () => {
+    const onChange = vi.fn();
+    renderMenu(false, onChange);
+    const item = screen.getByRole('menuitemcheckbox', { name: /exportCenter.greg_auto_title/ });
+    expect(item).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(item);
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it('activée : aria-checked vrai, clic la coupe', () => {
+    const onChange = vi.fn();
+    renderMenu(true, onChange);
+    const item = screen.getByRole('menuitemcheckbox');
+    expect(item).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(item);
+    expect(onChange).toHaveBeenCalledWith(false);
+  });
+
+  it('sans gestionnaire : pas d’entrée GREG', () => {
+    renderMenu(false);
+    expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
+  });
+});

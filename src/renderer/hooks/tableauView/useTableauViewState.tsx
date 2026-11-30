@@ -258,7 +258,8 @@ export function useTableauViewState(ctx: Ctx) {
         <path
           key={`conn-${match.id}`}
           d={`M ${childRight} ${childY} H ${midX} V ${parentY} H ${parentLeft}`}
-          stroke={hasWinner ? '#10b981' : '#d1d5db'}
+          // Contraste ≥ 3:1 sur fond clair (RGAA 3.3, #2471)
+          stroke={hasWinner ? '#059669' : '#868e96'}
           strokeWidth={hasWinner ? 2 : 1.5}
           strokeDasharray={hasWinner ? undefined : '5,3'}
           fill="none"

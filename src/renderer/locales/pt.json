@@ -1660,7 +1660,7 @@
     "import_formats_hint": "Formatos aceites: XML BPM - Escrime, lista FFE (.fff/.csv/.txt)",
     "double_click_edit": "Clique duas vezes para editar",
     "check": "Registar presença",
-    "uncheck": "Anular",
+    "uncheck": "Ausente",
     "checkin_failed": "Presença não registada: {{message}}",
     "update_failed": "Atirador não atualizado: {{message}}",
     "delete_failed": "Atirador não eliminado: {{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "Pista {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Fase",
+    "referee_label": "Árbitro",
     "title": "Histórico de resultados",
     "all_phases": "Todas as fases",
     "pool_n": "Poule {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "Árbitros: {{list}}",
     "enter_score": "Introduzir resultado",
     "strip_label": "Pista",
-    "referee_label": "Árbitro"
+    "referee_label": "Árbitro",
+    "slot_empty": "a definir",
+    "winner": "vencedor",
+    "loser": "derrotado",
+    "winner_is": "vencedor: {{name}}",
+    "seed": "Cabeça de série n.º {{n}}"
   },
   "seedingTable": {
     "title": "Classificação após as poules",

@@ -1660,7 +1660,7 @@
     "import_formats_hint": "Accepted formats: BPM - Escrime XML, FFE list (.fff/.csv/.txt)",
     "double_click_edit": "Double-click to edit",
     "check": "Check in",
-    "uncheck": "Undo",
+    "uncheck": "Absent",
     "checkin_failed": "Check-in not saved: {{message}}",
     "update_failed": "Fencer not updated: {{message}}",
     "delete_failed": "Fencer not deleted: {{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "Strip {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Phase",
+    "referee_label": "Referee",
     "title": "Score history",
     "all_phases": "All phases",
     "pool_n": "Pool {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "Referees: {{list}}",
     "enter_score": "Enter score",
     "strip_label": "Strip",
-    "referee_label": "Referee"
+    "referee_label": "Referee",
+    "slot_empty": "to be decided",
+    "winner": "winner",
+    "loser": "defeated",
+    "winner_is": "winner: {{name}}",
+    "seed": "Seed {{n}}"
   },
   "seedingTable": {
     "title": "Ranking after pools",

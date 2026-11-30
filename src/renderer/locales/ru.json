@@ -1660,7 +1660,7 @@
     "import_formats_hint": "Допустимые форматы: XML BPM - Escrime, список FFE (.fff/.csv/.txt)",
     "double_click_edit": "Дважды щёлкните, чтобы изменить",
     "check": "Отметить",
-    "uncheck": "Отменить",
+    "uncheck": "Отсутствует",
     "checkin_failed": "Отметка не сохранена: {{message}}",
     "update_failed": "Фехтовальщик не обновлён: {{message}}",
     "delete_failed": "Фехтовальщик не удалён: {{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "Дорожка {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Этап",
+    "referee_label": "Судья",
     "title": "История счёта",
     "all_phases": "Все этапы",
     "pool_n": "Пул {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "Судьи: {{list}}",
     "enter_score": "Ввести счёт",
     "strip_label": "Дорожка",
-    "referee_label": "Судья"
+    "referee_label": "Судья",
+    "slot_empty": "будет определён",
+    "winner": "победитель",
+    "loser": "проиграл",
+    "winner_is": "победитель: {{name}}",
+    "seed": "Посев № {{n}}"
   },
   "seedingTable": {
     "title": "Рейтинг после пулов",

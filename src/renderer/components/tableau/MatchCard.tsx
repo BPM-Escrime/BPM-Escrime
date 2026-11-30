@@ -81,8 +81,12 @@ const MatchCard: React.FC<MatchCardProps> = ({
   const fencerName = (f: typeof match.fencerA) =>
     f ? `${f.lastName} ${f.firstName.charAt(0)}.` : '—';
 
-  // Status dot color
-  const statusColor = isMatchComplete ? '#10b981' : isInProgress ? '#f59e0b' : '#d1d5db';
+  // État du match : couleur + forme (plein, anneau, creux), jamais la couleur seule (RGAA 3.1, #2471)
+  const statusKey = isMatchComplete ? 'done' : isInProgress ? 'ready' : 'waiting';
+  const statusLabel = translateStatic(`matchCard.status_${statusKey}`);
+  /** Nom lu par les lecteurs d'écran : place vide → « à déterminer » (au lieu de « — ») */
+  const fencerSpoken = (f: typeof match.fencerA) =>
+    f ? fencerName(f) : translateStatic('matchCard.slot_empty');
 
   const posStyle: React.CSSProperties =
     verticalPosition !== undefined
@@ -109,7 +113,8 @@ const MatchCard: React.FC<MatchCardProps> = ({
       tabIndex={canEdit ? 0 : undefined}
       aria-label={
         canEdit
-          ? `${fencerName(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerName(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
+          ? // État en tête : le nom finit toujours par le score quand il existe (tests, lecteurs)
+            `${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
           : undefined
       }
       onKeyDown={e => {
@@ -125,15 +130,10 @@ const MatchCard: React.FC<MatchCardProps> = ({
     >
       {/* Status dot */}
       <span
-        className="match-status-dot"
-        style={{ background: statusColor }}
-        title={translateStatic(
-          isMatchComplete
-            ? 'matchCard.status_done'
-            : isInProgress
-              ? 'matchCard.status_ready'
-              : 'matchCard.status_waiting'
-        )}
+        className={`match-status-dot match-status-dot--${statusKey}`}
+        role="img"
+        aria-label={statusLabel}
+        title={statusLabel}
       />
 
       {/* Arena + Referee badges */}
@@ -197,12 +197,37 @@ const MatchCard: React.FC<MatchCardProps> = ({
         className={`match-fencer ${winnerA ? 'match-fencer-winner' : ''} ${isMatchComplete && !winnerA && match.fencerA ? 'match-fencer-loser' : ''} ${!match.fencerA ? 'match-fencer-empty' : ''}`}
       >
         <div className="match-fencer-info">
-          {winnerA && <span className="match-winner-mark">✓</span>}
+          {winnerA && (
+            <span className="match-winner-mark" aria-hidden="true">
+              ✓
+            </span>
+          )}
           <div className="match-fencer-details">
-            <span className="match-fencer-name">{fencerName(match.fencerA)}</span>
+            <span className="match-fencer-name">
+              {match.fencerA ? (
+                fencerName(match.fencerA)
+              ) : (
+                <>
+                  <span aria-hidden="true">—</span>
+                  <span className="sr-only">{translateStatic('matchCard.slot_empty')}</span>
+                </>
+              )}
+              {winnerA && <span className="sr-only">, {translateStatic('matchCard.winner')}</span>}
+              {isMatchComplete && !winnerA && match.fencerA && (
+                <span className="sr-only">, {translateStatic('matchCard.loser')}</span>
+              )}
+            </span>
             {match.fencerA?.club && <span className="match-fencer-club">{match.fencerA.club}</span>}
           </div>
-          {seedA && <span className="match-fencer-seed">#{seedA}</span>}
+          {seedA && (
+            <span
+              className="match-fencer-seed"
+              title={translateStatic('matchCard.seed', { n: seedA })}
+              aria-label={translateStatic('matchCard.seed', { n: seedA })}
+            >
+              #{seedA}
+            </span>
+          )}
         </div>
         {hasScore && (
           <span className={`match-score ${winnerA ? 'match-score-winner' : 'match-score-loser'}`}>
@@ -219,12 +244,37 @@ const MatchCard: React.FC<MatchCardProps> = ({
         className={`match-fencer ${winnerB ? 'match-fencer-winner' : ''} ${isMatchComplete && !winnerB && match.fencerB ? 'match-fencer-loser' : ''} ${!match.fencerB ? 'match-fencer-empty' : ''}`}
       >
         <div className="match-fencer-info">
-          {winnerB && <span className="match-winner-mark">✓</span>}
+          {winnerB && (
+            <span className="match-winner-mark" aria-hidden="true">
+              ✓
+            </span>
+          )}
           <div className="match-fencer-details">
-            <span className="match-fencer-name">{fencerName(match.fencerB)}</span>
+            <span className="match-fencer-name">
+              {match.fencerB ? (
+                fencerName(match.fencerB)
+              ) : (
+                <>
+                  <span aria-hidden="true">—</span>
+                  <span className="sr-only">{translateStatic('matchCard.slot_empty')}</span>
+                </>
+              )}
+              {winnerB && <span className="sr-only">, {translateStatic('matchCard.winner')}</span>}
+              {isMatchComplete && !winnerB && match.fencerB && (
+                <span className="sr-only">, {translateStatic('matchCard.loser')}</span>
+              )}
+            </span>
             {match.fencerB?.club && <span className="match-fencer-club">{match.fencerB.club}</span>}
           </div>
-          {seedB && <span className="match-fencer-seed">#{seedB}</span>}
+          {seedB && (
+            <span
+              className="match-fencer-seed"
+              title={translateStatic('matchCard.seed', { n: seedB })}
+              aria-label={translateStatic('matchCard.seed', { n: seedB })}
+            >
+              #{seedB}
+            </span>
+          )}
         </div>
         {hasScore && (
           <span className={`match-score ${winnerB ? 'match-score-winner' : 'match-score-loser'}`}>

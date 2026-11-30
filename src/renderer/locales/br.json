@@ -1660,7 +1660,7 @@
     "import_formats_hint": "Furmadoù degemeret : XML BPM - Escrime, roll FFE (.fff/.csv/.txt)",
     "double_click_edit": "Daouglikañ evit kemmañ",
     "check": "Merkañ",
-    "uncheck": "Nullañ",
+    "uncheck": "Ezvezant",
     "checkin_failed": "N’eo ket bet enrollet ar merkañ : {{message}}",
     "update_failed": "N’eo ket bet hizivaet ar skrimer : {{message}}",
     "delete_failed": "N’eo ket bet dilamet ar skrimer : {{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "Tachenn {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "Prantad",
+    "referee_label": "Breutaer",
     "title": "Istor ar skorioù",
     "all_phases": "An holl brantadoù",
     "pool_n": "Poulenn {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "Arbitred : {{list}}",
     "enter_score": "Enrollañ ar skor",
     "strip_label": "Leurenn",
-    "referee_label": "Arbitr"
+    "referee_label": "Arbitr",
+    "slot_empty": "da zivizout",
+    "winner": "trec'her",
+    "loser": "faezhet",
+    "winner_is": "trec'her : {{name}}",
+    "seed": "Penn-rummad niv. {{n}}"
   },
   "seedingTable": {
     "title": "Renkadur goude ar poulennoù",

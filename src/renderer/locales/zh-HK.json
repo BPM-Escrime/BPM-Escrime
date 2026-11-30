@@ -1660,7 +1660,7 @@
     "import_formats_hint": "接受格式：BPM - Escrime XML、FFE 名單（.fff/.csv/.txt）",
     "double_click_edit": "按兩下以編輯",
     "check": "報到",
-    "uncheck": "取消",
+    "uncheck": "缺席",
     "checkin_failed": "簽到未儲存：{{message}}",
     "update_failed": "劍手未更新：{{message}}",
     "delete_failed": "劍手未刪除：{{message}}",
@@ -2248,6 +2248,8 @@
     "strip_n": "劍道 {{n}}"
   },
   "scoreAudit": {
+    "phase_aria": "階段",
+    "referee_label": "裁判",
     "title": "分數紀錄",
     "all_phases": "所有階段",
     "pool_n": "小組 {{n}}",
@@ -3088,7 +3090,12 @@
     "referees": "裁判：{{list}}",
     "enter_score": "輸入比分",
     "strip_label": "劍道",
-    "referee_label": "裁判"
+    "referee_label": "裁判",
+    "slot_empty": "待定",
+    "winner": "勝方",
+    "loser": "負方",
+    "winner_is": "勝方：{{name}}",
+    "seed": "種子 {{n}} 號"
   },
   "seedingTable": {
     "title": "小組賽後排名",
