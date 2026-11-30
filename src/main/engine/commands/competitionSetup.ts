@@ -165,7 +165,8 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
           isTeamEvent: !!input.isTeamEvent,
         }),
         input.weapon,
-        defaults
+        defaults,
+        input.category
       )
     : {};
   const merged = {
@@ -173,18 +174,17 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
     ...fromTemplate,
     ...patch,
   } as CompetitionSettings;
-  // Modèle choisi : formule v2 enregistrée dès la création (ADR-0036). Épreuve par équipes en
-  // relais FIE : formule d'équipe dès la création, avec sa règle de rencontre (docs/adr/0044)
+  // Formule v2 enregistrée à toute création (ADR-0036, amendée le 2026-11-30) : modèle choisi,
+  // formule du patch, sinon construite depuis les réglages ; réglages plats dérivés, mêmes pour
+  // toutes les armes. Épreuve par équipes en relais FIE : avec sa règle de rencontre (ADR-0044)
   const team = { weapon: input.weapon, isTeamEvent: !!input.isTeamEvent, settings: merged };
   const teamFormula = !!input.isTeamEvent && teamFormatOf(merged) === 'fie-relay';
-  const formula =
+  const formula = withTeamMatch(
     merged.formula ??
-    (input.templateId || teamFormula
-      ? formulaOf({ weapon: input.weapon, category: input.category, settings: merged })
-      : undefined);
-  const settings: CompetitionSettings = formula
-    ? { ...merged, formula: withTeamMatch(formula, team) }
-    : merged;
+      formulaOf({ weapon: input.weapon, category: input.category, settings: merged }),
+    team
+  );
+  const settings: CompetitionSettings = { ...merged, ...flatSettingsOf(formula), formula };
   assertFormula(
     validateFormulaSettings(settings, undefined, {
       weapon: input.weapon,
@@ -355,7 +355,7 @@ export function updateCompetitionSettings(
     if (merged) {
       update.settings = {
         ...base,
-        ...flatSettingsOf(merged, comp.weapon),
+        ...flatSettingsOf(merged),
         formula: merged,
       } as CompetitionSettings;
     } else {

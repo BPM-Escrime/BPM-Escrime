@@ -74,7 +74,8 @@ describe('catalogue fourni (docs/adr/0033)', () => {
     const s = templateToSettings(rap, Weapon.CUSTOM, undefined);
     // Formule en briques, plus de mode spécial (docs/adr/0043, F4e)
     expect(s.specialMode).toBeUndefined();
-    expect(s.customFormula?.phases.map(p => p.type)).toEqual(['pool_round', 'direct_elimination']);
+    // Plus de `customFormula` écrite (ADR-0036, amendée le 2026-11-30)
+    expect(s.customFormula).toBeUndefined();
     expect(s.formula?.phases.map(p => p.kind)).toEqual(['pool', 'tableau']);
     expect(s.poolBoutOrder).toBe('waves');
     expect(s.formula?.general.entry).toMatchObject({ kind: 'team', size: 2 });
@@ -185,12 +186,23 @@ describe('compatibilité, modèles personnels', () => {
       {
         weapon: Weapon.EPEE,
         category: Category.SENIOR,
-        settings: { ...applied, defaultTableMaxScore: 10 },
+        // Modèle « draft » appliqué : formule v2 écrite (ADR-0036, 2026-11-30), écart dans elle
+        settings: {
+          ...applied,
+          defaultTableMaxScore: 10,
+          formula: {
+            ...applied.formula!,
+            phases: applied.formula!.phases.map(p =>
+              p.kind === 'tableau' ? { ...p, maxScore: 10 } : p
+            ),
+          },
+        },
       },
       [perso]
     );
     expect(r.state).toBe('adapted');
-    expect(r.deviations).toEqual([{ field: 'tableMaxScore', expected: 15, actual: 10 }]);
+    // Comparaison phase par phase de la formule v2 (ADR-0036)
+    expect(r.deviations).toEqual([{ field: 'tableau.maxScore', expected: undefined, actual: 10 }]);
   });
 });
 

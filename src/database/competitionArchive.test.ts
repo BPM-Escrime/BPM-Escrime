@@ -142,4 +142,22 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
     ]);
     expect(db.prepare('SELECT id FROM match_touches').all()).toEqual([{ id: 'mt-a' }]);
   });
+
+  it('archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)', () => {
+    const db = new Database(':memory:');
+    const withSettings = SCHEMA.replace('title TEXT)', 'title TEXT, settings TEXT)');
+    db.exec(withSettings);
+    db.exec("ATTACH DATABASE ':memory:' AS src");
+    db.exec(withSettings.replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
+    // Épreuve « Autre » 2.0 : customFormula v1, ni `formula` ni conversion attendue à l'import
+    const old = JSON.stringify({
+      customFormula: { version: 1, phases: [{ id: 'p', type: 'pool_round', config: {} }] },
+      poolRounds: 1,
+    });
+    db.prepare('INSERT INTO src.competitions VALUES (?, ?, ?)').run('a', 'Ancienne', old);
+    mergeAttachedDatabase(db, 'src', () => undefined);
+    expect(db.prepare("SELECT settings FROM competitions WHERE id='a'").get()).toEqual({
+      settings: old,
+    });
+  });
 });

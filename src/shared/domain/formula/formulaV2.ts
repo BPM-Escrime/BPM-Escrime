@@ -536,14 +536,24 @@ export function customFormulaOf(f: FormulaV2): CustomFormulaConfig {
 
 // ── Lecture ───────────────────────────────────────────────────────────────
 
-/** Formule v2 de l'épreuve : enregistrée, sinon construite depuis ses réglages (sans écriture) */
+/** Formule v2 de l'épreuve : enregistrée, sinon décodée depuis l'ancien format (sans écriture) */
 export function formulaOf(src: FormulaSource): FormulaV2 {
+  const stored = src.settings?.formula;
+  // Formule enregistrée avant l'étape E3 avec l'ancienne compétition couplée : relue (ADR-0039)
+  if (stored && stored.version === 2 && !isLegacyRapieres(src.weapon, src.settings))
+    return coupledFormula(stored);
+  return legacyFormulaOf(src);
+}
+
+/**
+ * Épreuve enregistrée sans `formula` (ADR-0036, amendée le 2026-11-30) : seul endroit où l'arme
+ * dit comment les données ont été enregistrées — `customFormula` v1 (arme « Autre »), réglages
+ * plats et `questConfig` (Sabre Laser et autres armes), mode spécial rapières (ADR-0043)
+ */
+export function legacyFormulaOf(src: FormulaSource): FormulaV2 {
   // Épreuve enregistrée en mode spécial rapières : lue comme la formule des rapières (ADR-0043)
   if (isLegacyRapieres(src.weapon, src.settings))
     return legacyRapieresFormula(src.settings, src.legacyTableauMode);
-  const stored = src.settings?.formula;
-  // Formule enregistrée avant l'étape E3 avec l'ancienne compétition couplée : relue (ADR-0039)
-  if (stored && stored.version === 2) return coupledFormula(stored);
   if (src.weapon === Weapon.CUSTOM) {
     const f = formulaFromCustom(src.settings?.customFormula ?? createDefaultCustomFormula());
     // « Toutes les places » absent de la v1 : lu dans le réglage enregistré (#2013, F4g)
@@ -829,32 +839,15 @@ function teamFlatSettingsOf(f: FormulaV2): Partial<CompetitionSettings> {
 
 /**
  * Réglages plats écrits avec `formula` tant que des lecteurs plats existent (ADR-0036) :
- * valeurs du premier tour et du tableau. Arme « Autre » : mêmes réglages que
- * deriveSettingsFromFormula, plus `customFormula` v1 équivalente.
+ * valeurs du premier tour et du tableau. Mêmes réglages pour toutes les armes (amendée le
+ * 2026-11-30) : ni `customFormula` ni choix par l'arme ; `customFormula` d'avant effacée.
  */
-export function flatSettingsOf(f: FormulaV2, weapon: Weapon): Partial<CompetitionSettings> {
+export function flatSettingsOf(f: FormulaV2): Partial<CompetitionSettings> {
   // Tableaux séparés par sexe (ADR-0024) : scission par sexe dont toutes les branches restent
   // dans l'épreuve (ADR-0039, E3) ; ancienne forme gardée telle quelle
   const postPoolSplitCriteria: PostPoolSplitCriteria | undefined = isCoupledSplit(splitOf(f))
     ? 'gender'
     : f.general.postPoolSplitCriteria;
-  if (weapon === Weapon.CUSTOM) {
-    const customFormula = customFormulaOf(f);
-    const firstPool = pools(f)[0];
-    // « Toutes les places » : absent de la formule v1, lu dans la brique tableau (#2013, F4g)
-    const tableau = playedTableauOf(f);
-    return {
-      customFormula,
-      ...deriveSettingsFromFormula(customFormula),
-      ...(tableau ? { playAllPositions: tableau.allPlaces } : {}),
-      // Tour en vagues au 1er tour : l'ordre suit les tailles de poule (2 à 10, docs/adr/0043)
-      ...(firstPool && isWavesOrder(firstPool.boutOrder)
-        ? { poolBoutOrder: firstPool.boutOrder }
-        : {}),
-      ...(postPoolSplitCriteria ? { postPoolSplitCriteria } : {}),
-      ...teamFlatSettingsOf(f),
-    };
-  }
   const list = pools(f);
   const first = list[0];
   const last = list[list.length - 1];
@@ -893,10 +886,10 @@ export function flatSettingsOf(f: FormulaV2, weapon: Weapon): Partial<Competitio
     out.thirdPlaceMatch = tableau.thirdPlace;
     out.playAllPositions = tableau.allPlaces;
   }
-  if (weapon === Weapon.LASER) {
-    out.questConfig = quest
-      ? { ...quest.config, enabled: true }
-      : { enabled: false, hasPreliminaryPools: false, opponentConstraint: 'none' };
-  }
+  // Tour Quest : lu par l'écran jusqu'à son lancement par la brique (ADR-0036, amendée le
+  // 2026-11-30, PR 2) ; écrit d'après la brique, sans regarder l'arme
+  out.questConfig = quest ? { ...quest.config, enabled: true } : undefined;
+  // Ancien format de l'arme « Autre » : plus écrit, effacé (relu seulement sans `formula`)
+  out.customFormula = undefined;
   return out;
 }

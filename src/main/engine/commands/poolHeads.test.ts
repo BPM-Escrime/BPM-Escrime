@@ -60,7 +60,7 @@ function headsFormula(count: number): FormulaV2 {
 function competition(opts: { formula?: FormulaV2; special?: boolean }) {
   const settings = {
     ...base,
-    ...(opts.formula ? { ...flatSettingsOf(opts.formula, weapon), formula: opts.formula } : {}),
+    ...(opts.formula ? { ...flatSettingsOf(opts.formula), formula: opts.formula } : {}),
     ...(opts.special ? { specialMode: 'rapieres' } : {}),
   };
   const comp = db.createCompetition({

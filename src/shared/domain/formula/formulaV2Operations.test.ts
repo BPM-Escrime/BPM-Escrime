@@ -67,7 +67,7 @@ describe('frise sur la formule v2 (ADR-0036)', () => {
       sizeMax: 8,
     });
     // Réglages plats : ceux du premier tour (lecteurs non migrés)
-    expect(flatSettingsOf(f, Weapon.EPEE)).toMatchObject({
+    expect(flatSettingsOf(f)).toMatchObject({
       poolRounds: 2,
       defaultPoolMaxScore: 5,
       poolRoundQualifiers: [24],
@@ -151,11 +151,12 @@ describe('frise sur la formule v2 (ADR-0036)', () => {
       id
     );
     expect(friezeOfV2(f).map(p => p.key)).toEqual(['pool-0', 'pool-1', 'tableau']);
-    const flat = flatSettingsOf(f, Weapon.CUSTOM);
-    expect(flat.customFormula?.ruleSet).toBe('modern');
-    expect(flat.customFormula?.phases[1].config).toMatchObject({
+    // Règles et barème dans la formule v2 elle-même (ADR-0036, amendée le 2026-11-30)
+    expect(flatSettingsOf(f).customFormula).toBeUndefined();
+    expect(f.general.ruleSet).toBe('modern');
+    expect(f.phases[1]).toMatchObject({
       maxScore: 3,
-      advancementRule: { mode: 'percentage', percentage: 50 },
+      qualification: { mode: 'percentage', percentage: 50 },
     });
   });
 
@@ -164,7 +165,7 @@ describe('frise sur la formule v2 (ADR-0036)', () => {
     const two = applyOperationsV2(laser, [{ op: 'insertPhase', brick: 'pool', at: 1 }], id);
     expect(insertOptionsV2(two, Weapon.LASER, 2)).not.toContain('quest');
     const f = applyOperationsV2(laser, [{ op: 'insertPhase', brick: 'quest', at: 1 }], id);
-    expect(flatSettingsOf(f, Weapon.LASER).questConfig).toMatchObject({
+    expect(flatSettingsOf(f).questConfig).toMatchObject({
       enabled: true,
       hasPreliminaryPools: true,
     });
@@ -419,6 +420,6 @@ describe('tableau arrêté à N (ADR-0037, D2)', () => {
       ],
       id
     );
-    expect(flatSettingsOf(f, Weapon.EPEE).poolWinnersOnly).toBe(true);
+    expect(flatSettingsOf(f).poolWinnersOnly).toBe(true);
   });
 });

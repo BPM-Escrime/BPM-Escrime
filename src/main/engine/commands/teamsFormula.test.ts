@@ -1173,7 +1173,10 @@ d('Formule d’équipe posée à la création (docs/adr/0044, amendement « Form
       gender: 'M',
       category: 'SEN',
     });
-    expect(db.getCompetition(solo.competitionId)!.settings!.formula).toBeUndefined();
+    // Formule v2 écrite à toute création (ADR-0036, amendée le 2026-11-30), sans règle d'équipe
+    const soloFormula = db.getCompetition(solo.competitionId)!.settings!.formula;
+    expect(soloFormula?.version).toBe(2);
+    expect(soloFormula?.general.teamMatch).toBeUndefined();
   });
 });
 

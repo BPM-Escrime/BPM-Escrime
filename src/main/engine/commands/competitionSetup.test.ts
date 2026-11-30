@@ -10,6 +10,7 @@ import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { effectiveSettings } from './sport';
 import { validatePoolScore } from '../../../shared/utils/poolOrchestration';
+import { flatSettingsOf, legacyFormulaOf } from '../../../shared/domain/formula/formulaV2';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -101,6 +102,54 @@ d('épreuves (docs/adr/0018)', () => {
     await expect(
       invoke(ctx, 'createCompetition' as never, { ...base, category: 'M23' } as never)
     ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+
+  it('createCompetition : formule v2 écrite pour toute arme, sans customFormula ; même formule, mêmes réglages (ADR-0036, 2026-11-30)', async () => {
+    const base = { title: 'F', date: '2026-12-13', gender: 'X', category: 'SEN' };
+    const read = (id: string) => db.getCompetition(id)!;
+    // Sans modèle : formule construite depuis les réglages par défaut, relue à l'identique
+    for (const weapon of ['E', 'C', 'L']) {
+      const r = await invoke(ctx, 'createCompetition' as never, { ...base, weapon } as never);
+      const comp = read((r as any).competitionId);
+      expect(comp.settings.formula?.version).toBe(2);
+      expect(comp.settings.customFormula).toBeUndefined();
+      const defaults = buildDefaultCompetitionSettings({
+        weapon: weapon as Weapon,
+        category: Category.SENIOR,
+      })!;
+      // Identifiants de phase de l'arme « Autre » tirés de l'horloge : comparés sans eux
+      const noIds = (f: { phases: Array<{ id: string }> }) =>
+        f.phases.map(({ id: _id, ...p }) => p);
+      expect(noIds(comp.settings.formula!)).toEqual(
+        noIds(
+          legacyFormulaOf({
+            weapon: weapon as Weapon,
+            category: Category.SENIOR,
+            settings: defaults,
+          })
+        )
+      );
+    }
+    // Une même formule donnée à trois armes (épée, Autre, sabre ; le Sabre Laser impose ses
+    // scores, règle d'arme) : mêmes réglages de formule relus
+    const formula = read(competitionId).settings.formula
+      ? read(competitionId).settings.formula!
+      : legacyFormulaOf({ weapon: Weapon.EPEE, category: Category.SENIOR, settings: {} });
+    const flats = [];
+    for (const weapon of ['E', 'C', 'S']) {
+      const r = await invoke(
+        ctx,
+        'createCompetition' as never,
+        { ...base, weapon, settings: { formula } } as never
+      );
+      const s = read((r as any).competitionId).settings;
+      expect(s.formula).toEqual(formula);
+      flats.push(flatSettingsOf(s.formula!));
+      for (const [k, v] of Object.entries(flatSettingsOf(formula)))
+        if (v !== undefined) expect((s as any)[k], `${weapon} · ${k}`).toEqual(v);
+    }
+    expect(flats[1]).toEqual(flats[0]);
+    expect(flats[2]).toEqual(flats[0]);
   });
 
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {

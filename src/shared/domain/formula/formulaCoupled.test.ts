@@ -168,14 +168,20 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
         { defaultTableMaxScore: 10, restTimeSeconds: 30 },
       ] as Partial<CompetitionSettings>[]) {
         const settings = { ...base(weapon), postPoolSplitCriteria: 'gender' as const, ...extra };
-        const flat = flatSettingsOf(formulaOf(src(settings, weapon)), weapon);
+        const flat = flatSettingsOf(formulaOf(src(settings, weapon)));
         const today = draftToSettings(
           draftFromSettings(weapon, Category.U15, settings),
           weapon,
           settings.questConfig
         );
-        for (const k of Object.keys(today) as Array<keyof CompetitionSettings>)
+        for (const k of Object.keys(today) as Array<keyof CompetitionSettings>) {
+          // Tour Quest absent : plus de `questConfig` désactivé écrit (ADR-0036, 2026-11-30)
+          if (k === 'questConfig' && !today.questConfig?.enabled) {
+            expect(flat.questConfig).toBeUndefined();
+            continue;
+          }
           expect(flat[k], `${weapon} ${JSON.stringify(extra)} · ${k}`).toEqual(today[k]);
+        }
         expect(flat.postPoolSplitCriteria).toBe('gender');
         expect(flat.hasDirectElimination).toBe(true);
       }
@@ -183,7 +189,7 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
 
   it('aller-retour : réglages plats → formule → réglages plats → formule', () => {
     const f = formulaOf(src(coupledSettings({ poolRounds: 2, poolRoundQualifiers: [20] })));
-    const flat = flatSettingsOf(f, Weapon.EPEE);
+    const flat = flatSettingsOf(f);
     const again = formulaOf(src({ ...coupledSettings(), ...flat }));
     expect(again).toEqual(f);
     expect(tableauQualificationOf(f)).toBeUndefined();
@@ -202,7 +208,7 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
     };
     const read = formulaOf(src({ ...base(), formula: legacy }));
     expect(isCoupledSplit(splitOf(read))).toBe(true);
-    expect(flatSettingsOf(read, Weapon.EPEE).postPoolSplitCriteria).toBe('gender');
+    expect(flatSettingsOf(read).postPoolSplitCriteria).toBe('gender');
   });
 
   it('sans place pour la scission (Tour Quest, pas de tableau) : ancienne forme gardée', () => {
@@ -226,7 +232,7 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
       general: { postPoolSplitCriteria: 'gender' },
     };
     expect(coupledFormula(quest)).toBe(quest);
-    expect(flatSettingsOf(quest, Weapon.LASER).postPoolSplitCriteria).toBe('gender');
+    expect(flatSettingsOf(quest).postPoolSplitCriteria).toBe('gender');
   });
 
   it('sans place pour la scission (pas de tour de poules juste avant le tableau) : ancienne forme gardée', () => {
@@ -245,7 +251,7 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
       general: { postPoolSplitCriteria: 'gender' },
     };
     expect(coupledFormula(tableauFirst)).toBe(tableauFirst);
-    expect(flatSettingsOf(tableauFirst, Weapon.EPEE).postPoolSplitCriteria).toBe('gender');
+    expect(flatSettingsOf(tableauFirst).postPoolSplitCriteria).toBe('gender');
   });
 
   it('scission sans branche restée : pas de tableaux séparés', () => {
@@ -254,8 +260,8 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
       f,
       split(f).branches.map(b => ({ ...b, stayInCompetition: undefined }))
     );
-    expect(flatSettingsOf(daughters, Weapon.EPEE).postPoolSplitCriteria).toBeUndefined();
-    expect(flatSettingsOf(daughters, Weapon.EPEE).hasDirectElimination).toBe(false);
+    expect(flatSettingsOf(daughters).postPoolSplitCriteria).toBeUndefined();
+    expect(flatSettingsOf(daughters).hasDirectElimination).toBe(false);
     expect(pendingSplitOf(daughters)).toBeDefined();
   });
 
@@ -270,18 +276,16 @@ describe('reprise de la compétition couplée (ADR-0039, E3)', () => {
         'rester dans l’épreuve : toutes les branches ou aucune (dès qu’une branche part en compétition fille, toutes partent)'
       );
       expect(isCoupledSplit(split(mixed))).toBe(false);
-      expect(flatSettingsOf(mixed, Weapon.EPEE).postPoolSplitCriteria).toBeUndefined();
+      expect(flatSettingsOf(mixed).postPoolSplitCriteria).toBeUndefined();
       // Relue sans `postPoolSplitCriteria` : la scission reste celle de la formule
-      const again = formulaOf(
-        src({ ...base(), ...flatSettingsOf(mixed, Weapon.EPEE), formula: mixed })
-      );
+      const again = formulaOf(src({ ...base(), ...flatSettingsOf(mixed), formula: mixed }));
       expect(isCoupledSplit(splitOf(again))).toBe(false);
     }
   });
 
   it('aller-retour de la compétition couplée : postPoolSplitCriteria écrit puis relu', () => {
     const f = formulaOf(src(coupledSettings()));
-    const flat = flatSettingsOf(f, Weapon.EPEE);
+    const flat = flatSettingsOf(f);
     expect(flat.postPoolSplitCriteria).toBe('gender');
     // Sans formule enregistrée : relue depuis le seul réglage plat
     const { formula: _f, ...noFormula } = { ...base(), ...flat } as CompetitionSettings;
@@ -326,10 +330,10 @@ describe('opérations sur la compétition couplée (contrat, ADR-0039 E3)', () =
     const ctxCoupled = { ...src(base()), settings: { ...base(), formula: coupled } };
     const ctxSingle = { ...src(base()), settings: { ...base(), formula: single } };
     const toSingle = applyOperationsV2(ctxCoupled, operationsBetweenV2(coupled, single), id);
-    expect(flatSettingsOf(toSingle, Weapon.EPEE).postPoolSplitCriteria).toBeUndefined();
-    expect(flatSettingsOf(toSingle, Weapon.EPEE).hasDirectElimination).toBe(true);
+    expect(flatSettingsOf(toSingle).postPoolSplitCriteria).toBeUndefined();
+    expect(flatSettingsOf(toSingle).hasDirectElimination).toBe(true);
     const toCoupled = applyOperationsV2(ctxSingle, operationsBetweenV2(single, coupled), id);
     expect(isCoupledSplit(splitOf(toCoupled))).toBe(true);
-    expect(flatSettingsOf(toCoupled, Weapon.EPEE).postPoolSplitCriteria).toBe('gender');
+    expect(flatSettingsOf(toCoupled).postPoolSplitCriteria).toBe('gender');
   });
 });

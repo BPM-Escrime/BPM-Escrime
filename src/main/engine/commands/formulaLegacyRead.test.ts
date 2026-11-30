@@ -1,0 +1,120 @@
+/**
+ * Épreuves enregistrées avant « une formule, un format » (ADR-0036, amendée le 2026-11-30,
+ * #2350) : arme « Autre » (customFormula v1), Sabre Laser avec Tour Quest (questConfig), épée
+ * 2.0 (réglages plats), sans `formula`. Relues à l'identique par legacyFormulaOf ; la première
+ * écriture de formule enregistre `formula` et efface l'ancien format. Base SQLite réelle.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import { Category, Gender, Weapon, type CompetitionSettings } from '../../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import { createDefaultCustomFormula } from '../../../shared/utils/tournamentTemplates';
+import {
+  deriveSettingsFromFormula,
+  usesModernRules,
+} from '../../../shared/utils/customFormulaSettings';
+import { formulaOf, legacyFormulaOf } from '../../../shared/domain/formula/formulaV2';
+import type { CommandContext } from './context';
+import { invoke } from '../api/engine';
+import { effectiveSettings } from './sport';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+let db: DatabaseManager;
+let ctx: CommandContext;
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  ctx = { db, emitChange: () => {} };
+});
+afterEach(() => db.close());
+
+const call = (op: string, input: Record<string, unknown>) =>
+  invoke(ctx, op as never, input as never) as Promise<any>;
+
+/** Épreuve enregistrée telle qu'avant (réglages bruts, sans `formula`) */
+function stored(weapon: Weapon, settings: Partial<CompetitionSettings>) {
+  return db.createCompetition({
+    title: 'Ancienne',
+    date: new Date('2025-12-06'),
+    weapon,
+    gender: Gender.MIXED,
+    category: Category.SENIOR,
+    settings: settings as never,
+  });
+}
+
+const custom = { ...createDefaultCustomFormula(), ruleSet: 'modern' as const };
+const laserQuest = {
+  ...buildDefaultCompetitionSettings({ weapon: Weapon.LASER, category: Category.SENIOR }),
+  questConfig: {
+    enabled: true,
+    hasPreliminaryPools: true,
+    qualifiersCount: 8,
+    opponentConstraint: 'none' as const,
+  },
+};
+const OLD: Array<[string, Weapon, Partial<CompetitionSettings>]> = [
+  [
+    'arme « Autre » (customFormula v1)',
+    Weapon.CUSTOM,
+    {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.CUSTOM, category: Category.SENIOR }),
+      customFormula: custom,
+      ...deriveSettingsFromFormula(custom),
+    },
+  ],
+  ['Sabre Laser avec Tour Quest (questConfig)', Weapon.LASER, laserQuest],
+  [
+    'épée 2.0 (réglages plats)',
+    Weapon.EPEE,
+    {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
+      poolRounds: 2,
+      poolRoundQualifiers: [12],
+    },
+  ],
+];
+
+d('épreuves enregistrées avant la formule unique (ADR-0036, amendée le 2026-11-30)', () => {
+  it.each(OLD)(
+    '%s : relue à l’identique, puis formule enregistrée à la 1re écriture',
+    async (_l, weapon, settings) => {
+      const comp = stored(weapon, settings);
+      const src = { weapon, category: Category.SENIOR, settings };
+      const before = legacyFormulaOf(src);
+      expect(formulaOf(db.getCompetition(comp.id)!)).toEqual(before);
+      const got = await call('getCompetitionFormula', { competitionId: comp.id });
+      expect(got.formula).toEqual(before);
+      if (weapon === Weapon.LASER) expect(before.phases.some(p => p.kind === 'quest')).toBe(true);
+      const effBefore = effectiveSettings(db.getCompetition(comp.id)!);
+      const modernBefore = usesModernRules(weapon, settings);
+      // Première écriture de formule : chrono d'une phase (1er tour, sinon tableau), structure
+      // inchangée
+      const pool = before.phases.some(p => p.kind === 'pool');
+      await call('updateCompetitionFormula', {
+        competitionId: comp.id,
+        operations: [
+          { op: 'setPhase', phase: pool ? 'pool-0' : 'tableau', settings: { timerSeconds: 240 } },
+        ],
+      });
+      const after = db.getCompetition(comp.id)!;
+      expect(after.settings?.formula?.version).toBe(2);
+      expect(after.settings?.customFormula).toBeUndefined();
+      expect(after.settings?.formula?.phases.map(p => p.kind)).toEqual(
+        before.phases.map(p => p.kind)
+      );
+      expect(usesModernRules(weapon, after.settings)).toBe(modernBefore);
+      expect(effectiveSettings(after)).toEqual(effBefore);
+      expect(
+        pool ? after.settings?.defaultPoolTimerSeconds : after.settings?.defaultTableTimerSeconds
+      ).toBe(240);
+      // Tour Quest gardé : brique de la formule et configuration lue par l'écran (PR 2)
+      if (weapon === Weapon.LASER) expect(after.settings?.questConfig?.enabled).toBe(true);
+    }
+  );
+});

@@ -50,7 +50,7 @@ export function formulaSettingsUpdate(
 ): CompetitionSettings {
   return {
     ...((competition.settings ?? {}) as CompetitionSettings),
-    ...flatSettingsOf(formula, competition.weapon),
+    ...flatSettingsOf(formula),
     formula,
   };
 }
@@ -163,7 +163,7 @@ export const CompetitionFormulaModal: React.FC<Props> = ({
       settings: {
         ...competition.settings,
         formula: undefined,
-        ...templateToSettings(tpl, weapon, competition.settings),
+        ...templateToSettings(tpl, weapon, competition.settings, competition.category),
       },
     });
 

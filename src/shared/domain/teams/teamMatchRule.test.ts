@@ -139,7 +139,7 @@ describe('Formule d’équipe : marque `general.teamMatch` (ADR-0044)', () => {
     const solo = withTeamMatch(stamped, comp);
     expect(solo.general.teamMatch).toBeUndefined();
     expect(solo.phases.some(p => 'teamMatch' in p)).toBe(false);
-    expect(flatSettingsOf(solo, Weapon.EPEE)).not.toHaveProperty('minTeamSize');
+    expect(flatSettingsOf(solo)).not.toHaveProperty('minTeamSize');
     const arena = withTeamMatch(stamped, {
       ...comp,
       isTeamEvent: true,
@@ -155,13 +155,13 @@ describe('Réglages plats depuis la règle générale (flatSettingsOf, withFlatS
     const f = formula([pool(), tableau()], {
       teamMatch: { ...RULE, starters: 4, reserves: 2, relayStep: 4 },
     });
-    expect(flatSettingsOf(f, Weapon.EPEE)).toMatchObject({
+    expect(flatSettingsOf(f)).toMatchObject({
       minTeamSize: 4,
       teamReserveCount: 2,
       teamRelayStepSize: 4,
     });
-    expect(flatSettingsOf(f, Weapon.CUSTOM)).toMatchObject({ minTeamSize: 4 });
-    expect(flatSettingsOf(formula([tableau()]), Weapon.EPEE)).not.toHaveProperty('minTeamSize');
+    expect(flatSettingsOf(f)).toMatchObject({ minTeamSize: 4 });
+    expect(flatSettingsOf(formula([tableau()]))).not.toHaveProperty('minTeamSize');
   });
 
   it('withFlatSettings reporte les réglages d’équipe dans la règle générale', () => {

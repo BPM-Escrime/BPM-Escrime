@@ -418,10 +418,8 @@ d('formule d’une épreuve (docs/adr/0033)', () => {
       boutOrder: 'waves',
       distribution: 'byLevel',
     });
-    expect(comp.settings?.customFormula?.phases.map(p => p.type)).toEqual([
-      'pool_round',
-      'direct_elimination',
-    ]);
+    // Plus de `customFormula` écrite (ADR-0036, amendée le 2026-11-30)
+    expect(comp.settings?.customFormula).toBeUndefined();
   });
 
   it('outils MCP de la formule d’une épreuve', () => {
@@ -528,10 +526,9 @@ d('formule v2 écrite et lue par phase (docs/adr/0036)', () => {
     const { settings } = db.getCompetition(other.id)!;
     expect(settings).toMatchObject({ poolBoutOrder: 'waves_classic' });
     expect(settings?.formula?.phases[0]).toMatchObject({ sizeMin: 2, sizeMax: 10 });
-    expect(settings?.customFormula?.phases[0].config).toMatchObject({
-      minPoolSize: 2,
-      maxPoolSize: 10,
-    });
+    // Ancien format v1 plus écrit ni gardé : la formule v2 fait foi (ADR-0036, 2026-11-30)
+    expect(settings?.customFormula).toBeUndefined();
+    expect(settings).toMatchObject({ poolSizeMin: 2, poolSizeMax: 10 });
   });
 
   it('tieBreakByVictory : posé et retiré par le contrat, lu par la formule (docs/adr/0043, F4e)', async () => {

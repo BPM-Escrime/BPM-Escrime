@@ -123,7 +123,7 @@ export function applyFormulaTemplate(
     category: comp.category,
     isTeamEvent: !!comp.isTeamEvent,
   });
-  const patch = templateToSettings(template, comp.weapon, comp.settings);
+  const patch = templateToSettings(template, comp.weapon, comp.settings, comp.category);
   // Modèle en formule v2 (modèles fédéraux, docs/adr/0047) : sa formule telle quelle ; sinon,
   // formule relue depuis les réglages plats du modèle
   const formula = formulaOf({
@@ -298,7 +298,7 @@ export function writeFormula(
     comp.settings?.specialMode && !drawDone(ctx, comp.id) ? { specialMode: undefined } : {};
   return updateCompetitionSettings(ctx, {
     competitionId: comp.id,
-    settings: { ...extra, ...flatSettingsOf(formula, comp.weapon), formula, ...clearSpecial },
+    settings: { ...extra, ...flatSettingsOf(formula), formula, ...clearSpecial },
     dryRun,
   });
 }
