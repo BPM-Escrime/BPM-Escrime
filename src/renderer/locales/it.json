@@ -3770,7 +3770,7 @@
     "import_empty": "Nessuna scheda valida in questo file.",
     "import_line_error": "Riga {{line}}: {{message}}",
     "import_done": "Importazione: {{created}} aggiunta/e, {{skipped}} numero/i di serie duplicato/i saltato/i.",
-    "title": "Inventario ({{n}} schede)",
+    "title": "Inventario ({{n}})",
     "add": "Aggiungi materiale",
     "export": "Esporta (CSV)",
     "exported": "Inventario esportato: {{n}} righe",

@@ -57,6 +57,7 @@ import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { usePlatform } from '../../platform/PlatformContext';
 import { ClubListModal } from './ClubListModal';
+import { ClubExchangeMenu } from './ClubExchangeMenu';
 import { ClubItemEditor } from './ClubItemEditor';
 import { ClubLoanModal } from './ClubLoanModal';
 import { ClubGroupLoanModal } from './ClubGroupLoanModal';
@@ -419,107 +420,100 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
     <div className="club-members">
       <section className="club-card" aria-labelledby="club-inventory-title">
         <div className="club-row club-row--between">
-          <h2 id="club-inventory-title" className="club-card-title">
-            {t('clubInventory.title', { n: summary.lines })}
-          </h2>
-          <Button
-            variant={locked ? 'warning' : 'ghost'}
-            icon={
-              locked ? (
-                <Lock size={15} aria-hidden="true" />
-              ) : (
-                <Unlock size={15} aria-hidden="true" />
-              )
-            }
-            aria-pressed={locked}
-            onClick={() => void toggleLock()}
-          >
-            {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
-          </Button>
-          {locked && (
-            <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
-          )}
-          <Button
-            icon={<Upload size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => void importFile()}
-          >
-            {t('clubInventory.import')}
-          </Button>
-          <Button
-            icon={<Download size={15} aria-hidden="true" />}
-            disabled={visible.length === 0}
-            onClick={() => void exportFile('csv')}
-          >
-            {t('clubInventory.export')}
-          </Button>
-          <Button
-            icon={<Download size={15} aria-hidden="true" />}
-            disabled={visible.length === 0}
-            onClick={() => void exportFile('xlsx')}
-          >
-            {t('clubInventory.export_excel')}
-          </Button>
-          <Button
-            icon={<Tags size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setShowCategories(true)}
-          >
-            {t('clubInventory.categories_button')}
-          </Button>
-          <Button
-            icon={<Tags size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setShowBrands(true)}
-          >
-            {t('clubInventory.brands_button')}
-          </Button>
-          <Button
-            variant="primary"
-            icon={<Plus size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setEditing({ item: null })}
-          >
-            {t('clubInventory.add')}
-          </Button>
+          <div className="club-title-group">
+            <h2 id="club-inventory-title" className="club-card-title">
+              {t('clubInventory.title', { n: summary.lines })}
+            </h2>
+            <Button
+              variant="primary"
+              icon={<Plus size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setEditing({ item: null })}
+            >
+              {t('clubInventory.add')}
+            </Button>
+            {locked && (
+              <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
+            )}
+          </div>
+          <div className="club-row club-row-buttons">
+            <Button
+              icon={<Tags size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setShowCategories(true)}
+            >
+              {t('clubInventory.categories_button')}
+            </Button>
+            <Button
+              icon={<Tags size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setShowBrands(true)}
+            >
+              {t('clubInventory.brands_button')}
+            </Button>
+            <Button
+              icon={<Upload size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => void importFile()}
+            >
+              {t('clubInventory.import')}
+            </Button>
+            <ClubExchangeMenu
+              label={t('club.export_menu')}
+              icon={<Download size={15} aria-hidden="true" />}
+              disabled={visible.length === 0}
+              items={[
+                {
+                  key: 'csv',
+                  label: t('clubInventory.export'),
+                  onSelect: () => void exportFile('csv'),
+                },
+                {
+                  key: 'xlsx',
+                  label: t('clubInventory.export_excel'),
+                  onSelect: () => void exportFile('xlsx'),
+                },
+              ]}
+            />
+            <Button
+              variant={locked ? 'warning' : 'ghost'}
+              icon={
+                locked ? (
+                  <Lock size={15} aria-hidden="true" />
+                ) : (
+                  <Unlock size={15} aria-hidden="true" />
+                )
+              }
+              aria-pressed={locked}
+              onClick={() => void toggleLock()}
+            >
+              {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
+            </Button>
+          </div>
         </div>
 
-        <div className="club-tiles" data-testid="club-inventory-summary">
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.units}</div>
-              <div className="club-tile-meta">{t('clubInventory.units')}</div>
-            </div>
+        <dl className="club-kpis club-kpis--tiles" data-testid="club-inventory-summary">
+          <div>
+            <dt>{t('clubInventory.units')}</dt>
+            <dd>{summary.units}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.lentUnits}</div>
-              <div className="club-tile-meta">{t('clubInventory.lent_units')}</div>
-            </div>
+          <div>
+            <dt>{t('clubInventory.lent_units')}</dt>
+            <dd>{summary.lentUnits}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{fmtMoney(summary.value)}</div>
-              <div className="club-tile-meta">
-                {t('clubInventory.value', { n: summary.valued })}
-              </div>
-            </div>
+          <div>
+            <dt>{t('clubInventory.value', { n: summary.valued })}</dt>
+            <dd>{fmtMoney(summary.value)}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.overdueLoans}</div>
-              <div className="club-tile-meta">{t('clubInventory.overdue_loans')}</div>
-            </div>
+          <div className={summary.overdueLoans > 0 ? 'is-alert' : undefined}>
+            <dt>{t('clubInventory.overdue_loans')}</dt>
+            <dd>{summary.overdueLoans}</dd>
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.warrantyAlerts}</div>
-              <div className="club-tile-meta">
-                {t('clubInventory.warranty_alerts', { days: WARRANTY_ALERT_DAYS })}
-              </div>
-            </div>
+          <div className={summary.warrantyAlerts > 0 ? 'is-alert' : undefined}>
+            <dt>{t('clubInventory.warranty_alerts', { days: WARRANTY_ALERT_DAYS })}</dt>
+            <dd>{summary.warrantyAlerts}</dd>
           </div>
-        </div>
+        </dl>
 
         <div className="club-row club-row--align-end club-inventory-toolbar">
           <label className="form-label club-grow">
