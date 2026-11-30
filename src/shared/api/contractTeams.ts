@@ -303,7 +303,7 @@ export const teamSetupOperations = {
       relayCount: z.number().int(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: {
       name: 'generate_team_pools',
       title: 'Tirer les poules d’équipes',
@@ -355,7 +355,7 @@ export const teamRelayOperations = {
       draw: TableauDrawSummary,
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: {
       name: 'generate_team_tableau',
       title: 'Tirer le tableau d’équipes',

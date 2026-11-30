@@ -138,7 +138,7 @@ export const formulaOperations = {
       eliminated: z.number().int(),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'close_tableau_stage', title: 'Clore le tableau arrêté', destructive: true },
   }),
 };
