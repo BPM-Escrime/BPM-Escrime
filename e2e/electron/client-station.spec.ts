@@ -82,6 +82,14 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
       `Client · ${LOGIN} @ 127.0.0.1:${remotePort}`
     );
 
+    // Couleur propre du bandeau (jeton --banner-client), en clair puis en sombre
+    const bannerColor = () =>
+      client.evaluate(() => getComputedStyle(document.querySelector('header')!).backgroundColor);
+    expect(await bannerColor()).toBe('rgb(232, 240, 254)');
+    await client.evaluate(() => document.body.classList.add('theme-dark'));
+    expect(await bannerColor()).toBe('rgb(27, 42, 74)');
+    await client.evaluate(() => document.body.classList.remove('theme-dark'));
+
     // Épreuve du serveur ouverte au poste client, poules comprises
     await client.getByText(TITLE).first().click();
     const cells = client.getByLabel(/contre .*, saisir le score/);
@@ -98,7 +106,10 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
     await expect(client.getByLabel(`${match} : victoire 5`)).toBeVisible();
 
     // Le poste serveur le voit (vue des poules), au journal au nom du compte
-    await server.getByRole('button', { name: /^Poules/ }).first().click();
+    await server
+      .getByRole('button', { name: /^Poules/ })
+      .first()
+      .click();
     await expect(server.getByLabel(`${match} : victoire 5`)).toBeVisible();
     const events = await api<{ events: Array<{ type: string; source: string }> }>(
       server,
@@ -112,6 +123,19 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
     // Tirage refusé au poste client (orchestration du poste serveur seulement)
     const denied = await call(client, 'generatePools', { competitionId: id });
     expect(denied).toMatchObject({ ok: false, error: { code: 'permission_denied' } });
+
+    // Déconnexion : l'écran se recharge en poste seul, sans l'épreuve du serveur
+    // Saisie rapide du match suivant, ouverte d'elle-même après la validation : refermée
+    await client.getByRole('button', { name: 'Annuler', exact: true }).click();
+    await expect(client.locator('.modal-overlay')).toHaveCount(0);
+    // Avis de mise à jour (coin supérieur droit) : il couvrirait le bandeau
+    const update = client.locator('.update-notification');
+    if (await update.isVisible()) await update.getByRole('button', { name: 'Fermer' }).click();
+    await client.getByLabel('Se déconnecter du serveur').click();
+    await expect(client.getByTitle('Se connecter à un poste serveur')).toBeVisible();
+    await expect(client.locator('header.header--client')).toHaveCount(0);
+    const local = await api<Array<{ title: string }>>(client, 'listCompetitions', {});
+    expect(local.map(c => c.title)).not.toContain(TITLE);
   } finally {
     await second.close();
   }
