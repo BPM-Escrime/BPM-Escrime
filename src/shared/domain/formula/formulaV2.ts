@@ -546,6 +546,22 @@ export function formulaOf(src: FormulaSource): FormulaV2 {
 }
 
 /**
+ * Vue v1 (`CustomFormulaConfig`) d'une épreuve « Autre » pour les lecteurs v1 restants (onglet
+ * Formule des Propriétés jusqu'à la PR 3, champ `customFormula` de getCompetitionFormula) :
+ * dérivée de la formule enregistrée quand elle existe, sinon l'ancienne clé, sinon le défaut
+ * (ADR-0036, amendée le 2026-11-30)
+ */
+export function legacyCustomView(
+  weapon: Weapon,
+  category: Category,
+  settings: Partial<CompetitionSettings> | undefined
+): CustomFormulaConfig {
+  if (settings?.formula?.version === 2)
+    return customFormulaOf(formulaOf({ weapon, category, settings }));
+  return settings?.customFormula ?? createDefaultCustomFormula();
+}
+
+/**
  * Épreuve enregistrée sans `formula` (ADR-0036, amendée le 2026-11-30) : seul endroit où l'arme
  * dit comment les données ont été enregistrées — `customFormula` v1 (arme « Autre »), réglages
  * plats et `questConfig` (Sabre Laser et autres armes), mode spécial rapières (ADR-0043)

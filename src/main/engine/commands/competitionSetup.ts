@@ -89,6 +89,19 @@ const FORMULA_FLAT_KEYS: ReadonlySet<string> = new Set([
 const FROZEN_SETTINGS: ReadonlySet<string> = new Set(['specialMode', 'customFormula']);
 
 /**
+ * Ancien format « Autre » à l'écriture de la formule (ADR-0036, amendée le 2026-11-30) : effacé
+ * (`flatSettingsOf`) ; après le tirage, la clé figée est réécrite telle quelle, plus lue
+ */
+export function frozenLegacyCustom(
+  ctx: CommandContext,
+  comp: { id: string; settings?: Partial<CompetitionSettings> }
+): Partial<CompetitionSettings> {
+  return comp.settings?.customFormula && drawDone(ctx, comp.id)
+    ? { customFormula: comp.settings.customFormula }
+    : {};
+}
+
+/**
  * Le mode spécial (`specialMode`) n'est plus écrit (docs/adr/0043, F4e) : le Tournoi des rapières
  * est le modèle de formule « bpm/C/rapieres ». Une épreuve enregistrée avec lui garde sa valeur
  * (réécriture identique tolérée), une nouvelle valeur est refusée.
@@ -179,12 +192,17 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
   // toutes les armes. Épreuve par équipes en relais FIE : avec sa règle de rencontre (ADR-0044)
   const team = { weapon: input.weapon, isTeamEvent: !!input.isTeamEvent, settings: merged };
   const teamFormula = !!input.isTeamEvent && teamFormatOf(merged) === 'fie-relay';
-  const formula = withTeamMatch(
+  // Arène Sabre Laser : hors formule, formule d'un modèle fixe seulement (ADR-0044)
+  const arena = isArenaTeamEvent({ isTeamEvent: !!input.isTeamEvent, settings: merged });
+  const built =
     merged.formula ??
-      formulaOf({ weapon: input.weapon, category: input.category, settings: merged }),
-    team
-  );
-  const settings: CompetitionSettings = { ...merged, ...flatSettingsOf(formula), formula };
+    (arena && !input.templateId
+      ? undefined
+      : formulaOf({ weapon: input.weapon, category: input.category, settings: merged }));
+  const formula = built ? withTeamMatch(built, team) : undefined;
+  const settings: CompetitionSettings = formula
+    ? { ...merged, ...flatSettingsOf(formula), formula }
+    : merged;
   assertFormula(
     validateFormulaSettings(settings, undefined, {
       weapon: input.weapon,
@@ -357,6 +375,7 @@ export function updateCompetitionSettings(
         ...base,
         ...flatSettingsOf(merged),
         formula: merged,
+        ...frozenLegacyCustom(ctx, comp),
       } as CompetitionSettings;
     } else {
       const { formula: _stale, ...rest } = base;

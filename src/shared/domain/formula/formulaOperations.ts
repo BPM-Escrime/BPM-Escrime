@@ -16,6 +16,7 @@ import {
 } from '../../types';
 import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { legacyCustomView } from './formulaV2';
 import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
 import {
   FormulaDraft,
@@ -116,7 +117,7 @@ export function applyFormulaOperations(
   if (operations.length === 0) throw new FormulaOperationError('aucune opération');
   if (ctx.weapon === Weapon.CUSTOM) {
     let f: CustomFormulaConfig = normalizeCustomFormula(
-      ctx.settings?.customFormula ?? createDefaultCustomFormula()
+      legacyCustomView(ctx.weapon, ctx.category, ctx.settings)
     );
     operations.forEach((o, i) => {
       const where = `opération ${i + 1} (${o.op})`;
@@ -311,9 +312,7 @@ export function formulaOperationsBetween(
   target: Partial<CompetitionSettings>
 ): FormulaOperation[] {
   if (ctx.weapon === Weapon.CUSTOM) {
-    const from = normalizeCustomFormula(
-      ctx.settings?.customFormula ?? createDefaultCustomFormula()
-    );
+    const from = normalizeCustomFormula(legacyCustomView(ctx.weapon, ctx.category, ctx.settings));
     const to = normalizeCustomFormula(target.customFormula ?? from);
     return customOperationsBetween(from, to);
   }
@@ -335,7 +334,7 @@ export function formulaView(ctx: FormulaContext): {
   coherence: CoherenceIssue[];
 } {
   if (ctx.weapon === Weapon.CUSTOM) {
-    const f = normalizeCustomFormula(ctx.settings?.customFormula ?? createDefaultCustomFormula());
+    const f = normalizeCustomFormula(legacyCustomView(ctx.weapon, ctx.category, ctx.settings));
     const phases = customFrieze(f);
     return {
       model: 'custom',

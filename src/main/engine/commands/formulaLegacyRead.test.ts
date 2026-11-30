@@ -20,7 +20,13 @@ import {
   deriveSettingsFromFormula,
   usesModernRules,
 } from '../../../shared/utils/customFormulaSettings';
-import { formulaOf, legacyFormulaOf } from '../../../shared/domain/formula/formulaV2';
+import {
+  customFormulaOf,
+  formulaOf,
+  legacyCustomView,
+  legacyFormulaOf,
+} from '../../../shared/domain/formula/formulaV2';
+import { normalizeCustomFormula } from '../../../shared/domain/formula/formulaFrieze';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { effectiveSettings } from './sport';
@@ -147,5 +153,52 @@ d('épreuves enregistrées avant la formule unique (ADR-0036, amendée le 2026-1
     expect(after.customFormula).toEqual(settings.customFormula);
     // Plus lue : la formule enregistrée fait foi
     expect(formulaOf(db.getCompetition(comp.id)!)).toEqual(after.formula);
+    // Réglage plat reporté dans la formule (updateCompetitionSettings) : clé figée gardée aussi
+    await call('updateCompetitionSettings', {
+      competitionId: comp.id,
+      settings: { defaultTableTimerSeconds: 300 },
+    });
+    const later = db.getCompetition(comp.id)!.settings!;
+    expect(later.formula?.phases.find(p => p.kind === 'tableau')).toMatchObject({
+      timerSeconds: 300,
+    });
+    expect(later.customFormula).toEqual(settings.customFormula);
+  });
+
+  it('arme « Autre » avec sa seule formule : vue v1 de getCompetitionFormula dérivée d’elle, pas le défaut', async () => {
+    const r = await call('createCompetition', {
+      title: 'Autre',
+      date: '2026-12-13',
+      weapon: 'C',
+      gender: 'X',
+      category: 'SEN',
+    });
+    await call('updateCompetitionFormula', {
+      competitionId: r.competitionId,
+      operations: [{ op: 'setPhase', phase: 'pool-0', settings: { maxScore: 7 } }],
+    });
+    const comp = db.getCompetition(r.competitionId)!;
+    expect(comp.settings?.customFormula).toBeUndefined();
+    const got = await call('getCompetitionFormula', { competitionId: comp.id });
+    expect(got.customFormula).toEqual(
+      normalizeCustomFormula(legacyCustomView(comp.weapon, comp.category, comp.settings))
+    );
+    expect(got.customFormula).toEqual(
+      normalizeCustomFormula(customFormulaOf(comp.settings!.formula!))
+    );
+    expect(got.customFormula.phases[0].config.maxScore).toBe(7);
+  });
+
+  it('arène Sabre Laser créée sans modèle : pas de formule construite (ADR-0044)', async () => {
+    const r = await call('createCompetition', {
+      title: 'Arène',
+      date: '2026-12-13',
+      weapon: 'L',
+      gender: 'X',
+      category: 'SEN',
+      isTeamEvent: true,
+      settings: { teamFormat: 'laser-arena' },
+    });
+    expect(db.getCompetition(r.competitionId)!.settings?.formula).toBeUndefined();
   });
 });

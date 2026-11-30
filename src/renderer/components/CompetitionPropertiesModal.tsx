@@ -26,7 +26,7 @@ import { useStationApi } from '../api/stationApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { useDirectoryRefusal } from '../hooks/useDirectoryRefusal';
 import { GREG_DEFAULT_LEVEL, GREG_LEVELS, GregLevel } from '../../shared/utils/gregPublication';
-import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
+import { legacyCustomView } from '../../shared/domain/formula/formulaV2';
 import { deriveSettingsFromFormula } from '../../shared/utils/customFormulaSettings';
 import { isLegacyRapieres } from '../../shared/domain/formula/rapieresFormula';
 import { FormulaBuilder } from './formula/FormulaBuilder';
@@ -134,8 +134,9 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   );
 
   // Formule personnalisée (arme CUSTOM)
-  const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(
-    competition.settings?.customFormula ?? createDefaultCustomFormula()
+  // Vue v1 de la formule enregistrée (ADR-0036, amendée le 2026-11-30 ; onglet en v2 : PR 3)
+  const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(() =>
+    legacyCustomView(competition.weapon, competition.category, competition.settings)
   );
 
   const handleSubmit = (e: React.FormEvent) => {
