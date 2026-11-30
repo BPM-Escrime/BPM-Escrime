@@ -160,6 +160,29 @@ describe('comptes des postes clients (docs/adr/0029)', () => {
     expect(screen.getByLabelText('Identifiant')).toHaveValue('assistant-1');
   });
 
+  it('compte créé avant le mode Client-Serveur : épreuves désignées gardées', async () => {
+    accounts = [
+      {
+        id: 'a9',
+        login: 'ancien',
+        role: 'assistant',
+        competitionIds: ['c1', 'c2'],
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+    renderPanel();
+    expect(await screen.findByText('Épreuves désignées : 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Changer le mot de passe'));
+    fireEvent.change(screen.getByLabelText('Nouveau mot de passe · 8 car. min.'), {
+      target: { value: 'nouveau-mot-de-passe' },
+    });
+    fireEvent.click(screen.getByText('Définir le mot de passe'));
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({ accountId: 'a9', password: 'nouveau-mot-de-passe' })
+    );
+  });
+
   it('mot de passe changé par updateStationAccount', async () => {
     renderPanel();
     await screen.findByText('Aucun compte : poste seul');

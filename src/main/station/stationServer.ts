@@ -100,7 +100,7 @@ export function createStationServer(opts: StationServerOptions): StationServer {
   const localAddress = opts.localAddress ?? localIPv4Address;
   const listeners = new Set<(status: StationServerStatus) => void>();
   let running: Running | null = null;
-  let error: string | undefined;
+  let error: StationServerStatus['error'];
   // Démarrages et arrêts l'un après l'autre
   let queue: Promise<unknown> = Promise.resolve();
   const serial = <T>(job: () => Promise<T>): Promise<T> => {

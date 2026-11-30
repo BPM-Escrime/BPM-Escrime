@@ -4,6 +4,7 @@
  * (port libre suivant s'il est pris), HTTPS par défaut.
  * Licensed under GPL-3.0
  */
+import type { ApiErrorCode } from '../api/errors';
 
 export interface StationServerSettings {
   enabled: boolean;
@@ -20,6 +21,6 @@ export interface StationServerStatus extends StationServerSettings {
   url?: string;
   /** Empreinte SHA-256 du certificat (HTTPS en marche) */
   fingerprint?: string;
-  /** Démarrage impossible : port_in_use, tls_cert_failed… */
-  error?: string;
+  /** Démarrage impossible : code du catalogue (ADR-0009) */
+  error?: Extract<ApiErrorCode, 'port_in_use' | 'tls_cert_failed' | 'internal'>;
 }

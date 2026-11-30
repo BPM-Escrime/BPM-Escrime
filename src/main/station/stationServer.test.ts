@@ -149,6 +149,31 @@ d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
     }
   });
 
+  it('démarrage impossible : codes du catalogue (port_in_use, internal), rien n’écoute', async () => {
+    const port = somePort();
+    for (let p = port; p < port + 100; p++) reserve.add(p);
+    expect(await station.update({ enabled: true, port, useHttps: false })).toMatchObject({
+      enabled: true,
+      running: false,
+      error: 'port_in_use',
+    });
+    // Adresse absente du poste : écoute refusée (EADDRNOTAVAIL), cause journalisée
+    const elsewhere = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '203.0.113.1',
+    });
+    try {
+      expect(await elsewhere.update({ port: somePort() })).toMatchObject({
+        running: false,
+        error: 'internal',
+      });
+    } finally {
+      await elsewhere.stop();
+    }
+  });
+
   it('HTTPS : empreinte du certificat du poste', async () => {
     const s = await station.update({ enabled: true, port: somePort() });
     expect(s.url).toMatch(/^https:\/\/127\.0\.0\.1:\d+$/);
