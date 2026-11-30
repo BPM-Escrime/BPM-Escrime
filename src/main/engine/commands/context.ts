@@ -41,6 +41,10 @@ import type {
 import type { RemoteScoreServer } from '../../remoteScoreServer';
 import type { StripControlTarget } from '../../piste/stripControl';
 import type { StationAccounts } from '../../stationAccounts';
+import type {
+  StationServerSettings,
+  StationServerStatus,
+} from '../../../shared/types/stationServer';
 import type { ClientConnection } from '../../client/clientConnection';
 
 /** Écriture faite hors de l'écran : l'écran ouvert recharge les données concernées */
@@ -349,6 +353,14 @@ export interface StationPort {
    * MCP ; les opérations refusent alors par « unavailable ».
    */
   accounts?: StationAccounts;
+  /**
+   * Serveur du mode Client-Serveur (<userData>/station-server.json, docs/adr/0029). Absent :
+   * tests, MCP ; les opérations refusent alors par « unavailable ».
+   */
+  server?: {
+    status(): StationServerStatus;
+    update(patch: Partial<StationServerSettings>): Promise<StationServerStatus>;
+  };
   /** Bibliothèque de logos (<userData>/logos.json) ; le logo actif est le paramètre `logo` */
   logos: {
     list(): Promise<LogoLibraryEntry[]>;

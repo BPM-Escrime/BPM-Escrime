@@ -17,7 +17,6 @@ import { ipcErrorText } from '../services/ipcError';
 import { DisplayOptionsPanel } from './remote/DisplayOptionsPanel';
 import { UrlCopyRow } from './remote/UrlCopyRow';
 import { DtViewPanel } from './remote/DtViewPanel';
-import { StationAccountsPanel } from './remote/StationAccountsPanel';
 import RemoteViewModeTabs from './remote/RemoteViewModeTabs';
 import { RSM_STYLES } from './remote/rsmStyles';
 import { StripPlanCard } from './remote/StripPlanCard';
@@ -33,11 +32,11 @@ import { useRemoteFolds, RemoteFoldAllButton, type RemoteSectionId } from './rem
 import { useRemoteApi } from '../api/remoteApi';
 
 /** Volets affichés selon le mode (même conditions que le rendu ci-dessous) */
-function visibleSections(isExpert: boolean, trainerEnabled: boolean): RemoteSectionId[] {
+export function visibleSections(isExpert: boolean, trainerEnabled: boolean): RemoteSectionId[] {
   const ids: RemoteSectionId[] = ['strips', 'kiosk'];
   if (isExpert) ids.push('orgNote');
   ids.push('globalTheme');
-  if (isExpert) ids.push('displayOptions', 'overlay', 'checkin', 'dtView', 'stationAccounts');
+  if (isExpert) ids.push('displayOptions', 'overlay', 'checkin', 'dtView');
   if (trainerEnabled) ids.push('trainer');
   if (isExpert) ids.push('lobby');
   ids.push('screens');
@@ -509,11 +508,6 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
               onCopy={copyToClipboard}
               onQr={(url, label) => setActiveQR({ url, label })}
             />
-          )}
-
-        {isExpert &&
-          fold('stationAccounts')(
-            <StationAccountsPanel competitionId={competition.id} serverUrl={serverUrl} />
           )}
 
         {trainerEnabled &&

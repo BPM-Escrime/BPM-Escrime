@@ -1,0 +1,317 @@
+/**
+ * Mode Client-Serveur (docs/adr/0029) : serveur unique des postes clients, désactivé par défaut,
+ * port 8065 ou le port libre suivant, HTTPS par défaut ; connexion des comptes, jeton,
+ * révocation, toutes les épreuves du poste, données complètes.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import fs from 'fs';
+import net from 'net';
+import os from 'os';
+import path from 'path';
+import { io, type Socket as ClientSocket } from 'socket.io-client';
+import { DatabaseManager } from '../../database';
+import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
+import { Category, Gender, Weapon } from '../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import type { ApiEnvelope } from '../../shared/api/client';
+import { createStationAccounts, type StationAccounts } from '../stationAccounts';
+import { setNameMasking } from '../remote/publicDto';
+import { ensureCert } from '../certManager';
+import { STATION_COOKIE, STATION_LOGIN_PATH } from './stationApi';
+import {
+  createStationServer,
+  readStationServerSettings,
+  sanitizeStationServerSettings,
+  type StationServer,
+} from './stationServer';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+vi.mock('electron', () => ({ ipcMain: { handle: vi.fn(), on: vi.fn() } }));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+
+let db: DatabaseManager;
+let competitionId: string;
+let dir: string;
+let accounts: StationAccounts;
+let station: StationServer;
+let reserve: Set<number>;
+let base: string;
+const sockets: ClientSocket[] = [];
+
+/** Port de départ propre à l'essai (au-dessus de 20000) */
+const somePort = () => 20000 + Math.floor(Math.random() * 20000);
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  competitionId = db.createCompetition({
+    title: 'Salle',
+    date: new Date('2026-12-06'),
+    weapon: Weapon.SABRE,
+    gender: Gender.MALE,
+    category: Category.SENIOR,
+    settings: buildDefaultCompetitionSettings({
+      weapon: Weapon.SABRE,
+      category: Category.SENIOR,
+    }) as never,
+  }).id;
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-station-'));
+  accounts = createStationAccounts(() => dir);
+  reserve = new Set<number>();
+  station = createStationServer({
+    db,
+    userDataDir: () => dir,
+    accounts: () => accounts,
+    host: '127.0.0.1',
+    reserve,
+  });
+});
+
+afterEach(async () => {
+  for (const s of sockets.splice(0)) s.close();
+  await station.stop();
+  setNameMasking('full');
+  db.close();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+function connect(cookie?: string, token?: string): Promise<ClientSocket> {
+  const s = io(`${base}/api`, {
+    transports: ['websocket'],
+    reconnection: false,
+    extraHeaders: cookie ? { cookie } : {},
+    ...(token ? { auth: { token } } : {}),
+  });
+  sockets.push(s);
+  return new Promise((resolve, reject) => {
+    s.once('connect', () => resolve(s));
+    s.once('connect_error', reject);
+  });
+}
+
+d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
+  it('désactivé par défaut : port 8065, HTTPS, rien n’écoute', () => {
+    expect(station.status()).toEqual({
+      enabled: false,
+      port: 8065,
+      useHttps: true,
+      running: false,
+    });
+    expect(sanitizeStationServerSettings({ port: 80 })).toMatchObject({ port: 8065 });
+  });
+
+  it('activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation', async () => {
+    const port = somePort();
+    const changed = vi.fn();
+    station.onChange(changed);
+    const on = await station.update({ enabled: true, port, useHttps: false });
+    expect(on).toMatchObject({ running: true, actualPort: port, url: `http://127.0.0.1:${port}` });
+    expect(reserve.has(port)).toBe(true);
+    expect(readStationServerSettings(dir)).toEqual({ enabled: true, port, useHttps: false });
+    expect(changed).toHaveBeenCalledWith(expect.objectContaining({ running: true }));
+    const off = await station.update({ enabled: false });
+    expect(off).toMatchObject({ running: false, enabled: false });
+    expect(reserve.has(port)).toBe(false);
+    // Arrêt annoncé aussi : l'annonce mDNS est retirée (main.ts, announcedEndpoints)
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ running: false }));
+    await station.update({ enabled: true });
+    await station.stop();
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ running: false }));
+  });
+
+  it('port pris : port libre suivant', async () => {
+    const port = somePort();
+    const busy = net.createServer();
+    await new Promise<void>(r => busy.listen(port, '127.0.0.1', r));
+    try {
+      const s = await station.update({ enabled: true, port, useHttps: false });
+      expect(s.running).toBe(true);
+      expect(s.actualPort).toBeGreaterThan(port);
+    } finally {
+      await new Promise<void>(r => busy.close(() => r()));
+    }
+  });
+
+  it('ports des serveurs distants réservés : sautés', async () => {
+    const port = somePort();
+    reserve.add(port);
+    const s = await station.update({ enabled: true, port, useHttps: false });
+    expect(s.actualPort).toBe(port + 1);
+  });
+
+  it('serveur unique : connexion des comptes et /api, rien d’autre', async () => {
+    base = (await station.update({ enabled: true, port: somePort(), useHttps: false })).url!;
+    for (const page of ['/', '/dt/', '/arene1', '/arene1/arbitre', '/api/dt/login']) {
+      expect((await fetch(`${base}${page}`)).status, page).toBe(404);
+    }
+  });
+
+  it('démarrage impossible : codes du catalogue (port_in_use, internal), rien n’écoute', async () => {
+    const port = somePort();
+    for (let p = port; p < port + 100; p++) reserve.add(p);
+    expect(await station.update({ enabled: true, port, useHttps: false })).toMatchObject({
+      enabled: true,
+      running: false,
+      error: 'port_in_use',
+    });
+    // Adresse absente du poste : écoute refusée (EADDRNOTAVAIL), cause journalisée
+    const elsewhere = createStationServer({
+      db,
+      userDataDir: () => dir,
+      accounts: () => accounts,
+      host: '203.0.113.1',
+    });
+    try {
+      expect(await elsewhere.update({ port: somePort() })).toMatchObject({
+        running: false,
+        error: 'internal',
+      });
+    } finally {
+      await elsewhere.stop();
+    }
+  });
+
+  it('HTTPS : empreinte du certificat du poste', async () => {
+    const s = await station.update({ enabled: true, port: somePort() });
+    expect(s.url).toMatch(/^https:\/\/127\.0\.0\.1:\d+$/);
+    expect(s.fingerprint).toBe((await ensureCert(dir)).fingerprint);
+  });
+
+  it('réglages enregistrés appliqués au démarrage de l’application', async () => {
+    const port = somePort();
+    fs.writeFileSync(
+      path.join(dir, 'station-server.json'),
+      JSON.stringify({ enabled: true, port, useHttps: false })
+    );
+    expect(await station.apply()).toMatchObject({ running: true, actualPort: port });
+  });
+});
+
+d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
+  const ACCOUNT_PASSWORD = 'mot-de-passe-assistant';
+  const stationLogin = (login: string, password: string) =>
+    fetch(`${base}${STATION_LOGIN_PATH}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ login, password }),
+    });
+  beforeEach(async () => {
+    base = (await station.update({ enabled: true, port: somePort(), useHttps: false })).url!;
+  });
+  const getCompetition = (s: ClientSocket) =>
+    new Promise<ApiEnvelope<any>>(res =>
+      s.emit('api:invoke', 'getCompetition', { competitionId }, res)
+    );
+
+  it('sans compte : connexion fermée', async () => {
+    const res = await stationLogin('assistant-1', ACCOUNT_PASSWORD);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ success: false, closed: true });
+  });
+
+  it('identifiants faux refusés ; justes : jeton et cookie, /api servi', async () => {
+    const account = accounts.create({
+      login: 'Assistant-1',
+      password: ACCOUNT_PASSWORD,
+      role: 'assistant',
+    });
+    expect((await stationLogin('assistant-1', 'mauvais-mot-de-passe')).status).toBe(401);
+    expect((await stationLogin('inconnu', ACCOUNT_PASSWORD)).status).toBe(401);
+    const res = await stationLogin(' assistant-1 ', ACCOUNT_PASSWORD);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({ success: true, account: { id: account.id, role: 'assistant' } });
+    expect(JSON.stringify(body)).not.toContain('scrypt');
+    expect(res.headers.get('set-cookie')).toContain(`${STATION_COOKIE}=${body.token}; HttpOnly`);
+    // Jeton (client Electron) ou cookie (navigateur)
+    expect(await getCompetition(await connect(undefined, body.token))).toMatchObject({ ok: true });
+    const cookie = `${STATION_COOKIE}=${body.token}`;
+    expect(await getCompetition(await connect(cookie))).toMatchObject({ ok: true });
+    await expect(connect(undefined, 'jeton-inconnu')).rejects.toThrow('auth_required');
+  });
+
+  it('mot de passe changé ou compte supprimé : sockets fermés, jeton refusé', async () => {
+    const account = accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const gone = new Promise<string>(r => s.once('disconnect', r));
+    accounts.update(account.id, { password: 'nouveau-mot-de-passe' });
+    await gone;
+    await expect(connect(undefined, token)).rejects.toThrow('auth_required');
+
+    const { token: t2 } = await (await stationLogin('a1', 'nouveau-mot-de-passe')).json();
+    const s2 = await connect(undefined, t2);
+    const gone2 = new Promise<string>(r => s2.once('disconnect', r));
+    accounts.remove(account.id);
+    await gone2;
+    await expect(connect(undefined, t2)).rejects.toThrow('auth_required');
+  });
+
+  it('tentatives limitées comme pour les arènes : 429 après plusieurs échecs', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const codes: number[] = [];
+    for (let i = 0; i < 8; i++)
+      codes.push((await stationLogin('a1', 'mauvais-mot-de-passe')).status);
+    expect(codes[0]).toBe(401);
+    expect(codes).toContain(429);
+    // Bloqué même avec le bon mot de passe
+    expect((await stationLogin('a1', ACCOUNT_PASSWORD)).status).toBe(429);
+  });
+
+  it('pointage d’un compte : journal au nom du compte (source station), code d’échec stable', async () => {
+    const account = accounts.create({
+      login: 'a1',
+      password: ACCOUNT_PASSWORD,
+      role: 'assistant',
+    });
+    const bad = await stationLogin('a1', 'mauvais-mot-de-passe');
+    expect(await bad.json()).toEqual({ success: false, error: 'invalid_credentials' });
+    const { token, sessionId: session } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    db.addFencer(competitionId, { firstName: 'Léa', lastName: 'Dupont' } as never);
+    const [fencer] = db.getFencersByCompetition(competitionId);
+    const s = await connect(undefined, token);
+    const r = await new Promise<ApiEnvelope<any>>(res =>
+      s.emit('api:invoke', 'checkIn', { competitionId, fencers: [fencer.id], present: true }, res)
+    );
+    expect(r.ok).toBe(true);
+    const events = db.eventLog.getSince(competitionId);
+    expect(events[events.length - 1]).toMatchObject({
+      source: 'station',
+      author: `${account.id}@${session}`,
+    });
+  });
+
+  it('désactiver le mode serveur ferme les connexions des postes clients', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const gone = new Promise<string>(r => s.once('disconnect', r));
+    await station.update({ enabled: false });
+    await gone;
+    expect(s.connected).toBe(false);
+  });
+
+  it('seau à jetons par socket : rafale au-delà de 40 appels, socket fermé', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const gone = new Promise<string>(r => s.once('disconnect', r));
+    for (let i = 0; i < 60; i++) s.emit('api:invoke', 'getCompetition', { competitionId });
+    expect(await gone).toBe('io server disconnect');
+  });
+
+  it('données complètes pour un compte, sans le masquage des noms du réseau public', async () => {
+    setNameMasking('initials');
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    db.addFencer(competitionId, { firstName: 'Léa', lastName: 'Dupont', license: 'L1' } as never);
+    const s = await connect(undefined, token);
+    const r = await new Promise<ApiEnvelope<any>>(res =>
+      s.emit('api:invoke', 'listFencers', { competitionId }, res)
+    );
+    expect(r.ok && r.data[0]).toMatchObject({ lastName: 'Dupont', license: 'L1' });
+  });
+});

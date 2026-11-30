@@ -48,6 +48,8 @@ export interface StationPortOptions {
   proxy: StationPort['proxy'];
   /** Données techniques du rapport de diagnostic (diagnosticInput.ts) */
   diagnostics: StationPort['diagnostics'];
+  /** Serveur du mode Client-Serveur (station/stationServer.ts, docs/adr/0029) */
+  server?: StationPort['server'];
 }
 
 export interface StationServices {
@@ -58,11 +60,12 @@ export interface StationServices {
 
 export function createStationPort(opts: StationPortOptions): StationServices {
   const dayStrips = createDayStripService({ db: opts.db, getServer: opts.getServer });
-  // Comptes du multi-poste : aussi lus par le serveur distant (connexion, /api, docs/adr/0029)
+  // Comptes du multi-poste : aussi lus par le serveur du mode Client-Serveur (docs/adr/0029)
   const accounts = createStationAccounts(opts.userDataDir);
   registerStationAccounts(accounts);
   const port: StationPort = {
     accounts,
+    server: opts.server,
     defaultAgentFolders: () => opts.defaultAgentFolders,
     themes: createThemesStore(opts.userDataDir),
     privacy: {

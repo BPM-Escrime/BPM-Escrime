@@ -142,31 +142,12 @@ export function publicJson() {
 }
 
 /**
- * Données complètes destinées à un socket de `/api` ouvert avec un compte du multi-poste
- * (docs/adr/0029, ADR-0020 amendée) : l'encodeur les laisse passer sans filtre. Seul le code du
- * serveur marque un objet, toujours une copie propre à ce socket : jamais un objet partagé avec
- * un autre socket (diffusion, abonnement commun).
- */
-const fullData = new WeakSet<object>();
-
-export function sendFullData<T extends object>(value: T): T {
-  const copy = (Array.isArray(value) ? [...value] : { ...value }) as T;
-  fullData.add(copy);
-  return copy;
-}
-
-const isFullData = (data: unknown): boolean =>
-  Array.isArray(data) && data.some(d => typeof d === 'object' && d !== null && fullData.has(d));
-
-/**
  * Analyseur Socket.IO dont l'encodeur filtre chaque paquet sortant (diffusions, réponses
  * `join_arena`…). Format inchangé pour les clients. `keepPhotos` : affichage des photos actif.
- * Exception : un paquet porteur de `sendFullData` (compte du multi-poste).
  */
 export function createPublicParser(keepPhotos: () => boolean): typeof sioParser {
   class PublicEncoder extends sioParser.Encoder {
     encode(packet: sioParser.Packet) {
-      if (isFullData(packet.data)) return super.encode(packet);
       return super.encode({ ...packet, data: stripPersonalData(packet.data, keepPhotos()) });
     }
   }

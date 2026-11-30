@@ -11,7 +11,7 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { ApiEnvelope } from '../../../shared/api/client';
-import { createPublicParser, sendFullData, setNameMasking } from '../../remote/publicDto';
+import { createPublicParser, setNameMasking } from '../../remote/publicDto';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
 import type { CommandContext } from '../commands/context';
 import { invokeEnvelope } from './ipcAdapter';
@@ -78,7 +78,6 @@ beforeEach(async () => {
         : null;
     },
     account: id => accounts.get(id) ?? null,
-    fullData: sendFullData,
   });
   await new Promise<void>(r => http.listen(0, '127.0.0.1', r));
   url = `http://127.0.0.1:${(http.address() as { port: number }).port}${WS_API_NAMESPACE}`;
@@ -239,16 +238,6 @@ d('adaptateur WebSocket : comptes du multi-poste (docs/adr/0029, lot 3)', () => 
       expect(await call(c, name, input)).toMatchObject({ ok: false, error: { code } });
     }
     expect(db.getFencersByCompetition(competitionId)).toHaveLength(1);
-  });
-
-  it('données complètes pour le compte, filtrées pour la vue DT au même moment', async () => {
-    setNameMasking('initials');
-    const account = await assistant();
-    const dt = await connect();
-    const full = await call(account, 'listFencers', { competitionId });
-    expect(full.ok && full.data[0]).toMatchObject({ lastName: 'Dupont', license: 'L123' });
-    const masked = await call(dt, 'listFencers', { competitionId });
-    expect(masked.ok && masked.data[0]).not.toHaveProperty('license');
   });
 
   it('compte supprimé : appel refusé, socket fermé', async () => {

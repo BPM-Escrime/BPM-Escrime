@@ -165,23 +165,27 @@ kiosque, minuteur vocal (voix, paliers), webhook de notification.
 
 Un autre ordinateur, avec la même application BPM - Escrime, se connecte au poste
 organisateur (le **poste serveur**) et saisit les feuilles de poule en même temps que lui.
-Il voit toute l'épreuve, dans les écrans habituels. Sans compte créé, rien ne change : chaque
-poste reste seul.
+Il voit toutes les épreuves du poste serveur, dans les écrans habituels. Le mode serveur est
+désactivé par défaut : chaque poste reste seul.
 
-Sur le poste serveur :
+Sur le poste serveur, **Paramètres → Mode Client-Serveur** (entre **Salles et pistes** et
+**Système**) :
 
-1. Démarrer la saisie distante, puis passer en mode **Expert**.
-2. Carte **Postes clients (comptes assistant)** : saisir un **Identifiant** et un mot de passe
-   (8 caractères minimum), choisir **Cette épreuve seulement** ou toutes les épreuves, puis
-   **Créer le compte**.
-3. Noter l'adresse du serveur et l'**empreinte du certificat** affichées sur la carte.
+1. **Activer le mode serveur**. Un seul port pour toutes les épreuves : **8065**, ou le port libre
+   suivant s'il est pris. **HTTPS** est recommandé.
+2. **Comptes des postes clients** : saisir un **Identifiant** et un mot de passe (8 caractères
+   minimum), puis **Créer le compte**. Un compte est déclaré une seule fois et vaut pour toutes
+   les épreuves.
+3. Noter l'adresse affichée. L'**empreinte du certificat** s'affiche en infobulle de l'adresse.
+
+![Paramètres → Mode Client-Serveur](screenshots/34-mode-client-serveur.png)
 
 Sur le poste client :
 
 1. Bouton **Serveur** de l'en-tête. **Rechercher sur le réseau** trouve le poste serveur ; sinon,
-   saisir son adresse (par exemple `https://192.168.1.10:8066`).
+   saisir son adresse (par exemple `https://192.168.1.10:8065`).
 2. **Vérifier le serveur**. À la première connexion, comparer l'empreinte affichée avec celle
-   du poste serveur, puis la confirmer.
+   du poste serveur (infobulle de l'adresse), puis la confirmer.
 3. Saisir l'identifiant et le mot de passe, puis **Se connecter**.
 
 Connecté, le bandeau change de couleur et affiche « Client · identifiant @ serveur ». Le
@@ -189,7 +193,7 @@ compte **assistant** saisit les scores et pointe. Il ne tire pas les poules, ne 
 tour, ne génère pas le tableau : le poste serveur garde l'orchestration. Deux postes peuvent
 saisir des poules différentes de la même épreuve ; si les deux saisissent le même match, la
 dernière saisie l'emporte. **Se déconnecter du serveur** rend le poste seul. Supprimer le
-compte, ou changer son mot de passe, déconnecte le poste client.
+compte, changer son mot de passe ou désactiver le mode serveur déconnecte le poste client.
 
 Détails de sécurité : [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md#postes-clients-comptes-assistant).
 

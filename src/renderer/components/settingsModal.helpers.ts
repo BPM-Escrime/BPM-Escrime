@@ -6,6 +6,7 @@ import {
   Bell,
   FileText,
   MapPin,
+  Network,
   Palette,
   PenLine,
   Settings as SettingsIcon,
@@ -25,6 +26,7 @@ export type SettingsSectionId =
   | 'notifications'
   | 'privacy'
   | 'venues'
+  | 'client_server'
   | 'system';
 
 export type SettingsItemId =
@@ -54,7 +56,9 @@ export type SettingsItemId =
   | 'privacy_person'
   | 'privacy_bpm'
   | 'venues'
-  | 'match_durations';
+  | 'match_durations'
+  | 'station_server'
+  | 'station_accounts';
 
 export interface SettingsSectionDef {
   id: SettingsSectionId;
@@ -146,6 +150,21 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       {
         id: 'match_durations',
         keys: ['settings.durations_title', 'settings.durations_hint'],
+      },
+    ],
+  },
+  {
+    id: 'client_server',
+    icon: Network,
+    labelKey: 'settings.section_client_server',
+    items: [
+      {
+        id: 'station_server',
+        keys: ['clientServer.server_title', 'clientServer.server_hint'],
+      },
+      {
+        id: 'station_accounts',
+        keys: ['clientServer.accounts_title', 'clientServer.accounts_hint'],
       },
     ],
   },

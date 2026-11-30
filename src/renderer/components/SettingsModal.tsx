@@ -16,6 +16,7 @@ import { Bell, Hourglass } from 'lucide-react';
 import { InkSavingSettingsSection } from './InkSavingSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
+import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
 const PdfTemplateModal = React.lazy(() => import('./PdfTemplateModal'));
 import { restartGuidedTour } from './guidedTourFlags';
 import { UI_SCALES, normalizeUiScale } from '../services/uiScale';
@@ -536,6 +537,10 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <VenuesSettingsSection />;
       case 'match_durations':
         return <MatchDurationsSettingsSection />;
+      case 'station_server':
+        return <StationServerSettings />;
+      case 'station_accounts':
+        return <StationAccountsSettings />;
       case 'backup_dir':
         return <BackupDirSettingsSection />;
       case 'backup':

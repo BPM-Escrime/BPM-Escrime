@@ -79,3 +79,35 @@
   flex-direction: column;
   gap: var(--space-1);
 }
+
+/* Paramètres → Mode Client-Serveur : adresse (empreinte en infobulle), comptes */
+.station-server-url {
+  position: relative;
+}
+
+.station-server-url[data-tooltip] {
+  cursor: help;
+  text-decoration: underline dotted;
+}
+
+.station-server-url[data-tooltip]:hover::after,
+.station-server-url[data-tooltip]:focus::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--space-1));
+  z-index: 10;
+  width: max-content;
+  max-width: 28rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 4px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--fs-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.station-account {
+  flex-wrap: wrap;
+}

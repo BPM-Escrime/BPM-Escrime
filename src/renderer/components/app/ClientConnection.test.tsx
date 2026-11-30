@@ -66,6 +66,8 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
     render(<ConnectServerModal onClose={vi.fn()} onConnected={onConnected} />);
     await checkServer();
     await screen.findByText(FP);
+    // Empreinte à comparer avec celle du poste serveur : Paramètres → Mode Client-Serveur
+    expect(screen.getByText(/\(Paramètres → Mode Client-Serveur\)/)).toBeInTheDocument();
     fillAccount();
     const button = screen.getByText('Se connecter');
     expect(button).toBeDisabled();

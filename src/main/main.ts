@@ -46,7 +46,7 @@ import {
   resolveBackupDir,
 } from './backupSettings';
 import { runBackupAutosave } from './autosaveBackup';
-import { onRemoteServersChanged, remoteServers, stopRemoteServer } from './remoteRegistry';
+import { remoteServers, stopRemoteServer, usedPorts } from './remoteRegistry';
 import { remoteArenaCount } from './engine/commands/settings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 import { handleAllWindowsClosed, shutdownDb } from './appLifecycle';
@@ -64,6 +64,7 @@ import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
+import { createStationServer } from './station/stationServer';
 import { emitChangeVia } from './mcp/mcpDomain';
 import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
@@ -142,8 +143,15 @@ const defaultAgentFolders = (['documents', 'downloads', 'desktop'] as const).fla
     return [];
   }
 });
+// Mode Client-Serveur : serveur unique des postes clients, désactivé par défaut (docs/adr/0029)
+const stationServer = createStationServer({
+  db,
+  userDataDir: () => app.getPath('userData'),
+  reserve: usedPorts,
+});
 // Poste : thèmes, RGPD, serveur MCP, pistes de la journée (port du contrat, docs/adr/0022)
 const stationServices = createStationPort({
+  server: stationServer,
   db,
   userDataDir: () => app.getPath('userData'),
   documentsDir: () => app.getPath('documents'),
@@ -165,9 +173,9 @@ const stationServices = createStationPort({
 watchStripPlans(db, id => remoteServers.get(id)?.server);
 // Arènes équipe : rafraîchies après toute commande d'équipe, d'où qu'elle vienne (#2267)
 watchTeamArenas(id => remoteServers.get(id)?.server.teamArenaCtx);
-// Annonce mDNS des serveurs distants d'épreuve, découverte par le poste client (docs/adr/0029)
+// Annonce mDNS du mode Client-Serveur, découverte par le poste client (docs/adr/0029)
 const lanAnnouncer = createLanAnnouncer();
-onRemoteServersChanged(() => lanAnnouncer.sync(announcedEndpoints(remoteServers, TRAINING_ID)));
+stationServer.onChange(status => lanAnnouncer.sync(announcedEndpoints(status)));
 // Contrat d'API unique (#1981) : api:invoke / api:subscribe
 registerApiHandlers({
   db,
@@ -449,6 +457,8 @@ async function openDatabase(): Promise<void> {
   }
   // MCP : démarré une fois la base ouverte, s'il est activé (#1880)
   mcpReady = mcp.apply();
+  // Mode Client-Serveur : démarré s'il est activé (docs/adr/0029)
+  void stationServer.apply();
   logger.info(LogCategory.SYSTEM, 'Base de données ouverte:', db.getPath());
   // Noms abrégés sur le réseau + purge automatique des données échues (RGPD, #1882)
   applyStoredPrivacySettings(db, userDataPath);
@@ -634,6 +644,7 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   lanAnnouncer.destroy();
+  void stationServer.stop();
   void mcp.stop();
   clubStation.stop();
   stationServices.stop();

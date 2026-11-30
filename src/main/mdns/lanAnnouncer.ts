@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Annonce mDNS du poste serveur (#1982, docs/adr/0029, lot 6)
- * Chaque serveur distant d'épreuve en marche est annoncé `_bpm-escrime._tcp` sur le réseau de
+ * Le serveur du mode Client-Serveur en marche est annoncé `_bpm-escrime._tcp` sur le réseau de
  * la salle : le poste client le trouve sans saisir d'adresse (listLanServers). L'annonce ne
  * porte que le nom de la machine, le port et le protocole : ni épreuve, ni tireur, ni compte.
  * La connexion reste celle du lot 4 : empreinte du certificat confirmée, compte, mot de passe.
@@ -42,14 +42,15 @@ export interface MdnsBackend {
   destroy(): void;
 }
 
-/** Serveurs à annoncer : ceux des épreuves en marche, jamais celui de l'entraînement */
-export function announcedEndpoints(
-  servers: Iterable<[string, { port: number; useHttps: boolean }]>,
-  trainingId: string
-): LanEndpoint[] {
-  return [...servers]
-    .filter(([id]) => id !== trainingId)
-    .map(([, entry]) => ({ port: entry.port, secure: entry.useHttps }));
+/** Serveur à annoncer : celui du mode Client-Serveur, s'il est en marche */
+export function announcedEndpoints(status: {
+  running: boolean;
+  actualPort?: number;
+  useHttps: boolean;
+}): LanEndpoint[] {
+  return status.running && status.actualPort
+    ? [{ port: status.actualPort, secure: status.useHttps }]
+    : [];
 }
 
 export interface LanAnnouncer {
