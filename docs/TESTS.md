@@ -111,8 +111,8 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 27 | 300 |
 | `src/main/` | 183 | 1695 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 47 | 264 |
-| `src/renderer/components/` | 167 | 1000 |
+| `src/renderer/hooks/` | 48 | 268 |
+| `src/renderer/components/` | 167 | 1002 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 446 |
 | `src/renderer/api/` | 10 | 46 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 93 | 1200 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **748** | **6250** |
+| **Total** | **749** | **6256** |
 
-Unitaires : 725 fichiers, 6191 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6300,6 +6300,18 @@ Unitaires : 725 fichiers, 6191 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 4 tests</summary>
+
+- **useCompetitionTabs : création depuis une Journée (#2369)**
+  - rattachée à la journée avant la liste, onglet non ouvert
+  - création ordinaire : pas de rattachement, onglet ouvert
+  - formule proposée et import fédéral transmis à la création dans la journée (ADR-0047)
+- **creationHandler (fenêtre de création → création, #2369)**
+  - données et import transmis tels quels, journée ajoutée, puis done
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useDebounce.test.tsx</code> — 3 tests</summary>
 
 - **useDebounce**
@@ -6941,12 +6953,14 @@ Unitaires : 725 fichiers, 6191 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 5 tests</summary>
 
 - **EventDayModal**
   - affiche la journée, ses épreuves et le statut commun des arbitres
   - rattache une épreuve et reporte les arbitres
   - ajoute un arbitre avec ses armes
+  - nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus
+  - sans création possible : pas de bouton
 
 </details>
 
