@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 184 | 1700 |
+| `src/main/` | 185 | 1708 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 48 | 268 |
-| `src/renderer/components/` | 167 | 1002 |
+| `src/renderer/components/` | 168 | 1009 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 13 |
-| `src/shared/domain/` | 93 | 1200 |
+| `src/shared/domain/` | 94 | 1203 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **750** | **6262** |
+| **Total** | **753** | **6280** |
 
-Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3529,6 +3529,24 @@ Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - réglage du DT : l’emporte, puis retiré ; changement de piste enregistré
 - refuse une durée hors bornes (schéma)
 - historique : épreuve sans match mesuré, épreuve inconnue refusée, réinitialisation
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/memberCardCheckIn.test.ts</code> — 8 tests</summary>
+
+- **checkInByMemberCard (docs/adr/0051)**
+  - QR lu → licence normalisée → tireur pointé présent
+  - code seul accepté ; dryRun n’écrit rien
+  - déjà présent : signalé, rien réécrit
+  - refus nommés
+- **listCheckInCandidates (docs/adr/0051)**
+  - nom et prénom sans accents ni casse ; n’écrit rien
+- **checkInByMemberCard : journal et transaction (ADR-0006, 0007, 0051)**
+  - dans la transaction de runCommand ; seul événement FencerCheckedIn ; sortie sans donnée du membre
+  - expectedRevision périmée : revision\_conflict, rien écrit ; commandId rejoué refusé
+- **contrat (ADR-0008, 0009, 0051)**
+  - droits, sortie stricte, catégories des codes
 
 </details>
 
@@ -6977,7 +6995,7 @@ Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/FencerList.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/FencerList.test.tsx</code> — 8 tests</summary>
 
 - **FencerList**
   - affiche les tireurs
@@ -6986,6 +7004,8 @@ Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - le bouton ajouter déclenche onAddFencer
   - abandon : sans modale, toast Annuler qui restaure le statut
   - entrée en équipes (docs/adr/0043) : colonne Niveau et marqueur HANDI
+  - « Scanner une carte » (docs/adr/0051) : fenêtre ouverte, liste rechargée après pointage
+  - pas de bouton de scan sans rechargement ni épreuve
 
 </details>
 
@@ -8079,6 +8099,18 @@ Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - cherche dans le lieu
   - cherche dans la date (année)
   - toutes les parties de la requête doivent correspondre
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/fencerList/CardCheckInModal.test.tsx</code> — 5 tests</summary>
+
+- **CardCheckInModal**
+  - carte lue → checkInByMemberCard, liste rechargée
+  - refus → repli par nom ; rien pointé avant confirmation
+  - %s ouvre le repli par nom _(each)_
+  - fencer\_status\_locked : message, pas de repli
+  - plusieurs résultats : liste à choisir ; zéro : message
 
 </details>
 
@@ -10523,6 +10555,16 @@ Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - « Calculer les catégories » : seulement les tireurs sans catégorie
   - libellé court comme les feuilles FFE
   - catégorie de la fille de scission : la plus jeune de la branche, sinon l’origine
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/memberCheckIn.test.ts</code> — 3 tests</summary>
+
+- **memberCheckIn (docs/adr/0051)**
+  - normalise la licence : espaces retirés, majuscules
+  - retrouve le tireur par la licence normalisée
+  - candidats par nom : nom et prénom, prénom facultatif
 
 </details>
 
