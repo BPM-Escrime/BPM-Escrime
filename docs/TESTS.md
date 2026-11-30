@@ -108,7 +108,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 27 | 301 |
+| `src/database/` | 27 | 302 |
 | `src/main/` | 191 | 1772 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1221 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **767** | **6401** |
+| **Total** | **767** | **6402** |
 
-Unitaires : 743 fichiers, 6340 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 743 fichiers, 6341 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2555,7 +2555,7 @@ Unitaires : 743 fichiers, 6340 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/privacyRepo.test.ts</code> — 19 tests</summary>
+<summary><code>src/database/repos/privacyRepo.test.ts</code> — 20 tests</summary>
 
 - **identityKey / scrubIdentityInJson**
   - regroupe par licence, sinon par nom sans accents
@@ -2571,6 +2571,7 @@ Unitaires : 743 fichiers, 6340 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - membre sans licence : pas rattaché à un homonyme d’une autre date de naissance (#1882)
   - competitionIdsOf : compétitions de la personne (#1882)
   - supprime une compétition sans laisser de données orphelines
+  - supprime une épreuve par équipes, clés étrangères actives
   - **équipe : membres, niveau, HANDI (docs/adr/0043)**
     - les membres, le niveau et le marqueur HANDI sont lus et mis à jour
     - un tireur individuel n’a ni membres, ni niveau, ni marqueur
