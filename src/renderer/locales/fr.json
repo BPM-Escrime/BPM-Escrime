@@ -3772,7 +3772,7 @@
     "import_empty": "Aucune fiche valide dans ce fichier.",
     "import_line_error": "Ligne {{line}} : {{message}}",
     "import_done": "Import : {{created}} ajoutée(s), {{skipped}} doublon(s) de n° de série ignoré(s).",
-    "title": "Inventaire ({{n}} fiches)",
+    "title": "Inventaire ({{n}})",
     "add": "Ajouter du matériel",
     "export": "Exporter (CSV)",
     "exported": "Inventaire exporté : {{n}} lignes",

@@ -3772,7 +3772,7 @@
     "import_empty": "Ninguna ficha válida en este archivo.",
     "import_line_error": "Línea {{line}}: {{message}}",
     "import_done": "Importación: {{created}} añadida(s), {{skipped}} número(s) de serie duplicado(s) omitido(s).",
-    "title": "Inventario ({{n}} fichas)",
+    "title": "Inventario ({{n}})",
     "add": "Añadir material",
     "export": "Exportar (CSV)",
     "exported": "Inventario exportado: {{n}} filas",

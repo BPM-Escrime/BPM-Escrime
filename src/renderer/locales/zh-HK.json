@@ -3772,7 +3772,7 @@
     "import_empty": "此檔案沒有有效的器材。",
     "import_line_error": "第 {{line}} 行：{{message}}",
     "import_done": "匯入：已新增 {{created}} 項，略過 {{skipped}} 個重複序號。",
-    "title": "器材庫存（{{n}} 項）",
+    "title": "器材庫存（{{n}}）",
     "add": "新增器材",
     "export": "匯出 (CSV)",
     "exported": "已匯出器材清單：{{n}} 行",

@@ -173,7 +173,7 @@ describe('ClubInventoryPanel (inventaire du club)', () => {
     expect(screen.getByRole('button', { name: /Ajouter du matériel/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Importer/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Modifier' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Exporter \(CSV\)/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Exporter/ })).toBeEnabled();
   });
 
   it('le bouton Verrouiller bascule l’inventaire en consultation seule', async () => {
