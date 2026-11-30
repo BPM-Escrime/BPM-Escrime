@@ -99,17 +99,17 @@ sans compte.)_
   filtre de `publicDto.ts`, comme le reste du serveur distant »)_ :
   - les noms suivent le réglage RGPD ;
   - la licence, la date de naissance et l'IP sont retirées.
-- Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`), qui couvre tous les
-  paquets sortants vers un socket sans compte, `/api` compris. Les handlers n'en savent rien :
-  l'IPC, le MCP local et les sockets avec compte gardent les données complètes. _(Amendé le
-  2026-11-30 : remplace « Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`),
-  qui couvre déjà tous les paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC
-  et le MCP local gardent les données complètes. »)_
-- _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md) ; amendé le même jour,
-  mode Client-Serveur.)_ Un compte du multi-poste reçoit les données complètes, comme le poste
+- Le filtre est l'analyseur Socket.IO du serveur distant (`createPublicParser`), qui couvre tous
+  ses paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC, le MCP local et le
+  serveur du mode Client-Serveur gardent les données complètes. _(Amendé le 2026-11-30, mode
+  Client-Serveur : remplace « Le filtre est l'analyseur Socket.IO du serveur
+  (`createPublicParser`), qui couvre tous les paquets sortants vers un socket sans compte, `/api`
+  compris. Les handlers n'en savent rien : l'IPC, le MCP local et les sockets avec compte gardent
+  les données complètes. »)_
+- _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ Un compte du multi-poste reçoit les données complètes, comme le poste
   serveur, par le serveur du mode Client-Serveur, qui n'a pas le filtre `publicDto.ts`. Le
   serveur distant de l'épreuve filtre tous ses paquets, sans exception (Vue DT, écrans,
-  kiosque). _(Remplace « Un socket de `/api` ouvert avec le jeton d'un compte du multi-poste
+  kiosque). _(Amendé le 2026-11-30, mode Client-Serveur : remplace « Un socket de `/api` ouvert avec le jeton d'un compte du multi-poste
   reçoit les données complètes, comme le poste serveur. Le filtre reste la règle pour tout socket
   sans compte (Vue DT, écrans, kiosque). »)_
 
