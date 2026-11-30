@@ -112,8 +112,8 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 191 | 1772 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 173 | 1035 |
-| E2E Playwright (`e2e/`) | 24 | 60 |
+| `src/renderer/components/` | 172 | 1029 |
+| E2E Playwright (`e2e/`) | 24 | 61 |
 | `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -123,12 +123,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 20 |
-| `src/shared/domain/` | 95 | 1219 |
+| `src/shared/domain/` | 95 | 1221 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **768** | **6404** |
+| **Total** | **767** | **6401** |
 
-Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 743 fichiers, 6340 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6973,22 +6973,23 @@ Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 18 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 19 tests</summary>
 
 - **CompetitionPropertiesModal**
   - affiche 3 onglets verticaux, sans « Configuration » (#2013)
-  - frise Appel → Poules → Tableau → Classement ; réglages de la phase sélectionnée
-  - ajoute un tour de poules : qualifiés du tour 2 sur le tour 1, enregistrés
-  - retire le tableau : classement final sur les poules
-  - taille de poule cible enregistrée dans la formule
-  - relevé de cohérence : écart signalé, « Appliquer » rétablit la valeur attendue
-  - passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8
+  - onglet Formule (aperçu désactivé) : éditeur de la formule v2, quelle que soit l’arme (ADR-0036, PR 3)
+  - formule modifiée : commande de formule, puis réglages relus enregistrés (ADR-0036, PR 3)
+  - formule inchangée : aucune commande de formule
+  - passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8 dans la formule
   - « Garder » conserve les touches et masque l’alerte
   - signature des matchs de tableau dans Arbitrage
   - enregistre les valeurs saisies dans les autres onglets
   - arme « Autre » avec sa seule formule enregistrée : enregistrer ne renvoie pas d’ancien format (ADR-0036, 2026-11-30)
   - Sabre Laser créé avec sa formule, sans Tour Quest : enregistrer ne renvoie pas de questConfig (ADR-0036, 2026-11-30)
-  - Sabre Laser avec Tour Quest dans la formule : enregistrer garde ses réglages (contrainte d’adversaire) (ADR-0036, PR 2)
+  - Sabre Laser avec Tour Quest dans la formule : enregistrer garde ses réglages (contrainte d’adversaire) (ADR-0036, PR 2 et 3)
+  - arme « Autre » : onglet Formule sur l’éditeur v2, commande de formule, jamais l’ancien format (ADR-0036, PR 3)
+  - à la création (épreuve sans identifiant) : formule modifiée envoyée avec ses réglages, sans commande
+  - arme changée en même temps que la formule : pas de commande de formule (le changement d’arme la retire)
   - **dossier propre de l’épreuve sur ce poste (docs/adr/0030)**
     - lu sur le poste, choisi puis enregistré par la commande, retiré ; pas dans l’épreuve
     - succès : pas de toast d'erreur
@@ -8463,22 +8464,6 @@ Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/customFormulaPatch.test.ts</code> — 7 tests</summary>
-
-- **legacyCustomView (vues v1 de compatibilité)**
-  - formule enregistrée : vue dérivée d’elle, même si une ancienne clé reste
-  - sans formule : ancienne clé, sinon formule par défaut
-- **customFormulaPatch (Propriétés, arme « Autre »)**
-  - sans changement : rien envoyé (formule enregistrée gardée)
-  - v1 modifiée : envoyée avec ses réglages dérivés
-  - autre arme : rien
-- **questConfigKept (Propriétés, Tour Quest)**
-  - absent et désactivé : valeur enregistrée gardée (formule pas retirée)
-  - Tour Quest activé ou retiré : valeur de l’onglet
-
-</details>
-
-<details>
 <summary><code>src/renderer/components/formula/formulaHelp.test.ts</code> — 7 tests</summary>
 
 - **helpTopicOfPhase : ancre par type de brique**
@@ -9239,12 +9224,13 @@ Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/electron/formula-preview.spec.ts</code> — 4 tests</summary>
+<summary><code>e2e/electron/formula-preview.spec.ts</code> — 5 tests</summary>
 
 - **Formule : interface actuelle et aperçu (application Electron)**
   - par défaut (profil vierge) : nouvelle interface
   - réglage désactivé : ancienne interface inchangée
   - avec le réglage : formule repliée, personnalisée, puis Organisation ▸ Formule
+  - réglage désactivé : onglet Formule des Propriétés sur la formule v2, enregistrée par la commande de formule (ADR-0036)
   - 0 tour de poules : l’appel mène au classement d’entrée puis au tableau (ADR-0037)
 
 </details>
@@ -10461,7 +10447,7 @@ Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage stat
 <summary><code>src/renderer/formulaDraftReaders.test.ts</code> — 1 test</summary>
 
 - **lecteurs de FormulaDraft à l’écran (ADR-0036)**
-  - seulement l’onglet « Formule » des Propriétés
+  - aucun (onglet Formule des Propriétés sur la formule v2)
 
 </details>
 
@@ -10969,7 +10955,7 @@ Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaOneFormat.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/domain/formula/formulaOneFormat.test.ts</code> — 8 tests</summary>
 
 - **une formule, un format (ADR-0036, amendée le 2026-11-30)**
   - flatSettingsOf : mêmes réglages pour toutes les armes, ni customFormula ni Tour Quest absent
@@ -10978,6 +10964,9 @@ Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage stat
   - règle du tableau « Autre » (%s) : lue dans la formule enregistrée, identique à la v1 _(each)_
   - archive .bpm d’une épreuve « Autre » d’avant : réglages JSON bruts relus à l’identique
   - cliquet : ni formulaOf ni flatSettingsOf ne regardent l’arme
+- **legacyCustomView (vues v1 de compatibilité)**
+  - formule enregistrée : vue dérivée d’elle, même si une ancienne clé reste
+  - sans formule : ancienne clé, sinon formule par défaut
 
 </details>
 
