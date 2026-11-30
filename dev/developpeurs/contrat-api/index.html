@@ -3219,7 +3219,45 @@ L'IPC Electron et les outils MCP en sont dérivés ; le WebSocket suivra (lot 3)
 <li><code>mcp</code> (facultatif) : outil MCP généré. Commande → outil d'écriture (si « Autoriser l'écriture »),
   requête → outil de lecture. Schéma JSON tiré de zod ; <code>npm run docs:mcp</code> le documente.</li>
 <li>Implémentation : <code>handlers</code> dans <code>src/main/engine/api/engine.ts</code> (appel à <code>src/main/engine/commands</code>).</li>
+<li><code>permission</code> : un droit de <code>AccessRight</code> (<code>src/shared/domain/stations/roles.ts</code>, seule liste,
+  <a href="../adr/0029-multi-poste-roles-bail/">ADR-0029</a>) :</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Droit</th>
+<th>Opérations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>competition:read</code>, <code>cards:read</code></td>
+<td>lectures d'épreuve</td>
+</tr>
+<tr>
+<td><code>score:write</code></td>
+<td>saisie de la piste : scores, cartons, relais, signatures, événements de combat</td>
+</tr>
+<tr>
+<td><code>checkin:write</code></td>
+<td>pointage : <code>checkIn</code>, <code>checkInByMemberCard</code></td>
+</tr>
+<tr>
+<td><code>structure:write</code></td>
+<td>structure de l'épreuve : <code>generatePools</code>, <code>addPoolFencer</code>, <code>closePoolRound</code>, <code>skipPools</code>, <code>generateBarrage</code>, <code>generateTableau</code>, <code>clearTableau</code>, <code>closeTableauStage</code>, <code>adjustRanking</code>, <code>rebuildCompetitionState</code>, vagues, <code>generateTeamPools</code>, <code>generateTeamTableau</code></td>
+</tr>
+<tr>
+<td><code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code></td>
+<td>réglages de l'épreuve, inscriptions, arbitres</td>
+</tr>
+<tr>
+<td><code>station:admin</code>, <code>remote:admin</code>, <code>club:*</code></td>
+<td>fonctions du poste (<code>STATION_PERMISSIONS</code>) : jamais sur le réseau, pas de journal</td>
+</tr>
+</tbody>
+</table>
+<p>Contrôle : <code>contractNaming.test.ts</code> (liste <code>checkin:write</code> et <code>structure:write</code>, <code>competitionId</code>
+  obligatoire pour la saisie, le pointage et la structure).</p>
 <h2 id="transports">Transports<a class="headerlink" href="#transports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3966,12 +4004,12 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>generateTeamPools</code></td>
-<td>commande (<code>score:write</code>) — poules d'équipes et rencontres avec leurs relais fixés ; formule d'équipe (ADR-0044) : poules du tour (taille, nombre ou <code>poolCount</code>, serpentin au rang d'entrée, clubs séparés), relais et palier de la règle du tour ; sans formule d'équipe : poule unique ; <code>TeamPoolsGenerated</code>, <code>TeamMatchScheduled</code> (<a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
+<td>commande (<code>structure:write</code>) — poules d'équipes et rencontres avec leurs relais fixés ; formule d'équipe (ADR-0044) : poules du tour (taille, nombre ou <code>poolCount</code>, serpentin au rang d'entrée, clubs séparés), relais et palier de la règle du tour ; sans formule d'équipe : poule unique ; <code>TeamPoolsGenerated</code>, <code>TeamMatchScheduled</code> (<a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
 <td><code>generate_team_pools</code></td>
 </tr>
 <tr>
 <td><code>generateTeamTableau</code></td>
-<td>commande (<code>score:write</code>) — tableau d'équipes au classement d'entrée du tableau (classement de poule coupé par la qualification, ou rang d'entrée sans poule, ADR-0044), petite finale selon la formule (comprise avec « toutes les places »), tirage du mode <code>draw</code> (graine <code>seed</code>, rendue dans <code>draw</code>, ou tirage manuel <code>manualOrder</code> exclusif de <code>seed</code>, blocs <code>draw.blocks</code>, refus <code>invalid_draw</code> ; sans poule, rang égal et sans rang tirés, ADR-0045), rencontres dont les deux équipes sont connues ; <code>replace</code> refait un tableau tiré, relais joués compris (rencontres de tableau, relais, cartons et remplacements effacés, poules intactes ; sans <code>replace</code> : <code>bracket_exists</code>, ou <code>bracket_has_scores</code> si des relais sont joués) ; <code>TeamTableauGenerated</code>, <code>TeamMatchScheduled</code> (ADR-0024, lot E2)</td>
+<td>commande (<code>structure:write</code>) — tableau d'équipes au classement d'entrée du tableau (classement de poule coupé par la qualification, ou rang d'entrée sans poule, ADR-0044), petite finale selon la formule (comprise avec « toutes les places »), tirage du mode <code>draw</code> (graine <code>seed</code>, rendue dans <code>draw</code>, ou tirage manuel <code>manualOrder</code> exclusif de <code>seed</code>, blocs <code>draw.blocks</code>, refus <code>invalid_draw</code> ; sans poule, rang égal et sans rang tirés, ADR-0045), rencontres dont les deux équipes sont connues ; <code>replace</code> refait un tableau tiré, relais joués compris (rencontres de tableau, relais, cartons et remplacements effacés, poules intactes ; sans <code>replace</code> : <code>bracket_exists</code>, ou <code>bracket_has_scores</code> si des relais sont joués) ; <code>TeamTableauGenerated</code>, <code>TeamMatchScheduled</code> (ADR-0024, lot E2)</td>
 <td><code>generate_team_tableau</code></td>
 </tr>
 <tr>

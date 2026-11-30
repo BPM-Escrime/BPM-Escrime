@@ -3090,15 +3090,31 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <h3 id="droits--on-découpe-scorewrite-et-fencerswrite">Droits : on découpe <code>score:write</code> et <code>fencers:write</code><a class="headerlink" href="#droits--on-découpe-scorewrite-et-fencerswrite" title="Permanent link">&para;</a></h3>
 <ul>
 <li>On ajoute deux droits au contrat :</li>
-<li><code>checkin:write</code> : <code>checkIn</code> ;</li>
-<li><code>structure:write</code> : <code>generatePools</code>, <code>addPoolFencer</code>, <code>closePoolRound</code>, <code>skipPools</code>,
-    <code>generateTableau</code>, <code>clearTableau</code>, <code>adjustRanking</code>, <code>rebuildCompetitionState</code>, et les
-    commandes des vagues de rapières.</li>
-<li><code>score:write</code> ne garde que la saisie : <code>recordScore</code>, <code>clearScore</code>, et les cartons.</li>
+<li><code>checkin:write</code> : <code>checkIn</code>, <code>checkInByMemberCard</code> ;</li>
+<li><code>structure:write</code>, les commandes qui changent la structure de l'épreuve : <code>generatePools</code>,
+    <code>addPoolFencer</code>, <code>closePoolRound</code>, <code>skipPools</code>, <code>generateBarrage</code>, <code>generateTableau</code>,
+    <code>clearTableau</code>, <code>closeTableauStage</code>, <code>adjustRanking</code>, <code>rebuildCompetitionState</code>,
+    <code>launchPoolWave</code>, <code>endPoolWaves</code> (vagues de rapières), <code>generateTeamPools</code>,
+    <code>generateTeamTableau</code>.</li>
+<li><code>score:write</code> ne garde que la saisie de la piste : <code>recordScore</code>, <code>clearScore</code>, les cartons
+  (<a href="../0028-cartons-equipe-moteur/">ADR-0028</a>, <code>withdrawTeam</code> compris : abandon constaté sur la
+  piste), les relais (<code>recordRelayScore</code>, <code>reopenRelay</code>, <code>substituteTeamFencer</code>), les signatures
+  (<code>signPoolSheet</code>, <code>signMatchSheet</code>) et les événements de combat (<code>recordMatchEvents</code>,
+  <code>replaceSimulatedMatchEvents</code>).</li>
 <li>Le type <code>Permission</code> du contrat devient le type <code>AccessRight</code> de
-  <code>src/shared/domain/stations/roles.ts</code>. Une seule liste, pas de copie.</li>
-<li><code>contractNaming.test.ts</code> vérifie que chaque opération qui porte <code>competitionId</code> a un droit
-  d'épreuve, et qu'aucune opération d'épreuve n'a un droit du poste.</li>
+  <code>src/shared/domain/stations/roles.ts</code>, et <code>STATION_PERMISSIONS</code> la liste des droits du poste de
+  ce module. Une seule liste, pas de copie.</li>
+<li><code>contractNaming.test.ts</code> vérifie :</li>
+<li>que chaque commande en <code>score:write</code>, <code>checkin:write</code> ou <code>structure:write</code> porte
+    <code>competitionId</code> ;</li>
+<li>qu'une opération d'un droit d'épreuve sans <code>competitionId</code> est une lecture, ou une commande
+    de la journée (<code>createCompetition</code>, <code>resetSeason</code>), réservée au DT général par
+    <code>decideAccess</code> ;</li>
+<li>la liste des commandes <code>checkin:write</code> et <code>structure:write</code> ci-dessus : une nouvelle commande
+    de structure se classe consciemment.</li>
+<li>Les fonctions du poste (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) gardent leurs droits
+  (<code>station:admin</code>, <code>remote:admin</code>), même quand elles portent <code>competitionId</code> (serveur distant
+  d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau.</li>
 </ul>
 <h3 id="rôles--une-matrice-pure-dans-le-domaine">Rôles : une matrice pure, dans le domaine<a class="headerlink" href="#rôles--une-matrice-pure-dans-le-domaine" title="Permanent link">&para;</a></h3>
 <ul>
