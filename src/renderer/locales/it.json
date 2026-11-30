@@ -4921,6 +4921,8 @@
     "check_in": "Registra"
   },
   "apiError": {
+    "login_taken": "Nome utente già in uso",
+    "weak_password": "Password troppo corta: minimo 8 caratteri",
     "member_card_unknown": "Tessera sconosciuta o socio archiviato",
     "member_license_missing": "Licenza assente nella scheda del socio",
     "fencer_not_found": "Tiratore non iscritto a questa gara",

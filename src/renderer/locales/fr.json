@@ -4921,6 +4921,8 @@
     "check_in": "Pointer"
   },
   "apiError": {
+    "login_taken": "Identifiant déjà pris",
+    "weak_password": "Mot de passe trop court : 8 caractères minimum",
     "member_card_unknown": "Carte inconnue ou membre archivé",
     "member_license_missing": "Licence absente de la fiche du membre",
     "fencer_not_found": "Tireur non inscrit à cette épreuve",

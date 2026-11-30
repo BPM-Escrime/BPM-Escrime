@@ -4921,6 +4921,8 @@
     "check_in": "Merkañ"
   },
   "apiError": {
+    "login_taken": "Anv-implijer implijet dija",
+    "weak_password": "Ger-tremen re verr : 8 arouezenn d'an nebeutañ",
     "member_card_unknown": "Kartenn dianav pe ezel dielloù",
     "member_license_missing": "Lañvaz a vank war fichenn an ezel",
     "fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",

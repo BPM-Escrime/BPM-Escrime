@@ -176,6 +176,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `publication_failed` | rule | Publication des résultats impossible : serveur ou réseau (message pour l’opérateur) |
 | `station_refused` | rule | Réglages du poste, salles, journée, RGPD ou agent : demande refusée (message pour l’opérateur) |
 | `permission_denied` | permission | Droit manquant pour cette opération |
+| `invalid_credentials` | permission | Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste) |
 | `internal` | internal | Panne interne, journalisée |
 | `write_failed` | internal | Écriture impossible |
 

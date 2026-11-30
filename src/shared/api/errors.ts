@@ -184,6 +184,10 @@ export const ERRORS = {
 
   // ── permission ──
   permission_denied: e('permission', 'Droit manquant pour cette opération'),
+  invalid_credentials: e(
+    'permission',
+    'Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste)'
+  ),
 
   // ── internal ──
   internal: e('internal', 'Panne interne, journalisée'),

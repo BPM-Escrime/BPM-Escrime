@@ -14,6 +14,11 @@ import type { StationAccountView } from '../../../shared/domain/stations/account
 import { useToast } from '../Toast';
 import { Icon } from '../common/Icon';
 
+const ERROR_KEYS = {
+  login_taken: 'apiError.login_taken',
+  weak_password: 'apiError.weak_password',
+} as const;
+
 interface Props {
   competitionId: string;
   /** URL du serveur distant (http(s)://ip:port), à saisir sur le poste client */
@@ -41,8 +46,15 @@ export const StationAccountsPanel: React.FC<Props> = ({ competitionId, serverUrl
     void reload();
   }, [reload]);
 
-  const fail = (err: unknown) =>
-    showToast(t('rsm.accounts_failed', { message: toError(err).message }), 'error');
+  // Refus connus traduits (clés `apiError.<code>`, ADR-0009) ; sinon le message du moteur
+  const fail = (err: unknown) => {
+    const code = (err as { code?: unknown }).code;
+    const message =
+      typeof code === 'string' && code in ERROR_KEYS
+        ? t(ERROR_KEYS[code as keyof typeof ERROR_KEYS])
+        : toError(err).message;
+    showToast(t('rsm.accounts_failed', { message }), 'error');
+  };
 
   const create = async () => {
     try {

@@ -4921,6 +4921,8 @@
     "check_in": "Registar"
   },
   "apiError": {
+    "login_taken": "Utilizador já em uso",
+    "weak_password": "Palavra-passe demasiado curta: mínimo 8 caracteres",
     "member_card_unknown": "Cartão desconhecido ou sócio arquivado",
     "member_license_missing": "Licença em falta na ficha do sócio",
     "fencer_not_found": "Atirador não inscrito nesta prova",

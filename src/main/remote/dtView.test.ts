@@ -249,6 +249,17 @@ d('comptes du multi-poste : connexion et /api (docs/adr/0029, lot 3)', () => {
     await expect(connect(undefined, t2)).rejects.toThrow('auth_required');
   });
 
+  it('tentatives limitées comme pour les arènes : 429 après plusieurs échecs', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const codes: number[] = [];
+    for (let i = 0; i < 8; i++)
+      codes.push((await stationLogin('a1', 'mauvais-mot-de-passe')).status);
+    expect(codes[0]).toBe(401);
+    expect(codes).toContain(429);
+    // Bloqué même avec le bon mot de passe
+    expect((await stationLogin('a1', ACCOUNT_PASSWORD)).status).toBe(429);
+  });
+
   it('fermer la Vue DT ne ferme pas les sockets des comptes', async () => {
     accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
     const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();

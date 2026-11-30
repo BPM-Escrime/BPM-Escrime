@@ -9,6 +9,7 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { StationAccountsPanel } from './StationAccountsPanel';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
+import { ApiError } from '../../../shared/api/client';
 import type { StationAccountView } from '../../../shared/domain/stations/accounts';
 
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
@@ -23,7 +24,9 @@ beforeEach(() => {
   showToast.mockReset();
   accounts = [];
   create = vi.fn(async (input: any) => {
-    if (input.password.length < 8) throw new Error('Mot de passe trop court');
+    if (input.password.length < 8) {
+      throw new ApiError('weak_password', 'Mot de passe trop court');
+    }
     const account = {
       id: `a${accounts.length + 1}`,
       login: input.login,
@@ -92,13 +95,16 @@ describe('StationAccountsPanel (docs/adr/0029)', () => {
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'a1' }));
   });
 
-  it('refus du moteur affiché, saisie gardée', async () => {
+  it('refus du moteur traduit (ADR-0009), saisie gardée', async () => {
     renderPanel();
     await screen.findByText('Aucun compte : poste seul');
     fill('assistant-1', 'court');
     fireEvent.click(screen.getByLabelText('Créer le compte'));
     await waitFor(() =>
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('trop court'), 'error')
+      expect(showToast).toHaveBeenCalledWith(
+        expect.stringContaining('8 caractères minimum'),
+        'error'
+      )
     );
     expect(screen.getByLabelText('Identifiant')).toHaveValue('assistant-1');
   });
