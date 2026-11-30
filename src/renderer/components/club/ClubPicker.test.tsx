@@ -19,6 +19,7 @@ const club = (id: string, name: string, extra = {}) => ({
   membersCount: 12,
   openSessionDate: null,
   openSessionCount: 0,
+  loanAlerts: 0,
   ...extra,
 });
 

@@ -1,6 +1,6 @@
 # ADR-0032 — Formule : interface unique derrière un réglage expérimental du poste, réservé à l'écran
 
-- **Statut** : Acceptée (arbitrage du 2026-11-25) ; amendée le 2026-11-29 (nouvelle interface par défaut, validé par le mainteneur, #2397)
+- **Statut** : Acceptée (arbitrage du 2026-11-25) ; amendée le 2026-11-29 (nouvelle interface par défaut, validé par le mainteneur, #2397) ; amendée le 2026-11-30 (ancienne interface retirée des Propriétés, onglet Formule sur l'éditeur v2, #2350 ; validé par le mainteneur)
 - **Date** : 2026-11-25
 - **Tickets** : #2013 (étape B1, décisions D1 à D13), #1948 ; complète [ADR-0012](0012-formule-domaine.md) et [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -28,7 +28,10 @@ Deux contraintes du code :
 ## Décision
 
 - **Un réglage du poste `formulaPreview`** (booléen, défaut `true` : la nouvelle interface est
-  proposée par défaut, l'ancienne reste accessible en le désactivant) dans `AppSettings`. Il est
+  proposée par défaut, l'ancienne reste accessible en le désactivant ; dans les Propriétés,
+  désactivé, l'onglet Formule affiche l'éditeur de la formule v2 au lieu de la fenêtre de
+  formule, l'ancienne interface n'y est plus — _amendé le 2026-11-30 : remplace « l'ancienne
+  reste accessible en le désactivant » pour les Propriétés, ADR-0036_) dans `AppSettings`. Il est
   lu et écrit par `getStationSettings` et `updateStationSettings` (ADR-0022), sans nouvelle
   opération. Son libellé est « Nouvelle interface de formule (aperçu) », dans Paramètres ▸ Système.
   _(Amendé le 2026-11-29 : remplace « (booléen, défaut `false`) »)_
@@ -64,12 +67,16 @@ Deux contraintes du code :
   formule enregistrée n'est pas touchée.
 - **L'arme `'C'` garde son code** ; seul son libellé devient « Autre » dans la nouvelle interface.
   Le barème à zones, les règles de match et le mode spécial y sont des réglages avancés (D5, D8).
-- **Fin du réglage à la sortie de la 3.0** : le réglage, `PropertiesFormulaTab` en tant qu'onglet
-  et le constructeur « À la carte » sont retirés.
+- **Fin du réglage à la sortie de la 3.0** : le réglage et le constructeur « À la carte » de la
+  création sont retirés ; `PropertiesFormulaTab` est retiré dès le 2026-11-30 (#2350, ADR-0036)
+  _(amendé le 2026-11-30 : remplace « le réglage, `PropertiesFormulaTab` en tant qu'onglet et le
+  constructeur « À la carte » sont retirés »)_.
 
 ## Conséquences
 
-- Deux écrans coexistent jusqu'à la 3.0. L'E2E doit couvrir les deux.
+- Deux écrans coexistent à la création jusqu'à la 3.0. L'E2E doit couvrir les deux, ainsi que
+  l'onglet Formule des Propriétés sur l'éditeur v2 _(amendé le 2026-11-30 : remplace « Deux
+  écrans coexistent jusqu'à la 3.0. L'E2E doit couvrir les deux. »)_.
 - Une épreuve modifiée dans la nouvelle interface s'ouvre normalement dans l'ancienne : les deux
   écrivent les mêmes réglages. Le cas « formule non représentable dans l'ancien écran » ne
   survient qu'à partir de l'étape D, qui portera son message de lecture seule.

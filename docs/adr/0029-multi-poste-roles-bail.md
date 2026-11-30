@@ -1,6 +1,6 @@
 # ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-11-30, par le mainteneur)
 - **Date** : 2026-11-24
 - **Tickets** : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'[ADR-0020](0020-transport-websocket-contrat.md)

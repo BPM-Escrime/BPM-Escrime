@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
-  Download,
+  Upload,
   IdCard,
   Pencil,
   Printer,
@@ -15,7 +15,7 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  Upload,
+  Download,
 } from 'lucide-react';
 import type { ClubMember, ClubMemberInput, ClubSettings } from '../../../shared/types/club';
 import { periodOf } from '../../../shared/utils/clubStats';
@@ -291,7 +291,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
           </div>
           <ClubExchangeMenu
             label={t('club.import_menu')}
-            icon={<Upload size={15} aria-hidden="true" />}
+            icon={<Download size={15} aria-hidden="true" />}
             dataTour="club-import"
             items={[
               { key: 'members', label: t('club.import'), onSelect: () => void importFile() },
@@ -304,7 +304,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
           />
           <ClubExchangeMenu
             label={t('club.export_menu')}
-            icon={<Download size={15} aria-hidden="true" />}
+            icon={<Upload size={15} aria-hidden="true" />}
             disabled={filtered.length === 0}
             items={[
               { key: 'fff', label: t('club.export'), onSelect: () => void exportMembers('fff') },

@@ -182,9 +182,11 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
     (input.templateId || teamFormula
       ? formulaOf({ weapon: input.weapon, category: input.category, settings: merged })
       : undefined);
+  // Tour Quest : règle du Livret 2 ASL VIII.7 pour toute épreuve créée (docs/adr/0052)
+  const created0: CompetitionSettings = { ...merged, questExcludedKeepsPoints: true };
   const settings: CompetitionSettings = formula
-    ? { ...merged, formula: withTeamMatch(formula, team) }
-    : merged;
+    ? { ...created0, formula: withTeamMatch(formula, team) }
+    : created0;
   assertFormula(
     validateFormulaSettings(settings, undefined, {
       weapon: input.weapon,
@@ -269,6 +271,16 @@ export function updateCompetitionSettings(
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const patch = input.settings ?? {};
   assertNoSpecialMode(patch, comp.settings);
+  // Règle de l'exclu au Tour Quest : posée à la création, jamais changée ensuite (docs/adr/0052)
+  if (
+    'questExcludedKeepsPoints' in patch &&
+    patch.questExcludedKeepsPoints !== comp.settings?.questExcludedKeepsPoints
+  ) {
+    throw new CommandError(
+      'invalid_settings',
+      'Règle de l’exclu au Tour Quest : fixée à la création de l’épreuve, non modifiable'
+    );
+  }
   const frozen = [
     ...(input.weapon !== undefined && input.weapon !== comp.weapon ? ['weapon'] : []),
     ...(input.isTeamEvent !== undefined && input.isTeamEvent !== !!comp.isTeamEvent
