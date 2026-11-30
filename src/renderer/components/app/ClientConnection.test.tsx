@@ -8,7 +8,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ConnectServerModal } from './ConnectServerModal';
-import { ClientConnectionControl } from './ClientConnectionControl';
+import { ClientConnectionControl, useClientConnection } from './ClientConnectionControl';
 import { fakeApiBridge } from '../../testUtils/apiBridge';
 import { ApiError } from '../../../shared/api/client';
 
@@ -100,6 +100,13 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
 });
 
 describe('bandeau du mode client (docs/adr/0029)', () => {
+  it('hors Electron (navigateur) : poste seul, sans erreur', async () => {
+    delete (window as any).electronAPI;
+    const Probe = () => <span>{useClientConnection().status}</span>;
+    render(<Probe />);
+    expect(await screen.findByText('disconnected')).toBeInTheDocument();
+  });
+
   it('session fermée par le serveur : retour au poste seul annoncé après rechargement', () => {
     sessionStorage.setItem('bpm_client_closed_by_server', '1');
     render(<ClientConnectionControl state={{ status: 'disconnected' }} />);
