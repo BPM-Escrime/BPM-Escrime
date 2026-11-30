@@ -26,7 +26,7 @@ import { useStationApi } from '../api/stationApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { useDirectoryRefusal } from '../hooks/useDirectoryRefusal';
 import { GREG_DEFAULT_LEVEL, GREG_LEVELS, GregLevel } from '../../shared/utils/gregPublication';
-import { legacyCustomView } from '../../shared/domain/formula/formulaV2';
+import { legacyCustomView, questConfigOf } from '../../shared/domain/formula/formulaV2';
 import { customFormulaPatch, questConfigKept } from './formula/customFormulaPatch';
 import { isLegacyRapieres } from '../../shared/domain/formula/rapieresFormula';
 import { FormulaBuilder } from './formula/FormulaBuilder';
@@ -147,7 +147,12 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       return;
     }
 
-    const fromDraft = draftToSettings(formula, weapon, competition.settings?.questConfig);
+    // Tour Quest de la brique enregistrée (sinon ancien `questConfig`) : ses réglages gardés
+    const fromDraft = draftToSettings(
+      formula,
+      weapon,
+      questConfigOf(competition) ?? competition.settings?.questConfig
+    );
     const settings: CompetitionSettings = {
       ...(competition.settings || {}),
       ...fromDraft,
