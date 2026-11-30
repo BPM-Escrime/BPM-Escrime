@@ -56,8 +56,13 @@ Faits :
   avant même la validation de l'entrée.
 - La liste des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par
   le rôle du compte connecté.
-- Le serveur distant est lancé par épreuve : son `/api` ne sert que cette épreuve. Une entrée
-  sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec `permission_denied`.
+- Le serveur distant est lancé par épreuve. Sans compte, son `/api` ne sert que cette épreuve :
+  une entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
+  `permission_denied`. Un socket ouvert avec le jeton d'un compte du multi-poste est servi selon
+  la portée de son compte ([ADR-0029](0029-multi-poste-roles-bail.md)). _(Amendé le 2026-11-30 :
+  remplace « Le serveur distant est lancé par épreuve : son `/api` ne sert que cette épreuve. Une
+  entrée sans `competitionId`, ou avec celui d'une autre épreuve, est refusée avec
+  `permission_denied`. »)_
 
 ### Accès
 
@@ -72,13 +77,15 @@ Faits :
 
 ### Données
 
-- Chaque sortie passe par le filtre de `publicDto.ts`, comme le reste du serveur distant :
+- Chaque sortie vers un socket sans compte du multi-poste passe par le filtre de `publicDto.ts`,
+  comme le reste du serveur distant _(Amendé le 2026-11-30 : remplace « Chaque sortie passe par le
+  filtre de `publicDto.ts`, comme le reste du serveur distant »)_ :
   - les noms suivent le réglage RGPD ;
   - la licence, la date de naissance et l'IP sont retirées.
 - Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`), qui couvre déjà tous
   les paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC et le MCP local
   gardent les données complètes.
-- Amendement du 2026-11-30 ([ADR-0029](0029-multi-poste-roles-bail.md)) : un socket de `/api`
+- _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ Un socket de `/api`
   ouvert avec le jeton d'un compte du multi-poste reçoit les données complètes, comme le poste
   serveur. Le filtre reste la règle pour tout socket sans compte (Vue DT, écrans, kiosque).
 
@@ -119,7 +126,9 @@ Points de vigilance :
 - La CSP du serveur distant (`csp.ts`) n'autorise aucun script en ligne : la page `dt` charge
   uniquement ses fichiers.
 - Interdit : exposer une commande sur `/api` avant #1982, ou contourner le filtre `publicDto`
-  pour la vue DT ou pour tout socket sans compte du multi-poste.
+  pour la vue DT ou pour tout socket sans compte du multi-poste. _(Amendé le 2026-11-30 : remplace
+  « Interdit : exposer une commande sur `/api` avant #1982, ou contourner le filtre `publicDto`
+  pour la vue DT. »)_
 - Reste à faire : #2100 (tableaux séparés, équipes) et la suite du lot 2 pour que l'application
   entière passe par `WsClient`.
 
@@ -136,4 +145,5 @@ Points de vigilance :
   `window.electronAPI`. Ces écrans tomberaient en erreur dans le navigateur.
 - **Données complètes pour la vue DT, sans `publicDto`** : la licence et la date de naissance
   partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant, sauf
-  aux comptes nommés du multi-poste (amendement du 2026-11-30, ADR-0029).
+  aux comptes du multi-poste ([ADR-0029](0029-multi-poste-roles-bail.md)). _(Amendé le
+  2026-11-30 : remplace « Le réglage RGPD s'applique à tout le serveur distant. »)_
