@@ -18,6 +18,7 @@ import { io, type Socket } from 'socket.io-client';
 import type { ApiEnvelope } from '../../shared/api/client';
 import { WS_API_EVENTS, WS_API_NAMESPACE } from '../../shared/api/client';
 import { CommandError } from '../engine/commands/context';
+import type { LanServer } from '../mdns/lanAnnouncer';
 
 const FILE = 'client-connection.json';
 const TIMEOUT_MS = 8000;
@@ -72,6 +73,8 @@ export interface ClientConnection {
   onChange(listener: (state: ClientConnectionState) => void): () => void;
   /** Relais actif, sinon null (poste seul) */
   relay(): ClientRelay | null;
+  /** Postes serveurs annoncés sur le réseau (mDNS, lot 6) ; vide sans annonceur */
+  discover(): Promise<LanServer[]>;
 }
 
 interface StoredFile {
@@ -216,6 +219,8 @@ export function createClientConnection(opts: {
   userDataDir: () => string;
   /** Fabrique du socket (tests) */
   connectSocket?: typeof io;
+  /** Découverte mDNS des postes serveurs (main.ts) */
+  discover?: () => Promise<LanServer[]>;
 }): ClientConnection {
   const connectSocket = opts.connectSocket ?? io;
   const listeners = new Set<(state: ClientConnectionState) => void>();
@@ -404,5 +409,6 @@ export function createClientConnection(opts: {
       return () => listeners.delete(listener);
     },
     relay: () => (socket && current.status !== 'disconnected' ? relay : null),
+    discover: () => opts.discover?.() ?? Promise.resolve([]),
   };
 }

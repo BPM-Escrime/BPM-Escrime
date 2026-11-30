@@ -67,6 +67,16 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
     const client = await readyWindow(second.app);
     await expect(client.locator('header.header--client')).toHaveCount(0);
     await client.getByTitle('Se connecter à un poste serveur').click();
+    // Annonce mDNS du poste serveur (lot 6) : trouvé sans saisir d'adresse. Multicast souvent
+    // filtré sur les runners de CI : vérifié sur un poste
+    if (!process.env.CI) {
+      await client.getByRole('button', { name: 'Rechercher sur le réseau' }).click();
+      await expect(
+        client.getByRole('button', {
+          name: new RegExp(`BPM - Escrime · .* · ${remotePort} — https://`),
+        })
+      ).toBeVisible();
+    }
     await client.getByLabel('Adresse du poste serveur').fill(`https://127.0.0.1:${remotePort}`);
     await client.getByRole('button', { name: 'Vérifier le serveur' }).click();
     // Empreinte montrée au client : celle du poste serveur

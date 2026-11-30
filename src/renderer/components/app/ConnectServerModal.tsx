@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Connexion de ce poste à un poste serveur (#1982, docs/adr/0029, lot 4)
- * Adresse, puis certificat : empreinte à comparer avec celle du poste serveur (première
+ * Postes serveurs annoncés sur le réseau (mDNS, lot 6) ou adresse saisie, puis certificat : empreinte à comparer avec celle du poste serveur (première
  * connexion en HTTPS), ou avertissement HTTP hors boucle locale ; puis compte. Le processus
  * principal garde le jeton ; l'écran se recharge sur les données du serveur.
  * Licensed under GPL-3.0
@@ -45,6 +45,8 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
   const [acceptInsecure, setAcceptInsecure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [found, setFound] = useState<Array<{ name: string; url: string }> | null>(null);
+  const [searching, setSearching] = useState(false);
 
   const message = (err: unknown) => {
     const code = (err as { code?: unknown }).code;
@@ -53,13 +55,24 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
       : toError(err).message;
   };
 
-  const check = async () => {
+  const search = async () => {
+    setSearching(true);
+    try {
+      setFound(await client.query('listLanServers', {}));
+    } catch {
+      setFound([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const check = async (target = url) => {
     setBusy(true);
     setError(null);
     setConfirmed(false);
     setAcceptInsecure(false);
     try {
-      setCert(await client.query('getServerCertificate', { url }));
+      setCert(await client.query('getServerCertificate', { url: target }));
     } catch (err) {
       setCert(null);
       setError(t('client.failed', { message: message(err) }));
@@ -118,6 +131,27 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
       }
     >
       <div className="client-connect-form">
+        <Button variant="secondary" disabled={searching} onClick={() => void search()}>
+          {t(searching ? 'client.searching' : 'client.search')}
+        </Button>
+        {found && found.length === 0 && <p>{t('client.none_found')}</p>}
+        {found && found.length > 0 && (
+          <ul className="client-connect-found" aria-label={t('client.found')}>
+            {found.map(server => (
+              <li key={server.url}>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setUrl(server.url);
+                    void check(server.url);
+                  }}
+                >
+                  {`${server.name} — ${server.url}`}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
         <label className="client-connect-field">
           <span>{t('client.url_label')}</span>
           <input

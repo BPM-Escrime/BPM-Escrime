@@ -4925,6 +4925,10 @@
     "check_in": "Registar"
   },
   "client": {
+    "search": "Procurar na rede",
+    "searching": "A procurar…",
+    "none_found": "Nenhum posto servidor anunciado: introduza o endereço",
+    "found": "Postos servidor encontrados",
     "connect_button": "Servidor",
     "connect_title": "Ligar a um posto servidor",
     "url_label": "Endereço do posto servidor",

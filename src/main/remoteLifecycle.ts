@@ -11,7 +11,7 @@ import * as path from 'path';
 import type { DatabaseManager } from '../database';
 import { RemoteScoreServer } from './remoteScoreServer';
 import { ensureCert } from './certManager';
-import { remoteServers, usedPorts } from './remoteRegistry';
+import { notifyRemoteServersChanged, remoteServers, usedPorts } from './remoteRegistry';
 import { findFreePort, isPortFree } from './remote/portProbe';
 import type { RemoteServerInfo } from '../shared/types/preload';
 import { applyActiveWave } from './remote/activeWave';
@@ -131,6 +131,7 @@ export async function startRemoteServer(
       certFingerprint,
     });
     usedPorts.add(effectivePort);
+    notifyRemoteServersChanged();
     onServerCreated?.(server);
 
     // Appliquer la config TTS persistée aux tablettes de ce nouveau serveur
@@ -241,6 +242,7 @@ export async function reloadRemoteServer(
     usedPorts.delete(entry.port);
     usedPorts.add(requested);
     Object.assign(entry, { port: requested, host, useHttps, certFingerprint });
+    notifyRemoteServersChanged();
 
     return {
       success: true,

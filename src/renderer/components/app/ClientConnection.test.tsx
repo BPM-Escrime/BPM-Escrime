@@ -37,6 +37,9 @@ beforeEach(() => {
   (window as any).electronAPI = {
     api: fakeApiBridge({
       getServerCertificate: async () => ({ ...cert }),
+      listLanServers: async () => [
+        { name: 'BPM - Escrime · pc-dt · 8066', url: 'https://192.168.1.10:8066', secure: true },
+      ],
       connectServer: connect,
       disconnectServer: async () => ({ status: 'disconnected' }),
     }),
@@ -72,6 +75,18 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
     await waitFor(() => expect(onConnected).toHaveBeenCalled());
     expect(connect).toHaveBeenCalledWith(
       expect.objectContaining({ url: cert.url, login: 'assistant-1', confirmFingerprint: FP })
+    );
+  });
+
+  it('recherche sur le réseau (mDNS) : un poste trouvé remplit l’adresse et vérifie', async () => {
+    render(<ConnectServerModal onClose={vi.fn()} onConnected={vi.fn()} />);
+    fireEvent.click(screen.getByText('Rechercher sur le réseau'));
+    fireEvent.click(
+      await screen.findByText('BPM - Escrime · pc-dt · 8066 — https://192.168.1.10:8066')
+    );
+    await screen.findByText(FP);
+    expect(screen.getByLabelText('Adresse du poste serveur')).toHaveValue(
+      'https://192.168.1.10:8066'
     );
   });
 

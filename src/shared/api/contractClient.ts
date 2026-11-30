@@ -25,6 +25,13 @@ const ConnectionState = z.object({
 });
 
 export const clientOperations = {
+  listLanServers: query({
+    description:
+      'Postes serveurs annoncés sur le réseau de la salle (mDNS `_bpm-escrime._tcp`) : nom de la machine, adresse ; à confirmer ensuite par l’empreinte du certificat (docs/adr/0029).',
+    input: z.object({}),
+    output: z.array(z.object({ name: z.string(), url: z.string(), secure: z.boolean() })),
+    permission: 'station:admin',
+  }),
   getServerCertificate: query({
     description:
       'Certificat présenté par un poste serveur : empreinte SHA-256 (HTTPS), empreinte déjà retenue pour cette adresse, adresse en boucle locale.',

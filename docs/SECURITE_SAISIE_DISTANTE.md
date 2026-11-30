@@ -85,7 +85,10 @@ Sans compte, rien ne change : le poste reste seul. Voir
 
 Sur le poste client (bouton **Serveur** de l'en-tête) :
 
-- On saisit l'adresse du poste serveur, puis on vérifie le serveur. En HTTPS, la première
+- **Rechercher sur le réseau** liste les postes serveurs annoncés dans la salle (mDNS : nom de
+  la machine et port seulement). Choisir un poste remplit son adresse ; une annonce ne vaut pas
+  confiance : l'empreinte du certificat reste à comparer.
+- Sinon, on saisit l'adresse du poste serveur, puis on vérifie le serveur. En HTTPS, la première
   connexion montre l'**empreinte du certificat** : la comparer avec celle affichée sur le poste
   serveur (carte **Postes clients**) avant de confirmer. Elle est ensuite retenue pour cette
   adresse ; si le certificat change, la connexion est refusée.

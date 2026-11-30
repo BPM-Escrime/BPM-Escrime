@@ -4925,6 +4925,10 @@
     "check_in": "Pointer"
   },
   "client": {
+    "search": "Rechercher sur le réseau",
+    "searching": "Recherche…",
+    "none_found": "Aucun poste serveur annoncé : saisissez son adresse",
+    "found": "Postes serveurs trouvés",
     "connect_button": "Serveur",
     "connect_title": "Se connecter à un poste serveur",
     "url_label": "Adresse du poste serveur",

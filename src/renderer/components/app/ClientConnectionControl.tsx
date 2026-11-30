@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link2, Unlink } from 'lucide-react';
 import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -91,7 +92,12 @@ export const ClientConnectionControl: React.FC<{ state: ClientState }> = ({ stat
           <Link2 size={15} />
           <span className="header-btn-label">{t('client.connect_button')}</span>
         </Button>
-        {open && <ConnectServerModal onClose={() => setOpen(false)} onConnected={reloadScreen} />}
+        {/* Hors de l'en-tête : son flou (backdrop-filter) contiendrait la fenêtre fixe */}
+        {open &&
+          createPortal(
+            <ConnectServerModal onClose={() => setOpen(false)} onConnected={reloadScreen} />,
+            document.body
+          )}
       </>
     );
   }
