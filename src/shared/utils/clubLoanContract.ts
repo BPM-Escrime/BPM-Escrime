@@ -33,15 +33,56 @@ export interface LoanContractLabels {
 /** Échappement HTML des données saisies (noms, remarques) : règle commune (#2204) */
 export const escapeLoanHtml = escapeHtml;
 
-/** Page HTML A4 du contrat de prêt, prête pour la boîte d'impression */
+/**
+ * Prêts couverts par un même contrat : prêts en cours du même tireur, prêtés le même jour avec la
+ * même échéance (un prêt groupé crée une fiche de prêt par matériel, un seul contrat les regroupe).
+ */
+export function loansOfSameContract(loan: ClubLoan, loans: readonly ClubLoan[]): ClubLoan[] {
+  if (loan.returnedAt || !loan.memberId) return [loan];
+  const day = loan.lentAt.slice(0, 10);
+  const same = loans.filter(
+    l =>
+      !l.returnedAt &&
+      l.memberId === loan.memberId &&
+      l.lentAt.slice(0, 10) === day &&
+      (l.dueDate ?? '') === (loan.dueDate ?? '')
+  );
+  return same.some(l => l.id === loan.id) ? same : [loan, ...same];
+}
+
+/**
+ * Page HTML A4 du contrat de prêt, prête pour la boîte d'impression. Plusieurs prêts (prêt groupé)
+ * = un seul contrat : emprunteur, dates et remarques communes, tableau du matériel.
+ */
 export function buildLoanContractHtml(
-  loan: ClubLoan,
+  loanOrLoans: ClubLoan | readonly ClubLoan[],
   labels: LoanContractLabels,
   today: string
 ): string {
+  const loans: readonly ClubLoan[] = Array.isArray(loanOrLoans)
+    ? (loanOrLoans as readonly ClubLoan[])
+    : [loanOrLoans as ClubLoan];
+  const loan = loans[0];
   const row = (label: string, value: string) =>
     `<tr><th>${escapeLoanHtml(label)}</th><td>${escapeLoanHtml(value)}</td></tr>`;
   const due = loan.dueDate ? labels.formatDate(loan.dueDate) : labels.none;
+  const notes = [...new Set(loans.map(l => l.notes ?? '').filter(Boolean))].join(' · ');
+  const single = loans.length === 1;
+  const itemRows = single
+    ? `${row(labels.item, loan.itemName)}
+    ${row(labels.quantity, String(loan.quantity))}`
+    : '';
+  const itemTable = single
+    ? ''
+    : `<table class="items">
+    <tr><th>${escapeLoanHtml(labels.item)}</th><th>${escapeLoanHtml(labels.quantity)}</th><th>${escapeLoanHtml(labels.condition)}</th></tr>
+    ${loans
+      .map(
+        l =>
+          `<tr><td>${escapeLoanHtml(l.itemName)}</td><td>${escapeLoanHtml(String(l.quantity))}</td><td>${escapeLoanHtml(labels.condition_label(l.conditionOut))}</td></tr>`
+      )
+      .join('\n    ')}
+  </table>`;
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>${escapeLoanHtml(labels.title)}</title>
@@ -52,6 +93,7 @@ export function buildLoanContractHtml(
   table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
   th, td { border: 1px solid #999; padding: 8px 10px; text-align: left; vertical-align: top; }
   th { width: 32%; background: #f2f2f2; }
+  table.items th { width: auto; }
   .sign { display: flex; gap: 32px; margin-top: 48px; }
   .sign div { flex: 1; }
   .sign-line { border-bottom: 1px solid #111; height: 72px; margin-bottom: 6px; }
@@ -63,13 +105,13 @@ export function buildLoanContractHtml(
   <table>
     ${row(labels.lender, labels.lenderName)}
     ${row(labels.borrower, loan.memberName ?? labels.none)}
-    ${row(labels.item, loan.itemName)}
-    ${row(labels.quantity, String(loan.quantity))}
+    ${itemRows}
     ${row(labels.lentAt, labels.formatDate(loan.lentAt))}
     ${row(labels.dueDate, due)}
-    ${row(labels.condition, labels.condition_label(loan.conditionOut))}
-    ${row(labels.notes, loan.notes ?? '')}
+    ${single ? row(labels.condition, labels.condition_label(loan.conditionOut)) : ''}
+    ${row(labels.notes, notes)}
   </table>
+  ${itemTable}
   <div class="sign">
     <div><div class="sign-line"></div>${escapeLoanHtml(labels.signLender)}</div>
     <div><div class="sign-line"></div>${escapeLoanHtml(labels.signBorrower)}</div>

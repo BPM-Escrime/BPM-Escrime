@@ -22,7 +22,7 @@ import {
   Play,
   Printer,
   Share2,
-  Upload,
+  Download,
   QrCode,
   Radio,
   ScanLine,
@@ -628,7 +628,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
               />
             </div>
             <Button
-              icon={<Upload size={15} aria-hidden="true" />}
+              icon={<Download size={15} aria-hidden="true" />}
               onClick={() => void importPlan()}
             >
               {t('clubPlan.import_plan')}
@@ -917,6 +917,8 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
           <Button
             icon={<UserCheck size={15} aria-hidden="true" />}
             data-tour="club-attendance"
+            // Pulsation bleue tant que personne n'est pointé
+            className={present.size === 0 ? 'club-pulse-blue' : undefined}
             onClick={() => setAttendanceOpen(true)}
           >
             {t('clubAttendance.button', { count: present.size })}
@@ -935,7 +937,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             {t('clubSessionMenu.all_sessions')}
           </Button>
           <Button
-            variant="ghost"
+            variant="danger"
             icon={<Lock size={15} aria-hidden="true" />}
             onClick={() => void closeSession()}
           >

@@ -5,7 +5,13 @@
  */
 import React, { Suspense } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { Fencer, PoolRanking, QuestPhaseConfig, Weapon } from '../../../shared/types';
+import type {
+  CompetitionSettings,
+  Fencer,
+  PoolRanking,
+  QuestPhaseConfig,
+  Weapon,
+} from '../../../shared/types';
 import type { Phase } from '../../hooks/useCompetitionSession';
 import { CV_STYLES } from './competitionViewStyles';
 
@@ -17,6 +23,8 @@ interface QuestSectionProps {
   questConfig: QuestPhaseConfig;
   weapon: Weapon;
   poolMaxScore: number;
+  /** Réglages de l'épreuve : `questExcludedKeepsPoints` (docs/adr/0052 ; absent : faux) */
+  competitionSettings?: Pick<CompetitionSettings, 'questExcludedKeepsPoints'>;
   getCheckedInFencers: () => Fencer[];
   overallRanking: PoolRanking[];
   setOverallRanking: Dispatch<SetStateAction<PoolRanking[]>>;
@@ -32,6 +40,7 @@ const QuestSection: React.FC<QuestSectionProps> = ({
   questConfig,
   weapon,
   poolMaxScore,
+  competitionSettings,
   getCheckedInFencers,
   overallRanking,
   setOverallRanking,
@@ -57,6 +66,7 @@ const QuestSection: React.FC<QuestSectionProps> = ({
           questConfig={questConfig}
           competitionWeapon={weapon}
           maxScore={poolMaxScore}
+          excludedKeepsPoints={!!competitionSettings?.questExcludedKeepsPoints}
           onQuestComplete={async ranking => {
             let final = ranking;
             if (questConfig.hasPreliminaryPools) {

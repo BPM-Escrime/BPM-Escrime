@@ -16,7 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   Trophy,
-  Download,
+  Upload,
   Radio,
 } from 'lucide-react';
 import { Competition, MatchStatus } from '../../../shared/types';
@@ -156,7 +156,6 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
                 type="button"
                 className="comp-header-menu-btn"
                 onClick={() => setShowPropertiesModal(true)}
-
                 aria-label={t('competitionHeader.properties')}
               >
                 <Settings size={18} />
@@ -301,7 +300,7 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
                       setShowActionsMenu(false);
                     }}
                   >
-                    <Download size={14} /> {t('actions.export')}
+                    <Upload size={14} /> {t('actions.export')}
                   </button>
                 </div>
               )}

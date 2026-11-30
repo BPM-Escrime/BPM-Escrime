@@ -44,17 +44,30 @@ interface QuestPhaseViewProps {
   questConfig: QuestPhaseConfig;
   competitionWeapon: Weapon;
   maxScore: number;
+  /** Réglage `questExcludedKeepsPoints` de l'épreuve (Livret 2 ASL VIII.7, docs/adr/0052) */
+  excludedKeepsPoints?: boolean;
   onQuestComplete: (ranking: PoolRanking[]) => void;
   onConfigUpdate?: (updates: Partial<QuestPhaseConfig>) => void;
 }
 
 type QuestState = 'config' | 'running';
 
+/**
+ * Classement du Tour Quest affiché et validé : règle de l'exclu selon le réglage de l'épreuve
+ * (Livret 2 ASL VIII.7, docs/adr/0052)
+ */
+export const questRoundRanking = (
+  pool: Pool,
+  cards: Record<string, number>,
+  excludedKeepsPoints: boolean
+): PoolRanking[] => calculateQuestRoundRanking(pool, cards, { excludedKeepsPoints });
+
 const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
   fencers,
   questConfig,
   competitionWeapon,
   maxScore,
+  excludedKeepsPoints = false,
   onQuestComplete,
   onConfigUpdate,
 }) => {
@@ -210,7 +223,9 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
     const allComplete = pools.every(p => p.isComplete);
     const questPool = pools[0] ?? null;
     const ranking =
-      allComplete && questPool ? calculateQuestRoundRanking(questPool, cardCounts) : null;
+      allComplete && questPool
+        ? questRoundRanking(questPool, cardCounts, excludedKeepsPoints)
+        : null;
 
     const addCard = (fencerId: string) =>
       setCardCounts(prev => ({ ...prev, [fencerId]: (prev[fencerId] ?? 0) + 1 }));
