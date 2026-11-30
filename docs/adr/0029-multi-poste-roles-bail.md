@@ -239,7 +239,10 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 
 ### Serveur headless
 
-- `--headless` reste le seul mode serveur. Le même binaire sert de poste et de serveur.
+- `--headless` reste le seul mode sans fenêtre. Le même binaire sert de poste et de serveur : le
+  mode Client-Serveur (ci-dessus) s'active aussi sur un poste avec fenêtre. _(Amendé le
+  2026-11-30 : remplace « `--headless` reste le seul mode serveur. Le même binaire sert de poste
+  et de serveur. »)_
 - Image Docker `bellepoule-modern-server` : Electron sous `xvfb-run`, base dans un volume monté
   sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi (#2457).
 
