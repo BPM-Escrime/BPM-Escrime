@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0036--formule-v2--un-arbre-de-phases-pour-toutes-les-armes-lu-par-phase-par-le-moteur-sans-migration-de-schéma">ADR-0036 — Formule v2 : un arbre de phases pour toutes les armes, lu par phase par le moteur, sans migration de schéma<a class="headerlink" href="#adr-0036--formule-v2--un-arbre-de-phases-pour-toutes-les-armes-lu-par-phase-par-le-moteur-sans-migration-de-schéma" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé <code>settings.formula</code>) ; amendée le 2026-11-26 (forme de <code>SplitPhase.branches</code> : <code>SplitBranch[]</code> d'<a href="../0039-scission-competitions-filles/">ADR-0039</a>, validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; <code>phaseSettings</code> lit le second tableau par <code>index</code> ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25 : arbre, sans migration SQL, réglage de répartition du tour suivant, nouvelle clé <code>settings.formula</code>) ; amendée le 2026-11-26 (forme de <code>SplitPhase.branches</code> : <code>SplitBranch[]</code> d'<a href="../0039-scission-competitions-filles/">ADR-0039</a>, validé par le mainteneur) ; amendée le 2026-11-26 (lecture d'une formule d'avant E3 avec la compétition couplée, validé par le mainteneur) ; amendée le 2026-11-27 (réglages plats reportés dans la formule enregistrée, validé par le mainteneur) ; amendée le 2026-11-27 (exception des formules d'équipe, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-28 (formule figée de l'arène Sabre Laser, ADR-0044, validé par le mainteneur) ; amendée le 2026-11-29 (entrées directes et effectif cible d'une phase, ADR-0048 ; validé par le mainteneur) ; amendée le 2026-11-29 (exemptés et préliminaire selon l'ADR-0048 ; <code>phaseSettings</code> lit le second tableau par <code>index</code> ; validé par le mainteneur) ; amendée le 2026-11-30 (une formule, un format quelle que soit l'arme : <code>flatSettingsOf</code> sans arme, <code>formula</code> à la création, <code>legacyFormulaOf</code>, Tour Quest par la brique, onglet Formule en v2, clé <code>customFormula</code> figée gardée après le tirage, arène sans modèle hors formule, vues v1 dérivées de la formule, <code>FormulaDraft</code> : dernier lecteur à l'écran en PR 3, #2350 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-25</li>
 <li><strong>Tickets</strong> : #2013 (étape C ; questions Q3, Q4, Q19), #1948 (ex-lot 0) ; complète <a href="../0012-formule-domaine/">ADR-0012</a>, <a href="../0032-formule-interface-unique-apercu/">ADR-0032</a> et <a href="../0033-modeles-de-formule/">ADR-0033</a>, soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
@@ -3173,7 +3173,12 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 <p><strong>Stockage, sans migration de schéma</strong></p>
 <ul>
 <li>Nouvelle clé <strong><code>CompetitionSettings.formula</code></strong> (<code>FormulaV2</code>). Une seule clé pour toutes les
-  armes : <code>customFormula</code> (v1) n'est plus écrite, seulement lue pour la conversion.</li>
+  armes : <code>customFormula</code> (v1) n'est plus écrite par la formule, seulement lue pour la conversion
+  ; l'onglet « Formule » des Propriétés l'écrit encore jusqu'à la PR 3 de « Une formule, un
+  format », et une épreuve aux poules tirées garde sa clé figée telle quelle, à toute écriture
+  de la formule (commande de formule ou report d'un réglage plat), sans plus la lire <em>(amendé le
+  2026-11-30 : remplace « <code>customFormula</code> (v1) n'est plus écrite, seulement lue pour la
+  conversion »)</em>.</li>
 <li>Choix validé le 2026-11-25 à la place de « customFormula, version 2 » : garder une clé dont
     le contenu change de forme selon la version obligerait chaque lecteur à tester la version,
     et <code>customFormula</code> laisse croire à une formule réservée à l'arme « Autre ».</li>
@@ -3188,11 +3193,17 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 <li><strong>Écriture</strong> : toute commande qui modifie la formule écrit <code>formula</code> <strong>et</strong> les réglages
   plats dérivés (<code>flatSettingsOf(formula)</code>, valeurs du premier tour et du tableau), tant que
   des lecteurs plats existent. Une version antérieure de l'application qui ouvre la base
-  continue donc de fonctionner. Un réglage plat écrit sans <code>formula</code> (<code>updateCompetitionSettings</code>)
+  continue donc de fonctionner, sauf pour les règles et le barème à zones de l'arme « Autre »,
+  qu'elle lit dans <code>customFormula</code>, plus écrite, et pour le Tour Quest, qu'elle lit dans
+  <code>questConfig</code>, plus écrit (elle peut aussi y lire zéro tour de poules) <em>(amendé le 2026-11-30 : remplace « continue
+  donc de fonctionner. » ; conséquence acceptée par le mainteneur avec « Une formule, un
+  format »)</em>. Un réglage plat écrit sans <code>formula</code> (<code>updateCompetitionSettings</code>)
   qui a sa place dans la formule (scores, durées, repos, tailles et ordre des poules de tous les
   tours, petite finale, toutes les places) est reporté dans la formule enregistrée, gardée
-  (<code>withFlatSettings</code>) ; un réglage de structure (tours, qualification, tableau, Tour Quest) ou
-  un changement d'arme la retire, et elle est relue depuis les réglages plats. Exceptions
+  (<code>withFlatSettings</code>) ; un réglage de structure (tours, qualification, tableau) ou
+  un changement d'arme la retire <em>(amendé le 2026-11-30 : remplace « (tours, qualification,
+  tableau, Tour Quest) » ; les réglages du Tour Quest s'écrivent dans sa brique, voir « Une
+  formule, un format », à partir de la PR 2)</em>, et elle est relue depuis les réglages plats. Exceptions
   (<a href="../0044-equipes-formule-v2/">ADR-0044</a>) : formule d'une épreuve par équipes en relais FIE, où un
   réglage de structure qui la retirerait est refusé ; formule figée d'une épreuve en arène Sabre
   Laser, ni reportée ni retirée. <em>(Amendé le 2026-11-27 : remplace « Une version antérieure de
@@ -3234,6 +3245,52 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 <p><strong>Modèles de formule</strong> (ADR-0033) : nouveau corps <code>{ kind: 'formula'; formula: FormulaV2 }</code>.
 Les corps <code>draft</code> et <code>custom</code> restent lisibles et sont convertis à la lecture ; les modèles
 fournis sont réécrits en v2.</p>
+<p><strong>Une formule, un format, quelle que soit l'arme</strong> <em>(ajout du 2026-11-30, #2350)</em></p>
+<ul>
+<li>Constat : l'écriture choisit encore son format d'après l'arme. <code>flatSettingsOf(f, weapon)</code>
+  écrit <code>customFormula</code> v1 pour l'arme « Autre » (contre la phrase « <code>customFormula</code> (v1) n'est
+  plus écrite ») et <code>questConfig</code> pour le Sabre Laser ; une épreuve neuve sans modèle est créée
+  sans <code>formula</code> ; plusieurs lecteurs lisent <code>customFormula</code> <strong>avant</strong> <code>formula</code>
+  (<code>getActiveFormula</code>, barème des tablettes, règle du tableau).</li>
+<li><strong>Écriture</strong> : <code>flatSettingsOf(f)</code> ne prend plus l'arme. Une même formule donne les mêmes
+  réglages plats pour toutes les armes ; <code>customFormula</code> n'est plus écrite par la formule.
+  Phasage : <code>questConfig</code> reste écrit d'après la brique <code>quest</code> (sans regarder l'arme) jusqu'à la
+  PR 2, puis n'est plus écrit ; jusqu'à la PR 3, l'onglet « Formule » des Propriétés
+  (<code>FormulaDraft</code>) écrit encore <code>customFormula</code> et <code>questConfig</code> selon l'arme ; un <code>questConfig</code>
+  désactivé n'y remplace pas un <code>questConfig</code> absent.</li>
+<li><strong>Création</strong> : toute épreuve créée par <code>createCompetition</code> reçoit <code>formula</code> (modèle choisi,
+  formule du patch, sinon formule construite depuis ses réglages par <code>formulaOf</code>), sauf l'arène
+  Sabre Laser créée sans modèle, qui reste hors formule (<a href="../0044-equipes-formule-v2/">ADR-0044</a>).</li>
+<li><strong>Lecture</strong> : <code>formulaOf</code> rend <code>formula</code> ; sans elle, une épreuve enregistrée avant est
+  décodée par <code>legacyFormulaOf</code> : <code>customFormula</code> (arme « Autre »), réglages plats et
+  <code>questConfig</code> (Sabre Laser), rapières (ADR-0043) ; <code>getActiveFormula</code> en est la vue v1, pour
+  une épreuve « Autre » sans <code>formula</code>. Les vues v1 de compatibilité (onglet « Formule » des
+  Propriétés jusqu'à la PR 3, champ <code>customFormula</code> de <code>getCompetitionFormula</code>) sont dérivées de
+  la formule enregistrée (<code>legacyCustomView</code>), sinon de l'ancienne clé. Ce décodage est le seul endroit où l'arme dit <strong>comment
+  les données ont été enregistrées</strong> ; aucune autre branche sur l'arme ne choisit un format. Les
+  règles propres à une arme restent des règles d'arme : brique Tour Quest proposée au seul Sabre
+  Laser, scores par défaut, barème Laser, et, pour l'arme « Autre », le jeu de règles
+  (<code>ruleSet</code> : modernes ou Laser) et le barème à zones.</li>
+<li><strong>Lecteurs de <code>customFormula</code></strong> (<code>getActiveFormula</code>, <code>usesModernRules</code>, <code>remoteCustomScoring</code>,
+  <code>resolveCompetitionSettings</code>, règle du tableau à l'écran et au moteur, réglages des
+  tablettes) : ils lisent la formule enregistrée (<code>settings.formula</code> : règles <code>general.ruleSet</code>,
+  barème <code>scoring</code> des phases), sinon l'ancien format.</li>
+<li><strong>Tour Quest</strong> : il se lance quand la formule contient la brique <code>quest</code> (plus
+  <code>questConfig.enabled</code> ni l'arme). Ajouter ou retirer le Tour Quest, ou ses poules
+  préliminaires, reste un changement de structure. Ses réglages s'écrivent dans la brique, par les opérations
+  de formule ; ils ne retirent plus la formule (PR 2).</li>
+<li><strong>Onglet « Formule » des Propriétés</strong> : il lit et écrit la formule v2 par la commande de
+  formule (<code>updateCompetitionFormula</code>), comme la fenêtre de formule ; <code>FormulaDraft</code> et
+  l'éditeur v1 de l'arme « Autre » n'y écrivent plus.</li>
+<li><strong>Modèles</strong> : un corps <code>custom</code> ou <code>draft</code> appliqué produit <code>formula</code> (converti), jamais
+  <code>customFormula</code>.</li>
+<li><strong>Épreuves déjà enregistrées</strong> : pas de migration. Elles se relisent par <code>legacyFormulaOf</code> à
+  l'identique et reçoivent <code>formula</code> à leur prochaine modification de formule. Tests de
+  relecture : arme « Autre », Sabre Laser avec Tour Quest, épée 2.0, et une archive <code>.bpm</code>
+  d'une épreuve ancienne.</li>
+<li>Livraison en trois PR (draft, sans auto-merge) : 1. écriture et lecture sans arme
+  (<code>flatSettingsOf</code>, <code>legacyFormulaOf</code>, création, modèles, lecteurs de <code>customFormula</code>) ; 2. Tour Quest par la brique ; 3. onglet « Formule » des Propriétés sur la formule v2.</li>
+</ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Découpage en trois PR, chacune en draft sans auto-merge :</li>
@@ -3244,8 +3301,11 @@ fournis sont réécrits en v2.</p>
      moteur, des tablettes et de la préparation des poules par <code>phaseSettings</code>.</li>
 <li><strong>Écran (aperçu) et MCP</strong> : réglages par tour ouverts dans la frise et dans <code>setPhase</code>,
      répartition du tour suivant (Q4) en réglage avancé.</li>
-<li><code>FormulaDraft</code> et la frise sur deux modèles (ADR-0032) disparaissent à la fin de la PR 2 ; la
-  frise ne connaît plus que <code>FormulaV2</code>.</li>
+<li><code>FormulaDraft</code> et la frise sur deux modèles (ADR-0032) disparaissent ; la frise ne connaît
+  plus que <code>FormulaV2</code>. Dernier lecteur à l'écran : l'onglet « Formule » des Propriétés (PR 3 de
+  « Une formule, un format »). Restent des lectures de compatibilité : le champ <code>draft</code> de
+  <code>getCompetitionFormula</code> jusqu'à la 3.0, et les corps <code>draft</code> des modèles, convertis en
+  formule <em>(amendé le 2026-11-30 : remplace « disparaissent à la fin de la PR 2 »)</em>.</li>
 <li><code>getCompetitionFormula</code> rend <code>formula</code> ; ses champs <code>draft</code> / <code>customFormula</code> restent une
   version pour la compatibilité de l'agent, puis disparaissent à la 3.0.</li>
 <li><code>docs/MCP.md</code> et <code>docs/API_CONTRACT.md</code> régénérés à chaque PR qui touche le contrat.</li>

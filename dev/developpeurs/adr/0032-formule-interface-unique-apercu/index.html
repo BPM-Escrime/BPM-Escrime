@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0032--formule--interface-unique-derrière-un-réglage-expérimental-du-poste-réservé-à-lécran">ADR-0032 — Formule : interface unique derrière un réglage expérimental du poste, réservé à l'écran<a class="headerlink" href="#adr-0032--formule--interface-unique-derrière-un-réglage-expérimental-du-poste-réservé-à-lécran" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25) ; amendée le 2026-11-29 (nouvelle interface par défaut, validé par le mainteneur, #2397)</li>
+<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-25) ; amendée le 2026-11-29 (nouvelle interface par défaut, validé par le mainteneur, #2397) ; amendée le 2026-11-30 (ancienne interface retirée des Propriétés, onglet Formule sur l'éditeur v2, #2350 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-25</li>
 <li><strong>Tickets</strong> : #2013 (étape B1, décisions D1 à D13), #1948 ; complète <a href="../0012-formule-domaine/">ADR-0012</a> et <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3106,7 +3106,10 @@
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Un réglage du poste <code>formulaPreview</code></strong> (booléen, défaut <code>true</code> : la nouvelle interface est
-  proposée par défaut, l'ancienne reste accessible en le désactivant) dans <code>AppSettings</code>. Il est
+  proposée par défaut, l'ancienne reste accessible en le désactivant ; dans les Propriétés,
+  désactivé, l'onglet Formule affiche l'éditeur de la formule v2 au lieu de la fenêtre de
+  formule, l'ancienne interface n'y est plus — <em>amendé le 2026-11-30 : remplace « l'ancienne
+  reste accessible en le désactivant » pour les Propriétés, ADR-0036</em>) dans <code>AppSettings</code>. Il est
   lu et écrit par <code>getStationSettings</code> et <code>updateStationSettings</code> (ADR-0022), sans nouvelle
   opération. Son libellé est « Nouvelle interface de formule (aperçu) », dans Paramètres ▸ Système.
   <em>(Amendé le 2026-11-29 : remplace « (booléen, défaut <code>false</code>) »)</em></li>
@@ -3141,12 +3144,16 @@
   formule enregistrée n'est pas touchée.</li>
 <li><strong>L'arme <code>'C'</code> garde son code</strong> ; seul son libellé devient « Autre » dans la nouvelle interface.
   Le barème à zones, les règles de match et le mode spécial y sont des réglages avancés (D5, D8).</li>
-<li><strong>Fin du réglage à la sortie de la 3.0</strong> : le réglage, <code>PropertiesFormulaTab</code> en tant qu'onglet
-  et le constructeur « À la carte » sont retirés.</li>
+<li><strong>Fin du réglage à la sortie de la 3.0</strong> : le réglage et le constructeur « À la carte » de la
+  création sont retirés ; <code>PropertiesFormulaTab</code> est retiré dès le 2026-11-30 (#2350, ADR-0036)
+  <em>(amendé le 2026-11-30 : remplace « le réglage, <code>PropertiesFormulaTab</code> en tant qu'onglet et le
+  constructeur « À la carte » sont retirés »)</em>.</li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Deux écrans coexistent jusqu'à la 3.0. L'E2E doit couvrir les deux.</li>
+<li>Deux écrans coexistent à la création jusqu'à la 3.0. L'E2E doit couvrir les deux, ainsi que
+  l'onglet Formule des Propriétés sur l'éditeur v2 <em>(amendé le 2026-11-30 : remplace « Deux
+  écrans coexistent jusqu'à la 3.0. L'E2E doit couvrir les deux. »)</em>.</li>
 <li>Une épreuve modifiée dans la nouvelle interface s'ouvre normalement dans l'ancienne : les deux
   écrivent les mêmes réglages. Le cas « formule non représentable dans l'ancien écran » ne
   survient qu'à partir de l'étape D, qui portera son message de lecture seule.</li>
