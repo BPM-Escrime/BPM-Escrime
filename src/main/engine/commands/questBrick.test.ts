@@ -20,6 +20,7 @@ import {
   formulaV2Issues,
   questPhaseSettings,
 } from '../../../shared/domain/formula/formulaV2Operations';
+import { draftFromSettings } from '../../../shared/domain/formula/formulaDraft';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 
@@ -80,6 +81,11 @@ describe('Tour Quest par la brique (domaine)', () => {
       config: { numberOfArenas: 6 },
     });
     expect(withFlatSettings(f, { questConfig: undefined })).toBeNull();
+    // Poules préliminaires du Tour Quest : structure, pas reportée
+    const qc = q.kind === 'quest' ? q.config : undefined;
+    expect(
+      withFlatSettings(f, { questConfig: { ...qc!, enabled: true, hasPreliminaryPools: true } })
+    ).toBeNull();
     const plain = legacyFormulaOf({ ...laser, settings: {} });
     expect(
       withFlatSettings(plain, {
@@ -187,5 +193,22 @@ d('Tour Quest par la brique (moteur)', () => {
     expect(after.settings?.formula?.phases.map(p => p.kind)).toEqual(['quest', 'tableau']);
     expect(after.settings?.questConfig).toBeUndefined();
     expect(questConfigOf(after)).toMatchObject({ numberOfArenas: 4 });
+  });
+
+  it('onglet Formule des Propriétés (FormulaDraft) : Tour Quest lu dans la brique enregistrée', () => {
+    const f = questOnly();
+    const d = draftFromSettings(Weapon.LASER, Category.SENIOR, {
+      ...buildDefaultCompetitionSettings(laser),
+      formula: f,
+    } as never);
+    expect(d).toMatchObject({ questEnabled: true, questHasPools: false });
+    const plain = legacyFormulaOf({ ...laser, settings: {} });
+    const stale = draftFromSettings(Weapon.LASER, Category.SENIOR, {
+      ...buildDefaultCompetitionSettings(laser),
+      formula: plain,
+      questConfig: { enabled: true, hasPreliminaryPools: false, opponentConstraint: 'none' },
+    } as never);
+    // Formule enregistrée sans brique : un ancien questConfig resté n'est plus lu
+    expect(stale.questEnabled).toBe(false);
   });
 });

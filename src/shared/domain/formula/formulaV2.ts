@@ -829,6 +829,13 @@ export function withFlatSettings(
   // l'ajouter ou le retirer reste un changement de structure
   const questBrick = questOf(f);
   if ('questConfig' in patch && !!patch.questConfig?.enabled !== !!questBrick) return null;
+  // Poules préliminaires du Tour Quest : structure (tour de poules avant la brique), pas un réglage
+  if (
+    questBrick &&
+    patch.questConfig?.enabled &&
+    !!patch.questConfig.hasPreliminaryPools !== !!questBrick.config.hasPreliminaryPools
+  )
+    return null;
   const poolList = pools(f);
   const tableau = playedTableauOf(f);
   if (keys.some(k => k in POOL) && poolList.length === 0) return null;
@@ -844,7 +851,21 @@ export function withFlatSettings(
   const replaced = new Map<FormulaPhaseV2, FormulaPhaseV2>();
   for (const pool of poolList) replaced.set(pool, set(pool, POOL));
   if (questBrick && patch.questConfig?.enabled) {
-    const { enabled: _e, ...config } = patch.questConfig;
+    // Réglages du Tour Quest seulement (mêmes champs que setPhase « quest »)
+    const q = patch.questConfig;
+    const config = Object.fromEntries(
+      (
+        [
+          'qualifiersCount',
+          'fightsPerFencer',
+          'availableTimeMinutes',
+          'numberOfArenas',
+          'opponentConstraint',
+        ] as const
+      )
+        .filter(k => q[k] !== undefined)
+        .map(k => [k, q[k]])
+    );
     replaced.set(questBrick, { ...questBrick, config: { ...questBrick.config, ...config } });
   }
   if (tableau) {
