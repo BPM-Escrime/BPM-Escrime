@@ -56,7 +56,7 @@ import { announceOpenedCompetitions, useAppMenuHandlers } from './hooks/useAppMe
 import { useCompetitionFileOpen } from './hooks/useCompetitionFileOpen';
 import { useTrainingSession } from './hooks/useTrainingSession';
 import { useClubTab } from './hooks/useClubTab';
-import { useCompetitionTabs } from './hooks/useCompetitionTabs';
+import { creationHandler, useCompetitionTabs } from './hooks/useCompetitionTabs';
 import { useAppGlobalEffects } from './hooks/useAppGlobalEffects';
 import { AppTabBar } from './components/app/AppTabBar';
 import { AppHeader } from './components/app/AppHeader';
@@ -69,6 +69,8 @@ const AppContent: React.FC = () => {
   const { confirm } = useConfirm();
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
+  /** Journée d'où la création est lancée (#2369) ; null : création ordinaire */
+  const [newCompetitionDayId, setNewCompetitionDayId] = useState<string | null>(null);
   const [showWikiModal, setShowWikiModal] = useState(false);
   // Aide intégrée (#2013 F5) : section du wiki demandée par un écran (lien « ? » de la formule)
   const [wikiTarget, setWikiTarget] = useState<WikiTarget | undefined>(undefined);
@@ -348,7 +350,11 @@ const AppContent: React.FC = () => {
                   onSelect={handleSelectCompetition}
                   onDelete={handleDeleteCompetition}
                   onExport={handleExportCompetition}
-                  onNewCompetition={() => setShowNewCompetitionModal(true)}
+                  onNewCompetition={dayId => {
+                    // Création depuis une Journée : épreuve rattachée à la journée (#2369)
+                    setNewCompetitionDayId(dayId ?? null);
+                    setShowNewCompetitionModal(true);
+                  }}
                   onStartDemo={trainingAvailable() ? handleStartDemo : undefined}
                   onOpenFile={() =>
                     void bpmOpen
@@ -401,8 +407,13 @@ const AppContent: React.FC = () => {
         {showNewCompetitionModal && (
           <Suspense fallback={null}>
             <NewCompetitionModal
-              onClose={() => setShowNewCompetitionModal(false)}
-              onCreate={handleCreateCompetition}
+              onClose={() => {
+                setShowNewCompetitionModal(false);
+                setNewCompetitionDayId(null);
+              }}
+              onCreate={creationHandler(handleCreateCompetition, newCompetitionDayId, () =>
+                setNewCompetitionDayId(null)
+              )}
             />
           </Suspense>
         )}

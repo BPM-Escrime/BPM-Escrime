@@ -3221,6 +3221,7 @@
     "select_hint": "Seleziona o crea una giornata.",
     "competitions": "Gare",
     "competitions_hint": "Spunta le gare della giornata. Gli arbitri della giornata vi vengono copiati in base alla loro arma.",
+    "new_competition": "Nuova gara",
     "other_day": "giornata {{name}}",
     "referees": "Arbitri della giornata",
     "referees_hint": "Inseriti una sola volta, copiati in ogni gara della loro arma. Nessuna arma spuntata = tutte le armi.",

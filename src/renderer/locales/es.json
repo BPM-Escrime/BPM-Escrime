@@ -3221,6 +3221,7 @@
     "select_hint": "Seleccione o cree una jornada.",
     "competitions": "Pruebas",
     "competitions_hint": "Marque las pruebas de la jornada. Los árbitros de la jornada se copian en ellas según su arma.",
+    "new_competition": "Nueva prueba",
     "other_day": "jornada {{name}}",
     "referees": "Árbitros de la jornada",
     "referees_hint": "Introducidos una sola vez, copiados en cada prueba de su arma. Ninguna arma marcada = todas las armas.",

@@ -3221,6 +3221,7 @@
     "select_hint": "Sélectionnez ou créez une journée.",
     "competitions": "Épreuves",
     "competitions_hint": "Sélectionnez les épreuves de la journée. Leurs arbitres sont importés dans la journée (homonymes fusionnés, armes cumulées) puis reportés dans chaque épreuve selon leur arme.",
+    "new_competition": "Nouvelle épreuve",
     "other_day": "journée {{name}}",
     "referees": "Arbitres de la journée",
     "referees_hint": "Saisis une seule fois, reportés dans chaque épreuve de leur arme. Aucune arme sélectionnée = toutes armes.",

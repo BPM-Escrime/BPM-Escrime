@@ -3221,6 +3221,7 @@
     "select_hint": "Seleccioneu o creeu una jornada.",
     "competitions": "Proves",
     "competitions_hint": "Marqueu les proves de la jornada. Els àrbitres de la jornada s'hi copien segons la seva arma.",
+    "new_competition": "Nova prova",
     "other_day": "jornada {{name}}",
     "referees": "Àrbitres de la jornada",
     "referees_hint": "Introduïts un sol cop, copiats a cada prova de la seva arma. Cap arma marcada = totes les armes.",

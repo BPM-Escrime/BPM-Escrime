@@ -66,7 +66,8 @@ interface CompetitionListProps {
   onDelete: (id: string) => void;
   /** Exporte la compétition en .bpm (#1117) */
   onExport?: (id: string) => void;
-  onNewCompetition: () => void;
+  /** dayId : création lancée depuis une Journée, épreuve rattachée à elle (#2369) */
+  onNewCompetition: (dayId?: string) => void;
   /** Ouvre un fichier compétition existant (absent hors Electron) */
   onOpenFile?: () => void;
   /** Importe une compétition depuis un .bpm (absent hors Electron) */
@@ -259,7 +260,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               variant="primary"
               size="lg"
               className="btn-icon-label"
-              onClick={onNewCompetition}
+              onClick={() => onNewCompetition()}
               style={{ padding: '0.75rem 2rem' }}
             >
               {/* Sans compétition : libellé seul, sans « + » (#1755) */}
@@ -361,7 +362,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               {t('competitionList.open_file')}
             </Button>
           )}
-          <Button variant="primary" size="lg" onClick={onNewCompetition}>
+          <Button variant="primary" size="lg" onClick={() => onNewCompetition()}>
             + {t('menu.new_competition')}
           </Button>
         </div>
@@ -549,7 +550,11 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
       </div>
 
       {showEventDays && (
-        <EventDayModal competitions={competitions} onClose={() => setShowEventDays(false)} />
+        <EventDayModal
+          competitions={competitions}
+          onClose={() => setShowEventDays(false)}
+          onNewCompetition={dayId => onNewCompetition(dayId)}
+        />
       )}
       {totalItems > pageSize && (
         <div className="pagination-bar competition-list-15">
