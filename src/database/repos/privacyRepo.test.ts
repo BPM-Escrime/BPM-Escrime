@@ -307,6 +307,28 @@ describe.skipIf(!DatabaseSync)('PrivacyRepo (#1882)', () => {
     expect(comps.getCompetition(c2.id)).not.toBeNull();
     expect(sql.queryAll('SELECT * FROM fencers WHERE competition_id = ?', [c2.id])).toHaveLength(1);
   });
+
+  it('supprime une épreuve par équipes, clés étrangères actives', () => {
+    db.exec('PRAGMA foreign_keys = ON');
+    const c = competition('Équipes 2026', '2026-11-30');
+    const now = new Date().toISOString();
+    for (const t of ['tA', 'tB']) {
+      sql.run(
+        'INSERT INTO teams (id, competition_id, name, club, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [t, c.id, t, 'Club', now, now]
+      );
+    }
+    sql.run(
+      `INSERT INTO team_matches (id, competition_id, team_a_id, team_b_id, created_at, updated_at)
+       VALUES ('tm1', ?, 'tA', 'tB', ?, ?)`,
+      [c.id, now, now]
+    );
+    comps.deleteCompetition(c.id);
+    expect(sql.queryAll('SELECT * FROM team_matches')).toHaveLength(0);
+    expect(sql.queryAll('SELECT * FROM teams')).toHaveLength(0);
+    expect(comps.getCompetition(c.id)).toBeNull();
+  });
+
   describe('équipe : membres, niveau, HANDI (docs/adr/0043)', () => {
     const members = [
       { lastName: 'Durand', firstName: 'Éva', gender: 'F' as const, birthDate: '1990-04-02' },
