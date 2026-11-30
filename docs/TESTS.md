@@ -109,11 +109,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 301 |
-| `src/main/` | 188 | 1741 |
+| `src/main/` | 191 | 1772 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 48 | 268 |
-| `src/renderer/components/` | 172 | 1025 |
-| E2E Playwright (`e2e/`) | 23 | 59 |
+| `src/renderer/hooks/` | 49 | 272 |
+| `src/renderer/components/` | 173 | 1035 |
+| E2E Playwright (`e2e/`) | 24 | 60 |
 | `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1219 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **762** | **6358** |
+| **Total** | **768** | **6404** |
 
-Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 744 fichiers, 6344 tests. E2E : 24 fichiers, 60 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2810,11 +2810,12 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/certManager.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/certManager.test.ts</code> — 3 tests</summary>
 
 - **certManager**
   - buildAltNames : localhost, loopback et IPv4 externes uniquement
   - ensureCert génère un certificat avec SAN réels, puis le réutilise
+  - ensureCert : deux appels simultanés au premier démarrage, un seul certificat (#1982)
 
 </details>
 
@@ -2832,6 +2833,25 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - --mcp-print-config implique --headless
   - --mcp-new-token : régénère puis affiche la configuration
   - --batch-import sans valeur : ignoré
+
+</details>
+
+<details>
+<summary><code>src/main/client/clientConnection.test.ts</code> — 12 tests</summary>
+
+- se connecte sans avertissement ; relaie lecture et saisie au nom du compte
+- un poste client saisit un score de poule, le poste serveur le voit
+- abonnement relayé : événements de l’épreuve du serveur
+- coupure du transport : reconnexion, abonnements rouverts
+- identifiants faux refusés ; mot de passe jamais retenu
+- compte supprimé sur le serveur : poste client déconnecté, sans reprise
+- première connexion : empreinte à confirmer, identique à celle du poste serveur
+- épinglage : un autre certificat que celui retenu est refusé par TLS
+- empreinte différente de celle retenue : connexion refusée
+- **poste client : adresses et routage (docs/adr/0029, lot 4)**
+  - adresse : origine http(s) seulement, https par défaut, sans identifiants
+  - HTTP hors boucle locale : à accepter explicitement, avant tout envoi
+  - relais : opérations d’épreuve vers le serveur, fonctions du poste en local
 
 </details>
 
@@ -3676,6 +3696,24 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/questBrick.test.ts</code> — 11 tests</summary>
+
+- Tour Quest → Tableau sans poules : formule enregistrée (zéro tour accepté), questConfig absent
+- réglages du Tour Quest par la commande de formule : brique mise à jour, formule gardée
+- réglage du Tour Quest écrit à plat (onglet Propriétés) : reporté dans la brique, formule gardée
+- Sabre Laser d’avant (questConfig, sans formule) : Tour Quest relu, puis dans la brique à la 1re écriture
+- onglet Formule des Propriétés (FormulaDraft) : Tour Quest lu dans la brique enregistrée
+- réglage de structure sans rapport (tableau retiré) : formule retirée, Tour Quest gardé à la relecture
+- changement d’arme (Sabre Laser → épée) : formule retirée, questConfig non écrit
+- **Tour Quest par la brique (domaine)**
+  - questConfigOf : brique de la formule, quelle que soit l’arme ; sans brique : rien
+  - withFlatSettings : réglages du Tour Quest reportés dans la brique ; l’ajouter ou le retirer reste une structure
+  - bornes du Tour Quest jugées dans la formule (qualifiés ≥ 2, combats ≥ 1)
+  - questPhaseSettings : champs modifiables seulement
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/rapieresBricks.test.ts</code> — 6 tests</summary>
 
 - modèle bpm/C/rapieres : tirage sans composition par niveau, vagues, tableau
@@ -3958,7 +3996,7 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 68 opérations (dont 4 comptes du multi-poste), chacune avec son gestionnaire
+  - 74 opérations (dont 4 comptes et 6 du poste client), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -4472,6 +4510,23 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - userConfig : jeton sensible, repli sur les variables d'environnement (#1947)
   - commandes : description en en-tête
   - outils cités dans la skill et les commandes : tous publiés
+
+</details>
+
+<details>
+<summary><code>src/main/mdns/lanAnnouncer.test.ts</code> — 7 tests</summary>
+
+- **annonce mDNS du poste serveur (docs/adr/0029, lot 6)**
+  - un service par serveur en marche, retiré à l’arrêt ; machine, port, protocole seulement
+  - découverte : adresse IPv4, protocole annoncé, doublons fusionnés
+  - multicast indisponible : ni annonce ni découverte, sans exception
+  - vrai mDNS sur cette machine : un poste annoncé est trouvé
+- **registre des serveurs distants : changements annoncés**
+  - arrêt d’un serveur : les auditeurs (annonce mDNS) sont prévenus
+- **serveurs annoncés (docs/adr/0029, lot 6)**
+  - épreuves en marche seulement : le serveur d’entraînement n’est pas annoncé
+- **écran du poste client : CSP fermée au réseau (docs/adr/0029, lot 4)**
+  - index.html : ni connexion ni ressource hors de l’application
 
 </details>
 
@@ -6098,6 +6153,15 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 ### `src/renderer/hooks/`
 
 <details>
+<summary><code>src/renderer/hooks/competitionView/questState.test.ts</code> — 2 tests</summary>
+
+- **questStateOf (écran du Tour Quest)**
+  - brique « quest » : lancé, sans poules préliminaires (%s) _(each)_
+  - sans brique : pas de Tour Quest, même avec un ancien questConfig
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/competitionView/useDirectEntries.test.ts</code> — 3 tests</summary>
 
 - **useDirectEntries (ADR-0048)**
@@ -6303,7 +6367,7 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionNavigation.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionNavigation.test.tsx</code> — 17 tests</summary>
 
 - **handleGoToTableau (#1996)**
   - tableau déjà tiré : retour au tableau, rien n’est effacé
@@ -6325,6 +6389,9 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - barrage en attente (docs/adr/0049) : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, coupe suspendue
   - ex aequo à la barre : choix annulé, aucune clôture
   - moteur absent (repli local) : ex aequo listés et choisis, comme le moteur
+- **Tour Quest : réglages écrits dans sa brique (ADR-0036, amendée le 2026-11-30, PR 2)**
+  - setPhase « quest » par la commande de formule, champs modifiables seulement
+  - sans Tour Quest dans la formule : rien n’est écrit
 
 </details>
 
@@ -6906,7 +6973,7 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 17 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 18 tests</summary>
 
 - **CompetitionPropertiesModal**
   - affiche 3 onglets verticaux, sans « Configuration » (#2013)
@@ -6921,6 +6988,7 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - enregistre les valeurs saisies dans les autres onglets
   - arme « Autre » avec sa seule formule enregistrée : enregistrer ne renvoie pas d’ancien format (ADR-0036, 2026-11-30)
   - Sabre Laser créé avec sa formule, sans Tour Quest : enregistrer ne renvoie pas de questConfig (ADR-0036, 2026-11-30)
+  - Sabre Laser avec Tour Quest dans la formule : enregistrer garde ses réglages (contrainte d’adversaire) (ADR-0036, PR 2)
   - **dossier propre de l’épreuve sur ce poste (docs/adr/0030)**
     - lu sur le poste, choisi puis enregistré par la commande, retiré ; pas dans l’épreuve
     - succès : pas de toast d'erreur
@@ -7726,6 +7794,22 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - **AppTabBar**
   - affiche les onglets et relaie les actions
   - glisser-déposer : réordonne les onglets
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 8 tests</summary>
+
+- **ConnectServerModal (docs/adr/0029)**
+  - HTTPS, première fois : empreinte affichée, connexion après confirmation
+  - recherche sur le réseau (mDNS) : un poste trouvé remplit l’adresse et vérifie
+  - empreinte différente de celle retenue : connexion impossible
+  - HTTP hors boucle locale : avertissement à accepter, puis refus traduit
+- **bandeau du mode client (docs/adr/0029)**
+  - hors Electron (navigateur) : poste seul, sans erreur
+  - session fermée par le serveur : retour au poste seul annoncé après rechargement
+  - poste seul : bouton de connexion
+  - connecté : compte, serveur, HTTP et coupure signalés
 
 </details>
 
@@ -8668,12 +8752,13 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/StationAccountsPanel.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/remote/StationAccountsPanel.test.tsx</code> — 4 tests</summary>
 
 - **StationAccountsPanel (docs/adr/0029)**
   - sans compte : poste seul ; création limitée à cette épreuve par défaut
   - toutes les épreuves si décoché ; suppression
   - refus du moteur traduit (ADR-0009), saisie gardée
+  - empreinte du poste affichée ; mot de passe changé par updateStationAccount
 
 </details>
 
@@ -9111,6 +9196,13 @@ Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - la liste de compétitions ou l'état vide est affiché
   - ouvrir une compétition existante affiche l'onglet tireurs
   - ajouter un tireur manuellement
+
+</details>
+
+<details>
+<summary><code>e2e/electron/client-station.spec.ts</code> — 1 test</summary>
+
+- poste client : connexion au poste serveur, bandeau, saisie d’une poule
 
 </details>
 
