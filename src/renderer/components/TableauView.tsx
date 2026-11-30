@@ -35,6 +35,7 @@ import {
   mainTableauSize,
   tableauSeedRanks,
 } from '../../shared/domain/tableau/tableauCalculations';
+import { countRoundProgress } from '../../shared/domain/tableau/tableauBouts';
 import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 import {
   BASE_MATCH_HEIGHT,
@@ -366,6 +367,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     const sortedMatches = [...roundMatches].sort((a, b) => a.position - b.position);
 
     const isExpanded = isRoundExpanded(round);
+    const progress = countRoundProgress(matches, round);
 
     return (
       <div
@@ -383,6 +385,17 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             <Icon icon={isExpanded ? ChevronDown : ChevronRight} />
           </span>
           {getRoundName(round, t)}
+          {progress.total > 0 && (
+            <span
+              style={
+                progress.done === progress.total
+                  ? TV_STYLES.roundProgressComplete
+                  : TV_STYLES.roundProgress
+              }
+            >
+              · {progress.done}/{progress.total}
+            </span>
+          )}
         </button>
         {isExpanded && (
           <div
