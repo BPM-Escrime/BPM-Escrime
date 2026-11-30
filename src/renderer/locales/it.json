@@ -4904,11 +4904,13 @@
     "no_match": "Nessun tiratore della gara con questo nome",
     "confirm_one": "Un tiratore corrisponde: conferma l'appello.",
     "choose": "Più tiratori corrispondono: scegli.",
-    "check_in": "Registra",
-    "error_member_card_unknown": "Tessera sconosciuta o socio archiviato",
-    "error_member_license_missing": "Licenza assente nella scheda del socio",
-    "error_fencer_not_found": "Tiratore non iscritto a questa gara",
-    "error_license_ambiguous": "Più tiratori hanno questa licenza",
-    "error_fencer_status_locked": "Tiratore ritirato, escluso o forfait: da reintegrare, non da registrare"
+    "check_in": "Registra"
+  },
+  "apiError": {
+    "member_card_unknown": "Tessera sconosciuta o socio archiviato",
+    "member_license_missing": "Licenza assente nella scheda del socio",
+    "fencer_not_found": "Tiratore non iscritto a questa gara",
+    "license_ambiguous": "Più tiratori hanno questa licenza",
+    "fencer_status_locked": "Tiratore ritirato, escluso o forfait: da reintegrare, non da registrare"
   }
 }

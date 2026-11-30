@@ -4904,11 +4904,13 @@
     "no_match": "Ningún tirador de la prueba con ese nombre",
     "confirm_one": "Un tirador coincide: confirme el registro.",
     "choose": "Varios tiradores coinciden: elija uno.",
-    "check_in": "Registrar",
-    "error_member_card_unknown": "Tarjeta desconocida o socio archivado",
-    "error_member_license_missing": "Falta la licencia en la ficha del socio",
-    "error_fencer_not_found": "Tirador no inscrito en esta prueba",
-    "error_license_ambiguous": "Varios tiradores tienen esta licencia",
-    "error_fencer_status_locked": "Tirador retirado, excluido o con forfait: reintegrar, no registrar"
+    "check_in": "Registrar"
+  },
+  "apiError": {
+    "member_card_unknown": "Tarjeta desconocida o socio archivado",
+    "member_license_missing": "Falta la licencia en la ficha del socio",
+    "fencer_not_found": "Tirador no inscrito en esta prueba",
+    "license_ambiguous": "Varios tiradores tienen esta licencia",
+    "fencer_status_locked": "Tirador retirado, excluido o con forfait: reintegrar, no registrar"
   }
 }

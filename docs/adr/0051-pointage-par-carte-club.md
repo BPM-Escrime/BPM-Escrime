@@ -54,7 +54,7 @@
   `member_license_missing` (rule : membre sans licence), `fencer_not_found` (existant : licence
   absente de l'épreuve), `license_ambiguous` (conflict : plusieurs tireurs de l'épreuve, même
   licence), `fencer_status_locked` (conflict : retiré, exclu ou forfait, `canToggleCheckIn`).
-  Les quatre premiers ouvrent le repli par nom à l'écran.
+  Les quatre premiers ouvrent le repli par nom à l'écran. Messages de l'écran : clés `apiError.<code>` (ADR-0009).
 
 ### Postes
 

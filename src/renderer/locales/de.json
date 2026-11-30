@@ -4904,11 +4904,13 @@
     "no_match": "Kein Fechter dieses Wettkampfs mit diesem Namen",
     "confirm_one": "Ein Fechter passt: Einchecken bestätigen.",
     "choose": "Mehrere Fechter passen: bitte wählen.",
-    "check_in": "Einchecken",
-    "error_member_card_unknown": "Unbekannte Karte oder archiviertes Mitglied",
-    "error_member_license_missing": "Keine Lizenz im Mitgliedsdatensatz",
-    "error_fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
-    "error_license_ambiguous": "Mehrere Fechter haben diese Lizenz",
-    "error_fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken"
+    "check_in": "Einchecken"
+  },
+  "apiError": {
+    "member_card_unknown": "Unbekannte Karte oder archiviertes Mitglied",
+    "member_license_missing": "Keine Lizenz im Mitgliedsdatensatz",
+    "fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
+    "license_ambiguous": "Mehrere Fechter haben diese Lizenz",
+    "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken"
   }
 }

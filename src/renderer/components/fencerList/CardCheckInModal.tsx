@@ -40,13 +40,13 @@ const NAME_FALLBACK = new Set([
   'license_ambiguous',
 ]);
 
-/** Message traduit d'un refus connu ; sinon le message du moteur */
+/** Message traduit d'un refus connu (clés `apiError.<code>`, ADR-0009) ; sinon le message du moteur */
 const ERROR_KEYS = {
-  member_card_unknown: 'cardCheckIn.error_member_card_unknown',
-  member_license_missing: 'cardCheckIn.error_member_license_missing',
-  fencer_not_found: 'cardCheckIn.error_fencer_not_found',
-  license_ambiguous: 'cardCheckIn.error_license_ambiguous',
-  fencer_status_locked: 'cardCheckIn.error_fencer_status_locked',
+  member_card_unknown: 'apiError.member_card_unknown',
+  member_license_missing: 'apiError.member_license_missing',
+  fencer_not_found: 'apiError.fencer_not_found',
+  license_ambiguous: 'apiError.license_ambiguous',
+  fencer_status_locked: 'apiError.fencer_status_locked',
 } as const;
 
 const who = (f: { lastName: string; firstName: string; ref?: number }) =>
@@ -116,7 +116,7 @@ export const CardCheckInModal: React.FC<CardCheckInModalProps> = ({
       try {
         const r = await client.call('checkIn', { competitionId, fencers: [f.id], present: true });
         if (r.skipped > 0) {
-          setMessage({ text: t('cardCheckIn.error_fencer_status_locked'), ok: false });
+          setMessage({ text: t('apiError.fencer_status_locked'), ok: false });
           return;
         }
         setMessage({ text: t('cardCheckIn.done', { name: who(f) }), ok: true });

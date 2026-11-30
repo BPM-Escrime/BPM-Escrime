@@ -4904,11 +4904,13 @@
     "no_match": "Cap tirador de la prova amb aquest nom",
     "confirm_one": "Un tirador coincideix: confirmeu.",
     "choose": "Diversos tiradors coincideixen: trieu.",
-    "check_in": "Marcar present",
-    "error_member_card_unknown": "Carnet desconegut o soci arxivat",
-    "error_member_license_missing": "Falta la llicència a la fitxa del soci",
-    "error_fencer_not_found": "Tirador no inscrit a aquesta prova",
-    "error_license_ambiguous": "Diversos tiradors tenen aquesta llicència",
-    "error_fencer_status_locked": "Tirador retirat, exclòs o forfet: reintegrar, no marcar"
+    "check_in": "Marcar present"
+  },
+  "apiError": {
+    "member_card_unknown": "Carnet desconegut o soci arxivat",
+    "member_license_missing": "Falta la llicència a la fitxa del soci",
+    "fencer_not_found": "Tirador no inscrit a aquesta prova",
+    "license_ambiguous": "Diversos tiradors tenen aquesta llicència",
+    "fencer_status_locked": "Tirador retirat, exclòs o forfet: reintegrar, no marcar"
   }
 }

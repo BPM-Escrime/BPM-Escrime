@@ -81,4 +81,42 @@ describe('CardCheckInModal', () => {
     );
     expect(onCheckedIn).toHaveBeenCalled();
   });
+
+  it.each(['member_card_unknown', 'fencer_not_found', 'license_ambiguous'])(
+    '%s ouvre le repli par nom',
+    async code => {
+      setup(vi.fn().mockRejectedValue(new ApiError(code as never, 'x')));
+      await act(async () => decode('BPC1:M:A1B2C3D4E5'));
+      expect(screen.getByPlaceholderText('Nom')).toBeInTheDocument();
+    }
+  );
+
+  it('fencer_status_locked : message, pas de repli', async () => {
+    setup(vi.fn().mockRejectedValue(new ApiError('fencer_status_locked', 'x')));
+    await act(async () => decode('BPC1:M:A1B2C3D4E5'));
+    expect(screen.getByRole('status')).toHaveTextContent('Tireur retiré, exclu ou forfait');
+    expect(screen.queryByPlaceholderText('Nom')).not.toBeInTheDocument();
+  });
+
+  it('plusieurs résultats : liste à choisir ; zéro : message', async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce([
+        { id: 'f1', ref: 1, lastName: 'DUPONT', firstName: 'Léa' },
+        { id: 'f2', ref: 2, lastName: 'DUPONT', firstName: 'Paul' },
+      ])
+      .mockResolvedValueOnce([]);
+    const call = vi.fn();
+    setup(call, query);
+    fireEvent.click(screen.getByText('Chercher par nom'));
+    fireEvent.change(screen.getByPlaceholderText('Nom'), { target: { value: 'dupont' } });
+    fireEvent.click(screen.getByText('Chercher'));
+    await waitFor(() => expect(screen.getAllByText('Pointer')).toHaveLength(2));
+    expect(screen.getByText('Plusieurs tireurs correspondent : choisissez.')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Chercher'));
+    await waitFor(() =>
+      expect(screen.getByText("Aucun tireur de l'épreuve à ce nom")).toBeInTheDocument()
+    );
+    expect(call).not.toHaveBeenCalled();
+  });
 });

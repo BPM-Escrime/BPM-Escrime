@@ -3,22 +3,13 @@
  * Lien carte → tireur par la licence normalisée ; repli par nom, jamais de pointage automatique.
  * Licensed under GPL-3.0
  */
+import { normalizeIdentity } from '../../utils/personIdentity';
 
 /** Licence comparable : sans espaces, majuscules ; vide → null */
 export function normalizeLicense(license: unknown): string | null {
   if (typeof license !== 'string' && typeof license !== 'number') return null;
   const l = String(license).replace(/\s+/g, '').toUpperCase();
   return l ? l : null;
-}
-
-/** Nom comparable : minuscules, sans accents, espaces et tirets réduits */
-export function normalizePersonName(text: unknown): string {
-  return String(text ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[\s'’-]+/g, ' ')
-    .trim();
 }
 
 interface Licensed {
@@ -38,7 +29,7 @@ interface Named {
 }
 
 /**
- * Candidats au pointage par nom : nom et prénom normalisés égaux. Prénom vide : nom seul.
+ * Candidats au pointage par nom : nom et prénom normalisés égaux (`normalizeIdentity`). Prénom vide : nom seul.
  * Ne pointe rien : l'écran confirme (un résultat) ou fait choisir (plusieurs).
  */
 export function fencersMatchingName<F extends Named>(
@@ -46,12 +37,11 @@ export function fencersMatchingName<F extends Named>(
   lastName: unknown,
   firstName: unknown
 ): F[] {
-  const last = normalizePersonName(lastName);
+  const last = normalizeIdentity(lastName);
   if (!last) return [];
-  const first = normalizePersonName(firstName);
+  const first = normalizeIdentity(firstName);
   return fencers.filter(
     f =>
-      normalizePersonName(f.lastName) === last &&
-      (!first || normalizePersonName(f.firstName) === first)
+      normalizeIdentity(f.lastName) === last && (!first || normalizeIdentity(f.firstName) === first)
   );
 }

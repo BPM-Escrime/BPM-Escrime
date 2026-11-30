@@ -4904,11 +4904,13 @@
     "no_match": "Aucun tireur de l'épreuve à ce nom",
     "confirm_one": "Un tireur correspond : confirmez le pointage.",
     "choose": "Plusieurs tireurs correspondent : choisissez.",
-    "check_in": "Pointer",
-    "error_member_card_unknown": "Carte inconnue ou membre archivé",
-    "error_member_license_missing": "Licence absente de la fiche du membre",
-    "error_fencer_not_found": "Tireur non inscrit à cette épreuve",
-    "error_license_ambiguous": "Plusieurs tireurs portent cette licence",
-    "error_fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer"
+    "check_in": "Pointer"
+  },
+  "apiError": {
+    "member_card_unknown": "Carte inconnue ou membre archivé",
+    "member_license_missing": "Licence absente de la fiche du membre",
+    "fencer_not_found": "Tireur non inscrit à cette épreuve",
+    "license_ambiguous": "Plusieurs tireurs portent cette licence",
+    "fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer"
   }
 }

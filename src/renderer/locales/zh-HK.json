@@ -4904,11 +4904,13 @@
     "no_match": "本賽事沒有此姓名的劍手",
     "confirm_one": "找到一名劍手：請確認報到。",
     "choose": "找到多名劍手：請選擇。",
-    "check_in": "報到",
-    "error_member_card_unknown": "不明會員卡或會員已封存",
-    "error_member_license_missing": "會員資料沒有牌照號碼",
-    "error_fencer_not_found": "劍手未報名本賽事",
-    "error_license_ambiguous": "多名劍手使用此牌照",
-    "error_fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到"
+    "check_in": "報到"
+  },
+  "apiError": {
+    "member_card_unknown": "不明會員卡或會員已封存",
+    "member_license_missing": "會員資料沒有牌照號碼",
+    "fencer_not_found": "劍手未報名本賽事",
+    "license_ambiguous": "多名劍手使用此牌照",
+    "fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到"
   }
 }

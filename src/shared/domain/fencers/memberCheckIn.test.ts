@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  fencersMatchingName,
-  fencersWithLicense,
-  normalizeLicense,
-  normalizePersonName,
-} from './memberCheckIn';
+import { fencersMatchingName, fencersWithLicense, normalizeLicense } from './memberCheckIn';
 
 describe('memberCheckIn (docs/adr/0051)', () => {
   it('normalise la licence : espaces retirés, majuscules', () => {
@@ -19,10 +14,6 @@ describe('memberCheckIn (docs/adr/0051)', () => {
     expect(fencersWithLicense(fencers, '1234AB').map(f => f.id)).toEqual(['a']);
     expect(fencersWithLicense(fencers, '')).toEqual([]);
     expect(fencersWithLicense(fencers, '000')).toEqual([]);
-  });
-
-  it('compare les noms sans accents ni casse', () => {
-    expect(normalizePersonName("  Éloïse  D'Artagnan ")).toBe('eloise d artagnan');
   });
 
   it('candidats par nom : nom et prénom, prénom facultatif', () => {

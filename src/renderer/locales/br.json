@@ -4904,11 +4904,13 @@
     "no_match": "Hemolc'her ebet en abadenn gant an anv-se",
     "confirm_one": "Un hemolc'her a glot : kadarnait.",
     "choose": "Meur a hemolc'her a glot : dibabit.",
-    "check_in": "Merkañ",
-    "error_member_card_unknown": "Kartenn dianav pe ezel dielloù",
-    "error_member_license_missing": "Lañvaz a vank war fichenn an ezel",
-    "error_fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",
-    "error_license_ambiguous": "Meur a hemolc'her en deus al lañvaz-mañ",
-    "error_fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket"
+    "check_in": "Merkañ"
+  },
+  "apiError": {
+    "member_card_unknown": "Kartenn dianav pe ezel dielloù",
+    "member_license_missing": "Lañvaz a vank war fichenn an ezel",
+    "fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",
+    "license_ambiguous": "Meur a hemolc'her en deus al lañvaz-mañ",
+    "fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket"
   }
 }

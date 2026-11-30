@@ -4904,11 +4904,13 @@
     "no_match": "Nenhum atirador da prova com esse nome",
     "confirm_one": "Um atirador corresponde: confirme a presença.",
     "choose": "Vários atiradores correspondem: escolha.",
-    "check_in": "Registar",
-    "error_member_card_unknown": "Cartão desconhecido ou sócio arquivado",
-    "error_member_license_missing": "Licença em falta na ficha do sócio",
-    "error_fencer_not_found": "Atirador não inscrito nesta prova",
-    "error_license_ambiguous": "Vários atiradores têm esta licença",
-    "error_fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar"
+    "check_in": "Registar"
+  },
+  "apiError": {
+    "member_card_unknown": "Cartão desconhecido ou sócio arquivado",
+    "member_license_missing": "Licença em falta na ficha do sócio",
+    "fencer_not_found": "Atirador não inscrito nesta prova",
+    "license_ambiguous": "Vários atiradores têm esta licença",
+    "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar"
   }
 }

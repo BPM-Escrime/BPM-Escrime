@@ -4904,11 +4904,13 @@
     "no_match": "No fencer in this event with that name",
     "confirm_one": "One fencer matches: confirm the check-in.",
     "choose": "Several fencers match: choose one.",
-    "check_in": "Check in",
-    "error_member_card_unknown": "Unknown card or archived member",
-    "error_member_license_missing": "No licence on the member's record",
-    "error_fencer_not_found": "Fencer not entered in this event",
-    "error_license_ambiguous": "Several fencers share this licence",
-    "error_fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in"
+    "check_in": "Check in"
+  },
+  "apiError": {
+    "member_card_unknown": "Unknown card or archived member",
+    "member_license_missing": "No licence on the member's record",
+    "fencer_not_found": "Fencer not entered in this event",
+    "license_ambiguous": "Several fencers share this licence",
+    "fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in"
   }
 }

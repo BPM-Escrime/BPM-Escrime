@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { FencerStatus, type Fencer } from '../../../shared/types';
 import type { ClubMember } from '../../../shared/types/club';
 import { invokeEnvelope } from '../api/ipcAdapter';
+import { contract } from '../../../shared/api/contract';
+import { ERRORS } from '../../../shared/api/errors';
+import { z } from 'zod';
 import type { CommandContext } from './context';
 
 type CardOut = { dryRun: boolean; alreadyPresent: boolean };
@@ -121,5 +124,97 @@ describe('listCheckInCandidates (docs/adr/0051)', () => {
     });
     expect(many.ok && (many.data as Row[]).map(f => f.id)).toEqual(['f2', 'f1']);
     expect(db.updateFencer).not.toHaveBeenCalled();
+  });
+});
+
+/** Journal en mémoire + transaction : chemin réel de runCommand (ADR-0006) */
+function withJournal(fencers: Partial<Fencer>[]) {
+  const base = setup(
+    { license: '1234AB', notes: 'privé', birthDate: '2010-01-01', photo: 'data:x' },
+    fencers
+  );
+  const rows: Array<{ type: string; payload: Record<string, unknown>; commandId?: string }> = [];
+  const eventLog = {
+    getRevision: () => rows.length,
+    hasCommand: (_c: string, id: string) => rows.some(r => r.commandId === id),
+    getSince: (_c: string, since = 0) => rows.slice(since),
+    append: (
+      _c: string,
+      evs: Array<{ type: string; payload: Record<string, unknown> }>,
+      _by: unknown,
+      commandId?: string
+    ) => {
+      for (const e of evs) rows.push({ ...e, commandId });
+      return rows.length;
+    },
+  };
+  const transaction = vi.fn(<T>(fn: () => T) => fn());
+  Object.assign(base.db, { eventLog, transaction });
+  return { ...base, rows, transaction };
+}
+
+describe('checkInByMemberCard : journal et transaction (ADR-0006, 0007, 0051)', () => {
+  it('dans la transaction de runCommand ; seul événement FencerCheckedIn ; sortie sans donnée du membre', async () => {
+    const { ctx, rows, transaction } = withJournal([lea]);
+    const r = await invokeEnvelope(ctx, 'checkInByMemberCard', {
+      competitionId: 'c1',
+      card: CODE,
+      commandId: 'cmd-1',
+    });
+    expect(transaction).toHaveBeenCalled();
+    expect(rows).toEqual([
+      { type: 'FencerCheckedIn', payload: { fencerId: 'f1' }, commandId: 'cmd-1' },
+    ]);
+    expect(r.ok && r.data).toEqual({
+      dryRun: false,
+      fencerId: 'f1',
+      ref: 3,
+      lastName: 'DUPONT',
+      firstName: 'Léa',
+      club: 'CE Lyon',
+      alreadyPresent: false,
+      revision: 1,
+    });
+  });
+
+  it('expectedRevision périmée : revision_conflict, rien écrit ; commandId rejoué refusé', async () => {
+    const { ctx, rows, db } = withJournal([lea]);
+    const stale = await invokeEnvelope(ctx, 'checkInByMemberCard', {
+      competitionId: 'c1',
+      card: CODE,
+      expectedRevision: 5,
+    });
+    expect(!stale.ok && stale.error.code).toBe('revision_conflict');
+    expect(rows).toEqual([]);
+    expect(db.updateFencer).not.toHaveBeenCalled();
+    await invokeEnvelope(ctx, 'checkInByMemberCard', {
+      competitionId: 'c1',
+      card: CODE,
+      commandId: 'k',
+    });
+    const again = await invokeEnvelope(ctx, 'checkInByMemberCard', {
+      competitionId: 'c1',
+      card: CODE,
+      commandId: 'k',
+    });
+    expect(!again.ok && again.error.code).toBe('command_already_applied');
+  });
+});
+
+describe('contrat (ADR-0008, 0009, 0051)', () => {
+  it('droits, sortie stricte, catégories des codes', () => {
+    expect(contract.checkInByMemberCard.permission).toBe('fencers:write');
+    expect(contract.checkInByMemberCard.kind).toBe('command');
+    expect(contract.checkInByMemberCard.output).toBeInstanceOf(z.ZodObject);
+    expect(contract.listCheckInCandidates.kind).toBe('query');
+    expect(contract.listCheckInCandidates.permission).toBe('competition:read');
+    const shape = (contract.checkInByMemberCard.input as z.ZodObject<z.ZodRawShape>).shape;
+    expect(Object.keys(shape)).toEqual(
+      expect.arrayContaining(['competitionId', 'dryRun', 'expectedRevision', 'commandId'])
+    );
+    expect(ERRORS.member_card_unknown.category).toBe('not_found');
+    expect(ERRORS.member_license_missing.category).toBe('rule');
+    expect(ERRORS.license_ambiguous.category).toBe('conflict');
+    expect(ERRORS.fencer_status_locked.category).toBe('conflict');
   });
 });
