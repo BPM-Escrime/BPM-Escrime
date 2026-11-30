@@ -203,7 +203,7 @@ describe('checkInByMemberCard : journal et transaction (ADR-0006, 0007, 0051)', 
 
 describe('contrat (ADR-0008, 0009, 0051)', () => {
   it('droits, sortie stricte, catégories des codes', () => {
-    expect(contract.checkInByMemberCard.permission).toBe('fencers:write');
+    expect(contract.checkInByMemberCard.permission).toBe('checkin:write');
     expect(contract.checkInByMemberCard.kind).toBe('command');
     expect(contract.checkInByMemberCard.output).toBeInstanceOf(z.ZodObject);
     expect(contract.listCheckInCandidates.kind).toBe('query');

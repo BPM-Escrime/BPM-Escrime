@@ -48,15 +48,31 @@ Faits :
 ### Droits : on découpe `score:write` et `fencers:write`
 
 - On ajoute deux droits au contrat :
-  - `checkin:write` : `checkIn` ;
-  - `structure:write` : `generatePools`, `addPoolFencer`, `closePoolRound`, `skipPools`,
-    `generateTableau`, `clearTableau`, `adjustRanking`, `rebuildCompetitionState`, et les
-    commandes des vagues de rapières.
-- `score:write` ne garde que la saisie : `recordScore`, `clearScore`, et les cartons.
+  - `checkin:write` : `checkIn`, `checkInByMemberCard` ;
+  - `structure:write`, les commandes qui changent la structure de l'épreuve : `generatePools`,
+    `addPoolFencer`, `closePoolRound`, `skipPools`, `generateBarrage`, `generateTableau`,
+    `clearTableau`, `closeTableauStage`, `adjustRanking`, `rebuildCompetitionState`,
+    `launchPoolWave`, `endPoolWaves` (vagues de rapières), `generateTeamPools`,
+    `generateTeamTableau`.
+- `score:write` ne garde que la saisie de la piste : `recordScore`, `clearScore`, les cartons
+  ([ADR-0028](0028-cartons-equipe-moteur.md), `withdrawTeam` compris : abandon constaté sur la
+  piste), les relais (`recordRelayScore`, `reopenRelay`, `substituteTeamFencer`), les signatures
+  (`signPoolSheet`, `signMatchSheet`) et les événements de combat (`recordMatchEvents`,
+  `replaceSimulatedMatchEvents`).
 - Le type `Permission` du contrat devient le type `AccessRight` de
-  `src/shared/domain/stations/roles.ts`. Une seule liste, pas de copie.
-- `contractNaming.test.ts` vérifie que chaque opération qui porte `competitionId` a un droit
-  d'épreuve, et qu'aucune opération d'épreuve n'a un droit du poste.
+  `src/shared/domain/stations/roles.ts`, et `STATION_PERMISSIONS` la liste des droits du poste de
+  ce module. Une seule liste, pas de copie.
+- `contractNaming.test.ts` vérifie :
+  - que chaque commande en `score:write`, `checkin:write` ou `structure:write` porte
+    `competitionId` ;
+  - qu'une opération d'un droit d'épreuve sans `competitionId` est une lecture, ou une commande
+    de la journée (`createCompetition`, `resetSeason`), réservée au DT général par
+    `decideAccess` ;
+  - la liste des commandes `checkin:write` et `structure:write` ci-dessus : une nouvelle commande
+    de structure se classe consciemment.
+- Les fonctions du poste ([ADR-0022](0022-fonctions-du-poste-contrat.md)) gardent leurs droits
+  (`station:admin`, `remote:admin`), même quand elles portent `competitionId` (serveur distant
+  d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau.
 
 ### Rôles : une matrice pure, dans le domaine
 
