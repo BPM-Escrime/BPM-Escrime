@@ -3307,6 +3307,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Match introuvable</td>
 </tr>
 <tr>
+<td><code>member_card_unknown</code></td>
+<td>not_found</td>
+<td>Carte de membre inconnue ou membre archivé</td>
+</tr>
+<tr>
 <td><code>fencer_not_in_pool</code></td>
 <td>not_found</td>
 <td>Tireur absent de cette poule</td>
@@ -3420,6 +3425,16 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>club_exists</code></td>
 <td>conflict</td>
 <td>Club de la sauvegarde déjà présent sur le poste</td>
+</tr>
+<tr>
+<td><code>license_ambiguous</code></td>
+<td>conflict</td>
+<td>Plusieurs tireurs de l’épreuve portent cette licence</td>
+</tr>
+<tr>
+<td><code>fencer_status_locked</code></td>
+<td>conflict</td>
+<td>Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas</td>
 </tr>
 <tr>
 <td><code>signatures_locked</code></td>
@@ -3540,6 +3555,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>not_enough_qualifiers</code></td>
 <td>rule</td>
 <td>Pas assez de qualifiés</td>
+</tr>
+<tr>
+<td><code>member_license_missing</code></td>
+<td>rule</td>
+<td>Membre du club sans licence : carte inutilisable en compétition</td>
 </tr>
 <tr>
 <td><code>fencer_already_in_pool</code></td>
@@ -3840,6 +3860,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>check_in</code></td>
 </tr>
 <tr>
+<td><code>checkInByMemberCard</code></td>
+<td>commande — carte de membre du Mode Club (QR <code>BPC1:M:&lt;code&gt;</code> ou code) → licence normalisée → tireur pointé présent, même transaction que <code>checkIn</code>, <code>FencerCheckedIn</code> (<a href="../adr/0051-pointage-par-carte-club/">ADR-0051</a>)</td>
+<td><code>check_in_by_member_card</code></td>
+</tr>
+<tr>
 <td><code>recordScore</code></td>
 <td>commande</td>
 <td><code>record_score</code></td>
@@ -4045,6 +4070,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td>—</td>
 </tr>
 <tr>
+<td><code>listCheckInCandidates</code></td>
+<td>requête — tireurs d'une épreuve par nom (et prénom) normalisés, repli du pointage par carte ; n'écrit rien (<a href="../adr/0051-pointage-par-carte-club/">ADR-0051</a>)</td>
+<td><code>list_check_in_candidates</code></td>
+</tr>
+<tr>
 <td><code>getSeasonRanking</code></td>
 <td>requête — classement de saison (cumul par tireur) et épreuves versées</td>
 <td>—</td>
@@ -4204,6 +4234,10 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 <tr>
 <td><code>checkIn</code></td>
 <td><code>FencerCheckedIn</code> / <code>FencerCheckedOut</code> (un par tireur modifié)</td>
+</tr>
+<tr>
+<td><code>checkInByMemberCard</code></td>
+<td><code>FencerCheckedIn</code> (tireur absent passé présent)</td>
 </tr>
 <tr>
 <td><code>recordScore</code> (poule)</td>
