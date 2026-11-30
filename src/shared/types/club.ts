@@ -22,8 +22,8 @@ export interface ClubMember {
   birthYear?: number;
   /** Date de naissance AAAA-MM-JJ (fixe aussi birthYear) ; catégorie d'âge calculée */
   birthDate?: string;
-  /** Armes pratiquées (vide = toutes) */
-  weapons: Weapon[];
+  /** Armes pratiquées (vide = toutes), escrime artistique comprise (« A ») */
+  weapons: ClubWeaponCode[];
   laterality?: Laterality;
   category?: string;
   notes?: string;
@@ -93,6 +93,8 @@ export interface ClubSummary extends Club {
   openSessionDate: string | null;
   /** Nombre de séances ouvertes (plusieurs possibles) */
   openSessionCount: number;
+  /** Prêts en cours en alerte d'échéance (J-7, J-3 ou en retard), pastille de la carte */
+  loanAlerts: number;
 }
 
 export interface ClubUpdate {

@@ -6,6 +6,8 @@ import {
   addDays,
   computeInventorySummary,
   isLoanOverdue,
+  countLoanAlerts,
+  loanDueLevel,
   isWarrantyAlert,
   localIsoDate,
   normalizeItemInput,
@@ -186,5 +188,22 @@ describe('seriesNames (ajout en série)', () => {
 
   it('refuse un nom vide', () => {
     expect(() => seriesNames('  ', 2, [])).toThrow();
+  });
+});
+
+describe('échéance des prêts (#1872)', () => {
+  const today = '2026-11-30';
+  it('J-7 alerte, J-3 orangé, dépassé rouge ; rendu ou sans date : rien', () => {
+    expect(loanDueLevel({ dueDate: '2026-12-08' }, today)).toBe('none');
+    expect(loanDueLevel({ dueDate: '2026-12-07' }, today)).toBe('week');
+    expect(loanDueLevel({ dueDate: '2026-12-04' }, today)).toBe('week');
+    expect(loanDueLevel({ dueDate: '2026-12-03' }, today)).toBe('soon');
+    expect(loanDueLevel({ dueDate: today }, today)).toBe('soon');
+    expect(loanDueLevel({ dueDate: '2026-11-29' }, today)).toBe('overdue');
+    expect(loanDueLevel({ dueDate: '2026-11-29', returnedAt: '2026-11-30' }, today)).toBe('none');
+    expect(loanDueLevel({}, today)).toBe('none');
+  });
+  it('compte les prêts en alerte pour la pastille du club', () => {
+    expect(countLoanAlerts(['2026-12-20', '2026-12-05', '2026-11-01', '', null], today)).toBe(2);
   });
 });

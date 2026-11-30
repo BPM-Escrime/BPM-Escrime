@@ -3400,7 +3400,8 @@
     "member_qr_alt": "QR code de la carte de {{name}}",
     "print_card": "Imprimer sa carte",
     "card_pdf": "Enregistrer sa carte en PDF",
-    "weapons": "Armes du club"
+    "weapons": "Armes du club",
+    "practiced_weapons": "Armes pratiquées"
   },
   "clubCoach": {
     "tab": "Maîtres d'armes",
@@ -3610,7 +3611,8 @@
     "backup_restore": "Restaurer",
     "backup_restore_confirm": "Restaurer cette sauvegarde remplace les données actuelles de ce club sur ce poste. Continuer ?",
     "backup_restored": "Sauvegarde restaurée.",
-    "backup_created": "Sauvegarde créée."
+    "backup_created": "Sauvegarde créée.",
+    "loan_alerts": "Prêts à échéance ou en retard : {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Générer des séances",
@@ -3788,7 +3790,7 @@
     "import_empty": "Aucune fiche valide dans ce fichier.",
     "import_line_error": "Ligne {{line}} : {{message}}",
     "import_done": "Import : {{created}} ajoutée(s), {{skipped}} doublon(s) de n° de série ignoré(s).",
-    "title": "Inventaire ({{n}} fiches)",
+    "title": "Inventaire ({{n}})",
     "add": "Ajouter du matériel",
     "export": "Exporter (CSV)",
     "exported": "Inventaire exporté : {{n}} lignes",
@@ -3876,7 +3878,10 @@
     "cond_good": "Bon état",
     "cond_worn": "Usé",
     "cond_damaged": "Abîmé",
-    "cond_out_of_service": "Hors service"
+    "cond_out_of_service": "Hors service",
+    "alert_overdue": "Prêts en retard : {{count}}",
+    "alert_due_3": "Prêts à rendre sous 3 jours : {{count}}",
+    "alert_due_7": "Prêts à rendre sous 7 jours : {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Escrime artistique",

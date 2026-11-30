@@ -3400,7 +3400,8 @@
     "member_qr_alt": "Card QR code of {{name}}",
     "print_card": "Print card",
     "card_pdf": "Save card as PDF",
-    "weapons": "Club weapons"
+    "weapons": "Club weapons",
+    "practiced_weapons": "Weapons practised"
   },
   "clubCoach": {
     "tab": "Fencing masters",
@@ -3610,7 +3611,8 @@
     "backup_restore": "Restore",
     "backup_restore_confirm": "Restoring this backup replaces this club's current data on this computer. Continue?",
     "backup_restored": "Backup restored.",
-    "backup_created": "Backup created."
+    "backup_created": "Backup created.",
+    "loan_alerts": "Loans due soon or overdue: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Generate sessions",
@@ -3788,7 +3790,7 @@
     "import_empty": "No valid item in this file.",
     "import_line_error": "Line {{line}}: {{message}}",
     "import_done": "Import: {{created}} added, {{skipped}} duplicate serial number(s) skipped.",
-    "title": "Inventory ({{n}} items)",
+    "title": "Inventory ({{n}})",
     "add": "Add item",
     "export": "Export (CSV)",
     "exported": "Inventory exported: {{n}} rows",
@@ -3876,7 +3878,10 @@
     "cond_good": "Good",
     "cond_worn": "Worn",
     "cond_damaged": "Damaged",
-    "cond_out_of_service": "Out of service"
+    "cond_out_of_service": "Out of service",
+    "alert_overdue": "Overdue loans: {{count}}",
+    "alert_due_3": "Loans due within 3 days: {{count}}",
+    "alert_due_7": "Loans due within 7 days: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Artistic fencing",
