@@ -89,6 +89,19 @@ const FORMULA_FLAT_KEYS: ReadonlySet<string> = new Set([
 const FROZEN_SETTINGS: ReadonlySet<string> = new Set(['specialMode', 'customFormula']);
 
 /**
+ * Ancien format « Autre » à l'écriture de la formule (ADR-0036, amendée le 2026-11-30) : effacé
+ * (`flatSettingsOf`) ; après le tirage, la clé figée est réécrite telle quelle, plus lue
+ */
+export function frozenLegacyCustom(
+  ctx: CommandContext,
+  comp: { id: string; settings?: Partial<CompetitionSettings> }
+): Partial<CompetitionSettings> {
+  return comp.settings?.customFormula && drawDone(ctx, comp.id)
+    ? { customFormula: comp.settings.customFormula }
+    : {};
+}
+
+/**
  * Le mode spécial (`specialMode`) n'est plus écrit (docs/adr/0043, F4e) : le Tournoi des rapières
  * est le modèle de formule « bpm/C/rapieres ». Une épreuve enregistrée avec lui garde sa valeur
  * (réécriture identique tolérée), une nouvelle valeur est refusée.
@@ -165,7 +178,8 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
           isTeamEvent: !!input.isTeamEvent,
         }),
         input.weapon,
-        defaults
+        defaults,
+        input.category
       )
     : {};
   const merged = {
@@ -173,19 +187,33 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
     ...fromTemplate,
     ...patch,
   } as CompetitionSettings;
-  // Modèle choisi : formule v2 enregistrée dès la création (ADR-0036). Épreuve par équipes en
-  // relais FIE : formule d'équipe dès la création, avec sa règle de rencontre (docs/adr/0044)
+  // Formule v2 enregistrée à toute création (ADR-0036, amendée le 2026-11-30) : modèle choisi,
+  // formule du patch, sinon construite depuis les réglages ; réglages plats dérivés, mêmes pour
+  // toutes les armes. Épreuve par équipes en relais FIE : avec sa règle de rencontre (ADR-0044)
   const team = { weapon: input.weapon, isTeamEvent: !!input.isTeamEvent, settings: merged };
   const teamFormula = !!input.isTeamEvent && teamFormatOf(merged) === 'fie-relay';
-  const formula =
+  // Arène Sabre Laser : hors formule, formule d'un modèle fixe seulement (ADR-0044)
+  const arena = isArenaTeamEvent({ isTeamEvent: !!input.isTeamEvent, settings: merged });
+  const built =
     merged.formula ??
-    (input.templateId || teamFormula
-      ? formulaOf({ weapon: input.weapon, category: input.category, settings: merged })
-      : undefined);
+    (arena && !input.templateId
+      ? undefined
+      : formulaOf({ weapon: input.weapon, category: input.category, settings: merged }));
+  const formula = built ? withTeamMatch(built, team) : undefined;
   // Tour Quest : règle du Livret 2 ASL VIII.7 pour toute épreuve créée (docs/adr/0052)
   const created0: CompetitionSettings = { ...merged, questExcludedKeepsPoints: true };
+  // Réglages plats : dérivés de la formule donnée dans le patch (ou de l'ancien format « Autre »
+  // qu'il porte, dont les réglages primaient) ; formule construite depuis les réglages plats (ou
+  // d'un modèle, plats déjà écrits) : réglages gardés tels quels, ancien format effacé
   const settings: CompetitionSettings = formula
-    ? { ...created0, formula: withTeamMatch(formula, team) }
+    ? merged.formula || merged.customFormula
+      ? { ...created0, ...flatSettingsOf(formula), formula }
+      : {
+          ...created0,
+          formula,
+          customFormula: undefined,
+          questConfig: flatSettingsOf(formula).questConfig,
+        }
     : created0;
   assertFormula(
     validateFormulaSettings(settings, undefined, {
@@ -367,8 +395,9 @@ export function updateCompetitionSettings(
     if (merged) {
       update.settings = {
         ...base,
-        ...flatSettingsOf(merged, comp.weapon),
+        ...flatSettingsOf(merged),
         formula: merged,
+        ...frozenLegacyCustom(ctx, comp),
       } as CompetitionSettings;
     } else {
       const { formula: _stale, ...rest } = base;

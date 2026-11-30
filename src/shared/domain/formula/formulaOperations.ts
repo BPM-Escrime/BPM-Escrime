@@ -14,8 +14,8 @@ import {
   CustomPoolRoundConfig,
   Weapon,
 } from '../../types';
-import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { flatSettingsOf, formulaFromCustom, legacyCustomView, legacyFormulaOf } from './formulaV2';
 import { getCoherenceIssues, CoherenceIssue } from '../../utils/formulaCoherence';
 import {
   FormulaDraft,
@@ -116,7 +116,7 @@ export function applyFormulaOperations(
   if (operations.length === 0) throw new FormulaOperationError('aucune opération');
   if (ctx.weapon === Weapon.CUSTOM) {
     let f: CustomFormulaConfig = normalizeCustomFormula(
-      ctx.settings?.customFormula ?? createDefaultCustomFormula()
+      legacyCustomView(ctx.weapon, ctx.category, ctx.settings)
     );
     operations.forEach((o, i) => {
       const where = `opération ${i + 1} (${o.op})`;
@@ -151,7 +151,9 @@ export function applyFormulaOperations(
         f = { ...f, ...(o.settings as Partial<CustomFormulaConfig>) };
       }
     });
-    return { customFormula: f, ...deriveSettingsFromFormula(f) };
+    // Formule v2 écrite, jamais l'ancien format (ADR-0036, amendée le 2026-11-30)
+    const formula = formulaFromCustom(f);
+    return { ...flatSettingsOf(formula), formula };
   }
 
   let d = draftFromSettings(ctx.weapon, ctx.category, ctx.settings as CompetitionSettings);
@@ -190,7 +192,14 @@ export function applyFormulaOperations(
       d = { ...d, ...(o.settings as Partial<FormulaDraft>) };
     }
   });
-  return draftToSettings(d, ctx.weapon, ctx.settings?.questConfig);
+  // Formule v2 écrite pour toute arme, comme pour « Autre » (ADR-0036, amendée le 2026-11-30)
+  const flat = draftToSettings(d, ctx.weapon, ctx.settings?.questConfig);
+  const formula = legacyFormulaOf({
+    weapon: ctx.weapon,
+    category: ctx.category,
+    settings: { ...ctx.settings, ...flat, formula: undefined, customFormula: undefined },
+  });
+  return { ...flat, ...flatSettingsOf(formula), formula };
 }
 
 // ── Opérations qui mènent d'une formule à une autre (écran, « un fait, un chemin ») ──
@@ -311,9 +320,7 @@ export function formulaOperationsBetween(
   target: Partial<CompetitionSettings>
 ): FormulaOperation[] {
   if (ctx.weapon === Weapon.CUSTOM) {
-    const from = normalizeCustomFormula(
-      ctx.settings?.customFormula ?? createDefaultCustomFormula()
-    );
+    const from = normalizeCustomFormula(legacyCustomView(ctx.weapon, ctx.category, ctx.settings));
     const to = normalizeCustomFormula(target.customFormula ?? from);
     return customOperationsBetween(from, to);
   }
@@ -335,7 +342,7 @@ export function formulaView(ctx: FormulaContext): {
   coherence: CoherenceIssue[];
 } {
   if (ctx.weapon === Weapon.CUSTOM) {
-    const f = normalizeCustomFormula(ctx.settings?.customFormula ?? createDefaultCustomFormula());
+    const f = normalizeCustomFormula(legacyCustomView(ctx.weapon, ctx.category, ctx.settings));
     const phases = customFrieze(f);
     return {
       model: 'custom',

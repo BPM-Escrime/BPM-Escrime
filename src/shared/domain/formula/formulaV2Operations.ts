@@ -215,10 +215,7 @@ export function newPool(f: FormulaV2, at: number, id: string): PoolRoundPhase {
 /** Tableau neuf : réglages du tableau enregistrés sur l'épreuve, sinon défauts de l'arme */
 export function newTableau(ctx: FormulaV2Context, id: string): TableauPhase {
   const s = ctx.settings ?? {};
-  const flat = flatSettingsOf(
-    formulaOf({ weapon: ctx.weapon, category: ctx.category }),
-    ctx.weapon
-  );
+  const flat = flatSettingsOf(formulaOf({ weapon: ctx.weapon, category: ctx.category }));
   return {
     kind: 'tableau',
     id,

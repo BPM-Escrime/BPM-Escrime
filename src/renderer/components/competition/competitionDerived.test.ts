@@ -145,7 +145,7 @@ describe('rankingNextRoundAction (docs/adr/0039)', () => {
 
   it('par sexe, toutes les branches partent : la scission, pas de tableau dans l’épreuve', () => {
     const f = genderSplit(false, false);
-    expect(flatSettingsOf(f, Weapon.EPEE).hasDirectElimination).toBe(false);
+    expect(flatSettingsOf(f).hasDirectElimination).toBe(false);
     expect(rankingNextRoundAction({ ...base, formula: f })?.testId).toBe('split-launch');
   });
 

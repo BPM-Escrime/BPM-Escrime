@@ -17,7 +17,13 @@ import {
 import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
 import { FormulaDraft, draftFromSettings, draftToSettings } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';
-import { flatSettingsOf, formulaFromCustom, formulaOf, type FormulaV2 } from './formulaV2';
+import {
+  flatSettingsOf,
+  formulaFromCustom,
+  formulaOf,
+  legacyFormulaOf,
+  type FormulaV2,
+} from './formulaV2';
 import { rapieresFormulaFrom } from './rapieresFormula';
 import { formulaV2Issues } from './formulaV2Operations';
 import { operationsBetweenV2 } from './formulaV2Diff';
@@ -164,7 +170,9 @@ export function standardTemplate(
 export function templateToSettings(
   t: FormulaTemplate,
   weapon: Weapon,
-  base: Partial<CompetitionSettings> | undefined
+  base: Partial<CompetitionSettings> | undefined,
+  /** Catégorie de l'épreuve : défauts manquants d'un ancien corps « draft » */
+  category: Category = Category.SENIOR
 ): Partial<CompetitionSettings> {
   const formulaOrigin = { templateId: t.id, ...(t.season ? { season: t.season } : {}) };
   // Le mode spécial n'est plus écrit (docs/adr/0043, F4e) : appliquer un modèle l'efface (clé
@@ -173,7 +181,7 @@ export function templateToSettings(
     const formula =
       t.body.specialMode === 'rapieres' ? rapieresFormulaFrom(t.body.formula) : t.body.formula;
     return {
-      ...flatSettingsOf(formula, weapon),
+      ...flatSettingsOf(formula),
       formula,
       ...(weapon === Weapon.CUSTOM ? { specialMode: undefined } : {}),
       formulaOrigin,
@@ -184,20 +192,24 @@ export function templateToSettings(
     if (t.body.specialMode === 'rapieres') {
       const formula = rapieresFormulaFrom(formulaFromCustom(custom));
       return {
-        ...flatSettingsOf(formula, weapon),
+        ...flatSettingsOf(formula),
         formula,
         specialMode: undefined,
         formulaOrigin,
       };
     }
-    return {
-      customFormula: custom,
-      ...deriveSettingsFromFormula(custom),
-      specialMode: undefined,
-      formulaOrigin,
-    };
+    // Ancien corps v1 : converti en formule v2 (ADR-0036, amendée le 2026-11-30)
+    const formula = formulaFromCustom(custom);
+    return { ...flatSettingsOf(formula), formula, specialMode: undefined, formulaOrigin };
   }
-  return { ...draftToSettings(t.body.draft, weapon, base?.questConfig), formulaOrigin };
+  // Ancien corps « draft » : réglages plats convertis en formule v2 (amendée le 2026-11-30)
+  const flat = draftToSettings(t.body.draft, weapon, base?.questConfig);
+  const formula = legacyFormulaOf({
+    weapon,
+    category,
+    settings: { ...base, ...flat, formula: undefined, customFormula: undefined },
+  });
+  return { ...flat, ...flatSettingsOf(formula), formula, formulaOrigin };
 }
 
 // ── Validation d'un modèle personnel ──────────────────────────────────────
@@ -347,7 +359,12 @@ export function formulaDeviations(
             settings: {
               ...competition.settings,
               formula: undefined,
-              ...templateToSettings(template, competition.weapon, competition.settings),
+              ...templateToSettings(
+                template,
+                competition.weapon,
+                competition.settings,
+                competition.category
+              ),
             },
           });
     const actual = formulaOf(competition);

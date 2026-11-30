@@ -422,7 +422,7 @@ describe('déroulé et lecteurs (ADR-0039)', () => {
 
   it('réglages plats, résumé et simulation ignorent la scission', () => {
     const f = afterPools();
-    expect(flatSettingsOf(f, Weapon.EPEE)).toMatchObject({
+    expect(flatSettingsOf(f)).toMatchObject({
       poolRounds: 1,
       hasDirectElimination: false,
     });
@@ -432,7 +432,8 @@ describe('déroulé et lecteurs (ADR-0039)', () => {
       'pool_round',
       'direct_elimination',
     ]);
-    expect(flatSettingsOf(afterStopped(), Weapon.CUSTOM)).toHaveProperty('customFormula');
+    // Ancien format v1 plus écrit (ADR-0036, amendée le 2026-11-30) : seulement effacé
+    expect(flatSettingsOf(afterStopped()).customFormula).toBeUndefined();
   });
 });
 

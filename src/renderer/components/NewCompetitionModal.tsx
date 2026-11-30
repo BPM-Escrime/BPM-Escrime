@@ -208,7 +208,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       settings: {
         ...built,
         formula: undefined,
-        ...(activeTemplate ? templateToSettings(activeTemplate, weapon, built) : {}),
+        ...(activeTemplate ? templateToSettings(activeTemplate, weapon, built, category) : {}),
       },
     });
   };
@@ -225,7 +225,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     if (!personalFormula && activeTemplate && activeTemplate.id === templates.standard?.id)
       return origin;
     const formula = currentFormula();
-    return { ...flatSettingsOf(formula, weapon), formula, ...origin };
+    return { ...flatSettingsOf(formula), formula, ...origin };
   };
 
   const selectTemplate = (tpl: FormulaTemplate) => {

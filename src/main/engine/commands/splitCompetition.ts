@@ -342,7 +342,7 @@ export function splitCompetition(
       category: splitDaughterCategory(branch.categories, source.category),
       settings: {
         ...data.settings,
-        ...flatSettingsOf(bf, source.weapon),
+        ...flatSettingsOf(bf),
         formula: bf,
         splitFromCompetitionId: source.id,
       } as CompetitionSettings,

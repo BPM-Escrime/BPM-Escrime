@@ -108,7 +108,7 @@ function competition(
     weapon,
     gender: Gender.MIXED,
     category: Category.V1,
-    settings: { ...base, ...flatSettingsOf(formula, weapon), formula } as never,
+    settings: { ...base, ...flatSettingsOf(formula), formula } as never,
   });
   for (let i = 0; i < 8; i++) {
     db.addFencer(comp.id, {

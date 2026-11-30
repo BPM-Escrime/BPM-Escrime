@@ -26,8 +26,8 @@ import { useStationApi } from '../api/stationApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { useDirectoryRefusal } from '../hooks/useDirectoryRefusal';
 import { GREG_DEFAULT_LEVEL, GREG_LEVELS, GregLevel } from '../../shared/utils/gregPublication';
-import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
-import { deriveSettingsFromFormula } from '../../shared/utils/customFormulaSettings';
+import { legacyCustomView } from '../../shared/domain/formula/formulaV2';
+import { customFormulaPatch, questConfigKept } from './formula/customFormulaPatch';
 import { isLegacyRapieres } from '../../shared/domain/formula/rapieresFormula';
 import { FormulaBuilder } from './formula/FormulaBuilder';
 import { Button } from './common/Button';
@@ -134,9 +134,11 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   );
 
   // Formule personnalisée (arme CUSTOM)
-  const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(
-    competition.settings?.customFormula ?? createDefaultCustomFormula()
+  // Vue v1 de la formule enregistrée (ADR-0036, amendée le 2026-11-30 ; onglet en v2 : PR 3)
+  const [initialCustomFormula] = useState<CustomFormulaConfig>(() =>
+    legacyCustomView(competition.weapon, competition.category, competition.settings)
   );
+  const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(initialCustomFormula);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,9 +147,12 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       return;
     }
 
+    const fromDraft = draftToSettings(formula, weapon, competition.settings?.questConfig);
     const settings: CompetitionSettings = {
       ...(competition.settings || {}),
-      ...draftToSettings(formula, weapon, competition.settings?.questConfig),
+      ...fromDraft,
+      // Tour Quest absent ou désactivé : valeur enregistrée gardée (ADR-0036, 2026-11-30)
+      ...questConfigKept(competition.settings?.questConfig, fromDraft.questConfig),
       signTableauMatches,
       manualRanking: competition.settings?.manualRanking ?? false,
       defaultRanking: competition.settings?.defaultRanking ?? 9999,
@@ -159,9 +164,8 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
       expertMode,
       gregLevel,
       ...(expertMode ? { maxRefereesPerPool, maxRefereesPerMatch } : {}),
-      ...(weapon === Weapon.CUSTOM ? { customFormula } : {}),
-      // Formule personnalisée : ses réglages priment (#1125)
-      ...(weapon === Weapon.CUSTOM ? deriveSettingsFromFormula(customFormula) : {}),
+      // Arme « Autre » : ancienne formule v1 envoyée seulement si modifiée (ADR-0036)
+      ...customFormulaPatch(weapon, initialCustomFormula, customFormula),
     };
 
     onSave({

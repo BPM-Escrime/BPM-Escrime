@@ -82,7 +82,7 @@ function competition(f: FormulaV2, count = 6, team = false) {
     gender: Gender.MIXED,
     category: Category.SENIOR,
     ...(team ? { isTeamEvent: true } : {}),
-    settings: { ...base, ...flatSettingsOf(f, weapon), formula: f } as never,
+    settings: { ...base, ...flatSettingsOf(f), formula: f } as never,
   });
   for (let i = 0; i < count; i++) {
     db.addFencer(comp.id, {

@@ -147,7 +147,7 @@ describe('formule v2 construite à la lecture (épée… Sabre Laser)', () => {
   it.each(corpus().map(c => [c.label, c] as const))(
     '%s : mêmes réglages qu’aujourd’hui',
     (_l, c) => {
-      const flat = flatSettingsOf(formulaOf(c), c.weapon);
+      const flat = flatSettingsOf(formulaOf(c));
       const expected = today(c);
       // Sans tableau (ou sans tour de poules), ses réglages n'ont pas de sens
       const TABLEAU = [
@@ -168,7 +168,15 @@ describe('formule v2 construite à la lecture (épée… Sabre Laser)', () => {
           (expected.hasDirectElimination || !TABLEAU.includes(k)) &&
           (expected.poolRounds !== 0 || !POOL.includes(k))
       ) as Array<keyof CompetitionSettings>;
-      for (const k of keys) expect(flat[k], `${c.label} · ${k}`).toEqual(expected[k]);
+      for (const k of keys) {
+        // Tour Quest absent : plus de `questConfig` désactivé écrit (ADR-0036, amendée le
+        // 2026-11-30) ; un Tour Quest présent garde sa configuration
+        if (k === 'questConfig' && !expected.questConfig?.enabled) {
+          expect(flat.questConfig, `${c.label} · ${k}`).toBeUndefined();
+          continue;
+        }
+        expect(flat[k], `${c.label} · ${k}`).toEqual(expected[k]);
+      }
     }
   );
 
@@ -266,10 +274,13 @@ describe('arme « Autre » : customFormula v1 ↔ v2', () => {
   it.each(formulas)('%s : aller-retour sans perte, mêmes réglages dérivés', (_l, custom) => {
     const v2 = formulaFromCustom(custom);
     expect(customFormulaOf(v2)).toEqual(normalizeCustomFormula(custom));
-    const flat = flatSettingsOf(v2, Weapon.CUSTOM);
-    expect(flat.customFormula).toEqual(normalizeCustomFormula(custom));
-    const { customFormula: _cf, playAllPositions, ...derived } = flat;
-    expect(derived).toEqual(deriveSettingsFromFormula(custom));
+    const flat = flatSettingsOf(v2);
+    // Plus de `customFormula` écrite, même pour l'arme « Autre » (ADR-0036, amendée le 2026-11-30)
+    expect(flat.customFormula).toBeUndefined();
+    const { playAllPositions } = flat;
+    const derived = deriveSettingsFromFormula(custom) as Record<string, unknown>;
+    for (const k of Object.keys(derived))
+      expect((flat as Record<string, unknown>)[k], k).toEqual(derived[k]);
     // « Toutes les places » lu dans la brique tableau (#2013, F4g) : absent de la v1
     expect(playAllPositions).toBe(
       custom.phases.some(p => p.type === 'direct_elimination') ? false : undefined
@@ -282,8 +293,8 @@ describe('arme « Autre » : customFormula v1 ↔ v2', () => {
       ...v2,
       phases: v2.phases.map(p => (p.kind === 'tableau' ? { ...p, allPlaces: true } : p)),
     };
-    expect(flatSettingsOf(on, Weapon.CUSTOM).playAllPositions).toBe(true);
-    expect(flatSettingsOf(v2, Weapon.CUSTOM).playAllPositions).toBe(false);
+    expect(flatSettingsOf(on).playAllPositions).toBe(true);
+    expect(flatSettingsOf(v2).playAllPositions).toBe(false);
     // Sans formule v2 enregistrée : réglage plat relu, pas effacé à la réécriture
     const read = formulaOf({
       weapon: Weapon.CUSTOM,
@@ -291,7 +302,7 @@ describe('arme « Autre » : customFormula v1 ↔ v2', () => {
       settings: { customFormula: formulas[0][1], playAllPositions: true },
     });
     expect(playedTableauOf(read)?.allPlaces).toBe(true);
-    expect(flatSettingsOf(read, Weapon.CUSTOM).playAllPositions).toBe(true);
+    expect(flatSettingsOf(read).playAllPositions).toBe(true);
   });
 
   it('lecture par phase : touches du tour 2 distinctes du tour 1', () => {

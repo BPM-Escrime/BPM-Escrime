@@ -27,20 +27,26 @@ const positive = (n: unknown): number | undefined =>
   typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : undefined;
 
 /**
- * Formule personnalisée active (arme CUSTOM uniquement). Une épreuve enregistrée en mode spécial
- * rapières (lecture de compatibilité, docs/adr/0043, F4e) ne l'a jamais exécutée : lue par la
- * formule des rapières (`formulaOf`).
+ * Ancienne formule v1 (`customFormula`) d'une épreuve « Autre » enregistrée sans `formula` :
+ * lecture de compatibilité seulement (ADR-0036, amendée le 2026-11-30). Avec `formula`, c'est
+ * elle qui fait foi : undefined, les lecteurs prennent la formule v2. Une épreuve enregistrée en
+ * mode spécial rapières (docs/adr/0043, F4e) ne l'a jamais exécutée : lue par `formulaOf`.
  */
 export function getActiveFormula(
   weapon: Weapon | string | undefined,
   settings: Partial<CompetitionSettings> | undefined
 ): CustomFormulaConfig | undefined {
   return weapon === Weapon.CUSTOM &&
+    !settings?.formula &&
     !isLegacyRapieres(weapon, settings) &&
     settings?.customFormula?.phases?.length
     ? settings.customFormula
     : undefined;
 }
+
+/** Formule v2 enregistrée (source, ADR-0036) ; undefined : épreuve d'avant, lue en v1 */
+const storedFormula = (settings: Partial<CompetitionSettings> | undefined) =>
+  settings?.formula?.version === 2 ? settings.formula : undefined;
 
 /** Réglages dérivés de la formule (champs absents = réglage par défaut conservé) */
 export function deriveSettingsFromFormula(
@@ -82,6 +88,9 @@ export function usesModernRules(
   if (weapon === Weapon.EPEE || weapon === Weapon.FOIL || weapon === Weapon.SABRE) return true;
   // Épreuve du mode spécial rapières, lue comme la formule des rapières : règles modernes par défaut
   if (isLegacyRapieres(weapon, settings)) return settings?.customFormula?.ruleSet !== 'laser';
+  // Règles de la formule « Autre » : `general.ruleSet` de la formule v2, sinon de la v1
+  const stored = weapon === Weapon.CUSTOM ? storedFormula(settings) : undefined;
+  if (stored) return stored.general.ruleSet === 'modern';
   return getActiveFormula(weapon ?? undefined, settings)?.ruleSet === 'modern';
 }
 
@@ -95,13 +104,21 @@ export function remoteCustomScoring(
   settings: Partial<CompetitionSettings> | undefined
 ): { pool?: CustomScoringConfig; de?: CustomScoringConfig } | null {
   if (weapon !== Weapon.CUSTOM) return null;
-  const phases = getActiveFormula(weapon, settings)?.phases ?? [];
-  let pool: CustomScoringConfig | undefined = (
-    phases.find(p => p.type === 'pool_round')?.config as CustomPoolRoundConfig
-  )?.scoring;
-  let de: CustomScoringConfig | undefined = (
-    phases.find(p => p.type === 'direct_elimination')?.config as CustomDEConfig
-  )?.scoring;
+  // Barème du 1er tour et du tableau : formule v2 enregistrée, sinon ancienne v1
+  const stored = storedFormula(settings);
+  const phases = stored ? [] : (getActiveFormula(weapon, settings)?.phases ?? []);
+  // v2 : barème absent = standard au score de la phase, comme la v1 convertie (customFormulaOf)
+  const v2Scoring = (kind: 'pool' | 'tableau'): CustomScoringConfig | undefined => {
+    const p = stored?.phases.find(x => x.kind === kind) as
+      { scoring?: CustomScoringConfig; maxScore: number } | undefined;
+    return p ? (p.scoring ?? { type: 'standard', maxScore: p.maxScore }) : undefined;
+  };
+  let pool: CustomScoringConfig | undefined = stored
+    ? v2Scoring('pool')
+    : (phases.find(p => p.type === 'pool_round')?.config as CustomPoolRoundConfig)?.scoring;
+  let de: CustomScoringConfig | undefined = stored
+    ? v2Scoring('tableau')
+    : (phases.find(p => p.type === 'direct_elimination')?.config as CustomDEConfig)?.scoring;
   if (usesModernRules(weapon, settings)) {
     const zoned = (s?: CustomScoringConfig) =>
       s?.type === 'zones' && !!s.zones?.length ? s : undefined;

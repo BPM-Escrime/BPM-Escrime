@@ -130,7 +130,7 @@ describe('réglage draw de la phase tableau (ADR-0045, « Modes de tirage »)', 
 describe('aucun réglage plat ne porte draw (ADR-0045, « Éditeur et contrôles »)', () => {
   it('réglages plats dérivés sans draw ; un réglage plat garde le draw de la formule', () => {
     const f = withDraw(base(), 'pairs');
-    expect(JSON.stringify(flatSettingsOf(f, Weapon.EPEE))).not.toContain('pairs');
+    expect(JSON.stringify(flatSettingsOf(f))).not.toContain('pairs');
     expect(tableauOf(withFlatSettings(f, { defaultTableMaxScore: 10 })!)?.draw).toBe('pairs');
   });
 

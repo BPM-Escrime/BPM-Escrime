@@ -27,7 +27,7 @@ import {
   templateForOrigin,
   withRetiredTemplates,
 } from './presets/bpmTemplates';
-import { formulaOf } from './formulaV2';
+import { customFormulaOf, flatSettingsOf, formulaFromCustom, formulaOf } from './formulaV2';
 import { teamFormulaIssues } from '../teams/teamMatchRule';
 
 const defaults = (weapon: Weapon, category: Category, isTeamEvent = false) =>
@@ -74,10 +74,29 @@ describe('catalogue fourni (docs/adr/0033)', () => {
     const s = templateToSettings(rap, Weapon.CUSTOM, undefined);
     // Formule en briques, plus de mode spécial (docs/adr/0043, F4e)
     expect(s.specialMode).toBeUndefined();
-    expect(s.customFormula?.phases.map(p => p.type)).toEqual(['pool_round', 'direct_elimination']);
+    // Plus de `customFormula` écrite (ADR-0036, amendée le 2026-11-30)
+    expect(s.customFormula).toBeUndefined();
     expect(s.formula?.phases.map(p => p.kind)).toEqual(['pool', 'tableau']);
     expect(s.poolBoutOrder).toBe('waves');
     expect(s.formula?.general.entry).toMatchObject({ kind: 'team', size: 2 });
+  });
+
+  it('modèles « custom » et « draft » appliqués : formule v2 écrite, jamais customFormula (ADR-0036, 2026-11-30)', () => {
+    const std = filterTemplates(all, { weapon: Weapon.CUSTOM, category: Category.SENIOR })[0];
+    expect(std.id).toBe('bpm/C/standard');
+    expect(std.body.kind).toBe('custom');
+    const s = templateToSettings(std, Weapon.CUSTOM, undefined);
+    expect(s.customFormula).toBeUndefined();
+    if (std.body.kind === 'custom')
+      expect(s.formula).toEqual(formulaFromCustom(normalizeCustomFormula(std.body.formula)));
+    expect(s).toMatchObject(flatSettingsOf(s.formula!));
+    const draft = standardTemplate(all, { weapon: Weapon.EPEE, category: Category.U13 })!;
+    expect(draft.body.kind).toBe('draft');
+    const d = templateToSettings(draft, Weapon.EPEE, undefined, Category.U13);
+    expect(d.customFormula).toBeUndefined();
+    expect(d.formula?.version).toBe(2);
+    expect(d.defaultPoolMaxScore).toBe(4);
+    expect(d.formula?.phases.find(p => p.kind === 'tableau')).toMatchObject({ maxScore: 8 });
   });
 
   it('recherche sans accents ni casse', () => {
@@ -185,12 +204,23 @@ describe('compatibilité, modèles personnels', () => {
       {
         weapon: Weapon.EPEE,
         category: Category.SENIOR,
-        settings: { ...applied, defaultTableMaxScore: 10 },
+        // Modèle « draft » appliqué : formule v2 écrite (ADR-0036, 2026-11-30), écart dans elle
+        settings: {
+          ...applied,
+          defaultTableMaxScore: 10,
+          formula: {
+            ...applied.formula!,
+            phases: applied.formula!.phases.map(p =>
+              p.kind === 'tableau' ? { ...p, maxScore: 10 } : p
+            ),
+          },
+        },
       },
       [perso]
     );
     expect(r.state).toBe('adapted');
-    expect(r.deviations).toEqual([{ field: 'tableMaxScore', expected: 15, actual: 10 }]);
+    // Comparaison phase par phase de la formule v2 (ADR-0036)
+    expect(r.deviations).toEqual([{ field: 'tableau.maxScore', expected: undefined, actual: 10 }]);
   });
 });
 
@@ -223,6 +253,10 @@ describe('opérations de formule (updateCompetitionFormula)', () => {
       defaultTableMaxScore: 10,
       thirdPlaceMatch: true,
     });
+    // Formule v2 écrite pour toute arme, comme pour « Autre » (ADR-0036, amendée le 2026-11-30)
+    expect(out.formula?.phases.map(p => p.kind)).toEqual(['pool', 'pool', 'tableau']);
+    expect(out.formula?.phases[2]).toMatchObject({ maxScore: 10, thirdPlace: true });
+    expect(out).toMatchObject(flatSettingsOf(out.formula!));
   });
 
   it('refus : brique interdite, phase inconnue, réglage non modifiable ici', () => {
@@ -263,8 +297,10 @@ describe('opérations de formule (updateCompetitionFormula)', () => {
       id
     );
     expect(out.defaultTableMaxScore).toBe(10);
-    expect(out.customFormula?.ruleSet).toBe('modern');
-    expect(out.customFormula?.phases.some(p => p.type === 'classification')).toBe(false);
+    // Formule v2 écrite, jamais l'ancien format (ADR-0036, amendée le 2026-11-30)
+    expect(out.customFormula).toBeUndefined();
+    expect(out.formula?.general.ruleSet).toBe('modern');
+    expect(customFormulaOf(out.formula!).phases.some(p => p.type === 'classification')).toBe(false);
   });
 
   it('vue : briques autorisées à chaque position, relevé de cohérence', () => {
@@ -364,7 +400,9 @@ describe('opérations entre deux formules (écran → updateCompetitionFormula)'
       { customFormula: base },
       { customFormula: to }
     );
-    const f = result.customFormula!;
+    // Formule v2 écrite (ADR-0036, amendée le 2026-11-30) : vue v1 pour comparer
+    expect(result.customFormula).toBeUndefined();
+    const f = customFormulaOf(result.formula!);
     expect(f.ruleSet).toBe('modern');
     expect(f.phases.map(p => p.type)).toEqual(['pool_round', 'pool_round', 'direct_elimination']);
     expect((f.phases[1].config as CustomPoolRoundConfig).advancementRule).toEqual({

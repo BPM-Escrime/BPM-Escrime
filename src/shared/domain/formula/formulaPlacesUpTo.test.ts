@@ -152,7 +152,7 @@ describe('lecture : avec « toutes les places » seulement, aucun réglage plat 
 
   it('réglages plats dérivés sans borne ; « toutes les places » retiré par un réglage plat retire la borne', () => {
     const f = withTableau(base(), { allPlaces: true, placesUpTo: 64 });
-    expect(JSON.stringify(flatSettingsOf(f, Weapon.EPEE))).not.toContain('placesUpTo');
+    expect(JSON.stringify(flatSettingsOf(f))).not.toContain('placesUpTo');
     expect(tableauOf(withFlatSettings(f, { defaultTableMaxScore: 10 })!)?.placesUpTo).toBe(64);
     expect(tableauOf(withFlatSettings(f, { playAllPositions: false })!)).not.toHaveProperty(
       'placesUpTo'
