@@ -21,7 +21,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
-| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018) ou canal absent de la liste autorisée `ipcChannelAllowlist` (ADR-0030, #2432), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
 | Lint (erreurs) | `npm run lint:errors` (`eslint . --quiet`) | erreur ESLint : import d'une couche interdite (`src/main`, `src/shared`, `src/database` → `src/renderer` ou `src/features` ; `src/shared/domain` → React, Electron, Node, base ; dans le domaine, `Date.now`, `new Date()`, `Math.random`, `window`, `document`, `localStorage` interdits ; #1979, `docs/adr/0002`), `alert`/`confirm`, E/S fs synchrone dans le serveur distant (#1776), accès à `electronAPI` (`window.electronAPI`, `globalThis.electronAPI`, déstructuration, transtypage) dans `src/renderer`, `src/features` et `src/shared`, hors `src/shared/platform`, `src/shared/types`, `src/renderer/api` et les tests (`no-restricted-syntax`, ADR-0030, #2252). Les avertissements n'échouent pas |
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 183 | 1695 |
+| `src/main/` | 184 | 1700 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 48 | 268 |
 | `src/renderer/components/` | 167 | 1002 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 93 | 1200 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **749** | **6257** |
+| **Total** | **750** | **6262** |
 
-Unitaires : 726 fichiers, 6198 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 727 fichiers, 6203 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4240,14 +4240,25 @@ Unitaires : 726 fichiers, 6198 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/ipc/fileHandlers.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/ipc/fileHandlers.test.ts</code> — 6 tests</summary>
 
 - **registerFileHandlers (#1341)**
   - enregistre les canaux file:\* et dialog:\*
   - refuse d’écrire un chemin non autorisé par une boîte de dialogue (#1146)
   - écrit des octets (fichier de données rendu par le contrat, ADR-0021) ou du texte
+  - dialog:openFile texte : fichier lu en texte par le main, chemin autorisé en lecture (ADR-0021)
   - dialog:openFile binaire : octets bruts, option retirée du dialogue natif
   - dialog:pickDirectory (docs/adr/0030) : chemin rendu, null si annulé, rien d’autre
+
+</details>
+
+<details>
+<summary><code>src/main/ipc/ipcChannelAllowlist.test.ts</code> — 3 tests</summary>
+
+- **liste autorisée des canaux IPC (#2432, ADR-0030)**
+  - refuse un canal inconnu même si un autre disparaît (nombre inchangé)
+  - accepte les canaux de la liste, enregistrés plusieurs fois ou non
+  - src/main : chaque canal est dans la liste, et la liste ne garde aucun canal retiré
 
 </details>
 
@@ -4269,13 +4280,14 @@ Unitaires : 726 fichiers, 6198 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/ipc/windowPrintHandlers.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/ipc/windowPrintHandlers.test.ts</code> — 5 tests</summary>
 
 - **rendu PDF isolé (#1880)**
   - seuls le HTML temporaire et les data: URL sont chargés
 - **registerWindowPrintHandlers (#1341)**
   - enregistre les canaux fenêtre / impression / shell
   - shell:openExternal : https uniquement
+  - file:printHtmlToPDF : refuse un chemin non choisi par une boîte de dialogue (ADR-0021, #2432)
   - sans fenêtre : setSize et print sont sans effet
 
 </details>
