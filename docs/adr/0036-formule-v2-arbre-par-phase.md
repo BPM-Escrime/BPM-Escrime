@@ -101,7 +101,8 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 - Nouvelle clé **`CompetitionSettings.formula`** (`FormulaV2`). Une seule clé pour toutes les
   armes : `customFormula` (v1) n'est plus écrite par la formule, seulement lue pour la conversion
   ; l'onglet « Formule » des Propriétés l'écrit encore jusqu'à la PR 3 de « Une formule, un
-  format », et une épreuve aux poules tirées garde sa clé figée telle quelle _(amendé le
+  format », et une épreuve aux poules tirées garde sa clé figée telle quelle, à toute écriture
+  de la formule (commande de formule ou report d'un réglage plat), sans plus la lire _(amendé le
   2026-11-30 : remplace « `customFormula` (v1) n'est plus écrite, seulement lue pour la
   conversion »)_.
   - Choix validé le 2026-11-25 à la place de « customFormula, version 2 » : garder une clé dont
@@ -180,11 +181,14 @@ fournis sont réécrits en v2.
   PR 2, puis n'est plus écrit ; l'onglet « Formule » des Propriétés écrit encore `customFormula`
   (arme « Autre ») jusqu'à la PR 3.
 - **Création** : toute épreuve créée par `createCompetition` reçoit `formula` (modèle choisi,
-  formule du patch, sinon formule construite depuis ses réglages par `formulaOf`).
+  formule du patch, sinon formule construite depuis ses réglages par `formulaOf`), sauf l'arène
+  Sabre Laser créée sans modèle, qui reste hors formule ([ADR-0044](0044-equipes-formule-v2.md)).
 - **Lecture** : `formulaOf` rend `formula` ; sans elle, une épreuve enregistrée avant est
   décodée par `legacyFormulaOf` : `customFormula` (arme « Autre »), réglages plats et
   `questConfig` (Sabre Laser), rapières (ADR-0043) ; `getActiveFormula` en est la vue v1, pour
-  une épreuve « Autre » sans `formula`. Ce décodage est le seul endroit où l'arme dit **comment
+  une épreuve « Autre » sans `formula`. Les vues v1 de compatibilité (onglet « Formule » des
+  Propriétés jusqu'à la PR 3, champ `customFormula` de `getCompetitionFormula`) sont dérivées de
+  la formule enregistrée (`legacyCustomView`), sinon de l'ancienne clé. Ce décodage est le seul endroit où l'arme dit **comment
   les données ont été enregistrées** ; aucune autre branche sur l'arme ne choisit un format. Les
   règles propres à une arme restent des règles d'arme : brique Tour Quest proposée au seul Sabre
   Laser, scores par défaut, barème Laser, et, pour l'arme « Autre », le jeu de règles
