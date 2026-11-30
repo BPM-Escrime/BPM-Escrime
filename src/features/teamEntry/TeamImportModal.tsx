@@ -110,11 +110,21 @@ const TeamImportModal: React.FC<TeamImportModalProps> = ({
         <table style={TABLE}>
           <thead style={STICKY_HEAD}>
             <tr>
-              <th className="team-import-check">✓</th>
-              <th style={TD_LEFT}>{t('teamEntry.team')}</th>
-              <th style={TD_LEFT}>{t('teamEntry.fencer')} 1</th>
-              <th style={TD_LEFT}>{t('teamEntry.fencer')} 2</th>
-              <th style={TD_CENTER}>{t('teamEntry.level')}</th>
+              <th scope="col" className="team-import-check">
+                ✓
+              </th>
+              <th scope="col" style={TD_LEFT}>
+                {t('teamEntry.team')}
+              </th>
+              <th scope="col" style={TD_LEFT}>
+                {t('teamEntry.fencer')} 1
+              </th>
+              <th scope="col" style={TD_LEFT}>
+                {t('teamEntry.fencer')} 2
+              </th>
+              <th scope="col" style={TD_CENTER}>
+                {t('teamEntry.level')}
+              </th>
             </tr>
           </thead>
           <tbody>

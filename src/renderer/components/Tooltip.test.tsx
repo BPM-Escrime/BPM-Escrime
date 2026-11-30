@@ -25,6 +25,23 @@ describe('Tooltip', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('ouverte au survol : Échap la ferme, texte long non tronqué (#2471)', async () => {
+    const long = 'Une aide assez longue pour passer sur plusieurs lignes sans être coupée';
+    render(
+      <Tooltip content={long} delay={0}>
+        <button>ok</button>
+      </Tooltip>
+    );
+    act(() => {
+      fireEvent.mouseEnter(screen.getByRole('button').parentElement!);
+    });
+    const tip = await screen.findByRole('tooltip');
+    expect(tip.style.whiteSpace).toBe('normal');
+    expect(tip.style.textOverflow).toBe('');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('TipButton : aria-label par défaut et pas de title natif', () => {
     const onClick = vi.fn();
     render(

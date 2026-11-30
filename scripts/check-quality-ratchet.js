@@ -40,6 +40,8 @@
  *                  principal (src/main) → code d'erreur stable traduit côté client (#1159)
  *   - diagProbe  : sonde de débogage temporaire (`DIAGNOSTIC`, canal `remote:diag`) restée
  *                  dans src/ (ts, tsx, js, html, hors tests) → logger.debug (#1773)
+ *   - thWithoutScope : en-tête `<th>` JSX du renderer sans `scope` (ni `id`, ni rôle) : association
+ *                  cellule ↔ en-tête non déclarée (RGAA 5.7, #2471)
  *   - rawBtn     : `className` JSX contenant la classe `btn` écrite à la main dans le renderer
  *                  → primitive `<Button variant=… size=…>` (common/Button.tsx, #1529)
  *   - rendererImports : fichiers de src/main, src/shared ou src/database qui importent
@@ -96,6 +98,7 @@ const COUNTERS = [
   'rawBtn',
   'emojiUi',
   'unnamedButton',
+  'thWithoutScope',
   'rendererImports',
   'featuresImports',
   'domainUtilsImports',
@@ -349,6 +352,17 @@ function analyze(file) {
           !hasNamingAttr(node.attributes)))
     ) {
       hits.unnamedButton.push(at(node));
+    }
+    // En-tête de tableau sans scope (#2471)
+    if (
+      renderer &&
+      (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
+      node.tagName.getText(sf) === 'th' &&
+      !node.attributes.properties.some(
+        p => !ts.isJsxAttribute(p) || ['scope', 'id', 'role'].includes(p.name.getText(sf))
+      )
+    ) {
+      hits.thWithoutScope.push(at(node));
     }
     // Bouton stylé à la main (.btn) au lieu de la primitive <Button> (#1529)
     if (

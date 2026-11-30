@@ -540,27 +540,63 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
         <table className="table">
           <thead>
             <tr>
-              {isVisible('rank') && <th style={W50}>{t('ranking.rank')}</th>}
+              {isVisible('rank') && (
+                <th scope="col" style={W50}>
+                  {t('ranking.rank')}
+                </th>
+              )}
               {isVisible('lastName') && (
-                <th>{teamEntry ? t('teamEntry.team') : t('ranking.name')}</th>
+                <th scope="col">{teamEntry ? t('teamEntry.team') : t('ranking.name')}</th>
               )}
               {isVisible('firstName') && (
-                <th>{teamEntry ? t('teamEntry.fencers') : t('ranking.first_name')}</th>
+                <th scope="col">{teamEntry ? t('teamEntry.fencers') : t('ranking.first_name')}</th>
               )}
-              {isVisible('club') && <th>{t('ranking.club')}</th>}
-              {isVisible('victories') && <th style={W40}>{t('ranking.victories')}</th>}
-              {isVisible('matches') && <th style={W40}>{t('ranking.matches')}</th>}
-              {isVisible('ratio') && <th style={W60}>{t('ranking.ratio')}</th>}
-              {isVisible('td') && <th style={W50}>{t('ranking.touches_scored')}</th>}
-              {isVisible('tr') && <th style={W50}>{t('ranking.touches_received')}</th>}
+              {isVisible('club') && <th scope="col">{t('ranking.club')}</th>}
+              {isVisible('victories') && (
+                <th scope="col" style={W40}>
+                  {t('ranking.victories')}
+                </th>
+              )}
+              {isVisible('matches') && (
+                <th scope="col" style={W40}>
+                  {t('ranking.matches')}
+                </th>
+              )}
+              {isVisible('ratio') && (
+                <th scope="col" style={W60}>
+                  {t('ranking.ratio')}
+                </th>
+              )}
+              {isVisible('td') && (
+                <th scope="col" style={W50}>
+                  {t('ranking.touches_scored')}
+                </th>
+              )}
+              {isVisible('tr') && (
+                <th scope="col" style={W50}>
+                  {t('ranking.touches_received')}
+                </th>
+              )}
               {isVisible('quest') && isLaserSabre && (
                 <>
-                  <th className="is-6c4608">Quest</th>
-                  <th className="is-0a3d27">{t('poolRanking.qm')}</th>
+                  <th scope="col" className="is-6c4608">
+                    Quest
+                  </th>
+                  <th scope="col" className="is-0a3d27">
+                    {t('poolRanking.qm')}
+                  </th>
                 </>
               )}
-              {isVisible('index') && <th style={W60}>{t('ranking.index')}</th>}
-              {poolWinnersOnly && <th className="is-be8da0">{t('poolRanking.qualif')}</th>}
+              {isVisible('index') && (
+                <th scope="col" style={W60}>
+                  {t('ranking.index')}
+                </th>
+              )}
+              {poolWinnersOnly && (
+                <th scope="col" className="is-be8da0">
+                  {t('poolRanking.qualif')}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>

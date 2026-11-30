@@ -387,14 +387,14 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
                       <table className="table">
                         <thead>
                           <tr>
-                            <th>{t('comparison.pool')}</th>
-                            <th>
+                            <th scope="col">{t('comparison.pool')}</th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer1.lastName })}
                             </th>
-                            <th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer2.lastName })}
                             </th>
-                            <th>{t('comparison.winner')}</th>
+                            <th scope="col">{t('comparison.winner')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -429,14 +429,14 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
                       <table className="table">
                         <thead>
                           <tr>
-                            <th>{t('comparison.round')}</th>
-                            <th>
+                            <th scope="col">{t('comparison.round')}</th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer1.lastName })}
                             </th>
-                            <th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer2.lastName })}
                             </th>
-                            <th>{t('comparison.winner')}</th>
+                            <th scope="col">{t('comparison.winner')}</th>
                           </tr>
                         </thead>
                         <tbody>

@@ -889,15 +889,35 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
             <table style={KIOSK_STYLES.rankingTable}>
               <thead>
                 <tr style={KIOSK_STYLES.rankingThead}>
-                  <th style={KIOSK_STYLES.rankingThRg}>{t('ranking.rank')}</th>
-                  <th style={KIOSK_STYLES.rankingThName}>{t('fencer.last_name')}</th>
-                  <th style={KIOSK_STYLES.rankingThName}>{t('fencer.first_name')}</th>
-                  <th style={KIOSK_STYLES.rankingThName}>{t('fencer.club')}</th>
-                  <th style={KIOSK_STYLES.rankingThVm}>{t('ranking.ratio')}</th>
-                  <th style={KIOSK_STYLES.rankingThTd}>{t('ranking.touches_scored')}</th>
-                  <th style={KIOSK_STYLES.rankingThTr}>{t('ranking.touches_received')}</th>
-                  {isLaserSabre && <th style={KIOSK_STYLES.rankingThQuest}>{t('quest.label')}</th>}
-                  <th style={KIOSK_STYLES.rankingThIndice}>{t('ranking.index')}</th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThRg}>
+                    {t('ranking.rank')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThName}>
+                    {t('fencer.last_name')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThName}>
+                    {t('fencer.first_name')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThName}>
+                    {t('fencer.club')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThVm}>
+                    {t('ranking.ratio')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThTd}>
+                    {t('ranking.touches_scored')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThTr}>
+                    {t('ranking.touches_received')}
+                  </th>
+                  {isLaserSabre && (
+                    <th scope="col" style={KIOSK_STYLES.rankingThQuest}>
+                      {t('quest.label')}
+                    </th>
+                  )}
+                  <th scope="col" style={KIOSK_STYLES.rankingThIndice}>
+                    {t('ranking.index')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1142,11 +1162,21 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
                   <table style={KIOSK_STYLES.elimTable}>
                     <thead>
                       <tr style={KIOSK_STYLES.elimThead}>
-                        <th style={KIOSK_STYLES.elimThRg}>{t('ranking.rank')}</th>
-                        <th style={KIOSK_STYLES.elimThName}>{t('fencer.last_name')}</th>
-                        <th style={KIOSK_STYLES.elimThName}>{t('fencer.first_name')}</th>
-                        <th style={KIOSK_STYLES.elimThName}>{t('fencer.club')}</th>
-                        <th style={KIOSK_STYLES.elimThElimAt}>{t('tableau.elimination_in')}</th>
+                        <th scope="col" style={KIOSK_STYLES.elimThRg}>
+                          {t('ranking.rank')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThName}>
+                          {t('fencer.last_name')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThName}>
+                          {t('fencer.first_name')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThName}>
+                          {t('fencer.club')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThElimAt}>
+                          {t('tableau.elimination_in')}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
