@@ -2097,6 +2097,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#postes-clients-comptes-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Postes clients (comptes assistant)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#données-personnelles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3263,6 +3274,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#postes-clients-comptes-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Postes clients (comptes assistant)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#données-personnelles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3384,9 +3406,26 @@ réseau de la salle, en lecture seule : aucune modification n'est possible depui
   avec un mot de passe obligatoire.</li>
 <li>La fermer, ou changer son mot de passe, déconnecte les vues ouvertes.</li>
 </ul>
+<h2 id="postes-clients-comptes-assistant">Postes clients (comptes assistant)<a class="headerlink" href="#postes-clients-comptes-assistant" title="Permanent link">&para;</a></h2>
+<p>Un poste client se connecte au poste serveur avec un <strong>compte</strong> : identifiant et mot de passe,
+créés sur le poste serveur, panneau Saisie distante, carte <strong>Postes clients</strong> (mode expert).
+Sans compte, rien ne change : le poste reste seul.</p>
+<ul>
+<li>Le compte <strong>assistant</strong> saisit les scores et pointe, sur les épreuves désignées (cette épreuve,
+  ou toutes). Il lit toutes les épreuves. Il ne peut ni tirer les poules, ni clore un tour, ni
+  générer le tableau, ni toucher aux réglages du poste : le serveur refuse, quel que soit l'écran.</li>
+<li>Le mot de passe est haché (scrypt), jamais enregistré en clair, jamais renvoyé. 8 caractères
+  minimum. Les tentatives de connexion sont limitées, comme pour les arènes.</li>
+<li>La connexion ouvre une session de 8 h. Supprimer le compte, ou changer son mot de passe,
+  ferme ses sessions et déconnecte le poste client.</li>
+<li>Chaque saisie d'un poste client est inscrite au journal de l'épreuve au nom du compte.</li>
+<li>Un compte connecté voit l'épreuve <strong>en entier</strong>, comme le poste serveur (noms, licence, date
+  de naissance) : il en a besoin pour saisir et pointer. Préférer HTTPS.</li>
+</ul>
 <h2 id="données-personnelles">Données personnelles<a class="headerlink" href="#données-personnelles" title="Permanent link">&para;</a></h2>
-<p>Rien de sensible ne circule sur le réseau de la salle : ni date de naissance, ni numéro de
-licence, ni adresse des tablettes. Les photos des tireurs ne sont envoyées aux écrans que si
+<p>Rien de sensible ne circule sur le réseau de la salle vers les écrans, tablettes et vues sans
+compte : ni date de naissance, ni numéro de licence, ni adresse des tablettes. Seule
+exception : un poste client connecté avec un compte (ci-dessus). Les photos des tireurs ne sont envoyées aux écrans que si
 l'affichage des photos est activé.</p>
 <p>Les noms peuvent être abrégés (<code>DUPONT L.</code> ou <code>D. L.</code>) : <strong>Paramètres → Confidentialité →
 Noms sur le réseau</strong>. Le changement s'applique tout de suite à toutes les pages. Voir

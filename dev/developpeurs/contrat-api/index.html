@@ -3405,6 +3405,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Journée multi-épreuves introuvable</td>
 </tr>
 <tr>
+<td><code>account_not_found</code></td>
+<td>not_found</td>
+<td>Compte du multi-poste introuvable</td>
+</tr>
+<tr>
 <td><code>revision_conflict</code></td>
 <td>conflict</td>
 <td>Révision attendue périmée : relire le journal puis renvoyer</td>
@@ -3413,6 +3418,16 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>command_already_applied</code></td>
 <td>conflict</td>
 <td>Commande déjà appliquée (même commandId)</td>
+</tr>
+<tr>
+<td><code>login_taken</code></td>
+<td>conflict</td>
+<td>Identifiant de compte déjà pris</td>
+</tr>
+<tr>
+<td><code>lease_required</code></td>
+<td>conflict</td>
+<td>Bail de l’épreuve requis : seul le poste qui le tient orchestre (docs/adr/0029)</td>
 </tr>
 <tr>
 <td><code>bracket_exists</code></td>
@@ -3858,6 +3873,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>permission_denied</code></td>
 <td>permission</td>
 <td>Droit manquant pour cette opération</td>
+</tr>
+<tr>
+<td><code>invalid_credentials</code></td>
+<td>permission</td>
+<td>Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste)</td>
 </tr>
 <tr>
 <td><code>internal</code></td>
