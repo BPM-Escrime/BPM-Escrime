@@ -96,8 +96,8 @@ describe('modèles « bpm » retirés en G0 : connus pour l’origine, jamais pr
       expect(t.id).toMatch(/^bpm\/[EFSL]\/\w+\/team\/(two_rounds|pools_only)$/);
       expect(provided.some(p => p.id === t.id)).toBe(false);
     }
-    // 4 armes (Sabre Laser compris, #2370) × 11 catégories × 2 variantes
-    expect(retired).toHaveLength(88);
+    // 4 armes (Sabre Laser compris, #2370) × 13 catégories (M23 et +35 compris, docs/adr/0050) × 2 variantes
+    expect(retired).toHaveLength(104);
   });
 
   it('modèles d’équipe proposés : aucune remarque teamFormulaIssues (#2370, docs/adr/0044)', () => {

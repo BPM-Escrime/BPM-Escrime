@@ -241,6 +241,7 @@ function categoryToFFF(category: Category): string {
       return 'cadet';
     case Category.U20:
       return 'junior';
+    case Category.U23:
     case Category.SENIOR:
       return 'senior';
     default:

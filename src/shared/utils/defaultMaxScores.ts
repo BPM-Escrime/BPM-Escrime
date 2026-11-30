@@ -36,6 +36,7 @@ export function getDefaultMaxScores(
     case Category.U11:
     case Category.U13:
       return { pool: 4, table: 8 };
+    case Category.V35:
     case Category.V1:
     case Category.V2:
     case Category.V3:
