@@ -37,17 +37,23 @@ export function useClientConnection(): ClientState {
       .query('getClientConnection', {})
       .then(s => alive && setState(s))
       .catch(() => undefined);
-    const off = client.subscribe('onClientConnection', {}, s => {
-      setState(s);
-      if (s.status === 'disconnected' && s.closedByServer) {
-        try {
-          sessionStorage.setItem(CLOSED_FLAG, '1');
-        } catch {
-          /* stockage indisponible : pas d'annonce après rechargement */
+    // Hors Electron (interface dans un navigateur), pas de transport : toujours poste seul
+    let off: () => void = () => undefined;
+    try {
+      off = client.subscribe('onClientConnection', {}, s => {
+        setState(s);
+        if (s.status === 'disconnected' && s.closedByServer) {
+          try {
+            sessionStorage.setItem(CLOSED_FLAG, '1');
+          } catch {
+            /* stockage indisponible : pas d'annonce après rechargement */
+          }
+          reloadScreen();
         }
-        reloadScreen();
-      }
-    });
+      });
+    } catch {
+      /* API indisponible : poste seul */
+    }
     return () => {
       alive = false;
       off();
@@ -56,11 +62,11 @@ export function useClientConnection(): ClientState {
   return state;
 }
 
-const hostOf = (url?: string) => {
+const hostOf = (url: string) => {
   try {
-    return url ? new URL(url).host : '';
+    return new URL(url).host;
   } catch {
-    return url ?? '';
+    return url;
   }
 };
 
@@ -105,7 +111,7 @@ export const ClientConnectionControl: React.FC<{ state: ClientState }> = ({ stat
   return (
     <div className="client-banner" role="status">
       <span className="client-banner-label">
-        {t('client.banner', { login: state.login ?? '', server: hostOf(state.url) })}
+        {t('client.banner', { login: state.login ?? '', server: hostOf(state.url ?? '') })}
       </span>
       {state.insecure && <span className="client-banner-chip">{t('client.insecure_chip')}</span>}
       {state.status === 'reconnecting' && (

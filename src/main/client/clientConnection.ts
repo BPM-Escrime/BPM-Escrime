@@ -131,6 +131,10 @@ function peerCertificate(url: URL): Promise<{ fingerprint: string; pem: string }
     const socket = tls.connect({
       host,
       port: portOf(url),
+      // Sonde de confiance à la première utilisation (docs/adr/0029) : on lit seulement le
+      // certificat auto-signé, rien n'est envoyé sur cette connexion. L'opérateur compare
+      // l'empreinte avec celle du poste serveur ; la vraie connexion l'épingle (pinnedTls).
+      // Alerte CodeQL js/disabling-certificate-validation classée « won't fix » (#2455).
       rejectUnauthorized: false,
       ...(net.isIP(host) ? {} : { servername: host }),
       timeout: TIMEOUT_MS,
