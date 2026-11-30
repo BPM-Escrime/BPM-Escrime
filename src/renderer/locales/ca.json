@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Tirador no inscrit a aquesta prova",
     "license_ambiguous": "Diversos tiradors tenen aquesta llicència",
     "fencer_status_locked": "Tirador retirat, exclòs o forfet: reintegrar, no marcar",
-    "tls_cert_failed": "no s'ha pogut generar el certificat TLS"
+    "tls_cert_failed": "no s'ha pogut generar el certificat TLS",
+    "port_in_use": "cap port lliure",
+    "internal": "error intern, vegeu el registre"
   },
   "clientServer": {
     "server_title": "Mode servidor",
@@ -4947,7 +4949,6 @@
     "address": "En marxa. Adreça a introduir al punt client:",
     "stopped": "Aturat.",
     "error": "No es pot iniciar: {{error}}",
-    "error_port_in_use": "cap port lliure",
     "accounts_hint": "Declarats una sola vegada, vàlids per a totes les competicions del punt. Rol assistent: introducció de resultats i registre d'assistència, sense sorteig ni quadre. Eliminar un compte o canviar-ne la contrasenya desconnecta el punt client.",
     "fingerprint": "Empremta del certificat (per comparar al lloc client):",
     "accounts_title": "Llocs client (comptes d'assistent)",

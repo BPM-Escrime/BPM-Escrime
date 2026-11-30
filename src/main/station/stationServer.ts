@@ -208,7 +208,8 @@ export function createStationServer(opts: StationServerOptions): StationServer {
             : undefined;
         if (next === undefined) {
           logger.error(LogCategory.NETWORK, '[StationServer] Écoute impossible', toError(e));
-          error = isAddressInUse(e) ? 'port_in_use' : toError(e).message;
+          // Codes du catalogue (ADR-0009) : la cause est journalisée ci-dessus
+          error = isAddressInUse(e) ? 'port_in_use' : 'internal';
           return;
         }
         candidate = next;

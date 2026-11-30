@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Atirador não inscrito nesta prova",
     "license_ambiguous": "Vários atiradores têm esta licença",
     "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar",
-    "tls_cert_failed": "não foi possível gerar o certificado TLS"
+    "tls_cert_failed": "não foi possível gerar o certificado TLS",
+    "port_in_use": "nenhuma porta livre",
+    "internal": "falha interna, ver o registo"
   },
   "clientServer": {
     "server_title": "Modo servidor",
@@ -4947,7 +4949,6 @@
     "address": "Em funcionamento. Endereço a introduzir no posto cliente:",
     "stopped": "Parado.",
     "error": "Não é possível iniciar: {{error}}",
-    "error_port_in_use": "nenhuma porta livre",
     "accounts_hint": "Declarados uma única vez, válidos para todas as provas do posto. Função assistente: introdução de pontuações e registo de presenças, sem sorteio nem quadro. Eliminar uma conta ou alterar a palavra-passe desliga o posto cliente.",
     "fingerprint": "Impressão digital do certificado (a comparar no posto cliente):",
     "accounts_title": "Postos cliente (contas de assistente)",

@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Tirador no inscrito en esta prueba",
     "license_ambiguous": "Varios tiradores tienen esta licencia",
     "fencer_status_locked": "Tirador retirado, excluido o con forfait: reintegrar, no registrar",
-    "tls_cert_failed": "no se pudo generar el certificado TLS"
+    "tls_cert_failed": "no se pudo generar el certificado TLS",
+    "port_in_use": "ningún puerto libre",
+    "internal": "fallo interno, ver el registro"
   },
   "clientServer": {
     "server_title": "Modo servidor",
@@ -4947,7 +4949,6 @@
     "address": "En marcha. Dirección a introducir en el puesto cliente:",
     "stopped": "Detenido.",
     "error": "No se puede iniciar: {{error}}",
-    "error_port_in_use": "ningún puerto libre",
     "accounts_hint": "Declaradas una sola vez, válidas para todas las competiciones del puesto. Rol asistente: introducción de resultados y control de llegada, sin sorteo ni cuadro. Eliminar una cuenta o cambiar su contraseña desconecta el puesto cliente.",
     "fingerprint": "Huella del certificado (para comparar en el puesto cliente):",
     "accounts_title": "Puestos cliente (cuentas de asistente)",

@@ -4935,7 +4935,9 @@
     "fencer_not_found": "劍手未報名本賽事",
     "license_ambiguous": "多名劍手使用此牌照",
     "fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到",
-    "tls_cert_failed": "無法產生 TLS 證書"
+    "tls_cert_failed": "無法產生 TLS 證書",
+    "port_in_use": "沒有可用的連接埠",
+    "internal": "內部錯誤，請查看日誌"
   },
   "clientServer": {
     "server_title": "伺服器模式",
@@ -4947,7 +4949,6 @@
     "address": "運行中。請在客戶端站點輸入以下地址：",
     "stopped": "已停止。",
     "error": "無法啟動：{{error}}",
-    "error_port_in_use": "沒有可用端口",
     "accounts_hint": "只需聲明一次，適用於此站點的所有比賽。助理角色：輸入分數和報到，不可抽籤或編排淘汰表。刪除帳戶或更改其密碼會令客戶端站點斷線。",
     "fingerprint": "證書指紋（在用戶端工作站比對）：",
     "accounts_title": "用戶端工作站（助理帳戶）",

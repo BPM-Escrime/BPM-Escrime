@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",
     "license_ambiguous": "Meur a hemolc'her en deus al lañvaz-mañ",
     "fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket",
-    "tls_cert_failed": "n'eus ket bet gallet krouiñ an testeni TLS"
+    "tls_cert_failed": "n'eus ket bet gallet krouiñ an testeni TLS",
+    "port_in_use": "porzh dieub ebet",
+    "internal": "fazi diabarzh, sellit ouzh ar marilh"
   },
   "clientServer": {
     "server_title": "Mod servijer",
@@ -4947,7 +4949,6 @@
     "address": "E-barzh. Chomlec'h da skrivañ war ar post kliant :",
     "stopped": "Sachet.",
     "error": "Ne c'haller ket kregiñ : {{error}}",
-    "error_port_in_use": "porz frank ebet",
     "accounts_hint": "Enrollet ur wech hepken, talvezout evit holl gemperioù ar post. Rol skoazeller : enrollañ skorioù ha gwiriañ an degouezhioù, hep tirad na taolenn. Dilemel ur gont pe cheñch e ger-tremen a zikonekt ar post kliant.",
     "fingerprint": "Roudoù-biz an testeni (da geñveriañ war ar post kliant) :",
     "accounts_title": "Postoù kliant (kontoù skoazeller)",

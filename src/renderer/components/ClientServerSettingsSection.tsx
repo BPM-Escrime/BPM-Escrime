@@ -24,10 +24,11 @@ const ERROR_KEYS = {
   weak_password: 'apiError.weak_password',
 } as const;
 
-/** Démarrage impossible : codes du catalogue traduits (ADR-0009), sinon le message du système */
+/** Démarrage impossible : codes du catalogue traduits (ADR-0009, clés `apiError.<code>`) */
 const START_ERROR_KEYS = {
-  port_in_use: 'clientServer.error_port_in_use',
+  port_in_use: 'apiError.port_in_use',
   tls_cert_failed: 'apiError.tls_cert_failed',
+  internal: 'apiError.internal',
 } as const;
 
 /** Mode serveur : activation, port, HTTPS, adresse (empreinte en infobulle) */

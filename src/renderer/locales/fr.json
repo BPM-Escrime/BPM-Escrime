@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Tireur non inscrit à cette épreuve",
     "license_ambiguous": "Plusieurs tireurs portent cette licence",
     "fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer",
-    "tls_cert_failed": "certificat TLS impossible à générer"
+    "tls_cert_failed": "certificat TLS impossible à générer",
+    "port_in_use": "aucun port libre",
+    "internal": "panne interne, voir le journal"
   },
   "clientServer": {
     "server_title": "Mode serveur",
@@ -4947,7 +4949,6 @@
     "address": "En marche. Adresse à saisir sur le poste client :",
     "stopped": "Arrêté.",
     "error": "Démarrage impossible : {{error}}",
-    "error_port_in_use": "aucun port libre",
     "fingerprint": "Empreinte du certificat (SHA-256), à comparer sur le poste client :",
     "accounts_title": "Comptes des postes clients",
     "accounts_hint": "Déclarés une seule fois, valables pour toutes les épreuves du poste. Rôle assistant : saisie des scores et pointage, sans tirage ni tableau. Supprimer un compte ou changer son mot de passe déconnecte le poste client.",

@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
     "license_ambiguous": "Mehrere Fechter haben diese Lizenz",
     "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken",
-    "tls_cert_failed": "TLS-Zertifikat konnte nicht erstellt werden"
+    "tls_cert_failed": "TLS-Zertifikat konnte nicht erstellt werden",
+    "port_in_use": "kein freier Port",
+    "internal": "interner Fehler, siehe Protokoll"
   },
   "clientServer": {
     "server_title": "Servermodus",
@@ -4947,7 +4949,6 @@
     "address": "Läuft. Auf der Client-Station einzugebende Adresse:",
     "stopped": "Gestoppt.",
     "error": "Start nicht möglich: {{error}}",
-    "error_port_in_use": "kein freier Port",
     "accounts_hint": "Einmal angelegt, gültig für alle Wettbewerbe der Station. Rolle Assistent: Ergebniserfassung und Anmeldung, ohne Auslosung oder Tableau. Ein Konto löschen oder dessen Passwort ändern trennt die Client-Station.",
     "fingerprint": "Fingerabdruck des Zertifikats (am Client-Arbeitsplatz vergleichen):",
     "accounts_title": "Client-Arbeitsplätze (Assistenzkonten)",

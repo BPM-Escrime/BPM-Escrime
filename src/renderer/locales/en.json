@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Fencer not entered in this event",
     "license_ambiguous": "Several fencers share this licence",
     "fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in",
-    "tls_cert_failed": "TLS certificate could not be generated"
+    "tls_cert_failed": "TLS certificate could not be generated",
+    "port_in_use": "no free port",
+    "internal": "internal failure, see the log"
   },
   "clientServer": {
     "server_title": "Server mode",
@@ -4947,7 +4949,6 @@
     "address": "Running. Address to enter on the client station:",
     "stopped": "Stopped.",
     "error": "Cannot start: {{error}}",
-    "error_port_in_use": "no free port",
     "fingerprint": "Certificate fingerprint (SHA-256), to compare on the client station:",
     "accounts_title": "Client station accounts",
     "accounts_hint": "Declared once, valid for all competitions of this station. Assistant role: score entry and check-in, no draw or bracket. Deleting an account or changing its password disconnects the client station.",

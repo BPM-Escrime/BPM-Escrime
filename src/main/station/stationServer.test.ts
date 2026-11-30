@@ -115,6 +115,11 @@ d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
     const off = await station.update({ enabled: false });
     expect(off).toMatchObject({ running: false, enabled: false });
     expect(reserve.has(port)).toBe(false);
+    // Arrêt annoncé aussi : l'annonce mDNS est retirée (main.ts, announcedEndpoints)
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ running: false }));
+    await station.update({ enabled: true });
+    await station.stop();
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ running: false }));
   });
 
   it('port pris : port libre suivant', async () => {

@@ -4935,7 +4935,9 @@
     "fencer_not_found": "Tiratore non iscritto a questa gara",
     "license_ambiguous": "Più tiratori hanno questa licenza",
     "fencer_status_locked": "Tiratore ritirato, escluso o forfait: da reintegrare, non da registrare",
-    "tls_cert_failed": "impossibile generare il certificato TLS"
+    "tls_cert_failed": "impossibile generare il certificato TLS",
+    "port_in_use": "nessuna porta libera",
+    "internal": "errore interno, vedere il registro"
   },
   "clientServer": {
     "server_title": "Modalità server",
@@ -4947,7 +4949,6 @@
     "address": "In funzione. Indirizzo da inserire sulla postazione client:",
     "stopped": "Arrestato.",
     "error": "Avvio impossibile: {{error}}",
-    "error_port_in_use": "nessuna porta libera",
     "accounts_hint": "Dichiarati una sola volta, validi per tutte le gare della postazione. Ruolo assistente: inserimento punteggi e controllo presenze, senza sorteggio né tabellone. Eliminare un account o cambiarne la password disconnette la postazione client.",
     "fingerprint": "Impronta del certificato (da confrontare sulla postazione client):",
     "accounts_title": "Postazioni client (account assistente)",
