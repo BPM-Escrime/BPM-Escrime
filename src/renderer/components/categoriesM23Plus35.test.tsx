@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Catégories M23 et +35 à l'écran (docs/adr/0049, #2371) : sélecteurs de la création et des
+ * Catégories M23 et +35 à l'écran (docs/adr/0050, #2371) : sélecteurs de la création et des
  * propriétés (M23 entre M20 et Senior, +35 avant V1), éditeur de scission sans ces catégories.
  */
 import '@testing-library/jest-dom';
@@ -35,7 +35,7 @@ const ORDER = [
 const optionValues = (sel: string) =>
   [...(document.querySelector(sel) as HTMLSelectElement).options].map(o => o.value);
 
-describe('catégories M23 et +35 à l’écran (docs/adr/0049)', () => {
+describe('catégories M23 et +35 à l’écran (docs/adr/0050)', () => {
   it('création : M23 et +35 proposés dans l’ordre, M23 choisi puis créé', () => {
     const onCreate = vi.fn();
     const { container } = render(<NewCompetitionModal onCreate={onCreate} onClose={vi.fn()} />);

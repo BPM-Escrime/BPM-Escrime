@@ -8,7 +8,7 @@
  * ses perdants sont tirés. Individuel et équipes. Fonctions pures, sans HTML.
  * Licensed under GPL-3.0
  */
-import { generateSeedingChart } from './tableCalculations';
+import { generateSeedingChart } from '../domain/tableau/tableSeeding';
 import {
   bracketRoundSlots,
   type TeamBracketMatchState,

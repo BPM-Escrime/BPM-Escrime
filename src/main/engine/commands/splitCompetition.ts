@@ -17,6 +17,16 @@
  * Licensed under GPL-3.0
  */
 import {
+  appliedBarragePatch,
+  withdrawnFencerOf,
+  assertBarrage,
+  barrageOrderFor,
+  cutBarrage,
+  flagBarrage,
+  tableauCutPhase,
+} from './barrage';
+import type { TiedAtBar } from '../../../shared/domain/ranking/advancement';
+import {
   FencerStatus,
   type Competition,
   type CompetitionSettings,
@@ -223,6 +233,24 @@ function daughterSession(branch: SplitBranch, ranking: PoolRanking[]): Record<st
   };
 }
 
+/** Barrage en attente à la coupe par rang : réglage de la commande, sinon de la branche */
+function splitBarrage(
+  split: { criterion: string; branches: Array<{ take?: { ties?: TiesAtBar } }> },
+  ties: TiesAtBar | undefined,
+  tied: TiedAtBar[],
+  phase: string,
+  session: Record<string, unknown>
+) {
+  if (split.criterion !== 'rank') return null;
+  const effective =
+    ties ?? (split.branches.some(b => b.take?.ties === 'barrage') ? 'barrage' : undefined);
+  for (const t of tied) {
+    const pending = cutBarrage(effective, t, phase, session);
+    if (pending) return pending;
+  }
+  return null;
+}
+
 export function splitCompetition(
   ctx: CommandContext,
   input: SplitCompetitionInput,
@@ -240,7 +268,19 @@ export function splitCompetition(
   const ranking = entryRanking(ctx, source, formula, session);
   checkAssignments(split, ranking, input.assignments);
   // Tirage au sort des ex aequo (ADR-0040) : hasard de la coupe, figé par GroupSplitOff
-  const plan = planSplit(ranking, split, input.assignments, assertTies(input.ties), Math.random);
+  const ties = assertTies(input.ties);
+  // Barrage clos (docs/adr/0049) : ordre des ex aequo de la coupe par rang
+  const phase = tableauCutPhase(source, session);
+  const plan = planSplit(
+    ranking,
+    split,
+    input.assignments,
+    ties,
+    Math.random,
+    barrageOrderFor(session, phase)
+  );
+  const barrage = splitBarrage(split, ties, plan.tiedAtBar, phase, session);
+  assertBarrage(barrage, input.dryRun);
   const byId = new Map(ranking.map(r => [r.fencer.id, r.fencer]));
   const missing = plan.missing.map(id => fencerRef(byId.get(id)!));
   const report = (ids: Array<string | null>) => ({
@@ -253,7 +293,8 @@ export function splitCompetition(
       stayInCompetition: false,
     })),
     missing,
-    tiedAtBar: plan.tiedAtBar,
+    tiedAtBar: plan.tiedAtBar.map(t => flagBarrage(t, barrage)),
+    barrage,
     // Classement d'entrée, dans l'ordre (répartition manuelle à l'écran, étape E3)
     entrants: [...ranking]
       .sort((a, b) => a.rank - b.rank)
@@ -350,7 +391,10 @@ export function splitCompetition(
   ctx.db.updateCompetition(source.id, {
     settings: { ...source.settings, splitOffCompetitionIds } as CompetitionSettings,
   });
-  writeSession(ctx, source.id, { splitHistory: history });
+  writeSession(ctx, source.id, {
+    splitHistory: history,
+    ...appliedBarragePatch(session, phase, withdrawnFencerOf(ctx, source.id)),
+  });
   recordEvents(
     ctx,
     source.id,

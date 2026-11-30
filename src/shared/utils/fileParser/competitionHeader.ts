@@ -53,7 +53,7 @@ const CATEGORY_CODES: Record<string, Category> = {
   M15: Category.U15,
   M17: Category.U17,
   M20: Category.U20,
-  M23: Category.U23, // docs/adr/0049
+  M23: Category.U23, // docs/adr/0050
   U9: Category.U9,
   U11: Category.U11,
   U13: Category.U13,
@@ -69,7 +69,7 @@ const CATEGORY_CODES: Record<string, Category> = {
   SEN: Category.SENIOR,
   SENIOR: Category.SENIOR,
   SENIORS: Category.SENIOR,
-  '+35': Category.V35, // vétérans dames « +35 à V4 » (docs/adr/0049)
+  '+35': Category.V35, // vétérans dames « +35 à V4 » (docs/adr/0050)
   V35: Category.V35,
   V1: Category.V1,
   V2: Category.V2,

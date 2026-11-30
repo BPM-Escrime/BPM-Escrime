@@ -10,8 +10,8 @@ import {
   distributeFencersGroupedByLevel,
   distributeFencersToPoolsSerpentine,
   type SeparationCriterionKey,
-} from '../../utils/poolCalculations';
-import { planPoolBouts, type PoolBoutOrderMode } from '../../utils/poolBoutOrder';
+} from './poolDistribution';
+import { planPoolBouts, type PoolBoutOrderMode } from './poolBoutOrder';
 import { levelRankOf as fencerLevelRank } from '../fencers/teamEntry';
 
 /** Critère de séparation, dans l'ordre de priorité ; « byRanking » = position du serpentin */

@@ -4752,10 +4752,24 @@
     "all": "Tous qualifiés",
     "initial_ranking": "Départagés au classement d'entrée",
     "draw": "Tirage au sort",
+    "barrage": "Barrage en 5 touches",
     "keep": "Selon la formule",
     "notice": "{{n}} tireurs ex aequo à la {{rank}}e place pour {{places}} place(s) : {{names}}",
     "choose": "Que faire de ces ex aequo pour cette coupe ?",
     "formula": "{{label}} (formule)"
+  },
+  "barrage": {
+    "relaunch": "Relancer le barrage",
+    "relaunch_confirm": "Relancer le barrage sur les ex aequo encore en lice ? Les matchs déjà saisis sont effacés. Retirez d'abord le tireur qui ne peut plus tirer.",
+    "launch": "Lancer le barrage",
+    "title": "Barrage des ex aequo",
+    "places": "{{n}} ex aequo pour {{places}} place(s), matchs en {{max}} touches. Les matchs du barrage ne comptent pas dans les poules.",
+    "score_of": "Touches de {{name}}",
+    "save": "Enregistrer",
+    "closed": "Barrage clos. Relancez la coupe (tour suivant, tableau ou scission).",
+    "closed_drawn": "Barrage clos, égalité absolue tirée au sort. Relancez la coupe (tour suivant, tableau ou scission).",
+    "launch_confirm": "Ces ex aequo se départagent par un barrage en 5 touches. Lancer le barrage ?",
+    "launched": "Barrage lancé : saisissez ses matchs, puis relancez la coupe."
   },
   "teamEntry": {
     "team_name": "Nom de l'équipe",

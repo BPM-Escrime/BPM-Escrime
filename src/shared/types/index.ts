@@ -211,9 +211,9 @@ export enum Category {
   U15 = 'U15', // M15
   U17 = 'U17', // M17
   U20 = 'U20', // M20
-  U23 = 'U23', // M23 : catégorie d'épreuve seulement (docs/adr/0049)
+  U23 = 'U23', // M23 : catégorie d'épreuve seulement (docs/adr/0050)
   SENIOR = 'SEN', // Seniors
-  V35 = 'V35', // +35 (vétérans dames, « +35 à V4 ») : catégorie d'épreuve seulement (docs/adr/0049)
+  V35 = 'V35', // +35 (vétérans dames, « +35 à V4 ») : catégorie d'épreuve seulement (docs/adr/0050)
   V1 = 'V1', // Vétérans 1 (40-49)
   V2 = 'V2', // Vétérans 2 (50-59)
   V3 = 'V3', // Vétérans 3 (60-69)

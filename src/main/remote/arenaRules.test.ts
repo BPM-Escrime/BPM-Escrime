@@ -75,6 +75,33 @@ describe('arenaMatchRules', () => {
     ).toBe(0);
   });
 
+  it('barrage des ex aequo (docs/adr/0049) : 5 touches du match, même si les poules sont en 4', () => {
+    const barrage = [
+      { id: 'b1', status: 'not_started', poolId: 'bar', barrageId: 'bar', maxScore: 5 },
+    ] as SessionMatch[];
+    const m = { ...arenaMatch('b1', 'a', 'c', false), poolId: 'bar' };
+    expect(
+      arenaMatchRules(ctx({ sessionMatches: barrage, sessionPoolMaxScore: 4 }), m).scoreLimit
+    ).toBe(5);
+  });
+
+  it('barrage : durée du tour de poules coupé portée par le match (timerDuration)', () => {
+    const barrage = [
+      {
+        id: 'b1',
+        status: 'not_started',
+        poolId: 'bar',
+        barrageId: 'bar',
+        maxScore: 5,
+        timerSeconds: 240,
+      },
+    ] as SessionMatch[];
+    const m = { ...arenaMatch('b1', 'a', 'c', false), poolId: 'bar' };
+    expect(arenaMatchRules(ctx({ sessionMatches: barrage }), m).timerDuration).toBe(240);
+    // Match ordinaire : durée de la séance, rien ici
+    expect(arenaMatchRules(ctx(), arenaMatch('x', 'a', 'c', false)).timerDuration).toBeUndefined();
+  });
+
   it('noir P : rangs du tirage du tableau en cours dès M15, au tableau seulement', () => {
     expect(arenaMatchRules(ctx(), arenaMatch('f', 'a', 'c')).passivityRanks).toEqual({
       A: 1,

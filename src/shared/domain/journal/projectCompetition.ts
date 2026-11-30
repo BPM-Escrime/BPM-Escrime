@@ -10,6 +10,8 @@ import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import { FencerStatus } from '../../types';
 import { WITHDRAWAL_STATUS } from '../fencers/withdrawal';
+import { isWithdrawnStatus } from '../fencers/fencerStatus';
+import { isObsoleteOpenBarrage } from '../ranking/barrage';
 import { projectTeamEvent, tableauDrawFactOf } from './projectTeams';
 
 /**
@@ -192,7 +194,36 @@ export interface CompetitionFacts {
   strips: { start: number | null; available: Record<number, boolean> } | null;
   /** Révision du dernier événement rejoué */
   revision: number;
+  /** Barrages des ex aequo (docs/adr/0049), dans l'ordre du journal ; un par coupe */
+  barrages: BarrageFact[];
 }
+
+/** Barrage des ex aequo à une barre (BarrageGenerated, scores, BarrageCompleted) */
+export interface BarrageFact {
+  barrageId: string;
+  phase: string;
+  bar: number;
+  places: number;
+  fencerIds: string[];
+  matches: PoolMatchFact[];
+  /** Clos : ordre des ex aequo ; null : en cours */
+  order: string[] | null;
+  drawn: boolean;
+  /**
+   * Clos, puis suivi d'une coupe ou d'un tirage (PoolRoundClosed, PoolsGenerated,
+   * TableauGenerated, GroupSplitOff, SplitRankingImported) : sa coupe est appliquée
+   */
+  applied: boolean;
+}
+
+/** Événements après lesquels un barrage clos est appliqué (docs/adr/0049) */
+const BARRAGE_APPLYING: ReadonlySet<string> = new Set([
+  JOURNAL_EVENT.poolRoundClosed,
+  JOURNAL_EVENT.poolsGenerated,
+  JOURNAL_EVENT.tableauGenerated,
+  JOURNAL_EVENT.groupSplitOff,
+  JOURNAL_EVENT.splitRankingImported,
+]);
 
 type ReplayEvent = JournalEventBody & { revision?: number };
 
@@ -228,6 +259,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
     teams: null,
     strips: null,
     revision: 0,
+    barrages: [],
   };
   const firstFact = events.find(e => !PRELUDE_EVENTS.has(e.type));
   facts.complete = !!firstFact && FACT_EVENTS.has(firstFact.type);
@@ -267,8 +299,16 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
     }
   };
 
+  const barrageOf = (id: string | undefined) =>
+    id ? facts.barrages.find(b => b.barrageId === id) : undefined;
   for (const event of events) {
     if (typeof event.revision === 'number') facts.revision = event.revision;
+    if (BARRAGE_APPLYING.has(event.type)) {
+      // Barrage ouvert devenu inutile : effacé par la coupe ou le tirage (amendée le 2026-11-30)
+      const withdrawn = (id: string) => isWithdrawnStatus(facts.fencerStatus[id]);
+      facts.barrages = facts.barrages.filter(b => !isObsoleteOpenBarrage(b, withdrawn));
+      for (const b of facts.barrages) if (b.order) b.applied = true;
+    }
     switch (event.type) {
       case JOURNAL_EVENT.fencerCheckedIn:
         facts.fencerStatus[event.payload.fencerId] = FencerStatus.CHECKED_IN;
@@ -330,8 +370,40 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
       case JOURNAL_EVENT.poolsSkipped:
         facts.skippedPoolsFencerIds = [...event.payload.fencerIds];
         break;
+      case JOURNAL_EVENT.barrageGenerated: {
+        const p = event.payload;
+        // Relance (docs/adr/0049, amendée le 2026-11-29) : remplace le barrage ouvert de la coupe
+        facts.barrages = facts.barrages.filter(
+          b => !(b.phase === p.phase && b.bar === p.bar && !b.order)
+        );
+        facts.barrages.push({
+          barrageId: p.barrageId,
+          phase: p.phase,
+          bar: p.bar,
+          places: p.places,
+          fencerIds: [...p.fencerIds],
+          matches: p.matches.map(m => ({ ...m, result: null })),
+          order: null,
+          drawn: false,
+          applied: false,
+        });
+        break;
+      }
+      case JOURNAL_EVENT.barrageCompleted: {
+        const b = barrageOf(event.payload.barrageId);
+        if (b) {
+          b.order = [...event.payload.order];
+          b.drawn = event.payload.drawn;
+        }
+        break;
+      }
       case JOURNAL_EVENT.scoreRecorded: {
         const p = event.payload;
+        const inBarrage = barrageOf(p.barrageId)?.matches.find(m => m.matchId === p.matchId);
+        if (inBarrage) {
+          inBarrage.result = { scoreA: p.scoreA, scoreB: p.scoreB, winnerId: p.winnerId };
+          break;
+        }
         const result: MatchFact = p.specialStatus
           ? { loserId: p.fencerId ?? undefined }
           : { scoreA: p.scoreA, scoreB: p.scoreB, winnerId: p.winnerId };
@@ -357,6 +429,16 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         break;
       }
       case JOURNAL_EVENT.scoreCleared: {
+        const reopened = barrageOf(event.payload.barrageId);
+        const inBarrage = reopened?.matches.find(m => m.matchId === event.payload.matchId);
+        if (inBarrage && reopened) {
+          // Barrage clos rouvert (docs/adr/0049)
+          inBarrage.result = null;
+          reopened.order = null;
+          reopened.drawn = false;
+          reopened.applied = false;
+          break;
+        }
         const inPool = poolMatch(event.payload.matchId);
         if (inPool) inPool.result = null;
         else delete facts.bracketResults[event.payload.matchId];

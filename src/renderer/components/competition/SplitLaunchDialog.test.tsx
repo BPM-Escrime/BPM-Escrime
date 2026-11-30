@@ -208,6 +208,39 @@ describe('SplitLaunchDialog (ADR-0039)', () => {
     });
   });
 
+  it('barrage en attente (docs/adr/0049) : ex aequo listés, « Lancer le barrage » appelle generateBarrage, scission suspendue', async () => {
+    const barrage = { phase: 'poules', bar: 3, places: 1, fencerIds: ['a2', 'b0'] };
+    call
+      .mockResolvedValueOnce({
+        ...plan(),
+        tiedAtBar: [{ rank: 3, fencerIds: ['a2', 'b0'], places: 1, barrage: true }],
+        barrage,
+      })
+      .mockResolvedValueOnce({ barrageId: 'b1' });
+    const onDone = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <SplitLaunchDialog competitionId="c" criterion="rank" onClose={onClose} onDone={onDone} />
+    );
+    await screen.findByTestId('split-launch-barrage');
+    expect(screen.getByTestId('split-launch-barrage')).toHaveTextContent('barrage.launch_confirm');
+    // Ex aequo listés dans le bandeau
+    expect(screen.getByTestId('split-launch-barrage')).toHaveTextContent(
+      /tiesAtBar\.notice .*"names":"[^"]+, [^"]+"/
+    );
+    // Scission refusée tant que le barrage n'est pas joué : confirmation grisée
+    expect(screen.getByTestId('split-launch-confirm')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('split-launch-barrage-launch'));
+    await waitFor(() =>
+      expect(call).toHaveBeenLastCalledWith('generateBarrage', {
+        competitionId: 'c',
+        at: { phase: 'poules', bar: 3 },
+      })
+    );
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
   it('ex aequo à la borne (ADR-0040) : listés, choix pour cette scission, commande avec « ties »', async () => {
     const tied = {
       ...plan(),

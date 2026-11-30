@@ -1,6 +1,6 @@
 # ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (lot 3, étape G5), #2356, #2357 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0037](0037-deroule-genere-par-la-formule.md) (tableau arrêté, phase qui suit), [ADR-0041](0041-controles-structure-mode-expert.md) (S2, S3, S4), [ADR-0042](0042-moteur-formules-multi-tours.md) (tirage des tours suivants, un seul tableau), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0040](0040-ex-aequo-a-la-barre.md)
 
@@ -45,7 +45,10 @@
     jusqu'au dernier _(amendé le 2026-11-29 : remplace « une plage du rang d'entrée de l'épreuve
     … ou les rangs 65 à 128 »)_ ;
   - `from: <identifiant d'une phase antérieure>` : une plage du classement de cette phase
-    (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1).
+    (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1). Réglage
+    facultatif `ties` (`'initial_ranking' | 'barrage'`) : départage des ex aequo à cheval sur
+    la borne de fin ; absent, coupe par position (ADR-0049) _(ajout du 2026-11-29, amendé le
+    même jour : remplace « `'initial_ranking' | 'draw' | 'barrage'` »)_.
 
   Les tireurs d'une entrée directe sont retirés des phases qu'ils sautent : une phase
   intermédiaire ne les compte ni dans sa répartition, ni dans sa qualification.
@@ -126,8 +129,9 @@
 
 **Hors de cette décision**
 
-- Le barrage à la coupe (règles à confirmer par un DT) : étape à part, amendement de
-  l'ADR-0040.
+- Le barrage : décidé par l'ADR-0049, à la coupe et à la borne d'une entrée directe
+  _(amendé le 2026-11-29 : remplace « Le barrage à la coupe (règles à confirmer par un DT) :
+  étape à part, amendement de l'ADR-0040. »)_.
 - Le champ « série FFE » du tireur.
 - Les épreuves par équipes : `entries` et `target` ne sont pas admis dans une formule d'équipe
   (`team_brick_unsupported`), jusqu'à une décision à part.

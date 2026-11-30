@@ -4752,10 +4752,24 @@
     "all": "An holl a vez dibabet",
     "initial_ranking": "Disrannet hervez ar renkadur deroù",
     "draw": "Tennañ d'ar sort",
+    "barrage": "Kenstrivadeg da 5 taol",
     "keep": "Hervez ar formulenn",
     "notice": "{{n}} c'hlezeier par-ha-par d'al lec'h {{rank}} evit {{places}} lec'h : {{names}}",
     "choose": "Petra ober gant ar re bar-ha-par evit an droc'h-mañ ?",
     "formula": "{{label}} (formulenn)"
+  },
+  "barrage": {
+    "relaunch": "Adlañsañ ar barrage",
+    "relaunch_confirm": "Adlañsañ ar barrage gant an emgannerien gevatal a zo c'hoazh er gevezadeg ? Diverket e vo an emgannoù enrollet. Tennit da gentañ an emganner na c'hall ket mui emgann.",
+    "launch": "Loc'hañ ar genstrivadeg",
+    "title": "Kenstrivadeg ar re gevatal",
+    "places": "{{n}} kevatal evit {{places}} lec'h, emgannoù da {{max}} taol. Emgannoù ar genstrivadeg ne gontont ket er poulloù.",
+    "score_of": "Taolioù {{name}}",
+    "save": "Enrollañ",
+    "closed": "Kenstrivadeg serret. Adlañsit an droc'h (tro war-lerc'h, taolenn pe rannadur).",
+    "closed_drawn": "Kenstrivadeg serret, kevatalded klok tennet d'ar sord. Adlañsit an droc'h (tro war-lerc'h, taolenn pe rannadur).",
+    "launch_confirm": "Disrannet e vo ar re gevatal-mañ gant ur genstrivadeg da 5 taol. Lañsañ ar genstrivadeg ?",
+    "launched": "Kenstrivadeg lañset : enankit he emgannoù, ha goude adlañsit an droc'h."
   },
   "teamEntry": {
     "team_name": "Anv ar skipailh",

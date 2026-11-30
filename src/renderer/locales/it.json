@@ -4752,10 +4752,24 @@
     "all": "Tutti qualificati",
     "initial_ranking": "Spareggio per classifica d'ingresso",
     "draw": "Sorteggio",
+    "barrage": "Spareggio a 5 stoccate",
     "keep": "Secondo la formula",
     "notice": "{{n}} schermidori ex aequo al {{rank}}º posto per {{places}} posto/i: {{names}}",
     "choose": "Cosa fare con questi ex aequo per questo taglio?",
     "formula": "{{label}} (formula)"
+  },
+  "barrage": {
+    "relaunch": "Rilanciare lo spareggio",
+    "relaunch_confirm": "Rilanciare lo spareggio con i pari merito ancora in gara? Gli assalti già inseriti vengono cancellati. Ritirare prima lo schermidore che non può più tirare.",
+    "launch": "Avvia lo spareggio",
+    "title": "Spareggio dei pari merito",
+    "places": "{{n}} pari merito per {{places}} posto/i, assalti a {{max}} stoccate. Gli assalti dello spareggio non contano nei gironi.",
+    "score_of": "Stoccate di {{name}}",
+    "save": "Salva",
+    "closed": "Spareggio chiuso. Rilanciare il taglio (turno successivo, tabellone o divisione).",
+    "closed_drawn": "Spareggio chiuso, parità assoluta sorteggiata. Rilanciare il taglio (turno successivo, tabellone o divisione).",
+    "launch_confirm": "Questi pari merito si separano con uno spareggio a 5 stoccate. Avviare lo spareggio?",
+    "launched": "Spareggio avviato: inserire gli assalti, poi rilanciare il taglio."
   },
   "teamEntry": {
     "team_name": "Nome della squadra",

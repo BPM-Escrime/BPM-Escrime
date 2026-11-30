@@ -6,6 +6,16 @@
  * Écritures dans la transaction de runCommand : tireurs, état de session, PoolRoundClosed.
  * Licensed under GPL-3.0
  */
+import {
+  appliedBarragePatch,
+  withdrawnFencerOf,
+  assertBarrage,
+  barrageOrderFor,
+  cutBarrage,
+  cutPhaseOf,
+  entryBarragePending,
+  simulatedTiedAtBar,
+} from './barrage';
 import { FencerStatus, type Fencer, type Pool, type TiesAtBar } from '../../../shared/types';
 import { assertTies } from './ties';
 import { selectNextRoundFencers } from '../../../shared/utils/poolRounds';
@@ -78,14 +88,23 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
   const entries = nextPhaseEntries(comp, session, round, fencers);
   const ranking = entries.ranking(plan.ranking);
   const qualifierCount = input.qualifierCount ?? entries.qualifierCount ?? plan.qualifierCount;
+  const ties = assertTies(input.ties) ?? plan.ties;
+  const phase = cutPhaseOf(comp, round);
   const cut = selectNextRoundFencers(
     ranking,
     qualifierCount,
-    assertTies(input.ties) ?? plan.ties,
+    ties,
     // Tirage au sort des ex aequo (ADR-0040) : hasard de la coupe, figé par PoolRoundClosed
-    Math.random
+    Math.random,
+    // Barrage clos (docs/adr/0049) : ordre des ex aequo
+    barrageOrderFor(session, phase)
   );
-  const { qualified, tiedAtBar } = cut;
+  // Barrage en attente (coupe ou borne d'une entrée directe) : refus, ou rendu en simulation
+  const barrage =
+    cutBarrage(ties, cut.tiedAtBar, phase, session) ?? entryBarragePending(ctx, comp, session);
+  assertBarrage(barrage, input.dryRun);
+  const { qualified } = cut;
+  const tiedAtBar = simulatedTiedAtBar(cut.tiedAtBar, barrage);
   // Tireurs qui rejoignent directement une phase ultérieure : jamais éliminés par la coupe
   const eliminated = cut.eliminated.filter(f => !entries.kept.has(f.id));
   if (qualified.length + entries.direct < MIN_ROUND_QUALIFIERS) {
@@ -108,6 +127,7 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
     qualified: qualified.length,
     eliminated: toEliminate.length,
     tiedAtBar,
+    barrage,
   };
   if (input.dryRun) return report;
 
@@ -134,6 +154,7 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
       appelHistory,
       overallRanking: computeOverallRankingAllRoundsFor([], history, isLaser(comp)),
       poolsLaunched: false,
+      ...appliedBarragePatch(session, phase, withdrawnFencerOf(ctx, comp.id)),
     });
     // Tablettes : chrono et score max du nouveau tour (formule lue par phase, ADR-0036)
     if (comp.settings?.formula) ctx.remote?.settingsChanged(comp.id, {});

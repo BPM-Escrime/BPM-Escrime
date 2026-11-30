@@ -35,6 +35,7 @@ import {
   type TableauEntries,
 } from '../../../shared/domain/formula/directEntries';
 import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
+import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
 import type { CommandContext } from './context';
 import { readSession } from './sessionView';
@@ -65,6 +66,8 @@ export function sessionEntryContext(
     rounds: pools.length > 0 ? [...history, pools] : history,
     stages: tableauStagesOf(session.stageHistory),
     isLaserSabre: comp.weapon === Weapon.LASER,
+    // Barrage à la borne d'une entrée directe (docs/adr/0049)
+    barrages: barragesStateOf(session),
   });
 }
 

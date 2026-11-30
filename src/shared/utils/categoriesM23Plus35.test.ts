@@ -1,5 +1,5 @@
 /**
- * Catégories d'épreuve M23 et +35 (docs/adr/0049, #2371) : représentation, correspondances
+ * Catégories d'épreuve M23 et +35 (docs/adr/0050, #2371) : représentation, correspondances
  * FFE, libellés, scores par défaut, durées, catégorie du tireur inchangée.
  */
 import { describe, expect, it } from 'vitest';
@@ -54,7 +54,7 @@ const competition = (category: Category): Competition =>
     updatedAt: new Date(),
   }) as unknown as Competition;
 
-describe('catégories M23 et +35 (docs/adr/0049)', () => {
+describe('catégories M23 et +35 (docs/adr/0050)', () => {
   it('représentation : U23 et V35, valeurs existantes inchangées, ordre d’affichage', () => {
     expect(Category.U23).toBe('U23');
     expect(Category.V35).toBe('V35');

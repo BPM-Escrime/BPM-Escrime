@@ -1,6 +1,7 @@
 /**
  * Ex aequo à la barre de qualification (docs/adr/0040, lot F1) : simulation (« tiedAtBar »),
- * réglage de la formule, champ « ties » de la commande qui prime, « barrage » refusé ;
+ * réglage de la formule, champ « ties » de la commande qui prime, « barrage » en attente
+ * (barrage_pending, docs/adr/0049) ;
  * closePoolRound et generateTableau. Coupe figée par les événements existants. Base SQLite
  * réelle.
  */
@@ -254,7 +255,7 @@ d('ex aequo à la barre (docs/adr/0040)', () => {
     expect([...closed.eliminatedIds].sort()).toEqual(ids.slice(4).sort());
   });
 
-  it('« barrage » refusé jusqu’au lot F1b (invalid_settings), rien d’écrit', async () => {
+  it('« barrage » : barrage_pending tant que le barrage n’est pas joué (docs/adr/0049), rien d’écrit', async () => {
     // Tableau : épreuve à un tour (le tableau après plusieurs tours : multiRound.test.ts)
     for (const [rounds, op] of [
       [2, 'closePoolRound'],
@@ -263,7 +264,7 @@ d('ex aequo à la barre (docs/adr/0040)', () => {
       const { comp, ids } = competition(formula(rounds));
       await playCircles(comp.id, 1, circles(ids));
       await expect(call(op, { competitionId: comp.id, ties: 'barrage' })).rejects.toMatchObject({
-        code: 'invalid_settings',
+        code: 'barrage_pending',
       });
       expect(events(comp.id).some(e => /PoolRoundClosed|TableauGenerated/.test(e.type))).toBe(
         false
@@ -300,15 +301,50 @@ d('ex aequo à la barre (docs/adr/0040)', () => {
     ).toEqual(['NOM1', 'NOM2', 'NOM3', 'NOM4']);
   });
 
-  it('scission : « barrage » refusé (invalid_settings), aucune fille créée', async () => {
+  it('scission : « barrage » en attente (barrage_pending), aucune fille créée', async () => {
     const { comp, ids } = competition(rankSplit());
     await playCircles(comp.id, 1, circles(ids));
     const before = db.getAllCompetitions().length;
     await expect(
       call('splitCompetition', { competitionId: comp.id, ties: 'barrage' })
-    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    ).rejects.toMatchObject({ code: 'barrage_pending' });
     expect(db.getAllCompetitions()).toHaveLength(before);
     expect(events(comp.id).some(e => e.type === 'GroupSplitOff')).toBe(false);
+  });
+
+  it('scission par rang avec barrage joué : l’ordre du barrage fait la coupe (docs/adr/0049)', async () => {
+    const { comp, ids } = competition(rankSplit('barrage'));
+    await playCircles(comp.id, 1, circles(ids));
+    // Les 6 ex aequo à la 1re place pour 4 places : barrage en attente
+    const sim = await call('splitCompetition', { competitionId: comp.id, dryRun: true });
+    expect(sim.barrage).toMatchObject({ bar: 1, places: 4 });
+    expect(sim.tiedAtBar[0]).toMatchObject({ rank: 1, places: 4, barrage: true });
+    const g = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: sim.barrage.phase, bar: 1 },
+    });
+    expect(g.matches).toHaveLength(15);
+    // Barrage : le tireur de rang d'entrée le plus petit gagne chaque match ; NOM6 en tête
+    const strength = [ids[5], ids[4], ids[3], ids[2], ids[1], ids[0]];
+    for (const m of g.matches) {
+      const aWins = strength.indexOf(m.fencerAId) < strength.indexOf(m.fencerBId);
+      await call('recordScore', {
+        competitionId: comp.id,
+        matchId: m.matchId,
+        scoreA: aWins ? 5 : 2,
+        scoreB: aWins ? 2 : 5,
+      });
+    }
+    const out = await call('splitCompetition', { competitionId: comp.id });
+    const a = out.branches[0].competitionId as string;
+    expect(
+      db
+        .getFencersByCompetition(a)
+        .map(f => f.lastName)
+        .sort()
+    ).toEqual(['NOM3', 'NOM4', 'NOM5', 'NOM6']);
+    // Barrage d'une coupe de qualification : effacé une fois la scission faite
+    expect((db.getSessionState(comp.id) as Record<string, unknown>).barrages).toBeUndefined();
   });
 
   it('2e tour : rang d’entrée = place au tour précédent, pas le classement initial', async () => {

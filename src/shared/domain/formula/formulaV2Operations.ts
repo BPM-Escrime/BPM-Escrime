@@ -749,7 +749,7 @@ const BRANCH_FIELDS = [
   'stayInCompetition',
 ] as const;
 const GENDERS: readonly string[] = Object.values(Gender);
-// Catégories du tireur (tranches d'âge) : ni M23 ni +35, catégories d'épreuve (docs/adr/0049)
+// Catégories du tireur (tranches d'âge) : ni M23 ni +35, catégories d'épreuve (docs/adr/0050)
 const CATEGORIES: readonly string[] = FENCER_CATEGORIES;
 
 /** Forme d'une branche reçue (écran, MCP) ; bornes et règles : formulaV2Issues */

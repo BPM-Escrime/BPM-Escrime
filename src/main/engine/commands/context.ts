@@ -403,7 +403,9 @@ export interface DtViewPort {
 export class CommandError extends Error {
   constructor(
     public readonly code: ApiErrorCode,
-    message: string
+    message: string,
+    /** Détails structurés du refus, rendus dans `data` de l'ApiError (barrage_pending…) */
+    public readonly data?: unknown
   ) {
     super(message);
     this.name = 'CommandError';

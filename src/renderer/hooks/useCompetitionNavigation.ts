@@ -17,14 +17,14 @@ import type {
   QuestPhaseConfig,
   TiesAtBar,
 } from '../../shared/types';
-import { generateInitialRanking } from '../../shared/utils/poolCalculations';
+import { generateInitialRanking } from '../../shared/domain/pools/poolRanking';
 import { selectNextRoundFencers } from '../../shared/utils/poolRounds';
 import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
 import { useConfirm } from '../components/ConfirmDialog';
 import { TIES_CHOICES, tiesNotice, type TiesChoice } from '../components/ties/TiesAtBar';
 import { setTableauTies } from './tableauTiesChoice';
-import { tableauQualificationOf } from '../../shared/domain/formula/formulaV2';
+import { tableauQualificationOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
 import type { TiedAtBar } from '../../shared/domain/ranking/advancement';
 import {
   getActiveFormula,
@@ -38,6 +38,8 @@ import type { useFencerManagement } from './useFencerManagement';
 import type { usePoolManagement } from './usePoolManagement';
 import { useTranslation } from './useTranslation';
 import { useBpmClient } from '../api/BpmClientContext';
+import { useClosedBarrageOrder } from './competitionView/useClosedBarrageOrder';
+import { cutPhaseKey } from '../../shared/domain/formula/directEntries';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 
@@ -119,6 +121,11 @@ export function useCompetitionNavigation({
   const { showToast } = useToast();
   const { confirm, choose } = useConfirm();
   const { t } = useTranslation();
+  // Barrage clos de la coupe du tableau (docs/adr/0049) : ex aequo départagés comme au moteur
+  const barrageOrder = useClosedBarrageOrder(
+    competition.id,
+    cutPhaseKey(competition.settings?.formula, currentPoolRound)
+  );
 
   const handleQuestConfigUpdate = useCallback(
     async (updates: Partial<QuestPhaseConfig>) => {
@@ -245,16 +252,106 @@ export function useCompetitionNavigation({
     // Ex aequo à la barre de qualification (docs/adr/0040) : listés et choix pour ce tableau,
     // avant sa génération ; le tableau est tiré avec le classement retenu
     const tied = tableauTiedAtBar();
-    if (!tied) {
-      setTableauTies(competition.id, undefined);
-      draw();
+    // Formule sans barrage : passage direct, comme avant (docs/adr/0049)
+    if (!formulaHasBarrage(competition.settings?.formula)) {
+      if (!tied) {
+        setTableauTies(competition.id, undefined);
+        draw();
+        return;
+      }
+      void chooseTies(tied, tableauFormulaRule()?.ties).then(async ties => {
+        if (!ties) return;
+        if (ties === 'barrage') {
+          await pendingBarrage('generateTableau', ties);
+          return;
+        }
+        setTableauTies(competition.id, ties);
+        draw();
+      });
       return;
     }
-    void chooseTies(tied, tableauFormulaRule()?.ties).then(ties => {
-      if (!ties) return;
+    void (async () => {
+      // Ex aequo à la coupe de qualification (ADR-0040) : le réglage de la formule (barrage
+      // compris) est proposé, ou un autre pour ce tableau seulement
+      let ties: TiesChoice | undefined;
+      if (tied) {
+        const picked = await chooseTies(tied, tableauFormulaRule()?.ties);
+        if (!picked) return;
+        ties = picked as TiesChoice;
+      }
+      // Barrage en attente (docs/adr/0049) : coupe réglée en barrage (choix retenu) ou borne
+      // d'une entrée directe
+      if (await pendingBarrage('generateTableau', ties)) return;
       setTableauTies(competition.id, ties);
       draw();
+    })();
+  };
+
+  /** La formule règle-t-elle un barrage (qualification ou borne d'entrée directe) ? */
+  const formulaHasBarrage = (f: FormulaV2 | undefined): boolean =>
+    !!f &&
+    f.phases.some(
+      p =>
+        (p.kind === 'pool' && p.qualification.ties === 'barrage') ||
+        ((p.kind === 'pool' || p.kind === 'tableau') &&
+          (p.entries ?? []).some(e => e.ties === 'barrage'))
+    );
+
+  /**
+   * Barrage à jouer avant la coupe (docs/adr/0049) : simulation de la commande ; si des ex aequo
+   * restent à départager, proposition « Lancer le barrage » (generateBarrage). true : coupe
+   * suspendue jusqu'au barrage joué.
+   */
+  const pendingBarrage = async (
+    op: 'generateTableau' | 'closePoolRound',
+    ties?: TiesChoice
+  ): Promise<boolean> => {
+    let pending: { phase: string; bar: number; places: number; fencerIds: string[] } | null = null;
+    try {
+      const sim = await client.call(op, {
+        competitionId: competition.id,
+        dryRun: true,
+        ...(ties ? { ties } : {}),
+      });
+      pending = (sim as { barrage?: typeof pending }).barrage ?? null;
+    } catch {
+      return false;
+    }
+    if (!pending) return false;
+    await launchBarrage(pending);
+    return true;
+  };
+
+  const launchBarrage = async (pending: {
+    phase: string;
+    bar: number;
+    places: number;
+    fencerIds: string[];
+  }) => {
+    const nameOf = (id: string) => {
+      const f = fencers.find(x => x.id === id);
+      return f ? `${f.lastName} ${f.firstName}` : id;
+    };
+    const notice = tiesNotice(
+      t,
+      { rank: pending.bar, places: pending.places, fencerIds: pending.fencerIds },
+      nameOf
+    );
+    // Bandeau du barrage : ex aequo nommés, bouton « Lancer le barrage » (docs/adr/0049)
+    const go = await confirm({
+      message: `${notice}\n${t('barrage.launch_confirm')}`,
+      confirmLabel: t('barrage.launch'),
     });
+    if (!go) return;
+    try {
+      await client.call('generateBarrage', {
+        competitionId: competition.id,
+        at: { phase: pending.phase, bar: pending.bar },
+      });
+      showToast(t('barrage.launched'), 'success');
+    } catch (e) {
+      showToast((e as Error).message, 'error');
+    }
   };
 
   /** Règle de qualification vers le tableau : formule « Autre » (v1), sinon formule v2 */
@@ -279,6 +376,7 @@ export function useCompetitionNavigation({
       postPoolSplitCriteria: undefined,
       activeSplitGroup: null,
       splitOffCompetitionIds: undefined,
+      barrageOrder,
     }).tiedAtBar;
   };
 
@@ -362,6 +460,11 @@ export function useCompetitionNavigation({
           dryRun: true,
           ties,
         });
+      }
+      // Barrage à jouer avant la coupe (docs/adr/0049)
+      if (sim.barrage) {
+        await launchBarrage(sim.barrage);
+        return 'refused';
       }
       const ok = await confirm(
         t('pools.next_round_confirm', {

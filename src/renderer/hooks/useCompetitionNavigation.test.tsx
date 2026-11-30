@@ -29,7 +29,11 @@ vi.mock('../../shared/domain/pools/roundSeeding', async importOriginal => {
       planOverride.current ?? actual.nextRoundPlan(input),
   };
 });
-vi.mock('./useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('./useTranslation', () => ({
+  useTranslation: () => ({
+    t: (k: string, p?: Record<string, unknown>) => (p?.names ? `${k}:${String(p.names)}` : k),
+  }),
+}));
 
 const setup = (
   tableauMatches: TableauMatch[],
@@ -174,6 +178,80 @@ describe('passage au tableau des rapières : plus de fenêtre de mode (docs/adr/
     expect(asked.message).toContain('tiesAtBar.notice');
     expect(getTableauTies('c')).toBe('initial_ranking');
   });
+  it('formule réglée en barrage (docs/adr/0049) : le choix pour ce tableau est proposé (ADR-0040) ; un autre réglage tire le tableau sans barrage', async () => {
+    setTableauTies('c', undefined);
+    chooseMock.mockClear();
+    chooseMock.mockResolvedValueOnce('initial_ranking');
+    const formula = {
+      version: 2,
+      general: {},
+      phases: [
+        {
+          kind: 'pool',
+          id: 'p',
+          qualification: { mode: 'pool_heads', count: 4, ties: 'barrage' },
+        },
+        { kind: 'tableau', id: 't' },
+      ],
+    };
+    const call = vi.fn(async (name: string) =>
+      name === 'generateTableau' ? { dryRun: true, tiedAtBar: null } : {}
+    );
+    const s = setup([], false, true, { call } as unknown as BpmClient, {
+      isRapieres: true,
+      competition: { id: 'c', settings: { formula } },
+      pools: [poolOf(1, ['a1', 'a2']), poolOf(2, ['b1', 'b2']), poolOf(3, ['c1', 'c2'])],
+      overallRanking: rows(['a1', 'b1', 'c1', 'a2', 'b2', 'c2'], [1, 2, 3, 4, 4, 6]),
+    });
+    s.go();
+    await vi.waitFor(() => expect(s.setCurrentPhase).toHaveBeenCalledWith('tableau'));
+    const asked = chooseMock.mock.calls[chooseMock.mock.calls.length - 1][0];
+    expect(asked.message).toContain('tiesAtBar.notice');
+    expect(getTableauTies('c')).toBe('initial_ranking');
+    expect(call).not.toHaveBeenCalledWith('generateBarrage', expect.anything());
+  });
+});
+
+describe('passage au tableau : barrage à la borne d’une entrée directe (docs/adr/0049)', () => {
+  // Formule mixte A : 1 entrée directe des poules au tableau principal, réglée en barrage
+  const formula = {
+    version: 2,
+    general: {},
+    phases: [
+      { kind: 'pool', id: 'poules', qualification: { mode: 'all' } },
+      { kind: 'tableau', id: 'preliminaire', stopAt: 2 },
+      {
+        kind: 'tableau',
+        id: 'principal',
+        entries: [{ from: 'poules', ranks: { from: 1, to: 1 }, ties: 'barrage' }],
+      },
+    ],
+  };
+
+  it('« Générer le tableau » : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, tableau suspendu', async () => {
+    confirmMock.mockReset();
+    confirmMock.mockResolvedValueOnce(true);
+    const barrage = { phase: 'poules', bar: 1, places: 1, fencerIds: ['f1', 'f2'], entry: true };
+    const call = vi.fn(async (name: string) =>
+      name === 'generateBarrage' ? { barrageId: 'b1' } : { dryRun: true, barrage, tiedAtBar: null }
+    );
+    const s = setup([], false, false, { call } as unknown as BpmClient, {
+      competition: { id: 'c', settings: { formula } },
+    });
+    s.go();
+    await vi.waitFor(() =>
+      expect(call).toHaveBeenCalledWith('generateBarrage', {
+        competitionId: 'c',
+        at: { phase: 'poules', bar: 1 },
+      })
+    );
+    expect(call).toHaveBeenCalledWith('generateTableau', { competitionId: 'c', dryRun: true });
+    expect(confirmMock.mock.calls[0][0]).toMatchObject({ confirmLabel: 'barrage.launch' });
+    expect(confirmMock.mock.calls[0][0].message).toContain('barrage.launch_confirm');
+    // Les ex aequo sont nommés dans le bandeau
+    expect(confirmMock.mock.calls[0][0].message).toMatch(/tiesAtBar\.notice:.+, .+/);
+    expect(s.setCurrentPhase).not.toHaveBeenCalledWith('tableau');
+  });
 });
 
 describe('passage au tableau : ex aequo à la barre (ADR-0040)', () => {
@@ -268,10 +346,12 @@ describe('handleNextPoolRound par le moteur (docs/adr/0017)', () => {
     const s = setup([], false, false, { call } as unknown as BpmClient);
     await s.nextRound();
     const asked = chooseMock.mock.calls[0][0];
+    // « barrage » proposé aussi (docs/adr/0049)
     expect(asked.choices.map((c: { value: string }) => c.value)).toEqual([
       'all',
       'initial_ranking',
       'draw',
+      'barrage',
     ]);
     expect(asked.message).toContain('tiesAtBar.notice');
     expect(call).toHaveBeenNthCalledWith(2, 'closePoolRound', {
@@ -283,6 +363,37 @@ describe('handleNextPoolRound par le moteur (docs/adr/0017)', () => {
       competitionId: 'c',
       ties: 'initial_ranking',
     });
+  });
+
+  it('barrage en attente (docs/adr/0049) : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, coupe suspendue', async () => {
+    const barrage = { phase: 'poules', bar: 4, places: 1, fencerIds: ['f1', 'f2'] };
+    const call = vi.fn(async (name: string, input: { dryRun?: boolean }) =>
+      name === 'generateBarrage'
+        ? { barrageId: 'b1' }
+        : {
+            dryRun: !!input.dryRun,
+            round: 1,
+            nextRound: 2,
+            qualified: 4,
+            eliminated: 2,
+            tiedAtBar: null,
+            barrage,
+          }
+    );
+    confirmMock.mockResolvedValueOnce(true);
+    const s = setup([], false, false, { call } as unknown as BpmClient);
+    await s.nextRound();
+    // Le bandeau liste les ex aequo et propose « Lancer le barrage »
+    expect(confirmMock.mock.calls[0][0]).toMatchObject({ confirmLabel: 'barrage.launch' });
+    expect(confirmMock.mock.calls[0][0].message).toContain('barrage.launch_confirm');
+    expect(confirmMock.mock.calls[0][0].message).toMatch(/tiesAtBar\.notice:.+, .+/);
+    expect(call).toHaveBeenCalledWith('generateBarrage', {
+      competitionId: 'c',
+      at: { phase: 'poules', bar: 4 },
+    });
+    // Coupe suspendue : pas de closePoolRound réel
+    expect(call).not.toHaveBeenCalledWith('closePoolRound', { competitionId: 'c' });
+    expect(s.setCurrentPhase).not.toHaveBeenCalled();
   });
 
   it('ex aequo à la barre : choix annulé, aucune clôture', async () => {

@@ -85,7 +85,7 @@ d('épreuves (docs/adr/0018)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
-  it('createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0049)', async () => {
+  it('createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)', async () => {
     const base = { title: 'CdF', date: '2027-06-20', weapon: 'F', gender: 'F' };
     for (const [category, table] of [
       ['U23', 15],

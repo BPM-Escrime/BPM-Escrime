@@ -16,7 +16,7 @@ import {
   resolveTeamTableauSlot,
 } from './teamCalculations';
 import { calculateLaserArenaPoolRanking } from './laserArenaCalculations';
-import { generateSeedingChart } from '../../utils/tableCalculations';
+import { generateSeedingChart } from '../tableau/tableSeeding';
 import { applyRematchAvoidanceSwap, buildPoolPairHistory } from './laserArenaBracketRules';
 import { planRelays, teamTableauMatchId, type RelayPlan, type TeamFormat } from './relay';
 

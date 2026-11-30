@@ -271,13 +271,14 @@ d('modèles de formule (docs/adr/0033)', () => {
       return { ...base, ...templateToSettings(retired(), Weapon.EPEE, base) };
     };
 
-    it('connus : 2 tours et poules seules des équipes relais FIE, épée, fleuret et sabre', () => {
+    it('connus : 2 tours et poules seules des équipes relais FIE, épée, fleuret, sabre et Sabre Laser (#2370)', () => {
       const ids = retiredTemplates().map(t => t.id);
       expect(ids).toContain(retiredId);
       expect(ids).toContain('bpm/F/U17/team/pools_only');
       expect(ids).toContain('bpm/S/SEN/team/two_rounds');
+      expect(ids).toContain('bpm/L/SEN/team/two_rounds');
       expect(
-        ids.every(id => /^bpm\/[EFS]\/[A-Z0-9]+\/team\/(two_rounds|pools_only)$/.test(id))
+        ids.every(id => /^bpm\/[EFSL]\/[A-Z0-9]+\/team\/(two_rounds|pools_only)$/.test(id))
       ).toBe(true);
     });
 

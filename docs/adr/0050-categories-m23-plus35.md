@@ -1,6 +1,6 @@
-# ADR-0049 — Les catégories d'épreuve M23 et +35 entrent dans `Category` (`U23`, `V35`), sans migration
+# ADR-0050 — Les catégories d'épreuve M23 et +35 entrent dans `Category` (`U23`, `V35`), sans migration
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-30)
 - **Date** : 2026-11-29
 - **Tickets** : #2371, #1948 ; complète [ADR-0039](0039-scission-competitions-filles.md) et [ADR-0047](0047-modeles-federaux-selection.md)
 

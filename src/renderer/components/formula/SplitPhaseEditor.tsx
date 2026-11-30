@@ -45,7 +45,7 @@ interface SplitPhaseEditorProps {
 /** Critères réglables à l'écran (manuelle : étape E3) */
 const CRITERIA: SplitCriterion[] = ['gender', 'category', 'rank', 'manual'];
 const PRESETS: BranchPreset[] = ['tableau', 'pools_tableau', 'pools'];
-// Catégories du tireur (tranches d'âge) : ni M23 ni +35, catégories d'épreuve (docs/adr/0049)
+// Catégories du tireur (tranches d'âge) : ni M23 ni +35, catégories d'épreuve (docs/adr/0050)
 const CATEGORIES = FENCER_CATEGORIES as readonly string[] as readonly Category[];
 const categoryKey = (c: Category) => `categories.${c === Category.SENIOR ? 'senior' : c}`;
 

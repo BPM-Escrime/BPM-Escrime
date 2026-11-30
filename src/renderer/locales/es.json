@@ -4752,10 +4752,24 @@
     "all": "Todos clasificados",
     "initial_ranking": "Desempate por clasificación de entrada",
     "draw": "Sorteo",
+    "barrage": "Desempate a 5 tocados",
     "keep": "Según la fórmula",
     "notice": "{{n}} tiradores empatados en el puesto {{rank}} para {{places}} plaza(s): {{names}}",
     "choose": "¿Qué hacer con estos empates en este corte?",
     "formula": "{{label}} (fórmula)"
+  },
+  "barrage": {
+    "relaunch": "Reiniciar el desempate",
+    "relaunch_confirm": "¿Reiniciar el desempate con los empatados que siguen en competición? Se borran los asaltos ya introducidos. Retire primero al tirador que ya no puede tirar.",
+    "launch": "Iniciar el desempate",
+    "title": "Desempate de los empatados",
+    "places": "{{n}} empatados para {{places}} puesto(s), asaltos a {{max}} tocados. Los asaltos del desempate no cuentan en las poules.",
+    "score_of": "Tocados de {{name}}",
+    "save": "Guardar",
+    "closed": "Desempate cerrado. Vuelva a lanzar el corte (ronda siguiente, tabla o división).",
+    "closed_drawn": "Desempate cerrado, empate absoluto sorteado. Vuelva a lanzar el corte (ronda siguiente, tabla o división).",
+    "launch_confirm": "Estos empatados se desempatan con un desempate a 5 tocados. ¿Lanzar el desempate?",
+    "launched": "Desempate lanzado: introduzca sus asaltos y vuelva a lanzar el corte."
   },
   "teamEntry": {
     "team_name": "Nombre del equipo",

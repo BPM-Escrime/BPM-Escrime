@@ -54,7 +54,8 @@ const CODE_NAMES: Record<string, string> = {
 
 /**
  * Modèles « bpm » par brouillon : proposés (`offered`) ou retirés de l'offre. Les retirés
- * (équipes en relais FIE : ni 2 tours, ni poules seules, G0 #1948, docs/adr/0044) restent connus
+ * (équipes en relais FIE, Sabre Laser compris depuis #2370 : ni 2 tours, ni poules seules, G0 #1948,
+ * docs/adr/0044) restent connus
  * pour l'origine des épreuves existantes (docs/adr/0047, « Les modèles « bpm » ne changent pas »)
  */
 function draftTemplates(): { offered: FormulaTemplate[]; retired: FormulaTemplate[] } {
@@ -74,9 +75,10 @@ function draftTemplates(): { offered: FormulaTemplate[]; retired: FormulaTemplat
           two_rounds: { ...standard, poolRounds: 2, poolRoundQualifiers: [0] },
           pools_only: { ...standard, hasDirectElimination: false },
         };
-        // Épreuve par équipes en relais FIE (épée, fleuret, sabre) : un tour de poules puis un
-        // tableau, ou un tableau seul (docs/adr/0044) ; ni 2 tours, ni poules seules
-        const relay = team && weapon !== Weapon.LASER;
+        // Épreuve par équipes en relais FIE (toutes armes, Sabre Laser compris : format par
+        // défaut `fie-relay`, #2370) : un tour de poules puis un tableau, ou un tableau seul
+        // (docs/adr/0044) ; ni 2 tours, ni poules seules
+        const relay = team;
         for (const [code, draft] of Object.entries(variants)) {
           (relay && code !== 'standard' ? retired : offered).push({
             id: `bpm/${weapon}/${category}/${team ? 'team' : 'ind'}/${code}`,

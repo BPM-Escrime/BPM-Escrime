@@ -4752,10 +4752,24 @@
     "all": "全部晉級",
     "initial_ranking": "按入場排名決定",
     "draw": "抽籤決定",
+    "barrage": "加賽（5 劍）",
     "keep": "按賽制設定",
     "notice": "{{n}} 名劍手同列第 {{rank}} 名，爭奪 {{places}} 個名額：{{names}}",
     "choose": "此輪晉級如何處理同分劍手？",
     "formula": "{{label}}（賽制）"
+  },
+  "barrage": {
+    "relaunch": "重新進行加賽",
+    "relaunch_confirm": "以仍在比賽中的同分劍手重新進行加賽？已輸入的比賽將被刪除。請先讓無法繼續比賽的劍手退出。",
+    "launch": "開始加賽",
+    "title": "同分劍手加賽",
+    "places": "{{n}} 名同分劍手爭 {{places}} 個名額，比賽至 {{max}} 劍。加賽成績不計入分組賽。",
+    "score_of": "{{name}} 的得分",
+    "save": "儲存",
+    "closed": "加賽完成。請重新進行篩選（下一輪、淘汰表或分組）。",
+    "closed_drawn": "加賽完成，完全同分以抽籤決定。請重新進行篩選（下一輪、淘汰表或分組）。",
+    "launch_confirm": "這些同分劍手以 5 劍加賽分出高下。開始加賽？",
+    "launched": "加賽已開始：請輸入比賽成績，然後重新進行篩選。"
   },
   "teamEntry": {
     "team_name": "隊伍名稱",

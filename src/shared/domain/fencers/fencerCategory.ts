@@ -10,7 +10,7 @@ import { ageCategoryFromBirthYear, normalizeAgeCategory } from './ageCategory';
 
 /**
  * Codes acceptés par le contrat, de la plus jeune à la plus âgée : tranches d'âge disjointes.
- * M23 (`U23`) et +35 (`V35`) sont des catégories d'épreuve seulement (docs/adr/0049).
+ * M23 (`U23`) et +35 (`V35`) sont des catégories d'épreuve seulement (docs/adr/0050).
  */
 export const FENCER_CATEGORIES = [
   'U9',
