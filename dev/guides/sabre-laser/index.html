@@ -3654,7 +3654,7 @@ la compétition à l'export des résultats, pour une épreuve <strong>individuel
 </tr>
 <tr>
 <td><a href="#2-régler-la-formule">2. Régler la formule</a></td>
-<td>⚙️ Propriétés</td>
+<td><strong>Organisation ▸ Formule</strong>, ⚙️ Propriétés</td>
 <td>5 min</td>
 </tr>
 <tr>
@@ -3751,56 +3751,49 @@ la compétition à l'export des résultats, pour une épreuve <strong>individuel
 </ol>
 <hr />
 <h2 id="2-régler-la-formule">2. Régler la formule<a class="headerlink" href="#2-régler-la-formule" title="Permanent link">&para;</a></h2>
-<p>Compétition ouverte → <strong>Propriétés</strong>.</p>
+<p>Compétition ouverte → <strong>Organisation ▸ Formule</strong> (ou <strong>Personnaliser la formule</strong> à la
+création). Réglage <strong>Nouvelle interface de formule (aperçu)</strong> décoché sur le poste :
+<strong>Propriétés ▸ Formule de compétition</strong>, même éditeur.</p>
 <h3 id="21-formule-de-base">2.1 Formule de base<a class="headerlink" href="#21-formule-de-base" title="Permanent link">&para;</a></h3>
+<p>L'éditeur affiche la frise Appel → phases → Classement final ; <strong>＋</strong> ajoute une phase.</p>
 <table>
 <thead>
 <tr>
-<th>Champ</th>
+<th>Réglage</th>
 <th>Recommandé Sabre Laser</th>
 <th>Remarque</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tours de poules</td>
-<td><code>1</code></td>
-<td><code>0</code> possible avec Tour Quest direct</td>
+<td>Phases</td>
+<td>1 tour de poules → Tableau</td>
+<td>Tour Quest : §2.2</td>
 </tr>
 <tr>
-<td>Élimination directe</td>
-<td>Activée</td>
-<td></td>
-</tr>
-<tr>
-<td>Score max poules</td>
+<td>Touches (tour de poules)</td>
 <td><code>25</code> (de <code>15</code> à <code>50</code>)</td>
 <td>Combat en 15, score saisi au-delà possible (touche finale, sortie, cartons) ; refusé au-delà du réglage ; défaut <code>25</code></td>
 </tr>
 <tr>
-<td>Chrono poules (s)</td>
+<td>Durée (tour de poules, s)</td>
 <td><code>180</code></td>
 <td>Chrono tablette en poule</td>
 </tr>
 <tr>
-<td>Score max tableau</td>
+<td>Touches (tableau)</td>
 <td><code>25</code> (de <code>15</code> à <code>50</code>)</td>
 <td>Défaut <code>25</code> ; épreuve créée avec l'ancien repli 5 / 21 : lue 25 / 25</td>
 </tr>
 <tr>
-<td>Chrono tableau (s)</td>
+<td>Durée (tableau, s)</td>
 <td><code>180</code></td>
 <td>Chrono tablette en tableau</td>
 </tr>
 <tr>
 <td>Match pour la 3ᵉ place</td>
 <td>selon règlement</td>
-<td></td>
-</tr>
-<tr>
-<td>Signature des matchs de tableau</td>
-<td>conseillé</td>
-<td>Écran signatures sur tablette après chaque match</td>
+<td>Réglage du tableau</td>
 </tr>
 </tbody>
 </table>
@@ -3809,31 +3802,34 @@ la compétition à l'export des résultats, pour une épreuve <strong>individuel
 la tablette, l'arbitre termine le match. Le serveur accepte des scores de 0 à 50.</p>
 </blockquote>
 <h3 id="22-tour-quest">2.2 Tour Quest<a class="headerlink" href="#22-tour-quest" title="Permanent link">&para;</a></h3>
-<p>Section <strong>Tour Quest</strong> (visible uniquement en Sabre Laser) :</p>
+<p>Brique <strong>Tour Quest</strong> de la frise (Sabre Laser, mode expert de l'éditeur) :</p>
 <table>
 <thead>
 <tr>
-<th>Choix</th>
+<th>Place de la brique</th>
 <th>Formule obtenue</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tour Quest <strong>Non</strong></td>
+<td>Pas de Tour Quest</td>
 <td>Poules → Tableau</td>
 </tr>
 <tr>
-<td><strong>Oui</strong>, poules préliminaires <strong>Sans</strong></td>
-<td>Tour Quest → Tableau (tours de poules forcés à 0)</td>
+<td>Juste après l'Appel</td>
+<td>Tour Quest → Tableau (zéro tour de poules)</td>
 </tr>
 <tr>
-<td><strong>Oui</strong>, poules préliminaires <strong>Avec</strong></td>
+<td>Après un seul tour de poules</td>
 <td>1 tour de poules → Top <em>N</em> qualifiés → Tour Quest → Tableau</td>
 </tr>
 </tbody>
 </table>
-<p><em>N</em> = <strong>Nombre de qualifiés des poules vers le Tour Quest</strong> (min. 2, défaut 8).</p>
+<p><em>N</em> = <strong>Nombre de qualifiés des poules vers le Tour Quest</strong> (min. 2, défaut 8), réglé sur la
+brique. Temps, arènes et contrainte d'opposition se règlent dans l'onglet <strong>Tour Quest</strong> (§7) et
+sont gardés dans la formule.</p>
 <h3 id="23-arbitrage-et-options">2.3 Arbitrage et options<a class="headerlink" href="#23-arbitrage-et-options" title="Permanent link">&para;</a></h3>
+<p><strong>Propriétés</strong> (⚙️) → onglet <strong>Arbitrage</strong> :</p>
 <table>
 <thead>
 <tr>
@@ -3842,6 +3838,10 @@ la tablette, l'arbitre termine le match. Le serveur accepte des scores de 0 à 5
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Signature des combattants sur tablette (tableau)</td>
+<td>Écran signatures sur tablette après chaque match de tableau (conseillé)</td>
+</tr>
 <tr>
 <td>Activer la gestion des arbitres</td>
 <td>Arbitres affectés aux poules/matchs, barre arbitre sur la tablette, onglet <strong>Arbitres</strong></td>
@@ -4030,7 +4030,7 @@ tablette correspondante, dans l'ordre de tirage.</p>
 Tireurs forfait / abandon / exclus : classés en fin de classement.</p>
 <hr />
 <h2 id="7-tour-quest-optionnel">7. Tour Quest (optionnel)<a class="headerlink" href="#7-tour-quest-optionnel" title="Permanent link">&para;</a></h2>
-<p>Onglet <strong>Quest</strong> (si activé en §2.2).</p>
+<p>Onglet <strong>Tour Quest</strong> (si la formule a sa brique, §2.2).</p>
 <ol>
 <li><strong>Temps disponible (min)</strong> et <strong>Nombre d'arènes</strong> → nombre de combats par tireur
    calculé : <code>(2 × temps × arènes) / (tireurs × 5 min)</code>.</li>
@@ -4127,7 +4127,7 @@ Tireurs forfait / abandon / exclus : classés en fin de classement.</p>
 </tr>
 <tr>
 <td>Score refusé en saisie manuelle</td>
-<td>Augmenter <strong>Score max poules</strong> / <strong>Score max tableau élimination</strong> (§2.1)</td>
+<td>Augmenter les <strong>touches</strong> du tour de poules ou du tableau dans la formule (§2.1)</td>
 </tr>
 <tr>
 <td>Égalité refusée en saisie manuelle</td>

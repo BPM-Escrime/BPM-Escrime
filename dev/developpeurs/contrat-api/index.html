@@ -3286,10 +3286,13 @@ L'IPC Electron et les outils MCP en sont dérivés ; le WebSocket suivra (lot 3)
 </tbody>
 </table>
 <p>WebSocket (<a href="../adr/0020-transport-websocket-contrat/">ADR-0020</a>) : servi par le serveur distant de
-l'épreuve, derrière l'espace « Vue DT » (cookie <code>bp_dt_token</code>). Lecture seule jusqu'à #1982 :
-requêtes et abonnements <code>competition:read</code> / <code>cards:read</code> de l'épreuve du serveur ; le reste →
-<code>permission_denied</code>. Données filtrées par <code>publicDto</code> (noms selon le réglage RGPD, licence et
-date de naissance retirées).</p>
+l'épreuve, derrière l'espace « Vue DT » (cookie <code>bp_dt_token</code>) ou un compte du multi-poste
+(jeton de session, <a href="../adr/0029-multi-poste-roles-bail/">ADR-0029</a>). Vue DT : lecture seule,
+requêtes et abonnements <code>competition:read</code> / <code>cards:read</code> de l'épreuve du serveur, données
+filtrées par <code>publicDto</code> (noms selon le réglage RGPD, licence et date de naissance retirées).
+Compte <code>assistant</code> : lecture de toutes les épreuves du poste serveur, sans filtre <code>publicDto</code>,
+<code>score:write</code> et <code>checkin:write</code> sur les épreuves désignées. Le reste → <code>permission_denied</code> ou
+<code>lease_required</code>.</p>
 <p>Même validation partout. Erreur : <code>ApiError { code, message, data? }</code>. Les codes viennent d'un
 catalogue unique, <code>src/shared/api/errors.ts</code> (<a href="../adr/0009-codes-erreur/">ADR-0009</a>) : un code
 absent ne compile pas (<code>CommandError</code>, <code>ApiError</code>). Un code inconnu reçu par le client devient

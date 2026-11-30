@@ -4539,8 +4539,9 @@ reverse proxy de confiance (<code>setTrustProxy(true)</code>).</p>
   <code>/api/dt/*</code>), cookie <code>bp_dt_token</code> (<code>HttpOnly</code>, <code>SameSite=Strict</code>, 8 h). Poignée de main de
   <code>/api</code> refusée sans jeton valide.</li>
 <li>Fermeture ou nouveau mot de passe : jetons invalidés, vues ouvertes déconnectées.</li>
-<li><strong>Lecture seule</strong> jusqu'aux comptes et rôles (#1982) : aucune commande, épreuve du serveur
-  seulement.</li>
+<li><strong>Lecture seule</strong> : aucune commande, épreuve du serveur seulement. Les postes clients
+  (comptes <code>assistant</code>, ADR-0029) passent par le même <code>/api</code> avec leur propre jeton : voir
+  <a href="../../guides/securite-saisie-distante/#postes-clients-comptes-assistant">Sécurité de la saisie distante</a>.</li>
 <li>Mêmes plafonds que les autres sockets (30 connexions par IP, 20 événements/s, rafale 40).</li>
 </ul>
 <h3 id="données-personnelles-1194">Données personnelles (#1194)<a class="headerlink" href="#données-personnelles-1194" title="Permanent link">&para;</a></h3>

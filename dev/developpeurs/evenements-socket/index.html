@@ -3460,11 +3460,13 @@ Guide fonctionnel : <a href="../../guides/arbitrage/">Interface d'arbitrage (tab
 <p>✗ dans « Émis par le serveur » : écouté par une page mais jamais émis tel quel
 (nom construit autrement, ou événement mort côté page).</p>
 <h2 id="espace-de-noms-api--contrat-dapi-adr-0020">Espace de noms <code>/api</code> : contrat d'API (ADR-0020)<a class="headerlink" href="#espace-de-noms-api--contrat-dapi-adr-0020" title="Permanent link">&para;</a></h2>
-<p>Vue DT dans un navigateur (<code>/dt/</code>, client <code>WsClient</code>), servie par
+<p>Vue DT dans un navigateur (<code>/dt/</code>, client <code>WsClient</code>) et poste client Electron, servis par
 <code>src/main/engine/api/wsAdapter.ts</code>. Poignée de main refusée sans le cookie <code>bp_dt_token</code> de
-l'espace « Vue DT » (<code>POST /api/dt/login</code>). Lecture seule jusqu'à #1982 : requêtes et
-abonnements <code>competition:read</code> / <code>cards:read</code> de l'épreuve du serveur ; le reste répond
-<code>permission_denied</code>. Même enveloppe et mêmes codes d'erreur que l'IPC
+l'espace « Vue DT » (<code>POST /api/dt/login</code>) ou le jeton de session d'un compte du multi-poste
+(<a href="../adr/0029-multi-poste-roles-bail/">ADR-0029</a>). Vue DT : lecture seule, requêtes et
+abonnements <code>competition:read</code> / <code>cards:read</code> de l'épreuve du serveur. Compte <code>assistant</code> :
+lecture de toutes les épreuves du poste serveur, <code>score:write</code> et <code>checkin:write</code> sur sa
+portée. Le reste répond <code>permission_denied</code> ou <code>lease_required</code>. Même enveloppe et mêmes codes d'erreur que l'IPC
 (<a href="../contrat-api/">Contrat d'API unique</a>).</p>
 <table>
 <thead>
