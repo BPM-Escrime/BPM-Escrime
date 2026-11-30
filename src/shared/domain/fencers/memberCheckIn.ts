@@ -3,7 +3,7 @@
  * Lien carte → tireur par la licence normalisée ; repli par nom, jamais de pointage automatique.
  * Licensed under GPL-3.0
  */
-import { normalizeIdentity } from '../../utils/personIdentity';
+import { normalizeIdentity } from './identity';
 
 /** Licence comparable : sans espaces, majuscules ; vide → null */
 export function normalizeLicense(license: unknown): string | null {

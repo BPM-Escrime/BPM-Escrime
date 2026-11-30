@@ -4,15 +4,10 @@
  * Licensed under GPL-3.0
  */
 
-/** Minuscules sans accents ni espaces superflus */
-export function normalizeIdentity(text: unknown): string {
-  return String(text ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+import { normalizeIdentity } from '../domain/fencers/identity';
+
+/** Règle du domaine, réexportée pour les appelants existants */
+export { normalizeIdentity };
 
 /** Clé de regroupement : licence si connue, sinon nom + prénom + date de naissance */
 export function identityKey(p: {
