@@ -64,6 +64,13 @@ describe('catalogue des codes d’erreur (ADR-0009)', () => {
     expect(errorCategory('barrage_pending')).toBe(errorCategory('pools_not_complete'));
   });
 
+  it('codes du multi-poste : catégories de l’ADR-0029', () => {
+    expect(errorCategory('lease_required')).toBe('conflict');
+    expect(errorCategory('login_taken')).toBe('conflict');
+    expect(errorCategory('invalid_credentials')).toBe('permission');
+    expect(errorCategory('account_not_found')).toBe('not_found');
+  });
+
   it('docs/API_CONTRACT.md liste le catalogue', () => {
     const doc = readFileSync(DOC, 'utf8');
     const start = doc.indexOf(BEGIN);

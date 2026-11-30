@@ -260,6 +260,29 @@ d('comptes du multi-poste : connexion et /api (docs/adr/0029, lot 3)', () => {
     expect((await stationLogin('a1', ACCOUNT_PASSWORD)).status).toBe(429);
   });
 
+  it('pointage d’un compte : journal au nom du compte (source station), code d’échec stable', async () => {
+    const account = accounts.create({
+      login: 'a1',
+      password: ACCOUNT_PASSWORD,
+      role: 'assistant',
+    });
+    const bad = await stationLogin('a1', 'mauvais-mot-de-passe');
+    expect(await bad.json()).toEqual({ success: false, error: 'invalid_credentials' });
+    const { token, sessionId: session } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    db.addFencer(competitionId, { firstName: 'Léa', lastName: 'Dupont' } as never);
+    const [fencer] = db.getFencersByCompetition(competitionId);
+    const s = await connect(undefined, token);
+    const r = await new Promise<ApiEnvelope<any>>(res =>
+      s.emit('api:invoke', 'checkIn', { competitionId, fencers: [fencer.id], present: true }, res)
+    );
+    expect(r.ok).toBe(true);
+    const events = db.eventLog.getSince(competitionId);
+    expect(events[events.length - 1]).toMatchObject({
+      source: 'station',
+      author: `${account.id}@${session}`,
+    });
+  });
+
   it('fermer la Vue DT ne ferme pas les sockets des comptes', async () => {
     accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
     const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();

@@ -28,7 +28,7 @@ export interface StationAccountView extends StationAccount {
   updatedAt: string;
 }
 
-/** Épreuves désignées sans doublon ni vide ; liste vide = toutes les épreuves de la journée */
+/** Épreuves désignées sans doublon ni vide ; liste vide = toutes les épreuves du poste serveur */
 export function cleanCompetitionIds(ids: readonly string[] | undefined): string[] {
   return [...new Set((ids ?? []).map(id => id.trim()).filter(Boolean))];
 }

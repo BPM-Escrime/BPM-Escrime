@@ -82,7 +82,7 @@ const READ_RIGHTS: ReadonlySet<AccessRight> = new Set<AccessRight>(READ);
 export interface StationAccount {
   id: string;
   role: StationRole;
-  /** Épreuves désignées (assistant, pointage) : vide = toutes les épreuves de la journée */
+  /** Épreuves désignées (assistant, pointage) : vide = toutes les épreuves du poste serveur */
   competitionIds: readonly string[];
   /** Arène du rôle `referee` (jeton bp_token_arena{N}) */
   arena?: number;

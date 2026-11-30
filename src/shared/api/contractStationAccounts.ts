@@ -14,7 +14,7 @@ const Password = z.string().max(200).describe('Mot de passe (jamais renvoyé)');
 const CompetitionIds = z
   .array(Id)
   .max(200)
-  .describe('Épreuves désignées ; vide : toutes les épreuves de la journée');
+  .describe('Épreuves désignées ; vide : toutes les épreuves du poste serveur');
 const Account = z.custom<StationAccountView>();
 
 export const stationAccountOperations = {
