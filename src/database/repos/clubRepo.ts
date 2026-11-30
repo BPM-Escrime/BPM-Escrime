@@ -49,7 +49,6 @@ import {
 import { safeJsonParse } from './dbUtils';
 import { planClubImport, type ClubImportResult } from '../../shared/utils/clubImport';
 import { isIsoDate, winnerFromScore } from '../../shared/utils/clubStats';
-import { parseWeapons, serializeWeapons } from '../../shared/utils/eventDay';
 import {
   isRemoteScorable,
   parseClubWeapons,
@@ -57,6 +56,7 @@ import {
   type ClubWeaponCode,
 } from '../../shared/utils/clubWeapon';
 import { normalizeExerciseWeapons } from '../../shared/utils/clubWeapon';
+import { countLoanAlerts, localIsoDate } from '../../shared/utils/clubInventory';
 import { sanitizeText } from '../validation';
 import type { SqlExecutor } from './sqlExecutor';
 
@@ -227,7 +227,7 @@ function rowToMember(r: MemberRow): ClubMember {
     gender: opt(r.gender),
     birthYear: opt(r.birth_year),
     birthDate: isIsoDate(r.birth_date) ? r.birth_date : undefined,
-    weapons: parseWeapons(r.weapons),
+    weapons: parseClubWeapons(r.weapons),
     laterality: opt(laterality(r.laterality)),
     category: opt(r.category),
     notes: opt(r.notes),
@@ -328,9 +328,19 @@ export class ClubRepo {
   /** Clubs par nom, avec effectif actif et date de la séance ouverte */
   public listClubs(): ClubSummary[] {
     if (!this.sql.db) return [];
+    const today = localIsoDate();
     return this.sql
-      .queryAll<ClubRow & { members_count: number; open_date: string | null; open_count: number }>(
+      .queryAll<
+        ClubRow & {
+          members_count: number;
+          open_date: string | null;
+          open_count: number;
+          due_dates: string | null;
+        }
+      >(
         `SELECT c.*,
+           (SELECT GROUP_CONCAT(l.due_date) FROM club_loans l
+              WHERE l.club_id = c.id AND l.returned_at IS NULL AND l.due_date IS NOT NULL) AS due_dates,
            (SELECT COUNT(*) FROM club_members m WHERE m.club_id = c.id AND m.active = 1) AS members_count,
            (SELECT MAX(s.date) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_date,
            (SELECT COUNT(*) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_count
@@ -341,6 +351,7 @@ export class ClubRepo {
         membersCount: r.members_count ?? 0,
         openSessionDate: r.open_date ?? null,
         openSessionCount: r.open_count ?? 0,
+        loanAlerts: countLoanAlerts((r.due_dates ?? '').split(','), today),
       }));
   }
 
@@ -481,7 +492,7 @@ export class ClubRepo {
       cols.birth_date = by ? data.birthDate : null;
       if (by) cols.birth_year = by;
     }
-    if (data.weapons !== undefined) cols.weapons = serializeWeapons(data.weapons);
+    if (data.weapons !== undefined) cols.weapons = serializeClubWeapons(data.weapons);
     if (data.laterality !== undefined) cols.laterality = laterality(data.laterality);
     if (data.category !== undefined) cols.category = str(data.category);
     if (data.notes !== undefined)

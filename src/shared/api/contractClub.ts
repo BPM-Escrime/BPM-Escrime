@@ -95,8 +95,8 @@ const MemberFields = {
   gender: z.string().max(10).optional(),
   birthYear: z.number().int().optional(),
   birthDate: IsoDate.optional(),
-  /** Armes pratiquées (vide = toutes) */
-  weapons: z.array(WeaponEnum).max(10).optional(),
+  /** Armes pratiquées (vide = toutes), escrime artistique comprise (« A ») */
+  weapons: z.array(ClubWeapon).max(10).optional(),
   laterality: z.enum(['R', 'L']).optional(),
   category: z.string().max(20).optional(),
   notes: LongText.optional(),

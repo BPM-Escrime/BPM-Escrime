@@ -184,6 +184,31 @@ export function isLoanOverdue(
   return !loan.returnedAt && !!loan.dueDate && loan.dueDate < today;
 }
 
+/** Alerte d'échéance d'un prêt : 1re à J-7, 2e à J-3 (ligne orangée), puis retard (ligne rouge) */
+export const LOAN_ALERT_WEEK_DAYS = 7;
+export const LOAN_ALERT_SOON_DAYS = 3;
+export type LoanDueLevel = 'none' | 'week' | 'soon' | 'overdue';
+
+/** Niveau d'alerte d'un prêt en cours ; rendu ou sans échéance = 'none' */
+export function loanDueLevel(
+  loan: Pick<ClubLoan, 'dueDate' | 'returnedAt'>,
+  today: string
+): LoanDueLevel {
+  if (loan.returnedAt || !loan.dueDate || !isIsoDate(loan.dueDate)) return 'none';
+  if (loan.dueDate < today) return 'overdue';
+  if (loan.dueDate <= addDays(today, LOAN_ALERT_SOON_DAYS)) return 'soon';
+  if (loan.dueDate <= addDays(today, LOAN_ALERT_WEEK_DAYS)) return 'week';
+  return 'none';
+}
+
+/** Nombre de prêts en alerte (J-7, J-3 ou en retard) parmi des échéances de prêts en cours */
+export function countLoanAlerts(
+  dueDates: readonly (string | null | undefined)[],
+  today: string
+): number {
+  return dueDates.filter(d => d && loanDueLevel({ dueDate: d }, today) !== 'none').length;
+}
+
 /** Garantie encore valable mais expirant dans les WARRANTY_ALERT_DAYS jours */
 export function isWarrantyAlert(warrantyUntil: string | undefined, today: string): boolean {
   if (!warrantyUntil || !isIsoDate(warrantyUntil)) return false;

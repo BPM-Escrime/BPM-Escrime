@@ -3382,7 +3382,8 @@
     "member_qr_alt": "Codi QR del carnet de {{name}}",
     "print_card": "Imprimeix el seu carnet",
     "card_pdf": "Desa el seu carnet en PDF",
-    "weapons": "Armes del club"
+    "weapons": "Armes del club",
+    "practiced_weapons": "Armes practicades"
   },
   "clubCoach": {
     "tab": "Mestres d'armes",
@@ -3592,7 +3593,8 @@
     "backup_restore": "Restaura",
     "backup_restore_confirm": "Restaurar aquesta còpia substitueix les dades actuals d'aquest club en aquest equip. Continuar?",
     "backup_restored": "Còpia restaurada.",
-    "backup_created": "Còpia creada."
+    "backup_created": "Còpia creada.",
+    "loan_alerts": "Préstecs a punt de vèncer o vençuts: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Generar sessions",
@@ -3858,7 +3860,10 @@
     "cond_good": "Bon estat",
     "cond_worn": "Gastat",
     "cond_damaged": "Danyat",
-    "cond_out_of_service": "Fora de servei"
+    "cond_out_of_service": "Fora de servei",
+    "alert_overdue": "Préstecs vençuts: {{count}}",
+    "alert_due_3": "Préstecs a retornar en 3 dies: {{count}}",
+    "alert_due_7": "Préstecs a retornar en 7 dies: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",
