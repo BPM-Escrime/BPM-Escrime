@@ -18,7 +18,7 @@ import { authorizePath } from '../pathAuthorization';
 describe('registerFileHandlers (#1341)', () => {
   beforeEach(() => {
     handlers.clear();
-    registerFileHandlers({ db: {} as never, getMainWindow: () => null });
+    registerFileHandlers({ getMainWindow: () => null });
   });
 
   it('enregistre les canaux file:* et dialog:*', () => {
@@ -26,8 +26,6 @@ describe('registerFileHandlers (#1341)', () => {
       'dialog:openFile',
       'dialog:pickDirectory',
       'dialog:saveFile',
-      'file:export',
-      'file:import',
       'file:writeContent',
     ]);
   });
@@ -47,6 +45,16 @@ describe('registerFileHandlers (#1341)', () => {
     expect([...fs.readFileSync(bin)]).toEqual([0, 255, 1]);
     expect(fs.readFileSync(txt, 'utf-8')).toBe('é;x');
     await expect(handlers.get('file:writeContent')!({}, txt, { x: 1 })).rejects.toThrow();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('dialog:openFile texte : fichier lu en texte par le main, chemin autorisé en lecture (ADR-0021)', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-open-txt-'));
+    const file = path.join(dir, 'tireurs.csv');
+    fs.writeFileSync(file, 'NOM;PRENOM\nDUPONT;Élise\n', 'utf-8');
+    vi.mocked(dialog.showOpenDialog).mockResolvedValueOnce({ canceled: false, filePaths: [file] });
+    const r = await handlers.get('dialog:openFile')!({}, { filters: [] });
+    expect(r).toEqual({ filePath: file, content: 'NOM;PRENOM\nDUPONT;Élise\n' });
     fs.rmSync(dir, { recursive: true, force: true });
   });
 

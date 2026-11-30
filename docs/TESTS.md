@@ -21,7 +21,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
-| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018) ou canal absent de la liste autorisée `ipcChannelAllowlist` (ADR-0030, #2432), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
 | Lint (erreurs) | `npm run lint:errors` (`eslint . --quiet`) | erreur ESLint : import d'une couche interdite (`src/main`, `src/shared`, `src/database` → `src/renderer` ou `src/features` ; `src/shared/domain` → React, Electron, Node, base ; dans le domaine, `Date.now`, `new Date()`, `Math.random`, `window`, `document`, `localStorage` interdits ; #1979, `docs/adr/0002`), `alert`/`confirm`, E/S fs synchrone dans le serveur distant (#1776), accès à `electronAPI` (`window.electronAPI`, `globalThis.electronAPI`, déstructuration, transtypage) dans `src/renderer`, `src/features` et `src/shared`, hors `src/shared/platform`, `src/shared/types`, `src/renderer/api` et les tests (`no-restricted-syntax`, ADR-0030, #2252). Les avertissements n'échouent pas |
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
@@ -109,12 +109,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 183 | 1695 |
+| `src/main/` | 185 | 1708 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 48 | 268 |
-| `src/renderer/components/` | 167 | 1002 |
+| `src/renderer/components/` | 168 | 1009 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
-| `src/remote/` | 60 | 446 |
+| `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 13 |
-| `src/shared/domain/` | 93 | 1200 |
+| `src/shared/domain/` | 94 | 1203 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **749** | **6256** |
+| **Total** | **753** | **6280** |
 
-Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3533,6 +3533,24 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/memberCardCheckIn.test.ts</code> — 8 tests</summary>
+
+- **checkInByMemberCard (docs/adr/0051)**
+  - QR lu → licence normalisée → tireur pointé présent
+  - code seul accepté ; dryRun n’écrit rien
+  - déjà présent : signalé, rien réécrit
+  - refus nommés
+- **listCheckInCandidates (docs/adr/0051)**
+  - nom et prénom sans accents ni casse ; n’écrit rien
+- **checkInByMemberCard : journal et transaction (ADR-0006, 0007, 0051)**
+  - dans la transaction de runCommand ; seul événement FencerCheckedIn ; sortie sans donnée du membre
+  - expectedRevision périmée : revision\_conflict, rien écrit ; commandId rejoué refusé
+- **contrat (ADR-0008, 0009, 0051)**
+  - droits, sortie stricte, catégories des codes
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/multiRound.test.ts</code> — 12 tests</summary>
 
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
@@ -4240,14 +4258,25 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/ipc/fileHandlers.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/ipc/fileHandlers.test.ts</code> — 6 tests</summary>
 
 - **registerFileHandlers (#1341)**
   - enregistre les canaux file:\* et dialog:\*
   - refuse d’écrire un chemin non autorisé par une boîte de dialogue (#1146)
   - écrit des octets (fichier de données rendu par le contrat, ADR-0021) ou du texte
+  - dialog:openFile texte : fichier lu en texte par le main, chemin autorisé en lecture (ADR-0021)
   - dialog:openFile binaire : octets bruts, option retirée du dialogue natif
   - dialog:pickDirectory (docs/adr/0030) : chemin rendu, null si annulé, rien d’autre
+
+</details>
+
+<details>
+<summary><code>src/main/ipc/ipcChannelAllowlist.test.ts</code> — 3 tests</summary>
+
+- **liste autorisée des canaux IPC (#2432, ADR-0030)**
+  - refuse un canal inconnu même si un autre disparaît (nombre inchangé)
+  - accepte les canaux de la liste, enregistrés plusieurs fois ou non
+  - src/main : chaque canal est dans la liste, et la liste ne garde aucun canal retiré
 
 </details>
 
@@ -4269,13 +4298,14 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/ipc/windowPrintHandlers.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/ipc/windowPrintHandlers.test.ts</code> — 5 tests</summary>
 
 - **rendu PDF isolé (#1880)**
   - seuls le HTML temporaire et les data: URL sont chargés
 - **registerWindowPrintHandlers (#1341)**
   - enregistre les canaux fenêtre / impression / shell
   - shell:openExternal : https uniquement
+  - file:printHtmlToPDF : refuse un chemin non choisi par une boîte de dialogue (ADR-0021, #2432)
   - sans fenêtre : setSize et print sont sans effet
 
 </details>
@@ -6965,7 +6995,7 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/FencerList.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/FencerList.test.tsx</code> — 8 tests</summary>
 
 - **FencerList**
   - affiche les tireurs
@@ -6974,6 +7004,8 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - le bouton ajouter déclenche onAddFencer
   - abandon : sans modale, toast Annuler qui restaure le statut
   - entrée en équipes (docs/adr/0043) : colonne Niveau et marqueur HANDI
+  - « Scanner une carte » (docs/adr/0051) : fenêtre ouverte, liste rechargée après pointage
+  - pas de bouton de scan sans rechargement ni épreuve
 
 </details>
 
@@ -8067,6 +8099,18 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - cherche dans le lieu
   - cherche dans la date (année)
   - toutes les parties de la requête doivent correspondre
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/fencerList/CardCheckInModal.test.tsx</code> — 5 tests</summary>
+
+- **CardCheckInModal**
+  - carte lue → checkInByMemberCard, liste rechargée
+  - refus → repli par nom ; rien pointé avant confirmation
+  - %s ouvre le repli par nom _(each)_
+  - fencer\_status\_locked : message, pas de repli
+  - plusieurs résultats : liste à choisir ; zéro : message
 
 </details>
 
@@ -9303,7 +9347,7 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaPanels.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/arenaPanels.test.ts</code> — 9 tests</summary>
 
 - **arenaPanels.js**
   - photoSrc : préfixe ajouté seulement si absent
@@ -9312,6 +9356,7 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - applyVisibility : pose les classes
   - updatePhotoIntro : inversion et noms par défaut
   - updateNextMatchPanel : arbitre affiché seulement si la fonction est active
+  - idlePreview : en « ready », match chargé et ses côtés, pas le match suivant figé
   - updateIdleNextMatchDisplay : aperçu ou numéro d’arène
   - arena.html charge le module
 
@@ -10510,6 +10555,16 @@ Unitaires : 726 fichiers, 6197 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - « Calculer les catégories » : seulement les tireurs sans catégorie
   - libellé court comme les feuilles FFE
   - catégorie de la fille de scission : la plus jeune de la branche, sinon l’origine
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/memberCheckIn.test.ts</code> — 3 tests</summary>
+
+- **memberCheckIn (docs/adr/0051)**
+  - normalise la licence : espaces retirés, majuscules
+  - retrouve le tireur par la licence normalisée
+  - candidats par nom : nom et prénom, prénom facultatif
 
 </details>
 

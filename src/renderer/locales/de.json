@@ -4890,5 +4890,27 @@
     "replay": "Mit diesem Startwert wiederholen",
     "replay_confirm": "Gefechte des Tableaus wurden bereits gefochten. Die Auslosung mit diesem Startwert zu wiederholen löscht ihre Ergebnisse. Fortfahren?",
     "replay_blocked": "Eine Mannschaft hat sich während des Tableaus zurückgezogen oder wurde ausgeschlossen: Es kann nicht mehr neu ausgelost werden."
+  },
+  "cardCheckIn": {
+    "button": "Karte scannen",
+    "button_title": "Fechter durch Scannen seiner Vereinsmitgliedskarte einchecken",
+    "title": "Einchecken per Mitgliedskarte",
+    "help": "Mitgliedskarte (QR) vor die Kamera halten. Der Fechter mit derselben Lizenz wird eingecheckt.",
+    "done": "{{name}} eingecheckt",
+    "already": "{{name}} bereits anwesend",
+    "by_name": "Nach Namen suchen",
+    "by_name_help": "Ohne Karte: Name und Vorname. Ohne Ihre Bestätigung wird nichts eingecheckt.",
+    "search": "Suchen",
+    "no_match": "Kein Fechter dieses Wettkampfs mit diesem Namen",
+    "confirm_one": "Ein Fechter passt: Einchecken bestätigen.",
+    "choose": "Mehrere Fechter passen: bitte wählen.",
+    "check_in": "Einchecken"
+  },
+  "apiError": {
+    "member_card_unknown": "Unbekannte Karte oder archiviertes Mitglied",
+    "member_license_missing": "Keine Lizenz im Mitgliedsdatensatz",
+    "fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
+    "license_ambiguous": "Mehrere Fechter haben diese Lizenz",
+    "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken"
   }
 }

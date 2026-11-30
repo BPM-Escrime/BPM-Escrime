@@ -4890,5 +4890,27 @@
     "replay": "Repetir com esta semente",
     "replay_confirm": "Já foram disputados combates do quadro. Repetir o sorteio com esta semente apaga os seus resultados. Continuar?",
     "replay_blocked": "Uma equipa desistiu ou foi excluída durante o quadro: já não pode ser refeito."
+  },
+  "cardCheckIn": {
+    "button": "Ler cartão",
+    "button_title": "Registar a presença de um atirador lendo o seu cartão de sócio do clube",
+    "title": "Presença por cartão de sócio",
+    "help": "Mostre o cartão de sócio (QR) à câmara. É registado o atirador com a mesma licença.",
+    "done": "{{name}} presente",
+    "already": "{{name}} já presente",
+    "by_name": "Procurar por nome",
+    "by_name_help": "Sem cartão: apelido e nome. Nada é registado sem a sua confirmação.",
+    "search": "Procurar",
+    "no_match": "Nenhum atirador da prova com esse nome",
+    "confirm_one": "Um atirador corresponde: confirme a presença.",
+    "choose": "Vários atiradores correspondem: escolha.",
+    "check_in": "Registar"
+  },
+  "apiError": {
+    "member_card_unknown": "Cartão desconhecido ou sócio arquivado",
+    "member_license_missing": "Licença em falta na ficha do sócio",
+    "fencer_not_found": "Atirador não inscrito nesta prova",
+    "license_ambiguous": "Vários atiradores têm esta licença",
+    "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar"
   }
 }

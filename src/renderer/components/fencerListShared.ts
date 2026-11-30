@@ -46,6 +46,8 @@ export interface FencerListProps {
   onDeleteAllFencers?: () => void;
   onCheckInAll?: () => void;
   onUncheckAll?: () => void;
+  /** Pointage par carte de membre du Mode Club (docs/adr/0051) : liste rechargée après pointage */
+  onCardCheckedIn?: () => void;
   /** Catégorie d'âge calculée pour les tireurs qui n'en ont pas (docs/adr/0039) */
   onComputeCategories?: () => void;
   /** Rend l'issue de la commande (docs/adr/0016) : « refused » n'affiche pas « Statut modifié » */

@@ -4890,5 +4890,27 @@
     "replay": "Replay with this seed",
     "replay_confirm": "Bracket bouts have been fenced. Replaying the draw with this seed erases their scores. Continue?",
     "replay_blocked": "A team withdrew or was excluded during the bracket: it can no longer be redrawn."
+  },
+  "cardCheckIn": {
+    "button": "Scan a card",
+    "button_title": "Check in a fencer by scanning their club membership card",
+    "title": "Check-in by membership card",
+    "help": "Hold the membership card (QR) in front of the camera. The fencer with the same licence is checked in.",
+    "done": "{{name}} checked in",
+    "already": "{{name}} already present",
+    "by_name": "Search by name",
+    "by_name_help": "No card: last and first name. Nothing is checked in without your confirmation.",
+    "search": "Search",
+    "no_match": "No fencer in this event with that name",
+    "confirm_one": "One fencer matches: confirm the check-in.",
+    "choose": "Several fencers match: choose one.",
+    "check_in": "Check in"
+  },
+  "apiError": {
+    "member_card_unknown": "Unknown card or archived member",
+    "member_license_missing": "No licence on the member's record",
+    "fencer_not_found": "Fencer not entered in this event",
+    "license_ambiguous": "Several fencers share this licence",
+    "fencer_status_locked": "Fencer withdrawn, excluded or forfeited: reinstate, don't check in"
   }
 }
