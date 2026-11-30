@@ -200,8 +200,17 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
       ? undefined
       : formulaOf({ weapon: input.weapon, category: input.category, settings: merged }));
   const formula = built ? withTeamMatch(built, team) : undefined;
+  // Réglages plats : dérivés de la formule donnée dans le patch ; formule construite depuis les
+  // réglages (ou d'un modèle, plats déjà écrits) : réglages gardés tels quels, ancien format effacé
   const settings: CompetitionSettings = formula
-    ? { ...merged, ...flatSettingsOf(formula), formula }
+    ? merged.formula
+      ? { ...merged, ...flatSettingsOf(formula), formula }
+      : {
+          ...merged,
+          formula,
+          customFormula: undefined,
+          questConfig: flatSettingsOf(formula).questConfig,
+        }
     : merged;
   assertFormula(
     validateFormulaSettings(settings, undefined, {
