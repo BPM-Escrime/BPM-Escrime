@@ -4,6 +4,7 @@ import {
   allPlacesCompetitionBouts,
   allPlacesFieldSize,
   countCompetitionBouts,
+  countRoundProgress,
   countTableauBouts,
   firstTableauRound,
   isTableauBout,
@@ -112,5 +113,34 @@ describe('toutes les places (#1817)', () => {
     expect(c.main).toMatchObject({ done: 7, total: 8 });
     expect(c).toMatchObject({ done: 8, total: 12, allPlaces: true });
     expect(countCompetitionBouts(main, cons, false)).toMatchObject({ total: 8, allPlaces: false });
+  });
+});
+
+describe('avancement d’un tour (#2479)', () => {
+  it('tour avec exempts : exempts exclus du numérateur et du dénominateur', () => {
+    const ms = table8();
+    expect(countRoundProgress(ms, 8)).toEqual({ done: 0, total: 2 });
+    ms[1] = m(8, F, F, F);
+    expect(countRoundProgress(ms, 8)).toEqual({ done: 1, total: 2 });
+  });
+
+  it('exempt signalé isBye exclu', () => {
+    const ms = [{ ...m(8, F, F, F), isBye: true }, m(8, F, F, F), m(8, F, F), m(4, null, null)];
+    expect(countRoundProgress(ms, 8)).toEqual({ done: 1, total: 2 });
+  });
+
+  it('tour complet : saisis = total', () => {
+    const ms = [m(16, F, F, F), m(16, F, F, F), m(8, F, F)];
+    expect(countRoundProgress(ms, 16)).toEqual({ done: 2, total: 2 });
+  });
+
+  it('match à venir sans tireurs connus compté dans le total', () => {
+    expect(countRoundProgress(table8(), 4)).toEqual({ done: 0, total: 2 });
+    expect(countRoundProgress(table8(), 2)).toEqual({ done: 0, total: 1 });
+  });
+
+  it('tour vide ou absent : 0/0', () => {
+    expect(countRoundProgress([], 8)).toEqual({ done: 0, total: 0 });
+    expect(countRoundProgress(table8(), 16)).toEqual({ done: 0, total: 0 });
   });
 });
