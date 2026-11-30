@@ -37,4 +37,15 @@ describe('certManager', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it('ensureCert : deux appels simultanés au premier démarrage, un seul certificat (#1982)', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-cert-'));
+    try {
+      const [served, shown] = await Promise.all([ensureCert(dir), ensureCert(dir)]);
+      expect(shown.fingerprint).toBe(served.fingerprint);
+      expect((await ensureCert(dir)).fingerprint).toBe(served.fingerprint);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
 });

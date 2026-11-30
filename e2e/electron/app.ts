@@ -22,6 +22,39 @@ import * as path from 'path';
 const ROOT = path.resolve(__dirname, '../..');
 const MAIN = path.join(ROOT, 'dist/main/main.js');
 
+/** Application réelle sur un profil vierge ; `close` la ferme et efface le profil */
+export async function launchApp(): Promise<{
+  app: ElectronApplication;
+  close: () => Promise<void>;
+}> {
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-e2e-'));
+  const env = { ...process.env } as Record<string, string>;
+  // Une session qui exporte ELECTRON_RUN_AS_NODE ferait tourner Electron comme Node
+  delete env.ELECTRON_RUN_AS_NODE;
+  // CI (runner Ubuntu) : le bac à sable de Chromium exige des espaces de noms non accordés
+  const sandbox = process.env.CI ? ['--no-sandbox'] : [];
+  const app = await _electron.launch({
+    args: [ROOT, `--user-data-dir=${userData}`, ...sandbox],
+    env,
+  });
+  return {
+    app,
+    close: async () => {
+      await app.close();
+      fs.rmSync(userData, { recursive: true, force: true });
+    },
+  };
+}
+
+/** Fenêtre principale prête : parcours guidé terminé (son panneau masquerait des boutons) */
+export async function readyWindow(app: ElectronApplication): Promise<Page> {
+  const win = await mainWindow(app);
+  await win.evaluate(() => localStorage.setItem('bellepoule-guided-tour', 'done'));
+  await win.reload();
+  await win.waitForLoadState('domcontentloaded');
+  return win;
+}
+
 export const test = base.extend<{ app: ElectronApplication; win: Page }>({
   // Playwright exige une déstructuration en premier paramètre d'une fixture
   // eslint-disable-next-line no-empty-pattern
@@ -31,28 +64,13 @@ export const test = base.extend<{ app: ElectronApplication; win: Page }>({
       process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY,
       'Pas d’écran : lancer sous xvfb-run -a'
     );
-    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-e2e-'));
-    const env = { ...process.env } as Record<string, string>;
-    // Une session qui exporte ELECTRON_RUN_AS_NODE ferait tourner Electron comme Node
-    delete env.ELECTRON_RUN_AS_NODE;
-    // CI (runner Ubuntu) : le bac à sable de Chromium exige des espaces de noms non accordés
-    const sandbox = process.env.CI ? ['--no-sandbox'] : [];
-    const app = await _electron.launch({
-      args: [ROOT, `--user-data-dir=${userData}`, ...sandbox],
-      env,
-    });
+    const { app, close } = await launchApp();
     await provide(app);
-    await app.close();
-    fs.rmSync(userData, { recursive: true, force: true });
+    await close();
   },
 
   win: async ({ app }, provide) => {
-    const win = await mainWindow(app);
-    // Parcours guidé terminé : son panneau masquerait des boutons
-    await win.evaluate(() => localStorage.setItem('bellepoule-guided-tour', 'done'));
-    await win.reload();
-    await win.waitForLoadState('domcontentloaded');
-    await provide(win);
+    await provide(await readyWindow(app));
   },
 });
 

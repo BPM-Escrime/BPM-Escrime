@@ -164,6 +164,14 @@ export const ERRORS = {
   ),
   remote_refused: e('rule', 'Serveur distant : demande refusée (message pour l’opérateur)'),
   weak_password: e('rule', 'Mot de passe trop court'),
+  insecure_not_accepted: e(
+    'rule',
+    'Poste client : connexion HTTP hors boucle locale non acceptée (données en clair)'
+  ),
+  certificate_not_confirmed: e(
+    'rule',
+    'Poste client : empreinte du certificat du serveur à confirmer (première connexion)'
+  ),
   password_required: e('rule', 'Archive chiffrée : mot de passe requis'),
   wrong_password: e('rule', 'Mot de passe faux ou archive altérée'),
   invalid_file: e('rule', 'Fichier illisible ou au format inattendu'),
@@ -184,6 +192,10 @@ export const ERRORS = {
 
   // ── permission ──
   permission_denied: e('permission', 'Droit manquant pour cette opération'),
+  certificate_mismatch: e(
+    'permission',
+    'Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée'
+  ),
   invalid_credentials: e(
     'permission',
     'Identifiant ou mot de passe incorrect (connexion d’un compte du multi-poste)'
@@ -201,6 +213,7 @@ export interface ApiErrorDataByCode {
   revision_conflict: { revision: number; missing: unknown[] };
   command_already_applied: { revision: number; commandId: string };
   port_in_use: { port: number };
+  certificate_not_confirmed: { fingerprint: string };
 }
 
 export const isApiErrorCode = (code: unknown): code is ApiErrorCode =>

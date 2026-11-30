@@ -2,12 +2,17 @@
  * BPM - Escrime - Adaptateur IPC du contrat d'API (#1981)
  * Trois canaux pour toutes les opérations : api:invoke (commande, requête), api:subscribe /
  * api:unsubscribe (abonnements, événements sur api:event). Réponse en enveloppe ApiEnvelope.
+ * Poste client (docs/adr/0029, lot 4) : connecté à un poste serveur, les opérations d'épreuve
+ * sont relayées à son `/api` ; les fonctions du poste (STATION_PERMISSIONS) restent locales.
  * Licensed under GPL-3.0
  */
 import { ipcMain, type WebContents } from 'electron';
 import type { ApiEnvelope } from '../../../shared/api/client';
 import type { CommandContext } from '../commands/context';
-import { invoke, subscribe, toApiError } from './engine';
+import { contract } from '../../../shared/api/contract';
+import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { invoke, isOperation, subscribe, toApiError } from './engine';
+import type { ClientRelay } from '../../client/clientConnection';
 
 export const API_CHANNELS = {
   invoke: 'api:invoke',
@@ -29,43 +34,68 @@ export async function invokeEnvelope(
   }
 }
 
+/** Opération à relayer au poste serveur : toute opération du contrat hors fonctions du poste */
+export function relayed(name: unknown): name is string {
+  return isOperation(name) && !STATION_PERMISSIONS.has(contract[name].permission);
+}
+
+/** Relais actif pour cette opération, sinon null (exécution locale) */
+const relayFor = (ctx: CommandContext, name: unknown): ClientRelay | null =>
+  relayed(name) ? (ctx.client?.relay() ?? null) : null;
+
 export function registerApiHandlers(ctx: CommandContext): void {
   /** Abonnements actifs par fenêtre : id fourni par le renderer → désabonnement */
-  const subs = new Map<WebContents, Map<string, () => void>>();
-  const release = (sender: WebContents, id?: string) => {
+  const subs = new Map<WebContents, Map<string, { off: () => void; station: boolean }>>();
+  const release = (sender: WebContents, id?: string, competitionOnly = false) => {
     const own = subs.get(sender);
     if (!own) return;
-    for (const [key, off] of own) {
+    for (const [key, sub] of own) {
       if (id !== undefined && key !== id) continue;
-      off();
+      if (competitionOnly && sub.station) continue;
+      sub.off();
       own.delete(key);
     }
     if (own.size === 0) subs.delete(sender);
   };
 
-  ipcMain.handle(API_CHANNELS.invoke, (_e, name: unknown, input: unknown) =>
-    invokeEnvelope(ctx, name, input)
-  );
+  // Connexion ou déconnexion d'un poste serveur : les abonnements d'épreuve changent de source
+  // (l'écran se recharge et les rouvre) ; ceux du poste restent
+  let wasRelayed = false;
+  ctx.client?.onChange(state => {
+    const now = state.status !== 'disconnected';
+    if (now === wasRelayed) return;
+    wasRelayed = now;
+    for (const sender of [...subs.keys()]) release(sender, undefined, true);
+  });
+
+  ipcMain.handle(API_CHANNELS.invoke, (_e, name: unknown, input: unknown) => {
+    const relay = relayFor(ctx, name);
+    return relay ? relay.invoke(name as string, input) : invokeEnvelope(ctx, name, input);
+  });
 
   ipcMain.handle(
     API_CHANNELS.subscribe,
-    (e, id: unknown, name: unknown, input: unknown): ApiEnvelope<null> => {
+    async (e, id: unknown, name: unknown, input: unknown): Promise<ApiEnvelope<null>> => {
       const sender = e.sender;
       try {
         if (typeof id !== 'string' || !id || id.length > 100) {
           throw toApiError(new Error('identifiant d’abonnement invalide'));
         }
-        const off = subscribe(ctx, name, input, event => {
+        const send = (event: unknown) => {
           if (!sender.isDestroyed()) sender.send(API_CHANNELS.event, id, event);
-        });
+        };
+        const relay = relayFor(ctx, name);
+        const off = relay
+          ? await relay.subscribe(name as string, input, send)
+          : subscribe(ctx, name, input, send);
         let own = subs.get(sender);
         if (!own) {
           own = new Map();
           subs.set(sender, own);
           sender.once('destroyed', () => release(sender));
         }
-        own.get(id)?.();
-        own.set(id, off);
+        own.get(id)?.off();
+        own.set(id, { off, station: !relayed(name) });
         return { ok: true, data: null };
       } catch (err) {
         return { ok: false, error: toApiError(err).toJSON() };

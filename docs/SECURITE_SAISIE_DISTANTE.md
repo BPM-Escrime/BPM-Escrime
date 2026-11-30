@@ -82,6 +82,20 @@ Sans compte, rien ne change : le poste reste seul.
 - Un compte connecté voit l'épreuve **en entier**, comme le poste serveur (noms, licence, date
   de naissance) : il en a besoin pour saisir et pointer. Préférer HTTPS.
 
+Sur le poste client (bouton **Serveur** de l'en-tête) :
+
+- On saisit l'adresse du poste serveur, puis on vérifie le serveur. En HTTPS, la première
+  connexion montre l'**empreinte du certificat** : la comparer avec celle affichée sur le poste
+  serveur (carte **Postes clients**) avant de confirmer. Elle est ensuite retenue pour cette
+  adresse ; si le certificat change, la connexion est refusée.
+- En HTTP hors de la machine elle-même, un avertissement demande d'accepter une connexion non
+  chiffrée ; le bandeau le rappelle tant que la connexion dure.
+- Le mot de passe n'est jamais retenu par le poste client. Le jeton de session reste dans le
+  processus principal de l'application, jamais dans les pages.
+- Connecté, le bandeau de l'application change de couleur et affiche « Client · compte @
+  serveur ». Si le poste serveur ferme la session (compte supprimé, mot de passe changé), le
+  poste client revient au poste seul.
+
 ## Données personnelles
 
 Rien de sensible ne circule sur le réseau de la salle vers les écrans, tablettes et vues sans

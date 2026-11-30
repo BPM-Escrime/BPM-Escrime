@@ -62,6 +62,7 @@ import { StripControl } from './piste/stripControl';
 import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
+import { createClientConnection } from './client/clientConnection';
 import { emitChangeVia } from './mcp/mcpDomain';
 import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
@@ -206,6 +207,8 @@ registerApiHandlers({
   get devices() {
     return devicesPort;
   },
+  // Poste client : connexion à un poste serveur, relais des opérations d'épreuve (docs/adr/0029)
+  client: createClientConnection({ userDataDir: () => app.getPath('userData') }),
 });
 registerFileHandlers({ getMainWindow: () => mainWindow });
 

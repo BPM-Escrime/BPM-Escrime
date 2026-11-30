@@ -54,6 +54,12 @@
   --color-text-muted: #6e6860;
   --color-primary-glow: rgba(59, 91, 219, 0.25);
 
+  /* Bandeau du mode client (docs/adr/0029, clientMode.css) */
+  --banner-client: #1b2a4a;
+  --banner-client-border: #748ffc;
+  --banner-client-text: #dbe4ff;
+  --banner-client-alert: #ff8787;
+
   /* Bleu-gris (#1114) */
   --color-raised: #334155;
   --color-raised-hover: #3e4c63;

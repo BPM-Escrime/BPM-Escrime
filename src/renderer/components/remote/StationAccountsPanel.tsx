@@ -2,11 +2,12 @@
  * BPM - Escrime - Comptes des postes clients (#1982, docs/adr/0029, lot 3)
  * Le poste serveur crée les comptes « assistant » : identifiant, mot de passe, épreuves
  * désignées. Passe par le contrat (listStationAccounts, createStationAccount,
- * deleteStationAccount), fonction du poste jamais servie sur le réseau.
+ * updateStationAccount, deleteStationAccount), fonction du poste jamais servie sur le réseau.
+ * Empreinte du certificat de ce poste, à comparer sur le poste client (lot 4).
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { KeyRound, Trash2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { toError } from '../../../shared/services/logger';
@@ -33,6 +34,22 @@ export const StationAccountsPanel: React.FC<Props> = ({ competitionId, serverUrl
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [thisOnly, setThisOnly] = useState(true);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [fingerprint, setFingerprint] = useState<string | null>(null);
+  const secure = serverUrl.startsWith('https:');
+
+  useEffect(() => {
+    if (!secure) return;
+    let alive = true;
+    client
+      .query('getRemoteCertFingerprint', {})
+      .then(fp => alive && setFingerprint(fp))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client, secure]);
 
   const reload = useCallback(async () => {
     try {
@@ -73,6 +90,17 @@ export const StationAccountsPanel: React.FC<Props> = ({ competitionId, serverUrl
     }
   };
 
+  const changePassword = async (accountId: string) => {
+    try {
+      await client.call('updateStationAccount', { accountId, password: newPassword });
+      setEditing(null);
+      setNewPassword('');
+      showToast(t('rsm.accounts_pwd_changed'), 'success');
+    } catch (err) {
+      fail(err);
+    }
+  };
+
   const remove = async (accountId: string) => {
     try {
       await client.call('deleteStationAccount', { accountId });
@@ -96,6 +124,11 @@ export const StationAccountsPanel: React.FC<Props> = ({ competitionId, serverUrl
         <strong>{t('rsm.accounts_card')}</strong>
       </div>
       <p className="arena-url-label">{t('rsm.accounts_hint', { url: serverUrl })}</p>
+      {fingerprint && (
+        <p className="arena-url-label">
+          {t('rsm.accounts_fingerprint')} <code>{fingerprint}</code>
+        </p>
+      )}
       {accounts.length === 0 ? (
         <p className="arena-url-label">{t('rsm.accounts_none')}</p>
       ) : (
@@ -105,12 +138,48 @@ export const StationAccountsPanel: React.FC<Props> = ({ competitionId, serverUrl
             <span>{scopeOf(a)}</span>
             <button
               className="btn-copy"
+              title={t('rsm.accounts_change_pwd')}
+              aria-label={t('rsm.accounts_change_pwd')}
+              onClick={() => {
+                setEditing(editing === a.id ? null : a.id);
+                setNewPassword('');
+              }}
+            >
+              <Icon icon={KeyRound} />
+            </button>
+            <button
+              className="btn-copy"
               title={t('rsm.accounts_delete')}
               aria-label={t('rsm.accounts_delete')}
               onClick={() => void remove(a.id)}
             >
               <Icon icon={Trash2} />
             </button>
+            {editing === a.id && (
+              <>
+                <input
+                  type="password"
+                  className="arena-password-input"
+                  placeholder={t('rsm.accounts_new_pwd')}
+                  aria-label={t('rsm.accounts_new_pwd')}
+                  value={newPassword}
+                  autoComplete="new-password"
+                  onChange={e => setNewPassword(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && newPassword) void changePassword(a.id);
+                  }}
+                />
+                <button
+                  className="btn-copy"
+                  title={t('rsm.set_pwd')}
+                  aria-label={t('rsm.set_pwd')}
+                  disabled={!newPassword}
+                  onClick={() => void changePassword(a.id)}
+                >
+                  ✓
+                </button>
+              </>
+            )}
           </div>
         ))
       )}

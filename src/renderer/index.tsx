@@ -21,6 +21,7 @@ import './styles/buttons.css';
 import './styles/rank-medal.css';
 import './styles/competition-list.css';
 import './styles/tokens.css';
+import './styles/clientMode.css';
 import './styles/theme.css';
 import './styles/pool.css';
 import './styles/ranking-criteria.css';

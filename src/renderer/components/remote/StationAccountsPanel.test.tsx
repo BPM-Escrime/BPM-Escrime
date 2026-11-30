@@ -19,6 +19,7 @@ vi.mock('../Toast', () => ({ useToast: () => ({ showToast }) }));
 let accounts: StationAccountView[];
 let create: Mock<(input: any) => Promise<unknown>>;
 let remove: Mock<(input: any) => Promise<unknown>>;
+let update: Mock<(input: any) => Promise<unknown>>;
 
 beforeEach(() => {
   showToast.mockReset();
@@ -42,8 +43,11 @@ beforeEach(() => {
     accounts = accounts.filter(a => a.id !== accountId);
     return { deleted: true };
   });
+  update = vi.fn(async (input: any) => ({ ...accounts[0], ...input }));
   (window as any).electronAPI = {
     api: fakeApiBridge({
+      getRemoteCertFingerprint: async () => 'AB:CD:EF',
+      updateStationAccount: update,
       listStationAccounts: async () => ({ accounts: [...accounts] }),
       createStationAccount: create,
       deleteStationAccount: remove,
@@ -107,5 +111,28 @@ describe('StationAccountsPanel (docs/adr/0029)', () => {
       )
     );
     expect(screen.getByLabelText('Identifiant')).toHaveValue('assistant-1');
+  });
+
+  it('empreinte du poste affichée ; mot de passe changé par updateStationAccount', async () => {
+    renderPanel();
+    await screen.findByText('AB:CD:EF');
+    await screen.findByText('Aucun compte : poste seul');
+    fill('assistant-1', 'mot-de-passe-1');
+    fireEvent.click(screen.getByLabelText('Créer le compte'));
+    await screen.findByText('assistant-1');
+    fireEvent.click(screen.getByLabelText('Changer le mot de passe'));
+    fireEvent.change(screen.getByLabelText('Nouveau mot de passe · 8 car. min.'), {
+      target: { value: 'nouveau-mot-de-passe' },
+    });
+    fireEvent.click(screen.getByLabelText('Définir le mot de passe'));
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: 'a1', password: 'nouveau-mot-de-passe' })
+      )
+    );
+    expect(showToast).toHaveBeenCalledWith(
+      'Mot de passe changé : sessions du compte fermées',
+      'success'
+    );
   });
 });
