@@ -109,7 +109,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 302 |
-| `src/main/` | 192 | 1785 |
+| `src/main/` | 193 | 1792 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
 | `src/renderer/components/` | 172 | 1044 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1221 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **770** | **6446** |
+| **Total** | **771** | **6453** |
 
-Unitaires : 746 fichiers, 6385 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 747 fichiers, 6392 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5789,7 +5789,20 @@ Unitaires : 746 fichiers, 6385 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/station/closeGuard.test.ts</code> — 6 tests</summary>
+
+- **confirmation de fermeture du poste serveur (#2483)**
+  - sessions listées par heure de connexion ; Annuler par défaut et à Échap
+  - croix : Annuler garde l’application, aucun poste client déconnecté
+  - Fermer quand même : postes clients déconnectés, puis arrêt sans nouvelle question
+  - Quitter (menu, raccourci) pendant une question en cours : une seule question
+  - sans session, sans fenêtre (--headless), macOS à la croix : pas de confirmation
+  - installation d’une mise à jour : arrêt sans confirmation (allowQuit)
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationServer.test.ts</code> — 17 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -5806,6 +5819,7 @@ Unitaires : 746 fichiers, 6385 tests. E2E : 24 fichiers, 61 tests (comptage stat
 - pointage d’un compte : journal au nom du compte (source station), code d’échec stable
 - désactiver le mode serveur ferme les connexions des postes clients
 - seau à jetons par socket : rafale au-delà de 40 appels, socket fermé
+- sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
 - données complètes pour un compte, sans le masquage des noms du réseau public
 
 </details>
