@@ -19,7 +19,94 @@ export interface PdfTemplate {
   customTitle: string;
   colors: PdfColorScheme;
   elements: PdfElementConfig[];
+  /**
+   * Colonnes des feuilles de poule et de match (#2475) : choix et ordre. Absent = colonnes par
+   * défaut (poule : colonnes affichées à l'écran, puis signature ; tableau : feuille actuelle).
+   */
+  columns?: PdfElementConfig[];
   updatedAt: string;
+}
+
+/** Types de document dont les colonnes se choisissent dans le modèle (#2475). */
+export type PdfColumnDocType = 'pool' | 'tableau';
+
+export const isPdfColumnDocType = (d: PdfDocType): d is PdfColumnDocType =>
+  d === 'pool' || d === 'tableau';
+
+/**
+ * Colonnes proposées, dans l'ordre et avec la visibilité par défaut de l'éditeur.
+ * `touches` : touches de 1 au score maximum en face de chaque tireur (individuel seulement).
+ */
+export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string, boolean]>> = {
+  pool: [
+    ['victories', true],
+    ['ratio', true],
+    ['td', true],
+    ['tr', true],
+    ['index', true],
+    ['rank', true],
+    ['quest', true],
+    ['club', false],
+    ['nation', false],
+    ['region', false],
+    ['touches', false],
+    ['signature', true],
+  ],
+  tableau: [
+    ['letter', true],
+    ['name', true],
+    ['club', false],
+    ['score', true],
+    ['touches', false],
+    ['cards', true],
+    ['signature', true],
+  ],
+};
+
+/** Colonnes non masquables (ordre seul). */
+export const PDF_REQUIRED_COLUMNS: ReadonlySet<string> = new Set(['name']);
+
+export function buildDefaultColumns(docType: PdfColumnDocType): PdfElementConfig[] {
+  return PDF_COLUMN_DEFAULTS[docType].map(([id, visible], i) => ({ id, visible, order: i * 10 }));
+}
+
+/**
+ * Colonnes du modèle complétées : une colonne inconnue du modèle (ajoutée depuis) est ajoutée
+ * masquée à la fin ; une colonne retirée du logiciel est ignorée.
+ */
+export function completeColumns(
+  docType: PdfColumnDocType,
+  columns: PdfElementConfig[]
+): PdfElementConfig[] {
+  const known = new Set(PDF_COLUMN_DEFAULTS[docType].map(([id]) => id));
+  const kept = columns.filter(c => known.has(c.id));
+  const present = new Set(kept.map(c => c.id));
+  const maxOrder = Math.max(...kept.map(c => c.order), 0);
+  const missing = PDF_COLUMN_DEFAULTS[docType]
+    .filter(([id]) => !present.has(id))
+    .map(([id], i) => ({ id, visible: false, order: maxOrder + (i + 1) * 10 }));
+  return [...kept, ...missing];
+}
+
+/**
+ * Colonnes visibles du modèle, dans l'ordre choisi ; `undefined` sans choix (défaut actuel).
+ */
+export function templateColumns(
+  t: PdfTemplate | undefined,
+  docType: PdfColumnDocType
+): string[] | undefined {
+  if (!t || t.docType !== docType || !Array.isArray(t.columns)) return undefined;
+  return [...completeColumns(docType, t.columns)]
+    .sort((a, b) => a.order - b.order)
+    .filter(c => c.visible || PDF_REQUIRED_COLUMNS.has(c.id))
+    .map(c => c.id);
+}
+
+/** Score maximum imprimable en touches à cocher (1 … N) ; sinon rien. */
+export function touchMarksCount(maxScore: number | undefined): number {
+  return maxScore != null && Number.isInteger(maxScore) && maxScore > 0 && maxScore <= 45
+    ? maxScore
+    : 0;
 }
 
 export const PDF_ELEMENT_IDS: Record<PdfDocType, string[]> = {

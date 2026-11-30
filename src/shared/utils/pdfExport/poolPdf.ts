@@ -7,6 +7,7 @@
 import { Pool, Match, MatchStatus, Fencer } from '../../types';
 import { calculateFencerQuestStats } from '../../domain/pools/questPoints';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
+import { templateColumns, touchMarksCount } from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -16,6 +17,8 @@ import {
   BASE_CSS,
   pdfLang,
   pdfT,
+  touchMarksHTML,
+  TOUCH_MARKS_CSS,
 } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookPdf';
@@ -41,6 +44,8 @@ export interface PoolExportOptions {
   stripNumber?: number;
   /** Coins OCR (position fixe) ; false dans les dossiers multi-sections, sinon répétés sur chaque page (#1712) */
   ocrMarks?: boolean;
+  /** Score maximum des matchs : touches 1 … N à cocher (colonne `touches` du modèle, #2475) */
+  maxScore?: number;
 }
 
 /** Colonnes calculées masquées par l'option `hideStatColumns`. */
@@ -111,7 +116,8 @@ type RankData = {
 };
 
 type StatCol = { id: string; header: string; cls: string; render: (d: RankData) => string };
-const statCols = (): StatCol[] => [
+type ColCtx = { touches: number; signatures?: Record<string, string> };
+const statCols = (ctx: ColCtx = { touches: 0 }): StatCol[] => [
   { id: 'victories', header: pdfT('col_v', 'V'), cls: 'stat-cell', render: d => `${d.stats.v}` },
   {
     id: 'ratio',
@@ -147,7 +153,30 @@ const statCols = (): StatCol[] => [
     cls: 'name-cell',
     render: d => d.fencer.region ?? '',
   },
+  {
+    id: 'touches',
+    header: pdfT('col_touches', 'Touches'),
+    cls: 'touches-cell',
+    render: () => touchMarksHTML(ctx.touches),
+  },
+  {
+    id: 'signature',
+    header: pdfT('signature', 'Signature'),
+    cls: 'sig-cell',
+    render: d => {
+      const sig = ctx.signatures?.[d.fencer.id];
+      return sig
+        ? `<img src="${sig}" style="max-height:12mm;max-width:30mm;display:block;margin:auto;" />`
+        : '';
+    },
+  },
 ];
+
+/** Colonnes hors statistiques : jamais tirées des colonnes de l'écran. */
+const POOL_EXTRA_COLUMN_IDS = ['touches', 'signature'];
+
+const headerClass = (c: StatCol): string =>
+  c.cls === 'rank-cell' ? 'rank-header' : c.id === 'signature' ? 'sig-header' : 'stat-header';
 
 /** Libellés des cartons sur la feuille (cartons P à part, t.124.3.e) */
 const CARD_LABELS: Record<string, [string, string]> = {
@@ -229,13 +258,29 @@ export function generatePoolHTML(
   });
 
   const isLaserSabre = options.weapon === 'L';
-  const activeCols = (
-    options.visibleColumns
-      ? statCols().filter(
-          c => options.visibleColumns!.includes(c.id) && (c.id !== 'quest' || isLaserSabre)
-        )
-      : statCols().filter(c => c.id !== 'quest' || isLaserSabre)
-  ).filter(c => !options.hideStatColumns || !POOL_PDF_STAT_COLUMN_IDS.includes(c.id));
+  // Score maximum : réglage de l'appelant, sinon celui figé sur les matchs de la poule
+  const touches = touchMarksCount(
+    options.maxScore ?? (pool.matches ?? []).find(m => m.maxScore > 0)?.maxScore
+  );
+  const allCols = statCols({ touches, signatures: options.signatures });
+  const byId = new Map(allCols.map(c => [c.id, c]));
+  const available = (c: StatCol) =>
+    (c.id !== 'quest' || isLaserSabre) && (c.id !== 'touches' || touches > 0);
+  // Colonnes du modèle (#2475) : ordre et choix ; sinon colonnes de l'écran puis signature
+  const chosen = templateColumns(template, 'pool');
+  const baseCols = chosen
+    ? chosen.map(id => byId.get(id)).filter((c): c is StatCol => !!c)
+    : [
+        ...(options.visibleColumns
+          ? allCols.filter(
+              c => options.visibleColumns!.includes(c.id) && !POOL_EXTRA_COLUMN_IDS.includes(c.id)
+            )
+          : allCols.filter(c => !POOL_EXTRA_COLUMN_IDS.includes(c.id))),
+        byId.get('signature')!,
+      ];
+  const activeCols = baseCols
+    .filter(available)
+    .filter(c => !options.hideStatColumns || !POOL_PDF_STAT_COLUMN_IDS.includes(c.id));
 
   const rankings = fencers.map(f => ({
     fencer: f,
@@ -266,17 +311,12 @@ export function generatePoolHTML(
         })
         .join('');
       const statCells = activeCols.map(c => `<td class="${c.cls}">${c.render(data)}</td>`).join('');
-      const sig = options.signatures?.[fencer.id];
-      const sigCell = sig
-        ? `<td class="sig-cell"><img src="${sig}" style="max-height:12mm;max-width:30mm;display:block;margin:auto;" /></td>`
-        : `<td class="sig-cell"></td>`;
       return `
       <tr>
         <td class="num-cell">${row + 1}</td>
         <td class="name-cell">${fencer.lastName.toUpperCase()} ${fencer.firstName ?? ''}</td>
         ${cells}
         ${statCells}
-        ${sigCell}
       </tr>`;
     })
     .join('');
@@ -363,8 +403,7 @@ export function generatePoolHTML(
         <th class="num-header">#</th>
         <th class="name-header">${pdfT('fencer', 'Tireur')}</th>
         ${colHeaders}
-        ${activeCols.map(c => `<th class="${c.cls === 'rank-cell' ? 'rank-header' : 'stat-header'}">${c.header}</th>`).join('')}
-        <th class="sig-header">${pdfT('signature', 'Signature')}</th>
+        ${activeCols.map(c => `<th class="${headerClass(c)}">${c.header}</th>`).join('')}
       </tr>
     </thead>
     <tbody>${rows}</tbody>
@@ -411,6 +450,7 @@ export function generatePoolHTML(
   <style>
     ${BASE_CSS}
     ${cssOverrides}
+    ${TOUCH_MARKS_CSS}
     ${options.landscape ? '@page { size: A4 landscape; margin: 10mm 12mm; }' : ''}
 
     /* Grille scores */

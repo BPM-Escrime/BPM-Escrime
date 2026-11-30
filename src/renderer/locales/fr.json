@@ -510,7 +510,32 @@
     "reset": "Réinitialiser",
     "exportJson": "Exporter JSON",
     "importJson": "Importer JSON",
-    "importError": "Fichier JSON invalide"
+    "importError": "Fichier JSON invalide",
+    "columnsTitle": "Colonnes",
+    "columnsHint": {
+      "pool": "Colonnes après la grille des scores. Sans choix, les colonnes affichées à l'écran sont imprimées. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement).",
+      "tableau": "Colonnes de chaque feuille de match. Club masqué : imprimé sous le nom. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement)."
+    },
+    "columns": {
+      "victories": "Victoires (V)",
+      "ratio": "Ratio V/M",
+      "td": "Touches données (TD)",
+      "tr": "Touches reçues (TR)",
+      "index": "Indice",
+      "rank": "Rang",
+      "quest": "Points Quest (Sabre Laser)",
+      "club": "Club",
+      "nation": "Nation",
+      "region": "Région",
+      "touches": "Touches à cocher (1 … max)",
+      "signature": "Signature",
+      "letter": "Lettre (A / B)",
+      "name": "Tireur",
+      "score": "Score",
+      "cards": "Cartons"
+    },
+    "moveUp": "Monter",
+    "moveDown": "Descendre"
   },
   "cardReasons": {
     "EARLY_START": "Départ anticipé",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notes",
     "col_level": "Niveau",
     "handicap": "HANDI",
-    "team_places": "Places {{first}} à {{last}}"
+    "team_places": "Places {{first}} à {{last}}",
+    "col_touches": "Touches"
   },
   "rsm": {
     "strip_plan": "Plan des pistes",

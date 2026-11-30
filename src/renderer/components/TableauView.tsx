@@ -173,7 +173,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         loadDESignatures(filteredMatches),
         loadDECards(filteredMatches, competitionId),
       ]);
-      const sheetOptions = cards ? { cards } : undefined;
+      // Touches 1 … N à cocher si la colonne est choisie dans le modèle (#2475)
+      const sheetOptions = { ...(cards ? { cards } : {}), maxScore };
 
       const { printTableauHTML, exportTableauToPDF } = await import('../../shared/utils/pdfExport');
       if (pdfMode === 'print') {

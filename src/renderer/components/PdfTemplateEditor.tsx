@@ -1,10 +1,17 @@
 import React, { useState, useRef } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { SM, SUBHEAD, HIDDEN } from './pdfTemplateEditor.styles';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import type {
   PdfTemplate,
   PdfElementConfig,
   PdfColorScheme,
+} from '../../shared/types/pdfTemplate.types';
+import {
+  buildDefaultColumns,
+  completeColumns,
+  isPdfColumnDocType,
+  PDF_REQUIRED_COLUMNS,
 } from '../../shared/types/pdfTemplate.types';
 import { Button } from './common/Button';
 
@@ -22,9 +29,118 @@ interface Props {
   onReset: () => void;
 }
 
-const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => {
+interface OrderListProps {
+  items: PdfElementConfig[];
+  label: (id: string) => string;
+  onChange: (items: PdfElementConfig[]) => void;
+  /** Éléments toujours imprimés : ordre seul */
+  locked?: ReadonlySet<string>;
+}
+
+/** Liste ordonnable (glisser-déposer ou flèches) avec case de visibilité. */
+const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked }) => {
   const { t } = useTranslation();
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  const sorted = [...items].sort((a, b) => a.order - b.order);
+
+  const swap = (fromId: string, toId: string) => {
+    const fromEl = sorted.find(el => el.id === fromId);
+    const toEl = sorted.find(el => el.id === toId);
+    if (!fromEl || !toEl || fromId === toId) return;
+    onChange(
+      items.map(el => {
+        if (el.id === fromId) return { ...el, order: toEl.order };
+        if (el.id === toId) return { ...el, order: fromEl.order };
+        return el;
+      })
+    );
+  };
+
+  const handleDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    if (draggedId) swap(draggedId, targetId);
+    setDraggedId(null);
+  };
+
+  const toggleVisible = (id: string) =>
+    onChange(items.map(el => (el.id === id ? { ...el, visible: !el.visible } : el)));
+
+  return (
+    <div className="pdf-template-editor-11">
+      {sorted.map((el, idx) => {
+        const isLocked = locked?.has(el.id) ?? false;
+        const shown = el.visible || isLocked;
+        return (
+          <div
+            key={el.id}
+            draggable
+            onDragStart={() => setDraggedId(el.id)}
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => handleDrop(e, el.id)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              padding: '0.6rem 0.75rem',
+              background:
+                draggedId === el.id
+                  ? 'var(--color-primary-light, #eff6ff)'
+                  : idx % 2 === 0
+                    ? 'var(--color-surface, #fff)'
+                    : 'var(--color-bg, #f9fafb)',
+              borderBottom:
+                idx < sorted.length - 1 ? '1px solid var(--color-border, #e5e7eb)' : 'none',
+              opacity: draggedId === el.id ? 0.5 : 1,
+              cursor: 'grab',
+              transition: 'background 0.1s',
+            }}
+          >
+            <span className="pdf-template-editor-12">⠿</span>
+            <input
+              type="checkbox"
+              checked={shown}
+              disabled={isLocked}
+              onChange={() => toggleVisible(el.id)}
+              aria-label={label(el.id)}
+              className="pdf-template-editor-13"
+            />
+            <span
+              style={{
+                fontSize: '0.85rem',
+                color: shown ? 'var(--color-text, #1e293b)' : 'var(--color-muted, #9ca3af)',
+                textDecoration: shown ? 'none' : 'line-through',
+                flex: 1,
+              }}
+            >
+              {label(el.id)}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ArrowUp size={14} aria-hidden="true" />}
+              aria-label={`${t('pdfTemplate.moveUp')} : ${label(el.id)}`}
+              title={t('pdfTemplate.moveUp')}
+              disabled={idx === 0}
+              onClick={() => swap(el.id, sorted[idx - 1].id)}
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ArrowDown size={14} aria-hidden="true" />}
+              aria-label={`${t('pdfTemplate.moveDown')} : ${label(el.id)}`}
+              title={t('pdfTemplate.moveDown')}
+              disabled={idx === sorted.length - 1}
+              onClick={() => swap(el.id, sorted[idx + 1].id)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => {
+  const { t } = useTranslation();
   const [importError, setImportError] = useState<string | null>(null);
   const [logo, setLogo] = useState<string | null>(() => localStorage.getItem(LOGO_KEY));
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -50,45 +166,16 @@ const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => 
     window.dispatchEvent(new CustomEvent('bellepoule-logo-change'));
   };
 
-  const sorted = [...template.elements].sort((a, b) => a.order - b.order);
+  const touch = (patch: Partial<PdfTemplate>) =>
+    onChange({ ...template, ...patch, updatedAt: new Date().toISOString() });
 
-  const handleDragStart = (id: string) => setDraggedId(id);
-
-  const handleDragOver = (e: React.DragEvent) => e.preventDefault();
-
-  const handleDrop = (e: React.DragEvent, targetId: string) => {
-    e.preventDefault();
-    if (!draggedId || draggedId === targetId) {
-      setDraggedId(null);
-      return;
-    }
-    const fromEl = sorted.find(el => el.id === draggedId);
-    const toEl = sorted.find(el => el.id === targetId);
-    if (!fromEl || !toEl) {
-      setDraggedId(null);
-      return;
-    }
-    onChange({
-      ...template,
-      elements: template.elements.map(el => {
-        if (el.id === draggedId) return { ...el, order: toEl.order };
-        if (el.id === targetId) return { ...el, order: fromEl.order };
-        return el;
-      }),
-      updatedAt: new Date().toISOString(),
-    });
-    setDraggedId(null);
-  };
-
-  const toggleVisible = (id: string) => {
-    onChange({
-      ...template,
-      elements: template.elements.map((el: PdfElementConfig) =>
-        el.id === id ? { ...el, visible: !el.visible } : el
-      ),
-      updatedAt: new Date().toISOString(),
-    });
-  };
+  // Colonnes (#2475) : défaut affiché tant que le modèle n'en a pas choisi
+  const columnDocType = isPdfColumnDocType(template.docType) ? template.docType : null;
+  const columns = columnDocType
+    ? template.columns
+      ? completeColumns(columnDocType, template.columns)
+      : buildDefaultColumns(columnDocType)
+    : [];
 
   const handleColorChange = (key: keyof typeof template.colors, value: string) => {
     onChange({
@@ -125,6 +212,8 @@ const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => 
       const raw = await file.text();
       const parsed = JSON.parse(raw) as PdfTemplate;
       if (!parsed.docType || !Array.isArray(parsed.elements)) throw new Error('invalid');
+      if (parsed.columns !== undefined && !Array.isArray(parsed.columns))
+        throw new Error('invalid');
       onChange(parsed);
     } catch {
       setImportError(t('pdfTemplate.importError'));
@@ -228,53 +317,28 @@ const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => 
       {/* Ordre et visibilité des sections */}
       <div>
         <div style={SUBHEAD}>{t('pdfEditor.sections')}</div>
-        <div className="pdf-template-editor-11">
-          {sorted.map((el, idx) => (
-            <div
-              key={el.id}
-              draggable
-              onDragStart={() => handleDragStart(el.id)}
-              onDragOver={handleDragOver}
-              onDrop={e => handleDrop(e, el.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem',
-                padding: '0.6rem 0.75rem',
-                background:
-                  draggedId === el.id
-                    ? 'var(--color-primary-light, #eff6ff)'
-                    : idx % 2 === 0
-                      ? 'var(--color-surface, #fff)'
-                      : 'var(--color-bg, #f9fafb)',
-                borderBottom:
-                  idx < sorted.length - 1 ? '1px solid var(--color-border, #e5e7eb)' : 'none',
-                opacity: draggedId === el.id ? 0.5 : 1,
-                cursor: 'grab',
-                transition: 'background 0.1s',
-              }}
-            >
-              <span className="pdf-template-editor-12">⠿</span>
-              <input
-                type="checkbox"
-                checked={el.visible}
-                onChange={() => toggleVisible(el.id)}
-                className="pdf-template-editor-13"
-              />
-              <span
-                style={{
-                  fontSize: '0.85rem',
-                  color: el.visible ? 'var(--color-text, #1e293b)' : 'var(--color-muted, #9ca3af)',
-                  textDecoration: el.visible ? 'none' : 'line-through',
-                  flex: 1,
-                }}
-              >
-                {t(`pdfTemplate.elements.${el.id}`)}
-              </span>
-            </div>
-          ))}
-        </div>
+        <OrderList
+          items={template.elements}
+          label={id => t(`pdfTemplate.elements.${id}`)}
+          onChange={elements => touch({ elements })}
+        />
       </div>
+
+      {/* Choix et ordre des colonnes (#2475) */}
+      {columnDocType && (
+        <div>
+          <div style={SUBHEAD}>{t('pdfTemplate.columnsTitle')}</div>
+          <p className="pdf-template-editor-hint">
+            {t(`pdfTemplate.columnsHint.${columnDocType}`)}
+          </p>
+          <OrderList
+            items={columns}
+            label={id => t(`pdfTemplate.columns.${id}`)}
+            onChange={next => touch({ columns: next })}
+            locked={PDF_REQUIRED_COLUMNS}
+          />
+        </div>
+      )}
 
       {/* Actions */}
       <div className="pdf-template-editor-14">

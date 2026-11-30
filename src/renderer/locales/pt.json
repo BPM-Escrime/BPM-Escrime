@@ -510,7 +510,32 @@
     "reset": "Repor",
     "exportJson": "Exportar JSON",
     "importJson": "Importar JSON",
-    "importError": "Ficheiro JSON inválido"
+    "importError": "Ficheiro JSON inválido",
+    "columnsTitle": "Colunas",
+    "columnsHint": {
+      "pool": "Colunas após a grelha de resultados. Sem escolha, são impressas as colunas mostradas no ecrã. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual).",
+      "tableau": "Colunas de cada folha de assalto. Clube oculto: impresso sob o nome. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual)."
+    },
+    "columns": {
+      "victories": "Vitórias (V)",
+      "ratio": "Rácio V/A",
+      "td": "Toques dados (TD)",
+      "tr": "Toques recebidos (TR)",
+      "index": "Índice",
+      "rank": "Posição",
+      "quest": "Pontos Quest (Sabre Laser)",
+      "club": "Clube",
+      "nation": "Nação",
+      "region": "Região",
+      "touches": "Toques a assinalar (1 … máx.)",
+      "signature": "Assinatura",
+      "letter": "Letra (A / B)",
+      "name": "Atirador",
+      "score": "Resultado",
+      "cards": "Cartões"
+    },
+    "moveUp": "Subir",
+    "moveDown": "Descer"
   },
   "cardReasons": {
     "EARLY_START": "Início antecipado",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notas",
     "col_level": "Nível",
     "handicap": "Adaptado",
-    "team_places": "Lugares {{first}} a {{last}}"
+    "team_places": "Lugares {{first}} a {{last}}",
+    "col_touches": "Toques"
   },
   "rsm": {
     "strip_plan": "Plano das pistas",

@@ -510,7 +510,32 @@
     "reset": "Reset",
     "exportJson": "Export JSON",
     "importJson": "Import JSON",
-    "importError": "Invalid JSON file"
+    "importError": "Invalid JSON file",
+    "columnsTitle": "Columns",
+    "columnsHint": {
+      "pool": "Columns after the score grid. Without a choice, the columns shown on screen are printed. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only).",
+      "tableau": "Columns of each bout sheet. Club hidden: printed under the name. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only)."
+    },
+    "columns": {
+      "victories": "Victories (V)",
+      "ratio": "V/M ratio",
+      "td": "Touches scored (TS)",
+      "tr": "Touches received (TR)",
+      "index": "Indicator",
+      "rank": "Rank",
+      "quest": "Quest points (Laser Sabre)",
+      "club": "Club",
+      "nation": "Nation",
+      "region": "Region",
+      "touches": "Touches to tick (1 … max)",
+      "signature": "Signature",
+      "letter": "Letter (A / B)",
+      "name": "Fencer",
+      "score": "Score",
+      "cards": "Cards"
+    },
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   },
   "cardReasons": {
     "EARLY_START": "Early start",
@@ -1279,7 +1304,8 @@
     "club_plan_notes": "Notes",
     "col_level": "Level",
     "handicap": "Para",
-    "team_places": "Places {{first}} to {{last}}"
+    "team_places": "Places {{first}} to {{last}}",
+    "col_touches": "Touches"
   },
   "rsm": {
     "strip_plan": "Strip map",
