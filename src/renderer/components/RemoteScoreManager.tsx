@@ -32,7 +32,7 @@ import { useRemoteFolds, RemoteFoldAllButton, type RemoteSectionId } from './rem
 import { useRemoteApi } from '../api/remoteApi';
 
 /** Volets affichés selon le mode (même conditions que le rendu ci-dessous) */
-function visibleSections(isExpert: boolean, trainerEnabled: boolean): RemoteSectionId[] {
+export function visibleSections(isExpert: boolean, trainerEnabled: boolean): RemoteSectionId[] {
   const ids: RemoteSectionId[] = ['strips', 'kiosk'];
   if (isExpert) ids.push('orgNote');
   ids.push('globalTheme');

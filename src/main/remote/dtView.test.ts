@@ -16,6 +16,10 @@ import { invoke } from '../engine/api/engine';
 import type { CommandContext } from '../engine/commands/context';
 import { LoginGuard } from './auth';
 import { DT_COOKIE, DtViewAccess } from './dtView';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { createStationAccounts } from '../stationAccounts';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -179,6 +183,26 @@ d('espace Vue DT (docs/adr/0020)', () => {
     dt.setEnabled(false);
     await gone2;
     expect(dt.isAuthorized(fresh)).toBe(false);
+  });
+});
+
+d('serveur distant de l’épreuve : pas de compte du multi-poste (docs/adr/0029)', () => {
+  it('jeton de session valide d’un compte refusé à la poignée de main de /api', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bpm-accounts-'));
+    try {
+      const accounts = createStationAccounts(() => dir);
+      const account = accounts.create({
+        login: 'a1',
+        password: 'mot-de-passe-assistant',
+        role: 'assistant',
+      });
+      const { token } = accounts.openSession(account.id);
+      await expect(connect(undefined, token)).rejects.toThrow('auth_required');
+      await expect(connect(`bp_station_token=${token}`)).rejects.toThrow('auth_required');
+      expect((await fetch(`${base}/api/station/login`, { method: 'POST' })).status).toBe(404);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

@@ -37,7 +37,11 @@ Faits :
 
 - On garde Socket.IO, ce qui répond à la question de #1981. Il est déjà servi, protégé et
   relancé par le serveur distant, et il gère la reconnexion.
-- On ajoute un espace de noms dédié, `/api`, sur le serveur existant, sans nouveau port.
+- On ajoute un espace de noms dédié, `/api`, sur le serveur existant, sans nouveau port. Le
+  serveur du mode Client-Serveur ([ADR-0029](0029-multi-poste-roles-bail.md)) porte le même
+  `/api` sur son propre port, pour les seuls comptes du multi-poste. _(Amendé le 2026-11-30 :
+  remplace « On ajoute un espace de noms dédié, `/api`, sur le serveur existant, sans nouveau
+  port. »)_
 - Trois messages, qui reprennent les trois canaux de l'IPC :
   - `api:invoke` avec `(name, input)` → `ApiEnvelope` ;
   - `api:subscribe` avec `(id, name, input)`, puis des émissions `api:event` avec `(id, event)` ;
@@ -164,6 +168,7 @@ Points de vigilance :
 - **Servir l'application React entière tout de suite** : 112 fichiers appellent encore
   `window.electronAPI`. Ces écrans tomberaient en erreur dans le navigateur.
 - **Données complètes pour la vue DT, sans `publicDto`** : la licence et la date de naissance
-  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant, sauf
-  aux comptes du multi-poste ([ADR-0029](0029-multi-poste-roles-bail.md)). _(Amendé le
-  2026-11-30 : remplace « Le réglage RGPD s'applique à tout le serveur distant. »)_
+  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant,
+  sans exception ; les comptes du multi-poste passent par le serveur du mode Client-Serveur
+  ([ADR-0029](0029-multi-poste-roles-bail.md)). _(Amendé le 2026-11-30 : remplace « Le réglage
+  RGPD s'applique à tout le serveur distant, sauf aux comptes du multi-poste. »)_

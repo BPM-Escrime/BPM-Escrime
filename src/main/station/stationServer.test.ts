@@ -130,6 +130,20 @@ d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
     }
   });
 
+  it('ports des serveurs distants réservés : sautés', async () => {
+    const port = somePort();
+    reserve.add(port);
+    const s = await station.update({ enabled: true, port, useHttps: false });
+    expect(s.actualPort).toBe(port + 1);
+  });
+
+  it('serveur unique : connexion des comptes et /api, rien d’autre', async () => {
+    base = (await station.update({ enabled: true, port: somePort(), useHttps: false })).url!;
+    for (const page of ['/', '/dt/', '/arene1', '/arene1/arbitre', '/api/dt/login']) {
+      expect((await fetch(`${base}${page}`)).status, page).toBe(404);
+    }
+  });
+
   it('HTTPS : empreinte du certificat du poste', async () => {
     const s = await station.update({ enabled: true, port: somePort() });
     expect(s.url).toMatch(/^https:\/\/127\.0\.0\.1:\d+$/);
@@ -238,6 +252,25 @@ d('mode Client-Serveur : comptes, connexion et /api (docs/adr/0029)', () => {
       source: 'station',
       author: `${account.id}@${session}`,
     });
+  });
+
+  it('désactiver le mode serveur ferme les connexions des postes clients', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const gone = new Promise<string>(r => s.once('disconnect', r));
+    await station.update({ enabled: false });
+    await gone;
+    expect(s.connected).toBe(false);
+  });
+
+  it('seau à jetons par socket : rafale au-delà de 40 appels, socket fermé', async () => {
+    accounts.create({ login: 'a1', password: ACCOUNT_PASSWORD, role: 'assistant' });
+    const { token } = await (await stationLogin('a1', ACCOUNT_PASSWORD)).json();
+    const s = await connect(undefined, token);
+    const gone = new Promise<string>(r => s.once('disconnect', r));
+    for (let i = 0; i < 60; i++) s.emit('api:invoke', 'getCompetition', { competitionId });
+    expect(await gone).toBe('io server disconnect');
   });
 
   it('données complètes pour un compte, sans le masquage des noms du réseau public', async () => {
