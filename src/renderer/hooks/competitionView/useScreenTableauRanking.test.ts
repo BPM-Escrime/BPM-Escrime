@@ -98,7 +98,7 @@ describe('useScreenTableauRanking : barrage joué (docs/adr/0049)', () => {
     const subscribe = vi.fn(() => () => undefined);
     const client = { query, subscribe } as unknown as BpmClient;
     const wrapper = ({ children }: { children: React.ReactNode }) =>
-      React.createElement(BpmClientProvider, { client, children });
+      React.createElement(BpmClientProvider, { client } as never, children);
     const { result } = renderHook(
       () => {
         const barrageOrder = useClosedBarrageOrder('b', 'poules');
