@@ -796,6 +796,11 @@ export interface CompetitionSettings {
   // arène Sabre Laser (assauts indépendants plafonnés à 5 touches/3min, score = total de points).
   teamFormat?: 'fie-relay' | 'laser-arena';
   questConfig?: QuestPhaseConfig; // Configuration du Tour Quest (Sabre Laser uniquement)
+  /**
+   * Tour Quest : un match disputé contre un exclu compte pour l'adversaire (Livret 2 ASL VIII.7,
+   * docs/adr/0051). Posé par createCompetition ; absent (épreuve d'avant) : matchs de l'exclu annulés
+   */
+  questExcludedKeepsPoints?: boolean;
   refereeFeatureEnabled?: boolean; // Activer la gestion des arbitres sur arènes et saisie distante
   blackCardEnabled?: boolean; // Carton noir activé sur les tablettes (défaut: false)
   trainerCommentsEnabled?: boolean; // Saisie distante formateurs : commentaires d'arbitrage (#989)

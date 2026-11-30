@@ -334,4 +334,13 @@ d('splitOffGroup : groupe extrait en épreuve séparée (docs/adr/0024, lot A3)'
       );
     }
   });
+
+  it('épreuve extraite : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0051)', async () => {
+    const comp = await poolsPlayed();
+    db.updateCompetition(comp.id, {
+      settings: { ...db.getCompetition(comp.id)!.settings, questExcludedKeepsPoints: true },
+    } as never);
+    const out = await call('splitOffGroup', { competitionId: comp.id, group: 'F', title: 'Dames' });
+    expect(db.getCompetition(out.competitionId)!.settings.questExcludedKeepsPoints).toBe(true);
+  });
 });

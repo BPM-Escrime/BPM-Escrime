@@ -785,6 +785,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             questConfig={questConfig}
             weapon={competition.weapon}
             poolMaxScore={poolMaxScore}
+            excludedKeepsPoints={!!competition.settings?.questExcludedKeepsPoints}
             getCheckedInFencers={getCheckedInFencers}
             overallRanking={overallRanking}
             setOverallRanking={setOverallRanking}

@@ -182,9 +182,11 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
     (input.templateId || teamFormula
       ? formulaOf({ weapon: input.weapon, category: input.category, settings: merged })
       : undefined);
+  // Tour Quest : règle du Livret 2 ASL VIII.7 pour toute épreuve créée (docs/adr/0051)
+  const created0: CompetitionSettings = { ...merged, questExcludedKeepsPoints: true };
   const settings: CompetitionSettings = formula
-    ? { ...merged, formula: withTeamMatch(formula, team) }
-    : merged;
+    ? { ...created0, formula: withTeamMatch(formula, team) }
+    : created0;
   assertFormula(
     validateFormulaSettings(settings, undefined, {
       weapon: input.weapon,

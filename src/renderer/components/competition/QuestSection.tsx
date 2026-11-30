@@ -17,6 +17,8 @@ interface QuestSectionProps {
   questConfig: QuestPhaseConfig;
   weapon: Weapon;
   poolMaxScore: number;
+  /** Réglage `questExcludedKeepsPoints` de l'épreuve (docs/adr/0051) */
+  excludedKeepsPoints?: boolean;
   getCheckedInFencers: () => Fencer[];
   overallRanking: PoolRanking[];
   setOverallRanking: Dispatch<SetStateAction<PoolRanking[]>>;
@@ -32,6 +34,7 @@ const QuestSection: React.FC<QuestSectionProps> = ({
   questConfig,
   weapon,
   poolMaxScore,
+  excludedKeepsPoints,
   getCheckedInFencers,
   overallRanking,
   setOverallRanking,
@@ -57,6 +60,7 @@ const QuestSection: React.FC<QuestSectionProps> = ({
           questConfig={questConfig}
           competitionWeapon={weapon}
           maxScore={poolMaxScore}
+          excludedKeepsPoints={excludedKeepsPoints}
           onQuestComplete={async ranking => {
             let final = ranking;
             if (questConfig.hasPreliminaryPools) {

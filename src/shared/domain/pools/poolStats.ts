@@ -17,9 +17,14 @@ export interface FencerPoolStatsOptions {
   /**
    * Règle Sabre Laser (forfait en cours de poule) : les matchs disputés avant
    * le forfait/abandon sont conservés, seuls les matchs annulés sont ignorés.
-   * Un adversaire exclu (carton noir) voit toujours ses matchs annulés.
+   * Un adversaire exclu (carton noir) voit ses matchs annulés, sauf `keepExcludedMatches`.
    */
   keepPlayedForfeitMatches?: boolean;
+  /**
+   * Tour Quest (Livret 2 ASL VIII.7, docs/adr/0051) : un match disputé contre un exclu compte
+   * pour l'adversaire ; un match annulé (sans score) reste ignoré. Absent : match annulé.
+   */
+  keepExcludedMatches?: boolean;
 }
 
 /** Statut d'adversaire qui annule le match pour le tireur */
@@ -74,7 +79,11 @@ export function calculateFencerPoolStats(
     if (keepPlayed && isMatchCancelledByForfeit(match)) continue;
 
     // Si l'adversaire est en forfait/abandon/exclusion, le match ne compte pas
-    if (voidsMatchForOpponent(opponent?.status, keepPlayed, oppScore)) continue;
+    if (
+      !(options.keepExcludedMatches && opponent?.status === FencerStatus.EXCLUDED) &&
+      voidsMatchForOpponent(opponent?.status, keepPlayed, oppScore)
+    )
+      continue;
 
     matchesPlayed++;
     maxSingleMatchScore = Math.max(maxSingleMatchScore, myScore.value ?? 0);

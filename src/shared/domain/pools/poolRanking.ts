@@ -183,18 +183,28 @@ export function calculatePoolRankingQuest(
  * 2. Nombre de victoires
  * 3. Victoires à la cotation la plus haute (V4, puis V3, V2, V1)
  * 4. Moins de cartons, puis classement initial
+ * Exclu (VIII.7, docs/adr/0051) : classé dernier ; avec `excludedKeepsPoints` (réglage
+ * `questExcludedKeepsPoints` de l'épreuve), ses adversaires gardent ce qu'ils ont acquis contre
+ * lui sur les matchs disputés ; sans (épreuve d'avant la règle), ces matchs sont annulés.
  */
 export function calculateQuestRoundRanking(
   pool: Pool,
-  cardsByFencer: Record<string, number> = {}
+  cardsByFencer: Record<string, number> = {},
+  options: { excludedKeepsPoints?: boolean } = {}
 ): PoolRanking[] {
-  return rankQuestPool(pool, cardsByFencer, compareQuestRoundRanking);
+  return rankQuestPool(
+    pool,
+    cardsByFencer,
+    compareQuestRoundRanking,
+    !!options.excludedKeepsPoints
+  );
 }
 
 function rankQuestPool(
   pool: Pool,
   cardsByFencer: Record<string, number>,
-  compare: (a: PoolRanking, b: PoolRanking) => number
+  compare: (a: PoolRanking, b: PoolRanking) => number,
+  keepExcludedMatches = false
 ): PoolRanking[] {
   const rankings: PoolRanking[] = [];
   const forfeitFencers: PoolRanking[] = [];
@@ -225,8 +235,9 @@ function rankQuestPool(
 
     const stats = calculateFencerPoolStats(fencer, pool.matches, {
       keepPlayedForfeitMatches: true,
+      keepExcludedMatches,
     });
-    const questStats = calculateFencerQuestStats(fencer, pool.matches);
+    const questStats = calculateFencerQuestStats(fencer, pool.matches, { keepExcludedMatches });
 
     rankings.push({
       fencer,

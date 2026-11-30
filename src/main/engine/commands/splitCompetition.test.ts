@@ -805,4 +805,22 @@ d('tirage du tableau d’une compétition fille (docs/adr/0039, docs/adr/0045)',
       );
     }
   });
+
+  it('fille de scission : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0051)', async () => {
+    for (const keep of [true, false]) {
+      const comp = competition(rankSplit(3));
+      if (keep) {
+        db.updateCompetition(comp.id, {
+          settings: { ...db.getCompetition(comp.id)!.settings, questExcludedKeepsPoints: true },
+        } as never);
+      }
+      await playPools(comp.id);
+      const out = await call('splitCompetition', { competitionId: comp.id });
+      for (const b of out.branches) {
+        expect(db.getCompetition(b.competitionId)!.settings.questExcludedKeepsPoints).toBe(
+          keep ? true : undefined
+        );
+      }
+    }
+  });
 });

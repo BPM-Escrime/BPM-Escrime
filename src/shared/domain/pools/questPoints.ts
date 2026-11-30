@@ -3,7 +3,7 @@
  * Règles pures, extraites de shared/utils/poolCalculations.ts (#2197, docs/adr/0002).
  * Licensed under GPL-3.0
  */
-import { type Fencer, type Match, MatchStatus, type PoolRanking } from '../../types';
+import { type Fencer, FencerStatus, type Match, MatchStatus, type PoolRanking } from '../../types';
 import { isMatchCancelledByForfeit } from './poolForfeit';
 import { voidsMatchForOpponent } from './poolStats';
 
@@ -68,11 +68,13 @@ export function calculateQuestPoints(winnerScore: number, loserScore: number): n
 /**
  * Calcule les statistiques Quest d'un tireur (Sabre Laser)
  * Règle forfait : les matchs disputés avant le forfait/abandon sont conservés,
- * les matchs annulés ensuite ne comptent pas ; adversaire exclu → match annulé.
+ * les matchs annulés ensuite ne comptent pas ; adversaire exclu → match annulé, sauf
+ * `keepExcludedMatches` (Tour Quest, Livret 2 ASL VIII.7, docs/adr/0051 : points conservés).
  */
 export function calculateFencerQuestStats(
   fencer: Fencer,
-  matches: Match[]
+  matches: Match[],
+  options: { keepExcludedMatches?: boolean } = {}
 ): { questPoints: number; v4: number; v3: number; v2: number; v1: number } {
   let questPoints = 0;
   let v4 = 0,
@@ -94,8 +96,12 @@ export function calculateFencerQuestStats(
     if (!myScore || !oppScore) continue;
     if (isMatchCancelledByForfeit(match)) continue;
 
-    // Si l'adversaire est exclu, le match ne compte pas
-    if (voidsMatchForOpponent(opponent?.status, true)) continue;
+    // Adversaire exclu : match annulé, sauf au Tour Quest réglé VIII.7 (docs/adr/0051)
+    if (
+      !(options.keepExcludedMatches && opponent?.status === FencerStatus.EXCLUDED) &&
+      voidsMatchForOpponent(opponent?.status, true)
+    )
+      continue;
 
     // Vérifier si victoire
     const isVictory =

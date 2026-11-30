@@ -85,6 +85,21 @@ d('épreuves (docs/adr/0018)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
+  it('createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0051)', async () => {
+    const base = { title: 'Quest', date: '2026-12-13', gender: 'X', category: 'SEN' };
+    for (const input of [
+      { ...base, weapon: 'L' },
+      { ...base, weapon: 'E' },
+      { ...base, weapon: 'L', settings: { questExcludedKeepsPoints: false } },
+    ]) {
+      const r = await invoke(ctx, 'createCompetition' as never, input as never);
+      const comp = db.getCompetition((r as any).competitionId)!;
+      expect(comp.settings.questExcludedKeepsPoints).toBe(true);
+    }
+    // Épreuve d'avant la règle (créée sans la commande) : réglage absent
+    expect(db.getCompetition(competitionId)!.settings.questExcludedKeepsPoints).toBeUndefined();
+  });
+
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {
     const base = { title: 'Laser', date: '2026-12-13', weapon: 'L', gender: 'X', category: 'SEN' };
     const solo = await invoke(ctx, 'createCompetition' as never, base as never);
