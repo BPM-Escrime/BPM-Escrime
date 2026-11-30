@@ -10,6 +10,8 @@ import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import { FencerStatus } from '../../types';
 import { WITHDRAWAL_STATUS } from '../fencers/withdrawal';
+import { isWithdrawnStatus } from '../fencers/fencerStatus';
+import { isObsoleteOpenBarrage } from '../ranking/barrage';
 import { projectTeamEvent, tableauDrawFactOf } from './projectTeams';
 
 /**
@@ -303,8 +305,9 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
     if (typeof event.revision === 'number') facts.revision = event.revision;
     if (BARRAGE_APPLYING.has(event.type)) {
       // Barrage ouvert devenu inutile : effacé par la coupe ou le tirage (amendée le 2026-11-30)
-      facts.barrages = facts.barrages.filter(b => !!b.order);
-      for (const b of facts.barrages) b.applied = true;
+      const withdrawn = (id: string) => isWithdrawnStatus(facts.fencerStatus[id]);
+      facts.barrages = facts.barrages.filter(b => !isObsoleteOpenBarrage(b, withdrawn));
+      for (const b of facts.barrages) if (b.order) b.applied = true;
     }
     switch (event.type) {
       case JOURNAL_EVENT.fencerCheckedIn:

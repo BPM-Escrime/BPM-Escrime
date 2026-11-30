@@ -23,6 +23,7 @@ import {
   barrageResolves,
   barragesStateOf,
   closedBarrageOrder,
+  isObsoleteOpenBarrage,
   openBarrage,
   rankBarrage,
   withBarrage,
@@ -46,7 +47,7 @@ import { sessionEntryContext } from './directEntries';
 import { sessionRound, writeSession } from './sport';
 import { closedStagesOf } from './directEntries';
 import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
-import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
+import { isTableauEligible, isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 
 type Session = Record<string, unknown>;
 
@@ -185,16 +186,20 @@ export function simulatedTiedAtBar(
  * État à effacer une fois la coupe appliquée : barrage clos d'une coupe de qualification de la
  * phase (un barrage de borne d'entrée reste lu tant que l'épreuve lit la plage)
  */
-export function appliedBarragePatch(session: Session, phase: string): Session {
+export function appliedBarragePatch(
+  session: Session,
+  phase: string,
+  isWithdrawnFencer: (fencerId: string) => boolean
+): Session {
   const list = sessionBarrages(session);
   let changed = false;
   const next = list.flatMap(b => {
     // Barrage ouvert devenu inutile : effacé par la coupe qui passe sans lui (amendée le 2026-11-30)
-    if (!b.order) {
+    if (isObsoleteOpenBarrage(b, isWithdrawnFencer)) {
       changed = true;
       return [];
     }
-    if (b.phase !== phase) return [b];
+    if (!b.order || b.phase !== phase) return [b];
     // Borne d'entrée : gardé (son ordre resservira), marqué appliqué (plus de réouverture)
     if (b.entry) {
       if (b.applied) return [b];
@@ -209,14 +214,28 @@ export function appliedBarragePatch(session: Session, phase: string): Session {
 }
 
 /**
- * Barrage ouvert (non clos) effacé par une coupe ou un tirage qui passe sans lui (docs/adr/0049,
- * amendée le 2026-11-30) : la commande aurait refusé `barrage_pending` s'il était encore exigé.
- * Pour les écritures qui ne coupent pas de classement (tirage des poules, groupe extrait).
+ * Barrage ouvert devenu inutile (après un retrait, les ex aequo restants tiennent dans les
+ * places) effacé par un tirage ou une écriture qui ne coupe pas de classement (tirage des
+ * poules, groupe extrait) ; docs/adr/0049, amendée le 2026-11-30. Un barrage encore exigé reste.
  */
-export function openBarrageDropPatch(session: Session): Session {
+export function openBarrageDropPatch(
+  session: Session,
+  isWithdrawnFencer: (fencerId: string) => boolean
+): Session {
   const list = sessionBarrages(session);
-  const next = list.filter(b => !!b.order);
+  const next = list.filter(b => !isObsoleteOpenBarrage(b, isWithdrawnFencer));
   return next.length === list.length ? {} : barragesPatch(next);
+}
+
+/** Tireurs retirés (abandon, forfait, exclusion) de l'épreuve, d'après la base */
+export function withdrawnFencerOf(ctx: CommandContext, competitionId: string) {
+  const withdrawn = new Set(
+    ctx.db
+      .getFencersByCompetition(competitionId)
+      .filter(f => isWithdrawn(f))
+      .map(f => f.id)
+  );
+  return (fencerId: string) => withdrawn.has(fencerId);
 }
 
 /** Écriture de la liste (l'ancien emplacement unique `barrage` est retiré) */

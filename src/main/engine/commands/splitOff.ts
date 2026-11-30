@@ -25,7 +25,7 @@ import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { readSession } from './sessionView';
 import { slotOfGroup } from './groupTableaux';
-import { openBarrageDropPatch } from './barrage';
+import { openBarrageDropPatch, withdrawnFencerOf } from './barrage';
 import { assertScoreSupported, writeSession } from './sport';
 
 export function splitOffGroup(
@@ -86,7 +86,7 @@ export function splitOffGroup(
     settings: { ...source.settings, splitOffCompetitionIds } as CompetitionSettings,
   });
   // Barrage ouvert devenu inutile effacé (docs/adr/0049, amendée le 2026-11-30)
-  const dropOpen = openBarrageDropPatch(session);
+  const dropOpen = openBarrageDropPatch(session, withdrawnFencerOf(ctx, source.id));
   if (Object.keys(dropOpen).length > 0) writeSession(ctx, source.id, dropOpen);
   recordEvents(ctx, source.id, [
     {

@@ -445,7 +445,7 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     ).rejects.toMatchObject({ code: 'match_not_found' });
   });
 
-  it('barrage ouvert effacé par un nouveau tirage des poules (PoolsGenerated, amendée le 2026-11-30)', async () => {
+  it('nouveau tirage des poules (PoolsGenerated, amendée le 2026-11-30) : barrage encore exigé gardé, devenu inutile effacé', async () => {
     const f = formulaV2([
       pools({ mode: 'fixed_count', count: 3, ties: 'barrage' }),
       tableau({ maxScore: 15 }),
@@ -453,12 +453,52 @@ d('barrage des ex aequo (docs/adr/0049)', () => {
     const { comp, ids } = competition(f);
     const { groups, result } = twinPools(ids);
     await play(comp.id, groups, result);
-    await call('generateBarrage', { competitionId: comp.id, at: { phase: 'poules', bar: 3 } });
-    expect(session(comp.id).barrages).toHaveLength(1);
+    const open = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules', bar: 3 },
+    });
+    // Sans retrait : Y et B toujours ex aequo pour une place, le barrage reste
+    await call('generatePools', { competitionId: comp.id, replace: true });
+    expect(session(comp.id).barrages.map((b: any) => b.barrageId)).toEqual([open.barrageId]);
+    expect(projectCompetition(events(comp.id)).barrages.map(b => b.barrageId)).toEqual([
+      open.barrageId,
+    ]);
+    expect(gaps(comp.id)).toEqual([]);
+    // B retiré : devenu inutile, effacé au tirage suivant
+    await call('withdrawFencer', { competitionId: comp.id, fencerId: ids[4], reason: 'abandon' });
     await call('generatePools', { competitionId: comp.id, replace: true });
     expect(session(comp.id).barrages).toBeUndefined();
     expect(projectCompetition(events(comp.id)).barrages).toEqual([]);
     expect(gaps(comp.id)).toEqual([]);
+  });
+
+  it('clôture du tour (PoolRoundClosed, amendée le 2026-11-30) : barrage devenu inutile effacé, un autre barrage se lance ensuite', async () => {
+    const f = formulaV2([
+      pools({ mode: 'fixed_count', count: 5, ties: 'barrage' }),
+      pools({ mode: 'fixed_count', count: 2, ties: 'barrage' }, 'poules2'),
+      tableau({ maxScore: 15 }),
+    ]);
+    const { comp, ids } = competition(f);
+    const { groups, result } = twinPools(ids);
+    await play(comp.id, groups, result);
+    const [x, y, z, a, b, c] = ids;
+    await call('generateBarrage', { competitionId: comp.id, at: { phase: 'poules', bar: 5 } });
+    await call('withdrawFencer', { competitionId: comp.id, fencerId: c, reason: 'abandon' });
+    await call('closePoolRound', { competitionId: comp.id });
+    expect(session(comp.id).barrages).toBeUndefined();
+    expect(projectCompetition(events(comp.id)).barrages).toEqual([]);
+    expect(gaps(comp.id)).toEqual([]);
+    // Tour 2 : chacun bat les deux suivants (cinq ex aequo pour deux places) ; nouveau barrage
+    const ring = [x, y, z, a, b];
+    await play(comp.id, [ring], (p, q) => {
+      const gap = (ring.indexOf(q) - ring.indexOf(p) + 5) % 5;
+      return gap <= 2 ? [p, 0] : [q, 0];
+    });
+    const next = await call('generateBarrage', {
+      competitionId: comp.id,
+      at: { phase: 'poules2', bar: 1 },
+    });
+    expect([...next.fencerIds].sort()).toEqual([...ring].sort());
   });
 
   it('borne d’une entrée directe (mixte A, o.86.2) : préliminaire refusé avant le barrage, ordre gardé', async () => {

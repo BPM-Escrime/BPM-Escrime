@@ -76,6 +76,24 @@ async function poolsPlayed(perGroup = 4, split = true) {
   return comp;
 }
 
+/** Barrage ouvert injecté dans l'état (docs/adr/0049) : deux ex aequo pour une place */
+function injectOpenBarrage(competitionId: string, fencerIds: string[]) {
+  db.saveSessionState(competitionId, {
+    ...session(competitionId),
+    barrages: [
+      {
+        barrageId: 'b-open',
+        phase: 'poules',
+        bar: 3,
+        places: 1,
+        fencerIds,
+        pool: { matches: [] },
+        maxScore: 5,
+      },
+    ],
+  });
+}
+
 /** Journal rejoué comparé à l'état (réglages compris : groupes extraits) */
 function replay(competitionId: string) {
   const facts = projectCompetition(events(competitionId));
@@ -302,5 +320,18 @@ d('splitOffGroup : groupe extrait en épreuve séparée (docs/adr/0024, lot A3)'
   it('outil MCP split_off_group (écriture)', () => {
     const tool = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'split_off_group');
     expect(tool?.inputSchema.required).toEqual(['competitionId', 'group', 'title']);
+  });
+
+  it('barrage ouvert devenu inutile effacé par l’extraction, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)', async () => {
+    for (const withdraw of [true, false]) {
+      const comp = await poolsPlayed();
+      const [f1, f2] = db.getFencersByCompetition(comp.id).map(f => f.id);
+      injectOpenBarrage(comp.id, [f1, f2]);
+      if (withdraw) db.updateFencer(f2, { status: FencerStatus.ABANDONED });
+      await call('splitOffGroup', { competitionId: comp.id, group: 'F', title: 'Dames' });
+      expect(session(comp.id).barrages?.map((b: any) => b.barrageId)).toEqual(
+        withdraw ? undefined : ['b-open']
+      );
+    }
   });
 });
