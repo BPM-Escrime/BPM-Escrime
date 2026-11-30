@@ -591,7 +591,14 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
             <div style={TV_STYLES.pendingEmpty}>{t('tableauView.all_done')}</div>
           )
         ) : pyramidViewMode ? (
-          <Bracket matches={convertToBracketMatches()} tableSize={tableauSize} />
+          <Bracket
+            matches={convertToBracketMatches()}
+            tableSize={tableauSize}
+            onMatchClick={bm => {
+              const original = matches.find(m => m.id === bm.id);
+              if (original) openScoreModal(original);
+            }}
+          />
         ) : (
           <div
             ref={bracketContentRef}
