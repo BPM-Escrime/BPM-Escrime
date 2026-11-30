@@ -20,7 +20,7 @@ export function customFormulaPatch(
 }
 
 /**
- * Tour Quest dans les Propriétés (ADR-0036, amendée le 2026-11-30) : `FormulaDraft` écrit un
+ * Tour Quest dans les Propriétés (ADR-0036, amendée le 2026-11-30) : l'ancien éditeur de formule écrit un
  * `questConfig` désactivé pour le Sabre Laser ; la formule enregistrée n'en porte plus quand elle
  * n'a pas de Tour Quest. Absent et désactivé valent pareil : la valeur enregistrée est gardée,
  * sans quoi un simple enregistrement retirerait la formule. Lancement par la brique : PR 2.
