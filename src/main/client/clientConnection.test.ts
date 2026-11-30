@@ -25,6 +25,7 @@ import { ensureCert } from '../certManager';
 import {
   createClientConnection,
   isLoopbackHost,
+  pinnedTls,
   serverOrigin,
   type ClientConnection,
 } from './clientConnection';
@@ -172,6 +173,26 @@ d('poste client en HTTP sur la boucle locale (docs/adr/0029, lot 4)', () => {
     expect(fencer).toBeDefined();
   });
 
+  it('coupure du transport : reconnexion, abonnements rouverts', async () => {
+    const states: string[] = [];
+    client.onChange(st => states.push(st.status));
+    await client.connect({ url: base, ...login });
+    const events: unknown[] = [];
+    await client.relay()!.subscribe('onCompetitionEvents', { competitionId }, e => events.push(e));
+    // Coupure réseau côté serveur (transport fermé, pas la session)
+    for (const c of Object.values((io.engine as any).clients)) (c as any).close();
+    await vi.waitFor(() => expect(states).toContain('reconnecting'));
+    await vi.waitFor(() => expect(client.state().status).toBe('connected'), { timeout: 10000 });
+    const { publishCompetitionEvent } = await import('../engine/api/events');
+    await vi.waitFor(
+      () => {
+        publishCompetitionEvent({ type: 'fencers:changed', competitionId });
+        expect(events.length).toBeGreaterThan(0);
+      },
+      { timeout: 5000 }
+    );
+  });
+
   it('identifiants faux refusés ; mot de passe jamais retenu', async () => {
     await expect(
       client.connect({ url: base, login: 'assistant-1', password: 'mauvais' })
@@ -211,6 +232,27 @@ d('poste client en HTTPS : empreinte épinglée (docs/adr/0029, lot 4)', () => {
     expect((await client.certificate(base)).pinned).toBe('match');
     await client.connect({ url: base, ...login });
     expect(client.state().status).toBe('connected');
+  });
+
+  it('épinglage : un autre certificat que celui retenu est refusé par TLS', async () => {
+    const other = await ensureCert(clientDir);
+    expect(other.fingerprint).not.toBe(fingerprint);
+    const attempt = (tlsOptions: object) =>
+      new Promise<number>((resolve, reject) => {
+        https
+          .get(`${base}/api/dt/status`, tlsOptions, res => {
+            res.resume();
+            resolve(res.statusCode ?? 0);
+          })
+          .on('error', reject);
+      });
+    const served = await ensureCert(serverDir);
+    expect(await attempt(pinnedTls(served.cert, fingerprint))).toBe(200);
+    await expect(attempt(pinnedTls(other.cert, other.fingerprint))).rejects.toThrow();
+    // Bonne autorité mais empreinte attendue différente : checkServerIdentity refuse
+    await expect(attempt(pinnedTls(served.cert, other.fingerprint))).rejects.toThrow(
+      /Empreinte du certificat/
+    );
   });
 
   it('empreinte différente de celle retenue : connexion refusée', async () => {

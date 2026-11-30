@@ -105,6 +105,7 @@ export const ConnectServerModal: React.FC<Props> = ({ onClose, onConnected }) =>
       title={t('client.connect_title')}
       onClose={onClose}
       size="md"
+      scroll
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>

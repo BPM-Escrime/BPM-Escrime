@@ -143,8 +143,9 @@ Faits :
   - HTTPS par défaut. Le certificat du serveur est celui de `certManager.ts`, auto-signé.
   - HTTP reste permis pour un réseau de salle de confiance, après un avertissement explicite à
     chaque connexion : mot de passe et données de l'épreuve circulent en clair. Le bandeau du mode
-    client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale. - Le poste serveur affiche l'empreinte SHA-256 de son certificat (carte « Postes clients »). À la première connexion, le
-    client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion refusée, avec un message clair
+    client le signale tant que la connexion dure. Pas d'avertissement sur la boucle locale.
+  - Le poste serveur affiche l'empreinte SHA-256 de son certificat (carte « Postes clients »). À
+    la première connexion, le client la montre et demande de la confirmer, puis la retient pour cette URL. Une empreinte différente ensuite → connexion refusée, avec un message clair
     (`certificate_mismatch`). Épinglage : le certificat est l'unique autorité acceptée (`ca`)
     et `checkServerIdentity` compare l'empreinte, pour la connexion comme pour le socket.
   - Le client retient l'URL et l'empreinte (`<userData>/client-connection.json`), jamais le mot
@@ -227,9 +228,10 @@ Ordre de livraison (PR séparées, en draft, revue du mainteneur) :
    `decideAccess` refuse l'orchestration à tout poste distant (`lease_required`), et le poste
    local, qui tient implicitement le bail, reste seul à orchestrer.
 4. Electron en mode client : écran de connexion, relais du processus principal, empreinte du
-   certificat, bandeau du mode client, changement du mot de passe d'un compte. Test
-   d'intégration (vrai serveur, HTTP et HTTPS) : un poste client saisit un score de poule, le
-   poste serveur le voit. Ce lot livre la saisie des poules d'une même épreuve sur deux PC.
+   certificat, bandeau du mode client, changement du mot de passe d'un compte. Test d'écran
+   (`e2e/electron/client-station.spec.ts`, deux applications réelles, HTTPS) : un poste client
+   saisit un score de poule, le poste serveur le voit ; test d'intégration HTTP et HTTPS
+   (`clientConnection.test.ts`). Ce lot livre la saisie des poules d'une même épreuve sur deux PC.
 5. Bail dans le moteur, battement, transfert, rôles `competitionDirector` et `dayDirector`,
    écran « Postes connectés ».
 6. Docker, systemd, mDNS ; `docs/JOURNEE_MULTI_EPREUVES.md`.

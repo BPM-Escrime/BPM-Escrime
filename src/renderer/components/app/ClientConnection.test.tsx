@@ -13,7 +13,8 @@ import { fakeApiBridge } from '../../testUtils/apiBridge';
 import { ApiError } from '../../../shared/api/client';
 
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
-vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
+const showToast = vi.fn();
+vi.mock('../Toast', () => ({ useToast: () => ({ showToast }) }));
 
 const FP = 'AB:CD:EF';
 let cert: Record<string, unknown>;
@@ -99,6 +100,16 @@ describe('ConnectServerModal (docs/adr/0029)', () => {
 });
 
 describe('bandeau du mode client (docs/adr/0029)', () => {
+  it('session fermée par le serveur : retour au poste seul annoncé après rechargement', () => {
+    sessionStorage.setItem('bpm_client_closed_by_server', '1');
+    render(<ClientConnectionControl state={{ status: 'disconnected' }} />);
+    expect(showToast).toHaveBeenCalledWith(
+      'Session fermée par le poste serveur : retour au poste seul',
+      'warning'
+    );
+    expect(sessionStorage.getItem('bpm_client_closed_by_server')).toBeNull();
+  });
+
   it('poste seul : bouton de connexion', () => {
     render(<ClientConnectionControl state={{ status: 'disconnected' }} />);
     expect(screen.getByTitle('Se connecter à un poste serveur')).toBeInTheDocument();

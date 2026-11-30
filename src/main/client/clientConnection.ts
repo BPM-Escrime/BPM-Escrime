@@ -152,7 +152,7 @@ function peerCertificate(url: URL): Promise<{ fingerprint: string; pem: string }
 }
 
 /** Options TLS épinglées : seul le certificat de cette empreinte est accepté */
-function pinnedTls(pem: string, fingerprint: string) {
+export function pinnedTls(pem: string, fingerprint: string) {
   return {
     ca: pem,
     rejectUnauthorized: true,
