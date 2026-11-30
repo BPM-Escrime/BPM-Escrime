@@ -96,6 +96,18 @@ describe('arenaPanels.js', () => {
     expect($('next-referee-name').classList.contains('hidden')).toBe(true);
   });
 
+  it('idlePreview : en « ready », match chargé et ses côtés, pas le match suivant figé', () => {
+    const cur = { id: 'cur' };
+    const next = { id: 'next' };
+    expect(P.idlePreview('ready', cur, next, true, false)).toEqual({ match: cur, aLeft: true });
+    expect(P.idlePreview('ready', null, next, true, false)).toEqual({ match: next, aLeft: false });
+    expect(P.idlePreview('finished', cur, next, true, false)).toEqual({
+      match: next,
+      aLeft: false,
+    });
+    expect(P.idlePreview('idle', null, null, false, true)).toEqual({ match: null, aLeft: true });
+  });
+
   it('updateIdleNextMatchDisplay : aperçu ou numéro d’arène', () => {
     P.updateIdleNextMatchDisplay(document, match, true);
     expect($('idle-name-b').textContent).toBe('Bb');

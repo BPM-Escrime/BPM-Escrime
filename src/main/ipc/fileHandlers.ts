@@ -2,13 +2,12 @@
  * BPM - Escrime - Handlers IPC `file:*` (écriture au chemin choisi, impression, fichiers
  * fédéraux) et `dialog:*` (boîtes de dialogue natives) — extraits de main.ts, #1341.
  * Les fichiers de données (.bpm, .bpf, photos, tableur .xlsx) passent par le contrat en contenu
- * (ADR-0021).
+ * (ADR-0021). Plus d'export ni de remplacement de la base entière par chemin (#2432).
  * Licensed under GPL-3.0
  */
 import { app, dialog, ipcMain, type BrowserWindow } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { DatabaseManager } from '../../database';
 import { assertAuthorizedPath, authorizePath, readBoundedFile } from '../pathAuthorization';
 import { MAX_DATA_FILE_BYTES } from '../../shared/api/contractFiles';
 import { readImportText } from '../xlsxToCsv';
@@ -18,19 +17,10 @@ import { logger, LogCategory, toError } from '../../shared/services/logger';
 const MAX_OPEN_FILES = 5;
 
 export interface FileHandlersContext {
-  db: DatabaseManager;
   getMainWindow(): BrowserWindow | null;
 }
 
-export function registerFileHandlers({ db, getMainWindow }: FileHandlersContext): void {
-  ipcMain.handle('file:export', async (_, filepath) => {
-    await db.exportToFile(assertAuthorizedPath(filepath, 'write'));
-  });
-
-  ipcMain.handle('file:import', async (_, filepath) => {
-    await db.importFromFile(assertAuthorizedPath(filepath, 'read'));
-  });
-
+export function registerFileHandlers({ getMainWindow }: FileHandlersContext): void {
   // File content write handler
   ipcMain.handle('file:writeContent', async (_, filepath: string, content: unknown) => {
     // Chemin issu d'une boîte de dialogue native uniquement (#1146)

@@ -68,7 +68,9 @@
     "U15": "Sub-15",
     "U17": "Sub-17",
     "U20": "Sub-20",
+    "U23": "Sub-23",
     "senior": "Sénior",
+    "V35": "+35",
     "V1": "Veteranos 1",
     "V2": "Veteranos 2",
     "V3": "Veteranos 3",
@@ -3219,6 +3221,7 @@
     "select_hint": "Selecione ou crie uma jornada.",
     "competitions": "Provas",
     "competitions_hint": "Marque as provas da jornada. Os árbitros da jornada são copiados para elas segundo a sua arma.",
+    "new_competition": "Nova prova",
     "other_day": "jornada {{name}}",
     "referees": "Árbitros da jornada",
     "referees_hint": "Introduzidos uma única vez, copiados para cada prova da sua arma. Nenhuma arma marcada = todas as armas.",
@@ -3379,7 +3382,8 @@
     "member_qr_alt": "Código QR do cartão de {{name}}",
     "print_card": "Imprimir o cartão",
     "card_pdf": "Guardar o cartão em PDF",
-    "weapons": "Armas do clube"
+    "weapons": "Armas do clube",
+    "practiced_weapons": "Armas praticadas"
   },
   "clubCoach": {
     "tab": "Mestres de armas",
@@ -3589,7 +3593,8 @@
     "backup_restore": "Restaurar",
     "backup_restore_confirm": "Restaurar esta cópia substitui os dados atuais deste clube neste computador. Continuar?",
     "backup_restored": "Cópia restaurada.",
-    "backup_created": "Cópia criada."
+    "backup_created": "Cópia criada.",
+    "loan_alerts": "Empréstimos a vencer ou em atraso: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Gerar sessões",
@@ -3767,7 +3772,7 @@
     "import_empty": "Nenhuma ficha válida neste ficheiro.",
     "import_line_error": "Linha {{line}}: {{message}}",
     "import_done": "Importação: {{created}} adicionada(s), {{skipped}} número(s) de série duplicado(s) ignorado(s).",
-    "title": "Inventário ({{n}} fichas)",
+    "title": "Inventário ({{n}})",
     "add": "Adicionar material",
     "export": "Exportar (CSV)",
     "exported": "Inventário exportado: {{n}} linhas",
@@ -3855,7 +3860,10 @@
     "cond_good": "Bom estado",
     "cond_worn": "Gasto",
     "cond_damaged": "Danificado",
-    "cond_out_of_service": "Fora de serviço"
+    "cond_out_of_service": "Fora de serviço",
+    "alert_overdue": "Empréstimos em atraso: {{count}}",
+    "alert_due_3": "Empréstimos a devolver em 3 dias: {{count}}",
+    "alert_due_7": "Empréstimos a devolver em 7 dias: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",
@@ -4887,5 +4895,27 @@
     "replay": "Repetir com esta semente",
     "replay_confirm": "Já foram disputados combates do quadro. Repetir o sorteio com esta semente apaga os seus resultados. Continuar?",
     "replay_blocked": "Uma equipa desistiu ou foi excluída durante o quadro: já não pode ser refeito."
+  },
+  "cardCheckIn": {
+    "button": "Ler cartão",
+    "button_title": "Registar a presença de um atirador lendo o seu cartão de sócio do clube",
+    "title": "Presença por cartão de sócio",
+    "help": "Mostre o cartão de sócio (QR) à câmara. É registado o atirador com a mesma licença.",
+    "done": "{{name}} presente",
+    "already": "{{name}} já presente",
+    "by_name": "Procurar por nome",
+    "by_name_help": "Sem cartão: apelido e nome. Nada é registado sem a sua confirmação.",
+    "search": "Procurar",
+    "no_match": "Nenhum atirador da prova com esse nome",
+    "confirm_one": "Um atirador corresponde: confirme a presença.",
+    "choose": "Vários atiradores correspondem: escolha.",
+    "check_in": "Registar"
+  },
+  "apiError": {
+    "member_card_unknown": "Cartão desconhecido ou sócio arquivado",
+    "member_license_missing": "Licença em falta na ficha do sócio",
+    "fencer_not_found": "Atirador não inscrito nesta prova",
+    "license_ambiguous": "Vários atiradores têm esta licença",
+    "fencer_status_locked": "Atirador retirado, excluído ou com falta de comparência: reintegrar, não registar"
   }
 }

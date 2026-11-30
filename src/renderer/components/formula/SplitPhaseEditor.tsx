@@ -30,6 +30,7 @@ import { TiesAtBarSelect } from '../ties/TiesAtBar';
 import type { FormulaRemark } from '../../../shared/domain/formula/formulaRemarks';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
+import { FENCER_CATEGORIES } from '../../../shared/domain/fencers/fencerCategory';
 
 interface SplitPhaseEditorProps {
   split: SplitPhase;
@@ -44,7 +45,8 @@ interface SplitPhaseEditorProps {
 /** Critères réglables à l'écran (manuelle : étape E3) */
 const CRITERIA: SplitCriterion[] = ['gender', 'category', 'rank', 'manual'];
 const PRESETS: BranchPreset[] = ['tableau', 'pools_tableau', 'pools'];
-const CATEGORIES = Object.values(Category);
+// Catégories du tireur (tranches d'âge) : ni M23 ni +35, catégories d'épreuve (docs/adr/0050)
+const CATEGORIES = FENCER_CATEGORIES as readonly string[] as readonly Category[];
 const categoryKey = (c: Category) => `categories.${c === Category.SENIOR ? 'senior' : c}`;
 
 /** Rester dans l'épreuve possible : par sexe, deux branches réduites à un tableau */

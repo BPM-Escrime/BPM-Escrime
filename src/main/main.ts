@@ -207,7 +207,7 @@ registerApiHandlers({
     return devicesPort;
   },
 });
-registerFileHandlers({ db, getMainWindow: () => mainWindow });
+registerFileHandlers({ getMainWindow: () => mainWindow });
 
 ipcMain.on('app:current-competition', (_, competitionId: unknown) => {
   setCurrentCompetitionId(typeof competitionId === 'string' ? competitionId : null);

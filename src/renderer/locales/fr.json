@@ -68,7 +68,9 @@
     "U15": "M15",
     "U17": "M17",
     "U20": "M20",
+    "U23": "M23",
     "senior": "Seniors",
+    "V35": "+35",
     "V1": "Vétérans 1",
     "V2": "Vétérans 2",
     "V3": "Vétérans 3",
@@ -3219,6 +3221,7 @@
     "select_hint": "Sélectionnez ou créez une journée.",
     "competitions": "Épreuves",
     "competitions_hint": "Sélectionnez les épreuves de la journée. Leurs arbitres sont importés dans la journée (homonymes fusionnés, armes cumulées) puis reportés dans chaque épreuve selon leur arme.",
+    "new_competition": "Nouvelle épreuve",
     "other_day": "journée {{name}}",
     "referees": "Arbitres de la journée",
     "referees_hint": "Saisis une seule fois, reportés dans chaque épreuve de leur arme. Aucune arme sélectionnée = toutes armes.",
@@ -3379,7 +3382,8 @@
     "member_qr_alt": "QR code de la carte de {{name}}",
     "print_card": "Imprimer sa carte",
     "card_pdf": "Enregistrer sa carte en PDF",
-    "weapons": "Armes du club"
+    "weapons": "Armes du club",
+    "practiced_weapons": "Armes pratiquées"
   },
   "clubCoach": {
     "tab": "Maîtres d'armes",
@@ -3589,7 +3593,8 @@
     "backup_restore": "Restaurer",
     "backup_restore_confirm": "Restaurer cette sauvegarde remplace les données actuelles de ce club sur ce poste. Continuer ?",
     "backup_restored": "Sauvegarde restaurée.",
-    "backup_created": "Sauvegarde créée."
+    "backup_created": "Sauvegarde créée.",
+    "loan_alerts": "Prêts à échéance ou en retard : {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Générer des séances",
@@ -3767,7 +3772,7 @@
     "import_empty": "Aucune fiche valide dans ce fichier.",
     "import_line_error": "Ligne {{line}} : {{message}}",
     "import_done": "Import : {{created}} ajoutée(s), {{skipped}} doublon(s) de n° de série ignoré(s).",
-    "title": "Inventaire ({{n}} fiches)",
+    "title": "Inventaire ({{n}})",
     "add": "Ajouter du matériel",
     "export": "Exporter (CSV)",
     "exported": "Inventaire exporté : {{n}} lignes",
@@ -3855,7 +3860,10 @@
     "cond_good": "Bon état",
     "cond_worn": "Usé",
     "cond_damaged": "Abîmé",
-    "cond_out_of_service": "Hors service"
+    "cond_out_of_service": "Hors service",
+    "alert_overdue": "Prêts en retard : {{count}}",
+    "alert_due_3": "Prêts à rendre sous 3 jours : {{count}}",
+    "alert_due_7": "Prêts à rendre sous 7 jours : {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Escrime artistique",
@@ -4887,5 +4895,27 @@
     "replay": "Rejouer avec cette graine",
     "replay_confirm": "Des matchs du tableau sont joués. Rejouer le tirage avec cette graine efface leurs scores. Continuer ?",
     "replay_blocked": "Une équipe s'est retirée ou a été exclue pendant le tableau : il ne peut plus être refait."
+  },
+  "cardCheckIn": {
+    "button": "Scanner une carte",
+    "button_title": "Pointer un tireur en scannant sa carte de membre du club",
+    "title": "Pointage par carte de membre",
+    "help": "Présentez la carte de membre (QR) devant la caméra. Le tireur de même licence est pointé présent.",
+    "done": "{{name}} pointé présent",
+    "already": "{{name}} déjà présent",
+    "by_name": "Chercher par nom",
+    "by_name_help": "Sans carte : nom et prénom. Rien n'est pointé sans votre confirmation.",
+    "search": "Chercher",
+    "no_match": "Aucun tireur de l'épreuve à ce nom",
+    "confirm_one": "Un tireur correspond : confirmez le pointage.",
+    "choose": "Plusieurs tireurs correspondent : choisissez.",
+    "check_in": "Pointer"
+  },
+  "apiError": {
+    "member_card_unknown": "Carte inconnue ou membre archivé",
+    "member_license_missing": "Licence absente de la fiche du membre",
+    "fencer_not_found": "Tireur non inscrit à cette épreuve",
+    "license_ambiguous": "Plusieurs tireurs portent cette licence",
+    "fencer_status_locked": "Tireur retiré, exclu ou forfait : à réintégrer, pas à pointer"
   }
 }

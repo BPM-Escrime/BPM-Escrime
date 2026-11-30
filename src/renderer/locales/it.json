@@ -68,7 +68,9 @@
     "U15": "U15",
     "U17": "U17",
     "U20": "U20",
+    "U23": "U23",
     "senior": "Seniores",
+    "V35": "+35",
     "V1": "Master 1",
     "V2": "Master 2",
     "V3": "Master 3",
@@ -3219,6 +3221,7 @@
     "select_hint": "Seleziona o crea una giornata.",
     "competitions": "Gare",
     "competitions_hint": "Spunta le gare della giornata. Gli arbitri della giornata vi vengono copiati in base alla loro arma.",
+    "new_competition": "Nuova gara",
     "other_day": "giornata {{name}}",
     "referees": "Arbitri della giornata",
     "referees_hint": "Inseriti una sola volta, copiati in ogni gara della loro arma. Nessuna arma spuntata = tutte le armi.",
@@ -3379,7 +3382,8 @@
     "member_qr_alt": "Codice QR della tessera di {{name}}",
     "print_card": "Stampa la sua tessera",
     "card_pdf": "Salva la sua tessera in PDF",
-    "weapons": "Armi del club"
+    "weapons": "Armi del club",
+    "practiced_weapons": "Armi praticate"
   },
   "clubCoach": {
     "tab": "Maestri d'armi",
@@ -3589,7 +3593,8 @@
     "backup_restore": "Ripristina",
     "backup_restore_confirm": "Ripristinare questo backup sostituisce i dati attuali di questo club su questo computer. Continuare?",
     "backup_restored": "Backup ripristinato.",
-    "backup_created": "Backup creato."
+    "backup_created": "Backup creato.",
+    "loan_alerts": "Prestiti in scadenza o scaduti: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Genera sessioni",
@@ -3767,7 +3772,7 @@
     "import_empty": "Nessuna scheda valida in questo file.",
     "import_line_error": "Riga {{line}}: {{message}}",
     "import_done": "Importazione: {{created}} aggiunta/e, {{skipped}} numero/i di serie duplicato/i saltato/i.",
-    "title": "Inventario ({{n}} schede)",
+    "title": "Inventario ({{n}})",
     "add": "Aggiungi materiale",
     "export": "Esporta (CSV)",
     "exported": "Inventario esportato: {{n}} righe",
@@ -3855,7 +3860,10 @@
     "cond_good": "Buono",
     "cond_worn": "Usurato",
     "cond_damaged": "Danneggiato",
-    "cond_out_of_service": "Fuori servizio"
+    "cond_out_of_service": "Fuori servizio",
+    "alert_overdue": "Prestiti scaduti: {{count}}",
+    "alert_due_3": "Prestiti da restituire entro 3 giorni: {{count}}",
+    "alert_due_7": "Prestiti da restituire entro 7 giorni: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Scherma artistica",
@@ -4887,5 +4895,27 @@
     "replay": "Ripetere con questo seme",
     "replay_confirm": "Alcuni assalti del tabellone sono stati disputati. Ripetere il sorteggio con questo seme cancella i loro punteggi. Continuare?",
     "replay_blocked": "Una squadra si è ritirata o è stata esclusa durante il tabellone: non può più essere rifatto."
+  },
+  "cardCheckIn": {
+    "button": "Scansiona tessera",
+    "button_title": "Registra un tiratore scansionando la sua tessera del club",
+    "title": "Appello con tessera socio",
+    "help": "Mostra la tessera socio (QR) alla fotocamera. Viene registrato il tiratore con la stessa licenza.",
+    "done": "{{name}} presente",
+    "already": "{{name}} già presente",
+    "by_name": "Cerca per nome",
+    "by_name_help": "Senza tessera: cognome e nome. Nulla viene registrato senza la tua conferma.",
+    "search": "Cerca",
+    "no_match": "Nessun tiratore della gara con questo nome",
+    "confirm_one": "Un tiratore corrisponde: conferma l'appello.",
+    "choose": "Più tiratori corrispondono: scegli.",
+    "check_in": "Registra"
+  },
+  "apiError": {
+    "member_card_unknown": "Tessera sconosciuta o socio archiviato",
+    "member_license_missing": "Licenza assente nella scheda del socio",
+    "fencer_not_found": "Tiratore non iscritto a questa gara",
+    "license_ambiguous": "Più tiratori hanno questa licenza",
+    "fencer_status_locked": "Tiratore ritirato, escluso o forfait: da reintegrare, non da registrare"
   }
 }

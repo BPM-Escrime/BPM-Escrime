@@ -22,6 +22,7 @@ import {
   setRefereeingSettings,
 } from '../commands/refereeing';
 import { checkInFencers } from '../commands/checkIn';
+import { checkInByMemberCard, listCheckInCandidates } from '../commands/memberCardCheckIn';
 import { reinstateFencer, withdrawFencer } from '../commands/withdrawal';
 import { addPoolFencer } from '../commands/poolComposition';
 import { closePoolRound } from '../commands/poolRound';
@@ -111,6 +112,10 @@ type Handler<N extends OperationName> = Contract[N]['kind'] extends 'subscriptio
 
 export const handlers: { [N in OperationName]: Handler<N> } = {
   checkIn: (ctx, input) => checkInFencers(ctx, input),
+  // docs/adr/0051 : carte de membre → licence → pointage, même transaction (runCommand)
+  checkInByMemberCard: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
+    checkInByMemberCard(ctx, input),
+  listCheckInCandidates: (ctx, input) => listCheckInCandidates(ctx, input),
   recordScore: (ctx, { competitionId, ...rest }) => recordScore(ctx, competitionId, rest),
   generatePools: (
     ctx,

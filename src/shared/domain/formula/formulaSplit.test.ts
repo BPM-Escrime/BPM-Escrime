@@ -309,6 +309,13 @@ describe('opérations sur la scission (ADR-0039)', () => {
     expect(bad({ branches: [{ label: 'A', phases: [], categories: ['V9'] }] })).toThrow(
       /categories/
     );
+    // M23 et +35 : catégories d'épreuve, pas de branche de scission (docs/adr/0050)
+    expect(bad({ branches: [{ label: 'A', phases: [], categories: ['U23'] }] })).toThrow(
+      /categories/
+    );
+    expect(bad({ branches: [{ label: 'A', phases: [], categories: ['V35'] }] })).toThrow(
+      /categories/
+    );
     expect(bad({ branches: [{ label: 'A', phases: [{ kind: 'x' }] }] })).toThrow(/phases/);
   });
 

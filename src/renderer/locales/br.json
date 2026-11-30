@@ -68,7 +68,9 @@
     "U15": "U15 (Minimod)",
     "U17": "U17 (Kadet)",
     "U20": "U20 (Junior)",
+    "U23": "U23",
     "senior": "Koskour",
+    "V35": "+35",
     "V1": "Kozh 1",
     "V2": "Kozh 2",
     "V3": "Kozh 3",
@@ -3219,6 +3221,7 @@
     "select_hint": "Dibabit pe krouit un devezh.",
     "competitions": "Kenstrivadegoù",
     "competitions_hint": "Askit kenstrivadegoù an devezh. Eilet e vez barnerien an devezh enno hervez o arm.",
+    "new_competition": "Kenstrivadeg nevez",
     "other_day": "devezh {{name}}",
     "referees": "Barnerien an devezh",
     "referees_hint": "Enanket ur wech hepken, eilet e pep kenstrivadeg eus o arm. Arm ebet asket = an holl armoù.",
@@ -3379,7 +3382,8 @@
     "member_qr_alt": "Kod QR kartenn {{name}}",
     "print_card": "Moullañ e gartenn",
     "card_pdf": "Enrollañ e gartenn e PDF",
-    "weapons": "Armoù ar club"
+    "weapons": "Armoù ar club",
+    "practiced_weapons": "Armoù pleustret"
   },
   "clubCoach": {
     "tab": "Mestr-armoù",
@@ -3589,7 +3593,8 @@
     "backup_restore": "Adlakaat",
     "backup_restore_confirm": "Adlakaat an dilc'houarn-mañ a erlec'h roadennoù ar club-mañ war an urzhiataer-mañ. Kenderc'hel ?",
     "backup_restored": "Dilc'houarn adlakaet.",
-    "backup_created": "Dilc'houarn krouet."
+    "backup_created": "Dilc'houarn krouet.",
+    "loan_alerts": "Prestoù da zistreiñ pe dale: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Sevel abadennoù",
@@ -3855,7 +3860,10 @@
     "cond_good": "Stad mat",
     "cond_worn": "Gwisket",
     "cond_damaged": "Dic'hounet",
-    "cond_out_of_service": "Diagemm"
+    "cond_out_of_service": "Diagemm",
+    "alert_overdue": "Prestoù dale: {{count}}",
+    "alert_due_3": "Prestoù da zistreiñ a-benn 3 devezh: {{count}}",
+    "alert_due_7": "Prestoù da zistreiñ a-benn 7 devezh: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Ezgrima arzel",
@@ -4887,5 +4895,27 @@
     "replay": "Adc'hoari gant an hadenn-mañ",
     "replay_confirm": "C'hoariet ez eus bet krogadoù en daolenn. Adober an tennadeg gant an hadenn-mañ a ziverk o skorioù. Kenderc'hel ?",
     "replay_blocked": "Un ekip en deus dilezet pe zo bet esklosket en daolenn : n'haller ket adober anezhi en-dro."
+  },
+  "cardCheckIn": {
+    "button": "Skanañ ur gartenn",
+    "button_title": "Merkañ un hemolc'her o skanañ e gartenn ezel ar c'hlub",
+    "title": "Merkañ dre gartenn ezel",
+    "help": "Diskouezit kartenn an ezel (QR) dirak ar c'hamera. Merket e vez an hemolc'her gant an hevelep lañvaz.",
+    "done": "{{name}} merket",
+    "already": "{{name}} amañ dija",
+    "by_name": "Klask dre an anv",
+    "by_name_help": "Hep kartenn : anv-familh hag anv-bihan. Netra ne vez merket hep ho kadarnaat.",
+    "search": "Klask",
+    "no_match": "Hemolc'her ebet en abadenn gant an anv-se",
+    "confirm_one": "Un hemolc'her a glot : kadarnait.",
+    "choose": "Meur a hemolc'her a glot : dibabit.",
+    "check_in": "Merkañ"
+  },
+  "apiError": {
+    "member_card_unknown": "Kartenn dianav pe ezel dielloù",
+    "member_license_missing": "Lañvaz a vank war fichenn an ezel",
+    "fencer_not_found": "Hemolc'her n'eo ket enskrivet en abadenn-mañ",
+    "license_ambiguous": "Meur a hemolc'her en deus al lañvaz-mañ",
+    "fencer_status_locked": "Hemolc'her tennet, skarzhet pe forfed : adlakaat, na verkañ ket"
   }
 }

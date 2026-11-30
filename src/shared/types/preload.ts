@@ -346,8 +346,6 @@ export interface TVCommand {
 
 type CardRef = { matchId: string; fencerId: string; cardType: string };
 export interface FileAPI {
-  export: (filepath: string) => Promise<FileSaveResult>;
-  import: (filepath: string) => Promise<FileOpenResult>;
   /** Écrit un texte (UTF-8) ou des octets au chemin choisi par le dialogue natif */
   writeContent: (filepath: string, content: string | Uint8Array) => Promise<void>;
   printHtml: (html: string) => Promise<{ success: boolean; error?: string }>;
