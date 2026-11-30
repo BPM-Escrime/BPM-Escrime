@@ -3068,7 +3068,7 @@
 
 <h1 id="adr-0048--entrées-directes-à-une-phase-de-la-formule-effectif-cible-et-tableau-qui-suit-un-tableau-arrêté-tableau-préliminaire-composition-en-blocs">ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)<a class="headerlink" href="#adr-0048--entrées-directes-à-une-phase-de-la-formule-effectif-cible-et-tableau-qui-suit-un-tableau-arrêté-tableau-préliminaire-composition-en-blocs" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans <code>entryOrder</code> ; validé par le mainteneur) ; amendée le 2026-11-29 (plages <code>initial</code> en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans <code>entryOrder</code> ; validé par le mainteneur) ; amendée le 2026-11-29 (plages <code>initial</code> en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (<code>ties</code> d'une entrée <code>from: &lt;phase&gt;</code> à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-29</li>
 <li><strong>Tickets</strong> : #1948 (lot 3, étape G5), #2356, #2357 ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (phases), <a href="../0037-deroule-genere-par-la-formule/">ADR-0037</a> (tableau arrêté, phase qui suit), <a href="../0041-controles-structure-mode-expert/">ADR-0041</a> (S2, S3, S4), <a href="../0042-moteur-formules-multi-tours/">ADR-0042</a> (tirage des tours suivants, un seul tableau), <a href="../0045-tirage-du-tableau/">ADR-0045</a> (tirage) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0017-projections-etat-epreuve/">ADR-0017</a>, <a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a></li>
 </ul>
@@ -3114,7 +3114,10 @@
     jusqu'au dernier <em>(amendé le 2026-11-29 : remplace « une plage du rang d'entrée de l'épreuve
     … ou les rangs 65 à 128 »)</em> ;</li>
 <li><code>from: &lt;identifiant d'une phase antérieure&gt;</code> : une plage du classement de cette phase
-    (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1).</li>
+    (par exemple les 16 premiers des poules, ou les 32 premiers du tour 1). Réglage
+    facultatif <code>ties</code> (<code>'initial_ranking' | 'barrage'</code>) : départage des ex aequo à cheval sur
+    la borne de fin ; absent, coupe par position (ADR-0049) <em>(ajout du 2026-11-29, amendé le
+    même jour : remplace « <code>'initial_ranking' | 'draw' | 'barrage'</code> »)</em>.</li>
 </ul>
 <p>Les tireurs d'une entrée directe sont retirés des phases qu'ils sautent : une phase
   intermédiaire ne les compte ni dans sa répartition, ni dans sa qualification.</p>
@@ -3195,8 +3198,9 @@
 </ul>
 <p><strong>Hors de cette décision</strong></p>
 <ul>
-<li>Le barrage à la coupe (règles à confirmer par un DT) : étape à part, amendement de
-  l'ADR-0040.</li>
+<li>Le barrage : décidé par l'ADR-0049, à la coupe et à la borne d'une entrée directe
+  <em>(amendé le 2026-11-29 : remplace « Le barrage à la coupe (règles à confirmer par un DT) :
+  étape à part, amendement de l'ADR-0040. »)</em>.</li>
 <li>Le champ « série FFE » du tireur.</li>
 <li>Les épreuves par équipes : <code>entries</code> et <code>target</code> ne sont pas admis dans une formule d'équipe
   (<code>team_brick_unsupported</code>), jusqu'à une décision à part.</li>

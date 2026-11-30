@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0040--ex-aequo-à-la-barre-de-qualification--réglage-du-tour-proposé-à-lexécution">ADR-0040 — Ex aequo à la barre de qualification : réglage du tour, proposé à l'exécution<a class="headerlink" href="#adr-0040--ex-aequo-à-la-barre-de-qualification--réglage-du-tour-proposé-à-lexécution" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (nom du champ de <code>TableauGenerated</code> : <code>matches</code> ; tableau composé par l'écran, choix appliqué par <code>tableauCut</code> ; validé par le mainteneur) ; amendée le 2026-11-26 (tirage au sort <code>'draw'</code> d'après FIE o.73.2.f ; barrage F1b reporté, FIE o.73.3 ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (nom du champ de <code>TableauGenerated</code> : <code>matches</code> ; tableau composé par l'écran, choix appliqué par <code>tableauCut</code> ; validé par le mainteneur) ; amendée le 2026-11-26 (tirage au sort <code>'draw'</code> d'après FIE o.73.2.f ; barrage F1b reporté, FIE o.73.3 ; validé par le mainteneur) ; amendée le 2026-11-29 (<code>'barrage'</code> accepté : poule de barrage en 5 touches, déroulé et journal de l'ADR-0049 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-26</li>
 <li><strong>Tickets</strong> : #2013 (étape F, lot F1 ; question Q8), #1948 ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (<code>AdvancementRule</code>), <a href="../0039-scission-competitions-filles/">ADR-0039</a> (scission par rang)</li>
 </ul>
@@ -3113,8 +3113,9 @@
   quota est tenu. Le hasard est injecté dans la coupe (ADR-0002 : <code>random</code> en paramètre de
   <code>cutAtBar</code>), tiré au moment de la coupe ; le résultat est figé par les événements de la coupe
   (ci-dessous) et n'est jamais retiré au rejeu. <em>(Ajout du 2026-11-26.)</em></li>
-<li><code>'barrage'</code> : les ex aequo à la barre sont départagés par un barrage (lot F1b, voir
-  Conséquences).</li>
+<li><code>'barrage'</code> : les ex aequo à la barre sont départagés par une poule de barrage en 5 touches,
+  selon l'ADR-0049 <em>(amendé le 2026-11-29 : remplace « par un barrage (lot F1b, voir
+  Conséquences) »)</em>.</li>
 </ul>
 <p><strong>Une seule coupe, dans le domaine</strong></p>
 <ul>
@@ -3147,12 +3148,13 @@
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>F1 livre <code>'all'</code> et <code>'initial_ranking'</code>, la proposition à l'exécution, l'éditeur et le MCP ;
-  <code>'draw'</code> suit dans un lot F1c. <code>'barrage'</code> est refusé par la grammaire de la formule et par
-  les commandes (<code>invalid_settings</code>). <em>(Amendé le 2026-11-26 : remplace « F1 livre <code>'all'</code> et
+  <code>'draw'</code> suit dans un lot F1c. <code>'barrage'</code> est livré par l'ADR-0049 <em>(amendé le 2026-11-29 :
+  remplace « <code>'barrage'</code> est refusé par la grammaire de la formule et par les commandes
+  (<code>invalid_settings</code>) »)</em>. <em>(Amendé le 2026-11-26 : remplace « F1 livre <code>'all'</code> et
   <code>'initial_ranking'</code>, la proposition à l'exécution, l'éditeur et le MCP. <code>'barrage'</code> est
   refusé par la grammaire de la formule et par les commandes (<code>invalid_settings</code>) jusqu'au lot
   F1b. »)</em></li>
-<li>Barrage (F1b) reporté (arbitrage du 2026-11-26) : la règle FIE par défaut est « tous
+<li>Barrage (F1b) reporté (arbitrage du 2026-11-26), puis décidé par l'ADR-0049 le 2026-11-29 (formule mixte A, FIE o.86.2) <em>(amendé le 2026-11-29 : ajoute « puis décidé par l'ADR-0049 »)</em> : la règle FIE par défaut est « tous
   qualifiés » (o.73.3) ; le barrage en 5 touches de la FIE (o.86.2) vise la 16ᵉ place exemptée du
   tableau préliminaire, et le livret 2 du Sabre Laser ne fixe ni format ni score. Il reviendra
   avec un cas réel (pré-tournoi laser, exemptés du tableau), par un amendement validé avant le
