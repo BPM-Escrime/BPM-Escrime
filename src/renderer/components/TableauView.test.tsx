@@ -156,6 +156,59 @@ describe('TableauView', () => {
     expect(await screen.findAllByRole('spinbutton')).toHaveLength(2);
   });
 
+  describe('vue pyramidale (#2480)', () => {
+    const openPyramid = async (count: number) => {
+      render(<Host ranking={rankingOf(count)} />);
+      await screen.findAllByText(/Nom1 P\./);
+      fireEvent.click(screen.getByRole('button', { name: /Pyramide/ }));
+      await screen.findByRole('button', { name: /Vue horizontale/ });
+    };
+
+    it('disposition horizontale : un clic sur un match à deux tireurs ouvre la saisie', async () => {
+      await openPyramid(4);
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+      fireEvent.click(screen.getByText(/Nom1 P\./));
+      expect(await screen.findAllByRole('spinbutton')).toHaveLength(2);
+    });
+
+    it('disposition pyramide : un clic sur un match à deux tireurs ouvre la saisie', async () => {
+      await openPyramid(4);
+      fireEvent.click(screen.getAllByRole('button', { name: /Vue pyramidale/ }).pop()!);
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+      fireEvent.click(screen.getByText(/Nom1 P\./));
+      expect(await screen.findAllByRole('spinbutton')).toHaveLength(2);
+    });
+
+    it('un exempt n’ouvre pas la saisie', async () => {
+      await openPyramid(3);
+      fireEvent.click(screen.getByText('EXEMPT'));
+      await new Promise(r => setTimeout(r, 20));
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    });
+
+    it('le score validé apparaît dans la vue pyramidale', async () => {
+      const spy = vi.fn();
+      render(<Host ranking={rankingOf(4)} onMatchesSpy={spy} />);
+      await screen.findAllByText(/Nom1 P\./);
+      fireEvent.click(screen.getByRole('button', { name: /Pyramide/ }));
+      await screen.findByRole('button', { name: /Vue horizontale/ });
+      fireEvent.click(screen.getByText(/Nom1 P\./));
+      const [inputB, inputA] = await screen.findAllByRole('spinbutton');
+      fireEvent.change(inputA, { target: { value: '15' } });
+      fireEvent.change(inputB, { target: { value: '9' } });
+      const submit = screen
+        .getAllByRole('button')
+        .find(b => /valider|enregistrer/i.test(b.textContent || ''))!;
+      fireEvent.click(submit);
+      await waitFor(() => expect(screen.queryAllByRole('spinbutton')).toHaveLength(0));
+      const last: TableauMatch[] = spy.mock.calls[spy.mock.calls.length - 1][0];
+      const played = last.find(m => m.round === 4 && m.winner)!;
+      expect(played.scoreA).toBe(15);
+      expect(played.scoreB).toBe(9);
+      expect(screen.getAllByText('15').length).toBeGreaterThan(0);
+    });
+  });
+
   it('saisir un score fait avancer le vainqueur au tour suivant', async () => {
     const spy = vi.fn();
     render(<Host ranking={rankingOf(4)} onMatchesSpy={spy} />);
