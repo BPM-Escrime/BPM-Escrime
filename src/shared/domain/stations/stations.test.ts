@@ -146,6 +146,39 @@ describe('rôles et droits', () => {
     ).toEqual({ ok: true });
   });
 
+  it('DT d’épreuve à épreuves désignées : saisit dans sa liste, ni saisie ni bail ailleurs', () => {
+    const dt = account('competitionDirector', { competitionIds: ['m15'] });
+    const m17 = { competitionId: 'm17', stationId: A.stationId, lease: null };
+    expect(decideAccess(dt, { ...m17, right: 'score:write' }).ok).toBe(false);
+    expect(decideAccess(dt, { ...m17, right: 'competition:read' })).toEqual({ ok: true });
+    const m15 = { competitionId: 'm15', stationId: B.stationId, lease: heldBy() };
+    expect(decideAccess(dt, { ...m15, right: 'score:write' })).toEqual({ ok: true });
+    expect(decideAccess(dt, { ...m15, right: 'structure:write' })).toEqual({
+      ok: false,
+      code: 'lease_required',
+    });
+  });
+
+  it('sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration', () => {
+    const dt = account('competitionDirector');
+    expect(
+      decideAccess(dt, {
+        competitionId: 'm15',
+        stationId: B.stationId,
+        lease: null,
+        right: 'structure:write',
+      })
+    ).toEqual({ ok: false, code: 'lease_required' });
+    expect(
+      decideAccess(dt, {
+        competitionId: 'm15',
+        stationId: B.stationId,
+        lease: null,
+        right: 'score:write',
+      })
+    ).toEqual({ ok: true });
+  });
+
   it('DT général : gère les baux, transfère au lieu de passer outre', () => {
     const general = account('dayDirector');
     expect(canManageLeases(general)).toBe(true);
