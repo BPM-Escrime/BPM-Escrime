@@ -4890,5 +4890,27 @@
     "replay": "Repetir amb aquesta llavor",
     "replay_confirm": "S'han disputat combats del quadre. Repetir el sorteig amb aquesta llavor n'esborra els resultats. Continuar?",
     "replay_blocked": "Un equip s'ha retirat o ha estat exclòs durant el quadre: ja no es pot refer."
+  },
+  "cardCheckIn": {
+    "button": "Escanejar carnet",
+    "button_title": "Passar llista d'un tirador escanejant el seu carnet de soci del club",
+    "title": "Llista per carnet de soci",
+    "help": "Mostreu el carnet de soci (QR) a la càmera. Es marca present el tirador amb la mateixa llicència.",
+    "done": "{{name}} present",
+    "already": "{{name}} ja present",
+    "by_name": "Cercar pel nom",
+    "by_name_help": "Sense carnet: cognom i nom. No es marca res sense la vostra confirmació.",
+    "search": "Cercar",
+    "no_match": "Cap tirador de la prova amb aquest nom",
+    "confirm_one": "Un tirador coincideix: confirmeu.",
+    "choose": "Diversos tiradors coincideixen: trieu.",
+    "check_in": "Marcar present"
+  },
+  "apiError": {
+    "member_card_unknown": "Carnet desconegut o soci arxivat",
+    "member_license_missing": "Falta la llicència a la fitxa del soci",
+    "fencer_not_found": "Tirador no inscrit a aquesta prova",
+    "license_ambiguous": "Diversos tiradors tenen aquesta llicència",
+    "fencer_status_locked": "Tirador retirat, exclòs o forfet: reintegrar, no marcar"
   }
 }

@@ -39,6 +39,7 @@ export const ERRORS = {
   referee_not_found: e('not_found', 'Arbitre introuvable'),
   pool_not_found: e('not_found', 'Poule introuvable'),
   match_not_found: e('not_found', 'Match introuvable'),
+  member_card_unknown: e('not_found', 'Carte de membre inconnue ou membre archivé'),
   fencer_not_in_pool: e('not_found', 'Tireur absent de cette poule'),
   split_group_not_found: e('not_found', 'Groupe de tableaux séparés inconnu ou extrait'),
   team_not_found: e('not_found', 'Équipe introuvable dans l’épreuve'),
@@ -64,6 +65,11 @@ export const ERRORS = {
   referee_busy: e('conflict', 'Arbitre déjà occupé sur ce créneau'),
   file_exists: e('conflict', 'Fichier déjà présent'),
   club_exists: e('conflict', 'Club de la sauvegarde déjà présent sur le poste'),
+  license_ambiguous: e('conflict', 'Plusieurs tireurs de l’épreuve portent cette licence'),
+  fencer_status_locked: e(
+    'conflict',
+    'Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas'
+  ),
   signatures_locked: e('conflict', 'Feuille déjà signée par tous les tireurs'),
   competition_open: e(
     'conflict',
@@ -93,6 +99,10 @@ export const ERRORS = {
   no_referees: e('rule', 'Aucun arbitre disponible'),
   not_enough_fencers: e('rule', 'Pas assez de tireurs'),
   not_enough_qualifiers: e('rule', 'Pas assez de qualifiés'),
+  member_license_missing: e(
+    'rule',
+    'Membre du club sans licence : carte inutilisable en compétition'
+  ),
   fencer_already_in_pool: e('rule', 'Tireur déjà dans une poule'),
   tableau_complete: e('rule', 'Tableau terminé'),
   tableau_stage_not_complete: e('rule', 'Tableau : matchs avant l’arrêt à N tireurs non terminés'),

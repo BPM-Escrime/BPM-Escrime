@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Funnel, QrCode, Trash2 } from 'lucide-react';
+import { Funnel, QrCode, ScanLine, Trash2 } from 'lucide-react';
 import { SearchDialogButton } from './common/SearchDialogButton';
 import { Icon } from './common/Icon';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
@@ -17,6 +17,8 @@ import { FencerListTable } from './fencerList/FencerListTable';
 
 // Fiche du tireur chargée à l'ouverture (modale rare, budget du bundle)
 const EditFencerModal = React.lazy(() => import('./EditFencerModal'));
+// Pointage par carte de membre (docs/adr/0051) : webcam chargée à l'ouverture
+const CardCheckInModal = React.lazy(() => import('./fencerList/CardCheckInModal'));
 
 const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) => {
   const fencerListState = useFencerListState({ ...props });
@@ -70,6 +72,8 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
     setEditingFencer,
   } = { ...props, ...fencerListState };
   const ctx = { ...props, ...fencerListState };
+  const { onCardCheckedIn } = props;
+  const [cardScanOpen, setCardScanOpen] = React.useState(false);
 
   return (
     <div className="content">
@@ -97,6 +101,16 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                   title={t('fencerList.check_in_all_title', { count: notCheckedInCount })}
                 >
                   ✓ {t('actions.check_in_all')}
+                </Button>
+              )}
+              {onCardCheckedIn && competitionId && (
+                <Button
+                  data-testid="card-checkin"
+                  icon={<ScanLine size={15} aria-hidden="true" />}
+                  onClick={() => setCardScanOpen(true)}
+                  title={t('cardCheckIn.button_title')}
+                >
+                  {t('cardCheckIn.button')}
                 </Button>
               )}
               {checkedInCount > 0 && onUncheckAll && (
@@ -414,6 +428,16 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
       )}
 
       <FencerListTable ctx={ctx} />
+
+      {cardScanOpen && onCardCheckedIn && competitionId && (
+        <React.Suspense fallback={null}>
+          <CardCheckInModal
+            competitionId={competitionId}
+            onCheckedIn={onCardCheckedIn}
+            onClose={() => setCardScanOpen(false)}
+          />
+        </React.Suspense>
+      )}
 
       {editingFencer && (
         <React.Suspense fallback={null}>

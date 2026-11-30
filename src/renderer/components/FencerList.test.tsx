@@ -10,6 +10,11 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('./fencerList/CardCheckInModal', () => ({
+  default: ({ onCheckedIn }: { onCheckedIn: () => void }) => (
+    <button onClick={onCheckedIn}>scan-done</button>
+  ),
+}));
 vi.mock('./ConfirmDialog', () => ({ useConfirm: () => ({ confirm: vi.fn(async () => true) }) }));
 
 import FencerList from './FencerList';
@@ -119,5 +124,18 @@ describe('FencerList', () => {
     render(<FencerList fencers={[team]} onCheckIn={vi.fn()} onAddFencer={vi.fn()} />);
     expect(screen.queryByText('fencerList.col_level')).toBeNull();
     expect(screen.queryByText('teamEntry.level_intermediate')).toBeNull();
+  });
+
+  it('« Scanner une carte » (docs/adr/0051) : fenêtre ouverte, liste rechargée après pointage', async () => {
+    const onCardCheckedIn = vi.fn();
+    setup({ competitionId: 'c1', onCardCheckedIn });
+    fireEvent.click(screen.getByTestId('card-checkin'));
+    fireEvent.click(await screen.findByText('scan-done'));
+    expect(onCardCheckedIn).toHaveBeenCalled();
+  });
+
+  it('pas de bouton de scan sans rechargement ni épreuve', () => {
+    setup({ competitionId: 'c1' });
+    expect(screen.queryByTestId('card-checkin')).not.toBeInTheDocument();
   });
 });

@@ -62,6 +62,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0048](0048-entrees-directes-tableau-preliminaire.md) | Entrées directes à une phase de la formule (`entries`, places de l'ordre d'entrée ou plage d'une phase antérieure), effectif cible (`target`), tableau qui suit un tableau arrêté, composition en blocs | Acceptée (amendée)  |
 | [0049](0049-barrage-ex-aequo.md)                      | Barrage des ex aequo à une barre (coupe de qualification, borne d'une entrée directe) : poule de barrage en 5 touches, `generateBarrage`, journal                                                       | Acceptée (amendée)  |
 | [0050](0050-categories-m23-plus35.md)                 | Catégories d'épreuve M23 et +35 dans `Category` (`U23`, `V35`), sans migration ; la catégorie du tireur reste une tranche d'âge                                                                         | Acceptée            |
+| [0051](0051-pointage-par-carte-club.md)               | Pointage en compétition par la carte de membre du Mode Club (`checkInByMemberCard`), lien par la licence normalisée, repli par nom sans inscription automatique, badge sans photo                       | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
