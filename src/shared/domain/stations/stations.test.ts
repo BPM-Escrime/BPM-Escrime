@@ -157,6 +157,16 @@ describe('rôles et droits', () => {
       ok: false,
       code: 'lease_required',
     });
+    // Bail tenu sur une épreuve hors de la liste : l'orchestration reste refusée
+    const m17Tenue = {
+      competitionId: 'm17',
+      stationId: A.stationId,
+      lease: { ...heldBy(), competitionId: 'm17' },
+    };
+    expect(decideAccess(dt, { ...m17Tenue, right: 'structure:write' })).toEqual({
+      ok: false,
+      code: 'permission_denied',
+    });
   });
 
   it('sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration', () => {

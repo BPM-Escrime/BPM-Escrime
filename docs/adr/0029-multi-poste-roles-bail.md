@@ -111,7 +111,8 @@ Faits :
   poste orchestre une épreuve à un instant donné.
 - Le bail vit en mémoire du moteur, jamais en base : un redémarrage du moteur rend toutes les
   épreuves libres. Le journal et `expectedRevision` ([ADR-0006](0006-expected-revision.md))
-  protègent déjà les données contre deux écritures croisées.
+  protègent déjà les commandes d'orchestration contre deux écritures croisées ; les saisies, qui
+  n'envoient pas de révision, suivent la règle de la dernière saisie ci-dessus.
 - En mode poste seul, le poste local tient implicitement le bail de toutes les épreuves.
 
 ### Opérations du contrat (nommage [ADR-0008](0008-nommage-contrat.md))
