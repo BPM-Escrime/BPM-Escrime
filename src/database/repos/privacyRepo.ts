@@ -783,6 +783,8 @@ export class PrivacyRepo {
         for (const t of ['team_bout_cards', 'team_bouts', 'team_match_cards']) {
           if (has(t)) db.run(`DELETE FROM ${quote(t)} WHERE match_id IN (${tm})`, [competitionId]);
         }
+        // Avant `teams` : team_a_id / team_b_id sans ON DELETE CASCADE
+        db.run('DELETE FROM team_matches WHERE competition_id = ?', [competitionId]);
       }
       if (has('team_fencers') && has('teams')) {
         db.run(
