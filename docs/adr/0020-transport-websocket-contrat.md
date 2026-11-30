@@ -1,6 +1,6 @@
 # ADR-0020 — Le contrat passe aussi par Socket.IO : `WsClient`, en lecture seule d'abord
 
-- **Statut** : Proposée
+- **Statut** : Acceptée ; amendée le 2026-11-30 (données complètes pour un compte du multi-poste, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 3), #1982, épique #1978
 
@@ -78,6 +78,9 @@ Faits :
 - Le filtre est l'analyseur Socket.IO du serveur (`createPublicParser`), qui couvre déjà tous
   les paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC et le MCP local
   gardent les données complètes.
+- Amendement du 2026-11-30 ([ADR-0029](0029-multi-poste-roles-bail.md)) : un socket de `/api`
+  ouvert avec le jeton d'un compte du multi-poste reçoit les données complètes, comme le poste
+  serveur. Le filtre reste la règle pour tout socket sans compte (Vue DT, écrans, kiosque).
 
 ### Client et page
 
@@ -116,7 +119,7 @@ Points de vigilance :
 - La CSP du serveur distant (`csp.ts`) n'autorise aucun script en ligne : la page `dt` charge
   uniquement ses fichiers.
 - Interdit : exposer une commande sur `/api` avant #1982, ou contourner le filtre `publicDto`
-  pour la vue DT.
+  pour la vue DT ou pour tout socket sans compte du multi-poste.
 - Reste à faire : #2100 (tableaux séparés, équipes) et la suite du lot 2 pour que l'application
   entière passe par `WsClient`.
 
@@ -132,4 +135,5 @@ Points de vigilance :
 - **Servir l'application React entière tout de suite** : 112 fichiers appellent encore
   `window.electronAPI`. Ces écrans tomberaient en erreur dans le navigateur.
 - **Données complètes pour la vue DT, sans `publicDto`** : la licence et la date de naissance
-  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant.
+  partiraient sur le réseau de la salle. Le réglage RGPD s'applique à tout le serveur distant, sauf
+  aux comptes nommés du multi-poste (amendement du 2026-11-30, ADR-0029).
