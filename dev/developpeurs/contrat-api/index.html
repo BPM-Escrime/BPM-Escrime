@@ -3830,6 +3830,16 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Mot de passe trop court</td>
 </tr>
 <tr>
+<td><code>insecure_not_accepted</code></td>
+<td>rule</td>
+<td>Poste client : connexion HTTP hors boucle locale non acceptée (données en clair)</td>
+</tr>
+<tr>
+<td><code>certificate_not_confirmed</code></td>
+<td>rule</td>
+<td>Poste client : empreinte du certificat du serveur à confirmer (première connexion)</td>
+</tr>
+<tr>
 <td><code>password_required</code></td>
 <td>rule</td>
 <td>Archive chiffrée : mot de passe requis</td>
@@ -3873,6 +3883,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>permission_denied</code></td>
 <td>permission</td>
 <td>Droit manquant pour cette opération</td>
+</tr>
+<tr>
+<td><code>certificate_mismatch</code></td>
+<td>permission</td>
+<td>Poste client : certificat du serveur différent de l’empreinte retenue, connexion refusée</td>
 </tr>
 <tr>
 <td><code>invalid_credentials</code></td>
