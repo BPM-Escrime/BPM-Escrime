@@ -98,7 +98,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 83 | 897 |
+| `src/shared/utils/` | 83 | 901 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -125,9 +125,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 94 | 1203 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **753** | **6280** |
+| **Total** | **753** | **6284** |
 
-Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 730 fichiers, 6225 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -266,7 +266,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubInventory.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/utils/clubInventory.test.ts</code> — 21 tests</summary>
 
 - **normalizeItemInput**
   - exige un nom
@@ -292,6 +292,9 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - élargit la numérotation au-delà de 99
   - échappe les caractères spéciaux du nom
   - refuse un nom vide
+- **échéance des prêts (#1872)**
+  - J-7 alerte, J-3 orangé, dépassé rouge ; rendu ou sans date : rien
+  - compte les prêts en alerte pour la pastille du club
 
 </details>
 
@@ -317,7 +320,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubLoanContract.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/utils/clubLoanContract.test.ts</code> — 7 tests</summary>
 
 - **clubLoanContract**
   - échappe les données saisies
@@ -327,6 +330,9 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - garde les codes valides, sans doublon, dans l ordre canonique
 - **facture PDF**
   - accepte un PDF base64 et refuse le reste
+- **contrat de prêt groupé (#1872)**
+  - regroupe les prêts en cours du même tireur, même jour, même échéance
+  - un seul contrat liste tout le matériel, emprunteur une fois
 
 </details>
 
