@@ -1,4 +1,4 @@
-# ADR-0051 — Tour Quest : les adversaires d'un exclu gardent leurs points, à partir des épreuves créées avec la règle
+# ADR-0052 — Tour Quest : les adversaires d'un exclu gardent leurs points, à partir des épreuves créées avec la règle
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-11-30)
 - **Date** : 2026-11-30
