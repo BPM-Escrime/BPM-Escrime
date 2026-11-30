@@ -8,7 +8,10 @@
 import { Category, type Fencer } from '../../types';
 import { ageCategoryFromBirthYear, normalizeAgeCategory } from './ageCategory';
 
-/** Codes acceptés par le contrat, de la plus jeune à la plus âgée */
+/**
+ * Codes acceptés par le contrat, de la plus jeune à la plus âgée : tranches d'âge disjointes.
+ * M23 (`U23`) et +35 (`V35`) sont des catégories d'épreuve seulement (docs/adr/0050).
+ */
 export const FENCER_CATEGORIES = [
   'U9',
   'U11',
@@ -22,6 +25,9 @@ export const FENCER_CATEGORIES = [
   'V3',
   'V4',
 ] as const satisfies readonly `${Category}`[];
+
+/** Catégorie du tireur : une tranche d'âge de `FENCER_CATEGORIES` (ni `U23` ni `V35`) */
+export type FencerCategory = Extract<Category, (typeof FENCER_CATEGORIES)[number]>;
 
 /**
  * Catégorie d'une compétition fille de scission (docs/adr/0039) : la plus jeune des catégories
@@ -48,9 +54,12 @@ export function normalizeFencerCategory(v: unknown): Category | undefined {
 export function categoryFromBirthDate(
   birthDate: Date | undefined,
   competitionDate: Date
-): Category | undefined {
+): FencerCategory | undefined {
   if (!birthDate || Number.isNaN(new Date(birthDate).getTime())) return undefined;
-  return ageCategoryFromBirthYear(new Date(birthDate).getFullYear(), competitionDate) as Category;
+  return ageCategoryFromBirthYear(
+    new Date(birthDate).getFullYear(),
+    competitionDate
+  ) as FencerCategory;
 }
 
 /**
@@ -61,8 +70,8 @@ export function categoryFromBirthDate(
 export function computeMissingCategories(
   fencers: Array<Pick<Fencer, 'id' | 'birthDate' | 'category'>>,
   competitionDate: Date
-): { updates: Array<{ fencerId: string; category: Category }>; withoutBirthDate: string[] } {
-  const updates: Array<{ fencerId: string; category: Category }> = [];
+): { updates: Array<{ fencerId: string; category: FencerCategory }>; withoutBirthDate: string[] } {
+  const updates: Array<{ fencerId: string; category: FencerCategory }> = [];
   const withoutBirthDate: string[] = [];
   for (const f of fencers) {
     if (f.category) continue;
@@ -73,9 +82,10 @@ export function computeMissingCategories(
   return { updates, withoutBirthDate };
 }
 
-/** Libellé court de la catégorie, comme les feuilles FFE : M17, Sen, V1… */
+/** Libellé court de la catégorie, comme les feuilles FFE : M17, M23, Sen, +35, V1… */
 export function categoryShortLabel(category: Category | undefined | null): string {
   if (!category) return '';
   if (category === Category.SENIOR) return 'Sen';
+  if (category === Category.V35) return '+35';
   return category.startsWith('U') ? `M${category.slice(1)}` : category;
 }

@@ -35,6 +35,11 @@ const today = () => new Date().toISOString().slice(0, 10);
 interface EventDayModalProps {
   competitions: Competition[];
   onClose: () => void;
+  /**
+   * Nouvelle épreuve créée dans la journée (#2369) : fenêtre de création ordinaire (formule
+   * proposée, import fédéral), épreuve rattachée à la journée
+   */
+  onNewCompetition?: (dayId: string) => void;
 }
 
 /** Armes de l'arbitre : cartes activables (#1872) */
@@ -58,7 +63,11 @@ const WeaponChecks: React.FC<{
   );
 };
 
-export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onClose }) => {
+export const EventDayModal: React.FC<EventDayModalProps> = ({
+  competitions,
+  onClose,
+  onNewCompetition,
+}) => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const api = useStationApi().eventDay;
@@ -131,9 +140,11 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
     [api, selectedId]
   );
 
+  // Liste des épreuves changée (épreuve créée depuis la journée, #2369) : rattachements relus
+  const competitionKey = competitions.map(c => c.id).join();
   useEffect(() => {
     void loadDays();
-  }, [loadDays]);
+  }, [loadDays, competitionKey]);
 
   // Statut commun rafraîchi périodiquement (tablettes, autres épreuves)
   useEffect(() => {
@@ -336,7 +347,18 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
                 </label>
               </div>
 
-              <h3>{t('eventDay.competitions')}</h3>
+              <div className="event-day-row">
+                <h3 className="event-day-h3-inline">{t('eventDay.competitions')}</h3>
+                {onNewCompetition && (
+                  <Button
+                    type="button"
+                    data-testid="event-day-new-competition"
+                    onClick={() => onNewCompetition(selected.id)}
+                  >
+                    {t('eventDay.new_competition')}
+                  </Button>
+                )}
+              </div>
               <p className="text-muted">{t('eventDay.competitions_hint')}</p>
               <ul className="event-day-list">
                 {competitions.map(c => {

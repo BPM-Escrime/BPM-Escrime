@@ -938,6 +938,9 @@
 
       .photo-card-a { color: var(--red-500); }
       .photo-card-b { color: var(--green-500); }
+      /* Inversion de vue : gauche en vert, comme l'écran du match */
+      .colors-swapped .photo-card-a { color: var(--green-500); }
+      .colors-swapped .photo-card-b { color: var(--red-500); }
 
       .photo-circle {
         width: min(30vw, 42vh);
@@ -1073,8 +1076,11 @@
         min-width: 0;
       }
 
-      .next-fighter-a { color: var(--tw-green-700); }
-      .next-fighter-b { color: var(--color-danger); }
+      /* Gauche rouge, droite verte, comme l'écran du match ; inversion de vue : l'inverse */
+      .next-fighter-a { color: var(--color-danger); }
+      .next-fighter-b { color: var(--tw-green-700); }
+      .colors-swapped .next-fighter-a { color: var(--tw-green-700); }
+      .colors-swapped .next-fighter-b { color: var(--color-danger); }
 
       .next-photo-wrap {
         width: 2.4rem;

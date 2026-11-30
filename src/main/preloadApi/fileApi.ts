@@ -7,18 +7,6 @@ import type { FileAPI } from '../../shared/types/preload';
 import { getPrintRequestHandler } from './printHandler';
 
 export const fileApi = {
-  export: (filepath: string) => {
-    if (!filepath || typeof filepath !== 'string') {
-      throw new Error('Filepath is required and must be a string');
-    }
-    return ipcRenderer.invoke('file:export', filepath);
-  },
-  import: (filepath: string) => {
-    if (!filepath || typeof filepath !== 'string') {
-      throw new Error('Filepath is required and must be a string');
-    }
-    return ipcRenderer.invoke('file:import', filepath);
-  },
   writeContent: (filepath: string, content: string | Uint8Array) => {
     if (!filepath || typeof filepath !== 'string') {
       throw new Error('Filepath is required and must be a string');

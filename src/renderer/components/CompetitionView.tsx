@@ -563,6 +563,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             onDeleteAllFencers={deleteAllFencers}
             onCheckInAll={checkInAll}
             onUncheckAll={uncheckAll}
+            onCardCheckedIn={() => void loadFencers()}
             onComputeCategories={isTeamEntry ? undefined : competitionCore.computeCategories}
             onImport={isTeamEntry ? undefined : type => handleOpenImportDialog(type)}
             onImportFFEConnect={isTeamEntry ? undefined : () => modals.setShowFFEConnect(true)}

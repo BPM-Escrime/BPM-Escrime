@@ -85,6 +85,24 @@ d('épreuves (docs/adr/0018)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
+  it('createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)', async () => {
+    const base = { title: 'CdF', date: '2027-06-20', weapon: 'F', gender: 'F' };
+    for (const [category, table] of [
+      ['U23', 15],
+      ['V35', 10],
+    ] as const) {
+      const r = await invoke(ctx, 'createCompetition' as never, { ...base, category } as never);
+      const comp = db.getCompetition((r as any).competitionId as string)!;
+      expect(comp.category).toBe(category);
+      expect(comp.settings).toMatchObject({ defaultPoolMaxScore: 5, defaultTableMaxScore: table });
+    }
+    // Épreuve existante (code d'avant) relue à l'identique
+    expect(db.getCompetition(competitionId)!.category).toBe(Category.SENIOR);
+    await expect(
+      invoke(ctx, 'createCompetition' as never, { ...base, category: 'M23' } as never)
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {
     const base = { title: 'Laser', date: '2026-12-13', weapon: 'L', gender: 'X', category: 'SEN' };
     const solo = await invoke(ctx, 'createCompetition' as never, base as never);

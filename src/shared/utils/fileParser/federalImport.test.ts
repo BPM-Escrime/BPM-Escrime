@@ -132,7 +132,7 @@ describe('parseCompetitionHeader', () => {
 
   it('ignore le DOCTYPE et signale les valeurs inconnues', () => {
     const h = parseCompetitionHeader(
-      '<!DOCTYPE CompetitionIndividuelle><CompetitionIndividuelle Arme="Z" Sexe="Q" Categorie="M23" Date="31.02.2027">'
+      '<!DOCTYPE CompetitionIndividuelle><CompetitionIndividuelle Arme="Z" Sexe="Q" Categorie="M99" Date="31.02.2027">'
     )!;
     expect(h.notices.map(n => n.code)).toEqual([
       'unknownWeapon',

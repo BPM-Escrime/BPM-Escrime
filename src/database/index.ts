@@ -93,8 +93,7 @@ export class DatabaseManager {
 
   /**
    * Ouvre la base. `encryptionKey` (RGPD #1882) : clé SQLCipher ; absente = base en clair.
-   * Sans clé, une base chiffrée est refusée. Un fichier ouvert via `importFromFile` est
-   * toujours ouvert sans clé (il garde son format).
+   * Sans clé, une base chiffrée est refusée.
    */
   public async open(
     dbPath?: string,
@@ -828,12 +827,6 @@ export class DatabaseManager {
     this.db.pragma('wal_checkpoint(TRUNCATE)');
     this.db.exec('VACUUM');
     this.db.pragma('wal_checkpoint(TRUNCATE)');
-  }
-
-  public async importFromFile(filepath: string): Promise<void> {
-    this.close();
-    this.dbPath = filepath;
-    await this.open();
   }
 
   /** Exporte une seule compétition (état d'avancement compris) dans un .bpm (#1117) */

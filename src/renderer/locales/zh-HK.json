@@ -68,7 +68,9 @@
     "U15": "U15（青少年組）",
     "U17": "U17（青年組）",
     "U20": "U20（青壯年組）",
+    "U23": "U23",
     "senior": "成年組",
+    "V35": "+35",
     "V1": "老將1",
     "V2": "老將2",
     "V3": "老將3",
@@ -3219,6 +3221,7 @@
     "select_hint": "請選擇或建立比賽日。",
     "competitions": "賽事",
     "competitions_hint": "勾選當日賽事。比賽日裁判會按其劍種複製至賽事。",
+    "new_competition": "新增賽事",
     "other_day": "比賽日 {{name}}",
     "referees": "比賽日裁判",
     "referees_hint": "只需輸入一次，複製至其劍種的每項賽事。未勾選劍種 = 所有劍種。",
@@ -3379,7 +3382,8 @@
     "member_qr_alt": "{{name}} 會員證的 QR 碼",
     "print_card": "列印此會員證",
     "card_pdf": "將此會員證儲存為 PDF",
-    "weapons": "俱樂部武器"
+    "weapons": "俱樂部武器",
+    "practiced_weapons": "練習劍種"
   },
   "clubCoach": {
     "tab": "劍擊教練",
@@ -3589,7 +3593,8 @@
     "backup_restore": "還原",
     "backup_restore_confirm": "還原此備份會取代本機上此俱樂部目前的資料。繼續？",
     "backup_restored": "已還原備份。",
-    "backup_created": "已建立備份。"
+    "backup_created": "已建立備份。",
+    "loan_alerts": "即將到期或逾期的借用：{{count}}"
   },
   "clubSchedule": {
     "open_btn": "生成課節",
@@ -3767,7 +3772,7 @@
     "import_empty": "此檔案沒有有效的器材。",
     "import_line_error": "第 {{line}} 行：{{message}}",
     "import_done": "匯入：已新增 {{created}} 項，略過 {{skipped}} 個重複序號。",
-    "title": "器材庫存（{{n}} 項）",
+    "title": "器材庫存（{{n}}）",
     "add": "新增器材",
     "export": "匯出 (CSV)",
     "exported": "已匯出器材清單：{{n}} 行",
@@ -3855,7 +3860,10 @@
     "cond_good": "良好",
     "cond_worn": "有磨損",
     "cond_damaged": "損壞",
-    "cond_out_of_service": "停用"
+    "cond_out_of_service": "停用",
+    "alert_overdue": "逾期借用：{{count}}",
+    "alert_due_3": "3 日內到期的借用：{{count}}",
+    "alert_due_7": "7 日內到期的借用：{{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "花式劍擊",
@@ -4887,5 +4895,27 @@
     "replay": "以此種子重新抽籤",
     "replay_confirm": "淘汰賽已有比賽完成。以此種子重新抽籤會清除其比分。是否繼續？",
     "replay_blocked": "淘汰賽期間有隊伍退出或被取消資格，無法再重新抽籤。"
+  },
+  "cardCheckIn": {
+    "button": "掃描會員卡",
+    "button_title": "掃描劍擊會會員卡為劍手報到",
+    "title": "會員卡報到",
+    "help": "將會員卡（QR）對準鏡頭。系統會為相同牌照的劍手報到。",
+    "done": "{{name}} 已報到",
+    "already": "{{name}} 早已報到",
+    "by_name": "按姓名搜尋",
+    "by_name_help": "沒有會員卡：輸入姓氏及名字。未經你確認不會報到。",
+    "search": "搜尋",
+    "no_match": "本賽事沒有此姓名的劍手",
+    "confirm_one": "找到一名劍手：請確認報到。",
+    "choose": "找到多名劍手：請選擇。",
+    "check_in": "報到"
+  },
+  "apiError": {
+    "member_card_unknown": "不明會員卡或會員已封存",
+    "member_license_missing": "會員資料沒有牌照號碼",
+    "fencer_not_found": "劍手未報名本賽事",
+    "license_ambiguous": "多名劍手使用此牌照",
+    "fencer_status_locked": "劍手已退出、被取消資格或棄權：應恢復，不能報到"
   }
 }

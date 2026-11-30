@@ -77,11 +77,13 @@
     "U15": "U15",
     "U17": "U17",
     "U20": "U20",
+    "U23": "U23",
     "V1": "Veteranen 1",
     "V2": "Veteranen 2",
     "V3": "Veteranen 3",
     "V4": "Veteranen 4",
-    "senior": "Senior"
+    "senior": "Senior",
+    "V35": "+35"
   },
   "competition": {
     "analytics": "Auswertung",
@@ -3219,6 +3221,7 @@
     "select_hint": "Turniertag auswählen oder erstellen.",
     "competitions": "Wettbewerbe",
     "competitions_hint": "Wettbewerbe des Tages ankreuzen. Die Kampfrichter des Tages werden je nach Waffe übernommen.",
+    "new_competition": "Neuer Wettbewerb",
     "other_day": "Turniertag {{name}}",
     "referees": "Kampfrichter des Tages",
     "referees_hint": "Einmal erfasst, in jeden Wettbewerb ihrer Waffe übernommen. Keine Waffe angekreuzt = alle Waffen.",
@@ -3379,7 +3382,8 @@
     "member_qr_alt": "Ausweis-QR-Code von {{name}}",
     "print_card": "Ausweis drucken",
     "card_pdf": "Ausweis als PDF speichern",
-    "weapons": "Vereinswaffen"
+    "weapons": "Vereinswaffen",
+    "practiced_weapons": "Gefochtene Waffen"
   },
   "clubCoach": {
     "tab": "Fechtmeister",
@@ -3589,7 +3593,8 @@
     "backup_restore": "Wiederherstellen",
     "backup_restore_confirm": "Diese Sicherung wiederherzustellen ersetzt die aktuellen Daten dieses Vereins auf diesem Rechner. Fortfahren?",
     "backup_restored": "Sicherung wiederhergestellt.",
-    "backup_created": "Sicherung erstellt."
+    "backup_created": "Sicherung erstellt.",
+    "loan_alerts": "Fällige oder überfällige Ausleihen: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Trainings erzeugen",
@@ -3767,7 +3772,7 @@
     "import_empty": "Keine gültigen Einträge in dieser Datei.",
     "import_line_error": "Zeile {{line}}: {{message}}",
     "import_done": "Import: {{created}} hinzugefügt, {{skipped}} doppelte Seriennummer(n) übersprungen.",
-    "title": "Inventar ({{n}} Einträge)",
+    "title": "Inventar ({{n}})",
     "add": "Gegenstand hinzufügen",
     "export": "Exportieren (CSV)",
     "exported": "Inventar exportiert: {{n}} Zeilen",
@@ -3855,7 +3860,10 @@
     "cond_good": "Guter Zustand",
     "cond_worn": "Abgenutzt",
     "cond_damaged": "Beschädigt",
-    "cond_out_of_service": "Außer Betrieb"
+    "cond_out_of_service": "Außer Betrieb",
+    "alert_overdue": "Überfällige Ausleihen: {{count}}",
+    "alert_due_3": "Ausleihen fällig in 3 Tagen: {{count}}",
+    "alert_due_7": "Ausleihen fällig in 7 Tagen: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Künstlerisches Fechten",
@@ -4887,5 +4895,27 @@
     "replay": "Mit diesem Startwert wiederholen",
     "replay_confirm": "Gefechte des Tableaus wurden bereits gefochten. Die Auslosung mit diesem Startwert zu wiederholen löscht ihre Ergebnisse. Fortfahren?",
     "replay_blocked": "Eine Mannschaft hat sich während des Tableaus zurückgezogen oder wurde ausgeschlossen: Es kann nicht mehr neu ausgelost werden."
+  },
+  "cardCheckIn": {
+    "button": "Karte scannen",
+    "button_title": "Fechter durch Scannen seiner Vereinsmitgliedskarte einchecken",
+    "title": "Einchecken per Mitgliedskarte",
+    "help": "Mitgliedskarte (QR) vor die Kamera halten. Der Fechter mit derselben Lizenz wird eingecheckt.",
+    "done": "{{name}} eingecheckt",
+    "already": "{{name}} bereits anwesend",
+    "by_name": "Nach Namen suchen",
+    "by_name_help": "Ohne Karte: Name und Vorname. Ohne Ihre Bestätigung wird nichts eingecheckt.",
+    "search": "Suchen",
+    "no_match": "Kein Fechter dieses Wettkampfs mit diesem Namen",
+    "confirm_one": "Ein Fechter passt: Einchecken bestätigen.",
+    "choose": "Mehrere Fechter passen: bitte wählen.",
+    "check_in": "Einchecken"
+  },
+  "apiError": {
+    "member_card_unknown": "Unbekannte Karte oder archiviertes Mitglied",
+    "member_license_missing": "Keine Lizenz im Mitgliedsdatensatz",
+    "fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
+    "license_ambiguous": "Mehrere Fechter haben diese Lizenz",
+    "fencer_status_locked": "Fechter zurückgezogen, ausgeschlossen oder Forfait: wieder aufnehmen, nicht einchecken"
   }
 }
