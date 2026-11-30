@@ -12,6 +12,8 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import type { Server as SocketIOServer, Namespace } from 'socket.io';
 import { readCookie, sendLoginLimited, TOKEN_TTL_MS, type LoginGuard } from '../remote/auth';
 import { limitSockets, type DtViewLimits } from '../remote/dtView';
+import { normalizeIp } from '../remote/network';
+import type { ClientSessionInfo } from './closeGuard';
 import { registerWsApi, WS_API_NAMESPACE, type WsPrincipal } from '../engine/api/wsAdapter';
 import type { CommandContext } from '../engine/commands/context';
 import { stationAccounts, type StationAccounts } from '../stationAccounts';
@@ -45,8 +47,28 @@ export class StationApiAccess {
       : null;
   }
 
-  /** Serveur arrêté : plus d'écoute des révocations */
+  /** Postes clients connectés : compte, adresse, heure de connexion (fermeture, #2483) */
+  sessions(): ClientSessionInfo[] {
+    if (!this.nsp) return [];
+    const list: ClientSessionInfo[] = [];
+    for (const socket of this.nsp.sockets.values()) {
+      const principal = (socket.data as { principal?: WsPrincipal }).principal;
+      if (principal?.kind !== 'account') continue;
+      list.push({
+        login: this.accounts()?.get(principal.accountId)?.login ?? principal.accountId,
+        address: normalizeIp(socket.handshake.address),
+        connectedAt: socket.handshake.issued,
+      });
+    }
+    return list;
+  }
+
+  /**
+   * Serveur arrêté : postes clients déconnectés par le serveur (ils reviennent au poste seul,
+   * sans tenter de reconnexion), plus d'écoute des révocations
+   */
   detach(): void {
+    for (const socket of this.nsp?.sockets.values() ?? []) socket.disconnect(true);
     this.offRevoked?.();
     this.offRevoked = null;
     this.nsp = null;

@@ -195,6 +195,11 @@ saisir des poules différentes de la même épreuve ; si les deux saisissent le 
 dernière saisie l'emporte. **Se déconnecter du serveur** rend le poste seul. Supprimer le
 compte, changer son mot de passe ou désactiver le mode serveur déconnecte le poste client.
 
+Fermer BPM - Escrime sur le poste serveur alors que des postes clients sont connectés demande
+une confirmation. La fenêtre liste les postes connectés (compte, adresse, heure de connexion).
+**Annuler** garde l'application ouverte ; **Fermer quand même** déconnecte les postes clients,
+qui reviennent au poste seul.
+
 Détails de sécurité : [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md#postes-clients-comptes-assistant).
 
 ## 6. Sécurité
