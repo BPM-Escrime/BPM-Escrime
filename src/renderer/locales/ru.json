@@ -3368,7 +3368,8 @@
     "member_qr_alt": "QR-код карты: {{name}}",
     "print_card": "Печать карты",
     "card_pdf": "Сохранить карту в PDF",
-    "weapons": "Оружие клуба"
+    "weapons": "Оружие клуба",
+    "practiced_weapons": "Виды оружия"
   },
   "clubCoach": {
     "tab": "Тренеры",
@@ -3578,7 +3579,8 @@
     "backup_restore": "Восстановить",
     "backup_restore_confirm": "Восстановление этой копии заменит текущие данные клуба на этом компьютере. Продолжить?",
     "backup_restored": "Копия восстановлена.",
-    "backup_created": "Копия создана."
+    "backup_created": "Копия создана.",
+    "loan_alerts": "Выдачи со сроком или просроченные: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Создать тренировки",
@@ -3756,7 +3758,7 @@
     "import_empty": "В файле нет корректных записей.",
     "import_line_error": "Строка {{line}}: {{message}}",
     "import_done": "Импорт: добавлено {{created}}, пропущено дубликатов серийных номеров: {{skipped}}.",
-    "title": "Инвентарь ({{n}} позиций)",
+    "title": "Инвентарь ({{n}})",
     "add": "Добавить инвентарь",
     "export": "Экспорт (CSV)",
     "exported": "Инвентарь экспортирован: строк — {{n}}",
@@ -3844,7 +3846,10 @@
     "cond_good": "Хорошее",
     "cond_worn": "Изношен",
     "cond_damaged": "Повреждён",
-    "cond_out_of_service": "Не работает"
+    "cond_out_of_service": "Не работает",
+    "alert_overdue": "Просроченные выдачи: {{count}}",
+    "alert_due_3": "Вернуть в течение 3 дней: {{count}}",
+    "alert_due_7": "Вернуть в течение 7 дней: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Художественное фехтование",

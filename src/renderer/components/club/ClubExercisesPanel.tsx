@@ -9,7 +9,7 @@ import { categoryLabel } from '../../../shared/utils/categoryLabel';
 import { AgeCategoryFilter } from './ClubAgeRange';
 import { ExerciseWeaponFilter, exerciseMatchesWeapon } from './ClubExerciseWeapons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Upload, Pencil, Plus, Trash2, Download } from 'lucide-react';
 import type { ClubExercise, ClubExerciseCategory } from '../../../shared/types/club';
 import { EXERCISE_CATEGORIES, formatMinutes } from '../../../shared/utils/clubPlan';
 import {
@@ -115,11 +115,14 @@ export const ClubExercisesPanel: React.FC = () => {
           <h2 id="club-exercises-title" className="club-card-title">
             {t('clubExercises.title', { count: list.length })}
           </h2>
-          <Button icon={<Upload size={15} aria-hidden="true" />} onClick={() => void importFile()}>
+          <Button
+            icon={<Download size={15} aria-hidden="true" />}
+            onClick={() => void importFile()}
+          >
             {t('clubExercises.import')}
           </Button>
           <Button
-            icon={<Download size={15} aria-hidden="true" />}
+            icon={<Upload size={15} aria-hidden="true" />}
             disabled={visible.length === 0}
             onClick={() => void exportVisible()}
           >
@@ -152,14 +155,16 @@ export const ClubExercisesPanel: React.FC = () => {
           </label>
           <AgeCategoryFilter value={ageCategory} onChange={setAgeCategory} />
           <ExerciseWeaponFilter value={weapon} onChange={setWeapon} />
-          <input
-            className="form-input club-grow"
-            type="search"
-            value={search}
-            placeholder={t('clubExercises.search')}
-            aria-label={t('clubExercises.search')}
-            onChange={e => setSearch(e.target.value)}
-          />
+          <label className="form-label club-grow">
+            {t('clubInventory.search')}
+            <input
+              className="form-input"
+              type="search"
+              value={search}
+              placeholder={t('clubExercises.search')}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </label>
         </div>
         {visible.length === 0 ? (
           <EmptyState

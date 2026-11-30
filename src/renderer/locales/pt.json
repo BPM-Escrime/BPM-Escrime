@@ -3368,7 +3368,8 @@
     "member_qr_alt": "Código QR do cartão de {{name}}",
     "print_card": "Imprimir o cartão",
     "card_pdf": "Guardar o cartão em PDF",
-    "weapons": "Armas do clube"
+    "weapons": "Armas do clube",
+    "practiced_weapons": "Armas praticadas"
   },
   "clubCoach": {
     "tab": "Mestres de armas",
@@ -3578,7 +3579,8 @@
     "backup_restore": "Restaurar",
     "backup_restore_confirm": "Restaurar esta cópia substitui os dados atuais deste clube neste computador. Continuar?",
     "backup_restored": "Cópia restaurada.",
-    "backup_created": "Cópia criada."
+    "backup_created": "Cópia criada.",
+    "loan_alerts": "Empréstimos a vencer ou em atraso: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Gerar sessões",
@@ -3756,7 +3758,7 @@
     "import_empty": "Nenhuma ficha válida neste ficheiro.",
     "import_line_error": "Linha {{line}}: {{message}}",
     "import_done": "Importação: {{created}} adicionada(s), {{skipped}} número(s) de série duplicado(s) ignorado(s).",
-    "title": "Inventário ({{n}} fichas)",
+    "title": "Inventário ({{n}})",
     "add": "Adicionar material",
     "export": "Exportar (CSV)",
     "exported": "Inventário exportado: {{n}} linhas",
@@ -3844,7 +3846,10 @@
     "cond_good": "Bom estado",
     "cond_worn": "Gasto",
     "cond_damaged": "Danificado",
-    "cond_out_of_service": "Fora de serviço"
+    "cond_out_of_service": "Fora de serviço",
+    "alert_overdue": "Empréstimos em atraso: {{count}}",
+    "alert_due_3": "Empréstimos a devolver em 3 dias: {{count}}",
+    "alert_due_7": "Empréstimos a devolver em 7 dias: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Esgrima artística",

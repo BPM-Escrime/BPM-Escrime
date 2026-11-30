@@ -91,6 +91,53 @@ d('épreuves (docs/adr/0018)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
+  it('createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0052)', async () => {
+    const base = { title: 'Quest', date: '2026-12-13', gender: 'X', category: 'SEN' };
+    for (const input of [
+      { ...base, weapon: 'L' },
+      { ...base, weapon: 'E' },
+      { ...base, weapon: 'L', settings: { questExcludedKeepsPoints: false } },
+    ]) {
+      const r = await invoke(ctx, 'createCompetition' as never, input as never);
+      const comp = db.getCompetition((r as any).competitionId)!;
+      expect(comp.settings.questExcludedKeepsPoints).toBe(true);
+    }
+    // Épreuve d'avant la règle (créée sans la commande) : réglage absent
+    expect(db.getCompetition(competitionId)!.settings.questExcludedKeepsPoints).toBeUndefined();
+    // Non modifiable ensuite : changement refusé, même valeur acceptée (écran qui renvoie tout)
+    await expect(
+      call('updateCompetitionSettings', { settings: { questExcludedKeepsPoints: true } })
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    const created = await invoke(
+      ctx,
+      'createCompetition' as never,
+      { ...base, weapon: 'L' } as never
+    );
+    const id = (created as any).competitionId as string;
+    await expect(
+      invoke(
+        ctx,
+        'updateCompetitionSettings' as never,
+        {
+          competitionId: id,
+          settings: { questExcludedKeepsPoints: false },
+        } as never
+      )
+    ).rejects.toMatchObject({ code: 'invalid_settings' });
+    await invoke(
+      ctx,
+      'updateCompetitionSettings' as never,
+      {
+        competitionId: id,
+        settings: { ...db.getCompetition(id)!.settings, thirdPlaceMatch: true },
+      } as never
+    );
+    expect(db.getCompetition(id)!.settings).toMatchObject({
+      questExcludedKeepsPoints: true,
+      thirdPlaceMatch: true,
+    });
+  });
+
   it('createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)', async () => {
     const base = { title: 'CdF', date: '2027-06-20', weapon: 'F', gender: 'F' };
     for (const [category, table] of [
@@ -149,6 +196,8 @@ d('épreuves (docs/adr/0018)', () => {
       );
       const s = read((r as any).competitionId).settings;
       expect(s.formula).toEqual(formula);
+      // Tour Quest : marqueur posé aussi avec une formule dans le patch (ADR-0052)
+      expect(s.questExcludedKeepsPoints).toBe(true);
       flats.push(flatSettingsOf(s.formula!));
       for (const [k, v] of Object.entries(flatSettingsOf(formula)))
         if (v !== undefined) expect((s as any)[k], `${weapon} · ${k}`).toEqual(v);
@@ -178,7 +227,42 @@ d('épreuves (docs/adr/0018)', () => {
     const s = db.getCompetition((r as any).competitionId)!.settings;
     expect(s.customFormula).toBeUndefined();
     expect(s.formula).toEqual(formulaFromCustom(cf));
+    // Tour Quest : marqueur posé aussi avec l'ancien format dans le patch (ADR-0052)
+    expect(s.questExcludedKeepsPoints).toBe(true);
     expect(s.formula?.general.ruleSet).toBe('modern');
+    // Réglages plats dérivés de cette formule (ils primaient dans l'ancien format) : 2 tours, 4 touches
+    const two = {
+      ...createDefaultCustomFormula(),
+      phases: [
+        createDefaultCustomFormula().phases[0],
+        {
+          ...createDefaultCustomFormula().phases[0],
+          id: 'p2',
+          config: { ...(createDefaultCustomFormula().phases[0].config as object), roundIndex: 1 },
+        },
+        createDefaultCustomFormula().phases[1],
+      ].map(p =>
+        p.type === 'pool_round' ? { ...p, config: { ...(p.config as object), maxScore: 4 } } : p
+      ),
+    };
+    const r2 = await invoke(
+      ctx,
+      'createCompetition' as never,
+      {
+        title: 'Autre 2',
+        date: '2026-12-13',
+        weapon: 'C',
+        gender: 'X',
+        category: 'SEN',
+        settings: { customFormula: two },
+      } as never
+    );
+    const s2 = db.getCompetition((r2 as any).competitionId)!.settings;
+    expect(s2.customFormula).toBeUndefined();
+    const derived = Object.fromEntries(
+      Object.entries(flatSettingsOf(s2.formula!)).filter(([, v]) => v !== undefined)
+    );
+    expect(s2).toMatchObject({ ...derived, poolRounds: 2, defaultPoolMaxScore: 4 });
   });
 
   it('createCompetition : Sabre Laser individuel et par équipes créés (score max 25)', async () => {

@@ -3368,7 +3368,8 @@
     "member_qr_alt": "Kod QR kartenn {{name}}",
     "print_card": "Moullañ e gartenn",
     "card_pdf": "Enrollañ e gartenn e PDF",
-    "weapons": "Armoù ar club"
+    "weapons": "Armoù ar club",
+    "practiced_weapons": "Armoù pleustret"
   },
   "clubCoach": {
     "tab": "Mestr-armoù",
@@ -3578,7 +3579,8 @@
     "backup_restore": "Adlakaat",
     "backup_restore_confirm": "Adlakaat an dilc'houarn-mañ a erlec'h roadennoù ar club-mañ war an urzhiataer-mañ. Kenderc'hel ?",
     "backup_restored": "Dilc'houarn adlakaet.",
-    "backup_created": "Dilc'houarn krouet."
+    "backup_created": "Dilc'houarn krouet.",
+    "loan_alerts": "Prestoù da zistreiñ pe dale: {{count}}"
   },
   "clubSchedule": {
     "open_btn": "Sevel abadennoù",
@@ -3844,7 +3846,10 @@
     "cond_good": "Stad mat",
     "cond_worn": "Gwisket",
     "cond_damaged": "Dic'hounet",
-    "cond_out_of_service": "Diagemm"
+    "cond_out_of_service": "Diagemm",
+    "alert_overdue": "Prestoù dale: {{count}}",
+    "alert_due_3": "Prestoù da zistreiñ a-benn 3 devezh: {{count}}",
+    "alert_due_7": "Prestoù da zistreiñ a-benn 7 devezh: {{count}}"
   },
   "clubExercises": {
     "weapon_artistic": "Ezgrima arzel",

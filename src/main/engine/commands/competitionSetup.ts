@@ -30,6 +30,7 @@ import { templateToSettings } from '../../../shared/domain/formula/formulaTempla
 import {
   flatSettingsOf,
   formulaOf,
+  questConfigOf,
   withFlatSettings,
 } from '../../../shared/domain/formula/formulaV2';
 import {
@@ -200,9 +201,21 @@ export function createCompetition(ctx: CommandContext, input: CreateCompetitionI
       ? undefined
       : formulaOf({ weapon: input.weapon, category: input.category, settings: merged }));
   const formula = built ? withTeamMatch(built, team) : undefined;
+  // Tour Quest : règle du Livret 2 ASL VIII.7 pour toute épreuve créée (docs/adr/0052)
+  const created0: CompetitionSettings = { ...merged, questExcludedKeepsPoints: true };
+  // Réglages plats : dérivés de la formule donnée dans le patch (ou de l'ancien format « Autre »
+  // qu'il porte, dont les réglages primaient) ; formule construite depuis les réglages plats (ou
+  // d'un modèle, plats déjà écrits) : réglages gardés tels quels, ancien format effacé
   const settings: CompetitionSettings = formula
-    ? { ...merged, ...flatSettingsOf(formula), formula }
-    : merged;
+    ? merged.formula || merged.customFormula
+      ? { ...created0, ...flatSettingsOf(formula), formula }
+      : {
+          ...created0,
+          formula,
+          customFormula: undefined,
+          questConfig: flatSettingsOf(formula).questConfig,
+        }
+    : created0;
   assertFormula(
     validateFormulaSettings(settings, undefined, {
       weapon: input.weapon,
@@ -287,6 +300,16 @@ export function updateCompetitionSettings(
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const patch = input.settings ?? {};
   assertNoSpecialMode(patch, comp.settings);
+  // Règle de l'exclu au Tour Quest : posée à la création, jamais changée ensuite (docs/adr/0052)
+  if (
+    'questExcludedKeepsPoints' in patch &&
+    patch.questExcludedKeepsPoints !== comp.settings?.questExcludedKeepsPoints
+  ) {
+    throw new CommandError(
+      'invalid_settings',
+      'Règle de l’exclu au Tour Quest : fixée à la création de l’épreuve, non modifiable'
+    );
+  }
   const frozen = [
     ...(input.weapon !== undefined && input.weapon !== comp.weapon ? ['weapon'] : []),
     ...(input.isTeamEvent !== undefined && input.isTeamEvent !== !!comp.isTeamEvent
@@ -379,7 +402,19 @@ export function updateCompetitionSettings(
       } as CompetitionSettings;
     } else {
       const { formula: _stale, ...rest } = base;
-      update.settings = rest as CompetitionSettings;
+      // Tour Quest de la formule retirée par un réglage de structure : gardé pour la relecture
+      // plate (ancien `questConfig`), sauf si le patch le règle lui-même ; pas au changement
+      // d'arme (ADR-0036, amendée le 2026-11-30, PR 2)
+      const quest = questConfigOf({
+        weapon: comp.weapon,
+        category: comp.category,
+        settings: comp.settings,
+      });
+      update.settings = (
+        quest && !weaponChanged && !('questConfig' in patch)
+          ? { ...rest, questConfig: quest }
+          : rest
+      ) as CompetitionSettings;
     }
   }
   // Épreuve devenue individuelle ou arène : règle de rencontre retirée de la formule

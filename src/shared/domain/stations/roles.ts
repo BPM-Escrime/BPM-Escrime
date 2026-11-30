@@ -7,8 +7,8 @@
 import { holdsLease, type CompetitionLease } from './lease';
 
 /**
- * Droits d'une opération du contrat. `checkin:write` et `structure:write` découpent
- * `fencers:write` et `score:write` (docs/adr/0029, lot 2 : le contrat les adopte).
+ * Droits d'une opération du contrat (type `Permission` du contrat). `checkin:write` et
+ * `structure:write` découpent `fencers:write` et `score:write` (docs/adr/0029).
  */
 export type AccessRight =
   | 'competition:read'
@@ -44,8 +44,11 @@ export type StationRole =
 
 const READ: readonly AccessRight[] = ['competition:read', 'cards:read'];
 
-/** Fonctions du poste : jamais à un rôle de la journée (docs/adr/0022) */
-const STATION_RIGHTS: ReadonlySet<AccessRight> = new Set<AccessRight>([
+/**
+ * Fonctions du poste (docs/adr/0022) : jamais à un rôle de la journée, jamais servies sur le
+ * réseau, jamais journalisées. Seule liste : le contrat la reprend (STATION_PERMISSIONS).
+ */
+export const STATION_RIGHTS: ReadonlySet<AccessRight> = new Set<AccessRight>([
   'club:read',
   'club:write',
   'station:admin',
@@ -114,7 +117,8 @@ function inScope(account: StationAccount, competitionId: string | undefined): bo
 
 /**
  * Décision d'accès. Ordre : droit du rôle, portée du compte, puis bail pour l'orchestration.
- * Le DT d'épreuve n'écrit que sur les épreuves dont son poste tient le bail ; il lit les autres.
+ * Le DT d'épreuve orchestre les épreuves dont son poste tient le bail ; il saisit sans bail dans ses
+ * épreuves désignées et lit toutes les autres.
  * Admin et DT général ne passent pas outre le bail : ils le transfèrent d'abord.
  */
 export function decideAccess(account: StationAccount, req: AccessRequest): AccessDecision {

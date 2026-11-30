@@ -30,7 +30,7 @@ export const poolWavesOperations = {
       matchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'launch_pool_wave', title: 'Lancer une vague' },
   }),
 
@@ -45,7 +45,7 @@ export const poolWavesOperations = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), ended: z.boolean(), revision: Revision }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'end_pool_waves', title: 'Arrêter ou reprendre les vagues' },
   }),
 };

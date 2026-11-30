@@ -338,4 +338,43 @@ describe('CompetitionPropertiesModal', () => {
     expect(saved.questConfig).toBeUndefined();
     expect(saved.formula).toEqual(laser.settings!.formula);
   });
+
+  it('Sabre Laser avec Tour Quest dans la formule : enregistrer garde ses réglages (contrainte d’adversaire) (ADR-0036, PR 2)', () => {
+    const settings = {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.LASER, category: Category.SENIOR }),
+    } as Record<string, unknown>;
+    delete settings.questConfig;
+    const base = legacyFormulaOf({ weapon: Weapon.LASER, category: Category.SENIOR, settings });
+    const formula = {
+      ...base,
+      phases: [
+        ...base.phases.filter(p => p.kind === 'pool'),
+        {
+          kind: 'quest' as const,
+          id: 'q',
+          config: {
+            enabled: true,
+            hasPreliminaryPools: true,
+            qualifiersCount: 8,
+            opponentConstraint: 'club' as const,
+            numberOfArenas: 4,
+          },
+        },
+        ...base.phases.filter(p => p.kind !== 'pool'),
+      ],
+    };
+    const laser = {
+      ...competition,
+      weapon: Weapon.LASER,
+      settings: { ...settings, formula },
+    } as unknown as Competition;
+    const onSave = vi.fn();
+    render(<CompetitionPropertiesModal competition={laser} onSave={onSave} onClose={vi.fn()} />);
+    save();
+    expect(onSave.mock.calls[0][0].settings.questConfig).toMatchObject({
+      enabled: true,
+      opponentConstraint: 'club',
+      numberOfArenas: 4,
+    });
+  });
 });

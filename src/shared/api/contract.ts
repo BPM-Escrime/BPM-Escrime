@@ -285,7 +285,7 @@ export const contract = {
       unknown: z.array(z.union([z.string(), z.number()])),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permission: 'checkin:write',
     mcp: { name: 'check_in', title: 'Pointer des tireurs', idempotent: true },
   }),
 
@@ -311,7 +311,7 @@ export const contract = {
       alreadyPresent: z.boolean(),
       revision: Revision,
     }),
-    permission: 'fencers:write',
+    permission: 'checkin:write',
     mcp: {
       name: 'check_in_by_member_card',
       title: 'Pointer un tireur par sa carte de membre',
@@ -455,7 +455,7 @@ export const contract = {
       ),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'generate_pools', title: 'Générer les poules', destructive: true },
   }),
 
@@ -478,7 +478,7 @@ export const contract = {
       matchIds: z.array(z.string()),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'add_pool_fencer', title: 'Ajouter un tireur à une poule' },
   }),
 
@@ -543,7 +543,7 @@ export const contract = {
       ),
       revision: Revision,
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     // Nom de l'outil publié en 2.0 conservé (docs/adr/0008)
     mcp: { name: 'build_bracket', title: 'Construire le tableau', destructive: true },
   }),
@@ -631,7 +631,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), fencers: z.number().int(), revision: Revision }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'adjust_ranking', title: 'Ajuster le classement après poules', destructive: true },
   }),
 
@@ -651,7 +651,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), fencers: z.number().int(), revision: Revision }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'skip_pools', title: 'Passer les poules', destructive: true },
   }),
 
@@ -666,7 +666,7 @@ export const contract = {
       commandId: CommandId,
     }),
     output: z.object({ dryRun: z.boolean(), cleared: z.number().int(), revision: Revision }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: { name: 'clear_tableau', title: 'Retirer le tableau', destructive: true },
   }),
 
@@ -691,7 +691,7 @@ export const contract = {
       repaired: z.array(z.object({ kind: z.string(), id: z.string() })),
       remaining: z.array(DivergenceSchema),
     }),
-    permission: 'score:write',
+    permission: 'structure:write',
     mcp: {
       name: 'rebuild_competition_state',
       title: 'Vérifier et réparer l’état d’une épreuve',

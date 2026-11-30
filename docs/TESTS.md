@@ -98,7 +98,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 83 | 897 |
+| `src/shared/utils/` | 83 | 901 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -109,10 +109,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 300 |
-| `src/main/` | 185 | 1708 |
+| `src/main/` | 185 | 1712 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 48 | 268 |
-| `src/renderer/components/` | 168 | 1009 |
+| `src/renderer/components/` | 170 | 1013 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
 | `src/shared/api/` | 3 | 13 |
-| `src/shared/domain/` | 94 | 1203 |
+| `src/shared/domain/` | 94 | 1212 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **753** | **6280** |
+| **Total** | **755** | **6301** |
 
-Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -266,7 +266,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubInventory.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/utils/clubInventory.test.ts</code> — 21 tests</summary>
 
 - **normalizeItemInput**
   - exige un nom
@@ -292,6 +292,9 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - élargit la numérotation au-delà de 99
   - échappe les caractères spéciaux du nom
   - refuse un nom vide
+- **échéance des prêts (#1872)**
+  - J-7 alerte, J-3 orangé, dépassé rouge ; rendu ou sans date : rien
+  - compte les prêts en alerte pour la pastille du club
 
 </details>
 
@@ -317,7 +320,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubLoanContract.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/utils/clubLoanContract.test.ts</code> — 7 tests</summary>
 
 - **clubLoanContract**
   - échappe les données saisies
@@ -327,6 +330,9 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - garde les codes valides, sans doublon, dans l ordre canonique
 - **facture PDF**
   - accepte un PDF base64 et refuse le reste
+- **contrat de prêt groupé (#1872)**
+  - regroupe les prêts en cours du même tireur, même jour, même échéance
+  - un seul contrat liste tout le matériel, emprunteur une fois
 
 </details>
 
@@ -3379,9 +3385,10 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 11 tests</summary>
 
 - createCompetition : défauts du moteur, réglages choisis fusionnés, clé inconnue et valeur invalide refusées
+- createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0052)
 - createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)
 - createCompetition : Sabre Laser individuel et par équipes créés (score max 25)
 - Sabre Laser créé avec l’ancien repli 5 / 21 (#2174 → #2205) : lu 25 / 25 (#2208)
@@ -3810,7 +3817,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/splitCompetition.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/engine/commands/splitCompetition.test.ts</code> — 20 tests</summary>
 
 - outil MCP split\_competition, droit competition:write
 - qualification du tour appliquée : les non-qualifiés restent classés dans l’origine
@@ -3831,11 +3838,12 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - qualifiés du deuxième tour dans l’ordre de son classement
 - la fille tire selon le mode de sa branche : graine, aperçu rejouable, journal, rang d’entrée
 - barrage ouvert devenu inutile effacé par la scission, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
+- fille de scission : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/splitOff.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/engine/commands/splitOff.test.ts</code> — 8 tests</summary>
 
 - crée l’épreuve séparée en une commande, journalise les deux faits, rejoue sans écart
 - après l’extraction : le groupe n’a plus de tableau ici, l’épreuve séparée tire le sien
@@ -3844,11 +3852,12 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - rebuildCompetitionState : marque et classement importé rendus d’après le journal
 - outil MCP split\_off\_group (écriture)
 - barrage ouvert devenu inutile effacé par l’extraction, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
+- épreuve extraite : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)
 
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/sport.test.ts</code> — 33 tests</summary>
+<summary><code>src/main/engine/commands/sport.test.ts</code> — 34 tests</summary>
 
 - poules → arbitres → scores → tableau → classement final → exports
 - régénérer des poules jouées exige replace
@@ -3858,6 +3867,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - abandon en poule : statut du tireur, ses autres matchs perdus, écarté du tableau
 - Sabre Laser : score max 25 par défaut en poule et au tableau, réglable (#2208)
 - tableau terminé : phase Résultats
+- deux saisies du même match (docs/adr/0029) : la dernière l’emporte, le journal garde les deux
 - journal de l’épreuve (#1980) : scores, poule terminée, tableau, auteur et source
 - révision : une sauvegarde de l’écran sur un état périmé est refusée
 - export : dossier hors périmètre refusé, pas d’écrasement par défaut
@@ -7991,6 +8001,15 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/competition/QuestSection.test.tsx</code> — 2 tests</summary>
+
+- **QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0052)**
+  - réglage de l’épreuve %s → règle %s _(each)_
+  - CompetitionView transmet les réglages de l’épreuve à la section (ADR-0052)
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/competition/SplitLaunchDialog.test.tsx</code> — 6 tests</summary>
 
 - **SplitLaunchDialog (ADR-0039)**
@@ -8528,6 +8547,15 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - parseScale
   - feuilles de poule et style conseillé
   - findAdvisedScale : plus grande échelle qui tient
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/questRoundRanking.screen.test.ts</code> — 2 tests</summary>
+
+- **questRoundRanking (écran du Tour Quest, docs/adr/0052)**
+  - réglage vrai : A garde la victoire et les 4 points contre l’exclu
+  - réglage faux : match contre l’exclu annulé
 
 </details>
 
@@ -11451,12 +11479,19 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/questRoundRanking.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/domain/pools/questRoundRanking.test.ts</code> — 9 tests</summary>
 
 - **calculateQuestRoundRanking (VIII.5)**
   - somme des points Quest avant le taux de victoires
   - à points égaux : nombre de victoires, puis cotation la plus haute
   - à égalité parfaite : moins de cartons, puis classement initial
+- **Tour Quest : exclu (Livret 2 ASL VIII.7, docs/adr/0052)**
+  - réglage posé : points, victoire, cotation et touches gardés contre l’exclu, exclu dernier
+  - réglage absent (épreuve d’avant) : matchs de l’exclu annulés, comme avant
+  - match annulé (sans score) contre l’exclu : ignoré même avec le réglage
+  - poule ASL Compétition (calculatePoolRankingQuest) : inchangée, matchs de l’exclu annulés
+  - poule des armes FIE (calculatePoolRanking) : inchangée, matchs de l’exclu annulés
+  - adversaire en forfait ou abandon : règle inchangée avec le réglage (match annulé ignoré, disputé gardé)
 
 </details>
 
@@ -11822,7 +11857,7 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/stations.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 14 tests</summary>
 
 - **bail par épreuve**
   - libre, tenu, orphelin après 60 s sans battement
@@ -11834,7 +11869,10 @@ Unitaires : 730 fichiers, 6221 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - seul admin a les fonctions du poste
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
-  - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir y écrire
+  - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
+  - même épreuve sur deux postes : B saisit les poules sans bail, A seul orchestre
+  - DT d’épreuve à épreuves désignées : saisit dans sa liste, ni saisie ni bail ailleurs
+  - sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration
   - DT général : gère les baux, transfère au lieu de passer outre
   - arbitre : saisie limitée à son arène ; public : lecture seule
 

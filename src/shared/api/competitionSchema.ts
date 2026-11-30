@@ -108,6 +108,7 @@ export const CompetitionSettingsSchema = z.strictObject({
   minTeamSize: Count,
   teamReserveCount: Count.optional(),
   laserTeamMode: z.enum(['touches', 'points']).optional(),
+  questExcludedKeepsPoints: z.boolean().optional(),
   teamRelayStepSize: Count.optional(),
   teamFormat: z.enum(['fie-relay', 'laser-arena']).optional(),
   questConfig: QuestConfigSchema.optional(),
