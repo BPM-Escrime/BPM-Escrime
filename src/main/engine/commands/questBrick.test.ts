@@ -224,4 +224,13 @@ d('Tour Quest par la brique (moteur)', () => {
     expect(comp.settings?.formula).toBeUndefined();
     expect(questConfigOf(comp)).toMatchObject({ enabled: true, hasPreliminaryPools: true });
   });
+
+  it('changement d’arme (Sabre Laser → épée) : formule retirée, questConfig non écrit', async () => {
+    const withPools = applyOperationsV2(laser, [{ op: 'insertPhase', brick: 'quest', at: 1 }], id);
+    const r = await create({ formula: withPools });
+    await call('updateCompetitionSettings', { competitionId: r.competitionId, weapon: 'E' });
+    const comp = db.getCompetition(r.competitionId)!;
+    expect(comp.settings?.formula).toBeUndefined();
+    expect(comp.settings?.questConfig).toBeUndefined();
+  });
 });

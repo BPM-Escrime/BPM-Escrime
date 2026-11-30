@@ -402,15 +402,18 @@ export function updateCompetitionSettings(
       } as CompetitionSettings;
     } else {
       const { formula: _stale, ...rest } = base;
-      // Tour Quest de la formule retirée : gardé pour la relecture plate (ancien `questConfig`),
-      // sauf si le patch le règle lui-même (ADR-0036, amendée le 2026-11-30, PR 2)
+      // Tour Quest de la formule retirée par un réglage de structure : gardé pour la relecture
+      // plate (ancien `questConfig`), sauf si le patch le règle lui-même ; pas au changement
+      // d'arme (ADR-0036, amendée le 2026-11-30, PR 2)
       const quest = questConfigOf({
         weapon: comp.weapon,
         category: comp.category,
         settings: comp.settings,
       });
       update.settings = (
-        quest && !('questConfig' in patch) ? { ...rest, questConfig: quest } : rest
+        quest && !weaponChanged && !('questConfig' in patch)
+          ? { ...rest, questConfig: quest }
+          : rest
       ) as CompetitionSettings;
     }
   }
