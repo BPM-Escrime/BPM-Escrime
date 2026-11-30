@@ -546,6 +546,16 @@ export function formulaOf(src: FormulaSource): FormulaV2 {
 }
 
 /**
+ * Tour Quest de l'épreuve (ADR-0036, amendée le 2026-11-30, PR 2) : configuration de la brique
+ * `quest` de sa formule (enregistrée, sinon décodée de l'ancien `questConfig`) ; undefined : pas
+ * de Tour Quest. Le lancement ne dépend plus de l'arme.
+ */
+export function questConfigOf(src: FormulaSource): QuestPhaseConfig | undefined {
+  const quest = questOf(formulaOf(src));
+  return quest ? { ...quest.config, enabled: true } : undefined;
+}
+
+/**
  * Vue v1 (`CustomFormulaConfig`) d'une épreuve « Autre » pour les lecteurs v1 restants (onglet
  * Formule des Propriétés jusqu'à la PR 3, champ `customFormula` de getCompetitionFormula) :
  * dérivée de la formule enregistrée quand elle existe, sinon l'ancienne clé, sinon le défaut
@@ -804,8 +814,21 @@ export function withFlatSettings(
     teamReserveCount: 'reserves',
     teamRelayStepSize: 'relayStep',
   };
-  if (keys.some(k => !(k in POOL) && !(k in TABLEAU) && !(k in TEAM) && k !== 'restTimeSeconds'))
+  if (
+    keys.some(
+      k =>
+        !(k in POOL) &&
+        !(k in TABLEAU) &&
+        !(k in TEAM) &&
+        k !== 'restTimeSeconds' &&
+        k !== 'questConfig'
+    )
+  )
     return null;
+  // Tour Quest (ADR-0036, amendée le 2026-11-30, PR 2) : ses réglages vont dans la brique ;
+  // l'ajouter ou le retirer reste un changement de structure
+  const questBrick = questOf(f);
+  if ('questConfig' in patch && !!patch.questConfig?.enabled !== !!questBrick) return null;
   const poolList = pools(f);
   const tableau = playedTableauOf(f);
   if (keys.some(k => k in POOL) && poolList.length === 0) return null;
@@ -820,6 +843,10 @@ export function withFlatSettings(
   };
   const replaced = new Map<FormulaPhaseV2, FormulaPhaseV2>();
   for (const pool of poolList) replaced.set(pool, set(pool, POOL));
+  if (questBrick && patch.questConfig?.enabled) {
+    const { enabled: _e, ...config } = patch.questConfig;
+    replaced.set(questBrick, { ...questBrick, config: { ...questBrick.config, ...config } });
+  }
   if (tableau) {
     const next = set(tableau, TABLEAU);
     // Borne des places tirées lue avec « toutes les places » seulement (docs/adr/0046)
@@ -902,9 +929,9 @@ export function flatSettingsOf(f: FormulaV2): Partial<CompetitionSettings> {
     out.thirdPlaceMatch = tableau.thirdPlace;
     out.playAllPositions = tableau.allPlaces;
   }
-  // Tour Quest : lu par l'écran jusqu'à son lancement par la brique (ADR-0036, amendée le
-  // 2026-11-30, PR 2) ; écrit d'après la brique, sans regarder l'arme
-  out.questConfig = quest ? { ...quest.config, enabled: true } : undefined;
+  // Tour Quest : lancé et réglé par sa brique (ADR-0036, amendée le 2026-11-30, PR 2) ;
+  // `questConfig` plus écrit, effacé (relu seulement sans `formula`)
+  out.questConfig = undefined;
   // Ancien format de l'arme « Autre » : plus écrit, effacé (relu seulement sans `formula`)
   out.customFormula = undefined;
   return out;

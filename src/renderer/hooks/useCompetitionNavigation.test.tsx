@@ -104,6 +104,7 @@ const setup = (
     onUpdate,
     go: result.current.handleGoToTableau,
     nextRound: result.current.handleNextPoolRound,
+    quest: result.current.handleQuestConfigUpdate,
   };
 };
 
@@ -441,5 +442,48 @@ describe('handleNextPoolRound par le moteur (docs/adr/0017)', () => {
     // Qualifiés : a, b, puis e et c départagés au rang d'entrée (quota de 4 tenu)
     const updates = (s.params.updateFencers as ReturnType<typeof vi.fn>).mock.calls[0][0];
     expect(Object.keys(updates).sort()).toEqual(['a', 'b', 'c', 'e']);
+  });
+});
+
+describe('Tour Quest : réglages écrits dans sa brique (ADR-0036, amendée le 2026-11-30, PR 2)', () => {
+  const questFormula = {
+    version: 2,
+    general: { restTimeSeconds: 60 },
+    phases: [
+      {
+        kind: 'quest',
+        id: 'q',
+        config: { enabled: true, hasPreliminaryPools: false, opponentConstraint: 'none' },
+      },
+      {
+        kind: 'tableau',
+        id: 't',
+        maxScore: 15,
+        timerSeconds: 180,
+        thirdPlace: false,
+        allPlaces: false,
+        qualification: { mode: 'all' },
+      },
+    ],
+  };
+  it('setPhase « quest » par la commande de formule, champs modifiables seulement', async () => {
+    const call = vi.fn().mockResolvedValue({});
+    const s = setup([], false, false, { call } as unknown as BpmClient, {
+      competition: { id: 'c', weapon: 'L', category: 'SEN', settings: { formula: questFormula } },
+    });
+    await s.quest({ numberOfArenas: 4, enabled: true });
+    expect(call).toHaveBeenCalledWith('updateCompetitionFormula', {
+      competitionId: 'c',
+      operations: [{ op: 'setPhase', phase: 'quest', settings: { numberOfArenas: 4 } }],
+    });
+  });
+
+  it('sans Tour Quest dans la formule : rien n’est écrit', async () => {
+    const call = vi.fn().mockResolvedValue({});
+    const s = setup([], false, false, { call } as unknown as BpmClient, {
+      competition: { id: 'c', weapon: 'E', category: 'SEN', settings: {} },
+    });
+    await s.quest({ numberOfArenas: 4 });
+    expect(call).not.toHaveBeenCalledWith('updateCompetitionFormula', expect.anything());
   });
 });

@@ -140,7 +140,17 @@ export function validateFormulaSettings(
   range(out, 'defaultPoolTimerSeconds', s.defaultPoolTimerSeconds, FORMULA_LIMITS.timerSeconds);
   range(out, 'defaultTableTimerSeconds', s.defaultTableTimerSeconds, FORMULA_LIMITS.timerSeconds);
   range(out, 'restTimeSeconds', s.restTimeSeconds, { min: 0, max: 3600 });
-  range(out, 'poolRounds', s.poolRounds, FORMULA_LIMITS.poolRounds);
+  // Tour Quest sans poules préliminaires (Tour Quest → Tableau) : zéro tour de poules (ADR-0036,
+  // amendée le 2026-11-30, PR 2 ; brique de la formule, ou ancien `questConfig`)
+  const questOnly =
+    s.formula?.phases.some(p => p.kind === 'quest') ||
+    (!s.formula && s.questConfig?.enabled && !s.questConfig.hasPreliminaryPools);
+  range(
+    out,
+    'poolRounds',
+    s.poolRounds,
+    questOnly ? { ...FORMULA_LIMITS.poolRounds, min: 0 } : FORMULA_LIMITS.poolRounds
+  );
   if (s.poolRoundQualifiers !== undefined) {
     s.poolRoundQualifiers.forEach((n, i) =>
       range(out, `poolRoundQualifiers[${i}]`, n, { min: 0, max: 10000 })
