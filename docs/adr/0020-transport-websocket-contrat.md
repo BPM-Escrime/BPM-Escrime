@@ -1,6 +1,6 @@
 # ADR-0020 — Le contrat passe aussi par Socket.IO : `WsClient`, en lecture seule d'abord
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (données complètes pour un compte du multi-poste, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toute la journée et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 3), #1982, épique #1978
 

@@ -92,6 +92,12 @@ describe('rôles et droits', () => {
       ok: false,
       code: 'permission_denied',
     });
+    // Épreuves désignées : pointe dans sa liste, lit les autres sans y pointer
+    const porte = account('checkIn', { competitionIds: ['m15'] });
+    const m17 = { ...base, competitionId: 'm17', lease: null };
+    expect(decideAccess(porte, { ...base, right: 'checkin:write' })).toEqual({ ok: true });
+    expect(decideAccess(porte, { ...m17, right: 'checkin:write' }).ok).toBe(false);
+    expect(decideAccess(porte, { ...m17, right: 'competition:read' })).toEqual({ ok: true });
   });
 
   it('assistant : saisit, ne génère pas de tirage, reste dans ses épreuves', () => {
