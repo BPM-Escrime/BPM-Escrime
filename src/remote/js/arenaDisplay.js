@@ -405,6 +405,9 @@ class ArenaDisplay {
       this.inversionEnabled,
       this.refereeFeatureEnabled
     );
+    document
+      .getElementById('next-match-panel')
+      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
   }
 
   setNextFencerPhoto(side, photo) {
