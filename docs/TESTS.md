@@ -108,26 +108,27 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 27 | 300 |
-| `src/main/` | 185 | 1712 |
+| `src/database/` | 27 | 301 |
+| `src/main/` | 188 | 1741 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 48 | 268 |
-| `src/renderer/components/` | 170 | 1013 |
+| `src/renderer/components/` | 172 | 1025 |
 | E2E Playwright (`e2e/`) | 23 | 59 |
 | `src/remote/` | 60 | 447 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
+| `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 17 |
 | `src/renderer/utils/` | 1 | 1 |
-| `src/shared/api/` | 3 | 13 |
-| `src/shared/domain/` | 94 | 1212 |
+| `src/shared/api/` | 3 | 20 |
+| `src/shared/domain/` | 95 | 1219 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **755** | **6301** |
+| **Total** | **762** | **6358** |
 
-Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 739 fichiers, 6299 tests. E2E : 23 fichiers, 59 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2220,7 +2221,7 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/competitionArchive.test.ts</code> — 5 tests</summary>
+<summary><code>src/database/competitionArchive.test.ts</code> — 6 tests</summary>
 
 - **competitionArchive (#1117)**
   - keepOnlyCompetition ne garde que la compétition demandée
@@ -2228,6 +2229,7 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - mergeAttachedDatabase importe la compétition et remplace l'état existant
   - mergeAttachedDatabase purge les orphelins au lieu d'échouer (FOREIGN KEY)
   - keepOnlyCompetition retire poules et matchs des autres compétitions
+  - archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)
 
 </details>
 
@@ -3250,7 +3252,7 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 13 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
@@ -3259,16 +3261,23 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - retire licence et date de naissance, masque les noms selon le réglage RGPD
 - abonnement : événements de l’épreuve, désabonnement, libération à la déconnexion
 - wsRefusal : seuls les droits de lecture passent
+- lit toutes les épreuves de la journée, pas seulement celle du serveur
+- pointe dans ses épreuves, au journal au nom du compte (source station)
+- refuse hors portée, l’orchestration sans bail et les fonctions du poste
+- données complètes pour le compte, filtrées pour la vue DT au même moment
+- compte supprimé : appel refusé, socket fermé
+- wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
 
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 6 tests</summary>
 
 - **wsRefusal : opérations %s\*** _(each)_
   - le contrat compte des opérations de ce groupe
   - aucun droit du groupe n’est servi sur le réseau
   - %s est refusé (permission\_denied) _(each)_
+  - %s est refusé à un compte, même admin (permission\_denied) _(each)_
 - **opérations du poste : pas d’outil MCP**
   - aucune opération club:\*, station:\* ou remote:\* n’est exposée à l’agent, sauf exception d’ADR
 - **STATION\_PERMISSIONS (pas de journal, pas de réseau)**
@@ -3385,11 +3394,13 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 13 tests</summary>
 
 - createCompetition : défauts du moteur, réglages choisis fusionnés, clé inconnue et valeur invalide refusées
 - createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0052)
 - createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)
+- createCompetition : formule v2 écrite pour toute arme, sans customFormula ; même formule, mêmes réglages (ADR-0036, 2026-11-30)
+- createCompetition « Autre » avec customFormula dans le patch (défauts de l’écran) : formule v2 écrite, ancien format effacé (ADR-0036, 2026-11-30)
 - createCompetition : Sabre Laser individuel et par équipes créés (score max 25)
 - Sabre Laser créé avec l’ancien repli 5 / 21 (#2174 → #2205) : lu 25 / 25 (#2208)
 - escrime olympique inchangée : poule à 5, 6-2 refusé, formule au-delà de 15 refusée
@@ -3512,6 +3523,16 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - resultsData : tableau, non-qualifiés dans l’ordre des poules, exclus au bas sans rang
 - exports FFF et HTML : même classement, exclus absents du FFF
 - XML (GREG) : mêmes rangs, exclus sans classement
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/formulaLegacyRead.test.ts</code> — 4 tests</summary>
+
+- %s : relue à l’identique, puis formule enregistrée à la 1re écriture _(each)_
+- arme « Autre » d’avant, poules tirées : formule enregistrée, ancienne clé figée réécrite telle quelle
+- arme « Autre » avec sa seule formule : vue v1 de getCompetitionFormula dérivée d’elle, pas le défaut
+- arène Sabre Laser créée sans modèle : pas de formule construite (ADR-0044)
 
 </details>
 
@@ -3937,10 +3958,19 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - adresse invalide ou avec identifiants : station\_refused, réglage inchangé
 - contenu JSON en base64, nom horodaté, liste blanche de champs
 - **contrat du poste**
-  - 64 opérations, chacune avec son gestionnaire
+  - 68 opérations (dont 4 comptes du multi-poste), chacune avec son gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 3 tests</summary>
+
+- créer, lister, modifier, supprimer : jamais le mot de passe, rien au journal
+- refus du moteur : login\_taken, weak\_password, account\_not\_found, rôle hors contrat
+- sans port du poste (MCP, tests) : unavailable
 
 </details>
 
@@ -5074,7 +5104,7 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/dtView.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/remote/dtView.test.ts</code> — 14 tests</summary>
 
 - fermé par défaut : connexion refusée, statut
 - mot de passe faux refusé ; juste : cookie, puis /api servi
@@ -5082,6 +5112,12 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 - page /dt/ : coquille en mémoire avec CSP ; épreuve donnée une fois connecté
 - session non démarrée : rien n’est servi
 - fermeture ou nouveau mot de passe : vues déconnectées, jeton invalidé
+- sans compte : connexion fermée
+- identifiants faux refusés ; justes : jeton et cookie, /api servi sans la Vue DT
+- mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
+- tentatives limitées comme pour les arènes : 429 après plusieurs échecs
+- pointage d’un compte : journal au nom du compte (source station), code d’échec stable
+- fermer la Vue DT ne ferme pas les sockets des comptes
 - serveur arrêté : statut éteint, réglage refusé
 - ouvrir exige un mot de passe robuste ; dryRun sans effet
 
@@ -5681,6 +5717,20 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - splash activé par défaut
   - désactivation du splash conserve la langue
   - closeSplash sans fenêtre appelle le rappel immédiatement
+
+</details>
+
+<details>
+<summary><code>src/main/stationAccounts.test.ts</code> — 7 tests</summary>
+
+- **comptes du multi-poste (docs/adr/0029)**
+  - sans fichier : aucun compte, mode multi-poste inactif
+  - mot de passe haché dans le fichier, jamais renvoyé ni en clair
+  - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; assistant seul
+  - connexion : identifiant sans casse, mot de passe exact
+  - session : 8 h, puis refusée
+  - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
+  - compte supprimé : sessions fermées, auditeurs prévenus
 
 </details>
 
@@ -6856,7 +6906,7 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 17 tests</summary>
 
 - **CompetitionPropertiesModal**
   - affiche 3 onglets verticaux, sans « Configuration » (#2013)
@@ -6869,6 +6919,8 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - « Garder » conserve les touches et masque l’alerte
   - signature des matchs de tableau dans Arbitrage
   - enregistre les valeurs saisies dans les autres onglets
+  - arme « Autre » avec sa seule formule enregistrée : enregistrer ne renvoie pas d’ancien format (ADR-0036, 2026-11-30)
+  - Sabre Laser créé avec sa formule, sans Tour Quest : enregistrer ne renvoie pas de questConfig (ADR-0036, 2026-11-30)
   - **dossier propre de l’épreuve sur ce poste (docs/adr/0030)**
     - lu sur le poste, choisi puis enregistré par la commande, retiré ; pas dans l’épreuve
     - succès : pas de toast d'erreur
@@ -8327,6 +8379,22 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/formula/customFormulaPatch.test.ts</code> — 7 tests</summary>
+
+- **legacyCustomView (vues v1 de compatibilité)**
+  - formule enregistrée : vue dérivée d’elle, même si une ancienne clé reste
+  - sans formule : ancienne clé, sinon formule par défaut
+- **customFormulaPatch (Propriétés, arme « Autre »)**
+  - sans changement : rien envoyé (formule enregistrée gardée)
+  - v1 modifiée : envoyée avec ses réglages dérivés
+  - autre arme : rien
+- **questConfigKept (Propriétés, Tour Quest)**
+  - absent et désactivé : valeur enregistrée gardée (formule pas retirée)
+  - Tour Quest activé ou retiré : valeur de l’onglet
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/formula/formulaHelp.test.ts</code> — 7 tests</summary>
 
 - **helpTopicOfPhase : ancre par type de brique**
@@ -8596,6 +8664,16 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - tout replier puis tout déplier
   - un volet replié : propose Tout déplier
   - ne touche pas aux volets non listés
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/remote/StationAccountsPanel.test.tsx</code> — 3 tests</summary>
+
+- **StationAccountsPanel (docs/adr/0029)**
+  - sans compte : poste seul ; création limitée à cette épreuve par défaut
+  - toutes les épreuves si décoché ; suppression
+  - refus du moteur traduit (ADR-0009), saisie gardée
 
 </details>
 
@@ -10285,6 +10363,16 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 
 </details>
 
+### `src/renderer/formulaDraftReaders.test.ts/`
+
+<details>
+<summary><code>src/renderer/formulaDraftReaders.test.ts</code> — 1 test</summary>
+
+- **lecteurs de FormulaDraft à l’écran (ADR-0036)**
+  - seulement l’onglet « Formule » des Propriétés
+
+</details>
+
 ### `src/renderer/locales/`
 
 <details>
@@ -10381,7 +10469,7 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 ### `src/shared/api/`
 
 <details>
-<summary><code>src/shared/api/contractNaming.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/api/contractNaming.test.ts</code> — 12 tests</summary>
 
 - **nommage du contrat (ADR-0008)**
   - %s est en camelCase _(each)_
@@ -10390,17 +10478,25 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
   - un abonnement commence par on
   - un outil MCP porte le nom de l’opération en snake\_case
   - les noms MCP hérités restent en snake\_case et désignent une opération existante
+- **droits du contrat (ADR-0029)**
+  - pointage : checkin:write
+  - structure de l’épreuve : structure:write, classée consciemment
+  - score:write ne garde que la saisie de la piste
+  - saisie, pointage et structure visent toujours une épreuve (competitionId)
+  - droit d’épreuve sans competitionId : lecture, ou commande de la journée
+  - une seule liste de droits du poste, celle des rôles
 
 </details>
 
 <details>
-<summary><code>src/shared/api/errors.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/api/errors.test.ts</code> — 6 tests</summary>
 
 - **catalogue des codes d’erreur (ADR-0009)**
   - codes en snake\_case
   - isApiErrorCode reconnaît le catalogue seulement
   - les levées de src/main et src/shared citent un code du catalogue
   - barrage\_pending : catégorie rule, comme pools\_not\_complete (docs/adr/0049)
+  - codes du multi-poste : catégories de l’ADR-0029
   - docs/API\_CONTRACT.md liste le catalogue
 
 </details>
@@ -10781,6 +10877,19 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/formula/formulaOneFormat.test.ts</code> — 6 tests</summary>
+
+- **une formule, un format (ADR-0036, amendée le 2026-11-30)**
+  - flatSettingsOf : mêmes réglages pour toutes les armes, ni customFormula ni Tour Quest absent
+  - arme « Autre » d’avant (%s) : relue par legacyFormulaOf, mêmes règles et barème qu’avec la v2 _(each)_
+  - arme « Autre » : une customFormula restée à côté de la formule v2 n’est plus lue
+  - règle du tableau « Autre » (%s) : lue dans la formule enregistrée, identique à la v1 _(each)_
+  - archive .bpm d’une épreuve « Autre » d’avant : réglages JSON bruts relus à l’identique
+  - cliquet : ni formulaOf ni flatSettingsOf ne regardent l’arme
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/formula/formulaPlacesUpTo.test.ts</code> — 12 tests</summary>
 
 - **réglage placesUpTo de la phase tableau (ADR-0046)**
@@ -10949,13 +11058,14 @@ Unitaires : 732 fichiers, 6242 tests. E2E : 23 fichiers, 59 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 21 tests</summary>
+<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 22 tests</summary>
 
 - **catalogue fourni (docs/adr/0033)**
   - identifiants uniques, modèles valides, lecture seule
   - un standard par arme × catégorie × type, égal aux défauts de création
   - épée M13 : standard 4 / 8 touches
   - arme « Autre » : standard et Tournoi des rapières, rien d’autre
+  - modèles « custom » et « draft » appliqués : formule v2 écrite, jamais customFormula (ADR-0036, 2026-11-30)
   - recherche sans accents ni casse
 - **modèles « bpm » retirés en G0 : connus pour l’origine, jamais proposés (docs/adr/0047)**
   - retirés : équipes en relais FIE (Sabre Laser compris), 2 tours et poules seules ; absents du catalogue proposé
