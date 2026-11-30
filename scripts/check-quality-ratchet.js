@@ -40,6 +40,11 @@
  *                  principal (src/main) → code d'erreur stable traduit côté client (#1159)
  *   - diagProbe  : sonde de débogage temporaire (`DIAGNOSTIC`, canal `remote:diag`) restée
  *                  dans src/ (ts, tsx, js, html, hors tests) → logger.debug (#1773)
+ *   - unlabeledField : champ JSX `<input>` / `<select>` / `<textarea>` du renderer sans étiquette :
+ *                  ni `<label>` englobant, ni `id` relié à un `htmlFor` du fichier, ni aria-label /
+ *                  aria-labelledby / title ; un placeholder n'est pas une étiquette (RGAA 11.1, #2471).
+ *                  Ignorés : types hidden, submit, button, checkbox, radio, file, color, range (nom
+ *                  porté ailleurs ou sans saisie) et attributs étalés `{...props}`
  *   - rawBtn     : `className` JSX contenant la classe `btn` écrite à la main dans le renderer
  *                  → primitive `<Button variant=… size=…>` (common/Button.tsx, #1529)
  *   - rendererImports : fichiers de src/main, src/shared ou src/database qui importent
@@ -96,6 +101,7 @@ const COUNTERS = [
   'rawBtn',
   'emojiUi',
   'unnamedButton',
+  'unlabeledField',
   'rendererImports',
   'featuresImports',
   'domainUtilsImports',
@@ -123,6 +129,38 @@ const hasAccessibleName = node => {
   }
   return false;
 };
+const FIELD_TAGS = new Set(['input', 'select', 'textarea']);
+const FIELD_NAMED_ATTRS = new Set(['aria-label', 'aria-labelledby', 'title']);
+const FIELD_SKIP_TYPES = new Set([
+  'hidden',
+  'submit',
+  'button',
+  'checkbox',
+  'radio',
+  'file',
+  'color',
+  'range',
+]);
+/** Champ sans étiquette (#2471) : `htmlFor` = textes des initialiseurs htmlFor du fichier */
+function isUnlabeledField(node, sf, htmlFor) {
+  const tag = node.tagName.getText(sf);
+  if (!FIELD_TAGS.has(tag)) return false;
+  const attrs = new Map();
+  for (const p of node.attributes.properties) {
+    if (!ts.isJsxAttribute(p)) return false; // {...props} : étiquette possible, inconnue ici
+    const init = p.initializer;
+    attrs.set(p.name.getText(sf), init ? init.getText(sf).replace(/^\{|\}$/g, '') : 'true');
+  }
+  const type = (attrs.get('type') || '').replace(/['"`]/g, '');
+  if (FIELD_SKIP_TYPES.has(type)) return false;
+  if ([...FIELD_NAMED_ATTRS].some(a => attrs.has(a))) return false;
+  if (attrs.has('id') && htmlFor.has(attrs.get('id'))) return false;
+  for (let p = node.parent; p; p = p.parent) {
+    if (ts.isJsxElement(p) && p.openingElement.tagName.getText(sf) === 'label') return false;
+  }
+  return true;
+}
+
 /** Emoji en tête d'un texte d'interface (icône de fortune) : à remplacer par une icône lucide (#1532) */
 const EMOJI_LEAD_RE = /^\s*\p{Extended_Pictographic}/u;
 const I18N_ATTRS = new Set(['title', 'placeholder', 'aria-label', 'alt', 'label']);
@@ -277,6 +315,16 @@ function analyze(file) {
   text.split('\n').forEach((l, i) => {
     if (DEPS_DISABLE_RE.test(l)) hits.depsUnjustified.push(i + 1);
   });
+  // Cibles des <label htmlFor> du fichier, pour relier les champs à leur étiquette (#2471)
+  const htmlFor = new Set();
+  if (renderer) {
+    (function collectFor(n) {
+      if (ts.isJsxAttribute(n) && n.name.getText(sf) === 'htmlFor' && n.initializer) {
+        htmlFor.add(n.initializer.getText(sf).replace(/^\{|\}$/g, ''));
+      }
+      ts.forEachChild(n, collectFor);
+    })(sf);
+  }
 
   function visit(node) {
     if (lowerLayer) {
@@ -349,6 +397,14 @@ function analyze(file) {
           !hasNamingAttr(node.attributes)))
     ) {
       hits.unnamedButton.push(at(node));
+    }
+    // Champ sans étiquette : placeholder seul ou libellé non relié (#2471)
+    if (
+      renderer &&
+      (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
+      isUnlabeledField(node, sf, htmlFor)
+    ) {
+      hits.unlabeledField.push(at(node));
     }
     // Bouton stylé à la main (.btn) au lieu de la primitive <Button> (#1529)
     if (
