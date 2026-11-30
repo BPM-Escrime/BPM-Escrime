@@ -99,7 +99,11 @@ entrées directes ; sans elles, chaque phase reçoit les qualifiés de la phase 
 **Stockage, sans migration de schéma**
 
 - Nouvelle clé **`CompetitionSettings.formula`** (`FormulaV2`). Une seule clé pour toutes les
-  armes : `customFormula` (v1) n'est plus écrite, seulement lue pour la conversion.
+  armes : `customFormula` (v1) n'est plus écrite par la formule, seulement lue pour la conversion
+  ; l'onglet « Formule » des Propriétés l'écrit encore jusqu'à la PR 3 de « Une formule, un
+  format », et une épreuve aux poules tirées garde sa clé figée telle quelle _(amendé le
+  2026-11-30 : remplace « `customFormula` (v1) n'est plus écrite, seulement lue pour la
+  conversion »)_.
   - Choix validé le 2026-11-25 à la place de « customFormula, version 2 » : garder une clé dont
     le contenu change de forme selon la version obligerait chaque lecteur à tester la version,
     et `customFormula` laisse croire à une formule réservée à l'arme « Autre ».
