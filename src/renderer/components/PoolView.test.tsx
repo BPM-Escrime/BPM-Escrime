@@ -294,11 +294,20 @@ describe('PoolView - couverture saisie, matrice et statuts (#1084)', () => {
     expect(onScoreUpdate).toHaveBeenCalledWith(0, 4, 4, 'B');
   });
 
-  it('W refusé hors égalité', () => {
+  it('W+chiffre hors égalité : victoire au score indiqué (#2484)', () => {
     const onScoreUpdate = vi.fn();
     render(<PoolView pool={pendingPool} onScoreUpdate={onScoreUpdate} tieBreakByVictory />);
 
     enterBoth('W4', '2');
+
+    expect(onScoreUpdate).toHaveBeenCalledWith(0, 4, 2);
+  });
+
+  it('W+chiffre face à un score plus élevé : refusé (#2484)', () => {
+    const onScoreUpdate = vi.fn();
+    render(<PoolView pool={pendingPool} onScoreUpdate={onScoreUpdate} tieBreakByVictory />);
+
+    enterBoth('W3', '4');
 
     expect(onScoreUpdate).not.toHaveBeenCalled();
   });
