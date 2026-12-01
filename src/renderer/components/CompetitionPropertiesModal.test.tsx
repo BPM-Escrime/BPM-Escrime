@@ -6,7 +6,6 @@
 
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi } from 'vitest';
-import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 // Onglet Formule des Propriétés, réglage formulaPreview désactivé (activé par défaut depuis
@@ -48,8 +47,6 @@ const renderModal = (onSave = vi.fn()) =>
 const formulaTab = () =>
   fireEvent.click(screen.getByRole('tab', { name: 'Formule de compétition' }));
 const save = () => fireEvent.submit(document.querySelector('form') as HTMLFormElement);
-const setValue = (sel: string, value: string) =>
-  fireEvent.change(document.querySelector(sel) as HTMLInputElement, { target: { value } });
 
 describe('CompetitionPropertiesModal', () => {
   it('affiche 3 onglets verticaux, sans « Configuration » (#2013)', () => {

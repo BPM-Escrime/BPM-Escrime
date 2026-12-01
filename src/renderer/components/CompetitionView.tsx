@@ -243,7 +243,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     setReferees,
     refereeAssignableMatches,
     applyPoolRefereeAssignments,
-    arenaStates,
     exports,
     poolsRemoteInfo,
     addFencer,

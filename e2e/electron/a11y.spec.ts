@@ -48,14 +48,22 @@ async function audit(win: Page): Promise<Record<string, number>> {
   return Object.fromEntries(violations.sort());
 }
 
+/** Référence lue sans test d'existence préalable (CodeQL js/file-system-race) ; absente → {} */
+function readBaseline(): Counts {
+  try {
+    return JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw e;
+  }
+}
+
 /**
  * Hausses par rapport à la référence. A11Y_BASELINE_UPDATE=1 : écran absent → relevé brut,
  * sinon baisses verrouillées (jamais de hausse) ; seuls les écrans audités ici sont réécrits.
  */
 function compare(counts: Counts): string[] {
-  const baseline: Counts = fs.existsSync(BASELINE)
-    ? JSON.parse(fs.readFileSync(BASELINE, 'utf8'))
-    : {};
+  const baseline = readBaseline();
   const rises: string[] = [];
   const next: Counts = { ...baseline };
   for (const [screen, rules] of Object.entries(counts)) {

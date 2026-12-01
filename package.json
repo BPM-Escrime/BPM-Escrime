@@ -237,6 +237,7 @@
     "eslint-plugin-react": {
       "eslint": "$eslint"
     },
+    "cross-spawn": "^7.1.0",
     "engine.io": "^6.6.13",
     "minimatch@>=7 <11.0.1": "^11.0.1",
     "ws": "^8.23.1"
