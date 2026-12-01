@@ -59,7 +59,7 @@ async function poolsPlayed(win: Page): Promise<void> {
 async function enterScore(win: Page): Promise<void> {
   const card = win
     .getByRole('button', { name: /^(?!.* : \d+-\d+$).+ contre .+$/ })
-    .and(win.locator('.match-card'))
+    .and(win.locator('.match-card-hit'))
     .first();
   await card.click();
   const [a, b] = await win.getByRole('dialog').getByRole('spinbutton').all();

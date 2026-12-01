@@ -83,36 +83,42 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
           }
         }}
       >
-        <span
-          style={{
-            fontWeight: view === 'home' ? '600' : '400',
-            color: view === 'home' ? 'var(--color-text)' : 'var(--color-text-light)',
-            fontSize: '0.875rem',
-            whiteSpace: 'nowrap',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-          }}
+        {/* Vrai bouton : onglet atteignable au clavier (RGAA 7.1, #2471) ; le clic remonte à l'onglet */}
+        <button
+          type="button"
+          className="app-tab-btn"
+          aria-current={view === 'home' ? 'page' : undefined}
         >
-          <Home size={13} /> {t('app.home')}
-        </span>
+          <span
+            style={{
+              fontWeight: view === 'home' ? '600' : '400',
+              color: view === 'home' ? 'var(--color-text)' : 'var(--color-text-light)',
+              fontSize: '0.875rem',
+              whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+            }}
+          >
+            <Home size={13} aria-hidden="true" /> {t('app.home')}
+          </span>
+        </button>
       </div>
 
       {clubTabOpen && (
         <div
           className={`club-tab ${view === 'club' ? 'club-tab--active' : ''}`}
-          role="button"
-          tabIndex={0}
           onClick={onOpenClub}
-          onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onOpenClub();
-            }
-          }}
         >
-          {clubIcon(16)}
-          <span className="club-tab-label">{clubName || t('app.club')}</span>
+          {/* Bouton d'onglet séparé de la croix : pas de contrôle imbriqué (#2471) */}
+          <button
+            type="button"
+            className="app-tab-btn"
+            aria-current={view === 'club' ? 'page' : undefined}
+          >
+            {clubIcon(16)}
+            <span className="club-tab-label">{clubName || t('app.club')}</span>
+          </button>
           <Tooltip content={t('app.club_close')}>
             <Button
               variant="ghost"
@@ -181,41 +187,47 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
             }
           }}
         >
-          {/* Dot coloré de la compétition */}
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              flexShrink: 0,
-              background: openComp.competition.color || '#3B5BDB',
-              boxShadow: `0 0 0 2px ${openComp.competition.color || '#3B5BDB'}33`,
-            }}
-          />
-          <span
-            style={{
-              fontWeight: activeTabId === openComp.competition.id ? '600' : '400',
-              color:
-                activeTabId === openComp.competition.id
-                  ? 'var(--color-text)'
-                  : 'var(--color-text-light)',
-              fontSize: '0.875rem',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              flex: 1,
-            }}
+          <button
+            type="button"
+            className="app-tab-btn"
+            aria-current={activeTabId === openComp.competition.id ? 'page' : undefined}
           >
-            {openComp.competition.title}
-            {openComp.isDirty && <span className="app-tab-bar-2">●</span>}
-            {(() => {
-              const phase = openComp.competition.phases?.[openComp.competition.currentPhaseIndex];
-              const badge = phase ? PHASE_BADGE[phase.type] : null;
-              return badge ? (
-                <span className={`tab-phase-badge ${badge.cls}`}>{badge.label}</span>
-              ) : null;
-            })()}
-          </span>
+            {/* Dot coloré de la compétition */}
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                flexShrink: 0,
+                background: openComp.competition.color || '#3B5BDB',
+                boxShadow: `0 0 0 2px ${openComp.competition.color || '#3B5BDB'}33`,
+              }}
+            />
+            <span
+              style={{
+                fontWeight: activeTabId === openComp.competition.id ? '600' : '400',
+                color:
+                  activeTabId === openComp.competition.id
+                    ? 'var(--color-text)'
+                    : 'var(--color-text-light)',
+                fontSize: '0.875rem',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                flex: 1,
+              }}
+            >
+              {openComp.competition.title}
+              {openComp.isDirty && <span className="app-tab-bar-2">●</span>}
+              {(() => {
+                const phase = openComp.competition.phases?.[openComp.competition.currentPhaseIndex];
+                const badge = phase ? PHASE_BADGE[phase.type] : null;
+                return badge ? (
+                  <span className={`tab-phase-badge ${badge.cls}`}>{badge.label}</span>
+                ) : null;
+              })()}
+            </span>
+          </button>
           <Tooltip content={t('app.close_tab')}>
             <button
               onClick={e => onCloseTab(openComp.competition.id, e)}

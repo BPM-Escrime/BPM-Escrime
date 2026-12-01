@@ -1079,3 +1079,8 @@ button.pv-pill {
   font-size: 0.8125rem;
   color: var(--color-text-light);
 }
+
+/* Emplacement role="cell" d'une case de score (#2471) : sans boîte, la case reste enfant de la ligne */
+.pool-cell-slot {
+  display: contents;
+}

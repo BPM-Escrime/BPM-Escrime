@@ -134,7 +134,7 @@ const playable = () =>
     .queryAllByRole('button', { name: /contre/ })
     .filter(
       el =>
-        el.classList.contains('match-card') &&
+        el.classList.contains('match-card-hit') &&
         !/ : \d+-\d+$/.test(el.getAttribute('aria-label') ?? '')
     );
 

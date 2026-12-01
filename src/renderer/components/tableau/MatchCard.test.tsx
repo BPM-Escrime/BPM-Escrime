@@ -38,18 +38,20 @@ const setup = (over: Record<string, unknown> = {}) => {
 };
 
 describe('MatchCard clavier', () => {
-  it('Entrée sur la carte ouvre la saisie', () => {
+  it('la carte porte un vrai bouton de saisie (Entrée / Espace natifs)', () => {
     const { onMatchClick, container } = setup();
-    const card = container.querySelector('.match-card') as HTMLElement;
-    expect(card).toHaveAttribute('tabindex', '0');
-    fireEvent.keyDown(card, { key: 'Enter' });
+    const hit = container.querySelector('.match-card .match-card-hit') as HTMLButtonElement;
+    expect(hit.tagName).toBe('BUTTON');
+    expect(hit).toHaveAttribute('type', 'button');
+    fireEvent.click(hit);
     expect(onMatchClick).toHaveBeenCalledWith(match);
   });
 
-  it('Espace ouvre aussi la saisie', () => {
-    const { onMatchClick, container } = setup();
-    fireEvent.keyDown(container.querySelector('.match-card') as HTMLElement, { key: ' ' });
-    expect(onMatchClick).toHaveBeenCalledTimes(1);
+  it('aucun contrôle imbriqué : les badges sont hors de la carte (#2471)', () => {
+    const { container } = setup();
+    const card = container.querySelector('.match-card') as HTMLElement;
+    expect(card.querySelectorAll('button')).toHaveLength(1);
+    expect(card).not.toHaveAttribute('role');
   });
 
   it("Entrée sur le bouton piste n'ouvre pas la saisie", () => {
@@ -60,7 +62,7 @@ describe('MatchCard clavier', () => {
 
   it('lecture seule : carte non focusable', () => {
     const { container } = setup({ readOnly: true });
-    expect(container.querySelector('.match-card')).not.toHaveAttribute('tabindex');
+    expect(container.querySelector('.match-card-hit')).toBeNull();
   });
 });
 
@@ -92,7 +94,7 @@ describe('MatchCard accessibilité (RGAA, #2471)', () => {
 
   it('carte cliquable : état et vainqueur dans le nom accessible', () => {
     const { container } = setup({ match: done });
-    expect(container.querySelector('.match-card')).toHaveAccessibleName(
+    expect(container.querySelector('.match-card-hit')).toHaveAccessibleName(
       'Terminé, vainqueur : Dupont J. — Dupont J. contre Martin M. : 15-9'
     );
   });

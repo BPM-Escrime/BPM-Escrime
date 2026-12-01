@@ -5056,6 +5056,7 @@
     "rank_of": "Posizione di {{name}}",
     "quest_points_of": "Punti Quest di {{name}}",
     "score_of": "Punteggio di {{name}}",
-    "matrix_score": "Punteggio di {{a}} contro {{b}}"
+    "matrix_score": "Punteggio di {{a}} contro {{b}}",
+    "pool_matrix": "Matrice del girone {{n}}"
   }
 }
