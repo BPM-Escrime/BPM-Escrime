@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 909 |
+| `src/shared/utils/` | 84 | 919 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 193 | 1792 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 173 | 1049 |
+| `src/renderer/components/` | 173 | 1050 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **774** | **6468** |
+| **Total** | **774** | **6479** |
 
-Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 749 fichiers, 6416 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -927,19 +927,28 @@ Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/inlineScoreInput.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/utils/inlineScoreInput.test.ts</code> — 27 tests</summary>
 
 - **parseInlineScoreInput**
   - vide
   - score numérique
   - V = score max (insensible à la casse)
   - V sans score max = invalide
-  - W+chiffre = victoire de départage
+  - W+chiffre = victoire au score indiqué (#2484)
   - formats invalides
 - **resolveInlineSubmit : règlement o.17**
   - W5 contre 5 : égalité au score max refusée
   - V contre 5 : refusé, sans fenêtre de départage
   - W4 contre 4 : victoire à égalité sous le max acceptée
+  - W4 contre 2 : victoire 4-2 enregistrée, sans vainqueur imposé (#2484)
+  - W4 dans la case miroir (inversée), contre 2 déjà saisi : victoire 2-4
+  - W3 contre 4 : refusé, le vainqueur doit avoir le score le plus haut
+  - W saisi en premier puis adversaire plus haut : refusé
+  - W5 (score max) contre 2 : équivaut à V
+  - W4 contre 4 sans départage par victoire : égalité refusée
+  - W4 contre 2 sans départage par victoire : victoire au score acceptée
+  - Sabre Laser : W contre un score différent refusé (W réservé à l’égalité)
+  - Sabre Laser : W15 contre 15 désigne le vainqueur
   - Sabre Laser : égalité au max acceptée avec vainqueur
   - Sabre Laser : égalité sans vainqueur → départage, jamais de match nul
   - Sabre Laser : V refusé
@@ -948,7 +957,8 @@ Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - max 15 : « 1 » attend un second chiffre
   - incomplet : W seul, vide, sans max, V au laser
 - **inlineCellText / victoryLabel**
-  - victoire au max = V, à égalité = W, sinon le score
+  - victoire au max = V, sous le max ou à égalité = W, sinon le score
+  - Sabre Laser : victoire au score, W seulement à égalité
   - affichage : V seul au max, V+score sinon, toujours V+score au laser
 
 </details>
@@ -7380,7 +7390,7 @@ Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 32 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 33 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -7403,7 +7413,8 @@ Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - V = victoire au score maximum
   - W+chiffre désigne le vainqueur d’une égalité (case saisie en premier)
   - W+chiffre désigne le vainqueur d’une égalité (case miroir)
-  - W refusé hors égalité
+  - W+chiffre hors égalité : victoire au score indiqué (#2484)
+  - W+chiffre face à un score plus élevé : refusé (#2484)
   - W refusé si le départage par victoire est inactif
   - refuse un score supérieur au maximum
   - bouton « Annuler ce résultat » : déclenche onMatchReset sans ouvrir la saisie
