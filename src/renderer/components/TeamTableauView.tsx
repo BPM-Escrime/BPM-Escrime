@@ -12,7 +12,10 @@
  * Licensed under GPL-3.0
  */
 
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { teamRowCoder } from '../../shared/domain/teams/teamMatchCode';
+import { findByMatchCode, type MatchCodeOptions } from '../../shared/domain/tableau/matchCode';
+import MatchCodeSearch from './tableau/MatchCodeSearch';
 import { CardReason } from '../../shared/types';
 import { TeamRow, TeamMatchRow, TeamBoutRow } from '../../shared/domain/teams/team.types';
 import {
@@ -58,6 +61,10 @@ interface Props {
   cards?: CardHandlers;
   withdrawn?: Record<string, TeamWithdrawalDTO>;
   onAssignArena?: (matchId: string, arenaId: string) => void;
+  /** Épreuve (table_id du tableau principal) : codes courts des rencontres (#2476) */
+  competitionId?: string;
+  /** « Toutes les places » et borne de la formule : lettres des tableaux de classement */
+  codeOptions?: MatchCodeOptions;
   /** Tableaux de classement du moteur (docs/adr/0046) */
   classificationTables?: Array<{
     id: string;
@@ -105,8 +112,34 @@ const TeamTableauView: React.FC<Props> = ({
   withdrawn,
   onAssignArena,
   classificationTables = [],
+  competitionId,
+  codeOptions,
 }) => {
   const { t } = useTranslation();
+
+  // Codes courts (#2476) : tableau prévu (taille, équipes, toutes les places), stables
+  const codeOf = useMemo(
+    () =>
+      competitionId
+        ? teamRowCoder(competitionId, rankedTeams.length, codeOptions ?? {}, classificationTables)
+        : () => undefined,
+    [competitionId, rankedTeams.length, codeOptions, classificationTables]
+  );
+
+  const [foundId, setFoundId] = useState<string | null>(null);
+  const [searchReset, setSearchReset] = useState(0);
+  const searchOpened = useRef<string | null>(null);
+  // Saisie ouverte par la recherche puis refermée : champ vidé, focus rendu
+  useEffect(() => {
+    if (!searchOpened.current || scoringMatchId === searchOpened.current) return;
+    searchOpened.current = null;
+    setSearchReset(n => n + 1);
+  }, [scoringMatchId]);
+  useEffect(() => {
+    if (!foundId) return;
+    const timer = setTimeout(() => setFoundId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [foundId]);
 
   if (rankedTeams.length < 2) {
     return <div className="text-center text-gray-400 py-10">{t('teams.tableauNeedTwo')}</div>;
@@ -160,8 +193,29 @@ const TeamTableauView: React.FC<Props> = ({
       cards={cards}
       withdrawn={withdrawn}
       onAssignArena={onAssignArena}
+      codeOf={codeOf}
+      highlightedId={foundId}
     />
   );
+
+  /** Recherche par code (#2476) : message, ou null (saisie ouverte) */
+  const handleCodeSearch = (input: string): string | null => {
+    const all = [...tableauMatches, ...classificationTables.flatMap(c => c.matches)];
+    const res = findByMatchCode(input, all, codeOf);
+    if (res.kind === 'malformed') return t('tableauView.code_malformed', { code: res.code });
+    if (res.kind === 'unknown') return t('tableauView.code_unknown', { code: res.code });
+    const m = res.item;
+    setFoundId(m.id);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(`[data-match-id="${CSS.escape(m.id)}"]`)
+        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    );
+    if (withdrawn?.[m.teamAId] || withdrawn?.[m.teamBId]) return null;
+    if (scoringMatchId !== m.id) onToggleScoring(m.id);
+    searchOpened.current = m.id;
+    return null;
+  };
   /**
    * Tours d'un tableau (principal ou de classement) : rencontres saisissables, exempts et cases
    * en attente, d'après le placement et les rencontres du moteur
@@ -213,7 +267,8 @@ const TeamTableauView: React.FC<Props> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex justify-end items-center gap-2">
+        {competitionId && <MatchCodeSearch onSearch={handleCodeSearch} resetToken={searchReset} />}
         <button
           onClick={onGenerate}
           className="text-xs px-3 py-1.5 rounded border border-gray-300 text-gray-600 hover:bg-gray-100"

@@ -20,6 +20,8 @@ export interface PisteRecordInput {
   referee?: { id: string; name: string };
   options: { natSource: CyranoNatSource; international: boolean };
   coordsSource?: MatchCoordsSource;
+  /** Code court du match de tableau en cours (#2476), ajouté au libellé */
+  matchCode?: string;
 }
 
 /** Identifiant opaque et stable du créneau, à la forme d'un UUID (spéc. OPP2 § 17) */
@@ -66,10 +68,11 @@ export function buildPisteRecord(input: PisteRecordInput): PisteRecord {
     : poulTab && /^A\d+$/.test(poulTab)
       ? `Tableau de ${poulTab.slice(1)}`
       : 'Tableau';
+  const shown = !pool && input.matchCode ? `${label} · ${input.matchCode}` : label;
   return {
     slotId: pisteSlotId(competitionId, pool ? `pool:${slot.poolId}` : `de:${input.arenaId}`),
     phaseType: pool ? 'pool' : 'DE',
-    label,
+    label: shown,
     ...(activeBout !== undefined ? { activeBout } : {}),
     ...(input.referee ? { referee: input.referee } : {}),
     participants: slot.participants.map(fencer),

@@ -25,6 +25,7 @@
   'checkin.not_configured': 'Перекличка не настроена: DT должен задать пароль переклички.',
   /* commun */
   'remote.arena': 'Дорожка',
+  'remote.match_code': 'Код боя',
   'remote.piste': 'Дорожка',
   'remote.connecting': 'Подключение...',
   'remote.syncing': '⟳ Синхронизация...',

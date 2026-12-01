@@ -7,6 +7,7 @@ import { FencerStatus, MatchStatus } from '../../../shared/types';
 import type { Fencer, PoolRanking } from '../../../shared/types';
 import { finalRanking, type TableauResult } from '../../../shared/domain/ranking/finalRanking';
 import type { RouteContext } from './context';
+import { matchCodeOf } from '../matchCodeLookup';
 import {
   scoreValue,
   type FencerView,
@@ -31,6 +32,8 @@ const sessionTableauMatches = (state: SessionStateView | null): TableauMatchView
 interface BracketCell {
   id: string;
   position: number;
+  /** Code court du match (#2476) */
+  code: string | null;
   fencerA: { lastName?: string; firstName?: string; club: string; id?: string } | null;
   fencerB: { lastName?: string; firstName?: string; club: string; id?: string } | null;
   scoreA: number | null;
@@ -407,6 +410,8 @@ export function registerResultsRoutes(ctx: RouteContext): void {
             id: m.id,
             number: (m.position ?? 0) + 1,
             poolName: roundLabels[m.round] || `Tour de ${m.round}`,
+            // Code court du match (#2476)
+            code: matchCodeOf(ctx.db, ctx.session?.competitionId, m.id) ?? null,
             poolNumber: null,
             fencerA: {
               lastName: m.fencerA.lastName,
@@ -560,6 +565,7 @@ export function registerResultsRoutes(ctx: RouteContext): void {
           status: isFinished ? 'finished' : isLive ? 'live' : 'pending',
           isBye: !!m.isBye,
           arenaName: arenaByMatchId.get(m.id) ?? null,
+          code: matchCodeOf(ctx.db, ctx.session?.competitionId, m.id) ?? null,
         });
       }
 

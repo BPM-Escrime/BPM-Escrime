@@ -20,6 +20,10 @@ interface MatchCardProps {
   readOnly?: boolean;
   /** Rang de sortie de poules par tireur (#1119) ; sinon classement d'entrée */
   seedRanks?: Map<string, number>;
+  /** Code court du match (#2476) : pastille en haut à gauche */
+  code?: string;
+  /** Match trouvé par la recherche de code (#2476) : mis en évidence */
+  highlighted?: boolean;
 }
 
 /** Carte dans un emplacement de hauteur fixe (arbre du tableau) : le remplit, coupe le débord */
@@ -36,6 +40,8 @@ const MatchCard: React.FC<MatchCardProps> = ({
   onSignaturesClick,
   readOnly = false,
   seedRanks,
+  code,
+  highlighted = false,
 }) => {
   const arenaUnavailable = useStripAvailability(
     s => !!match.arena && s.unavailable.includes(match.arena)
@@ -109,9 +115,13 @@ const MatchCard: React.FC<MatchCardProps> = ({
   // Badges (boutons) hors de la carte cliquable : pas de contrôle imbriqué dans un bouton
   // (RGAA 7.1, axe nested-interactive, #2471) ; posés au même endroit par .match-card-slot
   return (
-    <div className="match-card-slot" style={posStyle}>
+    <div
+      className={`match-card-slot${code ? ' match-card-slot--coded' : ''}`}
+      style={posStyle}
+      data-match-id={match.id}
+    >
       <div
-        className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures ? ' match-card--badges' : ''}`}
+        className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures || code ? ' match-card--badges' : ''}${highlighted ? ' match-card--found' : ''}`}
         style={verticalPosition !== undefined ? CARD_FILL : undefined}
         // Clic n'importe où sur la carte (souris) ; le bouton ci-dessous y remonte (clavier)
         onClick={canEdit && onMatchClick ? () => onMatchClick(match) : undefined}
@@ -124,20 +134,27 @@ const MatchCard: React.FC<MatchCardProps> = ({
             className="match-card-hit"
             aria-label={
               // État en tête : le nom finit toujours par le score quand il existe (tests, lecteurs)
-              `${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
+              `${code ? `${translateStatic('matchCard.code', { code })}, ` : ''}${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
             }
             onKeyDown={e => {
               if (isNavKey(e.key) && focusNeighbourCard(e.currentTarget, e.key)) e.preventDefault();
             }}
           />
         )}
-        {/* Status dot */}
-        <span
-          className={`match-status-dot match-status-dot--${statusKey}`}
-          role="img"
-          aria-label={statusLabel}
-          title={statusLabel}
-        />
+        {/* Code court (#2476) puis point d'état, en haut à gauche */}
+        <span className="match-card-head">
+          {code && (
+            <span className="match-code" title={translateStatic('matchCard.code', { code })}>
+              {code}
+            </span>
+          )}
+          <span
+            className={`match-status-dot match-status-dot--${statusKey}`}
+            role="img"
+            aria-label={statusLabel}
+            title={statusLabel}
+          />
+        </span>
 
         {/* Fencer A */}
         <div

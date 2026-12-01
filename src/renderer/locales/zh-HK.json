@@ -2360,7 +2360,10 @@
     "bracket": "淘汰表",
     "bracket_view": "淘汰表檢視",
     "pyramid_view": "金字塔檢視",
-    "pyramid": "金字塔"
+    "pyramid": "金字塔",
+    "code_search_placeholder": "編號 (Q3…)",
+    "code_search_label": "按編號搜尋比賽",
+    "code_search_go": "搜尋"
   },
   "formulaBuilder": {
     "name_ph": "公式名稱",
@@ -2590,7 +2593,12 @@
     "order_asc": "遞增",
     "order_desc": "遞減",
     "expand_all": "全部展開",
-    "collapse_all": "全部收起"
+    "collapse_all": "全部收起",
+    "code_malformed": "編號無效：{{code}}（例：Q3、CD1、128M1）",
+    "code_unknown": "沒有 {{code}} 號比賽",
+    "code_bye": "{{code}}：輪空",
+    "code_waiting": "{{code}}：等待 {{list}}",
+    "code_not_ready": "{{code}}：選手尚未確定"
   },
   "arenaQr": {
     "title": "劍道 QR 碼",
@@ -3112,7 +3120,8 @@
     "winner": "勝方",
     "loser": "負方",
     "winner_is": "勝方：{{name}}",
-    "seed": "種子 {{n}} 號"
+    "seed": "種子 {{n}} 號",
+    "code": "比賽 {{code}}"
   },
   "seedingTable": {
     "title": "小組賽後排名",

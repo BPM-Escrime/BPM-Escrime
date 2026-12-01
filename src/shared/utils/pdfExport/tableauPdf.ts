@@ -36,6 +36,8 @@ export interface TableauMatchForPDF {
   arena?: number | null;
   /** Libellé affiché à la place du nom du tour (ex. « Vague 2 — Poule 3 ») */
   label?: string;
+  /** Code court du match (#2476), à la place du numéro d'ordre de la feuille */
+  code?: string;
 }
 
 /** Variantes de rendu des feuilles (ex. feuilles de vague du tournoi des rapières, #1118) */
@@ -202,7 +204,7 @@ export function generateTableauHTML(
 <div class="match-card">
   <div class="match-card-header">
     <span class="round-label">${roundName}</span>
-    <span class="match-num">N° ${num}</span>
+    <span class="match-num${match.code ? ' match-num--code' : ''}">${match.code ?? `N° ${num}`}</span>
   </div>
   <table class="match-table">
     <colgroup>
@@ -410,6 +412,11 @@ export function generateTableauHTML(
       font-size: 8.5pt;
       color: var(--gold-light);
       font-weight: 600;
+    }
+    .match-num--code {
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
     .match-table {
       width: 100%;

@@ -24,6 +24,7 @@ import {
 } from '../../../shared/domain/teams/relay';
 import { calculateTeamOverallRanking } from '../../../shared/domain/teams/teamCalculations';
 import { teamEntryRanking } from '../../../shared/domain/teams/teamEntryRanking';
+import { teamAllPlacesOf } from '../../../shared/domain/teams/teamMatchCode';
 import {
   relayPairsOf,
   teamEntryRuleOf,
@@ -32,8 +33,6 @@ import {
   teamMatchRuleOf,
 } from '../../../shared/domain/teams/teamMatchRule';
 import {
-  phaseSettings,
-  placesUpToOfPhase,
   tableauQualificationOf,
   type PhaseRef,
   type TeamMatchRule,
@@ -600,18 +599,8 @@ export function teamsState(ctx: CommandContext, comp: Competition): TeamsStateDT
 
 // ─── Toutes les places (docs/adr/0046) ──────────────────────────────────────
 
-/**
- * « Toutes les places » d'une formule d'équipe en relais FIE et sa borne (docs/adr/0046) ;
- * arène Sabre Laser et épreuve sans formule d'équipe : non
- */
-export function teamAllPlacesOf(comp: Competition): { allPlaces: boolean; placesUpTo?: number } {
-  const formula = teamFormulaOf(comp);
-  if (!formula || teamFormatOf(comp.settings) === 'laser-arena') return { allPlaces: false };
-  const phase = phaseSettings(formula, { kind: 'tableau' });
-  if (!phase?.allPlaces) return { allPlaces: false };
-  const placesUpTo = placesUpToOfPhase(phase);
-  return { allPlaces: true, ...(placesUpTo ? { placesUpTo } : {}) };
-}
+/** « Toutes les places » d'une formule d'équipe (docs/adr/0046) : règle du domaine */
+export { teamAllPlacesOf };
 
 /** Rencontre de tableau rangée, avec son tableau (table_id) */
 export type TeamBracketRow = TeamMatchRow & TeamBracketMatchState & { table: string };

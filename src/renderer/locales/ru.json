@@ -2360,7 +2360,10 @@
     "bracket": "Таблица",
     "bracket_view": "Вид таблицы",
     "pyramid_view": "Пирамидальный вид",
-    "pyramid": "Пирамида"
+    "pyramid": "Пирамида",
+    "code_search_placeholder": "Код (Q3…)",
+    "code_search_label": "Найти бой по коду",
+    "code_search_go": "Найти"
   },
   "formulaBuilder": {
     "name_ph": "Название формулы",
@@ -2590,7 +2593,12 @@
     "order_asc": "По возрастанию",
     "order_desc": "По убыванию",
     "expand_all": "Развернуть все",
-    "collapse_all": "Свернуть все"
+    "collapse_all": "Свернуть все",
+    "code_malformed": "Неверный код: {{code}} (напр. Q3, CD1, 128M1)",
+    "code_unknown": "Нет боя {{code}}",
+    "code_bye": "{{code}}: проход без боя",
+    "code_waiting": "{{code}}: ожидание {{list}}",
+    "code_not_ready": "{{code}}: фехтовальщики ещё не известны"
   },
   "arenaQr": {
     "title": "QR-коды дорожек",
@@ -3112,7 +3120,8 @@
     "winner": "победитель",
     "loser": "проиграл",
     "winner_is": "победитель: {{name}}",
-    "seed": "Посев № {{n}}"
+    "seed": "Посев № {{n}}",
+    "code": "Бой {{code}}"
   },
   "seedingTable": {
     "title": "Рейтинг после пулов",

@@ -2360,7 +2360,10 @@
     "bracket": "Bracket",
     "bracket_view": "Bracket view",
     "pyramid_view": "Pyramid view",
-    "pyramid": "Pyramid"
+    "pyramid": "Pyramid",
+    "code_search_placeholder": "Code (Q3…)",
+    "code_search_label": "Find a bout by its code",
+    "code_search_go": "Search"
   },
   "formulaBuilder": {
     "name_ph": "Formula name",
@@ -2590,7 +2593,12 @@
     "order_asc": "Ascending",
     "order_desc": "Descending",
     "expand_all": "Expand all",
-    "collapse_all": "Collapse all"
+    "collapse_all": "Collapse all",
+    "code_malformed": "Invalid code: {{code}} (e.g. Q3, CD1, 128M1)",
+    "code_unknown": "No bout {{code}}",
+    "code_bye": "{{code}}: bye",
+    "code_waiting": "{{code}}: waiting for {{list}}",
+    "code_not_ready": "{{code}}: fencers not yet known"
   },
   "arenaQr": {
     "title": "Strip QR codes",
@@ -3112,7 +3120,8 @@
     "winner": "winner",
     "loser": "defeated",
     "winner_is": "winner: {{name}}",
-    "seed": "Seed {{n}}"
+    "seed": "Seed {{n}}",
+    "code": "Bout {{code}}"
   },
   "seedingTable": {
     "title": "Ranking after pools",

@@ -98,6 +98,7 @@ import {
 import { EVENT, recordEvents } from './eventLog';
 import { resolveSetting } from './settings';
 import { bracketMatchView, fencerRef, readSession, summarizePool } from './sessionView';
+import { individualTableauCodes } from './matchCodes';
 import { areAllPoolsComplete, isPoolComplete } from '../../../shared/domain/pools/poolCompletion';
 import { clearActiveWave, pushActiveWave } from './wavesRemote';
 import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/waves';
@@ -526,6 +527,8 @@ export interface MatchListItem {
   strip: number | null;
   /** Tableau de classement (« toutes les places ») : nom ; null pour le tableau principal */
   bracket?: string | null;
+  /** Code court du match de tableau (#2476) : F, D1, Q3, CD1, 128M1… */
+  code?: string;
 }
 
 const scoreNum = (s: unknown): number | null =>
@@ -561,6 +564,7 @@ export function listMatches(
     out.push(...barrageMatchItems(session)); // Barrage des ex aequo (docs/adr/0049)
     // Tableau unique ou tableaux des groupes (docs/adr/0024)
     const slots = tableauSlots(comp, session);
+    const codes = individualTableauCodes(comp, session);
     for (const m of slots.flatMap(s => s.matches)) {
       if (m.isBye) continue;
       const v = bracketMatchView(m);
@@ -576,6 +580,7 @@ export function listMatches(
         state: v.state,
         strip: v.strip,
         bracket: null,
+        ...(codes.has(m.id) ? { code: codes.get(m.id) } : {}),
       });
     }
     for (const b of slots.flatMap(s => s.brackets)) {
@@ -594,6 +599,7 @@ export function listMatches(
           state: v.state,
           strip: v.strip,
           bracket: b.name,
+          ...(codes.has(m.id) ? { code: codes.get(m.id) } : {}),
         });
       }
     }

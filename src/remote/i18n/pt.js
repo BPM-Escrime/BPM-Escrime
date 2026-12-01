@@ -26,6 +26,7 @@
     'Chamada não configurada: o DT deve definir uma palavra-passe de chamada.',
   /* commun */
   'remote.arena': 'Pista',
+  'remote.match_code': 'Código do combate',
   'remote.piste': 'Pista',
   'remote.connecting': 'A ligar...',
   'remote.syncing': '⟳ Sincronização...',

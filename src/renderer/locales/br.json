@@ -2360,7 +2360,10 @@
     "bracket": "Taolenn",
     "bracket_view": "Gwel taolenn",
     "pyramid_view": "Gwel piramidek",
-    "pyramid": "Piramidenn"
+    "pyramid": "Piramidenn",
+    "code_search_placeholder": "Kod (Q3…)",
+    "code_search_label": "Klask un emgann dre e god",
+    "code_search_go": "Klask"
   },
   "formulaBuilder": {
     "name_ph": "Anv ar formulenn",
@@ -2590,7 +2593,12 @@
     "order_asc": "O kreskiñ",
     "order_desc": "O tigreskiñ",
     "expand_all": "Displegañ pep tra",
-    "collapse_all": "Pakañ pep tra"
+    "collapse_all": "Pakañ pep tra",
+    "code_malformed": "Kod fazius : {{code}} (e.e. Q3, CD1, 128M1)",
+    "code_unknown": "Emgann {{code}} ebet",
+    "code_bye": "{{code}} : digor",
+    "code_waiting": "{{code}} : o c'hortoz {{list}}",
+    "code_not_ready": "{{code}} : tireerien n'int ket anavezet c'hoazh"
   },
   "arenaQr": {
     "title": "Kodoù QR an tachennoù",
@@ -3112,7 +3120,8 @@
     "winner": "trec'her",
     "loser": "faezhet",
     "winner_is": "trec'her : {{name}}",
-    "seed": "Penn-rummad niv. {{n}}"
+    "seed": "Penn-rummad niv. {{n}}",
+    "code": "Emgann {{code}}"
   },
   "seedingTable": {
     "title": "Renkadur goude ar poulennoù",

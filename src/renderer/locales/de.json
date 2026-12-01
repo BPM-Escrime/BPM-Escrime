@@ -2360,7 +2360,10 @@
     "bracket": "Tableau",
     "bracket_view": "Tableau-Ansicht",
     "pyramid_view": "Pyramidenansicht",
-    "pyramid": "Pyramide"
+    "pyramid": "Pyramide",
+    "code_search_placeholder": "Code (Q3…)",
+    "code_search_label": "Gefecht über seinen Code suchen",
+    "code_search_go": "Suchen"
   },
   "formulaBuilder": {
     "name_ph": "Name der Formel",
@@ -2590,7 +2593,12 @@
     "order_asc": "Aufsteigend",
     "order_desc": "Absteigend",
     "expand_all": "Alle aufklappen",
-    "collapse_all": "Alle zuklappen"
+    "collapse_all": "Alle zuklappen",
+    "code_malformed": "Ungültiger Code: {{code}} (z. B. Q3, CD1, 128M1)",
+    "code_unknown": "Kein Gefecht {{code}}",
+    "code_bye": "{{code}}: Freilos",
+    "code_waiting": "{{code}}: wartet auf {{list}}",
+    "code_not_ready": "{{code}}: Fechter noch nicht bekannt"
   },
   "arenaQr": {
     "title": "QR-Codes der Bahnen",
@@ -3112,7 +3120,8 @@
     "winner": "Sieger",
     "loser": "besiegt",
     "winner_is": "Sieger: {{name}}",
-    "seed": "Setzplatz {{n}}"
+    "seed": "Setzplatz {{n}}",
+    "code": "Gefecht {{code}}"
   },
   "seedingTable": {
     "title": "Rangliste nach den Pools",

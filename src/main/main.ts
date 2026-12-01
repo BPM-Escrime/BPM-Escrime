@@ -58,6 +58,7 @@ import { Opp2PisteDriver } from './opp2/driver';
 import { opp2ClientMayPublish } from './opp2/codec';
 import { MultiPisteDriver } from './piste/multiDriver';
 import { PisteHub } from './piste/pisteHub';
+import { matchCodeOf } from './remote/matchCodeLookup';
 import { createDevicesPort, manualStripsOf } from './devicesPort';
 import { StripControl } from './piste/stripControl';
 import { publishStripControlChange } from './engine/api/events';
@@ -280,6 +281,8 @@ const pisteHub = new PisteHub(
   {
     // Numéros de poule / de match du DISP lus en base
     coordsSource: db,
+    // Code court du match de tableau dans le créneau OPP2 (#2476)
+    matchCode: (competitionId, matchId) => matchCodeOf(db, competitionId, matchId),
     // Pistes passées en manuel par chaque épreuve (docs/adr/0023)
     manualStrips: id => manualStripsOf(db, id),
     // BAD MATCH : notification native au DT (#1829), un clic ramène la fenêtre au premier plan
