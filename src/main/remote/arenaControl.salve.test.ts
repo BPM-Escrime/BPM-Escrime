@@ -1,0 +1,77 @@
+/**
+ * Salve (Sabre Laser, entraînement et Mode Club) : compteur par tireur sur le combat, persisté
+ * et renvoyé aux tablettes ; refusé hors entraînement, sans combat ou après la fin du match.
+ */
+import { describe, it, expect, vi } from 'vitest';
+import type { Socket } from 'socket.io';
+import { handleArenaControl, type ArenaControlContext } from './arenaControl';
+
+function setup(opts: { isTrainingMode: boolean; status?: string }) {
+  const match: Record<string, unknown> = {
+    id: 'm1',
+    scoreA: 2,
+    scoreB: 1,
+    status: opts.status ?? 'in_progress',
+  };
+  const arena = { id: '1', status: 'in_progress', currentMatch: match };
+  const persistArenaState = vi.fn();
+  const broadcastArenaUpdate = vi.fn();
+  const ctx = {
+    getArena: () => arena,
+    isTrainingMode: opts.isTrainingMode,
+    arenaCards: new Map(),
+    persistArenaState,
+    broadcastArenaUpdate,
+    logDiag: () => {},
+  } as unknown as ArenaControlContext;
+  const send = (fencer: string) =>
+    handleArenaControl(ctx, { id: 's', emit: vi.fn() } as unknown as Socket, {
+      arenaId: '1',
+      action: 'salve',
+      fencer: fencer as 'A' | 'B',
+    });
+  return { match, persistArenaState, broadcastArenaUpdate, send };
+}
+
+describe('arena_control salve', () => {
+  it('compte une salve pour le tireur A et la renvoie aux tablettes', () => {
+    const { match, persistArenaState, broadcastArenaUpdate, send } = setup({
+      isTrainingMode: true,
+    });
+    send('A');
+    send('A');
+    send('B');
+    expect(match.salvesA).toBe(2);
+    expect(match.salvesB).toBe(1);
+    expect(persistArenaState).toHaveBeenCalledWith('1');
+    expect(broadcastArenaUpdate).toHaveBeenLastCalledWith(
+      '1',
+      expect.objectContaining({ match, scoreA: 2, scoreB: 1 })
+    );
+  });
+
+  it('ne change pas le score', () => {
+    const { match, send } = setup({ isTrainingMode: true });
+    send('A');
+    expect(match.scoreA).toBe(2);
+    expect(match.scoreB).toBe(1);
+  });
+
+  it('refusé hors entraînement', () => {
+    const { match, persistArenaState, send } = setup({ isTrainingMode: false });
+    send('A');
+    expect(match.salvesA).toBeUndefined();
+    expect(persistArenaState).not.toHaveBeenCalled();
+  });
+
+  it('refusé après la fin du match et pour un tireur inconnu', () => {
+    const finished = setup({ isTrainingMode: true, status: 'finished' });
+    finished.send('A');
+    expect(finished.match.salvesA).toBeUndefined();
+
+    const unknown = setup({ isTrainingMode: true });
+    unknown.send('X');
+    expect(unknown.match.salvesA).toBeUndefined();
+    expect(unknown.match.salvesB).toBeUndefined();
+  });
+});

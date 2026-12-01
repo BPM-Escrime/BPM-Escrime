@@ -39,6 +39,9 @@
   /* referee */
   'referee.title': 'Arbitraje - Arena BPM - Escrime',
   'referee.card_white': 'Tarjeta blanca',
+  'referee.salve': 'Salva',
+  'referee.salve_aria': 'Contar una salva para este tirador',
+  'referee.salve_title': 'Contar una salva para este tirador',
   'referee.card_yellow': 'Tarjeta amarilla (+3 adv.)',
   'referee.card_red': 'Tarjeta roja (+5 adv.)',
   'referee.sudden_death': 'MUERTE SÚBITA',

@@ -37,6 +37,9 @@
   /* referee */
   'referee.title': 'Судейство - Дорожка BPM - Escrime',
   'referee.card_white': 'Белая карточка',
+  'referee.salve': 'Залп',
+  'referee.salve_aria': 'Засчитать залп этому фехтовальщику',
+  'referee.salve_title': 'Засчитать залп этому фехтовальщику',
   'referee.card_yellow': 'Жёлтая карточка (+3 соп.)',
   'referee.card_red': 'Красная карточка (+5 соп.)',
   'referee.sudden_death': 'ЗОЛОТОЙ УКОЛ',

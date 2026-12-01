@@ -37,6 +37,9 @@
   /* referee */
   'referee.title': 'Arbitrage - Arène BPM - Escrime',
   'referee.card_white': 'Carton blanc',
+  'referee.salve': 'Salve',
+  'referee.salve_aria': 'Compter une salve pour ce tireur',
+  'referee.salve_title': 'Compter une salve pour ce tireur',
   'referee.card_yellow': 'Carton jaune (+3 adv)',
   'referee.card_red': 'Carton rouge (+5 adv)',
   'referee.sudden_death': 'MORT SUBITE',

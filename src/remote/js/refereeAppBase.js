@@ -90,6 +90,9 @@ class RefereeAppBase {
     this.weapon = null; // arme de la session (/api/session)
     this.pausedForModal = false;
     this.trainingCustomRules = null; // { matchDurationSeconds, allowedZones, disableSuddenDeath }
+    this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
+    this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
+    this.salvesB = 0;
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
     this._ttsAnnouncedSeconds = new Set();
@@ -141,6 +144,8 @@ class RefereeAppBase {
           // Verrou des cartons chrono en marche : dépend des règles (#2254)
           if (typeof this.updateCardButtons === 'function') this.updateCardButtons();
           if (s.trainingCustomRules) this.trainingCustomRules = s.trainingCustomRules;
+          this.isTrainingMode = s.isTrainingMode === true;
+          this.applySalveButtons();
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
           if (this.isModernFencing) {
@@ -902,6 +907,15 @@ class RefereeAppBase {
     this.updateMatchStatus();
     this.updateControlButtons();
     this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'start' });
+  }
+
+  // Salve (Sabre Laser d'entraînement) : logique dans refereeSalve.js
+  applySalveButtons() {
+    window.BPRefereeSalve.apply(this);
+  }
+
+  addSalve(fencer) {
+    window.BPRefereeSalve.add(this, fencer);
   }
 
   addCard(fencer, cardType) {

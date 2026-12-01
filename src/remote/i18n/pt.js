@@ -38,6 +38,9 @@
   /* referee */
   'referee.title': 'Arbitragem - Pista BPM - Escrime',
   'referee.card_white': 'Cartão branco',
+  'referee.salve': 'Salva',
+  'referee.salve_aria': 'Contar uma salva para este atirador',
+  'referee.salve_title': 'Contar uma salva para este atirador',
   'referee.card_yellow': 'Cartão amarelo (+3 adv.)',
   'referee.card_red': 'Cartão vermelho (+5 adv.)',
   'referee.sudden_death': 'MORTE SÚBITA',

@@ -63,6 +63,19 @@
     return { ok: true };
   }
 
+  /** Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) */
+  function salveButtonVisible(s) {
+    return !!s.isLaserSabre && !!s.isTrainingMode;
+  }
+
+  /** Une salve peut-elle être comptée ? Le combat doit être commencé et non terminé */
+  function validateSalve(s) {
+    if (!s.hasMatch) return { ok: false };
+    if (s.matchStatus === 'not_started') return { ok: false, notify: 'referee.start_first' };
+    if (s.matchStatus === 'finished') return { ok: false };
+    return { ok: true };
+  }
+
   /** Durée de vibration (ms) selon les points */
   function vibrationMs(points) {
     return points === 5 ? 120 : points === 3 ? 80 : 40;
@@ -100,6 +113,8 @@
     zoneLetter,
     validateAddScore,
     vibrationMs,
+    salveButtonVisible,
+    validateSalve,
     shouldTriggerChallenger,
     challengerExit,
   };
