@@ -455,7 +455,9 @@ export const contract = {
       ),
       refereeConflicts: z
         .array(PoolRefereeConflict)
-        .describe('Arbitres de la composition non neutres : écrits quand même (docs/adr/0053)'),
+        .describe(
+          'Arbitres de la composition non neutres ou occupés sur une autre épreuve de la journée (busy_elsewhere) : écrits quand même (docs/adr/0053)'
+        ),
       revision: Revision,
     }),
     permission: 'structure:write',

@@ -142,6 +142,57 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
     expect(sessionPools(comp.id)[0].referees?.map(x => x.id)).toEqual([r.id]);
   });
 
+  it('arbitre occupé sur une autre épreuve de la journée : écrit et signalé busy_elsewhere (amendement)', async () => {
+    const comp = setup();
+    const neutral = referee(comp.id, 'Jean OCCUPE', 'Z');
+    const nonNeutral = referee(comp.id, 'Anne CLUB', 'A');
+    const free = referee(comp.id, 'Paul LIBRE', 'Y');
+    // Journée (#1714) : neutral et nonNeutral sur une poule lancée d'une autre épreuve
+    vi.spyOn(db.eventDays, 'getCompetitionDayId').mockReturnValue('d1');
+    vi.spyOn(db.eventDays, 'getLinks').mockReturnValue({
+      [neutral.id]: 'dr1',
+      [nonNeutral.id]: 'dr1b',
+      [free.id]: 'dr2',
+    });
+    vi.spyOn(db.eventDays, 'getAssignments').mockReturnValue([
+      ...['dr1', 'dr1b'].map(dayRefereeId => ({
+        dayRefereeId,
+        competitionId: 'autre',
+        competitionTitle: 'Autre épreuve',
+        refereeId: 'x',
+        kind: 'pool' as const,
+        number: 1,
+        strip: 1,
+      })),
+      // Occupation sur l'épreuve elle-même : pas un conflit
+      {
+        dayRefereeId: 'dr2',
+        competitionId: comp.id,
+        competitionTitle: 'Préparation',
+        refereeId: free.id,
+        kind: 'pool' as const,
+        number: 1,
+        strip: 1,
+      },
+    ]);
+    const res = (await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [neutral.id], 2: [nonNeutral.id] }),
+      replace: true,
+    })) as {
+      refereeConflicts: Array<{ poolNumber: number; refereeId: string; reasons: string[] }>;
+    };
+    expect(res.refereeConflicts).toEqual([
+      { poolNumber: 1, refereeId: neutral.id, reasons: ['busy_elsewhere'] },
+      { poolNumber: 2, refereeId: nonNeutral.id, reasons: ['club', 'busy_elsewhere'] },
+    ]);
+    // Avertissement sans refus : arbitres écrits
+    expect(sessionPools(comp.id).map(p => p.referees?.map(x => x.id))).toEqual([
+      [neutral.id],
+      [nonNeutral.id],
+    ]);
+  });
+
   it('arbitre inconnu : referee_not_found, rien d’écrit', async () => {
     const comp = setup();
     const before = sessionPools(comp.id).map(p => p.id);
@@ -274,8 +325,15 @@ d('assignReferees : aperçu sur des poules provisoires (docs/adr/0053)', () => {
       competitionId: comp.id,
       composition: composition(comp.id),
       dryRun: true,
-    })) as { assignments: Array<{ refereeId: string }> };
+    })) as {
+      assignments: Array<{ refereeId: string }>;
+      unassigned: Array<{ conflicts: Array<{ reasons: string[] }> }>;
+    };
     expect(res.assignments.length).toBeGreaterThan(0);
     expect(res.assignments.every(a => a.refereeId === free.id)).toBe(true);
+    // Sortie d'assignReferees : neutralité seule, jamais busy_elsewhere (amendement de l'ADR-0053)
+    const reasons = res.unassigned.flatMap(u => u.conflicts.flatMap(c => c.reasons));
+    expect(reasons).not.toContain('busy_elsewhere');
+    expect(reasons.every(r => ['club', 'nationality', 'region'].includes(r))).toBe(true);
   });
 });

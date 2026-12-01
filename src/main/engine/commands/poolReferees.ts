@@ -10,9 +10,25 @@ import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatc
 import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
 import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComposition';
 import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
+import { busyElsewhere } from '../../../shared/utils/eventDay';
 import { CommandError, type CommandContext } from './context';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
+
+/** Raison d'avertir sur un arbitre prévu (docs/adr/0053, amendement) */
+export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere';
+
+/** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
+export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
+  const repo = ctx.db.eventDays;
+  const dayId = repo?.getCompetitionDayId(competitionId);
+  if (!dayId) return new Set();
+  return new Set(
+    Object.keys(
+      busyElsewhere(repo.getAssignments(dayId), competitionId, repo.getLinks({ competitionId }))
+    )
+  );
+}
 
 /** Critères de neutralité qu'un arbitre ne respecte pas sur une poule (seule fonction : ADR-0014) */
 export function poolRefereeConflicts(
@@ -58,7 +74,8 @@ export function writePoolReferees(
 
 /**
  * Arbitres prévus par la composition (docs/adr/0053) : arbitres de l'épreuve, au plus
- * maxRefereesPerPool par poule ; un arbitre non neutre est accepté et signalé.
+ * maxRefereesPerPool par poule ; un arbitre non neutre ou occupé sur une autre épreuve de la
+ * journée est accepté et signalé.
  */
 export function composedReferees(
   ctx: CommandContext,
@@ -69,7 +86,7 @@ export function composedReferees(
   const conflicts: Array<{
     poolNumber: number;
     refereeId: string;
-    reasons: NeutralityCriterion[];
+    reasons: PoolRefereeConflictReason[];
   }> = [];
   const byPool = new Map<
     string,
@@ -79,6 +96,7 @@ export function composedReferees(
   const referees = new Map(ctx.db.getRefereesByCompetition(comp.id).map(r => [r.id, r]));
   const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
   const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
+  const busy = refereesBusyElsewhere(ctx, comp.id);
   const next = pools.map(pool => {
     const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
     if (ids.length === 0) return pool;
@@ -94,7 +112,8 @@ export function composedReferees(
       return ref;
     });
     for (const ref of refs) {
-      const reasons = poolRefereeConflicts(ref, pool, neutrality);
+      const reasons: PoolRefereeConflictReason[] = poolRefereeConflicts(ref, pool, neutrality);
+      if (busy.has(ref.id)) reasons.push('busy_elsewhere');
       if (reasons.length) conflicts.push({ poolNumber: pool.number, refereeId: ref.id, reasons });
     }
     const { pool: withRefs, changes } = withPoolReferees(pool, refs);

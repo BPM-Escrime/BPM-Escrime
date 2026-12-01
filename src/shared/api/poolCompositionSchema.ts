@@ -7,6 +7,11 @@ import { z } from 'zod';
 import { Id } from './contractDef';
 
 export const NeutralityCriterion = z.enum(['club', 'nationality', 'region']);
+/**
+ * Raison d'avertir sur un arbitre prévu : neutralité (ADR-0014) ou arbitre occupé sur une autre
+ * épreuve de la journée (#1714, amendement de l'ADR-0053)
+ */
+export const PoolRefereeConflictReason = z.enum([...NeutralityCriterion.options, 'busy_elsewhere']);
 
 /** Poule préparée par le DT (écran) : generatePools, et assignReferees en aperçu (docs/adr/0053) */
 export const PoolCompositionItem = z.object({
@@ -23,9 +28,9 @@ export const PoolCompositionItem = z.object({
       'Arbitres prévus à la préparation, principal d’abord (au plus maxRefereesPerPool), docs/adr/0053'
     ),
 });
-/** Arbitre non neutre d'une poule : signalé sans refus (docs/adr/0014, 0053) */
+/** Arbitre non neutre ou occupé ailleurs dans la journée : signalé sans refus (docs/adr/0014, 0053) */
 export const PoolRefereeConflict = z.object({
   poolNumber: z.number().int(),
   refereeId: z.string(),
-  reasons: z.array(NeutralityCriterion),
+  reasons: z.array(PoolRefereeConflictReason),
 });

@@ -32,6 +32,8 @@ import { useBpmClient } from '../api/BpmClientContext';
 import { loadCompetitionReferees } from '../api/refereeMapping';
 import { poolComposition } from '../hooks/usePoolsLaunch';
 import { neutralityConflicts } from '../../shared/domain/referees/refereeMatching';
+import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
+import { formatAssignment } from './eventDayFormat';
 import { resolveRefereeing } from '../../shared/domain/referees/refereeingSettings';
 import { stripNumbers } from '../../shared/utils/stripRange';
 import { Button } from './common/Button';
@@ -563,6 +565,10 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     saveToHistory();
     setPools(pools.map((p, i) => (i === poolIndex ? { ...p, referees } : p)));
   };
+
+  // Arbitres occupés sur une autre épreuve de la journée (#1714) : avertissement, comme le moteur
+  // au lancement (refereeConflicts busy_elsewhere, amendement de l'ADR-0053)
+  const busyElsewhere = useBusyElsewhere(competitionId);
 
   /** Critères de neutralité qu'un arbitre ne respecte pas sur la poule (même règle que le moteur) */
   const refereeConflictReasons = (pool: Pool, referee: Referee) => {
@@ -1185,6 +1191,19 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                             >
                               <Icon icon={TriangleAlert} />{' '}
                               {t('pools.prep_referee_conflict', { reasons })}
+                            </span>
+                          )}
+                          {busyElsewhere[referee.id] && (
+                            <span
+                              className="pool-prep-referee-conflict"
+                              title={t('eventDay.busy_elsewhere_title')}
+                            >
+                              <Icon icon={TriangleAlert} />{' '}
+                              {t('eventDay.busy_elsewhere', {
+                                where: busyElsewhere[referee.id]
+                                  .map(a => formatAssignment(a, t))
+                                  .join(', '),
+                              })}
                             </span>
                           )}
                           <button

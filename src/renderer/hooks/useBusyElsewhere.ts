@@ -9,11 +9,14 @@ import { stationAvailable, useStationApi } from '../api/stationApi';
 
 const POLL_MS = 10_000;
 
-export function useBusyElsewhere(competitionId: string): Record<string, DayRefereeAssignment[]> {
+/** Sans épreuve (préparation sans arbitres), rien n'est lu */
+export function useBusyElsewhere(
+  competitionId: string | undefined
+): Record<string, DayRefereeAssignment[]> {
   const [busy, setBusy] = useState<Record<string, DayRefereeAssignment[]>>({});
   const api = useStationApi().eventDay;
   useEffect(() => {
-    if (!stationAvailable()) return;
+    if (!competitionId || !stationAvailable()) return;
     let alive = true;
     const load = () =>
       api

@@ -12,6 +12,11 @@ import { TranslationProvider } from '../contexts/TranslationContext';
 import { Fencer, FencerStatus, Gender, Pool } from '../../shared/types';
 import { BpmClientProvider } from '../api/BpmClientContext';
 import type { BpmClient } from '../../shared/api/client';
+import type { DayRefereeAssignment } from '../../shared/types/eventDay';
+
+// Arbitres occupés sur une autre épreuve de la journée (#1714), par test
+const busy = vi.hoisted(() => ({ value: {} as Record<string, DayRefereeAssignment[]> }));
+vi.mock('../hooks/useBusyElsewhere', () => ({ useBusyElsewhere: () => busy.value }));
 
 const fencer = (n: number): Fencer =>
   ({
@@ -358,6 +363,33 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     // Un seul arbitre par poule par défaut : plus de liste de choix
     expect(screen.queryByLabelText('Arbitre')).toBeNull();
     expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
+  });
+
+  it('arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)', async () => {
+    busy.value = {
+      rb: [
+        {
+          dayRefereeId: 'dr1',
+          refereeId: 'x',
+          competitionId: 'c2',
+          competitionTitle: 'Sabre U15',
+          kind: 'pool',
+          number: 3,
+          strip: 4,
+        },
+      ],
+    };
+    try {
+      const { lastReferees } = setup();
+      const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
+      await waitFor(() => expect(select.options.length).toBe(3));
+      fireEvent.change(select, { target: { value: 'rb' } });
+      expect(lastReferees()).toEqual(['rb']);
+      expect(screen.getByText(/Occupé ailleurs : .*Sabre U15/)).toBeInTheDocument();
+      expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
+    } finally {
+      busy.value = {};
+    }
   });
 
   it('retrait de l’arbitre', async () => {

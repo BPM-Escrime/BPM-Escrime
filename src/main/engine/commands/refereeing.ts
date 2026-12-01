@@ -11,7 +11,6 @@ import {
   composePools,
   type PoolCompositionInput,
 } from '../../../shared/domain/pools/poolComposition';
-import { busyElsewhere } from '../../../shared/utils/eventDay';
 import {
   mergeRefereeing,
   resolveRefereeing,
@@ -31,21 +30,10 @@ import {
 import {
   composedReferees,
   poolRefereeConflicts,
+  refereesBusyElsewhere,
   withPoolReferees,
   writePoolReferees,
 } from './poolReferees';
-
-/** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
-function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
-  const repo = ctx.db.eventDays;
-  const dayId = repo?.getCompetitionDayId(competitionId);
-  if (!dayId) return new Set();
-  return new Set(
-    Object.keys(
-      busyElsewhere(repo.getAssignments(dayId), competitionId, repo.getLinks({ competitionId }))
-    )
-  );
-}
 
 /**
  * Poules provisoires de la préparation (docs/adr/0053) : composées comme au lancement, avec
