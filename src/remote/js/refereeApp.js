@@ -1131,13 +1131,7 @@ class RefereeApp extends RefereeAppBase {
       this.trainingCustomRules = data.trainingCustomRules;
     }
 
-    // Salves du combat (Sabre Laser, entraînement) : compteur autoritaire du serveur
-    if (data.match) {
-      this.salvesA = data.match.salvesA ?? 0;
-      this.salvesB = data.match.salvesB ?? 0;
-      this.updateSalveButtons();
-    }
-
+    if (data.match) window.BPRefereeSalve.sync(this, data.match); // salves du combat (serveur)
     if (data.cardAnnounce !== undefined) {
       this.cardAnnounceEnabled = data.cardAnnounce;
     }
@@ -1254,9 +1248,7 @@ class RefereeApp extends RefereeAppBase {
     this.cardsB = [];
     this.touchesA = [];
     this.touchesB = [];
-    this.salvesA = 0;
-    this.salvesB = 0;
-    this.updateSalveButtons();
+    window.BPRefereeSalve.sync(this, null);
     this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
     this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
     this.matchStatus = 'not_started';

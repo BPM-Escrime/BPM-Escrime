@@ -91,7 +91,7 @@ class RefereeAppBase {
     this.pausedForModal = false;
     this.trainingCustomRules = null; // { matchDurationSeconds, allowedZones, disableSuddenDeath }
     this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
-    this.salvesA = 0; // salves comptées sur le combat, renvoyées par le serveur (match.salvesA)
+    this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
     this.salvesB = 0;
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
@@ -909,46 +909,13 @@ class RefereeAppBase {
     this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'start' });
   }
 
-  // Bouton Salve : visible en Sabre Laser d'entraînement (Mode Club compris)
+  // Salve (Sabre Laser d'entraînement) : logique dans refereeSalve.js
   applySalveButtons() {
-    const visible = BPRefereeScoring.salveButtonVisible({
-      isLaserSabre: this.isLaserSabre,
-      isTrainingMode: this.isTrainingMode,
-    });
-    ['a', 'b'].forEach(side => {
-      const btn = document.getElementById(`btn-salve-${side}`);
-      if (btn) btn.classList.toggle('salve-on', visible);
-    });
-    this.updateSalveButtons();
+    window.BPRefereeSalve.apply(this);
   }
 
-  // Affiche le nombre de salves du tireur porté par chaque bouton (côté affiché, inversion comprise)
-  updateSalveButtons() {
-    ['a', 'b'].forEach(side => {
-      const btn = document.getElementById(`btn-salve-${side}`);
-      if (!btn) return;
-      const ef = this._effectiveFencer(side.toUpperCase());
-      const n = ef === 'A' ? this.salvesA : this.salvesB;
-      btn.textContent = `${window.T('referee.salve')} ${n}`;
-    });
-  }
-
-  // Compte une salve pour le tireur du bouton (la tablette ne fait que le signaler, le serveur compte)
   addSalve(fencer) {
-    const ef = this._effectiveFencer(fencer);
-    const check = BPRefereeScoring.validateSalve({
-      hasMatch: !!this.currentMatch,
-      matchStatus: this.matchStatus,
-    });
-    if (!check.ok) {
-      if (check.notify) this.showNotification(window.T(check.notify));
-      return;
-    }
-    if (navigator.vibrate) navigator.vibrate(40);
-    if (ef === 'A') this.salvesA += 1;
-    else this.salvesB += 1;
-    this.updateSalveButtons();
-    this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'salve', fencer: ef });
+    window.BPRefereeSalve.add(this, fencer);
   }
 
   addCard(fencer, cardType) {

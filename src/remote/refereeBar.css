@@ -73,3 +73,21 @@
   color: white;
   font-size: 0.9rem;
 }
+
+/* Salve (Sabre Laser d'entraînement) : bouton par tireur, affiché par refereeSalve.js */
+.card-btn-salve {
+  display: none;
+  background: var(--tw-indigo-600);
+  border: 2px solid var(--tw-indigo-700);
+  color: var(--color-white);
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.card-btn-salve.salve-on {
+  display: inline-block;
+}

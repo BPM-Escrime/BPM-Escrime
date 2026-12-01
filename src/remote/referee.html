@@ -14,7 +14,7 @@
     <script src="/js/refereeTts.js"></script>
     <script src="/js/refereeControls.js"></script>
     <script src="/js/refereeUpdate.js"></script>
-    <script src="/js/arenaDisplayUtils.js"></script><script src="/js/refereeScoring.js"></script>
+    <script src="/js/arenaDisplayUtils.js"></script><script src="/js/refereeScoring.js"></script><script src="/js/refereeSalve.js"></script>
     <script src="/js/refereeCards.js"></script><script src="/js/refereeFeedback.js" data-bp-init></script>
     <script src="/js/refereeTimer.js"></script>
     <script src="/js/refereeLists.js"></script><script src="/js/refereePrevBreak.js"></script>
@@ -362,16 +362,6 @@
         background: var(--color-danger-bg);
         border-color: var(--red-500);
         color: var(--color-danger-text);
-      }
-
-      .card-btn-salve {
-        display: none; /* affiché par refereeAppBase (classe salve-on) : Sabre Laser d'entraînement */
-        background: var(--tw-indigo-100, #e0e7ff);
-        border-color: var(--tw-indigo-500);
-        color: var(--tw-indigo-800, #3730a3);
-      }
-      .card-btn-salve.salve-on {
-        display: inline-block;
       }
 
       .card-btn-black {
@@ -1383,13 +1373,6 @@
               >
                 N
               </button>
-              <button id="btn-salve-a" class="card-btn card-btn-salve"
-                data-i18n="referee.salve" data-i18n-aria-label="referee.salve_aria" data-i18n-title="referee.salve_title"
-                title="Salve" aria-label="Salve"
-                data-click="refereeApp.addSalve" data-args='["A"]'
-              >
-                Salve
-              </button>
             </div>
           </div>
 
@@ -1439,13 +1422,6 @@
                 data-click="refereeApp.requestBlackCard" data-args='["B"]'
               >
                 N
-              </button>
-              <button id="btn-salve-b" class="card-btn card-btn-salve"
-                data-i18n="referee.salve" data-i18n-aria-label="referee.salve_aria" data-i18n-title="referee.salve_title"
-                title="Salve" aria-label="Salve"
-                data-click="refereeApp.addSalve" data-args='["B"]'
-              >
-                Salve
               </button>
             </div>
           </div>
