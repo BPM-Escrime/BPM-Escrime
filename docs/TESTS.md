@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 29 | 306 |
+| `src/database/` | 29 | 307 |
 | `src/main/` | 196 | 1814 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 97 | 1239 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **783** | **6536** |
+| **Total** | **783** | **6537** |
 
-Unitaires : 758 fichiers, 6473 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2670,10 +2670,11 @@ Unitaires : 758 fichiers, 6473 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/touchStats.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/repos/touchStats.test.ts</code> — 4 tests</summary>
 
 - **Touches données / reçues par zone**
   - compte les touches reçues des adversaires, par zone, hors touches annulées
+  - durées moyennes : total, victoires et défaites, sur les seuls matchs chronométrés
   - replaceSimulatedMatchEvents remplace puis efface les seuls événements simulés
   - getCardsByMatchIds : cartons de plusieurs matchs en ordre chronologique (feuilles, #1829)
 
