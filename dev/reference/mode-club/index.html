@@ -3397,7 +3397,8 @@ conservées d'une saison à l'autre.</p>
 <li>Tirage pur : <code>src/shared/domain/clubSimulation/clubSimulation.ts</code> (<code>planClubSimulation</code>,
   hasard injecté, <code>createSeededRandom(seed)</code> ; graine renvoyée, rejouable).</li>
 <li>Écriture en une transaction : <code>src/main/engine/commands/clubSimulation.ts</code> ; club, membres et
-  matériel par les dépôts ordinaires, séances closes, présences, combats et prêts datés du passé
+  matériel par les dépôts ordinaires, séances closes (bilan <code>club_sessions.feedback</code>), présences
+  (remarques <code>club_attendance.feedback</code>), combats et prêts datés du passé
   par <code>src/database/repos/clubSimulationRepo.ts</code>.</li>
 <li>Écran : <code>ClubSimulationModal.tsx</code>, bouton du choix des clubs (<code>ClubPicker.tsx</code>).</li>
 </ul>
