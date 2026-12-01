@@ -637,6 +637,10 @@ export interface SimulatedSession {
   /** Minutes après le début de la séance de sa clôture */
   endMinute: number;
   bouts: SimulatedBout[];
+  /** Bilan de la séance (note, ce qui a marché, à améliorer) ; absent : bilan non rempli */
+  feedback?: ClubSessionFeedback;
+  /** Remarques par tireur présent : [indice du membre, texte] */
+  memberFeedback: Array<[number, string]>;
 }
 
 export interface SimulatedItem {

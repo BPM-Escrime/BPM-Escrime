@@ -7,6 +7,7 @@
  * Licensed under GPL-3.0
  */
 import type {
+  ClubSessionFeedback,
   ClubItemCategoryStandard,
   ClubItemCondition,
   ClubSimulationWeapon,
@@ -448,6 +449,78 @@ function makeBouts(
   return bouts;
 }
 
+// ─── Bilans de séance ────────────────────────────────────────────────────────
+
+const WENT_WELL = [
+  'Bonne ambiance, groupe concentré.',
+  'Échauffement bien suivi, tout le monde a tiré.',
+  'Les assauts se sont enchaînés sans temps mort.',
+  'Beaucoup de progrès sur les marches-fentes.',
+  'Les plus jeunes ont osé attaquer.',
+  'Bon travail de la parade-riposte.',
+  'Arbitrage entre tireurs bien respecté.',
+  'Exercices de distance très appréciés.',
+];
+const TO_IMPROVE = [
+  'Trop d’attente entre les combats.',
+  'Garde à retravailler chez plusieurs tireurs.',
+  'Matériel à vérifier : fils de corps défaillants.',
+  'Prévoir plus de temps pour le retour au calme.',
+  'Groupe trop nombreux sur les pistes.',
+  'Revoir les règles de priorité avec les débutants.',
+  'Échauffement trop court.',
+  'Penser à faire tourner les adversaires.',
+];
+const REMARK_GOOD = [
+  'Très bonne séance, attaques franches.',
+  'Belle progression sur la distance.',
+  'Bonne lecture des intentions adverses.',
+  'Parades solides, à continuer.',
+  'Excellent état d’esprit.',
+];
+const REMARK_WORK = [
+  'Bras qui recule avant l’attaque : à corriger.',
+  'Trop d’attaques précipitées, travailler la préparation.',
+  'Garde trop haute, revoir la position.',
+  'Manque de mobilité sur la piste.',
+  'Penser à respirer entre les touches.',
+];
+
+/**
+ * Bilan d'une séance (souvent rempli, pas toujours) : note selon l'affluence, un point fort,
+ * un point à améliorer ; remarques pour quelques présents selon leurs combats du jour.
+ */
+function makeFeedback(
+  r: Rng,
+  present: number[],
+  bouts: SimulatedBout[],
+  expected: number
+): Pick<SimulatedSession, 'feedback' | 'memberFeedback'> {
+  const memberFeedback: Array<[number, string]> = [];
+  if (r() < 0.15) return { memberFeedback };
+  const crowd = expected > 0 ? present.length / expected : 1;
+  const rating = clamp(Math.round(3 + (crowd - 1) * 2 + gauss(r) * 0.8), 1, 5);
+  const feedback: ClubSessionFeedback = {
+    rating,
+    ...(r() < 0.9 ? { wentWell: pick(r, WENT_WELL) } : {}),
+    ...(r() < 0.75 ? { toImprove: pick(r, TO_IMPROVE) } : {}),
+  };
+  const wins = new Map<number, number>();
+  const played = new Map<number, number>();
+  for (const b of bouts) {
+    played.set(b.a, (played.get(b.a) ?? 0) + 1);
+    played.set(b.b, (played.get(b.b) ?? 0) + 1);
+    const w = b.winner === 'A' ? b.a : b.winner === 'B' ? b.b : null;
+    if (w !== null) wins.set(w, (wins.get(w) ?? 0) + 1);
+  }
+  for (const m of present) {
+    if (r() >= 0.2) continue;
+    const ratio = (wins.get(m) ?? 0) / Math.max(1, played.get(m) ?? 0);
+    memberFeedback.push([m, pick(r, ratio >= 0.5 ? REMARK_GOOD : REMARK_WORK)]);
+  }
+  return { feedback, memberFeedback };
+}
+
 // ─── Inventaire et prêts ─────────────────────────────────────────────────────
 
 const BRANDS = ['Allstar', 'Uhlmann', 'PBT', 'Leon Paul', 'Prieur', 'Absolute', 'Blaise'];
@@ -603,6 +676,9 @@ export function planClubSimulation(
   const dates = simulationDates(o);
   const members = makeMembers(random, o, dates.length);
   const attendance = makeAttendance(random, members, dates.length);
+  // Affluence attendue : note du bilan au-dessus de 3 quand la salle est pleine
+  const expectedAttendance =
+    attendance.reduce((n, a) => n + a.length, 0) / Math.max(1, attendance.length);
   const sessions: SimulatedSession[] = dates.map((date, s) => {
     const t = dates.length > 1 ? s / (dates.length - 1) : 0;
     const bouts = makeBouts(random, members, attendance[s], t, o);
@@ -618,6 +694,7 @@ export function planClubSimulation(
       arrivalMinutes: attendance[s].map(() => int(random, 0, 14)),
       endMinute: lastBout + 15,
       bouts,
+      ...makeFeedback(random, attendance[s], bouts, expectedAttendance),
     };
   });
   const items = o.inventory ? makeItems(random, o, members.length) : [];

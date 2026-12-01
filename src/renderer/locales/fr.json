@@ -3634,7 +3634,7 @@
     "button": "Simuler un club",
     "button_help": "Démonstration : un club fictif avec une année de séances, présences, combats, inventaire et prêts.",
     "title": "Simuler un club de démonstration",
-    "help": "Crée un nouveau club, rempli au hasard : membres fictifs, séances passées avec présents et absents, combats et statistiques. Vos clubs ne sont pas touchés ; supprimez le club de démonstration pour tout effacer.",
+    "help": "Crée un nouveau club, rempli au hasard : membres fictifs, séances passées avec présents et absents, bilans de séance, combats et statistiques. Vos clubs ne sont pas touchés ; supprimez le club de démonstration pour tout effacer.",
     "default_name": "Club de démonstration",
     "name": "Nom du club",
     "members": "Membres",

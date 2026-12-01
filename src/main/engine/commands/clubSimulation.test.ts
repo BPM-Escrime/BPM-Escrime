@@ -75,6 +75,17 @@ d('simulateClubSeason', () => {
       expect(b.finishedAt > b.startedAt).toBe(true);
     }
     for (const s of sessions) expect(s.closedAt > s.openedAt).toBe(true);
+    // Bilans : séance (note, textes) et remarques par tireur, relus par les opérations du club
+    const rated = sessions.filter((s: { feedback?: { rating?: number } }) => s.feedback?.rating);
+    expect(rated.length).toBeGreaterThan(sessions.length / 2);
+    const withRemarks = sessions.find(
+      (s: { memberFeedback: Record<string, string> }) => Object.keys(s.memberFeedback).length > 0
+    );
+    expect(withRemarks).toBeDefined();
+    const [memberId] = Object.keys(withRemarks.memberFeedback);
+    expect(withRemarks.attendeeIds).toContain(memberId);
+    const remarks = await op('listClubMemberFeedback', { memberId });
+    expect(remarks.length).toBeGreaterThan(0);
 
     const loans = await op('listClubLoans', { clubId: r.club.id });
     expect(loans).toHaveLength(r.loans);

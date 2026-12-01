@@ -92,6 +92,24 @@ describe('simulation du Mode Club', () => {
     }
   });
 
+  it('bilans de séance : note, points forts / à améliorer, remarques aux présents', () => {
+    const p = plan();
+    const withFb = p.sessions.filter(s => s.feedback);
+    expect(withFb.length / p.sessions.length).toBeGreaterThan(0.7);
+    expect(withFb.length).toBeLessThan(p.sessions.length);
+    for (const s of withFb) {
+      expect(s.feedback!.rating).toBeGreaterThanOrEqual(1);
+      expect(s.feedback!.rating).toBeLessThanOrEqual(5);
+    }
+    expect(withFb.some(s => s.feedback!.wentWell)).toBe(true);
+    expect(withFb.some(s => s.feedback!.toImprove)).toBe(true);
+    expect(new Set(withFb.map(s => s.feedback!.rating)).size).toBeGreaterThan(2);
+    const remarks = p.sessions.flatMap(s => s.memberFeedback.map(([m]) => ({ s, m })));
+    expect(remarks.length).toBeGreaterThan(50);
+    for (const { s, m } of remarks) expect(s.attendees).toContain(m);
+    for (const s of p.sessions.filter(x => !x.feedback)) expect(s.memberFeedback).toEqual([]);
+  });
+
   it('Sabre Laser : zones A/B/C cohérentes avec le score', () => {
     const p = plan({ weapon: 'L', memberCount: 10 });
     const pts = { A: 1, B: 3, C: 5 } as Record<string, number>;

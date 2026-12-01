@@ -3634,7 +3634,7 @@
     "button": "Simula un club",
     "button_help": "Dimostrazione: un club fittizio con un anno di sedute, presenze, assalti, inventario e prestiti.",
     "title": "Simula un club dimostrativo",
-    "help": "Crea un nuovo club riempito a caso: soci fittizi, sedute passate con presenti e assenti, assalti e statistiche. I tuoi club non vengono toccati; elimina il club dimostrativo per cancellare tutto.",
+    "help": "Crea un nuovo club riempito a caso: soci fittizi, sedute passate con presenti e assenti, bilanci di seduta, assalti e statistiche. I tuoi club non vengono toccati; elimina il club dimostrativo per cancellare tutto.",
     "default_name": "Club dimostrativo",
     "name": "Nome del club",
     "members": "Soci",

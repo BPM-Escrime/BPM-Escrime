@@ -3634,7 +3634,7 @@
     "button": "Simulate a club",
     "button_help": "Demo: a fictitious club with a year of sessions, attendance, bouts, inventory and loans.",
     "title": "Simulate a demo club",
-    "help": "Creates a new club filled at random: fictitious members, past sessions with present and absent members, bouts and statistics. Your clubs are not touched; delete the demo club to erase everything.",
+    "help": "Creates a new club filled at random: fictitious members, past sessions with present and absent members, session reviews, bouts and statistics. Your clubs are not touched; delete the demo club to erase everything.",
     "default_name": "Demo club",
     "name": "Club name",
     "members": "Members",

@@ -3634,7 +3634,7 @@
     "button": "Simular un club",
     "button_help": "Demostració: un club fictici amb un any de sessions, assistències, assalts, inventari i préstecs.",
     "title": "Simular un club de demostració",
-    "help": "Crea un club nou omplert a l'atzar: membres ficticis, sessions passades amb presents i absents, assalts i estadístiques. Els vostres clubs no es toquen; suprimiu el club de demostració per esborrar-ho tot.",
+    "help": "Crea un club nou omplert a l'atzar: membres ficticis, sessions passades amb presents i absents, balanços de sessió, assalts i estadístiques. Els vostres clubs no es toquen; suprimiu el club de demostració per esborrar-ho tot.",
     "default_name": "Club de demostració",
     "name": "Nom del club",
     "members": "Membres",

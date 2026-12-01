@@ -22,7 +22,9 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 - Contenu : membres fictifs (âges variés, quelques arrivées et départs en cours de saison),
   séances closes avec **présents et absents** (assiduité propre à chacun, absences en série),
   combats entre présents (les meilleurs gagnent plus souvent, progression sur l'année,
-  zones de touche en Sabre Laser), matériel et prêts (rendus, en retard ou en cours).
+  zones de touche en Sabre Laser), **bilans de séance** (note, ce qui a marché, à améliorer,
+  remarques à quelques tireurs selon leurs combats du jour), matériel et prêts (rendus, en
+  retard ou en cours).
 - Les autres clubs ne sont pas touchés. **Supprimer le club** efface toute la démonstration.
 
 ## 1. Onglets
