@@ -108,17 +108,22 @@ GridCell.displayName = 'GridCell';
 
 const HeaderRow = memo(({ fencers }: { fencers: Fencer[] }) => (
   <tr>
-    <th className="optimized-pool-grid-4">#</th>
-    <th className="optimized-pool-grid-4">{translateStatic('poolGrid.fencer')}</th>
+    <th scope="col" className="optimized-pool-grid-4">
+      #
+    </th>
+    <th scope="col" className="optimized-pool-grid-4">
+      {translateStatic('poolGrid.fencer')}
+    </th>
     {fencers.map(fencer => (
       <th
+        scope="col"
         key={fencer.id}
         style={{
           backgroundColor: isFencerAbandoned(fencer) ? '#6b7280' : '#1f2937',
           color: 'white',
           padding: '4px',
           border: '1px solid #374151',
-          fontSize: '0.625rem',
+          fontSize: '0.75rem',
           transform: 'rotate(-45deg)',
           transformOrigin: 'center',
           width: '30px',
@@ -216,7 +221,7 @@ export const PoolGrid: React.FC<PoolGridProps> = memo(
         <table
           style={{
             borderCollapse: 'collapse',
-            fontSize: '0.6875rem',
+            fontSize: '0.75rem',
             minWidth: `${300 + fencers.length * 35}px`,
           }}
         >

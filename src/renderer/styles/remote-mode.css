@@ -22,7 +22,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   color: #fff;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12); /* ≤ 12 % : contraste du blanc (#2471) */
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: var(--radius-full);
   cursor: pointer;

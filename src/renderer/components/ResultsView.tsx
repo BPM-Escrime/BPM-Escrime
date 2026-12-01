@@ -234,7 +234,7 @@ const RV_STYLES = {
   } satisfies React.CSSProperties,
   btnCopy: {
     padding: '0.75rem 1.5rem',
-    background: '#10b981',
+    background: '#047857', // blanc ≥ 4,5:1 (#2471)
     color: 'white',
     border: 'none',
     borderRadius: '6px',
@@ -702,10 +702,18 @@ const ResultsView: React.FC<ResultsViewProps> = ({
           <table style={RV_STYLES.table}>
             <thead>
               <tr style={RV_STYLES.thead}>
-                <th style={RV_STYLES.thRank}>{t('resultsView.rank')}</th>
-                <th style={RV_STYLES.thLeft}>{t('resultsView.fencer')}</th>
-                <th style={RV_STYLES.thLeft}>{t('resultsView.club')}</th>
-                <th style={RV_STYLES.thCenter}>{t('resultsView.eliminated_in')}</th>
+                <th scope="col" style={RV_STYLES.thRank}>
+                  {t('resultsView.rank')}
+                </th>
+                <th scope="col" style={RV_STYLES.thLeft}>
+                  {t('resultsView.fencer')}
+                </th>
+                <th scope="col" style={RV_STYLES.thLeft}>
+                  {t('resultsView.club')}
+                </th>
+                <th scope="col" style={RV_STYLES.thCenter}>
+                  {t('resultsView.eliminated_in')}
+                </th>
               </tr>
             </thead>
             <tbody>

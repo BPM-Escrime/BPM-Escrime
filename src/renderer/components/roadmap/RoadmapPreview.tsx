@@ -111,7 +111,7 @@ export const RoadmapPreview = forwardRef<HTMLDivElement | null, RoadmapPreviewPr
               <table key={s.id} className="rm-table" data-section={s.id} onClick={pick(s.id)}>
                 <thead>
                   <tr>
-                    <th colSpan={2}>
+                    <th scope="colgroup" colSpan={2}>
                       <Inline text={s.title} vars={vars} />
                     </th>
                   </tr>

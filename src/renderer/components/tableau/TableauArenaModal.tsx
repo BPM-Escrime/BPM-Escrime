@@ -37,7 +37,7 @@ const ARENA_STYLES = {
   } satisfies React.CSSProperties,
   arenaModalNoArenaBtn: { padding: '0.75rem' } satisfies React.CSSProperties,
   arenaQueueHint: {
-    fontSize: '0.7rem',
+    fontSize: '0.75rem',
     marginLeft: '0.3rem',
     color: 'var(--color-text-light)',
   } satisfies React.CSSProperties,

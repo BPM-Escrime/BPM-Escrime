@@ -5,7 +5,7 @@
  * Licensed under GPL-3.0
  */
 
-import React from 'react';
+import React, { useId } from 'react';
 import { CustomTheme, ThemeTargetType } from '../../shared/types/remote';
 import { Copy } from 'lucide-react';
 import { RankMedal } from './common/RankMedal';
@@ -49,6 +49,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({
   onApply,
   onClose,
 }) => {
+  const nameId = useId();
   const {
     t,
     isKiosk,
@@ -129,8 +130,11 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({
           <div className="theme-editor-left">
             {/* Nom du thème */}
             <div className="is-b57afc">
-              <label className="is-15dcdc">{t('themeEditor.name')}</label>
+              <label className="is-15dcdc" htmlFor={nameId}>
+                {t('themeEditor.name')}
+              </label>
               <input
+                id={nameId}
                 type="text"
                 value={themeName}
                 readOnly={readOnly}

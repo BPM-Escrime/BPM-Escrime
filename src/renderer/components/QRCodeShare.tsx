@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, useId, memo } from 'react';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useToast } from './Toast';
@@ -33,6 +33,7 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
   mode: initialMode = 'results',
 }) => {
   const { t } = useTranslation();
+  const urlId = useId();
   const remote = useRemoteApi();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const { showToast } = useToast();
@@ -211,9 +212,17 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
 
             {!error && shareUrl && (
               <div className="qrcode__url">
-                <label className="form-label">{t('qrShare.url')}</label>
+                <label className="form-label" htmlFor={urlId}>
+                  {t('qrShare.url')}
+                </label>
                 <div className="qrcode__url-input">
-                  <input type="text" value={shareUrl} readOnly className="form-control" />
+                  <input
+                    id={urlId}
+                    type="text"
+                    value={shareUrl}
+                    readOnly
+                    className="form-control"
+                  />
                   <Button onClick={copyToClipboard}>{t('qrShare.copy')}</Button>
                 </div>
               </div>

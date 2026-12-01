@@ -95,7 +95,7 @@
   border: 1px solid currentColor;
   border-radius: 4px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   opacity: 0.75;
   white-space: nowrap;
 }
@@ -109,7 +109,7 @@
   border: none;
   color: inherit;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -164,4 +164,35 @@
 }
 .toggle-chip-group > legend {
   padding: 0 0.25rem;
+}
+
+/* Bouton de tri dans un en-tête de colonne (#2471) : hérite du style de l'en-tête */
+.th-sort-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Bouton désactivé lisible (RGAA 3.2, #2471) : plus d'opacité 0,5 (blanc sur bleu pâle ~2:1),
+   surface neutre, texte secondaire ≥ 4,5:1, bordure de champ ≥ 3:1. Le chargement garde sa teinte. */
+.btn:disabled:not(.btn-loading) {
+  opacity: 1;
+  background: var(--color-surface-2);
+  color: var(--color-text-light);
+  border-color: var(--color-border-input);
+  box-shadow: none;
+}
+.btn:disabled:not(.btn-loading)::before {
+  display: none;
+}
+.btn-ghost:disabled:not(.btn-loading) {
+  background: transparent;
+  border-color: transparent;
 }

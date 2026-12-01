@@ -143,12 +143,26 @@ export const Tooltip: React.FC<TooltipProps> = ({
     };
   }, []);
 
+  // Échap ferme l'infobulle même ouverte au survol, focus ailleurs (RGAA 10.13, WCAG 1.4.13)
+  useEffect(() => {
+    if (!isVisible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setIsVisible(false);
+      setPlacement(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isVisible]);
+
   const shown = isVisible && placement !== null;
   const tipStyle: React.CSSProperties = {
     position: 'fixed',
     left: placement?.left ?? 0,
     top: placement?.top ?? 0,
-    maxWidth: `calc(100vw - ${2 * MARGIN}px)`,
+    // Texte complet sur plusieurs lignes, jamais tronqué (RGAA 10.11, #2471)
+    maxWidth: `min(320px, calc(100vw - ${2 * MARGIN}px))`,
     background: BG,
     backdropFilter: 'blur(12px) saturate(160%)',
     WebkitBackdropFilter: 'blur(12px) saturate(160%)',
@@ -158,9 +172,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
     fontSize: '0.75rem',
     fontWeight: 500,
     letterSpacing: '-0.01em',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
     zIndex: 9999,
     pointerEvents: 'none',
     opacity: shown ? 1 : 0,

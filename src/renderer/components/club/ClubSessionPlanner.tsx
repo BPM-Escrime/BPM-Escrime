@@ -227,6 +227,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
                 {t('clubSession.start_time')}
                 <TimeInput
                   className="form-input form-select"
+                  label={t('clubSession.start_time')}
                   value={startTime}
                   onChange={setStartTime}
                 />

@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useMemo, memo } from 'react';
+import React, { useState, useMemo, memo, useId } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useTranslation } from '../hooks/useTranslation';
 import { Fencer, Pool } from '../../shared/types';
@@ -63,6 +63,7 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [fencer1Id, setFencer1Id] = useState<string>('');
   const [fencer2Id, setFencer2Id] = useState<string>('');
@@ -207,8 +208,11 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
           {/* Sélection des tireurs */}
           <div className="comparison__selectors">
             <div className="form-group">
-              <label className="form-label">{t('comparison.fencer_n', { n: 1 })}</label>
+              <label className="form-label" htmlFor={`${uid}-fencer1`}>
+                {t('comparison.fencer_n', { n: 1 })}
+              </label>
               <select
+                id={`${uid}-fencer1`}
                 className="form-control"
                 value={fencer1Id}
                 onChange={e => setFencer1Id(e.target.value)}
@@ -225,8 +229,11 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
             <div className="comparison__vs">VS</div>
 
             <div className="form-group">
-              <label className="form-label">{t('comparison.fencer_n', { n: 2 })}</label>
+              <label className="form-label" htmlFor={`${uid}-fencer2`}>
+                {t('comparison.fencer_n', { n: 2 })}
+              </label>
               <select
+                id={`${uid}-fencer2`}
                 className="form-control"
                 value={fencer2Id}
                 onChange={e => setFencer2Id(e.target.value)}
@@ -387,14 +394,14 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
                       <table className="table">
                         <thead>
                           <tr>
-                            <th>{t('comparison.pool')}</th>
-                            <th>
+                            <th scope="col">{t('comparison.pool')}</th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer1.lastName })}
                             </th>
-                            <th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer2.lastName })}
                             </th>
-                            <th>{t('comparison.winner')}</th>
+                            <th scope="col">{t('comparison.winner')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -429,14 +436,14 @@ const FencerComparison_: React.FC<FencerComparisonProps> = ({
                       <table className="table">
                         <thead>
                           <tr>
-                            <th>{t('comparison.round')}</th>
-                            <th>
+                            <th scope="col">{t('comparison.round')}</th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer1.lastName })}
                             </th>
-                            <th>
+                            <th scope="col">
                               {t('comparison.score_of', { name: comparison.fencer2.lastName })}
                             </th>
-                            <th>{t('comparison.winner')}</th>
+                            <th scope="col">{t('comparison.winner')}</th>
                           </tr>
                         </thead>
                         <tbody>

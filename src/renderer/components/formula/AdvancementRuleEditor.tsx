@@ -83,6 +83,7 @@ const AdvancementRuleEditor_: React.FC<Props> = ({
         <select
           className="form-input advancement-mode-select"
           value={rule.mode}
+          aria-label={t('formulaPhase.advancement')}
           onChange={e => setMode(e.target.value as AdvancementMode)}
           disabled={readOnly}
         >
@@ -104,6 +105,7 @@ const AdvancementRuleEditor_: React.FC<Props> = ({
             <input
               type="number"
               className="form-input advancement-value-input"
+              aria-label={t(MODE_LABELS.percentage)}
               min={10}
               max={100}
               value={rule.percentage ?? 80}
@@ -122,6 +124,7 @@ const AdvancementRuleEditor_: React.FC<Props> = ({
               type="number"
               className="form-input advancement-value-input"
               data-testid="advancement-count"
+              aria-label={t(MODE_LABELS[rule.mode])}
               min={rule.mode === 'pool_heads' ? 1 : 2}
               max={256}
               value={rule.count ?? 16}

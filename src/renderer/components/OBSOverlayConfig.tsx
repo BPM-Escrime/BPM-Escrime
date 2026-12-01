@@ -4,7 +4,7 @@
  */
 
 import { Tooltip } from './Tooltip';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useId } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { ArrowUpRight, ClipboardList } from 'lucide-react';
 import { Icon } from './common/Icon';
@@ -32,6 +32,7 @@ const HIDE_OPTIONS: { key: string; label: string }[] = [
 
 export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, arenaCount }) => {
   const { t } = useTranslation();
+  const fieldId = useId();
   const [arena, setArena] = useState(1);
   const [theme, setTheme] = useState<OverlayTheme>('transparent');
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -81,8 +82,15 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
     <div style={S.root}>
       {/* Arène */}
       <div style={S.row}>
-        <label style={S.labelText}>{t('obsOverlay.strip')}</label>
-        <select style={S.select} value={arena} onChange={e => setArena(Number(e.target.value))}>
+        <label style={S.labelText} htmlFor={`${fieldId}-strip`}>
+          {t('obsOverlay.strip')}
+        </label>
+        <select
+          id={`${fieldId}-strip`}
+          style={S.select}
+          value={arena}
+          onChange={e => setArena(Number(e.target.value))}
+        >
           {Array.from({ length: Math.max(arenaCount, 1) }, (_, i) => (
             <option key={i + 1} value={i + 1}>
               {t('obsOverlay.strip_n', { n: i + 1 })}
@@ -93,8 +101,11 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
 
       {/* Thème */}
       <div style={S.row}>
-        <label style={S.labelText}>{t('obsOverlay.theme')}</label>
+        <label style={S.labelText} htmlFor={`${fieldId}-theme`}>
+          {t('obsOverlay.theme')}
+        </label>
         <select
+          id={`${fieldId}-theme`}
           style={S.select}
           value={theme}
           onChange={e => setTheme(e.target.value as OverlayTheme)}
@@ -113,6 +124,7 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
         <div style={S.dimRow}>
           <input
             type="number"
+            aria-label={t('a11y.width_px')}
             style={S.dimInput}
             value={width}
             min={200}
@@ -122,6 +134,7 @@ export const OBSOverlayConfig: React.FC<OBSOverlayConfigProps> = ({ serverUrl, a
           <span style={S.dimSep}>×</span>
           <input
             type="number"
+            aria-label={t('a11y.height_px')}
             style={S.dimInput}
             value={height}
             min={60}
@@ -276,7 +289,7 @@ const STYLES: Record<string, React.CSSProperties> = {
     padding: '0.5rem 0.75rem',
   },
   urlLabel: {
-    fontSize: '0.72rem',
+    fontSize: '0.75rem',
     color: '#64748b',
     marginBottom: '0.3rem',
     textTransform: 'uppercase',

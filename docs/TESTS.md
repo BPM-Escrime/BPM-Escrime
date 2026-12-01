@@ -21,7 +21,7 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
-| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018) ou canal absent de la liste autorisée `ipcChannelAllowlist` (ADR-0030, #2432), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018) ou canal absent de la liste autorisée `ipcChannelAllowlist` (ADR-0030, #2432), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), accessibilité RGAA (#2471) : champ sans étiquette (`unlabeledField`), `<th>` sans `scope` (`thWithoutScope`), bouton sans nom des pages distantes (`remoteUnnamedButton`), texte sous 12 px (`tinyFont`), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
 | Lint (erreurs) | `npm run lint:errors` (`eslint . --quiet`) | erreur ESLint : import d'une couche interdite (`src/main`, `src/shared`, `src/database` → `src/renderer` ou `src/features` ; `src/shared/domain` → React, Electron, Node, base ; dans le domaine, `Date.now`, `new Date()`, `Math.random`, `window`, `document`, `localStorage` interdits ; #1979, `docs/adr/0002`), `alert`/`confirm`, E/S fs synchrone dans le serveur distant (#1776), accès à `electronAPI` (`window.electronAPI`, `globalThis.electronAPI`, déstructuration, transtypage) dans `src/renderer`, `src/features` et `src/shared`, hors `src/shared/platform`, `src/shared/types`, `src/renderer/api` et les tests (`no-restricted-syntax`, ADR-0030, #2252). Les avertissements n'échouent pas |
 | E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
@@ -64,6 +64,9 @@ npx vitest run src/shared/utils/poolCalculations.test.ts   # un fichier
   - `electron` : l'application construite (`dist/`), lancée par `_electron.launch` avec un profil
     vierge (`e2e/electron/app.ts`) — parcours qui écrivent en base : créer, rouvrir, supprimer une
     épreuve ; tireurs, pointage, poules, saisie d'un score. Ignorés sans build ou sans écran.
+- Audit axe écran par écran (`e2e/electron/a11y.spec.ts`, WCAG 2.1 A/AA, #2471) : accueil, nouvelle
+  compétition, appel, préparation, poules. Cliquet `e2e/a11y-baseline.json` (nœuds en violation par écran
+  et par règle, ne peut que baisser) ; verrouiller un gain : `A11Y_BASELINE_UPDATE=1`.
 - `pretest:e2e` construit l'application (`npm run build`) ; sous Linux sans écran : `xvfb-run -a`.
 - `E2E_ALL_BROWSERS=1` ajoute Firefox, WebKit, Mobile Chrome, Mobile Safari ; 2 retries et 1 worker en CI.
 - Navigateur : `npx playwright install chromium` (version attendue par Playwright).
@@ -112,8 +115,8 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 193 | 1792 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 172 | 1044 |
-| E2E Playwright (`e2e/`) | 24 | 61 |
+| `src/renderer/components/` | 173 | 1049 |
+| E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -121,14 +124,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
-| `src/renderer/utils/` | 1 | 1 |
+| `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 3 | 20 |
 | `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **771** | **6458** |
+| **Total** | **774** | **6468** |
 
-Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7623,10 +7626,11 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 6 tests</summary>
 
 - **Tooltip**
   - apparaît au focus clavier avec role=tooltip et aria-describedby, se ferme avec Échap
+  - ouverte au survol : Échap la ferme, texte long non tronqué (#2471)
   - TipButton : aria-label par défaut et pas de title natif
 - **placeTooltip (#1755)**
   - au-dessus, centré sur le déclencheur
@@ -8129,6 +8133,15 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/common/SortButton.test.tsx</code> — 2 tests</summary>
+
+- **SortButton**
+  - aria-sort : sens de la colonne triée, absent sinon
+  - bouton nommé par le libellé, flèche décorative
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/common/SpecialStatusPanel.test.tsx</code> — 4 tests</summary>
 
 - **SpecialStatusPanel**
@@ -8140,7 +8153,7 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/common/TimeInput.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/common/TimeInput.test.tsx</code> — 8 tests</summary>
 
 - **conversions**
   - splitTime
@@ -8150,6 +8163,9 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - 24 h : heures 00–23, pas de AM/PM
   - AM/PM : affiche 03 PM, renvoie toujours HH:MM en 24 h
   - vider l’heure vide la valeur
+- **TimeInput : groupe nommé (#2471)**
+  - label → groupe heure + minutes nommé, listes nommées
+  - sans label : pas de groupe
 
 </details>
 
@@ -9250,6 +9266,14 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
   - la liste de compétitions ou l'état vide est affiché
   - ouvrir une compétition existante affiche l'onglet tireurs
   - ajouter un tireur manuellement
+
+</details>
+
+<details>
+<summary><code>e2e/electron/a11y.spec.ts</code> — 2 tests</summary>
+
+- axe écran par écran : aucune hausse des violations (#2471)
+- axe : classement, tableau, résultats, Paramètres (#2471)
 
 </details>
 
@@ -10620,6 +10644,16 @@ Unitaires : 747 fichiers, 6397 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 ### `src/renderer/utils/`
+
+<details>
+<summary><code>src/renderer/utils/readableHeaderColor.test.ts</code> — 3 tests</summary>
+
+- **readableHeaderColor**
+  - couleur claire (cyan, jaune) assombrie jusqu’à 4,5:1
+  - couleur déjà lisible : inchangée
+  - absente ou illisible : renvoyée telle quelle
+
+</details>
 
 <details>
 <summary><code>src/renderer/utils/writeHtmlWithCssom.test.ts</code> — 1 test</summary>

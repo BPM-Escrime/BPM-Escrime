@@ -4,7 +4,7 @@
  * Passe par le contrat : getDtViewStatus, configureDtView (pas de canal IPC dédié).
  * Licensed under GPL-3.0
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useId, useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { toError } from '../../../shared/services/logger';
@@ -37,6 +37,7 @@ export const DtViewPanel: React.FC<Props> = ({
   onQr,
 }) => {
   const { t } = useTranslation();
+  const pwdId = useId();
   const client = useBpmClient();
   const { showToast } = useToast();
   const [status, setStatus] = useState<DtStatus | null>(null);
@@ -88,8 +89,11 @@ export const DtViewPanel: React.FC<Props> = ({
         onQr={() => onQr(url, t('rsm.dt_qr'))}
       />
       <div className="arena-url-row">
-        <span className="arena-url-label">{t('rsm.pwd')}</span>
+        <label className="arena-url-label" htmlFor={pwdId}>
+          {t('rsm.pwd')}
+        </label>
         <input
+          id={pwdId}
           type="password"
           className="arena-password-input"
           placeholder={t('rsm.dt_pwd_placeholder')}

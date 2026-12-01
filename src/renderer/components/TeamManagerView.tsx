@@ -662,10 +662,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           {/* Formulaire création */}
           <div className="bg-gray-50 rounded-lg p-4 flex gap-3 items-end">
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-500 block mb-1">
+              <label
+                htmlFor="new-team-name"
+                className="text-xs font-medium text-gray-500 block mb-1"
+              >
                 {t('teamManager.team_name')}
               </label>
               <input
+                id="new-team-name"
                 value={newTeamName}
                 onChange={e => setNewTeamName(e.target.value)}
                 placeholder={t('teamManager.team_name_ph')}
@@ -674,10 +678,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
               />
             </div>
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-500 block mb-1">
+              <label
+                htmlFor="new-team-club"
+                className="text-xs font-medium text-gray-500 block mb-1"
+              >
                 {t('teamManager.club')}
               </label>
               <input
+                id="new-team-club"
                 value={newTeamClub}
                 onChange={e => setNewTeamClub(e.target.value)}
                 placeholder={t('teamManager.club_ph')}
@@ -837,10 +845,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                 {isEditing && (
                   <div className="px-4 py-3 bg-blue-50 border-t border-blue-100 flex gap-3 items-end flex-wrap">
                     <div>
-                      <label className="text-xs text-gray-600 block mb-1">
+                      <label
+                        htmlFor={`team-fencer-${team.id}`}
+                        className="text-xs text-gray-600 block mb-1"
+                      >
                         {t('teamManager.fencer')}
                       </label>
                       <select
+                        id={`team-fencer-${team.id}`}
                         value={selectedFencerId}
                         onChange={e => setSelectedFencerId(e.target.value)}
                         className="border border-gray-300 rounded px-2 py-1.5 text-sm"
@@ -854,10 +866,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs text-gray-600 block mb-1">
+                      <label
+                        htmlFor={`team-position-${team.id}`}
+                        className="text-xs text-gray-600 block mb-1"
+                      >
                         {t('teamManager.position')}
                       </label>
                       <select
+                        id={`team-position-${team.id}`}
                         value={selectedOrder}
                         onChange={e => setSelectedOrder(Number(e.target.value))}
                         className="border border-gray-300 rounded px-2 py-1.5 text-sm"
@@ -1086,28 +1102,45 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8"
+                  >
                     #
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left"
+                  >
                     {t('teamManager.team')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     V
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     D
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.points_plus_title')}
                   >
                     {t('teamManager.points_plus')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     {t('teamManager.points_minus')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.ratio_title')}
                   >
@@ -1220,40 +1253,59 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8"
+                  >
                     #
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left"
+                  >
                     {t('teamManager.team')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     V
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     D
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teams.relaysTooltip')}
                   >
                     {t('teams.relaysWon')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teams.relaysTooltip')}
                   >
                     {t('teams.relaysLost')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     {t('teamManager.ind')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.fie_title')}
                   >
                     {t('teamManager.touches_plus')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.fie_title')}
                   >

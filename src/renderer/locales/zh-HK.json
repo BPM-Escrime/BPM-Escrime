@@ -5003,5 +5003,19 @@
     "accounts_change_pwd": "更改密碼",
     "accounts_new_pwd": "新密碼 · 最少 8 個字元",
     "accounts_pwd_changed": "密碼已更改：帳戶工作階段已關閉"
+  },
+  "a11y": {
+    "pool_size_min": "分組最少人數",
+    "pool_size_max": "分組最多人數",
+    "zone_points": "區域分數",
+    "theme_section": "主題螢幕類型",
+    "width_px": "闊度 (px)",
+    "height_px": "高度 (px)",
+    "message_duration": "訊息顯示時間",
+    "org_note_prefix": "恢復時間標籤",
+    "rank_of": "{{name}} 的名次",
+    "quest_points_of": "{{name}} 的 Quest 分數",
+    "score_of": "{{name}} 的分數",
+    "matrix_score": "{{a}} 對 {{b}} 的分數"
   }
 }

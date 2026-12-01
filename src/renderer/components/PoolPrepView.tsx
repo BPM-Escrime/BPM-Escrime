@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useId } from 'react';
 import { Fencer, Pool, Match, MatchStatus } from '../../shared/types';
 import {
   calculateOptimalPoolCount,
@@ -152,6 +152,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   onDraftChange,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const { showUndoToast } = useToast();
   // Brouillon pris à l'ouverture seulement (#1649)
   const [initialDraft] = useState(() => (draft && draft.pools.length > 0 ? draft : null));
@@ -721,8 +722,11 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           {/* Min / Max fencers */}
           <div className="pool-prep-minmax">
             <div>
-              <label className="is-4a41e7">{t('pools.prep_min')}</label>
+              <label className="is-4a41e7" htmlFor={`${uid}-min`}>
+                {t('pools.prep_min')}
+              </label>
               <input
+                id={`${uid}-min`}
                 type="number"
                 value={minFencersPerPool}
                 onChange={e => handleMinFencersChange(parseInt(e.target.value) || 5)}
@@ -733,8 +737,11 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             </div>
             <span className="pool-prep-minmax-sep" aria-hidden="true" />
             <div>
-              <label className="is-4a41e7">{t('pools.prep_max')}</label>
+              <label className="is-4a41e7" htmlFor={`${uid}-max`}>
+                {t('pools.prep_max')}
+              </label>
               <input
+                id={`${uid}-max`}
                 type="number"
                 value={maxFencersPerPool}
                 onChange={e => handleMaxFencersChange(parseInt(e.target.value) || 7)}
@@ -1126,7 +1133,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                 </div>
                 <span
                   style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.75rem',
                     color:
                       timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60
                         ? 'var(--color-danger)'

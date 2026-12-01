@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { readableHeaderColor } from '../../utils/readableHeaderColor';
 import { Tooltip } from '../Tooltip';
 import React, { useState, useCallback } from 'react';
 import {
@@ -116,7 +117,7 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
       <Confetti active={showConfetti} />
       <div
         className={`comp-header${expanded ? '' : ' comp-header-compact'}${showActionsMenu ? ' comp-header-menu-open' : ''}`}
-        style={{ '--comp-color': competition.color } as React.CSSProperties}
+        style={{ '--comp-color': readableHeaderColor(competition.color) } as React.CSSProperties}
       >
         <div className="comp-header-bg" />
         <div className="comp-header-content">

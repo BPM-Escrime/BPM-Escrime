@@ -5003,5 +5003,19 @@
     "accounts_change_pwd": "Сменить пароль",
     "accounts_new_pwd": "Новый пароль · не менее 8 символов",
     "accounts_pwd_changed": "Пароль изменён: сеансы учётной записи закрыты"
+  },
+  "a11y": {
+    "pool_size_min": "Минимальный размер пула",
+    "pool_size_max": "Максимальный размер пула",
+    "zone_points": "Очки зоны",
+    "theme_section": "Тип экрана темы",
+    "width_px": "Ширина (px)",
+    "height_px": "Высота (px)",
+    "message_duration": "Длительность показа сообщения",
+    "org_note_prefix": "Подпись времени возобновления",
+    "rank_of": "Место: {{name}}",
+    "quest_points_of": "Очки Quest: {{name}}",
+    "score_of": "Счёт: {{name}}",
+    "matrix_score": "Счёт {{a}} против {{b}}"
   }
 }

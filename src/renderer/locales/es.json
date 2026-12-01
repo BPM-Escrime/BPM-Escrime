@@ -5003,5 +5003,19 @@
     "accounts_change_pwd": "Cambiar la contraseña",
     "accounts_new_pwd": "Nueva contraseña · mín. 8 caract.",
     "accounts_pwd_changed": "Contraseña cambiada: sesiones de la cuenta cerradas"
+  },
+  "a11y": {
+    "pool_size_min": "Tamaño mínimo de poule",
+    "pool_size_max": "Tamaño máximo de poule",
+    "zone_points": "Puntos de la zona",
+    "theme_section": "Tipo de pantalla del tema",
+    "width_px": "Ancho (px)",
+    "height_px": "Alto (px)",
+    "message_duration": "Duración del mensaje",
+    "org_note_prefix": "Etiqueta de la hora de reanudación",
+    "rank_of": "Puesto de {{name}}",
+    "quest_points_of": "Puntos Quest de {{name}}",
+    "score_of": "Marcador de {{name}}",
+    "matrix_score": "Marcador de {{a}} contra {{b}}"
   }
 }

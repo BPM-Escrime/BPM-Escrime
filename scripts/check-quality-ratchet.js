@@ -38,8 +38,18 @@
  *                  formatTime / formatNumber (langue active, #1160)
  *   - serverMessage : `error: '…'` en clair (texte avec espace) dans les réponses du process
  *                  principal (src/main) → code d'erreur stable traduit côté client (#1159)
+ *   - tinyFont   : taille de texte sous 12 px (< 0.75rem, ou 4 à 11 px) dans le CSS et les styles TS
+ *                  du renderer : texte trop petit (RGAA 10.4, #2471). Les tailles < 4 px (unités d'un
+ *                  viewBox SVG) sont ignorées
  *   - diagProbe  : sonde de débogage temporaire (`DIAGNOSTIC`, canal `remote:diag`) restée
  *                  dans src/ (ts, tsx, js, html, hors tests) → logger.debug (#1773)
+ *   - thWithoutScope : en-tête `<th>` JSX du renderer sans `scope` (ni `id`, ni rôle) : association
+ *                  cellule ↔ en-tête non déclarée (RGAA 5.7, #2471)
+ *   - unlabeledField : champ JSX `<input>` / `<select>` / `<textarea>` du renderer sans étiquette :
+ *                  ni `<label>` englobant, ni `id` relié à un `htmlFor` du fichier, ni aria-label /
+ *                  aria-labelledby / title ; un placeholder n'est pas une étiquette (RGAA 11.1, #2471).
+ *                  Ignorés : types hidden, submit, button, checkbox, radio, file, color, range (nom
+ *                  porté ailleurs ou sans saisie) et attributs étalés `{...props}`
  *   - rawBtn     : `className` JSX contenant la classe `btn` écrite à la main dans le renderer
  *                  → primitive `<Button variant=… size=…>` (common/Button.tsx, #1529)
  *   - rendererImports : fichiers de src/main, src/shared ou src/database qui importent
@@ -96,6 +106,8 @@ const COUNTERS = [
   'rawBtn',
   'emojiUi',
   'unnamedButton',
+  'thWithoutScope',
+  'unlabeledField',
   'rendererImports',
   'featuresImports',
   'domainUtilsImports',
@@ -123,6 +135,38 @@ const hasAccessibleName = node => {
   }
   return false;
 };
+const FIELD_TAGS = new Set(['input', 'select', 'textarea']);
+const FIELD_NAMED_ATTRS = new Set(['aria-label', 'aria-labelledby', 'title']);
+const FIELD_SKIP_TYPES = new Set([
+  'hidden',
+  'submit',
+  'button',
+  'checkbox',
+  'radio',
+  'file',
+  'color',
+  'range',
+]);
+/** Champ sans étiquette (#2471) : `htmlFor` = textes des initialiseurs htmlFor du fichier */
+function isUnlabeledField(node, sf, htmlFor) {
+  const tag = node.tagName.getText(sf);
+  if (!FIELD_TAGS.has(tag)) return false;
+  const attrs = new Map();
+  for (const p of node.attributes.properties) {
+    if (!ts.isJsxAttribute(p)) return false; // {...props} : étiquette possible, inconnue ici
+    const init = p.initializer;
+    attrs.set(p.name.getText(sf), init ? init.getText(sf).replace(/^\{|\}$/g, '') : 'true');
+  }
+  const type = (attrs.get('type') || '').replace(/['"`]/g, '');
+  if (FIELD_SKIP_TYPES.has(type)) return false;
+  if ([...FIELD_NAMED_ATTRS].some(a => attrs.has(a))) return false;
+  if (attrs.has('id') && htmlFor.has(attrs.get('id'))) return false;
+  for (let p = node.parent; p; p = p.parent) {
+    if (ts.isJsxElement(p) && p.openingElement.tagName.getText(sf) === 'label') return false;
+  }
+  return true;
+}
+
 /** Emoji en tête d'un texte d'interface (icône de fortune) : à remplacer par une icône lucide (#1532) */
 const EMOJI_LEAD_RE = /^\s*\p{Extended_Pictographic}/u;
 const I18N_ATTRS = new Set(['title', 'placeholder', 'aria-label', 'alt', 'label']);
@@ -277,6 +321,16 @@ function analyze(file) {
   text.split('\n').forEach((l, i) => {
     if (DEPS_DISABLE_RE.test(l)) hits.depsUnjustified.push(i + 1);
   });
+  // Cibles des <label htmlFor> du fichier, pour relier les champs à leur étiquette (#2471)
+  const htmlFor = new Set();
+  if (renderer) {
+    (function collectFor(n) {
+      if (ts.isJsxAttribute(n) && n.name.getText(sf) === 'htmlFor' && n.initializer) {
+        htmlFor.add(n.initializer.getText(sf).replace(/^\{|\}$/g, ''));
+      }
+      ts.forEachChild(n, collectFor);
+    })(sf);
+  }
 
   function visit(node) {
     if (lowerLayer) {
@@ -349,6 +403,25 @@ function analyze(file) {
           !hasNamingAttr(node.attributes)))
     ) {
       hits.unnamedButton.push(at(node));
+    }
+    // En-tête de tableau sans scope (#2471)
+    if (
+      renderer &&
+      (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
+      node.tagName.getText(sf) === 'th' &&
+      !node.attributes.properties.some(
+        p => !ts.isJsxAttribute(p) || ['scope', 'id', 'role'].includes(p.name.getText(sf))
+      )
+    ) {
+      hits.thWithoutScope.push(at(node));
+    }
+    // Champ sans étiquette : placeholder seul ou libellé non relié (#2471)
+    if (
+      renderer &&
+      (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
+      isUnlabeledField(node, sf, htmlFor)
+    ) {
+      hits.unlabeledField.push(at(node));
     }
     // Bouton stylé à la main (.btn) au lieu de la primitive <Button> (#1529)
     if (
@@ -570,6 +643,36 @@ function remoteUnnamedButtonFindings() {
   return out;
 }
 
+// CSS des feuilles de style ; styles d'objet TS (les gabarits HTML d'export PDF, imprimés, sont exclus)
+const TINY_FONT_CSS_RE = /font-size:\s*([\d.]+)(rem|px)\b/g;
+const TINY_FONT_TS_RE = /fontSize:\s*['"]([\d.]+)(rem|px)['"]/g;
+const isTinyFont = (v, unit) => (unit === 'rem' ? +v < 0.75 : +v >= 4 && +v < 12);
+
+/** Tailles de texte sous 12 px du renderer (CSS, TS, TSX ; hors tests, #2471) */
+function tinyFontFindings() {
+  const out = [];
+  const stack = [path.join(SRC, 'renderer'), path.join(SRC, 'features')];
+  while (stack.length) {
+    const dir = stack.pop();
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(full);
+      else if (/\.(css|tsx?)$/.test(entry.name) && !EXCLUDE_RE.test(full)) {
+        const lines = [];
+        const re = entry.name.endsWith('.css') ? TINY_FONT_CSS_RE : TINY_FONT_TS_RE;
+        fs.readFileSync(full, 'utf8')
+          .split('\n')
+          .forEach((l, i) => {
+            if ([...l.matchAll(re)].some(m => isTinyFont(m[1], m[2]))) lines.push(i + 1);
+          });
+        if (lines.length)
+          out.push({ file: path.relative(ROOT, full).split(path.sep).join('/'), lines });
+      }
+    }
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file));
+}
+
 const DIAG_PROBE_RE = /DIAGNOSTIC|remote:diag/;
 
 /** Sondes de débogage temporaires restées dans src/ (hors tests, #1773) */
@@ -634,6 +737,7 @@ function collect() {
     'emojiLocale',
     'remoteEmoji',
     'remoteUnnamedButton',
+    'tinyFont',
     'diagProbe',
   ]) {
     totals[key] = 0;
@@ -659,6 +763,8 @@ function collect() {
   totals.remoteEmoji = details.remoteEmoji.reduce((n, f) => n + f.lines.length, 0);
   details.remoteUnnamedButton = remoteUnnamedButtonFindings();
   totals.remoteUnnamedButton = details.remoteUnnamedButton.reduce((n, f) => n + f.lines.length, 0);
+  details.tinyFont = tinyFontFindings();
+  totals.tinyFont = details.tinyFont.reduce((n, f) => n + f.lines.length, 0);
   details.diagProbe = diagProbeFindings();
   totals.diagProbe = details.diagProbe.reduce((n, f) => n + f.lines.length, 0);
   return { totals, details, ipcRegistrations };

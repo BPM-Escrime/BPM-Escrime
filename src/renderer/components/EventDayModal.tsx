@@ -461,11 +461,11 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
               <table className="table event-day-table">
                 <thead>
                   <tr>
-                    <th>{t('eventDay.referee')}</th>
-                    <th>{t('eventDay.club')}</th>
-                    <th>{t('eventDay.weapons')}</th>
-                    <th>{t('eventDay.status')}</th>
-                    <th />
+                    <th scope="col">{t('eventDay.referee')}</th>
+                    <th scope="col">{t('eventDay.club')}</th>
+                    <th scope="col">{t('eventDay.weapons')}</th>
+                    <th scope="col">{t('eventDay.status')}</th>
+                    <th scope="col" />
                   </tr>
                 </thead>
                 <tbody>
