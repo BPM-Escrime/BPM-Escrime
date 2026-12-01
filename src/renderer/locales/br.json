@@ -3630,6 +3630,27 @@
     "backup_created": "Dilc'houarn krouet.",
     "loan_alerts": "Prestoù da zistreiñ pe dale: {{count}}"
   },
+  "clubSimulation": {
+    "button": "Simulañ ur c'hlub",
+    "button_help": "Diskouezadenn : ur c'hlub faltaziet gant ur bloavezh a vodadegoù, emezelidi bezant, emgannoù, renabl ha prestoù.",
+    "title": "Simulañ ur c'hlub diskouez",
+    "help": "Krouiñ a ra ur c'hlub nevez leuniet dre zegouezh : izili faltaziet, bodadegoù tremenet gant tud bezant hag ezvezant, emgannoù ha stadegoù. N'eo ket cheñchet ho klubioù ; dilamit ar c'hlub diskouez evit diverkañ pep tra.",
+    "default_name": "Klub diskouez",
+    "name": "Anv ar c'hlub",
+    "members": "Izili",
+    "attendance": "Bezañs keitat (%)",
+    "bouts": "Emgannoù dre den bezant",
+    "strips": "Leurennoù",
+    "seed": "Hadenn (diret)",
+    "seed_ph": "Dre zegouezh",
+    "holidays": "Serret da Nedeleg hag en hañv",
+    "inventory": "Renabl ha prestoù",
+    "preview": "Bodadegoù simulet : {{count}}",
+    "too_long": "Re hir eo ar mare : {{days}} devezh d'ar muiañ",
+    "run": "Simulañ",
+    "running": "O simulañ…",
+    "done": "Klub simulet : {{members}} ezel, {{sessions}} bodadeg, {{bouts}} emgann, {{loans}} prest"
+  },
   "clubSchedule": {
     "open_btn": "Sevel abadennoù",
     "title": "Abadennoù en devezhioù digor",

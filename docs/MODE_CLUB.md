@@ -11,6 +11,20 @@ saison à l'autre.
 Accès : bouton **Club** de l'en-tête (logo du club s'il est défini) ou section **Clubs** de
 l'accueil. Un parcours guidé accompagne la première ouverture.
 
+### Club de démonstration
+
+Bouton **Simuler un club** (choix des clubs) : crée un **nouveau** club rempli au hasard, pour
+découvrir les statistiques ou faire une démonstration sans saisir des mois de données.
+
+- Réglages : nom, période (12 derniers mois par défaut, 366 jours au plus), jours d'ouverture,
+  nombre de membres, présence moyenne, combats par présent, arme, pistes, fermeture à Noël
+  et l'été, inventaire et prêts, graine (même graine = même club).
+- Contenu : membres fictifs (âges variés, quelques arrivées et départs en cours de saison),
+  séances closes avec **présents et absents** (assiduité propre à chacun, absences en série),
+  combats entre présents (les meilleurs gagnent plus souvent, progression sur l'année,
+  zones de touche en Sabre Laser), matériel et prêts (rendus, en retard ou en cours).
+- Les autres clubs ne sont pas touchés. **Supprimer le club** efface toute la démonstration.
+
 ## 1. Onglets
 
 | Onglet              | Contenu                                                                                                                              |

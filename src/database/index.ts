@@ -23,6 +23,7 @@ import { TeamRepo } from './repos/teamRepo';
 import { OrganisationRepo } from './repos/organisationRepo';
 import { ClubRepo } from './repos/clubRepo';
 import { ClubInventoryRepo } from './repos/clubInventoryRepo';
+import { ClubSimulationRepo } from './repos/clubSimulationRepo';
 import { ClubBackupRepo } from './repos/clubBackupRepo';
 import { PrivacyRepo } from './repos/privacyRepo';
 import { SettingsRepo } from './repos/settingsRepo';
@@ -73,6 +74,8 @@ export class DatabaseManager {
   public readonly club = new ClubRepo(this.sql);
   /** Mode Club : inventaire du matériel et prêts aux tireurs */
   public readonly clubInventory = new ClubInventoryRepo(this.sql);
+  /** Club de démonstration simulé (#2512) */
+  public readonly clubSimulation = new ClubSimulationRepo(this.sql);
   public readonly clubBackup = new ClubBackupRepo(this.sql);
   /** RGPD : droits des personnes, conservation (#1882) */
   public readonly privacy = new PrivacyRepo(this.sql);

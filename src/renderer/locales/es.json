@@ -3630,6 +3630,27 @@
     "backup_created": "Copia creada.",
     "loan_alerts": "Préstamos por vencer o vencidos: {{count}}"
   },
+  "clubSimulation": {
+    "button": "Simular un club",
+    "button_help": "Demostración: un club ficticio con un año de sesiones, asistencias, asaltos, inventario y préstamos.",
+    "title": "Simular un club de demostración",
+    "help": "Crea un club nuevo rellenado al azar: miembros ficticios, sesiones pasadas con presentes y ausentes, asaltos y estadísticas. Sus clubes no se modifican; elimine el club de demostración para borrarlo todo.",
+    "default_name": "Club de demostración",
+    "name": "Nombre del club",
+    "members": "Miembros",
+    "attendance": "Asistencia media (%)",
+    "bouts": "Asaltos por asistente",
+    "strips": "Pistas",
+    "seed": "Semilla (opcional)",
+    "seed_ph": "Aleatoria",
+    "holidays": "Cerrado en Navidad y en verano",
+    "inventory": "Inventario y préstamos",
+    "preview": "Sesiones simuladas: {{count}}",
+    "too_long": "Periodo demasiado largo: {{days}} días como máximo",
+    "run": "Simular",
+    "running": "Simulando…",
+    "done": "Club simulado: {{members}} miembros, {{sessions}} sesiones, {{bouts}} asaltos, {{loans}} préstamos"
+  },
   "clubSchedule": {
     "open_btn": "Generar sesiones",
     "title": "Sesiones en días de apertura",

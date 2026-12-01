@@ -27,6 +27,11 @@ import type {
   ClubUpdate,
 } from '../../shared/types/club';
 import { useBpmClient } from './BpmClientContext';
+import type { z } from 'zod';
+import type { clubOperations } from '../../shared/api/contractClub';
+
+/** Options de `simulateClubSeason` (#2512) */
+export type ClubSimulationRequest = z.input<(typeof clubOperations)['simulateClubSeason']['input']>;
 
 export function createClubApi(client: BpmClient) {
   const q = client.query.bind(client);
@@ -39,6 +44,8 @@ export function createClubApi(client: BpmClient) {
     updateClub: (clubId: string, details: ClubUpdate) =>
       c('updateClubDetails', { clubId, details }),
     deleteClub: (clubId: string) => c('deleteClub', { clubId }),
+    /** Club de démonstration simulé (#2512) */
+    simulateClubSeason: (input: ClubSimulationRequest) => c('simulateClubSeason', input),
     // Cartes
     findMemberByCardCode: (code: string, clubId?: string) =>
       q('getClubMemberByCard', { code, clubId }),

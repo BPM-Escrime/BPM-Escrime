@@ -3630,6 +3630,27 @@
     "backup_created": "Còpia creada.",
     "loan_alerts": "Préstecs a punt de vèncer o vençuts: {{count}}"
   },
+  "clubSimulation": {
+    "button": "Simular un club",
+    "button_help": "Demostració: un club fictici amb un any de sessions, assistències, assalts, inventari i préstecs.",
+    "title": "Simular un club de demostració",
+    "help": "Crea un club nou omplert a l'atzar: membres ficticis, sessions passades amb presents i absents, assalts i estadístiques. Els vostres clubs no es toquen; suprimiu el club de demostració per esborrar-ho tot.",
+    "default_name": "Club de demostració",
+    "name": "Nom del club",
+    "members": "Membres",
+    "attendance": "Assistència mitjana (%)",
+    "bouts": "Assalts per assistent",
+    "strips": "Pistes",
+    "seed": "Llavor (opcional)",
+    "seed_ph": "Aleatòria",
+    "holidays": "Tancat per Nadal i a l'estiu",
+    "inventory": "Inventari i préstecs",
+    "preview": "Sessions simulades: {{count}}",
+    "too_long": "Període massa llarg: {{days}} dies com a màxim",
+    "run": "Simular",
+    "running": "Simulant…",
+    "done": "Club simulat: {{members}} membres, {{sessions}} sessions, {{bouts}} assalts, {{loans}} préstecs"
+  },
   "clubSchedule": {
     "open_btn": "Generar sessions",
     "title": "Sessions en dies d'obertura",

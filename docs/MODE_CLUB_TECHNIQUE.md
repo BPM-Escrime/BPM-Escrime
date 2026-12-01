@@ -9,6 +9,18 @@
 > saison. Plusieurs clubs possibles. Données dans `bellepoule.db` (migrations 25 à 34),
 > conservées d'une saison à l'autre.
 
+## 1. Club de démonstration (#2512)
+
+- Commande du contrat `simulateClubSeason` (`club:write`, entrée `contractClubSimulation.ts`,
+  sortie `ClubSimulationResult`) : crée un club à part, aucune migration ; supprimer le club
+  (`deleteClub`) efface la démo.
+- Tirage pur : `src/shared/domain/clubSimulation/clubSimulation.ts` (`planClubSimulation`,
+  hasard injecté, `createSeededRandom(seed)` ; graine renvoyée, rejouable).
+- Écriture en une transaction : `src/main/engine/commands/clubSimulation.ts` ; club, membres et
+  matériel par les dépôts ordinaires, séances closes, présences, combats et prêts datés du passé
+  par `src/database/repos/clubSimulationRepo.ts`.
+- Écran : `ClubSimulationModal.tsx`, bouton du choix des clubs (`ClubPicker.tsx`).
+
 ## 2. Membres
 
 - **Catégorie d'âge** calculée pour la saison en cours : `src/shared/utils/clubAge.ts`.

@@ -3630,6 +3630,27 @@
     "backup_created": "Sauvegarde créée.",
     "loan_alerts": "Prêts à échéance ou en retard : {{count}}"
   },
+  "clubSimulation": {
+    "button": "Simuler un club",
+    "button_help": "Démonstration : un club fictif avec une année de séances, présences, combats, inventaire et prêts.",
+    "title": "Simuler un club de démonstration",
+    "help": "Crée un nouveau club, rempli au hasard : membres fictifs, séances passées avec présents et absents, combats et statistiques. Vos clubs ne sont pas touchés ; supprimez le club de démonstration pour tout effacer.",
+    "default_name": "Club de démonstration",
+    "name": "Nom du club",
+    "members": "Membres",
+    "attendance": "Présence moyenne (%)",
+    "bouts": "Combats par présent",
+    "strips": "Pistes",
+    "seed": "Graine (facultatif)",
+    "seed_ph": "Aléatoire",
+    "holidays": "Fermé à Noël et l'été",
+    "inventory": "Inventaire et prêts",
+    "preview": "Séances simulées : {{count}}",
+    "too_long": "Période trop longue : {{days}} jours au plus",
+    "run": "Simuler",
+    "running": "Simulation…",
+    "done": "Club simulé : {{members}} membres, {{sessions}} séances, {{bouts}} combats, {{loans}} prêts"
+  },
   "clubSchedule": {
     "open_btn": "Générer des séances",
     "title": "Séances sur jours d'ouverture",

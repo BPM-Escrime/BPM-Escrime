@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { FolderOpen, Plus, Shield } from 'lucide-react';
+import { Dices, FolderOpen, Plus, Shield } from 'lucide-react';
 import type { ClubSummary } from '../../../shared/types/club';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
@@ -13,6 +13,7 @@ import { Button } from '../common/Button';
 import { useToast } from '../Toast';
 import { useConfirm } from '../ConfirmDialog';
 import { importClubBackup } from './clubBackup';
+import { ClubSimulationModal } from './ClubSimulationModal';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -140,6 +141,29 @@ const LoadBackup: React.FC<{ onLoaded: (id: string) => void }> = ({ onLoaded }) 
   );
 };
 
+/** Club de démonstration simulé (#2512) : une année de séances, combats, inventaire, prêts */
+const SimulateClub: React.FC<{ onCreated: (id: string) => void }> = ({ onCreated }) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="club-row">
+      <p className="club-muted club-grow">{t('clubSimulation.button_help')}</p>
+      <Button icon={<Dices size={15} aria-hidden="true" />} onClick={() => setOpen(true)}>
+        {t('clubSimulation.button')}
+      </Button>
+      {open && (
+        <ClubSimulationModal
+          onClose={() => setOpen(false)}
+          onCreated={r => {
+            setOpen(false);
+            onCreated(r.club.id);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
 /** Onglet Club sans club choisi : liste des clubs + création */
 export const ClubPicker: React.FC<{ onSelect: (clubId: string) => void }> = ({ onSelect }) => {
   const { t } = useTranslation();
@@ -166,6 +190,7 @@ export const ClubPicker: React.FC<{ onSelect: (clubId: string) => void }> = ({ o
       <section className="club-card" aria-label={t('clubs.create')}>
         <NewClubForm onCreated={onSelect} />
         <LoadBackup onLoaded={onSelect} />
+        <SimulateClub onCreated={onSelect} />
       </section>
     </div>
   );

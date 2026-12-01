@@ -22,6 +22,7 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[]]> =
   createClub: ['createClub', i => [i]],
   updateClubDetails: ['updateClub', i => [i.clubId, i.details]],
   deleteClub: ['deleteClub', i => [i.clubId]],
+  simulateClubSeason: ['simulateClubSeason', i => [i]],
   getClubMemberByCard: ['findMemberByCardCode', i => [i.code, i.clubId]],
   regenerateClubCardCode: ['regenerateCardCode', i => [i.memberId]],
   listClubMembers: ['listMembers', i => [i.clubId, i.includeInactive]],
