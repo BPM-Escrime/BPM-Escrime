@@ -1161,7 +1161,7 @@ body {
 }
 
 .ranking-index--positive {
-  color: var(--color-success);
+  color: var(--color-win-text);
   font-weight: 600;
 }
 .ranking-index--negative {

@@ -41,12 +41,13 @@ const SHEEN = 0.04;
 const PILL_BG = 0.12;
 const SOFT_TEXT = 0.9;
 
-/** Pire cas de l'en-tête sur le fond `base` : blanc sur pastille, blanc translucide sur fond */
+/** Pire cas de l'en-tête sur le fond `base` : blanc, puis blanc translucide, sur un voile */
 export function headerContrast(base: RGB): number {
   const bg = mix(WHITE, base, SHEEN);
   return Math.min(
     contrastRatio(WHITE, mix(WHITE, bg, PILL_BG)),
-    contrastRatio(mix(WHITE, bg, SOFT_TEXT), bg)
+    // Texte secondaire translucide posé sur un voile (compteurs de l'en-tête)
+    contrastRatio(mix(WHITE, mix(WHITE, bg, PILL_BG), SOFT_TEXT), mix(WHITE, bg, PILL_BG))
   );
 }
 
@@ -57,7 +58,11 @@ export function headerContrast(base: RGB): number {
 export function readableHeaderColor(color: string | undefined, min = 4.5): string | undefined {
   const rgb = color ? parse(color) : null;
   if (!rgb) return color;
-  let c = rgb;
-  for (let k = 0; k < 20 && headerContrast(c) < min; k++) c = mix(BLACK, rgb, (k + 1) * 0.05);
-  return c === rgb ? color : toHex(c);
+  if (headerContrast(rgb) >= min) return color;
+  // Contrôle sur la couleur arrondie (hexadécimal) réellement appliquée
+  for (let k = 1; k <= 20; k++) {
+    const hex = toHex(mix(BLACK, rgb, k * 0.05));
+    if (headerContrast(parse(hex)!) >= min) return hex;
+  }
+  return '#000000';
 }
