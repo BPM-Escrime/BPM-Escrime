@@ -299,6 +299,7 @@ const ClubSpace: React.FC<{
             key={item.id}
             variant={tab === item.id ? 'primary' : 'ghost'}
             icon={item.icon}
+            className={`club-nav-tab club-nav-tab--${item.id}`}
             aria-current={tab === item.id ? 'page' : undefined}
             onClick={() => setTab(item.id)}
           >
