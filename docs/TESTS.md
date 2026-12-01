@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 195 | 1810 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 174 | 1063 |
+| `src/renderer/components/` | 174 | 1064 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 97 | 1239 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **781** | **6527** |
+| **Total** | **781** | **6528** |
 
-Unitaires : 756 fichiers, 6464 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 756 fichiers, 6465 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -8747,7 +8747,7 @@ Unitaires : 756 fichiers, 6464 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/poolMatrixNav.test.ts</code> — 5 tests</summary>
+<summary><code>src/renderer/components/pool/poolMatrixNav.test.ts</code> — 6 tests</summary>
 
 - **poolMatrixNav**
   - reconnaît les flèches
@@ -8755,6 +8755,8 @@ Unitaires : 756 fichiers, 6464 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - bas/haut : saute la diagonale
   - bords : null
   - touche non fléchée : null
+- **poolMatrixNav : cases dans un emplacement role="cell" (#2471)**
+  - flèches identiques à travers les emplacements
 
 </details>
 
@@ -9071,8 +9073,8 @@ Unitaires : 756 fichiers, 6464 tests. E2E : 25 fichiers, 63 tests (comptage stat
 <summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 8 tests</summary>
 
 - **MatchCard clavier**
-  - Entrée sur la carte ouvre la saisie
-  - Espace ouvre aussi la saisie
+  - la carte porte un vrai bouton de saisie (Entrée / Espace natifs)
+  - aucun contrôle imbriqué : les badges sont hors de la carte (#2471)
   - Entrée sur le bouton piste n'ouvre pas la saisie
   - lecture seule : carte non focusable
 - **MatchCard accessibilité (RGAA, #2471)**
