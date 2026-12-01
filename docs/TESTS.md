@@ -112,12 +112,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 28 | 304 |
-| `src/main/` | 195 | 1810 |
+| `src/main/` | 196 | 1814 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 174 | 1064 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 61 | 451 |
+| `src/remote/` | 61 | 453 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 97 | 1239 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **781** | **6528** |
+| **Total** | **782** | **6534** |
 
-Unitaires : 756 fichiers, 6465 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 757 fichiers, 6471 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5026,6 +5026,17 @@ Unitaires : 756 fichiers, 6465 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **arena\_control prev (#2001)**
   - renvoie le succès au demandeur
   - renvoie le motif du refus
+
+</details>
+
+<details>
+<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 4 tests</summary>
+
+- **arena\_control salve**
+  - compte une salve pour le tireur A et la renvoie aux tablettes
+  - ne change pas le score
+  - refusé hors entraînement
+  - refusé après la fin du match et pour un tireur inconnu
 
 </details>
 
@@ -10186,7 +10197,7 @@ Unitaires : 756 fichiers, 6465 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoring.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/refereeScoring.test.ts</code> — 11 tests</summary>
 
 - **refereeScoring.js zones**
   - activeCustomZones : standard, pool/tableau, zones tronquées à 3
@@ -10200,6 +10211,9 @@ Unitaires : 756 fichiers, 6465 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - shouldTriggerChallenger
   - challengerExit : sous 10 -\> retour supplémentaire ou fin de mort subite
   - referee.html charge le module et délègue
+- **salve (Sabre Laser, entraînement)**
+  - bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)
+  - salve refusée sans combat, avant départ et après fin
 
 </details>
 
