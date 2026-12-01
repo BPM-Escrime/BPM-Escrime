@@ -189,7 +189,8 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
       replace: true,
     });
     const events = db.eventLog.getSince(comp.id) as Array<{ type: string; payload: unknown }>;
-    const last = events.filter(e => e.type === 'PoolsGenerated').at(-1)!;
+    const generated = events.filter(e => e.type === 'PoolsGenerated');
+    const last = generated[generated.length - 1];
     const pools = (last.payload as { pools: Array<Record<string, unknown>> }).pools;
     expect(Object.keys(pools[0]).sort()).toEqual(
       ['fencerIds', 'matches', 'number', 'poolId', 'strip'].sort()
