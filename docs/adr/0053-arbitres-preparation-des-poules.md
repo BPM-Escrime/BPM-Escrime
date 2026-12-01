@@ -1,6 +1,7 @@
 # ADR-0053 — Les arbitres se planifient dès la préparation des poules : la composition porte l'arbitre, le moteur propose et écrit au lancement
 
-- **Statut** : Acceptée (2026-12-01, validée par le mainteneur, PR #2488)
+- **Statut** : Acceptée (2026-12-01, validée par le mainteneur, PR #2488) ; amendée le
+  2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -28,9 +29,13 @@
   - On écrit ces arbitres **dans la transaction** des poules (`runCommand`, ADR-0005, 0006,
     0018). La poule et ses matchs reçoivent l'arbitre comme par `assignReferee` (`poolNumber`) :
     même fonction d'écriture, même propagation aux matchs.
-  - On contrôle la neutralité par `neutralityConflicts` seulement (ADR-0014). Un conflit avertit
-    sans bloquer : la sortie de `generatePools` gagne `refereeConflicts`
-    (`{ poolNumber, refereeId, reasons }`).
+  - On contrôle la neutralité par `neutralityConflicts` seulement (ADR-0014), et l'occupation
+    sur une autre épreuve de la journée par la lecture du moteur (#1714). Un conflit avertit sans
+    bloquer : la sortie de `generatePools` gagne `refereeConflicts`
+    (`{ poolNumber, refereeId, reasons }`), `reasons` = critères de neutralité et
+    `busy_elsewhere`. _(Amendé le 2026-12-01 : remplace « On contrôle la neutralité par
+    `neutralityConflicts` seulement (ADR-0014). Un conflit avertit sans bloquer : la sortie de
+    `generatePools` gagne `refereeConflicts` (`{ poolNumber, refereeId, reasons }`). ».)_
   - Un identifiant qui n'est pas un arbitre de l'épreuve est refusé par `referee_not_found`
     (code existant, [ADR-0009](0009-codes-erreur.md)). Plus d'arbitres que
     `maxRefereesPerPool` : refus `invalid_composition` (code existant).
@@ -45,8 +50,11 @@
   - Pas de nouvelle opération : la préparation, le MCP et un poste client passent par la même
     commande ([ADR-0008](0008-nommage-contrat.md)).
 - **L'écran de préparation garde l'arbitre sur la poule du brouillon.**
-  - Choix à la main ou proposition (`assignReferees`, `dryRun`) ; les conflits affichés viennent
-    de `neutralityConflicts`, recalculés à chaque permutation de tireurs.
+  - Choix à la main ou proposition (`assignReferees`, `dryRun`) ; les conflits de neutralité
+    affichés viennent de `neutralityConflicts`, recalculés à chaque permutation de tireurs ;
+    l'occupation dans la journée vient de la requête `listBusyElsewhere`. _(Amendé le 2026-12-01 :
+    remplace « les conflits affichés viennent de `neutralityConflicts`, recalculés à chaque
+    permutation de tireurs. ».)_
   - Au lancement et à la relance, l'écran envoie les arbitres dans la composition : une relance
     les conserve.
 - **Journal inchangé.** `PoolsGenerated` garde son format ([ADR-0007](0007-format-evenement.md)) :
@@ -66,6 +74,22 @@
   lancement perd la préparation, arbitres compris (comportement actuel des tireurs).
 - Le planning (#1958) pourra proposer les arbitres poule par poule sur la même commande.
 - Les feuilles de poule imprimées en préparation peuvent afficher l'arbitre prévu.
+
+## Amendement du 2026-12-01 : arbitre occupé ailleurs dans la journée (PR #2506)
+
+Validé par le mainteneur le 2026-12-01, avant le code, à la revue de #2506.
+
+- Un arbitre prévu peut être **occupé sur une autre épreuve de la journée** (#1714). L'occupation
+  est celle que lit le moteur (`eventDays.getAssignments`) : poule lancée non terminée, match de
+  tableau en cours. Elle avertit **sans bloquer**, comme un conflit de neutralité.
+- `generatePools` → `refereeConflicts[].reasons` accepte, en plus des critères de neutralité,
+  `busy_elsewhere` (`PoolRefereeConflictReason`). Les autres sorties (`assignReferees`,
+  `assignReferee`) gardent les critères de neutralité seuls.
+- L'écran de préparation affiche cette occupation à côté des conflits de neutralité, par la
+  requête existante `listBusyElsewhere` (pas de nouvelle opération).
+- Limite connue : un arbitre prévu en préparation n'occupe rien tant que ses poules ne sont pas
+  lancées, et l'occupation ne tient pas compte de l'horaire. La planification des arbitres et des
+  pistes par créneau relève d'un ticket et d'ADR à venir.
 
 ## Alternatives écartées
 
