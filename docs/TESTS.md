@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 195 | 1810 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 173 | 1061 |
+| `src/renderer/components/` | 174 | 1063 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 96 | 1235 |
+| `src/shared/domain/` | 97 | 1239 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **779** | **6521** |
+| **Total** | **781** | **6527** |
 
-Unitaires : 754 fichiers, 6458 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 756 fichiers, 6464 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -8011,6 +8011,15 @@ Unitaires : 754 fichiers, 6458 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ClubMemberTimeline.test.tsx</code> — 2 tests</summary>
+
+- **ClubMemberTimeline**
+  - un point par combat, un par séance, courbe, remarque en infobulle
+  - rien à montrer → rien
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 5 tests</summary>
 
 - **ClubsHomeSection (Général)**
@@ -10909,6 +10918,17 @@ Unitaires : 754 fichiers, 6458 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **ROOM\_ZONES**
   - donne à chaque zone son type (couleur sur le plan), emprise évitée par les arènes
   - laisse sans type de zone un équipement du catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 4 tests</summary>
+
+- **buildMemberTimeline**
+  - séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan
+  - séance hors catégorie : masquée si absent, gardée si présent
+  - forme : ordre chronologique, fenêtre glissante, combats des autres ignorés
+  - fenêtre invalide → 1 au minimum ; défaut 5
 
 </details>
 
