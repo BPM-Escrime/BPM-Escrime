@@ -28,7 +28,7 @@ function setup(opts: { isTrainingMode: boolean; status?: string }) {
     handleArenaControl(ctx, { id: 's', emit: vi.fn() } as unknown as Socket, {
       arenaId: '1',
       action: 'salve',
-      fencer,
+      fencer: fencer as 'A' | 'B',
     });
   return { match, persistArenaState, broadcastArenaUpdate, send };
 }
