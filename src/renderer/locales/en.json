@@ -3541,7 +3541,17 @@
     "col_win_rate": "Win %",
     "col_sessions": "Sessions",
     "col_period": "Period",
-    "leaderboard": "Club ranking"
+    "leaderboard": "Club ranking",
+    "timeline_title": "Timeline",
+    "timeline_form": "Form: % of wins over the last {{n}} bouts",
+    "timeline_form_point": "Form: {{rate}} % · average index {{indice}}",
+    "timeline_win": "Win",
+    "timeline_loss": "Loss",
+    "timeline_draw": "Draw",
+    "timeline_absent": "Absent",
+    "timeline_session_present": "Present · {{v}} W · {{d}} L · {{n}} D",
+    "timeline_attendance": "Present at {{present}} session(s) out of {{total}}",
+    "timeline_aria": "Timeline: present at {{present}} session(s) out of {{total}}, current form {{rate}} %"
   },
   "clubRemote": {
     "open": "Settings",

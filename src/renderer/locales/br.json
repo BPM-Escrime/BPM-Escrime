@@ -3541,7 +3541,17 @@
     "col_win_rate": "% G",
     "col_sessions": "Abadennoù",
     "col_period": "Prantad",
-    "leaderboard": "Renkadur ar c'hlub"
+    "leaderboard": "Renkadur ar c'hlub",
+    "timeline_title": "Linenn",
+    "timeline_form": "Furm: % a victorioù dre ar {{n}} emgann diwezhañ",
+    "timeline_form_point": "Furm: {{rate}} % · indis keskiz {{indice}}",
+    "timeline_win": "Trec'h",
+    "timeline_loss": "Kollet",
+    "timeline_draw": "Kenstrivadur",
+    "timeline_absent": "Absant",
+    "timeline_session_present": "Obererez · {{v}} T · {{d}} K · {{n}} Ke",
+    "timeline_attendance": "Obererez e {{present}} abadenn(ioù) a-enep {{total}}",
+    "timeline_aria": "Linenn: obererez e {{present}} abadenn(ioù) a-enep {{total}}, furm a-vremañ {{rate}} %"
   },
   "clubRemote": {
     "open": "Arventennoù",

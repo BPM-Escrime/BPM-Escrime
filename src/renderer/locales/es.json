@@ -3541,7 +3541,17 @@
     "col_win_rate": "% V",
     "col_sessions": "Sesiones",
     "col_period": "Periodo",
-    "leaderboard": "Clasificación del club"
+    "leaderboard": "Clasificación del club",
+    "timeline_title": "Cronología",
+    "timeline_form": "Forma: % de victorias en los últimos {{n}} combates",
+    "timeline_form_point": "Forma: {{rate}} % · índice medio {{indice}}",
+    "timeline_win": "Victoria",
+    "timeline_loss": "Derrota",
+    "timeline_draw": "Empate",
+    "timeline_absent": "Ausente",
+    "timeline_session_present": "Presente · {{v}} V · {{d}} D · {{n}} E",
+    "timeline_attendance": "Presente en {{present}} sesión(es) de {{total}}",
+    "timeline_aria": "Cronología: presente en {{present}} sesión(es) de {{total}}, forma actual {{rate}} %"
   },
   "clubRemote": {
     "open": "Ajustes",

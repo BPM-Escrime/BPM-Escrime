@@ -3541,7 +3541,17 @@
     "col_win_rate": "% V",
     "col_sessions": "Séances",
     "col_period": "Période",
-    "leaderboard": "Classement du club"
+    "leaderboard": "Classement du club",
+    "timeline_title": "Frise",
+    "timeline_form": "Forme : % de victoires sur les {{n}} derniers combats",
+    "timeline_form_point": "Forme : {{rate}} % · indice moyen {{indice}}",
+    "timeline_win": "Victoire",
+    "timeline_loss": "Défaite",
+    "timeline_draw": "Égalité",
+    "timeline_absent": "Absent",
+    "timeline_session_present": "Présent · {{v}} V · {{d}} D · {{n}} N",
+    "timeline_attendance": "Présent à {{present}} séance(s) sur {{total}}",
+    "timeline_aria": "Frise : présent à {{present}} séance(s) sur {{total}}, forme actuelle {{rate}} %"
   },
   "clubRemote": {
     "open": "Paramètres",

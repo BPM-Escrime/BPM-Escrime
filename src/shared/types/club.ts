@@ -389,6 +389,49 @@ export interface ClubMemberReport {
   stats: ClubMemberStats;
   headToHead: ClubHeadToHead[];
   progression: Array<{ period: ClubPeriod; stats: ClubMemberStats }>;
+  /** Frise des séances et courbe de forme (absente : ancien poste) */
+  timeline?: ClubMemberTimeline;
+}
+
+/** Séance tenue sur la plage, vue d'un membre (frise d'assiduité) */
+export interface ClubTimelineSession {
+  sessionId: string;
+  date: string;
+  label?: string;
+  /** Pointé présent, ou au moins un combat terminé dans la séance */
+  present: boolean;
+  bouts: number;
+  victories: number;
+  defeats: number;
+  draws: number;
+  /** TD - TR de la séance */
+  indice: number;
+  /** Remarque du maître d'armes pour ce membre */
+  remark?: string;
+}
+
+/** Combat terminé d'un membre, avec la forme glissante (courbe de forme) */
+export interface ClubFormPoint {
+  boutId: string;
+  sessionId: string;
+  date: string;
+  opponentId: string;
+  /** V victoire, D défaite, N égalité */
+  result: 'V' | 'D' | 'N';
+  touchesScored: number;
+  touchesReceived: number;
+  /** % de victoires sur les `window` derniers combats (0..1) */
+  rollingWinRate: number;
+  /** Indice moyen par combat sur les `window` derniers combats */
+  rollingIndice: number;
+}
+
+/** Frise d'un membre : séances (assiduité) et combats (forme) sur la même plage */
+export interface ClubMemberTimeline {
+  /** Taille de la fenêtre glissante (combats) */
+  window: number;
+  sessions: ClubTimelineSession[];
+  form: ClubFormPoint[];
 }
 
 /** Catégorie de matériel (inventaire du club) */

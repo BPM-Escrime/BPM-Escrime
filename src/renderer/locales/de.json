@@ -3541,7 +3541,17 @@
     "col_win_rate": "% S",
     "col_sessions": "Trainings",
     "col_period": "Zeitraum",
-    "leaderboard": "Vereinsrangliste"
+    "leaderboard": "Vereinsrangliste",
+    "timeline_title": "Verlauf",
+    "timeline_form": "Form: % Siege in den letzten {{n}} Gefechten",
+    "timeline_form_point": "Form: {{rate}} % · durchschnittlicher Index {{indice}}",
+    "timeline_win": "Sieg",
+    "timeline_loss": "Niederlage",
+    "timeline_draw": "Unentschieden",
+    "timeline_absent": "Abwesend",
+    "timeline_session_present": "Anwesend · {{v}} S · {{d}} N · {{n}} U",
+    "timeline_attendance": "Anwesend bei {{present}} von {{total}} Training(s)",
+    "timeline_aria": "Verlauf: anwesend bei {{present}} von {{total}} Training(s), aktuelle Form {{rate}} %"
   },
   "clubRemote": {
     "open": "Einstellungen",
