@@ -32,6 +32,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          # Nix amont + cache.nixos.org seul : le cache install.determinate.systems
+          # renvoyait des 502 et faisait échouer le build
+          determinate: false
+          extra-conf: |
+            fallback = true
       - name: Build Nix package
         run: nix build .#default --no-link --print-build-logs
 
