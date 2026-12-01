@@ -111,11 +111,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 27 | 302 |
-| `src/main/` | 194 | 1805 |
+| `src/database/` | 28 | 304 |
+| `src/main/` | 195 | 1810 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 173 | 1060 |
+| `src/renderer/components/` | 173 | 1061 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -125,13 +125,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 3 | 20 |
-| `src/shared/domain/` | 95 | 1226 |
+| `src/shared/api/` | 4 | 21 |
+| `src/shared/domain/` | 96 | 1234 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **775** | **6503** |
+| **Total** | **779** | **6520** |
 
-Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 754 fichiers, 6457 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2347,6 +2347,15 @@ Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/layerImports.test.ts</code> — 2 tests</summary>
+
+- **src/database : couche de persistance**
+  - n’importe pas src/main (ADR-0002)
+  - le dépôt du club simulé ne lit que shared/types (ADR-0002, database ──▶ shared/types)
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubBoutZones.test.ts</code> — 2 tests</summary>
 
 - **migration 51 : zones de touche des combats du club**
@@ -3395,6 +3404,17 @@ Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - aucune opération club:\* n’a d’outil MCP
 - **erreurs du Mode Club**
   - refus du dépôt : club\_refused avec son message ; panne SQLite : erreur interne
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/clubSimulation.test.ts</code> — 5 tests</summary>
+
+- écrit un club complet lisible par les statistiques
+- même graine, mêmes volumes
+- refuse une période sans jour d’ouverture
+- refuse une période de plus de 366 jours, sans rien écrire
+- n’écrit rien au journal (ADR-0022)
 
 </details>
 
@@ -7991,13 +8011,14 @@ Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 5 tests</summary>
 
 - **ClubsHomeSection (Général)**
   - liste les clubs, ouvre le club choisi
   - aucun club : rien n’est affiché
 - **ClubPicker (onglet Club)**
   - choisir un club existant ou en créer un
+  - simuler un club de démonstration (#2512)
   - premier club : message d’accueil
 
 </details>
@@ -10708,6 +10729,14 @@ Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage stat
 ### `src/shared/api/`
 
 <details>
+<summary><code>src/shared/api/contractClubDoc.test.ts</code> — 1 test</summary>
+
+- **docs/API\_CONTRACT.md : opérations du Mode Club**
+  - le décompte annoncé est celui de contractClub.ts
+
+</details>
+
+<details>
 <summary><code>src/shared/api/contractNaming.test.ts</code> — 12 tests</summary>
 
 - **nommage du contrat (ADR-0008)**
@@ -10880,6 +10909,21 @@ Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **ROOM\_ZONES**
   - donne à chaque zone son type (couleur sur le plan), emprise évitée par les arènes
   - laisse sans type de zone un équipement du catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 8 tests</summary>
+
+- **simulation du Mode Club**
+  - même graine, même club ; autre graine, autre club
+  - séances sur les jours d’ouverture, hors vacances
+  - période : 366 jours au plus, dates valides
+  - présents et absents : taux global proche du réglage
+  - combats entre deux présents distincts, score valide, piste du club
+  - Sabre Laser : zones A/B/C cohérentes avec le score
+  - les meilleurs gagnent plus souvent
+  - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
 
 </details>
 
