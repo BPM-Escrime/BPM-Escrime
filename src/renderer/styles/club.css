@@ -1215,3 +1215,19 @@
 .club-timeline-legend i.club-timeline-loss {
   background: var(--color-danger);
 }
+
+/* Bouton d'onglet (accueil, club, épreuves) : hérite de l'onglet, focus visible (#2471) */
+.app-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: inherit;
+}

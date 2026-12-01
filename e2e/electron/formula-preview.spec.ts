@@ -108,7 +108,10 @@ test.describe('Formule : interface actuelle et aperçu (application Electron)', 
     await expect(win.getByRole('heading', { name: 'Appel' })).toBeVisible();
 
     // Bouton de l'en-tête recouvert par la barre d'actions à cette largeur : clic dispatché
-    await win.getByRole('button', { name: 'Propriétés' }).first().dispatchEvent('click');
+    await win
+      .getByRole('button', { name: 'Propriétés', exact: true })
+      .first()
+      .dispatchEvent('click');
     await win.getByRole('tab', { name: 'Formule de compétition' }).click();
     await expect(win.getByTestId('formula-step-tableau')).toBeVisible();
     await win.getByTestId('formula-remove-tableau').click();

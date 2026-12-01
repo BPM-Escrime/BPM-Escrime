@@ -5056,6 +5056,7 @@
     "rank_of": "Rang de {{name}}",
     "quest_points_of": "Points Quest de {{name}}",
     "score_of": "Score de {{name}}",
-    "matrix_score": "Score de {{a}} contre {{b}}"
+    "matrix_score": "Score de {{a}} contre {{b}}",
+    "pool_matrix": "Matrice de la poule {{n}}"
   }
 }

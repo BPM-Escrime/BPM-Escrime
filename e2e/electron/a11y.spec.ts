@@ -220,5 +220,13 @@ test('axe : classement, tableau, résultats, Paramètres (#2471)', async ({ win 
   await expect(win.locator('table tbody tr').first()).toBeVisible();
   counts.resultats = await audit(win);
 
+  // Mode Club (écrans 22-24 de la revue) : bouton d'en-tête, libellé masqué en fenêtre étroite
+  await win
+    .getByRole('button', { name: /espace club|^club$/i })
+    .first()
+    .click();
+  await expect(win.locator('.club-view, .club-picker, [class*="club-"]').first()).toBeVisible();
+  counts.club = await audit(win);
+
   expect(compare(counts)).toEqual([]);
 });

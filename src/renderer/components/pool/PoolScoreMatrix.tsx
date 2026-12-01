@@ -418,14 +418,16 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
   }, [pool.matches, pool.ranking, fencers]);
 
   return (
-    <div className="pool-grid">
-      <div className="pool-row pool-row-sticky">
-        <div className="pool-cell pool-cell-header pool-cell-name"></div>
+    // Sémantique de tableau sur la grille en div (RGAA 5.x, #2471) : lignes, en-têtes, cellules
+    <div className="pool-grid" role="table" aria-label={t('a11y.pool_matrix', { n: pool.number })}>
+      <div className="pool-row pool-row-sticky" role="row">
+        <div role="columnheader" className="pool-cell pool-cell-header pool-cell-name"></div>
         {fencers.map((f, i) => {
           const colHighlighted = quickMouseScoring && !!highlightedFencerIds?.has(f.id);
           return (
             <div
               key={f.id}
+              role="columnheader"
               className="pool-cell pool-cell-header"
               style={
                 colHighlighted
@@ -443,6 +445,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         })}
         {isVisible('victories') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -455,6 +458,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('ratio') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -467,6 +471,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('td') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -479,6 +484,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('tr') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -491,6 +497,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('quest') && isLaserSabre && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header is-4d7bdb"
             onContextMenu={e => {
               e.preventDefault();
@@ -503,6 +510,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('index') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -515,6 +523,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('rank') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -527,6 +536,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('club') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header pool-cell-club"
             onContextMenu={e => {
               e.preventDefault();
@@ -539,6 +549,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('nation') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -551,6 +562,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {isVisible('region') && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -563,6 +575,7 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         )}
         {showCategory && (
           <div
+            role="columnheader"
             className="pool-cell pool-cell-header"
             onContextMenu={e => {
               e.preventDefault();
@@ -589,8 +602,14 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
         const sparkBars = rowDataMap.sparkById.get(rowFencer.id) ?? [];
 
         return (
-          <div key={rowFencer.id} className="pool-row" style={{ backgroundColor: rowBg }}>
+          <div
+            key={rowFencer.id}
+            className="pool-row"
+            role="row"
+            style={{ backgroundColor: rowBg }}
+          >
             <div
+              role="rowheader"
               className="pool-cell pool-cell-header pool-cell-name"
               title={`${rowFencer.firstName} ${rowFencer.lastName}`}
               style={{
@@ -667,7 +686,13 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
 
             {fencers.map((colFencer, colIndex) => {
               if (rowIndex === colIndex) {
-                return <div key={colFencer.id} className="pool-cell pool-cell-diagonal"></div>;
+                return (
+                  <div
+                    key={colFencer.id}
+                    role="cell"
+                    className="pool-cell pool-cell-diagonal"
+                  ></div>
+                );
               }
 
               const cellKey = `${rowFencer.id}-${colFencer.id}`;
@@ -678,57 +703,76 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
                   !!highlightedFencerIds?.has(colFencer.id)
                 : false;
 
+              // Cellule de tableau autour du bouton de saisie (display: contents, mise en page inchangée)
               return (
-                <ScoreCell
-                  key={colFencer.id}
-                  rowFencer={rowFencer}
-                  colFencer={colFencer}
-                  abandoned={isCellAbandoned(rowFencer, colFencer)}
-                  score={getScore(rowFencer, colFencer)}
-                  isFlashing={flashCell === cellKey || flashCell === mirrorKey}
-                  isLocked={isLocked}
-                  onCellClick={onCellClick}
-                  onMatchReset={onMatchReset}
-                  isHighlighted={isHighlighted}
-                  isWaveCurrent={
-                    !!waveHighlightPairs?.has(
-                      rowFencer.id < colFencer.id
-                        ? `${rowFencer.id}|${colFencer.id}`
-                        : `${colFencer.id}|${rowFencer.id}`
-                    )
-                  }
-                  quickMouseScoring={quickMouseScoring}
-                  simplifiedInputMode={simplifiedInputMode}
-                  onHoverIn={onHoverCell ? () => onHoverCell(rowFencer, colFencer) : undefined}
-                  onHoverOut={onHoverLeave}
-                  onWheelScore={
-                    onWheelScore
-                      ? (shiftKey, delta) => onWheelScore(rowFencer, colFencer, shiftKey, delta)
-                      : undefined
-                  }
-                  isInlineEditing={simplifiedInputMode && inlineEditKey === cellKey}
-                  inlineSingleScore={inlineSingleScore}
-                  bufferedScore={cellScoreBuffer?.[cellKey]}
-                  onInlineSingleScoreChange={onInlineSingleScoreChange}
-                  onInlineSubmit={onInlineSubmit}
-                  onInlineCancel={onInlineCancel}
-                  maxScore={maxScore || pool.matches[0]?.maxScore || 0}
-                  isLaserSabre={isLaserSabre}
-                />
+                <div key={colFencer.id} role="cell" className="pool-cell-slot">
+                  <ScoreCell
+                    rowFencer={rowFencer}
+                    colFencer={colFencer}
+                    abandoned={isCellAbandoned(rowFencer, colFencer)}
+                    score={getScore(rowFencer, colFencer)}
+                    isFlashing={flashCell === cellKey || flashCell === mirrorKey}
+                    isLocked={isLocked}
+                    onCellClick={onCellClick}
+                    onMatchReset={onMatchReset}
+                    isHighlighted={isHighlighted}
+                    isWaveCurrent={
+                      !!waveHighlightPairs?.has(
+                        rowFencer.id < colFencer.id
+                          ? `${rowFencer.id}|${colFencer.id}`
+                          : `${colFencer.id}|${rowFencer.id}`
+                      )
+                    }
+                    quickMouseScoring={quickMouseScoring}
+                    simplifiedInputMode={simplifiedInputMode}
+                    onHoverIn={onHoverCell ? () => onHoverCell(rowFencer, colFencer) : undefined}
+                    onHoverOut={onHoverLeave}
+                    onWheelScore={
+                      onWheelScore
+                        ? (shiftKey, delta) => onWheelScore(rowFencer, colFencer, shiftKey, delta)
+                        : undefined
+                    }
+                    isInlineEditing={simplifiedInputMode && inlineEditKey === cellKey}
+                    inlineSingleScore={inlineSingleScore}
+                    bufferedScore={cellScoreBuffer?.[cellKey]}
+                    onInlineSingleScoreChange={onInlineSingleScoreChange}
+                    onInlineSubmit={onInlineSubmit}
+                    onInlineCancel={onInlineCancel}
+                    maxScore={maxScore || pool.matches[0]?.maxScore || 0}
+                    isLaserSabre={isLaserSabre}
+                  />
+                </div>
               );
             })}
 
-            {isVisible('victories') && <div className="pool-cell is-5c05f4">{stats.v}</div>}
-            {isVisible('ratio') && (
-              <div className="pool-cell text-sm">{formatRatio(stats.ratio)}</div>
+            {isVisible('victories') && (
+              <div role="cell" className="pool-cell is-5c05f4">
+                {stats.v}
+              </div>
             )}
-            {isVisible('td') && <div className="pool-cell">{stats.td}</div>}
-            {isVisible('tr') && <div className="pool-cell">{stats.tr}</div>}
+            {isVisible('ratio') && (
+              <div role="cell" className="pool-cell text-sm">
+                {formatRatio(stats.ratio)}
+              </div>
+            )}
+            {isVisible('td') && (
+              <div role="cell" className="pool-cell">
+                {stats.td}
+              </div>
+            )}
+            {isVisible('tr') && (
+              <div role="cell" className="pool-cell">
+                {stats.tr}
+              </div>
+            )}
             {isVisible('quest') && isLaserSabre && (
-              <div className="pool-cell is-5b9f81">{rankEntry?.questPoints ?? '-'}</div>
+              <div role="cell" className="pool-cell is-5b9f81">
+                {rankEntry?.questPoints ?? '-'}
+              </div>
             )}
             {isVisible('index') && (
               <div
+                role="cell"
                 className="pool-cell"
                 style={{ color: stats.index >= 0 ? '#059669' : '#DC2626' }}
               >
@@ -736,21 +780,33 @@ const PoolScoreMatrix: React.FC<PoolScoreMatrixProps> = ({
               </div>
             )}
             {isVisible('rank') && (
-              <div className="pool-cell is-5c05f4">{rankEntry?.rank || '-'}</div>
+              <div role="cell" className="pool-cell is-5c05f4">
+                {rankEntry?.rank || '-'}
+              </div>
             )}
             {isVisible('club') && (
-              <div className="pool-cell pool-cell-club is-935fcc" title={rowFencer.club ?? ''}>
+              <div
+                role="cell"
+                className="pool-cell pool-cell-club is-935fcc"
+                title={rowFencer.club ?? ''}
+              >
                 <span>{rowFencer.club ?? ''}</span>
               </div>
             )}
             {isVisible('nation') && (
-              <div className="pool-cell is-d3c128">{rowFencer.nationality ?? ''}</div>
+              <div role="cell" className="pool-cell is-d3c128">
+                {rowFencer.nationality ?? ''}
+              </div>
             )}
             {isVisible('region') && (
-              <div className="pool-cell is-935fcc">{rowFencer.region ?? ''}</div>
+              <div role="cell" className="pool-cell is-935fcc">
+                {rowFencer.region ?? ''}
+              </div>
             )}
             {showCategory && (
-              <div className="pool-cell is-d3c128">{categoryOf?.(rowFencer) ?? ''}</div>
+              <div role="cell" className="pool-cell is-d3c128">
+                {categoryOf?.(rowFencer) ?? ''}
+              </div>
             )}
           </div>
         );

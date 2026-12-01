@@ -5056,6 +5056,7 @@
     "rank_of": "Renk {{name}}",
     "quest_points_of": "Poentoù Quest {{name}}",
     "score_of": "Skor {{name}}",
-    "matrix_score": "Skor {{a}} a-enep {{b}}"
+    "matrix_score": "Skor {{a}} a-enep {{b}}",
+    "pool_matrix": "Matris ar poull {{n}}"
   }
 }

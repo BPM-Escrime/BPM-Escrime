@@ -5056,6 +5056,7 @@
     "rank_of": "{{name}} 的名次",
     "quest_points_of": "{{name}} 的 Quest 分數",
     "score_of": "{{name}} 的分數",
-    "matrix_score": "{{a}} 對 {{b}} 的分數"
+    "matrix_score": "{{a}} 對 {{b}} 的分數",
+    "pool_matrix": "第 {{n}} 組對陣表"
   }
 }

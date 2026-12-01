@@ -5056,6 +5056,7 @@
     "rank_of": "Место: {{name}}",
     "quest_points_of": "Очки Quest: {{name}}",
     "score_of": "Счёт: {{name}}",
-    "matrix_score": "Счёт {{a}} против {{b}}"
+    "matrix_score": "Счёт {{a}} против {{b}}",
+    "pool_matrix": "Матрица пула {{n}}"
   }
 }

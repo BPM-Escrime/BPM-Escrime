@@ -198,9 +198,23 @@
   white-space: nowrap;
 }
 
-.match-card:focus-visible {
+/* Bouton de saisie couvrant la carte (#2471) : clic partout, focus dessiné sur la carte */
+.match-card-clickable {
+  position: relative;
+}
+.match-card-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.match-card-hit:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  border-radius: inherit;
 }
 
 /* Minimap du tableau (#1542) */

@@ -113,26 +113,24 @@ const MatchCard: React.FC<MatchCardProps> = ({
       <div
         className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures ? ' match-card--badges' : ''}`}
         style={verticalPosition !== undefined ? CARD_FILL : undefined}
-        onClick={() => canEdit && onMatchClick && onMatchClick(match)}
-        role={canEdit ? 'button' : undefined}
-        tabIndex={canEdit ? 0 : undefined}
-        aria-label={
-          canEdit
-            ? // État en tête : le nom finit toujours par le score quand il existe (tests, lecteurs)
-              `${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
-            : undefined
-        }
-        onKeyDown={e => {
-          // Les boutons internes (piste, arbitre, signatures) gardent leur propre clavier
-          if (e.target !== e.currentTarget) return;
-          if (canEdit && onMatchClick && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            onMatchClick(match);
-          } else if (isNavKey(e.key) && focusNeighbourCard(e.currentTarget, e.key)) {
-            e.preventDefault();
-          }
-        }}
+        // Clic n'importe où sur la carte (souris) ; le bouton ci-dessous y remonte (clavier)
+        onClick={canEdit && onMatchClick ? () => onMatchClick(match) : undefined}
       >
+        {/* Saisie : bouton couvrant la carte, nommé en clair (état, vainqueur, tireurs, score).
+            Sans texte visible propre : pas d'écart entre libellé visible et nom (RGAA, #2471) */}
+        {canEdit && (
+          <button
+            type="button"
+            className="match-card-hit"
+            aria-label={
+              // État en tête : le nom finit toujours par le score quand il existe (tests, lecteurs)
+              `${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
+            }
+            onKeyDown={e => {
+              if (isNavKey(e.key) && focusNeighbourCard(e.currentTarget, e.key)) e.preventDefault();
+            }}
+          />
+        )}
         {/* Status dot */}
         <span
           className={`match-status-dot match-status-dot--${statusKey}`}
