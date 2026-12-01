@@ -577,6 +577,8 @@
     "arena_exits": "Salidas de pista",
     "matches_played": "Combates",
     "avg_duration": "Duración med.",
+    "avg_duration_win": "Duración victorias",
+    "avg_duration_loss": "Duración derrotas",
     "early_finishes": "< 3 min",
     "export_pdf": "Exportar estadísticas (PDF)",
     "export_fencer_pdf": "Exportar combatiente (PDF)",

@@ -577,6 +577,8 @@
     "arena_exits": "Ezhamoù arena",
     "matches_played": "Emgannioù",
     "avg_duration": "Padelezh keiñv.",
+    "avg_duration_win": "Padelezh gounezioù",
+    "avg_duration_loss": "Padelezh collioù",
     "early_finishes": "< 3 min",
     "export_pdf": "Ezporzhiañ stadegoù (PDF)",
     "export_fencer_pdf": "Ezporzhiañ treuzour (PDF)",

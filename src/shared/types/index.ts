@@ -448,7 +448,12 @@ export interface FencerCompetitionStats {
   // Durée des matchs
   matchesPlayed: number;
   totalDurationSeconds: number;
+  /** Durée moyenne de tous les matchs chronométrés (s) */
   averageDurationSeconds: number;
+  /** Durée moyenne des matchs gagnés, chronométrés (s). Absent des anciennes versions */
+  averageWinDurationSeconds?: number;
+  /** Durée moyenne des matchs perdus, chronométrés (s). Absent des anciennes versions */
+  averageLossDurationSeconds?: number;
   matchesFinishedEarly: number; // durée < 180s (avant le temps réglementaire)
 }
 

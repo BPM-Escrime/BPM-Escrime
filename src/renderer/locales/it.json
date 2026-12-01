@@ -577,6 +577,8 @@
     "arena_exits": "Uscite dall'arena",
     "matches_played": "Incontri disputati",
     "avg_duration": "Durata media",
+    "avg_duration_win": "Durata vittorie",
+    "avg_duration_loss": "Durata sconfitte",
     "early_finishes": "< 3 min",
     "export_pdf": "Esporta le statistiche (PDF)",
     "export_fencer_pdf": "Esporta questo schermidore (PDF)",

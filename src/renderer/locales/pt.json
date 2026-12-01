@@ -577,6 +577,8 @@
     "arena_exits": "Saídas da pista",
     "matches_played": "Combates",
     "avg_duration": "Duração média",
+    "avg_duration_win": "Duração vitórias",
+    "avg_duration_loss": "Duração derrotas",
     "early_finishes": "< 3 min",
     "export_pdf": "Exportar estatísticas (PDF)",
     "export_fencer_pdf": "Exportar este esgrimista (PDF)",

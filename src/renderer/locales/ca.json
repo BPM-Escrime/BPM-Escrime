@@ -577,6 +577,8 @@
     "arena_exits": "Sortides de pista",
     "matches_played": "Combats",
     "avg_duration": "Durada mit.",
+    "avg_duration_win": "Durada victòries",
+    "avg_duration_loss": "Durada derrotes",
     "early_finishes": "< 3 min",
     "export_pdf": "Exportar estadístiques (PDF)",
     "export_fencer_pdf": "Exportar tirador (PDF)",

@@ -577,6 +577,8 @@
     "arena_exits": "Arena exits",
     "matches_played": "Matches",
     "avg_duration": "Avg duration",
+    "avg_duration_win": "Avg. win duration",
+    "avg_duration_loss": "Avg. loss duration",
     "early_finishes": "< 3 min",
     "export_pdf": "Export statistics (PDF)",
     "export_fencer_pdf": "Export this fencer (PDF)",

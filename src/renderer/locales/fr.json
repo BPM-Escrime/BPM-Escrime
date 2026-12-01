@@ -577,6 +577,8 @@
     "arena_exits": "Sorties d'arène",
     "matches_played": "Matchs joués",
     "avg_duration": "Durée moy.",
+    "avg_duration_win": "Durée victoires",
+    "avg_duration_loss": "Durée défaites",
     "early_finishes": "< 3 min",
     "export_pdf": "Exporter les statistiques (PDF)",
     "export_fencer_pdf": "Exporter ce combattant (PDF)",

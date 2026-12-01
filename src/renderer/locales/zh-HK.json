@@ -577,6 +577,8 @@
     "arena_exits": "出界次數",
     "matches_played": "比賽場數",
     "avg_duration": "平均時長",
+    "avg_duration_win": "勝場平均時長",
+    "avg_duration_loss": "負場平均時長",
     "early_finishes": "< 3分鐘",
     "export_pdf": "匯出統計（PDF）",
     "export_fencer_pdf": "匯出選手（PDF）",

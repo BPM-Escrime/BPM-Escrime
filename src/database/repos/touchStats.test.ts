@@ -108,6 +108,38 @@ describe.skipIf(!DatabaseSync)('Touches données / reçues par zone', () => {
     ]);
   });
 
+  it('durées moyennes : total, victoires et défaites, sur les seuls matchs chronométrés', () => {
+    const score = (value: number, isVictory: boolean) =>
+      JSON.stringify({
+        value,
+        isVictory,
+        isAbstention: false,
+        isExclusion: false,
+        isForfait: false,
+      });
+    const result = (id: string, a: string, b: string, duration: number | null) =>
+      sql.run(`UPDATE matches SET score_a = ?, score_b = ?, duration = ? WHERE id = ?`, [
+        a,
+        b,
+        duration,
+        id,
+      ]);
+    // m1 : a (A) gagne en 120 s ; m2 : a (B) perd en 300 s ; m3 : non chronométré
+    result('m1', score(15, true), score(10, false), 120);
+    result('m2', score(15, true), score(4, false), 300);
+    result('m3', score(15, true), score(2, false), null);
+
+    const a = fencers.getFencerCompetitionStats('a');
+    expect([
+      a.averageDurationSeconds,
+      a.averageWinDurationSeconds,
+      a.averageLossDurationSeconds,
+    ]).toEqual([210, 120, 300]);
+    const b = fencers.getFencerCompetitionStats('b');
+    expect([b.averageWinDurationSeconds, b.averageLossDurationSeconds]).toEqual([0, 120]);
+    expect(fencers.getFencerCompetitionStats('z').averageWinDurationSeconds).toBe(0);
+  });
+
   it('replaceSimulatedMatchEvents remplace puis efface les seuls événements simulés', () => {
     touch('real', 'm1', 'b', 'A');
     const events = {
