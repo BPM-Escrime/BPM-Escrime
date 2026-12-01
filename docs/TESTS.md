@@ -116,7 +116,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
 | `src/renderer/components/` | 173 | 1049 |
-| E2E Playwright (`e2e/`) | 25 | 62 |
+| E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **774** | **6467** |
+| **Total** | **774** | **6468** |
 
-Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 62 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9270,9 +9270,10 @@ Unitaires : 749 fichiers, 6405 tests. E2E : 25 fichiers, 62 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/electron/a11y.spec.ts</code> — 1 test</summary>
+<summary><code>e2e/electron/a11y.spec.ts</code> — 2 tests</summary>
 
 - axe écran par écran : aucune hausse des violations (#2471)
+- axe : classement, tableau, résultats, Paramètres (#2471)
 
 </details>
 
