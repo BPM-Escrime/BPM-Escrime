@@ -168,6 +168,35 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
     ).rejects.toMatchObject({ code: 'invalid_composition' });
   });
 
+  it('onze arbitres sur une poule : invalid_composition (pas de refus de schéma)', async () => {
+    const comp = setup();
+    const ids = Array.from({ length: 11 }, (_, i) => referee(comp.id, `Arb ${i}`, `K${i}`).id);
+    await expect(
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: composition(comp.id, { 1: ids }),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+  });
+
+  it('journal inchangé : PoolsGenerated ne porte pas les arbitres', async () => {
+    const comp = setup();
+    const r = referee(comp.id, 'Jean NEUTRE', 'Z');
+    await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [r.id] }),
+      replace: true,
+    });
+    const events = db.eventLog.getSince(comp.id) as Array<{ type: string; payload: unknown }>;
+    const last = events.filter(e => e.type === 'PoolsGenerated').at(-1)!;
+    const pools = (last.payload as { pools: Array<Record<string, unknown>> }).pools;
+    expect(Object.keys(pools[0]).sort()).toEqual(
+      ['fencerIds', 'matches', 'number', 'poolId', 'strip'].sort()
+    );
+    expect(JSON.stringify(last.payload)).not.toContain(r.id);
+  });
+
   it('maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs', async () => {
     const comp = setup({ maxRefereesPerPool: 2 });
     const a = referee(comp.id, 'Jean UN', 'Y');

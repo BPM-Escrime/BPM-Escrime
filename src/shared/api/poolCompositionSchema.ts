@@ -16,8 +16,8 @@ export const PoolCompositionItem = z.object({
   fencerIds: z.array(Id).min(2).max(30),
   matches: z.array(z.object({ matchId: Id, fencerAId: Id, fencerBId: Id })).max(500),
   refereeIds: z
+    // Plafond contrôlé par le moteur (maxRefereesPerPool) : refus invalid_composition (ADR-0053)
     .array(Id)
-    .max(10)
     .optional()
     .describe(
       'Arbitres prévus à la préparation, principal d’abord (au plus maxRefereesPerPool), docs/adr/0053'

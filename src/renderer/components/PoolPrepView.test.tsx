@@ -370,7 +370,39 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(screen.getByLabelText('Arbitre')).toBeInTheDocument();
   });
 
-  it('conflit de neutralité (club d’un tireur) : texte et icône, recalculé au retrait', async () => {
+  it('conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)', async () => {
+    const p1Fencers = [1, 2, 3, 4].map(fencer); // Club1, Club2, Club0, Club1
+    const p2Fencers = [5, 6, 8, 9].map(fencer); // Club2, Club0, Club2, Club0
+    const all = [...p1Fencers, ...p2Fencers];
+    render(
+      <TranslationProvider>
+        <BpmClientProvider
+          client={{ query: vi.fn(async () => referees), call: vi.fn() } as unknown as BpmClient}
+        >
+          <PoolPrepView
+            fencers={all}
+            competitionId="c1"
+            initialPools={[pool(p1Fencers), { ...pool(p2Fencers), id: 'p2', number: 2 }]}
+            maxScore={5}
+            onPoolsConfirm={vi.fn()}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    await waitFor(() =>
+      expect((screen.getAllByLabelText('Arbitre')[1] as HTMLSelectElement).options.length).toBe(3)
+    );
+    // Arbitre du Club1 sur la poule 2 : neutre tant qu'aucun tireur du Club1 n'y est
+    fireEvent.change(screen.getAllByLabelText('Arbitre')[1], { target: { value: 'ra' } });
+    expect(screen.queryByText(/Conflit de neutralité : club/)).toBeNull();
+    // Nom1 (Club1) glissé de la poule 1 vers la poule 2 : conflit affiché
+    const cards = document.querySelectorAll('.pool-prep-card');
+    fireEvent.dragStart(cards[0].querySelectorAll('.pool-prep-fencer-row')[0]);
+    fireEvent.drop(cards[1]);
+    expect(screen.getByText(/Conflit de neutralité : club/)).toBeInTheDocument();
+  });
+
+  it('conflit de neutralité (club d’un tireur) : texte et icône', async () => {
     setup();
     const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
     await waitFor(() => expect(select.options.length).toBe(3));
