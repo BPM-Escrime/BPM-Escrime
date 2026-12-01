@@ -1142,6 +1142,8 @@
     "appel_title": "Elenco d'appello",
     "arena_exits": "Uscite dall'arena",
     "avg_duration": "Durata media",
+    "avg_duration_win": "Durata vittorie",
+    "avg_duration_loss": "Durata sconfitte",
     "black_card": "Cartellino nero",
     "bottom": "Basso",
     "bouts_count_one": "{{count}} incontro",

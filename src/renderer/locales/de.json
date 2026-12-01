@@ -1142,6 +1142,8 @@
     "appel_title": "Anwesenheitsliste",
     "arena_exits": "Arena-Austritte",
     "avg_duration": "Ø Dauer",
+    "avg_duration_win": "Ø Dauer Siege",
+    "avg_duration_loss": "Ø Dauer Niederlagen",
     "black_card": "Schwarze Karte",
     "bottom": "Unten",
     "bouts_count_one": "{{count}} Gefecht",

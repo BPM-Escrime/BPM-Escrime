@@ -1142,6 +1142,8 @@
     "appel_title": "點名表",
     "arena_exits": "出界次數",
     "avg_duration": "平均時長",
+    "avg_duration_win": "勝場平均時長",
+    "avg_duration_loss": "負場平均時長",
     "black_card": "黑牌",
     "bottom": "下",
     "bouts_count_one": "{{count}} 場比賽",

@@ -1142,6 +1142,8 @@
     "appel_title": "Перекличка",
     "arena_exits": "Выходы с дорожки",
     "avg_duration": "Ср. длительность",
+    "avg_duration_win": "Ср. длит. побед",
+    "avg_duration_loss": "Ср. длит. поражений",
     "black_card": "Чёрная карточка",
     "bottom": "Низ",
     "bouts_count_one": "Боёв: {{count}}",

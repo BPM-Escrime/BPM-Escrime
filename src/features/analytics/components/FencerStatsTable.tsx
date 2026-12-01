@@ -62,6 +62,8 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
     ...(isLaser ? [{ id: 'exits', label: t('stats.arena_exits') }] : []),
     { id: 'matches', label: t('stats.matches_played') },
     { id: 'duration', label: t('stats.avg_duration') },
+    { id: 'durationWin', label: t('stats.avg_duration_win') },
+    { id: 'durationLoss', label: t('stats.avg_duration_loss') },
     { id: 'early', label: t('stats.early_finishes') },
   ];
   const { isVisible, toggle } = useColumnVisibility('bp-analytics-stats-columns', columns);
@@ -300,6 +302,12 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
                 {show('duration') && (
                   <Th k="averageDurationSeconds" label={t('stats.avg_duration')} />
                 )}
+                {show('durationWin') && (
+                  <Th k="averageWinDurationSeconds" label={t('stats.avg_duration_win')} />
+                )}
+                {show('durationLoss') && (
+                  <Th k="averageLossDurationSeconds" label={t('stats.avg_duration_loss')} />
+                )}
                 {show('early') && <Th k="matchesFinishedEarly" label={t('stats.early_finishes')} />}
                 <th scope="col" className="px-2 py-2" aria-label={t('stats.export_fencer_pdf')} />
               </tr>
@@ -345,6 +353,16 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
                   {show('duration') && (
                     <td className="px-2 py-2 text-center">
                       {formatDuration(s.averageDurationSeconds)}
+                    </td>
+                  )}
+                  {show('durationWin') && (
+                    <td className="px-2 py-2 text-center text-green-700">
+                      {formatDuration(s.averageWinDurationSeconds ?? 0)}
+                    </td>
+                  )}
+                  {show('durationLoss') && (
+                    <td className="px-2 py-2 text-center text-red-700">
+                      {formatDuration(s.averageLossDurationSeconds ?? 0)}
                     </td>
                   )}
                   {show('early') && (

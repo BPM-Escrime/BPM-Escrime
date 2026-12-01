@@ -20,6 +20,21 @@ function serializeMembers(members: Fencer['members'] | null | undefined): string
 }
 
 /** Tireurs : CRUD, photos, historique, statistiques, instantanés d'abandon (#1242) */
+/** Moyenne arrondie (s), 0 si aucun match chronométré */
+function averageOf(xs: number[]): number {
+  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0;
+}
+
+/** Vrai si le score brut (JSON des colonnes score_a / score_b) désigne une victoire */
+function isVictoryScore(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  try {
+    return (JSON.parse(raw) as { isVictory?: boolean } | null)?.isVictory === true;
+  } catch {
+    return false;
+  }
+}
+
 export class FencerRepo {
   constructor(private readonly sql: SqlExecutor) {}
 
@@ -424,6 +439,8 @@ export class FencerRepo {
     matchesPlayed: number;
     totalDurationSeconds: number;
     averageDurationSeconds: number;
+    averageWinDurationSeconds: number;
+    averageLossDurationSeconds: number;
     matchesFinishedEarly: number;
   } {
     if (!this.sql.db) throw new Error('Database not open');
@@ -454,6 +471,8 @@ export class FencerRepo {
       matchesPlayed: 0,
       totalDurationSeconds: 0,
       averageDurationSeconds: 0,
+      averageWinDurationSeconds: 0,
+      averageLossDurationSeconds: 0,
       matchesFinishedEarly: 0,
     };
     this.sql
@@ -518,10 +537,27 @@ export class FencerRepo {
     if (durRow) {
       empty.matchesPlayed = (durRow.total as number) ?? 0;
       empty.totalDurationSeconds = (durRow.total_dur as number) ?? 0;
-      empty.averageDurationSeconds =
-        empty.matchesPlayed > 0 ? Math.round(empty.totalDurationSeconds / empty.matchesPlayed) : 0;
       empty.matchesFinishedEarly = (durRow.early as number) ?? 0;
     }
+    // Moyennes sur les seuls matchs chronométrés : total, victoires, défaites
+    const timed = this.sql.queryAll<SqlRow>(
+      `SELECT fencer_a_id, score_a, score_b, duration FROM matches
+       WHERE (fencer_a_id = ? OR fencer_b_id = ?) AND status = 'finished' AND duration > 0`,
+      [fencerId, fencerId]
+    );
+    const all: number[] = [];
+    const wins: number[] = [];
+    const losses: number[] = [];
+    for (const r of timed) {
+      const isA = r.fencer_a_id === fencerId;
+      const duration = Number(r.duration);
+      all.push(duration);
+      if (isVictoryScore(isA ? r.score_a : r.score_b)) wins.push(duration);
+      else if (isVictoryScore(isA ? r.score_b : r.score_a)) losses.push(duration);
+    }
+    empty.averageDurationSeconds = averageOf(all);
+    empty.averageWinDurationSeconds = averageOf(wins);
+    empty.averageLossDurationSeconds = averageOf(losses);
     return empty;
   }
 

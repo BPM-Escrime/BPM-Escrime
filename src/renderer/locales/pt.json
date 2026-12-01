@@ -1142,6 +1142,8 @@
     "appel_title": "Chamada",
     "arena_exits": "Saídas da pista",
     "avg_duration": "Duração média",
+    "avg_duration_win": "Duração vitórias",
+    "avg_duration_loss": "Duração derrotas",
     "black_card": "Cartão preto",
     "bottom": "Em baixo",
     "bouts_count_one": "{{count}} combate",

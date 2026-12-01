@@ -1142,6 +1142,8 @@
     "appel_title": "Liste d'appel",
     "arena_exits": "Sorties d'arène",
     "avg_duration": "Durée moy.",
+    "avg_duration_win": "Durée victoires",
+    "avg_duration_loss": "Durée défaites",
     "black_card": "Carton noir",
     "bottom": "Bas",
     "bouts_count_one": "{{count}} combat",

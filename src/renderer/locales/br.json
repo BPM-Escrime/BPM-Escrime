@@ -1142,6 +1142,8 @@
     "appel_title": "Roll-galv",
     "arena_exits": "Kuitadennoù an dachenn",
     "avg_duration": "Padelezh keitat",
+    "avg_duration_win": "Padelezh gounezioù",
+    "avg_duration_loss": "Padelezh collioù",
     "black_card": "Kartenn du",
     "bottom": "Traoñ",
     "bouts_count_one": "{{count}} c'hoari",

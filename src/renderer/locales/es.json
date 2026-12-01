@@ -1142,6 +1142,8 @@
     "appel_title": "Lista de llamada",
     "arena_exits": "Salidas de la arena",
     "avg_duration": "Duración media",
+    "avg_duration_win": "Duración victorias",
+    "avg_duration_loss": "Duración derrotas",
     "black_card": "Tarjeta negra",
     "bottom": "Abajo",
     "bouts_count_one": "{{count}} combate",

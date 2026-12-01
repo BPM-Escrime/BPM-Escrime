@@ -1142,6 +1142,8 @@
     "appel_title": "Roll call",
     "arena_exits": "Arena exits",
     "avg_duration": "Avg. duration",
+    "avg_duration_win": "Avg. win duration",
+    "avg_duration_loss": "Avg. loss duration",
     "black_card": "Black card",
     "bottom": "Bottom",
     "bouts_count_one": "{{count}} bout",

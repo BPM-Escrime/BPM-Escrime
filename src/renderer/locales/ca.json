@@ -1142,6 +1142,8 @@
     "appel_title": "Llista de crida",
     "arena_exits": "Sortides de l'arena",
     "avg_duration": "Durada mitjana",
+    "avg_duration_win": "Durada victòries",
+    "avg_duration_loss": "Durada derrotes",
     "black_card": "Targeta negra",
     "bottom": "Baix",
     "bouts_count_one": "{{count}} combat",
