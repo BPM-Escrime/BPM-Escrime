@@ -289,7 +289,7 @@ const STYLES: Record<string, React.CSSProperties> = {
     padding: '0.5rem 0.75rem',
   },
   urlLabel: {
-    fontSize: '0.72rem',
+    fontSize: '0.75rem',
     color: '#64748b',
     marginBottom: '0.3rem',
     textTransform: 'uppercase',

@@ -157,7 +157,7 @@ const ScoreCell = React.memo<ScoreCellProps>(
     const inlineInputStyle: React.CSSProperties = {
       width: '26px',
       textAlign: 'center',
-      fontSize: '0.7rem',
+      fontSize: '0.75rem',
       padding: '1px 2px',
       border: '1px solid var(--color-primary)',
       borderRadius: '2px',

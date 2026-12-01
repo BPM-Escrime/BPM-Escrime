@@ -355,7 +355,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
                 <button
                   type="button"
                   onClick={() => setShowSignatures(true)}
-                  aria-label={t('poolView.signatures')}
+                  aria-label={`${t('poolView.signatures')} ${signed}/${total}`}
                   title={
                     allSigned
                       ? t('poolView.all_signed')

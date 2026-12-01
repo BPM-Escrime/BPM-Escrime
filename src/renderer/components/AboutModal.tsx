@@ -83,7 +83,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   diagStatus: { fontSize: '0.78rem', color: 'var(--text-muted, #888)', marginTop: '0.4rem' },
   hint: {
-    fontSize: '0.72rem',
+    fontSize: '0.75rem',
     color: 'var(--text-muted, #555)',
     marginTop: '0.3rem',
     fontStyle: 'italic',

@@ -180,7 +180,7 @@ const ComparisonBar_: React.FC<{
             alignItems: 'center',
             justifyContent: 'center',
             color: 'white',
-            fontSize: '0.6875rem',
+            fontSize: '0.75rem',
             fontWeight: '600',
           }}
         >
@@ -195,7 +195,7 @@ const ComparisonBar_: React.FC<{
             alignItems: 'center',
             justifyContent: 'center',
             color: 'white',
-            fontSize: '0.6875rem',
+            fontSize: '0.75rem',
             fontWeight: '600',
           }}
         >
