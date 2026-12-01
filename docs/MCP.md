@@ -654,7 +654,7 @@ Aucun argument.
 | `minPerPool` | integer |  | Tireurs par poule, minimum (défaut 5) |
 | `maxPerPool` | integer |  | Tireurs par poule, maximum (défaut 7) |
 | `separation` | `byRanking`, `byClub`, `byRegion`, `byNation`[] |  | Critères actifs, par priorité (comme l’écran) : avant « byRanking », ils priment sur le classement ; après, échanges dans le chapeau. Défaut : ["byRanking", "byClub", "byRegion"] |
-| `composition` | object[] |  | Poules préparées par le DT (écran) : pas de tirage |
+| `composition` | object[] |  | Poules préparées par le DT (écran) : pas de tirage ; « refereeIds » écrits avec les poules (docs/adr/0053) |
 | `replace` | boolean |  | Remplacer des poules ou un tableau existants |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
@@ -807,13 +807,14 @@ Aucun argument.
 
 ### `assign_referees` — Arbitres des poules
 
-*écriture, idempotent.* Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules.
+*écriture, idempotent.* Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `replace` | boolean |  | Réaffecter toutes les poules |
 | `includeUnchecked` | boolean |  | Accepter les arbitres non pointés |
+| `composition` | object[] |  | Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053 |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

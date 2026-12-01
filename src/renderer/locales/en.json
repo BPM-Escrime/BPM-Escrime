@@ -199,7 +199,16 @@
     "prep_unplaced": "{{count}} fencer(s) added from check-in are not placed yet: click \"Re-prepare pools\" to include them.",
     "relaunch_confirm": "Pool scores have already been entered: they will be lost. Continue?",
     "prep_moved": "Fencer moved",
-    "launch_failed": "Pools not started: {{message}}"
+    "launch_failed": "Pools not started: {{message}}",
+    "prep_referee": "Referee",
+    "prep_referee_choose": "Choose a referee",
+    "prep_referee_remove": "Remove referee {{name}}",
+    "prep_referee_propose": "Suggest referees",
+    "prep_referee_propose_title": "Suggests one referee per pool with the assignment engine (neutrality, referees busy elsewhere today); referees already chosen are kept",
+    "prep_referee_conflict": "Neutrality conflict: {{reasons}}",
+    "prep_referee_proposed": "{{count}} referee(s) suggested",
+    "prep_referee_propose_failed": "Referee suggestion failed: {{message}}",
+    "prep_referee_after_launch": "Provisional entry order: the engine draws the pools; referees are assigned after launch."
   },
   "ranking": {
     "rank": "Rank",

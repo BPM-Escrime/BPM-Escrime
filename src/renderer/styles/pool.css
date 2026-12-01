@@ -793,6 +793,57 @@ button.pv-pill {
   flex-shrink: 1;
 }
 
+/* Arbitres prévus à la préparation (docs/adr/0053) */
+.pool-prep-referees {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+.pool-prep-referees-label,
+.pool-prep-referee-add > span {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.pool-prep-referee-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pool-prep-referee-add select {
+  max-width: 11rem;
+  font-size: 0.75rem;
+}
+.pool-prep-referee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.25rem 0.1rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--pool-accent-bg, var(--color-primary-glow));
+  color: var(--color-text);
+  font-weight: 600;
+}
+.pool-prep-referee-conflict {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--color-warning);
+  font-weight: 600;
+}
+.pool-prep-referee-remove {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
 /* Classement après poules : icône carton noir à côté du nom (#1440) */
 .ranking-black-card {
   display: inline-flex;
@@ -1021,4 +1072,10 @@ button.pv-pill {
 .barrage-panel__score {
   width: 4rem;
   margin: 0 0.2rem;
+}
+/* Arbitres affectés après le lancement (ordre d'entrée provisoire, ADR-0053) */
+.pool-prep-referee-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-light);
 }

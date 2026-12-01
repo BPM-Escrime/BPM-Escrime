@@ -199,7 +199,16 @@
     "prep_unplaced": "{{count}} schermidore/i aggiunto/i dall'appello non ancora assegnato/i: clicca su «Riprepara i gironi» per includerli.",
     "relaunch_confirm": "Sono già stati inseriti punteggi di girone: andranno persi. Continuare?",
     "prep_moved": "Schermidore spostato",
-    "launch_failed": "Gironi non avviati: {{message}}"
+    "launch_failed": "Gironi non avviati: {{message}}",
+    "prep_referee": "Arbitro",
+    "prep_referee_choose": "Scegli un arbitro",
+    "prep_referee_remove": "Rimuovi l’arbitro {{name}}",
+    "prep_referee_propose": "Proponi gli arbitri",
+    "prep_referee_propose_title": "Propone un arbitro per girone con il motore di assegnazione (neutralità, arbitri occupati oggi in un’altra gara); quelli già scelti restano",
+    "prep_referee_conflict": "Conflitto di neutralità: {{reasons}}",
+    "prep_referee_proposed": "{{count}} arbitro/i proposto/i",
+    "prep_referee_propose_failed": "Impossibile proporre gli arbitri: {{message}}",
+    "prep_referee_after_launch": "Ordine d'ingresso provvisorio: il motore sorteggia i gironi, gli arbitri si assegnano dopo l'avvio."
   },
   "ranking": {
     "rank": "Pos",

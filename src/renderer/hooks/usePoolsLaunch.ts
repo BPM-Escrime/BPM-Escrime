@@ -20,7 +20,10 @@ import type {
 /** Pas de moteur (hors Electron) : lancement en mémoire seulement */
 const LOCAL_CODES = new Set(['unavailable']);
 
-/** Composition envoyée au moteur : identifiants, pistes et ordre des matchs tels que préparés */
+/**
+ * Composition envoyée au moteur : identifiants, pistes et ordre des matchs tels que préparés,
+ * plus les arbitres prévus à la préparation (principal d'abord, docs/adr/0053)
+ */
 export function poolComposition(pools: Pool[]) {
   return pools.map(p => ({
     poolId: p.id,
@@ -30,6 +33,8 @@ export function poolComposition(pools: Pool[]) {
     matches: p.matches
       .filter(m => m.fencerA && m.fencerB)
       .map(m => ({ matchId: m.id, fencerAId: m.fencerA!.id, fencerBId: m.fencerB!.id })),
+    // Sans arbitre : pas de clé (la poule reste à affecter par assignReferees)
+    ...(p.referees?.length ? { refereeIds: p.referees.map(r => r.id) } : {}),
   }));
 }
 

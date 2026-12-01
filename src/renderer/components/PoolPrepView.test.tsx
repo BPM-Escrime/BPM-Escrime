@@ -6,10 +6,17 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import PoolPrepView from './PoolPrepView';
 import { TranslationProvider } from '../contexts/TranslationContext';
 import { Fencer, FencerStatus, Gender, Pool } from '../../shared/types';
+import { BpmClientProvider } from '../api/BpmClientContext';
+import type { BpmClient } from '../../shared/api/client';
+import type { DayRefereeAssignment } from '../../shared/types/eventDay';
+
+// Arbitres occupés sur une autre épreuve de la journée (#1714), par test
+const busy = vi.hoisted(() => ({ value: {} as Record<string, DayRefereeAssignment[]> }));
+vi.mock('../hooks/useBusyElsewhere', () => ({ useBusyElsewhere: () => busy.value }));
 
 const fencer = (n: number): Fencer =>
   ({
@@ -294,5 +301,217 @@ describe('PoolPrepView — ordre officiel des matchs (#1964)', () => {
       </TranslationProvider>
     );
     expect(screen.getByTestId('pool-bout-table')).toHaveTextContent('Ordre libre');
+  });
+});
+
+describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
+  const base = [1, 2, 3, 4].map(fencer);
+  // Tireurs : Club1, Club2, Club0, Club1
+  const refDto = (id: string, club: string, status = 'available') => ({
+    id,
+    ref: 1,
+    firstName: `Prenom${id}`,
+    lastName: `Arb${id}`,
+    gender: 'M',
+    club,
+    license: null,
+    nationality: 'FRA',
+    region: null,
+    category: null,
+    status,
+  });
+  const referees = [
+    refDto('ra', 'Club1'),
+    refDto('rb', 'Club9'),
+    refDto('rc', 'Club9', 'unavailable'),
+  ];
+
+  const setup = (
+    over: { call?: ReturnType<typeof vi.fn>; initial?: Pool[]; competitionId?: string | null } = {}
+  ) => {
+    const query = vi.fn(async () => referees);
+    const call = over.call ?? vi.fn();
+    const onDraft = vi.fn();
+    const competitionId = over.competitionId === null ? undefined : 'c1';
+    render(
+      <TranslationProvider>
+        <BpmClientProvider client={{ query, call } as unknown as BpmClient}>
+          <PoolPrepView
+            fencers={base}
+            competitionId={competitionId}
+            initialPools={over.initial ?? [pool(base)]}
+            maxScore={5}
+            onPoolsConfirm={vi.fn()}
+            onDraftChange={onDraft}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    const lastReferees = () =>
+      (onDraft.mock.lastCall?.[0].pools[0].referees as Array<{ id: string }>).map(r => r.id);
+    return { query, call, lastReferees };
+  };
+
+  it('choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule', async () => {
+    const { lastReferees } = setup();
+    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(3));
+    expect([...select.options].map(o => o.textContent).join('|')).not.toContain('Arbrc');
+    fireEvent.change(select, { target: { value: 'rb' } });
+    expect(lastReferees()).toEqual(['rb']);
+    expect(screen.getByText('Prenomrb Arbrb')).toBeInTheDocument();
+    // Un seul arbitre par poule par défaut : plus de liste de choix
+    expect(screen.queryByLabelText('Arbitre')).toBeNull();
+    expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
+  });
+
+  it('arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)', async () => {
+    busy.value = {
+      rb: [
+        {
+          dayRefereeId: 'dr1',
+          refereeId: 'x',
+          competitionId: 'c2',
+          competitionTitle: 'Sabre U15',
+          kind: 'pool',
+          number: 3,
+          strip: 4,
+        },
+      ],
+    };
+    try {
+      const { lastReferees } = setup();
+      const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
+      await waitFor(() => expect(select.options.length).toBe(3));
+      fireEvent.change(select, { target: { value: 'rb' } });
+      expect(lastReferees()).toEqual(['rb']);
+      expect(screen.getByText(/Occupé ailleurs : .*Sabre U15/)).toBeInTheDocument();
+      expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
+    } finally {
+      busy.value = {};
+    }
+  });
+
+  it('retrait de l’arbitre', async () => {
+    const { lastReferees } = setup();
+    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(3));
+    fireEvent.change(select, { target: { value: 'rb' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer l’arbitre Prenomrb Arbrb' }));
+    expect(lastReferees()).toEqual([]);
+    expect(screen.getByLabelText('Arbitre')).toBeInTheDocument();
+  });
+
+  it('ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication', async () => {
+    const query = vi.fn(async () => referees);
+    render(
+      <TranslationProvider>
+        <BpmClientProvider client={{ query, call: vi.fn() } as unknown as BpmClient}>
+          <PoolPrepView
+            fencers={base}
+            competitionId="c1"
+            refereePlanning={false}
+            initialPools={[pool(base)]}
+            maxScore={5}
+            onPoolsConfirm={vi.fn()}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    expect(
+      await screen.findByText(/les arbitres s'affectent après le lancement/)
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Arbitre')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Proposer les arbitres/ })).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)', async () => {
+    const p1Fencers = [1, 2, 3, 4].map(fencer); // Club1, Club2, Club0, Club1
+    const p2Fencers = [5, 6, 8, 9].map(fencer); // Club2, Club0, Club2, Club0
+    const all = [...p1Fencers, ...p2Fencers];
+    render(
+      <TranslationProvider>
+        <BpmClientProvider
+          client={{ query: vi.fn(async () => referees), call: vi.fn() } as unknown as BpmClient}
+        >
+          <PoolPrepView
+            fencers={all}
+            competitionId="c1"
+            initialPools={[pool(p1Fencers), { ...pool(p2Fencers), id: 'p2', number: 2 }]}
+            maxScore={5}
+            onPoolsConfirm={vi.fn()}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    await waitFor(() =>
+      expect((screen.getAllByLabelText('Arbitre')[1] as HTMLSelectElement).options.length).toBe(3)
+    );
+    // Arbitre du Club1 sur la poule 2 : neutre tant qu'aucun tireur du Club1 n'y est
+    fireEvent.change(screen.getAllByLabelText('Arbitre')[1], { target: { value: 'ra' } });
+    expect(screen.queryByText(/Conflit de neutralité : club/)).toBeNull();
+    // Nom1 (Club1) glissé de la poule 1 vers la poule 2 : conflit affiché
+    const cards = document.querySelectorAll('.pool-prep-card');
+    fireEvent.dragStart(cards[0].querySelectorAll('.pool-prep-fencer-row')[0]);
+    fireEvent.drop(cards[1]);
+    expect(screen.getByText(/Conflit de neutralité : club/)).toBeInTheDocument();
+  });
+
+  it('conflit de neutralité (club d’un tireur) : texte et icône', async () => {
+    setup();
+    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(3));
+    fireEvent.change(select, { target: { value: 'ra' } });
+    expect(screen.getByText(/Conflit de neutralité : club/)).toBeInTheDocument();
+  });
+
+  it('proposition du moteur en aperçu, appliquée par numéro de poule', async () => {
+    const call = vi.fn(async (..._args: unknown[]) => ({
+      dryRun: true,
+      assignments: [{ poolNumber: 1, referee: 'Prenomrb Arbrb', refereeId: 'rb' }],
+      unassigned: [],
+      warnings: [],
+    }));
+    const { lastReferees } = setup({ call });
+    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(3));
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
+    await waitFor(() => expect(lastReferees()).toEqual(['rb']));
+    expect(call).toHaveBeenCalledWith(
+      'assignReferees',
+      expect.objectContaining({ competitionId: 'c1', dryRun: true })
+    );
+    const sent = call.mock.calls[0][1] as { composition: Array<{ number: number }> };
+    expect(sent.composition[0].number).toBe(1);
+  });
+
+  it('les arbitres déjà choisis partent dans la composition de la proposition', async () => {
+    const call = vi.fn(async (..._args: unknown[]) => ({
+      dryRun: true,
+      assignments: [],
+      unassigned: [],
+      warnings: [],
+    }));
+    const initial = [{ ...pool(base), referees: [{ id: 'rb' }] }] as unknown as Pool[];
+    setup({ call, initial });
+    await screen.findByText('Proposer les arbitres');
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
+    await waitFor(() => expect(call).toHaveBeenCalled());
+    const sent = call.mock.calls[0][1] as { composition: Array<{ refereeIds?: string[] }> };
+    expect(sent.composition[0].refereeIds).toEqual(['rb']);
+  });
+
+  it('les arbitres suivent le numéro de poule à un nouveau tirage', async () => {
+    const initial = [{ ...pool(base), referees: [{ id: 'rb' }] }] as unknown as Pool[];
+    const { lastReferees } = setup({ initial });
+    fireEvent.click(screen.getByRole('button', { name: 'Augmenter' }));
+    await waitFor(() => expect(lastReferees()).toEqual(['rb']));
+  });
+
+  it('sans épreuve (hors moteur) : ni proposition ni choix', () => {
+    setup({ competitionId: null });
+    expect(screen.queryByRole('button', { name: 'Proposer les arbitres' })).toBeNull();
+    expect(screen.queryByLabelText('Arbitre')).toBeNull();
   });
 });

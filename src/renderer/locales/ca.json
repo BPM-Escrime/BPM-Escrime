@@ -199,7 +199,16 @@
     "prep_unplaced": "{{count}} tirador(s) afegit(s) des de la llista de crida sense ubicar: feu clic a «Repreparar les poules» per incloure'ls.",
     "relaunch_confirm": "Ja hi ha marcadors de poules introduïts: es perdran. Continuar?",
     "prep_moved": "Tirador mogut",
-    "launch_failed": "Poules no llançades: {{message}}"
+    "launch_failed": "Poules no llançades: {{message}}",
+    "prep_referee": "Àrbitre",
+    "prep_referee_choose": "Triar un àrbitre",
+    "prep_referee_remove": "Treure l’àrbitre {{name}}",
+    "prep_referee_propose": "Proposar àrbitres",
+    "prep_referee_propose_title": "Proposa un àrbitre per poule amb el motor d’assignació (neutralitat, àrbitres ocupats avui en una altra prova); es mantenen els ja triats",
+    "prep_referee_conflict": "Conflicte de neutralitat: {{reasons}}",
+    "prep_referee_proposed": "{{count}} àrbitre(s) proposat(s)",
+    "prep_referee_propose_failed": "No s’han pogut proposar àrbitres: {{message}}",
+    "prep_referee_after_launch": "Ordre d'entrada provisional: el motor sorteja les poules; els àrbitres s'assignen després del llançament."
   },
   "ranking": {
     "rank": "Pos",

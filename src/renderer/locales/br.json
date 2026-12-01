@@ -199,7 +199,16 @@
     "prep_unplaced": "{{count}} kleizeur(ez) ouzhpennet adalek ar c'halv n'eo ket lakaet c'hoazh: klikit war « Adprientiñ ar poulennoù » evit o lakaat.",
     "relaunch_confirm": "Skoroù poulloù zo bet enskrivet dija: kolliñ a raint. Kenderc'hel ?",
     "prep_moved": "Ergerzher dilec'het",
-    "launch_failed": "N’eo ket bet lañset ar poulloù : {{message}}"
+    "launch_failed": "N’eo ket bet lañset ar poulloù : {{message}}",
+    "prep_referee": "Barner",
+    "prep_referee_choose": "Dibab ur barner",
+    "prep_referee_remove": "Dilemel ar barner {{name}}",
+    "prep_referee_propose": "Kinnig barnerien",
+    "prep_referee_propose_title": "Kinnig a ra ur barner dre poull gant ar c’hefluniad (neptuegezh, barnerien dalc’het en un tu all hiziv) ; miret eo ar re bet dibabet dija",
+    "prep_referee_conflict": "Tabut neptuegezh : {{reasons}}",
+    "prep_referee_proposed": "{{count}} barner kinniget",
+    "prep_referee_propose_failed": "Ne c’haller ket kinnig barnerien : {{message}}",
+    "prep_referee_after_launch": "Urzh-mont dre ziouer : al lusk a dreserezh ar poulennoù, ar varnerien a vez lakaet goude al loc'hañ."
   },
   "ranking": {
     "rank": "Renk",

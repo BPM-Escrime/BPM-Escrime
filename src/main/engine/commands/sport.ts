@@ -64,6 +64,7 @@ import { rapieresLevelNumber } from '../../../shared/domain/rapieres/rapieresEnt
 import { rankingOfDrawnTableau, tableauCut } from '../../../shared/domain/ranking/tableauRanking';
 import type { TiedAtBar } from '../../../shared/domain/ranking/advancement';
 import { assertTies } from './ties';
+import { composedReferees, writePoolReferees } from './poolReferees';
 import {
   allTableauMatches,
   filterSplitGroup,
@@ -288,21 +289,6 @@ export interface GeneratePoolsOptions {
   composition?: PoolCompositionInput[];
 }
 
-const SEPARATION_KEYS = ['byRanking', 'byClub', 'byRegion', 'byNation'] as const;
-
-/** Critères ordonnés (contrat, MCP) → séparation du tirage ; classement toujours actif, en tête par défaut */
-export function separationFromKeys(
-  raw: Array<(typeof SEPARATION_KEYS)[number]> | undefined
-): PoolSeparation[] | undefined {
-  if (raw === undefined) return undefined;
-  const keys = [...new Set(raw)];
-  const ordered = keys.includes('byRanking') ? keys : (['byRanking', ...keys] as typeof keys);
-  return [
-    ...ordered.map(key => ({ key, enabled: true })),
-    ...SEPARATION_KEYS.filter(k => !ordered.includes(k)).map(key => ({ key, enabled: false })),
-  ];
-}
-
 /**
  * Tirage des poules sur les tireurs pointés, comme « Générer les poules » de l'écran,
  * puis poules lancées (phase Poules). Pistes : poule n sur la piste n (salle / journée).
@@ -351,6 +337,8 @@ export function generatePools(
     7;
   let pools: Pool[];
   let fencers: Fencer[];
+  // Arbitres prévus à la préparation (docs/adr/0053) : composition seulement
+  let refereeWrites: ReturnType<typeof composedReferees> | null = null;
   const all = ctx.db.getFencersByCompetition(competitionId);
   if (options.composition) {
     const composed = composePools(options.composition, new Map(all.map(f => [f.id, f])), {
@@ -366,6 +354,8 @@ export function generatePools(
     }
     pools = composed.pools;
     fencers = pools.flatMap(p => p.fencers);
+    refereeWrites = composedReferees(ctx, comp, options.composition, pools);
+    pools = refereeWrites.pools;
   } else {
     fencers = all.filter(f => f.status === FencerStatus.CHECKED_IN);
     // Tour suivant : répartition par le classement du tour précédent, ou par le rang d'entrée au
@@ -428,6 +418,7 @@ export function generatePools(
       fencers: p.fencers.map(f => ({ ...fencerRef(f)!, ranking: f.ranking ?? null })),
       matchCount: p.matches.length,
     })),
+    refereeConflicts: refereeWrites?.conflicts ?? [],
   };
   if (options.dryRun) return summary;
 
@@ -452,6 +443,9 @@ export function generatePools(
         );
       }
       if (pool.strip) ctx.db.updatePool(pool);
+      // Même écriture que assignReferee sur une poule (docs/adr/0053)
+      const planned = refereeWrites?.byPool.get(pool.id);
+      if (planned) writePoolReferees(ctx, pool.id, planned.refereeIds, planned.changes);
     }
     // Vagues du tour remises à zéro par un nouveau tirage (docs/adr/0043) ; ancienne clé des
     // rapières (épreuve enregistrée avant F4a) remise à zéro aussi tant qu'elle existe (alias de `waves`)

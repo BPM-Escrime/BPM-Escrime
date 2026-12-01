@@ -199,7 +199,16 @@
     "prep_unplaced": "{{count}} tireur(s) ajouté(s) depuis l'appel, non placé(s) : cliquez sur « Repréparer les poules » pour les intégrer.",
     "relaunch_confirm": "Des scores de poules sont déjà saisis : ils seront perdus. Continuer ?",
     "prep_moved": "Tireur déplacé",
-    "launch_failed": "Poules non lancées : {{message}}"
+    "launch_failed": "Poules non lancées : {{message}}",
+    "prep_referee": "Arbitre",
+    "prep_referee_choose": "Choisir un arbitre",
+    "prep_referee_remove": "Retirer l’arbitre {{name}}",
+    "prep_referee_propose": "Proposer les arbitres",
+    "prep_referee_propose_title": "Propose un arbitre par poule avec le moteur d’affectation (neutralité, arbitres occupés dans la journée) ; les arbitres déjà choisis sont conservés",
+    "prep_referee_conflict": "Conflit de neutralité : {{reasons}}",
+    "prep_referee_proposed": "{{count}} arbitre(s) proposé(s)",
+    "prep_referee_propose_failed": "Proposition d’arbitres impossible : {{message}}",
+    "prep_referee_after_launch": "Ordre d'entrée provisoire : le moteur tire les poules, les arbitres s'affectent après le lancement."
   },
   "ranking": {
     "rank": "Rg",

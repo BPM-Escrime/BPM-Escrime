@@ -57,6 +57,16 @@ describe('usePoolsLaunch', () => {
     ]);
   });
 
+  it('composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas', () => {
+    const withReferees = [
+      { ...pools[0], referees: [{ id: 'r1' }, { id: 'r2' }] },
+      { ...pools[0], id: 'p2', number: 2, referees: [] },
+    ] as unknown as Pool[];
+    const [first, second] = poolComposition(withReferees);
+    expect(first.refereeIds).toEqual(['r1', 'r2']);
+    expect('refereeIds' in second).toBe(false);
+  });
+
   it('generatePools avec la composition, remplacement admis', async () => {
     expect(await setup().current(pools)).toBe('recorded');
     expect(call).toHaveBeenCalledWith('generatePools', {

@@ -50,6 +50,11 @@ import { stripOperations } from './contractStrips';
 import { JournalEventSchema } from './events';
 import { CompetitionSchema, CompetitionSettingsPatchSchema } from './competitionSchema';
 import { ArenaPlanSchema } from './arenaPlanSchema';
+import {
+  NeutralityCriterion,
+  PoolCompositionItem,
+  PoolRefereeConflict,
+} from './poolCompositionSchema';
 import { Category, Gender, Weapon, type Fencer, type Pool, type PoolRanking } from '../types';
 import { formulaOperations, TemplateId } from './contractFormula';
 import type { ConsolationBracket, FinalResult, TableauMatch } from '../domain/tableau/tableauTypes';
@@ -73,7 +78,6 @@ export { command, query, subscription } from './contractDef';
 const Side = z.enum(['A', 'B']);
 const FencerKey = z.union([Id, z.number().int().min(0)]);
 
-const NeutralityCriterion = z.enum(['club', 'nationality', 'region']);
 const Neutrality = z.object({
   club: z.boolean().optional().describe('Pas d’arbitre du club d’un tireur'),
   nationality: z.boolean().optional().describe('Pas d’arbitre de la nation d’un tireur'),
@@ -416,19 +420,13 @@ export const contract = {
           'Critères actifs, par priorité (comme l’écran) : avant « byRanking », ils priment sur le classement ; après, échanges dans le chapeau. Défaut : ["byRanking", "byClub", "byRegion"]'
         ),
       composition: z
-        .array(
-          z.object({
-            poolId: Id,
-            number: z.number().int().min(1),
-            strip: z.number().int().min(1).nullable().optional(),
-            fencerIds: z.array(Id).min(2).max(30),
-            matches: z.array(z.object({ matchId: Id, fencerAId: Id, fencerBId: Id })).max(500),
-          })
-        )
+        .array(PoolCompositionItem)
         .min(1)
         .max(200)
         .optional()
-        .describe('Poules préparées par le DT (écran) : pas de tirage'),
+        .describe(
+          'Poules préparées par le DT (écran) : pas de tirage ; « refereeIds » écrits avec les poules (docs/adr/0053)'
+        ),
       replace: z.boolean().optional().describe('Remplacer des poules ou un tableau existants'),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
@@ -455,6 +453,11 @@ export const contract = {
           matchCount: z.number().int(),
         })
       ),
+      refereeConflicts: z
+        .array(PoolRefereeConflict)
+        .describe(
+          'Arbitres de la composition non neutres ou occupés sur une autre épreuve de la journée (busy_elsewhere) : écrits quand même (docs/adr/0053)'
+        ),
       revision: Revision,
     }),
     permission: 'structure:write',
@@ -1065,11 +1068,19 @@ export const contract = {
 
   assignReferees: command({
     description:
-      'Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules.',
+      'Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053.',
     input: z.object({
       competitionId: CompetitionId,
       replace: z.boolean().optional().describe('Réaffecter toutes les poules'),
       includeUnchecked: z.boolean().optional().describe('Accepter les arbitres non pointés'),
+      composition: z
+        .array(PoolCompositionItem)
+        .min(1)
+        .max(200)
+        .optional()
+        .describe(
+          'Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053'
+        ),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,
       commandId: CommandId,

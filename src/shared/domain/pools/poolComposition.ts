@@ -14,6 +14,8 @@ export interface PoolCompositionInput {
   fencerIds: string[];
   /** Ordre des matchs retenu (planPoolMatches, ordre classique des rapières…) */
   matches: Array<{ matchId: string; fencerAId: string; fencerBId: string }>;
+  /** Arbitres prévus à la préparation, principal d'abord (docs/adr/0053) : écrits par le moteur */
+  refereeIds?: string[];
 }
 
 export type CompositionError =
