@@ -37,6 +37,9 @@
   /* referee */
   'referee.title': 'Arbitrañ - Arena BPM - Escrime',
   'referee.card_white': 'Kartenn wenn',
+  'referee.salve': 'Salv',
+  'referee.salve_aria': 'Kontañ un salv evit an ergel-mañ',
+  'referee.salve_title': 'Kontañ un salv evit an ergel-mañ',
   'referee.card_yellow': 'Kartenn velen (+3 enebour)',
   'referee.card_red': 'Kartenn ruz (+5 enebour)',
   'referee.sudden_death': 'MARV PRIM',

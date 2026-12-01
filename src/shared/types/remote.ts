@@ -160,6 +160,9 @@ export interface ArenaMatch {
    * l'appareil ; `winner` force le vainqueur (égalité avec priorité, abandon, exclusion).
    */
   deviceEnd?: { winner?: 'A' | 'B'; reason?: 'priority' | 'abandon' | 'exclusion' };
+  /** Salves comptées par la tablette arbitre (Sabre Laser, entraînement et Mode Club) */
+  salvesA?: number;
+  salvesB?: number;
   /**
    * Carton noir donné par la tablette à la fin du match : score et retrait écrits ensemble par
    * recordScore (specialStatus exclusion, blackCard) ; l'écran relit sur journal:appended.

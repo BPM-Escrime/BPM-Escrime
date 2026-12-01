@@ -364,6 +364,16 @@
         color: var(--color-danger-text);
       }
 
+      .card-btn-salve {
+        display: none; /* affiché par refereeAppBase (classe salve-on) : Sabre Laser d'entraînement */
+        background: var(--tw-indigo-100, #e0e7ff);
+        border-color: var(--tw-indigo-500);
+        color: var(--tw-indigo-800, #3730a3);
+      }
+      .card-btn-salve.salve-on {
+        display: inline-block;
+      }
+
       .card-btn-black {
         background: var(--c-111111);
         border-color: var(--color-black);
@@ -1373,6 +1383,13 @@
               >
                 N
               </button>
+              <button id="btn-salve-a" class="card-btn card-btn-salve"
+                data-i18n="referee.salve" data-i18n-aria-label="referee.salve_aria" data-i18n-title="referee.salve_title"
+                title="Salve" aria-label="Salve"
+                data-click="refereeApp.addSalve" data-args='["A"]'
+              >
+                Salve
+              </button>
             </div>
           </div>
 
@@ -1422,6 +1439,13 @@
                 data-click="refereeApp.requestBlackCard" data-args='["B"]'
               >
                 N
+              </button>
+              <button id="btn-salve-b" class="card-btn card-btn-salve"
+                data-i18n="referee.salve" data-i18n-aria-label="referee.salve_aria" data-i18n-title="referee.salve_title"
+                title="Salve" aria-label="Salve"
+                data-click="refereeApp.addSalve" data-args='["B"]'
+              >
+                Salve
               </button>
             </div>
           </div>

@@ -37,6 +37,9 @@
   /* referee */
   'referee.title': '裁判 - BPM - Escrime 場地',
   'referee.card_white': '白牌',
+  'referee.salve': '齊射',
+  'referee.salve_aria': '為此擊劍員計算一次齊射',
+  'referee.salve_title': '為此擊劍員計算一次齊射',
   'referee.card_yellow': '黃牌 (+3 對手)',
   'referee.card_red': '紅牌 (+5 對手)',
   'referee.sudden_death': '突然死亡',

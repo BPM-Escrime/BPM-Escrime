@@ -37,6 +37,9 @@
   /* referee */
   'referee.title': 'Refereeing - BPM - Escrime Arena',
   'referee.card_white': 'White card',
+  'referee.salve': 'Salvo',
+  'referee.salve_aria': 'Count a salvo for this fencer',
+  'referee.salve_title': 'Count a salvo for this fencer',
   'referee.card_yellow': 'Yellow card (+3 opp)',
   'referee.card_red': 'Red card (+5 opp)',
   'referee.sudden_death': 'SUDDEN DEATH',

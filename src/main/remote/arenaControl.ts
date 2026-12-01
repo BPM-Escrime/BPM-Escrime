@@ -440,6 +440,26 @@ export function handleArenaControl(
         });
       }
       break;
+    case 'salve': {
+      // Salve (Sabre Laser, entraînement et Mode Club) : compteur du combat, persisté avec le match
+      const match = arena.currentMatch;
+      if (!ctx.isTrainingMode || !match || match.status === 'finished') break;
+      if (data.fencer !== 'A' && data.fencer !== 'B') break;
+      if (data.fencer === 'A') match.salvesA = (match.salvesA ?? 0) + 1;
+      else match.salvesB = (match.salvesB ?? 0) + 1;
+      ctx.persistArenaState(data.arenaId);
+      const cards = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
+      ctx.broadcastArenaUpdate(data.arenaId, {
+        arenaId: data.arenaId,
+        match,
+        scoreA: match.scoreA,
+        scoreB: match.scoreB,
+        cardsA: cards.cardsA,
+        cardsB: cards.cardsB,
+        status: arena.status,
+      });
+      break;
+    }
     case 'arena_exit':
       if (data.fencer) {
         const exits = ctx.arenaExits.get(data.arenaId) || [];

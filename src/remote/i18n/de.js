@@ -39,6 +39,9 @@
   /* referee */
   'referee.title': 'Kampfrichter - Arena BPM - Escrime',
   'referee.card_white': 'Weiße Karte',
+  'referee.salve': 'Salve',
+  'referee.salve_aria': 'Salve für diesen Fechter zählen',
+  'referee.salve_title': 'Salve für diesen Fechter zählen',
   'referee.card_yellow': 'Gelbe Karte (+3 Gegner)',
   'referee.card_red': 'Rote Karte (+5 Gegner)',
   'referee.sudden_death': 'SUDDEN DEATH',
