@@ -28,10 +28,12 @@ import type {
   ClubMemberStats,
   ClubScheduleResult,
   ClubSession,
+  ClubSimulationResult,
   ClubSummary,
   ClubSyncStatus,
 } from '../types/club';
 import type { ClubImportResult } from '../utils/clubImport';
+import { ClubSimulationSchema } from './contractClubSimulation';
 import type { ClubWeaponCode } from '../utils/clubWeapon';
 
 // ─── Identifiants ────────────────────────────────────────────────────────────
@@ -249,6 +251,14 @@ export const clubOperations = {
     description: 'Supprime un club et toutes ses données : membres, séances, combats, matériel.',
     input: z.object({ clubId: ClubId }),
     output: Nothing,
+    permission: 'club:write',
+  }),
+
+  simulateClubSeason: command({
+    description:
+      'Crée un club de démonstration (#2512) : membres fictifs, séances closes sur les jours d’ouverture de la période, présences et absences, combats, inventaire et prêts tirés au hasard. Les autres clubs ne sont pas touchés ; supprimer le club efface la démo.',
+    input: ClubSimulationSchema,
+    output: z.custom<ClubSimulationResult>(),
     permission: 'club:write',
   }),
 

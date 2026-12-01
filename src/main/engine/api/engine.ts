@@ -65,6 +65,7 @@ import {
 } from '../commands/competitionSetup';
 import { configureDtView, getDtViewStatus } from '../commands/dtView';
 import { clubHandlers } from '../commands/club';
+import { simulateClubSeason } from '../commands/clubSimulation';
 import { clubStationHandlers, onClubSynced } from '../commands/clubStation';
 import { onStationSettingsChanged, stationHandlers } from '../commands/station';
 import { stationAccountHandlers } from '../commands/stationAccounts';
@@ -300,6 +301,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     }),
   // Mode Club (docs/adr/0022) : données du poste, sans journal
   ...clubHandlers,
+  simulateClubSeason,
   ...clubStationHandlers,
   onClubSynced,
   // Poste (docs/adr/0022) : réglages, salles, thèmes, journée, RGPD, agent ; sans journal

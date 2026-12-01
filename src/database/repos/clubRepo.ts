@@ -191,7 +191,7 @@ const clampInt = (v: unknown, min: number, max: number, fallback: number): numbe
 const optInt = (v: unknown, min: number, max: number): number | null =>
   v === undefined || v === null || v === '' ? null : clampInt(v, min, max, min);
 const laterality = (v: unknown): Laterality | null => (v === 'L' || v === 'R' ? v : null);
-const entryMode = (v: unknown): ClubEntryMode =>
+export const entryMode = (v: unknown): ClubEntryMode =>
   ENTRY_MODES.includes(v as ClubEntryMode) ? (v as ClubEntryMode) : 'master';
 /** Arme de club / séance : compétition ou « A » (escrime artistique) */
 const oneWeapon = (v: unknown): ClubWeaponCode | null =>

@@ -3630,6 +3630,27 @@
     "backup_created": "Sicherung erstellt.",
     "loan_alerts": "Fällige oder überfällige Ausleihen: {{count}}"
   },
+  "clubSimulation": {
+    "button": "Verein simulieren",
+    "button_help": "Demo: ein fiktiver Verein mit einem Jahr Trainings, Anwesenheit, Gefechten, Inventar und Ausleihen.",
+    "title": "Demo-Verein simulieren",
+    "help": "Legt einen neuen, zufällig gefüllten Verein an: fiktive Mitglieder, vergangene Trainings mit Anwesenden und Abwesenden, Gefechte und Statistiken. Ihre Vereine bleiben unberührt; löschen Sie den Demo-Verein, um alles zu entfernen.",
+    "default_name": "Demo-Verein",
+    "name": "Vereinsname",
+    "members": "Mitglieder",
+    "attendance": "Durchschnittliche Anwesenheit (%)",
+    "bouts": "Gefechte pro Anwesendem",
+    "strips": "Bahnen",
+    "seed": "Startwert (optional)",
+    "seed_ph": "Zufällig",
+    "holidays": "Geschlossen an Weihnachten und im Sommer",
+    "inventory": "Inventar und Ausleihen",
+    "preview": "Simulierte Trainings: {{count}}",
+    "too_long": "Zeitraum zu lang: höchstens {{days}} Tage",
+    "run": "Simulieren",
+    "running": "Simulation…",
+    "done": "Verein simuliert: {{members}} Mitglieder, {{sessions}} Trainings, {{bouts}} Gefechte, {{loans}} Ausleihen"
+  },
   "clubSchedule": {
     "open_btn": "Trainings erzeugen",
     "title": "Trainings an Öffnungstagen",

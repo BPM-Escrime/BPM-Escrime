@@ -572,3 +572,14 @@ export interface ClubSyncStatus {
   lastSync: string | null;
   error: string | null;
 }
+
+/** Club de démonstration créé par `simulateClubSeason` (#2512) : club et volumes écrits */
+export interface ClubSimulationResult {
+  club: Club;
+  seed: number;
+  members: number;
+  sessions: number;
+  bouts: number;
+  items: number;
+  loans: number;
+}

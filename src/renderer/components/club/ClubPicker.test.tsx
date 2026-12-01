@@ -73,6 +73,35 @@ describe('ClubPicker (onglet Club)', () => {
     expect(onSelect).toHaveBeenCalledWith('c3');
   });
 
+  it('simuler un club de démonstration (#2512)', async () => {
+    api.simulateClubSeason = vi.fn().mockResolvedValue({
+      club: { id: 'demo' },
+      seed: 1,
+      members: 30,
+      sessions: 120,
+      bouts: 900,
+      items: 24,
+      loans: 40,
+    });
+    const onSelect = vi.fn();
+    render(<ClubPicker onSelect={onSelect} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Simuler un club' }));
+    fireEvent.change(screen.getByLabelText('Graine (facultatif)'), { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simuler' }));
+    await waitFor(() => expect(onSelect).toHaveBeenCalledWith('demo'));
+    expect(api.simulateClubSeason).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Club de démonstration',
+        weekdays: [2, 4, 6],
+        memberCount: 30,
+        attendanceRate: 0.6,
+        weapon: 'E',
+        inventory: true,
+        seed: 7,
+      })
+    );
+  });
+
   it('premier club : message d’accueil', async () => {
     api.listClubs.mockResolvedValue([]);
     render(<ClubPicker onSelect={vi.fn()} />);
