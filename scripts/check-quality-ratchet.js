@@ -38,6 +38,9 @@
  *                  formatTime / formatNumber (langue active, #1160)
  *   - serverMessage : `error: '…'` en clair (texte avec espace) dans les réponses du process
  *                  principal (src/main) → code d'erreur stable traduit côté client (#1159)
+ *   - tinyFont   : taille de texte sous 12 px (< 0.75rem, ou 4 à 11 px) dans le CSS et les styles TS
+ *                  du renderer : texte trop petit (RGAA 10.4, #2471). Les tailles < 4 px (unités d'un
+ *                  viewBox SVG) sont ignorées
  *   - diagProbe  : sonde de débogage temporaire (`DIAGNOSTIC`, canal `remote:diag`) restée
  *                  dans src/ (ts, tsx, js, html, hors tests) → logger.debug (#1773)
  *   - thWithoutScope : en-tête `<th>` JSX du renderer sans `scope` (ni `id`, ni rôle) : association
@@ -640,6 +643,36 @@ function remoteUnnamedButtonFindings() {
   return out;
 }
 
+// CSS des feuilles de style ; styles d'objet TS (les gabarits HTML d'export PDF, imprimés, sont exclus)
+const TINY_FONT_CSS_RE = /font-size:\s*([\d.]+)(rem|px)\b/g;
+const TINY_FONT_TS_RE = /fontSize:\s*['"]([\d.]+)(rem|px)['"]/g;
+const isTinyFont = (v, unit) => (unit === 'rem' ? +v < 0.75 : +v >= 4 && +v < 12);
+
+/** Tailles de texte sous 12 px du renderer (CSS, TS, TSX ; hors tests, #2471) */
+function tinyFontFindings() {
+  const out = [];
+  const stack = [path.join(SRC, 'renderer'), path.join(SRC, 'features')];
+  while (stack.length) {
+    const dir = stack.pop();
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(full);
+      else if (/\.(css|tsx?)$/.test(entry.name) && !EXCLUDE_RE.test(full)) {
+        const lines = [];
+        const re = entry.name.endsWith('.css') ? TINY_FONT_CSS_RE : TINY_FONT_TS_RE;
+        fs.readFileSync(full, 'utf8')
+          .split('\n')
+          .forEach((l, i) => {
+            if ([...l.matchAll(re)].some(m => isTinyFont(m[1], m[2]))) lines.push(i + 1);
+          });
+        if (lines.length)
+          out.push({ file: path.relative(ROOT, full).split(path.sep).join('/'), lines });
+      }
+    }
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file));
+}
+
 const DIAG_PROBE_RE = /DIAGNOSTIC|remote:diag/;
 
 /** Sondes de débogage temporaires restées dans src/ (hors tests, #1773) */
@@ -704,6 +737,7 @@ function collect() {
     'emojiLocale',
     'remoteEmoji',
     'remoteUnnamedButton',
+    'tinyFont',
     'diagProbe',
   ]) {
     totals[key] = 0;
@@ -729,6 +763,8 @@ function collect() {
   totals.remoteEmoji = details.remoteEmoji.reduce((n, f) => n + f.lines.length, 0);
   details.remoteUnnamedButton = remoteUnnamedButtonFindings();
   totals.remoteUnnamedButton = details.remoteUnnamedButton.reduce((n, f) => n + f.lines.length, 0);
+  details.tinyFont = tinyFontFindings();
+  totals.tinyFont = details.tinyFont.reduce((n, f) => n + f.lines.length, 0);
   details.diagProbe = diagProbeFindings();
   totals.diagProbe = details.diagProbe.reduce((n, f) => n + f.lines.length, 0);
   return { totals, details, ipcRegistrations };

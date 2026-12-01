@@ -21,9 +21,9 @@ describe('parseInlineScoreInput', () => {
   it('V sans score max = invalide', () => {
     expect(parseInlineScoreInput('V', 0)).toEqual({ kind: 'invalid' });
   });
-  it('W+chiffre = victoire de départage', () => {
-    expect(parseInlineScoreInput('w4', 5)).toEqual({ kind: 'tieWin', value: 4 });
-    expect(parseInlineScoreInput('W10', 15)).toEqual({ kind: 'tieWin', value: 10 });
+  it('W+chiffre = victoire au score indiqué (#2484)', () => {
+    expect(parseInlineScoreInput('w4', 5)).toEqual({ kind: 'win', value: 4 });
+    expect(parseInlineScoreInput('W10', 15)).toEqual({ kind: 'win', value: 10 });
   });
   it('formats invalides', () => {
     expect(parseInlineScoreInput('W', 5)).toEqual({ kind: 'invalid' });
@@ -66,6 +66,66 @@ describe('resolveInlineSubmit : règlement o.17', () => {
       base({ raw: '4', key: 'b-a', rowId: 'b', colId: 'a', buffer: { 'a-b': 4 }, winnerCells })
     );
     expect(r).toMatchObject({ action: 'commit', scoreA: 4, scoreB: 4, winner: 'B' });
+  });
+  it('W4 contre 2 : victoire 4-2 enregistrée, sans vainqueur imposé (#2484)', () => {
+    const winnerCells = new Set<string>();
+    resolveInlineSubmit(base({ raw: 'W4', winnerCells }));
+    const r = resolveInlineSubmit(
+      base({
+        raw: '2',
+        key: 'b-a',
+        rowId: 'b',
+        colId: 'a',
+        inverted: true,
+        buffer: { 'a-b': 4 },
+        winnerCells,
+      })
+    );
+    expect(r).toMatchObject({ action: 'commit', scoreA: 4, scoreB: 2, winner: undefined });
+  });
+  it('W4 dans la case miroir (inversée), contre 2 déjà saisi : victoire 2-4', () => {
+    const r = resolveInlineSubmit(
+      base({ raw: 'W4', key: 'b-a', rowId: 'b', colId: 'a', inverted: true, recordedMirror: 2 })
+    );
+    expect(r).toMatchObject({ action: 'commit', scoreA: 2, scoreB: 4 });
+  });
+  it('W3 contre 4 : refusé, le vainqueur doit avoir le score le plus haut', () => {
+    const r = resolveInlineSubmit(base({ raw: 'W3', recordedMirror: 4 }));
+    expect(r).toEqual({ action: 'error', msgKey: 'poolView.inline_win_lower' });
+  });
+  it('W saisi en premier puis adversaire plus haut : refusé', () => {
+    const winnerCells = new Set<string>();
+    resolveInlineSubmit(base({ raw: 'W3', winnerCells }));
+    const r = resolveInlineSubmit(
+      base({ raw: '4', key: 'b-a', rowId: 'b', colId: 'a', buffer: { 'a-b': 3 }, winnerCells })
+    );
+    expect(r).toEqual({ action: 'error', msgKey: 'poolView.inline_win_lower' });
+  });
+  it('W5 (score max) contre 2 : équivaut à V', () => {
+    const w = resolveInlineSubmit(base({ raw: 'W5', recordedMirror: 2 }));
+    const v = resolveInlineSubmit(base({ raw: 'V', recordedMirror: 2 }));
+    expect(w).toMatchObject({ action: 'commit', scoreA: 5, scoreB: 2 });
+    expect(w).toEqual(v);
+  });
+  it('W4 contre 4 sans départage par victoire : égalité refusée', () => {
+    const r = resolveInlineSubmit(base({ raw: 'W4', tieByVictory: false, recordedMirror: 4 }));
+    expect(r).toEqual({ action: 'error', msgKey: 'poolView.draw_impossible' });
+  });
+  it('W4 contre 2 sans départage par victoire : victoire au score acceptée', () => {
+    const r = resolveInlineSubmit(base({ raw: 'W4', tieByVictory: false, recordedMirror: 2 }));
+    expect(r).toMatchObject({ action: 'commit', scoreA: 4, scoreB: 2 });
+  });
+  it('Sabre Laser : W contre un score différent refusé (W réservé à l’égalité)', () => {
+    const r = resolveInlineSubmit(
+      base({ raw: 'W15', maxScore: 21, isLaserSabre: true, recordedMirror: 10 })
+    );
+    expect(r).toEqual({ action: 'error', msgKey: 'poolView.inline_win_tie_only' });
+  });
+  it('Sabre Laser : W15 contre 15 désigne le vainqueur', () => {
+    const r = resolveInlineSubmit(
+      base({ raw: 'W15', maxScore: 21, isLaserSabre: true, recordedMirror: 15 })
+    );
+    expect(r).toMatchObject({ action: 'commit', scoreA: 15, scoreB: 15, winner: 'A' });
   });
   it('Sabre Laser : égalité au max acceptée avec vainqueur', () => {
     const winnerCells = new Set<string>(['b-a']);
@@ -113,11 +173,17 @@ describe('isInlineScoreComplete', () => {
 
 describe('inlineCellText / victoryLabel', () => {
   const opts = { maxScore: 5, isLaserSabre: false };
-  it('victoire au max = V, à égalité = W, sinon le score', () => {
+  it('victoire au max = V, sous le max ou à égalité = W, sinon le score', () => {
     expect(inlineCellText({ value: 5, isVictory: true, opponent: 2, ...opts })).toBe('V');
     expect(inlineCellText({ value: 3, isVictory: true, opponent: 3, ...opts })).toBe('W3');
-    expect(inlineCellText({ value: 4, isVictory: true, opponent: 2, ...opts })).toBe('4');
+    expect(inlineCellText({ value: 4, isVictory: true, opponent: 2, ...opts })).toBe('W4');
     expect(inlineCellText({ value: 2, isVictory: false, opponent: 5, ...opts })).toBe('2');
+  });
+  it('Sabre Laser : victoire au score, W seulement à égalité', () => {
+    const laser = { maxScore: 21, isLaserSabre: true };
+    expect(inlineCellText({ value: 15, isVictory: true, opponent: 10, ...laser })).toBe('15');
+    expect(inlineCellText({ value: 21, isVictory: true, opponent: 10, ...laser })).toBe('21');
+    expect(inlineCellText({ value: 15, isVictory: true, opponent: 15, ...laser })).toBe('W15');
   });
   it('affichage : V seul au max, V+score sinon, toujours V+score au laser', () => {
     expect(victoryLabel(5, 5, false)).toBe('V');

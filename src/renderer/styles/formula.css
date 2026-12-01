@@ -123,7 +123,7 @@
 }
 
 .phase-type-badge {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #fff;
   padding: 0.15rem 0.5rem;
@@ -222,7 +222,7 @@
 }
 
 .criterion-priority {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-primary, #3b82f6);
   min-width: 16px;
@@ -539,7 +539,7 @@
 }
 
 .sim-total-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-text-secondary, #6b7280);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -909,7 +909,7 @@ button.formula-frieze__step {
   color: var(--color-text-muted);
 }
 .formula-collapsed__badge {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   padding: 0.1rem 0.45rem;

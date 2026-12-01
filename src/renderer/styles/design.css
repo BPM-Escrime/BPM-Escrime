@@ -41,7 +41,7 @@
 
   /* Text */
   --color-text: #1a1916;
-  --color-text-light: #766b5d; /* AA : 4,7:1 sur --color-bg, 5,2:1 sur blanc (#2045) */
+  --color-text-light: #6f6457; /* AA : 5,2:1 sur --color-bg, 4,7:1 sur bleu clair (#2045, #2471) */
   --color-text-muted: #786d5f; /* AA : 4,6:1 sur --color-bg, 5,1:1 sur blanc (RGAA 3.2, #2471) */
 
   /* Brand */
@@ -71,7 +71,7 @@
   --color-gold-border: #f59e0b;
   --color-gold-text: #92400e;
   --color-silver-bg: #f3f4f6;
-  --color-bronze-bg: #fed7aa;
+  --color-bronze-bg: #ffe8cc; /* texte secondaire ≥ 4,5:1 (#2471) */
   --color-champion-bg: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
 
   /* Radius */
@@ -631,7 +631,7 @@ select:focus {
 .phase-step-number {
   width: 18px;
   height: 18px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   background: rgba(0, 0, 0, 0.08);
   border-radius: 50%;
 }
@@ -645,7 +645,7 @@ select:focus {
    ============================================================ */
 
 .table th {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -671,7 +671,7 @@ select:focus {
    ============================================================ */
 
 .badge {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   padding: 0.1875rem 0.5rem;
@@ -775,7 +775,7 @@ select:focus {
 }
 
 .tableau-round-header {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1020,7 +1020,7 @@ select:focus {
   display: inline-flex;
   align-items: center;
   padding: 0.1875rem 0.5625rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   border-radius: var(--radius-full);
@@ -1095,7 +1095,7 @@ select:focus {
   border: 1px solid var(--color-border-dark);
   border-radius: 4px;
   padding: 0.0625rem 0.3125rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--color-text-muted);
   white-space: nowrap;
@@ -1256,15 +1256,15 @@ select:focus {
   display: inline-flex;
   align-items: center;
   padding: 0.125rem 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12); /* ≤ 12 % : 4,5:1 par readableHeaderColor (#2471) */
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  color: rgba(255, 255, 255, 0.95);
+  color: #fff;
 }
 
 .comp-header-title {
@@ -1279,7 +1279,7 @@ select:focus {
 
 .comp-header-meta {
   font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.9);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -1321,11 +1321,11 @@ select:focus {
 }
 
 .comp-stat-label {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .comp-stat-sep {
@@ -1583,7 +1583,7 @@ select:focus {
 
 .match-badge-btn {
   padding: 1px 5px;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -1646,7 +1646,7 @@ select:focus {
 }
 
 .match-fencer-club {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1659,7 +1659,7 @@ select:focus {
 }
 
 .match-winner-mark {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: #10b981;
   flex-shrink: 0;
@@ -1688,7 +1688,7 @@ select:focus {
 }
 
 .match-fencer-seed {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   flex-shrink: 0;
   background: var(--color-bg);
@@ -1730,7 +1730,7 @@ select:focus {
   top: 4px;
   right: 4px;
   padding: 2px 6px;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   border: none;
   border-radius: var(--radius-sm);
@@ -1761,7 +1761,7 @@ select:focus {
 
 .match-cta {
   padding: 0.25rem 0.625rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
   border-top: 1px solid var(--color-border);
@@ -1822,7 +1822,7 @@ select:focus {
 }
 
 .bracket-zoom-level {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-text-muted);
   text-align: center;
@@ -1907,7 +1907,7 @@ select:focus {
 }
 
 .tableau-fab-section-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-text-muted);
   padding: 0.25rem 0.75rem 0;
@@ -1992,7 +1992,7 @@ select:focus {
   color: var(--color-text);
 }
 
-.theme-dark .match-card .match-badge-btn:not(.match-badge-btn--active):not(:hover) {
+.theme-dark .match-card-slot .match-badge-btn:not(.match-badge-btn--active):not(:hover) {
   background: #d1d5db;
   border-color: #9ca3af;
   color: #374151;

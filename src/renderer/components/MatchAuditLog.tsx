@@ -343,7 +343,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
               <div key={side} className="flex-1">
                 <div
                   style={{
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     color: side === 'A' ? '#60a5fa' : '#f87171',
                     textTransform: 'uppercase',
@@ -360,7 +360,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
                       <span
                         style={{
                           width: '28px',
-                          fontSize: '0.72rem',
+                          fontSize: '0.75rem',
                           color: ZONE_COLORS[z],
                           fontWeight: 700,
                         }}
@@ -582,7 +582,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
                         style={{
                           padding: '0.1rem 0.45rem',
                           borderRadius: '999px',
-                          fontSize: '0.7rem',
+                          fontSize: '0.75rem',
                           fontWeight: '700',
                           background: `${EVENT_TYPE_COLORS[entry.eventType]}20`,
                           color: EVENT_TYPE_COLORS[entry.eventType],

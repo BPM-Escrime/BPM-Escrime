@@ -55,7 +55,7 @@ export const VarRow: React.FC<VarRowProps> = ({ varKey, label, type, value, onCh
                 key={name}
                 onClick={() => onChange(entries[i][1])}
                 style={{
-                  fontSize: '0.62rem',
+                  fontSize: '0.75rem',
                   color: i === sliderIdx ? '#60a5fa' : '#64748b',
                   cursor: 'pointer',
                 }}

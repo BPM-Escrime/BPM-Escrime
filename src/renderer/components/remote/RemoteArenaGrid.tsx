@@ -64,7 +64,7 @@ export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
                     onClick={() => setArenaScreenTab(prev => ({ ...prev, [arenaId]: value }))}
                     style={{
                       padding: '0.15rem 0.45rem',
-                      fontSize: '0.7rem',
+                      fontSize: '0.75rem',
                       borderRadius: '0.25rem',
                       border: `1px solid ${screenTab === value ? 'var(--color-primary)' : '#475569'}`,
                       background: screenTab === value ? 'var(--color-primary-dark)' : 'transparent',

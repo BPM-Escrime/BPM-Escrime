@@ -1349,7 +1349,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                 </div>
                 <span
                   style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.75rem',
                     color:
                       timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60
                         ? 'var(--color-danger)'

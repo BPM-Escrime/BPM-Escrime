@@ -95,7 +95,7 @@
   border: 1px solid currentColor;
   border-radius: 4px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   opacity: 0.75;
   white-space: nowrap;
 }
@@ -109,7 +109,7 @@
   border: none;
   color: inherit;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-decoration: underline;
   cursor: pointer;
 }
