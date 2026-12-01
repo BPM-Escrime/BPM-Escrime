@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 96 | 1234 |
+| `src/shared/domain/` | 96 | 1235 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **779** | **6520** |
+| **Total** | **779** | **6521** |
 
-Unitaires : 754 fichiers, 6457 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 754 fichiers, 6458 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -10913,7 +10913,7 @@ Unitaires : 754 fichiers, 6457 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 9 tests</summary>
 
 - **simulation du Mode Club**
   - même graine, même club ; autre graine, autre club
@@ -10921,6 +10921,7 @@ Unitaires : 754 fichiers, 6457 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - période : 366 jours au plus, dates valides
   - présents et absents : taux global proche du réglage
   - combats entre deux présents distincts, score valide, piste du club
+  - bilans de séance : note, points forts / à améliorer, remarques aux présents
   - Sabre Laser : zones A/B/C cohérentes avec le score
   - les meilleurs gagnent plus souvent
   - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
