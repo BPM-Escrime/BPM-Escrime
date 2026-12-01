@@ -126,6 +126,13 @@
 .club-strips-input {
   width: 6rem;
 }
+/* Photo de la fiche d'un membre : fichier, glisser-déposer ou webcam */
+.club-member-edit-photo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
 .club-muted {
   color: var(--color-text-light);
   font-size: var(--fs-sm);

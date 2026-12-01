@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Mode Club (#1872) : fiche d'un membre, en création (« Nouveau membre »)
- * ou en correction (nom, prénom, surnom, licence, date de naissance, latéralité, armes pratiquées,
- * catégorie d'âge).
+ * ou en correction (photo par fichier ou webcam, nom, prénom, surnom, licence, date de naissance,
+ * latéralité, armes pratiquées, catégorie d'âge).
  * Présences, combats et code carte sont conservés à la modification.
  * Licensed under GPL-3.0
  */
@@ -18,6 +18,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { ToggleChip, ToggleChipGroup } from '../common/ToggleChip';
+import { FencerPhoto } from '../FencerPhoto';
 import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
 import { CLUB_WEAPON_CHOICES, clubWeaponLabel } from './ClubWeaponSelect';
 
@@ -46,6 +47,7 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
   const [laterality, setLaterality] = useState<string>(member?.laterality ?? '');
   const [category, setCategory] = useState<string>(member?.category ?? '');
   const [weapons, setWeapons] = useState<ClubWeaponCode[]>(member?.weapons ?? []);
+  const [photo, setPhoto] = useState<string | undefined>(member?.photo);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,6 +73,8 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
       // Ordre canonique (F, E, S, L, A) ; liste vide envoyée seulement pour effacer
       if (weapons.length > 0 || (member?.weapons.length ?? 0) > 0)
         data.weapons = CLUB_WEAPON_CHOICES.filter(w => weapons.includes(w));
+      // Photo envoyée seulement si changée ; null efface la photo existante
+      if (photo !== member?.photo) data.photo = photo ?? null;
       if (birthDate) data.birthDate = birthDate;
       else if (computedCategory) data.category = computedCategory;
       if (member && onSave) await onSave(member.id, data);
@@ -109,6 +113,15 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
           void submit();
         }}
       >
+        <div className="club-member-edit-photo">
+          <FencerPhoto
+            photo={photo}
+            firstName={firstName}
+            lastName={lastName}
+            size="large"
+            onPhotoChange={setPhoto}
+          />
+        </div>
         <label className="form-label">
           {t('fencerList.col_last_name')}
           <input
