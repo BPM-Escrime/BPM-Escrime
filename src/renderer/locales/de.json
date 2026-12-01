@@ -317,7 +317,8 @@
     "prep_referee_propose_title": "Schlägt pro Pool einen Kampfrichter mit der Zuteilungslogik vor (Neutralität, heute anderweitig eingesetzte Kampfrichter); bereits gewählte bleiben erhalten",
     "prep_referee_conflict": "Neutralitätskonflikt: {{reasons}}",
     "prep_referee_proposed": "{{count}} Kampfrichter vorgeschlagen",
-    "prep_referee_propose_failed": "Kampfrichter-Vorschlag nicht möglich: {{message}}"
+    "prep_referee_propose_failed": "Kampfrichter-Vorschlag nicht möglich: {{message}}",
+    "prep_referee_after_launch": "Vorläufige Startreihenfolge: Das Programm lost die Pools aus, die Kampfrichter werden nach dem Start zugeteilt."
   },
   "ranking": {
     "club": "Verein",

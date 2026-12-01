@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "Propose un arbitre par poule avec le moteur d’affectation (neutralité, arbitres occupés dans la journée) ; les arbitres déjà choisis sont conservés",
     "prep_referee_conflict": "Conflit de neutralité : {{reasons}}",
     "prep_referee_proposed": "{{count}} arbitre(s) proposé(s)",
-    "prep_referee_propose_failed": "Proposition d’arbitres impossible : {{message}}"
+    "prep_referee_propose_failed": "Proposition d’arbitres impossible : {{message}}",
+    "prep_referee_after_launch": "Ordre d'entrée provisoire : le moteur tire les poules, les arbitres s'affectent après le lancement."
   },
   "ranking": {
     "rank": "Rg",

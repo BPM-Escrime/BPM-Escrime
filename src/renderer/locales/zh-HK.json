@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "以分派引擎為每個小組建議一名裁判（中立性、今日在其他賽事忙碌的裁判）；已選的裁判會保留",
     "prep_referee_conflict": "中立衝突：{{reasons}}",
     "prep_referee_proposed": "已建議 {{count}} 名裁判",
-    "prep_referee_propose_failed": "無法建議裁判：{{message}}"
+    "prep_referee_propose_failed": "無法建議裁判：{{message}}",
+    "prep_referee_after_launch": "入場次序未定：由系統抽籤分組，裁判於開始後指派。"
   },
   "ranking": {
     "rank": "排名",

@@ -1073,3 +1073,9 @@ button.pv-pill {
   width: 4rem;
   margin: 0 0.2rem;
 }
+/* Arbitres affectés après le lancement (ordre d'entrée provisoire, ADR-0053) */
+.pool-prep-referee-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-light);
+}

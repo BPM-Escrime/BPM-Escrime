@@ -601,6 +601,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             <PoolPrepView
               fencers={seededTeamFencers}
               competitionId={competition.id}
+              refereePlanning={!entryOrderProvisional}
               maxRefereesPerPool={maxRefereesPerPool}
               refereeingSettings={competition.settings?.refereeing}
               initialPools={pools.length > 0 ? pools : undefined}

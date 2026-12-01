@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "Propone un arbitro per girone con il motore di assegnazione (neutralità, arbitri occupati oggi in un’altra gara); quelli già scelti restano",
     "prep_referee_conflict": "Conflitto di neutralità: {{reasons}}",
     "prep_referee_proposed": "{{count}} arbitro/i proposto/i",
-    "prep_referee_propose_failed": "Impossibile proporre gli arbitri: {{message}}"
+    "prep_referee_propose_failed": "Impossibile proporre gli arbitri: {{message}}",
+    "prep_referee_after_launch": "Ordine d'ingresso provvisorio: il motore sorteggia i gironi, gli arbitri si assegnano dopo l'avvio."
   },
   "ranking": {
     "rank": "Pos",

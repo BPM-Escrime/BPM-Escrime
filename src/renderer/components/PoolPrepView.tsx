@@ -78,6 +78,11 @@ interface PoolPrepViewProps {
   fencers: Fencer[];
   /** Épreuve : arbitres de la salle et proposition du moteur (absente hors moteur : pas d'arbitre) */
   competitionId?: string;
+  /**
+   * Arbitres prévus à la préparation (défaut : oui). Non quand le moteur tire lui-même
+   * (ordre d'entrée provisoire, ADR-0048) : la composition n'est pas envoyée (ADR-0053)
+   */
+  refereePlanning?: boolean;
   /** Arbitres au plus par poule (1 par défaut ; plus en mode expert) */
   maxRefereesPerPool?: number;
   /** Réglages d'arbitrage de l'épreuve : neutralité des arbitres choisis (ADR-0014) */
@@ -151,7 +156,8 @@ interface PoolStateSnapshot {
 
 const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   fencers,
-  competitionId,
+  competitionId: launchCompetitionId,
+  refereePlanning = true,
   maxRefereesPerPool = 1,
   refereeingSettings,
   initialPools,
@@ -195,6 +201,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   const [dropTarget, setDropTarget] = useState<{ poolIndex: number; index: number } | null>(null);
 
   // Arbitres de l'épreuve (contrat listReferees) : choix à la main et proposition (ADR-0053)
+  const competitionId = refereePlanning ? launchCompetitionId : undefined;
   const [competitionReferees, setCompetitionReferees] = useState<Referee[]>([]);
   const [proposing, setProposing] = useState(false);
   useEffect(() => {
@@ -930,6 +937,9 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             {t('pools.prep_match_order')}
           </Button>
 
+          {!refereePlanning && launchCompetitionId && poolCount > 0 && (
+            <p className="pool-prep-referee-hint">{t('pools.prep_referee_after_launch')}</p>
+          )}
           {competitionId && poolCount > 0 && (
             <Button
               className="is-e39735"

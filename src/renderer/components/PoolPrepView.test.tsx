@@ -370,6 +370,30 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(screen.getByLabelText('Arbitre')).toBeInTheDocument();
   });
 
+  it('ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication', async () => {
+    const query = vi.fn(async () => referees);
+    render(
+      <TranslationProvider>
+        <BpmClientProvider client={{ query, call: vi.fn() } as unknown as BpmClient}>
+          <PoolPrepView
+            fencers={base}
+            competitionId="c1"
+            refereePlanning={false}
+            initialPools={[pool(base)]}
+            maxScore={5}
+            onPoolsConfirm={vi.fn()}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    expect(
+      await screen.findByText(/les arbitres s'affectent après le lancement/)
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Arbitre')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Proposer les arbitres/ })).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it('conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)', async () => {
     const p1Fencers = [1, 2, 3, 4].map(fencer); // Club1, Club2, Club0, Club1
     const p2Fencers = [5, 6, 8, 9].map(fencer); // Club2, Club0, Club2, Club0

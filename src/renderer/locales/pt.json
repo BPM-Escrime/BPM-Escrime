@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "Propõe um árbitro por poule com o motor de atribuição (neutralidade, árbitros ocupados hoje noutra prova); os já escolhidos são mantidos",
     "prep_referee_conflict": "Conflito de neutralidade: {{reasons}}",
     "prep_referee_proposed": "{{count}} árbitro(s) proposto(s)",
-    "prep_referee_propose_failed": "Não foi possível propor árbitros: {{message}}"
+    "prep_referee_propose_failed": "Não foi possível propor árbitros: {{message}}",
+    "prep_referee_after_launch": "Ordem de entrada provisória: o motor sorteia as poules; os árbitros são atribuídos após o lançamento."
   },
   "ranking": {
     "rank": "Lugar",

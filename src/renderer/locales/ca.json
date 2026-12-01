@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "Proposa un àrbitre per poule amb el motor d’assignació (neutralitat, àrbitres ocupats avui en una altra prova); es mantenen els ja triats",
     "prep_referee_conflict": "Conflicte de neutralitat: {{reasons}}",
     "prep_referee_proposed": "{{count}} àrbitre(s) proposat(s)",
-    "prep_referee_propose_failed": "No s’han pogut proposar àrbitres: {{message}}"
+    "prep_referee_propose_failed": "No s’han pogut proposar àrbitres: {{message}}",
+    "prep_referee_after_launch": "Ordre d'entrada provisional: el motor sorteja les poules; els àrbitres s'assignen després del llançament."
   },
   "ranking": {
     "rank": "Pos",

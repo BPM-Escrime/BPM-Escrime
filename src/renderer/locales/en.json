@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "Suggests one referee per pool with the assignment engine (neutrality, referees busy elsewhere today); referees already chosen are kept",
     "prep_referee_conflict": "Neutrality conflict: {{reasons}}",
     "prep_referee_proposed": "{{count}} referee(s) suggested",
-    "prep_referee_propose_failed": "Referee suggestion failed: {{message}}"
+    "prep_referee_propose_failed": "Referee suggestion failed: {{message}}",
+    "prep_referee_after_launch": "Provisional entry order: the engine draws the pools; referees are assigned after launch."
   },
   "ranking": {
     "rank": "Rank",

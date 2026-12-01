@@ -207,7 +207,8 @@
     "prep_referee_propose_title": "Kinnig a ra ur barner dre poull gant ar c’hefluniad (neptuegezh, barnerien dalc’het en un tu all hiziv) ; miret eo ar re bet dibabet dija",
     "prep_referee_conflict": "Tabut neptuegezh : {{reasons}}",
     "prep_referee_proposed": "{{count}} barner kinniget",
-    "prep_referee_propose_failed": "Ne c’haller ket kinnig barnerien : {{message}}"
+    "prep_referee_propose_failed": "Ne c’haller ket kinnig barnerien : {{message}}",
+    "prep_referee_after_launch": "Urzh-mont dre ziouer : al lusk a dreserezh ar poulennoù, ar varnerien a vez lakaet goude al loc'hañ."
   },
   "ranking": {
     "rank": "Renk",
