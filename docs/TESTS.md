@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 28 | 304 |
+| `src/database/` | 29 | 306 |
 | `src/main/` | 196 | 1814 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 97 | 1239 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **782** | **6534** |
+| **Total** | **783** | **6536** |
 
-Unitaires : 757 fichiers, 6471 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 758 fichiers, 6473 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2578,6 +2578,15 @@ Unitaires : 757 fichiers, 6471 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - même révision deux fois : refusée (unicité épreuve + révision)
 - **migration 46 : journal de la 45 repris (#1980, ADR-0007)**
   - lignes recopiées : event\_id neuf, command\_id par ajout, schema\_version 1
+
+</details>
+
+<details>
+<summary><code>src/database/repos/fencerRepo.test.ts</code> — 2 tests</summary>
+
+- **FencerRepo.getFencerHistory : bye de tableau**
+  - exclut le bye (fencer\_b absent) de l’historique
+  - garde les matchs réels où le tireur est absent côté A
 
 </details>
 
