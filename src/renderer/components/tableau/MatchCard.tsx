@@ -22,6 +22,9 @@ interface MatchCardProps {
   seedRanks?: Map<string, number>;
 }
 
+/** Carte dans un emplacement de hauteur fixe (arbre du tableau) : le remplit, coupe le débord */
+const CARD_FILL: React.CSSProperties = { height: '100%', overflow: 'hidden' };
+
 const MatchCard: React.FC<MatchCardProps> = ({
   match,
   verticalPosition,
@@ -96,7 +99,6 @@ const MatchCard: React.FC<MatchCardProps> = ({
           left: 0,
           right: 0,
           height: `${BASE_MATCH_HEIGHT}px`,
-          overflow: 'hidden',
         }
       : { position: 'relative' as const, marginBottom: '0.375rem' };
 
@@ -104,38 +106,158 @@ const MatchCard: React.FC<MatchCardProps> = ({
   const showAssignBadges = canEdit && !isMatchComplete && !!(onArenaClick || onRefereeClick);
   const showSignatures = hasBothFencers && isMatchComplete && !!onSignaturesClick;
 
+  // Badges (boutons) hors de la carte cliquable : pas de contrôle imbriqué dans un bouton
+  // (RGAA 7.1, axe nested-interactive, #2471) ; posés au même endroit par .match-card-slot
   return (
-    <div
-      className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures ? ' match-card--badges' : ''}`}
-      style={posStyle}
-      onClick={() => canEdit && onMatchClick && onMatchClick(match)}
-      role={canEdit ? 'button' : undefined}
-      tabIndex={canEdit ? 0 : undefined}
-      aria-label={
-        canEdit
-          ? // État en tête : le nom finit toujours par le score quand il existe (tests, lecteurs)
-            `${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
-          : undefined
-      }
-      onKeyDown={e => {
-        // Les boutons internes (piste, arbitre, signatures) gardent leur propre clavier
-        if (e.target !== e.currentTarget) return;
-        if (canEdit && onMatchClick && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          onMatchClick(match);
-        } else if (isNavKey(e.key) && focusNeighbourCard(e.currentTarget, e.key)) {
-          e.preventDefault();
+    <div className="match-card-slot" style={posStyle}>
+      <div
+        className={`match-card ${canEdit ? 'match-card-clickable' : ''} ${isMatchComplete ? 'match-card-done' : ''}${showAssignBadges || showSignatures ? ' match-card--badges' : ''}`}
+        style={verticalPosition !== undefined ? CARD_FILL : undefined}
+        onClick={() => canEdit && onMatchClick && onMatchClick(match)}
+        role={canEdit ? 'button' : undefined}
+        tabIndex={canEdit ? 0 : undefined}
+        aria-label={
+          canEdit
+            ? // État en tête : le nom finit toujours par le score quand il existe (tests, lecteurs)
+              `${statusLabel}${winner ? `, ${translateStatic('matchCard.winner_is', { name: fencerName(winner) })}` : ''} — ${fencerSpoken(match.fencerA)} ${translateStatic('poolView.cell_vs')} ${fencerSpoken(match.fencerB)}${hasScore ? ` : ${match.scoreA}-${match.scoreB}` : ''}`
+            : undefined
         }
-      }}
-    >
-      {/* Status dot */}
-      <span
-        className={`match-status-dot match-status-dot--${statusKey}`}
-        role="img"
-        aria-label={statusLabel}
-        title={statusLabel}
-      />
+        onKeyDown={e => {
+          // Les boutons internes (piste, arbitre, signatures) gardent leur propre clavier
+          if (e.target !== e.currentTarget) return;
+          if (canEdit && onMatchClick && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onMatchClick(match);
+          } else if (isNavKey(e.key) && focusNeighbourCard(e.currentTarget, e.key)) {
+            e.preventDefault();
+          }
+        }}
+      >
+        {/* Status dot */}
+        <span
+          className={`match-status-dot match-status-dot--${statusKey}`}
+          role="img"
+          aria-label={statusLabel}
+          title={statusLabel}
+        />
 
+        {/* Fencer A */}
+        <div
+          className={`match-fencer ${winnerA ? 'match-fencer-winner' : ''} ${isMatchComplete && !winnerA && match.fencerA ? 'match-fencer-loser' : ''} ${!match.fencerA ? 'match-fencer-empty' : ''}`}
+        >
+          <div className="match-fencer-info">
+            {winnerA && (
+              <span className="match-winner-mark" aria-hidden="true">
+                ✓
+              </span>
+            )}
+            <div className="match-fencer-details">
+              <span className="match-fencer-name">
+                {match.fencerA ? (
+                  fencerName(match.fencerA)
+                ) : (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">{translateStatic('matchCard.slot_empty')}</span>
+                  </>
+                )}
+                {winnerA && (
+                  <span className="sr-only">, {translateStatic('matchCard.winner')}</span>
+                )}
+                {isMatchComplete && !winnerA && match.fencerA && (
+                  <span className="sr-only">, {translateStatic('matchCard.loser')}</span>
+                )}
+              </span>
+              {match.fencerA?.club && (
+                <span className="match-fencer-club">{match.fencerA.club}</span>
+              )}
+            </div>
+            {seedA && (
+              <span
+                className="match-fencer-seed"
+                title={translateStatic('matchCard.seed', { n: seedA })}
+                aria-label={translateStatic('matchCard.seed', { n: seedA })}
+              >
+                #{seedA}
+              </span>
+            )}
+          </div>
+          {hasScore && (
+            <span className={`match-score ${winnerA ? 'match-score-winner' : 'match-score-loser'}`}>
+              {match.scoreA}
+            </span>
+          )}
+        </div>
+
+        {/* Divider */}
+        <div className="match-divider" />
+
+        {/* Fencer B */}
+        <div
+          className={`match-fencer ${winnerB ? 'match-fencer-winner' : ''} ${isMatchComplete && !winnerB && match.fencerB ? 'match-fencer-loser' : ''} ${!match.fencerB ? 'match-fencer-empty' : ''}`}
+        >
+          <div className="match-fencer-info">
+            {winnerB && (
+              <span className="match-winner-mark" aria-hidden="true">
+                ✓
+              </span>
+            )}
+            <div className="match-fencer-details">
+              <span className="match-fencer-name">
+                {match.fencerB ? (
+                  fencerName(match.fencerB)
+                ) : (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">{translateStatic('matchCard.slot_empty')}</span>
+                  </>
+                )}
+                {winnerB && (
+                  <span className="sr-only">, {translateStatic('matchCard.winner')}</span>
+                )}
+                {isMatchComplete && !winnerB && match.fencerB && (
+                  <span className="sr-only">, {translateStatic('matchCard.loser')}</span>
+                )}
+              </span>
+              {match.fencerB?.club && (
+                <span className="match-fencer-club">{match.fencerB.club}</span>
+              )}
+            </div>
+            {seedB && (
+              <span
+                className="match-fencer-seed"
+                title={translateStatic('matchCard.seed', { n: seedB })}
+                aria-label={translateStatic('matchCard.seed', { n: seedB })}
+              >
+                #{seedB}
+              </span>
+            )}
+          </div>
+          {hasScore && (
+            <span className={`match-score ${winnerB ? 'match-score-winner' : 'match-score-loser'}`}>
+              {match.scoreB}
+            </span>
+          )}
+        </div>
+
+        {/* Bye */}
+        {match.isBye && <div className="match-bye">{translateStatic('matchCard.bye')}</div>}
+
+        {/* CTA bar — mode liste seulement */}
+        {canEdit && viewMode !== 'full' && (
+          <div className={`match-cta ${hasScore ? 'match-cta-edit' : 'match-cta-enter'}`}>
+            {hasScore ? (
+              <>
+                <Icon icon={Pencil} /> {translateStatic('poolRanking.edit')}
+              </>
+            ) : (
+              <>
+                <Icon icon={Plus} /> {translateStatic('matchCard.enter_score')}
+              </>
+            )}
+          </div>
+        )}
+      </div>
       {/* Arena + Referee badges */}
       {showAssignBadges && (
         <div className="match-badges match-badges--assign">
@@ -177,7 +299,6 @@ const MatchCard: React.FC<MatchCardProps> = ({
           )}
         </div>
       )}
-
       {/* Consultation des signatures (match terminé) */}
       {showSignatures && (
         <div className="match-badges">
@@ -189,115 +310,6 @@ const MatchCard: React.FC<MatchCardProps> = ({
           >
             <Icon icon={PenLine} />
           </TipButton>
-        </div>
-      )}
-
-      {/* Fencer A */}
-      <div
-        className={`match-fencer ${winnerA ? 'match-fencer-winner' : ''} ${isMatchComplete && !winnerA && match.fencerA ? 'match-fencer-loser' : ''} ${!match.fencerA ? 'match-fencer-empty' : ''}`}
-      >
-        <div className="match-fencer-info">
-          {winnerA && (
-            <span className="match-winner-mark" aria-hidden="true">
-              ✓
-            </span>
-          )}
-          <div className="match-fencer-details">
-            <span className="match-fencer-name">
-              {match.fencerA ? (
-                fencerName(match.fencerA)
-              ) : (
-                <>
-                  <span aria-hidden="true">—</span>
-                  <span className="sr-only">{translateStatic('matchCard.slot_empty')}</span>
-                </>
-              )}
-              {winnerA && <span className="sr-only">, {translateStatic('matchCard.winner')}</span>}
-              {isMatchComplete && !winnerA && match.fencerA && (
-                <span className="sr-only">, {translateStatic('matchCard.loser')}</span>
-              )}
-            </span>
-            {match.fencerA?.club && <span className="match-fencer-club">{match.fencerA.club}</span>}
-          </div>
-          {seedA && (
-            <span
-              className="match-fencer-seed"
-              title={translateStatic('matchCard.seed', { n: seedA })}
-              aria-label={translateStatic('matchCard.seed', { n: seedA })}
-            >
-              #{seedA}
-            </span>
-          )}
-        </div>
-        {hasScore && (
-          <span className={`match-score ${winnerA ? 'match-score-winner' : 'match-score-loser'}`}>
-            {match.scoreA}
-          </span>
-        )}
-      </div>
-
-      {/* Divider */}
-      <div className="match-divider" />
-
-      {/* Fencer B */}
-      <div
-        className={`match-fencer ${winnerB ? 'match-fencer-winner' : ''} ${isMatchComplete && !winnerB && match.fencerB ? 'match-fencer-loser' : ''} ${!match.fencerB ? 'match-fencer-empty' : ''}`}
-      >
-        <div className="match-fencer-info">
-          {winnerB && (
-            <span className="match-winner-mark" aria-hidden="true">
-              ✓
-            </span>
-          )}
-          <div className="match-fencer-details">
-            <span className="match-fencer-name">
-              {match.fencerB ? (
-                fencerName(match.fencerB)
-              ) : (
-                <>
-                  <span aria-hidden="true">—</span>
-                  <span className="sr-only">{translateStatic('matchCard.slot_empty')}</span>
-                </>
-              )}
-              {winnerB && <span className="sr-only">, {translateStatic('matchCard.winner')}</span>}
-              {isMatchComplete && !winnerB && match.fencerB && (
-                <span className="sr-only">, {translateStatic('matchCard.loser')}</span>
-              )}
-            </span>
-            {match.fencerB?.club && <span className="match-fencer-club">{match.fencerB.club}</span>}
-          </div>
-          {seedB && (
-            <span
-              className="match-fencer-seed"
-              title={translateStatic('matchCard.seed', { n: seedB })}
-              aria-label={translateStatic('matchCard.seed', { n: seedB })}
-            >
-              #{seedB}
-            </span>
-          )}
-        </div>
-        {hasScore && (
-          <span className={`match-score ${winnerB ? 'match-score-winner' : 'match-score-loser'}`}>
-            {match.scoreB}
-          </span>
-        )}
-      </div>
-
-      {/* Bye */}
-      {match.isBye && <div className="match-bye">{translateStatic('matchCard.bye')}</div>}
-
-      {/* CTA bar — mode liste seulement */}
-      {canEdit && viewMode !== 'full' && (
-        <div className={`match-cta ${hasScore ? 'match-cta-edit' : 'match-cta-enter'}`}>
-          {hasScore ? (
-            <>
-              <Icon icon={Pencil} /> {translateStatic('poolRanking.edit')}
-            </>
-          ) : (
-            <>
-              <Icon icon={Plus} /> {translateStatic('matchCard.enter_score')}
-            </>
-          )}
         </div>
       )}
     </div>

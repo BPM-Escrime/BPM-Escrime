@@ -234,7 +234,7 @@ const RV_STYLES = {
   } satisfies React.CSSProperties,
   btnCopy: {
     padding: '0.75rem 1.5rem',
-    background: '#10b981',
+    background: '#047857', // blanc ≥ 4,5:1 (#2471)
     color: 'white',
     border: 'none',
     borderRadius: '6px',
