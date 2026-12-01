@@ -23,4 +23,14 @@ describe('src/database : couche de persistance', () => {
     );
     expect(bad.map(f => relative(ROOT, f))).toEqual([]);
   });
+
+  it('le dépôt du club simulé ne lit que shared/types (ADR-0002, database ──▶ shared/types)', () => {
+    const src = readFileSync(
+      join(ROOT, 'src', 'database', 'repos', 'clubSimulationRepo.ts'),
+      'utf8'
+    );
+    const shared = [...src.matchAll(/from '(?:\.\.\/)+shared\/([^']+)'/g)].map(m => m[1]);
+    expect(shared.length).toBeGreaterThan(0);
+    expect(shared.filter(p => !p.startsWith('types/'))).toEqual([]);
+  });
 });

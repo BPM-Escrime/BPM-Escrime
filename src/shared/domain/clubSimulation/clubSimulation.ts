@@ -6,10 +6,26 @@
  * Domaine pur (docs/adr/0002) : hasard injecté (`random`), aucune lecture de l'heure.
  * Licensed under GPL-3.0
  */
-import type { ClubItemCategoryStandard, ClubItemCondition } from '../../types/club';
+import type {
+  ClubItemCategoryStandard,
+  ClubItemCondition,
+  ClubSimulationWeapon,
+  SimulatedBout,
+  SimulatedItem,
+  SimulatedLoan,
+  SimulatedMember,
+  SimulatedSession,
+} from '../../types/club';
 
-/** Arme de compétition simulée (codes de `Weapon`) */
-export type ClubSimulationWeapon = 'E' | 'F' | 'S' | 'L';
+// Forme du plan : shared/types/club.ts (lue aussi par la persistance, docs/adr/0002)
+export type {
+  ClubSimulationWeapon,
+  SimulatedBout,
+  SimulatedItem,
+  SimulatedLoan,
+  SimulatedMember,
+  SimulatedSession,
+};
 
 export interface ClubSimulationOptions {
   /** Premier jour (AAAA-MM-JJ) */
@@ -30,77 +46,6 @@ export interface ClubSimulationOptions {
   holidays: boolean;
   /** Inventaire et prêts */
   inventory: boolean;
-}
-
-export interface SimulatedMember {
-  firstName: string;
-  lastName: string;
-  gender: 'M' | 'F';
-  birthDate: string;
-  laterality: 'R' | 'L';
-  /** Niveau caché au début de la période (sert aux scores) */
-  level: number;
-  /** Progression du niveau sur toute la période */
-  growth: number;
-  /** Assiduité propre (probabilité de venir) */
-  assiduity: number;
-  /** Indice de la première séance où il vient (arrivée en cours de saison) */
-  joinIndex: number;
-  /** Indice de la séance à partir de laquelle il ne vient plus (abandon) ; absent : jamais */
-  quitIndex?: number;
-}
-
-export interface SimulatedBout {
-  /** Indices dans `members` */
-  a: number;
-  b: number;
-  scoreA: number;
-  scoreB: number;
-  maxScore: number;
-  strip: number;
-  /** Minutes après le début de la séance */
-  startMinute: number;
-  /** Durée en secondes */
-  duration: number;
-  entryMode: 'master' | 'referee' | 'self';
-  /** Zones des touches (Sabre Laser, saisie arbitre seulement) */
-  zonesA?: string;
-  zonesB?: string;
-}
-
-export interface SimulatedSession {
-  date: string;
-  startTime: string;
-  /** Indices des présents, dans l'ordre d'arrivée */
-  attendees: number[];
-  bouts: SimulatedBout[];
-}
-
-export interface SimulatedItem {
-  name: string;
-  category: ClubItemCategoryStandard;
-  brand: string;
-  weapon?: ClubSimulationWeapon;
-  size?: string;
-  quantity: number;
-  purchaseDate: string;
-  purchasePrice: number;
-  condition: ClubItemCondition;
-  location: string;
-}
-
-export interface SimulatedLoan {
-  /** Indices dans `items` et `members` */
-  item: number;
-  member: number;
-  quantity: number;
-  /** Date du prêt (AAAA-MM-JJ) */
-  lentOn: string;
-  dueDate: string;
-  /** Date de retour ; absente : prêt en cours */
-  returnedOn?: string;
-  conditionOut: ClubItemCondition;
-  conditionIn?: ClubItemCondition;
 }
 
 export interface ClubSimulationPlan {

@@ -7,12 +7,7 @@
  * Licensed under GPL-3.0
  */
 import { v4 as uuidv4 } from 'uuid';
-import type {
-  SimulatedLoan,
-  SimulatedSession,
-} from '../../shared/domain/clubSimulation/clubSimulation';
-import { normalizeQuantity } from '../../shared/utils/clubInventory';
-import { winnerFromScore } from '../../shared/utils/clubStats';
+import type { SimulatedLoan, SimulatedSession } from '../../shared/types/club';
 import { boutZones, entryMode } from './clubRepo';
 import type { SqlExecutor } from './sqlExecutor';
 
@@ -23,6 +18,10 @@ const at = (date: string, time: string, minutes = 0): string => {
     Date.parse(`${date}T00:00:00.000Z`) + (h * 60 + m + minutes) * 60_000
   ).toISOString();
 };
+
+/** Vainqueur au score (égalité : null), comme les combats saisis */
+const winner = (a: string, b: string, scoreA: number, scoreB: number): string | null =>
+  scoreA > scoreB ? a : scoreB > scoreA ? b : null;
 
 export class ClubSimulationRepo {
   constructor(private readonly sql: SqlExecutor) {}
@@ -89,7 +88,7 @@ export class ClubSimulationRepo {
             b.scoreA,
             b.scoreB,
             b.maxScore,
-            winnerFromScore(a, z, b.scoreA, b.scoreB),
+            winner(a, z, b.scoreA, b.scoreB),
             entryMode(b.entryMode),
             club.weapon ?? null,
             started,
@@ -126,7 +125,7 @@ export class ClubSimulationRepo {
           clubId,
           itemIds[l.item],
           memberIds[l.member],
-          normalizeQuantity(l.quantity),
+          Math.max(1, Math.trunc(l.quantity) || 1),
           at(l.lentOn, '19:00'),
           l.dueDate,
           l.returnedOn ? at(l.returnedOn, '19:00') : null,
