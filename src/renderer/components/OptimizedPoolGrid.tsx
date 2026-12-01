@@ -118,7 +118,7 @@ const HeaderRow = memo(({ fencers }: { fencers: Fencer[] }) => (
           color: 'white',
           padding: '4px',
           border: '1px solid #374151',
-          fontSize: '0.625rem',
+          fontSize: '0.75rem',
           transform: 'rotate(-45deg)',
           transformOrigin: 'center',
           width: '30px',
@@ -216,7 +216,7 @@ export const PoolGrid: React.FC<PoolGridProps> = memo(
         <table
           style={{
             borderCollapse: 'collapse',
-            fontSize: '0.6875rem',
+            fontSize: '0.75rem',
             minWidth: `${300 + fencers.length * 35}px`,
           }}
         >

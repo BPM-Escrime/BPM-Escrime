@@ -23,6 +23,7 @@
   "emojiLocale": 0,
   "remoteEmoji": 0,
   "remoteUnnamedButton": 0,
+  "tinyFont": 0,
   "diagProbe": 0,
   "lineExceptions": {
     "src/renderer/styles/design.css": 2024,
