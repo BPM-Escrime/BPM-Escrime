@@ -7,6 +7,7 @@ import {
   createSeededRandom,
   planClubSimulation,
   simulationDates,
+  simulationPeriodError,
   type ClubSimulationOptions,
 } from './clubSimulation';
 
@@ -42,6 +43,15 @@ describe('simulation du Mode Club', () => {
     }
     expect(simulationDates({ ...OPTS, holidays: false }).length).toBeGreaterThan(dates.length);
     expect(simulationDates({ ...OPTS, to: '2025-08-01' })).toEqual([]);
+  });
+
+  it('période : 366 jours au plus, dates valides', () => {
+    expect(simulationPeriodError(OPTS)).toBeNull();
+    expect(simulationPeriodError({ from: '2025-01-01', to: '2025-12-31' })).toBeNull();
+    expect(simulationPeriodError({ from: '2025-01-01', to: '2026-01-02' })).toBe('period_too_long');
+    expect(simulationDates({ ...OPTS, to: '2026-12-31' })).toEqual([]);
+    expect(simulationPeriodError({ from: '2026-01-02', to: '2026-01-01' })).toBe('invalid_period');
+    expect(simulationPeriodError({ from: 'x', to: '2026-01-01' })).toBe('invalid_period');
   });
 
   it('présents et absents : taux global proche du réglage', () => {

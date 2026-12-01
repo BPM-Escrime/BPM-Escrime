@@ -93,4 +93,17 @@ d('simulateClubSeason', () => {
     ).rejects.toMatchObject({ code: 'club_refused' });
     expect(await op('listClubs')).toEqual([]);
   });
+
+  it('refuse une période de plus de 366 jours, sans rien écrire', async () => {
+    await expect(
+      op('simulateClubSeason', { ...INPUT, from: '2025-01-01', to: '2026-06-30' })
+    ).rejects.toMatchObject({ code: 'club_refused', message: expect.stringMatching(/366/) });
+    expect(await op('listClubs')).toEqual([]);
+  });
+
+  it('n’écrit rien au journal (ADR-0022)', async () => {
+    const append = vi.spyOn(db.eventLog, 'append');
+    await op('simulateClubSeason', { ...INPUT, memberCount: 4, inventory: false });
+    expect(append).not.toHaveBeenCalled();
+  });
 });

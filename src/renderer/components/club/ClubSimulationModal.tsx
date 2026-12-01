@@ -8,6 +8,7 @@ import React, { useMemo, useState } from 'react';
 import {
   CLUB_SIMULATION_LIMITS,
   simulationDates,
+  simulationPeriodError,
   type ClubSimulationWeapon,
 } from '../../../shared/domain/clubSimulation/clubSimulation';
 import { addDays } from '../../../shared/utils/clubAge';
@@ -60,8 +61,7 @@ export const ClubSimulationModal: React.FC<{
     () => simulationDates({ from, to, weekdays, holidays }).length,
     [from, to, weekdays, holidays]
   );
-  const span = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
-  const tooLong = span > L.maxDays;
+  const tooLong = simulationPeriodError({ from, to }) === 'period_too_long';
   const canRun = !busy && !!name.trim() && sessions > 0 && !tooLong;
 
   const toggleDay = (d: number) =>

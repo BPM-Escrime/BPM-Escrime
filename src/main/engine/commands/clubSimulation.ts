@@ -6,8 +6,10 @@
  * Licensed under GPL-3.0
  */
 import {
+  CLUB_SIMULATION_LIMITS,
   createSeededRandom,
   planClubSimulation,
+  simulationPeriodError,
 } from '../../../shared/domain/clubSimulation/clubSimulation';
 import type { Weapon } from '../../../shared/types';
 import type { ClubHandler } from './club';
@@ -19,6 +21,10 @@ const freshSeed = () => Math.floor(Math.random() * 0xffffffff);
 export const simulateClubSeason: ClubHandler<'simulateClubSeason'> = (ctx, input) =>
   refuse(() => {
     const { name, seed: given, ...options } = input;
+    const period = simulationPeriodError(options);
+    if (period === 'period_too_long')
+      throw new Error(`Période trop longue : ${CLUB_SIMULATION_LIMITS.maxDays} jours au plus`);
+    if (period) throw new Error('Période invalide');
     const seed = given ?? freshSeed();
     const plan = planClubSimulation(options, createSeededRandom(seed));
     if (plan.sessions.length === 0) throw new Error('Aucun jour d’ouverture dans la période');

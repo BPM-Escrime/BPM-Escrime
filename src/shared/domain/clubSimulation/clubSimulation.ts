@@ -162,10 +162,20 @@ function isHoliday(d: string): boolean {
   return md >= '12-20' || md <= '01-03' || (md >= '07-14' && md <= '08-31');
 }
 
-/** Jours d'ouverture de la période, fermetures retirées si demandé */
-export function simulationDates(o: Pick<ClubSimulationOptions, 'from' | 'to' | 'weekdays' | 'holidays'>): string[] {
-  if (!ISO.test(o.from) || !ISO.test(o.to) || o.to < o.from) return [];
-  const span = Math.min(daysBetween(o.from, o.to), CLUB_SIMULATION_LIMITS.maxDays);
+/** Période refusée : dates invalides ou inversées, ou plus de `maxDays` jours ; null si valable */
+export function simulationPeriodError(
+  o: Pick<ClubSimulationOptions, 'from' | 'to'>
+): 'invalid_period' | 'period_too_long' | null {
+  if (!ISO.test(o.from) || !ISO.test(o.to) || o.to < o.from) return 'invalid_period';
+  return daysBetween(o.from, o.to) + 1 > CLUB_SIMULATION_LIMITS.maxDays ? 'period_too_long' : null;
+}
+
+/** Jours d'ouverture de la période (vide si la période est refusée), fermetures retirées si demandé */
+export function simulationDates(
+  o: Pick<ClubSimulationOptions, 'from' | 'to' | 'weekdays' | 'holidays'>
+): string[] {
+  if (simulationPeriodError(o)) return [];
+  const span = daysBetween(o.from, o.to);
   const days = new Set(o.weekdays);
   const out: string[] = [];
   for (let i = 0; i <= span; i++) {
@@ -180,28 +190,130 @@ export function simulationDates(o: Pick<ClubSimulationOptions, 'from' | 'to' | '
 // ─── Membres ─────────────────────────────────────────────────────────────────
 
 const FIRST_M = [
-  'Lucas', 'Hugo', 'Louis', 'Gabriel', 'Arthur', 'Jules', 'Adam', 'Raphaël', 'Léo', 'Paul',
-  'Nathan', 'Tom', 'Malo', 'Sacha', 'Éthan', 'Noé', 'Théo', 'Victor', 'Martin', 'Antoine',
-  'Julien', 'Thomas', 'Nicolas', 'Pierre', 'Yann', 'Erwan', 'Gaël', 'Mathis', 'Robin', 'Simon',
+  'Lucas',
+  'Hugo',
+  'Louis',
+  'Gabriel',
+  'Arthur',
+  'Jules',
+  'Adam',
+  'Raphaël',
+  'Léo',
+  'Paul',
+  'Nathan',
+  'Tom',
+  'Malo',
+  'Sacha',
+  'Éthan',
+  'Noé',
+  'Théo',
+  'Victor',
+  'Martin',
+  'Antoine',
+  'Julien',
+  'Thomas',
+  'Nicolas',
+  'Pierre',
+  'Yann',
+  'Erwan',
+  'Gaël',
+  'Mathis',
+  'Robin',
+  'Simon',
 ];
 const FIRST_F = [
-  'Emma', 'Jade', 'Louise', 'Alice', 'Chloé', 'Léa', 'Manon', 'Inès', 'Lina', 'Zoé',
-  'Camille', 'Sarah', 'Juliette', 'Rose', 'Anna', 'Lou', 'Clara', 'Romane', 'Margaux', 'Nina',
-  'Julie', 'Claire', 'Sophie', 'Marie', 'Anne', 'Maëlle', 'Gwen', 'Elsa', 'Agathe', 'Mila',
+  'Emma',
+  'Jade',
+  'Louise',
+  'Alice',
+  'Chloé',
+  'Léa',
+  'Manon',
+  'Inès',
+  'Lina',
+  'Zoé',
+  'Camille',
+  'Sarah',
+  'Juliette',
+  'Rose',
+  'Anna',
+  'Lou',
+  'Clara',
+  'Romane',
+  'Margaux',
+  'Nina',
+  'Julie',
+  'Claire',
+  'Sophie',
+  'Marie',
+  'Anne',
+  'Maëlle',
+  'Gwen',
+  'Elsa',
+  'Agathe',
+  'Mila',
 ];
 const LAST = [
-  'Martin', 'Bernard', 'Dubois', 'Thomas', 'Robert', 'Richard', 'Petit', 'Durand', 'Leroy',
-  'Moreau', 'Simon', 'Laurent', 'Lefebvre', 'Michel', 'Garcia', 'David', 'Bertrand', 'Roux',
-  'Vincent', 'Fournier', 'Morel', 'Girard', 'André', 'Lefèvre', 'Mercier', 'Dupont', 'Lambert',
-  'Bonnet', 'François', 'Martinez', 'Le Gall', 'Le Goff', 'Kerjean', 'Tanguy', 'Riou', 'Guillou',
-  'Fontaine', 'Chevalier', 'Rousseau', 'Blanc', 'Guérin', 'Muller', 'Henry', 'Roussel', 'Nicolas',
+  'Martin',
+  'Bernard',
+  'Dubois',
+  'Thomas',
+  'Robert',
+  'Richard',
+  'Petit',
+  'Durand',
+  'Leroy',
+  'Moreau',
+  'Simon',
+  'Laurent',
+  'Lefebvre',
+  'Michel',
+  'Garcia',
+  'David',
+  'Bertrand',
+  'Roux',
+  'Vincent',
+  'Fournier',
+  'Morel',
+  'Girard',
+  'André',
+  'Lefèvre',
+  'Mercier',
+  'Dupont',
+  'Lambert',
+  'Bonnet',
+  'François',
+  'Martinez',
+  'Le Gall',
+  'Le Goff',
+  'Kerjean',
+  'Tanguy',
+  'Riou',
+  'Guillou',
+  'Fontaine',
+  'Chevalier',
+  'Rousseau',
+  'Blanc',
+  'Guérin',
+  'Muller',
+  'Henry',
+  'Roussel',
+  'Nicolas',
 ];
 
 /** Année de naissance d'un âge tiré dans une pyramide de club (beaucoup de jeunes) */
 function birthDateFor(r: Rng, refYear: number): string {
   const band = r();
   const age =
-    band < 0.15 ? int(r, 7, 9) : band < 0.55 ? int(r, 10, 14) : band < 0.75 ? int(r, 15, 19) : band < 0.9 ? int(r, 20, 39) : int(r, 40, 65);
+    band < 0.15
+      ? int(r, 7, 9)
+      : band < 0.55
+        ? int(r, 10, 14)
+        : band < 0.75
+          ? int(r, 15, 19)
+          : band < 0.9
+            ? int(r, 20, 39)
+            : int(r, 40, 65);
   const year = refYear - age;
   return `${year}-${String(int(r, 1, 12)).padStart(2, '0')}-${String(int(r, 1, 28)).padStart(2, '0')}`;
 }
@@ -239,7 +351,15 @@ function makeMembers(r: Rng, o: ClubSimulationOptions, sessionCount: number): Si
       growth,
       assiduity,
       joinIndex,
-      ...(quits ? { quitIndex: int(r, Math.max(joinIndex + 2, Math.floor(sessionCount / 3)), sessionCount - 1) } : {}),
+      ...(quits
+        ? {
+            quitIndex: int(
+              r,
+              Math.max(joinIndex + 2, Math.floor(sessionCount / 3)),
+              sessionCount - 1
+            ),
+          }
+        : {}),
     });
   }
   return members;
@@ -347,7 +467,10 @@ function makeBouts(
   o: ClubSimulationOptions
 ): SimulatedBout[] {
   if (present.length < 2) return [];
-  const target = Math.max(1, Math.round((present.length * o.boutsPerMember * (0.7 + r() * 0.6)) / 2));
+  const target = Math.max(
+    1,
+    Math.round((present.length * o.boutsPerMember * (0.7 + r() * 0.6)) / 2)
+  );
   const form = new Map(present.map(i => [i, levelAt(r, members[i], t)]));
   const count = new Map(present.map(i => [i, 0]));
   const met = new Set<string>();
@@ -364,7 +487,8 @@ function makeBouts(
     count.set(a, count.get(a)! + 1);
     count.set(b, count.get(b)! + 1);
     const result = fight(r, form.get(a)!, form.get(b)!, o.weapon);
-    const entryMode = o.weapon === 'L' ? 'referee' : pick(r, ['master', 'referee', 'self', 'self'] as const);
+    const entryMode =
+      o.weapon === 'L' ? 'referee' : pick(r, ['master', 'referee', 'self', 'self'] as const);
     bouts.push({
       a,
       b,
@@ -405,7 +529,15 @@ const MODELS: readonly ItemModel[] = [
   { name: 'Sac de transport', category: 'bag', price: [40, 120], qty: [1, 2] },
 ];
 
-const CONDITIONS: readonly ClubItemCondition[] = ['new', 'good', 'good', 'good', 'worn', 'worn', 'damaged'];
+const CONDITIONS: readonly ClubItemCondition[] = [
+  'new',
+  'good',
+  'good',
+  'good',
+  'worn',
+  'worn',
+  'damaged',
+];
 const WEAR: Record<ClubItemCondition, ClubItemCondition> = {
   new: 'good',
   good: 'worn',
@@ -470,13 +602,25 @@ function makeLoans(
       const member = pick(r, s.attendees);
       const free = items
         .map((it, i) => ({ it, i }))
-        .filter(({ it, i }) => it.quantity - lent[i] > 0 && it.condition !== 'damaged' && !memberHas.has(`${member}:${it.category}`));
+        .filter(
+          ({ it, i }) =>
+            it.quantity - lent[i] > 0 &&
+            it.condition !== 'damaged' &&
+            !memberHas.has(`${member}:${it.category}`)
+        );
       if (!free.length) continue;
       const { it, i } = pick(r, free);
       // Prêt à la saison (tenue) ou court (matériel électrique)
       const long = ['mask', 'jacket', 'plastron', 'breeches', 'glove'].includes(it.category);
       const dueDate = addDaysIso(s.date, long ? int(r, 90, 300) : int(r, 7, 28));
-      const loan: SimulatedLoan = { item: i, member, quantity: 1, lentOn: s.date, dueDate, conditionOut: it.condition };
+      const loan: SimulatedLoan = {
+        item: i,
+        member,
+        quantity: 1,
+        lentOn: s.date,
+        dueDate,
+        conditionOut: it.condition,
+      };
       loans.push(loan);
       lent[i] += 1;
       memberHas.add(`${member}:${it.category}`);
@@ -504,7 +648,10 @@ export function normalizeSimulationOptions(o: ClubSimulationOptions): ClubSimula
 }
 
 /** Tire tout le club de démonstration ; `random` injecté (même graine, même résultat) */
-export function planClubSimulation(options: ClubSimulationOptions, random: Rng): ClubSimulationPlan {
+export function planClubSimulation(
+  options: ClubSimulationOptions,
+  random: Rng
+): ClubSimulationPlan {
   const o = normalizeSimulationOptions(options);
   const dates = simulationDates(o);
   const members = makeMembers(random, o, dates.length);
@@ -513,7 +660,13 @@ export function planClubSimulation(options: ClubSimulationOptions, random: Rng):
     date,
     startTime: new Date(toUtc(date)).getUTCDay() === 6 ? '10:00' : '18:30',
     attendees: attendance[s],
-    bouts: makeBouts(random, members, attendance[s], dates.length > 1 ? s / (dates.length - 1) : 0, o),
+    bouts: makeBouts(
+      random,
+      members,
+      attendance[s],
+      dates.length > 1 ? s / (dates.length - 1) : 0,
+      o
+    ),
   }));
   const items = o.inventory ? makeItems(random, o, members.length) : [];
   const loans = o.inventory ? makeLoans(random, items, sessions, o) : [];
