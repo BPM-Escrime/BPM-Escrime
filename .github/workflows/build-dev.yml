@@ -173,7 +173,10 @@ jobs:
 
   build-macos-x64:
     needs: [increment-version, quality]
-    runs-on: macos-latest
+    # Runner Intel : le pool macOS arm64 (macos-latest) n'acquiert plus les jobs
+    # (« job was not acquired by Runner », capacité GitHub) ; electron-builder
+    # produit x64 et arm64 depuis un même hôte macOS
+    runs-on: macos-15-intel
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -249,7 +252,10 @@ jobs:
 
   build-macos-arm64:
     needs: [increment-version, quality]
-    runs-on: macos-latest
+    # Runner Intel : le pool macOS arm64 (macos-latest) n'acquiert plus les jobs
+    # (« job was not acquired by Runner », capacité GitHub) ; electron-builder
+    # produit x64 et arm64 depuis un même hôte macOS
+    runs-on: macos-15-intel
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
