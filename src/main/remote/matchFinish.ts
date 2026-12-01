@@ -394,6 +394,10 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
       durationSec: finishedMatch.duration ?? 0,
       finishedAt: new Date().toISOString(),
       ...trainingZones(ctx.arenaTouches.get(arenaId)),
+      // Salves du combat (compteur de la tablette, Sabre Laser) : seulement si comptées
+      ...(finishedMatch.salvesA || finishedMatch.salvesB
+        ? { salvesA: finishedMatch.salvesA ?? 0, salvesB: finishedMatch.salvesB ?? 0 }
+        : {}),
     });
     const record = ctx.trainingHistory[ctx.trainingHistory.length - 1];
     for (const listener of trainingFinishListeners) {
