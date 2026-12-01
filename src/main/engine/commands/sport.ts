@@ -92,7 +92,6 @@ import {
   slotOfMatch,
   slotPatch,
   splitCriteria,
-  splitGroups,
   tableauSlots,
   type TableauSlot,
 } from './groupTableaux';

@@ -33,6 +33,23 @@ const guides = Object.entries(PAGES)
   .map(([file]) => file)
   .filter(file => fs.existsSync(path.join(ROOT, file)));
 
+/**
+ * Ligne sans commentaires HTML fermés sur la ligne. Parcours sans regex : texte vérifié, jamais
+ * rendu (CodeQL js/bad-tag-filter, js/incomplete-multi-character-sanitization)
+ */
+function withoutComments(line) {
+  let out = '';
+  let i = 0;
+  while (i < line.length) {
+    const open = line.indexOf('<!--', i);
+    const close = open === -1 ? -1 : line.indexOf('-->', open + 4);
+    if (close === -1) return out + line.slice(i);
+    out += line.slice(i, open);
+    i = close + 3;
+  }
+  return out;
+}
+
 /** Texte sans blocs de code ni commentaires HTML, numéros de ligne conservés. */
 function proseLines(text) {
   let fence = false;
@@ -41,7 +58,7 @@ function proseLines(text) {
       fence = !fence;
       return '';
     }
-    return fence ? '' : line.replace(/<!--.*?-->/g, '');
+    return fence ? '' : withoutComments(line);
   });
 }
 

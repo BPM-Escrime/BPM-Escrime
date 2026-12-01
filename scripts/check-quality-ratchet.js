@@ -609,6 +609,23 @@ const BUTTON_NAME_ATTR_RE = /\b(aria-label|aria-labelledby|title|data-i18n)\s*=/
 const TEMPLATE_ICON_RE = /\$\{\s*(?:bpIcon|icon)\s*\([^}]*\}/g;
 
 /**
+ * Texte hors balises : chaque `<…>` fermé retiré, un `<` sans `>` gardé. Parcours sans regex :
+ * le texte sert au décompte, pas à du HTML (CodeQL js/incomplete-multi-character-sanitization)
+ */
+function withoutTags(text) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const open = text.indexOf('<', i);
+    const close = open === -1 ? -1 : text.indexOf('>', open + 1);
+    if (close === -1) return out + text.slice(i);
+    out += text.slice(i, open);
+    i = close + 1;
+  }
+  return out;
+}
+
+/**
  * Lignes des `<button>` sans nom accessible d'un fichier des pages distantes (#2471) : nom par
  * attribut (aria-label, aria-labelledby, title, data-i18n), par un descendant qui en porte un,
  * par du texte (lettre ou chiffre) ou par une expression de gabarit autre qu'une icône.
@@ -618,10 +635,10 @@ function remoteUnnamedButtons(text) {
   for (const m of text.matchAll(BUTTON_RE)) {
     const [, attrs, inner] = m;
     if (BUTTON_NAME_ATTR_RE.test(attrs) || BUTTON_NAME_ATTR_RE.test(inner)) continue;
-    const visible = inner
-      .replace(TEMPLATE_ICON_RE, '')
-      .replace(/<[^>]*>/g, '')
-      .replace(/&[a-z]+;|&#x?[0-9a-f]+;/gi, '');
+    const visible = withoutTags(inner.replace(TEMPLATE_ICON_RE, '')).replace(
+      /&[a-z]+;|&#x?[0-9a-f]+;/gi,
+      ''
+    );
     if (/[\p{L}\p{N}]/u.test(visible) || visible.includes('${')) continue;
     lines.push(text.slice(0, m.index).split('\n').length);
   }

@@ -36,10 +36,6 @@ const session = (id: string) => (db.getSessionState(id) ?? {}) as Session;
 const call = (op: string, input: Record<string, unknown>) =>
   invoke(ctx, op as never, input as never) as Promise<any>;
 const events = (id: string) => db.eventLog.getSince(id);
-const lastOf = (id: string, type: string) =>
-  events(id)
-    .filter(e => e.type === type)
-    .slice(-1)[0] as any;
 
 function setup(
   count: number,

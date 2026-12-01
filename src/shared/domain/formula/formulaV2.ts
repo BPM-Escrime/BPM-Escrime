@@ -22,7 +22,6 @@ import {
   QuestPhaseConfig,
   Weapon,
 } from '../../types';
-import { deriveSettingsFromFormula } from '../../utils/customFormulaSettings';
 import { allowsVictoryTieBreak } from '../../utils/tieBreak';
 import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
 import { draftFromSettings, effectivePoolRounds } from './formulaDraft';
