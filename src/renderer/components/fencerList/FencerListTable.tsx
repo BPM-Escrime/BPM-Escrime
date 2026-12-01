@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { SortButton, sortAria } from '../common/SortButton';
 import { categoryShortLabel } from '../../../shared/domain/fencers/fencerCategory';
 import { levelLabel } from '../../../shared/domain/fencers/teamEntry';
 import React from 'react';
@@ -116,6 +117,7 @@ export function FencerListTable({ ctx }: { ctx: FencerListCtx }) {
                 <tr>
                   {visibleCols.map(col => (
                     <th
+                      scope="col"
                       key={col.id}
                       draggable
                       onDragStart={() => handleColDragStart(col.id)}
@@ -132,13 +134,18 @@ export function FencerListTable({ ctx }: { ctx: FencerListCtx }) {
                             ? '2px solid var(--primary, #6366f1)'
                             : undefined,
                       }}
-                      onClick={() => handleSort(col.id)}
+                      aria-sort={sortAria(sortBy === col.id, sortOrder === 'asc')}
                     >
-                      {col.label}
-                      {sortBy === col.id ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : ''}
+                      <SortButton
+                        active={sortBy === col.id}
+                        asc={sortOrder === 'asc'}
+                        onClick={() => handleSort(col.id)}
+                      >
+                        {col.label}
+                      </SortButton>
                     </th>
                   ))}
-                  <th>{t('fencerList.actions')}</th>
+                  <th scope="col">{t('fencerList.actions')}</th>
                 </tr>
               </thead>
             </table>
@@ -162,6 +169,7 @@ export function FencerListTable({ ctx }: { ctx: FencerListCtx }) {
                   <tr>
                     {visibleCols.map(col => (
                       <th
+                        scope="col"
                         key={col.id}
                         draggable
                         onDragStart={() => handleColDragStart(col.id)}
@@ -179,13 +187,20 @@ export function FencerListTable({ ctx }: { ctx: FencerListCtx }) {
                               ? '2px solid var(--primary, #6366f1)'
                               : undefined,
                         }}
-                        onClick={() => handleSort(col.id)}
+                        aria-sort={sortAria(sortBy === col.id, sortOrder === 'asc')}
                       >
-                        {col.label}
-                        {sortBy === col.id ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : ''}
+                        <SortButton
+                          active={sortBy === col.id}
+                          asc={sortOrder === 'asc'}
+                          onClick={() => handleSort(col.id)}
+                        >
+                          {col.label}
+                        </SortButton>
                       </th>
                     ))}
-                    <th style={W250}>{t('fencerList.actions')}</th>
+                    <th scope="col" style={W250}>
+                      {t('fencerList.actions')}
+                    </th>
                   </tr>
                 </thead>
               )}

@@ -160,15 +160,15 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
             <table className="results-table ffe-connect-modal-7">
               <thead>
                 <tr>
-                  <th className="ffe-connect-modal-8"></th>
-                  <th>{t('fencer.license')}</th>
-                  <th>{t('fencer.last_name')}</th>
-                  <th>{t('fencer.first_name')}</th>
-                  <th>{t('fencer.club')}</th>
-                  <th>{t('ffeConnect.league')}</th>
-                  <th>{t('ffeConnect.sex')}</th>
-                  <th>{t('fencer.nationality')}</th>
-                  <th>{t('fencer.ranking')}</th>
+                  <th scope="col" className="ffe-connect-modal-8"></th>
+                  <th scope="col">{t('fencer.license')}</th>
+                  <th scope="col">{t('fencer.last_name')}</th>
+                  <th scope="col">{t('fencer.first_name')}</th>
+                  <th scope="col">{t('fencer.club')}</th>
+                  <th scope="col">{t('ffeConnect.league')}</th>
+                  <th scope="col">{t('ffeConnect.sex')}</th>
+                  <th scope="col">{t('fencer.nationality')}</th>
+                  <th scope="col">{t('fencer.ranking')}</th>
                 </tr>
               </thead>
               <tbody>

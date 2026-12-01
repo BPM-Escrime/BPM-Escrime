@@ -108,10 +108,15 @@ GridCell.displayName = 'GridCell';
 
 const HeaderRow = memo(({ fencers }: { fencers: Fencer[] }) => (
   <tr>
-    <th className="optimized-pool-grid-4">#</th>
-    <th className="optimized-pool-grid-4">{translateStatic('poolGrid.fencer')}</th>
+    <th scope="col" className="optimized-pool-grid-4">
+      #
+    </th>
+    <th scope="col" className="optimized-pool-grid-4">
+      {translateStatic('poolGrid.fencer')}
+    </th>
     {fencers.map(fencer => (
       <th
+        scope="col"
         key={fencer.id}
         style={{
           backgroundColor: isFencerAbandoned(fencer) ? '#6b7280' : '#1f2937',

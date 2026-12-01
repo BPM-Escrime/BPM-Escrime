@@ -214,14 +214,14 @@ export const StripDevicesCard: React.FC<Props> = ({ competitionId, start, end })
         <table className="cyrano-table">
           <thead>
             <tr>
-              <th>{t('rsm.cyrano_piste_id')}</th>
-              <th>{t('rsm.cyrano_protocol')}</th>
-              <th>{t('rsm.devices_address')}</th>
-              <th>{t('rsm.cyrano_arena')}</th>
-              <th>{t('rsm.cyrano_mode')}</th>
-              <th>{t('rsm.cyrano_status')}</th>
-              <th>{t('rsm.devices_manual')}</th>
-              <th>{t('rsm.cyrano_actions')}</th>
+              <th scope="col">{t('rsm.cyrano_piste_id')}</th>
+              <th scope="col">{t('rsm.cyrano_protocol')}</th>
+              <th scope="col">{t('rsm.devices_address')}</th>
+              <th scope="col">{t('rsm.cyrano_arena')}</th>
+              <th scope="col">{t('rsm.cyrano_mode')}</th>
+              <th scope="col">{t('rsm.cyrano_status')}</th>
+              <th scope="col">{t('rsm.devices_manual')}</th>
+              <th scope="col">{t('rsm.cyrano_actions')}</th>
             </tr>
           </thead>
           <tbody>

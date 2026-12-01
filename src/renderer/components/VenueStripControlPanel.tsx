@@ -197,7 +197,7 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
             <table className="cyrano-table strip-control-table">
               <thead>
                 <tr>
-                  <th>
+                  <th scope="col">
                     <input
                       type="checkbox"
                       checked={allSelected}
@@ -207,13 +207,13 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                       }
                     />
                   </th>
-                  <th>{t('stripControl.col_strip')}</th>
-                  <th>{t('stripControl.col_protocol')}</th>
-                  <th>{t('stripControl.col_link')}</th>
-                  <th>{t('stripControl.col_use')}</th>
-                  <th>{t('stripControl.col_last')}</th>
-                  <th>{t('stripControl.col_result')}</th>
-                  <th>{t('rsm.cyrano_actions')}</th>
+                  <th scope="col">{t('stripControl.col_strip')}</th>
+                  <th scope="col">{t('stripControl.col_protocol')}</th>
+                  <th scope="col">{t('stripControl.col_link')}</th>
+                  <th scope="col">{t('stripControl.col_use')}</th>
+                  <th scope="col">{t('stripControl.col_last')}</th>
+                  <th scope="col">{t('stripControl.col_result')}</th>
+                  <th scope="col">{t('rsm.cyrano_actions')}</th>
                 </tr>
               </thead>
               <tbody>

@@ -480,11 +480,23 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
             <table className="is-420b32">
               <thead>
                 <tr className="is-1c37da">
-                  <th className="is-122ec1">{t('matchAudit.col_referee')}</th>
-                  <th className="is-122ec1">IP</th>
-                  <th className="is-122ec1">{t('matchAudit.col_last')}</th>
-                  {showMatchColumn && <th className="is-122ec1">{t('matchAudit.col_match')}</th>}
-                  <th className="is-122ec1">{t('matchAudit.col_score')}</th>
+                  <th scope="col" className="is-122ec1">
+                    {t('matchAudit.col_referee')}
+                  </th>
+                  <th scope="col" className="is-122ec1">
+                    IP
+                  </th>
+                  <th scope="col" className="is-122ec1">
+                    {t('matchAudit.col_last')}
+                  </th>
+                  {showMatchColumn && (
+                    <th scope="col" className="is-122ec1">
+                      {t('matchAudit.col_match')}
+                    </th>
+                  )}
+                  <th scope="col" className="is-122ec1">
+                    {t('matchAudit.col_score')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -518,13 +530,23 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
           <table className="match-audit-log-1">
             <thead>
               <tr className="match-audit-log-2">
-                <th className="match-audit-log-3">{t('matchAudit.col_time')}</th>
+                <th scope="col" className="match-audit-log-3">
+                  {t('matchAudit.col_time')}
+                </th>
                 {showMatchColumn && (
-                  <th className="match-audit-log-4">{t('matchAudit.col_match')}</th>
+                  <th scope="col" className="match-audit-log-4">
+                    {t('matchAudit.col_match')}
+                  </th>
                 )}
-                <th className="match-audit-log-4">{t('matchAudit.col_type')}</th>
-                <th className="match-audit-log-4">{t('matchAudit.col_fencer')}</th>
-                <th className="match-audit-log-4">{t('matchAudit.col_desc')}</th>
+                <th scope="col" className="match-audit-log-4">
+                  {t('matchAudit.col_type')}
+                </th>
+                <th scope="col" className="match-audit-log-4">
+                  {t('matchAudit.col_fencer')}
+                </th>
+                <th scope="col" className="match-audit-log-4">
+                  {t('matchAudit.col_desc')}
+                </th>
               </tr>
             </thead>
             <tbody>

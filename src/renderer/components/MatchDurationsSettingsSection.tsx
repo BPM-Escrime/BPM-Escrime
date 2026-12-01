@@ -114,13 +114,27 @@ export const MatchDurationsSettingsSection: React.FC = () => {
       <table style={TABLE}>
         <thead>
           <tr>
-            <th style={CELL}>{t('settings.durations_weapon')}</th>
-            <th style={CELL}>{t('settings.durations_phase')}</th>
-            <th style={CELL}>{t('settings.durations_score')}</th>
-            <th style={CELL}>{t('settings.durations_scope')}</th>
-            <th style={CELL}>{t('settings.durations_reference')}</th>
-            <th style={CELL}>{t('settings.durations_measured')}</th>
-            <th style={CELL}>{t('settings.durations_setting')}</th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_weapon')}
+            </th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_phase')}
+            </th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_score')}
+            </th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_scope')}
+            </th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_reference')}
+            </th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_measured')}
+            </th>
+            <th scope="col" style={CELL}>
+              {t('settings.durations_setting')}
+            </th>
           </tr>
         </thead>
         <tbody>

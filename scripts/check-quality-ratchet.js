@@ -43,6 +43,8 @@
  *                  viewBox SVG) sont ignorées
  *   - diagProbe  : sonde de débogage temporaire (`DIAGNOSTIC`, canal `remote:diag`) restée
  *                  dans src/ (ts, tsx, js, html, hors tests) → logger.debug (#1773)
+ *   - thWithoutScope : en-tête `<th>` JSX du renderer sans `scope` (ni `id`, ni rôle) : association
+ *                  cellule ↔ en-tête non déclarée (RGAA 5.7, #2471)
  *   - unlabeledField : champ JSX `<input>` / `<select>` / `<textarea>` du renderer sans étiquette :
  *                  ni `<label>` englobant, ni `id` relié à un `htmlFor` du fichier, ni aria-label /
  *                  aria-labelledby / title ; un placeholder n'est pas une étiquette (RGAA 11.1, #2471).
@@ -104,6 +106,7 @@ const COUNTERS = [
   'rawBtn',
   'emojiUi',
   'unnamedButton',
+  'thWithoutScope',
   'unlabeledField',
   'rendererImports',
   'featuresImports',
@@ -400,6 +403,17 @@ function analyze(file) {
           !hasNamingAttr(node.attributes)))
     ) {
       hits.unnamedButton.push(at(node));
+    }
+    // En-tête de tableau sans scope (#2471)
+    if (
+      renderer &&
+      (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
+      node.tagName.getText(sf) === 'th' &&
+      !node.attributes.properties.some(
+        p => !ts.isJsxAttribute(p) || ['scope', 'id', 'role'].includes(p.name.getText(sf))
+      )
+    ) {
+      hits.thWithoutScope.push(at(node));
     }
     // Champ sans étiquette : placeholder seul ou libellé non relié (#2471)
     if (
