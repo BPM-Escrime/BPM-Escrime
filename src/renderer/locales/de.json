@@ -583,6 +583,8 @@
   "stats": {
     "arena_exits": "Verlassen der Bahn",
     "avg_duration": "Ø Dauer",
+    "avg_duration_win": "Ø Dauer Siege",
+    "avg_duration_loss": "Ø Dauer Niederlagen",
     "early_finishes": "< 3 Min.",
     "export_competition_pdf": "Wettkampf PDF exportieren",
     "export_fencer_pdf": "Fechter exportieren (PDF)",
@@ -1142,8 +1144,6 @@
     "appel_title": "Anwesenheitsliste",
     "arena_exits": "Arena-Austritte",
     "avg_duration": "Ø Dauer",
-    "avg_duration_win": "Ø Dauer Siege",
-    "avg_duration_loss": "Ø Dauer Niederlagen",
     "black_card": "Schwarze Karte",
     "bottom": "Unten",
     "bouts_count_one": "{{count}} Gefecht",
