@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 193 | 1792 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 172 | 1046 |
+| `src/renderer/components/` | 173 | 1049 |
 | E2E Playwright (`e2e/`) | 24 | 61 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,9 +126,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **771** | **6460** |
+| **Total** | **772** | **6463** |
 
-Unitaires : 747 fichiers, 6399 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 748 fichiers, 6402 tests. E2E : 24 fichiers, 61 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7623,10 +7623,11 @@ Unitaires : 747 fichiers, 6399 tests. E2E : 24 fichiers, 61 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 6 tests</summary>
 
 - **Tooltip**
   - apparaît au focus clavier avec role=tooltip et aria-describedby, se ferme avec Échap
+  - ouverte au survol : Échap la ferme, texte long non tronqué (#2471)
   - TipButton : aria-label par défaut et pas de title natif
 - **placeTooltip (#1755)**
   - au-dessus, centré sur le déclencheur
@@ -8125,6 +8126,15 @@ Unitaires : 747 fichiers, 6399 tests. E2E : 24 fichiers, 61 tests (comptage stat
 - **RankMedal**
   - affiche une médaille décorative pour les trois premiers rangs
   - ne rend rien au-delà du 3e rang ni sans rang
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/common/SortButton.test.tsx</code> — 2 tests</summary>
+
+- **SortButton**
+  - aria-sort : sens de la colonne triée, absent sinon
+  - bouton nommé par le libellé, flèche décorative
 
 </details>
 
