@@ -225,6 +225,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     tableMaxScore,
     thirdPlaceMatch,
     playAllPositions,
+    maxRefereesPerPool,
     maxRefereesPerMatch,
     autoFillReferees,
     poolHistory,
@@ -599,6 +600,9 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
           <Suspense fallback={<PoolViewSkeleton />}>
             <PoolPrepView
               fencers={seededTeamFencers}
+              competitionId={competition.id}
+              maxRefereesPerPool={maxRefereesPerPool}
+              refereeingSettings={competition.settings?.refereeing}
               initialPools={pools.length > 0 ? pools : undefined}
               maxScore={poolMaxScore}
               minFencersPerPool={minFencersPerPool}

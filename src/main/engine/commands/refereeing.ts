@@ -5,9 +5,13 @@
  * Licensed under GPL-3.0
  */
 import type { Competition, Pool, Referee, RefereeingSettings } from '../../../shared/types';
-import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
 import { autoAssignReferees } from '../../../shared/domain/referees/refereeAutoAssign';
 import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatching';
+import {
+  composePools,
+  type PoolCompositionInput,
+} from '../../../shared/domain/pools/poolComposition';
+import { busyElsewhere } from '../../../shared/utils/eventDay';
 import {
   mergeRefereeing,
   resolveRefereeing,
@@ -24,6 +28,49 @@ import {
   sessionTableau,
   writeSession,
 } from './sport';
+import {
+  composedReferees,
+  poolRefereeConflicts,
+  withPoolReferees,
+  writePoolReferees,
+} from './poolReferees';
+
+/** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
+function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
+  const repo = ctx.db.eventDays;
+  const dayId = repo?.getCompetitionDayId(competitionId);
+  if (!dayId) return new Set();
+  return new Set(
+    Object.keys(
+      busyElsewhere(repo.getAssignments(dayId), competitionId, repo.getLinks({ competitionId }))
+    )
+  );
+}
+
+/**
+ * Poules provisoires de la préparation (docs/adr/0053) : composées comme au lancement, avec
+ * leurs arbitres prévus ; rien n'est lu des poules lancées.
+ */
+function draftPools(
+  ctx: CommandContext,
+  comp: Competition,
+  composition: PoolCompositionInput[]
+): Pool[] {
+  assertScoreSupported(comp);
+  const fencers = new Map(ctx.db.getFencersByCompetition(comp.id).map(f => [f.id, f]));
+  const composed = composePools(composition, fencers, {
+    poolMaxScore: comp.settings?.defaultPoolMaxScore ?? 5,
+    round: 1,
+    now: new Date(),
+  });
+  if (!composed.ok) {
+    throw new CommandError(
+      'invalid_composition',
+      `Composition refusée : ${composed.code} (${composed.detail})`
+    );
+  }
+  return composedReferees(ctx, comp, composition, composed.pools).pools;
+}
 
 export function setRefereeingSettings(
   ctx: CommandContext,
@@ -53,12 +100,28 @@ export function setRefereeingSettings(
 export function assignPoolReferees(
   ctx: CommandContext,
   competitionId: string,
-  options: { replace?: boolean; includeUnchecked?: boolean; dryRun?: boolean } = {}
+  options: {
+    replace?: boolean;
+    includeUnchecked?: boolean;
+    dryRun?: boolean;
+    /** Poules provisoires de la préparation : aperçu seulement (docs/adr/0053) */
+    composition?: PoolCompositionInput[];
+  } = {}
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const session = readSession(ctx, competitionId);
-  assertSupported(comp);
-  const pools = sessionPools(session);
+  if (options.composition && !options.dryRun) {
+    throw new CommandError(
+      'invalid_composition',
+      'Poules provisoires : aperçu seulement (dryRun: true) ; les arbitres s’écrivent au lancement (generatePools)'
+    );
+  }
+  let pools: Pool[];
+  if (options.composition) {
+    pools = draftPools(ctx, comp, options.composition);
+  } else {
+    assertSupported(comp);
+    pools = sessionPools(readSession(ctx, competitionId));
+  }
   if (pools.length === 0)
     throw new CommandError('no_pools', 'Aucune poule : generate_pools d’abord');
   const referees = ctx.db.getRefereesByCompetition(competitionId);
@@ -88,6 +151,7 @@ export function assignPoolReferees(
       balance: rules.balance,
       matchesToday: load,
       reuseReferees: true,
+      busyElsewhere: refereesBusyElsewhere(ctx, competitionId),
     }
   );
   const refOfPool = (pool: Pool): Referee | undefined =>
@@ -104,9 +168,9 @@ export function assignPoolReferees(
     const ref = referees.find(r => r.id === found.id) ?? found;
     const name = `${ref.firstName} ${ref.lastName}`.trim();
     assignments.push({ poolNumber: pool.number, referee: name, refereeId: ref.id });
-    const { matches, changes } = propagatePoolReferee(pool.matches, pool.referees?.[0]?.id, ref);
+    const { pool: next, changes } = withPoolReferees(pool, [ref]);
     matchChanges.push(...changes);
-    return { ...pool, referees: [ref], matches };
+    return next;
   });
   // Poules restées sans arbitre : raisons (neutralité) pour le DT ou l'agent
   const unassigned = result.shortages.flatMap(sh =>
@@ -137,7 +201,7 @@ export function assignPoolReferees(
   ctx.db.transaction(() => {
     for (const pool of nextPools) {
       const a = assignments.find(x => x.poolNumber === pool.number);
-      if (a) ctx.db.updatePoolReferees(pool.id, [a.refereeId]);
+      if (a) writePoolReferees(ctx, pool.id, [a.refereeId], []);
     }
     for (const c of matchChanges) ctx.db.updateMatch(c.matchId, { refereeId: c.refereeId });
     writeSession(ctx, competitionId, { pools: nextPools });
@@ -265,16 +329,7 @@ export function assignPoolReferee(
   if (!pool) throw new CommandError('pool_not_found', `Poule ${input.poolNumber} introuvable`);
   const ref = refereeOrNull(ctx, competitionId, input.refereeId);
   const conflicts = ref
-    ? neutralityConflicts(
-        ref,
-        {
-          id: pool.id,
-          clubs: pool.fencers.map(f => f.club),
-          nationalities: pool.fencers.map(f => f.nationality),
-          regions: pool.fencers.map(f => f.region),
-        },
-        resolveRefereeing(comp.settings?.refereeing).neutrality
-      )
+    ? poolRefereeConflicts(ref, pool, resolveRefereeing(comp.settings?.refereeing).neutrality)
     : [];
   const name = refereeName(ref);
   const warnings = conflicts.length
@@ -289,17 +344,10 @@ export function assignPoolReferee(
     warnings,
   };
   if (input.dryRun) return out;
-  const { matches, changes } = propagatePoolReferee(
-    pool.matches,
-    pool.referees?.[0]?.id,
-    ref ?? undefined
-  );
-  const nextPools = pools.map(p =>
-    p.id === pool.id ? { ...p, referees: ref ? [ref] : [], matches } : p
-  );
+  const { pool: updated, changes } = withPoolReferees(pool, ref ? [ref] : []);
+  const nextPools = pools.map(p => (p.id === pool.id ? updated : p));
   ctx.db.transaction(() => {
-    ctx.db.updatePoolReferees(pool.id, ref ? [ref.id] : []);
-    for (const c of changes) ctx.db.updateMatch(c.matchId, { refereeId: c.refereeId });
+    writePoolReferees(ctx, pool.id, ref ? [ref.id] : [], changes);
     writeSession(ctx, competitionId, { pools: nextPools });
   });
   emitSession(ctx, competitionId);

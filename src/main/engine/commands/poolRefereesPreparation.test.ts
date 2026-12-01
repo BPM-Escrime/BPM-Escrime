@@ -1,0 +1,251 @@
+/**
+ * Arbitres planifiés dès la préparation des poules (docs/adr/0053), base SQLite réelle :
+ * arbitres de la composition écrits au lancement, aperçu d'assignReferees sur des poules
+ * provisoires.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import { Category, FencerStatus, Gender, Weapon } from '../../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import type { CommandContext } from './context';
+import { generatePools } from './sport';
+import { invoke } from '../api/engine';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+
+let db: DatabaseManager;
+let ctx: CommandContext;
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  ctx = { db, emitChange: () => {} };
+});
+
+afterEach(() => {
+  db.close();
+});
+
+interface SessionPool {
+  id: string;
+  number: number;
+  fencers: { id: string }[];
+  referees?: { id: string }[];
+  matches: {
+    id: string;
+    fencerA: { id: string };
+    fencerB: { id: string };
+    referee?: { id: string };
+  }[];
+}
+
+const sessionPools = (competitionId: string) =>
+  (db.getSessionState(competitionId) as { pools: SessionPool[] }).pools;
+
+/** 8 tireurs français, clubs A/B ; poules tirées une fois pour obtenir une composition d'écran */
+function setup(settings: Record<string, unknown> = {}) {
+  const comp = db.createCompetition({
+    title: 'Préparation',
+    date: new Date('2026-12-06'),
+    weapon: Weapon.EPEE,
+    gender: Gender.MALE,
+    category: Category.SENIOR,
+    settings: {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
+      ...settings,
+    } as never,
+  });
+  for (let i = 0; i < 8; i++) {
+    db.addFencer(comp.id, {
+      lastName: `NOM${i}`,
+      firstName: `P${i}`,
+      club: i % 2 ? 'A' : 'B',
+      nationality: 'FRA',
+      ranking: i + 1,
+      status: FencerStatus.CHECKED_IN,
+    });
+  }
+  generatePools(ctx, comp.id, { poolCount: 2 } as never);
+  return comp;
+}
+
+/** Composition de l'écran (usePoolsLaunch) à partir des poules lancées, arbitres par numéro */
+function composition(competitionId: string, refereesByPool: Record<number, string[]> = {}) {
+  return sessionPools(competitionId).map(p => ({
+    poolId: p.id,
+    number: p.number,
+    fencerIds: p.fencers.map(f => f.id),
+    matches: p.matches.map(m => ({
+      matchId: m.id,
+      fencerAId: m.fencerA.id,
+      fencerBId: m.fencerB.id,
+    })),
+    ...(refereesByPool[p.number] ? { refereeIds: refereesByPool[p.number] } : {}),
+  }));
+}
+
+function referee(competitionId: string, name: string, club: string) {
+  db.createReferee(competitionId, { name, club, nationality: 'FRA' } as never);
+  const r = db.getRefereesByCompetition(competitionId).find(x => x.club === club)!;
+  db.updateReferee(r.id, { status: 'available' } as never);
+  return r;
+}
+
+d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
+  it('écrits au lancement sur la poule et ses matchs, en session et en base', async () => {
+    const comp = setup();
+    const r = referee(comp.id, 'Jean NEUTRE', 'Z');
+    const res = (await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [r.id] }),
+      replace: true,
+    })) as { refereeConflicts: unknown[] };
+    expect(res.refereeConflicts).toEqual([]);
+    const [p1, p2] = sessionPools(comp.id);
+    expect(p1.referees?.map(x => x.id)).toEqual([r.id]);
+    expect(p1.matches.every(m => m.referee?.id === r.id)).toBe(true);
+    expect(p2.referees ?? []).toEqual([]);
+    // Même écriture qu'assignReferee : matchs en base
+    expect(p1.matches.every(m => db.getMatch(m.id)?.referee?.id === r.id)).toBe(true);
+  });
+
+  it('relance avec la composition : les arbitres sont conservés', async () => {
+    const comp = setup();
+    const r = referee(comp.id, 'Jean NEUTRE', 'Z');
+    const launch = () =>
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: composition(comp.id, { 2: [r.id] }),
+        replace: true,
+      });
+    await launch();
+    await launch();
+    expect(sessionPools(comp.id)[1].referees?.map(x => x.id)).toEqual([r.id]);
+  });
+
+  it('arbitre non neutre : écrit et signalé dans refereeConflicts', async () => {
+    const comp = setup();
+    const r = referee(comp.id, 'Anne CLUB', 'A');
+    const res = (await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [r.id] }),
+      replace: true,
+    })) as {
+      refereeConflicts: Array<{ poolNumber: number; refereeId: string; reasons: string[] }>;
+    };
+    expect(res.refereeConflicts).toEqual([{ poolNumber: 1, refereeId: r.id, reasons: ['club'] }]);
+    expect(sessionPools(comp.id)[0].referees?.map(x => x.id)).toEqual([r.id]);
+  });
+
+  it('arbitre inconnu : referee_not_found, rien d’écrit', async () => {
+    const comp = setup();
+    const before = sessionPools(comp.id).map(p => p.id);
+    await expect(
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: composition(comp.id, { 1: ['inconnu'] }),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'referee_not_found' });
+    expect(sessionPools(comp.id).map(p => p.id)).toEqual(before);
+  });
+
+  it('plus d’arbitres que maxRefereesPerPool : invalid_composition', async () => {
+    const comp = setup();
+    const a = referee(comp.id, 'Jean UN', 'Y');
+    const b = referee(comp.id, 'Paul DEUX', 'Z');
+    await expect(
+      invoke(ctx, 'generatePools', {
+        competitionId: comp.id,
+        composition: composition(comp.id, { 1: [a.id, b.id] }),
+        replace: true,
+      })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+  });
+
+  it('maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs', async () => {
+    const comp = setup({ maxRefereesPerPool: 2 });
+    const a = referee(comp.id, 'Jean UN', 'Y');
+    const b = referee(comp.id, 'Paul DEUX', 'Z');
+    await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [a.id, b.id] }),
+      replace: true,
+    });
+    const p1 = sessionPools(comp.id)[0];
+    expect(p1.referees?.map(x => x.id)).toEqual([a.id, b.id]);
+    expect(p1.matches.every(m => m.referee?.id === a.id)).toBe(true);
+  });
+});
+
+d('assignReferees : aperçu sur des poules provisoires (docs/adr/0053)', () => {
+  it('composition sans dryRun : invalid_composition, rien d’écrit', async () => {
+    const comp = setup();
+    referee(comp.id, 'Jean NEUTRE', 'Z');
+    await expect(
+      invoke(ctx, 'assignReferees', { competitionId: comp.id, composition: composition(comp.id) })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+    expect(sessionPools(comp.id).every(p => !p.referees?.length)).toBe(true);
+  });
+
+  it('aperçu identique au résultat sur les mêmes poules lancées, sans écriture', async () => {
+    const comp = setup();
+    referee(comp.id, 'Jean UN', 'Y');
+    referee(comp.id, 'Paul DEUX', 'Z');
+    const draft = (await invoke(ctx, 'assignReferees', {
+      competitionId: comp.id,
+      composition: composition(comp.id),
+      dryRun: true,
+    })) as { assignments: unknown[] };
+    const launched = (await invoke(ctx, 'assignReferees', {
+      competitionId: comp.id,
+      dryRun: true,
+    })) as { assignments: unknown[] };
+    expect(draft.assignments).toHaveLength(2);
+    expect(draft.assignments).toEqual(launched.assignments);
+    expect(sessionPools(comp.id).every(p => !p.referees?.length)).toBe(true);
+  });
+
+  it('poule à arbitre prévu gardée (sauf replace), les autres proposées', async () => {
+    const comp = setup();
+    const kept = referee(comp.id, 'Jean UN', 'Y');
+    referee(comp.id, 'Paul DEUX', 'Z');
+    const res = (await invoke(ctx, 'assignReferees', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [kept.id] }),
+      dryRun: true,
+    })) as { assignments: Array<{ poolNumber: number }> };
+    expect(res.assignments.map(a => a.poolNumber)).toEqual([2]);
+  });
+
+  it('arbitre occupé sur une autre épreuve de la journée : écarté de l’aperçu', async () => {
+    const comp = setup();
+    const busy = referee(comp.id, 'Jean OCCUPE', 'Y');
+    const free = referee(comp.id, 'Paul LIBRE', 'Z');
+    vi.spyOn(db.eventDays, 'getCompetitionDayId').mockReturnValue('d1');
+    vi.spyOn(db.eventDays, 'getLinks').mockReturnValue({ [busy.id]: 'dr1', [free.id]: 'dr2' });
+    vi.spyOn(db.eventDays, 'getAssignments').mockReturnValue([
+      {
+        dayRefereeId: 'dr1',
+        competitionId: 'autre',
+        competitionTitle: 'Autre épreuve',
+        refereeId: 'x',
+        kind: 'pool',
+        number: 1,
+        strip: 1,
+      },
+    ]);
+    const res = (await invoke(ctx, 'assignReferees', {
+      competitionId: comp.id,
+      composition: composition(comp.id),
+      dryRun: true,
+    })) as { assignments: Array<{ refereeId: string }> };
+    expect(res.assignments.length).toBeGreaterThan(0);
+    expect(res.assignments.every(a => a.refereeId === free.id)).toBe(true);
+  });
+});

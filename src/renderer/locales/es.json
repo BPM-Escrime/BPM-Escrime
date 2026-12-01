@@ -199,7 +199,15 @@
     "prep_unplaced": "{{count}} tirador(es) añadido(s) desde la lista de llamada sin ubicar: haga clic en «Reprepar las poules» para incluirlos.",
     "relaunch_confirm": "Ya hay marcadores de poules introducidos: se perderán. ¿Continuar?",
     "prep_moved": "Tirador movido",
-    "launch_failed": "Poules no lanzadas: {{message}}"
+    "launch_failed": "Poules no lanzadas: {{message}}",
+    "prep_referee": "Árbitro",
+    "prep_referee_choose": "Elegir un árbitro",
+    "prep_referee_remove": "Quitar al árbitro {{name}}",
+    "prep_referee_propose": "Proponer árbitros",
+    "prep_referee_propose_title": "Propone un árbitro por poule con el motor de asignación (neutralidad, árbitros ocupados hoy en otra prueba); se conservan los ya elegidos",
+    "prep_referee_conflict": "Conflicto de neutralidad: {{reasons}}",
+    "prep_referee_proposed": "{{count}} árbitro(s) propuesto(s)",
+    "prep_referee_propose_failed": "No se pudieron proponer árbitros: {{message}}"
   },
   "ranking": {
     "rank": "Pos",

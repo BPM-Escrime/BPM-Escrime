@@ -15,7 +15,8 @@ import {
 import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
 import { ApiError } from '../../../shared/api/client';
 import { CommandError, type CommandContext } from '../commands/context';
-import { buildBracket, generatePools, recordScore, separationFromKeys } from '../commands/sport';
+import { buildBracket, generatePools, recordScore } from '../commands/sport';
+import { separationFromKeys } from '../commands/poolSeparation';
 import {
   assignPoolReferee,
   assignPoolReferees,
