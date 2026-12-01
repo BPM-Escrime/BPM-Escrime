@@ -81,9 +81,15 @@ describe('simulation du Mode Club', () => {
         expect(b.strip).toBeLessThanOrEqual(4);
         expect(b.duration).toBeGreaterThan(0);
         expect(b.zonesA).toBeUndefined();
+        expect(b.winner).toBe(b.scoreA > b.scoreB ? 'A' : b.scoreB > b.scoreA ? 'B' : null);
+        expect(s.endMinute).toBeGreaterThanOrEqual(b.startMinute + Math.ceil(b.duration / 60));
       }
     }
     expect(total).toBeGreaterThan(1000);
+    for (const s of p.sessions) {
+      expect(s.arrivalMinutes).toHaveLength(s.attendees.length);
+      expect(s.endMinute).toBeGreaterThanOrEqual(75);
+    }
   });
 
   it('Sabre Laser : zones A/B/C cohérentes avec le score', () => {

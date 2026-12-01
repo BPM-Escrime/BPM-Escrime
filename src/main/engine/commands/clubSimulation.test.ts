@@ -69,6 +69,12 @@ d('simulateClubSeason', () => {
     const bouts = await op('listClubBouts', { clubId: r.club.id });
     expect(bouts).toHaveLength(r.bouts);
     expect(bouts[0].weapon).toBe('F');
+    for (const b of bouts) {
+      const w = b.scoreA > b.scoreB ? b.memberAId : b.scoreB > b.scoreA ? b.memberBId : null;
+      expect(b.winnerId).toBe(w);
+      expect(b.finishedAt > b.startedAt).toBe(true);
+    }
+    for (const s of sessions) expect(s.closedAt > s.openedAt).toBe(true);
 
     const loans = await op('listClubLoans', { clubId: r.club.id });
     expect(loans).toHaveLength(r.loans);

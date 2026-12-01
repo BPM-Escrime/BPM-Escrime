@@ -19,10 +19,6 @@ const at = (date: string, time: string, minutes = 0): string => {
   ).toISOString();
 };
 
-/** Vainqueur au score (égalité : null), comme les combats saisis */
-const winner = (a: string, b: string, scoreA: number, scoreB: number): string | null =>
-  scoreA > scoreB ? a : scoreB > scoreA ? b : null;
-
 export class ClubSimulationRepo {
   constructor(private readonly sql: SqlExecutor) {}
 
@@ -41,10 +37,6 @@ export class ClubSimulationRepo {
     let bouts = 0;
     for (const s of sessions) {
       const id = uuidv4();
-      const end = s.bouts.reduce(
-        (x, b) => Math.max(x, b.startMinute + Math.ceil(b.duration / 60)),
-        60
-      );
       this.sql.run(
         `INSERT INTO club_sessions (id, club_id, date, label, weapon, strip_count, status, plan,
            start_time, opened_at, closed_at, created_at, updated_at)
@@ -57,7 +49,7 @@ export class ClubSimulationRepo {
           club.stripCount,
           s.startTime,
           at(s.date, s.startTime),
-          at(s.date, s.startTime, end + 15),
+          at(s.date, s.startTime, s.endMinute),
           nowIso,
           nowIso,
         ]
@@ -65,7 +57,7 @@ export class ClubSimulationRepo {
       s.attendees.forEach((m, k) =>
         this.sql.run(
           'INSERT OR IGNORE INTO club_attendance (session_id, member_id, checked_in_at) VALUES (?, ?, ?)',
-          [id, memberIds[m], at(s.date, s.startTime, k % 15)]
+          [id, memberIds[m], at(s.date, s.startTime, s.arrivalMinutes[k] ?? 0)]
         )
       );
       for (const b of s.bouts) {
@@ -88,7 +80,7 @@ export class ClubSimulationRepo {
             b.scoreA,
             b.scoreB,
             b.maxScore,
-            winner(a, z, b.scoreA, b.scoreB),
+            b.winner === 'A' ? a : b.winner === 'B' ? z : null,
             entryMode(b.entryMode),
             club.weapon ?? null,
             started,

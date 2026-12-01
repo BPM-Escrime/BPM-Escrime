@@ -16,6 +16,7 @@ import type {
   SimulatedMember,
   SimulatedSession,
 } from '../../types/club';
+import { winnerByScore } from '../match/matchEndValidation';
 
 // Forme du plan : shared/types/club.ts (lue aussi par la persistance, docs/adr/0002)
 export type {
@@ -438,6 +439,7 @@ function makeBouts(
       a,
       b,
       ...result,
+      winner: winnerByScore(result.scoreA, result.scoreB),
       strip: (k % strips) + 1,
       startMinute: 20 + Math.floor(k / strips) * 5,
       entryMode,
@@ -601,18 +603,23 @@ export function planClubSimulation(
   const dates = simulationDates(o);
   const members = makeMembers(random, o, dates.length);
   const attendance = makeAttendance(random, members, dates.length);
-  const sessions: SimulatedSession[] = dates.map((date, s) => ({
-    date,
-    startTime: new Date(toUtc(date)).getUTCDay() === 6 ? '10:00' : '18:30',
-    attendees: attendance[s],
-    bouts: makeBouts(
-      random,
-      members,
-      attendance[s],
-      dates.length > 1 ? s / (dates.length - 1) : 0,
-      o
-    ),
-  }));
+  const sessions: SimulatedSession[] = dates.map((date, s) => {
+    const t = dates.length > 1 ? s / (dates.length - 1) : 0;
+    const bouts = makeBouts(random, members, attendance[s], t, o);
+    // Pointage dans le premier quart d'heure ; clôture 15 min après le dernier combat (1 h au moins)
+    const lastBout = bouts.reduce(
+      (x, b) => Math.max(x, b.startMinute + Math.ceil(b.duration / 60)),
+      60
+    );
+    return {
+      date,
+      startTime: new Date(toUtc(date)).getUTCDay() === 6 ? '10:00' : '18:30',
+      attendees: attendance[s],
+      arrivalMinutes: attendance[s].map(() => int(random, 0, 14)),
+      endMinute: lastBout + 15,
+      bouts,
+    };
+  });
   const items = o.inventory ? makeItems(random, o, members.length) : [];
   const loans = o.inventory ? makeLoans(random, items, sessions, o) : [];
   return { members, sessions, items, loans };

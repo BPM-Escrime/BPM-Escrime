@@ -623,6 +623,8 @@ export interface SimulatedBout {
   /** Zones des touches (Sabre Laser, saisie arbitre seulement) */
   zonesA?: string;
   zonesB?: string;
+  /** Vainqueur au score (égalité : null), tiré par le domaine */
+  winner: 'A' | 'B' | null;
 }
 
 export interface SimulatedSession {
@@ -630,6 +632,10 @@ export interface SimulatedSession {
   startTime: string;
   /** Indices des présents, dans l'ordre d'arrivée */
   attendees: number[];
+  /** Minutes après le début de la séance du pointage de chaque présent (même ordre) */
+  arrivalMinutes: number[];
+  /** Minutes après le début de la séance de sa clôture */
+  endMinute: number;
   bouts: SimulatedBout[];
 }
 
