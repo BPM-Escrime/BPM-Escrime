@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 919 |
+| `src/shared/utils/` | 84 | 921 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -112,12 +112,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 29 | 307 |
-| `src/main/` | 196 | 1814 |
+| `src/main/` | 198 | 1820 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 174 | 1064 |
+| `src/renderer/components/` | 176 | 1075 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 61 | 453 |
+| `src/remote/` | 62 | 456 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 97 | 1239 |
+| `src/shared/domain/` | 98 | 1249 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **783** | **6537** |
+| **Total** | **789** | **6569** |
 
-Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 764 fichiers, 6506 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1799,7 +1799,7 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/xmlTableauSuites.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/xmlTableauSuites.test.ts</code> — 12 tests</summary>
 
 - **XML d’équipes : structure de l’export réel de Tarbes (ADR-0046)**
   - 26 équipes, places 1 à 16 : huit suites, tailles, destinations et exempts identiques
@@ -1813,6 +1813,9 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - toutes les places, 16 tireurs : tableaux de classement dans l’ordre de création, comme l’export réel
   - barrages : premier tableau de la suite principale, de taille double, perdants tirés
   - layoutSuites : lettres A… Z puis AA
+- **code court d’une rencontre d’équipes : lettre de suite de l’export XML (#2476)**
+  - ${n} équipes${placesUpTo ? \`, places jusqu’à ${placesUpTo}\` : ''}
+  - principal de 8 : Q1…Q4, D1, D2, F, petite finale en suite propre
 
 </details>
 
@@ -3629,6 +3632,14 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/matchCodes.test.ts</code> — 2 tests</summary>
+
+- list\_matches : chaque match de tableau porte son code, les poules aucun
+- stables après un résultat
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/matchDurations.test.ts</code> — 4 tests</summary>
 
 - sans donnée : valeurs par défaut (poule d’épée 3:30, tableau de sabre 8:00)
@@ -4784,6 +4795,15 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/piste/pisteRecord.test.ts</code> — 2 tests</summary>
+
+- **buildPisteRecord : code court (#2476)**
+  - tableau : « Tableau de 8 · Q3 »
+  - sans code : libellé inchangé
+
+</details>
+
+<details>
 <summary><code>src/main/piste/pisteState.test.ts</code> — 6 tests</summary>
 
 - **pisteState**
@@ -5083,7 +5103,7 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaRules.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/remote/arenaRules.test.ts</code> — 7 tests</summary>
 
 - **arenaMatchRules**
   - sans match : rien
@@ -5091,6 +5111,9 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - barrage des ex aequo (docs/adr/0049) : 5 touches du match, même si les poules sont en 4
   - barrage : durée du tour de poules coupé portée par le match (timerDuration)
   - noir P : rangs du tirage du tableau en cours dès M15, au tableau seulement
+- **code court du match de tableau (#2476)**
+  - match de tableau : code lu sur l’épreuve
+  - poule, barrage des ex aequo ou code inconnu : aucun
 
 </details>
 
@@ -9091,7 +9114,7 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 10 tests</summary>
 
 - **MatchCard clavier**
   - la carte porte un vrai bouton de saisie (Entrée / Espace natifs)
@@ -9103,6 +9126,32 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - vainqueur et battu annoncés en texte, coche masquée aux lecteurs d’écran
   - carte cliquable : état et vainqueur dans le nom accessible
   - tête de série lue en clair, place vide « à déterminer »
+- **MatchCard code court (#2476)**
+  - pastille en haut à gauche, lue en tête du nom du bouton
+  - sans code : pas de pastille ; trouvé par la recherche : mis en évidence
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/MatchCodeSearch.test.tsx</code> — 5 tests</summary>
+
+- **MatchCodeSearch**
+  - Entrée : recherche ; message affiché sous le champ, effacé à la frappe
+  - loupe : même recherche ; champ vide : rien
+  - Échap vide le champ
+  - resetToken qui change : champ vidé et focus rendu
+  - « / » hors d’un champ : focus sur la recherche
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/TableauCodeSearch.test.tsx</code> — 4 tests</summary>
+
+- **TableauView : recherche par code court (#2476)**
+  - codes sur les cartes : Q1…Q4, D1, D2, F
+  - match jouable (q3, casse indifférente) : la saisie du score s’ouvre, titrée par le code
+  - match en attente : pas de saisie, carte mise en évidence, en attente des quarts
+  - code inconnu ou mal formé : message sous le champ
 
 </details>
 
@@ -10327,6 +10376,16 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - se resynchronise sur événements, reconnexion, visibilité et retour réseau
   - backoff exponentiel avec jitter sur échec
   - timers d’animation suspendus quand la page est masquée
+
+</details>
+
+<details>
+<summary><code>src/remote/matchCode.test.ts</code> — 3 tests</summary>
+
+- **code court du match sur les pages distantes (#2476)**
+  - %s : pastille masquée, puis code du match _(each)_
+  - match sans code (poule) ou plus de match : masquée ; événement sans match : inchangée
+  - %s : emplacement du code de la rencontre _(each)_
 
 </details>
 
@@ -12379,6 +12438,26 @@ Unitaires : 758 fichiers, 6474 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - export puis lecture : lignes numérotées
   - ancien export Cyrano repris ; tableau nu accepté ; erreurs de format
   - doublons ; déclarations d’une salle triées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/matchCode.test.ts</code> — 10 tests</summary>
+
+- **code du tour et du match**
+  - lettre par taille, 128 et plus : taille + M
+  - rang = position + 1, finale sans rang, suite collée devant
+- **tableau principal**
+  - 32 tireurs, petite finale : S1…S16, H1…H8, Q1…Q4, D1, D2, F, petite finale BF
+  - exempts : numéro de la case, pas de décalage
+  - tableau de 128 : 128M1…128M64
+- **toutes les places : lettres de l’export XML, codes stables**
+  - ${n} tireurs${placesUpTo ? \`, places jusqu’à ${placesUpTo}\` : ''}
+  - 16 tireurs : 3e place en suite H (HF), demi 5-8 en F (FD1)
+- **saisie**
+  - normalisée : casse, espaces, points, tirets
+  - bien formé
+  - recherche : trouvé, inconnu, mal formé
 
 </details>
 
