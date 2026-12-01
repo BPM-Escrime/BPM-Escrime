@@ -112,10 +112,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 27 | 302 |
-| `src/main/` | 193 | 1792 |
+| `src/main/` | 194 | 1805 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 49 | 272 |
-| `src/renderer/components/` | 173 | 1050 |
+| `src/renderer/hooks/` | 49 | 273 |
+| `src/renderer/components/` | 173 | 1060 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 61 | 451 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 95 | 1226 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **774** | **6479** |
+| **Total** | **775** | **6503** |
 
-Unitaires : 749 fichiers, 6416 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 750 fichiers, 6440 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3673,6 +3673,25 @@ Unitaires : 749 fichiers, 6416 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/poolRefereesPreparation.test.ts</code> — 13 tests</summary>
+
+- écrits au lancement sur la poule et ses matchs, en session et en base
+- relance avec la composition : les arbitres sont conservés
+- arbitre non neutre : écrit et signalé dans refereeConflicts
+- arbitre occupé sur une autre épreuve de la journée : écrit et signalé busy\_elsewhere (amendement)
+- arbitre inconnu : referee\_not\_found, rien d’écrit
+- plus d’arbitres que maxRefereesPerPool : invalid\_composition
+- onze arbitres sur une poule : invalid\_composition (pas de refus de schéma)
+- journal inchangé : PoolsGenerated ne porte pas les arbitres
+- maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs
+- composition sans dryRun : invalid\_composition, rien d’écrit
+- aperçu identique au résultat sur les mêmes poules lancées, sans écriture
+- poule à arbitre prévu gardée (sauf replace), les autres proposées
+- arbitre occupé sur une autre épreuve de la journée : écarté de l’aperçu
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/poolWaves.test.ts</code> — 10 tests</summary>
 
 - le tirage suit l’ordre des vagues, launchPoolWave lance une vague, journal PoolWaveLaunched
@@ -6753,10 +6772,11 @@ Unitaires : 749 fichiers, 6416 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 13 tests</summary>
 
 - **usePoolsLaunch**
   - composition : identifiants, piste, ordre des matchs
+  - composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas
   - generatePools avec la composition, remplacement admis
   - ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition
   - hors moteur : local ; refus : message
@@ -7358,7 +7378,7 @@ Unitaires : 749 fichiers, 6416 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 24 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -7378,6 +7398,17 @@ Unitaires : 749 fichiers, 6416 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - trio du même club : n° 1, 2, 3 et table « trio de 7 »
   - pastille d’ordre sur sa propre ligne, après le titre « Poule N » (#2300)
   - ordre libre : pas de placement, pastille « Ordre libre »
+- **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
+  - choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule
+  - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
+  - retrait de l’arbitre
+  - ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication
+  - conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)
+  - conflit de neutralité (club d’un tireur) : texte et icône
+  - proposition du moteur en aperçu, appliquée par numéro de poule
+  - les arbitres déjà choisis partent dans la composition de la proposition
+  - les arbitres suivent le numéro de poule à un nouveau tirage
+  - sans épreuve (hors moteur) : ni proposition ni choix
 
 </details>
 
