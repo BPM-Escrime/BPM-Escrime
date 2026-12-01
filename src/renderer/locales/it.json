@@ -2231,6 +2231,7 @@
     "history_one": "Cronologia sessione ({{count}} combattimento)",
     "history_other": "Cronologia sessione ({{count}} combattimenti)",
     "no_bout": "Nessun combattimento terminato",
+    "salves": "Salve {{a}} — {{b}}",
     "settings": "Impostazioni",
     "stop": "Arresta l'allenamento",
     "lobby": "Lobby",

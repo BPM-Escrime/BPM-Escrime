@@ -377,6 +377,11 @@ const TrainingPanel: React.FC<Props> = ({
                         <Clock size={11} /> {formatDuration(rec.durationSec)}
                       </span>
                     )}
+                    {(rec.salvesA || rec.salvesB) && (
+                      <span className="training-panel-28">
+                        {t('trainingPanel.salves', { a: rec.salvesA ?? 0, b: rec.salvesB ?? 0 })}
+                      </span>
+                    )}
                     <span className="training-panel-29">
                       {new Date(rec.finishedAt).toLocaleTimeString(getActiveLocale(), {
                         hour: '2-digit',

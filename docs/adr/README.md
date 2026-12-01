@@ -66,6 +66,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0052](0052-quest-exclu-points-adversaires.md)        | Tour Quest : les adversaires d'un exclu gardent leurs points (Livret 2 ASL VIII.7), réglage `questExcludedKeepsPoints` posé à la création ; épreuves d'avant inchangées                                 | Acceptée            |
 | [0053](0053-arbitres-preparation-des-poules.md)       | Arbitres planifiés dès la préparation des poules : `refereeIds` dans la composition de `generatePools`, proposition par `assignReferees` en aperçu sur des poules provisoires, journal inchangé         | Acceptée (amendée)  |
 | [0054](0054-amendement-0029-rbac-granulaire.md)       | Amendement de l'ADR-0029 : permissions granulaires du catalogue, rôles personnalisés, portées et attributions directes des comptes du poste serveur ; MCP et tablettes hors périmètre                | Proposée            |
+| [0055](0055-zones-du-corps-par-touche.md)            | Zone du corps par touche (`club_bouts.corps_a` / `corps_b`, migration 56) : compteurs par zone en Entraînement et en Club, sans points                                                                  | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.

@@ -2231,6 +2231,7 @@
     "history_one": "Historial de la sessió ({{count}} combat)",
     "history_other": "Historial de la sessió ({{count}} combats)",
     "no_bout": "Cap combat acabat",
+    "salves": "Salves {{a}} — {{b}}",
     "settings": "Configuració",
     "stop": "Atura l'entrenament",
     "lobby": "Lobby",
