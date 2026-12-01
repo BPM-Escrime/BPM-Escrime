@@ -8,13 +8,20 @@
 import type { z } from 'zod';
 import type { clubOperations } from '../../../shared/api/contractClub';
 import type { DatabaseManager } from '../../../database';
-import type { ClubBoutFilter, ClubMemberReport, ClubPeriodKind } from '../../../shared/types/club';
+import type {
+  ClubBoutFilter,
+  ClubMemberReport,
+  ClubPeriodKind,
+  ClubSession,
+} from '../../../shared/types/club';
 import {
   computeHeadToHead,
   computeLeaderboard,
   computeMemberStats,
   statsByPeriod,
 } from '../../../shared/utils/clubStats';
+import { inAgeRange, memberAgeCategory } from '../../../shared/utils/clubAge';
+import { buildMemberTimeline } from '../../../shared/domain/club/memberTimeline';
 import type { CommandContext } from './context';
 import { refusing, refusingAsync } from './refusal';
 
@@ -40,7 +47,33 @@ export function buildMemberReport(
     stats: computeMemberStats(memberId, bouts),
     headToHead: computeHeadToHead(memberId, bouts),
     progression: statsByPeriod(memberId, bouts, PERIOD_KINDS.includes(groupBy) ? groupBy : 'month'),
+    timeline: memberTimeline(db, memberId, filter, bouts),
   };
+}
+
+/** Frise du membre : séances de son club sur la plage (ou la séance filtrée), arme comprise */
+function memberTimeline(
+  db: DatabaseManager,
+  memberId: string,
+  filter: Omit<ClubBoutFilter, 'memberId' | 'includeUnfinished'>,
+  bouts: Parameters<typeof buildMemberTimeline>[2]
+) {
+  const member = db.club.getMember(memberId);
+  const clubId = filter.clubId ?? member?.clubId;
+  let sessions: ClubSession[] = [];
+  if (filter.sessionId) {
+    const one = db.club.getSession(filter.sessionId);
+    sessions = one ? [one] : [];
+  } else if (clubId) {
+    sessions = db.club.listSessions(clubId, { from: filter.from, to: filter.to });
+  }
+  if (filter.weapon) {
+    sessions = sessions.filter(s => !s.weapon || String(s.weapon) === String(filter.weapon));
+  }
+  return buildMemberTimeline(memberId, sessions, bouts, {
+    concerns: s =>
+      !member || inAgeRange(memberAgeCategory(member, new Date(`${s.date}T12:00:00Z`)), s),
+  });
 }
 
 /**

@@ -1169,3 +1169,49 @@
     outline: 2px solid var(--color-primary, #2563eb);
   }
 }
+
+/* Frise d'un membre : courbe de forme + assiduité (ClubMemberTimeline) */
+.club-timeline {
+  margin: 0;
+}
+.club-timeline svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.club-timeline-tick {
+  font-size: var(--fs-xs);
+  fill: var(--color-text-light);
+}
+.club-timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  font-size: var(--fs-sm);
+  color: var(--color-text-light);
+}
+.club-timeline-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.club-timeline-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.club-timeline-legend i.club-timeline-hollow {
+  border: 2px solid var(--color-text-muted);
+  background: var(--color-surface);
+}
+.club-timeline-legend i.club-timeline-form {
+  background: var(--color-primary);
+}
+.club-timeline-legend i.club-timeline-win {
+  background: var(--color-success);
+}
+.club-timeline-legend i.club-timeline-loss {
+  background: var(--color-danger);
+}

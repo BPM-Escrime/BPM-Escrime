@@ -3541,7 +3541,17 @@
     "col_win_rate": "勝率",
     "col_sessions": "訓練次數",
     "col_period": "期間",
-    "leaderboard": "會館排名"
+    "leaderboard": "會館排名",
+    "timeline_title": "時間軸",
+    "timeline_form": "狀態：最近 {{n}} 場對賽嘅勝率",
+    "timeline_form_point": "狀態：{{rate}} % · 平均指數 {{indice}}",
+    "timeline_win": "勝",
+    "timeline_loss": "負",
+    "timeline_draw": "和",
+    "timeline_absent": "缺席",
+    "timeline_session_present": "出席 · {{v}} 勝 · {{d}} 負 · {{n}} 和",
+    "timeline_attendance": "出席 {{present}} / {{total}} 次訓練",
+    "timeline_aria": "時間軸：出席 {{present}} / {{total}} 次訓練，目前狀態 {{rate}} %"
   },
   "clubRemote": {
     "open": "設定",

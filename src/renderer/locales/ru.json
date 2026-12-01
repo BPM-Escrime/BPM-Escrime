@@ -3541,7 +3541,17 @@
     "col_win_rate": "% П",
     "col_sessions": "Тренировки",
     "col_period": "Период",
-    "leaderboard": "Рейтинг клуба"
+    "leaderboard": "Рейтинг клуба",
+    "timeline_title": "Лента",
+    "timeline_form": "Форма: % побед в последних {{n}} боях",
+    "timeline_form_point": "Форма: {{rate}} % · средний индекс {{indice}}",
+    "timeline_win": "Победа",
+    "timeline_loss": "Поражение",
+    "timeline_draw": "Ничья",
+    "timeline_absent": "Отсутствовал",
+    "timeline_session_present": "Присутствовал · {{v}} В · {{d}} П · {{n}} Н",
+    "timeline_attendance": "Присутствовал на {{present}} из {{total}} тренировок",
+    "timeline_aria": "Лента: присутствовал на {{present}} из {{total}} тренировок, текущая форма {{rate}} %"
   },
   "clubRemote": {
     "open": "Параметры",

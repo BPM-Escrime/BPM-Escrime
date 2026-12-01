@@ -29,6 +29,7 @@ import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
 import { EmptyState } from '../common/EmptyState';
+import { ClubMemberTimeline } from './ClubMemberTimeline';
 
 type Scope = 'season' | 'quarter' | 'month' | 'session' | 'all';
 
@@ -225,6 +226,15 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
             </dl>
           )}
         </section>
+
+        {report?.timeline && report.timeline.sessions.length + report.timeline.form.length > 0 && (
+          <section className="club-card" aria-labelledby="club-timeline-title">
+            <h2 id="club-timeline-title" className="club-card-title">
+              {t('clubStats.timeline_title')}
+            </h2>
+            <ClubMemberTimeline timeline={report.timeline} opponentName={name} />
+          </section>
+        )}
 
         {/* Sabre Laser : mannequins des touches portées / reçues (zones de la tablette, ADR-0031) */}
         {report &&

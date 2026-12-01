@@ -3541,7 +3541,17 @@
     "col_win_rate": "% V",
     "col_sessions": "Sedute",
     "col_period": "Periodo",
-    "leaderboard": "Classifica del club"
+    "leaderboard": "Classifica del club",
+    "timeline_title": "Cronologia",
+    "timeline_form": "Forma: % di vittorie negli ultimi {{n}} assalti",
+    "timeline_form_point": "Forma: {{rate}} % · indice medio {{indice}}",
+    "timeline_win": "Vittoria",
+    "timeline_loss": "Sconfitta",
+    "timeline_draw": "Pareggio",
+    "timeline_absent": "Assente",
+    "timeline_session_present": "Presente · {{v}} V · {{d}} S · {{n}} P",
+    "timeline_attendance": "Presente a {{present}} seduta/e su {{total}}",
+    "timeline_aria": "Cronologia: presente a {{present}} seduta/e su {{total}}, forma attuale {{rate}} %"
   },
   "clubRemote": {
     "open": "Impostazioni",
