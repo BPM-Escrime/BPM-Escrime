@@ -39,14 +39,15 @@ export class ClubSimulationRepo {
       const id = uuidv4();
       this.sql.run(
         `INSERT INTO club_sessions (id, club_id, date, label, weapon, strip_count, status, plan,
-           start_time, opened_at, closed_at, created_at, updated_at)
-         VALUES (?, ?, ?, NULL, ?, ?, 'closed', '[]', ?, ?, ?, ?, ?)`,
+           feedback, start_time, opened_at, closed_at, created_at, updated_at)
+         VALUES (?, ?, ?, NULL, ?, ?, 'closed', '[]', ?, ?, ?, ?, ?, ?)`,
         [
           id,
           club.id,
           s.date,
           club.weapon ?? null,
           club.stripCount,
+          s.feedback ? JSON.stringify(s.feedback) : null,
           s.startTime,
           at(s.date, s.startTime),
           at(s.date, s.startTime, s.endMinute),
@@ -54,10 +55,17 @@ export class ClubSimulationRepo {
           nowIso,
         ]
       );
+      const remarks = new Map(s.memberFeedback);
       s.attendees.forEach((m, k) =>
         this.sql.run(
-          'INSERT OR IGNORE INTO club_attendance (session_id, member_id, checked_in_at) VALUES (?, ?, ?)',
-          [id, memberIds[m], at(s.date, s.startTime, s.arrivalMinutes[k] ?? 0)]
+          `INSERT OR IGNORE INTO club_attendance (session_id, member_id, checked_in_at, feedback)
+           VALUES (?, ?, ?, ?)`,
+          [
+            id,
+            memberIds[m],
+            at(s.date, s.startTime, s.arrivalMinutes[k] ?? 0),
+            remarks.get(m) ?? null,
+          ]
         )
       );
       for (const b of s.bouts) {

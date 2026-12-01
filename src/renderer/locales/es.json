@@ -3634,7 +3634,7 @@
     "button": "Simular un club",
     "button_help": "Demostración: un club ficticio con un año de sesiones, asistencias, asaltos, inventario y préstamos.",
     "title": "Simular un club de demostración",
-    "help": "Crea un club nuevo rellenado al azar: miembros ficticios, sesiones pasadas con presentes y ausentes, asaltos y estadísticas. Sus clubes no se modifican; elimine el club de demostración para borrarlo todo.",
+    "help": "Crea un club nuevo rellenado al azar: miembros ficticios, sesiones pasadas con presentes y ausentes, balances de sesión, asaltos y estadísticas. Sus clubes no se modifican; elimine el club de demostración para borrarlo todo.",
     "default_name": "Club de demostración",
     "name": "Nombre del club",
     "members": "Miembros",

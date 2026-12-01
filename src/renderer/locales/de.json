@@ -3634,7 +3634,7 @@
     "button": "Verein simulieren",
     "button_help": "Demo: ein fiktiver Verein mit einem Jahr Trainings, Anwesenheit, Gefechten, Inventar und Ausleihen.",
     "title": "Demo-Verein simulieren",
-    "help": "Legt einen neuen, zufällig gefüllten Verein an: fiktive Mitglieder, vergangene Trainings mit Anwesenden und Abwesenden, Gefechte und Statistiken. Ihre Vereine bleiben unberührt; löschen Sie den Demo-Verein, um alles zu entfernen.",
+    "help": "Legt einen neuen, zufällig gefüllten Verein an: fiktive Mitglieder, vergangene Trainings mit Anwesenden und Abwesenden, Trainingsbilanzen, Gefechte und Statistiken. Ihre Vereine bleiben unberührt; löschen Sie den Demo-Verein, um alles zu entfernen.",
     "default_name": "Demo-Verein",
     "name": "Vereinsname",
     "members": "Mitglieder",

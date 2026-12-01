@@ -17,7 +17,8 @@
 - Tirage pur : `src/shared/domain/clubSimulation/clubSimulation.ts` (`planClubSimulation`,
   hasard injecté, `createSeededRandom(seed)` ; graine renvoyée, rejouable).
 - Écriture en une transaction : `src/main/engine/commands/clubSimulation.ts` ; club, membres et
-  matériel par les dépôts ordinaires, séances closes, présences, combats et prêts datés du passé
+  matériel par les dépôts ordinaires, séances closes (bilan `club_sessions.feedback`), présences
+  (remarques `club_attendance.feedback`), combats et prêts datés du passé
   par `src/database/repos/clubSimulationRepo.ts`.
 - Écran : `ClubSimulationModal.tsx`, bouton du choix des clubs (`ClubPicker.tsx`).
 
