@@ -17,6 +17,9 @@ export interface TrainingMatchRecord {
   scoreB: number;
   durationSec: number;
   finishedAt: string;
+  /** Salves comptées par la tablette (Sabre Laser, entraînement et Mode Club), si comptées */
+  salvesA?: number;
+  salvesB?: number;
 }
 
 /** Coordonnées du serveur d'entraînement renvoyées au renderer */

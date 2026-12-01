@@ -2229,6 +2229,7 @@
     "history_one": "Session history ({{count}} bout)",
     "history_other": "Session history ({{count}} bouts)",
     "no_bout": "No finished bouts",
+    "salves": "Salvos {{a}} — {{b}}",
     "settings": "Settings",
     "stop": "Stop training",
     "lobby": "Lobby",

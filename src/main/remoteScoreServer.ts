@@ -318,6 +318,8 @@ export class RemoteScoreServer {
     durationSec: number;
     finishedAt: string;
     touches?: { touchesA: string[]; touchesB: string[] }; // zones A/B/C, Mode Club (ADR-0031)
+    salvesA?: number; // salves comptées par la tablette (Sabre Laser, entraînement et Mode Club)
+    salvesB?: number;
   }> = [];
   private trainingCustomRules: {
     matchDurationSeconds: number;

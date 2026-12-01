@@ -2229,6 +2229,7 @@
     "history_one": "Historial de la sesión ({{count}} combate)",
     "history_other": "Historial de la sesión ({{count}} combates)",
     "no_bout": "Ningún combate terminado",
+    "salves": "Salvas {{a}} — {{b}}",
     "settings": "Ajustes",
     "stop": "Detener el entrenamiento",
     "lobby": "Lobby",
