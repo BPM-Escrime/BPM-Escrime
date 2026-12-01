@@ -428,6 +428,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       firstName={m.firstName}
                       lastName={m.lastName}
                       size="small"
+                      webcam={false}
                       onPhotoChange={photo =>
                         void run(() => api.updateMember(m.id, { photo: photo ?? null }))
                       }
