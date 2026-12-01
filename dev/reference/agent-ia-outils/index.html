@@ -6923,7 +6923,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td><code>composition</code></td>
 <td>object[]</td>
 <td></td>
-<td>Poules préparées par le DT (écran) : pas de tirage</td>
+<td>Poules préparées par le DT (écran) : pas de tirage ; « refereeIds » écrits avec les poules (docs/adr/0053)</td>
 </tr>
 <tr>
 <td><code>replace</code></td>
@@ -7514,7 +7514,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="assign_referees--arbitres-des-poules"><code>assign_referees</code> — Arbitres des poules<a class="headerlink" href="#assign_referees--arbitres-des-poules" title="Permanent link">&para;</a></h3>
-<p><em>écriture, idempotent.</em> Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules.</p>
+<p><em>écriture, idempotent.</em> Un arbitre principal par poule sans arbitre, parmi les arbitres pointés, par le même moteur que l’écran (affectation optimale, neutralité selon les réglages de l’épreuve ; un arbitre peut enchaîner plusieurs poules). Une poule sans arbitre neutre reste sans arbitre : « unassigned » donne les arbitres écartés et leurs raisons, « warnings » le résumé. « replace: true » réaffecte toutes les poules. Arbitres occupés sur une autre épreuve de la journée écartés. « composition » : poules provisoires de la préparation (aperçu, dryRun: true obligatoire ; poules à « refereeIds » gardées sauf replace), docs/adr/0053.</p>
 <table>
 <thead>
 <tr>
@@ -7542,6 +7542,12 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>boolean</td>
 <td></td>
 <td>Accepter les arbitres non pointés</td>
+</tr>
+<tr>
+<td><code>composition</code></td>
+<td>object[]</td>
+<td></td>
+<td>Poules provisoires de la préparation, à la place des poules lancées : aperçu seulement (dryRun: true), docs/adr/0053</td>
 </tr>
 <tr>
 <td><code>dryRun</code></td>

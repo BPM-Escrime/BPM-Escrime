@@ -3047,6 +3047,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#amendement-du-2026-12-01--arbitre-occupé-ailleurs-dans-la-journée-pr-2506" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendement du 2026-12-01 : arbitre occupé ailleurs dans la journée (PR #2506)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#alternatives-écartées" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3079,7 +3090,8 @@
 
 <h1 id="adr-0053--les-arbitres-se-planifient-dès-la-préparation-des-poules--la-composition-porte-larbitre-le-moteur-propose-et-écrit-au-lancement">ADR-0053 — Les arbitres se planifient dès la préparation des poules : la composition porte l'arbitre, le moteur propose et écrit au lancement<a class="headerlink" href="#adr-0053--les-arbitres-se-planifient-dès-la-préparation-des-poules--la-composition-porte-larbitre-le-moteur-propose-et-écrit-au-lancement" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-01, validée par le mainteneur, PR #2488)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-01, validée par le mainteneur, PR #2488) ; amendée le
+  2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2487, #2471, #1958, #1714</li>
 </ul>
@@ -3107,9 +3119,13 @@
 <li>On écrit ces arbitres <strong>dans la transaction</strong> des poules (<code>runCommand</code>, ADR-0005, 0006,
     0018). La poule et ses matchs reçoivent l'arbitre comme par <code>assignReferee</code> (<code>poolNumber</code>) :
     même fonction d'écriture, même propagation aux matchs.</li>
-<li>On contrôle la neutralité par <code>neutralityConflicts</code> seulement (ADR-0014). Un conflit avertit
-    sans bloquer : la sortie de <code>generatePools</code> gagne <code>refereeConflicts</code>
-    (<code>{ poolNumber, refereeId, reasons }</code>).</li>
+<li>On contrôle la neutralité par <code>neutralityConflicts</code> seulement (ADR-0014), et l'occupation
+    sur une autre épreuve de la journée par la lecture du moteur (#1714). Un conflit avertit sans
+    bloquer : la sortie de <code>generatePools</code> gagne <code>refereeConflicts</code>
+    (<code>{ poolNumber, refereeId, reasons }</code>), <code>reasons</code> = critères de neutralité et
+    <code>busy_elsewhere</code>. <em>(Amendé le 2026-12-01 : remplace « On contrôle la neutralité par
+    <code>neutralityConflicts</code> seulement (ADR-0014). Un conflit avertit sans bloquer : la sortie de
+    <code>generatePools</code> gagne <code>refereeConflicts</code> (<code>{ poolNumber, refereeId, reasons }</code>). ».)</em></li>
 <li>Un identifiant qui n'est pas un arbitre de l'épreuve est refusé par <code>referee_not_found</code>
     (code existant, <a href="../0009-codes-erreur/">ADR-0009</a>). Plus d'arbitres que
     <code>maxRefereesPerPool</code> : refus <code>invalid_composition</code> (code existant).</li>
@@ -3124,8 +3140,11 @@
 <li>Pas de nouvelle opération : la préparation, le MCP et un poste client passent par la même
     commande (<a href="../0008-nommage-contrat/">ADR-0008</a>).</li>
 <li><strong>L'écran de préparation garde l'arbitre sur la poule du brouillon.</strong></li>
-<li>Choix à la main ou proposition (<code>assignReferees</code>, <code>dryRun</code>) ; les conflits affichés viennent
-    de <code>neutralityConflicts</code>, recalculés à chaque permutation de tireurs.</li>
+<li>Choix à la main ou proposition (<code>assignReferees</code>, <code>dryRun</code>) ; les conflits de neutralité
+    affichés viennent de <code>neutralityConflicts</code>, recalculés à chaque permutation de tireurs ;
+    l'occupation dans la journée vient de la requête <code>listBusyElsewhere</code>. <em>(Amendé le 2026-12-01 :
+    remplace « les conflits affichés viennent de <code>neutralityConflicts</code>, recalculés à chaque
+    permutation de tireurs. ».)</em></li>
 <li>Au lancement et à la relance, l'écran envoie les arbitres dans la composition : une relance
     les conserve.</li>
 <li><strong>Journal inchangé.</strong> <code>PoolsGenerated</code> garde son format (<a href="../0007-format-evenement/">ADR-0007</a>) :
@@ -3145,6 +3164,21 @@
   lancement perd la préparation, arbitres compris (comportement actuel des tireurs).</li>
 <li>Le planning (#1958) pourra proposer les arbitres poule par poule sur la même commande.</li>
 <li>Les feuilles de poule imprimées en préparation peuvent afficher l'arbitre prévu.</li>
+</ul>
+<h2 id="amendement-du-2026-12-01--arbitre-occupé-ailleurs-dans-la-journée-pr-2506">Amendement du 2026-12-01 : arbitre occupé ailleurs dans la journée (PR #2506)<a class="headerlink" href="#amendement-du-2026-12-01--arbitre-occupé-ailleurs-dans-la-journée-pr-2506" title="Permanent link">&para;</a></h2>
+<p>Validé par le mainteneur le 2026-12-01, avant le code, à la revue de #2506.</p>
+<ul>
+<li>Un arbitre prévu peut être <strong>occupé sur une autre épreuve de la journée</strong> (#1714). L'occupation
+  est celle que lit le moteur (<code>eventDays.getAssignments</code>) : poule lancée non terminée, match de
+  tableau en cours. Elle avertit <strong>sans bloquer</strong>, comme un conflit de neutralité.</li>
+<li><code>generatePools</code> → <code>refereeConflicts[].reasons</code> accepte, en plus des critères de neutralité,
+  <code>busy_elsewhere</code> (<code>PoolRefereeConflictReason</code>). Les autres sorties (<code>assignReferees</code>,
+  <code>assignReferee</code>) gardent les critères de neutralité seuls.</li>
+<li>L'écran de préparation affiche cette occupation à côté des conflits de neutralité, par la
+  requête existante <code>listBusyElsewhere</code> (pas de nouvelle opération).</li>
+<li>Limite connue : un arbitre prévu en préparation n'occupe rien tant que ses poules ne sont pas
+  lancées, et l'occupation ne tient pas compte de l'horaire. La planification des arbitres et des
+  pistes par créneau relève d'un ticket et d'ADR à venir.</li>
 </ul>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
