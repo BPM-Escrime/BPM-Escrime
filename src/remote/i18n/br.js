@@ -25,6 +25,7 @@
   'checkin.not_configured': "Galv n'eo ket kefluniet: ret eo d'ar RT termeniñ ur ger-tremen galv.",
   /* commun */
   'remote.arena': 'Arena',
+  'remote.match_code': 'Kod an emgann',
   'remote.piste': 'Tachenn',
   'remote.connecting': 'O kevreañ...',
   'remote.syncing': '⟳ O kempredañ...',

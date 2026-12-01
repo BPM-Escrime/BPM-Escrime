@@ -2360,7 +2360,10 @@
     "bracket": "Cuadro",
     "bracket_view": "Vista de cuadro",
     "pyramid_view": "Vista piramidal",
-    "pyramid": "Pirámide"
+    "pyramid": "Pirámide",
+    "code_search_placeholder": "Código (Q3…)",
+    "code_search_label": "Buscar un combate por su código",
+    "code_search_go": "Buscar"
   },
   "formulaBuilder": {
     "name_ph": "Nombre de la fórmula",
@@ -2590,7 +2593,12 @@
     "order_asc": "Ascendente",
     "order_desc": "Descendente",
     "expand_all": "Desplegar todo",
-    "collapse_all": "Plegar todo"
+    "collapse_all": "Plegar todo",
+    "code_malformed": "Código no válido: {{code}} (p. ej. Q3, CD1, 128M1)",
+    "code_unknown": "Ningún combate {{code}}",
+    "code_bye": "{{code}}: exento",
+    "code_waiting": "{{code}}: esperando {{list}}",
+    "code_not_ready": "{{code}}: tiradores aún no conocidos"
   },
   "arenaQr": {
     "title": "Códigos QR de las pistas",
@@ -3112,7 +3120,8 @@
     "winner": "ganador",
     "loser": "derrotado",
     "winner_is": "ganador: {{name}}",
-    "seed": "Cabeza de serie n.º {{n}}"
+    "seed": "Cabeza de serie n.º {{n}}",
+    "code": "Combate {{code}}"
   },
   "seedingTable": {
     "title": "Clasificación tras las poules",

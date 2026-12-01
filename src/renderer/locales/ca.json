@@ -2360,7 +2360,10 @@
     "bracket": "Quadre",
     "bracket_view": "Vista de quadre",
     "pyramid_view": "Vista piramidal",
-    "pyramid": "Piràmide"
+    "pyramid": "Piràmide",
+    "code_search_placeholder": "Codi (Q3…)",
+    "code_search_label": "Cerca un combat pel seu codi",
+    "code_search_go": "Cerca"
   },
   "formulaBuilder": {
     "name_ph": "Nom de la fórmula",
@@ -2590,7 +2593,12 @@
     "order_asc": "Ascendent",
     "order_desc": "Descendent",
     "expand_all": "Desplegar-ho tot",
-    "collapse_all": "Plegar-ho tot"
+    "collapse_all": "Plegar-ho tot",
+    "code_malformed": "Codi no vàlid: {{code}} (p. ex. Q3, CD1, 128M1)",
+    "code_unknown": "Cap combat {{code}}",
+    "code_bye": "{{code}}: exempt",
+    "code_waiting": "{{code}}: esperant {{list}}",
+    "code_not_ready": "{{code}}: tiradors encara no coneguts"
   },
   "arenaQr": {
     "title": "Codis QR de les pistes",
@@ -3112,7 +3120,8 @@
     "winner": "guanyador",
     "loser": "derrotat",
     "winner_is": "guanyador: {{name}}",
-    "seed": "Cap de sèrie núm. {{n}}"
+    "seed": "Cap de sèrie núm. {{n}}",
+    "code": "Combat {{code}}"
   },
   "seedingTable": {
     "title": "Classificació després de les poules",

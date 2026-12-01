@@ -153,6 +153,16 @@
         color: var(--tw-green-400);
         padding: 1rem;
       }
+      .match-code-line {
+        text-align: center;
+        font-family: ui-monospace, monospace;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        opacity: 0.85;
+      }
+      .match-code-line[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -160,6 +170,7 @@
     <main>
     <div id="waiting" data-i18n="team.waiting_referee">En attente d'assignation d'une rencontre depuis l'application…</div>
     <div id="match">
+      <div class="match-code-line" id="match-code" hidden data-i18n-title="remote.match_code" title="Code du match"></div>
       <div class="bout-info" id="bout-info">Assaut —/—</div>
       <div class="teams">
         <div class="team-col">
@@ -397,6 +408,10 @@
           match.style.display = 'flex';
           document.getElementById('device-lock').style.display = deviceLocked() ? 'block' : 'none';
 
+          // Code court de la rencontre de tableau (#2476)
+          const matchCodeEl = document.getElementById('match-code');
+          matchCodeEl.textContent = lastState.matchCode || '';
+          matchCodeEl.hidden = !lastState.matchCode;
           document.getElementById('team-a-name').textContent = lastState.teamAName;
           document.getElementById('team-b-name').textContent = lastState.teamBName;
           document.getElementById('format-label').textContent = tk(isRelay() ? 'team.format_relay' : 'team.format');

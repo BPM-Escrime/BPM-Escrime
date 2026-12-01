@@ -118,3 +118,28 @@ describe('arenaMatchRules', () => {
     ).toBeNull();
   });
 });
+
+describe('code court du match de tableau (#2476)', () => {
+  const codeOf = (id: string) => ({ f: 'F', t1: 'D1' })[id];
+
+  it('match de tableau : code lu sur l’épreuve', () => {
+    expect(arenaMatchRules(ctx({ matchCodeOf: codeOf }), arenaMatch('f', 'a', 'c')).matchCode).toBe(
+      'F'
+    );
+  });
+
+  it('poule, barrage des ex aequo ou code inconnu : aucun', () => {
+    const c = ctx({ matchCodeOf: codeOf });
+    const pool = ctx({ matchCodeOf: () => 'Q1', sessionMatches: [] });
+    expect(arenaMatchRules(pool, arenaMatch('p', 'a', 'c', false))).not.toHaveProperty('matchCode');
+    const barrage = [{ id: 'f', status: 'not_started', barrageId: 'bar' }] as SessionMatch[];
+    expect(
+      arenaMatchRules(
+        ctx({ matchCodeOf: codeOf, sessionMatches: barrage }),
+        arenaMatch('f', 'a', 'c')
+      )
+    ).not.toHaveProperty('matchCode');
+    expect(arenaMatchRules(c, arenaMatch('zz', 'a', 'c'))).not.toHaveProperty('matchCode');
+    expect(arenaMatchRules(ctx(), arenaMatch('f', 'a', 'c'))).not.toHaveProperty('matchCode');
+  });
+});

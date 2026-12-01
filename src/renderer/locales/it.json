@@ -2360,7 +2360,10 @@
     "bracket": "Tabellone",
     "bracket_view": "Vista tabella",
     "pyramid_view": "Vista piramidale",
-    "pyramid": "Piramide"
+    "pyramid": "Piramide",
+    "code_search_placeholder": "Codice (Q3…)",
+    "code_search_label": "Cerca un assalto tramite il codice",
+    "code_search_go": "Cerca"
   },
   "formulaBuilder": {
     "name_ph": "Nome della formula",
@@ -2590,7 +2593,12 @@
     "order_asc": "Crescente",
     "order_desc": "Decrescente",
     "expand_all": "Espandi tutto",
-    "collapse_all": "Comprimi tutto"
+    "collapse_all": "Comprimi tutto",
+    "code_malformed": "Codice non valido: {{code}} (es. Q3, CD1, 128M1)",
+    "code_unknown": "Nessun assalto {{code}}",
+    "code_bye": "{{code}}: esente",
+    "code_waiting": "{{code}}: in attesa di {{list}}",
+    "code_not_ready": "{{code}}: tiratori non ancora noti"
   },
   "arenaQr": {
     "title": "QR Code delle pedane",
@@ -3112,7 +3120,8 @@
     "winner": "vincitore",
     "loser": "sconfitto",
     "winner_is": "vincitore: {{name}}",
-    "seed": "Testa di serie n. {{n}}"
+    "seed": "Testa di serie n. {{n}}",
+    "code": "Assalto {{code}}"
   },
   "seedingTable": {
     "title": "Classifica dopo i gironi",

@@ -30,6 +30,8 @@ export interface TeamPdfOptions {
   fencerName: (id: string) => string;
   /** Format arène Sabre Laser : score = total des points, classement aux points */
   isLaserArena?: boolean;
+  /** Code court d'une rencontre de tableau (#2476), en tête de sa table */
+  codeOf?: (m: TeamMatchRow) => string | undefined;
 }
 
 export type TeamFinalRankingRow = DomainTeamFinalRankingRow<TeamRow>;
@@ -141,7 +143,8 @@ function matchTable(
   m: TeamMatchRow,
   teamById: Map<string, TeamRow>,
   fencerName: (id: string) => string,
-  isLaserArena?: boolean
+  isLaserArena?: boolean,
+  code?: string
 ): string {
   const a = teamById.get(m.teamAId)?.name ?? '?';
   const b = teamById.get(m.teamBId)?.name ?? '?';
@@ -161,7 +164,7 @@ function matchTable(
       </tr>`
     )
     .join('');
-  return `
+  return `${code ? `\n  <p class="match-code-line"><strong>${esc(code)}</strong></p>` : ''}
   <table>
     <thead><tr>
       <th style="text-align:left">${esc(a)}</th>
@@ -274,7 +277,14 @@ function bracketSections(
       if (slot.isBye) {
         return slot.team ? `<p class="muted">${esc(slot.team.name)} — exempt</p>` : '';
       }
-      if (slot.match) return matchTable(slot.match, teamById, opts.fencerName, opts.isLaserArena);
+      if (slot.match)
+        return matchTable(
+          slot.match,
+          teamById,
+          opts.fencerName,
+          opts.isLaserArena,
+          opts.codeOf?.(slot.match)
+        );
       if (slot.teamA && slot.teamB)
         return `<p class="muted">${esc(slot.teamA.name)} – ${esc(slot.teamB.name)} : ${pdfT('to_play', 'À jouer')}</p>`;
       return `<p class="muted">${pdfT('waiting_previous_round', 'En attente du tour précédent')}</p>`;
@@ -302,7 +312,7 @@ export function generateTeamTableauHTML(
   const third = tableauMatches.find(m => m.round === 1 && m.position === 1);
   if (third)
     sections.push(
-      `<div class="section"><h2>${esc(pdfT('round_third_place', 'Petite finale'))}</h2>${matchTable(third, teamById, opts.fencerName, opts.isLaserArena)}</div>`
+      `<div class="section"><h2>${esc(pdfT('round_third_place', 'Petite finale'))}</h2>${matchTable(third, teamById, opts.fencerName, opts.isLaserArena, opts.codeOf?.(third))}</div>`
     );
   for (const c of classification) {
     const last = c.firstPlace + c.size - 1;

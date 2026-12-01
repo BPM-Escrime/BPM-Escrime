@@ -26,6 +26,7 @@
     "Control d'assistència no configurat: el DT ha de definir una contrasenya.",
   /* commun */
   'remote.arena': 'Arena',
+  'remote.match_code': 'Codi del combat',
   'remote.piste': 'Pista',
   'remote.connecting': 'Connectant...',
   'remote.syncing': '⟳ Sincronitzant...',

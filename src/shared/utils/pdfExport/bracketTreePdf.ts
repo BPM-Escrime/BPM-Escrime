@@ -207,7 +207,12 @@ export function generateBracketTreeHTML(
               font-family="'Segoe UI',Arial,sans-serif" font-size="${scoreFs}" font-weight="700" fill="${tc}">${score !== null ? `${isWinner ? 'V ' : ''}${score}` : isWinner ? 'V' : ''}</text>`;
     };
 
+    // Code court du match (#2476), au-dessus de la case
+    const codeLabel = match.code
+      ? `<text x="${x + 1}" y="${yTop - 1.5}" font-family="'Segoe UI',Arial,sans-serif" font-size="${clubFs}" font-weight="700" fill="#64748b">${match.code}</text>`
+      : '';
     return `<g>
+      ${codeLabel}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="white" stroke="#e2e8f0" stroke-width="0.75" rx="2"/>
       ${mkRow(fencerA, scoreA, winA, yTop)}
       <line x1="${x}" y1="${yTop + ROW_H}" x2="${x + MATCH_W}" y2="${yTop + ROW_H}" stroke="#e2e8f0" stroke-width="0.75"/>
@@ -472,7 +477,12 @@ export function generateBracketTreeMultiPageHTML(
               font-family="'Segoe UI',Arial,sans-serif" font-size="${scoreFs}" font-weight="700" fill="${tc}">${score !== null ? `${isWinner ? 'V ' : ''}${score}` : isWinner ? 'V' : ''}</text>`;
     };
 
+    // Code court du match (#2476), au-dessus de la case
+    const codeLabel = match.code
+      ? `<text x="${x + 1}" y="${yTop - 1.5}" font-family="'Segoe UI',Arial,sans-serif" font-size="${clubFs}" font-weight="700" fill="#64748b">${match.code}</text>`
+      : '';
     return `<g>
+      ${codeLabel}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="white" stroke="#e2e8f0" stroke-width="1" rx="3"/>
       ${mkRow(fencerA, scoreA, winA, yTop)}
       <line x1="${x}" y1="${yTop + ROW_H}" x2="${x + MATCH_W}" y2="${yTop + ROW_H}" stroke="#e2e8f0" stroke-width="1"/>

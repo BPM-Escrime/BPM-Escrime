@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { Fencer } from '../../shared/types';
 export {
   TableauMatch,
@@ -28,6 +28,8 @@ import TableauArenaModal from './tableau/TableauArenaModal';
 import TableauRefereeModal from './tableau/TableauRefereeModal';
 import TableauSignaturesModal from './tableau/TableauSignaturesModal';
 import ConsolationBracketsSection from './tableau/ConsolationBracketsSection';
+import MatchCodeSearch from './tableau/MatchCodeSearch';
+import { findByMatchCode, individualMatchCodes } from '../../shared/domain/tableau/matchCode';
 import {
   getRoundName,
   calculateFinalResults,
@@ -159,9 +161,21 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       ? mainTableauSize(ranking.filter(r => isTableauEligible(r.fencer)).length, playAllPositions)
       : 0);
 
+  // Code court de chaque match (#2476) : structure prévue, stable au fil des résultats
+  const matchCodes = useMemo(
+    () =>
+      individualMatchCodes(matches, consolationBrackets, {
+        allPlaces: playAllPositions,
+        placesUpTo: props.placesUpTo,
+      }),
+    [matches, consolationBrackets, playAllPositions, props.placesUpTo]
+  );
+
   const handleExportPDF = async () => {
     const perPage = Math.max(1, Math.min(pdfMatchesPerPage, MAX_MATCHES_PER_PAGE_TABLEAU));
-    const filteredMatches = matches.filter(m => selectedRounds.has(m.round));
+    const filteredMatches = matches
+      .filter(m => selectedRounds.has(m.round))
+      .map(m => ({ ...m, code: matchCodes.get(m.id) }));
     const roundLabel = [...selectedRounds]
       .sort((a, b) => b - a)
       .map(r => getRoundName(r))
@@ -210,7 +224,12 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
     try {
       const { exportBracketTreeToPDF } = await import('../../shared/utils/pdfExport');
-      await exportBracketTreeToPDF(matches, title, logo, tableauTemplate);
+      await exportBracketTreeToPDF(
+        matches.map(m => ({ ...m, code: matchCodes.get(m.id) })),
+        title,
+        logo,
+        tableauTemplate
+      );
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -335,10 +354,85 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     return current;
   }, [ranking, matches]);
 
+  const [foundMatchId, setFoundMatchId] = useState<string | null>(null);
+  const [searchReset, setSearchReset] = useState(0);
+  const searchOpenedModal = useRef(false);
+  // Saisie ouverte par la recherche puis fermée : champ vidé, focus rendu (enchaîner)
+  useEffect(() => {
+    if (showScoreModal || !searchOpenedModal.current) return;
+    searchOpenedModal.current = false;
+    setSearchReset(n => n + 1);
+  }, [showScoreModal]);
+  useEffect(() => {
+    if (!foundMatchId) return;
+    const timer = setTimeout(() => setFoundMatchId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [foundMatchId]);
+
+  /** Amène la carte du match à l'écran : déplacement de l'arbre, sinon défilement */
+  const revealMatch = (id: string) => {
+    setFoundMatchId(id);
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-match-id="${CSS.escape(id)}"]`);
+      if (!el) return;
+      const area = scrollAreaRef.current;
+      if (area?.contains(el) && viewMode === 'full' && !pyramidViewMode) {
+        const a = area.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        setPan({
+          x: pan.x + a.left + a.width / 2 - (r.left + r.width / 2),
+          y: pan.y + a.top + a.height / 2 - (r.top + r.height / 2),
+        });
+      } else el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    });
+  };
+
+  /** Matchs non terminés dont dépend un match en attente (codes) */
+  const waitingFor = (m: TableauMatch, list: TableauMatch[]): string[] => {
+    const prev = m.round === 3 ? 4 : m.round * 2;
+    const round = list.filter(x => x.round === prev);
+    const bySlot = round.length === prev / 2 && m.round !== 3;
+    return round
+      .filter(x => !bySlot || x.position === 2 * m.position || x.position === 2 * m.position + 1)
+      .filter(x => !x.winner)
+      .sort((a, b) => a.position - b.position)
+      .map(x => matchCodes.get(x.id) ?? '')
+      .filter(Boolean);
+  };
+
+  /** Recherche par code (#2476) : message à afficher, ou null (saisie ouverte) */
+  const handleCodeSearch = (input: string): string | null => {
+    const items = [
+      ...matches.map(m => ({ m, bracketId: undefined as string | undefined, list: matches })),
+      ...consolationBrackets.flatMap(b =>
+        b.matches.map(m => ({ m, bracketId: b.id as string | undefined, list: b.matches }))
+      ),
+    ];
+    const res = findByMatchCode(input, items, i => matchCodes.get(i.m.id));
+    if (res.kind === 'malformed') return t('tableauView.code_malformed', { code: res.code });
+    if (res.kind === 'unknown') return t('tableauView.code_unknown', { code: res.code });
+    const { m, bracketId, list } = res.item;
+    if (m.fencerA && m.fencerB && !m.isBye && !readOnly) {
+      setFoundMatchId(m.id);
+      searchOpenedModal.current = true;
+      openScoreModal(m, bracketId);
+      return null;
+    }
+    revealMatch(m.id);
+    if (m.fencerA && m.fencerB && !m.isBye) return null;
+    if (m.isBye) return t('tableauView.code_bye', { code: res.code });
+    const pending = waitingFor(m, list);
+    return pending.length > 0
+      ? t('tableauView.code_waiting', { code: res.code, list: pending.join(', ') })
+      : t('tableauView.code_not_ready', { code: res.code });
+  };
+
   const renderMatch = (match: TableauMatch, verticalPosition?: number) => (
     <MatchCard
       key={match.id}
       match={match}
+      code={matchCodes.get(match.id)}
+      highlighted={foundMatchId === match.id}
       verticalPosition={verticalPosition}
       viewMode={viewMode}
       baseMatchHeight={BASE_MATCH_HEIGHT}
@@ -518,6 +612,11 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         }}
         onExportTreeClick={handleExportTree}
         champion={champion}
+        codeSearch={
+          matches.length > 0 ? (
+            <MatchCodeSearch onSearch={handleCodeSearch} resetToken={searchReset} />
+          ) : undefined
+        }
       />
 
       <div
@@ -633,6 +732,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
                       <MatchCard
                         key={match.id}
                         match={match}
+                        code={matchCodes.get(match.id)}
+                        highlighted={foundMatchId === match.id}
                         viewMode="full"
                         baseMatchHeight={BASE_MATCH_HEIGHT}
                         onMatchClick={openScoreModal}
@@ -675,6 +776,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           onRefereeClick={openRefereeModal}
           onSignaturesClick={setSignaturesMatch}
           seedRanks={seedRanks}
+          matchCodes={matchCodes}
+          foundMatchId={foundMatchId}
         />
       )}
 
@@ -691,6 +794,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           return (
             <TableauScoreModal
               match={match}
+              code={matchCodes.get(match.id)}
               editScoreA={editScoreA}
               setEditScoreA={setEditScoreA}
               editScoreB={editScoreB}

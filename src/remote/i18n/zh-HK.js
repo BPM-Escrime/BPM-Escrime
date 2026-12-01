@@ -25,6 +25,7 @@
   'checkin.not_configured': '點名未設定：DT 必須設定點名密碼。',
   /* commun */
   'remote.arena': '場地',
+  'remote.match_code': '比賽編號',
   'remote.piste': '場地',
   'remote.connecting': '連接中...',
   'remote.syncing': '⟳ 同步...',

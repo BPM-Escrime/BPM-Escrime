@@ -216,6 +216,8 @@ export interface ArenaUpdate {
   scoreLimit?: number;
   /** Noir P à égalité : rangs du tableau en cours (FFE dès M15) ; null : classement initial (#2214) */
   passivityRanks?: { A: number | null; B: number | null } | null;
+  /** Code court du match de tableau en cours (#2476) : F, D1, Q3, CD1, 128M1… */
+  matchCode?: string;
   poolComplete?: boolean; // vrai quand tous les matchs de la poule sont terminés
   completedPoolId?: string; // id de la poule terminée
   refereeSelected?: boolean; // vrai quand l'arbitre a explicitement sélectionné le match

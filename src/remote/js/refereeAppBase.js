@@ -587,6 +587,7 @@ class RefereeAppBase {
     });
 
     this.socket.on(`arena:${this.arenaId}:update`, data => {
+      window.bpApplyMatchCode?.(document, data); // code court du match de tableau (#2476)
       this.handleArenaUpdate(data);
     });
 

@@ -47,6 +47,7 @@ import {
 import { hasPassivityCards } from '../../shared/domain/teams/passivityCards';
 import TeamPoolView, { CardHandlers, CardTarget, RelayHandlers } from './TeamPoolView';
 import TeamTableauView from './TeamTableauView';
+import { teamAllPlacesOf, teamRowCoder } from '../../shared/domain/teams/teamMatchCode';
 import BookSectionsModal from './BookSectionsModal';
 import {
   TEAM_BOOK_SECTION_KINDS,
@@ -177,6 +178,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   const [selectedReason, setSelectedReason] = useState<CardReason | ''>('');
 
   // Rencontres des tableaux de classement (docs/adr/0046) : même saisie que le tableau
+  // Lettres des tableaux de classement des codes courts (#2476) : formule de l'épreuve
+  const codeOptions = useMemo(() => teamAllPlacesOf(competition), [competition]);
   const allMatches = useMemo(
     () => [...matches, ...tableauMatches, ...classificationTables.flatMap(c => c.matches)],
     [matches, tableauMatches, classificationTables]
@@ -510,7 +513,19 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   const handleExportPdf = async () => {
     try {
       const pdf = await import('../../shared/utils/pdfExport/teamPdf');
-      const opts = { title: competition.title, teams, fencerName, isLaserArena };
+      const opts = {
+        title: competition.title,
+        teams,
+        fencerName,
+        isLaserArena,
+        // Codes courts des rencontres (#2476)
+        codeOf: teamRowCoder(
+          competition.id,
+          bracketSeeding.length,
+          codeOptions,
+          classificationTables
+        ),
+      };
       if (view === 'pool') await pdf.exportTeamPoolsToPDF(opts, matches);
       else if (view === 'tableau')
         await pdf.exportTeamTableauToPDF(
@@ -1049,6 +1064,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           cards={cardHandlers}
           withdrawn={withdrawn}
           onAssignArena={handleAssignArena}
+          competitionId={competition.id}
+          codeOptions={codeOptions}
           // Tableaux de classement (« toutes les places », docs/adr/0046)
           classificationTables={classificationTables.map(c => ({
             ...c,
