@@ -340,6 +340,7 @@ export class FencerRepo {
        LEFT JOIN fencers fa ON m.fencer_a_id = fa.id
        LEFT JOIN fencers fb ON m.fencer_b_id = fb.id
        WHERE (m.fencer_a_id = ? OR m.fencer_b_id = ?) AND m.status = 'finished'
+         AND m.fencer_a_id IS NOT NULL AND m.fencer_b_id IS NOT NULL
        ORDER BY m.updated_at ASC`,
       [fencerId, fencerId]
     );
