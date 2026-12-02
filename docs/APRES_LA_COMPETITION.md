@@ -65,7 +65,7 @@ Pour les modèles de PDF et leur personnalisation, voir le [guide d'export PDF](
 
 Le Centre d'export regroupe tous les exports au même endroit.
 
-1. Dans l'en-tête de la compétition, cliquez sur le bouton **⋯** (**Actions**).
+1. Dans l'en-tête de la compétition, cliquez sur le bouton **Actions ▾**.
 2. Cliquez sur **Exporter**.
 3. Choisissez le bouton voulu. Seules les sections qui ont des données s'affichent.
 
@@ -115,7 +115,7 @@ Il faut une connexion à internet.
 1. Ouvrez la compétition, puis menu **Actions** de l'en-tête, **Informations générales**.
 2. Renseignez le **Lieu** : GREG le refuse s'il est vide.
 3. Choisissez le **Niveau GREG** : CID, Zone, Circuit national, Coupe du monde, Championnats de France, Championnats du monde ou Autre. Sans choix, c'est « Autre ». Cliquez sur **Enregistrer**.
-4. Ouvrez le Centre d'export (**⋯**, **Exporter**).
+4. Ouvrez le Centre d'export (**Actions ▾**, **Exporter**).
 5. Dans la section **Résultats finaux**, cliquez sur **Publier sur GREG**.
 
 Le message « Résultats envoyés à GREG » s'affiche en cas de succès. Le site ne renvoie pas de confirmation détaillée : allez voir sur escrime-info.com que l'épreuve apparaît.
@@ -126,13 +126,13 @@ Le message « Résultats envoyés à GREG » s'affiche en cas de succès. Le sit
 - une épreuve mixte est transmise comme masculine ;
 - en cas de refus, un message d'erreur explique la cause (arme, catégorie, lieu, réseau).
 
-**Publication automatique pendant l'épreuve.** Sur l'onglet **Saisie distante**, le bouton **Publication GREG automatique** (précédé de **ON** ou **OFF** selon l'état) envoie les résultats à GREG dès qu'on le passe sur ON, puis toutes les 15 secondes. Le réglage est mémorisé pour chaque compétition. Il ne fonctionne que tant que l'application est ouverte. Vérifiez le lieu et le niveau avant de l'activer.
+**Publication automatique pendant l'épreuve.** Dans le menu **Actions ▾** de l'en-tête, groupe **Partage et export**, la case **Publication GREG automatique** (**ON** ou **OFF**) envoie les résultats à GREG dès qu'on la coche, puis toutes les 15 secondes. Le réglage est mémorisé pour chaque compétition. Il ne fonctionne que tant que l'application est ouverte. Vérifiez le lieu et le niveau avant de l'activer.
 
 ### Un autre serveur (FTP, FTPS, HTTP)
 
 Certains clubs ou ligues reçoivent les résultats sur leur propre serveur.
 
-1. Ouvrez le Centre d'export (**⋯**, **Exporter**).
+1. Ouvrez le Centre d'export (**Actions ▾**, **Exporter**).
 2. Dans la section **Serveur FTP**, remplissez :
    - **Adresse du serveur (ftp://, ftps://, http:// ou https://)**, avec le dossier de dépôt, par exemple `ftp://serveur/dossier` ;
    - **Identifiant** ;
@@ -154,7 +154,7 @@ Quelques règles :
 L'application peut servir une page de résultats lisible sur un téléphone : classement final, tableau, poules, et programme d'un tireur choisi dans la liste **Choisir un tireur…**. Un bouton **Actualiser** relit les données.
 
 1. Démarrez la saisie distante avec le bouton **Saisie distante / Piste** de l'en-tête (voir [le guide de la saisie distante](REMOTE_SCORE_GUIDE.md)).
-2. Cliquez sur **⋯**, puis **Partager**. La fenêtre **Partager les résultats** affiche un QR code.
+2. Cliquez sur **Actions ▾**, puis **Partager**. La fenêtre **Partager les résultats** affiche un QR code.
 3. Au choix : affichez le QR code à l'écran, cliquez sur **Imprimer le QR Code** pour l'afficher à l'entrée, **Télécharger le QR Code**, ou **Copier** l'adresse pour l'envoyer.
 
 ![Page de résultats sur un téléphone](screenshots/31-resultats-publics.png)

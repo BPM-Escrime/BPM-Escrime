@@ -36,6 +36,7 @@ BPM - Escrime génère des documents PDF pour les compétitions d'escrime : feui
 - **Logo** : importez ou supprimez le logo du document.
 - **Couleurs** : **Couleur principale**, **Couleur accent**, **Couleur victoire**.
 - **Sections** : activez ou masquez les éléments du document (en-tête, nom de la compétition, grille des scores, matchs à jouer, résultats, cartons, pied de page…).
+- **Colonnes** (Poules et Tableau) : cochez les colonnes à imprimer et rangez-les par glisser-déposer ou avec les flèches. La colonne **Touches** imprime 1 … score maximum en face de chaque tireur, à cocher pendant le match (individuel seulement, absente si le score maximum est illimité). Sans choix, les feuilles gardent leurs colonnes habituelles ; au tableau, le club passe sous le nom s'il n'est pas choisi en colonne.
 - **Réinitialiser** revient aux réglages d'origine ; **Exporter JSON** et **Importer JSON** copient un modèle d'un poste à l'autre.
 
 Pour économiser l'encre, activez **Économie d'encre** dans **Paramètres**, section **Documents & PDF** : les fonds colorés disparaissent des impressions et des PDF.

@@ -4,7 +4,7 @@ Guide de l'organisateur. Il décrit ce que l'application fait aujourd'hui, rien 
 
 La formule dit comment se déroule une épreuve : combien de tours de poules, où placer le tableau, comment passer d'une phase à la suivante, si l'épreuve se scinde en plusieurs.
 
-Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organisation ▸ Formule**. Il fonctionne pour toutes les armes : une épreuve a une seule formule, quelle que soit l'arme. Si le réglage **Paramètres ▸ Système ▸ Nouvelle interface de formule (aperçu)** est décoché sur le poste, le même éditeur s'ouvre dans **Propriétés ▸ Formule de compétition**.
+Le même éditeur sert à la création de l'épreuve et plus tard, dans **Organisation ▸ Formule**. Il fonctionne pour toutes les armes : une épreuve a une seule formule, quelle que soit l'arme. Si le réglage **Paramètres ▸ Système ▸ Nouvelle interface de formule (aperçu)** est décoché sur le poste, le même éditeur s'ouvre par **Actions ▾ ▸ Formule de compétition**.
 
 ## Sommaire
 

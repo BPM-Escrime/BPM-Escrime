@@ -57,7 +57,7 @@ Vérifier la veille :
 
 Compétition ouverte → **Organisation ▸ Formule** (ou **Personnaliser la formule** à la
 création). Réglage **Nouvelle interface de formule (aperçu)** décoché sur le poste :
-**Propriétés ▸ Formule de compétition**, même éditeur.
+**Actions ▾ ▸ Formule de compétition**, même éditeur.
 
 ### 2.1 Formule de base
 
