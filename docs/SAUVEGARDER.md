@@ -69,7 +69,7 @@ Trois façons de le faire :
 
 - **Fichier**, **Enregistrer sous…** (**Ctrl+Maj+S**) : enregistre la compétition ouverte. Sans compétition ouverte, il enregistre toutes les compétitions du poste.
 - **Fichier**, **Enregistrer** (**Ctrl+S**) : enregistre toutes les compétitions du poste dans un seul fichier. L'application demande l'emplacement la première fois, puis réutilise ce fichier tant qu'elle reste ouverte.
-- Dans l'en-tête de la compétition, bouton **⋯**, **Exporter**, **Sauvegarder l'état d'avancement (.bpm)**. Sur l'onglet **Général**, l'icône de téléchargement d'une carte (**Exporter (.bpm)**) fait la même chose pour cette compétition.
+- Dans l'en-tête de la compétition, bouton **Actions ▾**, **Exporter**, **Sauvegarder l'état d'avancement (.bpm)**. Sur l'onglet **Général**, l'icône de téléchargement d'une carte (**Exporter (.bpm)**) fait la même chose pour cette compétition.
 
 ### En clair ou chiffré ?
 

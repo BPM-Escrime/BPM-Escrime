@@ -1,10 +1,302 @@
 /**
- * Wiki intégré : articles avancés (Sabre Laser, import / export, raccourcis).
+ * Wiki intégré : articles avancés (formule personnalisée, Sabre Laser, import / export, raccourcis).
  * Séparés de wikiData.ts pour rester sous le plafond de taille des fichiers (#1155).
  */
 import type { WikiArticle } from './wiki.types';
 
 export const ADVANCED_ARTICLES: WikiArticle[] = [
+  // ─── FORMULA ────────────────────────────────────────────────────────────────
+  {
+    id: 'formula',
+    icon: '🔧',
+    category: 'advanced',
+    title: {
+      fr: 'Formule personnalisée',
+      en: 'Custom Formula',
+      de: 'Benutzerdefinierte Formel',
+      es: 'Fórmula personalizada',
+      'zh-HK': '自訂賽制',
+      br: 'Formula personalizet',
+      ca: 'Fórmula personalitzada',
+    },
+    content: {
+      fr: [
+        {
+          type: 'p',
+          text: 'Le Constructeur de formule permet de créer des enchaînements de phases sur mesure pour des formats de tournoi non standards.',
+        },
+        { type: 'h2', text: 'Types de phases' },
+        {
+          type: 'ul',
+          items: [
+            "Tour de poules — round-robin avec règles d'avancement",
+            'Élimination directe — tableau simple (taille automatique ou forcée, matchs pour la 3e / 5e place)',
+            'Classement — phase finale de classement sans élimination',
+          ],
+        },
+        { type: 'h2', text: "Règles d'avancement" },
+        {
+          type: 'ul',
+          items: [
+            "Tous avancent — pas d'élimination à cette phase",
+            'Top % — ex. 80% des tireurs avancent',
+            'Nombre fixe — ex. les 32 premiers',
+            'Tableau suivant — nombre de places du tableau suivant',
+            'Vainqueur de poule — seuls les premiers de poule avancent',
+          ],
+        },
+        { type: 'h2', text: 'Critères de classement personnalisés' },
+        {
+          type: 'p',
+          text: "Pour chaque phase de poules, vous pouvez choisir l'ordre des critères de classement : V/M, Indice, TD, TR, Confrontation directe, Classement initial, Points personnalisés.",
+        },
+        { type: 'h2', text: 'Modèles de formule' },
+        {
+          type: 'p',
+          text: "Enregistrez vos formules comme modèles réutilisables. Les modèles s'exportent et s'importent en JSON pour les partager entre ordinateurs.",
+        },
+        {
+          type: 'tip',
+          text: 'La simulation dans le Constructeur permet de visualiser comment les tireurs seraient répartis avec la formule actuelle, avant de la valider.',
+        },
+      ],
+      en: [
+        {
+          type: 'p',
+          text: 'The Formula Builder allows you to create custom phase sequences for non-standard tournament formats.',
+        },
+        { type: 'h2', text: 'Phase Types' },
+        {
+          type: 'ul',
+          items: [
+            'Pool round — round-robin with advancement rules',
+            'Direct elimination — single bracket (automatic or forced size, 3rd / 5th place matches)',
+            'Classification — final ranking phase without elimination',
+          ],
+        },
+        { type: 'h2', text: 'Advancement Rules' },
+        {
+          type: 'ul',
+          items: [
+            'All advance — no elimination at this phase',
+            'Top % — e.g. 80% of fencers advance',
+            'Fixed number — e.g. the top 32',
+            'Next bracket — number of places in the next bracket',
+            'Pool winner — only pool winners advance',
+          ],
+        },
+        { type: 'h2', text: 'Custom Ranking Criteria' },
+        {
+          type: 'p',
+          text: 'For each pool phase, you can choose the order of ranking criteria: W/M, Index, TS, TR, Head-to-head, Initial ranking, Custom points.',
+        },
+        { type: 'h2', text: 'Formula Templates' },
+        {
+          type: 'p',
+          text: 'Save your formulas as reusable templates. Templates can be exported and imported as JSON to share them between computers.',
+        },
+        {
+          type: 'tip',
+          text: 'The simulation in the Formula Builder lets you visualize how fencers would be distributed with the current formula before committing.',
+        },
+      ],
+      de: [
+        {
+          type: 'p',
+          text: 'Der Formel-Builder ermöglicht die Erstellung benutzerdefinierter Phasenabfolgen für nicht-standardmäßige Turnierformate.',
+        },
+        { type: 'h2', text: 'Phasentypen' },
+        {
+          type: 'ul',
+          items: [
+            'Pool-Runde — Round-Robin mit Aufstiegsregeln',
+            'Direktausscheidung — einfaches Tableau (automatische oder feste Größe, Gefechte um Platz 3 / 5)',
+            'Klassifizierung — abschließende Ranglistenphase ohne Ausscheidung',
+          ],
+        },
+        { type: 'h2', text: 'Aufstiegsregeln' },
+        {
+          type: 'ul',
+          items: [
+            'Alle steigen auf — keine Ausscheidung in dieser Phase',
+            'Top % — z. B. 80 % der Fechter steigen auf',
+            'Feste Anzahl — z. B. die besten 32',
+            'Nächstes Tableau — Anzahl der Plätze im nächsten Tableau',
+            'Poolsieger — nur die Poolsieger steigen auf',
+          ],
+        },
+        { type: 'h2', text: 'Benutzerdefinierte Ranglistenkriterien' },
+        {
+          type: 'p',
+          text: 'Für jede Poolphase lässt sich die Reihenfolge der Ranglistenkriterien wählen: S/G, Index, GT, ET, Direktvergleich, Ausgangsrangliste, Eigene Punkte.',
+        },
+        { type: 'h2', text: 'Formelvorlagen' },
+        {
+          type: 'p',
+          text: 'Speichern Sie Ihre Formeln als wiederverwendbare Vorlagen. Vorlagen lassen sich als JSON exportieren und importieren, um sie zwischen Rechnern zu teilen.',
+        },
+        {
+          type: 'tip',
+          text: 'Die Simulation im Formel-Builder zeigt, wie Fechter mit der aktuellen Formel verteilt würden, bevor Sie bestätigen.',
+        },
+      ],
+      es: [
+        {
+          type: 'p',
+          text: 'El Constructor de fórmulas permite crear secuencias de fases personalizadas para formatos de torneo no estándar.',
+        },
+        { type: 'h2', text: 'Tipos de fases' },
+        {
+          type: 'ul',
+          items: [
+            'Ronda de poules — todos contra todos con reglas de avance',
+            'Eliminación directa — cuadro simple (tamaño automático o forzado, combates por el 3.er / 5.º puesto)',
+            'Clasificación — fase de clasificación final sin eliminación',
+          ],
+        },
+        { type: 'h2', text: 'Reglas de avance' },
+        {
+          type: 'ul',
+          items: [
+            'Todos avanzan — sin eliminación en esta fase',
+            'Top % — p. ej. avanza el 80% de los tiradores',
+            'Número fijo — p. ej. los 32 primeros',
+            'Cuadro siguiente — número de plazas del cuadro siguiente',
+            'Ganador de poule — solo avanzan los primeros de poule',
+          ],
+        },
+        { type: 'h2', text: 'Criterios de clasificación personalizados' },
+        {
+          type: 'p',
+          text: 'Para cada fase de poules puede elegir el orden de los criterios de clasificación: V/C, Índice, TD, TR, Enfrentamiento directo, Clasificación inicial, Puntos personalizados.',
+        },
+        { type: 'h2', text: 'Plantillas de fórmula' },
+        {
+          type: 'p',
+          text: 'Guarde sus fórmulas como plantillas reutilizables. Las plantillas se exportan e importan en JSON para compartirlas entre ordenadores.',
+        },
+        {
+          type: 'tip',
+          text: 'La simulación en el Constructor de fórmulas te permite visualizar cómo se distribuirían los tiradores con la fórmula actual antes de confirmar.',
+        },
+      ],
+      'zh-HK': [
+        { type: 'p', text: '賽制生成器可為非標準賽事格式建立自訂賽段序列。' },
+        { type: 'h2', text: '賽段類型' },
+        {
+          type: 'ul',
+          items: [
+            '分組輪次 — 循環賽加晉級規則',
+            '直接淘汰 — 單敗淘汰表（自動或指定大小，第 3 / 5 名賽）',
+            '排名賽 — 無淘汰的最終排名賽段',
+          ],
+        },
+        { type: 'h2', text: '晉級規則' },
+        {
+          type: 'ul',
+          items: [
+            '全部晉級 — 此階段不淘汰',
+            '前 % — 例如 80% 選手晉級',
+            '固定人數 — 例如前 32 名',
+            '下一淘汰表 — 下一淘汰表的名額',
+            '分組首名 — 只有各組首名晉級',
+          ],
+        },
+        { type: 'h2', text: '自訂排名標準' },
+        {
+          type: 'p',
+          text: '每個分組階段可自訂排名準則次序：勝率、淨得分、得分、失分、直接對賽、初始排名、自訂積分。',
+        },
+        { type: 'h2', text: '賽制模板' },
+        {
+          type: 'p',
+          text: '可將賽制儲存為範本重複使用。範本可匯出及匯入為 JSON，方便在不同電腦間共用。',
+        },
+        { type: 'tip', text: '賽制生成器中的模擬功能可在確認前預覽選手如何依當前賽制分配。' },
+      ],
+      br: [
+        {
+          type: 'p',
+          text: "Ar Savour Formula a ro krouiñ rummadoù fazioù personalizet evit furmadoù torneoù n'int ket reizh.",
+        },
+        { type: 'h2', text: 'Seurtadoù fazioù' },
+        {
+          type: 'ul',
+          items: [
+            'Taol poulloù — round-robin gant reolioù ironed',
+            'Eliminerezh war-eeun — taolenn eeun (ment emgefreek pe rediet, emgannoù evit an 3de / 5vet plas)',
+            'Renk — faz renk dibenn hep eliminadur',
+          ],
+        },
+        { type: 'h2', text: 'Reolioù ironed' },
+        {
+          type: 'ul',
+          items: [
+            'An holl a ya war-raok — eliminerezh ebet er prantad-mañ',
+            'Top % — sk. 80% eus ar glezeourien a ya war-raok',
+            'Niver start — sk. an 32 kentañ',
+            'Taolenn da heul — niver a blasoù en daolenn da heul',
+            'Gounezer ar poull — ar re gentañ hepken a ya war-raok',
+          ],
+        },
+        { type: 'h2', text: 'Arvesterioù renk personalizet' },
+        {
+          type: 'p',
+          text: "Evit pep prantad poulloù e c'hallit dibab urzh an dezverkoù renkañ : T/E, Meneg, TR, TB, Emgann war-eeun, Renkadur kentañ, Poentoù personelaet.",
+        },
+        { type: 'h2', text: 'Patromoù formula' },
+        {
+          type: 'p',
+          text: 'Enrollit ho formulennoù evel patromoù adimplijadus. Ar patromoù a vez ezporzhiet hag enporzhiet e JSON evit o rannañ etre urzhiataerioù.',
+        },
+        {
+          type: 'tip',
+          text: "Ar simulerezh er Savour a ro gwelout penaos e vefe ranneet ar c'hlañvourien gant ar formula a-vremañ, a-raok kadarnaat.",
+        },
+      ],
+      ca: [
+        {
+          type: 'p',
+          text: 'El Constructor de fórmules permet crear seqüències de fases personalitzades per a formats de torneig no estàndard.',
+        },
+        { type: 'h2', text: 'Tipus de fases' },
+        {
+          type: 'ul',
+          items: [
+            "Ronda de poules — tots contra tots amb regles d'avanç",
+            'Eliminació directa — quadre simple (mida automàtica o forçada, combats pel 3r / 5è lloc)',
+            'Classificació — fase de classificació final sense eliminació',
+          ],
+        },
+        { type: 'h2', text: "Regles d'avanç" },
+        {
+          type: 'ul',
+          items: [
+            'Tots avancen — sense eliminació en aquesta fase',
+            'Top % — p. ex. avança el 80% dels tiradors',
+            'Nombre fix — p. ex. els 32 primers',
+            'Quadre següent — nombre de places del quadre següent',
+            'Guanyador de poule — només avancen els primers de poule',
+          ],
+        },
+        { type: 'h2', text: 'Criteris de classificació personalitzats' },
+        {
+          type: 'p',
+          text: "Per a cada fase de poules podeu triar l'ordre dels criteris de classificació: V/C, Índex, TD, TR, Enfrontament directe, Classificació inicial, Punts personalitzats.",
+        },
+        { type: 'h2', text: 'Plantilles de fórmula' },
+        {
+          type: 'p',
+          text: "Deseu les vostres fórmules com a plantilles reutilitzables. Les plantilles s'exporten i s'importen en JSON per compartir-les entre ordinadors.",
+        },
+        {
+          type: 'tip',
+          text: 'La simulació al Constructor de fórmules us permet visualitzar com es distribuirien els tiradors amb la fórmula actual abans de confirmar.',
+        },
+      ],
+    },
+  },
+
   // ─── LASER SABRE ────────────────────────────────────────────────────────────
   {
     id: 'laser',
@@ -50,9 +342,14 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             'Groupe 4 — Exclusion immédiate (brutalité, tricherie)',
           ],
         },
+        { type: 'h2', text: 'Salve' },
+        {
+          type: 'p',
+          text: "Sur la tablette arbitre, en Mode entraînement et en Mode Club, un bouton « Salve » par tireur compte les salves. Le compte s'affiche sur le bouton et le score ne change pas.",
+        },
         {
           type: 'tip',
-          text: 'Les statistiques par zone (A/B/C) sont disponibles dans Analytics (menu ⋯ de la compétition).',
+          text: 'Les statistiques par zone (A/B/C) sont disponibles dans Analyse (menu Actions ▾ de la compétition).',
         },
       ],
       en: [
@@ -85,9 +382,14 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             'Group 4 — Immediate exclusion (brutality, cheating)',
           ],
         },
+        { type: 'h2', text: 'Salvo' },
+        {
+          type: 'p',
+          text: 'On the referee tablet, in Training mode and Club Mode, a "Salvo" button for each fencer counts salvos. The count is shown on the button and the score does not change.',
+        },
         {
           type: 'tip',
-          text: 'Per-zone statistics (A/B/C) are available in Analytics (competition ⋯ menu).',
+          text: 'Per-zone statistics (A/B/C) are available in Analytics (competition Actions ▾ menu).',
         },
       ],
       de: [
@@ -120,9 +422,14 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             'Gruppe 4 — Sofortiger Ausschluss (Brutalität, Betrug)',
           ],
         },
+        { type: 'h2', text: 'Salve' },
+        {
+          type: 'p',
+          text: 'Auf dem Schiedsrichter-Tablet zählt im Trainingsmodus und im Vereinsmodus eine Schaltfläche „Salve“ pro Fechter die Salven. Die Zahl steht auf der Schaltfläche, die Wertung ändert sich nicht.',
+        },
         {
           type: 'tip',
-          text: 'Statistiken pro Zone (A/B/C) gibt es unter Analytics (⋯-Menü des Wettkampfs).',
+          text: 'Statistiken pro Zone (A/B/C) gibt es unter Auswertung (Menü Aktionen ▾ des Wettkampfs).',
         },
       ],
       es: [
@@ -155,9 +462,14 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             'Grupo 4 — Exclusión inmediata (brutalidad, trampa)',
           ],
         },
+        { type: 'h2', text: 'Salva' },
+        {
+          type: 'p',
+          text: 'En la tablet del árbitro, en Modo entrenamiento y en Modo Club, un botón «Salva» por tirador cuenta las salvas. El recuento se muestra en el botón y la puntuación no cambia.',
+        },
         {
           type: 'tip',
-          text: 'Las estadísticas por zona (A/B/C) están disponibles en Analytics (menú ⋯ de la competición).',
+          text: 'Las estadísticas por zona (A/B/C) están disponibles en Análisis (menú Acciones ▾ de la competición).',
         },
       ],
       'zh-HK': [
@@ -190,7 +502,12 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             '第 4 組 — 立即取消資格（暴力、作弊）',
           ],
         },
-        { type: 'tip', text: '各區（A/B/C）統計可於 Analytics 查看（比賽的 ⋯ 選單）。' },
+        { type: 'h2', text: '齊射' },
+        {
+          type: 'p',
+          text: '在裁判平板上，於訓練模式和會所模式中，每位選手有一個「齊射」按鈕用來計算齊射次數。次數顯示在按鈕上，比分不變。',
+        },
+        { type: 'tip', text: '各區（A/B/C）統計可於「分析」查看（比賽的「操作 ▾」選單）。' },
       ],
       br: [
         {
@@ -222,9 +539,14 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             'Strollad 4 — Diviñs emgefreek (gwallvezer, tricher)',
           ],
         },
+        { type: 'h2', text: 'Salv' },
+        {
+          type: 'p',
+          text: 'War tablet an arbitr, er Mod stummañ hag er Mod Klub, ur bouton « Salv » evit pep klezeier a gont ar salvoù. Ar jedadenn a zo war ar bouton ha ne cheñch ket ar skor.',
+        },
         {
           type: 'tip',
-          text: 'Ar stadegoù dre takad (A/B/C) a zo da gaout en Analytics (lañser ⋯ ar genstrivadeg).',
+          text: 'Ar stadegoù dre takad (A/B/C) a zo da gaout en Analiz (lañser Oberoù ▾ ar genstrivadeg).',
         },
       ],
       ca: [
@@ -257,9 +579,14 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
             'Grup 4 — Exclusió immediata (brutalitat, trampa)',
           ],
         },
+        { type: 'h2', text: 'Salva' },
+        {
+          type: 'p',
+          text: "A la tauleta de l'àrbitre, al Mode entrenament i al Mode Club, un botó «Salva» per tirador compta les salves. El compte es mostra al botó i la puntuació no canvia.",
+        },
         {
           type: 'tip',
-          text: 'Les estadístiques per zona (A/B/C) estan disponibles a Analytics (menú ⋯ de la competició).',
+          text: 'Les estadístiques per zona (A/B/C) estan disponibles a Anàlisi (menú Accions ▾ de la competició).',
         },
       ],
     },
@@ -296,6 +623,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: 'Dans Paramètres → Personnaliser les PDF, vous pouvez configurer : couleurs, logo du club, sections à inclure, titre personnalisé. Les templates sont exportables/importables en JSON.',
+        },
+        {
+          type: 'p',
+          text: "Dans l'éditeur de modèle, la section « Colonnes » s'applique aux documents Poules et Tableau : cochez les colonnes à imprimer et ordonnez-les (glisser-déposer ou flèches). La colonne « Touches à cocher (1 … max) » imprime de 1 au score maximum en face de chaque tireur ; elle existe en individuel seulement.",
         },
         { type: 'h2', text: "Formats d'import" },
         {
@@ -334,6 +665,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'In Settings → Customize PDFs, you can configure: colors, club logo, included sections, custom title. Templates are exportable/importable as JSON.',
         },
+        {
+          type: 'p',
+          text: 'In the template editor, the "Columns" section applies to the Pools and Tableau documents: tick the columns to print and reorder them (drag and drop or arrows). The "Touches to tick (1 … max)" column prints 1 to the maximum score next to each fencer; it exists for individual events only.',
+        },
         { type: 'h2', text: 'Import Formats' },
         {
           type: 'ul',
@@ -370,6 +705,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: 'In Einstellungen → PDFs anpassen können Sie konfigurieren: Farben, Vereinslogo, enthaltene Abschnitte, benutzerdefinierten Titel. Vorlagen sind als JSON ex-/importierbar.',
+        },
+        {
+          type: 'p',
+          text: 'Im Vorlageneditor gilt der Abschnitt „Spalten“ für die Dokumente Gruppen und Direktausscheidungen: Zu druckende Spalten ankreuzen und umsortieren (Ziehen und Ablegen oder Pfeile). Die Spalte „Treffer zum Abhaken (1 … max)“ druckt 1 bis zur Höchstpunktzahl neben jedem Fechter; sie gibt es nur im Einzel.',
         },
         { type: 'h2', text: 'Importformate' },
         {
@@ -408,6 +747,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'En Ajustes → Personalizar PDFs puedes configurar: colores, logo del club, secciones incluidas, título personalizado. Las plantillas son exportables/importables en JSON.',
         },
+        {
+          type: 'p',
+          text: 'En el editor de plantillas, la sección «Columnas» se aplica a los documentos Grupos y Cuadro: marca las columnas que imprimir y ordénalas (arrastrar y soltar o flechas). La columna «Tocados para marcar (1 … máx.)» imprime de 1 a la puntuación máxima frente a cada tirador; solo existe en individual.',
+        },
         { type: 'h2', text: 'Formatos de importación' },
         {
           type: 'ul',
@@ -444,6 +787,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: '在設定→自訂 PDF 中可配置：顏色、俱樂部標誌、包含章節、自訂標題。模板可以 JSON 格式匯出/匯入。',
+        },
+        {
+          type: 'p',
+          text: '在模板編輯器中，「欄位」區段適用於「分組」和「淘汰賽」文件：勾選要列印的欄位並調整次序（拖放或使用箭頭）。「供勾選的擊中數（1 … 最高）」欄會在每位選手旁印出 1 至最高分；僅適用於個人賽。',
         },
         { type: 'h2', text: '匯入格式' },
         {
@@ -482,6 +829,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           type: 'p',
           text: "E Parametroù → Personaliziñ ar PDFoù e c'hallit kefluniañ: livioù, logo ar klub, rannioù da bignañ, titl personalizet. Ar patromoù a zo ezporzhiadus/enporzhiadus e JSON.",
         },
+        {
+          type: 'p',
+          text: "En aozer ar patromoù, ar rann « Bannoù » a sach war an teulioù Poelloù ha Taolenn : dibabit ar bannoù da voullañ hag adurzhit anezho (riklañ ha laoskel pe biroù). Ar bann « Taolioù da verkañ (1 … uhelañ) » a voull eus 1 d'ar skor uhelañ e-tal pep klezeier ; hiniennel hepken eo.",
+        },
         { type: 'h2', text: 'Furmadoù enporzhadur' },
         {
           type: 'ul',
@@ -518,6 +869,10 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: 'A Configuració → Personalitzar PDFs podeu configurar: colors, logotip del club, seccions incloses, títol personalitzat. Les plantilles són exportables/importables en JSON.',
+        },
+        {
+          type: 'p',
+          text: "A l'editor de plantilles, la secció «Columnes» s'aplica als documents Grups i Quadre: marqueu les columnes que cal imprimir i ordeneu-les (arrossegar i deixar anar o fletxes). La columna «Tocats per marcar (1 … màx.)» imprimeix de 1 a la puntuació màxima davant de cada tirador; només existeix en individual.",
         },
         { type: 'h2', text: "Formats d'importació" },
         {

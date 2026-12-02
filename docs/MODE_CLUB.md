@@ -42,7 +42,8 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 ## 2. Membres
 
 - Champs : nom, prénom, licence, sexe, **date de naissance** (ou année seule si importée
-  ainsi), latéralité, armes, photo, notes, actif / archivé.
+  ainsi), latéralité, armes, photo, notes, actif / archivé. La photo se choisit dans la fiche du
+  membre, depuis un fichier ou la webcam.
 - **Nouveau membre** : fenêtre de création (nom, prénom, licence, date de naissance, latéralité ;
   la catégorie d'âge ne se saisit que sans date de naissance). Le bouton est à droite du titre
   de la carte.
@@ -164,6 +165,12 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 - Sabre Laser : mannequins des touches **portées** et **reçues** par zone (A = 1 pt, B = 3 pts,
   C = 5 pts) sur la fiche membre. Zones relevées par la tablette arbitre seulement ;
   saisie manuelle et combats antérieurs : pas de zones.
+- Frise du membre (fiche statistique) : courbe du % de victoires glissant sur les 5 derniers
+  combats, au-dessus de la frise des séances (présent : bilan du jour ; absent : cercle creux ;
+  remarque du maître d'armes en infobulle).
+- Sabre Laser : bouton **Salve** par tireur sur la tablette arbitre (entraînement et Mode Club),
+  compte affiché sur le bouton, sans effet sur le score. Le panneau d'entraînement relève les
+  salves de chaque combat.
 
 ## 6. Bibliothèque d'exercices
 

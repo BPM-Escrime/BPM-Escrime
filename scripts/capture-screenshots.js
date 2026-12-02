@@ -393,7 +393,7 @@ async function main() {
     await phase('Historique');
     await shot('11-historique');
 
-    await click('.comp-header-menu-btn[aria-label="Actions"]');
+    await click('.comp-header-actions-btn');
     await shot('12-menu-actions');
     // Centre d'export (Actions → Exporter)
     await click('.comp-header-dropdown-item:has-text("Exporter")');
@@ -401,8 +401,8 @@ async function main() {
     await shot('33-centre-export');
     await click('.btn-close');
     await win.waitForTimeout(500);
-    await click('.comp-header-menu-btn[aria-label="Actions"]');
-    await click('.comp-header-dropdown-item:has-text("Analytics")');
+    await click('.comp-header-actions-btn');
+    await click('.comp-header-dropdown-item:has-text("Analyse")');
     await win.waitForTimeout(1500);
     await shot('18-analytics');
     await win.keyboard.press('Escape');
