@@ -104,6 +104,19 @@ describe('ClubSessionMenu', () => {
     expect(api.closeSession).not.toHaveBeenCalled();
   });
 
+  it('séance archivée : absente des listes du menu (docs/adr/0056)', async () => {
+    setup([
+      s('o', '2026-11-17', 'open'),
+      s('c', '2026-11-10', 'closed'),
+      s('x', '2026-11-03', 'archived', 'Rangée'),
+    ]);
+    renderMenu();
+    fireEvent.click(await screen.findByText(/Séance du .* ouverte/));
+    expect(await screen.findByText('Rouvrir')).toBeInTheDocument();
+    expect(screen.queryByText(/2026-11-03/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Rangée/)).not.toBeInTheDocument();
+  });
+
   it('refus de confirmation : rien ne change', async () => {
     confirmMock.mockResolvedValue(false);
     setup([s('o', '2026-11-17', 'open')]);

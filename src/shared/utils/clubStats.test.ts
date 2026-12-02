@@ -5,6 +5,7 @@ import {
   computeLeaderboard,
   computeMemberStats,
   isIsoDate,
+  localIsoDate,
   periodOf,
   statsByPeriod,
   winnerFromScore,
@@ -168,5 +169,13 @@ describe('Mode Club : zones de touche Sabre Laser (docs/adr/0031)', () => {
     expect(s.zonesScored).toEqual({ A: 3, B: 1, C: 1 });
     expect(s.zonesReceived).toEqual({ A: 0, B: 2, C: 1 });
     expect(computeMemberStats('bob', bouts).zonesReceived).toEqual({ A: 3, B: 1, C: 1 });
+  });
+});
+
+describe('localIsoDate (docs/adr/0056)', () => {
+  it('jour local, quel que soit le fuseau du poste', () => {
+    expect(localIsoDate(new Date(2026, 11, 2, 0, 30))).toBe('2026-12-02');
+    expect(localIsoDate(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
+    expect(localIsoDate(new Date(2026, 0, 5, 12))).toBe('2026-01-05');
   });
 });

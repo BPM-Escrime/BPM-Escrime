@@ -46,6 +46,7 @@ import type {
   ClubSettings,
 } from '../../../shared/types/club';
 import { inAgeRange, type AgeRange } from '../../../shared/utils/clubAge';
+import { localIsoDate } from '../../../shared/utils/clubStats';
 import { AgeCategoryFilter, AgeRangeSelect, ageRangeText } from './ClubAgeRange';
 import { ClubAttendanceModal } from './ClubAttendanceModal';
 import { ClubFoldSection } from './ClubFoldSection';
@@ -102,10 +103,7 @@ interface RemoteState {
 }
 
 /** Date du jour, locale au poste (AAAA-MM-JJ) */
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const today = () => localIsoDate(new Date());
 /** Séance pour la catégorie choisie : plage du cours contenant la catégorie ('' = toutes) */
 const forCategory = (s: ClubSession, cat: string) => !cat || inAgeRange(cat, s);
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));

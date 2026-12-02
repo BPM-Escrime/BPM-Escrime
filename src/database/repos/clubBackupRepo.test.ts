@@ -106,6 +106,16 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.club.listClubs()).toHaveLength(1);
   });
 
+  it('séance archivée : statut conservé par le fichier .bpclub (docs/adr/0056)', async () => {
+    const [s] = a.club.listSessions(cid);
+    a.club.closeSession(s.id);
+    expect(a.club.archiveSession(s.id)?.status).toBe('archived');
+    const file = await encodeClubBackup(a.backup.exportClub(cid));
+    b.backup.importClub(await decodeClubBackup(file));
+    expect(b.club.listSessions(cid)[0]).toMatchObject({ id: s.id, status: 'archived' });
+    expect(b.club.unarchiveSession(s.id)?.status).toBe('closed');
+  });
+
   it('club déjà présent : refus sans remplacement, remplacement sans doublon', () => {
     const data = a.backup.exportClub(cid);
     b.backup.importClub(data);
