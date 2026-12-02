@@ -3520,7 +3520,19 @@
     "lobby_hint": "以平板掃描此二維碼，選擇劍道並執法。",
     "remote_cards_hint": "平板會先後要求劍手 A 及劍手 B 的會員卡（可略過）：兩張卡均已識別時，比賽會記錄於課節中。"
   },
+  "bodyZone": {
+    "B": "手臂",
+    "A": "前臂",
+    "M": "手",
+    "J": "腿",
+    "C": "大腿",
+    "P": "腳",
+    "T": "頭",
+    "R": "軀幹"
+  },
   "clubStats": {
+    "body_zones_title": "被擊中的身體部位",
+    "body_zone_most": "最常被擊中：{{zone}}（{{count}}）",
     "period": "期間",
     "scope_season": "{{key}} 賽季",
     "scope_quarter": "{{key}} 季度",

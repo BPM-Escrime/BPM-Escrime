@@ -3520,7 +3520,19 @@
     "lobby_hint": "Skanit ar c'hod QR-mañ gant un dablezenn evit dibab ur bistenn ha barnañ.",
     "remote_cards_hint": "War an dablezenn e vez goulennet kartenn ar c'hleziad A ha goude hini ar c'hleziad B (dibar eo) : gant an div gartenn e vez enrollet an emgann en emvod."
   },
+  "bodyZone": {
+    "B": "Breac'h",
+    "A": "Gourvrec'h",
+    "M": "Dorn",
+    "J": "Gar",
+    "C": "Morzhed",
+    "P": "Troad",
+    "T": "Penn",
+    "R": "Kont"
+  },
   "clubStats": {
+    "body_zones_title": "Takadoù ar c'horf tizhet",
+    "body_zone_most": "Ar pezh a veer tizhet ennañ : {{zone}} ({{count}})",
     "period": "Prantad",
     "scope_season": "Koulzad {{key}}",
     "scope_quarter": "Trimiziad {{key}}",

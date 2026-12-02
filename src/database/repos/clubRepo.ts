@@ -29,6 +29,9 @@ import type {
 } from '../../shared/types/club';
 import { normalizeCardCode } from '../../shared/utils/clubQr';
 import { bodyZonesString } from '../../shared/domain/club/bodyZones';
+
+/** Zones du corps (docs/adr/0055) : re-export pour les autres dépôts du club */
+export { bodyZonesString };
 import {
   birthYearOfDate,
   normalizeAgeCategories,

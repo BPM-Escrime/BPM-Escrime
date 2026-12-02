@@ -3520,7 +3520,19 @@
     "lobby_hint": "Escanee este código QR con una tableta para elegir una pista y arbitrar.",
     "remote_cards_hint": "En la tableta se pide la tarjeta del tirador A y luego la del tirador B (identificación opcional): con las dos tarjetas, el asalto se registra en la sesión."
   },
+  "bodyZone": {
+    "B": "Brazo",
+    "A": "Antebrazo",
+    "M": "Mano",
+    "J": "Pierna",
+    "C": "Muslo",
+    "P": "Pie",
+    "T": "Cabeza",
+    "R": "Tronco"
+  },
   "clubStats": {
+    "body_zones_title": "Zonas del cuerpo tocadas",
+    "body_zone_most": "Más tocada: {{zone}} ({{count}})",
     "period": "Periodo",
     "scope_season": "Temporada {{key}}",
     "scope_quarter": "Trimestre {{key}}",

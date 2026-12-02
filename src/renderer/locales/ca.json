@@ -3520,7 +3520,19 @@
     "lobby_hint": "Escanegeu aquest codi QR amb una tauleta per triar una pista i arbitrar.",
     "remote_cards_hint": "A la tauleta es demana el carnet del tirador A i després el del tirador B (identificació opcional): amb els dos carnets, l'assalt es desa a la sessió."
   },
+  "bodyZone": {
+    "B": "Braç",
+    "A": "Avantbraç",
+    "M": "Mà",
+    "J": "Cama",
+    "C": "Cuixa",
+    "P": "Peu",
+    "T": "Cap",
+    "R": "Tronc"
+  },
   "clubStats": {
+    "body_zones_title": "Zones del cos tocades",
+    "body_zone_most": "La més tocada: {{zone}} ({{count}})",
     "period": "Període",
     "scope_season": "Temporada {{key}}",
     "scope_quarter": "Trimestre {{key}}",
