@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 922 |
+| `src/shared/utils/` | 84 | 923 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -111,13 +111,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 30 | 310 |
-| `src/main/` | 198 | 1820 |
+| `src/database/` | 30 | 311 |
+| `src/main/` | 198 | 1823 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 177 | 1086 |
+| `src/renderer/components/` | 177 | 1089 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 64 | 468 |
+| `src/remote/` | 64 | 475 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -125,13 +125,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 99 | 1256 |
+| `src/shared/api/` | 5 | 24 |
+| `src/shared/domain/` | 99 | 1257 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **794** | **6603** |
+| **Total** | **795** | **6622** |
 
-Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 770 fichiers, 6559 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -415,7 +415,7 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 15 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -435,6 +435,8 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - portées et reçues par zone, côté A ou B, zones inconnues et autres lettres ignorées
 - **Mode Club : zones du corps (docs/adr/0055)**
   - touches portées / reçues par zone du corps, côté A ou B, indépendantes du score
+- **localIsoDate (docs/adr/0057)**
+  - jour local, quel que soit le fuseau du poste
 
 </details>
 
@@ -2448,10 +2450,11 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 4 tests</summary>
 
 - **ClubBackupRepo (sauvegarde / chargement d’un club)**
   - recharge tout le club sur un autre poste (via le fichier .bpclub)
+  - séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)
   - club déjà présent : refus sans remplacement, remplacement sans doublon
   - refuse un fichier qui n’est pas une sauvegarde de club
 
@@ -3404,7 +3407,7 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/club.test.ts</code> — 21 tests</summary>
+<summary><code>src/main/engine/commands/club.test.ts</code> — 23 tests</summary>
 
 - crée, relit, modifie et supprime un club
 - inscrit, modifie, archive et efface un membre
@@ -3413,6 +3416,8 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - entrée hors bornes : invalid\_input ; refus du dépôt : club\_refused avec son message
 - maîtres d’armes : ajout, archivage, suppression
 - séance : préparée, ouverte, pointage, remarque, fermée
+- archivage d’une séance préparée : désarchivée, elle redevient préparée
+- archivage : rien au journal (ADR-0022, docs/adr/0057)
 - séries, jours d’ouverture et fermeture du club
 - séance fermée : un combat y est refusé (club\_refused)
 - combat : création, score, fin, classement et fiche du membre
@@ -5072,10 +5077,11 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 5 tests</summary>
 
 - **arena\_control salve**
   - compte une salve pour le tireur A et la renvoie aux tablettes
+  - garde les zones saisies (A/B/C seulement) pour l’écran d’arène
   - ne change pas le score
   - refusé hors entraînement
   - refusé après la fin du match et pour un tireur inconnu
@@ -8109,19 +8115,20 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionMenu.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionMenu.test.tsx</code> — 6 tests</summary>
 
 - **ClubSessionMenu**
   - ouvre une séance prévue sans fermer la séance ouverte, puis l’affiche
   - plusieurs séances ouvertes : affichage et fermeture de l’une d’elles
   - rouvre une séance passée sans fermer la séance ouverte
+  - séance archivée : absente des listes du menu (docs/adr/0057)
   - refus de confirmation : rien ne change
   - Préparer renvoie vers l’onglet Séances
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 21 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
@@ -8139,6 +8146,8 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - séance en cours : exercice coché, notes enregistrées
   - fermeture : bilan proposé, note et remarque par tireur
   - préparer une séance à l’avance puis la démarrer
+  - sections futures / passées / archivées, archivage et pliage (docs/adr/0057)
+  - séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0057)
   - séance ouverte : bascule vers une séance prévue sans fermer la séance en cours
   - plusieurs séances ouvertes : affiche la séance choisie, liste des ouvertes
   - ouverture : date choisie dans le mini-calendrier
@@ -10287,11 +10296,15 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeSalve.test.ts</code> — 3 tests</summary>
+<summary><code>src/remote/js/refereeSalve.test.ts</code> — 7 tests</summary>
 
 - **refereeSalve.js**
-  - clic sur Salve du tireur de gauche : compte et anime à gauche, en rouge
-  - inversion : le bouton de droite anime à droite, à la couleur de sa boîte
+  - Salve ouvre la salve : « Fin de salve » clignote, rien n’est compté ni envoyé
+  - B, A, C, A puis Fin de salve : marque C seulement, compte la salve, anime les 4 zones
+  - A puis B puis C : marque C ; les touches de l’adversaire restent normales
+  - salve vide : annulée, rien n’est compté
+  - inversion : le bouton de droite compte pour A et anime à droite
+  - combat changé ou terminé : la salve ouverte est abandonnée
   - combat non commencé : ni salve, ni animation
 
 </details>
@@ -10378,7 +10391,7 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/salveAnimation.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/salveAnimation.test.ts</code> — 11 tests</summary>
 
 - **salveAnimation.js**
   - pickSalveZones : zone inférieure vers zone supérieure, jamais l’inverse
@@ -10387,7 +10400,10 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - sideColor : couleur de la boîte du tireur, sinon rouge à gauche
   - bladeTo : la lame atteint chaque zone
   - play : overlay du côté et à la couleur du tireur, deux touches dans l’ordre, retiré
-  - play : salve non valable (C→A) remplacée par une salve valable
+  - play : zones saisies jouées telles quelles, zone la plus haute retenue
+  - play : salve A puis B puis C, et salve d’une seule touche
+  - play : zones inconnues ignorées ; aucune → salve au hasard valable
+  - bestZone et cleanZones
   - play : tireur de gauche, rouge par défaut
 
 </details>
@@ -10907,6 +10923,16 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/api/contractOutputs.test.ts</code> — 3 tests</summary>
+
+- **sorties z.custom (ADR-0008 amendée)**
+  - seules les fonctions du poste rendent z.custom\<T\>()
+  - archiveClubSession / unarchiveClubSession : commandes club:write (docs/adr/0057)
+  - archiveClubSession / unarchiveClubSession : T est un type nommé de src/shared/types
+
+</details>
+
+<details>
 <summary><code>src/shared/api/errors.test.ts</code> — 6 tests</summary>
 
 - **catalogue des codes d’erreur (ADR-0009)**
@@ -11073,10 +11099,11 @@ Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 5 tests</summary>
 
 - **buildMemberTimeline**
   - séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan
+  - séance archivée (docs/adr/0057) : tenue gardée, jamais tenue écartée
   - séance hors catégorie : masquée si absent, gardée si présent
   - forme : ordre chronologique, fenêtre glissante, combats des autres ignorés
   - fenêtre invalide → 1 au minimum ; défaut 5
