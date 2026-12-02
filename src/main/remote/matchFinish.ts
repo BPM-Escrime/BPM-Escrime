@@ -59,8 +59,13 @@ export interface MatchFinishContext {
 /** Fin d'un match d'entraînement : écouteurs du process principal (Mode Club #1872) */
 export type TrainingFinishRecord = S['trainingHistory'][number];
 
-/** Zones de touche de la tablette (copie), seulement si au moins une touche a une zone */
-function trainingZones(touches: ArenaTouches | undefined): Partial<ArenaTouches> {
+/**
+ * Zones de touche de la tablette (copie), sous `touches` de l'enregistrement (lu par
+ * onClubRemoteFinish) ; chaque alphabet seulement si au moins une touche a une zone
+ */
+export function trainingZones(touches: ArenaTouches | undefined): {
+  touches?: Partial<ArenaTouches>;
+} {
   if (!touches) return {};
   const out: Partial<ArenaTouches> = {};
   if (touches.touchesA.length + touches.touchesB.length > 0) {
@@ -75,7 +80,7 @@ function trainingZones(touches: ArenaTouches | undefined): Partial<ArenaTouches>
     out.corpsA = corpsA;
     out.corpsB = corpsB;
   }
-  return out;
+  return Object.keys(out).length ? { touches: out } : {};
 }
 export const trainingFinishListeners = new Set<(record: TrainingFinishRecord) => void>();
 

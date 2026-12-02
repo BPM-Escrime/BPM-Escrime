@@ -318,7 +318,7 @@ export class RemoteScoreServer {
     scoreB: number;
     durationSec: number;
     finishedAt: string;
-    touches?: ArenaTouches; // zones A/B/C (ADR-0031), zones du corps (ADR-0055)
+    touches?: Partial<ArenaTouches>; // zones A/B/C (ADR-0031), zones du corps (ADR-0055)
     salvesA?: number; // salves comptées par la tablette (Sabre Laser, entraînement et Mode Club)
     salvesB?: number;
   }> = [];
