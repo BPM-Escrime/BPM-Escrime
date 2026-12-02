@@ -3107,7 +3107,7 @@
 
 <h1 id="adr-0008--nommage-et-forme-des-opérations-du-contrat">ADR-0008 — Nommage et forme des opérations du contrat<a class="headerlink" href="#adr-0008--nommage-et-forme-des-opérations-du-contrat" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-20)</li>
+<li><strong>Statut</strong> : Acceptée (arbitrage du 2026-11-20) ; amendée le 2026-12-02 (sorties des fonctions du poste en <code>z.custom&lt;T&gt;()</code>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>, <a href="../0057-archivage-seances-club/">ADR-0057</a>, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1981, #2020</li>
 </ul>
@@ -3173,7 +3173,10 @@ nommées comme des intentions (<code>checkIn</code>, <code>recordScore</code>). 
 <li>Toute commande qui porte sur une épreuve prend <code>competitionId</code>, <code>dryRun</code> (si l'effet est
   simulable) et <code>expectedRevision</code>.</li>
 <li>Toute sortie est <strong>stricte</strong> : <code>z.object</code>, jamais <code>z.looseObject</code> ni <code>z.unknown</code>. <code>recordScore</code>
-  est corrigée (rattrapage #2020).</li>
+  est corrigée (rattrapage #2020). Exception : une opération des fonctions du poste
+  (ADR-0022, jamais servie sur le réseau) peut rendre <code>z.custom&lt;T&gt;()</code>, <code>T</code> étant un type nommé de
+  <code>src/shared/types</code>. <em>(Amendé le 2026-12-02 : remplace « Toute sortie est <strong>stricte</strong> : <code>z.object</code>,
+  jamais <code>z.looseObject</code> ni <code>z.unknown</code>. <code>recordScore</code> est corrigée (rattrapage #2020). »)</em></li>
 <li>Les requêtes ne renvoient que des identifiants et des valeurs du domaine. Une ligne SQL brute
   n'est pas une sortie.</li>
 <li>Une opération n'existe que si un client en a besoin aujourd'hui (écran, MCP ou tablette).</li>

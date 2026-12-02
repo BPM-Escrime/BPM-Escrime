@@ -3257,7 +3257,7 @@ L'IPC Electron et les outils MCP en sont dérivés ; le WebSocket suivra (lot 3)
 </tbody>
 </table>
 <p>Contrôle : <code>contractNaming.test.ts</code> (liste <code>checkin:write</code> et <code>structure:write</code>, <code>competitionId</code>
-  obligatoire pour la saisie, le pointage et la structure).</p>
+obligatoire pour la saisie, le pointage et la structure).</p>
 <h2 id="transports">Transports<a class="headerlink" href="#transports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3997,7 +3997,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td>Mode Club : <code>listClubs</code> … <code>onClubSynced</code> (<code>src/shared/api/contractClub.ts</code>)</td>
-<td>78 opérations — clubs, club de démonstration (<code>simulateClubSeason</code>), cartes, membres, maîtres d'armes, séances, exercices, combats libres, statistiques, inventaire, tablettes du serveur d'entraînement, synchro et sauvegardes du poste. Requêtes et abonnement <code>club:read</code>, commandes <code>club:write</code> ; <strong>jamais sur le réseau</strong> (<code>WS_READ_PERMISSIONS</code>, test <code>wsLocalRefusal.test.ts</code>), pas de journal. Refus d'un dépôt : <code>club_refused</code> (message pour l'opérateur). Photos ZIP et sauvegardes <code>.bpclub</code> : ligne « Fichiers de données ». Écran : <code>useClubApi</code> (<code>src/renderer/api/clubApi.ts</code>). <a href="../adr/0022-fonctions-du-poste-contrat/">ADR-0022</a></td>
+<td>80 opérations — clubs, club de démonstration (<code>simulateClubSeason</code>), cartes, membres, maîtres d'armes, séances (archivage : <a href="../adr/0057-archivage-seances-club/">ADR-0057</a>), exercices, combats libres, statistiques, inventaire, tablettes du serveur d'entraînement, synchro et sauvegardes du poste. Requêtes et abonnement <code>club:read</code>, commandes <code>club:write</code> ; <strong>jamais sur le réseau</strong> (<code>WS_READ_PERMISSIONS</code>, test <code>wsLocalRefusal.test.ts</code>), pas de journal. Refus d'un dépôt : <code>club_refused</code> (message pour l'opérateur). Photos ZIP et sauvegardes <code>.bpclub</code> : ligne « Fichiers de données ». Écran : <code>useClubApi</code> (<code>src/renderer/api/clubApi.ts</code>). <a href="../adr/0022-fonctions-du-poste-contrat/">ADR-0022</a></td>
 <td>—</td>
 </tr>
 <tr>
@@ -4373,7 +4373,7 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 </tr>
 <tr>
 <td><code>generateTeamTableau</code></td>
-<td><code>TeamTableauGenerated { size, slots, draw { mode, seed | manual: true, order } }</code> (premier tour, exemptés compris ; tirage, ADR-0045), puis <code>TeamMatchScheduled</code> par rencontre créée (tour, position)</td>
+<td><code>TeamTableauGenerated { size, slots, draw { mode, seed                                                                                                                                                                                                                                                                                 | manual: true, order } }</code>(premier tour, exemptés compris ; tirage, ADR-0045), puis<code>TeamMatchScheduled</code> par rencontre créée (tour, position)</td>
 </tr>
 <tr>
 <td><code>recordRelayScore</code></td>
