@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 198 | 1820 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 176 | 1075 |
+| `src/renderer/components/` | 176 | 1084 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 62 | 456 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 98 | 1250 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **789** | **6570** |
+| **Total** | **789** | **6579** |
 
-Unitaires : 764 fichiers, 6507 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7134,10 +7134,12 @@ Unitaires : 764 fichiers, 6507 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 21 tests</summary>
 
 - **CompetitionPropertiesModal**
   - affiche 3 onglets verticaux, sans « Configuration » (#2013)
+  - initialTab %s : ouverte sur l’onglet « %s » (menu Actions, #2541) _(each)_
+  - initialTab formula en aperçu de formule : Informations générales (#2541)
   - onglet Formule (aperçu désactivé) : éditeur de la formule v2, quelle que soit l’arme (ADR-0036, PR 3)
   - formule modifiée : commande de formule, puis réglages relus enregistrés (ADR-0036, PR 3)
   - formule inchangée : aucune commande de formule
@@ -8307,10 +8309,17 @@ Unitaires : 764 fichiers, 6507 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 15 tests</summary>
 
-- **CompetitionHeader - bouton propriétés (#1505)**
-  - affiche le bouton directement dans le bandeau et ouvre les propriétés
+- **CompetitionHeader - menu Actions (#2541)**
+  - bouton libellé « Actions », menu annoncé, plus de bouton Propriétés isolé
+  - clic : bascule l’ouverture du menu
+  - groupe Épreuve en tête : Informations générales, Formule, Arbitrage, sur leur onglet
+  - aperçu de formule : pas d’entrée Formule
+  - groupes titrés ; groupe Écrans absent sans poule ni tableau
+  - poules en cours : groupe Écrans avec présentation, kiosque et écran public
+  - Saison Quest seulement au sabre laser
+  - clavier : focus sur la 1re entrée, flèches circulaires, Échap ferme et rend le focus
 - **CompetitionHeader - bouton saisie distante**
   - affiche le bouton et ouvre la saisie distante au clic
   - reste surligné (aria-current) quand la vue saisie distante est active
