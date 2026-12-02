@@ -3079,14 +3079,17 @@
 
 <h1 id="adr-0055--zone-du-corps-par-touche--compteurs-par-zone-en-entraînement-et-en-club">ADR-0055 — Zone du corps par touche : compteurs par zone en Entraînement et en Club<a class="headerlink" href="#adr-0055--zone-du-corps-par-touche--compteurs-par-zone-en-entraînement-et-en-club" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (au merge de la PR #2531, revue du mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (au merge de la PR #2531, revue du mainteneur) ; amendée le 2026-12-02
+  (code <code>H</code>, zones retirées de la saisie, barème renvoyé à l'ADR-0058, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2530 (mode « zone » Entraînement et Club) ; complète <a href="../0031-zones-de-touche-combats-club/">ADR-0031</a>, soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <p>Le Mode Club et le serveur d'entraînement ne comptent que le score au touché. Le besoin : savoir,
 pour chaque tireur et chaque période, combien de touches ont été portées au bras, à la jambe, à la
-main, etc. Les zones sont des zones du corps humain, indépendantes de tout barème de points.</p>
+main, etc. Les zones sont des zones du corps humain ; leur barème de points est celui de
+l'<a href="../0058-bareme-zones-du-corps/">ADR-0058</a>. <em>(Amendé le 2026-12-02 : remplace « Les zones sont
+des zones du corps humain, indépendantes de tout barème de points. »)</em></p>
 <p>Faits dans le code :</p>
 <ul>
 <li>ADR-0031 enregistre sur <code>club_bouts</code> deux colonnes <code>zones_a</code> / <code>zones_b</code> (migration 51), avec
@@ -3105,11 +3108,18 @@ main, etc. Les zones sont des zones du corps humain, indépendantes de tout bar�
   Chacune contient les zones du corps des touches portées par le membre A (resp. B), dans l'ordre,
   une lettre par touche. <code>NULL</code> : zones inconnues (saisie manuelle, combat antérieur, mode
   sans zones).</li>
-<li><strong>Alphabet fermé</strong>, huit codes : <code>B</code> bras, <code>A</code> avant-bras, <code>M</code> main, <code>J</code> jambe, <code>C</code> cuisse,
-  <code>P</code> pied, <code>T</code> tête, <code>R</code> tronc. Toute autre lettre est écartée. Au plus 200 lettres par côté.</li>
-<li>Les zones du corps <strong>ne modifient ni le score, ni le vainqueur, ni l'indice</strong> : ce sont des
-  compteurs. Aucun point n'est attaché à une zone dans cette ADR ; un barème optionnel viendra
-  dans une ADR ultérieure.</li>
+<li><strong>Alphabet fermé</strong>, neuf codes : <code>B</code> bras, <code>A</code> avant-bras, <code>M</code> main, <code>J</code> jambe, <code>C</code> cuisse,
+  <code>P</code> pied, <code>T</code> tête, <code>R</code> tronc, <code>H</code> manche du sabre. Toute autre lettre est écartée. Au plus 200
+  lettres par côté. <code>A</code>, <code>C</code> et <code>P</code> ne sont plus proposés à la saisie (ADR-0058) : ils restent
+  lus pour les combats déjà enregistrés. <em>(Amendé le 2026-12-02 : remplace « Alphabet fermé, huit
+  codes : <code>B</code> bras, <code>A</code> avant-bras, <code>M</code> main, <code>J</code> jambe, <code>C</code> cuisse, <code>P</code> pied, <code>T</code> tête, <code>R</code>
+  tronc. Toute autre lettre est écartée. Au plus 200 lettres par côté. »)</em></li>
+<li>Les zones du corps sont des compteurs. Aucun point n'est attaché à une zone dans cette ADR :
+  le barème est celui de l'<a href="../0058-bareme-zones-du-corps/">ADR-0058</a> (un clic sur une zone marque
+  une touche A / B / C). Les compteurs eux-mêmes ne changent ni le score, ni le vainqueur, ni
+  l'indice. <em>(Amendé le 2026-12-02 : remplace « Les zones du corps ne modifient ni le score, ni le
+  vainqueur, ni l'indice : ce sont des compteurs. Aucun point n'est attaché à une zone dans cette
+  ADR ; un barème optionnel viendra dans une ADR ultérieure. »)</em></li>
 <li>Les zones de la tablette sont passées à <code>finishClubBout</code> / <code>onClubRemoteFinish</code> dans un champ
   optionnel <code>corpsA</code> / <code>corpsB</code>. Une saisie sans ce champ conserve les zones déjà enregistrées.</li>
 <li>Pas de nouvelle opération du contrat. <code>ClubBout</code> expose <code>corpsA</code> / <code>corpsB</code>, et
@@ -3138,7 +3148,9 @@ main, etc. Les zones sont des zones du corps humain, indépendantes de tout bar�
   (cible de lame, zone du corps) dans une même colonne, et casse les statistiques Sabre Laser.</li>
 <li><strong>Table <code>club_bout_touches</code></strong> : plus lourde (purges, sauvegardes, synchro) pour un besoin de
   comptage. Même raison que dans ADR-0031.</li>
-<li><strong>Points par zone dès maintenant</strong> : demande un barème à valider ; hors périmètre de cette ADR.</li>
+<li><strong>Points par zone dès maintenant</strong> : demande un barème à valider ; hors périmètre de cette ADR,
+  traité par l'<a href="../0058-bareme-zones-du-corps/">ADR-0058</a>. <em>(Amendé le 2026-12-02 : remplace
+  « Points par zone dès maintenant : demande un barème à valider ; hors périmètre de cette ADR. »)</em></li>
 </ul>
 
 
