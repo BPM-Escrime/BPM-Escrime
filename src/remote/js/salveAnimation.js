@@ -1,8 +1,8 @@
 /**
  * BPM - Escrime - Animation d'une salve (Sabre Laser, entraînement et Mode Club).
  * Salve : une seule action, deux touches enchaînées sans réarmer, sur deux zones différentes
- * (A main/arme, B bras/jambes, C tête/tronc). La lame part du côté du tireur qui salve,
- * à sa couleur, touche une zone de l'adversaire, puis une autre.
+ * (A main/arme, B bras/jambes, C tête/tronc). La lame laser part du côté du tireur qui salve,
+ * à sa couleur, touche une zone de l'adversaire, puis une autre (éclat + pastille de zone).
  * Tablette arbitre (clic sur Salve) et écran d'arène (compteur de salves qui monte).
  * Servi en /js/salveAnimation.js (CSP 'self'). Pas d'innerHTML : DOM seulement.
  * Licensed under GPL-3.0
@@ -13,7 +13,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const ZONES = ['A', 'B', 'C'];
   /** Point touché par zone, adversaire à droite (scène vue pour un tireur à gauche) */
-  const TARGETS = { A: { x: 126, y: 60 }, B: { x: 147, y: 100 }, C: { x: 150, y: 30 } };
+  const TARGETS = { A: { x: 129, y: 57 }, B: { x: 139, y: 84 }, C: { x: 147, y: 29 } };
   /** Couleurs des zones et des côtés : jetons de /tokens.css (appliqués en style, pas en attribut) */
   const ZONE_COLORS = {
     A: 'var(--tw-blue-400)',
@@ -21,11 +21,15 @@
     C: 'var(--tw-pink-500)',
   };
   const SIDE_COLORS = { red: 'var(--red-500)', green: 'var(--green-500)' };
+  const OPPONENT = 'var(--tw-gray-500)';
+  const WHITE = 'var(--tw-gray-100)';
+  const MESH = 'var(--tw-gray-700)';
   /** Main du tireur qui salve : origine de la lame */
-  const HAND = { x: 52, y: 58 };
+  const HAND = { x: 66, y: 51 };
   const BLADE_LEN = 70;
-  const DURATION_MS = 1600;
+  const DURATION_MS = 2000;
   const OVERLAY_ID = 'bp-salve-anim';
+  const O = `#${OVERLAY_ID}`;
 
   /** Deux zones différentes ; `rand` injecté (0 ≤ r < 1) */
   function pickSalveZones(rand) {
@@ -60,31 +64,54 @@
     };
   }
 
+  // Temps : 1re touche à 0,35 s, 2e à 0,87 s, fondu sur la fin (2 s)
   const CSS =
-    `#${OVERLAY_ID}{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;` +
+    `${O}{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;` +
     'flex-direction:column;align-items:center;justify-content:center;' +
-    'background:rgba(0,0,0,.35);animation:bp-salve-fade 1.6s ease-out forwards}' +
-    `#${OVERLAY_ID} svg{width:min(90vw,640px);height:auto;overflow:visible}` +
-    `#${OVERLAY_ID}.salve-right svg{transform:scaleX(-1)}` +
-    `#${OVERLAY_ID} .salve-caption{margin-top:.5rem;font-size:clamp(1.4rem,5vw,3rem);` +
-    'font-weight:800;color:var(--color-white);text-shadow:0 2px 6px var(--color-black);letter-spacing:.05em}' +
-    `#${OVERLAY_ID} .salve-blade{transform-box:view-box;transform-origin:${HAND.x}px ${HAND.y}px;` +
-    'animation:bp-salve-strike 1.2s ease-in-out forwards}' +
-    `#${OVERLAY_ID} .salve-hit{opacity:0;transform-box:fill-box;transform-origin:center}` +
-    `#${OVERLAY_ID} .salve-hit-1{animation:bp-salve-hit .5s ease-out .3s forwards}` +
-    `#${OVERLAY_ID} .salve-hit-2{animation:bp-salve-hit .5s ease-out .75s forwards}` +
+    'background:radial-gradient(ellipse at center,rgba(15,23,42,.55) 0%,rgba(0,0,0,.78) 75%);' +
+    'animation:bp-salve-fade 2s ease-out forwards}' +
+    `${O} .salve-stage{position:relative;width:min(92vw,680px)}` +
+    `${O} .salve-stage svg{display:block;width:100%;height:auto;overflow:visible}` +
+    `${O} .salve-marks{position:absolute;inset:0}` +
+    `${O}.salve-right .salve-scene{transform:scaleX(-1)}` +
+    `${O} .salve-blade{transform-box:view-box;transform-origin:${HAND.x}px ${HAND.y}px;` +
+    'animation:bp-salve-strike 1.4s cubic-bezier(.5,0,.3,1) forwards}' +
+    `${O} .salve-trail{opacity:.3;animation-delay:.07s}` +
+    `${O} .salve-burst,${O} .salve-sparks,${O} .salve-badge{opacity:0;transform-box:fill-box;` +
+    'transform-origin:center}' +
+    `${O} .salve-burst{animation:bp-salve-burst .6s ease-out forwards}` +
+    `${O} .salve-sparks{animation:bp-salve-sparks .5s ease-out forwards}` +
+    `${O} .salve-badge{animation:bp-salve-badge .45s cubic-bezier(.3,1.6,.5,1) forwards}` +
+    `${O} .salve-hit{opacity:0;transform-box:fill-box;transform-origin:center;` +
+    'animation:bp-salve-hit .4s ease-out forwards}' +
+    `${O} .salve-1{animation-delay:.35s}${O} .salve-2{animation-delay:.87s}` +
+    `${O} .salve-caption{margin-top:.8rem;display:flex;align-items:center;gap:.6rem;` +
+    'padding:.45rem 1.1rem;border-radius:999px;border:3px solid;background:rgba(0,0,0,.55);' +
+    'font-size:clamp(1.2rem,4.5vw,2.6rem);font-weight:800;color:var(--color-white);' +
+    'letter-spacing:.06em;text-transform:uppercase;animation:bp-salve-cap .4s ease-out}' +
+    `${O} .salve-chip{display:inline-flex;align-items:center;justify-content:center;` +
+    'min-width:1.6em;height:1.6em;border-radius:50%;color:var(--color-white);opacity:0;' +
+    'animation:bp-salve-badge .4s ease-out forwards}' +
+    `${O} .salve-chip.salve-1{animation-delay:.4s}${O} .salve-chip.salve-2{animation-delay:.92s}` +
+    `${O} .salve-arrow{opacity:.7}` +
     '@keyframes bp-salve-strike{' +
-    '0%{transform:rotate(-70deg) scaleX(.8)}' +
+    '0%{transform:rotate(-80deg) scaleX(.75)}' +
     '25%{transform:rotate(var(--a1)) scaleX(var(--k1))}' +
-    '42%{transform:rotate(calc(var(--a1) - 25deg)) scaleX(.85)}' +
-    '62%,100%{transform:rotate(var(--a2)) scaleX(var(--k2))}}' +
-    '@keyframes bp-salve-hit{0%{opacity:0;transform:scale(.3)}' +
-    '40%{opacity:1;transform:scale(1.4)}100%{opacity:.9;transform:scale(1)}}' +
-    '@keyframes bp-salve-fade{0%,80%{opacity:1}100%{opacity:0}}' +
+    '42%{transform:rotate(calc(var(--a1) - 30deg)) scaleX(.8)}' +
+    '62%,82%{transform:rotate(var(--a2)) scaleX(var(--k2))}' +
+    '100%{transform:rotate(calc(var(--a2) - 12deg)) scaleX(.85)}}' +
+    '@keyframes bp-salve-hit{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.5)}' +
+    '100%{opacity:1;transform:scale(1)}}' +
+    '@keyframes bp-salve-burst{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}' +
+    '@keyframes bp-salve-sparks{0%{opacity:1;transform:scale(.3) rotate(0)}' +
+    '100%{opacity:0;transform:scale(1.5) rotate(20deg)}}' +
+    '@keyframes bp-salve-badge{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}' +
+    '@keyframes bp-salve-cap{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
+    '@keyframes bp-salve-fade{0%,82%{opacity:1}100%{opacity:0}}' +
     '@media (prefers-reduced-motion:reduce){' +
-    `#${OVERLAY_ID},#${OVERLAY_ID} .salve-blade,#${OVERLAY_ID} .salve-hit{animation:none}` +
-    `#${OVERLAY_ID} .salve-blade{transform:rotate(var(--a2)) scaleX(var(--k2))}` +
-    `#${OVERLAY_ID} .salve-hit{opacity:.9}}`;
+    `${O},${O} *{animation:none !important}` +
+    `${O} .salve-blade{transform:rotate(var(--a2)) scaleX(var(--k2))}` +
+    `${O} .salve-hit,${O} .salve-badge,${O} .salve-chip{opacity:1}}`;
 
   function ensureStyle(doc) {
     if (doc.querySelector('style[data-bp="salve-anim"]')) return;
@@ -96,7 +123,7 @@
 
   function svgEl(doc, tag, attrs) {
     const el = doc.createElementNS(SVG_NS, tag);
-    Object.keys(attrs).forEach(k => {
+    Object.keys(attrs || {}).forEach(k => {
       // var(--…) n'est pas lu dans un attribut de présentation SVG : propriété de style
       if (k === 'fill' || k === 'stroke') el.style.setProperty(k, String(attrs[k]));
       else el.setAttribute(k, String(attrs[k]));
@@ -104,72 +131,324 @@
     return el;
   }
 
-  /** Silhouette simple : tête, tronc, bras arrière, jambes */
-  function figure(doc, cx, fill) {
-    const g = svgEl(doc, 'g', { fill, stroke: fill, 'stroke-linecap': 'round' });
-    g.appendChild(svgEl(doc, 'circle', { cx, cy: 30, r: 10 }));
-    g.appendChild(svgEl(doc, 'rect', { x: cx - 10, y: 42, width: 20, height: 38, rx: 6 }));
+  /**
+   * Escrimeur de sabre : veste et manches lamées (couleur du côté), masque à bavette,
+   * culotte et chaussettes blanches, gant, chaussures. `p` : points clés (tourné vers la droite).
+   */
+  function fencer(doc, p, lame, extra) {
+    const g = svgEl(doc, 'g', { class: 'salve-fencer' });
+    // Jambes : culotte jusqu'au genou, chaussette, chaussure
+    [p.backLeg, p.frontLeg].forEach(leg => {
+      g.appendChild(
+        svgEl(doc, 'polyline', {
+          points: leg.join(' '),
+          fill: 'none',
+          stroke: WHITE,
+          'stroke-width': 7,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+        })
+      );
+      const foot = leg[leg.length - 1].split(',').map(Number);
+      g.appendChild(
+        svgEl(doc, 'line', {
+          x1: foot[0] - 1 * p.dir,
+          y1: foot[1] + 1,
+          x2: foot[0] + 7 * p.dir,
+          y2: foot[1] + 1,
+          stroke: MESH,
+          'stroke-width': 4,
+          'stroke-linecap': 'round',
+        })
+      );
+    });
+    // Bras arrière levé (lamé)
+    g.appendChild(limb(doc, p.backArm.join(' '), 5, lame));
+    // Buste (veste lamée)
     g.appendChild(
-      svgEl(doc, 'line', { x1: cx - 6, y1: 80, x2: cx - 14, y2: 112, 'stroke-width': 7 })
+      svgEl(doc, 'polygon', {
+        points: p.torso.join(' '),
+        fill: lame,
+        stroke: lame,
+        'stroke-width': 3,
+        'stroke-linejoin': 'round',
+      })
     );
+    // Bras armé (lamé) et gant blanc
+    g.appendChild(limb(doc, p.frontArm.join(' '), 5, lame));
+    const hand = p.frontArm[p.frontArm.length - 1].split(',').map(Number);
+    g.appendChild(svgEl(doc, 'circle', { cx: hand[0], cy: hand[1], r: 3.2, fill: WHITE }));
+    // Masque : bavette blanche, grillage sombre, bord lamé
+    g.appendChild(svgEl(doc, 'polygon', { points: p.bib.join(' '), fill: WHITE }));
     g.appendChild(
-      svgEl(doc, 'line', { x1: cx + 6, y1: 80, x2: cx + 12, y2: 112, 'stroke-width': 7 })
+      svgEl(doc, 'ellipse', {
+        cx: p.head[0],
+        cy: p.head[1],
+        rx: 6.5,
+        ry: 8,
+        fill: MESH,
+        stroke: lame,
+        'stroke-width': 2,
+      })
+    );
+    if (extra) g.appendChild(extra);
+    return g;
+  }
+
+  function limb(doc, points, width, color) {
+    return svgEl(doc, 'polyline', {
+      points,
+      fill: 'none',
+      stroke: color,
+      'stroke-width': width,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+  }
+
+  /** Tireur qui salve : fente vers la droite, bras armé tendu, bras arrière levé */
+  function attacker(doc, color) {
+    return fencer(
+      doc,
+      {
+        dir: 1,
+        head: [52, 29],
+        bib: ['48,35', '57,35', '53,40'],
+        torso: ['41,66', '50,66', '56,41', '45,39'],
+        frontArm: ['54,43', `${HAND.x - 3},${HAND.y}`],
+        backArm: ['46,42', '34,36', '28,25'],
+        frontLeg: ['48,65', '66,82', '68,111'],
+        backLeg: ['43,65', '12,110'],
+      },
+      color
+    );
+  }
+
+  /** Adversaire en garde face au tireur, genoux fléchis, lame en ligne */
+  function opponent(doc) {
+    const weapon = svgEl(doc, 'line', {
+      x1: 129,
+      y1: 57,
+      x2: 101,
+      y2: 40,
+      stroke: OPPONENT,
+      'stroke-width': 3,
+      'stroke-linecap': 'round',
+      opacity: 0.7,
+      filter: 'url(#bp-salve-glow)',
+    });
+    return fencer(
+      doc,
+      {
+        dir: -1,
+        head: [147, 29],
+        bib: ['143,35', '151,35', '146,40'],
+        torso: ['145,66', '156,66', '154,40', '143,41'],
+        frontArm: ['145,43', '137,51', '130,57'],
+        backArm: ['155,43', '165,37', '169,27'],
+        frontLeg: ['146,65', '135,85', '131,111'],
+        backLeg: ['155,65', '166,88', '172,111'],
+      },
+      OPPONENT,
+      weapon
+    );
+  }
+
+  /** Lame laser : halo coloré, cœur blanc, poignée ; tracée à l'horizontale depuis la main */
+  function blade(doc, color, trail) {
+    const g = svgEl(doc, 'g', { class: trail ? 'salve-blade salve-trail' : 'salve-blade' });
+    const line = (stroke, w, extra) =>
+      svgEl(doc, 'line', {
+        x1: HAND.x + 4,
+        y1: HAND.y,
+        x2: HAND.x + BLADE_LEN,
+        y2: HAND.y,
+        stroke,
+        'stroke-width': w,
+        'stroke-linecap': 'round',
+        ...(extra || {}),
+      });
+    g.appendChild(line(color, 7, { filter: 'url(#bp-salve-glow)' }));
+    if (!trail) {
+      g.appendChild(line('var(--color-white)', 2.2));
+      g.appendChild(
+        svgEl(doc, 'rect', {
+          x: HAND.x - 4,
+          y: HAND.y - 2.5,
+          width: 9,
+          height: 5,
+          rx: 1.5,
+          fill: 'var(--tw-gray-300)',
+        })
+      );
+    }
+    return g;
+  }
+
+  /** Impact sur la cible (dans la scène) : point, onde et étincelles à la couleur de la zone */
+  function impact(doc, zone, i) {
+    const t = TARGETS[zone];
+    const c = ZONE_COLORS[zone];
+    const g = svgEl(doc, 'g', { 'data-zone': zone, class: 'salve-impact' });
+    g.appendChild(
+      svgEl(doc, 'circle', {
+        class: `salve-burst salve-${i}`,
+        cx: t.x,
+        cy: t.y,
+        r: 6,
+        fill: 'none',
+        stroke: c,
+        'stroke-width': 2,
+      })
+    );
+    const sparks = svgEl(doc, 'g', { class: `salve-sparks salve-${i}`, stroke: c });
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      sparks.appendChild(
+        svgEl(doc, 'line', {
+          x1: Math.round((t.x + Math.cos(a) * 7) * 10) / 10,
+          y1: Math.round((t.y + Math.sin(a) * 7) * 10) / 10,
+          x2: Math.round((t.x + Math.cos(a) * 13) * 10) / 10,
+          y2: Math.round((t.y + Math.sin(a) * 13) * 10) / 10,
+          'stroke-width': 1.6,
+          'stroke-linecap': 'round',
+        })
+      );
+    }
+    g.appendChild(sparks);
+    g.appendChild(
+      svgEl(doc, 'circle', {
+        class: `salve-hit salve-hit-${i} salve-${i}`,
+        'data-zone': zone,
+        cx: t.x,
+        cy: t.y,
+        r: 5,
+        fill: c,
+        stroke: 'var(--color-white)',
+        'stroke-width': 1.5,
+        filter: 'url(#bp-salve-glow)',
+      })
     );
     return g;
   }
 
-  /** Scène : tireur qui salve à gauche (miroir CSS s'il est à droite), adversaire à droite */
+  /** Scène (miroir CSS si le tireur est à droite) */
   function buildScene(doc, color, zones) {
-    const svg = svgEl(doc, 'svg', { viewBox: '0 0 200 120', 'aria-hidden': 'true' });
-    const fencerFill = SIDE_COLORS[color] || SIDE_COLORS.red;
-    // Adversaire : bras avant et arme tendus vers le tireur
-    const opp = figure(doc, 150, 'var(--tw-gray-400)');
-    opp.appendChild(svgEl(doc, 'line', { x1: 142, y1: 50, x2: 128, y2: 60, 'stroke-width': 6 }));
-    opp.appendChild(svgEl(doc, 'line', { x1: 128, y1: 60, x2: 96, y2: 46, 'stroke-width': 3 }));
-    svg.appendChild(opp);
-    // Tireur qui salve : bras avant jusqu'à la main
-    const me = figure(doc, 30, fencerFill);
-    me.appendChild(
-      svgEl(doc, 'line', { x1: 38, y1: 50, x2: HAND.x, y2: HAND.y, 'stroke-width': 6 })
+    const svg = svgEl(doc, 'svg', {
+      class: 'salve-scene',
+      viewBox: '0 0 200 120',
+      'aria-hidden': 'true',
+    });
+    const defs = svgEl(doc, 'defs');
+    // Zone du filtre en coordonnées absolues : une lame horizontale a une boîte de hauteur nulle
+    const filter = svgEl(doc, 'filter', {
+      id: 'bp-salve-glow',
+      filterUnits: 'userSpaceOnUse',
+      x: -100,
+      y: -100,
+      width: 400,
+      height: 320,
+    });
+    filter.appendChild(svgEl(doc, 'feGaussianBlur', { stdDeviation: 2.2, result: 'b' }));
+    const merge = svgEl(doc, 'feMerge');
+    merge.appendChild(svgEl(doc, 'feMergeNode', { in: 'b' }));
+    merge.appendChild(svgEl(doc, 'feMergeNode', { in: 'SourceGraphic' }));
+    filter.appendChild(merge);
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+    // Piste et ombres
+    svg.appendChild(
+      svgEl(doc, 'line', {
+        x1: 4,
+        y1: 114,
+        x2: 196,
+        y2: 114,
+        stroke: 'var(--tw-gray-500)',
+        'stroke-width': 1,
+        opacity: 0.5,
+      })
     );
-    svg.appendChild(me);
-    // Points touchés, dans l'ordre de la salve
-    zones.forEach((z, i) => {
-      const t = TARGETS[z];
+    [40, 151].forEach(cx =>
       svg.appendChild(
+        svgEl(doc, 'ellipse', {
+          cx,
+          cy: 115,
+          rx: 24,
+          ry: 3,
+          fill: 'var(--color-black)',
+          opacity: 0.5,
+        })
+      )
+    );
+    const fencerColor = SIDE_COLORS[color] || SIDE_COLORS.red;
+    svg.appendChild(opponent(doc));
+    svg.appendChild(attacker(doc, fencerColor));
+    zones.forEach((z, i) => svg.appendChild(impact(doc, z, i + 1)));
+    svg.appendChild(blade(doc, fencerColor, true));
+    svg.appendChild(blade(doc, fencerColor, false));
+    return svg;
+  }
+
+  /** Pastilles de zone au-dessus des impacts, hors miroir (lettres lisibles) */
+  function buildMarks(doc, side, zones) {
+    const svg = svgEl(doc, 'svg', {
+      class: 'salve-marks',
+      viewBox: '0 0 200 120',
+      'aria-hidden': 'true',
+    });
+    zones.forEach((z, idx) => {
+      const t = TARGETS[z];
+      const x = side === 'right' ? 200 - t.x : t.x;
+      const dx = side === 'right' ? -14 : 14;
+      const g = svgEl(doc, 'g', { class: `salve-badge salve-${idx + 1}`, 'data-zone': z });
+      g.appendChild(
         svgEl(doc, 'circle', {
-          class: `salve-hit salve-hit-${i + 1}`,
-          'data-zone': z,
-          cx: t.x,
-          cy: t.y,
+          cx: x + dx,
+          cy: t.y - 10,
           r: 7,
           fill: ZONE_COLORS[z],
           stroke: 'var(--color-white)',
-          'stroke-width': 2,
+          'stroke-width': 1.2,
         })
       );
+      const txt = svgEl(doc, 'text', {
+        x: x + dx,
+        y: t.y - 7.4,
+        'text-anchor': 'middle',
+        'font-size': 7.5,
+        'font-weight': 800,
+        fill: 'var(--color-white)',
+      });
+      txt.textContent = z;
+      g.appendChild(txt);
+      svg.appendChild(g);
     });
-    // Lame : tracée à l'horizontale depuis la main, tournée et allongée vers chaque zone
-    const blade = svgEl(doc, 'g', { class: 'salve-blade' });
-    blade.appendChild(
-      svgEl(doc, 'line', {
-        x1: HAND.x,
-        y1: HAND.y,
-        x2: HAND.x + BLADE_LEN,
-        y2: HAND.y,
-        stroke: fencerFill,
-        'stroke-width': 4,
-        'stroke-linecap': 'round',
-      })
-    );
-    const b1 = bladeTo(zones[0]);
-    const b2 = bladeTo(zones[1]);
-    blade.style.setProperty('--a1', `${b1.angle}deg`);
-    blade.style.setProperty('--k1', String(b1.scale));
-    blade.style.setProperty('--a2', `${b2.angle}deg`);
-    blade.style.setProperty('--k2', String(b2.scale));
-    svg.appendChild(blade);
     return svg;
+  }
+
+  function buildCaption(doc, color, zones, label) {
+    const cap = doc.createElement('div');
+    cap.className = 'salve-caption';
+    cap.style.setProperty('border-color', SIDE_COLORS[color] || SIDE_COLORS.red);
+    const title = doc.createElement('span');
+    title.className = 'salve-title';
+    title.textContent = label || 'Salve';
+    cap.appendChild(title);
+    zones.forEach((z, i) => {
+      if (i) {
+        const arrow = doc.createElement('span');
+        arrow.className = 'salve-arrow';
+        arrow.textContent = '→';
+        cap.appendChild(arrow);
+      }
+      const chip = doc.createElement('span');
+      chip.className = `salve-chip salve-${i + 1}`;
+      chip.dataset.zone = z;
+      chip.style.setProperty('background', ZONE_COLORS[z]);
+      chip.textContent = z;
+      cap.appendChild(chip);
+    });
+    return cap;
   }
 
   /**
@@ -193,11 +472,18 @@
     overlay.setAttribute('data-color', color);
     overlay.setAttribute('data-zones', zones.join(''));
     overlay.setAttribute('aria-hidden', 'true');
-    overlay.appendChild(buildScene(d, color, zones));
-    const cap = d.createElement('div');
-    cap.className = 'salve-caption';
-    cap.textContent = `${o.label || 'Salve'} ${zones[0]} → ${zones[1]}`;
-    overlay.appendChild(cap);
+    const b1 = bladeTo(zones[0]);
+    const b2 = bladeTo(zones[1]);
+    overlay.style.setProperty('--a1', `${b1.angle}deg`);
+    overlay.style.setProperty('--k1', String(b1.scale));
+    overlay.style.setProperty('--a2', `${b2.angle}deg`);
+    overlay.style.setProperty('--k2', String(b2.scale));
+    const stage = d.createElement('div');
+    stage.className = 'salve-stage';
+    stage.appendChild(buildScene(d, color, zones));
+    stage.appendChild(buildMarks(d, side, zones));
+    overlay.appendChild(stage);
+    overlay.appendChild(buildCaption(d, color, zones, o.label));
     d.body.appendChild(overlay);
     const later = o.setTimeout || (root && root.setTimeout) || setTimeout;
     later(() => overlay.remove(), DURATION_MS);

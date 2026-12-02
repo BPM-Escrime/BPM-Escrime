@@ -72,8 +72,15 @@ describe('salveAnimation.js', () => {
     const hits = o.querySelectorAll('.salve-hit');
     expect([...hits].map((h: Element) => h.getAttribute('data-zone'))).toEqual(['C', 'A']);
     expect(hits[0].classList.contains('salve-hit-1')).toBe(true);
-    expect(o.querySelector('.salve-caption').textContent).toBe('Salve C → A');
-    expect(o.querySelector('.salve-blade line').style.stroke).toBe('var(--green-500)');
+    const chips = o.querySelectorAll('.salve-chip');
+    expect([...chips].map((c: Element) => c.textContent)).toEqual(['C', 'A']);
+    expect(o.querySelector('.salve-caption').textContent).toBe('SalveC→A');
+    expect(o.querySelector('.salve-blade:not(.salve-trail) line').style.stroke).toBe(
+      'var(--green-500)'
+    );
+    // Pastilles hors miroir : x reporté du côté droit
+    const badge = o.querySelector('.salve-badge[data-zone="C"] text');
+    expect(Number(badge.getAttribute('x'))).toBe(200 - S.TARGETS.C.x - 14);
     expect(document.querySelectorAll('style[data-bp="salve-anim"]').length).toBe(1);
     S.play(document, { side: 'left', setTimeout: () => undefined });
     expect(document.querySelectorAll(`#${S.OVERLAY_ID}`).length).toBe(1);
