@@ -242,6 +242,7 @@ const TrainingPanel: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [history, setHistory] = useState<TrainingMatchRecord[]>([]);
+  const salvesTotal = history.reduce((n, r) => n + (r.salvesA ?? 0) + (r.salvesB ?? 0), 0);
   const [printOpen, setPrintOpen] = useState(false);
   const [theme, setTheme] = useState<TrainingTheme>('dark');
   const training = useTrainingApi();
@@ -346,6 +347,12 @@ const TrainingPanel: React.FC<Props> = ({
               <Trophy size={13} style={{ verticalAlign: 'middle', marginRight: '0.25rem' }} />
               {t('trainingPanel.history', { count: history.length })}
             </div>
+            {/* Total des salves de la séance (docs/adr/0056), dès qu'un combat en a */}
+            {salvesTotal > 0 && (
+              <div className="training-panel-24">
+                {t('trainingPanel.salves_total', { n: salvesTotal })}
+              </div>
+            )}
             {history.length === 0 ? (
               <div className="training-panel-24">{t('trainingPanel.no_bout')}</div>
             ) : (

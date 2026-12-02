@@ -101,6 +101,8 @@ describe('Mode Club : statistiques (#1872)', () => {
       zonesReceived: { A: 0, B: 0, C: 0 },
       corpsScored: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
       corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
+      salves: 0,
+      salveBouts: 0,
     });
   });
 
@@ -186,5 +188,20 @@ describe('Mode Club : zones du corps (docs/adr/0055)', () => {
     expect(s.corpsScored).toMatchObject({ B: 2, J: 2, M: 0 });
     expect(s.corpsReceived).toMatchObject({ T: 1, M: 1, J: 0 });
     expect(computeMemberStats('bob', bouts).corpsScored).toMatchObject({ T: 1, M: 1 });
+  });
+});
+
+describe('Mode Club : salves (docs/adr/0056)', () => {
+  it('salves du membre côté A ou B, combats comptés seulement, score inchangé', () => {
+    const bouts = [
+      bout('alice', 'bob', 9, 6, '2026-11-16', { salvesA: 3, salvesB: 1 }),
+      bout('bob', 'alice', 5, 2, '2026-11-17', { salvesA: 0, salvesB: 2 }),
+      bout('alice', 'carl', 5, 1),
+      bout('alice', 'bob', 0, 0, '2026-11-16', { status: 'cancelled', salvesA: 7 }),
+    ];
+    const s = computeMemberStats('alice', bouts);
+    expect(s).toMatchObject({ salves: 5, salveBouts: 2, bouts: 3, touchesScored: 16 });
+    expect(computeMemberStats('bob', bouts)).toMatchObject({ salves: 1, salveBouts: 2 });
+    expect(computeMemberStats('carl', bouts)).toMatchObject({ salves: 0, salveBouts: 0 });
   });
 });

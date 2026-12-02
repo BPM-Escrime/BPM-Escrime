@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
+import { salveAllowed } from '../../shared/domain/arena/salves';
 
 const req = createRequire(import.meta.url);
 const S = req('./refereeScoring.js');
@@ -157,5 +158,28 @@ describe('salve (Sabre Laser, entraînement)', () => {
     expect(notStarted).toEqual({ ok: false, notify: 'referee.start_first' });
     expect(S2.validateSalve({ hasMatch: true, matchStatus: 'finished' }).ok).toBe(false);
     expect(S2.validateSalve({ hasMatch: true, matchStatus: 'in_progress' }).ok).toBe(true);
+  });
+  it('même règle que le domaine (docs/adr/0056, shared/domain/arena/salves)', () => {
+    for (const trainingMode of [true, false]) {
+      for (const laserSabre of [true, false]) {
+        const d = salveAllowed({
+          trainingMode,
+          laserSabre,
+          hasMatch: true,
+          matchStatus: 'in_progress',
+        });
+        expect(
+          S2.salveButtonVisible({ isLaserSabre: laserSabre, isTrainingMode: trainingMode })
+        ).toBe(d.ok);
+      }
+    }
+    for (const matchStatus of ['not_started', 'in_progress', 'paused', 'finished']) {
+      for (const hasMatch of [true, false]) {
+        const t = S2.validateSalve({ hasMatch, matchStatus });
+        const d = salveAllowed({ trainingMode: true, laserSabre: true, hasMatch, matchStatus });
+        expect(t.ok).toBe(d.ok);
+        expect(!!t.notify).toBe(!d.ok && d.reason === 'not_started');
+      }
+    }
   });
 });

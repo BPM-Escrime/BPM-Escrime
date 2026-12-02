@@ -227,6 +227,20 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
                 <dt>{t('clubStats.col_sessions')}</dt>
                 <dd>{report.stats.sessions}</dd>
               </div>
+              {/* Salves du Sabre Laser (docs/adr/0056) : dès qu'un combat les a comptées */}
+              {report.stats.salveBouts > 0 && (
+                <div>
+                  <dt>{t('clubStats.col_salves')}</dt>
+                  <dd>
+                    {report.stats.salves}{' '}
+                    <small>
+                      {t('clubStats.salves_per_bout', {
+                        n: (report.stats.salves / report.stats.salveBouts).toFixed(1),
+                      })}
+                    </small>
+                  </dd>
+                </div>
+              )}
             </dl>
           )}
         </section>

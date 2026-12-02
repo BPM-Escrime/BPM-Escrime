@@ -88,6 +88,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     zonesReceived: { A: 0, B: 0, C: 0 },
     corpsScored: emptyBodyZoneCounts(),
     corpsReceived: emptyBodyZoneCounts(),
+    salves: 0,
+    salveBouts: 0,
   };
   const sessions = new Set<string>();
   for (const b of bouts) {
@@ -101,6 +103,12 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     addZones(s.zonesReceived, isA ? b.zonesB : b.zonesA);
     addBodyZones(s.corpsScored, isA ? b.corpsA : b.corpsB);
     addBodyZones(s.corpsReceived, isA ? b.corpsB : b.corpsA);
+    // Salves (docs/adr/0056) : combats où la tablette les a comptées
+    const salves = isA ? b.salvesA : b.salvesB;
+    if (salves !== undefined) {
+      s.salves += salves;
+      s.salveBouts++;
+    }
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;

@@ -170,7 +170,8 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
   remarque du maître d'armes en infobulle).
 - Sabre Laser : bouton **Salve** par tireur sur la tablette arbitre (entraînement et Mode Club),
   compte affiché sur le bouton, sans effet sur le score. Le panneau d'entraînement relève les
-  salves de chaque combat.
+  salves de chaque combat et le total de la séance ; la fiche statistique du membre affiche ses
+  salves sur la période choisie (séance comprise) et la moyenne par combat.
 
 ## 6. Bibliothèque d'exercices
 

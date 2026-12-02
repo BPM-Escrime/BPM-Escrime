@@ -19,6 +19,7 @@ import {
 } from './prevMatch';
 import type { ArenaMatch } from '../../shared/types/remote';
 import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
+import { finishedSalves } from '../../shared/domain/arena/salves';
 import { notifyScreen, notifyTraining } from './remoteActivity';
 
 type S = RemoteScoreServer;
@@ -410,10 +411,8 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
       durationSec: finishedMatch.duration ?? 0,
       finishedAt: new Date().toISOString(),
       ...trainingZones(ctx.arenaTouches.get(arenaId)),
-      // Salves du combat (compteur de la tablette, Sabre Laser) : seulement si comptées
-      ...(finishedMatch.salvesA || finishedMatch.salvesB
-        ? { salvesA: finishedMatch.salvesA ?? 0, salvesB: finishedMatch.salvesB ?? 0 }
-        : {}),
+      // Salves du combat (compteur de la tablette, Sabre Laser, docs/adr/0056) : seulement si comptées
+      ...(finishedSalves(finishedMatch.salvesA, finishedMatch.salvesB) ?? {}),
     });
     const record = ctx.trainingHistory[ctx.trainingHistory.length - 1];
     for (const listener of trainingFinishListeners) {

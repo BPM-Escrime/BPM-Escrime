@@ -302,6 +302,9 @@ export interface ClubBout {
   /** Zones du corps des touches portées par A / B (docs/adr/0055) ; absent : inconnues */
   corpsA?: string;
   corpsB?: string;
+  /** Salves de A / B comptées par la tablette (Sabre Laser, docs/adr/0056) ; absent : non comptées */
+  salvesA?: number;
+  salvesB?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -328,6 +331,9 @@ export interface ClubBoutResult {
   /** Zones du corps des touches portées par A / B (docs/adr/0055) ; absent : inchangées */
   corpsA?: readonly string[];
   corpsB?: readonly string[];
+  /** Salves de A / B (tablette, docs/adr/0056) ; absent : inchangées */
+  salvesA?: number;
+  salvesB?: number;
 }
 
 /** Filtre des combats (bornes incluses, dates AAAA-MM-JJ) */
@@ -373,6 +379,9 @@ export interface ClubMemberStats {
   /** Touches portées / reçues par zone du corps (docs/adr/0055), combats dont les zones sont connues */
   corpsScored: BodyZoneCounts;
   corpsReceived: BodyZoneCounts;
+  /** Salves du membre (docs/adr/0056) et nombre de combats où elles sont comptées */
+  salves: number;
+  salveBouts: number;
 }
 
 /** Nombre de touches par zone (A = 1 pt, B = 3 pts, C = 5 pts) */

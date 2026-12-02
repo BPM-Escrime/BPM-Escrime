@@ -29,6 +29,7 @@ import type {
 } from '../../shared/types/club';
 import { normalizeCardCode } from '../../shared/utils/clubQr';
 import { bodyZonesString } from '../../shared/domain/club/bodyZones';
+import { salveCount } from '../../shared/domain/arena/salves';
 
 /** Zones du corps (docs/adr/0055) : re-export pour les autres dépôts du club */
 export { bodyZonesString };
@@ -167,6 +168,8 @@ interface BoutRow {
   zones_b?: string | null;
   corps_a?: string | null;
   corps_b?: string | null;
+  salves_a?: number | null;
+  salves_b?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -284,6 +287,8 @@ function rowToBout(r: BoutRow): ClubBout {
     zonesB: opt(r.zones_b),
     corpsA: opt(r.corps_a),
     corpsB: opt(r.corps_b),
+    salvesA: salveCount(r.salves_a ?? undefined),
+    salvesB: salveCount(r.salves_b ?? undefined),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -1414,10 +1419,13 @@ export class ClubRepo {
     // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R
     const corps = (list: readonly string[] | undefined, old: string | undefined) =>
       list ? bodyZonesString(list) : (old ?? null);
+    // Salves de la tablette (docs/adr/0056) : compte normalisé ; saisie sans salves : celles déjà enregistrées
+    const salves = (n: number | undefined, old: number | undefined) =>
+      n === undefined ? (old ?? null) : (salveCount(n) ?? old ?? null);
     this.sql.run(
       `UPDATE club_bouts SET score_a = ?, score_b = ?, winner_id = ?, status = 'finished',
          entry_mode = ?, duration = ?, zones_a = ?, zones_b = ?, corps_a = ?, corps_b = ?,
-         started_at = COALESCE(started_at, ?),
+         salves_a = ?, salves_b = ?, started_at = COALESCE(started_at, ?),
          finished_at = COALESCE(finished_at, ?), updated_at = ? WHERE id = ?`,
       [
         scoreA,
@@ -1429,6 +1437,8 @@ export class ClubRepo {
         zones(result.zonesB, b.zonesB),
         corps(result.corpsA, b.corpsA),
         corps(result.corpsB, b.corpsB),
+        salves(result.salvesA, b.salvesA),
+        salves(result.salvesB, b.salvesB),
         now,
         now,
         now,
