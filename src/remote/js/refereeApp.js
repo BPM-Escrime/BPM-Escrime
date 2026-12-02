@@ -634,7 +634,12 @@ class RefereeApp extends RefereeAppBase {
         this.currentMatch = null;
         this.scoreA = 0;
         this.scoreB = 0;
-        BPRefereeScoring.resetBoutLists(this);
+        this.cardsA = [];
+        this.cardsB = [];
+        this.touchesA = [];
+        this.touchesB = [];
+        this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
+        this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
         this.coinFlipWinner = null;
         this.matchStatus = 'not_started';
         this.timerSeconds = this.defaultTimerSeconds;
@@ -713,8 +718,6 @@ class RefereeApp extends RefereeAppBase {
       cardsB: this.cardsB,
       touchesA: this.touchesA,
       touchesB: this.touchesB,
-      corpsA: this.corpsA,
-      corpsB: this.corpsB,
       suddenDeath: this.isSuddenDeath,
       overtimeType: this.overtimeType,
     });
@@ -851,7 +854,12 @@ class RefereeApp extends RefereeAppBase {
         this.currentMatch = null;
         this.scoreA = 0;
         this.scoreB = 0;
-        BPRefereeScoring.resetBoutLists(this);
+        this.cardsA = [];
+        this.cardsB = [];
+        this.touchesA = [];
+        this.touchesB = [];
+        this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
+        this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
         this.matchStatus = 'not_started';
         this.timerSeconds = this.defaultTimerSeconds;
         this.isSuddenDeath = false;
@@ -1124,7 +1132,6 @@ class RefereeApp extends RefereeAppBase {
     }
 
     if (data.match) window.BPRefereeSalve.sync(this, data.match); // salves du combat (serveur)
-    window.BPRefereeBodyZones.sync(this, data.match ?? null); // zones du corps (serveur)
     if (data.cardAnnounce !== undefined) {
       this.cardAnnounceEnabled = data.cardAnnounce;
     }
@@ -1237,9 +1244,13 @@ class RefereeApp extends RefereeAppBase {
     this.currentMatch = null;
     this.scoreA = 0;
     this.scoreB = 0;
-    BPRefereeScoring.resetBoutLists(this);
+    this.cardsA = [];
+    this.cardsB = [];
+    this.touchesA = [];
+    this.touchesB = [];
     window.BPRefereeSalve.sync(this, null);
-    window.BPRefereeBodyZones.sync(this, null);
+    this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
+    this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
     this.matchStatus = 'not_started';
     this.isSuddenDeath = false;
     this.waitingOvertimeStart = false;

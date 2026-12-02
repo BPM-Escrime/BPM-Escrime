@@ -14,14 +14,6 @@ import {
   type Score,
 } from '../../shared/types';
 
-/** Touches d'un combat : zones A/B/C (ADR-0031), zones du corps (ADR-0055) */
-export interface BoutTouches {
-  touchesA: string[];
-  touchesB: string[];
-  corpsA?: string[];
-  corpsB?: string[];
-}
-
 /** Match transmis par le renderer (poules ou tableau) ; champs optionnels selon l'origine. */
 export interface SessionMatch {
   id: string;
