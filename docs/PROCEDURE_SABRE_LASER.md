@@ -13,7 +13,7 @@
 |---|---|---|
 | [0. Préparer le matériel](#0-préparer-le-matériel) | Salle | J-1 |
 | [1. Créer la compétition](#1-créer-la-compétition) | Liste des compétitions | 2 min |
-| [2. Régler la formule](#2-régler-la-formule) | **Organisation ▸ Formule**, ⚙️ Propriétés | 5 min |
+| [2. Régler la formule](#2-régler-la-formule) | **Organisation ▸ Formule**, menu **Actions** | 5 min |
 | [3. Inscrire les tireurs](#3-inscrire-les-tireurs) | Onglet **Appel** | 5–15 min |
 | [4. Pointer (appel)](#4-pointer-appel) | Onglet **Appel** | selon effectif |
 | [5. Lancer la saisie distante](#5-lancer-la-saisie-distante) | Onglet **Saisie distante** | 5 min |
@@ -91,7 +91,7 @@ sont gardés dans la formule.
 
 ### 2.3 Arbitrage et options
 
-**Propriétés** (⚙️) → onglet **Arbitrage** :
+Menu **Actions** de l'en-tête → **Arbitrage** :
 
 | Option | Effet |
 |---|---|

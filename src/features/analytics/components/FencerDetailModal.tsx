@@ -186,6 +186,18 @@ export const FencerDetailModal: React.FC<Props> = ({ fencer, competition, onClos
             </div>
           </div>
           <div className="text-center">
+            <div className="text-2xl font-bold text-green-700">
+              {fmt(fencer.averageWinDurationSeconds ?? 0)}
+            </div>
+            <div className="text-xs text-gray-500 mt-0.5">{t('stats.avg_duration_win')}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-red-700">
+              {fmt(fencer.averageLossDurationSeconds ?? 0)}
+            </div>
+            <div className="text-xs text-gray-500 mt-0.5">{t('stats.avg_duration_loss')}</div>
+          </div>
+          <div className="text-center">
             <div className="text-2xl font-bold text-blue-700">{cardTotal || '0'}</div>
             <div className="text-xs text-gray-500 mt-0.5">{t('fencerDetail.cards')}</div>
             <div className="text-xs text-gray-400">

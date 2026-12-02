@@ -20,6 +20,8 @@ import { tableauLeftSide, type TableauSide } from './tableauScoreSides';
 
 interface TableauScoreModalProps {
   match: TableauMatch;
+  /** Code court du match (#2476), en tête du titre */
+  code?: string;
   editScoreA: string;
   setEditScoreA: (v: string) => void;
   editScoreB: string;
@@ -46,6 +48,7 @@ interface TableauScoreModalProps {
 
 const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
   match,
+  code,
   editScoreA,
   setEditScoreA,
   editScoreB,
@@ -164,6 +167,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
       >
         <div className="modal-header is-0430c2">
           <h3 className="modal-title">
+            {code && <span className="match-code tsm-code">{code}</span>}
             {t('tableauScore.quick_entry', { round: getRoundName(match.round) })}
           </h3>
         </div>

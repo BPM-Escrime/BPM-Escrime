@@ -284,6 +284,7 @@ class ArenaDisplay {
   }
 
   handleArenaUpdate(data) {
+    window.bpApplyMatchCode?.(document, data); // code court du match de tableau (#2476)
     if (data.resting !== undefined) this.applyRestingLabel(data.resting === true);
     // Plan pur (/js/arenaUpdate.js) : opérations ordonnées appliquées ici
     const ops = ArenaUpdate.planArenaUpdate(

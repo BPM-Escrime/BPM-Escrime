@@ -107,12 +107,13 @@ test.describe('Formule : interface actuelle et aperçu (application Electron)', 
     await win.getByRole('button', { name: /cr[eé]er la comp[eé]tition/i }).click();
     await expect(win.getByRole('heading', { name: 'Appel' })).toBeVisible();
 
-    // Bouton de l'en-tête recouvert par la barre d'actions à cette largeur : clic dispatché
-    await win
-      .getByRole('button', { name: 'Propriétés', exact: true })
-      .first()
-      .dispatchEvent('click');
-    await win.getByRole('tab', { name: 'Formule de compétition' }).click();
+    // Menu Actions du bandeau : entrée Formule, fenêtre ouverte sur son onglet (#2541)
+    await win.getByRole('button', { name: 'Actions', exact: true }).click();
+    await win.getByRole('menuitem', { name: 'Formule de compétition' }).click();
+    await expect(win.getByRole('tab', { name: 'Formule de compétition' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
     await expect(win.getByTestId('formula-step-tableau')).toBeVisible();
     await win.getByTestId('formula-remove-tableau').click();
     await expect(win.getByTestId('formula-step-tableau')).toHaveCount(0);

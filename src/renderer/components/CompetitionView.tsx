@@ -26,7 +26,7 @@ import { teamPoolPrepProps } from '../../features/teamEntry/teamPoolPrepProps';
 import FencerList from './FencerList';
 import { PoolViewSkeleton } from './Skeleton';
 import AddFencerModal from './AddFencerModal';
-import CompetitionPropertiesModal from './CompetitionPropertiesModal';
+import CompetitionPropertiesModal, { type PropertiesTab } from './CompetitionPropertiesModal';
 import {
   defaultSplitCompetitionTitle,
   extractSplitGroupRanking,
@@ -92,6 +92,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
   const [analyticsInitialTab, setAnalyticsInitialTab] = useState<AnalyticsTab | undefined>();
   // Organisation ▸ Formule : nouvelle interface de formule (aperçu, docs/adr/0032)
   const formulaPreview = useFormulaPreview();
+  // Onglet de la fenêtre Propriétés choisi dans le menu Actions (#2541) ; menu natif → Informations générales
+  const [propertiesTab, setPropertiesTab] = useState<PropertiesTab>('general');
   const [showFormula, setShowFormula] = useState(false);
   // Organisation ▸ Notes & retours (settings.organizerNotes, updateCompetitionSettings)
   const [showNotes, setShowNotes] = useState(false);
@@ -490,7 +492,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         setShowPresentation={modals.setShowPresentation}
         setShowKiosk={modals.setShowKiosk}
         setShowKioskDisplay={modals.setShowKioskDisplay}
-        setShowPropertiesModal={modals.setShowPropertiesModal}
+        onOpenProperties={tab => {
+          setPropertiesTab(tab);
+          modals.setShowPropertiesModal(true);
+        }}
+        formulaPreview={formulaPreview}
         setShowExportCenter={modals.setShowExportCenter}
         onOpenRemote={() => setCurrentPhase('remote')}
         gregAutoOn={gregAutoOn}
@@ -996,6 +1002,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       {modals.showPropertiesModal && (
         <CompetitionPropertiesModal
           competition={competition}
+          initialTab={propertiesTab}
           onSave={async updates => {
             const updatedCompetition = { ...competition, ...updates };
             // Mettre à jour l'UI immédiatement avant l'écriture DB pour éviter le flash
@@ -1003,7 +1010,10 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             // Par les commandes du contrat (docs/adr/0018) : un refus remonte à la modale
             await persistCompetitionUpdate(client, competition, updates);
           }}
-          onClose={() => modals.setShowPropertiesModal(false)}
+          onClose={() => {
+            modals.setShowPropertiesModal(false);
+            setPropertiesTab('general');
+          }}
         />
       )}
 

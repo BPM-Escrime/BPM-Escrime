@@ -577,6 +577,8 @@
     "arena_exits": "Salidas de pista",
     "matches_played": "Combates",
     "avg_duration": "Duración med.",
+    "avg_duration_win": "Duración victorias",
+    "avg_duration_loss": "Duración derrotas",
     "early_finishes": "< 3 min",
     "export_pdf": "Exportar estadísticas (PDF)",
     "export_fencer_pdf": "Exportar combatiente (PDF)",
@@ -806,6 +808,10 @@
     "kiosk_mode": "Modo quiosco",
     "matches": "combates",
     "actions": "Acciones",
+    "group_competition": "Competición",
+    "group_screens": "Pantallas",
+    "group_share": "Compartir y exportar",
+    "group_analysis": "Análisis",
     "collapse": "Contraer",
     "expand": "Desplegar",
     "season_quest": "Clasificación de temporada Quest",
@@ -813,7 +819,7 @@
     "presentation": "Modo presentación",
     "kiosk_public": "Quiosco público",
     "properties": "Propiedades",
-    "actions_hint": "Comparación, analíticas, compartir QR...",
+    "actions_hint": "Propiedades, arbitraje, pantallas, compartir, exportar, estadísticas",
     "remote_button": "Entrada remota / Pista"
   },
   "poolView": {
@@ -2358,7 +2364,10 @@
     "bracket": "Cuadro",
     "bracket_view": "Vista de cuadro",
     "pyramid_view": "Vista piramidal",
-    "pyramid": "Pirámide"
+    "pyramid": "Pirámide",
+    "code_search_placeholder": "Código (Q3…)",
+    "code_search_label": "Buscar un combate por su código",
+    "code_search_go": "Buscar"
   },
   "formulaBuilder": {
     "name_ph": "Nombre de la fórmula",
@@ -2590,7 +2599,12 @@
     "order_asc": "Ascendente",
     "order_desc": "Descendente",
     "expand_all": "Desplegar todo",
-    "collapse_all": "Plegar todo"
+    "collapse_all": "Plegar todo",
+    "code_malformed": "Código no válido: {{code}} (p. ej. Q3, CD1, 128M1)",
+    "code_unknown": "Ningún combate {{code}}",
+    "code_bye": "{{code}}: exento",
+    "code_waiting": "{{code}}: esperando {{list}}",
+    "code_not_ready": "{{code}}: tiradores aún no conocidos"
   },
   "arenaQr": {
     "title": "Códigos QR de las pistas",
@@ -3112,7 +3126,8 @@
     "winner": "ganador",
     "loser": "derrotado",
     "winner_is": "ganador: {{name}}",
-    "seed": "Cabeza de serie n.º {{n}}"
+    "seed": "Cabeza de serie n.º {{n}}",
+    "code": "Combate {{code}}"
   },
   "seedingTable": {
     "title": "Clasificación tras las poules",

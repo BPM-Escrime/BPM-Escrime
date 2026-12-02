@@ -36,6 +36,8 @@ interface TableauToolbarProps {
   onExportPdfClick: () => void;
   onExportTreeClick: () => void;
   champion: Fencer | null | undefined;
+  /** Recherche d'un match par code court (#2476), en tête des boutons de droite */
+  codeSearch?: React.ReactNode;
 }
 
 const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
@@ -55,6 +57,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   onExportPdfClick,
   onExportTreeClick,
   champion,
+  codeSearch,
 }) => {
   const { t } = useTranslation();
   const [fabOpen, setFabOpen] = useState(false);
@@ -94,6 +97,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
 
       {/* Right: view toggles + FAB */}
       <div className="tt-right">
+        {codeSearch}
         {onUndo && (
           <button onClick={onUndo} className="tt-toggle" title={t('tableauToolbar.undo')}>
             <Icon icon={Undo2} /> {t('tableauToolbar.undo')}

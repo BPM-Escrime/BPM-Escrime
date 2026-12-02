@@ -25,6 +25,7 @@
   'checkin.not_configured': 'Roll call not configured: the DT must set a roll call password.',
   /* commun */
   'remote.arena': 'Arena',
+  'remote.match_code': 'Bout code',
   'remote.piste': 'Piste',
   'remote.connecting': 'Connecting...',
   'remote.syncing': '⟳ Sync...',

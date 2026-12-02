@@ -577,6 +577,8 @@
     "arena_exits": "Uscite dall'arena",
     "matches_played": "Incontri disputati",
     "avg_duration": "Durata media",
+    "avg_duration_win": "Durata vittorie",
+    "avg_duration_loss": "Durata sconfitte",
     "early_finishes": "< 3 min",
     "export_pdf": "Esporta le statistiche (PDF)",
     "export_fencer_pdf": "Esporta questo schermidore (PDF)",
@@ -806,6 +808,10 @@
     "kiosk_mode": "Modalità kiosk",
     "matches": "incontri",
     "actions": "Azioni",
+    "group_competition": "Gara",
+    "group_screens": "Schermi",
+    "group_share": "Condivisione ed esportazione",
+    "group_analysis": "Analisi",
     "collapse": "Comprimi",
     "expand": "Espandi",
     "season_quest": "Classifica stagione Quest",
@@ -813,7 +819,7 @@
     "presentation": "Modalità presentazione",
     "kiosk_public": "Kiosk pubblico",
     "properties": "Proprietà",
-    "actions_hint": "Confronto, analytics, condivisione QR...",
+    "actions_hint": "Proprietà, arbitraggio, schermi, condivisione, esportazione, statistiche",
     "remote_button": "Inserimento remoto / Pedana"
   },
   "poolView": {
@@ -2358,7 +2364,10 @@
     "bracket": "Tabellone",
     "bracket_view": "Vista tabella",
     "pyramid_view": "Vista piramidale",
-    "pyramid": "Piramide"
+    "pyramid": "Piramide",
+    "code_search_placeholder": "Codice (Q3…)",
+    "code_search_label": "Cerca un assalto tramite il codice",
+    "code_search_go": "Cerca"
   },
   "formulaBuilder": {
     "name_ph": "Nome della formula",
@@ -2590,7 +2599,12 @@
     "order_asc": "Crescente",
     "order_desc": "Decrescente",
     "expand_all": "Espandi tutto",
-    "collapse_all": "Comprimi tutto"
+    "collapse_all": "Comprimi tutto",
+    "code_malformed": "Codice non valido: {{code}} (es. Q3, CD1, 128M1)",
+    "code_unknown": "Nessun assalto {{code}}",
+    "code_bye": "{{code}}: esente",
+    "code_waiting": "{{code}}: in attesa di {{list}}",
+    "code_not_ready": "{{code}}: tiratori non ancora noti"
   },
   "arenaQr": {
     "title": "QR Code delle pedane",
@@ -3112,7 +3126,8 @@
     "winner": "vincitore",
     "loser": "sconfitto",
     "winner_is": "vincitore: {{name}}",
-    "seed": "Testa di serie n. {{n}}"
+    "seed": "Testa di serie n. {{n}}",
+    "code": "Assalto {{code}}"
   },
   "seedingTable": {
     "title": "Classifica dopo i gironi",

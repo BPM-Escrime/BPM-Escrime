@@ -327,6 +327,85 @@
   height: 8px;
   box-sizing: border-box;
 }
+/* Code court + point d'état, en haut à gauche dans le bandeau (#2476) */
+.match-card-head {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 1;
+  pointer-events: none;
+}
+.match-card-head .match-status-dot {
+  position: static;
+}
+.match-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.match-card-slot--coded .match-badges.match-badges--assign {
+  left: 60px;
+}
+/* Match trouvé par la recherche de code (#2476) */
+.match-card--found {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* Recherche par code dans la barre d'outils (#2476) */
+.tt-code-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tt-code-search input {
+  width: 7.5rem;
+  padding: var(--space-2) 2rem var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.tt-code-search input::placeholder {
+  text-transform: none;
+}
+.tt-code-search button {
+  position: absolute;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.tt-code-search-msg {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: var(--fs-xs, 0.75rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+
 .match-status-dot--done {
   background: #059669;
 }
@@ -335,4 +414,9 @@
 }
 .match-status-dot--waiting {
   border: 1.5px solid #868e96;
+}
+.tsm-code {
+  margin-right: 0.5rem;
+  font-size: 0.875rem;
+  vertical-align: middle;
 }

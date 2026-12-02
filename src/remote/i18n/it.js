@@ -23,6 +23,7 @@
   'checkin.not_configured':
     "Appello non configurato: il DT deve impostare una password per l'appello.",
   'remote.arena': 'Arena',
+  'remote.match_code': 'Codice assalto',
   'remote.piste': 'Pedana',
   'remote.connecting': 'Connessione...',
   'remote.syncing': '⟳ Sinc...',

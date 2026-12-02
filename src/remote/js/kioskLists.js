@@ -154,7 +154,7 @@
             : escHtml(tk('kiosk.status_ongoing'))
           : escHtml(tk('kiosk.status_upcoming'));
         html += `<div class="suivants-row${isOngoing ? ' ongoing' : ''}">
-              <span class="suivants-num">${escHtml(m.number || '')}</span>
+              <span class="suivants-num">${escHtml(m.code || m.number || '')}</span>
               <span class="suivants-fencer">${/* html */ nameA}${/* html */ clubA}</span>
               <span class="suivants-vs">vs</span>
               <span class="suivants-fencer">${/* html */ nameB}${/* html */ clubB}</span>

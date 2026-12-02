@@ -116,6 +116,11 @@ export class PisteHub {
   private reserveWarned = new Set<string>();
   /** Base : numéros de poule et de match de l'affichage. */
   private readonly coordsSource?: MatchCoordsSource;
+  /** Code court d'un match de tableau (#2476), ajouté au créneau OPP2 */
+  private readonly matchCode?: (
+    competitionId: string | undefined,
+    matchId: string
+  ) => string | undefined;
   /** Notification d'une nouvelle alerte BAD MATCH (DT). */
   private readonly onAlert?: (piste: string, alert: PisteAlert) => void;
   /** Notification ponctuelle au DT (abandon ou exclusion en relais par équipes). */
@@ -144,6 +149,7 @@ export class PisteHub {
     getRemotes: RemoteSource,
     options: PisteHubOptions & {
       coordsSource?: MatchCoordsSource;
+      matchCode?: (competitionId: string | undefined, matchId: string) => string | undefined;
       onAlert?: (piste: string, alert: PisteAlert) => void;
       onNotice?: (piste: string, notice: PisteNotice) => void;
       manualStrips?: (competitionId: string) => readonly number[];
@@ -152,6 +158,7 @@ export class PisteHub {
     this.driver = driver;
     this.getRemotes = getRemotes;
     this.coordsSource = options.coordsSource;
+    this.matchCode = options.matchCode;
     this.onAlert = options.onAlert;
     this.onNotice = options.onNotice;
     this.manualSource = options.manualStrips;
@@ -614,6 +621,9 @@ export class PisteHub {
       competitionId: remote.getSession()?.competitionId,
       activeMatchId: this.activeBouts.get(piste),
       referee: current?.referee,
+      matchCode: current?.isTableau
+        ? this.matchCode?.(remote.getSession()?.competitionId, current.id)
+        : undefined,
       options: this.opts,
       coordsSource: this.coordsSource,
     });

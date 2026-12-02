@@ -766,7 +766,9 @@ export const calculateFinalResults = (
     matchList.length > 0
       ? Math.max(...matchList.filter(m => m.round !== 3).map(m => m.round))
       : tableauSize;
-  const rounds = [4, 8, 16, 32, 64, 128].filter(r => r <= effectiveSize);
+  // Tous les tours jusqu'au premier, tableau de 256 compris (perdants du T256 classés)
+  const rounds: number[] = [];
+  for (let r = 4; r <= effectiveSize; r *= 2) rounds.push(r);
   let currentRank = thirdPlaceMatch?.winner ? 5 : 3;
 
   for (const round of rounds) {
