@@ -808,6 +808,10 @@
     "kiosk_mode": "Modalità kiosk",
     "matches": "incontri",
     "actions": "Azioni",
+    "group_competition": "Gara",
+    "group_screens": "Schermi",
+    "group_share": "Condivisione ed esportazione",
+    "group_analysis": "Analisi",
     "collapse": "Comprimi",
     "expand": "Espandi",
     "season_quest": "Classifica stagione Quest",
@@ -815,7 +819,7 @@
     "presentation": "Modalità presentazione",
     "kiosk_public": "Kiosk pubblico",
     "properties": "Proprietà",
-    "actions_hint": "Confronto, analytics, condivisione QR...",
+    "actions_hint": "Proprietà, arbitraggio, schermi, condivisione, esportazione, statistiche",
     "remote_button": "Inserimento remoto / Pedana"
   },
   "poolView": {

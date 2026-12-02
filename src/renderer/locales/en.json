@@ -808,6 +808,10 @@
     "kiosk_mode": "Kiosk mode",
     "matches": "bouts",
     "actions": "Actions",
+    "group_competition": "Competition",
+    "group_screens": "Screens",
+    "group_share": "Share and export",
+    "group_analysis": "Analysis",
     "collapse": "Collapse",
     "expand": "Expand",
     "season_quest": "Quest season ranking",
@@ -815,7 +819,7 @@
     "presentation": "Presentation mode",
     "kiosk_public": "Public kiosk",
     "properties": "Properties",
-    "actions_hint": "Comparison, analytics, QR sharing...",
+    "actions_hint": "Properties, refereeing, screens, sharing, export, statistics",
     "remote_button": "Remote scoring / Strip"
   },
   "poolView": {

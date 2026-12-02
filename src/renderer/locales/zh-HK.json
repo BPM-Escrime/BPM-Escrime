@@ -808,6 +808,10 @@
     "kiosk_mode": "資訊站模式",
     "matches": "比賽",
     "actions": "操作",
+    "group_competition": "賽事",
+    "group_screens": "螢幕",
+    "group_share": "分享及匯出",
+    "group_analysis": "分析",
     "collapse": "收起",
     "expand": "展開",
     "season_quest": "Quest 賽季排名",
@@ -815,7 +819,7 @@
     "presentation": "簡報模式",
     "kiosk_public": "公眾資訊站",
     "properties": "屬性",
-    "actions_hint": "比較、分析、QR 分享…",
+    "actions_hint": "屬性、裁判、螢幕、分享、匯出、統計",
     "remote_button": "遠端記分 / 賽道"
   },
   "poolView": {
