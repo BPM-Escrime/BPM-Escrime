@@ -39,6 +39,8 @@
   'referee.title': 'Arbitrañ - Arena BPM - Escrime',
   'referee.card_white': 'Kartenn wenn',
   'referee.salve': 'Salv',
+  'referee.salve_end': 'Fin ar salv',
+  'referee.salve_end_title': 'Echuiñ ar salv : an takad uhelañ a vez merket',
   'referee.body_zone_mode': "Takadoù ar c'horf",
   'referee.body_zone_arm': "Breac'h",
   'referee.body_zone_forearm': "Gourvrec'h",

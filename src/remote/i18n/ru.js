@@ -39,6 +39,8 @@
   'referee.title': 'Судейство - Дорожка BPM - Escrime',
   'referee.card_white': 'Белая карточка',
   'referee.salve': 'Залп',
+  'referee.salve_end': 'Конец залпа',
+  'referee.salve_end_title': 'Завершить залп: засчитывается самая высокая зона',
   'referee.body_zone_mode': 'Зоны тела',
   'referee.body_zone_arm': 'Рука',
   'referee.body_zone_forearm': 'Предплечье',

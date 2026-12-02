@@ -39,6 +39,8 @@
   'referee.title': 'Refereeing - BPM - Escrime Arena',
   'referee.card_white': 'White card',
   'referee.salve': 'Salvo',
+  'referee.salve_end': 'End salvo',
+  'referee.salve_end_title': 'End the salvo: the highest zone is scored',
   'referee.body_zone_mode': 'Body zones',
   'referee.body_zone_arm': 'Arm',
   'referee.body_zone_forearm': 'Forearm',

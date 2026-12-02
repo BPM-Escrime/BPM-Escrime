@@ -24,11 +24,12 @@ function setup(opts: { isTrainingMode: boolean; status?: string }) {
     broadcastArenaUpdate,
     logDiag: () => {},
   } as unknown as ArenaControlContext;
-  const send = (fencer: string) =>
+  const send = (fencer: string, zones?: string[]) =>
     handleArenaControl(ctx, { id: 's', emit: vi.fn() } as unknown as Socket, {
       arenaId: '1',
       action: 'salve',
       fencer: fencer as 'A' | 'B',
+      zones,
     });
   return { match, persistArenaState, broadcastArenaUpdate, send };
 }
@@ -48,6 +49,14 @@ describe('arena_control salve', () => {
       '1',
       expect.objectContaining({ match, scoreA: 2, scoreB: 1 })
     );
+  });
+
+  it('garde les zones saisies (A/B/C seulement) pour l’écran d’arène', () => {
+    const { match, send } = setup({ isTrainingMode: true });
+    send('A', ['B', 'A', 'X', 'C', 'A']);
+    expect(match.lastSalve).toEqual({ fencer: 'A', zones: ['B', 'A', 'C', 'A'] });
+    send('B');
+    expect(match.lastSalve).toEqual({ fencer: 'B', zones: [] });
   });
 
   it('ne change pas le score', () => {

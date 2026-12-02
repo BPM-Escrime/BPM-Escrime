@@ -39,6 +39,8 @@
   'referee.title': 'Arbitrage - Arène BPM - Escrime',
   'referee.card_white': 'Carton blanc',
   'referee.salve': 'Salve',
+  'referee.salve_end': 'Fin de salve',
+  'referee.salve_end_title': 'Terminer la salve : la zone la plus haute est marquée',
   'referee.body_zone_mode': 'Zones du corps',
   'referee.body_zone_arm': 'Bras',
   'referee.body_zone_forearm': 'Avant-bras',

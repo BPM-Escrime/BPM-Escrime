@@ -39,6 +39,8 @@
   'referee.title': '裁判 - BPM - Escrime 場地',
   'referee.card_white': '白牌',
   'referee.salve': '齊射',
+  'referee.salve_end': '結束齊射',
+  'referee.salve_end_title': '結束齊射：計算最高區域',
   'referee.body_zone_mode': '身體部位',
   'referee.body_zone_arm': '手臂',
   'referee.body_zone_forearm': '前臂',

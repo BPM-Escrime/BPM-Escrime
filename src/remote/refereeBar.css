@@ -91,6 +91,30 @@
 .card-btn-salve.salve-on {
   display: inline-block;
 }
+/* Salve ouverte : « Fin de salve » clignote, les touches du tireur saisissent les zones */
+.card-btn-salve.salve-recording {
+  background: var(--tw-pink-500);
+  border-color: var(--color-white);
+  animation: bp-salve-blink 0.6s ease-in-out infinite alternate;
+}
+.card-btn-salve:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@keyframes bp-salve-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-btn-salve.salve-recording {
+    animation: none;
+    outline: 3px solid var(--color-white);
+  }
+}
 
 /* Zones du corps (#2530, docs/adr/0055) : bascule et huit boutons par tireur, refereeBodyZones.js */
 .body-zone-toggle {

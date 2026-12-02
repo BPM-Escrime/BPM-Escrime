@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Module /js/salveAnimation.js : animation d'une salve (deux touches sur deux zones différentes),
+ * Module /js/salveAnimation.js : animation d'une salve (zones saisies dans l'ordre, ou deux zones au hasard),
  * du côté et à la couleur du tireur qui salve.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -95,14 +95,53 @@ describe('salveAnimation.js', () => {
     expect(document.getElementById(S.OVERLAY_ID)).not.toBeNull(); // la nouvelle reste
   });
 
-  it('play : salve non valable (C→A) remplacée par une salve valable', () => {
+  it('play : zones saisies jouées telles quelles, zone la plus haute retenue', () => {
+    const timers: Array<[() => void, number]> = [];
     const o = S.play(document, {
       side: 'left',
-      zones: ['C', 'A'],
+      zones: ['B', 'A', 'C', 'A'],
+      setTimeout: (f: () => void, ms: number) => timers.push([f, ms]),
+    });
+    expect(o.dataset.zones).toBe('BACA');
+    expect(o.dataset.best).toBe('C');
+    const hits = [...o.querySelectorAll('.salve-hit')] as SVGElement[];
+    expect(hits.map(h => h.getAttribute('data-zone'))).toEqual(['B', 'A', 'C', 'A']);
+    expect(hits.map(h => h.style.animationDelay)).toEqual(['0.35s', '0.87s', '1.39s', '1.91s']);
+    expect(o.querySelector('.salve-caption').textContent).toBe('SalveB→A→C→A=C');
+    expect(timers[0][1]).toBe(S.durationMs(4));
+    expect(S.durationMs(4)).toBeGreaterThan(S.DURATION_MS);
+    const kf = document.querySelector('style[data-bp="salve-strike"]')!.textContent!;
+    expect(kf).toContain('@keyframes bp-salve-strike');
+  });
+
+  it('play : salve A puis B puis C, et salve d’une seule touche', () => {
+    const abc = S.play(document, { side: 'left', zones: ['A', 'B', 'C'], setTimeout: () => 0 });
+    expect(abc.dataset.zones).toBe('ABC');
+    expect(abc.dataset.best).toBe('C');
+    expect(abc.querySelector('.salve-best')).toBeNull(); // finit sur C : pas de rappel
+    const one = S.play(document, { side: 'left', zones: ['B'], setTimeout: () => 0 });
+    expect(one.dataset.zones).toBe('B');
+    expect(one.querySelector('.salve-best')).toBeNull();
+    expect(document.querySelectorAll('style[data-bp="salve-strike"]').length).toBe(1);
+  });
+
+  it('play : zones inconnues ignorées ; aucune → salve au hasard valable', () => {
+    const o = S.play(document, {
+      side: 'left',
+      zones: ['X', 'Z'],
       rand: seq(0.99),
       setTimeout: () => undefined,
     });
     expect(o.dataset.zones).toBe('BC');
+  });
+
+  it('bestZone et cleanZones', () => {
+    expect(S.bestZone(['B', 'A', 'C', 'A'])).toBe('C');
+    expect(S.bestZone(['A', 'B', 'A'])).toBe('B');
+    expect(S.bestZone([])).toBeNull();
+    expect(S.bestZone(undefined)).toBeNull();
+    expect(S.cleanZones(['A', 'Q', 'C'])).toEqual(['A', 'C']);
+    expect(S.cleanZones(Array(12).fill('A')).length).toBe(S.MAX_ZONES);
   });
 
   it('play : tireur de gauche, rouge par défaut', () => {

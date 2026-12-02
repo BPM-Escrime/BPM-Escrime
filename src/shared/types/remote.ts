@@ -163,6 +163,8 @@ export interface ArenaMatch {
   /** Salves comptées par la tablette arbitre (Sabre Laser, entraînement et Mode Club) */
   salvesA?: number;
   salvesB?: number;
+  /** Dernière salve : tireur et zones saisies dans l'ordre (animation de l'écran d'arène) */
+  lastSalve?: { fencer: 'A' | 'B'; zones: Array<'A' | 'B' | 'C'> };
   /** Zones du corps des touches portées par A / B (entraînement et Mode Club, docs/adr/0055) */
   corpsA?: string[];
   corpsB?: string[];

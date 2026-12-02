@@ -1,9 +1,10 @@
 /**
  * BPM - Escrime - Animation d'une salve (Sabre Laser, entraînement et Mode Club).
- * Salve : une seule action, deux touches enchaînées sans réarmer, d'une zone inférieure vers une
- * zone supérieure (A main/arme → B bras/jambes → C tête/tronc) : A→B, A→C, B→C, jamais C→A. La lame laser part du côté du tireur qui salve,
- * à sa couleur, touche une zone de l'adversaire, puis une autre (éclat + pastille de zone).
- * Tablette arbitre (clic sur Salve) et écran d'arène (compteur de salves qui monte).
+ * Salve : une seule action, touches enchaînées sans réarmer (A main/arme, B bras/jambes,
+ * C tête/tronc). L'arbitre saisit les zones dans l'ordre (ex. B, A, C, A) ; la lame laser part du
+ * côté du tireur qui salve, à sa couleur, et touche chaque zone tour à tour (éclat + pastille).
+ * Sans zones saisies (ancien combat), salve tirée au hasard d'une zone inférieure vers une
+ * supérieure. Tablette arbitre (Fin de salve) et écran d'arène (compteur de salves qui monte).
  * Servi en /js/salveAnimation.js (CSP 'self'). Pas d'innerHTML : DOM seulement.
  * Licensed under GPL-3.0
  */
@@ -27,7 +28,13 @@
   /** Main du tireur qui salve : origine de la lame */
   const HAND = { x: 66, y: 51 };
   const BLADE_LEN = 70;
+  /** Durée d'une salve de deux touches ; chaque touche de plus allonge l'animation */
   const DURATION_MS = 2000;
+  /** Touches animées au plus : au-delà, les dernières seulement */
+  const MAX_ZONES = 8;
+  /** 1re touche à 0,35 s, puis une touche toutes les 0,52 s */
+  const FIRST_HIT_S = 0.35;
+  const STEP_S = 0.52;
   const OVERLAY_ID = 'bp-salve-anim';
   const O = `#${OVERLAY_ID}`;
 
@@ -44,7 +51,7 @@
     return SALVES[Math.min(SALVES.length - 1, Math.floor(r() * SALVES.length))].slice();
   }
 
-  /** Salve valable : deux zones, la seconde strictement supérieure à la première */
+  /** Salve tirée au hasard valable : deux zones, la seconde strictement supérieure à la première */
   function isValidSalve(zones) {
     return (
       Array.isArray(zones) &&
@@ -52,6 +59,50 @@
       ZONES.indexOf(zones[0]) >= 0 &&
       ZONES.indexOf(zones[0]) < ZONES.indexOf(zones[1])
     );
+  }
+
+  /** Zones saisies par l'arbitre : lettres A/B/C seulement, les MAX_ZONES dernières ; [] sinon */
+  function cleanZones(zones) {
+    if (!Array.isArray(zones)) return [];
+    return zones.filter(z => ZONES.indexOf(z) >= 0).slice(-MAX_ZONES);
+  }
+
+  /** Zone la plus haute d'une salve (C > B > A), null si aucune */
+  function bestZone(zones) {
+    let best = -1;
+    cleanZones(zones).forEach(z => {
+      best = Math.max(best, ZONES.indexOf(z));
+    });
+    return best < 0 ? null : ZONES[best];
+  }
+
+  /** Instant (s) de la touche n (1…) */
+  function hitDelay(n) {
+    return Math.round((FIRST_HIT_S + (n - 1) * STEP_S) * 100) / 100;
+  }
+
+  /** Durée totale (ms) pour `count` touches : 2 s jusqu'à deux touches */
+  function durationMs(count) {
+    return Math.max(DURATION_MS, Math.round((hitDelay(count) + 1.13) * 1000));
+  }
+
+  /**
+   * Images clés de la lame pour la suite de zones : elle vise chaque zone à son instant,
+   * se retire un peu entre deux touches, puis reste sur la dernière.
+   */
+  function strikeKeyframes(name, zones, totalS) {
+    const pct = t => `${Math.min(100, Math.round((t / totalS) * 1000) / 10)}%`;
+    const rot = (z, d, k) => `transform:rotate(${bladeTo(z).angle + d}deg) scaleX(${k})`;
+    const frames = ['0%{transform:rotate(-80deg) scaleX(.75)}'];
+    zones.forEach((z, i) => {
+      const t = hitDelay(i + 1);
+      const k = bladeTo(z).scale;
+      frames.push(`${pct(t - 0.05)}{${rot(z, 0, k)}}`, `${pct(t + 0.12)}{${rot(z, 0, k)}}`);
+      if (i < zones.length - 1) frames.push(`${pct(t + 0.3)}{${rot(z, -30, 0.8)}}`);
+    });
+    const last = zones[zones.length - 1];
+    frames.push(`100%{${rot(last, -12, 0.85)}}`);
+    return `@keyframes ${name}{${frames.join('')}}`;
   }
 
   /** Côté d'écran du tireur qui salve : `aOnLeft` = tireur A affiché à gauche */
@@ -83,13 +134,13 @@
     `${O}{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;` +
     'flex-direction:column;align-items:center;justify-content:center;' +
     'background:radial-gradient(ellipse at center,rgba(15,23,42,.55) 0%,rgba(0,0,0,.78) 75%);' +
-    'animation:bp-salve-fade 2s ease-out forwards}' +
+    'animation:bp-salve-fade var(--salve-dur,2s) ease-out forwards}' +
     `${O} .salve-stage{position:relative;width:min(92vw,680px)}` +
     `${O} .salve-stage svg{display:block;width:100%;height:auto;overflow:visible}` +
     `${O} .salve-marks{position:absolute;inset:0}` +
     `${O}.salve-right .salve-scene{transform:scaleX(-1)}` +
     `${O} .salve-blade{transform-box:view-box;transform-origin:${HAND.x}px ${HAND.y}px;` +
-    'animation:bp-salve-strike 1.4s cubic-bezier(.5,0,.3,1) forwards}' +
+    'animation:bp-salve-strike var(--salve-strike,1.4s) linear forwards}' +
     `${O} .salve-trail{opacity:.3;animation-delay:.07s}` +
     `${O} .salve-burst,${O} .salve-sparks,${O} .salve-badge{opacity:0;transform-box:fill-box;` +
     'transform-origin:center}' +
@@ -98,7 +149,6 @@
     `${O} .salve-badge{animation:bp-salve-badge .45s cubic-bezier(.3,1.6,.5,1) forwards}` +
     `${O} .salve-hit{opacity:0;transform-box:fill-box;transform-origin:center;` +
     'animation:bp-salve-hit .4s ease-out forwards}' +
-    `${O} .salve-1{animation-delay:.35s}${O} .salve-2{animation-delay:.87s}` +
     `${O} .salve-caption{margin-top:.8rem;display:flex;align-items:center;gap:.6rem;` +
     'padding:.45rem 1.1rem;border-radius:999px;border:3px solid;background:rgba(0,0,0,.55);' +
     'font-size:clamp(1.2rem,4.5vw,2.6rem);font-weight:800;color:var(--color-white);' +
@@ -106,14 +156,7 @@
     `${O} .salve-chip{display:inline-flex;align-items:center;justify-content:center;` +
     'min-width:1.6em;height:1.6em;border-radius:50%;color:var(--color-white);opacity:0;' +
     'animation:bp-salve-badge .4s ease-out forwards}' +
-    `${O} .salve-chip.salve-1{animation-delay:.4s}${O} .salve-chip.salve-2{animation-delay:.92s}` +
     `${O} .salve-arrow{opacity:.7}` +
-    '@keyframes bp-salve-strike{' +
-    '0%{transform:rotate(-80deg) scaleX(.75)}' +
-    '25%{transform:rotate(var(--a1)) scaleX(var(--k1))}' +
-    '42%{transform:rotate(calc(var(--a1) - 30deg)) scaleX(.8)}' +
-    '62%,82%{transform:rotate(var(--a2)) scaleX(var(--k2))}' +
-    '100%{transform:rotate(calc(var(--a2) - 12deg)) scaleX(.85)}}' +
     '@keyframes bp-salve-hit{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.5)}' +
     '100%{opacity:1;transform:scale(1)}}' +
     '@keyframes bp-salve-burst{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}' +
@@ -125,6 +168,7 @@
     '@media (prefers-reduced-motion:reduce){' +
     `${O},${O} *{animation:none !important}` +
     `${O} .salve-blade{transform:rotate(var(--a2)) scaleX(var(--k2))}` +
+    `${O} .salve-hit,${O} .salve-badge,${O} .salve-chip{animation-delay:0s !important}` +
     `${O} .salve-hit,${O} .salve-badge,${O} .salve-chip{opacity:1}}`;
 
   function ensureStyle(doc) {
@@ -133,6 +177,23 @@
     st.setAttribute('data-bp', 'salve-anim');
     st.textContent = CSS;
     doc.head.appendChild(st);
+  }
+
+  /** Images clés de la lame de la salve en cours (remplacées à chaque salve) */
+  function setStrikeStyle(doc, zones, totalS) {
+    let st = doc.querySelector('style[data-bp="salve-strike"]');
+    if (!st) {
+      st = doc.createElement('style');
+      st.setAttribute('data-bp', 'salve-strike');
+      doc.head.appendChild(st);
+    }
+    st.textContent = strikeKeyframes('bp-salve-strike', zones, totalS);
+  }
+
+  /** Décale l'animation d'un élément de la touche n */
+  function delayed(el, n, extraS) {
+    el.style.setProperty('animation-delay', `${hitDelay(n) + (extraS || 0)}s`);
+    return el;
   }
 
   function svgEl(doc, tag, attrs) {
@@ -304,7 +365,7 @@
     const t = TARGETS[zone];
     const c = ZONE_COLORS[zone];
     const g = svgEl(doc, 'g', { 'data-zone': zone, class: 'salve-impact' });
-    g.appendChild(
+    const burst = g.appendChild(
       svgEl(doc, 'circle', {
         class: `salve-burst salve-${i}`,
         cx: t.x,
@@ -315,6 +376,7 @@
         'stroke-width': 2,
       })
     );
+    delayed(burst, i);
     const sparks = svgEl(doc, 'g', { class: `salve-sparks salve-${i}`, stroke: c });
     for (let k = 0; k < 8; k++) {
       const a = (k * Math.PI) / 4;
@@ -329,8 +391,8 @@
         })
       );
     }
-    g.appendChild(sparks);
-    g.appendChild(
+    g.appendChild(delayed(sparks, i));
+    const hit = g.appendChild(
       svgEl(doc, 'circle', {
         class: `salve-hit salve-hit-${i} salve-${i}`,
         'data-zone': zone,
@@ -343,6 +405,7 @@
         filter: 'url(#bp-salve-glow)',
       })
     );
+    delayed(hit, i);
     return g;
   }
 
@@ -414,7 +477,10 @@
       const t = TARGETS[z];
       const x = side === 'right' ? 200 - t.x : t.x;
       const dx = side === 'right' ? -14 : 14;
-      const g = svgEl(doc, 'g', { class: `salve-badge salve-${idx + 1}`, 'data-zone': z });
+      const g = delayed(
+        svgEl(doc, 'g', { class: `salve-badge salve-${idx + 1}`, 'data-zone': z }),
+        idx + 1
+      );
       g.appendChild(
         svgEl(doc, 'circle', {
           cx: x + dx,
@@ -440,7 +506,7 @@
     return svg;
   }
 
-  function buildCaption(doc, color, zones, label) {
+  function buildCaption(doc, color, zones, label, best) {
     const cap = doc.createElement('div');
     cap.className = 'salve-caption';
     cap.style.setProperty('border-color', SIDE_COLORS[color] || SIDE_COLORS.red);
@@ -457,17 +523,34 @@
       }
       const chip = doc.createElement('span');
       chip.className = `salve-chip salve-${i + 1}`;
+      delayed(chip, i + 1, 0.05);
       chip.dataset.zone = z;
       chip.style.setProperty('background', ZONE_COLORS[z]);
       chip.textContent = z;
       cap.appendChild(chip);
     });
+    // Zone retenue (la plus haute), rappelée si la salve ne finit pas sur elle (ex. B→A→C→A = C)
+    if (best && zones.length > 1 && zones[zones.length - 1] !== best) {
+      const eq = doc.createElement('span');
+      eq.className = 'salve-arrow';
+      eq.textContent = '=';
+      cap.appendChild(eq);
+      const chip = doc.createElement('span');
+      chip.className = 'salve-chip salve-best';
+      chip.dataset.zone = best;
+      chip.style.setProperty('background', ZONE_COLORS[best]);
+      chip.style.setProperty('outline', '3px solid var(--color-white)');
+      chip.textContent = best;
+      delayed(chip, zones.length, 0.3);
+      cap.appendChild(chip);
+    }
     return cap;
   }
 
   /**
    * Joue la salve. opts : { side: 'left'|'right', color: 'red'|'green', zones?, rand?, label?,
-   * setTimeout? }. Une nouvelle salve remplace la précédente. Retourne l'overlay.
+   * setTimeout? }. `zones` : touches saisies dans l'ordre (ex. ['B','A','C','A']) ; absentes →
+   * salve tirée au hasard. Une nouvelle salve remplace la précédente. Retourne l'overlay.
    */
   function play(doc, opts) {
     const d = doc || (root && root.document);
@@ -475,8 +558,13 @@
     const o = opts || {};
     const side = o.side === 'right' ? 'right' : 'left';
     const color = o.color === 'green' ? 'green' : o.color === 'red' ? 'red' : sideColor(null, side);
-    const zones = isValidSalve(o.zones) ? o.zones : pickSalveZones(o.rand);
+    const given = cleanZones(o.zones);
+    const zones = given.length > 0 ? given : pickSalveZones(o.rand);
+    const best = bestZone(zones);
+    const durMs = durationMs(zones.length);
+    const strikeS = Math.round((hitDelay(zones.length) + 0.5) * 100) / 100;
     ensureStyle(d);
+    setStrikeStyle(d, zones, strikeS);
     const prev = d.getElementById(OVERLAY_ID);
     if (prev) prev.remove();
     const overlay = d.createElement('div');
@@ -485,28 +573,32 @@
     overlay.setAttribute('data-side', side);
     overlay.setAttribute('data-color', color);
     overlay.setAttribute('data-zones', zones.join(''));
+    overlay.setAttribute('data-best', best);
     overlay.setAttribute('aria-hidden', 'true');
-    const b1 = bladeTo(zones[0]);
-    const b2 = bladeTo(zones[1]);
-    overlay.style.setProperty('--a1', `${b1.angle}deg`);
-    overlay.style.setProperty('--k1', String(b1.scale));
-    overlay.style.setProperty('--a2', `${b2.angle}deg`);
-    overlay.style.setProperty('--k2', String(b2.scale));
+    // Position finale de la lame (mouvement réduit) : dernière touche
+    const bLast = bladeTo(zones[zones.length - 1]);
+    overlay.style.setProperty('--a2', `${bLast.angle}deg`);
+    overlay.style.setProperty('--k2', String(bLast.scale));
+    overlay.style.setProperty('--salve-dur', `${durMs / 1000}s`);
+    overlay.style.setProperty('--salve-strike', `${strikeS}s`);
     const stage = d.createElement('div');
     stage.className = 'salve-stage';
     stage.appendChild(buildScene(d, color, zones));
     stage.appendChild(buildMarks(d, side, zones));
     overlay.appendChild(stage);
-    overlay.appendChild(buildCaption(d, color, zones, o.label));
+    overlay.appendChild(buildCaption(d, color, zones, o.label, best));
     d.body.appendChild(overlay);
     const later = o.setTimeout || (root && root.setTimeout) || setTimeout;
-    later(() => overlay.remove(), DURATION_MS);
+    later(() => overlay.remove(), durMs);
     return overlay;
   }
 
   const api = {
     pickSalveZones,
     isValidSalve,
+    cleanZones,
+    bestZone,
+    durationMs,
     SALVES,
     salveSide,
     sideColor,
@@ -515,6 +607,7 @@
     ZONES,
     TARGETS,
     DURATION_MS,
+    MAX_ZONES,
     OVERLAY_ID,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
