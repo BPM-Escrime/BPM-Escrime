@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Arbitre : règles de saisie des points (extrait de referee.html #1401)
+ * BPM - Escrime - Arbitre : règles de saisie des points (extrait de referee.html #1401)
  * Zones de score, validation d'une touche, mort subite challenger. Pur, sans DOM.
  * Servi en /js/refereeScoring.js (CSP 'self').
  * Licensed under GPL-3.0
@@ -63,6 +63,19 @@
     return { ok: true };
   }
 
+  /** Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) */
+  function salveButtonVisible(s) {
+    return !!s.isLaserSabre && !!s.isTrainingMode;
+  }
+
+  /** Une salve peut-elle être comptée ? Le combat doit être commencé et non terminé */
+  function validateSalve(s) {
+    if (!s.hasMatch) return { ok: false };
+    if (s.matchStatus === 'not_started') return { ok: false, notify: 'referee.start_first' };
+    if (s.matchStatus === 'finished') return { ok: false };
+    return { ok: true };
+  }
+
   /** Durée de vibration (ms) selon les points */
   function vibrationMs(points) {
     return points === 5 ? 120 : points === 3 ? 80 : 40;
@@ -100,6 +113,8 @@
     zoneLetter,
     validateAddScore,
     vibrationMs,
+    salveButtonVisible,
+    validateSalve,
     shouldTriggerChallenger,
     challengerExit,
   };

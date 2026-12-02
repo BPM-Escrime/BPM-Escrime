@@ -1,22 +1,30 @@
 /**
- * BellePoule Modern - Gestionnaires Socket.IO (connexion, arènes, écrans, équipes) (#1240)
+ * BPM - Escrime - Gestionnaires Socket.IO (connexion, arènes, écrans, équipes) (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
 import type { Socket } from 'socket.io';
-import { CardReason } from '../../shared/types';
-import { createCard, getAvailableReasons } from '../../shared/utils/cardSystem';
+import type { CardReason } from '../../shared/types';
 import { normalizeIp, isLoopbackAddress } from './network';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { recordRemoteEvent } from './remoteEvents';
 import { isCyranoMasterOnline } from './cyranoLock';
-import { advanceTeamBout, broadcastTeamArena, teamArenaElapsedSec } from './teamArena';
+import {
+  advanceTeamBout,
+  broadcastTeamArena,
+  giveTeamArenaCard,
+  giveTeamArenaRelayCard,
+  giveTeamArenaPassivityCard,
+  teamArenaElapsedSec,
+} from './teamArena';
+import { cardRefusal, teamRefusal } from './teamCommand';
+import { arenaMatchRules, type ArenaRulesContext } from './arenaRules';
 
 type S = RemoteScoreServer;
 
 /** État et services du serveur utilisés par ce module (accesseurs : valeurs toujours à jour). */
-export interface SocketHandlersContext {
+export interface SocketHandlersContext extends ArenaRulesContext {
   readonly MAX_SOCKETS_PER_IP: S['MAX_SOCKETS_PER_IP'];
   readonly SOCKET_EVENTS_PER_SEC: S['SOCKET_EVENTS_PER_SEC'];
   readonly SOCKET_EVENT_BURST: S['SOCKET_EVENT_BURST'];
@@ -186,6 +194,8 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
           refereeSelected: ctx.arenaRefereeSelected.get(data.arenaId) ?? false,
           timerDuration: isPoolMatch ? ctx.sessionPoolTimerSeconds : ctx.sessionTableTimerSeconds,
           restSeconds: ctx.sessionRestSeconds,
+          // Score limite et rangs du tableau : cartons P de la tablette (#2214)
+          ...arenaMatchRules(ctx, arena.currentMatch),
           ...(ctx.isTrainingMode && ctx.trainingCustomRules
             ? { trainingCustomRules: ctx.trainingCustomRules }
             : {}),
@@ -356,74 +366,74 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
       broadcastTeamArena(ctx, data.arenaId);
     });
 
-    // Termine l'assaut en cours (persiste le score), avance au suivant s'il en reste.
-    socket.on('team_advance_bout', (data: { arenaId: string }) => {
+    // Termine l'assaut en cours par recordRelayScore (docs/adr/0024, lot E4), avance au
+    // suivant s'il en reste. Refus du moteur : rien d'écrit, motif rendu à la tablette.
+    // `winner` : priorité tirée à égalité au dernier relais (t.41.5, #2191).
+    socket.on('team_advance_bout', (data: { arenaId: string; winner?: 'A' | 'B' }) => {
       if (!ctx.checkSocketArenaAuth(socket, data?.arenaId)) return;
       if (teamDeviceLocked(data.arenaId, 'team_advance_bout')) return;
-      advanceTeamBout(ctx, data.arenaId);
+      const winner = data.winner === 'A' || data.winner === 'B' ? data.winner : undefined;
+      const outcome = advanceTeamBout(ctx, data.arenaId, 'tablet', { winner });
+      if (!outcome.ok) socket.emit('team_arena_error', teamRefusal(outcome));
     });
 
-    // Carton d'équipe "E" (traçabilité, pas d'impact automatique sur le score).
+    // Carton d'équipe « E » (arène Sabre Laser) par giveTeamCard (docs/adr/0028, lot C3) :
+    // équipe de la rencontre vérifiée par le moteur, noir toujours accepté (#2186 :
+    // `blackCardEnabled` ne fait que masquer le bouton). Refus : motif rendu à la tablette.
     socket.on(
       'team_card',
       (data: { arenaId: string; teamId: string; type: 'white' | 'yellow' | 'red' | 'black' }) => {
         if (!ctx.checkSocketArenaAuth(socket, data?.arenaId)) return;
+        if (typeof data.teamId !== 'string') return;
         if (!['white', 'yellow', 'red', 'black'].includes(data.type)) return;
-        const state = ctx.teamArenaState.get(data.arenaId);
-        if (!state) return;
+        if (!ctx.teamArenaState.get(data.arenaId)) return;
         if (teamDeviceLocked(data.arenaId, 'team_card')) return;
-        if (
-          data.type === 'black' &&
-          ctx.db.getCompetition(state.competitionId)?.settings?.blackCardEnabled !== true
-        ) {
-          return; // carton noir désactivé sur cette compétition
-        }
-        const { id } = ctx.db.createTeamMatchCard(
-          state.matchId,
-          data.teamId,
-          data.type,
-          'late_designation'
-        );
-        state.cards.push({
-          id,
-          teamId: data.teamId,
-          type: data.type,
-          createdAt: new Date().toISOString(),
-        });
-        broadcastTeamArena(ctx, data.arenaId);
+        const outcome = giveTeamArenaCard(ctx, data.arenaId, data.teamId, data.type, 'tablet');
+        if (!outcome.ok) socket.emit('team_arena_error', cardRefusal(outcome));
       }
     );
 
-    // Carton individuel du tireur en piste (relais) : escalade identique à l'application,
-    // persisté en base (#1086). Pas d'impact automatique sur le score.
+    // Carton individuel du tireur en piste (relais) par giveRelayCard avec le motif : escalade
+    // sur la rencontre par le moteur ; noir → tireur retiré et, en escrime olympique, équipe
+    // exclue (o.99.7.b) dans la même transaction. Pas d'effet sur le score (ADR-0028 § 3).
     socket.on(
       'team_fencer_card',
       (data: { arenaId: string; side: 'A' | 'B'; reason: CardReason }) => {
         if (!ctx.checkSocketArenaAuth(socket, data?.arenaId)) return;
         if (data.side !== 'A' && data.side !== 'B') return;
-        const state = ctx.teamArenaState.get(data.arenaId);
-        if (!state) return;
+        if (typeof data.reason !== 'string') return;
+        if (!ctx.teamArenaState.get(data.arenaId)) return;
         if (teamDeviceLocked(data.arenaId, 'team_fencer_card')) return;
-        if (!getAvailableReasons(state.weapon).includes(data.reason)) return;
-        const bout = state.bouts[state.currentBoutIndex];
-        if (!bout) return;
-        const fencerId = data.side === 'A' ? bout.fencerAId : bout.fencerBId;
-        const previous = ctx.db
-          .getTeamBoutCards(state.matchId)
-          .map(c => c.card)
-          .filter(c => c.fencerId === fencerId);
-        const card = createCard(state.matchId, fencerId, data.reason, previous, state.weapon);
-        ctx.db.createTeamBoutCard(bout.id, card);
-        state.fencerCards.push({
-          id: card.id,
-          boutId: bout.id,
-          fencerId,
-          type: card.type,
-          reason: card.reason,
-        });
-        broadcastTeamArena(ctx, data.arenaId);
+        const outcome = giveTeamArenaRelayCard(
+          ctx,
+          data.arenaId,
+          data.side,
+          { reason: data.reason },
+          'tablet'
+        );
+        if (!outcome.ok) socket.emit('team_arena_error', cardRefusal(outcome));
       }
     );
+
+    // Carton P (non-combativité, t.124) aux deux équipes par givePassivityCard (#2227) : relais
+    // FIE seulement (le moteur refuse le Sabre Laser). Noir P : il décide la rencontre, la
+    // tablette le fait confirmer (essai à blanc du moteur, puis `confirmBlack`).
+    socket.on('team_passivity_card', (data: { arenaId: string; confirmBlack?: boolean }) => {
+      if (!ctx.checkSocketArenaAuth(socket, data?.arenaId)) return;
+      if (!ctx.teamArenaState.get(data.arenaId)) return;
+      if (teamDeviceLocked(data.arenaId, 'team_passivity_card')) return;
+      if (data.confirmBlack !== true) {
+        const preview = giveTeamArenaPassivityCard(ctx, data.arenaId, 'tablet', { dryRun: true });
+        if (!preview.ok) return void socket.emit('team_arena_error', cardRefusal(preview));
+        if (preview.out.card.type === 'black') {
+          return void socket.emit('team_passivity_black', {
+            winnerTeamId: preview.out.winnerTeamId,
+          });
+        }
+      }
+      const outcome = giveTeamArenaPassivityCard(ctx, data.arenaId, 'tablet');
+      if (!outcome.ok) socket.emit('team_arena_error', cardRefusal(outcome));
+    });
 
     // Niveau de batterie remonté par les tablettes arbitre
     socket.on('client:battery', (data: { level: number; charging: boolean }) => {
@@ -490,6 +500,12 @@ export const SOCKET_HANDLERS_CONTEXT_KEYS = {
     'socketsPerIp',
     'teamArenaState',
     'trainingCustomRules',
+    // Règles du match (arenaRules.ts, #2214)
+    'sessionMatches',
+    'sessionWeapon',
+    'sessionPoolMaxScore',
+    'sessionTableMaxScore',
+    'sessionCategory',
   ],
   methods: [
     'broadcastClientList',

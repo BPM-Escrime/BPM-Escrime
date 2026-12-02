@@ -1,18 +1,22 @@
 /**
- * BellePoule Modern - Arbitres de l'épreuve occupés dans une autre épreuve
+ * BPM - Escrime - Arbitres de l'épreuve occupés dans une autre épreuve
  * de la même journée (#1714). Clé = id d'arbitre de l'épreuve.
  * Licensed under GPL-3.0
  */
 import { useEffect, useState } from 'react';
 import type { DayRefereeAssignment } from '../../shared/types/eventDay';
+import { stationAvailable, useStationApi } from '../api/stationApi';
 
 const POLL_MS = 10_000;
 
-export function useBusyElsewhere(competitionId: string): Record<string, DayRefereeAssignment[]> {
+/** Sans épreuve (préparation sans arbitres), rien n'est lu */
+export function useBusyElsewhere(
+  competitionId: string | undefined
+): Record<string, DayRefereeAssignment[]> {
   const [busy, setBusy] = useState<Record<string, DayRefereeAssignment[]>>({});
+  const api = useStationApi().eventDay;
   useEffect(() => {
-    const api = window.electronAPI?.eventDay;
-    if (!api) return;
+    if (!competitionId || !stationAvailable()) return;
     let alive = true;
     const load = () =>
       api
@@ -29,6 +33,6 @@ export function useBusyElsewhere(competitionId: string): Record<string, DayRefer
       alive = false;
       clearInterval(timer);
     };
-  }, [competitionId]);
+  }, [api, competitionId]);
   return busy;
 }

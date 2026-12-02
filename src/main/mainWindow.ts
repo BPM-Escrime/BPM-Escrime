@@ -1,10 +1,9 @@
 /**
- * BellePoule Modern - Création de la fenêtre principale (sécurité #1148, CSP #1343, rechargement
+ * BPM - Escrime - Création de la fenêtre principale (sécurité #1148, CSP #1343, rechargement
  * après crash, menu natif au chargement) — extraite de main.ts, #1341.
  * Licensed under GPL-3.0
  */
-import { app, BrowserWindow, shell, screen } from 'electron';
-import * as fs from 'fs';
+import { BrowserWindow, shell, screen } from 'electron';
 import * as path from 'path';
 import { getUiLanguage, setUiLanguage } from './menuLabels';
 import { closeSplash } from './splash';
@@ -40,7 +39,7 @@ export function createMainWindow({
     minHeight: Math.min(768, workArea.height),
     show: false,
     backgroundColor: '#f3f4f6',
-    title: `BellePoule Modern v${versionInfo.version} (Build #${versionInfo.build})`,
+    title: `BPM - Escrime v${versionInfo.version} (Build #${versionInfo.build})`,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -171,16 +170,5 @@ export function createMainWindow({
       }
     }
     buildMenu(getUiLanguage());
-
-    // Restore persisted logo and sync to renderer localStorage if not already set
-    const logoPath = path.join(app.getPath('userData'), 'logo.dat');
-    fs.promises
-      .readFile(logoPath, 'utf-8')
-      .then(logo => {
-        if (logo) mainWindow?.webContents.send('app:logoLoaded', logo);
-      })
-      .catch(() => {
-        /* logo optionnel */
-      });
   });
 }

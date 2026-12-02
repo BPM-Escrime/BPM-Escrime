@@ -1,13 +1,17 @@
 /**
- * BellePoule Modern - Add Fencer To Pool Modal
+ * BPM - Escrime - Add Fencer To Pool Modal
  * Allows adding an unassigned fencer to a pool mid-competition
  * Licensed under GPL-3.0
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Fencer, Match, MatchStatus, Pool, PoolSnapshot } from '../../shared/types';
+import { Fencer, Pool } from '../../shared/types';
+import { addFencerToPool } from '../../shared/domain/pools/poolComposition';
+import type { RecordScoreOutcome } from './tableau/tableauViewShared';
 import { logger, LogCategory } from '@shared/services/logger';
 import { useToast } from './Toast';
+import { useBpmClient } from '../api/BpmClientContext';
+import { fencerFromDTO } from '../api/fencerMapping';
 import { useDebounce } from '../hooks/useDebounce';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useTranslation } from '../hooks/useTranslation';
@@ -23,50 +27,21 @@ interface AddFencerToPoolModalProps {
   assignedFencerIds?: ReadonlySet<string>;
   onConfirm: (updatedPool: Pool) => void;
   onClose: () => void;
+  /** Ajout par la commande addPoolFencer (docs/adr/0017) ; « local » : moteur absent */
+  onAddByCommand?: (fencerId: string) => Promise<RecordScoreOutcome>;
 }
 
 /**
  * Ajoute un tireur à la poule affichée (source de vérité = état de la session).
  * Crée un match contre chaque tireur déjà présent, à la suite des matchs existants.
+ * Règle partagée avec le moteur (addPoolFencer) : shared/domain/pools/poolComposition.
  */
 export function buildPoolWithAddedFencer(pool: Pool, fencer: Fencer, maxScore: number): Pool {
-  const now = new Date();
-  let nextNumber = pool.matches.reduce((max, m) => Math.max(max, m.number || 0), 0);
-  const newMatches: Match[] = pool.fencers.map(existing => ({
-    id: crypto.randomUUID(),
-    poolId: pool.id,
-    number: ++nextNumber,
-    fencerA: fencer,
-    fencerB: existing,
-    scoreA: null,
-    scoreB: null,
+  return addFencerToPool(pool, fencer, {
     maxScore,
-    status: MatchStatus.NOT_STARTED,
-    createdAt: now,
-    updatedAt: now,
-  }));
-  return {
-    ...pool,
-    fencers: [...pool.fencers, fencer],
-    matches: [...pool.matches, ...newMatches],
-    isComplete: false,
-    updatedAt: now,
-  };
-}
-
-function toSnapshot(pool: Pool): PoolSnapshot {
-  return {
-    id: pool.id,
-    number: pool.number,
-    fencerIds: pool.fencers.map(f => f.id),
-    matches: pool.matches.map(m => ({
-      id: m.id,
-      number: m.number,
-      fencerAId: m.fencerA?.id ?? null,
-      fencerBId: m.fencerB?.id ?? null,
-      maxScore: m.maxScore,
-    })),
-  };
+    newId: () => crypto.randomUUID(),
+    now: new Date(),
+  });
 }
 
 const AddFencerToPoolModalComponent: React.FC<AddFencerToPoolModalProps> = ({
@@ -76,9 +51,11 @@ const AddFencerToPoolModalComponent: React.FC<AddFencerToPoolModalProps> = ({
   assignedFencerIds,
   onConfirm,
   onClose,
+  onAddByCommand,
 }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const client = useBpmClient();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [allFencers, setAllFencers] = useState<Fencer[]>([]);
   const [search, setSearch] = useState('');
@@ -88,14 +65,14 @@ const AddFencerToPoolModalComponent: React.FC<AddFencerToPoolModalProps> = ({
 
   useEffect(() => {
     setIsFetching(true);
-    window.electronAPI.db
-      .getFencersByCompetition(competitionId)
-      .then(setAllFencers)
+    client
+      .query('listFencers', { competitionId })
+      .then(list => setAllFencers(list.map(fencerFromDTO)))
       .catch(err =>
         logger.error(LogCategory.DATABASE, 'getFencersByCompetition failed', err as Error)
       )
       .finally(() => setIsFetching(false));
-  }, [competitionId]);
+  }, [client, competitionId]);
 
   const debouncedSearch = useDebounce(search, 250);
   const available = useMemo(() => {
@@ -114,15 +91,14 @@ const AddFencerToPoolModalComponent: React.FC<AddFencerToPoolModalProps> = ({
     if (!selectedFencer) return;
     setIsLoading(true);
     try {
-      const updatedPool = buildPoolWithAddedFencer(pool, selectedFencer, maxScore);
-      // Synchro DB auto-réparante (crée poule/lignes manquantes) : non bloquante
-      try {
-        await window.electronAPI.db.syncPoolSnapshot(competitionId, toSnapshot(updatedPool));
-      } catch (err) {
-        logger.error(LogCategory.DATABASE, 'syncPoolSnapshot failed', err as Error);
-        showToast(t('addFencerPool.sync_failed'), 'warning');
+      // Fait de l'épreuve écrit par le moteur, PoolFencerAdded au journal ; l'écran relit l'état
+      if (onAddByCommand) {
+        const outcome = await onAddByCommand(selectedFencer.id);
+        if (outcome === 'recorded') return onClose();
+        if (outcome === 'refused') return;
       }
-      onConfirm(updatedPool);
+      // Moteur absent (hors Electron) : ajout à l'affichage seulement, rien d'écrit
+      onConfirm(buildPoolWithAddedFencer(pool, selectedFencer, maxScore));
     } catch (err) {
       showToast(
         t('addFencerPool.add_error', {

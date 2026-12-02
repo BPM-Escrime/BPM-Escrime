@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Actions du serveur de saisie distante : arrêt, mots de passe, formateur, thèmes, URLs d'écrans
+ * BPM - Escrime - Actions du serveur de saisie distante : arrêt, mots de passe, formateur, thèmes, URLs d'écrans
  * Licensed under GPL-3.0
  */
 
@@ -7,7 +7,7 @@ import React, { useEffect, useCallback, useRef } from 'react';
 import { useStateGroup } from '../useStateGroup';
 import { createPortal } from 'react-dom';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
-import { FencerStatus } from '../../../shared/types';
+
 import type { CustomTheme, ThemeTargetType } from '../../../shared/types/remote';
 import { logger, LogCategory } from '@shared/services/logger';
 import ArenaQrCodesModal from '../../components/ArenaQrCodesModal';
@@ -15,17 +15,22 @@ import { ipcErrorText } from '../../services/ipcError';
 import { useRemoteCommand } from '../useRemoteCommand';
 import { RSM_STYLES } from '../../components/remote/rsmStyles';
 import { StripRangeControls } from '../../components/remote/StripRangeControls';
-import { useStripPlanSync } from '../useStripAvailability';
 import { MAX_STRIP, stripNumbers } from '../../../shared/utils/stripRange';
 import { Button } from '../../components/common/Button';
 import { RemoteScoreManagerProps } from '../../components/remote/remoteScoreManagerShared';
 import { resolveAllSourcesTheme, resolveBuiltinTheme } from '../../components/remote/builtinThemes';
 import { useRemoteServerState } from './useRemoteServerState';
+import { useBpmClient } from '../../api/BpmClientContext';
+import { refereeFromDTO } from '../../api/refereeMapping';
+import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import { useRemoteApi } from '../../api/remoteApi';
 
 type Ctx = RemoteScoreManagerProps & ReturnType<typeof useRemoteServerState>;
 
 /** Actions du serveur de saisie distante : arrêt, mots de passe, formateur, thèmes, URLs d'écrans (extrait de RemoteScoreManager, #1599) */
 export function useRemoteServerActions(ctx: Ctx) {
+  const client = useBpmClient();
+  const remote = useRemoteApi();
   const {
     setCommittedStart,
     onStripStartChange,
@@ -62,7 +67,6 @@ export function useRemoteServerActions(ctx: Ctx) {
     effectiveCommitted,
     setGlobalThemeId,
     serverUrl,
-    unavailableStrips,
     isLoading,
     setPendingStart,
     setPendingCount,
@@ -73,8 +77,8 @@ export function useRemoteServerActions(ctx: Ctx) {
 
   const commitStart = (start: number) => {
     setCommittedStart(start);
+    // Plan des pistes : écrit par le moteur (setStripStart, docs/adr/0015)
     onStripStartChange?.(start);
-    localStorage.setItem(`bellepoule-remote-strip-start-${competition.id}`, String(start));
   };
 
   const handleSaveStripCount = async () => {
@@ -85,7 +89,7 @@ export function useRemoteServerActions(ctx: Ctx) {
     if (session) {
       // Serveur actif : appliquer via IPC
       try {
-        const result = await window.electronAPI.remote.updateStripCount(competition.id, newCount);
+        const result = await remote.updateStripCount(competition.id, newCount);
         if (result.success && result.session) {
           setSession(result.session);
           setCommittedCount(newCount);
@@ -125,7 +129,7 @@ export function useRemoteServerActions(ctx: Ctx) {
     setIsLoading(true);
     try {
       if (hasPendingChanges) await handleSaveStripCount();
-      const result = await window.electronAPI.remote.reloadServer(competition.id, {
+      const result = await remote.reloadServer(competition.id, {
         port: remotePort,
         host: selectedInterface,
         useHttps,
@@ -149,8 +153,10 @@ export function useRemoteServerActions(ctx: Ctx) {
   const handleStopRemote = async () => {
     setIsLoading(true);
     try {
-      const result = await window.electronAPI.remote.stopServer(competition.id);
-      if (result.success) {
+      const result = await remote.stopServer(competition.id);
+      // Serveur déjà absent (démarrage échoué, arrêt par un autre poste) : l'écran revient à
+      // l'état arrêté au lieu de rester bloqué sur « actif » (#2423)
+      if (result.success || result.error === 'remote_not_started') {
         setSession(null);
         showToast('Saisie distante arrêtée', 'success');
         onStopRemote();
@@ -182,11 +188,7 @@ export function useRemoteServerActions(ctx: Ctx) {
 
   const applyCommonArenaPassword = async (pwd: string, numbers: number[]): Promise<boolean> => {
     for (const n of numbers) {
-      const result = await window.electronAPI.remote.setArenaPassword(
-        competition.id,
-        `arena${n}`,
-        pwd
-      );
+      const result = await remote.setArenaPassword(competition.id, `arena${n}`, pwd);
       if (!result.success) {
         showToast(ipcErrorText(t, result, t('rsm.error')), 'error');
         return false;
@@ -202,11 +204,7 @@ export function useRemoteServerActions(ctx: Ctx) {
 
   const applyArenaPassword = async (n: number) => {
     const pwd = arenaPasswords[`arena${n}`] ?? '';
-    const result = await window.electronAPI.remote.setArenaPassword(
-      competition.id,
-      `arena${n}`,
-      pwd
-    );
+    const result = await remote.setArenaPassword(competition.id, `arena${n}`, pwd);
     if (result.success) {
       showToast(t(pwd ? 'rsm.pwd_set' : 'rsm.pwd_removed', { number: n }), 'success');
     } else {
@@ -231,14 +229,11 @@ export function useRemoteServerActions(ctx: Ctx) {
   const trainerEnabled = competition.settings?.trainerCommentsEnabled === true;
   useEffect(() => {
     if (!session) return;
-    window.electronAPI.remote.setTrainerEnabled?.(competition.id, trainerEnabled).catch(() => {});
-  }, [session, trainerEnabled, competition.id]);
+    void remote.setTrainerEnabled(competition.id, trainerEnabled);
+  }, [session, trainerEnabled, competition.id, remote]);
 
   const applyTrainerPassword = async () => {
-    const result = await window.electronAPI.remote.setTrainerPassword(
-      competition.id,
-      trainerPassword
-    );
+    const result = await remote.setTrainerPassword(competition.id, trainerPassword);
     if (result.success) {
       showToast(
         trainerPassword ? 'Mot de passe formateurs défini' : 'Mot de passe formateurs supprimé',
@@ -251,10 +246,11 @@ export function useRemoteServerActions(ctx: Ctx) {
 
   const exportTrainerComments = async () => {
     try {
-      const [referees, comments] = await Promise.all([
-        window.electronAPI.db.getRefereesByCompetition(competition.id),
-        window.electronAPI.db.getRefereeComments(competition.id),
+      const [refereeDTOs, comments] = await Promise.all([
+        client.query('listReferees', { competitionId: competition.id }),
+        client.query('listRefereeComments', { competitionId: competition.id }),
       ]);
+      const referees = refereeDTOs.map(refereeFromDTO);
       if (comments.length === 0) {
         showToast('Aucun commentaire enregistré', 'info');
         return;
@@ -269,10 +265,7 @@ export function useRemoteServerActions(ctx: Ctx) {
   };
 
   const applyCheckinPassword = async () => {
-    const result = await window.electronAPI.remote.setCheckinPassword(
-      competition.id,
-      checkinPassword
-    );
+    const result = await remote.setCheckinPassword(competition.id, checkinPassword);
     if (result.success) {
       showToast(
         checkinPassword
@@ -321,12 +314,7 @@ export function useRemoteServerActions(ctx: Ctx) {
         // public / referee / pool → appliquer à toutes les arènes pour ce type d'écran
         const count = session ? session.strips.length : effectiveCommitted;
         for (const i of stripNumbers(effectiveCommittedStart, count)) {
-          await window.electronAPI.remote.updateArenaScreenTheme(
-            competition.id,
-            `arena${i}`,
-            section,
-            theme
-          );
+          await remote.updateArenaScreenTheme(competition.id, `arena${i}`, section, theme);
         }
         if (!quiet) {
           showToast(`Thème "${theme.name}" appliqué (${section}) à toutes les pistes`, 'success');
@@ -342,6 +330,7 @@ export function useRemoteServerActions(ctx: Ctx) {
       session,
       effectiveCommitted,
       effectiveCommittedStart,
+      remote,
     ]
   );
 
@@ -407,10 +396,9 @@ export function useRemoteServerActions(ctx: Ctx) {
     if (!appliedCommonPassword || !session || arenaCount <= prev) return;
     const added = Array.from({ length: arenaCount - prev }, (_, i) => prev + i + 1);
     void applyCommonArenaPassword(appliedCommonPassword, added);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par l'ajout de pistes seulement (#988)
   }, [arenaCount]);
   const stripStart = effectiveCommittedStart;
-  useStripPlanSync(competition.id, !!session, stripStart, unavailableStrips);
   const arenaUrls = stripNumbers(stripStart, arenaCount).map(n => ({
     number: n,
     refereeUrl: `${serverUrl}/arene${n}/arbitre`,
@@ -423,12 +411,7 @@ export function useRemoteServerActions(ctx: Ctx) {
 
   // QR personnels des tireurs engagés (#1078)
   const fencerQrTargets = (competition.fencers ?? [])
-    .filter(
-      f =>
-        f.status !== FencerStatus.ABANDONED &&
-        f.status !== FencerStatus.EXCLUDED &&
-        f.status !== FencerStatus.FORFAIT
-    )
+    .filter(f => !isWithdrawn(f))
     .map(f => ({
       name: `${f.lastName.toUpperCase()} ${f.firstName}`.trim(),
       club: f.club,

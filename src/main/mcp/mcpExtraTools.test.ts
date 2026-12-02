@@ -13,7 +13,7 @@ import { handleMcpMessage } from './mcpServer';
 import type { McpWriteDeps } from './mcpWriteTools';
 import { runBatchImport } from '../batchImport';
 import { rowsToXlsx } from '../xlsxToCsv';
-import { remoteArenaCount } from '../domain/settings';
+import { remoteArenaCount } from '../engine/commands/settings';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -162,6 +162,17 @@ d('orchestration sportive (lot 3)', () => {
     const id = await competition();
     const sim = await ok('generate_pools', { competitionId: id, dryRun: true });
     expect(sim).toMatchObject({ dryRun: true, poolCount: 1 });
+    // Critères de l'écran (#1979, lot 4) : liste ordonnée, valeurs contrôlées
+    expect(
+      await ok('generate_pools', {
+        competitionId: id,
+        dryRun: true,
+        separation: ['byNation', 'byRanking', 'byClub'],
+      })
+    ).toMatchObject({ dryRun: true, poolCount: 1 });
+    expect(
+      await ko('generate_pools', { competitionId: id, dryRun: true, separation: ['byAge'] })
+    ).toContain('separation');
     expect(await ok('list_matches', { competitionId: id })).toHaveLength(0);
 
     await ok('generate_pools', { competitionId: id });
@@ -333,7 +344,7 @@ d('arbitres, serveur distant, suppression', () => {
     expect(await ko('stop_remote_server', { competitionId: id })).toContain('Aucun serveur');
   });
 
-  it('assign_referees : arbitre du club d’un tireur signalé faute d’arbitre neutre', async () => {
+  it('assign_referees : pas d’arbitre du club d’un tireur, poule signalée sans arbitre (ADR-0014)', async () => {
     const id = await competition();
     const [first] = db.getFencersByCompetition(id);
     db.updateFencer(first.id, { club: 'NEC' });
@@ -343,9 +354,13 @@ d('arbitres, serveur distant, suppression', () => {
     });
     await ok('generate_pools', { competitionId: id });
     const result = await ok('assign_referees', { competitionId: id, includeUnchecked: true });
-    expect(result.assignments[0]).toMatchObject({ referee: 'Anne ARBITRE', clubConflict: 'NEC' });
+    expect(result.assignments).toEqual([]);
+    expect(result.unassigned[0].conflicts[0]).toMatchObject({
+      referee: 'Anne ARBITRE',
+      reasons: ['club'],
+    });
     expect(result.warnings).toHaveLength(1);
-    expect(result.warnings[0]).toContain('NEC');
+    expect(result.warnings[0]).toContain('aucun arbitre neutre');
   });
 
   it('arènes du serveur distant sans écran : poules, sinon pistes de la salle, sinon 1', async () => {
@@ -503,5 +518,38 @@ d('import par lot (--batch-import)', () => {
     expect(await runBatchImport(deps, path.join(allowed, 'absent.json'), false)).toMatchObject({
       exitCode: 1,
     });
+  });
+});
+
+d('Durées de match et état de la salle (#1965, lot 4)', () => {
+  it('get_match_durations : références par défaut (poule d’épée 3:30, tableau de sabre 8:00)', async () => {
+    const view = await ok('get_match_durations');
+    const ref = (weapon: string, phase: string) =>
+      view.rows.find(
+        (r: { key: { weapon: string; phase: string; gender?: string; category?: string } }) =>
+          r.key.weapon === weapon && r.key.phase === phase && !r.key.gender && !r.key.category
+      ).reference;
+    expect(ref('E', 'pool')).toMatchObject({ medianMs: 210_000, basis: 'default' });
+    expect(ref('S', 'tableau')).toMatchObject({ medianMs: 480_000, basis: 'default' });
+    expect(view.changeoverMs).toBe(60_000);
+  });
+
+  it('server_status : fin estimée de la phase si une séance est ouverte, sinon null', async () => {
+    const eta = { finishAt: '2026-12-06T14:20:00.000Z', basis: 'default', phase: 'pools' };
+    const server = (open: boolean) => ({
+      getServerUrl: () => 'https://x:8066',
+      hasSession: () => open,
+      clients: { list: () => [] },
+      getAllArenas: () => [],
+      computePhaseEta: () => eta,
+    });
+    deps.remoteServers = () =>
+      [
+        ['c1', { server: server(true) }],
+        ['c2', { server: server(false) }],
+      ] as never;
+    const [a, b] = await ok('server_status');
+    expect(a.phaseEta).toEqual(eta);
+    expect(b.phaseEta).toBeNull();
   });
 });

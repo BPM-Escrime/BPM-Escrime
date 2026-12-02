@@ -158,22 +158,28 @@ Nix de \`flake.nix\`. Ce n'est pas une dépendance des builds par plateforme.
 |---|---|---|
 | Typage | \`npm run type-check\` | erreur TypeScript (\`tsc --noEmit\`, mode strict) |
 | i18n | \`npm run check:i18n\` | clé manquante / en trop vs \`fr.json\`, ou vs \`src/remote/i18n/fr.js\` pour les pages distantes (paramètres \`{{x}}\` compris) ; avertit sans échouer des libellés > 1,6x le français (\`scripts/check-i18n-completeness.js\`) |
+| Clés i18n inutilisées | \`npm run find:unused-i18n\` (\`-- --check\` : échec s'il en reste ; contrôlé aussi par \`src/renderer/locales/unusedKeys.test.ts\`) | clé de \`fr.json\` sans référence dans \`src/\` (pluriels, préfixes dynamiques, \`errors.<code>\` et \`pdfT\` pris en compte) ; \`-- --write\` la retire des 10 locales (#2219) |
 | Doc i18n | \`npm run check:i18n-doc\` | \`docs/I18N.md\` pas à jour, ou clé \`data-i18n\` d'une page distante absente de \`src/remote/i18n.js\` |
 | Doc Socket.IO | \`npm run check:socket-doc\` | \`docs/SOCKET_EVENTS.md\` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans \`npm run test:run\` (\`src/main/mcp/mcpDoc.test.ts\`) ; seul : \`npm run check:mcp-doc\` | référence des outils de \`docs/MCP.md\` pas à jour vs leurs schémas (\`npm run docs:mcp\` pour régénérer, #1880) |
-| Cliquet qualité | \`npm run check:quality\` | hausse du nombre de textes JSX en dur, \`any\`, \`console.*\`, \`style={{…}}\` (#1157), \`fontSize\` en px (#1156), locale \`'fr'\` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes \`src/remote\` (#1532), ou couleur hexadécimale en dur dans les pages distantes \`src/remote\` (hors \`tokens.css\`, #1538), sonde de débogage \`DIAGNOSTIC\` / \`remote:diag\` restée dans \`src\` (#1773), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs \`scripts/quality-baseline.json\` ; en CI, une baisse non verrouillée échoue aussi (\`--update\` pour verrouiller, #1895) |
+| Cliquet qualité | \`npm run check:quality\` | hausse du nombre de textes JSX en dur, \`any\`, \`console.*\`, \`style={{…}}\` (#1157), \`fontSize\` en px (#1156), locale \`'fr'\` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes \`src/remote\` (#1532), ou couleur hexadécimale en dur dans les pages distantes \`src/remote\` (hors \`tokens.css\`, #1538), sonde de débogage \`DIAGNOSTIC\` / \`remote:diag\` restée dans \`src\` (#1773), fichiers de \`src/main\`, \`src/shared\` ou \`src/database\` qui importent \`src/renderer\` (\`rendererImports\`) ou \`src/features\` (\`featuresImports\`), fichiers de \`src/shared/domain\` qui importent \`src/shared/utils\` (\`domainUtilsImports\`, ADR-0002, #2197), canaux \`ipcMain.handle\` / \`ipcMain.on\` de \`src/main\` (\`ipcChannels\`, ADR-0005 et 0018) ou canal absent de la liste autorisée \`ipcChannelAllowlist\` (ADR-0030, #2432), écritures directes en base (\`…db….createX(\`, \`updateX\`, \`setX\`…) dans \`src/main/remote\` et \`src/main/mcp\` (\`directDbWrites\`, #2134, #2151), désactivation de \`react-hooks/exhaustive-deps\` sans raison après « -- » (\`depsUnjustified\`, #2201), accessibilité RGAA (#2471) : champ sans étiquette (\`unlabeledField\`), \`<th>\` sans \`scope\` (\`thWithoutScope\`), bouton sans nom des pages distantes (\`remoteUnnamedButton\`), texte sous 12 px (\`tinyFont\`), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs \`scripts/quality-baseline.json\` ; en CI, une baisse non verrouillée échoue aussi (\`--update\` pour verrouiller, #1895) |
+| Lint (erreurs) | \`npm run lint:errors\` (\`eslint . --quiet\`) | erreur ESLint : import d'une couche interdite (\`src/main\`, \`src/shared\`, \`src/database\` → \`src/renderer\` ou \`src/features\` ; \`src/shared/domain\` → React, Electron, Node, base ; dans le domaine, \`Date.now\`, \`new Date()\`, \`Math.random\`, \`window\`, \`document\`, \`localStorage\` interdits ; #1979, \`docs/adr/0002\`), \`alert\`/\`confirm\`, E/S fs synchrone dans le serveur distant (#1776), accès à \`electronAPI\` (\`window.electronAPI\`, \`globalThis.electronAPI\`, déstructuration, transtypage) dans \`src/renderer\`, \`src/features\` et \`src/shared\`, hors \`src/shared/platform\`, \`src/shared/types\`, \`src/renderer/api\` et les tests (\`no-restricted-syntax\`, ADR-0030, #2252). Les avertissements n'échouent pas |
+| E2E (PR) | job \`e2e\` : \`npx playwright install --with-deps chromium\` puis \`xvfb-run -a npm run test:e2e\` (build compris) | un test Playwright échoue : interface dans le navigateur (\`chromium\`) ou application Electron réelle (\`electron\`) ; rapport \`playwright-report\` en artefact (#2045) |
 | Build Nix | \`nix build .#default\` (job \`nix-build\`) | le paquet \`flake.nix\` ne build pas : \`npmDepsHash\` périmé vs \`package-lock.json\`, dépendance native cassée, etc. |
 | Tests unitaires | \`npm run test:run\` | un test Vitest échoue |
-| Budget bundle | \`npm run build:renderer\` + \`node scripts/check-bundle-size.js\` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 6.5 MiB, ou aucun chunk à la demande (\`scripts/check-bundle-size.js\`) |
+| Budget bundle | \`npm run build:renderer\` + \`node scripts/check-bundle-size.js\` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 8.5 MiB, aucun chunk à la demande, ou vue DT (\`dist/remote/dt/dt.js\`, ADR-0020) > 2.25 MiB (\`scripts/check-bundle-size.js\`) |
 
-Hors CI (manuel) : \`npm run lint\`, \`npm run format:check\`, \`npm run test:coverage\`,
-\`npm run test:e2e\`. Débordements de libellés dans les dix langues à 1024×768 (#1543) :
+Hors CI (manuel) : \`npm run lint\` (avertissements compris), \`npm run format:check\`, \`npm run test:coverage\`. Débordements de libellés dans les dix langues à 1024×768 (#1543) :
 \`npm run check:i18n-visual\` (\`scripts/capture-i18n.js\`, Electron, après \`npm run build\` ;
 \`xvfb-run -a\` sous Linux ; \`-- --pseudo\` pour la pseudo-localisation) : échoue si un écran clé
 défile horizontalement, rogne un libellé sans ellipse ni infobulle, coupe un mot sur deux lignes
 ou sort de la fenêtre ; captures + \`report.json\` dans \`test-results/i18n-captures\`. Simulateur d'appareil de piste Cyrano : \`npm run cyrano:sim\` (\`scripts/cyrano-simulator.js\`, voir \`docs/CYRANO.md\`).
 
 Sécurité : \`.github/workflows/codeql.yml\` (CodeQL JS/TS, PR vers \`dev\` + hebdo) et \`security.yml\` (\`npm audit --omit=dev\` non bloquant + SBOM CycloneDX), Dependabot (\`.github/dependabot.yml\`).
+
+Revue ADR : \`.github/workflows/adr-review.yml\` (lundi 6 h UTC, non bloquant) publie \`scripts/adr-review-report.js\` en commentaire de l'issue « Revue ADR hebdomadaire » (label \`revue-adr\`) : références du cliquet relevées, fichiers garde-fous modifiés, migrations et ADR citée, lignes apparues à vérifier (\`eslint-disable\`, \`any\`, écritures directes en base dans \`src/main/remote\` et \`src/main/mcp\`, canaux IPC, \`window.electronAPI\`).
+
+Site de documentation : \`.github/workflows/docs-site.yml\`, job \`check\` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages \`demarrer/\` et \`guides/\` de \`website/pages.mjs\`) contient un numéro d'issue, une référence ADR, un chemin \`src/\` ou un build en dur (\`npm run check:docs\`, \`scripts/check-docs.mjs\` ; \`-- --labels\` liste aussi les textes en gras absents de l'interface, pour information), si une page publiée n'a pas d'adresse (\`node website/prepare.mjs --strict\`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur \`dev\` et \`main\`, le job \`deploy\` publie le site (mike).
 
 Revue de code automatique : \`.github/workflows/claude-code-review.yml\` sur les PR.
 
@@ -193,19 +199,26 @@ npx vitest run src/shared/utils/poolCalculations.test.ts   # un fichier
 
 ## Tests E2E — Playwright
 
-- Config : \`playwright.config.ts\` — \`testDir: ./e2e\`, projets chromium, firefox,
-  webkit, Mobile Chrome, Mobile Safari ; 2 retries et 1 worker en CI.
-- \`webServer\` : \`npm run dev\`, attendu sur \`baseURL\` \`http://localhost:3000\`.
-  ⚠️ Le dev server Webpack écoute sur le port **8066** : aligner \`baseURL\`/\`url\`
-  avant de lancer la suite.
-- **Non exécutés en CI.**
-- Beaucoup de scénarios appellent \`test.skip()\` à l'exécution si l'état requis
-  (compétition existante, poule, tableau…) est absent.
+- Config : \`playwright.config.ts\` — \`testDir: ./e2e\`, deux projets (#2045) :
+  - \`chromium\` : l'interface servie par \`npm run dev:renderer\` (Webpack, port **8066**), dans le
+    navigateur, sans \`window.electronAPI\` (accueil, fenêtres, accessibilité axe, débordements i18n) ;
+  - \`electron\` : l'application construite (\`dist/\`), lancée par \`_electron.launch\` avec un profil
+    vierge (\`e2e/electron/app.ts\`) — parcours qui écrivent en base : créer, rouvrir, supprimer une
+    épreuve ; tireurs, pointage, poules, saisie d'un score. Ignorés sans build ou sans écran.
+- Audit axe écran par écran (\`e2e/electron/a11y.spec.ts\`, WCAG 2.1 A/AA, #2471) : accueil, nouvelle
+  compétition, appel, préparation, poules. Cliquet \`e2e/a11y-baseline.json\` (nœuds en violation par écran
+  et par règle, ne peut que baisser) ; verrouiller un gain : \`A11Y_BASELINE_UPDATE=1\`.
+- \`pretest:e2e\` construit l'application (\`npm run build\`) ; sous Linux sans écran : \`xvfb-run -a\`.
+- \`E2E_ALL_BROWSERS=1\` ajoute Firefox, WebKit, Mobile Chrome, Mobile Safari ; 2 retries et 1 worker en CI.
+- Navigateur : \`npx playwright install chromium\` (version attendue par Playwright).
+- **CI** : job \`e2e\` des PR (\`.github/workflows/e2e.yml\`, appelé par \`pr-quality.yml\`) : Chromium installé, build, \`xvfb-run -a\` ; rapport HTML en artefact si échec (#2045).
+- Quelques scénarios appellent \`test.skip()\` si l'état requis (compétition existante, tableau…) est absent.
 
 \`\`\`bash
-npm run test:e2e         # tous navigateurs
-npm run e2e:debug        # mode debug
-npx playwright test --project=chromium e2e/pools.spec.ts
+xvfb-run -a npm run test:e2e                      # navigateur + Electron (Linux sans écran)
+npm run test:e2e -- --project=chromium            # interface seule
+E2E_ALL_BROWSERS=1 npm run test:e2e               # tous navigateurs
+npm run e2e:debug                                 # mode debug
 \`\`\`
 
 ## Simulateur et benchmarks

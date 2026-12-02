@@ -91,6 +91,13 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       expect(repo.getMember(a.id)!.birthYear).toBe(2000);
     });
 
+    it('surnom : enregistré, effacé par une chaîne vide (ADR-0034)', () => {
+      const a = member('A', { nickname: '  Zorro ' });
+      expect(a.nickname).toBe('Zorro');
+      expect(repo.updateMember(a.id, { lastName: 'ABEL' })!.nickname).toBe('Zorro');
+      expect(repo.updateMember(a.id, { nickname: '' })!.nickname).toBeUndefined();
+    });
+
     it('photo : validée, effaçable, import par licence', () => {
       const png = 'data:image/png;base64,iVBORw0KGgo=';
       const a = member('A', { license: '42' });
@@ -554,6 +561,47 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       expect(done.finishedAt).toBeDefined();
       // Score figé une fois terminé
       expect(repo.updateBoutScore(bt.id, 0, 0)).toMatchObject({ scoreA: 5 });
+    });
+
+    it('zones de touche (docs/adr/0031) : lettres A/B/C gardées, conservées sans nouvelles zones', () => {
+      const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      expect(repo.finishBout(bt.id, { scoreA: 4, scoreB: 0 })!.zonesA).toBeUndefined();
+      const done = repo.finishBout(bt.id, {
+        scoreA: 9,
+        scoreB: 3,
+        zonesA: ['A', 'C', 'x', 'B'],
+        zonesB: ['B'],
+      })!;
+      expect(done).toMatchObject({ zonesA: 'ACB', zonesB: 'B' });
+      expect(repo.finishBout(bt.id, { scoreA: 9, scoreB: 2 })).toMatchObject({
+        zonesA: 'ACB',
+        zonesB: 'B',
+      });
+      expect(
+        repo.finishBout(bt.id, { scoreA: 0, scoreB: 0, zonesA: [], zonesB: [] })
+      ).toMatchObject({ zonesA: '', zonesB: '' });
+    });
+
+    it('zones du corps (docs/adr/0055) : lettres B A M J C P T R gardées, indépendantes du score', () => {
+      const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      expect(repo.finishBout(bt.id, { scoreA: 2, scoreB: 1 })!.corpsA).toBeUndefined();
+      const done = repo.finishBout(bt.id, {
+        scoreA: 2,
+        scoreB: 1,
+        corpsA: ['B', 'J', 'x', 'T'],
+        corpsB: ['M'],
+      })!;
+      expect(done).toMatchObject({ corpsA: 'BJT', corpsB: 'M', scoreA: 2, scoreB: 1 });
+      // Saisie sans zones : celles déjà enregistrées
+      expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1 })).toMatchObject({
+        corpsA: 'BJT',
+        corpsB: 'M',
+      });
+      // Zones de cible (Sabre Laser, A/B/C) n'écrivent pas les zones du corps
+      expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, zonesA: ['A'] })).toMatchObject({
+        zonesA: 'A',
+        corpsA: 'BJT',
+      });
     });
 
     it('correction après coup + vainqueur explicite', () => {

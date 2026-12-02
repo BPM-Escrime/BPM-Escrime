@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Pool Match List Sub-component
+ * BPM - Escrime - Pool Match List Sub-component
  * Licensed under GPL-3.0
  */
 
@@ -9,11 +9,12 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { Match, Fencer, FencerStatus } from '../../../shared/types';
 import { Arena } from '../../../shared/types/remote';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { isMatchVoidedByForfeit } from '../../../shared/utils/poolCalculations';
+import { isMatchVoidedByForfeit } from '../../../shared/domain/pools/poolForfeit';
 import { stripNumbers } from '../../../shared/utils/stripRange';
 import { Button } from '../common/Button';
 import { ClipboardList, Flag, MapPin, Pause, Swords, Trash2 } from 'lucide-react';
 import { Icon } from '../common/Icon';
+import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
 
 interface OrderedMatchEntry {
   match: Match;
@@ -156,10 +157,7 @@ const PoolMatchListComponent: React.FC<PoolMatchListProps> = ({
     closeArenaModal
   );
 
-  const isOut = (f?: Fencer | null) =>
-    f?.status === FencerStatus.ABANDONED ||
-    f?.status === FencerStatus.FORFAIT ||
-    f?.status === FencerStatus.EXCLUDED;
+  const isOut = (f?: Fencer | null) => isWithdrawn(f);
 
   return (
     <div>

@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  BellePoule Modern — Overlay de score pour streaming (OBS, vMix, StreamElements…)
+  BPM - Escrime — Overlay de score pour streaming (OBS, vMix, StreamElements…)
 
   UTILISATION
   ───────────
@@ -38,7 +38,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="overlay.page_title">Overlay BellePoule</title>
+    <title data-i18n="overlay.page_title">Overlay BPM - Escrime</title>
     <script src="/common.js"></script>
     <script src="/i18n.js"></script>
     <script src="/socket.io.min.js"></script>
@@ -121,6 +121,15 @@
         display: flex;
         align-items: center;
         justify-content: center;
+      }
+
+      /* Repère principal (RGAA 12.6, #2471) : reprend le centrage du body */
+      .ov-main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
       }
 
       /* ── Layout principal ── */
@@ -337,6 +346,7 @@
     </style>
   </head>
   <body>
+    <main class="ov-main">
     <!-- Écran principal -->
     <div class="overlay-root hidden" id="overlay-root">
       <!-- Tireur A (gauche / vert) -->
@@ -374,6 +384,7 @@
 
     <!-- Écran d'attente affiché quand aucun match n'est en cours -->
     <div class="idle-screen" id="idle-screen" data-i18n="overlay.waiting">En attente d'un match…</div>
+    </main>
 
     <script>
       (() => {

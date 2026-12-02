@@ -1,9 +1,9 @@
 /**
- * BellePoule Modern - Add Fencer Modal
+ * BPM - Escrime - Add Fencer Modal
  * Licensed under GPL-3.0
  */
 
-import React, { useState } from 'react';
+import React, { Suspense, useId, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { Fencer, Gender, FencerStatus } from '../../shared/types';
 import { useToast } from './Toast';
@@ -12,21 +12,34 @@ import NationalityPicker from './common/NationalityPicker';
 import DepartmentPicker from './common/DepartmentPicker';
 import { useTranslation } from '../contexts/TranslationContext';
 import { Button } from './common/Button';
+import {
+  emptyTeamEntryDraft,
+  teamEntryComplete,
+  teamEntryUpdates,
+  type TeamEntryDraft,
+} from './teamEntryDraft';
+
+// Fiche d'équipe (ADR-0043), à la demande
+const TeamEntryFields = React.lazy(() => import('./TeamEntryFields'));
 
 interface AddFencerModalProps {
   onClose: () => void;
   onAdd: (fencer: Partial<Fencer>) => void;
   competitionGender?: Gender;
+  /** Entrée en équipes : libellés des niveaux (ADR-0043) */
+  teamLevels?: readonly string[];
 }
 
 const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
   onClose,
   onAdd,
   competitionGender,
+  teamLevels,
 }) => {
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const { showToast } = useToast();
   const { t } = useTranslation();
+  const uid = useId();
   const [lastName, setLastName] = useState('');
   const [firstName, setFirstName] = useState('');
   const [club, setClub] = useState('');
@@ -42,6 +55,8 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
   const [nationality, setNationality] = useState('FRA');
   const [handedness, setHandedness] = useState<'R' | 'L'>('R');
   const [photo, setPhoto] = useState<string | undefined>();
+  const [genderTouched, setGenderTouched] = useState(false);
+  const [team, setTeam] = useState<TeamEntryDraft>(emptyTeamEntryDraft);
 
   const buildFencer = (): Partial<Fencer> => ({
     lastName: lastName.trim().toUpperCase(),
@@ -56,7 +71,18 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
     handedness,
     status: FencerStatus.NOT_CHECKED_IN,
     photo,
+    ...(teamLevels
+      ? teamEntryUpdates({
+          draft: team,
+          gender: { value: gender, touched: genderTouched || !!lockedGender },
+        })
+      : {}),
   });
+
+  const incomplete = () =>
+    teamLevels
+      ? !lastName.trim() || !teamEntryComplete(team)
+      : !lastName.trim() || !firstName.trim();
 
   // Efface les champs saisis (Annuler / Ajouter) ; le sexe imposé par la compétition est conservé
   const resetForm = () => {
@@ -71,12 +97,17 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
     setNationality('FRA');
     setHandedness('R');
     setPhoto(undefined);
+    setGenderTouched(false);
+    setTeam(emptyTeamEntryDraft());
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!lastName.trim() || !firstName.trim()) {
-      showToast(t('messages.name_required'), 'warning');
+    if (incomplete()) {
+      showToast(
+        teamLevels ? t('teamEntry.members_required') : t('messages.name_required'),
+        'warning'
+      );
       return;
     }
     onAdd(buildFencer());
@@ -85,16 +116,20 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
 
   const handleSaveAndAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!lastName.trim() || !firstName.trim()) {
-      showToast(t('messages.name_required'), 'warning');
+    if (incomplete()) {
+      showToast(
+        teamLevels ? t('teamEntry.members_required') : t('messages.name_required'),
+        'warning'
+      );
       return;
     }
     onAdd(buildFencer());
     resetForm();
   };
 
+  // Fenêtre de saisie : pas de fermeture par un clic à côté (croix, Annuler ou Échap)
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div
         ref={modalRef}
         className="modal"
@@ -125,35 +160,57 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
 
             <div className="u-grid-2">
               <div className="form-group">
-                <label className="form-label">{t('fencer.last_name')} *</label>
+                <label className="form-label" htmlFor={`${uid}-last-name`}>
+                  {teamLevels ? t('teamEntry.team_name') : t('fencer.last_name')} *
+                </label>
                 <input
+                  id={`${uid}-last-name`}
                   type="text"
                   className="form-input"
-                  placeholder={t('addFencer.last_name_ph')}
+                  placeholder={teamLevels ? undefined : t('addFencer.last_name_ph')}
                   value={lastName}
                   onChange={e => setLastName(e.target.value)}
                   required
                   autoFocus
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label">{t('fencer.first_name')} *</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder={t('addFencer.first_name_ph')}
-                  value={firstName}
-                  onChange={e => setFirstName(e.target.value)}
-                  required
-                />
-              </div>
+              {!teamLevels && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor={`${uid}-first-name`}>
+                    {t('fencer.first_name')} *
+                  </label>
+                  <input
+                    id={`${uid}-first-name`}
+                    type="text"
+                    className="form-input"
+                    placeholder={t('addFencer.first_name_ph')}
+                    value={firstName}
+                    onChange={e => setFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
             </div>
+
+            {teamLevels && (
+              <Suspense fallback={null}>
+                <TeamEntryFields
+                  idPrefix="add-fencer"
+                  draft={team}
+                  onChange={setTeam}
+                  levels={teamLevels}
+                />
+              </Suspense>
+            )}
 
             <div className="u-grid-2">
               <div className="form-group">
-                <label className="form-label">{t('fencer.gender')}</label>
+                <label className="form-label" htmlFor={`${uid}-gender`}>
+                  {t('fencer.gender')}
+                </label>
                 {lockedGender ? (
                   <input
+                    id={`${uid}-gender`}
                     type="text"
                     className="form-input add-fencer-modal-2"
                     value={lockedGender === Gender.MALE ? t('genders.male') : t('genders.female')}
@@ -161,12 +218,17 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
                   />
                 ) : (
                   <select
+                    id={`${uid}-gender`}
                     className="form-input form-select"
                     value={gender}
-                    onChange={e => setGender(e.target.value as Gender)}
+                    onChange={e => {
+                      setGender(e.target.value as Gender);
+                      setGenderTouched(true);
+                    }}
                   >
                     <option value={Gender.MALE}>{t('genders.male')}</option>
                     <option value={Gender.FEMALE}>{t('genders.female')}</option>
+                    {teamLevels && <option value={Gender.MIXED}>{t('genders.mixed')}</option>}
                   </select>
                 )}
               </div>
@@ -177,8 +239,11 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
             </div>
 
             <div className="form-group">
-              <label className="form-label">{t('fencer.club')}</label>
+              <label className="form-label" htmlFor={`${uid}-club`}>
+                {t('fencer.club')}
+              </label>
               <input
+                id={`${uid}-club`}
                 type="text"
                 className="form-input"
                 placeholder={t('addFencer.club_ph')}
@@ -189,8 +254,11 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
 
             <div className="u-grid-2">
               <div className="form-group">
-                <label className="form-label">{t('fencer.league')}</label>
+                <label className="form-label" htmlFor={`${uid}-league`}>
+                  {t('fencer.league')}
+                </label>
                 <input
+                  id={`${uid}-league`}
                   type="text"
                   className="form-input"
                   placeholder={t('addFencer.region_ph')}
@@ -212,8 +280,11 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
 
             <div className="u-grid-2">
               <div className="form-group">
-                <label className="form-label">{t('fencer.ranking')}</label>
+                <label className="form-label" htmlFor={`${uid}-ranking`}>
+                  {t('fencer.ranking')}
+                </label>
                 <input
+                  id={`${uid}-ranking`}
                   type="number"
                   className="form-input"
                   placeholder="1000"
@@ -223,8 +294,11 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">{t('fencer.license')}</label>
+                <label className="form-label" htmlFor={`${uid}-license`}>
+                  {t('fencer.license')}
+                </label>
                 <input
+                  id={`${uid}-license`}
                   type="text"
                   className="form-input"
                   placeholder="123456789"

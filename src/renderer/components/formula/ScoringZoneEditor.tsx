@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Éditeur de zones de score personnalisées
+ * BPM - Escrime - Éditeur de zones de score personnalisées
  */
 
 import React, { memo } from 'react';
@@ -116,6 +116,7 @@ const ScoringZoneEditor_: React.FC<Props> = ({ scoring, onChange, readOnly }) =>
                 onChange={e => updateZone(i, { label: e.target.value })}
                 disabled={readOnly}
                 placeholder={t('scoringZones.name_ph')}
+                aria-label={t('scoringZones.name_ph')}
               />
               <input
                 type="number"
@@ -124,6 +125,7 @@ const ScoringZoneEditor_: React.FC<Props> = ({ scoring, onChange, readOnly }) =>
                 max={99}
                 value={zone.points}
                 onChange={e => updateZone(i, { points: Number(e.target.value) })}
+                aria-label={t('a11y.zone_points')}
                 disabled={readOnly}
               />
               <span className="zone-pts-label">{t('scoringZones.pts')}</span>

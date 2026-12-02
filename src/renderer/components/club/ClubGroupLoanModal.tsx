@@ -1,10 +1,11 @@
 /**
- * BellePoule Modern - Mode Club (inventaire) : prêt groupé. Une fiche par matériel
- * sélectionné, même emprunteur, même échéance. Les fiches sans disponibilité sont ignorées.
+ * BPM - Escrime - Mode Club (inventaire) : prêt groupé. Une fiche de prêt par matériel
+ * sélectionné, même emprunteur, même échéance, un seul contrat imprimé pour l'ensemble.
+ * Les fiches sans disponibilité sont ignorées. Annuler ne touche pas à la sélection.
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
-import type { ClubItem, ClubMember } from '../../../shared/types/club';
+import type { ClubItem, ClubLoan, ClubMember } from '../../../shared/types/club';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
@@ -22,7 +23,10 @@ interface ClubGroupLoanModalProps {
   /** Fiches sélectionnées (les réformées ou indisponibles sont ignorées) */
   items: ClubItem[];
   members: ClubMember[];
-  onLend: (data: GroupLendData) => Promise<void>;
+  onLend: (data: GroupLendData) => Promise<ClubLoan>;
+  /** Prêt terminé sans échec : prêts créés (un seul contrat à imprimer) */
+  onDone: (lent: ClubLoan[]) => void | Promise<void>;
+  /** Annulation (la sélection est conservée) */
   onClose: () => void;
 }
 
@@ -30,6 +34,7 @@ export const ClubGroupLoanModal: React.FC<ClubGroupLoanModalProps> = ({
   items,
   members,
   onLend,
+  onDone,
   onClose,
 }) => {
   const { t } = useTranslation();
@@ -45,16 +50,19 @@ export const ClubGroupLoanModal: React.FC<ClubGroupLoanModalProps> = ({
     setError(null);
     setSaving(true);
     const failed: string[] = [];
+    const lent: ClubLoan[] = [];
     for (const item of lendable) {
       try {
-        await onLend({
-          itemId: item.id,
-          memberId,
-          quantity: 1,
-          dueDate: dueDate || undefined,
-          conditionOut: item.condition,
-          notes: notes.trim() || undefined,
-        });
+        lent.push(
+          await onLend({
+            itemId: item.id,
+            memberId,
+            quantity: 1,
+            dueDate: dueDate || undefined,
+            conditionOut: item.condition,
+            notes: notes.trim() || undefined,
+          })
+        );
       } catch {
         failed.push(item.name);
       }
@@ -63,12 +71,13 @@ export const ClubGroupLoanModal: React.FC<ClubGroupLoanModalProps> = ({
     if (failed.length > 0) {
       setError(t('clubInventory.group_lend_failed', { items: failed.join(', ') }));
     } else {
-      onClose();
+      await onDone(lent);
     }
   };
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={t('clubInventory.group_lend_title', { count: lendable.length })}
       onClose={onClose}
       size="md"

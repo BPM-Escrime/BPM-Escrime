@@ -55,7 +55,7 @@ export function pickNeighbour(from: NavRect, others: NavRect[], key: NavKey): nu
 /** Déplace le focus vers la carte voisine ; true si le focus a bougé. */
 export function focusNeighbourCard(current: HTMLElement, key: NavKey): boolean {
   const root = current.closest('.bracket-container, .tableau-view, body') ?? document.body;
-  const cards = Array.from(root.querySelectorAll<HTMLElement>('.match-card[tabindex="0"]')).filter(
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('.match-card-hit')).filter(
     el => el !== current
   );
   const rect = (el: HTMLElement): NavRect => el.getBoundingClientRect();

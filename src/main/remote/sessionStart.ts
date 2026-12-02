@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Démarrage d’une session de saisie distante (#1240)
+ * BPM - Escrime - Démarrage d’une session de saisie distante (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
@@ -9,7 +9,7 @@ import { remoteCustomScoring } from '../../shared/utils/customFormulaSettings';
 import type { RendererMatch, SessionMatch } from './types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
-import { nextFreeStrip } from './stripPlan';
+import { nextFreeStrip } from '../../shared/domain/planning/stripPlan';
 
 type S = RemoteScoreServer;
 
@@ -79,7 +79,6 @@ export async function startSession(
 
   // Stocker le type d'arme pour l'arrêt automatique à 15 points en Laser Sabre
   ctx.sessionWeapon = competition.weapon || null;
-  // Rapières (mode spécial) : pas de barème personnalisé, vue arbitre olympique (#1808)
   // Armes modernes en barème standard : vue olympique, sans barème personnalisé (#1936)
   ctx.sessionCustomScoring = remoteCustomScoring(competition.weapon, competition.settings);
   ctx.applyCompetitionSettings(competition);
@@ -144,7 +143,7 @@ export async function startSession(
     const realMatches: SessionMatch[] = [];
     for (const m of matchesFromRenderer) {
       if (m.__poolFencers && m.poolId) {
-        fencerOrderMap.set(m.poolId, m.fencers);
+        fencerOrderMap.set(m.poolId, m.fencers ?? []);
         if (m.poolNumber != null) poolNumberMap.set(m.poolId, m.poolNumber);
       } else if (!m.__poolFencers) {
         realMatches.push(m as SessionMatch);
@@ -317,8 +316,8 @@ export async function startSession(
       poolId: poolId,
       fencerA: firstMatch.fencerA!,
       fencerB: firstMatch.fencerB!,
-      scoreA: firstMatch.scoreA?.value ?? 0,
-      scoreB: firstMatch.scoreB?.value ?? 0,
+      scoreA: (typeof firstMatch.scoreA === 'object' && firstMatch.scoreA?.value) || 0,
+      scoreB: (typeof firstMatch.scoreB === 'object' && firstMatch.scoreB?.value) || 0,
       status: 'not_started',
       startTime: null,
       endTime: null,
@@ -367,8 +366,8 @@ export async function startSession(
       if (!queuesByArena.has(targetArenaId)) continue; // hors plage → ignorer
       queuesByArena.get(targetArenaId)!.push({
         id: match.id,
-        fencerA: match.fencerA,
-        fencerB: match.fencerB,
+        fencerA: match.fencerA!,
+        fencerB: match.fencerB!,
         scoreA: 0,
         scoreB: 0,
         status: 'not_started',

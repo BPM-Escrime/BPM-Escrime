@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : statistiques des membres par période
+ * BPM - Escrime - Mode Club (#1872) : statistiques des membres par période
  * (séance, mois, trimestre, saison sportive, tout) — classement du club, puis fiche
  * d'un membre : bilan, progression et face-à-face.
  * Licensed under GPL-3.0
@@ -25,14 +25,24 @@ import {
 } from '../../../shared/utils/clubAge';
 import { AgeRangeSelect, ageRangeText } from './ClubAgeRange';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
+import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
+import { BodyZoneFigure } from './BodyZoneFigure';
+import { emptyBodyZoneCounts } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
+import { ClubMemberTimeline } from './ClubMemberTimeline';
 
 type Scope = 'season' | 'quarter' | 'month' | 'session' | 'all';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const pct = (r: number) => `${Math.round(r * 100)} %`;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+/** Comptes par zone ; absents (ancien poste) → zéro */
+const NO_ZONES = { A: 0, B: 0, C: 0 };
+const zoneTotal = (z: { A: number; B: number; C: number } = NO_ZONES) => z.A + z.B + z.C;
+const bodyTotal = (z: Record<string, number> | undefined) =>
+  Object.values(z ?? emptyBodyZoneCounts()).reduce((n, v) => n + v, 0);
 
 /** Filtre des combats pour la portée choisie */
 export function scopeFilter(scope: Scope, sessionId: string, date = today()): ClubBoutFilter {
@@ -74,7 +84,7 @@ const StatHeaders: React.FC = () => {
 
 export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   const { t } = useTranslation();
-  const api = window.electronAPI?.club;
+  const api = useClubApi();
   const [scope, setScope] = useState<Scope>('season');
   const [sessionId, setSessionId] = useState('');
   const [sessions, setSessions] = useState<ClubSession[]>([]);
@@ -93,7 +103,6 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   );
 
   useEffect(() => {
-    if (!api) return;
     void (async () => {
       const [list, mem] = await Promise.all([
         api.listSessions(clubId),
@@ -106,7 +115,7 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   }, [api, clubId]);
 
   const loadBoard = useCallback(async () => {
-    if (api) setBoard(await api.getLeaderboard(filter));
+    setBoard(await api.getLeaderboard(filter));
   }, [api, filter]);
 
   useEffect(() => {
@@ -114,12 +123,12 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   }, [loadBoard]);
 
   useEffect(() => {
-    if (!api || !selected) return;
+    if (!selected) return;
     void api.getMemberReport(selected, filter, groupBy).then(setReport);
   }, [api, selected, filter, groupBy]);
 
   useEffect(() => {
-    if (!api || !selected) return;
+    if (!selected) return;
     void api.getMemberFeedback(selected).then(setRemarks);
   }, [api, selected]);
 
@@ -137,8 +146,6 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
     const m = byId.get(id);
     return m ? `${m.lastName} ${m.firstName}` : '?';
   };
-
-  if (!api) return null;
 
   const scopeBar = (
     <div className="club-row">
@@ -223,6 +230,61 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
             </dl>
           )}
         </section>
+
+        {report?.timeline && report.timeline.sessions.length + report.timeline.form.length > 0 && (
+          <section className="club-card" aria-labelledby="club-timeline-title">
+            <h2 id="club-timeline-title" className="club-card-title">
+              {t('clubStats.timeline_title')}
+            </h2>
+            <ClubMemberTimeline timeline={report.timeline} opponentName={name} />
+          </section>
+        )}
+
+        {/* Sabre Laser : mannequins des touches portées / reçues (zones de la tablette, ADR-0031) */}
+        {report &&
+          zoneTotal(report.stats.zonesScored) + zoneTotal(report.stats.zonesReceived) > 0 && (
+            <section className="club-card" aria-labelledby="club-zones-title">
+              <h2 id="club-zones-title" className="club-card-title">
+                {t('fencerDetail.touch_split')}
+              </h2>
+              <div className="flex justify-center gap-8">
+                <TouchZoneHeatmap
+                  label={t('fencerDetail.touches_given')}
+                  zoneA={report.stats.zonesScored?.A ?? 0}
+                  zoneB={report.stats.zonesScored?.B ?? 0}
+                  zoneC={report.stats.zonesScored?.C ?? 0}
+                />
+                <TouchZoneHeatmap
+                  label={t('fencerDetail.touches_received')}
+                  variant="received"
+                  zoneA={report.stats.zonesReceived?.A ?? 0}
+                  zoneB={report.stats.zonesReceived?.B ?? 0}
+                  zoneC={report.stats.zonesReceived?.C ?? 0}
+                />
+              </div>
+            </section>
+          )}
+
+        {/* Zones du corps touchées : mannequins portées / reçues (docs/adr/0055) */}
+        {report &&
+          bodyTotal(report.stats.corpsScored) + bodyTotal(report.stats.corpsReceived) > 0 && (
+            <section className="club-card" aria-labelledby="club-body-zones-title">
+              <h2 id="club-body-zones-title" className="club-card-title">
+                {t('clubStats.body_zones_title')}
+              </h2>
+              <div className="flex justify-center gap-8">
+                <BodyZoneFigure
+                  label={t('fencerDetail.touches_given')}
+                  counts={report.stats.corpsScored ?? emptyBodyZoneCounts()}
+                />
+                <BodyZoneFigure
+                  label={t('fencerDetail.touches_received')}
+                  variant="received"
+                  counts={report.stats.corpsReceived ?? emptyBodyZoneCounts()}
+                />
+              </div>
+            </section>
+          )}
 
         <section className="club-card" aria-labelledby="club-progress-title">
           <div className="club-row club-row--between">

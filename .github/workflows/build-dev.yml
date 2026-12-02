@@ -13,6 +13,8 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Webpack renderer : tas Node par défaut (~2 Go) insuffisant sur macos-15-intel (OOM)
+  NODE_OPTIONS: --max-old-space-size=6144
 
 # Un seul build à la fois, dev et hotfix confondus : le compteur de build doit
 # rester strictement croissant et unique entre les branches
@@ -32,6 +34,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          # Nix amont + cache.nixos.org seul : le cache install.determinate.systems
+          # renvoyait des 502 et faisait échouer le build
+          determinate: false
+          extra-conf: |
+            fallback = true
       - name: Build Nix package
         run: nix build .#default --no-link --print-build-logs
 
@@ -152,7 +160,7 @@ jobs:
         run: |
           for i in 1 2 3; do
             echo "Attempt $i/3..."
-            npx electron-builder --win portable --x64 && break
+            npx electron-builder --win nsis portable --x64 && break
             [ $i -lt 3 ] && sleep 10
           done || exit 1
         env:
@@ -167,7 +175,10 @@ jobs:
 
   build-macos-x64:
     needs: [increment-version, quality]
-    runs-on: macos-latest
+    # Runner Intel : le pool macOS arm64 (macos-latest) n'acquiert plus les jobs
+    # (« job was not acquired by Runner », capacité GitHub) ; electron-builder
+    # produit x64 et arm64 depuis un même hôte macOS
+    runs-on: macos-15-intel
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -243,7 +254,10 @@ jobs:
 
   build-macos-arm64:
     needs: [increment-version, quality]
-    runs-on: macos-latest
+    # Runner Intel : le pool macOS arm64 (macos-latest) n'acquiert plus les jobs
+    # (« job was not acquired by Runner », capacité GitHub) ; electron-builder
+    # produit x64 et arm64 depuis un même hôte macOS
+    runs-on: macos-15-intel
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -499,9 +513,10 @@ jobs:
 
           | Plateforme | Architecture | Fichier |
           |------------|--------------|---------|
-          | **Windows** | x64 | \`BellePoule-Modern-${FULL_VERSION}-win-x64-portable.exe\` |
-          | **macOS** | x64 | \`BellePoule-Modern-${FULL_VERSION}-mac-x64.dmg\` |
-          | **macOS** | ARM64 | \`BellePoule-Modern-${FULL_VERSION}-mac-arm64.dmg\` (Apple Silicon) |
+          | **Windows** | x64 | \`BPM-Escrime-${FULL_VERSION}-win-x64-setup.exe\` (installeur) |
+          | **Windows** | x64 | \`BPM-Escrime-${FULL_VERSION}-win-x64-portable.exe\` (portable) |
+          | **macOS** | x64 | \`BPM-Escrime-${FULL_VERSION}-mac-x64.dmg\` |
+          | **macOS** | ARM64 | \`BPM-Escrime-${FULL_VERSION}-mac-arm64.dmg\` (Apple Silicon) |
           | **Linux** | x64 | \`…-linux-x86_64.AppImage\`, \`.deb\`, \`.rpm\` |
           | **Linux** | ARM64 | \`…-linux-arm64.AppImage\`, \`.deb\` (Raspberry Pi…) |
 

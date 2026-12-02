@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Remote Score Entry Types
+ * BPM - Escrime - Remote Score Entry Types
  * Licensed under GPL-3.0
  */
 
@@ -50,46 +50,34 @@ export interface RemoteSession {
   weapon?: string;
 }
 
-export interface WebSocketMessage {
-  type:
-    | 'score_update'
-    | 'match_assigned'
-    | 'match_finished'
-    | 'referee_connected'
-    | 'referee_disconnected'
-    | 'strip_status_change'
-    | 'score_update_broadcast';
-  data: any;
+/**
+ * Avis du serveur distant vers la fenêtre principale (`remote:websocket_message`).
+ * Union discriminée par `type` : seuls les avis réellement émis sont déclarés (#2198).
+ */
+interface WebSocketMessageBase {
   timestamp: Date;
   sender: string;
 }
 
-// Interface pour l'arbitre (vue tablette)
-export interface RefereeInterface {
-  referee: RemoteReferee;
-  currentMatch: RemoteMatch | null;
-  nextMatch: RemoteMatch | null;
-  completedMatches: RemoteMatch[];
-  strip: RemoteStrip;
+export interface MatchFinishedMessage extends WebSocketMessageBase {
+  type: 'match_finished';
+  data: {
+    matchId: string;
+    scoreA: number;
+    scoreB: number;
+    winner: 'A' | 'B' | null;
+    /** Cartons tels que reçus de la tablette : contenu non fiable, non interprété ici */
+    cardsA: unknown[];
+    cardsB: unknown[];
+  };
 }
 
-// Messages client vers serveur
-export interface ClientMessage {
-  type: 'login' | 'score_update' | 'match_complete' | 'heartbeat' | 'logout';
-  data: any;
+export interface ScoreUpdateMessage extends WebSocketMessageBase {
+  type: 'score_update';
+  data: { matchId: string; scoreUpdate: RemoteScoreUpdate };
 }
 
-// Messages serveur vers client
-export interface ServerMessage {
-  type:
-    | 'login_success'
-    | 'login_error'
-    | 'match_assignment'
-    | 'score_update_broadcast'
-    | 'session_update'
-    | 'error';
-  data: any;
-}
+export type WebSocketMessage = MatchFinishedMessage | ScoreUpdateMessage;
 
 // Arena management
 /** Appareil de piste Cyrano relié à l'arène (#1829) : bandeau côté arbitre */
@@ -172,6 +160,19 @@ export interface ArenaMatch {
    * l'appareil ; `winner` force le vainqueur (égalité avec priorité, abandon, exclusion).
    */
   deviceEnd?: { winner?: 'A' | 'B'; reason?: 'priority' | 'abandon' | 'exclusion' };
+  /** Salves comptées par la tablette arbitre (Sabre Laser, entraînement et Mode Club) */
+  salvesA?: number;
+  salvesB?: number;
+  /** Dernière salve : tireur et zones saisies dans l'ordre (animation de l'écran d'arène) */
+  lastSalve?: { fencer: 'A' | 'B'; zones: Array<'A' | 'B' | 'C'> };
+  /** Zones du corps des touches portées par A / B (entraînement et Mode Club, docs/adr/0055) */
+  corpsA?: string[];
+  corpsB?: string[];
+  /**
+   * Carton noir donné par la tablette à la fin du match : score et retrait écrits ensemble par
+   * recordScore (specialStatus exclusion, blackCard) ; l'écran relit sur journal:appended.
+   */
+  blackCardFencer?: 'A' | 'B';
   /**
    * Match rappelé (PREV) qui s'était terminé par un abandon ou une exclusion signalé par
    * l'appareil : tireur concerné, pour renvoyer son statut à l'appareil (#1829).
@@ -197,6 +198,9 @@ export interface ArenaUpdate {
   source?: 'device';
   cardsA?: string[];
   cardsB?: string[];
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) */
+  corpsA?: string[];
+  corpsB?: string[];
   suddenDeath?: boolean;
   overtimeType?: string | null;
   waitingOvertime?: boolean;
@@ -216,6 +220,12 @@ export interface ArenaUpdate {
   timerDuration?: number; // durée du chrono en secondes pour ce match
   restSeconds?: number; // durée du repos entre périodes (escrime olympique, 0 = désactivé)
   modernRules?: boolean; // règles armes modernes (E/F/S, formule ou rapières) (#1118)
+  /** Score limite du match en cours (0 = sans limite) : pas de carton P à limite − 1 partout (#2214) */
+  scoreLimit?: number;
+  /** Noir P à égalité : rangs du tableau en cours (FFE dès M15) ; null : classement initial (#2214) */
+  passivityRanks?: { A: number | null; B: number | null } | null;
+  /** Code court du match de tableau en cours (#2476) : F, D1, Q3, CD1, 128M1… */
+  matchCode?: string;
   poolComplete?: boolean; // vrai quand tous les matchs de la poule sont terminés
   completedPoolId?: string; // id de la poule terminée
   refereeSelected?: boolean; // vrai quand l'arbitre a explicitement sélectionné le match
@@ -268,12 +278,7 @@ export interface FirewallDiagnosis {
   detail?: string;
 }
 
-/** API de diagnostic pare-feu (fusionnée dans window.electronAPI.remote). */
-export interface RemoteFirewallAPI {
-  firewallCheck: (port: number) => Promise<FirewallDiagnosis>;
-}
-
-/** Appel DT remonté au renderer (`remote:dt_call`) : carton noir ou abandon signalé par l'appareil (#2000). */
+/** Appel DT remonté au renderer (avis `dt_call` de onRemoteActivity) : carton noir ou abandon signalé par l'appareil (#2000). */
 export interface DTCallEvent {
   arenaId: string;
   arenaNumber: number | null;
@@ -283,4 +288,70 @@ export interface DTCallEvent {
   reason?: 'black_card' | 'abandon';
   fencerId?: string | null;
   fencerName?: string | null;
+}
+
+/**
+ * Élément de liste poussé par l'écran au serveur distant (match de poule ou de tableau, marqueur
+ * de tireurs d'une poule) : forme libre, filtrée par le serveur (docs/adr/0022).
+ */
+export type RemoteMatchPayload = Record<string, unknown>;
+
+/** Avis du serveur distant à l'écran (abonnement onRemoteActivity, docs/adr/0010 et 0022) */
+interface RemoteActivityBase {
+  /** Épreuve du serveur émetteur ; null : serveur d'entraînement */
+  competitionId: string | null;
+}
+
+export type RemoteActivity = RemoteActivityBase &
+  (
+    | { kind: 'arena_updated'; arenaId: string; update?: Partial<ArenaUpdate> }
+    | {
+        kind: 'match_finished';
+        matchId: string;
+        scoreA: number;
+        scoreB: number;
+        winner?: 'A' | 'B' | null;
+        poolId?: string | null;
+        isTableau?: boolean;
+        /** Motif de fin signalé par l'appareil de piste : le perdant porte l'abandon / l'exclusion */
+        deviceReason?: 'priority' | 'abandon' | 'exclusion';
+      }
+    | { kind: 'checkin_updated'; person: 'fencer' | 'referee'; id: string; present: boolean }
+    | { kind: 'referee_changed'; matchId: string; refereeId: string }
+    | {
+        kind: 'pool_signature_updated';
+        poolId: string;
+        signedFencerIds: string[];
+        totalFencers: number;
+      }
+    | { kind: 'tableau_signature_updated'; matchId: string; fencerId: string }
+    | {
+        kind: 'score_ip_conflict';
+        matchId: string;
+        poolId: string;
+        matchNumber: number | null;
+        poolNumber: number | null;
+        originalIp: string;
+        originalReferee: string | null;
+        attemptIp: string;
+        attemptReferee: string;
+        timestamp: string;
+      }
+    | ({ kind: 'dt_call' } & DTCallEvent)
+    | { kind: 'dt_call_cancelled'; arenaId: string }
+    | { kind: 'org_note_changed'; note: OrgNote | null }
+  );
+
+/** Clients (écrans, tablettes) connectés au serveur distant d'une épreuve */
+export interface RemoteClientsEvent<C = unknown> {
+  competitionId: string | null;
+  clients: C[];
+}
+
+/** Zones des touches par côté : A/B/C (ADR-0031) et zones du corps (ADR-0055) */
+export interface ArenaTouchLists {
+  touchesA: string[];
+  touchesB: string[];
+  corpsA?: string[];
+  corpsB?: string[];
 }

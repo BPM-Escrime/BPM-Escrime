@@ -1,4 +1,4 @@
-/* BellePoule Modern - Cadre de l'application : en-tête, menu Outils (#1897) */
+/* BPM - Escrime - Cadre de l'application : en-tête, menu Outils (#1897) */
 
 /* Menu Outils de l'en-tête (#1897), ancré sous le bouton (position calculée) */
 .tools-menu-panel {
@@ -29,4 +29,13 @@
   font-family: var(--font-mono, monospace);
   font-size: 0.8rem;
   word-break: break-all;
+}
+
+/* Focus des menus : contour intérieur, le conteneur coupe le débord (RGAA 10.7, #2471) */
+.comp-header-dropdown-item:focus-visible,
+.tools-menu-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: 0;
+  background: var(--color-bg);
 }

@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - PisteHub : raccordement appareils de piste ↔ arènes (#1720, #1829)
- * Indépendant du protocole : consomme les `PisteInput` d'un `PisteDriver` (Cyrano aujourd'hui)
+ * BPM - Escrime - PisteHub : raccordement appareils de piste ↔ arènes (#1720, #1829)
+ * Indépendant du protocole : consomme les `PisteInput` d'un `PisteDriver` (Cyrano, OPP2 — #1960)
  * et lui envoie des `PisteCommand`. Chaque entrée d'appareil passe d'abord l'`ArenaInputGate`
  * (n° de séquence par source) avant d'atteindre l'arène.
  * Mode appareil maître : score, cartons et chrono viennent de l'appareil ; les tablettes
  * et écrans d'arène suivent en miroir. Les entrées de l'appareil passent par le même
  * chemin que la tablette (`arena_control`, pseudo-socket `cyrano:<piste>`).
- * Sens BellePoule → appareil : affichage au changement de match, après une correction de
+ * Sens BPM - Escrime → appareil : affichage au changement de match, après une correction de
  * score faite sur la tablette, et quand l'appareil au repos n'affiche pas le bon match.
  * Sabre laser et armes personnalisées : affichage seul (décision n°5) — noms et score
  * envoyés, commandes de l'appareil ignorées.
@@ -20,6 +20,8 @@ import type { ArenaMatch, ArenaUpdate } from '../../shared/types/remote';
 import { resolveCyranoPhases, type MatchCoordsSource } from '../cyrano/matchCoords';
 import type { CyranoNatSource } from '../cyrano/names';
 import { buildMatchDisplay } from './matchDisplay';
+import { buildPisteRecord } from './pisteRecord';
+import { getArenaSlot } from '../remote/arenaSlot';
 import { toCyranoWeapon } from '../cyrano/disp';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { ArenaInputGate } from './arenaInputGate';
@@ -114,25 +116,52 @@ export class PisteHub {
   private reserveWarned = new Set<string>();
   /** Base : numéros de poule et de match de l'affichage. */
   private readonly coordsSource?: MatchCoordsSource;
+  /** Code court d'un match de tableau (#2476), ajouté au créneau OPP2 */
+  private readonly matchCode?: (
+    competitionId: string | undefined,
+    matchId: string
+  ) => string | undefined;
   /** Notification d'une nouvelle alerte BAD MATCH (DT). */
   private readonly onAlert?: (piste: string, alert: PisteAlert) => void;
   /** Notification ponctuelle au DT (abandon ou exclusion en relais par équipes). */
   private readonly onNotice?: (piste: string, notice: PisteNotice) => void;
+  /** Pistes passées en manuel par une épreuve (`settings.manualStrips`, docs/adr/0023) */
+  private readonly manualSource?: (competitionId: string) => readonly number[];
+  /** Pistes manuelles lues, par épreuve (vidé par refreshManualStrips) */
+  private manualCache = new Map<string, ReadonlySet<number>>();
+  /** Numéro de piste de salle de chaque piste du pilote (identifiant OPP2 ≠ numéro) */
+  private stripNumbers = new Map<string, number>();
+  /**
+   * Pistes affichant un affichage libre du pilotage de la salle (#2117) : sans arène dans une
+   * épreuve, un retour en ligne ou un changement de mode ne les remet pas à blanc. Le premier
+   * match envoyé par une épreuve reprend la main.
+   */
+  private panelHeld = new Set<string>();
+  /** Dernier créneau publié, par piste (OPP2 `software/record`) : pas de renvoi à l'identique */
+  private records = new Map<string, string>();
+  /** NEXT / PREV de l'appareil en attente : le match affiché ensuite devient le match actif */
+  private navigated = new Set<string>();
+  /** Match actif du créneau, par piste : fixé après NEXT / PREV, retiré à l'ACK (spéc. OPP2 § 17) */
+  private activeBouts = new Map<string, string>();
 
   constructor(
     driver: PisteDriver,
     getRemotes: RemoteSource,
     options: PisteHubOptions & {
       coordsSource?: MatchCoordsSource;
+      matchCode?: (competitionId: string | undefined, matchId: string) => string | undefined;
       onAlert?: (piste: string, alert: PisteAlert) => void;
       onNotice?: (piste: string, notice: PisteNotice) => void;
+      manualStrips?: (competitionId: string) => readonly number[];
     } = {}
   ) {
     this.driver = driver;
     this.getRemotes = getRemotes;
     this.coordsSource = options.coordsSource;
+    this.matchCode = options.matchCode;
     this.onAlert = options.onAlert;
     this.onNotice = options.onNotice;
+    this.manualSource = options.manualStrips;
     this.opts = {
       nameLength: options.nameLength ?? 10,
       natSource: options.natSource ?? 'auto',
@@ -149,6 +178,41 @@ export class PisteHub {
 
   get options(): Readonly<Required<PisteHubOptions>> {
     return this.opts;
+  }
+
+  /** Numéros de piste de salle des pistes du pilote (tables rechargées depuis la salle) */
+  setStripNumbers(strips: Record<string, number>): void {
+    this.stripNumbers = new Map(Object.entries(strips));
+  }
+
+  /**
+   * Pistes manuelles d'une épreuve modifiées (docs/adr/0023) : relues, puis modes renvoyés
+   * (passage en manuel → plus d'affichage ; retour → match courant).
+   */
+  refreshManualStrips(): void {
+    // Modes d'avant le changement : un mode qui change renvoie l'affichage
+    for (const status of this.driver.getStatuses())
+      this.modes.set(status.piste, this.modeOf(status));
+    this.manualCache.clear();
+    this.syncPisteModes();
+  }
+
+  /** Piste passée en manuel par l'épreuve du serveur (l'autre épreuve de la salle n'est pas touchée) */
+  private isManualFor(remote: RemoteScoreServer, link: PisteLink): boolean {
+    if (!this.manualSource) return false;
+    const competitionId = this.competitionOf(remote, link);
+    if (!competitionId) return false;
+    let strips = this.manualCache.get(competitionId);
+    if (!strips) {
+      strips = new Set(this.manualSource(competitionId));
+      this.manualCache.set(competitionId, strips);
+    }
+    return strips.has(this.stripNumbers.get(link.piste) ?? Number(link.piste));
+  }
+
+  /** Affichage libre envoyé par le pilotage de la salle : gardé tant qu'aucune épreuve n'a la piste */
+  holdPanel(piste: string): void {
+    this.panelHeld.add(piste);
   }
 
   /** Alertes en cours, par piste (panneau Cyrano). */
@@ -180,9 +244,12 @@ export class PisteHub {
       const arenaId = `arena${status.arena}`;
       const n = status.arena;
       const active = all.filter(r => hasAssignment(r, arenaId) || this.team.hasRelay(r, n));
-      if (previous && active.includes(previous)) chosen = previous;
-      else if (active.length > 0)
-        chosen = active.find(r => r.getArena(arenaId)?.status === 'in_progress') ?? active[0];
+      // Épreuve qui a passé la piste en manuel : l'autre épreuve affectée prend l'appareil
+      const usable = active.filter(r => !this.isManualFor(r, status));
+      const pool = usable.length > 0 ? usable : active;
+      if (previous && pool.includes(previous)) chosen = previous;
+      else if (pool.length > 0)
+        chosen = pool.find(r => r.getArena(arenaId)?.status === 'in_progress') ?? pool[0];
     }
     if (
       !chosen &&
@@ -290,12 +357,14 @@ export class PisteHub {
 
   /**
    * Mode effectif d'une piste (#1829) :
-   * - hors ligne ou piste en manuel → `manual` (bascule automatique si l'appareil tombe) ;
+   * - hors ligne, piste en manuel, ou passée en manuel par l'épreuve suivie
+   *   (`settings.manualStrips`) → `manual` (bascule automatique si l'appareil tombe) ;
    * - sabre laser / armes personnalisées → `display` (décision n°5) ;
    * - sinon le mode configuré (`master` ou `display`).
    */
   modeOf(piste: PisteLink, remote: RemoteScoreServer | null = this.remoteFor(piste)): PisteMode {
     if (piste.mode === 'manual' || piste.status === 'offline') return 'manual';
+    if (remote && this.isManualFor(remote, piste)) return 'manual';
     const weapon =
       (remote ? this.relayFor(remote, piste)?.state.weapon : undefined) ??
       remote?.getSessionWeapon();
@@ -303,8 +372,9 @@ export class PisteHub {
     return piste.mode;
   }
 
-  /** Branche les écouteurs sur le pilote. */
+  /** Branche les écouteurs sur le pilote (sans doublon si déjà branchés). */
   attach(): void {
+    this.detach();
     this.driver.on('input', this.handleInput);
     this.driver.on('status', this.handleStatus);
   }
@@ -341,7 +411,7 @@ export class PisteHub {
     if (piste.status === 'offline') {
       this.offline.add(piste.piste);
       // Appareil redémarré : il peut reprendre sa numérotation à zéro
-      this.gate.forget({ driver: this.driver.id, piste: piste.piste });
+      this.gate.forgetPiste(piste.piste);
       logger.warn(
         LogCategory.NETWORK,
         `Cyrano: piste ${piste.piste} hors ligne — bascule en manuel`
@@ -413,6 +483,9 @@ export class PisteHub {
     const match = arena?.currentMatch;
     if (arena && match && !isFinished(match, arena.status)) {
       this.sendMatch(piste, match, match.scoreA, match.scoreB);
+    } else if (!arena && this.panelHeld.has(piste)) {
+      // Piste libre pilotée par la salle : son affichage libre reste (#2117)
+      return;
     } else {
       this.device.set(piste, { matchId: null });
       this.driver.send(piste, { kind: 'clear' });
@@ -463,12 +536,18 @@ export class PisteHub {
     const match = update.match;
     const view = this.device.get(piste.piste);
     if (!match) {
+      this.navigated.delete(piste.piste);
       if (view?.matchId === null) return;
       this.device.set(piste.piste, { matchId: null });
       this.driver.send(piste.piste, { kind: 'clear' });
       return;
     }
-    if (isFinished(match, update.status)) return;
+    if (isFinished(match, update.status)) {
+      // Fin enregistrée par la tablette : résultat dans le créneau
+      if (this.activeBouts.get(piste.piste) === match.id) this.activeBouts.delete(piste.piste);
+      this.publishRecord(piste.piste);
+      return;
+    }
 
     const scoreA = update.scoreA ?? match.scoreA;
     const scoreB = update.scoreB ?? match.scoreB;
@@ -518,6 +597,39 @@ export class PisteHub {
     this.device.delete(piste);
     this.applied.delete(piste);
     this.alerts.delete(piste);
+    this.records.delete(piste);
+  }
+
+  /**
+   * Créneau de la piste (poule ou matchs de tableau, résultats confirmés) pour les écrans et
+   * feuilles de match (OPP2 `software/record`, #1960). Pilotes sans créneau, relais par
+   * équipes, piste manuelle : rien. Publié seulement s'il a changé.
+   */
+  publishRecord(piste: string): void {
+    if (!this.driver.wantsRecord?.(piste)) return;
+    const status = this.driver.findPiste(piste);
+    if (!status?.arena || this.modeOf(status) === 'manual') return;
+    const remote = this.remoteFor(status);
+    if (!remote?.arenaQueueCtx || this.relayFor(remote, status)) return;
+    const arenaId = `arena${status.arena}`;
+    const slot = getArenaSlot(remote.arenaQueueCtx, arenaId);
+    if (!slot) return;
+    const current = remote.getArena(arenaId)?.currentMatch;
+    const record = buildPisteRecord({
+      slot,
+      arenaId,
+      competitionId: remote.getSession()?.competitionId,
+      activeMatchId: this.activeBouts.get(piste),
+      referee: current?.referee,
+      matchCode: current?.isTableau
+        ? this.matchCode?.(remote.getSession()?.competitionId, current.id)
+        : undefined,
+      options: this.opts,
+      coordsSource: this.coordsSource,
+    });
+    const key = JSON.stringify(record);
+    if (this.records.get(piste) === key) return;
+    if (this.driver.send(piste, { kind: 'record', record })) this.records.set(piste, key);
   }
 
   private sendMatch(
@@ -557,7 +669,10 @@ export class PisteHub {
       // Champ épreuve : seulement entre plusieurs épreuves (sinon celui du pilote)
       competition: this.competitionField(remote, status),
     });
+    this.panelHeld.delete(piste);
     logger.info(LogCategory.NETWORK, `Cyrano: DISP → ${piste} (match ${match.id})`);
+    if (this.navigated.delete(piste)) this.activeBouts.set(piste, match.id);
+    this.publishRecord(piste);
   }
 
   private handleState(piste: PisteLink, state: PisteState): void {
@@ -581,7 +696,7 @@ export class PisteHub {
     const match = arena?.currentMatch;
     if (!arena || !match) return;
 
-    const sides = mapPisteSides(state, match, id => this.driver.fencerId(id));
+    const sides = mapPisteSides(state, match, id => this.driver.fencerId(id, piste.piste));
 
     if (state.state === 'ending') {
       if (mode === 'display') {
@@ -716,11 +831,22 @@ export class PisteHub {
     );
     // Vainqueur imposé par l'appareil (priorité, abandon, exclusion) ; marque la fin « appareil »
     match.deviceEnd = pisteEndOutcome(state, sides);
+    // Score contrôlé par la commande avant l'ACK (ADR-0005) : refus → NAK, l'arbitre corrige
+    const refused = remote.checkArenaFinish?.(arenaId) ?? null;
+    if (refused) {
+      match.deviceEnd = undefined;
+      this.driver.send(piste.piste, { kind: 'nak' });
+      logger.info(LogCategory.NETWORK, `Cyrano: NAK → ${piste.piste} (score refusé : ${refused})`);
+      return;
+    }
     this.driver.send(piste.piste, { kind: 'ack' });
     logger.info(LogCategory.NETWORK, `Cyrano: ACK → ${piste.piste}`);
     this.acked.set(piste.piste, match.id);
     this.applied.delete(piste.piste);
     remote.handleArenaControl(this.deviceSocket(piste), { arenaId, action: 'finish' });
+    // Résultat confirmé dans le créneau ; plus de match actif jusqu'au prochain NEXT
+    this.activeBouts.delete(piste.piste);
+    this.publishRecord(piste.piste);
   }
 
   /**
@@ -745,10 +871,12 @@ export class PisteHub {
         LogCategory.NETWORK,
         `Cyrano: NEXT sur piste ${piste.piste} refusé — match ${match.id} non terminé, DISP renvoyé`
       );
+      this.navigated.add(piste.piste);
       this.sendMatch(piste.piste, match, match.scoreA, match.scoreB);
       return;
     }
     this.device.delete(piste.piste);
+    this.navigated.add(piste.piste);
     remote.handleArenaControl(this.deviceSocket(piste), { arenaId, action: 'next' });
     logger.info(LogCategory.NETWORK, `Cyrano: NEXT sur piste ${piste.piste} → arène ${arenaId}`);
   }
@@ -772,6 +900,7 @@ export class PisteHub {
     const arenaId = `arena${piste.arena}`;
     const before = remote.getArena(arenaId)?.currentMatch;
     this.device.delete(piste.piste);
+    this.navigated.add(piste.piste);
     remote.handleArenaControl(this.deviceSocket(piste), { arenaId, action: 'prev' });
     const recalled = remote.getArena(arenaId)?.currentMatch;
     if (recalled && recalled !== before) {

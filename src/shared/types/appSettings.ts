@@ -1,9 +1,20 @@
 /**
- * BellePoule Modern - Paramétrage global du poste et salles (#1880, lot 0)
+ * BPM - Escrime - Paramétrage global du poste et salles (#1880, lot 0)
  * Données du poste et de la salle, pas d'une épreuve : lues par l'écran, le mode
  * --headless et le serveur MCP depuis la base (table app_settings, venues, venue_strips).
  * Licensed under GPL-3.0
  */
+
+import {
+  DEFAULT_DURATION_CONFIG,
+  validateDurationConfig,
+  type MatchDurationConfig,
+} from '../domain/durations/matchDurations';
+import { validatePersonalTemplates, type FormulaTemplate } from '../domain/formula/formulaTemplate';
+
+// Constantes légères dans appSettingsLegacy.ts : l'écran les lit au démarrage sans charger le
+// domaine des formules (budget check:bundle-size, #2405). Réexportées ici pour les autres appelants.
+export { LEGACY_LOCAL_STORAGE_KEYS, MAX_LOGO_LIBRARY, MAX_LOGO_NAME } from './appSettingsLegacy';
 
 /** Paramètres du poste, clé → type de la valeur */
 export interface AppSettings {
@@ -24,6 +35,31 @@ export interface AppSettings {
   agentFolders: string[];
   /** Économie d'encre à l'impression : fonds retirés, texte et traits en noir (PDF compris) */
   inkSaving: boolean;
+  /**
+   * Animation de la salve (Sabre Laser, entraînement et Mode Club) sur la tablette arbitre et
+   * l'écran d'arène. Activée par défaut ; éteinte, la salve est comptée sans animation.
+   */
+  salveAnimation: boolean;
+  /**
+   * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : lu par l'écran seulement,
+   * jamais par le moteur ni le MCP. Activé par défaut depuis le 2026-11-29 (#2397, ADR-0032
+   * amendée) ; le désactiver rend l'ancienne interface. Retiré à la sortie de la 3.0.
+   */
+  formulaPreview: boolean;
+  /**
+   * Mode expert de l'éditeur de formule (#2013 F2, docs/adr/0041) : scission, Tour Quest, tableau
+   * arrêté et réglages avancés. Éteint par défaut ; ne change que ce que l'éditeur propose (une
+   * formule reste valide quel que soit le mode). Distinct du réglage d'épreuve `expertMode`
+   * (pistes, arbitres).
+   */
+  formulaExpert: boolean;
+  /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
+  matchDurations: MatchDurationConfig;
+  /**
+   * Modèles de formule personnels du poste (docs/adr/0033) : lus et écrits par
+   * listFormulaTemplates, saveFormulaTemplate et deleteFormulaTemplate seulement
+   */
+  formulaTemplates: FormulaTemplate[];
 }
 
 export type AppSettingKey = keyof AppSettings;
@@ -37,12 +73,25 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   remoteInterface: '0.0.0.0',
   agentFolders: [],
   inkSaving: false,
+  salveAnimation: true,
+  formulaPreview: true,
+  formulaExpert: false,
+  matchDurations: DEFAULT_DURATION_CONFIG,
+  formulaTemplates: [],
 });
 
 export const APP_SETTING_KEYS = Object.keys(APP_SETTINGS_DEFAULTS) as AppSettingKey[];
 
 /** Taille max du logo (data URL), alignée sur l'import de logo des Paramètres */
 export const MAX_LOGO_CHARS = 4 * 1024 * 1024;
+
+/** Logo de la bibliothèque du poste : le logo actif est `AppSettings.logo` (docs/adr/0022) */
+export interface LogoLibraryEntry {
+  id: string;
+  name: string;
+  /** data URL `data:image/…` */
+  data: string;
+}
 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
@@ -81,8 +130,19 @@ export function validateAppSetting<K extends AppSettingKey>(
       if (typeof value !== 'string' || !IPV4.test(value)) fail('adresse IPv4');
       return value as AppSettings[K];
     case 'inkSaving':
+    case 'salveAnimation':
+    case 'formulaPreview':
+    case 'formulaExpert':
       if (typeof value !== 'boolean') fail('booléen');
       return value as AppSettings[K];
+    case 'matchDurations':
+      return validateDurationConfig(value) as AppSettings[K];
+    case 'formulaTemplates':
+      try {
+        return validatePersonalTemplates(value) as AppSettings[K];
+      } catch (e) {
+        return fail(`liste de modèles de formule (${(e as Error).message})`);
+      }
     case 'agentFolders':
       if (
         !Array.isArray(value) ||
@@ -102,21 +162,14 @@ export function validateAppSetting<K extends AppSettingKey>(
   }
 }
 
-/** Clés localStorage historiques du renderer → paramètre en base (reprise douce) */
-export const LEGACY_LOCAL_STORAGE_KEYS: Readonly<Record<string, AppSettingKey>> = Object.freeze({
-  'bellepoule-language': 'language',
-  'bellepoule-theme': 'theme',
-  'bellepoule-logo': 'logo',
-  'bellepoule-remote-https': 'remoteHttps',
-  'bellepoule-remote-interface': 'remoteInterface',
-});
-
 /** Convertit une valeur brute de localStorage vers le type du paramètre (null = ignorée) */
 export function fromLegacyStorage(key: AppSettingKey, raw: string | null): unknown {
   if (raw === null) return key === 'logo' ? null : undefined;
   if (key === 'remoteHttps') return raw !== 'false';
   return raw;
 }
+
+import type { StripDevice } from './stripDevice';
 
 // ─── Salles ────────────────────────────────────────────────────────────────
 
@@ -126,8 +179,11 @@ export interface VenueStrip {
   number: number;
   /** Libellé affiché (« Piste bleue ») ; absent = « Piste n » */
   label?: string;
-  /** Appareil Cyrano associé (configuration de piste opaque, cf. cyrano_pistes) */
-  cyranoConfig?: Record<string, unknown> | null;
+  /**
+   * Appareil de piste déclaré sur la piste (docs/adr/0023) : Cyrano ou OPP2. Absent à
+   * l'enregistrement : appareil déjà déclaré gardé ; null : appareil retiré.
+   */
+  deviceConfig?: StripDevice | null;
 }
 
 /** Salle : déclarée une fois, reprise par la journée, la séance club, le serveur distant et Cyrano */

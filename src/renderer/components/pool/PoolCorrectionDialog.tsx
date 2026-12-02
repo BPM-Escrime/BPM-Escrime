@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Correction d'un résultat de poule après le tirage du tableau (#1996)
+ * BPM - Escrime - Correction d'un résultat de poule après le tirage du tableau (#1996)
  * Mesure d'impact (classement, têtes de série, qualifiés, matchs joués) avant application.
  * Licensed under GPL-3.0
  */
@@ -150,9 +150,9 @@ export const PoolCorrectionDialog: React.FC<PoolCorrectionDialogProps> = ({
         <table className="pool-correction-table">
           <thead>
             <tr>
-              <th>{t('poolCorrection.col_fencer')}</th>
-              <th>{t('poolCorrection.col_before')}</th>
-              <th>{t('poolCorrection.col_after')}</th>
+              <th scope="col">{t('poolCorrection.col_fencer')}</th>
+              <th scope="col">{t('poolCorrection.col_before')}</th>
+              <th scope="col">{t('poolCorrection.col_after')}</th>
             </tr>
           </thead>
           <tbody>

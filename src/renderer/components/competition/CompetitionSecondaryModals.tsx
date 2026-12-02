@@ -1,13 +1,18 @@
 /**
- * BellePoule Modern - Modales d'analyse, de partage et d'affichage public (extrait de
+ * BPM - Escrime - Modales d'analyse, de partage et d'affichage public (extrait de
  * CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
 import React, { Suspense } from 'react';
 import type { Competition, Fencer, Pool, PoolRanking } from '../../../shared/types';
-import type { ConsolationBracket, FinalResult, TableauMatch } from '../tableau/tableauTypes';
+import type {
+  ConsolationBracket,
+  FinalResult,
+  TableauMatch,
+} from '../../../shared/domain/tableau/tableauTypes';
 import type { usePoolManagement } from '../../hooks/usePoolManagement';
 import { QRCodeShare } from '../QRCodeShare';
+import type { AnalyticsTab } from '../AnalyticsDashboard';
 import KioskScoreEntry from './KioskScoreEntry';
 import type { CompetitionModalFlags } from './modalFlags';
 
@@ -35,6 +40,7 @@ interface CompetitionSecondaryModalsProps {
   consolationBrackets?: ConsolationBracket[];
   overallRanking?: PoolRanking[];
   finalResults?: FinalResult[];
+  analyticsInitialTab?: AnalyticsTab;
   poolMaxScore: number;
   allPoolsComplete: boolean;
   updateScore: ReturnType<typeof usePoolManagement>['updateScore'];
@@ -51,6 +57,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
   consolationBrackets,
   overallRanking,
   finalResults,
+  analyticsInitialTab,
   poolMaxScore,
   allPoolsComplete,
   updateScore,
@@ -82,6 +89,7 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
             consolationBrackets={consolationBrackets}
             overallRanking={overallRanking}
             finalResults={finalResults}
+            initialTab={analyticsInitialTab}
             onClose={() => modals.setShowAnalytics(false)}
           />
         </Suspense>

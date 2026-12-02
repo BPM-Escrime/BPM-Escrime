@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Tests de composant - TableauView
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import '@testing-library/jest-dom';
@@ -11,7 +11,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 
 import TableauView from './TableauView';
-import { TableauMatch, FinalResult } from './tableau/tableauTypes';
+import { TableauMatch, FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import { ToastProvider } from './Toast';
 import { ConfirmProvider } from './ConfirmDialog';
 import { Fencer, Gender, FencerStatus, PoolRanking } from '../../shared/types';
@@ -156,6 +156,59 @@ describe('TableauView', () => {
     expect(await screen.findAllByRole('spinbutton')).toHaveLength(2);
   });
 
+  describe('vue pyramidale (#2480)', () => {
+    const openPyramid = async (count: number) => {
+      render(<Host ranking={rankingOf(count)} />);
+      await screen.findAllByText(/Nom1 P\./);
+      fireEvent.click(screen.getByRole('button', { name: /Pyramide/ }));
+      await screen.findByRole('button', { name: /Vue horizontale/ });
+    };
+
+    it('disposition horizontale : un clic sur un match à deux tireurs ouvre la saisie', async () => {
+      await openPyramid(4);
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+      fireEvent.click(screen.getByText(/Nom1 P\./));
+      expect(await screen.findAllByRole('spinbutton')).toHaveLength(2);
+    });
+
+    it('disposition pyramide : un clic sur un match à deux tireurs ouvre la saisie', async () => {
+      await openPyramid(4);
+      fireEvent.click(screen.getAllByRole('button', { name: /Vue pyramidale/ }).pop()!);
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+      fireEvent.click(screen.getByText(/Nom1 P\./));
+      expect(await screen.findAllByRole('spinbutton')).toHaveLength(2);
+    });
+
+    it('un exempt n’ouvre pas la saisie', async () => {
+      await openPyramid(3);
+      fireEvent.click(screen.getByText('EXEMPT'));
+      await new Promise(r => setTimeout(r, 20));
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    });
+
+    it('le score validé apparaît dans la vue pyramidale', async () => {
+      const spy = vi.fn();
+      render(<Host ranking={rankingOf(4)} onMatchesSpy={spy} />);
+      await screen.findAllByText(/Nom1 P\./);
+      fireEvent.click(screen.getByRole('button', { name: /Pyramide/ }));
+      await screen.findByRole('button', { name: /Vue horizontale/ });
+      fireEvent.click(screen.getByText(/Nom1 P\./));
+      const [inputB, inputA] = await screen.findAllByRole('spinbutton');
+      fireEvent.change(inputA, { target: { value: '15' } });
+      fireEvent.change(inputB, { target: { value: '9' } });
+      const submit = screen
+        .getAllByRole('button')
+        .find(b => /valider|enregistrer/i.test(b.textContent || ''))!;
+      fireEvent.click(submit);
+      await waitFor(() => expect(screen.queryAllByRole('spinbutton')).toHaveLength(0));
+      const last: TableauMatch[] = spy.mock.calls[spy.mock.calls.length - 1][0];
+      const played = last.find(m => m.round === 4 && m.winner)!;
+      expect(played.scoreA).toBe(15);
+      expect(played.scoreB).toBe(9);
+      expect(screen.getAllByText('15').length).toBeGreaterThan(0);
+    });
+  });
+
   it('saisir un score fait avancer le vainqueur au tour suivant', async () => {
     const spy = vi.fn();
     render(<Host ranking={rankingOf(4)} onMatchesSpy={spy} />);
@@ -186,5 +239,39 @@ describe('TableauView', () => {
     const brackets = vi.fn();
     render(<Host ranking={rankingOf(8)} playAllPositions onBracketsSpy={brackets} />);
     await waitFor(() => expect(brackets).toHaveBeenCalled());
+  });
+
+  it('tableau à tirer par le moteur, sans poule : taille prévue et « Classement d’entrée »', async () => {
+    const onGenerateTableau = vi.fn();
+    render(
+      <ToastProvider>
+        <ConfirmProvider>
+          <TableauView
+            ranking={rankingOf(10)}
+            matches={[]}
+            onMatchesChange={vi.fn()}
+            maxScore={15}
+            engineDraw
+            byEntryRank
+            onGenerateTableau={onGenerateTableau}
+          />
+        </ConfirmProvider>
+      </ToastProvider>
+    );
+    expect(await screen.findByRole('heading', { name: /Tableau de 16/ })).toHaveTextContent(
+      '10 qualifiés'
+    );
+    expect(screen.queryByText(/Tableau de 0/)).toBeNull();
+    expect(screen.getByRole('heading', { name: /Classement d'entrée/ })).toBeInTheDocument();
+    expect(screen.queryByText('Classement après poules')).toBeNull();
+    // Rien n'est tiré à l'ouverture : le DT choisit le tirage d'abord (ADR-0045 amendée)
+    expect(onGenerateTableau).not.toHaveBeenCalled();
+  });
+
+  it('après des poules : titre « Classement après poules » inchangé', async () => {
+    render(<Host ranking={rankingOf(6)} />);
+    expect(
+      await screen.findByRole('heading', { name: /Classement après poules/ })
+    ).toBeInTheDocument();
   });
 });

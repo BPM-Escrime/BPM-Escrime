@@ -1,14 +1,15 @@
 /**
- * BellePoule Modern - Menu Events Hook
- * Gestion des événements IPC du menu
+ * BPM - Escrime - Menu Events Hook
+ * Événements du menu natif pour l'épreuve affichée, par `usePlatform().desktop` (ADR-0030)
  * Licensed under GPL-3.0
  */
 
 import { useEffect, useCallback } from 'react';
 import { PoolRanking } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
-import { FinalResult } from '../components/tableau/tableauTypes';
+import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import type { Phase } from './useCompetitionSession';
+import { usePlatform } from '../platform/PlatformContext';
 
 interface UseMenuEventsProps {
   currentPhase: Phase;
@@ -19,7 +20,12 @@ interface UseMenuEventsProps {
   onExportPhotos: () => void;
   onExportRanking: (format: 'csv' | 'json') => void;
   onExportResults: (format: 'csv' | 'json') => void;
-  onImport: (format: string, filepath: string, content: string) => void;
+  /** Export XML FFE des résultats finaux (phase résultats) */
+  onExportResultsXML: () => void;
+  /** Export demandé par le menu sans objet dans la phase courante : indication à l'utilisateur */
+  onExportUnavailable: (format: string, phase: Phase) => void;
+  /** Nom du fichier choisi par le menu (jamais son chemin) et son contenu */
+  onImport: (format: string, name: string, content: string) => void;
   onNextPhase: () => void;
   loadFencers: () => void;
   hasPools: boolean;
@@ -37,6 +43,8 @@ export const useMenuEvents = ({
   onExportPhotos,
   onExportRanking,
   onExportResults,
+  onExportResultsXML,
+  onExportUnavailable,
   onImport,
   onNextPhase,
   loadFencers,
@@ -45,7 +53,8 @@ export const useMenuEvents = ({
   finalResults,
   isLaserSabre,
 }: UseMenuEventsProps) => {
-  // Gestionnaire d'export selon la phase
+  // Gestionnaire d'export selon la phase : tout export sans objet dans la phase courante
+  // est signalé à l'utilisateur (#2394), jamais ignoré en silence
   const handleExport = useCallback(
     (format: string) => {
       // Export des tireurs disponible depuis toutes les phases
@@ -66,29 +75,32 @@ export const useMenuEvents = ({
         return;
       }
 
+      const unavailable = () => {
+        logger.warn(LogCategory.UI, `Export ${format} non disponible en phase ${currentPhase}`);
+        onExportUnavailable(format, currentPhase);
+      };
+
       switch (currentPhase) {
         case 'ranking':
           // Export du classement après poules
-          if (hasPools && overallRanking.length > 0) {
-            if (format === 'csv') {
-              onExportRanking('csv');
-            } else if (format === 'json') {
-              onExportRanking('json');
-            }
+          if (hasPools && overallRanking.length > 0 && (format === 'csv' || format === 'json')) {
+            onExportRanking(format);
+          } else {
+            unavailable();
           }
           break;
         case 'results':
           // Export des résultats finaux
-          if (finalResults.length > 0) {
-            if (format === 'csv') {
-              onExportResults('csv');
-            } else if (format === 'json') {
-              onExportResults('json');
-            }
+          if (finalResults.length > 0 && format === 'xml') {
+            onExportResultsXML();
+          } else if (finalResults.length > 0 && (format === 'csv' || format === 'json')) {
+            onExportResults(format);
+          } else {
+            unavailable();
           }
           break;
         default:
-          logger.warn(LogCategory.UI, `Export ${format} non disponible en phase ${currentPhase}`);
+          unavailable();
       }
     },
     [
@@ -101,27 +113,38 @@ export const useMenuEvents = ({
       onExportPhotos,
       onExportRanking,
       onExportResults,
+      onExportResultsXML,
+      onExportUnavailable,
     ]
   );
 
+  const desktop = usePlatform().desktop;
+
   useEffect(() => {
-    const api = window.electronAPI;
-    if (!api) return;
+    if (!desktop) return;
 
     // Chaque on* retourne son désabonnement (#1894) : removeAllListeners retirait aussi
     // les écouteurs des autres composants (cf. file:opened d'App, #1117)
-    const unsubscribers: Array<(() => void) | void> = [
-      api.onMenuCompetitionProperties?.(onShowProperties),
-      api.onMenuImport?.(onImport),
-      api.onMenuExport?.(handleExport),
-      api.onMenuAddFencer?.(onShowAddFencer),
-      api.onMenuNextPhase?.(onNextPhase),
+    const unsubscribers = [
+      desktop.onMenu('competitionProperties', onShowProperties),
+      desktop.onMenu('import', ({ format, name, content }) => onImport(format, name, content)),
+      desktop.onMenu('export', ({ format }) => handleExport(format)),
+      desktop.onMenu('addFencer', onShowAddFencer),
+      desktop.onMenu('nextPhase', onNextPhase),
     ];
 
     return () => {
-      for (const off of unsubscribers) if (typeof off === 'function') off();
+      for (const off of unsubscribers) off();
     };
-  }, [onShowProperties, onImport, handleExport, loadFencers, onShowAddFencer, onNextPhase]);
+  }, [
+    desktop,
+    onShowProperties,
+    onImport,
+    handleExport,
+    loadFencers,
+    onShowAddFencer,
+    onNextPhase,
+  ]);
 
   return {
     handleExport,

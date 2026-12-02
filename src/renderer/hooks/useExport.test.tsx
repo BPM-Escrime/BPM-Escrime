@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 /**
  * Tests unitaires - useExport (exportFencersList)
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React from 'react';
 import { renderHook } from '@testing-library/react';
+import { PlatformProvider } from '../platform/PlatformContext';
+import { fakePlatform } from '../../shared/platform/testing';
 import { useExport } from './useExport';
 import { Fencer, Gender, FencerStatus, Competition } from '../../shared/types';
+import { ApiError, type BpmClient } from '../../shared/api/client';
+import { BpmClientProvider } from '../api/BpmClientContext';
 
 const fencer = (id: string): Fencer => ({
   id,
@@ -70,5 +75,150 @@ describe('exportFencersList', () => {
     writeContent.mockRejectedValue(new Error('disk full'));
     await setup().exportFencersList([fencer('1')], 'fff');
     expect(showToast).toHaveBeenCalledWith('Export des tireurs échoué', 'error');
+  });
+});
+
+describe('exportResultsXML : publication par le contrat (#1981 lot 4)', () => {
+  let call: ReturnType<typeof vi.fn>;
+  const client = () =>
+    ({ call, query: vi.fn(), subscribe: vi.fn(() => () => {}) }) as unknown as BpmClient;
+  const setupWithClient = () =>
+    renderHook(
+      () =>
+        useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void }),
+      {
+        wrapper: ({ children }: { children: React.ReactNode }) => (
+          <BpmClientProvider client={client()}>{children}</BpmClientProvider>
+        ),
+      }
+    ).result.current;
+
+  beforeEach(() => {
+    call = vi.fn(async (_name: string, input: { target: unknown }) => ({
+      target: typeof input.target === 'object' ? 'ftp' : 'greg',
+      fileName: 'resultats_Open_Test.xml',
+    }));
+  });
+
+  it('GREG : commande publishResults, sans XML ni window.electronAPI', async () => {
+    await setupWithClient().exportResultsXML([], [], [], 'greg');
+    expect(call).toHaveBeenCalledWith('publishResults', { competitionId: 'c1', target: 'greg' });
+    expect((window as any).electronAPI.greg).toBeUndefined();
+    expect(showToast).toHaveBeenCalledWith('Résultats envoyés à GREG', 'success');
+  });
+
+  it('GREG périodique : aucun toast de succès', async () => {
+    await setupWithClient().exportResultsXML([], [], [], 'greg-auto');
+    expect(call).toHaveBeenCalledWith('publishResults', { competitionId: 'c1', target: 'greg' });
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it('FTP : coordonnées du dépôt transmises au moteur', async () => {
+    const ftp = { url: 'ftp://ftp.club.fr/res', user: 'club', password: 'secret' };
+    await setupWithClient().exportResultsXML([], [], [], { ftp });
+    expect(call).toHaveBeenCalledWith('publishResults', {
+      competitionId: 'c1',
+      target: { ftp },
+    });
+    expect(showToast).toHaveBeenCalledWith('Résultats envoyés sur le serveur FTP', 'success');
+  });
+
+  it('refus du moteur : message pour l’opérateur', async () => {
+    call.mockRejectedValue(new ApiError('publication_failed', 'Échec de l’envoi FTP : HTTP 503'));
+    const ftp = { url: 'https://depot.club.fr/res', user: '', password: '' };
+    await setupWithClient().exportResultsXML([], [], [], { ftp });
+    expect(showToast).toHaveBeenCalledWith('Échec de l’envoi FTP : HTTP 503', 'error');
+  });
+});
+
+describe('exportResultsXML (#2394, ADR-0021)', () => {
+  it('enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès', async () => {
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const { result } = renderHook(
+      () =>
+        useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    expect(platform.saveFile).toHaveBeenCalledTimes(1);
+    const request = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(request.suggestedName).toBe('resultats_Open_Test.xml');
+    expect(request.content).toContain('<?xml');
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('XML'), 'success');
+  });
+
+  it('score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)', async () => {
+    const platform = fakePlatform();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const a = fencer('1');
+    const b = fencer('2');
+    const match = (
+      id: string,
+      round: number,
+      position: number,
+      extra: Record<string, unknown> = {}
+    ) => ({
+      id,
+      round,
+      position,
+      fencerA: a,
+      fencerB: b,
+      scoreA: 3,
+      scoreB: 5,
+      winner: b,
+      isBye: false,
+      ...extra,
+    });
+    const tableauMatches = [0, 1, 2, 3].map(i =>
+      match(`m${i}`, 8, i, i === 0 ? { specialStatus: { fencerId: a.id, status: 'forfait' } } : {})
+    );
+    const consolationBrackets = [
+      {
+        id: 'c5',
+        name: 'Tableau 5-8',
+        firstPlace: 5,
+        matches: [match('c1', 4, 0), match('c2', 4, 1)],
+        size: 4,
+        isComplete: true,
+        sourceRound: 8,
+        parentBracketId: 'main',
+      },
+    ];
+    const { result } = renderHook(
+      () =>
+        useExport({
+          competition,
+          showToast: showToast as unknown as (m: string, t?: any) => void,
+          tableauMatches: tableauMatches as never,
+          consolationBrackets: consolationBrackets as never,
+          tableMaxScore: 10,
+        }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    const { content } = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(content).toContain('<PhaseDeTableaux PhaseID="3" ScoreMax="10">');
+    expect(content).toContain('<Tireur REF="1" Score="3" Statut="F"/>');
+    expect(content).toContain('Tableau pour la 5e place');
+  });
+
+  it('annulation du dialogue (saveFile rend false) : pas de message de succès', async () => {
+    const platform = fakePlatform({ over: { saveFile: vi.fn(async () => false) } });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <PlatformProvider platform={platform}>{children}</PlatformProvider>
+    );
+    const { result } = renderHook(
+      () =>
+        useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void }),
+      { wrapper }
+    );
+    await result.current.exportResultsXML([], [], undefined, 'file');
+    expect(platform.saveFile).toHaveBeenCalledTimes(1);
+    expect(showToast).not.toHaveBeenCalledWith(expect.anything(), 'success');
   });
 });

@@ -338,6 +338,85 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(emittedData).toContainEqual(expect.objectContaining({ action: 'update_score' }));
   });
 
+  it('non-combativité : jaune P, rouge P (+1 chacun), puis noir P (t.124, #2214)', async () => {
+    const { dom, errors } = await loadReferee();
+    const app = (dom.window as unknown as { refereeApp: App & { scoreA: number; scoreB: number } })
+      .refereeApp;
+    app.currentMatch = { id: 'm1' };
+    app.matchStatus = 'in_progress';
+    app.isModernFencing = true;
+    app.scoreA = 3;
+    app.scoreB = 2;
+    app.addPassivityCard();
+    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([
+      ['p-yellow'],
+      ['p-yellow'],
+      3,
+      2,
+    ]);
+    app.addPassivityCard();
+    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([
+      ['p-yellow', 'p-red'],
+      ['p-yellow', 'p-red'],
+      4,
+      3,
+    ]);
+    app.addPassivityCard();
+    expect(app.cardsA).toEqual(['p-yellow', 'p-red', 'p-black']);
+    expect(app.cardsB).toEqual(['p-yellow', 'p-red', 'p-black']);
+    expect(errors).toEqual([]);
+  });
+
+  it('pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)', async () => {
+    const { dom, errors } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: App & { scoreA: number; scoreB: number; scoreLimit: number };
+      }
+    ).refereeApp;
+    app.handleArenaUpdate({ scoreLimit: 15 });
+    expect(app.scoreLimit).toBe(15);
+    app.currentMatch = { id: 'm1' };
+    app.matchStatus = 'in_progress';
+    app.isModernFencing = true;
+    app.scoreA = 14;
+    app.scoreB = 14;
+    app.addPassivityCard();
+    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([[], [], 14, 14]);
+    app.scoreB = 13;
+    app.addPassivityCard();
+    expect(app.cardsA).toEqual(['p-yellow']);
+    expect(errors).toEqual([]);
+  });
+
+  it('noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)', async () => {
+    const { dom } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: App & {
+          scoreA: number;
+          scoreB: number;
+          currentMatch: Record<string, unknown> | null;
+          confirmFinishWithCoinFlip: (winner: string) => void;
+          finishByPassivity: () => void;
+        };
+      }
+    ).refereeApp;
+    const winners: string[] = [];
+    app.confirmFinishWithCoinFlip = winner => void winners.push(winner);
+    app.currentMatch = {
+      id: 'm1',
+      fencerA: { id: 'a', initialRanking: 1 },
+      fencerB: { id: 'b', initialRanking: 20 },
+    };
+    app.scoreA = 6;
+    app.scoreB = 6;
+    app.finishByPassivity();
+    app.handleArenaUpdate({ passivityRanks: { A: 12, B: 5 } });
+    app.finishByPassivity();
+    expect(winners).toEqual(['A', 'B']);
+  });
+
   it('carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue', async () => {
     const { dom, emittedData } = await loadReferee();
     const w = dom.window as unknown as { refereeApp: App; fetch: unknown };
@@ -361,6 +440,95 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     app.isModernFencing = true;
     app.handleCardButtonPress('A', 'yellow');
     expect([...app.cardsA, ...app.cardsB]).toEqual(['yellow']);
+  });
+});
+
+describe('Sabre Laser : cartons chrono en marche et mort subite au carton (#2254)', () => {
+  type Laser = {
+    currentMatch: { id: string } | null;
+    matchStatus: string;
+    isModernFencing: boolean;
+    isLaserSabre: boolean;
+    cardAnnounceEnabled: boolean;
+    timerRunning: boolean;
+    scoreA: number;
+    scoreB: number;
+    cardsA: string[];
+    cardsB: string[];
+    isSuddenDeath: boolean;
+    overtimeType: string | null;
+    handleCardButtonPress: (fencer: string, cardType: string) => void;
+    addCard: (fencer: string, cardType: string) => void;
+    updateCardButtons: () => void;
+  };
+  const running = async (session: Record<string, unknown>) => {
+    const loaded = await loadReferee(session);
+    const app = (loaded.dom.window as unknown as { refereeApp: Laser }).refereeApp;
+    app.currentMatch = { id: 'm1' };
+    app.matchStatus = 'in_progress';
+    app.cardAnnounceEnabled = false;
+    app.timerRunning = true;
+    app.updateCardButtons();
+    return { app, ...loaded };
+  };
+
+  it('Laser, chrono en marche : boutons actifs, carton jaune enregistré (+3 adverse)', async () => {
+    const { app, dom, errors } = await running({ weapon: 'L' });
+    expect(app.isModernFencing).toBe(false);
+    const btn = dom.window.document.querySelector('.card-btn') as HTMLButtonElement;
+    expect(btn.disabled).toBe(false);
+    const before = app.scoreA + app.scoreB;
+    app.handleCardButtonPress('A', 'yellow');
+    expect([...app.cardsA, ...app.cardsB]).toEqual(['yellow']);
+    expect(app.scoreA + app.scoreB).toBe(before + 3);
+    expect(app.timerRunning).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  it('olympique, chrono en marche : boutons grisés, carton refusé (#1826)', async () => {
+    const { app, dom } = await running({ weapon: 'E' });
+    expect(app.isModernFencing).toBe(true);
+    const btn = dom.window.document.querySelector('.card-btn') as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    app.handleCardButtonPress('A', 'yellow');
+    expect([...app.cardsA, ...app.cardsB]).toEqual([]);
+  });
+
+  it('Laser : un carton qui porte les deux tireurs à 10 déclenche la mort subite challenger', async () => {
+    const { app, errors } = await running({ weapon: 'L' });
+    expect(app.isLaserSabre).toBe(true);
+    app.timerRunning = false;
+    app.scoreA = 7;
+    app.scoreB = 10;
+    // Fencer réel (sans orientation) : jaune à B → +3 à A
+    app.addCard('B', 'yellow');
+    expect([app.scoreA, app.scoreB]).toEqual([10, 10]);
+    expect(app.isSuddenDeath).toBe(true);
+    expect(app.overtimeType).toBe('challenger');
+    expect(errors).toEqual([]);
+  });
+
+  it('Laser : un carton qui porte un tireur au-delà de 15 ouvre la fin de match', async () => {
+    const { app, dom, errors } = await running({ weapon: 'L' });
+    app.scoreA = 13;
+    app.scoreB = 9;
+    // Jaune à B → +3 à A : 16, sans avis du serveur
+    app.addCard('B', 'yellow');
+    expect(app.scoreA).toBe(16);
+    const modal = dom.window.document.getElementById('finish-modal');
+    expect(modal?.classList.contains('active')).toBe(true);
+    expect(app.timerRunning).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  it('Laser : un carton sous la limite ne termine pas le match', async () => {
+    const { app, dom } = await running({ weapon: 'L' });
+    app.scoreA = 10;
+    app.scoreB = 2;
+    app.addCard('B', 'yellow');
+    expect(app.scoreA).toBe(13);
+    const modal = dom.window.document.getElementById('finish-modal');
+    expect(modal?.classList.contains('active')).toBe(false);
   });
 });
 
@@ -419,5 +587,121 @@ describe('cartons avant le départ du chrono (#2300)', () => {
     expect(app.matchStatus).toBe('in_progress');
     expect(app.timerRunning).toBe(false);
     expect(errors).toEqual([]);
+  });
+});
+
+describe('zones du corps (ADR-0055, ADR-0058) : le clic passe par le vrai addScore', () => {
+  type BodyApp = {
+    isLaserSabre: boolean;
+    isModernFencing: boolean;
+    customScoring: unknown;
+    currentMatch: { id: string } | null;
+    matchStatus: string;
+    scoreA: number;
+    scoreB: number;
+    bodyZoneMode: boolean;
+    cyranoMasterLock: boolean;
+    addScore: (f: string, p: number) => boolean;
+  };
+
+  async function bodyApp() {
+    const ctx = await loadReferee();
+    const w = ctx.dom.window as unknown as {
+      refereeApp: BodyApp;
+      BPRefereeBodyZones: { render: (a: BodyApp) => void; sync: (a: BodyApp, m: null) => void };
+    };
+    const app = w.refereeApp;
+    Object.assign(app, {
+      isLaserSabre: true,
+      isModernFencing: false,
+      customScoring: null,
+      currentMatch: { id: 'm1' },
+      matchStatus: 'in_progress',
+      scoreA: 0,
+      scoreB: 0,
+      bodyZoneMode: true,
+      cyranoMasterLock: false,
+    });
+    w.BPRefereeBodyZones.sync(app, null);
+    const click = (side: string, zone: string) =>
+      (
+        ctx.dom.window.document.querySelector(
+          `#body-zones-${side} [data-zone="${zone}"]`
+        ) as HTMLElement
+      ).click();
+    const corps = () =>
+      ctx.emittedData.filter(
+        (d): d is { corpsA: string[]; corpsB: string[] } =>
+          !!d && typeof d === 'object' && 'corpsA' in d
+      );
+    return { ...ctx, app, click, corps };
+  }
+
+  it('addScore rend vrai si la touche est prise, faux si elle est refusée', async () => {
+    const { app } = await bodyApp();
+    expect(app.addScore('A', 1)).toBe(true);
+    app.matchStatus = 'not_started';
+    expect(app.addScore('A', 1)).toBe(false);
+    app.matchStatus = 'in_progress';
+    app.cyranoMasterLock = true;
+    expect(app.addScore('A', 1)).toBe(false);
+  });
+
+  it('tête → +5, bras → +3, manche → +1 ; la zone part avec la touche', async () => {
+    const { app, click, corps, errors } = await bodyApp();
+    // Case de gauche = tireur effectif selon la position de l'arbitre (_effectiveFencer)
+    const left = (app as unknown as { _effectiveFencer: (f: string) => string })._effectiveFencer(
+      'A'
+    );
+    const score = (f: string) => (f === 'A' ? app.scoreA : app.scoreB);
+    const right = left === 'A' ? 'B' : 'A';
+    click('a', 'T');
+    click('b', 'B');
+    click('a', 'H');
+    expect(score(left)).toBe(6);
+    expect(score(right)).toBe(3);
+    const last = corps().at(-1)! as Record<string, string[]>;
+    expect(last[`corps${left}`]).toEqual(['T', 'H']);
+    expect(last[`corps${right}`]).toEqual(['B']);
+    expect(errors).toEqual([]);
+  });
+
+  it('barème du combat : le palier de la zone donne les points du barème', async () => {
+    const { app, click } = await bodyApp();
+    app.customScoring = {
+      pool: {
+        type: 'zones',
+        zones: [
+          { label: 'A', points: 2 },
+          { label: 'B', points: 4 },
+          { label: 'C', points: 7 },
+        ],
+      },
+    };
+    click('a', 'H');
+    click('a', 'J');
+    click('a', 'T');
+    expect(app.scoreA + app.scoreB).toBe(2 + 4 + 7);
+  });
+
+  it('six boutons par tireur, dans l’ordre bras, jambe, main, manche, tronc, tête', async () => {
+    const { dom } = await bodyApp();
+    for (const side of ['a', 'b']) {
+      const zones = Array.from(
+        dom.window.document.querySelectorAll(`#body-zones-${side} .body-zone-btn`)
+      ).map(b => (b as HTMLElement).dataset.zone);
+      expect(zones).toEqual(['B', 'J', 'M', 'H', 'R', 'T']);
+    }
+  });
+
+  it('touche refusée (combat non commencé, appareil maître) : ni point ni zone', async () => {
+    const { app, click, corps } = await bodyApp();
+    app.matchStatus = 'not_started';
+    click('a', 'T');
+    app.matchStatus = 'in_progress';
+    app.cyranoMasterLock = true;
+    click('a', 'R');
+    expect(app.scoreA + app.scoreB).toBe(0);
+    expect(corps()).toEqual([]);
   });
 });

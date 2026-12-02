@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Journal de match (audit log)
+ * BPM - Escrime - Journal de match (audit log)
  * Licensed under GPL-3.0
  */
 
@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import type { MatchEventEntry, MatchEventType } from '../../shared/types';
 import { useMatchAuditStore } from '../../features/matchAuditLog/hooks/useMatchAuditStore';
 import { useToast } from './Toast';
+import { usePlatform } from '../platform/PlatformContext';
 import { useTranslation } from '../contexts/TranslationContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import MatchReplay from './MatchReplay';
@@ -120,6 +121,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
   onClose,
 }) => {
   const { showToast } = useToast();
+  const platform = usePlatform();
   const { t } = useTranslation();
   const modalRef = useFocusTrap<HTMLDivElement>(!!onClose, onClose);
   const [refereeView, setRefereeView] = useState(false);
@@ -264,14 +266,13 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
             : `competition_${competitionId}`);
       const json = exportMatchTimelineJSON(scopedEntries, title, competitionName);
       const filename = `journal_${title.replace(/\s+/g, '_')}_${Date.now()}.json`;
-      const result = await window.electronAPI.dialog.saveFile({
-        defaultPath: filename,
+      const saved = await platform.saveFile({
+        suggestedName: filename,
         filters: [{ name: 'JSON', extensions: ['json'] }],
+        content: json,
+        mimeType: 'application/json',
       });
-      if (result?.filePath) {
-        await window.electronAPI.file.writeContent(result.filePath, json);
-        showToast('Export JSON réussi', 'success');
-      }
+      if (saved) showToast('Export JSON réussi', 'success');
     } catch {
       showToast("Erreur lors de l'export", 'error');
     }
@@ -283,6 +284,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
     matchLabelOf,
     competitionId,
     competitionName,
+    platform,
   ]);
 
   const content = (
@@ -341,7 +343,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
               <div key={side} className="flex-1">
                 <div
                   style={{
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     color: side === 'A' ? '#60a5fa' : '#f87171',
                     textTransform: 'uppercase',
@@ -358,7 +360,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
                       <span
                         style={{
                           width: '28px',
-                          fontSize: '0.72rem',
+                          fontSize: '0.75rem',
                           color: ZONE_COLORS[z],
                           fontWeight: 700,
                         }}
@@ -478,11 +480,23 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
             <table className="is-420b32">
               <thead>
                 <tr className="is-1c37da">
-                  <th className="is-122ec1">{t('matchAudit.col_referee')}</th>
-                  <th className="is-122ec1">IP</th>
-                  <th className="is-122ec1">{t('matchAudit.col_last')}</th>
-                  {showMatchColumn && <th className="is-122ec1">{t('matchAudit.col_match')}</th>}
-                  <th className="is-122ec1">{t('matchAudit.col_score')}</th>
+                  <th scope="col" className="is-122ec1">
+                    {t('matchAudit.col_referee')}
+                  </th>
+                  <th scope="col" className="is-122ec1">
+                    IP
+                  </th>
+                  <th scope="col" className="is-122ec1">
+                    {t('matchAudit.col_last')}
+                  </th>
+                  {showMatchColumn && (
+                    <th scope="col" className="is-122ec1">
+                      {t('matchAudit.col_match')}
+                    </th>
+                  )}
+                  <th scope="col" className="is-122ec1">
+                    {t('matchAudit.col_score')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -516,13 +530,23 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
           <table className="match-audit-log-1">
             <thead>
               <tr className="match-audit-log-2">
-                <th className="match-audit-log-3">{t('matchAudit.col_time')}</th>
+                <th scope="col" className="match-audit-log-3">
+                  {t('matchAudit.col_time')}
+                </th>
                 {showMatchColumn && (
-                  <th className="match-audit-log-4">{t('matchAudit.col_match')}</th>
+                  <th scope="col" className="match-audit-log-4">
+                    {t('matchAudit.col_match')}
+                  </th>
                 )}
-                <th className="match-audit-log-4">{t('matchAudit.col_type')}</th>
-                <th className="match-audit-log-4">{t('matchAudit.col_fencer')}</th>
-                <th className="match-audit-log-4">{t('matchAudit.col_desc')}</th>
+                <th scope="col" className="match-audit-log-4">
+                  {t('matchAudit.col_type')}
+                </th>
+                <th scope="col" className="match-audit-log-4">
+                  {t('matchAudit.col_fencer')}
+                </th>
+                <th scope="col" className="match-audit-log-4">
+                  {t('matchAudit.col_desc')}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -558,7 +582,7 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
                         style={{
                           padding: '0.1rem 0.45rem',
                           borderRadius: '999px',
-                          fontSize: '0.7rem',
+                          fontSize: '0.75rem',
                           fontWeight: '700',
                           background: `${EVENT_TYPE_COLORS[entry.eventType]}20`,
                           color: EVENT_TYPE_COLORS[entry.eventType],

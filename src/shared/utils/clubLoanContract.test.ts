@@ -1,10 +1,15 @@
 /**
- * BellePoule Modern - Tests du contrat de prêt imprimable (#1872)
+ * BPM - Escrime - Tests du contrat de prêt imprimable (#1872)
  * Licensed under GPL-3.0
  */
 import { describe, expect, it } from 'vitest';
 import type { ClubLoan } from '../types/club';
-import { buildLoanContractHtml, escapeLoanHtml, type LoanContractLabels } from './clubLoanContract';
+import {
+  buildLoanContractHtml,
+  escapeLoanHtml,
+  loansOfSameContract,
+  type LoanContractLabels,
+} from './clubLoanContract';
 import { normalizeExerciseWeapons } from './clubWeapon';
 import { pdfDataUrl } from './clubInventory';
 
@@ -82,5 +87,40 @@ describe('facture PDF', () => {
     );
     expect(pdfDataUrl('data:image/png;base64,AAAA')).toBeUndefined();
     expect(pdfDataUrl('FAC-2026-001')).toBeUndefined();
+  });
+});
+
+describe('contrat de prêt groupé (#1872)', () => {
+  const other = {
+    ...loan,
+    id: 'l2',
+    itemId: 'i2',
+    itemName: 'Masque',
+    quantity: 1,
+    conditionOut: 'worn',
+    lentAt: '2026-11-01T10:00:02.000Z',
+  } as ClubLoan;
+  const later = {
+    ...loan,
+    id: 'l3',
+    itemName: 'Gant',
+    lentAt: '2026-11-02T10:00:00.000Z',
+  } as ClubLoan;
+  const otherMember = { ...loan, id: 'l4', memberId: 'm2', itemName: 'Sabre' } as ClubLoan;
+  const returned = { ...loan, id: 'l5', itemName: 'Veste', returnedAt: '2026-11-03' } as ClubLoan;
+
+  it('regroupe les prêts en cours du même tireur, même jour, même échéance', () => {
+    const all = [loan, other, later, otherMember, returned];
+    expect(loansOfSameContract(loan, all).map(l => l.id)).toEqual(['l1', 'l2']);
+    expect(loansOfSameContract(later, all).map(l => l.id)).toEqual(['l3']);
+  });
+
+  it('un seul contrat liste tout le matériel, emprunteur une fois', () => {
+    const html = buildLoanContractHtml([loan, other], labels, '2026-11-17');
+    expect(html).toContain('Plastron &lt;b&gt;');
+    expect(html).toContain('Masque');
+    expect(html).toContain('état-worn');
+    expect(html.match(/Dupont &amp; fils/g)).toHaveLength(1);
+    expect(html.match(/class="sign-line"/g)).toHaveLength(2);
   });
 });

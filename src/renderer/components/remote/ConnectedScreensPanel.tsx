@@ -1,10 +1,10 @@
 /**
- * BellePoule Modern - Écrans connectés au serveur distant + envoi du mode kiosque (#1241)
+ * BPM - Escrime - Écrans connectés au serveur distant + envoi du mode kiosque (#1241)
  * Extrait de RemoteScoreManager : liste, renommage et modale kiosk gérés localement.
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ConnectedClient, KioskScreenConfig } from '../../../shared/types/preload';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -21,6 +21,7 @@ import {
   type AssignRole,
   type ScreenAssignment,
 } from './screenAssign';
+import { useRemoteApi } from '../../api/remoteApi';
 
 interface ConnectedScreensPanelProps {
   competitionId: string;
@@ -40,7 +41,9 @@ const SELECT_STYLE: React.CSSProperties = {
 export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React.memo(
   ({ competitionId, isRemoteActive, arenaCount }) => {
     const { t } = useTranslation();
+    const rotationId = useId();
     const { showToast } = useToast();
+    const remote = useRemoteApi();
     // Écrans connectés
     const [connectedClients, setConnectedClients] = useState<ConnectedClient[]>([]);
     const [renameValues, setRenameValues] = useState<Record<string, string>>({});
@@ -62,27 +65,23 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
     // Abonnement aux mises à jour de la liste des clients connectés
     useEffect(() => {
       if (!isRemoteActive) return;
-      window.electronAPI.remote.getConnectedClients(competitionId).then(res => {
+      remote.getConnectedClients(competitionId).then(res => {
         if (res.success) setConnectedClients(res.clients ?? []);
       });
-      return window.electronAPI.remote.onClientListUpdate((clients: ConnectedClient[], id) => {
+      return remote.onClientListUpdate((clients: ConnectedClient[], id) => {
         if (id && id !== competitionId) return;
         setConnectedClients(clients);
       });
-    }, [isRemoteActive, competitionId]);
+    }, [isRemoteActive, competitionId, remote]);
 
     // Changement de type à distance : navigation de l'écran vers la vue choisie (même origine)
     const applyAssign = async (client: ConnectedClient, role: AssignRole, arena: number) => {
       const previous = assignments[client.socketId];
       setAssignments(prev => ({ ...prev, [client.socketId]: { role, arena } }));
-      const res = await window.electronAPI.remote.sendClientCommand(
-        competitionId,
-        client.socketId,
-        {
-          type: 'navigate',
-          url: assignUrl('', role, arena),
-        }
-      );
+      const res = await remote.sendClientCommand(competitionId, client.socketId, {
+        type: 'navigate',
+        url: assignUrl('', role, arena),
+      });
       if (!res?.success) {
         setAssignments(prev => {
           const next = { ...prev };
@@ -186,15 +185,14 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                     <button
                       className="btn-secondary connected-screens-panel-1"
                       title={t('rsm.identify_title')}
-                      onClick={() =>
-                        window.electronAPI.remote.identifyClient(competitionId, client.socketId)
-                      }
+                      onClick={() => remote.identifyClient(competitionId, client.socketId)}
                     >
                       {t('rsm.identify')}
                     </button>
                     <input
                       type="text"
                       placeholder={t('rsm.rename_placeholder')}
+                      aria-label={t('rsm.rename')}
                       value={renameValues[client.socketId] ?? ''}
                       onChange={e =>
                         setRenameValues(v => ({ ...v, [client.socketId]: e.target.value }))
@@ -202,12 +200,7 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                       onKeyDown={async e => {
                         if (e.key === 'Enter') {
                           const lbl = renameValues[client.socketId]?.trim();
-                          if (lbl)
-                            await window.electronAPI.remote.renameClient(
-                              competitionId,
-                              client.socketId,
-                              lbl
-                            );
+                          if (lbl) await remote.renameClient(competitionId, client.socketId, lbl);
                         }
                       }}
                       className="connected-screens-panel-2"
@@ -217,12 +210,7 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                       title={t('rsm.rename')}
                       onClick={async () => {
                         const lbl = renameValues[client.socketId]?.trim();
-                        if (lbl)
-                          await window.electronAPI.remote.renameClient(
-                            competitionId,
-                            client.socketId,
-                            lbl
-                          );
+                        if (lbl) await remote.renameClient(competitionId, client.socketId, lbl);
                       }}
                     >
                       ✓
@@ -285,8 +273,11 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                     </label>
                   ))}
                   <div className="connected-screens-panel-8">
-                    <label className="connected-screens-panel-9">{t('rsm.rotation')}</label>
+                    <label className="connected-screens-panel-9" htmlFor={rotationId}>
+                      {t('rsm.rotation')}
+                    </label>
                     <input
+                      id={rotationId}
                       type="number"
                       min={3}
                       max={300}
@@ -306,11 +297,7 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                     variant="primary"
                     className="flex-1"
                     onClick={async () => {
-                      await window.electronAPI.remote.setClientKioskMode(
-                        competitionId,
-                        kioskModal,
-                        kioskModalConfig
-                      );
+                      await remote.setClientKioskMode(competitionId, kioskModal, kioskModalConfig);
                       setKioskModal(null);
                       showToast(t('rsm.kiosk_sent'), 'success');
                     }}

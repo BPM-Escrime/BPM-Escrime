@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Database Validation Utilities
+ * BPM - Escrime - Database Validation Utilities
  * Input validation for database operations
  * Licensed under GPL-3.0
  */
@@ -16,6 +16,8 @@ import {
   Category,
   MatchStatus,
 } from '../shared/types';
+import { maxScoreLimits } from '../shared/domain/formula/laserMaxScores';
+import { wavesSizeBounds } from '../shared/domain/pools/waves';
 
 // ============================================================================
 // Validation Error Class
@@ -172,14 +174,19 @@ export const validateCompetitionData = (data: Partial<Competition>): void => {
 
   // Validate settings if provided
   if (data.settings) {
-    validateCompetitionSettings(data.settings);
+    validateCompetitionSettings(data.settings, data.weapon, !!data.isTeamEvent);
   }
 };
 
-export const validateCompetitionSettings = (settings: CompetitionSettings): void => {
+export const validateCompetitionSettings = (
+  settings: CompetitionSettings,
+  weapon?: Weapon | string,
+  isTeamEvent = false
+): void => {
   validateNumber(settings.defaultPoolMaxScore, 'defaultPoolMaxScore', 1, 50);
   validateNumber(settings.defaultTableMaxScore, 'defaultTableMaxScore', 1, 50);
-  validateNumber(settings.poolRounds, 'poolRounds', 1, 5);
+  // 0 : Tour Quest → Tableau, sans poules préliminaires (bornes de la formule : validateFormulaSettings)
+  validateNumber(settings.poolRounds, 'poolRounds', 0, 5);
   if (settings.poolRoundQualifiers !== undefined) {
     if (!Array.isArray(settings.poolRoundQualifiers))
       throw new ValidationError('poolRoundQualifiers must be an array', 'poolRoundQualifiers');
@@ -187,6 +194,17 @@ export const validateCompetitionSettings = (settings: CompetitionSettings): void
       validateNumber(n, `poolRoundQualifiers[${i}]`, 0, 10000)
     );
   }
+  // Tour en vagues : poules de 2 à 10 (vagues classiques : 15) tireurs (docs/adr/0043) ; sinon 3 à 64
+  const sizeBounds = wavesSizeBounds(settings.poolBoutOrder) ?? { min: 3, max: 64 };
+  if (settings.poolSizeMin !== undefined)
+    validateNumber(settings.poolSizeMin, 'poolSizeMin', sizeBounds.min, sizeBounds.max);
+  if (settings.poolSizeMax !== undefined)
+    validateNumber(
+      settings.poolSizeMax,
+      'poolSizeMax',
+      settings.poolSizeMin ?? sizeBounds.min,
+      sizeBounds.max
+    );
   validateNumber(settings.defaultRanking, 'defaultRanking', 0);
   validateNumber(settings.minTeamSize, 'minTeamSize', 1);
 
@@ -204,9 +222,11 @@ export const validateCompetitionSettings = (settings: CompetitionSettings): void
     throw new ValidationError("laserTeamMode must be 'touches' or 'points'", 'laserTeamMode');
   }
 
-  if (settings.defaultPoolMaxScore > 15) {
+  // Borne haute de l'arme (Sabre Laser : 50, provisoire #2208 ; autres armes : 15)
+  const poolMax = maxScoreLimits({ weapon, isTeamEvent }).pool.max;
+  if (settings.defaultPoolMaxScore > poolMax) {
     throw new ValidationError(
-      'defaultPoolMaxScore should not exceed 15 for practical fencing',
+      `defaultPoolMaxScore should not exceed ${poolMax} for practical fencing`,
       'defaultPoolMaxScore'
     );
   }
@@ -235,6 +255,23 @@ export const validateFencerData = (data: Partial<Fencer>): void => {
   validateOptionalNumber(data.seedNumber, 'seedNumber', 1);
   validateOptionalNumber(data.initialRanking, 'initialRanking', 1);
   validateOptionalNumber(data.finalRanking, 'finalRanking', 1);
+
+  // Entrée en équipes (docs/adr/0043) : membres, niveau (1 = le plus fort), marqueur HANDI
+  if (data.members !== undefined) {
+    validateArray(data.members, 'members', 10);
+    data.members.forEach((m, i) => {
+      validateRequiredString(m.lastName, `members[${i}].lastName`, 100);
+      validateOptionalString(m.firstName, `members[${i}].firstName`, 100);
+      validateOptionalEnum(m.gender, `members[${i}].gender`, ['M', 'F']);
+      if (m.birthDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(m.birthDate)) {
+        throw new ValidationError(`members[${i}].birthDate must be AAAA-MM-JJ`, 'members');
+      }
+    });
+  }
+  validateOptionalNumber(data.level, 'level', 1, 20);
+  if (data.level !== undefined && !Number.isInteger(data.level)) {
+    throw new ValidationError('level must be an integer', 'level');
+  }
 
   // Validate nationality format (ISO country code)
   if (data.nationality && !/^[A-Z]{2,3}$/.test(data.nationality)) {

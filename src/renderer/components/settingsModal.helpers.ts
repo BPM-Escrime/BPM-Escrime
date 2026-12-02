@@ -1,11 +1,13 @@
 /**
- * BellePoule Modern - Constantes, types et helpers de SettingsModal (extrait, #1599)
+ * BPM - Escrime - Constantes, types et helpers de SettingsModal (extrait, #1599)
  * Licensed under GPL-3.0
  */
 import {
   Bell,
+  Dumbbell,
   FileText,
   MapPin,
+  Network,
   Palette,
   PenLine,
   Settings as SettingsIcon,
@@ -13,6 +15,7 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react';
+import { PREFS } from '../services/preferences';
 
 // Organisation des paramètres : sections (onglets) → réglages.
 // `keys` = clés de traduction parcourues par la recherche.
@@ -23,7 +26,9 @@ export type SettingsSectionId =
   | 'referee'
   | 'notifications'
   | 'privacy'
+  | 'club'
   | 'venues'
+  | 'client_server'
   | 'system';
 
 export type SettingsItemId =
@@ -47,11 +52,16 @@ export type SettingsItemId =
   | 'backup'
   | 'backup_dir'
   | 'tour'
+  | 'formula_preview'
   | 'privacy_network'
   | 'privacy_retention'
   | 'privacy_person'
   | 'privacy_bpm'
-  | 'venues';
+  | 'venues'
+  | 'match_durations'
+  | 'salve_animation'
+  | 'station_server'
+  | 'station_accounts';
 
 export interface SettingsSectionDef {
   id: SettingsSectionId;
@@ -69,7 +79,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       { id: 'language', keys: ['settings.language'] },
       { id: 'theme', keys: ['settings.theme'] },
       { id: 'text_size', keys: ['settings.text_size'] },
-      { id: 'density', keys: ['settings.density'] },
+      { id: 'density', keys: ['settings.density', 'settings.time_format'] },
       { id: 'animations', keys: ['settings.animations_title', 'settings.animations_hint'] },
       { id: 'pseudo', keys: ['settings.pseudo_locale', 'settings.pseudo_locale_hint'] },
     ],
@@ -135,10 +145,46 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
     ],
   },
   {
+    id: 'club',
+    icon: Dumbbell,
+    labelKey: 'settings.section_club',
+    items: [
+      {
+        id: 'salve_animation',
+        keys: [
+          'settings.salve_animation_title',
+          'settings.salve_animation_hint',
+          'settings.salve_animation_disable',
+        ],
+      },
+    ],
+  },
+  {
     id: 'venues',
     icon: MapPin,
     labelKey: 'settings.section_venues',
-    items: [{ id: 'venues', keys: ['venues.title', 'venues.hint'] }],
+    items: [
+      { id: 'venues', keys: ['venues.title', 'venues.hint'] },
+      {
+        id: 'match_durations',
+        keys: ['settings.durations_title', 'settings.durations_hint'],
+      },
+    ],
+  },
+  {
+    id: 'client_server',
+    icon: Network,
+    labelKey: 'settings.section_client_server',
+    items: [
+      {
+        id: 'station_server',
+        keys: ['clientServer.server_title', 'clientServer.server_hint'],
+      },
+      {
+        id: 'station_accounts',
+        keys: ['clientServer.accounts_title', 'clientServer.accounts_hint'],
+      },
+    ],
   },
   {
     id: 'system',
@@ -157,9 +203,19 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       },
       { id: 'backup', keys: ['settings.backup_title', 'settings.backup_hint'] },
       { id: 'tour', keys: ['settings.tour_title', 'settings.tour_hint'] },
+      {
+        id: 'formula_preview',
+        keys: ['settings.formula_preview_title', 'settings.formula_preview_hint'],
+      },
     ],
   },
 ];
+
+/** Paramètres de l'application de bureau : absents du navigateur et de la vue DT (ADR-0030) */
+const DESKTOP_ONLY_ITEMS: SettingsItemId[] = ['updates'];
+
+export const isSettingsItemAvailable = (id: SettingsItemId, hasDesktop: boolean): boolean =>
+  hasDesktop || !DESKTOP_ONLY_ITEMS.includes(id);
 
 export const SECTION_STORAGE_KEY = 'bellepoule-settings-section';
 
@@ -238,18 +294,18 @@ export function resizeLogo(file: File): Promise<string> {
   });
 }
 
-export const WEBHOOK_STORAGE_KEY = 'bellepoule-webhook-url';
+export const WEBHOOK_STORAGE_KEY = PREFS.webhookUrl.key;
 
-export const AUDIT_LOG_KEY = 'bellepoule-audit-log-enabled';
+export const AUDIT_LOG_KEY = PREFS.auditLog.key;
 
-export const TTS_CONFIG_KEY = 'bellepoule-tts-config';
+export const TTS_CONFIG_KEY = PREFS.ttsConfig.key;
 
-export const QUICK_MOUSE_KEY = 'bellepoule-quick-mouse-scoring';
+export const QUICK_MOUSE_KEY = PREFS.quickMouseScoring.key;
 
-export const SIMPLIFIED_INPUT_KEY = 'bellepoule-simplified-input-mode';
+export const SIMPLIFIED_INPUT_KEY = PREFS.simplifiedInput.key;
 
 /** Saisie enchaînée : après chaque score, la modale de la case suivante s'ouvre (activée par défaut) */
-export const CHAINED_INPUT_KEY = 'bellepoule-chained-input-mode';
+export const CHAINED_INPUT_KEY = PREFS.chainedInput.key;
 
 /**
  * Saisie des poules : saisie simplifiée OU saisie enchaînée, jamais les deux.
@@ -289,5 +345,5 @@ export const TTS_THRESHOLDS: { key: string; label: string }[] = [
 
 export interface SettingsModalProps {
   onClose: () => void;
-  onSave: (settings: any) => void;
+  onSave: (settings: unknown) => void;
 }

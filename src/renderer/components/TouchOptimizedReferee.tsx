@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Touch-Optimized Tablet Interface for Referees
+ * BPM - Escrime - Touch-Optimized Tablet Interface for Referees
  * Enhanced remote scoring interface with touch optimization
  * Licensed under GPL-3.0
  */
@@ -665,7 +665,7 @@ const TouchOptimizedReferee_: React.FC<TouchOptimizedRefereeProps> = ({
                       minWidth: '60px',
                     }}
                   >
-                    <span style={{ fontSize: '0.7rem', fontWeight: 700, color: chip.textColor }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: chip.textColor }}>
                       {chip.name}
                     </span>
                     <span style={{ fontSize: '1rem', fontWeight: 800, color: chip.textColor }}>

@@ -1,0 +1,124 @@
+/**
+ * BPM - Escrime - Arbitres d'une poule : neutralité et écriture, communes à l'affectation à la
+ * main (`assignReferee`, poule), à l'affectation automatique (`assignReferees`) et au lancement
+ * des poules avec arbitres prévus (`generatePools`, composition, docs/adr/0053).
+ * Licensed under GPL-3.0
+ */
+import type { Competition, Pool, Referee } from '../../../shared/types';
+import type { NeutralityCriterion } from '../../../shared/domain/referees/refereeMatching';
+import { neutralityConflicts } from '../../../shared/domain/referees/refereeMatching';
+import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
+import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComposition';
+import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
+import { busyElsewhere } from '../../../shared/utils/eventDay';
+import { CommandError, type CommandContext } from './context';
+
+type Neutrality = Parameters<typeof neutralityConflicts>[2];
+
+/** Raison d'avertir sur un arbitre prévu (docs/adr/0053, amendement) */
+export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere';
+
+/** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
+export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
+  const repo = ctx.db.eventDays;
+  const dayId = repo?.getCompetitionDayId(competitionId);
+  if (!dayId) return new Set();
+  return new Set(
+    Object.keys(
+      busyElsewhere(repo.getAssignments(dayId), competitionId, repo.getLinks({ competitionId }))
+    )
+  );
+}
+
+/** Critères de neutralité qu'un arbitre ne respecte pas sur une poule (seule fonction : ADR-0014) */
+export function poolRefereeConflicts(
+  ref: Referee,
+  pool: Pick<Pool, 'id' | 'fencers'>,
+  neutrality: Neutrality
+): NeutralityCriterion[] {
+  return neutralityConflicts(
+    ref,
+    {
+      id: pool.id,
+      clubs: pool.fencers.map(f => f.club),
+      nationalities: pool.fencers.map(f => f.nationality),
+      regions: pool.fencers.map(f => f.region),
+    },
+    neutrality
+  );
+}
+
+/**
+ * Poule avec ses arbitres (principal d'abord) ; le principal passe sur les matchs qui avaient
+ * l'ancien principal ou aucun arbitre. `changes` : matchs à réécrire en base.
+ */
+export function withPoolReferees(pool: Pool, referees: Referee[]) {
+  const { matches, changes } = propagatePoolReferee(
+    pool.matches,
+    pool.referees?.[0]?.id,
+    referees[0]
+  );
+  return { pool: { ...pool, referees, matches }, changes };
+}
+
+/** Écriture en base des arbitres d'une poule et de ses matchs (dans la transaction appelante) */
+export function writePoolReferees(
+  ctx: CommandContext,
+  poolId: string,
+  refereeIds: string[],
+  changes: Array<{ matchId: string; refereeId: string | null }>
+): void {
+  ctx.db.updatePoolReferees(poolId, refereeIds);
+  for (const c of changes) ctx.db.updateMatch(c.matchId, { refereeId: c.refereeId });
+}
+
+/**
+ * Arbitres prévus par la composition (docs/adr/0053) : arbitres de l'épreuve, au plus
+ * maxRefereesPerPool par poule ; un arbitre non neutre ou occupé sur une autre épreuve de la
+ * journée est accepté et signalé.
+ */
+export function composedReferees(
+  ctx: CommandContext,
+  comp: Competition,
+  composition: PoolCompositionInput[],
+  pools: Pool[]
+) {
+  const conflicts: Array<{
+    poolNumber: number;
+    refereeId: string;
+    reasons: PoolRefereeConflictReason[];
+  }> = [];
+  const byPool = new Map<
+    string,
+    { refereeIds: string[]; changes: Array<{ matchId: string; refereeId: string | null }> }
+  >();
+  if (!composition.some(c => c.refereeIds?.length)) return { pools, conflicts, byPool };
+  const referees = new Map(ctx.db.getRefereesByCompetition(comp.id).map(r => [r.id, r]));
+  const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
+  const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
+  const busy = refereesBusyElsewhere(ctx, comp.id);
+  const next = pools.map(pool => {
+    const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
+    if (ids.length === 0) return pool;
+    if (new Set(ids).size !== ids.length || ids.length > max) {
+      throw new CommandError(
+        'invalid_composition',
+        `Poule ${pool.number} : ${ids.length} arbitres pour ${max} au plus (maxRefereesPerPool), sans doublon`
+      );
+    }
+    const refs: Referee[] = ids.map(id => {
+      const ref = referees.get(id);
+      if (!ref) throw new CommandError('referee_not_found', `Arbitre ${id} introuvable`);
+      return ref;
+    });
+    for (const ref of refs) {
+      const reasons: PoolRefereeConflictReason[] = poolRefereeConflicts(ref, pool, neutrality);
+      if (busy.has(ref.id)) reasons.push('busy_elsewhere');
+      if (reasons.length) conflicts.push({ poolNumber: pool.number, refereeId: ref.id, reasons });
+    }
+    const { pool: withRefs, changes } = withPoolReferees(pool, refs);
+    byPool.set(pool.id, { refereeIds: ids, changes });
+    return withRefs;
+  });
+  return { pools: next, conflicts, byPool };
+}

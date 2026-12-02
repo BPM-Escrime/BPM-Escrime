@@ -1,15 +1,15 @@
 /**
- * BellePoule Modern - Génération du tableau, saisie des scores, remplissage automatique et annulation de match
+ * BPM - Escrime - Génération du tableau, saisie des scores, remplissage automatique et annulation de match
  * Licensed under GPL-3.0
  */
 
-import { useEffect } from 'react';
-import { Fencer, FencerStatus, PoolRanking } from '../../../shared/types';
+import { useEffect, useRef } from 'react';
+import { Fencer } from '../../../shared/types';
 export {
   TableauMatch,
   ConsolationBracket,
   propagateWinners,
-} from '../../components/tableau/tableauTypes';
+} from '../../../shared/domain/tableau/tableauTypes';
 import {
   TableauMatch,
   propagateWinners,
@@ -20,11 +20,11 @@ import {
   resolveMatchWinner,
   tieScoreError,
   tieVictoryOf,
-} from '../../components/tableau/tableauTypes';
+} from '../../../shared/domain/tableau/tableauTypes';
 // pdfExport (jsPDF) chargé à la demande ; seule la constante reste en import statique léger
 import {
-  getTableauSize,
-  buildTableauMatches,
+  mainTableauSize,
+  planTableau,
   autoFillTableauScores,
   autoFillAllPositions,
   placeBarrageWinners,
@@ -32,12 +32,15 @@ import {
   calculateFinalResults,
   isTableauDone,
   buildCombinedResults,
-} from '../../components/tableau/tableauCalculations';
-import { autoAssignReferees } from '../../../shared/utils/refereeStats';
+  allPlacesDone,
+} from '../../../shared/domain/tableau/tableauCalculations';
+import { autoFillRefereeAssignments } from '../../services/autoFillReferees';
 import { simulateMatchEvents } from '../../../shared/utils/simulatedMatchEvents';
 import { persistSimulatedEvents } from '../../services/simulatedEventsPersistence';
+import { useBpmClient } from '../../api/BpmClientContext';
 import { TableauViewProps } from '../../components/tableau/tableauViewShared';
 import { useTableauViewState } from './useTableauViewState';
+import { isTableauEligible } from '../../../shared/domain/fencers/fencerStatus';
 
 type Ctx = TableauViewProps & ReturnType<typeof useTableauViewState>;
 
@@ -53,6 +56,7 @@ export function useTableauViewScoring(ctx: Ctx) {
     mountMatchesRef,
     onComplete,
     playAllPositions,
+    placesUpTo,
     tableauSize,
     consolationBrackets,
     setConsolationBrackets,
@@ -80,7 +84,14 @@ export function useTableauViewScoring(ctx: Ctx) {
     undo,
     competitionId,
     weapon,
+    onRecordScore,
+    onGenerateTableau,
+    onClearScore,
+    engineDraw,
   } = ctx;
+  const client = useBpmClient();
+  // Génération en cours par le moteur : l'effet de montage ne la relance pas
+  const generatingRef = useRef(false);
 
   useEffect(() => {
     if (readOnly) {
@@ -93,13 +104,7 @@ export function useTableauViewScoring(ctx: Ctx) {
       }
       return;
     }
-    const eligibleCount = ranking.filter(
-      r =>
-        r.fencer.status !== FencerStatus.ABANDONED &&
-        r.fencer.status !== FencerStatus.FORFAIT &&
-        r.fencer.status !== FencerStatus.EXCLUDED &&
-        r.fencer.status !== FencerStatus.ELIMINATED
-    ).length;
+    const eligibleCount = ranking.filter(r => isTableauEligible(r.fencer)).length;
     if (eligibleCount > 0) {
       const expectedSize = getMainTableauSize(eligibleCount);
       // deriveFirstRound écarte le round de barrage (mainSize*2) et la petite finale.
@@ -110,7 +115,13 @@ export function useTableauViewScoring(ctx: Ctx) {
       const hasThirdPlace = matches.some(m => m.round === 3);
       const thirdPlaceMismatch = thirdPlaceMatch !== hasThirdPlace;
 
-      if (matches.length === 0 || currentSize !== expectedSize || thirdPlaceMismatch) {
+      // Tableau tiré par le moteur (docs/adr/0045) : jamais régénéré, relu tel quel
+      if (engineDraw && matches.length > 0) {
+        setTableauSize(currentSize);
+      } else if (engineDraw && onGenerateTableau) {
+        // Tableau à tirer : le DT choisit le tirage (machine ou manuel, ADR-0045 amendée le
+        // 2026-11-29) avant de le valider (TableauDrawChoice) ; rien n'est tiré à l'ouverture
+      } else if (matches.length === 0 || currentSize !== expectedSize || thirdPlaceMismatch) {
         generateTableau();
       } else {
         setTableauSize(currentSize);
@@ -135,7 +146,7 @@ export function useTableauViewScoring(ctx: Ctx) {
       onComplete(calculateFinalResults(matches, ranking, tableauSize));
     }
     // calculateFinalResults et onComplete sont stables pendant la phase tableau
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs ; ranking, tableauSize, playAllPositions et onComplete lus à jour à ce moment
   }, [matches, readOnly]);
 
   // NB : la synchronisation tablette → tableau (event match:finished) est gérée
@@ -153,28 +164,21 @@ export function useTableauViewScoring(ctx: Ctx) {
     // identique au montage : la garde bloquait alors onComplete et l'étape tableau ne
     // se validait jamais. Le cas « déjà complet restauré depuis DB » est couvert par
     // le garde readOnly (finalResults.length > 0 ⇒ readOnly) en amont.
-    const mainFinalDone = !!matches.find(m => m.round === 2)?.winner;
-    const mainThirdEntry = matches.find(m => m.round === 3);
-    const mainThirdDone = !mainThirdEntry || !!mainThirdEntry.winner;
-    if (!mainFinalDone || !mainThirdDone) return;
-    // Des brackets de consolation sont attendus quand tableauSize >= 8 (rounds > 4)
-    // ou quand il y a des barrages. Pour tableauSize <= 4, aucun bracket de consolation
-    // n'est créé (les demi-finalistes perdants vont directement à la petite finale).
-    const hasBarrages = matches.some(m => m.round === tableauSize * 2);
-    const needsConsolation = tableauSize >= 8 || hasBarrages;
-    if (needsConsolation && consolationBrackets.length === 0) return; // pas encore créés
-    if (consolationBrackets.some(b => !b.isComplete)) return;
+    // Même règle que le moteur (settleBracket) : tableaux de classement attendus créés et
+    // terminés, bornés par les places tirées (docs/adr/0046)
+    if (!allPlacesDone(matches, consolationBrackets, tableauSize, placesUpTo)) return;
     onComplete(buildCombinedResults(matches, consolationBrackets, ranking));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les matchs et consolations ; ranking, tableauSize et onComplete lus à jour à ce moment
   }, [matches, consolationBrackets, playAllPositions]);
 
   // Mode playAllPositions : créer les brackets de consolation quand un round du tableau principal se complète
   useEffect(() => {
     if (!playAllPositions || matches.length === 0) return;
     setConsolationBrackets(
-      prevBrackets => syncConsolationBrackets(matches, prevBrackets, tableauSize, ranking).brackets
+      prevBrackets =>
+        syncConsolationBrackets(matches, prevBrackets, tableauSize, ranking, placesUpTo).brackets
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ranking lu à jour quand les matchs changent
   }, [matches, tableauSize, playAllPositions]);
 
   // Gagnants des barrages → placer dans le tableau principal
@@ -182,7 +186,7 @@ export function useTableauViewScoring(ctx: Ctx) {
     if (!playAllPositions || tableauSize === 0) return;
     const updatedMatches = matches.map(m => ({ ...m }));
     if (placeBarrageWinners(updatedMatches, tableauSize)) onMatchesChange(updatedMatches);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- déclenché par les gagnants des barrages seulement ; onMatchesChange recréée par le parent
   }, [
     matches
       .filter(m => m.round === tableauSize * 2)
@@ -192,39 +196,32 @@ export function useTableauViewScoring(ctx: Ctx) {
   ]);
 
   // Pour playAllPositions : plus grande puissance de 2 ≤ fencerCount
-  const getMainTableauSize = (fencerCount: number): number => {
-    if (!playAllPositions) return getTableauSize(fencerCount);
-    const sizes = [4, 8, 16, 32, 64, 128, 256];
-    let result = 4;
-    for (const size of sizes) {
-      if (size <= fencerCount) result = size;
-    }
-    return result;
-  };
+  const getMainTableauSize = (fencerCount: number): number =>
+    mainTableauSize(fencerCount, playAllPositions);
 
-  const getEligibleFencers = (): PoolRanking[] =>
-    ranking.filter(
-      r =>
-        r.fencer.status !== FencerStatus.ABANDONED &&
-        r.fencer.status !== FencerStatus.FORFAIT &&
-        r.fencer.status !== FencerStatus.EXCLUDED &&
-        r.fencer.status !== FencerStatus.ELIMINATED
-    );
-
+  // Génération unique écran / moteur (#1979, lot 4) : shared/domain/tableau planTableau
   const generateTableau = () => {
-    const qualifiedFencers = getEligibleFencers().sort((a, b) => a.rank - b.rank);
-    const mainSize = getMainTableauSize(qualifiedFencers.length);
-
-    setTableauSize(mainSize);
-    setConsolationBrackets([]); // réinitialiser les brackets de consolation
-
-    // Barrages éventuels + premier tour + rounds suivants + petite finale + propagation des byes
-    const newMatches = buildTableauMatches(
-      qualifiedFencers,
-      mainSize,
+    const { size, matches: newMatches } = planTableau(ranking, {
       playAllPositions,
-      thirdPlaceMatch
-    );
+      thirdPlaceMatch,
+    });
+    setTableauSize(size);
+    setConsolationBrackets([]); // réinitialiser les brackets de consolation
+    // Placement écrit par le moteur (TableauGenerated) ; l'écran relit l'état. Tirage par le
+    // moteur (docs/adr/0045) : aucun placement envoyé. Hors moteur ou tableaux séparés :
+    // tableau local, comme avant
+    if (onGenerateTableau) {
+      if (generatingRef.current) return;
+      generatingRef.current = true;
+      void onGenerateTableau(engineDraw ? null : newMatches, thirdPlaceMatch)
+        .then(outcome => {
+          if (outcome === 'local') onMatchesChange(newMatches);
+        })
+        .finally(() => {
+          generatingRef.current = false;
+        });
+      return;
+    }
     onMatchesChange(newMatches);
   };
 
@@ -254,7 +251,7 @@ export function useTableauViewScoring(ctx: Ctx) {
       const targets = list.filter(
         m => m.winner && !m.isBye && m.fencerA && m.fencerB && !m.referee && !alreadyDone.has(m.id)
       );
-      const assignments = autoAssignReferees(targets, autoFillReferees, refereeLoad);
+      const assignments = autoFillRefereeAssignments(targets, [], autoFillReferees, refereeLoad);
       if (assignments.size === 0) return list;
       return list.map(m => {
         const r = assignments.get(m.id);
@@ -294,7 +291,7 @@ export function useTableauViewScoring(ctx: Ctx) {
             }),
           };
         });
-      void persistSimulatedEvents(entries);
+      void persistSimulatedEvents(client, competitionId, entries);
     };
 
     // Toutes les places : barrages + tableau principal + tous les brackets de consolation.
@@ -305,7 +302,9 @@ export function useTableauViewScoring(ctx: Ctx) {
         consolationBrackets,
         effectiveMax,
         tableauSize,
-        ranking
+        ranking,
+        { random: Math.random },
+        placesUpTo
       );
       setConsolationBrackets(
         updatedBrackets.map(b => ({ ...b, matches: withAutoReferees(b.matches) }))
@@ -316,7 +315,7 @@ export function useTableauViewScoring(ctx: Ctx) {
       return;
     }
 
-    const filled = autoFillTableauScores(matches, effectiveMax, tableauSize);
+    const filled = autoFillTableauScores(matches, effectiveMax, tableauSize, Math.random);
     const updatedMatches = withAutoReferees(filled.updatedMatches);
     const { filledCount } = filled;
 
@@ -384,6 +383,28 @@ export function useTableauViewScoring(ctx: Ctx) {
       }
     }
 
+    // Un fait, un chemin (#1980, ADR-0005) : le score passe par la commande recordScore ;
+    // l'écran relit la session. Format non piloté par le moteur : saisie locale historique.
+    if (onRecordScore) {
+      const tieWinner = victoryA ? 'A' : victoryB ? 'B' : undefined;
+      const matchId = editingMatch;
+      void onRecordScore({
+        matchId,
+        scoreA,
+        scoreB,
+        ...(scoreA === scoreB && tieWinner ? { winner: tieWinner } : {}),
+      }).then(outcome => {
+        if (outcome === 'recorded') closeScoreModal();
+        else if (outcome === 'local') applyScoreLocally(scoreA, scoreB);
+      });
+      return;
+    }
+    applyScoreLocally(scoreA, scoreB);
+  };
+
+  /** Saisie locale (formats hors moteur, ou hors Electron) : état de l'écran puis sauvegarde */
+  const applyScoreLocally = (scoreA: number, scoreB: number) => {
+    if (!editingMatch) return;
     // Si c'est un match de bracket de consolation
     if (editingConsolationId) {
       const bracket = consolationBrackets.find(b => b.id === editingConsolationId);
@@ -431,6 +452,19 @@ export function useTableauViewScoring(ctx: Ctx) {
 
   // Annulation d'un match (#1115) : score effacé, vainqueur retiré du tour suivant
   const handleMatchCancel = () => {
+    if (!editingMatch) return;
+    // Annulation par le moteur (ScoreCleared) ; repli local hors moteur
+    if (onClearScore) {
+      void onClearScore(editingMatch).then(outcome => {
+        if (outcome === 'recorded') closeScoreModal();
+        else if (outcome === 'local') cancelMatchLocally();
+      });
+      return;
+    }
+    cancelMatchLocally();
+  };
+
+  const cancelMatchLocally = () => {
     if (!editingMatch) return;
     if (editingConsolationId) {
       const bracket = consolationBrackets.find(b => b.id === editingConsolationId);

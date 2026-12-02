@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Pool View Component
+ * BPM - Escrime - Pool View Component
  * With classic grid view and match list view
  * Licensed under GPL-3.0
  */
@@ -9,6 +9,7 @@ import React from 'react';
 import {
   ChartColumn,
   ClipboardList,
+  Dices,
   Funnel,
   Gavel,
   Lock,
@@ -22,7 +23,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { Icon } from './common/Icon';
-import { FencerStatus } from '../../shared/types';
+
 import { POOL_COLUMNS } from '../hooks/useColumnVisibility';
 import PoolScoreMatrix from './pool/PoolScoreMatrix';
 import PoolMatchList from './pool/PoolMatchList';
@@ -54,6 +55,7 @@ import {
   NEXT_MATCH_SUBMIT,
   abandonName,
 } from './poolView.styles';
+import { isWithdrawn } from '../../shared/domain/fencers/fencerStatus';
 
 const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
   const poolViewState = usePoolViewState({ ...props });
@@ -85,6 +87,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     canUndo,
     redo,
     canRedo,
+    handleAutoFillScores,
     handlePrintPool,
     isRemoteActive,
     defaultArena,
@@ -234,14 +237,8 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     const nextMatch = orderedMatches.pending[0];
 
     // Vérifier si l'un des tireurs a abandonné
-    const fencerAAbandoned =
-      nextMatch.match.fencerA?.status === FencerStatus.ABANDONED ||
-      nextMatch.match.fencerA?.status === FencerStatus.FORFAIT ||
-      nextMatch.match.fencerA?.status === FencerStatus.EXCLUDED;
-    const fencerBAbandoned =
-      nextMatch.match.fencerB?.status === FencerStatus.ABANDONED ||
-      nextMatch.match.fencerB?.status === FencerStatus.FORFAIT ||
-      nextMatch.match.fencerB?.status === FencerStatus.EXCLUDED;
+    const fencerAAbandoned = isWithdrawn(nextMatch.match.fencerA);
+    const fencerBAbandoned = isWithdrawn(nextMatch.match.fencerB);
     const isAbandonMatch = fencerAAbandoned || fencerBAbandoned;
 
     if (isAbandonMatch) {
@@ -358,7 +355,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
                 <button
                   type="button"
                   onClick={() => setShowSignatures(true)}
-                  aria-label={t('poolView.signatures')}
+                  aria-label={`${t('poolView.signatures')} ${signed}/${total}`}
                   title={
                     allSigned
                       ? t('poolView.all_signed')
@@ -417,6 +414,15 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
             >
               <Icon icon={Redo2} />
             </TipButton>
+            {!tableauFreeze && (
+              <TipButton
+                onClick={handleAutoFillScores}
+                className="pv-icon-btn is-amber"
+                tip={t('poolView.autofill')}
+              >
+                <Icon icon={Dices} />
+              </TipButton>
+            )}
             <TipButton
               onClick={handlePrintPool}
               className="pv-icon-btn is-primary"
@@ -551,6 +557,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
             onFencerAdded?.(updatedPool);
           }}
           onClose={() => setShowAddFencerModal(false)}
+          onAddByCommand={props.onAddFencerByCommand}
         />
       )}
       {auditMatchId && (

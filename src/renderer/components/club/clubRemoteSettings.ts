@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : paramètres de la saisie distante du club
+ * BPM - Escrime - Mode Club (#1872) : paramètres de la saisie distante du club
  * (serveur du mode entraînement) : interface, port, HTTPS, thème des écrans.
  * Mémorisés par poste ; le mot de passe des pistes reste en mémoire, jamais stocké.
  * Licensed under GPL-3.0
  */
 import { isTrainingTheme, type TrainingTheme } from '../../../shared/utils/trainingThemes';
 
-/** Identifiant du serveur d'entraînement côté main (TRAINING_ID, ipc/trainingHandlers.ts) */
+/** Identifiant du serveur d'entraînement côté main (TRAINING_ID, trainingServer.ts) */
 export const TRAINING_SERVER_ID = '__training__';
 export const ALL_INTERFACES = '0.0.0.0';
 export const DEFAULT_REMOTE_PORT = 8066;

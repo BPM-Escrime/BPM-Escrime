@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern — styles extraits des `style={{…}}` statiques (#1300)
+ * BPM - Escrime — styles extraits des `style={{…}}` statiques (#1300)
  * Classes `is-<hash>` générées : une classe par jeu de déclarations (dédupliqué).
  * Le sélecteur doublé garde la priorité de l'ancien style inline sur les règles de composants.
  * Licensed under GPL-3.0
@@ -29,7 +29,7 @@
   top: 1px;
   right: 1px;
   padding: 0 2px;
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   line-height: 1;
   background: rgba(239, 68, 68, 0.15);
   border: none;
@@ -64,14 +64,14 @@
 }
 
 .is-fd4ffc.is-fd4ffc {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-text-light);
   margin-left: 0.25rem;
 }
 
 .is-2184a2.is-2184a2 {
   padding: 0.125rem 0.25rem;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   background: var(--color-border);
   border: none;
   border-radius: 3px;
@@ -330,7 +330,7 @@
 }
 
 .is-c2ff1b.is-c2ff1b {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--color-text-light);
 }
 
@@ -394,7 +394,7 @@
 
 .is-4a41e7.is-4a41e7 {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   margin-bottom: 0.4rem;
   color: var(--color-text-light);
@@ -427,8 +427,8 @@
 .is-a1a583.is-a1a583 {
   font-weight: 400;
   text-transform: none;
-  font-size: 0.65rem;
-  opacity: 0.7;
+  font-size: 0.75rem;
+  color: var(--color-text-light);
 }
 
 .is-d105ea.is-d105ea {
@@ -442,8 +442,7 @@
 }
 
 .is-d68a6d.is-d68a6d {
-  font-size: 0.6rem;
-  opacity: 0.6;
+  font-size: 0.75rem;
   margin-right: 0.2rem;
 }
 
@@ -469,7 +468,7 @@
 }
 
 .is-7718ed.is-7718ed {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   margin-top: 0.15rem;
 }
@@ -867,12 +866,12 @@
 }
 
 .is-086f3b.is-086f3b {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   opacity: 0.5;
 }
 
 .is-90616e.is-90616e {
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   color: var(--color-text-light);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1276,7 +1275,7 @@
 .is-0fcdb7.is-0fcdb7 {
   display: block;
   margin-top: 0.75rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   word-break: break-all;
   color: var(--text-muted, #94a3b8);
 }

@@ -1,9 +1,11 @@
 /**
- * BellePoule Modern - États initiaux des modales de TableauView + signatures PDF (#1241)
+ * BPM - Escrime - États initiaux des modales de TableauView + signatures PDF (#1241)
  * Licensed under GPL-3.0
  */
-import type { TableauMatch } from './tableauTypes';
+import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { MAX_MATCHES_PER_PAGE_TABLEAU } from '../../../shared/utils/pdfConstants';
+import type { BpmClient } from '../../../shared/api/client';
+import { defaultBpmClient } from '../../api/IpcClient';
 
 export const SCORE_EDIT_INIT = {
   editingMatch: null as string | null,
@@ -33,12 +35,24 @@ export const PDF_DIALOG_INIT = {
 
 export type DESignatures = Record<string, { A?: string; B?: string }>;
 
-/** Signatures des tireurs saisies sur tablette (optionnelles : échec silencieux). */
-export async function loadDESignatures(matches: TableauMatch[]): Promise<DESignatures | undefined> {
+/** Identifiants par requête getTableauSignatures (borne du contrat) */
+const SIGNATURE_BATCH = 512;
+
+/**
+ * Signatures des tireurs saisies sur tablette (optionnelles : échec silencieux).
+ * Contrat d'API (#1981) : requête getTableauSignatures.
+ */
+export async function loadDESignatures(
+  matches: Array<Pick<TableauMatch, 'id' | 'fencerA' | 'fencerB'>>,
+  client: BpmClient = defaultBpmClient
+): Promise<DESignatures | undefined> {
   try {
-    const api = window.electronAPI;
     const ids = matches.map(m => m.id).filter(Boolean);
-    const rows = (await api?.db?.getDEMatchSignaturesByMatchIds?.(ids)) ?? [];
+    const rows = [];
+    for (let i = 0; i < ids.length; i += SIGNATURE_BATCH) {
+      const matchIds = ids.slice(i, i + SIGNATURE_BATCH);
+      rows.push(...(await client.query('getTableauSignatures', { matchIds })));
+    }
     if (rows.length === 0) return undefined;
     const signatures: DESignatures = {};
     for (const row of rows) {
@@ -64,7 +78,8 @@ export type DECards = Record<string, { A?: string[]; B?: string[] }>;
  */
 export async function loadDECards(
   matches: TableauMatch[],
-  competitionId?: string
+  competitionId?: string,
+  client: BpmClient = defaultBpmClient
 ): Promise<DECards | undefined> {
   try {
     const dbIdToMatch = new Map<string, TableauMatch>();
@@ -74,8 +89,8 @@ export async function loadDECards(
       if (competitionId) dbIdToMatch.set(`${competitionId}-${m.id}`, m);
     }
     if (dbIdToMatch.size === 0) return undefined;
-    const rows =
-      (await window.electronAPI?.db?.getCardsByMatchIds?.([...dbIdToMatch.keys()])) ?? [];
+    // Contrat d'API (#1981) : requête getCardsByMatchIds ; hors Electron, échec silencieux
+    const rows = await client.query('getCardsByMatchIds', { matchIds: [...dbIdToMatch.keys()] });
     // Match saisi à distance : seules ses lignes sous l'id composite comptent (pas de doublon
     // avec d'éventuelles lignes sous l'id simple)
     const remoteIds = new Set(

@@ -1,11 +1,11 @@
 /**
- * BellePoule Modern - PDF Export Service
+ * BPM - Escrime - PDF Export Service
  * Export PDF de l'arbre du tableau (vue graphique SVG, mono et multi-pages)
  * Licensed under GPL-3.0
  */
 
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { savePDF, buildCssOverrides, pdfLang, pdfT } from './core';
+import { savePDF, printHTML, buildCssOverrides, pdfLang, pdfT } from './core';
 import { TableauMatchForPDF, getTableauRoundName } from './tableauPdf';
 import { getActiveLocale } from '../localeFormat';
 
@@ -207,7 +207,12 @@ export function generateBracketTreeHTML(
               font-family="'Segoe UI',Arial,sans-serif" font-size="${scoreFs}" font-weight="700" fill="${tc}">${score !== null ? `${isWinner ? 'V ' : ''}${score}` : isWinner ? 'V' : ''}</text>`;
     };
 
+    // Code court du match (#2476), au-dessus de la case
+    const codeLabel = match.code
+      ? `<text x="${x + 1}" y="${yTop - 1.5}" font-family="'Segoe UI',Arial,sans-serif" font-size="${clubFs}" font-weight="700" fill="#64748b">${match.code}</text>`
+      : '';
     return `<g>
+      ${codeLabel}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="white" stroke="#e2e8f0" stroke-width="0.75" rx="2"/>
       ${mkRow(fencerA, scoreA, winA, yTop)}
       <line x1="${x}" y1="${yTop + ROW_H}" x2="${x + MATCH_W}" y2="${yTop + ROW_H}" stroke="#e2e8f0" stroke-width="0.75"/>
@@ -226,7 +231,7 @@ export function generateBracketTreeHTML(
   // ── SVG: footer ─────────────────────────────────────────────────────────────
   const svgFooter = `
   <line x1="${MARGIN_L}" y1="${SVG_H - 10}" x2="${VBW - MARGIN_L}" y2="${SVG_H - 10}" stroke="#e2e8f0" stroke-width="0.75"/>
-  <text x="${MARGIN_L}" y="${SVG_H - 3}" font-family="'Segoe UI',Arial,sans-serif" font-size="7" fill="#94a3b8">BellePoule Modern</text>
+  <text x="${MARGIN_L}" y="${SVG_H - 3}" font-family="'Segoe UI',Arial,sans-serif" font-size="7" fill="#94a3b8">BPM - Escrime</text>
   <text x="${VBW - MARGIN_L}" y="${SVG_H - 3}" font-family="'Segoe UI',Arial,sans-serif" font-size="7" fill="#94a3b8" text-anchor="end">${now}</text>`;
 
   // ── Assemble ─────────────────────────────────────────────────────────────────
@@ -472,7 +477,12 @@ export function generateBracketTreeMultiPageHTML(
               font-family="'Segoe UI',Arial,sans-serif" font-size="${scoreFs}" font-weight="700" fill="${tc}">${score !== null ? `${isWinner ? 'V ' : ''}${score}` : isWinner ? 'V' : ''}</text>`;
     };
 
+    // Code court du match (#2476), au-dessus de la case
+    const codeLabel = match.code
+      ? `<text x="${x + 1}" y="${yTop - 1.5}" font-family="'Segoe UI',Arial,sans-serif" font-size="${clubFs}" font-weight="700" fill="#64748b">${match.code}</text>`
+      : '';
     return `<g>
+      ${codeLabel}
       <rect x="${x}" y="${yTop}" width="${MATCH_W}" height="${MATCH_H}" fill="white" stroke="#e2e8f0" stroke-width="1" rx="3"/>
       ${mkRow(fencerA, scoreA, winA, yTop)}
       <line x1="${x}" y1="${yTop + ROW_H}" x2="${x + MATCH_W}" y2="${yTop + ROW_H}" stroke="#e2e8f0" stroke-width="1"/>
@@ -491,7 +501,7 @@ export function generateBracketTreeMultiPageHTML(
   // ── SVG: footer ───────────────────────────────────────────────────────────────
   const svgFooter = `
   <line x1="${MARGIN_L}" y1="${SVG_H - 12}" x2="${VBW - MARGIN_L}" y2="${SVG_H - 12}" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="${MARGIN_L}" y="${SVG_H - 4}" font-family="'Segoe UI',Arial,sans-serif" font-size="9" fill="#94a3b8">BellePoule Modern</text>
+  <text x="${MARGIN_L}" y="${SVG_H - 4}" font-family="'Segoe UI',Arial,sans-serif" font-size="9" fill="#94a3b8">BPM - Escrime</text>
   <text x="${VBW - MARGIN_L}" y="${SVG_H - 4}" font-family="'Segoe UI',Arial,sans-serif" font-size="9" fill="#94a3b8" text-anchor="end">${now}</text>`;
 
   // ── Full SVG content (embedded identically in each page) ─────────────────────
@@ -614,9 +624,5 @@ export async function printBracketTreeHTML(
     tableauSize >= 32
       ? generateBracketTreeMultiPageHTML(matches, title, logoBase64, template)
       : generateBracketTreeHTML(matches, title, logoBase64, template);
-  const api = window.electronAPI;
-  if (!api?.file?.printHtml)
-    throw new Error(pdfT('api_unavailable', 'API Electron non disponible'));
-  const res = await api.file.printHtml(html);
-  if (!res?.success) throw new Error(res?.error ?? pdfT('print_failed', "Échec de l'impression"));
+  await printHTML(html);
 }

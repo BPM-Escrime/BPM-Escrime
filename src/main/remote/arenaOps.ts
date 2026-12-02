@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Opérations sur les arènes : affectation, démarrage, pause, score (#1240)
+ * BPM - Escrime - Opérations sur les arènes : affectation, démarrage, pause, score (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
@@ -11,7 +11,7 @@ import {
   crossedSabreBreak,
   crossedScoreLimit,
   resolveScoreLimit,
-} from '../../shared/utils/matchEndValidation';
+} from '../../shared/domain/match/matchEndValidation';
 
 type S = RemoteScoreServer;
 
@@ -133,6 +133,8 @@ export function updateArenaScore(
 
   arena.currentMatch.scoreA = scoreA;
   arena.currentMatch.scoreB = scoreB;
+  // Score en cours gardé dans l'état d'arène persistant : repris après redémarrage (#2175)
+  ctx.persistArenaState(arenaId);
 
   // Audit trail si le match est en DB
   try {
@@ -179,7 +181,8 @@ export function getScoreLimit(ctx: ArenaOpsContext, match: ArenaMatch): number {
   return resolveScoreLimit({
     isLaser: ctx.sessionWeapon === Weapon.LASER,
     isTableau: !!(match.isTableau || sessionMatch?.isTableau),
-    poolMaxScore: ctx.sessionPoolMaxScore,
+    // Barrage des ex aequo (docs/adr/0049) : 5 touches du match, pas le score des poules
+    poolMaxScore: sessionMatch?.barrageId ? sessionMatch.maxScore : ctx.sessionPoolMaxScore,
     tableMaxScore: ctx.sessionTableMaxScore,
     matchMaxScore: sessionMatch?.maxScore,
   });

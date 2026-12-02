@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(__dirname, '../..');
 const OLD_REPOS = [
-  ['klinnex', 'bellepoule-modern'].join('/'),
+  ['klinnex', 'bpm-escrime'].join('/'),
   ['BellePoule-Modern', 'bellepoule-modern'].join('/'),
   ['BPM-Escrime', 'bellepoule-modern'].join('/'),
 ];

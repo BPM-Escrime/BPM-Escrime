@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Outils MCP en lecture (#1880, lot 1)
+ * BPM - Escrime - Outils MCP en lecture (#1880, lot 1)
  * Interroger la salle en langage naturel : épreuves, tireurs, poules, tableau, arbitres,
  * journée multi-épreuves, pistes, serveur distant, appareils Cyrano.
  * Données personnelles minimales (pas de date de naissance, licence ni photo, RGPD #1882).
@@ -9,8 +9,8 @@
 import type { DatabaseManager } from '../../database';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { MatchStatus, type Fencer, type Pool } from '../../shared/types';
-import { calculatePoolRanking } from '../../shared/utils/poolCalculations';
-import { buildOverview } from '../ipc/eventDayHandlers';
+import { calculatePoolRanking } from '../../shared/domain/pools/poolRanking';
+import { buildOverview } from '../engine/commands/eventDay';
 
 export interface McpDeps {
   db: DatabaseManager;
@@ -75,6 +75,16 @@ const poolsOf = (deps: McpDeps, competitionId: string): Pool[] =>
       matches: deps.db.getMatchesByPool(p.id),
     } as unknown as Pool;
   });
+
+/** Fin estimée de la phase (#1965, lot 4) : même durée que le dashboard ; null sans séance */
+const phaseEtaOf = (server: RemoteScoreServer) => {
+  if (!server.hasSession()) return null;
+  try {
+    return server.computePhaseEta();
+  } catch {
+    return null;
+  }
+};
 
 export const MCP_TOOLS: McpTool[] = [
   {
@@ -168,13 +178,34 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: 'get_bracket',
     title: 'Tableau d’élimination directe',
-    description: 'Matchs du tableau : tour, tireurs, score, vainqueur (exempts inclus).',
-    inputSchema: { type: 'object', properties: competitionArg, required: ['competitionId'] },
+    description:
+      'Matchs du tableau : tour, tireurs, score, vainqueur (exempts inclus). Tableaux séparés après les poules : tous les tableaux, chaque match avec son groupe, ou celui de « group ».',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...competitionArg,
+        group: {
+          type: 'string',
+          description:
+            'Tableaux séparés après les poules : groupe du tableau (« F », « M ») ; facultatif',
+        },
+      },
+      required: ['competitionId'],
+    },
     annotations: { readOnlyHint: true },
     run: (deps, args) => {
       const id = str(args, 'competitionId');
       competitionOrThrow(deps, id);
-      return deps.db.getTableauMatchesForExport(id);
+      const only = typeof args.group === 'string' && args.group ? args.group : null;
+      // Identifiant en base : « épreuve-match » ; match d'un groupe préfixé « F:32-0 » (ADR-0024)
+      return deps.db
+        .getTableauMatchesForExport(id)
+        .map(m => {
+          const matchId = m.id.startsWith(`${id}-`) ? m.id.slice(id.length + 1) : m.id;
+          const group = /^([^:]+):/.exec(matchId)?.[1] ?? null;
+          return { ...m, group };
+        })
+        .filter(m => only === null || m.group === only);
     },
   },
   {
@@ -231,7 +262,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: 'server_status',
     title: 'Serveur de saisie distante',
     description:
-      'Serveurs distants actifs : URL, séance ouverte, arènes (match, score, statut), écrans connectés.',
+      'Serveurs distants actifs : URL, séance ouverte, arènes (match, score, statut), écrans connectés, fin estimée de la phase en cours (durées de référence ajustées en direct).',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
     run: ({ remoteServers }) =>
@@ -240,6 +271,7 @@ export const MCP_TOOLS: McpTool[] = [
         url: server.getServerUrl(),
         sessionOpen: server.hasSession(),
         connectedScreens: server.clients.list().length,
+        phaseEta: phaseEtaOf(server),
         arenas: server.getAllArenas().map(a => ({
           id: a.id,
           number: a.number,

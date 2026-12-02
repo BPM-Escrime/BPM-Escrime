@@ -125,7 +125,7 @@ function generate() {
 
 Serveur : \`src/main/remoteScoreServer.ts\` + \`src/main/remote/*.ts\` (Express 5 + Socket.IO, port 8066).
 Clients : pages \`src/remote/*.html\`. \`{…}\` = segment dynamique (n° d'arène, de poule…).
-Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) ; référence technique : [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md).
 
 ## Client → serveur
 
@@ -156,6 +156,24 @@ ${[...arenaActions].sort().map(a => `\`${a}\``).join(', ')}.
   md += `
 ✗ dans « Émis par le serveur » : écouté par une page mais jamais émis tel quel
 (nom construit autrement, ou événement mort côté page).
+
+## Espace de noms \`/api\` : contrat d'API (ADR-0020)
+
+Vue DT dans un navigateur (\`/dt/\`, client \`WsClient\`) et poste client Electron, servis par
+\`src/main/engine/api/wsAdapter.ts\`. Poignée de main refusée sans le cookie \`bp_dt_token\` de
+l'espace « Vue DT » (\`POST /api/dt/login\`) ou le jeton de session d'un compte du multi-poste
+([ADR-0029](adr/0029-multi-poste-roles-bail.md)). Vue DT : lecture seule, requêtes et
+abonnements \`competition:read\` / \`cards:read\` de l'épreuve du serveur. Compte \`assistant\` :
+lecture de toutes les épreuves du poste serveur, \`score:write\` et \`checkin:write\` sur sa
+portée. Le reste répond \`permission_denied\` ou \`lease_required\`. Même enveloppe et mêmes codes d'erreur que l'IPC
+([API_CONTRACT.md](API_CONTRACT.md)).
+
+| Événement | Sens | Données |
+|---|---|---|
+| \`api:invoke\` | client → serveur | \`(name, input, ack)\` → \`ApiEnvelope\` |
+| \`api:subscribe\` | client → serveur | \`(id, name, input, ack)\` → \`ApiEnvelope\` |
+| \`api:unsubscribe\` | client → serveur | \`(id)\` |
+| \`api:event\` | serveur → client | \`(id, signal)\` : relire par une requête |
 `;
   return { md, problems };
 }

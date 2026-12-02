@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - PDF Export Service
+ * BPM - Escrime - PDF Export Service
  * Export PDF du classement général
  * Licensed under GPL-3.0
  */
@@ -17,7 +17,8 @@ import {
   pdfT,
   templateFor,
 } from './core';
-import { formatQuestPerMatch, isDnf, isDnsRanking } from '../poolCalculations';
+import { formatQuestPerMatch } from '../poolCalculations';
+import { isDnf, isDnsRanking } from '../../domain/pools/poolForfeit';
 import { getActiveLocale } from '../localeFormat';
 
 // ─── Export Classement Général ───────────────────────────────────────────────
@@ -116,7 +117,7 @@ export function generateRankingHTML(
   </table>`,
     footer: `
   <div class="doc-footer">
-    <span>BellePoule Modern</span>
+    <span>BPM - Escrime</span>
     <span>${now}</span>
   </div>`,
   };
@@ -152,7 +153,7 @@ function buildRankingHTML(
 ): string {
   if (ranking.length === 0)
     throw new Error(pdfT('ranking_empty', 'Aucun tireur dans le classement'));
-  const isLaserSabre = weapon === 'L' || weapon === ('LASER' as any);
+  const isLaserSabre = weapon === Weapon.LASER;
   const cols = visibleColumns ?? [
     'rank',
     'lastName',

@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - Optimized Pool Hooks
+ * BPM - Escrime - Optimized Pool Hooks
  * Memoized calculations for pool performance
  * Licensed under GPL-3.0
  */
 
 import { useMemo, useCallback, useState } from 'react';
 import { Pool, Fencer, Match, MatchStatus, Weapon, PoolRanking } from '../../shared/types';
-import { calculatePoolRanking } from '../../shared/utils/poolCalculations';
+import { calculatePoolRanking } from '../../shared/domain/pools/poolRanking';
 
 // ============================================================================
 // Pool Calculation Hooks

@@ -143,3 +143,19 @@ describe('refereeScoring.js mort subite challenger', () => {
     expect(html).not.toContain("['A', 'B', 'C'][idx < 0 ? 0 : idx]");
   });
 });
+
+describe('salve (Sabre Laser, entraînement)', () => {
+  const S2 = S;
+  it('bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)', () => {
+    expect(S2.salveButtonVisible({ isLaserSabre: true, isTrainingMode: true })).toBe(true);
+    expect(S2.salveButtonVisible({ isLaserSabre: false, isTrainingMode: true })).toBe(false);
+    expect(S2.salveButtonVisible({ isLaserSabre: true, isTrainingMode: false })).toBe(false);
+  });
+  it('salve refusée sans combat, avant départ et après fin', () => {
+    expect(S2.validateSalve({ hasMatch: false, matchStatus: 'in_progress' }).ok).toBe(false);
+    const notStarted = S2.validateSalve({ hasMatch: true, matchStatus: 'not_started' });
+    expect(notStarted).toEqual({ ok: false, notify: 'referee.start_first' });
+    expect(S2.validateSalve({ hasMatch: true, matchStatus: 'finished' }).ok).toBe(false);
+    expect(S2.validateSalve({ hasMatch: true, matchStatus: 'in_progress' }).ok).toBe(true);
+  });
+});

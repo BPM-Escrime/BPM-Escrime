@@ -1,22 +1,24 @@
 /**
- * BellePoule Modern - Actions de la vue de poule : validation des scores, statuts spéciaux, impression, remplissage automatique
+ * BPM - Escrime - Actions de la vue de poule : validation des scores, statuts spéciaux, impression, remplissage automatique
  * Licensed under GPL-3.0
  */
 
 import { useMemo } from 'react';
 import { resolveInlineSubmit } from '../../../shared/utils/inlineScoreInput';
-import { isTieAtScoreLimit } from '../../../shared/utils/matchEndValidation';
+import { validatePoolScore } from '../../../shared/utils/poolOrchestration';
 import { MatchStatus, Weapon } from '../../../shared/types';
 import { simulateMatchEvents } from '../../../shared/utils/simulatedMatchEvents';
 import { persistSimulatedEvents } from '../../services/simulatedEventsPersistence';
 import { logger, LogCategory } from '@shared/services/logger';
 import { type SpecialStatus as PoolSpecialStatus } from '../../components/common/SpecialStatusPanel';
-import { autoAssignReferees } from '../../../shared/utils/refereeStats';
+import { autoFillRefereeAssignments } from '../../services/autoFillReferees';
 import { specialStatusOutcome } from '../../components/pool/poolSpecialStatus';
 import type { PoolViewProps } from '../../components/pool/poolViewTypes';
 import { usePoolViewInput } from './usePoolViewInput';
 import { usePoolViewState } from './usePoolViewState';
 import { withMatchCards } from '../../services/poolCards';
+import { useBpmClient } from '../../api/BpmClientContext';
+import { getPref } from '../../services/preferences';
 
 type Ctx = PoolViewProps &
   ReturnType<typeof usePoolViewState> &
@@ -24,6 +26,7 @@ type Ctx = PoolViewProps &
 
 /** Actions de la vue de poule : validation des scores, statuts spéciaux, impression, remplissage automatique (extrait de PoolViewComponent, #1599) */
 export function usePoolViewActions(ctx: Ctx) {
+  const client = useBpmClient();
   const {
     inlineEditCell,
     inlineSingleScore,
@@ -127,19 +130,8 @@ export function usePoolViewActions(ctx: Ctx) {
     const scoreLeft = parseInt(editScoreA, 10) || 0;
     const scoreRight = parseInt(editScoreB, 10) || 0;
 
-    // Valider que les scores ne dépassent pas le maximum
     // Le réglage courant (prop) prime sur le maxScore figé à la génération du match
     const effectiveMax = maxScore || pool.matches[editingMatch]?.maxScore || 0;
-    if (effectiveMax > 0) {
-      if (scoreLeft > effectiveMax) {
-        showToast(t('poolView.max_score_a', { max: effectiveMax }), 'error');
-        return;
-      }
-      if (scoreRight > effectiveMax) {
-        showToast(t('poolView.max_score_b', { max: effectiveMax }), 'error');
-        return;
-      }
-    }
 
     // Remettre dans l'ordre fencerA/fencerB du match si la vue est inversée
     const actualScoreA = isMatchInverted ? scoreRight : scoreLeft;
@@ -157,86 +149,64 @@ export function usePoolViewActions(ctx: Ctx) {
         : ((match?.scoreB as { value?: number } | null | undefined)?.value ?? null);
     const matchIdx = editingMatch;
 
-    // Égalité au score max impossible au règlement (o.17), hors Sabre Laser
-    if (!isLaserSabre && isTieAtScoreLimit(actualScoreA, actualScoreB, effectiveMax)) {
-      showToast(t('poolView.tie_at_max', { max: effectiveMax }), 'error');
+    // Égalité : vainqueur désigné à gauche (case V cochée, ou résultat importé d'une tablette)
+    const tieWinner: 'A' | 'B' | undefined =
+      actualScoreA === actualScoreB && (victoryA || victoryB)
+        ? !!isMatchInverted === !!victoryA
+          ? 'B'
+          : 'A'
+        : undefined;
+
+    // Règle unique écran / moteur / MCP (#1979, lot 4) : shared/utils/poolOrchestration
+    const error = validatePoolScore({
+      scoreA: actualScoreA,
+      scoreB: actualScoreB,
+      maxScore: effectiveMax,
+      winner: tieWinner,
+      isLaserSabre,
+      tieByVictory,
+    });
+    if (error === 'draw_needs_winner' && tieByVictory) {
+      // Minute prioritaire tirée avant la minute supplémentaire : le prioritaire gagne sans touche
+      if (priorityPick) {
+        commitTie(actualScoreA, actualScoreB, undefined, priorityPick);
+      } else {
+        setShowTieChooser(true);
+      }
+      return;
+    }
+    if (error) {
+      if (error === 'score_above_max') {
+        showToast(
+          t(scoreLeft > effectiveMax ? 'poolView.max_score_a' : 'poolView.max_score_b', {
+            max: effectiveMax,
+          }),
+          'error'
+        );
+      } else if (error === 'tie_at_max') {
+        showToast(t('poolView.tie_at_max', { max: effectiveMax }), 'error');
+      } else if (error === 'score_invalid') {
+        showToast(t('poolView.inline_invalid'), 'error');
+      } else if (error === 'draw_not_allowed') {
+        showToast(t('poolView.draw_laser'), 'warning');
+      } else {
+        showToast(t('poolView.draw_live'), 'error');
+      }
       return;
     }
 
-    if (actualScoreA === actualScoreB) {
-      if (tieByVictory && (victoryA || victoryB)) {
-        // victoryA = victoire du tireur affiché à gauche (= fencerA si normal, fencerB si inversé)
-        const winnerLeft = victoryA;
-        const winner: 'A' | 'B' = isMatchInverted
-          ? winnerLeft
-            ? 'B'
-            : 'A'
-          : winnerLeft
-            ? 'A'
-            : 'B';
-        addAction({
-          type: 'UPDATE_SCORE',
-          description: `Score poule ${pool.number} match ${matchIdx + 1}`,
-          undo: () => {
-            if (prevScoreA !== null && prevScoreB !== null)
-              onScoreUpdate(matchIdx, prevScoreA, prevScoreB);
-          },
-          redo: () => {
-            onScoreUpdate(matchIdx, actualScoreA, actualScoreB, winner);
-          },
-        });
-        onScoreUpdate(editingMatch, actualScoreA, actualScoreB, winner);
-      } else if (isLaserSabre) {
-        showToast(t('poolView.draw_laser'), 'warning');
-        return;
-      } else if (victoryA || victoryB) {
-        // Tirage au sort déjà décidé (ex: résultat importé depuis une tablette arbitre)
-        const winnerLeft = victoryA;
-        const winner: 'A' | 'B' = isMatchInverted
-          ? winnerLeft
-            ? 'B'
-            : 'A'
-          : winnerLeft
-            ? 'A'
-            : 'B';
-        addAction({
-          type: 'UPDATE_SCORE',
-          description: `Score poule ${pool.number} match ${matchIdx + 1}`,
-          undo: () => {
-            if (prevScoreA !== null && prevScoreB !== null)
-              onScoreUpdate(matchIdx, prevScoreA, prevScoreB);
-          },
-          redo: () => {
-            onScoreUpdate(matchIdx, actualScoreA, actualScoreB, winner);
-          },
-        });
-        onScoreUpdate(editingMatch, actualScoreA, actualScoreB, winner);
-      } else if (tieByVictory) {
-        // Minute prioritaire tirée avant la minute supplémentaire : le prioritaire gagne sans touche
-        if (priorityPick) {
-          commitTie(actualScoreA, actualScoreB, undefined, priorityPick);
-        } else {
-          setShowTieChooser(true);
-        }
-        return;
-      } else {
-        showToast(t('poolView.draw_live'), 'error');
-        return;
-      }
-    } else {
-      addAction({
-        type: 'UPDATE_SCORE',
-        description: `Score poule ${pool.number} match ${matchIdx + 1}`,
-        undo: () => {
-          if (prevScoreA !== null && prevScoreB !== null)
-            onScoreUpdate(matchIdx, prevScoreA, prevScoreB);
-        },
-        redo: () => {
-          onScoreUpdate(matchIdx, actualScoreA, actualScoreB);
-        },
-      });
-      onScoreUpdate(editingMatch, actualScoreA, actualScoreB);
-    }
+    addAction({
+      type: 'UPDATE_SCORE',
+      description: `Score poule ${pool.number} match ${matchIdx + 1}`,
+      undo: () => {
+        if (prevScoreA !== null && prevScoreB !== null)
+          onScoreUpdate(matchIdx, prevScoreA, prevScoreB);
+      },
+      redo: () => {
+        onScoreUpdate(matchIdx, actualScoreA, actualScoreB, tieWinner);
+      },
+    });
+    onScoreUpdate(editingMatch, actualScoreA, actualScoreB, tieWinner);
 
     // Forcer la mise à jour de l'ordre des matchs
     setMatchesUpdateTrigger(prev => prev + 1);
@@ -275,7 +245,7 @@ export function usePoolViewActions(ctx: Ctx) {
       scoreB: match.scoreB?.value,
       maxScore,
     });
-    onScoreUpdate(editingMatch, out.scoreA, out.scoreB, out.winner, status);
+    onScoreUpdate(editingMatch, out.scoreA, out.scoreB, out.winner, status, undefined, blackCard);
     const loserFencer = out.loser === 'A' ? match.fencerA : match.fencerB;
     if (onFencerStatusChange && loserFencer) {
       onFencerStatusChange(loserFencer.id, status, blackCard);
@@ -297,8 +267,8 @@ export function usePoolViewActions(ctx: Ctx) {
 
   // Options communes à l'export PDF et à l'impression de la feuille de poule
   const buildPoolPrintOptions = async () => {
-    const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
-    const sigsArray = await window.electronAPI.db.getPoolSignatures(pool.id);
+    const logo = getPref('logo') ?? undefined;
+    const sigsArray = await client.query('getPoolSignatures', { poolId: pool.id });
     const signatures = Object.fromEntries(sigsArray.map(s => [s.fencerId, s.signatureData]));
     return {
       title: `Poule ${pool.number} - ${pool.fencers.length} tireurs`,
@@ -310,6 +280,7 @@ export function usePoolViewActions(ctx: Ctx) {
       competitionId,
       visibleColumns: getVisibleColumns('pool', pool.id),
       hideStatColumns: pdfHideStatColumns,
+      maxScore: maxScore || undefined,
       landscape: pdfLandscape,
       signatures,
       stripQrUrl: stripQr?.url,
@@ -360,8 +331,13 @@ export function usePoolViewActions(ctx: Ctx) {
       for (const m of pool.matches) {
         if (m.referee) load.set(m.referee.id, (load.get(m.referee.id) ?? 0) + 1);
       }
-      const assignments = autoAssignReferees(
-        pendingMatches.map(({ match }) => match).filter(m => !m.referee),
+      // Moteur d'affectation unique (docs/adr/0014) : un arbitre pour la poule
+      const assignments = autoFillRefereeAssignments(
+        pendingMatches
+          .map(({ match }) => match)
+          .filter(m => !m.referee)
+          .map(m => ({ ...m, poolId: pool.id })),
+        [pool],
         refereeCandidates,
         load
       );
@@ -414,7 +390,7 @@ export function usePoolViewActions(ctx: Ctx) {
     const applyGenerated = () => {
       for (const g of generated) onScoreUpdate(g.index, g.a, g.b, g.winner);
       setMatchesUpdateTrigger(prev => prev + 1);
-      void persistSimulatedEvents(simulated);
+      void persistSimulatedEvents(client, competitionId, simulated);
     };
     addAction({
       type: 'UPDATE_SCORE',
@@ -422,7 +398,11 @@ export function usePoolViewActions(ctx: Ctx) {
       undo: () => {
         for (const g of generated) onMatchReset?.(g.index);
         setMatchesUpdateTrigger(prev => prev + 1);
-        void persistSimulatedEvents(simulated.map(e => ({ matchId: e.matchId, events: null })));
+        void persistSimulatedEvents(
+          client,
+          competitionId,
+          simulated.map(e => ({ matchId: e.matchId, events: null }))
+        );
       },
       redo: applyGenerated,
     });

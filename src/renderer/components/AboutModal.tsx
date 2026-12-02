@@ -4,6 +4,9 @@ import { useTranslation } from '../hooks/useTranslation';
 import type { VersionInfo } from '../../shared/types/preload';
 import { getActiveLocale } from '../../shared/utils/localeFormat';
 import HyperspaceCrawl from './HyperspaceCrawl';
+import { saveDataFile, useFilesApi } from '../api/filesApi';
+import { stationAvailable } from '../api/stationApi';
+import { usePlatform } from '../platform/PlatformContext';
 
 interface Props {
   onClose: () => void;
@@ -80,7 +83,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   diagStatus: { fontSize: '0.78rem', color: 'var(--text-muted, #888)', marginTop: '0.4rem' },
   hint: {
-    fontSize: '0.72rem',
+    fontSize: '0.75rem',
     color: 'var(--text-muted, #555)',
     marginTop: '0.3rem',
     fontStyle: 'italic',
@@ -104,22 +107,28 @@ const AboutModal: React.FC<Props> = ({ onClose }) => {
   const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
   const [easterActive, setEasterActive] = useState(false);
   const [diagStatus, setDiagStatus] = useState<'idle' | 'busy' | 'saved' | 'failed'>('idle');
+  const files = useFilesApi();
+  const platform = usePlatform();
 
+  const desktop = platform.desktop;
   useEffect(() => {
-    window.electronAPI
+    desktop
       ?.getVersionInfo()
       .then(setVersionInfo)
       .catch(() => {});
-  }, []);
+  }, [desktop]);
 
   const triggerEasterEgg = () => setEasterActive(true);
 
+  // Rapport rendu en contenu par le poste (getDiagnosticReport), enregistré par la plateforme
   const exportDiagnostic = async () => {
     setDiagStatus('busy');
     try {
-      const result = await window.electronAPI.diagnostic.exportReport();
-      if (result.cancelled) setDiagStatus('idle');
-      else setDiagStatus(result.success ? 'saved' : 'failed');
+      const file = await files.diagnosticReport();
+      const saved = await saveDataFile(platform, file, {
+        filters: [{ name: 'JSON', extensions: ['json'] }],
+      });
+      setDiagStatus(saved ? 'saved' : 'idle');
     } catch {
       setDiagStatus('failed');
     }
@@ -181,7 +190,7 @@ const AboutModal: React.FC<Props> = ({ onClose }) => {
 
         <div style={styles.licence}>{t('about.licence')}</div>
 
-        {window.electronAPI?.diagnostic && (
+        {stationAvailable() && (
           <>
             <button
               style={styles.diagBtn}

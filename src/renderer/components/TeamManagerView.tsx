@@ -1,41 +1,53 @@
 /**
- * BellePoule Modern - Gestionnaire de compétitions par équipes
+ * BPM - Escrime - Gestionnaire de compétitions par équipes
  * Vue: création d'équipes, affectation tireurs, poule équipes, tableau équipes, scores
+ * Écritures par le contrat seulement (docs/adr/0024, lot E3) : inscription, composition,
+ * tirages des poules et du tableau, fin de relais, réouverture, remplacement. État lu dans le
+ * bloc « teams » du moteur (useTeamCompetition) ; le compteur de touches du relais en cours
+ * est un état de l'écran, envoyé à la fin du relais (recordRelayScore). Cartons et retrait
+ * d'une équipe par le moteur (docs/adr/0028, lot C2) : lus dans le bloc « teams », écrits par
+ * giveTeamCard, giveRelayCard, cancelTeamCard, cancelRelayCard, withdrawTeam ; succès affiché
+ * après la réponse du moteur (docs/adr/0005). Cartons P (relais FIE, t.124, #2227) par
+ * givePassivityCard : essai à blanc, confirmation du noir P (il décide la rencontre), envoi.
+ * Formule d'équipe (docs/adr/0044) : rang d'entrée saisi (registerTeam, updateTeam), tableau
+ * seul sans poules, palier de la rencontre lu dans ses relais, petite finale, remplaçant choisi,
+ * classement final lu dans le bloc « teams » (teamFinalRanking du moteur).
  * Licensed under GPL-3.0
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Card, CardReason, Competition, Fencer, Weapon } from '../../shared/types';
+import { TableauDrawPanel } from './tableau/TableauDrawPanel';
 import {
-  TeamRow,
-  TeamMatchRow,
-  TeamBoutRow,
-  TeamMatchCardRow,
-} from '../../features/teams/types/team.types';
-import {
-  relayOrderFor,
-  getTeamTargetRule,
-  calculateTeamPoolRanking,
-  calculateTableSize,
-  placeRankedTeamsInTable,
-  resolveTeamTableauSlot,
-} from '../../features/teams/utils/teamCalculations';
+  DEFAULT_DRAW_CHOICE,
+  TableauDrawChoice,
+  drawChoiceRequest,
+} from './tableau/TableauDrawChoice';
+import { engineDrawRequired } from '../../shared/domain/tableau/tableauDraw';
+import { tableauDrawOf } from '../../shared/domain/formula/formulaV2';
+import { teamDrawEntries } from '../../shared/domain/teams/teamEntryRanking';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { CardReason, Competition, Fencer, Weapon } from '../../shared/types';
+import { TeamRow, TeamMatchRow, TeamBoutRow } from '../../shared/domain/teams/team.types';
+import { calculateTableSize, getTeamTargetRule } from '../../shared/domain/teams/teamCalculations';
 import {
   getLaserArenaBoutCap,
   isLaserArenaBoutComplete,
-  calculateLaserArenaPoolRanking,
-} from '../../features/teams/utils/laserArenaCalculations';
+} from '../../shared/domain/teams/laserArenaCalculations';
 import {
-  applyRematchAvoidanceSwap,
-  buildPoolPairHistory,
-} from '../../features/teams/utils/laserArenaBracketRules';
+  relayCap,
+  relayOvershoot,
+  relayCumulative,
+  relayRuleOf,
+  teamFormatOf,
+} from '../../shared/domain/teams/relay';
 import {
-  getLaserArenaPoolSchedule,
-  resolveLaserArenaSchedule,
-} from '../../features/teams/utils/laserArenaPoolSchedules';
-import { createCard } from '../../shared/utils/cardSystem';
-import TeamPoolView, { CardTarget } from './TeamPoolView';
+  hasTeamPools,
+  teamEntryRuleOf,
+  teamFormulaOf,
+} from '../../shared/domain/teams/teamMatchRule';
+import { hasPassivityCards } from '../../shared/domain/teams/passivityCards';
+import TeamPoolView, { CardHandlers, CardTarget, RelayHandlers } from './TeamPoolView';
 import TeamTableauView from './TeamTableauView';
+import { teamAllPlacesOf, teamRowCoder } from '../../shared/domain/teams/teamMatchCode';
 import BookSectionsModal from './BookSectionsModal';
 import {
   TEAM_BOOK_SECTION_KINDS,
@@ -44,13 +56,13 @@ import {
 import { useConfirm } from './ConfirmDialog';
 import { useToast } from './Toast';
 import { useTranslation } from '../hooks/useTranslation';
+import { useTeamCompetition, type TeamClassificationTableView } from '../hooks/useTeamCompetition';
 import { ipcErrorText } from '../services/ipcError';
 import { Button } from './common/Button';
 import { TriangleAlert, Users } from 'lucide-react';
 import EmptyState from './common/EmptyState';
 import { Icon } from './common/Icon';
-
-const LASER_ARENA_POOL_NUMBER_BY_LETTER: Record<string, number> = { A: 1, B: 2, C: 3 };
+import { useRemoteApi } from '../api/remoteApi';
 
 // ── Composant ─────────────────────────────────────────────────────────────────
 
@@ -64,6 +76,26 @@ interface Props {
   /** Demande de changement de phase (ex. vers la poule après génération) */
   onNavigate?: (view: TeamViewMode) => void;
 }
+
+/** Rang saisi : entier ≥ 1, sinon aucun */
+const parseRank = (v: string): number | undefined => {
+  const n = parseInt(v, 10);
+  return Number.isInteger(n) && n >= 1 ? n : undefined;
+};
+
+/** Score du relais en cours, compté à l'écran jusqu'à la fin du relais */
+type Draft = { scoreA: number; scoreB: number };
+
+/** Aucun tableau de classement (« toutes les places », docs/adr/0046) */
+const NO_TABLES: TeamClassificationTableView[] = [];
+
+const relayScoresOf = (m: TeamMatchRow) =>
+  m.bouts.map(b => ({
+    order: b.boutOrder,
+    scoreA: b.scoreA,
+    scoreB: b.scoreB,
+    finished: b.status === 'finished',
+  }));
 
 export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, onNavigate }) => {
   const teamSize = competition.settings?.minTeamSize ?? 3;
@@ -80,20 +112,47 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
   // score = total de points) — distinct du relais FIE classique ci-dessus,
   // qui reste le comportement par défaut pour tous les autres cas.
   const isLaserArena = competition.settings?.teamFormat === 'laser-arena';
+  const format = teamFormatOf(competition.settings);
+  const rule = relayRuleOf(competition.weapon, competition.settings);
+  // Formule d'équipe (docs/adr/0044) : poules ou tableau seul ; règle de rencontre du tableau
+  const teamFormula = teamFormulaOf(competition);
+  const teamPools = hasTeamPools(competition);
   const boutCap = getLaserArenaBoutCap();
-  const tableId = competition.id; // Un seul tableau équipes par compétition
+  const competitionId = competition.id;
   const { confirm } = useConfirm();
   const { showToast, showUndoToast } = useToast();
   const { t } = useTranslation();
-  const [teams, setTeams] = useState<TeamRow[]>([]);
-  const [matches, setMatches] = useState<TeamMatchRow[]>([]);
-  const [tableauMatches, setTableauMatches] = useState<TeamMatchRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const remote = useRemoteApi();
+  const {
+    teams,
+    poolMatches: matches,
+    tableauMatches,
+    poolRanking,
+    relayCards,
+    teamCards,
+    passivityCards,
+    withdrawn,
+    finalRanking,
+    tableauSeeds,
+    tableauPlacement: placementIds,
+    classificationTables = NO_TABLES,
+    loading,
+    run,
+  } = useTeamCompetition(competitionId);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  // Tirage du tableau (ADR-0045 amendée le 2026-11-29) : machine (graine facultative) ou manuel ;
+  // arène Sabre Laser : strict, rien à choisir
+  const [drawChoice, setDrawChoice] = useState(DEFAULT_DRAW_CHOICE);
+  const teamEngineDraw =
+    !isLaserArena &&
+    engineDrawRequired(tableauDrawOf(competition.settings), !!teamFormula && !teamPools);
 
   // Création équipe
   const [newTeamName, setNewTeamName] = useState('');
   const [newTeamClub, setNewTeamClub] = useState('');
+  // Rang d'entrée (docs/adr/0044) : facultatif, 1 = la meilleure
+  const [newTeamRanking, setNewTeamRanking] = useState('');
+  const [rankDraft, setRankDraft] = useState('');
   const [creating, setCreating] = useState(false);
 
   // Edition fencer assignment
@@ -104,190 +163,84 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
 
   // Scoring
   const [scoringMatchId, setScoringMatchId] = useState<string | null>(null);
+  // Touches du relais en cours, par relais (non persistées : seule la fin du relais l'est)
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  // Égalité au dernier relais du tableau : vainqueur à désigner (draw_needs_winner)
+  const [pendingTie, setPendingTie] = useState<{
+    matchId: string;
+    boutId: string;
+    draft: Draft;
+  } | null>(null);
+  const sending = useRef(new Set<string>());
 
-  // Cartons individuels par assaut (en mémoire pour la session — cf. limites connues en documentation)
-  const [boutCards, setBoutCards] = useState<Record<string, Card[]>>({});
+  // Carton individuel en cours de saisie (relais et tireur visés, motif)
   const [cardTarget, setCardTarget] = useState<CardTarget | null>(null);
   const [selectedReason, setSelectedReason] = useState<CardReason | ''>('');
 
-  // Cartons d'équipe "E" (format arène Sabre Laser uniquement), persistés en DB
-  // par rencontre (matchId), contrairement aux cartons individuels ci-dessus.
-  const [matchCards, setMatchCards] = useState<Record<string, TeamMatchCardRow[]>>({});
+  // Rencontres des tableaux de classement (docs/adr/0046) : même saisie que le tableau
+  // Lettres des tableaux de classement des codes courts (#2476) : formule de l'épreuve
+  const codeOptions = useMemo(() => teamAllPlacesOf(competition), [competition]);
+  const allMatches = useMemo(
+    () => [...matches, ...tableauMatches, ...classificationTables.flatMap(c => c.matches)],
+    [matches, tableauMatches, classificationTables]
+  );
+  const teamName = (id: string) => teams.find(team => team.id === id)?.name ?? '—';
 
-  const reload = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [t, m, tm] = await Promise.all([
-        window.electronAPI.db.getTeamsByCompetition(competition.id),
-        window.electronAPI.db.getTeamMatchesByCompetition(competition.id),
-        window.electronAPI.db.getTeamTableauMatches(competition.id, tableId),
-      ]);
-      setTeams(t as TeamRow[]);
-      setMatches(m as TeamMatchRow[]);
-      setTableauMatches(tm as TeamMatchRow[]);
-      // Cartons individuels des relais, persistés en base (#1086)
-      const allMatches = [...(m as TeamMatchRow[]), ...(tm as TeamMatchRow[])];
-      const boutCardLists = await Promise.all(
-        allMatches.map(x => window.electronAPI.db.getTeamBoutCards?.(x.id) ?? [])
+  // Relais terminés ou rouverts par le moteur : leur compteur local tombe
+  useEffect(() => {
+    setDrafts(prev => {
+      const open = new Map(
+        allMatches.flatMap(m => m.bouts.filter(b => b.status !== 'finished').map(b => [b.id, b]))
       );
-      const byBout: Record<string, Card[]> = {};
-      for (const { boutId, card } of boutCardLists.flat()) {
-        (byBout[boutId] ??= []).push(card);
-      }
-      setBoutCards(byBout);
-      if (isLaserArena) {
-        const allMatchIds = [...(m as TeamMatchRow[]), ...(tm as TeamMatchRow[])].map(x => x.id);
-        const cardsArrays = await Promise.all(
-          allMatchIds.map(id => window.electronAPI.db.getTeamMatchCards(id))
-        );
-        const map: Record<string, TeamMatchCardRow[]> = {};
-        allMatchIds.forEach((id, i) => {
-          map[id] = cardsArrays[i] as TeamMatchCardRow[];
-        });
-        setMatchCards(map);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [competition.id, tableId, isLaserArena]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
-
-  // Fait avancer automatiquement le tableau : crée les matchs (+ relais) dès que
-  // les deux équipes d'un round/position sont connues (têtes de série ou vainqueurs
-  // des matchs précédents), sans jamais persister les exempts (byes).
-  useEffect(() => {
-    if (loading || teams.length < 2) return;
-
-    const baseRankedTeams = isLaserArena
-      ? calculateLaserArenaPoolRanking(teams, matches).map(r => r.team)
-      : calculateTeamPoolRanking(teams, matches).map(r => r.team);
-    // Évitement de revanche (format arène uniquement) : si les équipes classées
-    // 5/6 ou 7/8 tombent contre une équipe déjà rencontrée en poule au 1er tour,
-    // échange leurs places — n'affecte que le placement dans le tableau, pas le
-    // classement de poule affiché dans l'onglet Classement.
-    const rankedTeams = isLaserArena
-      ? applyRematchAvoidanceSwap(baseRankedTeams, buildPoolPairHistory(matches))
-      : baseRankedTeams;
-    const tableSize = calculateTableSize(rankedTeams.length);
-    const placements = placeRankedTeamsInTable(rankedTeams, tableSize);
-    const teamByIdLocal = new Map(teams.map(t => [t.id, t]));
-    const matchesByKey = new Map(tableauMatches.map(m => [`${m.round}-${m.position}`, m]));
-
-    let cancelled = false;
-    const createMissing = async () => {
-      for (let round = tableSize / 2; round >= 1; round /= 2) {
-        for (let position = 0; position < round; position++) {
-          if (cancelled) return;
-          const slot = resolveTeamTableauSlot(
-            round,
-            position,
-            tableSize,
-            placements,
-            matchesByKey,
-            teamByIdLocal
-          );
-          if (!slot.match && slot.teamA && slot.teamB) {
-            const { id: matchId } = await window.electronAPI.db.createTeamTableauMatch(
-              competition.id,
-              tableId,
-              round,
-              position,
-              slot.teamA.id,
-              slot.teamB.id
-            );
-            const mainA = slot.teamA.fencers
-              .filter(f => !f.isReserve)
-              .sort((x, y) => x.teamOrder - y.teamOrder);
-            const mainB = slot.teamB.fencers
-              .filter(f => !f.isReserve)
-              .sort((x, y) => x.teamOrder - y.teamOrder);
-            if (mainA.length >= teamSize && mainB.length >= teamSize) {
-              const relayOrder = relayOrderFor(teamSize, competition.weapon);
-              for (let k = 0; k < relayOrder.length; k++) {
-                const [oi, oj] = relayOrder[k];
-                await window.electronAPI.db.createTeamBout(
-                  matchId,
-                  k + 1,
-                  mainA[oi].fencerId,
-                  mainB[oj].fencerId,
-                  isLaserArena ? boutCap.maxTouches : targetRule.stepSize
-                );
-              }
-            }
-            matchesByKey.set(`${round}-${position}`, {
-              id: matchId,
-              round,
-              position,
-              teamAId: slot.teamA.id,
-              teamBId: slot.teamB.id,
-              scoreBoutsA: 0,
-              scoreBoutsB: 0,
-              status: 'not_started',
-              winnerId: null,
-              currentBoutIndex: 0,
-              bouts: [],
-            });
-            if (!cancelled) await reload();
-          }
-        }
-      }
-    };
-    createMissing();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    loading,
-    teams,
-    matches,
-    tableauMatches,
-    competition.id,
-    tableId,
-    teamSize,
-    targetRule.stepSize,
-    isLaserArena,
-    boutCap.maxTouches,
-  ]);
+      const next = Object.fromEntries(Object.entries(prev).filter(([id]) => open.has(id)));
+      return Object.keys(next).length === Object.keys(prev).length ? prev : next;
+    });
+  }, [allMatches]);
 
   // ── Créer équipe ──────────────────────────────────────────────────────────────
   const handleCreateTeam = async () => {
     if (!newTeamName.trim()) return;
     setCreating(true);
     try {
-      await window.electronAPI.db.createTeam(
-        competition.id,
-        newTeamName.trim(),
-        newTeamClub.trim() || newTeamName.trim()
-      );
-      setNewTeamName('');
-      setNewTeamClub('');
-      await reload();
+      const club = newTeamClub.trim();
+      const ranking = parseRank(newTeamRanking);
+      const out = await run('registerTeam', {
+        competitionId,
+        name: newTeamName.trim(),
+        ...(club ? { club } : {}),
+        ...(ranking ? { ranking } : {}),
+      });
+      if (out) {
+        setNewTeamName('');
+        setNewTeamClub('');
+        setNewTeamRanking('');
+      }
     } finally {
       setCreating(false);
     }
   };
 
+  // ── Rang d'entrée d'une équipe (updateTeam, avant le tirage ; vide : rang retiré) ──
+  const handleSaveRanking = async (teamId: string) => {
+    await run('updateTeam', { competitionId, teamId, ranking: parseRank(rankDraft) ?? null });
+  };
+
   // ── Supprimer équipe ──────────────────────────────────────────────────────────
   const handleDeleteTeam = async (teamId: string) => {
-    await window.electronAPI.db.deleteTeam(teamId);
-    await reload();
+    await run('unregisterTeam', { competitionId, teamId });
   };
 
   // ── Affecter tireur ───────────────────────────────────────────────────────────
   const handleUpsertFencer = async () => {
     if (!editTeamId || !selectedFencerId) return;
-    await window.electronAPI.db.upsertTeamFencer(
-      editTeamId,
-      selectedFencerId,
-      selectedOrder,
-      selectedIsReserve
-    );
-    setSelectedFencerId('');
-    await reload();
+    const out = await run('assignTeamFencer', {
+      competitionId,
+      teamId: editTeamId,
+      fencerId: selectedFencerId,
+      teamOrder: selectedOrder,
+      isReserve: selectedIsReserve,
+    });
+    if (out) setSelectedFencerId('');
   };
 
   const handleRemoveFencer = async (
@@ -296,169 +249,196 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     teamOrder: number,
     isReserve: boolean
   ) => {
-    await window.electronAPI.db.removeTeamFencer(teamId, fencerId);
-    await reload();
+    const out = await run('unassignTeamFencer', { competitionId, teamId, fencerId });
+    if (!out) return;
     // Retrait annulable sans confirmation modale (#1535)
     showUndoToast(t('teamManager.fencer_removed'), () => {
-      void window.electronAPI.db
-        .upsertTeamFencer(teamId, fencerId, teamOrder, isReserve)
-        .then(reload);
+      void run('assignTeamFencer', { competitionId, teamId, fencerId, teamOrder, isReserve });
     });
   };
 
-  // ── Générer poule (round-robin) ───────────────────────────────────────────────
+  // ── Tirer les poules (moteur : relais FIE tous contre tous, arène 8 ou 12 équipes) ──
   const handleGeneratePool = async () => {
     if (teams.length < 2) return;
-    if (matches.length > 0 && !(await confirm(t('teams.confirmRegenerate')))) return;
+    const replace = matches.length > 0;
+    if (replace && !(await confirm(t('teams.confirmRegenerate')))) return;
+    const out = await run('generateTeamPools', { competitionId, ...(replace ? { replace } : {}) });
+    if (out) onNavigate?.('pool');
+  };
 
-    if (isLaserArena) {
-      // Calendrier de poule figé du règlement (uniquement 8 ou 12 équipes) —
-      // aucune génération automatique pour un autre effectif : l'organisateur
-      // reste sur la saisie manuelle des équipes.
-      const schedule = getLaserArenaPoolSchedule(teams.length);
-      if (!schedule) {
-        showToast(
-          `Le calendrier de poule figé "Sabre Laser équipe" n'est défini que pour 8 ou 12 équipes (actuellement ${teams.length}).`,
-          'error'
-        );
-        return;
-      }
-      const resolved = resolveLaserArenaSchedule(teams, schedule);
-      for (const rm of resolved) {
-        const { id: matchId } = await window.electronAPI.db.createTeamMatch(
-          competition.id,
-          LASER_ARENA_POOL_NUMBER_BY_LETTER[rm.pool] ?? 1,
-          rm.teamA.id,
-          rm.teamB.id,
-          rm.round
-        );
-        const mainA = rm.teamA.fencers
-          .filter(f => !f.isReserve)
-          .sort((x, y) => x.teamOrder - y.teamOrder);
-        const mainB = rm.teamB.fencers
-          .filter(f => !f.isReserve)
-          .sort((x, y) => x.teamOrder - y.teamOrder);
-        if (mainA.length >= teamSize && mainB.length >= teamSize) {
-          const relayOrder = relayOrderFor(teamSize, competition.weapon);
-          for (let k = 0; k < relayOrder.length; k++) {
-            const [oi, oj] = relayOrder[k];
-            await window.electronAPI.db.createTeamBout(
-              matchId,
-              k + 1,
-              mainA[oi].fencerId,
-              mainB[oj].fencerId,
-              boutCap.maxTouches
-            );
-          }
-        }
-      }
-      await reload();
-      onNavigate?.('pool');
+  // ── Tirer le tableau (action explicite : plus de création à l'ouverture) ──────
+  const handleGenerateTableau = async () => {
+    const replace = tableauMatches.length > 0;
+    if (replace && !(await confirm(t('teams.confirmRegenerate')))) return;
+    // Choix du DT avant le tirage : graine saisie ou saisie manuelle (ADR-0045 amendée)
+    const request = teamEngineDraw && !replace ? drawChoiceRequest(drawChoice) : {};
+    if (!request) {
+      showToast(t('tableauDraw.seed_invalid'), 'error');
       return;
     }
-
-    for (let i = 0; i < teams.length; i++) {
-      for (let j = i + 1; j < teams.length; j++) {
-        const a = teams[i];
-        const b = teams[j];
-        const { id: matchId } = await window.electronAPI.db.createTeamMatch(
-          competition.id,
-          1,
-          a.id,
-          b.id
-        );
-
-        const mainA = a.fencers.filter(f => !f.isReserve).sort((x, y) => x.teamOrder - y.teamOrder);
-        const mainB = b.fencers.filter(f => !f.isReserve).sort((x, y) => x.teamOrder - y.teamOrder);
-
-        if (mainA.length >= teamSize && mainB.length >= teamSize) {
-          const relayOrder = relayOrderFor(teamSize, competition.weapon);
-          for (let k = 0; k < relayOrder.length; k++) {
-            const [oi, oj] = relayOrder[k];
-            await window.electronAPI.db.createTeamBout(
-              matchId,
-              k + 1,
-              mainA[oi].fencerId,
-              mainB[oj].fencerId,
-              targetRule.stepSize
-            );
-          }
-        }
-      }
-    }
-    await reload();
-    onNavigate?.('pool');
+    const out = await run('generateTeamTableau', {
+      competitionId,
+      ...(replace ? { replace } : {}),
+      ...request,
+    });
+    // Formule d'équipe sans poules : le tableau suit l'appel (docs/adr/0044)
+    if (out && !teamPools) onNavigate?.('tableau');
   };
 
-  // ── Scorer un assaut (arme-aware) ─────────────────────────────────────────────
+  // ── Relais en cours : touches comptées à l'écran, fin envoyée au moteur ───────
+  const endRelay = async (matchId: string, bout: TeamBoutRow, draft: Draft, winner?: 'A' | 'B') => {
+    if (sending.current.has(bout.id)) return;
+    sending.current.add(bout.id);
+    try {
+      const out = await run(
+        'recordRelayScore',
+        {
+          competitionId,
+          matchId,
+          relay: bout.boutOrder,
+          scoreA: draft.scoreA,
+          scoreB: draft.scoreB,
+          ...(winner ? { winner } : {}),
+        },
+        ['draw_needs_winner']
+      );
+      if (out) setPendingTie(null);
+    } catch {
+      // Égalité au dernier relais du tableau : le moteur demande le vainqueur
+      setPendingTie({ matchId, boutId: bout.id, draft });
+    } finally {
+      sending.current.delete(bout.id);
+    }
+  };
+
   // side='double' : touche double simultanée (épée uniquement, pas de priorité).
-  // points : 1 par défaut, ou valeur de zone A/B/C (1/3/5) en Sabre Laser mode points.
-  const handleScoreBout = async (
-    bout: TeamBoutRow,
-    side: 'A' | 'B' | 'double',
-    points: number = 1
-  ) => {
-    const match = [...matches, ...tableauMatches].find(m => m.bouts.some(b => b.id === bout.id));
-    if (!match) return;
-
-    const newScoreA = side === 'A' || side === 'double' ? bout.scoreA + points : bout.scoreA;
-    const newScoreB = side === 'B' || side === 'double' ? bout.scoreB + points : bout.scoreB;
-
-    let maxReached: boolean;
-    let winnerId: string | null;
-
-    if (isLaserArena) {
-      // Format arène : chaque assaut est indépendant, plafonné à 5 touches
-      // valides cumulées (les deux côtés) — pas de cible d'équipe progressive.
-      // Le plafond de 3 minutes s'applique côté saisie temps réel (tablette).
-      maxReached = isLaserArenaBoutComplete(newScoreA, newScoreB, 0, boutCap);
-      winnerId = maxReached
-        ? newScoreA > newScoreB
-          ? bout.fencerAId
-          : newScoreB > newScoreA
-            ? bout.fencerBId
-            : null
-        : null;
-    } else {
-      // Cible progressive FIE : le relais s'arrête quand le cumul d'équipe atteint
-      // le palier (5-10-15…) de ce relais, ou la cible finale de la rencontre.
-      const priorBouts = match.bouts.filter(b => b.boutOrder < bout.boutOrder);
-      const cumulA = priorBouts.reduce((s, b) => s + b.scoreA, 0) + newScoreA;
-      const cumulB = priorBouts.reduce((s, b) => s + b.scoreB, 0) + newScoreB;
-      const cap = Math.min(bout.boutOrder * targetRule.stepSize, targetRule.target);
-      maxReached = cumulA >= cap || cumulB >= cap;
-      winnerId = maxReached
-        ? cumulA > cumulB
-          ? bout.fencerAId
-          : cumulB > cumulA
-            ? bout.fencerBId
-            : null
-        : null;
-    }
-
-    const newStatus = maxReached ? 'finished' : 'in_progress';
-    await window.electronAPI.db.updateTeamBout(bout.id, newScoreA, newScoreB, newStatus, winnerId);
-    await reload();
+  // points : 1 par défaut, valeur de zone A/B/C (1/3/5) en Sabre Laser mode points, -1 pour
+  // retirer une touche. Palier du relais atteint : fin du relais envoyée.
+  const handleScoreBout = (bout: TeamBoutRow, side: 'A' | 'B' | 'double', points: number = 1) => {
+    const match = allMatches.find(m => m.bouts.some(b => b.id === bout.id));
+    if (!match || bout.status === 'finished' || sending.current.has(bout.id)) return;
+    const cur = drafts[bout.id] ?? { scoreA: bout.scoreA, scoreB: bout.scoreB };
+    const before = isLaserArena
+      ? { scoreA: 0, scoreB: 0 }
+      : relayCumulative(relayScoresOf(match), bout.boutOrder - 1);
+    // Formule d'équipe : palier et cible figés dans les relais de la rencontre, comme le moteur
+    // (docs/adr/0044) ; sinon réglages d'épreuve
+    const step = match.bouts[0]?.maxScore ?? rule.stepSize;
+    const matchRule =
+      teamFormula && !isLaserArena
+        ? { ...rule, stepSize: step, target: step * match.bouts.length }
+        : rule;
+    const cap = relayCap(bout.boutOrder, format, matchRule);
+    // Relais en points (Sabre Laser) : la dernière touche peut dépasser le palier (cible C, #2188)
+    const ceiling =
+      !isLaserArena && matchRule.mode === 'points' ? cap + relayOvershoot(matchRule) : cap;
+    const clamp = (v: number, prior: number) => Math.max(0, Math.min(v, ceiling - prior));
+    const next: Draft = {
+      scoreA: clamp(cur.scoreA + (side === 'B' ? 0 : points), before.scoreA),
+      scoreB: clamp(cur.scoreB + (side === 'A' ? 0 : points), before.scoreB),
+    };
+    setDrafts(prev => ({ ...prev, [bout.id]: next }));
+    setPendingTie(null);
+    const complete = isLaserArena
+      ? isLaserArenaBoutComplete(next.scoreA, next.scoreB, 0, boutCap)
+      : before.scoreA + next.scoreA >= cap || before.scoreB + next.scoreB >= cap;
+    if (complete && points > 0) void endRelay(match.id, bout, next);
   };
 
-  // ── Carton d'équipe "E" (format arène Sabre Laser, persisté, traçabilité seule) ──
-  const handleAddTeamCard = async (
-    matchId: string,
-    teamId: string,
-    type: 'white' | 'yellow' | 'red' | 'black'
-  ) => {
-    await window.electronAPI.db.createTeamMatchCard(matchId, teamId, type, 'late_designation');
-    await reload();
+  const relayHandlers: RelayHandlers = {
+    onEndRelay: (matchId, bout) =>
+      void endRelay(matchId, bout, drafts[bout.id] ?? { scoreA: bout.scoreA, scoreB: bout.scoreB }),
+    onReopenRelay: matchId => void run('reopenRelay', { competitionId, matchId }),
+    pendingTieMatchId: pendingTie?.matchId ?? null,
+    onResolveTie: winner => {
+      if (!pendingTie) return;
+      const bout = allMatches
+        .find(m => m.id === pendingTie.matchId)
+        ?.bouts.find(b => b.id === pendingTie.boutId);
+      if (bout) void endRelay(pendingTie.matchId, bout, pendingTie.draft, winner);
+    },
+    onSubstitute: (matchId, teamId, outFencerId, inFencerId, final) =>
+      void run('substituteTeamFencer', {
+        competitionId,
+        matchId,
+        teamId,
+        outFencerId,
+        ...(inFencerId ? { inFencerId } : {}),
+        // Remplacement définitif (raison médicale à l'écran, o.99.6.b, ADR-0044 amendée)
+        ...(final ? { final: true } : {}),
+      }),
+    onWithdrawTeam: (matchId, teamId) => void handleWithdrawTeam(matchId, teamId),
+  };
+
+  // ── Abandon d'une équipe incomplète sans remplaçant (o.99.7.a) ───────────────
+  const handleWithdrawTeam = async (matchId: string, teamId: string) => {
+    if (!(await confirm(t('teams.confirmWithdrawTeam', { team: teamName(teamId) })))) return;
+    const out = await run('withdrawTeam', { competitionId, matchId, teamId, reason: 'abandon' });
+    if (out) showToast(t('teams.teamWithdrawnDone', { team: teamName(teamId) }), 'success');
+  };
+
+  // Relais en cours affichés avec le compteur de l'écran
+  const withDrafts = (list: TeamMatchRow[]) =>
+    list.map(m =>
+      m.bouts.some(b => drafts[b.id])
+        ? {
+            ...m,
+            bouts: m.bouts.map(b =>
+              b.status !== 'finished' && drafts[b.id] ? { ...b, ...drafts[b.id] } : b
+            ),
+          }
+        : m
+    );
+
+  // ── Cartons par le moteur (docs/adr/0028) : affichés après sa réponse ─────────
+  const cardHandlers: CardHandlers = {
+    // Carton E (arène Sabre Laser) ; sans type : escalade du moteur
+    onAddTeamCard: (matchId, teamId, type) =>
+      void run('giveTeamCard', { competitionId, matchId, teamId, ...(type ? { type } : {}) }).then(
+        out => out && showToast(t('teams.cardGiven'), 'success')
+      ),
+    // Annulation : décision du Directoire technique (t.164, t.172), après confirmation
+    onCancelCard: (matchId, cardId, kind) =>
+      void (async () => {
+        if (!(await confirm(t('teams.confirmCancelCard')))) return;
+        const out =
+          kind === 'team'
+            ? await run('cancelTeamCard', { competitionId, matchId, cardId })
+            : await run('cancelRelayCard', { competitionId, matchId, cardId });
+        if (out) showToast(t('teams.cardCancelled'), 'success');
+      })(),
+    // Carton P : relais FIE des armes olympiques seulement, jamais en Sabre Laser (t.124)
+    ...(format === 'fie-relay' && hasPassivityCards(competition.weapon)
+      ? { onGivePassivityCard: (matchId: string) => void handleGivePassivityCard(matchId) }
+      : {}),
+  };
+
+  // ── Carton P aux deux équipes : le moteur dit lequel (essai à blanc) ; le noir P décide la
+  // rencontre (score cumulé des relais terminés, puis classement) : confirmation d'abord ──
+  const handleGivePassivityCard = async (matchId: string) => {
+    const input = { competitionId, matchId };
+    const preview = await run('givePassivityCard', { ...input, dryRun: true });
+    if (!preview) return;
+    if (preview.card.type === 'black') {
+      const winner = preview.winnerTeamId ? teamName(preview.winnerTeamId) : '—';
+      const ok = await confirm({
+        message: t('teams.confirmPassivityBlack', { team: winner }),
+        confirmLabel: t('teams.passivityBlackConfirm'),
+      });
+      if (!ok) return;
+    }
+    const out = await run('givePassivityCard', input);
+    if (!out) return;
+    if (out.card.type === 'black' && out.winnerTeamId) {
+      showToast(t('teams.passivityMatchDecided', { team: teamName(out.winnerTeamId) }), 'warning');
+    } else {
+      showToast(t('teams.passivityCardGiven'), 'success');
+    }
   };
 
   // ── Envoyer une rencontre sur une arène pour saisie tablette temps réel ──────
   const handleAssignArena = async (matchId: string, arenaId: string) => {
-    const result = await window.electronAPI.remote.setTeamArenaMatch(
-      competition.id,
-      arenaId,
-      matchId,
-      isLaserPoints
-    );
+    const result = await remote.setTeamArenaMatch(competition.id, arenaId, matchId, isLaserPoints);
     if (!result.success) {
       showToast(
         ipcErrorText(
@@ -471,34 +451,31 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     }
   };
 
-  const handleResetBout = async (bout: TeamBoutRow) => {
-    await window.electronAPI.db.updateTeamBout(bout.id, 0, 0, 'not_started', null);
-    await reload();
-  };
-
-  // ── Carton (arme-aware, escalade selon les cartons déjà reçus par ce tireur) ──
+  // ── Carton individuel : type, points et exclusion décidés par le moteur (escalade sur la
+  // rencontre, règlement de l'arme) ; noir : tireur exclu, équipe exclue en armes olympiques ──
   const handleAddCard = async (matchId: string) => {
     if (!cardTarget || !selectedReason) return;
-    const match = [...matches, ...tableauMatches].find(m => m.id === matchId);
-    const previousCards = Object.entries(boutCards)
-      .filter(([boutId]) => match?.bouts.some(b => b.id === boutId))
-      .flatMap(([, cards]) => cards)
-      .filter(c => c.fencerId === cardTarget.fencerId);
-    const card = createCard(
+    const bout = allMatches
+      .find(m => m.id === matchId)
+      ?.bouts.find(b => b.id === cardTarget.boutId);
+    if (!bout) return;
+    const side = bout.fencerAId === cardTarget.fencerId ? 'A' : 'B';
+    const out = await run('giveRelayCard', {
+      competitionId,
       matchId,
-      cardTarget.fencerId,
-      selectedReason,
-      previousCards,
-      competition.weapon
-    );
-    const boutId = cardTarget.boutId;
-    setBoutCards(prev => ({ ...prev, [boutId]: [...(prev[boutId] ?? []), card] }));
+      relayId: bout.id,
+      side,
+      reason: selectedReason,
+    });
+    if (!out) return;
     setCardTarget(null);
     setSelectedReason('');
-    try {
-      await window.electronAPI.db.createTeamBoutCard(boutId, card);
-    } catch (e) {
-      showToast(`${t('teams.cardSaveError')} : ${(e as Error).message}`, 'error');
+    if (out.withdrawnTeamId) {
+      showToast(t('teams.teamExcludedToast', { team: teamName(out.withdrawnTeamId) }), 'warning');
+    } else if (out.fencerWithdrawn) {
+      showToast(t('teams.fencerExcludedToast', { name: fencerName(out.card.fencerId) }), 'warning');
+    } else {
+      showToast(t('teams.cardGiven'), 'success');
     }
   };
 
@@ -511,25 +488,54 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     return f ? `${f.lastName} ${f.firstName ?? ''}`.trim() : id.slice(0, 8);
   };
 
-  const fieRankings = calculateTeamPoolRanking(teams, matches);
-  const laserRankings = isLaserArena ? calculateLaserArenaPoolRanking(teams, matches) : [];
-  const rankedTeamsForBracket = isLaserArena
-    ? laserRankings.map(r => r.team)
-    : fieRankings.map(r => r.team);
+  // Classement de poule du moteur (relais FIE par victoires, arène par points)
+  const teamById = new Map(teams.map(team => [team.id, team]));
+  const rankings = poolRanking
+    .map(r => ({ ...r, team: teamById.get(r.teamId) }))
+    .filter((r): r is typeof r & { team: TeamRow } => !!r.team);
+  // Placement affiché du tableau (exempts, cases en attente) : têtes de série du tableau tiré
+  // par le moteur, ou, avant le tirage, classement d'entrée coupé par la qualification
+  // (teams.tableauSeeds, docs/adr/0044), jamais recalculé ici ; tableau tiré : équipes par
+  // emplacement (teams.tableauPlacement, docs/adr/0045)
+  const tableauPlacement = placementIds ?? tableauSeeds;
+  const bracketSeeding = tableauPlacement.flatMap(id => teamById.get(id) ?? []);
+  // Classement final du moteur (docs/adr/0044) : équipes dans l'ordre, rang du moteur
+  const finalRows = finalRanking.rows
+    .map(r => ({ rank: r.rank, team: teamById.get(r.teamId) }))
+    .filter((r): r is { rank: number; team: TeamRow } => !!r.team);
+  const finalRankingView = { rows: finalRows, provisional: finalRanking.provisional };
 
   const canExportPdf =
     (view === 'pool' && matches.length > 0) ||
-    (view === 'tableau' && rankedTeamsForBracket.length >= 2 && tableauMatches.length > 0) ||
-    (view === 'ranking' && rankedTeamsForBracket.length > 0);
+    (view === 'tableau' && bracketSeeding.length >= 2 && tableauMatches.length > 0) ||
+    (view === 'ranking' && finalRows.length > 0);
 
   const handleExportPdf = async () => {
     try {
       const pdf = await import('../../shared/utils/pdfExport/teamPdf');
-      const opts = { title: competition.title, teams, fencerName, isLaserArena };
+      const opts = {
+        title: competition.title,
+        teams,
+        fencerName,
+        isLaserArena,
+        // Codes courts des rencontres (#2476)
+        codeOf: teamRowCoder(
+          competition.id,
+          bracketSeeding.length,
+          codeOptions,
+          classificationTables
+        ),
+      };
       if (view === 'pool') await pdf.exportTeamPoolsToPDF(opts, matches);
       else if (view === 'tableau')
-        await pdf.exportTeamTableauToPDF(opts, rankedTeamsForBracket, tableauMatches);
-      else await pdf.exportTeamRankingToPDF(opts, rankedTeamsForBracket, tableauMatches);
+        await pdf.exportTeamTableauToPDF(
+          opts,
+          bracketSeeding,
+          tableauMatches,
+          classificationTables
+        );
+      // Classement final de l'état (teamFinalRanking du moteur, docs/adr/0044)
+      else await pdf.exportTeamRankingToPDF(opts, finalRankingView);
     } catch (e) {
       showToast(`${t('teams.pdfError')} : ${(e as Error).message}`, 'error');
     }
@@ -539,22 +545,33 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     try {
       const pdf = await import('../../shared/utils/pdfExport/teamPdf');
       const opts = { title: competition.title, teams, fencerName, isLaserArena };
-      await pdf.exportTeamBookToPDF(opts, matches, rankedTeamsForBracket, tableauMatches, order);
+      await pdf.exportTeamBookToPDF(
+        opts,
+        matches,
+        bracketSeeding,
+        tableauMatches,
+        finalRankingView,
+        order,
+        classificationTables
+      );
     } catch (e) {
       showToast(`${t('teams.pdfError')} : ${(e as Error).message}`, 'error');
     }
   };
 
+  /** Rencontre de tableau au format du XML : case toujours posée au tableau */
+  const xmlMatch = (m: TeamMatchRow) => ({ ...m, round: m.round ?? 0, position: m.position ?? 0 });
+
   // Résultats pour la fédération (#1949) : classement final, noms d'équipe et licences conservés
-  const handleExportFederal = async (format: 'fff' | 'xml') => {
+  const handleExportFederal = async (kind: 'fff' | 'xml') => {
     try {
-      const [{ computeTeamFinalRanking }, fff, xml] = await Promise.all([
-        import('../../shared/utils/pdfExport/teamPdf'),
+      const [fff, xml] = await Promise.all([
         import('../../shared/utils/fencerExport'),
         import('../../shared/utils/multiFormatExport'),
       ]);
-      const { rows } = computeTeamFinalRanking(rankedTeamsForBracket, tableauMatches);
-      const results = rows.map(r => ({
+      // Classement final lu dans l'état (teamFinalRanking du moteur, docs/adr/0044)
+      const results = finalRows.map(r => ({
+        id: r.team.id,
         rank: r.rank,
         name: r.team.name,
         club: r.team.club,
@@ -564,19 +581,30 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           .filter((f): f is Fencer => !!f),
       }));
       const blob =
-        format === 'fff'
+        kind === 'fff'
           ? new Blob(
               [fff.encodeFFFWin1252(fff.exportTeamResultsToFFF(competition, results)) as BlobPart],
               { type: 'text/plain;charset=windows-1252' }
             )
           : new Blob(
-              [xml.exportTeamResultsXMLFFE(competition, results, competition.referees ?? [])],
+              [
+                // Phases : tableau, petite finale et tableaux de classement (docs/adr/0046)
+                xml.exportTeamResultsXMLFFE(competition, results, competition.referees ?? [], {
+                  placement: tableauPlacement,
+                  seeds: tableauSeeds,
+                  matches: tableauMatches.map(xmlMatch),
+                  classificationTables: classificationTables.map(c => ({
+                    ...c,
+                    matches: c.matches.map(xmlMatch),
+                  })),
+                }),
+              ],
               { type: 'application/xml' }
             );
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.${format}`;
+      a.download = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.${kind}`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -584,14 +612,42 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
     }
   };
 
+  // Choix du tirage avant de valider le tableau d'équipes (ADR-0045 amendée le 2026-11-29)
+  const showDrawChoice =
+    teamEngineDraw &&
+    tableauMatches.length === 0 &&
+    teams.length >= 2 &&
+    (view === 'tableau' || (view === 'teams' && !teamPools));
+  const drawChoiceNode = (action?: React.ReactNode) => (
+    <TableauDrawChoice
+      value={drawChoice}
+      onChange={setDrawChoice}
+      preview={async () =>
+        (await run('generateTeamTableau', { competitionId, dryRun: true }))?.draw.blocks ?? []
+      }
+      nameOf={teamName}
+      action={action}
+    />
+  );
+
   const toolbarButtons = (
     <>
-      {view === 'teams' && teams.length >= 2 && (
+      {view === 'teams' && teams.length >= 2 && teamPools && (
         <button
           onClick={handleGeneratePool}
           className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
         >
           {t('teamManager.generate_pool')}
+        </button>
+      )}
+      {/* Formule d'équipe sans tour de poules : tableau au rang d'entrée (docs/adr/0044) ; avec
+          un choix du tirage, le bouton est dans le cadre du choix */}
+      {view === 'teams' && teams.length >= 2 && !teamPools && !showDrawChoice && (
+        <button
+          onClick={() => void handleGenerateTableau()}
+          className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          {t('teams.tableauGenerate', { count: teams.length })}
         </button>
       )}
       {canExportPdf && (
@@ -602,7 +658,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           ↓ {t('teams.pdfExport')}
         </button>
       )}
-      {(matches.length > 0 || rankedTeamsForBracket.length > 0) && (
+      {(matches.length > 0 || finalRows.length > 0) && (
         <button
           onClick={() => setIsBookModalOpen(true)}
           className="px-3 py-1.5 text-sm rounded border border-gray-300 text-gray-600 hover:bg-gray-100"
@@ -621,10 +677,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           {/* Formulaire création */}
           <div className="bg-gray-50 rounded-lg p-4 flex gap-3 items-end">
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-500 block mb-1">
+              <label
+                htmlFor="new-team-name"
+                className="text-xs font-medium text-gray-500 block mb-1"
+              >
                 {t('teamManager.team_name')}
               </label>
               <input
+                id="new-team-name"
                 value={newTeamName}
                 onChange={e => setNewTeamName(e.target.value)}
                 placeholder={t('teamManager.team_name_ph')}
@@ -633,13 +693,34 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
               />
             </div>
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-500 block mb-1">
+              <label
+                htmlFor="new-team-club"
+                className="text-xs font-medium text-gray-500 block mb-1"
+              >
                 {t('teamManager.club')}
               </label>
               <input
+                id="new-team-club"
                 value={newTeamClub}
                 onChange={e => setNewTeamClub(e.target.value)}
                 placeholder={t('teamManager.club_ph')}
+                className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
+              />
+            </div>
+            <div className="w-24">
+              <label
+                htmlFor="new-team-ranking"
+                className="text-xs font-medium text-gray-500 block mb-1"
+              >
+                {t('teamManager.entry_rank')}
+              </label>
+              <input
+                id="new-team-ranking"
+                type="number"
+                min={1}
+                value={newTeamRanking}
+                onChange={e => setNewTeamRanking(e.target.value)}
+                placeholder={t('teamManager.entry_rank_ph')}
                 className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
               />
             </div>
@@ -677,6 +758,20 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                   <div>
                     <span className="font-semibold text-gray-900">{team.name}</span>
                     <span className="text-sm text-gray-400 ml-2">{team.club}</span>
+                    {team.ranking != null && (
+                      <span className="ml-2 text-xs text-gray-500">
+                        {t('teamManager.entry_rank_badge', { n: team.ranking })}
+                      </span>
+                    )}
+                    {withdrawn[team.id] && (
+                      <span className="ml-2 text-xs text-red-600 font-semibold">
+                        {t(
+                          withdrawn[team.id].reason === 'exclusion'
+                            ? 'teams.statusExcluded'
+                            : 'teams.statusAbandoned'
+                        )}
+                      </span>
+                    )}
                     {valid ? (
                       <span className="ml-2 text-xs text-green-600 font-medium">
                         {t('teamManager.complete')}
@@ -690,7 +785,10 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                   </div>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => setEditTeamId(isEditing ? null : team.id)}
+                      onClick={() => {
+                        setEditTeamId(isEditing ? null : team.id);
+                        setRankDraft(team.ranking != null ? String(team.ranking) : '');
+                      }}
                       className="text-xs px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-100"
                     >
                       {isEditing ? 'Fermer' : 'Gérer'}
@@ -762,10 +860,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                 {isEditing && (
                   <div className="px-4 py-3 bg-blue-50 border-t border-blue-100 flex gap-3 items-end flex-wrap">
                     <div>
-                      <label className="text-xs text-gray-600 block mb-1">
+                      <label
+                        htmlFor={`team-fencer-${team.id}`}
+                        className="text-xs text-gray-600 block mb-1"
+                      >
                         {t('teamManager.fencer')}
                       </label>
                       <select
+                        id={`team-fencer-${team.id}`}
                         value={selectedFencerId}
                         onChange={e => setSelectedFencerId(e.target.value)}
                         className="border border-gray-300 rounded px-2 py-1.5 text-sm"
@@ -779,10 +881,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                       </select>
                     </div>
                     <div>
-                      <label className="text-xs text-gray-600 block mb-1">
+                      <label
+                        htmlFor={`team-position-${team.id}`}
+                        className="text-xs text-gray-600 block mb-1"
+                      >
                         {t('teamManager.position')}
                       </label>
                       <select
+                        id={`team-position-${team.id}`}
                         value={selectedOrder}
                         onChange={e => setSelectedOrder(Number(e.target.value))}
                         className="border border-gray-300 rounded px-2 py-1.5 text-sm"
@@ -809,6 +915,29 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                         {t('teamManager.reserve_max', { n: reserveCount })}
                       </label>
                     </div>
+                    <div>
+                      <label
+                        htmlFor={`rank-${team.id}`}
+                        className="text-xs text-gray-600 block mb-1"
+                      >
+                        {t('teamManager.entry_rank')}
+                      </label>
+                      <input
+                        id={`rank-${team.id}`}
+                        type="number"
+                        min={1}
+                        value={rankDraft}
+                        onChange={e => setRankDraft(e.target.value)}
+                        placeholder={t('teamManager.entry_rank_ph')}
+                        className="w-20 border border-gray-300 rounded px-2 py-1.5 text-sm"
+                      />
+                      <button
+                        onClick={() => void handleSaveRanking(team.id)}
+                        className="ml-1 px-2 py-1.5 text-xs rounded border border-gray-300 text-gray-700 hover:bg-gray-50"
+                      >
+                        {t('teamManager.entry_rank_save')}
+                      </button>
+                    </div>
                     <button
                       onClick={handleUpsertFencer}
                       disabled={
@@ -833,7 +962,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       {view === 'pool' && (
         <TeamPoolView
           teams={teams}
-          matches={matches}
+          matches={withDrafts(matches)}
           weapon={competition.weapon}
           targetRule={targetRule}
           isEpee={isEpee}
@@ -842,8 +971,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           scoringMatchId={scoringMatchId}
           onToggleScoring={id => setScoringMatchId(scoringMatchId === id ? null : id)}
           onScoreBout={handleScoreBout}
-          onResetBout={handleResetBout}
-          boutCards={boutCards}
+          relay={relayHandlers}
+          boutCards={relayCards}
           cardTarget={cardTarget}
           onSetCardTarget={setCardTarget}
           selectedReason={selectedReason}
@@ -852,18 +981,66 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           emptyLabel={t('teamManager.no_pool_match')}
           isLaserArena={isLaserArena}
           boutCap={boutCap}
-          matchCards={matchCards}
-          onAddTeamCard={handleAddTeamCard}
+          matchCards={teamCards}
+          passivityCards={passivityCards}
+          cards={cardHandlers}
+          withdrawn={withdrawn}
           onAssignArena={handleAssignArena}
         />
       )}
 
+      {/* Choix du tirage, au-dessus du bouton « Générer le tableau » de la vue (ADR-0045 amendée) */}
+      {showDrawChoice && view === 'tableau' && drawChoiceNode()}
+
       {/* ── Vue TABLEAU ── */}
+      {view === 'tableau' && tableauMatches.length > 0 && (
+        <TableauDrawPanel
+          competitionId={competitionId}
+          competition={{
+            title: competition.title,
+            date: competition.date ? new Date(competition.date).toLocaleDateString() : null,
+            weapon: competition.weapon,
+          }}
+          group={null}
+          size={calculateTableSize(bracketSeeding.length)}
+          entrants={teamDrawEntries(
+            teams,
+            teamSize,
+            id => fencerById.get(id)?.ranking ?? null,
+            teamEntryRuleOf(competition)
+          ).map(e => ({
+            ...e,
+            name: teamById.get(e.id)?.name ?? e.id,
+            affiliation: teamById.get(e.id)?.club ?? null,
+          }))}
+          emplacements={Object.fromEntries(tableauPlacement.map((id, k) => [id, k + 1]))}
+          byEntryRank={!!teamFormula && !teamPools}
+          refreshKey={tableauMatches}
+          played={tableauMatches.some(
+            m => m.status !== 'not_started' || m.bouts.some(b => b.status !== 'not_started')
+          )}
+          // Équipe retirée ou exclue sur une rencontre du tableau : le moteur refuse (team_withdrawn)
+          replayBlockedReason={
+            Object.values(withdrawn).some(w =>
+              [...tableauMatches, ...classificationTables.flatMap(c => c.matches)].some(
+                m => m.id === w.matchId
+              )
+            )
+              ? t('tableauDraw.replay_blocked')
+              : undefined
+          }
+          // Rejouer : le tableau existe, remplacé ; relais joués : confirmation (TableauDrawPanel),
+          // puis le moteur efface rencontres, relais et cartons du tableau (ADR-0045 amendée)
+          onReplay={async seed => {
+            await run('generateTeamTableau', { competitionId, seed, replace: true });
+          }}
+        />
+      )}
       {view === 'tableau' && (
         <TeamTableauView
           teams={teams}
-          rankedTeams={rankedTeamsForBracket}
-          tableauMatches={tableauMatches}
+          rankedTeams={bracketSeeding}
+          tableauMatches={withDrafts(tableauMatches)}
           weapon={competition.weapon}
           targetRule={targetRule}
           isEpee={isEpee}
@@ -872,32 +1049,41 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           scoringMatchId={scoringMatchId}
           onToggleScoring={id => setScoringMatchId(scoringMatchId === id ? null : id)}
           onScoreBout={handleScoreBout}
-          onResetBout={handleResetBout}
-          boutCards={boutCards}
+          relay={relayHandlers}
+          boutCards={relayCards}
           cardTarget={cardTarget}
           onSetCardTarget={setCardTarget}
           selectedReason={selectedReason}
           onSelectReason={setSelectedReason}
           onAddCard={handleAddCard}
-          onGenerate={reload}
+          onGenerate={() => void handleGenerateTableau()}
           isLaserArena={isLaserArena}
           boutCap={boutCap}
-          matchCards={matchCards}
-          onAddTeamCard={handleAddTeamCard}
+          matchCards={teamCards}
+          passivityCards={passivityCards}
+          cards={cardHandlers}
+          withdrawn={withdrawn}
           onAssignArena={handleAssignArena}
+          competitionId={competition.id}
+          codeOptions={codeOptions}
+          // Tableaux de classement (« toutes les places », docs/adr/0046)
+          classificationTables={classificationTables.map(c => ({
+            ...c,
+            matches: withDrafts(c.matches),
+          }))}
         />
       )}
 
       {/* ── Vue CLASSEMENT ── */}
       {view === 'ranking' && isLaserArena && (
         <div>
-          {laserRankings.length > 0 && (
+          {rankings.length > 0 && (
             <div className="team-manager-view-1">
               <Button
                 style={{ fontSize: '0.8rem', padding: '0.3rem 0.7rem' }}
                 onClick={() => {
                   const header = 'Rang,Équipe,Club,V,D,Points+,Points-,Ratio,Égalité\n';
-                  const rows = laserRankings
+                  const rows = rankings
                     .map((r, i) =>
                       [
                         i + 1,
@@ -927,34 +1113,51 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
               </Button>
             </div>
           )}
-          {laserRankings.length === 0 ? (
+          {rankings.length === 0 ? (
             <div className="text-center text-gray-400 py-10">{t('teamManager.no_match')}</div>
           ) : (
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8"
+                  >
                     #
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left"
+                  >
                     {t('teamManager.team')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     V
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     D
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.points_plus_title')}
                   >
                     {t('teamManager.points_plus')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     {t('teamManager.points_minus')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.ratio_title')}
                   >
@@ -963,7 +1166,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {laserRankings.map((r, i) => (
+                {rankings.map((r, i) => (
                   <tr
                     key={r.team.id}
                     className={i === 0 ? 'bg-yellow-50' : 'hover:bg-gray-50'}
@@ -1007,93 +1210,119 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       )}
       {view === 'ranking' && !isLaserArena && (
         <div>
-          {fieRankings.length > 0 && (
+          {(rankings.length > 0 || finalRows.length > 0) && (
             <div className="team-manager-view-1">
-              <Button
-                style={{ fontSize: '0.8rem', padding: '0.3rem 0.7rem' }}
-                onClick={() => {
-                  const header = 'Rang,Équipe,Club,V,D,RelaisG,RelaisP,Ind.,Touches+,Touches-\n';
-                  const rows = fieRankings
-                    .map((r, i) =>
-                      [
-                        i + 1,
-                        `"${r.team.name}"`,
-                        `"${r.team.club ?? ''}"`,
-                        r.victories,
-                        r.defeats,
-                        r.boutsWon,
-                        r.boutsLost,
-                        r.boutsWon - r.boutsLost,
-                        r.pointsFor,
-                        r.pointsAgainst,
-                      ].join(',')
-                    )
-                    .join('\n');
-                  const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = 'classement-equipes.csv';
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-              >
-                {t('teamManager.export_csv')}
-              </Button>
-              <Button
-                className="team-manager-export-btn"
-                onClick={() => void handleExportFederal('xml')}
-              >
-                {t('results.export_xml_ffe')}
-              </Button>
-              <Button
-                className="team-manager-export-btn"
-                onClick={() => void handleExportFederal('fff')}
-              >
-                {t('results.export_fff')}
-              </Button>
+              {rankings.length > 0 && (
+                <Button
+                  style={{ fontSize: '0.8rem', padding: '0.3rem 0.7rem' }}
+                  onClick={() => {
+                    const header = 'Rang,Équipe,Club,V,D,RelaisG,RelaisP,Ind.,Touches+,Touches-\n';
+                    const rows = rankings
+                      .map((r, i) =>
+                        [
+                          i + 1,
+                          `"${r.team.name}"`,
+                          `"${r.team.club ?? ''}"`,
+                          r.victories,
+                          r.defeats,
+                          r.relaysWon,
+                          r.relaysLost,
+                          r.relaysWon - r.relaysLost,
+                          r.pointsFor,
+                          r.pointsAgainst,
+                        ].join(',')
+                      )
+                      .join('\n');
+                    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'classement-equipes.csv';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  {t('teamManager.export_csv')}
+                </Button>
+              )}
+              {/* Résultats fédéraux : classement final de l'état, aussi sans poule (docs/adr/0044) */}
+              {finalRows.length > 0 && (
+                <>
+                  <Button
+                    className="team-manager-export-btn"
+                    onClick={() => void handleExportFederal('xml')}
+                  >
+                    {t('results.export_xml_ffe')}
+                  </Button>
+                  <Button
+                    className="team-manager-export-btn"
+                    onClick={() => void handleExportFederal('fff')}
+                  >
+                    {t('results.export_fff')}
+                  </Button>
+                </>
+              )}
             </div>
           )}
-          {fieRankings.length === 0 ? (
+          {rankings.length === 0 ? (
             <div className="text-center text-gray-400 py-10">{t('teamManager.no_match')}</div>
           ) : (
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center w-8"
+                  >
                     #
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-left"
+                  >
                     {t('teamManager.team')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     V
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     D
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teams.relaysTooltip')}
                   >
                     {t('teams.relaysWon')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teams.relaysTooltip')}
                   >
                     {t('teams.relaysLost')}
                   </th>
-                  <th className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center">
+                  <th
+                    scope="col"
+                    className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
+                  >
                     {t('teamManager.ind')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.fie_title')}
                   >
                     {t('teamManager.touches_plus')}
                   </th>
                   <th
+                    scope="col"
                     className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase text-center"
                     title={t('teamManager.fie_title')}
                   >
@@ -1102,7 +1331,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {fieRankings.map((r, i) => (
+                {rankings.map((r, i) => (
                   <tr key={r.team.id} className={i === 0 ? 'bg-yellow-50' : 'hover:bg-gray-50'}>
                     <td className="px-3 py-2 text-center font-bold text-gray-400">{i + 1}</td>
                     <td className="px-3 py-2 font-semibold text-gray-900">
@@ -1113,13 +1342,13 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                       {r.victories}
                     </td>
                     <td className="px-3 py-2 text-center text-red-500">{r.defeats}</td>
-                    <td className="px-3 py-2 text-center">{r.boutsWon}</td>
-                    <td className="px-3 py-2 text-center">{r.boutsLost}</td>
+                    <td className="px-3 py-2 text-center">{r.relaysWon}</td>
+                    <td className="px-3 py-2 text-center">{r.relaysLost}</td>
                     <td
-                      className={`px-3 py-2 text-center font-bold ${r.boutsWon - r.boutsLost >= 0 ? 'text-green-600' : 'text-red-500'}`}
+                      className={`px-3 py-2 text-center font-bold ${r.relaysWon - r.relaysLost >= 0 ? 'text-green-600' : 'text-red-500'}`}
                     >
-                      {r.boutsWon - r.boutsLost > 0 ? '+' : ''}
-                      {r.boutsWon - r.boutsLost}
+                      {r.relaysWon - r.relaysLost > 0 ? '+' : ''}
+                      {r.relaysWon - r.relaysLost}
                     </td>
                     <td className="px-3 py-2 text-center font-mono">{r.pointsFor}</td>
                     <td className="px-3 py-2 text-center font-mono text-gray-400">
@@ -1131,6 +1360,46 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
             </table>
           )}
         </div>
+      )}
+      {/* Classement final du moteur (teamFinalRanking, docs/adr/0044) */}
+      {view === 'ranking' && !isLaserArena && tableauMatches.length > 0 && finalRows.length > 0 && (
+        <section className="mt-4" aria-label={t('results.final_ranking')}>
+          <h3 className="text-sm font-semibold text-gray-700 mb-2">
+            {t('results.final_ranking')}
+            {finalRanking.provisional && (
+              <span className="ml-2 text-xs text-gray-400 font-normal">
+                {t('teamManager.final_ranking_provisional')}
+              </span>
+            )}
+          </h3>
+          <table className="min-w-full text-sm" data-testid="team-final-ranking">
+            <tbody className="divide-y divide-gray-100">
+              {finalRows.map(r => (
+                <tr key={r.team.id}>
+                  <td className="px-3 py-2 text-center font-bold text-gray-400 w-8">{r.rank}</td>
+                  <td className="px-3 py-2 font-semibold text-gray-900">
+                    {r.team.name}
+                    <span className="text-xs text-gray-400 font-normal ml-2">{r.team.club}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+      {/* Équipes retirées (o.99.7.a, « N'a pas terminé ») ou exclues (o.99.7.b, sans rang) */}
+      {view === 'ranking' && Object.keys(withdrawn).length > 0 && (
+        <ul className="mt-3 text-sm space-y-1" aria-label={t('teams.withdrawnTitle')}>
+          {Object.values(withdrawn).map(w => (
+            <li key={w.teamId} className="flex gap-2 px-3">
+              <span className="font-bold text-gray-400 w-8 text-center">—</span>
+              <span className="font-semibold text-gray-900">{teamName(w.teamId)}</span>
+              <span className="text-red-600 font-medium">
+                {t(w.reason === 'exclusion' ? 'teams.statusExcluded' : 'teams.statusAbandoned')}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );
@@ -1145,6 +1414,14 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         </p>
         <div className="flex items-center gap-2">{toolbarButtons}</div>
       </div>
+      {/* Équipes, tableau seul : choix du tirage et son bouton en tête, avant la liste */}
+      {showDrawChoice &&
+        view === 'teams' &&
+        drawChoiceNode(
+          <Button variant="primary" onClick={() => void handleGenerateTableau()}>
+            {t('teams.tableauGenerate', { count: teams.length })}
+          </Button>
+        )}
       {content}
       {isBookModalOpen && (
         <BookSectionsModal

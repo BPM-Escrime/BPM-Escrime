@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { findNeighbourCell, isArrowKey } from './poolMatrixNav';
 
 /** Grille 3x3 : diagonale vide, en-tête + nom en début de ligne. */
-function buildGrid(): HTMLElement[][] {
+function buildGrid(slotted = false): HTMLElement[][] {
   document.body.innerHTML = '';
   const grid = document.createElement('div');
   grid.className = 'pool-grid';
@@ -24,7 +24,14 @@ function buildGrid(): HTMLElement[][] {
         el.setAttribute('role', 'button');
         el.tabIndex = 0;
       }
-      row.appendChild(el);
+      if (slotted && r !== c) {
+        // Emplacement role="cell" autour de la case de score (#2471)
+        const slot = document.createElement('div');
+        slot.className = 'pool-cell-slot';
+        slot.setAttribute('role', 'cell');
+        slot.appendChild(el);
+        row.appendChild(slot);
+      } else row.appendChild(el);
       cells[r][c] = el;
     }
     grid.appendChild(row);
@@ -64,5 +71,15 @@ describe('poolMatrixNav', () => {
 
   it('touche non fléchée : null', () => {
     expect(findNeighbourCell(cells[0][1], 'a')).toBeNull();
+  });
+});
+
+describe('poolMatrixNav : cases dans un emplacement role="cell" (#2471)', () => {
+  it('flèches identiques à travers les emplacements', () => {
+    const cells = buildGrid(true);
+    expect(findNeighbourCell(cells[1][0], 'ArrowRight')).toBe(cells[1][2]);
+    expect(findNeighbourCell(cells[1][2], 'ArrowLeft')).toBe(cells[1][0]);
+    expect(findNeighbourCell(cells[0][1], 'ArrowDown')).toBe(cells[2][1]);
+    expect(findNeighbourCell(cells[0][2], 'ArrowRight')).toBeNull();
   });
 });

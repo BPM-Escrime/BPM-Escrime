@@ -1,14 +1,13 @@
 /**
- * BellePoule Modern - Cartons noirs : liste par arène et annulation (réintégration) (#1240)
+ * BPM - Escrime - Cartons noirs : liste par arène et annulation (réintégration) (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
 import { MatchStatus, FencerStatus, Score } from '../../shared/types';
 import type { BlackCardRecord } from './types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
-import { getSharedMainWindow } from '../mainWindowRef';
-import { logger, LogCategory, toError } from '../../shared/services/logger';
-import { emitCompetitionEvent } from '../ipc/dbHandlers';
+import { logger, LogCategory } from '../../shared/services/logger';
+import { reinstateByCommand } from './scoreCommand';
 
 type S = RemoteScoreServer;
 
@@ -24,6 +23,7 @@ export interface BlackCardsContext {
   readonly sessionBlackCards: S['sessionBlackCards'];
   readonly sessionMatchScores: S['sessionMatchScores'];
   sessionMatches: S['sessionMatches'];
+  readonly session: S['session'];
 }
 
 /**
@@ -100,15 +100,10 @@ export function cancelBlackCard(
   }
 
   const status = record.previousStatus;
-  try {
-    ctx.db.updateFencer(fencerId, { status, exclusionReason: null });
-  } catch (e) {
-    logger.error(
-      LogCategory.NETWORK,
-      '[RemoteScoreServer] Erreur réintégration combattant:',
-      toError(e)
-    );
-    return { success: false, status: 500, error: 'reinstate_failed' };
+  // Réintégration par le moteur seulement (docs/adr/0016, #2134) : statut et matchs d'avant
+  // l'exclusion, journal. Commande refusée : rien d'écrit, le DT corrige au poste.
+  if (!reinstateByCommand(ctx.db, ctx.session?.competitionId, fencerId)) {
+    return { success: false, status: 409, error: 'reinstate_failed' };
   }
 
   // Rouvrir le match interrompu par le carton noir avec le score atteint
@@ -126,14 +121,7 @@ export function cancelBlackCard(
     isExclusion: false,
     isForfait: false,
   });
-  if (dbMatch) {
-    ctx.db.updateMatch(matchId, {
-      scoreA: reopened(scoreA),
-      scoreB: reopened(scoreB),
-      status: MatchStatus.IN_PROGRESS,
-    });
-    emitCompetitionEvent('matches:changed');
-  }
+  // Base : remise par le moteur à l'état d'avant le carton ; le score atteint reste celui de l'arène
   ctx.sessionMatchScores.set(matchId, {
     scoreA: reopened(scoreA),
     scoreB: reopened(scoreB),
@@ -172,16 +160,6 @@ export function cancelBlackCard(
     `[RemoteScoreServer] Carton noir annulé : combattant ${fencerId} réintégré, match ${matchId} rouvert`
   );
 
-  const mainWin = getSharedMainWindow();
-  if (mainWin) {
-    mainWin.webContents.send('remote:fencer_reinstated', {
-      fencerId,
-      matchId,
-      status,
-      scoreA,
-      scoreB,
-    });
-  }
   return { success: true, matchId };
 }
 
@@ -195,6 +173,7 @@ export const BLACK_CARDS_CONTEXT_KEYS = {
     'sessionBlackCards',
     'sessionMatchScores',
     'sessionMatches',
+    'session',
   ],
   methods: ['formatFencerName', 'getArenaBlackCards', 'matchPoolId'],
 } as const;

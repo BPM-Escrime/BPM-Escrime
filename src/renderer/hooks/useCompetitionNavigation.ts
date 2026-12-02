@@ -1,43 +1,56 @@
 /**
- * BellePoule Modern - Navigation entre phases de la compétition (poules → classement → tableau,
+ * BPM - Escrime - Navigation entre phases de la compétition (poules → classement → tableau,
  * tour suivant, 3e place) (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
+import { sortByEntryRank } from '../../shared/domain/tableau/tableauDraw';
+import { legacyRapieresRead } from '../../shared/domain/formula/rapieresFormula';
 import { useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { FencerStatus } from '../../shared/types';
-import type { Competition, Fencer, Pool, PoolRanking, QuestPhaseConfig } from '../../shared/types';
-import { generateInitialRanking } from '../../shared/utils/poolCalculations';
-import { getRoundQualifierCount, selectNextRoundFencers } from '../../shared/utils/poolRounds';
-import {
-  getAdvancementCount,
-  getPoolRoundAdvancement,
-} from '../../shared/utils/customFormulaSettings';
-import type { getActiveFormula } from '../../shared/utils/customFormulaSettings';
-import {
-  rapieresSemifinalists,
-  rapieresTableauSettings,
-} from '../../features/rapieres/rapieresCalculations';
-import type { RapieresTableauMode, RapieresSession } from '../../features/rapieres/rapieres.types';
+import { FencerStatus, Weapon } from '../../shared/types';
+import { nextRoundPlan } from '../../shared/domain/pools/roundSeeding';
 import type {
-  ConsolationBracket,
-  FinalResult,
-  TableauMatch,
-} from '../components/tableau/tableauTypes';
+  Competition,
+  Fencer,
+  Pool,
+  PoolRanking,
+  QuestPhaseConfig,
+  TiesAtBar,
+} from '../../shared/types';
+import { generateInitialRanking } from '../../shared/domain/pools/poolRanking';
+import { selectNextRoundFencers } from '../../shared/utils/poolRounds';
+import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
+import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
 import { useConfirm } from '../components/ConfirmDialog';
+import { TIES_CHOICES, tiesNotice, type TiesChoice } from '../components/ties/TiesAtBar';
+import { setTableauTies } from './tableauTiesChoice';
+import {
+  questConfigOf,
+  tableauQualificationOf,
+  type FormulaV2,
+} from '../../shared/domain/formula/formulaV2';
+import { questPhaseSettings } from '../../shared/domain/formula/formulaV2Operations';
+import { loadCompetition } from '../api/competitionMapping';
+import type { TiedAtBar } from '../../shared/domain/ranking/advancement';
+import {
+  getActiveFormula,
+  getTableauAdvancement,
+  resolveCompetitionSettings,
+} from '../../shared/utils/customFormulaSettings';
+import { tableauCut } from '../../shared/domain/ranking/tableauRanking';
 import { useToast } from '../components/Toast';
 import type { Phase } from './useCompetitionSession';
 import type { useFencerManagement } from './useFencerManagement';
 import type { usePoolManagement } from './usePoolManagement';
 import { useTranslation } from './useTranslation';
+import { useBpmClient } from '../api/BpmClientContext';
+import { useClosedBarrageOrder } from './competitionView/useClosedBarrageOrder';
+import { cutPhaseKey } from '../../shared/domain/formula/directEntries';
+import { persistCompetitionUpdate } from '../api/competitionUpdate';
+import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 
 type PoolManagement = ReturnType<typeof usePoolManagement>;
 type Setter<T> = Dispatch<SetStateAction<T>>;
-type SplitTableauStates = Record<
-  string,
-  { matches: TableauMatch[]; consolation: ConsolationBracket[]; results: FinalResult[] }
->;
-
 interface UseCompetitionNavigationParams {
   competition: Competition;
   onUpdate: (competition: Competition) => void;
@@ -46,6 +59,8 @@ interface UseCompetitionNavigationParams {
   updateFencers: ReturnType<typeof useFencerManagement>['updateFencers'];
   getCheckedInFencers: () => Fencer[];
   pools: Pool[];
+  /** Tours de poules terminés (cumul des tours, Q4) */
+  poolHistory?: Pool[][];
   setPools: Setter<Pool[]>;
   overallRanking: PoolRanking[];
   setOverallRanking: Setter<PoolRanking[]>;
@@ -58,10 +73,6 @@ interface UseCompetitionNavigationParams {
   hasDirectElimination: boolean;
   thirdPlaceMatch: boolean;
   playAllPositions: boolean;
-  isRapieres: boolean;
-  updateRapieres: (patch: Partial<RapieresSession>) => void;
-  setShowRapieresTableauDialog: Setter<boolean>;
-  setShowThirdPlaceDialog: Setter<boolean>;
   setPoolsLaunched: Setter<boolean>;
   setViewedPoolRound: Setter<number | null>;
   setRankingValidated: Setter<boolean>;
@@ -72,15 +83,14 @@ interface UseCompetitionNavigationParams {
   setTableauMatches: Setter<TableauMatch[]>;
   consolationBrackets: ConsolationBracket[];
   setConsolationBrackets: Setter<ConsolationBracket[]>;
-  finalResults: FinalResult[];
-  setFinalResults: Setter<FinalResult[]>;
   activeSplitGroup: string | null;
-  setActiveSplitGroup: Setter<string | null>;
-  splitTableauStates: SplitTableauStates;
-  setSplitTableauStates: Setter<SplitTableauStates>;
+  /** Tableaux des groupes lus dans l'état du moteur (docs/adr/0024) */
+  groupTableaux: Record<string, GroupTableau>;
+  /** Groupe affiché (préférence du poste) et son tableau */
+  showSplitGroup: (group: string | null) => void;
 }
 
-/** Transitions entre phases : classement, tableau (3e place, rapières), tour de poules suivant. */
+/** Transitions entre phases : classement, tableau (3e place), tour de poules suivant. */
 export function useCompetitionNavigation({
   competition,
   onUpdate,
@@ -89,6 +99,7 @@ export function useCompetitionNavigation({
   updateFencers,
   getCheckedInFencers,
   pools,
+  poolHistory,
   setPools,
   overallRanking,
   setOverallRanking,
@@ -96,15 +107,8 @@ export function useCompetitionNavigation({
   nextPoolRound,
   currentPoolRound,
   currentAppelFencers,
-  poolRoundQualifiers,
-  customFormula,
-  hasDirectElimination,
   thirdPlaceMatch,
   playAllPositions,
-  isRapieres,
-  updateRapieres,
-  setShowRapieresTableauDialog,
-  setShowThirdPlaceDialog,
   setPoolsLaunched,
   setViewedPoolRound,
   setRankingValidated,
@@ -115,31 +119,38 @@ export function useCompetitionNavigation({
   setTableauMatches,
   consolationBrackets,
   setConsolationBrackets,
-  finalResults,
-  setFinalResults,
   activeSplitGroup,
-  setActiveSplitGroup,
-  splitTableauStates,
-  setSplitTableauStates,
+  groupTableaux,
+  showSplitGroup,
 }: UseCompetitionNavigationParams) {
+  const client = useBpmClient();
   const { showToast } = useToast();
-  const { confirm } = useConfirm();
+  const { confirm, choose } = useConfirm();
   const { t } = useTranslation();
+  // Barrage clos de la coupe du tableau (docs/adr/0049) : ex aequo départagés comme au moteur
+  const barrageOrder = useClosedBarrageOrder(
+    competition.id,
+    cutPhaseKey(competition.settings?.formula, currentPoolRound)
+  );
 
+  // Réglages du Tour Quest : écrits dans sa brique par la commande de formule, sans retirer la
+  // formule (ADR-0036, amendée le 2026-11-30, PR 2)
   const handleQuestConfigUpdate = useCallback(
     async (updates: Partial<QuestPhaseConfig>) => {
-      if (!competition.settings?.questConfig) return;
-      const updatedCompetition = {
-        ...competition,
-        settings: {
-          ...competition.settings,
-          questConfig: { ...competition.settings.questConfig, ...updates },
-        },
-      };
-      onUpdate(updatedCompetition);
-      await window.electronAPI?.db.updateCompetition(competition.id, updatedCompetition);
+      const settings = questPhaseSettings(updates);
+      if (!Object.keys(settings).length || !questConfigOf(competition)) return;
+      try {
+        await client.call('updateCompetitionFormula', {
+          competitionId: competition.id,
+          operations: [{ op: 'setPhase', phase: 'quest', settings }],
+        });
+        const fresh = await loadCompetition(client, competition.id);
+        if (fresh) onUpdate({ ...competition, settings: fresh.settings });
+      } catch (e) {
+        showToast((e as Error).message, 'error');
+      }
     },
-    [competition, onUpdate]
+    [client, competition, onUpdate, showToast]
   );
 
   const handleGoToRanking = () => {
@@ -150,9 +161,60 @@ export function useCompetitionNavigation({
     setCurrentPhase('ranking');
   };
 
-  const handleSkipToRanking = () => {
+  /** Commande d'épreuve de l'écran (clearTableau, skipPools ; docs/adr/0017) */
+  const runCommand = async (
+    name: 'clearTableau' | 'skipPools',
+    input: { fencerIds?: string[]; group?: string } = {}
+  ): Promise<'recorded' | 'local' | 'refused'> => {
+    try {
+      await client.call(name, { competitionId: competition.id, ...input });
+      return 'recorded';
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? 'internal';
+      if (code === 'unavailable') return 'local';
+      showToast((e as Error).message ?? code, 'error');
+      return 'refused';
+    }
+  };
+
+  const splitCriteria = competition.settings?.postPoolSplitCriteria;
+
+  /**
+   * Tableau retiré par le moteur (TableauCleared) ; repli local hors moteur. Tableaux séparés
+   * (docs/adr/0024) : tableaux des groupes « groups » qui en ont un, chacun par sa commande.
+   */
+  const clearTableau = async (groups: string[] = []) => {
+    if (splitCriteria) {
+      for (const group of groups) {
+        const t = groupTableaux[group];
+        if (!t || (t.tableauMatches.length === 0 && t.consolationBrackets.length === 0)) continue;
+        if ((await runCommand('clearTableau', { group })) !== 'local') continue;
+        if (group === activeSplitGroup) {
+          setTableauMatches([]);
+          setConsolationBrackets([]);
+        }
+      }
+      return;
+    }
+    if (tableauMatches.length === 0 && consolationBrackets.length === 0) return;
+    if ((await runCommand('clearTableau')) !== 'local') return;
+    setTableauMatches([]);
+    setConsolationBrackets([]);
+  };
+
+  const handleSkipToRanking = async () => {
     const checkedIn = getCheckedInFencers();
-    const initialRanking = generateInitialRanking(checkedIn);
+    // Épreuve sans poules par le moteur (PoolsSkipped) ; l'écran relit l'état. Le moteur range
+    // par rang puis nom, le tirage du tableau départage (docs/adr/0045) : `fencerIds` choisit
+    const outcome = await runCommand('skipPools', { fencerIds: checkedIn.map(f => f.id) });
+    if (outcome === 'refused') return;
+    if (outcome === 'recorded') {
+      setRankingValidated(false);
+      setCurrentPhase('ranking');
+      return;
+    }
+    // Hors moteur : même ordre que skipPools (rang d'entrée, puis nom)
+    const initialRanking = generateInitialRanking(sortByEntryRank(checkedIn));
     setOverallRanking(initialRanking);
     setSkipPoolPhase(true);
     setPools([]);
@@ -164,32 +226,16 @@ export function useCompetitionNavigation({
     setRankingValidated(true);
     // Ne pas recalculer : overallRanking est déjà à jour
 
-    if (splitGroup && splitGroup !== activeSplitGroup) {
-      // Sauvegarder l'état du groupe courant avant de basculer
-      if (activeSplitGroup) {
-        setSplitTableauStates(prev => ({
-          ...prev,
-          [activeSplitGroup]: {
-            matches: tableauMatches,
-            consolation: consolationBrackets,
-            results: finalResults,
-          },
-        }));
-      }
-      // Charger l'état sauvegardé du nouveau groupe (ou partir de zéro)
-      const saved = splitTableauStates[splitGroup];
-      setTableauMatches(saved?.matches ?? []);
-      setConsolationBrackets(saved?.consolation ?? []);
-      setFinalResults(saved?.results ?? []);
-      setActiveSplitGroup(splitGroup);
-    }
+    // Tableaux séparés (docs/adr/0024) : groupe affiché = préférence du poste, tableau lu dans
+    // l'état du moteur ; le groupe visé devient le groupe affiché
+    const group = splitCriteria ? (splitGroup ?? activeSplitGroup) : null;
+    if (group && group !== activeSplitGroup) showSplitGroup(group);
 
     // Tableau déjà tiré : on y retourne sans le refaire, sinon ses matchs joués seraient
     // effacés par le choix de la petite finale (#1996)
-    const targetHasTableau =
-      splitGroup && splitGroup !== activeSplitGroup
-        ? (splitTableauStates[splitGroup]?.matches.length ?? 0) > 0
-        : tableauMatches.length > 0;
+    const targetHasTableau = group
+      ? (groupTableaux[group]?.tableauMatches.length ?? 0) > 0
+      : tableauMatches.length > 0;
     if (targetHasTableau) {
       setCurrentPhase('tableau');
       return;
@@ -197,84 +243,292 @@ export function useCompetitionNavigation({
 
     // Si le classement a changé, réinitialiser les matches du tableau
     if (rankingChanged) {
-      setTableauMatches([]);
-      setConsolationBrackets([]);
+      void clearTableau(Object.keys(groupTableaux));
       setRankingChanged(false);
       showToast("Le classement a changé. Le tableau d'élimination va être régénéré.", 'warning');
     }
 
-    // Rapières : mode de tableau demandé à chaque passage au tableau (#1441)
-    if (isRapieres) {
-      setShowRapieresTableauDialog(true);
+    // Rapières comme les autres épreuves : mode de tableau (tous, 3e place, toutes les places,
+    // demi-finales) décidé dans la formule, plus de fenêtre au passage (docs/adr/0043, F4b)
+    const draw = () => {
+      // Tirer toutes les places → 3ème place implicite, pas de question
+      if (playAllPositions) {
+        handleThirdPlaceDecision(true, undefined, group);
+        return;
+      }
+      // 3ème place décidée dans la formule (#1125, #2013) : plus de question au lancement
+      handleThirdPlaceDecision(thirdPlaceMatch, undefined, group);
+    };
+    // Ex aequo à la barre de qualification (docs/adr/0040) : listés et choix pour ce tableau,
+    // avant sa génération ; le tableau est tiré avec le classement retenu
+    const tied = tableauTiedAtBar();
+    // Formule sans barrage : passage direct, comme avant (docs/adr/0049)
+    if (!formulaHasBarrage(competition.settings?.formula)) {
+      if (!tied) {
+        setTableauTies(competition.id, undefined);
+        draw();
+        return;
+      }
+      void chooseTies(tied, tableauFormulaRule()?.ties).then(async ties => {
+        if (!ties) return;
+        if (ties === 'barrage') {
+          await pendingBarrage('generateTableau', ties);
+          return;
+        }
+        setTableauTies(competition.id, ties);
+        draw();
+      });
       return;
     }
-    // Tirer toutes les places → 3ème place implicite, pas de question
-    if (playAllPositions) {
-      handleThirdPlaceDecision(true);
-      return;
-    }
-    // Formule personnalisée : 3ème place déjà choisie dans la formule (#1125)
-    if (customFormula && hasDirectElimination) {
-      handleThirdPlaceDecision(thirdPlaceMatch);
-      return;
-    }
-    setShowThirdPlaceDialog(true);
+    void (async () => {
+      // Ex aequo à la coupe de qualification (ADR-0040) : le réglage de la formule (barrage
+      // compris) est proposé, ou un autre pour ce tableau seulement
+      let ties: TiesChoice | undefined;
+      if (tied) {
+        const picked = await chooseTies(tied, tableauFormulaRule()?.ties);
+        if (!picked) return;
+        ties = picked as TiesChoice;
+      }
+      // Barrage en attente (docs/adr/0049) : coupe réglée en barrage (choix retenu) ou borne
+      // d'une entrée directe
+      if (await pendingBarrage('generateTableau', ties)) return;
+      setTableauTies(competition.id, ties);
+      draw();
+    })();
   };
 
-  /** Rapières : mode de tableau choisi dans la popup (#1441) */
-  const handleRapieresTableauMode = (mode: RapieresTableauMode) => {
-    if (mode === 'semis' && !rapieresSemifinalists(pools, overallRanking)) {
-      showToast(t('rapieres.semis_unavailable'), 'error');
-      return;
+  /** La formule règle-t-elle un barrage (qualification ou borne d'entrée directe) ? */
+  const formulaHasBarrage = (f: FormulaV2 | undefined): boolean =>
+    !!f &&
+    f.phases.some(
+      p =>
+        (p.kind === 'pool' && p.qualification.ties === 'barrage') ||
+        ((p.kind === 'pool' || p.kind === 'tableau') &&
+          (p.entries ?? []).some(e => e.ties === 'barrage'))
+    );
+
+  /**
+   * Barrage à jouer avant la coupe (docs/adr/0049) : simulation de la commande ; si des ex aequo
+   * restent à départager, proposition « Lancer le barrage » (generateBarrage). true : coupe
+   * suspendue jusqu'au barrage joué.
+   */
+  const pendingBarrage = async (
+    op: 'generateTableau' | 'closePoolRound',
+    ties?: TiesChoice
+  ): Promise<boolean> => {
+    let pending: { phase: string; bar: number; places: number; fencerIds: string[] } | null = null;
+    try {
+      const sim = await client.call(op, {
+        competitionId: competition.id,
+        dryRun: true,
+        ...(ties ? { ties } : {}),
+      });
+      pending = (sim as { barrage?: typeof pending }).barrage ?? null;
+    } catch {
+      return false;
     }
-    updateRapieres({ tableauMode: mode });
-    setShowRapieresTableauDialog(false);
-    const { thirdPlaceMatch, ...extra } = rapieresTableauSettings(mode); // toutes places (#1441)
-    handleThirdPlaceDecision(thirdPlaceMatch, extra);
+    if (!pending) return false;
+    await launchBarrage(pending);
+    return true;
   };
 
-  const handleThirdPlaceDecision = (thirdPlace: boolean, extra?: { playAllPositions: boolean }) => {
+  const launchBarrage = async (pending: {
+    phase: string;
+    bar: number;
+    places: number;
+    fencerIds: string[];
+  }) => {
+    const nameOf = (id: string) => {
+      const f = fencers.find(x => x.id === id);
+      return f ? `${f.lastName} ${f.firstName}` : id;
+    };
+    const notice = tiesNotice(
+      t,
+      { rank: pending.bar, places: pending.places, fencerIds: pending.fencerIds },
+      nameOf
+    );
+    // Bandeau du barrage : ex aequo nommés, bouton « Lancer le barrage » (docs/adr/0049)
+    const go = await confirm({
+      message: `${notice}\n${t('barrage.launch_confirm')}`,
+      confirmLabel: t('barrage.launch'),
+    });
+    if (!go) return;
+    try {
+      await client.call('generateBarrage', {
+        competitionId: competition.id,
+        at: { phase: pending.phase, bar: pending.bar },
+      });
+      showToast(t('barrage.launched'), 'success');
+    } catch (e) {
+      showToast((e as Error).message, 'error');
+    }
+  };
+
+  /** Règle de qualification vers le tableau : formule « Autre » (v1), sinon formule v2 */
+  const tableauFormulaRule = () => {
+    const custom = getActiveFormula(competition.weapon, competition.settings);
+    if (custom) return getTableauAdvancement(custom);
+    const formula = competition.settings?.formula;
+    return formula ? tableauQualificationOf(formula) : undefined;
+  };
+
+  /** Ex aequo à la barre du tableau selon la formule (comme le moteur, tableauCut) */
+  const tableauTiedAtBar = () => {
+    const formula = competition.settings?.formula;
+    // Même coupe que le classement du tableau (useCompetitionPhaseFlow) et que le moteur
+    return tableauCut(overallRanking, pools, {
+      // Épreuve enregistrée en mode spécial : lue comme avant (docs/adr/0043, F4e)
+      legacyRapieres: legacyRapieresRead(competition.settings, undefined),
+      poolWinnersOnly: !!resolveCompetitionSettings(competition.weapon, competition.settings)
+        .poolWinnersOnly,
+      customFormula: getActiveFormula(competition.weapon, competition.settings),
+      tableauQualification: formula ? tableauQualificationOf(formula) : undefined,
+      postPoolSplitCriteria: undefined,
+      activeSplitGroup: null,
+      splitOffCompetitionIds: undefined,
+      barrageOrder,
+    }).tiedAtBar;
+  };
+
+  /** Ex aequo listés, choix pour cette coupe ; null : annulé */
+  const chooseTies = async (
+    tied: TiedAtBar,
+    formulaTies: TiesAtBar | undefined
+  ): Promise<TiesChoice | null> => {
+    const nameOf = (id: string) => {
+      const f = fencers.find(x => x.id === id);
+      return f ? `${f.lastName} ${f.firstName}` : id;
+    };
+    const picked = await choose({
+      message: `${tiesNotice(t, tied, nameOf)}\n${t('tiesAtBar.choose')}`,
+      choices: TIES_CHOICES.map(c => ({
+        value: c,
+        label:
+          c === (formulaTies ?? 'all')
+            ? t('tiesAtBar.formula', { label: t(`tiesAtBar.${c}`) })
+            : t(`tiesAtBar.${c}`),
+      })),
+    });
+    return (picked as TiesChoice | null) ?? null;
+  };
+
+  const handleThirdPlaceDecision = (
+    thirdPlace: boolean,
+    extra?: { playAllPositions: boolean },
+    /** Tableaux séparés : groupe du tableau à refaire (docs/adr/0024) */
+    group: string | null = activeSplitGroup
+  ) => {
     const settings = { ...competition.settings, ...extra, thirdPlaceMatch: thirdPlace };
     const updatedCompetition = { ...competition, settings };
 
-    if (window.electronAPI) {
-      window.electronAPI.db.updateCompetition(competition.id, updatedCompetition);
-    }
+    void persistCompetitionUpdate(client, competition, updatedCompetition).catch(e =>
+      showToast((e as Error).message, 'error')
+    );
 
     onUpdate(updatedCompetition);
-    setTableauMatches([]);
-    setConsolationBrackets([]);
+    void clearTableau(group ? [group] : []);
     setCurrentPhase('tableau');
-    setShowThirdPlaceDialog(false);
   };
 
   // Tour suivant (#1051) : qualifiés selon le classement du tour terminé, non-qualifiés
   // éliminés, puis appel + nouveau tirage seedé sur ce classement.
+  const afterRoundClosed = (nextRound: number) => {
+    setPoolsLaunched(false);
+    setRankingValidated(false);
+    setViewedPoolRound(null);
+    setCurrentPhase('checkin');
+    showToast(t('pools.next_round_checkin', { n: nextRound }), 'success');
+  };
+
+  /**
+   * Clôture par le moteur (closePoolRound, PoolRoundClosed au journal, docs/adr/0017) :
+   * simulation pour la confirmation, puis commande ; l'écran relit tireurs et état.
+   * « local » : moteur absent (hors Electron).
+   */
+  const closeRoundByCommand = async (): Promise<'recorded' | 'local' | 'refused'> => {
+    try {
+      let sim = await client.call('closePoolRound', {
+        competitionId: competition.id,
+        dryRun: true,
+      });
+      // Ex aequo à la barre au-delà du quota (docs/adr/0040) : choix pour cette coupe
+      let ties: TiesChoice | undefined;
+      if (sim.tiedAtBar) {
+        const formulaTies = nextRoundPlan({
+          weapon: competition.weapon,
+          settings: competition.settings,
+          round: currentPoolRound,
+          pools,
+          history: poolHistory ?? [],
+          isLaserSabre: competition.weapon === Weapon.LASER,
+        }).ties;
+        const picked = await chooseTies(sim.tiedAtBar, formulaTies);
+        if (!picked) return 'refused';
+        ties = picked as TiesChoice;
+        sim = await client.call('closePoolRound', {
+          competitionId: competition.id,
+          dryRun: true,
+          ties,
+        });
+      }
+      // Barrage à jouer avant la coupe (docs/adr/0049)
+      if (sim.barrage) {
+        await launchBarrage(sim.barrage);
+        return 'refused';
+      }
+      const ok = await confirm(
+        t('pools.next_round_confirm', {
+          n: sim.nextRound,
+          qualified: sim.qualified,
+          eliminated: sim.eliminated,
+        })
+      );
+      if (!ok) return 'refused';
+      await client.call('closePoolRound', {
+        competitionId: competition.id,
+        ...(ties ? { ties } : {}),
+      });
+      afterRoundClosed(sim.nextRound);
+      return 'recorded';
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? 'internal';
+      if (code === 'unavailable') return 'local';
+      if (code === 'not_enough_qualifiers') {
+        showToast('Il faut au moins 4 qualifiés pour un nouveau tour de poules.', 'warning');
+      } else {
+        showToast((e as Error).message ?? code, 'error');
+      }
+      return 'refused';
+    }
+  };
+
   const handleNextPoolRound = async () => {
+    if ((await closeRoundByCommand()) !== 'local') return;
     const nextRound = currentPoolRound + 1;
-    const qualifierCount = customFormula
-      ? getAdvancementCount(
-          computeOverallRanking(pools).length,
-          getPoolRoundAdvancement(customFormula, currentPoolRound - 1)
-        )
-      : getRoundQualifierCount(poolRoundQualifiers, nextRound);
-    const { qualified, eliminated } = selectNextRoundFencers(
-      computeOverallRanking(pools),
-      qualifierCount
-    );
+    // Même plan que le moteur (classement du tour ou cumul, qualifiés de la formule, ADR-0036)
+    const plan = nextRoundPlan({
+      weapon: competition.weapon,
+      settings: competition.settings,
+      round: currentPoolRound,
+      pools,
+      history: poolHistory ?? [],
+      isLaserSabre: competition.weapon === Weapon.LASER,
+    });
+    let cut = selectNextRoundFencers(plan.ranking, plan.qualifierCount, plan.ties);
+    // Ex aequo à la barre (docs/adr/0040) : listés et choix pour cette coupe, comme le moteur
+    if (cut.tiedAtBar) {
+      const ties = await chooseTies(cut.tiedAtBar, plan.ties);
+      if (!ties) return;
+      cut = selectNextRoundFencers(plan.ranking, plan.qualifierCount, ties, Math.random);
+    }
+    const { qualified, eliminated } = cut;
     if (qualified.length < 4) {
       showToast('Il faut au moins 4 qualifiés pour un nouveau tour de poules.', 'warning');
       return;
     }
     const toEliminate = eliminated.filter(f => {
       const status = fencers.find(x => x.id === f.id)?.status;
-      return (
-        status !== undefined &&
-        status !== FencerStatus.ELIMINATED &&
-        status !== FencerStatus.ABANDONED &&
-        status !== FencerStatus.FORFAIT &&
-        status !== FencerStatus.EXCLUDED
-      );
+      return status !== undefined && isTableauEligible({ status });
     });
     const ok = await confirm(
       t('pools.next_round_confirm', {
@@ -296,11 +550,7 @@ export function useCompetitionNavigation({
     }
     await updateFencers(updates);
     nextPoolRound(appelSnapshot);
-    setPoolsLaunched(false);
-    setRankingValidated(false);
-    setViewedPoolRound(null);
-    setCurrentPhase('checkin');
-    showToast(t('pools.next_round_checkin', { n: nextRound }), 'success');
+    afterRoundClosed(nextRound);
   };
 
   return {
@@ -308,7 +558,6 @@ export function useCompetitionNavigation({
     handleGoToRanking,
     handleSkipToRanking,
     handleGoToTableau,
-    handleRapieresTableauMode,
     handleThirdPlaceDecision,
     handleNextPoolRound,
   };

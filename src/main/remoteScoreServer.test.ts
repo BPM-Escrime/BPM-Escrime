@@ -26,6 +26,8 @@ vi.mock('socket.io', () => ({
   Server: vi.fn().mockImplementation(function () {
     return {
       on: vi.fn(),
+      // Espace de noms /api de la vue DT (docs/adr/0020)
+      of: vi.fn(() => ({ use: vi.fn(), on: vi.fn(), disconnectSockets: vi.fn() })),
       emit: vi.fn(),
       to: vi.fn().mockReturnThis(),
     };
@@ -41,8 +43,30 @@ vi.mock('http', () => ({
   }),
 }));
 
+// Réintégration par la commande reinstateFencer (docs/adr/0016) : simulée ici, la base de
+// test n'a pas de journal (#2134 : plus d'écriture directe en repli)
+const reinstateByCommand = vi.hoisted(() => vi.fn(() => true));
+// Score par le moteur (#2151) : la base de test n'a ni session ni journal, la commande est
+// simulée (acceptée, ou refusée par test) ; le moteur est couvert sur base réelle
+// (remote/finishByEngine.test.ts, remote/scoreCommand.test.ts)
+const scoreCheck = vi.hoisted(() => ({ refuse: null as null | { code: string; message: string } }));
+vi.mock('./remote/scoreCommand', async orig => {
+  const real = await orig<typeof import('./remote/scoreCommand')>();
+  const outcome = () =>
+    scoreCheck.refuse
+      ? { kind: 'refused' as const, ...scoreCheck.refuse }
+      : { kind: 'accepted' as const };
+  return {
+    ...real,
+    reinstateByCommand,
+    checkFinishedScore: outcome,
+    recordFinishedScore: outcome,
+  };
+});
+
 import { createServer } from 'http';
 import { RemoteScoreServer } from './remoteScoreServer';
+import type { Fencer } from '../shared/types';
 import { setUiLanguage } from './menuLabels';
 import { mockDb, makeReq, makeRes } from './__tests__/remoteServerTestkit';
 
@@ -548,7 +572,7 @@ describe('RemoteScoreServer', () => {
   });
 
   describe('piste assignée aux poules (pool.strip)', () => {
-    const f = (id: string) => ({ id, firstName: id, lastName: id });
+    const f = (id: string) => ({ id, firstName: id, lastName: id }) as Fencer;
     const poolMatches = (poolId: string) => [
       {
         id: `${poolId}-m1`,
@@ -607,7 +631,7 @@ describe('RemoteScoreServer', () => {
   });
 
   describe('plusieurs poules sur la même piste (#1826)', () => {
-    const f = (id: string) => ({ id, firstName: id, lastName: id });
+    const f = (id: string) => ({ id, firstName: id, lastName: id }) as Fencer;
     const pm = (poolId: string, n: number) => ({
       id: `${poolId}-m${n}`,
       poolId,
@@ -674,7 +698,7 @@ describe('RemoteScoreServer', () => {
   });
 
   describe('réassignation manuelle de piste (#1037)', () => {
-    const f = (id: string) => ({ id, firstName: id, lastName: id });
+    const f = (id: string) => ({ id, firstName: id, lastName: id }) as Fencer;
     const pm = (poolId: string, n: number) => ({
       id: `${poolId}-m${n}`,
       poolId,
@@ -894,8 +918,8 @@ describe('RemoteScoreServer', () => {
   });
 
   describe("arbitre des matchs de tableau assigné depuis l'appli (#977)", () => {
-    const fA = { id: 'a', lastName: 'Dupont', firstName: 'Jean' };
-    const fB = { id: 'b', lastName: 'Martin', firstName: 'Paul' };
+    const fA = { id: 'a', lastName: 'Dupont', firstName: 'Jean' } as Fencer;
+    const fB = { id: 'b', lastName: 'Martin', firstName: 'Paul' } as Fencer;
     const de = (id: string, arena: number, referee?: any) => ({
       id,
       round: 8,
@@ -1032,6 +1056,58 @@ describe('RemoteScoreServer', () => {
       expect(saved.scoreA.isVictory).toBe(false);
     });
 
+    it('score refusé par le moteur : 409, rien d’écrit ni terminé (#2151)', async () => {
+      scoreCheck.refuse = { code: 'bracket_exists', message: 'Tableau déjà construit' };
+      try {
+        mockDb.getMatch.mockReturnValue({ id: 'm1', poolId: 'p1' });
+        mockDb.updateMatch.mockClear();
+        const finishSpy = (server as any).finishArenaMatch as ReturnType<typeof vi.fn>;
+        finishSpy.mockClear();
+        const res = makeRes();
+        await findHandler('post', '/api/matches/:matchId/finish')(
+          makeReq({ method: 'POST', params: { matchId: 'm1' }, body: { scoreA: 5, scoreB: 2 } }),
+          res,
+          vi.fn()
+        );
+        expect(res.status).toHaveBeenCalledWith(409);
+        expect(res.json).toHaveBeenCalledWith({
+          error: 'score_refused',
+          code: 'bracket_exists',
+          detail: 'Tableau déjà construit',
+        });
+        expect(mockDb.updateMatch).not.toHaveBeenCalled();
+        expect(finishSpy).not.toHaveBeenCalled();
+      } finally {
+        scoreCheck.refuse = null;
+      }
+    });
+
+    it('feuille de poule : score refusé → 409, égalité sans vainqueur comprise (#2151)', async () => {
+      scoreCheck.refuse = { code: 'tie_at_max', message: 'Égalité impossible' };
+      try {
+        mockDb.updateMatch.mockClear();
+        const res = makeRes();
+        await findHandler('post', '/api/pools/:poolId/matches/:matchId/score')(
+          makeReq({
+            method: 'POST',
+            params: { poolId: 'p1', matchId: 'm1' },
+            body: { scoreA: 5, scoreB: 5 },
+          }),
+          res,
+          vi.fn()
+        );
+        expect(res.status).toHaveBeenCalledWith(409);
+        expect(res.json.mock.calls[0][0]).toMatchObject({
+          error: 'score_refused',
+          code: 'tie_at_max',
+        });
+        expect(mockDb.updateMatch).not.toHaveBeenCalled();
+        expect((server as any).sessionMatchScores.get('m1')?.status).not.toBe('finished');
+      } finally {
+        scoreCheck.refuse = null;
+      }
+    });
+
     it('vainqueur et bornes via les règles partagées (#1829)', async () => {
       const finish = async (body: Record<string, unknown>) => {
         const res = makeRes();
@@ -1119,16 +1195,28 @@ describe('RemoteScoreServer', () => {
         vi.fn()
       );
       expect(res.json).toHaveBeenCalledWith({ success: true, matchId: 'm1' });
-      expect(mockDb.updateFencer).toHaveBeenLastCalledWith('a', {
-        status: 'Q',
-        exclusionReason: null,
-      });
+      expect(reinstateByCommand).toHaveBeenCalledWith(expect.anything(), 'comp-1', 'a');
       const reopened = (server as any).sessionMatchScores.get('m1');
       expect(reopened.status).toBe('in_progress');
       expect(reopened.scoreA).toMatchObject({ value: 3, isExclusion: false, isVictory: false });
       expect(reopened.scoreB).toMatchObject({ value: 2, isVictory: false });
       expect((server as any).isMatchPlayable((server as any).sessionMatches[1])).toBe(true);
       expect((server as any).sessionBlackCards.size).toBe(0);
+    });
+
+    it('commande refusée : 409, rien d’écrit ni rouvert (#2134)', async () => {
+      await giveBlackCard();
+      reinstateByCommand.mockReturnValueOnce(false);
+      mockDb.updateFencer.mockClear();
+      const res = makeRes();
+      findHandler('post', '/api/arenas/:arenaId/black-cards/:fencerId/cancel')(
+        makeReq({ method: 'POST', params: { arenaId: 'arena1', fencerId: 'a' } }),
+        res,
+        vi.fn()
+      );
+      expect(res.status).toHaveBeenCalledWith(409);
+      expect(mockDb.updateFencer).not.toHaveBeenCalled();
+      expect((server as any).isMatchPlayable((server as any).sessionMatches[1])).toBe(false);
     });
 
     it("refuse l'annulation d'un carton noir en tableau", async () => {
@@ -1177,6 +1265,8 @@ describe('RemoteScoreServer', () => {
 
     beforeEach(() => {
       (server as any).session = { competitionId: 'comp-1', referees: [] };
+      // Pointage par les commandes checkIn / setRefereeAvailability (#2159)
+      mockDb.getCompetition.mockImplementation((id: string) => (id === 'comp-1' ? { id } : null));
       mockDb.getFencersByCompetition.mockReturnValue([
         { id: 'f1', ref: 1, lastName: 'DUPONT', firstName: 'Jean', club: 'Pontivy', status: 'N' },
         { id: 'f2', ref: 2, lastName: 'MARTIN', firstName: 'Paul', status: 'E' },

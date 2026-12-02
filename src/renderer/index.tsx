@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - React Entry Point
+ * BPM - Escrime - React Entry Point
  * Licensed under GPL-3.0
  */
 
@@ -7,6 +7,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { BpmClientProvider } from './api/BpmClientContext';
 import { applyUiScale, loadUiScale } from './services/uiScale';
 import { applyUiDensity, loadUiDensity } from './services/uiDensity';
 import { installResizeGuard } from './services/resizeGuard';
@@ -14,14 +15,17 @@ import './styles/main.css';
 import './styles/formula.css';
 import './styles/design.css';
 import './styles/phase-stepper.css';
+import './styles/comp-header-actions.css';
 import './styles/operation-progress.css';
 import './styles/firewallCheck.css';
 import './styles/buttons.css';
 import './styles/rank-medal.css';
 import './styles/competition-list.css';
 import './styles/tokens.css';
+import './styles/clientMode.css';
 import './styles/theme.css';
 import './styles/pool.css';
+import './styles/ranking-criteria.css';
 import './styles/tableau.css';
 import './styles/strips.css';
 import './styles/training.css';
@@ -31,6 +35,7 @@ import './styles/utilities.css';
 import './styles/components.css';
 import './styles/app-shell.css';
 import './styles/agentSettings.css';
+import './styles/stripControl.css';
 import './styles/dashboard.css';
 import './styles/event-day.css';
 import './styles/club.css';
@@ -66,7 +71,9 @@ if (container) {
   root.render(
     <React.StrictMode>
       <ErrorBoundary>
-        <App />
+        <BpmClientProvider>
+          <App />
+        </BpmClientProvider>
       </ErrorBoundary>
     </React.StrictMode>
   );

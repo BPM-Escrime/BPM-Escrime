@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Centre d'export
+ * BPM - Escrime - Centre d'export
  * Point d'entrée unique regroupant les exports jusque-là dispersés entre plusieurs vues
  * (poules, classement, résultats, tableau, export complet).
  * Licensed under GPL-3.0
@@ -9,7 +9,7 @@ import React from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import Modal from '../common/Modal';
 import { Fencer, Pool, PoolRanking } from '../../../shared/types';
-import { FinalResult } from '../tableau/tableauTypes';
+import { FinalResult } from '../../../shared/domain/tableau/tableauTypes';
 import type { XmlExportTarget } from '../../hooks/useExport';
 import FtpPublishForm from './FtpPublishForm';
 import { Button } from '../common/Button';

@@ -1,0 +1,207 @@
+// @vitest-environment jsdom
+/**
+ * Paramètres → Mode Client-Serveur (docs/adr/0029) : mode serveur (activation, port, HTTPS,
+ * empreinte en infobulle de l'adresse) ; comptes déclarés une fois pour toutes les épreuves,
+ * créés, modifiés et supprimés par le contrat, refus du moteur affiché.
+ */
+import '@testing-library/jest-dom';
+import React from 'react';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
+import type { StationServerStatus } from '../../shared/types/stationServer';
+import { fakeApiBridge } from '../testUtils/apiBridge';
+import { ApiError } from '../../shared/api/client';
+import type { StationAccountView } from '../../shared/domain/stations/accounts';
+
+vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
+const showToast = vi.fn();
+vi.mock('./Toast', () => ({ useToast: () => ({ showToast }) }));
+
+let accounts: StationAccountView[];
+let create: Mock<(input: any) => Promise<unknown>>;
+let remove: Mock<(input: any) => Promise<unknown>>;
+let update: Mock<(input: any) => Promise<unknown>>;
+let server: StationServerStatus;
+let setServer: Mock<(input: any) => Promise<StationServerStatus>>;
+
+beforeEach(() => {
+  showToast.mockReset();
+  accounts = [];
+  create = vi.fn(async (input: any) => {
+    if (input.password.length < 8) {
+      throw new ApiError('weak_password', 'Mot de passe trop court');
+    }
+    const account = {
+      id: `a${accounts.length + 1}`,
+      login: input.login,
+      role: 'assistant' as const,
+      competitionIds: input.competitionIds,
+      createdAt: '',
+      updatedAt: '',
+    };
+    accounts.push(account);
+    return account;
+  });
+  remove = vi.fn(async ({ accountId }: { accountId: string }) => {
+    accounts = accounts.filter(a => a.id !== accountId);
+    return { deleted: true };
+  });
+  update = vi.fn(async (input: any) => ({ ...accounts[0], ...input }));
+  server = { enabled: false, port: 8065, useHttps: true, running: false };
+  setServer = vi.fn(async (patch: any) => {
+    server = { ...server, ...patch };
+    server = server.enabled
+      ? {
+          ...server,
+          running: true,
+          actualPort: server.port,
+          url: `${server.useHttps ? 'https' : 'http'}://192.168.1.10:${server.port}`,
+          ...(server.useHttps ? { fingerprint: 'AB:CD:EF' } : {}),
+        }
+      : { enabled: false, port: server.port, useHttps: server.useHttps, running: false };
+    return server;
+  });
+  (window as any).electronAPI = {
+    api: fakeApiBridge({
+      getStationServerStatus: async () => server,
+      updateStationServerSettings: setServer,
+      updateStationAccount: update,
+      listStationAccounts: async () => ({ accounts: [...accounts] }),
+      createStationAccount: create,
+      deleteStationAccount: remove,
+    }),
+  };
+});
+
+afterEach(() => {
+  delete (window as any).electronAPI;
+});
+
+const renderPanel = () => render(<StationAccountsSettings />);
+
+const fill = (login: string, password: string) => {
+  fireEvent.change(screen.getByLabelText('Identifiant'), { target: { value: login } });
+  fireEvent.change(screen.getByLabelText('Mot de passe · 8 car. min.'), {
+    target: { value: password },
+  });
+};
+
+describe('mode serveur (docs/adr/0029)', () => {
+  it('désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle', async () => {
+    render(<StationServerSettings />);
+    expect(await screen.findByText('Arrêté.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Port')).toHaveValue(8065);
+    expect(screen.getByLabelText('HTTPS (recommandé)')).toBeChecked();
+    fireEvent.click(screen.getByLabelText('Activer le mode serveur'));
+    const url = await screen.findByText('https://192.168.1.10:8065');
+    expect(setServer).toHaveBeenCalledWith({ enabled: true });
+    expect(url).toHaveAttribute(
+      'data-tooltip',
+      'Empreinte du certificat (SHA-256), à comparer sur le poste client : AB:CD:EF'
+    );
+    expect(screen.queryByText('AB:CD:EF')).not.toBeInTheDocument();
+  });
+
+  it('port changé à la sortie du champ ; HTTP signalé, sans empreinte', async () => {
+    render(<StationServerSettings />);
+    await screen.findByText('Arrêté.');
+    fireEvent.change(screen.getByLabelText('Port'), { target: { value: '9100' } });
+    fireEvent.blur(screen.getByLabelText('Port'));
+    await waitFor(() => expect(setServer).toHaveBeenCalledWith({ port: 9100 }));
+    fireEvent.click(screen.getByLabelText('HTTPS (recommandé)'));
+    await screen.findByText(/circulent en clair/);
+    fireEvent.click(screen.getByLabelText('Activer le mode serveur'));
+    const url = await screen.findByText('http://192.168.1.10:9100');
+    expect(url).not.toHaveAttribute('data-tooltip');
+  });
+
+  it('démarrage impossible : motif affiché', async () => {
+    server = { ...server, enabled: true, error: 'port_in_use' };
+    const { unmount } = render(<StationServerSettings />);
+    expect(await screen.findByText('Démarrage impossible : aucun port libre')).toBeInTheDocument();
+    unmount();
+    server = { ...server, error: 'tls_cert_failed' };
+    render(<StationServerSettings />);
+    expect(
+      await screen.findByText('Démarrage impossible : certificat TLS impossible à générer')
+    ).toBeInTheDocument();
+  });
+});
+
+describe('comptes des postes clients (docs/adr/0029)', () => {
+  it('sans compte : poste seul ; compte créé pour toutes les épreuves', async () => {
+    renderPanel();
+    await screen.findByText('Aucun compte : poste seul');
+    expect(screen.getByText('Créer le compte')).toBeDisabled();
+    fill('assistant-1', 'mot-de-passe-1');
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await screen.findByText('assistant-1');
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ login: 'assistant-1', role: 'assistant', competitionIds: [] })
+    );
+    expect(screen.getByText('Toutes les épreuves')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Supprimer le compte'));
+    await screen.findByText('Aucun compte : poste seul');
+    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ accountId: 'a1' }));
+  });
+
+  it('refus du moteur traduit (ADR-0009), saisie gardée', async () => {
+    renderPanel();
+    await screen.findByText('Aucun compte : poste seul');
+    fill('assistant-1', 'court');
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.stringContaining('8 caractères minimum'),
+        'error'
+      )
+    );
+    expect(screen.getByLabelText('Identifiant')).toHaveValue('assistant-1');
+  });
+
+  it('compte créé avant le mode Client-Serveur : épreuves désignées gardées', async () => {
+    accounts = [
+      {
+        id: 'a9',
+        login: 'ancien',
+        role: 'assistant',
+        competitionIds: ['c1', 'c2'],
+        createdAt: '',
+        updatedAt: '',
+      },
+    ];
+    renderPanel();
+    expect(await screen.findByText('Épreuves désignées : 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Changer le mot de passe'));
+    fireEvent.change(screen.getByLabelText('Nouveau mot de passe · 8 car. min.'), {
+      target: { value: 'nouveau-mot-de-passe' },
+    });
+    fireEvent.click(screen.getByText('Définir le mot de passe'));
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({ accountId: 'a9', password: 'nouveau-mot-de-passe' })
+    );
+  });
+
+  it('mot de passe changé par updateStationAccount', async () => {
+    renderPanel();
+    await screen.findByText('Aucun compte : poste seul');
+    fill('assistant-1', 'mot-de-passe-1');
+    fireEvent.click(screen.getByText('Créer le compte'));
+    await screen.findByText('assistant-1');
+    fireEvent.click(screen.getByLabelText('Changer le mot de passe'));
+    fireEvent.change(screen.getByLabelText('Nouveau mot de passe · 8 car. min.'), {
+      target: { value: 'nouveau-mot-de-passe' },
+    });
+    fireEvent.click(screen.getByText('Définir le mot de passe'));
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: 'a1', password: 'nouveau-mot-de-passe' })
+      )
+    );
+    expect(showToast).toHaveBeenCalledWith(
+      'Mot de passe changé : sessions du compte fermées',
+      'success'
+    );
+  });
+});

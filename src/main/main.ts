@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Electron Main Process
+ * BPM - Escrime - Electron Main Process
  * Licensed under GPL-3.0
  */
 
@@ -15,52 +15,62 @@ import {
   getCyranoBadMatchLabels,
   getCyranoTeamOutLabels,
   getL,
+  getUiLanguage,
   setUiLanguage,
 } from './menuLabels';
-import { registerDbHandlers, emitCompetitionEvent } from './ipc/dbHandlers';
+import { emitCompetitionEvent } from './ipc/dbHandlers';
 import { registerFileHandlers } from './ipc/fileHandlers';
 import { registerWindowPrintHandlers, renderHtmlToPdfBuffer } from './ipc/windowPrintHandlers';
 import { createMenuActions } from './menuActions';
 import { createMenu } from './menu';
 import { createMainWindow } from './mainWindow';
 import { createSplashWindow, saveLanguageToFile, splashConfirmPromise } from './splash';
-import { registerTrainingHandlers } from './ipc/trainingHandlers';
-import { registerEventDayHandlers } from './ipc/eventDayHandlers';
-import { registerDayStripHandlers } from './ipc/dayStripHandlers';
+import { createTrainingPort } from './trainingPort';
 import { dayStripServer } from './remote/stripHandover';
-import { registerClubHandlers } from './ipc/clubHandlers';
-import { registerClubSyncHandlers, stopClubSync } from './ipc/clubSyncHandlers';
+import { watchStripPlans } from './remote/stripPlan';
+import { watchTeamArenas } from './remote/teamArenaSync';
+import { createClubStation } from './clubPort';
+import { createStationPort } from './stationPort';
 import { applyStoredPrivacySettings, createPrivacyHandlers } from './ipc/privacyHandlers';
-import { registerRemoteClientsHandlers } from './ipc/remoteClientsHandlers';
-import { registerRemoteSettingsHandlers } from './ipc/remoteSettingsHandlers';
-import { registerRemoteDisplayHandlers } from './ipc/remoteDisplayHandlers';
-import { registerRemoteSessionHandlers } from './ipc/remoteSessionHandlers';
-import { registerRemoteMatchHandlers } from './ipc/remoteMatchHandlers';
-import { registerRemoteServerHandlers, startRemoteServer } from './ipc/remoteServerHandlers';
+import { startRemoteServer } from './remoteLifecycle';
+import { createRemoteAdminPort } from './remotePort';
 import type { RemoteScoreServer } from './remoteScoreServer';
-import { registerWebhookHandlers } from './ipc/webhookHandlers';
-import { registerThemesHandlers } from './ipc/themesHandlers';
-import { registerCryptoHandlers } from './ipc/cryptoHandlers';
 import { registerUpdaterHandlers } from './ipc/updaterHandlers';
-import { createDiagnosticDeps, registerDiagnosticHandlers } from './ipc/diagnosticHandlers';
+import { collectDiagnosticInput } from './diagnosticInput';
+import { importLegacyLogoFile } from './logoLibraryStore';
 import { getVersionInfo } from './versionInfo';
 import { readUpdaterSettings, resolveChannel } from './updaterSettings';
-import { applyStoredProxySettings, registerProxyHandlers } from './ipc/proxyHandlers';
-import { registerBackupHandlers } from './ipc/backupHandlers';
-import { resolveBackupDir } from './backupSettings';
+import { applyStoredProxySettings, createProxyService } from './proxySession';
+import {
+  competitionBackupDir,
+  importLegacyCompetitionBackupDirs,
+  resolveBackupDir,
+} from './backupSettings';
 import { runBackupAutosave } from './autosaveBackup';
-import './ipc/connectors'; // canaux de publication GREG et FTP (#1328, #1331)
-import { remoteServers, stopRemoteServer } from './remoteRegistry';
-import { remoteArenaCount } from './domain/settings';
+import { remoteServers, stopRemoteServer, usedPorts } from './remoteRegistry';
+import { remoteArenaCount } from './engine/commands/settings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 import { handleAllWindowsClosed, shutdownDb } from './appLifecycle';
 import { CyranoServer } from './cyrano/server';
 import { CyranoPisteDriver } from './cyrano/driver';
+import { MqttBroker } from './opp2/mqttBroker';
+import { Opp2PisteDriver } from './opp2/driver';
+import { opp2ClientMayPublish } from './opp2/codec';
+import { MultiPisteDriver } from './piste/multiDriver';
 import { PisteHub } from './piste/pisteHub';
-import { registerCyranoHandlers } from './ipc/cyranoHandlers';
-import { createMcpController } from './ipc/mcpHandlers';
+import { matchCodeOf } from './remote/matchCodeLookup';
+import { createDevicesPort, manualStripsOf } from './devicesPort';
+import { StripControl } from './piste/stripControl';
+import { publishStripControlChange } from './engine/api/events';
+import { TRAINING_ID } from './trainingServer';
+import { registerApiHandlers } from './engine/api/ipcAdapter';
+import { createClientConnection } from './client/clientConnection';
+import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
+import { createStationServer } from './station/stationServer';
+import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
+import { emitChangeVia } from './mcp/mcpDomain';
+import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
-import { registerSettingsHandlers } from './ipc/settingsHandlers';
 import { runBatchImport } from './batchImport';
 import type { McpWriteDeps } from './mcp/mcpWriteTools';
 import { setInkSavingProvider } from './printInk';
@@ -82,6 +92,8 @@ let autoUpdater: AutoUpdater | null = null;
 
 // Main window reference
 let mainWindow: BrowserWindow | null = null;
+// Base ouverte : db:ready renvoyé à chaque chargement de page (préload whenDbReady, ADR-0030)
+let dbReady = false;
 
 // ============================================================================
 // IPC Handlers - Database Operations
@@ -92,25 +104,29 @@ const createWindow = (initialLang?: string): void =>
     initialLang,
     setMainWindow: win => {
       mainWindow = win;
+      // Croix de la fenêtre avec des postes clients connectés : confirmation (#2483)
+      win?.on('close', event => closeGuard.onWindowClose(event));
+      // Page (re)chargée après l'ouverture de la base (rechargement, fenêtre rouverte sous macOS)
+      const contents = win?.webContents;
+      contents?.on('did-finish-load', () => {
+        if (dbReady) contents.send('db:ready');
+      });
     },
     buildMenu: lang => buildMenu(lang),
   });
 
-// RGPD (#1882) : droits des personnes, conservation, archives .bpm chiffrées
-const privacyHandlers = createPrivacyHandlers({
-  db,
-  getMainWindow: () => mainWindow,
-  // Compétition ouverte ou servie aux tablettes : anonymisation / effacement refusés (#1882)
-  isCompetitionBusy: id => id === menuActions.getCurrentCompetitionId() || remoteServers.has(id),
-});
+// RGPD (#1882) : archive .bpm chiffrée choisie par Fichier → Ouvrir, ouverte par le contrat
+const privacyHandlers = createPrivacyHandlers({ getMainWindow: () => mainWindow });
 const menuActions = createMenuActions({
   db,
   getMainWindow: () => mainWindow,
   onEncryptedBpm: privacyHandlers.requestEncryptedOpen,
   // Dossier de sauvegarde par défaut (Paramètres → Sauvegarde)
   getBackupDir: () => resolveBackupDir(app.getPath('userData'), app.getPath('documents')).dir,
+  // Dossier propre de l'épreuve sur ce poste (docs/adr/0030)
+  getCompetitionBackupDir: id => competitionBackupDir(app.getPath('userData'), id),
 });
-const { handleOpenFile, exportCompetitionDialog, setCurrentCompetitionId } = menuActions;
+const { setCurrentCompetitionId } = menuActions;
 const buildMenu = (language?: string): void =>
   createMenu(
     {
@@ -122,31 +138,125 @@ const buildMenu = (language?: string): void =>
     language
   );
 
-registerDbHandlers({ db, remoteServers, stopRemoteServer });
-registerEventDayHandlers({ db });
-registerDayStripHandlers({
+// Mode Club : tablettes, synchro, sauvegardes du poste (port du contrat, docs/adr/0022)
+const clubStation = createClubStation({ db, userDataPath: app.getPath('userData') });
+// Dossiers accessibles à l'agent tant que l'opérateur n'en a pas choisi (Paramètres → Agent IA)
+const defaultAgentFolders = (['documents', 'downloads', 'desktop'] as const).flatMap(name => {
+  try {
+    return [app.getPath(name)];
+  } catch {
+    return [];
+  }
+});
+// Mode Client-Serveur : serveur unique des postes clients, désactivé par défaut (docs/adr/0029)
+const stationServer = createStationServer({
   db,
+  userDataDir: () => app.getPath('userData'),
+  reserve: usedPorts,
+});
+// Fermeture du poste serveur avec des postes clients connectés : confirmation (#2483)
+const closeGuard = createCloseGuard({
+  sessions: () => stationServer.sessions(),
+  labels: () => {
+    const L = getL();
+    return {
+      title: L.closeClientsTitle,
+      message: L.closeClientsMsg,
+      session: L.closeClientsSession,
+      detail: L.closeClientsDetail,
+      cancel: L.closeClientsCancel,
+      closeAnyway: L.closeClientsAnyway,
+    };
+  },
+  formatTime: ms =>
+    new Date(ms).toLocaleTimeString(getUiLanguage(), { hour: '2-digit', minute: '2-digit' }),
+  hasWindow: () => !!mainWindow && !mainWindow.isDestroyed(),
+  ask: async options =>
+    mainWindow
+      ? (await dialog.showMessageBox(mainWindow, options)).response
+      : (await dialog.showMessageBox(options)).response,
+  disconnectClients: () => stationServer.stop(),
+  quit: () => app.quit(),
+  platform: process.platform,
+});
+registerCloseGuard(closeGuard);
+// Poste : thèmes, RGPD, serveur MCP, pistes de la journée (port du contrat, docs/adr/0022)
+const stationServices = createStationPort({
+  server: stationServer,
+  db,
+  userDataDir: () => app.getPath('userData'),
+  documentsDir: () => app.getPath('documents'),
+  defaultAgentFolders,
+  mcp: () => mcp,
+  proxy: createProxyService(() => app.getPath('userData')),
+  diagnostics: () => collectDiagnosticInput(getVersionInfo),
+  // Compétition ouverte ou servie aux tablettes : anonymisation / effacement refusés (#1882)
+  isCompetitionBusy: id => id === menuActions.getCurrentCompetitionId() || remoteServers.has(id),
   getServer: id => {
     const server = remoteServers.get(id)?.server;
-    return server ? dayStripServer(server) : undefined;
+    // Pistes indisponibles de l'épreuve lues en base (docs/adr/0015, #1878)
+    return server
+      ? dayStripServer(server, () => db.stripPlans.getStripPlan(id).unavailable)
+      : undefined;
   },
 });
-registerClubHandlers({ db });
-registerClubSyncHandlers({ db, userDataPath: app.getPath('userData') });
-privacyHandlers.register();
-registerFileHandlers({ db, getMainWindow: () => mainWindow });
-
-// File handlers
-ipcMain.handle('file:openDialog', async () => {
-  await handleOpenFile();
+// Plan des pistes (docs/adr/0015) : envoyé au serveur distant de l'épreuve à chaque changement
+watchStripPlans(db, id => remoteServers.get(id)?.server);
+// Arènes équipe : rafraîchies après toute commande d'équipe, d'où qu'elle vienne (#2267)
+watchTeamArenas(id => remoteServers.get(id)?.server.teamArenaCtx);
+// Annonce mDNS du mode Client-Serveur, découverte par le poste client (docs/adr/0029)
+const lanAnnouncer = createLanAnnouncer();
+stationServer.onChange(status => lanAnnouncer.sync(announcedEndpoints(status)));
+// Contrat d'API unique (#1981) : api:invoke / api:subscribe
+registerApiHandlers({
+  db,
+  actor: { source: 'screen' },
+  emitChange: emitChangeVia((type, competitionId) => emitCompetitionEvent(type, competitionId)),
+  // Épreuve supprimée ou réglages changés : tablettes de la saisie distante (docs/adr/0018)
+  remote: {
+    stop: id => void stopRemoteServer(id),
+    settingsChanged: (id, patch) => {
+      // Pistes passées en manuel par l'épreuve (docs/adr/0023) : modes des appareils renvoyés
+      if (patch.manualStrips !== undefined) pisteHub.refreshManualStrips();
+      const server = remoteServers.get(id)?.server;
+      if (!server) return;
+      if (patch.blackCardEnabled !== undefined) {
+        server.updateBlackCardEnabled(patch.blackCardEnabled === true);
+      }
+      server.refreshCompetitionSettings();
+    },
+    // Espace Vue DT du serveur de l'épreuve (docs/adr/0020)
+    dtView: id => remoteServers.get(id)?.server.dtView,
+    // Pilotage du serveur par l'écran : démarrage, session, réglages (docs/adr/0022)
+    admin: createRemoteAdminPort({
+      lifecycle: {
+        db,
+        getMainWindow: () => mainWindow,
+        // remoteServerContext est défini plus bas (PisteHub) : lu à l'appel
+        onServerCreated: server => remoteServerContext.onServerCreated?.(server),
+      },
+      userDataDir: () => app.getPath('userData'),
+    }),
+  },
+  club: clubStation.port,
+  station: stationServices.port,
+  // Serveur d'entraînement : démo autonome, tablettes du Mode Club (docs/adr/0022)
+  training: createTrainingPort({
+    db,
+    getMainWindow: () => mainWindow,
+    userDataDir: () => app.getPath('userData'),
+  }),
+  // Appareils de piste (Cyrano, OPP2), déclarés sur la salle (docs/adr/0023) : défini plus bas
+  get devices() {
+    return devicesPort;
+  },
+  // Poste client : connexion à un poste serveur, relais des opérations d'épreuve (docs/adr/0029)
+  client: createClientConnection({
+    userDataDir: () => app.getPath('userData'),
+    discover: () => lanAnnouncer.discover(),
+  }),
 });
-
-ipcMain.handle('file:exportCompetition', async (_, competitionId: string) => {
-  if (!competitionId || typeof competitionId !== 'string') {
-    return { success: false, error: 'invalid_competition_id' };
-  }
-  return exportCompetitionDialog(competitionId);
-});
+registerFileHandlers({ getMainWindow: () => mainWindow });
 
 ipcMain.on('app:current-competition', (_, competitionId: unknown) => {
   setCurrentCompetitionId(typeof competitionId === 'string' ? competitionId : null);
@@ -156,14 +266,25 @@ registerWindowPrintHandlers({ getMainWindow: () => mainWindow });
 
 // Cyrano scoring machine integration (#1720)
 const cyranoServer = new CyranoServer();
+// Appareils OPP2 (JSON sur MQTT) : broker intégré, démarré à la demande (#1960)
+// Rôle dans le sujet (spéc. § 30.3) : seul BPM - Escrime publie `software/*`
+const opp2Broker = new MqttBroker({ authorizePublish: (_, topic) => opp2ClientMayPublish(topic) });
+const opp2Driver = new Opp2PisteDriver(opp2Broker, {
+  software: { name: 'BPM - Escrime', version: app.getVersion() },
+});
+// Pilotes Cyrano (#1829) et OPP2 (#1960) du modèle commun des appareils de piste
+const pisteDriver = new MultiPisteDriver([new CyranoPisteDriver(cyranoServer), opp2Driver]);
 const pisteHub = new PisteHub(
-  // Pilote Cyrano du modèle commun des appareils de piste (#1829)
-  new CyranoPisteDriver(cyranoServer),
+  pisteDriver,
   // Toutes les épreuves : chaque piste suit celle de son affectation en cours (#1878)
   () => [...remoteServers.values()].map(entry => entry.server),
   {
     // Numéros de poule / de match du DISP lus en base
     coordsSource: db,
+    // Code court du match de tableau dans le créneau OPP2 (#2476)
+    matchCode: (competitionId, matchId) => matchCodeOf(db, competitionId, matchId),
+    // Pistes passées en manuel par chaque épreuve (docs/adr/0023)
+    manualStrips: id => manualStripsOf(db, id),
     // BAD MATCH : notification native au DT (#1829), un clic ramène la fenêtre au premier plan
     onAlert: (piste, alert) => {
       if (!Notification.isSupported()) return;
@@ -203,19 +324,35 @@ const remoteServerContext = {
     server.cyranoHook = (arenaId, update) => pisteHub.onArenaUpdate(arenaId, update, server);
     // Relais par équipes (/equipe{N}) sur l'appareil de piste (#1829)
     server.cyranoTeamHook = arenaId => pisteHub.onTeamArenaUpdate(arenaId, server);
+    // Nouvelle épreuve suivie : appareils de sa salle chargés dans les pilotes (docs/adr/0023)
+    devicesPort.reload();
   },
 };
-registerRemoteServerHandlers(remoteServerContext);
-
-registerCyranoHandlers({ cyranoServer, pisteHub, db });
-
-// Dossiers accessibles à l'agent tant que l'opérateur n'en a pas choisi (Paramètres → Agent IA)
-const defaultAgentFolders = (['documents', 'downloads', 'desktop'] as const).flatMap(name => {
-  try {
-    return [app.getPath(name)];
-  } catch {
-    return [];
-  }
+// Pilotage de la salle hors compétition (#2117) : affichage libre et accusé, sans journal
+const stripControl = new StripControl({
+  driver: pisteDriver,
+  hold: piste => pisteHub.holdPanel(piste),
+  onChange: publishStripControlChange,
+});
+// Pilotes Cyrano et OPP2 vus par le contrat (ex-canaux cyrano:* et opp2:*, docs/adr/0023)
+const devicesPort = createDevicesPort({
+  db,
+  cyranoServer,
+  broker: opp2Broker,
+  opp2Driver,
+  pisteHub,
+  activeCompetitions: () => [...remoteServers.keys()].filter(id => id !== TRAINING_ID),
+  stripControl,
+  activeArenas: () =>
+    [...remoteServers.entries()]
+      .filter(([id]) => id !== TRAINING_ID)
+      .map(([competitionId, entry]) => ({
+        competitionId,
+        arenas: entry.server
+          .getAllArenas()
+          .map(a => Number(String(a.id).replace(/^arena/, '')))
+          .filter(n => Number.isInteger(n) && n > 0),
+      })),
 });
 
 // Dépendances des outils MCP (#1880) : base, écran à rafraîchir, serveur distant, Cyrano, fichiers
@@ -267,30 +404,10 @@ const mcp = createMcpController({
   // --mcp, --mcp-port, --mcp-write : utilisable sans écran, réglages enregistrés inchangés
   override: { enabled: cli.mcp, port: cli.mcpPort, allowWrite: cli.mcpWrite },
 });
-mcp.register();
 /** Démarrage du MCP à l'ouverture de la base (un seul démarrage, attendu en --headless) */
 let mcpReady: ReturnType<typeof mcp.apply> | null = null;
-registerSettingsHandlers({ db, defaultAgentFolders, getMainWindow: () => mainWindow });
 
-registerRemoteMatchHandlers();
-
-registerRemoteSessionHandlers();
-
-registerRemoteDisplayHandlers({ getMainWindow: () => mainWindow });
-
-registerWebhookHandlers();
-registerThemesHandlers();
-registerCryptoHandlers();
 registerUpdaterHandlers({ getAutoUpdater: () => autoUpdater });
-registerProxyHandlers();
-registerBackupHandlers();
-
-registerDiagnosticHandlers(createDiagnosticDeps({ getWindow: () => mainWindow, getVersionInfo }));
-
-registerRemoteSettingsHandlers({ db });
-
-registerRemoteClientsHandlers();
-registerTrainingHandlers({ db, getMainWindow: () => mainWindow });
 
 // App info handlers
 ipcMain.handle('app:getVersionInfo', async () => {
@@ -327,8 +444,8 @@ function prewarmRendererChunks(): void {
   });
 }
 
-// Rendu logiciel pour VMware/ARM sans GPU — activer via BELLEPOULE_SW_RENDER=1
-if (process.platform === 'linux' && process.env.BELLEPOULE_SW_RENDER === '1') {
+// Rendu logiciel pour VMware/ARM sans GPU — activer via BPM_ESCRIME_SW_RENDER=1
+if (process.platform === 'linux' && process.env.BPM_ESCRIME_SW_RENDER === '1') {
   app.disableHardwareAcceleration();
   app.commandLine.appendSwitch('disable-gpu');
   app.commandLine.appendSwitch('disable-gpu-sandbox');
@@ -355,7 +472,7 @@ async function openDatabase(): Promise<void> {
 
   // RGPD (#1882) : base chiffrée au repos (SQLCipher), clé dans le trousseau système
   try {
-    const dbKey = loadOrCreateDatabaseKey(userDataPath, safeStorage, dbPath);
+    const dbKey = await loadOrCreateDatabaseKey(userDataPath, safeStorage, dbPath);
     if (!dbKey) {
       logger.warn(
         LogCategory.SYSTEM,
@@ -367,15 +484,42 @@ async function openDatabase(): Promise<void> {
   } catch (e) {
     // Base illisible (clé absente ou incorrecte) : on n'écrase rien, on arrête proprement
     logger.error(LogCategory.SYSTEM, 'Ouverture de la base impossible:', toError(e));
-    dialog.showErrorBox('BellePoule Modern', e instanceof Error ? e.message : String(e));
+    dialog.showErrorBox('BPM - Escrime', e instanceof Error ? e.message : String(e));
     app.quit();
     return;
   }
   // MCP : démarré une fois la base ouverte, s'il est activé (#1880)
   mcpReady = mcp.apply();
+  // Mode Client-Serveur : démarré s'il est activé (docs/adr/0029)
+  void stationServer.apply();
   logger.info(LogCategory.SYSTEM, 'Base de données ouverte:', db.getPath());
   // Noms abrégés sur le réseau + purge automatique des données échues (RGPD, #1882)
   applyStoredPrivacySettings(db, userDataPath);
+  // Logo actif : ancien fichier logo.dat repris en base, seule source (docs/adr/0022)
+  importLegacyLogoFile(db, userDataPath);
+  importLegacyBackupDirs(userDataPath);
+}
+
+/**
+ * Dossiers propres des épreuves : anciens `settings.backupDir` repris une fois dans le réglage
+ * du poste (docs/adr/0030) ; dossier absent ignoré et tracé. La clé reste dans l'épreuve, ignorée.
+ */
+function importLegacyBackupDirs(userDataPath: string): void {
+  try {
+    const report = importLegacyCompetitionBackupDirs(userDataPath, db.getAllCompetitions());
+    if (!report) return;
+    if (report.imported.length) {
+      logger.info(LogCategory.SYSTEM, `Dossiers de sauvegarde repris : ${report.imported.length}`);
+    }
+    for (const { competitionId, dir } of report.ignored) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `Dossier de sauvegarde de l'épreuve ${competitionId} ignoré (introuvable) : ${dir}`
+      );
+    }
+  } catch (e) {
+    logger.error(LogCategory.SYSTEM, 'Reprise des dossiers de sauvegarde impossible:', toError(e));
+  }
 }
 
 // Autosave every 2 minutes
@@ -408,7 +552,7 @@ const startAutosave = () => {
 app.whenReady().then(async () => {
   eventLoopMonitor.start();
   // Proxy réseau choisi dans les Paramètres, avant tout accès réseau
-  await applyStoredProxySettings();
+  await applyStoredProxySettings(app.getPath('userData'));
 
   if (cli.headless) {
     app.dock?.hide();
@@ -419,8 +563,8 @@ app.whenReady().then(async () => {
       // Configuration du client (URL, jeton) sur la sortie standard : à la demande de l'opérateur
       let exitCode = 0;
       try {
-        if (cli.mcpNewToken) mcp.regenerateToken();
-        process.stdout.write(`${JSON.stringify(mcp.clientConfig(), null, 2)}\n`);
+        if (cli.mcpNewToken) await mcp.regenerateToken();
+        process.stdout.write(`${JSON.stringify(await mcp.clientConfig(), null, 2)}\n`);
       } catch (e) {
         process.stderr.write(`${toError(e).message}\n`);
         exitCode = 1;
@@ -463,7 +607,8 @@ app.whenReady().then(async () => {
 
   await openDatabase();
 
-  // Signaler au renderer que la DB est prête
+  // Signaler au renderer que la DB est prête (page pas encore chargée : renvoyé au chargement)
+  dbReady = true;
   mainWindow?.webContents.send('db:ready');
 
   // Initialize auto updater — dialog différé après affichage de la fenêtre
@@ -530,9 +675,14 @@ app.on('window-all-closed', () => {
   handleAllWindowsClosed(process.platform, db, () => app.quit());
 });
 
-app.on('before-quit', () => {
+app.on('before-quit', event => {
+  // Postes clients connectés : confirmation d'abord (#2483) ; arrêt suspendu tant qu'elle dure
+  if (closeGuard.onBeforeQuit(event)) return;
+  lanAnnouncer.destroy();
+  void stationServer.stop();
   void mcp.stop();
-  stopClubSync();
+  clubStation.stop();
+  stationServices.stop();
   shutdownDb(db); // no-op si déjà fermé
 });
 

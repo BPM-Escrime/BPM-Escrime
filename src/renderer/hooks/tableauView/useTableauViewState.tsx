@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - État du tableau d'élimination : taille, annulation, colonnes, arbitres, connecteurs
+ * BPM - Escrime - État du tableau d'élimination : taille, annulation, colonnes, arbitres, connecteurs
  * Licensed under GPL-3.0
  */
 
@@ -8,8 +8,8 @@ export {
   TableauMatch,
   ConsolationBracket,
   propagateWinners,
-} from '../../components/tableau/tableauTypes';
-import { TableauMatch, ConsolationBracket } from '../../components/tableau/tableauTypes';
+} from '../../../shared/domain/tableau/tableauTypes';
+import { TableauMatch, ConsolationBracket } from '../../../shared/domain/tableau/tableauTypes';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { useModalResize } from '../useModalResize';
@@ -28,16 +28,18 @@ import {
   BASE_MATCH_HEIGHT,
   SLOT_HEIGHT,
   calculateMatchVerticalPosition,
-} from '../../components/tableau/tableauCalculations';
+} from '../../components/tableau/tableauLayout';
 import { useTranslation } from '../useTranslation';
-import { stripAtIndex } from '../../../shared/utils/stripRange';
+import { distributeArenasRoundRobin as distributeArenas } from '../../../shared/domain/planning/stripPlan';
 import { useStripAvailability } from '../useStripAvailability';
+import { useBpmClient } from '../../api/BpmClientContext';
 import { TableauViewProps } from '../../components/tableau/tableauViewShared';
 
 type Ctx = TableauViewProps;
 
 /** État du tableau d'élimination : taille, annulation, colonnes, arbitres, connecteurs (extrait de TableauViewComponent, #1599) */
 export function useTableauViewState(ctx: Ctx) {
+  const client = useBpmClient();
   const {
     ranking,
     matches,
@@ -185,14 +187,14 @@ export function useTableauViewState(ctx: Ctx) {
     (matchId: string) => {
       if (competitionId) {
         Promise.resolve()
-          .then(() => window.electronAPI.db.getRefereesByCompetition(competitionId))
+          .then(() => client.query('listReferees', { competitionId }))
           .then(refs => {
             setCompetitionReferees(
-              (refs ?? []).map(r => ({
+              refs.map(r => ({
                 id: r.id,
                 firstName: r.firstName,
                 lastName: r.lastName,
-                club: r.club,
+                club: r.club ?? undefined,
                 status: r.status,
               }))
             );
@@ -202,7 +204,7 @@ export function useTableauViewState(ctx: Ctx) {
       setSelectedMatchForReferee(matchId);
       setShowRefereeModal(true);
     },
-    [competitionId]
+    [client, competitionId]
   );
 
   // Tours repliés (#1115) : le plus grand tour déplié sert de première colonne
@@ -256,7 +258,8 @@ export function useTableauViewState(ctx: Ctx) {
         <path
           key={`conn-${match.id}`}
           d={`M ${childRight} ${childY} H ${midX} V ${parentY} H ${parentLeft}`}
-          stroke={hasWinner ? '#10b981' : '#d1d5db'}
+          // Contraste ≥ 3:1 sur fond clair (RGAA 3.3, #2471)
+          stroke={hasWinner ? '#059669' : '#868e96'}
           strokeWidth={hasWinner ? 2 : 1.5}
           strokeDasharray={hasWinner ? undefined : '5,3'}
           fill="none"
@@ -305,19 +308,15 @@ export function useTableauViewState(ctx: Ctx) {
   });
 
   const unavailableStrips = useStripAvailability(s => s.unavailable);
+  // Répartition des pistes du tableau : règle du domaine (docs/adr/0015)
   const distributeArenasRoundRobin = useCallback(
-    (matchList: TableauMatch[], only?: (m: TableauMatch) => boolean): TableauMatch[] => {
-      if (arenaCount <= 0) return matchList;
-      let arenaIdx = 0;
-      return matchList.map(m => {
-        if (m.fencerA && m.fencerB && !m.isBye && !m.winner && (!only || only(m))) {
-          const arena = stripAtIndex(stripStart, arenaCount, arenaIdx, unavailableStrips);
-          arenaIdx++;
-          return { ...m, arena };
-        }
-        return m;
-      });
-    },
+    (matchList: TableauMatch[], only?: (m: TableauMatch) => boolean): TableauMatch[] =>
+      distributeArenas(
+        matchList,
+        { start: stripStart, unavailable: unavailableStrips },
+        arenaCount,
+        only
+      ),
     [arenaCount, stripStart, unavailableStrips]
   );
 
@@ -355,7 +354,7 @@ export function useTableauViewState(ctx: Ctx) {
         notifyArenaDiff(updated);
       }
     }
-  }, [playableMatchCount]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playableMatchCount]); // eslint-disable-line react-hooks/exhaustive-deps -- déclenché par un nouveau tour jouable seulement, pas par chaque score
 
   const handleAutoAssignToggle = useCallback(
     (enabled: boolean) => {

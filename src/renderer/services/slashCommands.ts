@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Commandes « / » de la palette (Ctrl+K)
+ * BPM - Escrime - Commandes « / » de la palette (Ctrl+K)
  * Registre, analyse et exécution. Doc : docs/COMMANDES.md
  * Licensed under GPL-3.0
  */
@@ -7,6 +7,8 @@
 import type { Competition } from '../../shared/types';
 import type { Language, Theme } from '../contexts/TranslationContext';
 import { SHOW_UPDATE_EVENT } from '../components/UpdateMenuButton';
+import { remoteApi, remoteAvailable } from '../api/remoteApi';
+import { defaultPlatform } from '../platform/PlatformContext';
 
 /** Événement fenêtre écouté par RemoteScoreManager (detail : RemoteCommandAction). */
 export const REMOTE_COMMAND_EVENT = 'bp:remote-command';
@@ -180,7 +182,7 @@ const onOff = (arg: string | undefined): boolean | null =>
 
 async function runUpdate(args: string[], ctx: SlashCommandContext): Promise<SlashCommandResult> {
   const { t } = ctx;
-  const updater = window.electronAPI?.updater;
+  const updater = defaultPlatform.desktop?.updater;
   if (!updater) return { ok: false, message: t('slashCommands.unavailable') };
   const [sub, value] = args.map(a => a.toLowerCase());
   if (!sub) {
@@ -228,8 +230,8 @@ async function runUpdate(args: string[], ctx: SlashCommandContext): Promise<Slas
 
 async function runRemote(args: string[], ctx: SlashCommandContext): Promise<SlashCommandResult> {
   const { t, activeCompetitionId: id } = ctx;
-  const remote = window.electronAPI?.remote;
-  if (!remote) return { ok: false, message: t('slashCommands.unavailable') };
+  if (!remoteAvailable()) return { ok: false, message: t('slashCommands.unavailable') };
+  const remote = remoteApi;
   if (!id) return { ok: false, message: t('slashCommands.no_competition') };
   const sub = args[0]?.toLowerCase();
   if (sub === 'start' || sub === 'stop') {

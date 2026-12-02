@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Pistes libérées d'une journée multi-épreuves (#1878) : travail en attente
+ * BPM - Escrime - Pistes libérées d'une journée multi-épreuves (#1878) : travail en attente
  * d'une épreuve (poule sans piste ou en file derrière une autre, match de tableau en file) et
  * déplacement de ce travail vers une piste libre. Pur côté file : l'état reste dans le serveur.
  * Licensed under GPL-3.0
@@ -176,12 +176,19 @@ export function forcedPoolArena(ctx: ArenaQueueContext, poolId: string): string 
   return matches.every(m => ctx.poolMatchArenaOverrides.get(m.id) === first) ? first : null;
 }
 
-/** Serveur distant d'une épreuve, vu par les pistes de la journée (#1878) */
-export function dayStripServer(server: RemoteScoreServer): DayStripServer {
+/**
+ * Serveur distant d'une épreuve, vu par les pistes de la journée (#1878). `unavailable` : pistes
+ * indisponibles du plan de l'épreuve en base (docs/adr/0015), exclues même si le serveur ne les
+ * a pas encore reçues.
+ */
+export function dayStripServer(
+  server: RemoteScoreServer,
+  unavailable: () => readonly number[] = () => []
+): DayStripServer {
   return {
     hasSession: () => server.hasSession(),
     hasArenaAssignment: arenaId => server.hasArenaAssignment(arenaId),
-    canHostStrip: n => canHostStrip(server.arenaSetupCtx, n),
+    canHostStrip: n => canHostStrip(server.arenaSetupCtx, n) && !unavailable().includes(n),
     getWaitingWork: () => listWaitingWork(server.arenaQueueCtx),
     moveWorkToArena: (work, n) =>
       moveWorkToStrip(server.arenaSetupCtx, server.arenaQueueCtx, work, n),

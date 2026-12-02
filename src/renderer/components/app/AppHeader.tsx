@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - En-tête de l'application (titre, recherche, aide, navigation,
+ * BPM - Escrime - En-tête de l'application (titre, recherche, aide, navigation,
  * Club, entraînement, thème, wiki, outils, paramètres). Extrait d'App.tsx (#1897).
  * Licensed under GPL-3.0
  */
@@ -22,6 +22,7 @@ import { Tooltip } from '../Tooltip';
 import { BrandLogo } from '../common/BrandLogo';
 import UpdateMenuButton from '../UpdateMenuButton';
 import { ToolsMenu } from './ToolsMenu';
+import { ClientConnectionControl, useClientConnection } from './ClientConnectionControl';
 import { useTranslation, type Theme } from '../../contexts/TranslationContext';
 import { SHOW_SHORTCUTS_EVENT } from '../../services/slashCommands';
 
@@ -50,6 +51,8 @@ interface AppHeaderProps {
   onWiki: () => void;
   onWifiQR: () => void;
   onTVRemote: () => void;
+  onArenaPlanner: () => void;
+  onRoadmap: () => void;
   onStartDemo: () => void;
   onSettings: () => void;
 }
@@ -70,12 +73,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onWiki,
   onWifiQR,
   onTVRemote,
+  onArenaPlanner,
+  onRoadmap,
   onStartDemo,
   onSettings,
 }) => {
   const { t, theme, changeTheme } = useTranslation();
+  // Poste client (docs/adr/0029) : bandeau d'une autre couleur tant qu'il est connecté
+  const clientState = useClientConnection();
   return (
-    <header className="header">
+    <header className={clientState.status === 'disconnected' ? 'header' : 'header header--client'}>
       <div className="header-title">
         <span className="brand-logo-wrap" aria-hidden="true">
           <BrandLogo size={30} />
@@ -118,6 +125,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             {t('menu.new_competition')}
           </Button>
         )}
+        <ClientConnectionControl state={clientState} />
         <UpdateMenuButton />
         <Button
           variant={clubActive ? 'primary' : 'secondary'}
@@ -165,7 +173,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <BookOpen size={16} />
         </Button>
         {showTools && (
-          <ToolsMenu onWifiQR={onWifiQR} onTVRemote={onTVRemote} onStartDemo={onStartDemo} />
+          <ToolsMenu
+            onWifiQR={onWifiQR}
+            onTVRemote={onTVRemote}
+            onArenaPlanner={onArenaPlanner}
+            onRoadmap={onRoadmap}
+            onStartDemo={onStartDemo}
+          />
         )}
         <Button className="btn-icon-label" onClick={onSettings} title={t('settings.title')}>
           <Settings size={15} />

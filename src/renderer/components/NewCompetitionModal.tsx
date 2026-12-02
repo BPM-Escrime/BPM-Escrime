@@ -1,18 +1,11 @@
 /**
- * BellePoule Modern - New Competition Modal
+ * BPM - Escrime - New Competition Modal
  * Licensed under GPL-3.0
  */
 
 import React, { useEffect, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
-import {
-  Competition,
-  CompetitionSpecialMode,
-  CustomFormulaConfig,
-  Weapon,
-  Gender,
-  Category,
-} from '../../shared/types';
+import { Competition, CustomFormulaConfig, Weapon, Gender, Category } from '../../shared/types';
 import { useTranslation } from '../hooks/useTranslation';
 import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
 import { FormulaBuilder } from './formula/FormulaBuilder';
@@ -24,6 +17,22 @@ import { Settings } from 'lucide-react';
 import FederalImportPanel from './FederalImportPanel';
 import { useFederalImport, type FederalCreationPayload } from '../hooks/useFederalImport';
 import type { FederalNotice } from '../../shared/utils/fileParser/federalImport';
+import { TimeInput } from './common/TimeInput';
+import { PlaceSearchField } from './common/PlaceSearchField';
+import { useFormulaPreview } from '../hooks/useFormulaPreview';
+import { FormulaCreationSection } from './formula/FormulaCreationSection';
+import { formulaOf, flatSettingsOf, type FormulaV2 } from '../../shared/domain/formula/formulaV2';
+import { normalizeCustomFormula } from '../../shared/domain/formula/formulaFrieze';
+import {
+  formulaDeviations,
+  templateMatches,
+  templateToSettings,
+  type FormulaTemplate,
+  type FormulaTemplateBody,
+} from '../../shared/domain/formula/formulaTemplate';
+import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
+import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
+import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 
 interface NewCompetitionModalProps {
   onClose: () => void;
@@ -32,7 +41,9 @@ interface NewCompetitionModalProps {
 }
 
 const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCreate }) => {
-  const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
+  // Fermeture par la croix (ou « Annuler ») seulement : ni clic à côté, ni Échap, qui
+  // perdraient une saisie en cours
+  const modalRef = useFocusTrap<HTMLDivElement>(true);
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -50,7 +61,14 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   const [customFormula, setCustomFormula] = useState<CustomFormulaConfig>(
     createDefaultCustomFormula()
   );
-  const [specialMode, setSpecialMode] = useState<CompetitionSpecialMode | undefined>(undefined);
+  // Nouvelle interface de formule (aperçu, docs/adr/0032) : formule repliée pour toutes les
+  // armes ; standard de l'arme et de la catégorie tant qu'elle n'est pas personnalisée (Q21)
+  const formulaPreview = useFormulaPreview();
+  // Formule v2 personnalisée (ADR-0036) ; null : celle du modèle choisi ou standard
+  const [personalFormula, setPersonalFormula] = useState<FormulaV2 | null>(null);
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  // Formule libre choisie par le DT (docs/adr/0047) : aucun modèle, aucune origine écrite
+  const [freeFormula, setFreeFormula] = useState(false);
   const [isTeamEvent, setIsTeamEvent] = useState(false);
   const [teamSize, setTeamSize] = useState(3);
   const [teamReserveCount, setTeamReserveCount] = useState(1);
@@ -66,6 +84,22 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     organizer?: string;
     settings?: Competition['settings'];
   } | null>(null);
+
+  // Effectif connu : fichier d'inscrits importé (tranche d'effectif des modèles, ADR-0047)
+  const importedCount = federalImport.payload
+    ? isTeamEvent
+      ? federalImport.payload.teams.length
+      : federalImport.payload.fencers.length
+    : 0;
+  const templates = useFormulaTemplates({
+    weapon,
+    category,
+    isTeamEvent,
+    gender,
+    fencerCount: importedCount > 0 ? importedCount : undefined,
+    federal: header?.federal ?? null,
+  });
+  const reasons = Object.fromEntries(templates.suggestions.map(x => [x.template.id, x.reasons]));
 
   // Fichiers de l'extranet lus : pré-remplissage du formulaire (#1938)
   useEffect(() => {
@@ -92,7 +126,27 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       setTeamSize(Math.min(3, largest));
       setTeamReserveCount(Math.max(0, largest - 3));
     }
+    // Modèle proposé à la création (docs/adr/0047) : le mieux classé pour l'en-tête fédéral,
+    // choisi par défaut ; le DT peut en choisir un autre, ou une formule libre
+    if (imp.header) {
+      const team = fields?.isTeamEvent ?? isTeamEvent;
+      const count = team ? imp.teams.length : imp.xmlFencers.length || imp.fffFencers.length;
+      const [best] = suggestTemplates(templates.all, {
+        weapon: w ?? weapon,
+        category: c ?? category,
+        isTeamEvent: team,
+        gender: g ?? gender,
+        fencerCount: count > 0 ? count : undefined,
+        federal: imp.header.federal,
+      });
+      if (best) {
+        setTemplateId(best.template.id);
+        setFreeFormula(false);
+        setPersonalFormula(null);
+      }
+    }
     setUnlocked(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul import ; le contexte et le catalogue sont lus à ce moment-là
   }, [federalImport.result]);
 
   // Champs fédéraux verrouillés : présents dans l'en-tête XML, non déverrouillés
@@ -110,6 +164,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     federalImport.result && date < today ? [{ code: 'pastDate' }] : [];
 
   const handleWeaponChange = (w: Weapon) => {
+    // Passage de « Autre » à une autre arme (ou l'inverse) : modèles de formule différents
+    if ((w === Weapon.CUSTOM) !== (weapon === Weapon.CUSTOM)) setPersonalFormula(null);
     setWeapon(w);
     if (w === Weapon.LASER) setGender(Gender.MIXED);
   };
@@ -123,9 +179,97 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
       teamReserveCount,
       laserTeamMode,
       teamFormat,
-      customFormula,
-      specialMode,
+      customFormula: formulaPreview ? normalizeCustomFormula(customFormula) : customFormula,
     });
+
+  // Modèle de départ (docs/adr/0033) : standard de l'arme × catégorie × type tant que rien
+  // n'est choisi ni personnalisé ; changer de contexte revient au standard du nouveau (Q21)
+  const personalized = personalFormula !== null;
+  const chosen = templateId ? templates.all.find(x => x.id === templateId) : undefined;
+  useEffect(() => {
+    if (personalized || !chosen) return;
+    if (templateMatches(chosen, { weapon, category, isTeamEvent, gender })) return;
+    // Modèle choisi (ou proposé, ADR-0047) hors du nouveau contexte : retour au standard (Q21)
+    setTemplateId(null);
+    setCustomFormula(createDefaultCustomFormula());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit au seul changement de contexte ; chosen et personalized sont lus à ce moment-là
+  }, [weapon, category, isTeamEvent, gender]);
+  const isOtherWeapon = weapon === Weapon.CUSTOM;
+  const activeTemplate = freeFormula ? undefined : (chosen ?? templates.standard);
+
+  const originOf = (tpl: FormulaTemplate | undefined) =>
+    tpl ? { templateId: tpl.id, ...(tpl.season ? { season: tpl.season } : {}) } : undefined;
+  /** Formule du modèle choisi (ou standard), en v2 */
+  const baseFormula = (): FormulaV2 => {
+    const built = buildSettings();
+    return formulaOf({
+      weapon,
+      category,
+      settings: {
+        ...built,
+        formula: undefined,
+        ...(activeTemplate ? templateToSettings(activeTemplate, weapon, built, category) : {}),
+      },
+    });
+  };
+  const currentFormula = () => personalFormula ?? baseFormula();
+
+  // Réglages de la formule de la nouvelle interface, appliqués par-dessus les réglages de base
+  // (et par-dessus un brouillon de Propriétés plus ancien). Standard non personnalisé : seule
+  // l'origine s'ajoute, les réglages restent ceux d'aujourd'hui. Sinon : formule v2 et réglages
+  // plats dérivés (ADR-0036).
+  const formulaSettings = (): Partial<Competition['settings']> => {
+    if (!formulaPreview) return {};
+    const formulaOrigin = originOf(activeTemplate);
+    const origin = formulaOrigin ? { formulaOrigin } : {};
+    if (!personalFormula && activeTemplate && activeTemplate.id === templates.standard?.id)
+      return origin;
+    const formula = currentFormula();
+    return { ...flatSettingsOf(formula), formula, ...origin };
+  };
+
+  const selectTemplate = (tpl: FormulaTemplate) => {
+    setTemplateId(tpl.id);
+    setFreeFormula(false);
+    setPersonalFormula(null);
+  };
+
+  // « Libre » : formule par défaut de l'arme, sans modèle ni formulaOrigin
+  const selectFree = () => {
+    setTemplateId(null);
+    setFreeFormula(true);
+    setPersonalFormula(null);
+  };
+
+  const formulaState = () =>
+    formulaDeviations(
+      { weapon, category, settings: { ...buildSettings(), ...formulaSettings() } },
+      withRetiredTemplates(templates.all)
+    );
+
+  const saveAsTemplate = async (name: string) => {
+    const body: FormulaTemplateBody = {
+      kind: 'formula',
+      formula: currentFormula(),
+      ...(isOtherWeapon ? { other: true } : {}),
+    };
+    const origin =
+      activeTemplate?.source === 'provided' ? originOf(activeTemplate) : activeTemplate?.origin;
+    const { template } = await templates.save({ name, body, ...(origin ? { origin } : {}) });
+    templates.reload();
+    setTemplateId(template.id);
+    setFreeFormula(false);
+    setPersonalFormula(null);
+  };
+
+  // Réglages initiaux : défauts du formulaire + niveau GREG proposé à l'import (fichier
+  // BPM - Escrime ou Domaine fédéral), visible et modifiable dans Propriétés (#1328)
+  const initialSettings = () => {
+    const built = buildSettings();
+    const base = built && { ...built, ...formulaSettings() };
+    const gregLevel = header?.fields.gregLevel;
+    return base && gregLevel ? { ...base, gregLevel } : base;
+  };
 
   // Objet transmis à la modale Propriétés : champs du formulaire + brouillon éventuel
   const draftCompetition = {
@@ -137,7 +281,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     category,
     location,
     organizer: propsDraft?.organizer ?? '',
-    settings: propsDraft?.settings ?? buildSettings(),
+    settings: propsDraft?.settings ?? initialSettings(),
   } as Competition;
 
   const handlePropertiesSave = (updates: Partial<Competition>) => {
@@ -154,7 +298,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     e.preventDefault();
 
     const payload = federalImport.payload ?? undefined;
-    const baseSettings = propsDraft?.settings ?? buildSettings();
+    const baseSettings = propsDraft?.settings ?? initialSettings();
     const schedule = {
       ...(checkInTime ? { checkIn: checkInTime } : {}),
       ...(scratchTime ? { scratch: scratchTime } : {}),
@@ -162,12 +306,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     };
     const settings = baseSettings && {
       ...baseSettings,
+      ...formulaSettings(),
       ...(header
         ? { federal: { ...header.federal, ...(unlocked ? { unlocked: true } : {}) } }
         : {}),
       ...(Object.keys(schedule).length > 0 ? { schedule } : {}),
-      // Niveau GREG proposé à l'import (fichier BellePoule ou Domaine fédéral), modifiable ensuite (#1328)
-      ...(header?.fields.gregLevel ? { gregLevel: header.fields.gregLevel } : {}),
       // Arbitres importés : gestion des arbitres activée d'office (#1504)
       ...(payload && payload.referees.length > 0 ? { refereeFeatureEnabled: true } : {}),
     };
@@ -183,8 +326,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
         location,
         ...(organizer ? { organizer } : {}),
         color: getRandomColor(),
-        // Tournoi des rapières : binômes gérés par le mode spécial, pas par les équipes classiques
-        isTeamEvent: isTeamEvent && !(weapon === Weapon.CUSTOM && specialMode),
+        isTeamEvent,
         ...(settings ? { settings } : {}),
       },
       payload
@@ -211,11 +353,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   return (
     <>
-      <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-overlay">
         <div
           ref={modalRef}
           className="modal"
-          style={isCustom ? { maxWidth: '92vw', width: '1100px' } : undefined}
+          style={isCustom || formulaPreview ? { maxWidth: '94vw', width: '1200px' } : undefined}
           onClick={e => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
@@ -237,8 +379,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
               />
 
               <div className="form-group">
-                <label className="form-label">{t('competition.title')}</label>
+                <label className="form-label" htmlFor="new-competition-title">
+                  {t('competition.title')}
+                </label>
                 <input
+                  id="new-competition-title"
                   type="text"
                   className="form-input"
                   placeholder={t('newCompetition.title_ph')}
@@ -248,8 +393,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
               </div>
 
               <div className="form-group">
-                <label className="form-label">{t('competition.date')}</label>
+                <label className="form-label" htmlFor="new-competition-date">
+                  {t('competition.date')}
+                </label>
                 <input
+                  id="new-competition-date"
                   type="date"
                   className="form-input"
                   value={date}
@@ -271,12 +419,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     <label className="form-label" htmlFor={`new-competition-${key}`}>
                       {t(`federalImport.${key}`)}
                     </label>
-                    <input
+                    <TimeInput
                       id={`new-competition-${key}`}
-                      type="time"
-                      className="form-input"
+                      label={t(`federalImport.${key}`)}
                       value={value}
-                      onChange={e => setValue(e.target.value)}
+                      onChange={setValue}
                     />
                   </div>
                 ))}
@@ -284,8 +431,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
               <div className="new-competition-modal-1">
                 <div className="form-group">
-                  <label className="form-label">{t('competition.weapon')}</label>
+                  <label className="form-label" htmlFor="new-competition-weapon">
+                    {t('competition.weapon')}
+                  </label>
                   <select
+                    id="new-competition-weapon"
                     className="form-input form-select"
                     value={weapon}
                     onChange={e => handleWeaponChange(e.target.value as Weapon)}
@@ -295,13 +445,18 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     <option value={Weapon.FOIL}>{t('weapons.foil')}</option>
                     <option value={Weapon.SABRE}>{t('weapons.sabre')}</option>
                     <option value={Weapon.LASER}>{t('weapons.laser')}</option>
-                    <option value={Weapon.CUSTOM}>{t('newCompetition.custom')}</option>
+                    <option value={Weapon.CUSTOM}>
+                      {formulaPreview ? t('weapons.other') : t('newCompetition.custom')}
+                    </option>
                   </select>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">{t('competition.gender')}</label>
+                  <label className="form-label" htmlFor="new-competition-gender">
+                    {t('competition.gender')}
+                  </label>
                   <select
+                    id="new-competition-gender"
                     className="form-input form-select"
                     value={gender}
                     onChange={e => setGender(e.target.value as Gender)}
@@ -314,8 +469,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">{t('competition.category')}</label>
+                  <label className="form-label" htmlFor="new-competition-category">
+                    {t('competition.category')}
+                  </label>
                   <select
+                    id="new-competition-category"
                     className="form-input form-select"
                     value={category}
                     onChange={e => setCategory(e.target.value as Category)}
@@ -327,7 +485,9 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     <option value={Category.U15}>{t('categories.U15')}</option>
                     <option value={Category.U17}>{t('categories.U17')}</option>
                     <option value={Category.U20}>{t('categories.U20')}</option>
+                    <option value={Category.U23}>{t('categories.U23')}</option>
                     <option value={Category.SENIOR}>{t('categories.senior')}</option>
+                    <option value={Category.V35}>{t('categories.V35')} (35+)</option>
                     <option value={Category.V1}>{t('categories.V1')} (40-49)</option>
                     <option value={Category.V2}>{t('categories.V2')} (50-59)</option>
                     <option value={Category.V3}>{t('categories.V3')} (60-69)</option>
@@ -362,8 +522,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   }}
                 >
                   <div className="form-group">
-                    <label className="form-label">{t('newCompetition.starters')}</label>
+                    <label className="form-label" htmlFor="new-competition-starters">
+                      {t('newCompetition.starters')}
+                    </label>
                     <input
+                      id="new-competition-starters"
                       type="number"
                       className="form-input"
                       min={1}
@@ -373,8 +536,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">{t('newCompetition.reserves')}</label>
+                    <label className="form-label" htmlFor="new-competition-reserves">
+                      {t('newCompetition.reserves')}
+                    </label>
                     <input
+                      id="new-competition-reserves"
                       type="number"
                       className="form-input"
                       min={0}
@@ -385,8 +551,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   </div>
                   {weapon === Weapon.LASER && (
                     <div className="form-group">
-                      <label className="form-label">{t('newCompetition.laser_target')}</label>
+                      <label className="form-label" htmlFor="new-competition-laser-target">
+                        {t('newCompetition.laser_target')}
+                      </label>
                       <select
+                        id="new-competition-laser-target"
                         className="form-input form-select"
                         value={laserTeamMode}
                         onChange={e => setLaserTeamMode(e.target.value as 'touches' | 'points')}
@@ -398,8 +567,11 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   )}
                   {weapon === Weapon.LASER && (
                     <div className="form-group">
-                      <label className="form-label">{t('newCompetition.format')}</label>
+                      <label className="form-label" htmlFor="new-competition-format">
+                        {t('newCompetition.format')}
+                      </label>
                       <select
+                        id="new-competition-format"
                         className="form-input form-select"
                         value={teamFormat}
                         onChange={e => setTeamFormat(e.target.value as 'fie-relay' | 'laser-arena')}
@@ -413,21 +585,45 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
               )}
 
               <div className="form-group">
-                <label className="form-label">
-                  {t('competition.location')} ({t('actions.default')})
+                <label className="form-label" htmlFor="new-competition-location">
+                  {t('competition.location')} ({t('actions.optional')})
                 </label>
-                <input
-                  type="text"
+                <PlaceSearchField
+                  id="new-competition-location"
                   className="form-input"
                   placeholder={t('newCompetition.location_ph')}
                   value={location}
-                  onChange={e => setLocation(e.target.value)}
+                  onChange={setLocation}
                   disabled={locks.location}
                 />
               </div>
 
+              {/* Nouvelle interface : formule repliée pour toutes les armes (#2013 D3) */}
+              {formulaPreview && (
+                <FormulaCreationSection
+                  weapon={weapon}
+                  category={category}
+                  formula={currentFormula()}
+                  onChange={setPersonalFormula}
+                  picker={{
+                    templates: templates.templates,
+                    selectedId: activeTemplate?.id ?? null,
+                    onSelect: selectTemplate,
+                    onSelectFree: selectFree,
+                    ...(() => {
+                      const { state, deviations } = formulaState();
+                      return { state, deviations };
+                    })(),
+                    onReset: activeTemplate ? () => selectTemplate(activeTemplate) : undefined,
+                    onSaveAs: templates.available ? saveAsTemplate : undefined,
+                    ...(header ? { reasons } : {}),
+                    weapon,
+                  }}
+                />
+              )}
+
               {/* Constructeur de formule — visible uniquement pour arme CUSTOM */}
-              {isCustom && (
+              {isCustom && !formulaPreview && (
                 <div className="form-group custom-formula-section">
                   <label className="form-label new-competition-modal-3">
                     {t('newCompetition.formula_builder')}
@@ -436,8 +632,6 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                     formula={customFormula}
                     fencerCount={32}
                     onChange={setCustomFormula}
-                    specialMode={specialMode}
-                    onSpecialModeChange={setSpecialMode}
                   />
                 </div>
               )}

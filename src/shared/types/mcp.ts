@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Types du serveur MCP intégré (#1880)
+ * BPM - Escrime - Types du serveur MCP intégré (#1880)
  * Licensed under GPL-3.0
  */
 
@@ -8,7 +8,8 @@
  * liste ou réglages des épreuves modifiés, état de session réécrit (poules, scores, tableau),
  * paramètres du poste modifiés (langue, thème : l'écran les applique).
  */
-export type McpScreenEvent = 'competitions:changed' | 'session:changed' | 'settings:changed';
+export type McpScreenEvent =
+  'competitions:changed' | 'session:changed' | 'settings:changed' | 'strips:changed';
 
 export interface McpStatus {
   /** Activé dans les Paramètres (désactivé par défaut) */
@@ -31,15 +32,4 @@ export interface McpLogEntry {
   tool?: string;
   ok: boolean;
   ms: number;
-}
-
-export interface McpAPI {
-  getStatus: () => Promise<McpStatus>;
-  setSettings: (settings: {
-    enabled?: boolean;
-    port?: number;
-    allowWrite?: boolean;
-  }) => Promise<McpStatus>;
-  regenerateToken: () => Promise<McpStatus>;
-  getLog: () => Promise<McpLogEntry[]>;
 }

@@ -1,4 +1,4 @@
-# Requirements - BellePoule Modern
+# Requirements - BPM - Escrime
 
 ## V1 - Core (LIVRÉ ✅)
 
@@ -37,7 +37,6 @@
 - [x] poolCalculations (classement + Quest)
 - [x] tableCalculations (seeding + ranking)
 - [x] scoreValidation
-- [x] conflictResolution
 - [x] import/export
 
 ## V2 - Mode Hors-Ligne (EN COURS 🔜)

@@ -1,10 +1,13 @@
 /**
- * BellePoule Modern - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
+ * BPM - Escrime - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
  * Licensed under GPL-3.0
  */
 
 import { FencerStatus, MatchStatus } from '../../../shared/types';
+import type { Fencer, PoolRanking } from '../../../shared/types';
+import { finalRanking, type TableauResult } from '../../../shared/domain/ranking/finalRanking';
 import type { RouteContext } from './context';
+import { matchCodeOf } from '../matchCodeLookup';
 import {
   scoreValue,
   type FencerView,
@@ -13,11 +16,24 @@ import {
   type TableauMatchView,
 } from '../sessionStateView';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
+import {
+  allTableauMatches,
+  filterSplitGroup,
+  sessionGroupTableaux,
+} from '../../../shared/domain/ranking/splitGroups';
+
+/** Matchs de tous les tableaux de l'épreuve (tableau unique ou tableaux des groupes) */
+const sessionTableauMatches = (state: SessionStateView | null): TableauMatchView[] =>
+  state
+    ? (allTableauMatches(state as Record<string, unknown>) as unknown as TableauMatchView[])
+    : [];
 
 /** Case du tableau renvoyée au kiosque (/api/bracket) */
 interface BracketCell {
   id: string;
   position: number;
+  /** Code court du match (#2476) */
+  code: string | null;
   fencerA: { lastName?: string; firstName?: string; club: string; id?: string } | null;
   fencerB: { lastName?: string; firstName?: string; club: string; id?: string } | null;
   scoreA: number | null;
@@ -40,12 +56,19 @@ const publicFencer = (f: FencerView | null | undefined) =>
     ? { id: f.id, lastName: f.lastName ?? '', firstName: f.firstName ?? '', club: f.club ?? '' }
     : null;
 
+/** Groupe d'un match de tableau séparé (identifiant préfixé « F:32-0 », docs/adr/0024) */
+const matchGroup = (id: string): string | null => /^([^:]+):/.exec(id)?.[1] ?? null;
+
 /**
  * Tours du tableau pour la page publique des résultats (#1858) : exempts exclus,
- * du plus récent (finale) au premier tour.
+ * du plus récent (finale) au premier tour. Tableaux séparés après les poules
+ * (docs/adr/0024) : tours de chaque groupe, groupe par groupe, avec leur groupe.
  */
 export function publicTableauRounds(matches: TableauMatchView[] | undefined) {
-  const byRound = new Map<number, ReturnType<typeof toMatch>[]>();
+  const byRound = new Map<
+    string,
+    { round: number; group: string | null; list: ReturnType<typeof toMatch>[] }
+  >();
   function toMatch(m: TableauMatchView) {
     const finished = m.status === MatchStatus.FINISHED || m.status === 'finished' || !!m.winner;
     return {
@@ -62,12 +85,79 @@ export function publicTableauRounds(matches: TableauMatchView[] | undefined) {
   for (const m of matches ?? []) {
     if (m.isBye || !m.fencerA?.id || !m.fencerB?.id) continue;
     const round = m.round || 1;
-    if (!byRound.has(round)) byRound.set(round, []);
-    byRound.get(round)!.push(toMatch(m));
+    const group = matchGroup(m.id);
+    const key = `${group ?? ''}|${round}`;
+    if (!byRound.has(key)) byRound.set(key, { round, group, list: [] });
+    byRound.get(key)!.list.push(toMatch(m));
   }
-  return Array.from(byRound.entries())
-    .sort(([a], [b]) => a - b)
-    .map(([round, list]) => ({ round, matches: list.sort((a, b) => a.position - b.position) }));
+  return Array.from(byRound.values())
+    .sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || a.round - b.round)
+    .map(({ round, group, list }) => ({
+      round,
+      ...(group ? { group } : {}),
+      matches: list.sort((a, b) => a.position - b.position),
+    }));
+}
+
+/**
+ * Classement final de la page publique : tableau unique, ou classements des groupes à la
+ * suite, chacun avec son groupe (docs/adr/0024). Même règle que l'écran et les exports
+ * (`finalRanking`, docs/adr/0043 amendée, F4d) : le tableau, puis les non-qualifiés dans l'ordre
+ * des poules ; un exclu au bas sans rang (`rank: null`, « - »), les autres renumérotés.
+ * `fencers` : liste courante, qui rafraîchit le statut des instantanés de l'état de session.
+ */
+export function publicFinalResults(
+  state: SessionStateView | null,
+  fencers: readonly FencerView[] = []
+) {
+  const live = new Map(fencers.map(f => [f.id, f]));
+  const refresh = (f: Fencer): Fencer => {
+    const l = live.get(f.id);
+    return l ? { ...f, status: l.status as Fencer['status'] } : f;
+  };
+  const rows = (
+    list: RankingRowView[] | undefined,
+    overall: PoolRanking[],
+    group: string | null
+  ) => {
+    const results = (list || []).filter(
+      r => !!r?.fencer?.id && typeof r.rank === 'number'
+    ) as unknown as TableauResult[];
+    // Pas de résultats du tableau : pas de classement final
+    if (results.length === 0) return [];
+    return finalRanking({ finalResults: results, poolRanking: overall, refresh }).map(r => ({
+      rank: r.rank as number | null,
+      fencer: publicFencer(r.fencer as FencerView),
+      ...(group ? { group } : {}),
+    }));
+  };
+  const overall = (state?.overallRanking || []).filter(
+    r => !!r?.fencer?.id
+  ) as unknown as PoolRanking[];
+  const groups = sessionGroupTableaux((state ?? {}) as Record<string, unknown>);
+  return [
+    ...rows(state?.finalResults, overall, null),
+    ...Object.keys(groups)
+      .sort()
+      .flatMap(g =>
+        rows(
+          groups[g].finalResults as unknown as RankingRowView[],
+          filterSplitGroup(overall, 'gender', g, undefined),
+          g
+        )
+      ),
+  ];
+}
+
+/**
+ * Classement final du kiosque (`/api/bracket`) : celui de la page publique, tableau principal
+ * seulement (les tours affichés par le kiosque sont ceux du tableau principal).
+ */
+export function kioskFinalResults(
+  state: SessionStateView | null,
+  fencers: readonly FencerView[] = []
+) {
+  return publicFinalResults(state, fencers).filter(r => !r.group && r.fencer);
 }
 
 /** Résultats, tableau, historique d'entraînement et journal des matchs. */
@@ -85,7 +175,8 @@ export function registerResultsRoutes(ctx: RouteContext): void {
       const sessionState = ctx.db.getSessionState(competitionId) as SessionStateView | null;
       const sessionPools = sessionState?.pools || [];
       // Tableau seul (sans poules) : session_state également prioritaire (#1858)
-      if (sessionPools.length > 0 || (sessionState?.tableauMatches?.length ?? 0) > 0) {
+      const tableauMatches = sessionTableauMatches(sessionState);
+      if (sessionPools.length > 0 || tableauMatches.length > 0) {
         const poolResults = sessionPools.map(pool => {
           const rankings = (pool.ranking || []).map(r => ({
             id: r.fencer?.id ?? '',
@@ -146,10 +237,12 @@ export function registerResultsRoutes(ctx: RouteContext): void {
           },
           pools: poolResults,
           overallRanking,
-          tableau: publicTableauRounds(sessionState?.tableauMatches),
-          finalResults: (sessionState?.finalResults || [])
-            .filter(r => !!r?.fencer?.id && typeof r.rank === 'number')
-            .map(r => ({ rank: r.rank as number, fencer: publicFencer(r.fencer) })),
+          // Tableau unique ou tableaux des groupes (docs/adr/0024)
+          tableau: publicTableauRounds(tableauMatches),
+          finalResults: publicFinalResults(
+            sessionState,
+            ctx.db.getFencersByCompetition(competitionId)
+          ),
         });
       }
 
@@ -292,7 +385,8 @@ export function registerResultsRoutes(ctx: RouteContext): void {
       }
 
       // Matchs du tableau d'élimination directe (toutes phases confondues)
-      const tableauMatches = sessionState?.tableauMatches || [];
+      // Tableau unique ou tableaux des groupes (docs/adr/0024)
+      const tableauMatches = sessionTableauMatches(sessionState);
       if (tableauMatches.length > 0) {
         const roundLabels: Record<number, string> = {
           2: 'Finale',
@@ -316,6 +410,8 @@ export function registerResultsRoutes(ctx: RouteContext): void {
             id: m.id,
             number: (m.position ?? 0) + 1,
             poolName: roundLabels[m.round] || `Tour de ${m.round}`,
+            // Code court du match (#2476)
+            code: matchCodeOf(ctx.db, ctx.session?.competitionId, m.id) ?? null,
             poolNumber: null,
             fencerA: {
               lastName: m.fencerA.lastName,
@@ -393,7 +489,7 @@ export function registerResultsRoutes(ctx: RouteContext): void {
       const sessionState = ctx.db.getSessionState(
         ctx.session.competitionId
       ) as SessionStateView | null;
-      const dbTableauMatches = sessionState?.tableauMatches || [];
+      const dbTableauMatches = sessionTableauMatches(sessionState);
       const deMatches: TableauMatchView[] =
         dbTableauMatches.length > 0
           ? dbTableauMatches
@@ -469,6 +565,7 @@ export function registerResultsRoutes(ctx: RouteContext): void {
           status: isFinished ? 'finished' : isLive ? 'live' : 'pending',
           isBye: !!m.isBye,
           arenaName: arenaByMatchId.get(m.id) ?? null,
+          code: matchCodeOf(ctx.db, ctx.session?.competitionId, m.id) ?? null,
         });
       }
 
@@ -485,24 +582,13 @@ export function registerResultsRoutes(ctx: RouteContext): void {
       const currentRound =
         rounds.find(r => r.matches.some(m => m.status !== 'finished' && !m.isBye))?.round ?? null;
 
-      // Classement final calculé par l'application (places distinctes, départage
-      // par classement de poules / places jouées) : source de vérité du kiosk (#1013)
-      const finalResults = (
-        Array.isArray(sessionState?.finalResults) ? sessionState.finalResults : []
-      )
-        .filter(
-          (r): r is RankingRowView & { fencer: { id?: string }; rank: number } =>
-            !!r?.fencer && typeof r.rank === 'number'
-        )
-        .map(r => ({
-          rank: r.rank,
-          fencer: {
-            id: r.fencer.id,
-            lastName: r.fencer.lastName,
-            firstName: r.fencer.firstName,
-            club: r.fencer.club ?? '',
-          },
-        }));
+      // Classement final : même règle que la page publique et l'écran (`finalRanking`,
+      // docs/adr/0043 amendée, F4d) : le tableau, puis les non-qualifiés ; un exclu au bas
+      // sans rang (#1013)
+      const finalResults = kioskFinalResults(
+        sessionState,
+        ctx.db.getFencersByCompetition(ctx.session.competitionId)
+      );
 
       res.json({ tableSize, currentRound, rounds, finalResults });
     } catch (error) {

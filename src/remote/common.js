@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Utilitaires partagés par les pages distantes (#1147)
+ * BPM - Escrime - Utilitaires partagés par les pages distantes (#1147)
  *
  * Chargé avant les scripts de page (`<script src="/common.js"></script>`).
  * - escHtml(v)  : échappe &, <, >, ", ' et ` (null/undefined → '', 0 → '0')
@@ -354,6 +354,32 @@
     applyDisplayMode(document, location.search);
   }
 
+  /**
+   * Code court du match de tableau (#2476) : `matchCode` d'un `arena:N:update` écrit dans chaque
+   * élément `[data-match-code]` (masqué sans code). Mise à jour seulement quand l'événement porte
+   * le match (présent ou null). Retourne le code affiché.
+   */
+  function applyMatchCode(doc, data) {
+    if (!data || !('match' in data)) return null;
+    var code = data.match && typeof data.matchCode === 'string' ? data.matchCode : '';
+    if (!doc.querySelector('style[data-bp="match-code"]')) {
+      var st = doc.createElement('style');
+      st.setAttribute('data-bp', 'match-code');
+      st.textContent =
+        '[data-match-code]{display:inline-block;margin-left:.5em;padding:.05em .4em;border-radius:.3em;' +
+        'border:1px solid currentColor;font-family:ui-monospace,monospace;font-weight:700;' +
+        'letter-spacing:.03em;line-height:1.2}[data-match-code][hidden]{display:none}';
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+    var els = doc.querySelectorAll('[data-match-code]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = code;
+      els[i].hidden = !code;
+    }
+    return code || null;
+  }
+  root.bpApplyMatchCode = applyMatchCode;
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       escHtml: escHtml,
@@ -361,6 +387,7 @@
       claimArenaSlot: claimArenaSlot,
       applyContrast: applyContrast,
       applyDisplayMode: applyDisplayMode,
+      applyMatchCode: applyMatchCode,
       bpSocket: bpSocket,
     };
   }

@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title data-i18n="referee.title">Arbitrage - Arène BellePoule</title>
+    <title data-i18n="referee.title">Arbitrage - Arène BPM - Escrime</title>
     <script src="/common.js"></script><script src="/js/icons.js"></script><link rel="stylesheet" href="/tokens.css" />
     <script src="/js/timerFormat.js"></script><script src="/js/priorityDraw.js"></script>
     <script src="/js/offlineQueue.js"></script>
@@ -14,7 +14,7 @@
     <script src="/js/refereeTts.js"></script>
     <script src="/js/refereeControls.js"></script>
     <script src="/js/refereeUpdate.js"></script>
-    <script src="/js/arenaDisplayUtils.js"></script><script src="/js/refereeScoring.js"></script>
+    <script src="/js/arenaDisplayUtils.js"></script><script src="/js/refereeScoring.js"></script><script src="/js/salveAnimation.js"></script><script src="/js/refereeSalve.js"></script><script src="/js/refereeBodyZones.js"></script>
     <script src="/js/refereeCards.js"></script><script src="/js/refereeFeedback.js" data-bp-init></script>
     <script src="/js/refereeTimer.js"></script>
     <script src="/js/refereeLists.js"></script><script src="/js/refereePrevBreak.js"></script>
@@ -234,19 +234,6 @@
         background: var(--c-111111);
         color: white;
         border: 1px solid var(--color-black);
-      }
-
-      /* Cartons de passivité (escrime olympique, #1026) */
-      .card-p-red {
-        background: var(--red-500);
-        color: white;
-        border: 2px dashed var(--tw-red-900);
-      }
-
-      .card-p-black {
-        background: var(--c-111111);
-        color: white;
-        border: 2px dashed var(--tw-gray-400);
       }
 
       /* Score principal */
@@ -972,13 +959,25 @@
         overflow: hidden;
       }
 
+      .next-match-card-main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .next-match-card-title {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+      }
+
+      /* Les noms se coupent ; le badge de statut (hors de ce bloc) reste entier */
       .next-match-card-names {
         font-size: 1.05rem;
         font-weight: 700;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        max-width: 80%;
+        min-width: 0;
       }
 
       .next-match-card-sub {
@@ -1273,101 +1272,13 @@
         50% { transform: scale(1.03); box-shadow: 0 0 0 16px rgba(79,70,229,0); }
       }
       .score-btn:focus-visible, .card-btn:focus-visible, .swap-btn:focus-visible, .modal-btn:focus-visible { outline: 3px solid var(--tw-amber-400); outline-offset: 2px; }
-
-      /* Styles ex-inline (#1600) : doublement de classe pour garder la priorité de l'attribut style */
-      .inl-702af5.inl-702af5 {
-        background: rgba(139,92,246,0.15);
-        border: 1px solid rgba(139,92,246,0.4);
-        color: var(--tw-violet-300);
-        border-radius: 0.5rem;
-        padding: 0.3rem 0.6rem;
-        font-size: 1rem;
-        cursor: pointer;
-      }
-      .inl-3aee51.inl-3aee51 {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 0.5rem;
-      }
-      .inl-fc7f64.inl-fc7f64 {
-        background: var(--ref-btn-bg);
-        border: 1px solid var(--ref-btn-border);
-        border-radius: 0.5rem;
-        color: var(--ref-btn-text);
-        font-weight: 600;
-        padding: 0.35rem 0.85rem;
-        font-size: 0.85rem;
-        cursor: pointer;
-      }
-      .inl-38b293.inl-38b293 {
-        display: flex;
-        justify-content: center;
-        margin-top: 0.4rem;
-      }
-      .inl-46bbcf.inl-46bbcf {
-        background: none;
-        border: 1px solid rgba(255,255,255,0.3);
-        border-radius: 0.5rem;
-        color: rgba(255,255,255,0.7);
-        font-size: 0.8rem;
-        padding: 0.2rem 0.6rem;
-        cursor: pointer;
-      }
-      .inl-bff8d5.inl-bff8d5 {
-        width: 100%;
-        padding: 0.75rem;
-        border-radius: 0.5rem;
-        border: none;
-        margin-bottom: 1rem;
-        font-size: 1rem;
-        background: rgba(255, 255, 255, 0.15);
-        color: white;
-        outline: none;
-      }
-      .inl-bc804a.inl-bc804a {
-        font-size: 0.875rem;
-        color: var(--tw-gray-500);
-      }
-      .inl-39aaac.inl-39aaac {
-        border: 3px solid var(--c-111111);
-      }
-      .inl-981067.inl-981067 {
-        background: var(--c-111111);
-        color: var(--color-white);
-      }
-      .inl-dc8ee3.inl-dc8ee3 {
-        font-size: 1.1rem;
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 0.5rem;
-      }
-      .inl-93198c.inl-93198c {
-        text-align: center;
-        color: var(--color-danger);
-      }
-      .inl-6fc1be.inl-6fc1be {
-        text-align: center;
-        font-size: 0.875rem;
-        color: var(--tw-gray-500);
-      }
-      .inl-800d9a.inl-800d9a {
-        font-size: 2.5rem;
-        margin-bottom: 0.75rem;
-      }
-      .inl-13ec75.inl-13ec75 {
-        margin-top: 1rem;
-        background: var(--tw-violet-900);
-        animation: none;
-        font-size: 1.2rem;
-        padding: 0.9rem 2rem;
-      }
-    </style><link rel="stylesheet" href="/refereeBar.css" /><link rel="stylesheet" href="/refereePhone.css" />
+    </style><link rel="stylesheet" href="/refereeInline.css" /><link rel="stylesheet" href="/refereeBar.css" /><link rel="stylesheet" href="/refereePhone.css" /><link rel="stylesheet" href="/passivityCards.css" />
   </head>
   <body>
     <div class="header">
       <h1>
         <span data-icon="swords"></span>
-        <span><span id="arena-label">Arène</span> <span id="arena-number">1</span></span>
+        <span><span id="arena-label">Arène</span> <span id="arena-number">1</span><span data-match-code hidden data-i18n-title="remote.match_code" title="Code du match"></span></span>
       </h1>
       <div class="connection-status">
         <button type="button" id="btn-header-menu" class="swap-btn header-menu-btn" aria-expanded="false" aria-controls="header-tools" aria-label="Options d'affichage" data-i18n-aria-label="referee.display_options" data-i18n-title="referee.display_options" title="Options d'affichage"><span data-icon="settings"></span></button><div class="header-tools" id="header-tools">
@@ -1640,7 +1551,7 @@
           placeholder="Rechercher un tireur..."
           data-input="refereeApp.filterMatches" data-args='["$value"]'
          class="inl-bff8d5"/>
-        <div id="black-cards-list"></div>
+        <button type="button" id="btn-prev-match" class="prev-match-btn" data-click="refereeApp.requestPrevMatch" data-i18n-title="referee.prev_match_title" title="Rappeler le dernier match terminé pour le corriger"><span data-icon="undo"></span> <span data-i18n="referee.prev_match">Match précédent</span></button><div id="black-cards-list"></div>
         <div id="next-matches-list">
           <div class="next-matches-empty" data-i18n="remote.loading">Chargement...</div>
         </div>

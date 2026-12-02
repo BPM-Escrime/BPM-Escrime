@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 /**
  * Tests unitaires - useAnalyticsStore
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useAnalyticsStore } from './useAnalyticsStore';
+import { fakeApiBridge } from '../../../renderer/testUtils/apiBridge';
 
 const get = () => useAnalyticsStore.getState();
 
@@ -24,7 +25,7 @@ afterEach(() => {
 describe('loadFencerStats', () => {
   it('charge les stats via le service', async () => {
     (window as any).electronAPI = {
-      db: { getCompetitionFencerStats: vi.fn(async () => [{ fencerId: 'f1' }]) },
+      api: fakeApiBridge({ listFencerStats: vi.fn(async () => [{ fencerId: 'f1' }]) }),
     };
     await get().loadFencerStats('c1');
     expect(get().fencerStats).toHaveLength(1);
@@ -40,13 +41,17 @@ describe('loadFencerStats', () => {
 
 describe('loadCompetitionMetrics', () => {
   it('charge les métriques agrégées', async () => {
+    // Chiffres calculés par le moteur (getCompetitionStats)
     (window as any).electronAPI = {
-      db: {
-        getFencersByCompetition: vi.fn(async () => [{ id: 'a' }, { id: 'b' }]),
-        getPhasesByCompetition: vi.fn(async () => [{ id: 'ph' }]),
-        getPoolsByPhase: vi.fn(async () => [{ id: 'po' }]),
-        getMatchesByPool: vi.fn(async () => [{ status: 'finished' }, { status: 'not_started' }]),
-      },
+      api: fakeApiBridge({
+        getCompetitionStats: async () => ({
+          totalFencers: 2,
+          totalMatches: 2,
+          completedMatches: 1,
+          averageMatchDuration: 0,
+          topFencers: [],
+        }),
+      }),
     };
     await get().loadCompetitionMetrics('c1');
     expect(get().competitionMetrics).toEqual({ totalFencers: 2, completedMatches: 1 });

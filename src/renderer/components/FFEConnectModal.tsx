@@ -1,10 +1,10 @@
 /**
- * BellePoule Modern - FFE Connect Modal
+ * BPM - Escrime - FFE Connect Modal
  * Import participants from FFE Connect API
  * Licensed under GPL-3.0
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Fencer } from '../../shared/types';
 import { FFEConnectService, FFEParticipant } from '@shared/services/ffeConnectService';
 import { useTranslation } from '../hooks/useTranslation';
@@ -18,6 +18,7 @@ interface FFEConnectModalProps {
 
 const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) => {
   const { t } = useTranslation();
+  const fieldId = useId();
   const [competitionCode, setCompetitionCode] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [loading, setLoading] = useState(false);
@@ -79,6 +80,7 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={t('ffeConnect.title')}
       onClose={onClose}
       size="lg"
@@ -94,8 +96,11 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
     >
       <div className="form-row ffe-connect-modal-1">
         <div className="form-group ffe-connect-modal-2">
-          <label className="form-label">{t('ffeConnect.code')}</label>
+          <label className="form-label" htmlFor={`${fieldId}-code`}>
+            {t('ffeConnect.code')}
+          </label>
           <input
+            id={`${fieldId}-code`}
             className="form-input"
             type="text"
             placeholder={t('ffeConnect.code_ph')}
@@ -106,8 +111,11 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
           />
         </div>
         <div className="form-group ffe-connect-modal-2">
-          <label className="form-label">{t('ffeConnect.api_key')}</label>
+          <label className="form-label" htmlFor={`${fieldId}-key`}>
+            {t('ffeConnect.api_key')}
+          </label>
           <input
+            id={`${fieldId}-key`}
             className="form-input"
             type="password"
             placeholder={t('ffeConnect.api_key_ph')}
@@ -152,15 +160,15 @@ const FFEConnectModal: React.FC<FFEConnectModalProps> = ({ onImport, onClose }) 
             <table className="results-table ffe-connect-modal-7">
               <thead>
                 <tr>
-                  <th className="ffe-connect-modal-8"></th>
-                  <th>{t('fencer.license')}</th>
-                  <th>{t('fencer.last_name')}</th>
-                  <th>{t('fencer.first_name')}</th>
-                  <th>{t('fencer.club')}</th>
-                  <th>{t('ffeConnect.league')}</th>
-                  <th>{t('ffeConnect.sex')}</th>
-                  <th>{t('fencer.nationality')}</th>
-                  <th>{t('fencer.ranking')}</th>
+                  <th scope="col" className="ffe-connect-modal-8"></th>
+                  <th scope="col">{t('fencer.license')}</th>
+                  <th scope="col">{t('fencer.last_name')}</th>
+                  <th scope="col">{t('fencer.first_name')}</th>
+                  <th scope="col">{t('fencer.club')}</th>
+                  <th scope="col">{t('ffeConnect.league')}</th>
+                  <th scope="col">{t('ffeConnect.sex')}</th>
+                  <th scope="col">{t('fencer.nationality')}</th>
+                  <th scope="col">{t('fencer.ranking')}</th>
                 </tr>
               </thead>
               <tbody>

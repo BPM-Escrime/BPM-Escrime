@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club : inventaire du matériel (achats, garanties, états,
+ * BPM - Escrime - Mode Club : inventaire du matériel (achats, garanties, états,
  * emplacements) et prêts aux tireurs (retours, retards, historique). Export CSV.
  * Licensed under GPL-3.0
  */
@@ -7,8 +7,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Archive,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Columns3,
-  Download,
+  Upload,
   HandCoins,
   Lock,
   Pencil,
@@ -18,7 +20,7 @@ import {
   Trash2,
   Undo2,
   Unlock,
-  Upload,
+  Download,
 } from 'lucide-react';
 import type {
   ClubItem,
@@ -34,9 +36,12 @@ import {
   WARRANTY_ALERT_DAYS,
   computeInventorySummary,
   localIsoDate,
+  loanDueLevel,
+  type LoanDueLevel,
 } from '../../../shared/utils/clubInventory';
 import {
   buildLoanContractHtml,
+  loansOfSameContract,
   type LoanContractLabels,
 } from '../../../shared/utils/clubLoanContract';
 import { toCsv } from '../../../shared/utils/clubInventory';
@@ -47,12 +52,15 @@ import {
   rowsToItems,
 } from '../../../shared/utils/clubInventoryIO';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
 import { ToggleChip } from '../common/ToggleChip';
 import { Button } from '../common/Button';
 import { EmptyState } from '../common/EmptyState';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
+import { usePlatform } from '../../platform/PlatformContext';
 import { ClubListModal } from './ClubListModal';
+import { ClubExchangeMenu } from './ClubExchangeMenu';
 import { ClubItemEditor } from './ClubItemEditor';
 import { ClubLoanModal } from './ClubLoanModal';
 import { ClubGroupLoanModal } from './ClubGroupLoanModal';
@@ -68,6 +76,14 @@ import {
   saveInventoryColumns,
 } from './InventoryColumns';
 
+/** Ligne d'un prêt en cours : orangée à J-3, rouge en retard (J-7 : alerte seulement) */
+const LOAN_ROW_CLASS: Record<LoanDueLevel, string | undefined> = {
+  none: undefined,
+  week: undefined,
+  soon: 'club-row-due-soon',
+  overdue: 'club-row-overdue',
+};
+
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 type LendTarget = { item: ClubItem } | null;
@@ -76,8 +92,9 @@ type ReturnTarget = { loan: ClubLoan } | null;
 export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const platform = usePlatform();
   const { confirm } = useConfirm();
-  const api = window.electronAPI?.club;
+  const api = useClubApi();
   const [items, setItems] = useState<ClubItem[]>([]);
   const [loans, setLoans] = useState<ClubLoan[]>([]);
   const [members, setMembers] = useState<ClubMember[]>([]);
@@ -128,7 +145,6 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
     });
 
   const load = useCallback(async () => {
-    if (!api) return;
     const [i, l, m, c, b, lk] = await Promise.all([
       api.listItems(clubId, true),
       api.listLoans(clubId),
@@ -188,7 +204,6 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       .join(' · ');
 
   const cellCtx = { t, cols, today, labelOf };
-  if (!api) return null;
 
   const run = async (fn: () => Promise<unknown>, okMsg?: string) => {
     try {
@@ -331,7 +346,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
   };
 
   /** Contrat de prêt imprimable (qui, à qui, quoi, quand, signatures) */
-  const printContract = (l: ClubLoan) => {
+  const printContract = (l: ClubLoan | ClubLoan[]) => {
     const labels: LoanContractLabels = {
       title: t('clubInventory.contract_title'),
       intro: t('clubInventory.contract_intro'),
@@ -351,14 +366,16 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
       formatDate: fmtDate,
       none: '—',
     };
-    const html = buildLoanContractHtml(l, labels, localIsoDate());
-    void window.electronAPI.file.printHtml(html).then(res => {
-      if (!res.success && res.error) showToast(res.error, 'error');
-    });
+    const html = buildLoanContractHtml(
+      Array.isArray(l) ? l : loansOfSameContract(l, loans),
+      labels,
+      localIsoDate()
+    );
+    platform.print(html).catch((e: Error) => showToast(e.message, 'error'));
   };
 
   const loanRow = (l: ClubLoan, open: boolean) => (
-    <tr key={l.id} className={l.overdue ? 'club-row-archived' : undefined}>
+    <tr key={l.id} className={LOAN_ROW_CLASS[loanDueLevel(l, today)]}>
       <td>{l.itemName}</td>
       <td>
         {l.memberName ?? <span className="club-muted">{t('clubInventory.deleted_member')}</span>}
@@ -379,35 +396,37 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
           {l.conditionIn && ` · ${t(`clubInventory.cond_${l.conditionIn}`)}`}
         </td>
       )}
-      <td className="club-row club-row--end">
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-label={t('clubInventory.print_contract')}
-          title={t('clubInventory.print_contract')}
-          icon={<Printer size={14} aria-hidden="true" />}
-          onClick={() => printContract(l)}
-        />
-        {open ? (
-          <Button
-            size="sm"
-            variant="primary"
-            disabled={locked}
-            icon={<Undo2 size={14} aria-hidden="true" />}
-            onClick={() => setReturning({ loan: l })}
-          >
-            {t('clubInventory.return_action')}
-          </Button>
-        ) : (
+      <td className="club-actions">
+        <div className="club-row club-row--end club-row-buttons">
           <Button
             size="sm"
             variant="ghost"
-            aria-label={t('actions.delete')}
-            disabled={locked}
-            icon={<Trash2 size={14} aria-hidden="true" />}
-            onClick={() => void removeLoan(l)}
+            aria-label={t('clubInventory.print_contract')}
+            title={t('clubInventory.print_contract')}
+            icon={<Printer size={14} aria-hidden="true" />}
+            onClick={() => printContract(l)}
           />
-        )}
+          {open ? (
+            <Button
+              size="sm"
+              variant="primary"
+              disabled={locked}
+              icon={<Undo2 size={14} aria-hidden="true" />}
+              onClick={() => setReturning({ loan: l })}
+            >
+              {t('clubInventory.return_action')}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={t('actions.delete')}
+              disabled={locked}
+              icon={<Trash2 size={14} aria-hidden="true" />}
+              onClick={() => void removeLoan(l)}
+            />
+          )}
+        </div>
       </td>
     </tr>
   );
@@ -416,109 +435,102 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
     <div className="club-members">
       <section className="club-card" aria-labelledby="club-inventory-title">
         <div className="club-row club-row--between">
-          <h2 id="club-inventory-title" className="club-card-title">
-            {t('clubInventory.title', { n: summary.lines })}
-          </h2>
-          <Button
-            variant={locked ? 'warning' : 'ghost'}
-            icon={
-              locked ? (
-                <Lock size={15} aria-hidden="true" />
-              ) : (
-                <Unlock size={15} aria-hidden="true" />
-              )
-            }
-            aria-pressed={locked}
-            onClick={() => void toggleLock()}
-          >
-            {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
-          </Button>
-          {locked && (
-            <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
-          )}
-          <Button
-            icon={<Upload size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => void importFile()}
-          >
-            {t('clubInventory.import')}
-          </Button>
-          <Button
-            icon={<Download size={15} aria-hidden="true" />}
-            disabled={visible.length === 0}
-            onClick={() => void exportFile('csv')}
-          >
-            {t('clubInventory.export')}
-          </Button>
-          <Button
-            icon={<Download size={15} aria-hidden="true" />}
-            disabled={visible.length === 0}
-            onClick={() => void exportFile('xlsx')}
-          >
-            {t('clubInventory.export_excel')}
-          </Button>
-          <Button
-            icon={<Tags size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setShowCategories(true)}
-          >
-            {t('clubInventory.categories_button')}
-          </Button>
-          <Button
-            icon={<Tags size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setShowBrands(true)}
-          >
-            {t('clubInventory.brands_button')}
-          </Button>
-          <Button
-            variant="primary"
-            icon={<Plus size={15} aria-hidden="true" />}
-            disabled={locked}
-            onClick={() => setEditing({ item: null })}
-          >
-            {t('clubInventory.add')}
-          </Button>
-        </div>
-
-        <div className="club-tiles" data-testid="club-inventory-summary">
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.units}</div>
-              <div className="club-tile-meta">{t('clubInventory.units')}</div>
-            </div>
+          <div className="club-title-group">
+            <h2 id="club-inventory-title" className="club-card-title">
+              {t('clubInventory.title', { n: summary.lines })}
+            </h2>
+            <Button
+              variant="primary"
+              icon={<Plus size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setEditing({ item: null })}
+            >
+              {t('clubInventory.add')}
+            </Button>
+            {locked && (
+              <span className="club-badge club-badge--warn">{t('clubInventory.locked_badge')}</span>
+            )}
           </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.lentUnits}</div>
-              <div className="club-tile-meta">{t('clubInventory.lent_units')}</div>
-            </div>
-          </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{fmtMoney(summary.value)}</div>
-              <div className="club-tile-meta">
-                {t('clubInventory.value', { n: summary.valued })}
-              </div>
-            </div>
-          </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.overdueLoans}</div>
-              <div className="club-tile-meta">{t('clubInventory.overdue_loans')}</div>
-            </div>
-          </div>
-          <div className="club-tile">
-            <div className="club-tile-body">
-              <div className="club-tile-name">{summary.warrantyAlerts}</div>
-              <div className="club-tile-meta">
-                {t('clubInventory.warranty_alerts', { days: WARRANTY_ALERT_DAYS })}
-              </div>
-            </div>
+          <div className="club-row club-row-buttons">
+            <Button
+              icon={<Tags size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setShowCategories(true)}
+            >
+              {t('clubInventory.categories_button')}
+            </Button>
+            <Button
+              icon={<Tags size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => setShowBrands(true)}
+            >
+              {t('clubInventory.brands_button')}
+            </Button>
+            <Button
+              icon={<Download size={15} aria-hidden="true" />}
+              disabled={locked}
+              onClick={() => void importFile()}
+            >
+              {t('clubInventory.import')}
+            </Button>
+            <ClubExchangeMenu
+              label={t('club.export_menu')}
+              icon={<Upload size={15} aria-hidden="true" />}
+              disabled={visible.length === 0}
+              items={[
+                {
+                  key: 'csv',
+                  label: t('clubInventory.export'),
+                  onSelect: () => void exportFile('csv'),
+                },
+                {
+                  key: 'xlsx',
+                  label: t('clubInventory.export_excel'),
+                  onSelect: () => void exportFile('xlsx'),
+                },
+              ]}
+            />
+            <Button
+              variant={locked ? 'warning' : 'ghost'}
+              icon={
+                locked ? (
+                  <Lock size={15} aria-hidden="true" />
+                ) : (
+                  <Unlock size={15} aria-hidden="true" />
+                )
+              }
+              aria-pressed={locked}
+              onClick={() => void toggleLock()}
+            >
+              {t(locked ? 'clubInventory.unlock_button' : 'clubInventory.lock_button')}
+            </Button>
           </div>
         </div>
 
-        <div className="club-row">
+        <dl className="club-kpis club-kpis--tiles" data-testid="club-inventory-summary">
+          <div>
+            <dt>{t('clubInventory.units')}</dt>
+            <dd>{summary.units}</dd>
+          </div>
+          <div>
+            <dt>{t('clubInventory.lent_units')}</dt>
+            <dd>{summary.lentUnits}</dd>
+          </div>
+          <div>
+            <dt>{t('clubInventory.value', { n: summary.valued })}</dt>
+            <dd>{fmtMoney(summary.value)}</dd>
+          </div>
+          <div className={summary.overdueLoans > 0 ? 'is-alert' : undefined}>
+            <dt>{t('clubInventory.overdue_loans')}</dt>
+            <dd>{summary.overdueLoans}</dd>
+          </div>
+          <div className={summary.warrantyAlerts > 0 ? 'is-alert' : undefined}>
+            <dt>{t('clubInventory.warranty_alerts', { days: WARRANTY_ALERT_DAYS })}</dt>
+            <dd>{summary.warrantyAlerts}</dd>
+          </div>
+        </dl>
+
+        <div className="club-row club-row--align-end club-inventory-toolbar">
           <label className="form-label club-grow">
             {t('clubInventory.search')}
             <input
@@ -583,11 +595,17 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
           </div>
         </div>
 
-        <div className="club-row club-row--end">
+        <div className="club-row">
           <Button
-            size="sm"
-            variant="ghost"
+            className="club-list-toggle"
             aria-expanded={listOpen}
+            icon={
+              listOpen ? (
+                <ChevronUp size={16} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={16} aria-hidden="true" />
+              )
+            }
             onClick={() => setListOpen(o => !o)}
           >
             {t(listOpen ? 'clubInventory.list_fold' : 'clubInventory.list_unfold')}
@@ -629,7 +647,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
           />
         ) : (
           <div className="table-scroll">
-            <table className="table">
+            <table className="table club-inventory-table">
               <thead>
                 <tr>
                   <th scope="col">{t('clubInventory.name')}</th>
@@ -678,47 +696,51 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
                     {INVENTORY_COLUMNS.filter(c => cols.has(c)).map(c => (
                       <td key={c}>{inventoryCell(i, c, cellCtx)}</td>
                     ))}
-                    <td className="club-row club-row--end">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('clubInventory.lend_action')}
-                        title={t('clubInventory.lend_action')}
-                        disabled={locked || i.retired || i.availableQuantity === 0}
-                        icon={<HandCoins size={14} aria-hidden="true" />}
-                        onClick={() => setLending({ item: i })}
-                      />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('actions.edit')}
-                        icon={<Pencil size={14} aria-hidden="true" />}
-                        disabled={locked}
-                        onClick={() => setEditing({ item: i })}
-                      />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t(i.retired ? 'clubInventory.restore' : 'clubInventory.retire')}
-                        title={t(i.retired ? 'clubInventory.restore' : 'clubInventory.retire')}
-                        icon={
-                          i.retired ? (
-                            <Undo2 size={14} aria-hidden="true" />
-                          ) : (
-                            <Archive size={14} aria-hidden="true" />
-                          )
-                        }
-                        disabled={locked}
-                        onClick={() => void toggleRetired(i)}
-                      />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('actions.delete')}
-                        disabled={locked || i.lentQuantity > 0}
-                        icon={<Trash2 size={14} aria-hidden="true" />}
-                        onClick={() => void removeItem(i)}
-                      />
+                    <td className="club-actions">
+                      <div className="club-row club-row--end club-row-buttons">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('clubInventory.lend_action')}
+                          title={t('clubInventory.lend_action')}
+                          disabled={locked || i.retired || i.availableQuantity === 0}
+                          icon={<HandCoins size={14} aria-hidden="true" />}
+                          onClick={() => setLending({ item: i })}
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('actions.edit')}
+                          icon={<Pencil size={14} aria-hidden="true" />}
+                          disabled={locked}
+                          onClick={() => setEditing({ item: i })}
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t(
+                            i.retired ? 'clubInventory.restore' : 'clubInventory.retire'
+                          )}
+                          title={t(i.retired ? 'clubInventory.restore' : 'clubInventory.retire')}
+                          icon={
+                            i.retired ? (
+                              <Undo2 size={14} aria-hidden="true" />
+                            ) : (
+                              <Archive size={14} aria-hidden="true" />
+                            )
+                          }
+                          disabled={locked}
+                          onClick={() => void toggleRetired(i)}
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('actions.delete')}
+                          disabled={locked || i.lentQuantity > 0}
+                          icon={<Trash2 size={14} aria-hidden="true" />}
+                          onClick={() => void removeItem(i)}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -736,7 +758,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
           <p className="club-muted">{t('clubInventory.no_loans')}</p>
         ) : (
           <div className="table-scroll">
-            <table className="table">
+            <table className="table club-inventory-table">
               <thead>
                 <tr>
                   <th scope="col">{t('clubInventory.name')}</th>
@@ -768,7 +790,7 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
             <p className="club-muted">{t('clubInventory.no_history')}</p>
           ) : (
             <div className="table-scroll">
-              <table className="table">
+              <table className="table club-inventory-table">
                 <thead>
                   <tr>
                     <th scope="col">{t('clubInventory.name')}</th>
@@ -854,14 +876,18 @@ export const ClubInventoryPanel: React.FC<{ clubId: string }> = ({ clubId }) => 
         <ClubGroupLoanModal
           items={items.filter(i => selected.has(i.id))}
           members={members.filter(m => m.active)}
-          onClose={() => {
-            setGroupLending(false);
-            setSelected(new Set());
-          }}
+          // Annulation : la sélection est conservée
+          onClose={() => setGroupLending(false)}
           onLend={async data => {
             const { itemId, ...rest } = data;
-            await api.lendItem({ itemId, ...rest });
+            return api.lendItem({ itemId, ...rest });
+          }}
+          onDone={async lent => {
+            setGroupLending(false);
+            setSelected(new Set());
             await load();
+            // Un seul contrat pour tout le matériel prêté
+            if (lent.length > 0) printContract(lent);
           }}
         />
       )}

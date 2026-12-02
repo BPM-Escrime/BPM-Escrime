@@ -1,100 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { MatchStatus } from '../../../shared/types';
-import type { Pool, PoolRanking } from '../../../shared/types';
-import type { TableauMatch } from '../tableau/tableauTypes';
 import {
-  computeEffectiveTableauRanking,
-  computeMatchProgress,
-  rankingTableauNavAction,
-} from './competitionDerived';
-
-const pool = (statuses: MatchStatus[]): Pool =>
-  ({
-    id: 'p',
-    number: 1,
-    fencers: [],
-    matches: statuses.map((status, i) => ({ id: `m${i}`, status })),
-  }) as unknown as Pool;
-
-const rank = (id: string, gender: string, r: number): PoolRanking =>
-  ({ fencer: { id, gender }, rank: r }) as unknown as PoolRanking;
-
-const baseOptions = {
-  isRapieres: false,
-  rapieresTableauMode: undefined,
-  poolWinnersOnly: false,
-  customFormula: undefined,
-  postPoolSplitCriteria: undefined,
-  activeSplitGroup: null,
-  splitOffCompetitionIds: undefined,
-};
-
-describe('computeMatchProgress', () => {
-  it('renvoie null sans poule ni tableau', () => {
-    expect(computeMatchProgress([], [])).toBeNull();
-  });
-
-  it('compte les matchs de poule terminés', () => {
-    const pools = [pool([MatchStatus.FINISHED, MatchStatus.NOT_STARTED])];
-    expect(computeMatchProgress(pools, [])).toEqual({ done: 1, total: 2, label: 'poules' });
-  });
-
-  it('retombe sur le tableau quand il n’y a pas de poule', () => {
-    const matches = [
-      { id: 'a', fencerA: {}, fencerB: {}, winner: {} },
-      { id: 'b', fencerA: {}, fencerB: {}, winner: null },
-      { id: 'c', fencerA: {}, fencerB: null, winner: null },
-    ] as unknown as TableauMatch[];
-    expect(computeMatchProgress([], matches)).toEqual({ done: 1, total: 2, label: 'tableau' });
-  });
-
-  it('tableau terminé avec un exempt : pas plus de matchs faits que de matchs à jouer (15/14)', () => {
-    const matches = [
-      { id: 'bye', fencerA: {}, fencerB: null, winner: {} },
-      { id: 'a', fencerA: {}, fencerB: {}, winner: {} },
-      { id: 'b', fencerA: {}, fencerB: {}, winner: {} },
-    ] as unknown as TableauMatch[];
-    expect(computeMatchProgress([], matches)).toEqual({ done: 2, total: 2, label: 'tableau' });
-  });
-
-  it('compte les tours suivants dont les tireurs ne sont pas encore connus (#1817)', () => {
-    const matches = [
-      { id: 'q1', round: 4, fencerA: {}, fencerB: {}, winner: {} },
-      { id: 'q2', round: 4, fencerA: {}, fencerB: {}, winner: null },
-      { id: 'f', round: 2, fencerA: {}, fencerB: null, winner: null },
-    ] as unknown as TableauMatch[];
-    expect(computeMatchProgress([], matches)).toEqual({ done: 1, total: 3, label: 'tableau' });
-  });
-});
-
-describe('computeEffectiveTableauRanking', () => {
-  const ranking = [rank('a', 'M', 1), rank('b', 'F', 2), rank('c', 'M', 3)];
-
-  it('garde le classement tel quel sans option', () => {
-    expect(computeEffectiveTableauRanking(ranking, [], baseOptions)).toBe(ranking);
-  });
-
-  it('ne garde que le groupe actif et renumérote', () => {
-    const result = computeEffectiveTableauRanking(ranking, [], {
-      ...baseOptions,
-      postPoolSplitCriteria: 'gender',
-      activeSplitGroup: 'M',
-    });
-    expect(result.map(r => [r.fencer.id, r.rank])).toEqual([
-      ['a', 1],
-      ['c', 2],
-    ]);
-  });
-
-  it('exclut les groupes déjà extraits dans une compétition séparée', () => {
-    const result = computeEffectiveTableauRanking(ranking, [], {
-      ...baseOptions,
-      postPoolSplitCriteria: 'gender',
-      splitOffCompetitionIds: { F: 'comp-f' },
-    });
-    expect(result.map(r => r.fencer.id)).toEqual(['a', 'c']);
-  });
-});
+  Category,
+  Gender,
+  Weapon,
+  type CompetitionSettings,
+  type Pool,
+} from '../../../shared/types';
+import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import {
+  flatSettingsOf,
+  formulaOf,
+  type FormulaV2,
+} from '../../../shared/domain/formula/formulaV2';
+import {
+  applyOperationsV2,
+  branchPhases,
+} from '../../../shared/domain/formula/formulaV2Operations';
+import { rankingNextRoundAction, rankingTableauNavAction } from './competitionDerived';
 
 describe('rankingTableauNavAction (#2008)', () => {
   const t = (key: string) => key;
@@ -133,5 +55,127 @@ describe('rankingTableauNavAction (#2008)', () => {
     ['séparation par genre', { splitByGender: true }],
   ])('aucun bouton : %s', (_label, over) => {
     expect(rankingTableauNavAction({ ...base, ...over })).toBeNull();
+  });
+});
+
+describe('rankingNextRoundAction (docs/adr/0039)', () => {
+  const t = (key: string) => key;
+  const weapon = Weapon.EPEE;
+  const settings = buildDefaultCompetitionSettings({
+    weapon,
+    category: Category.SENIOR,
+  }) as CompetitionSettings;
+  const fctx = { weapon, category: Category.SENIOR, settings };
+  let n = 0;
+  const newId = () => `ph-${++n}`;
+  /** Poules, puis scission par sexe : Hommes (restés ou non), Dames en fille */
+  const genderSplit = (menStay: boolean, womenStay: boolean): FormulaV2 => {
+    const f = applyOperationsV2(
+      fctx,
+      [
+        { op: 'removePhase', phase: 'tableau' },
+        { op: 'insertPhase', brick: 'split', at: 1 },
+      ],
+      newId
+    );
+    return {
+      ...f,
+      phases: f.phases.map(p =>
+        p.kind === 'split'
+          ? {
+              ...p,
+              criterion: 'gender' as const,
+              branches: [
+                {
+                  label: 'Hommes',
+                  gender: Gender.MALE,
+                  phases: branchPhases('tableau', fctx, newId),
+                  stayInCompetition: menStay,
+                },
+                {
+                  label: 'Dames',
+                  gender: Gender.FEMALE,
+                  phases: branchPhases('tableau', fctx, newId),
+                  stayInCompetition: womenStay,
+                },
+              ],
+            }
+          : p
+      ),
+    };
+  };
+  const coupled = formulaOf({
+    ...fctx,
+    settings: { ...settings, postPoolSplitCriteria: 'gender' },
+  });
+  const base = {
+    t,
+    formula: genderSplit(false, false) as FormulaV2 | undefined,
+    splitDone: false,
+    isLastPoolRound: true,
+    hasPools: true,
+    canAdvanceFromPools: true,
+    currentPoolRound: 1,
+    hasDirectElimination: false,
+    onNextRound: () => {},
+    onLaunchSplit: () => {},
+  };
+
+  it('compétition couplée (les deux branches restent) : pas de scission proposée', () => {
+    expect(coupled.phases.some(p => p.kind === 'split')).toBe(true);
+    expect(
+      rankingNextRoundAction({ ...base, formula: coupled, hasDirectElimination: true })
+    ).toBeUndefined();
+    expect(
+      rankingNextRoundAction({
+        ...base,
+        formula: genderSplit(true, true),
+        hasDirectElimination: true,
+      })
+    ).toBeUndefined();
+  });
+
+  it('scission vers des filles en attente : action « split-launch »', () => {
+    let launched = false;
+    const action = rankingNextRoundAction({ ...base, onLaunchSplit: () => (launched = true) });
+    expect(action).toMatchObject({ label: 'splitLaunch.action', testId: 'split-launch' });
+    action!.onClick();
+    expect(launched).toBe(true);
+  });
+
+  it('par sexe, toutes les branches partent : la scission, pas de tableau dans l’épreuve', () => {
+    const f = genderSplit(false, false);
+    expect(flatSettingsOf(f).hasDirectElimination).toBe(false);
+    expect(rankingNextRoundAction({ ...base, formula: f })?.testId).toBe('split-launch');
+  });
+
+  it('déjà scindée (splitHistory non vide) : pas d’action', () => {
+    expect(rankingNextRoundAction({ ...base, splitDone: true })).toBeUndefined();
+    expect(
+      rankingNextRoundAction({
+        ...base,
+        formula: genderSplit(true, true),
+        hasDirectElimination: true,
+        splitDone: true,
+      })
+    ).toBeUndefined();
+  });
+
+  it('poules non finies / pas le dernier tour : tour suivant, sinon rien', () => {
+    expect(rankingNextRoundAction({ ...base, isLastPoolRound: false })).toMatchObject({
+      label: 'pools.next_round_n',
+    });
+    expect(rankingNextRoundAction({ ...base, isLastPoolRound: false })?.testId).toBeUndefined();
+    expect(
+      rankingNextRoundAction({ ...base, isLastPoolRound: false, canAdvanceFromPools: false })
+    ).toBeUndefined();
+    expect(
+      rankingNextRoundAction({ ...base, isLastPoolRound: false, hasPools: false })
+    ).toBeUndefined();
+  });
+
+  it('sans formule, ou scission sans branche restée et tableau de la formule : pas d’action', () => {
+    expect(rankingNextRoundAction({ ...base, formula: undefined })).toBeUndefined();
+    expect(rankingNextRoundAction({ ...base, hasDirectElimination: true })).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Main App Component
+ * BPM - Escrime - Main App Component
  * Licensed under GPL-3.0
  */
 
@@ -20,9 +20,16 @@ const AboutModal = React.lazy(() => import('./components/AboutModal'));
 const SettingsModal = React.lazy(() => import('./components/SettingsModal'));
 const DTCallNotification = React.lazy(() => import('./components/DTCallNotification'));
 const PrivacyPrompts = React.lazy(() => import('./components/PrivacyPrompts'));
+const EncryptedBpmPrompt = React.lazy(() => import('./components/EncryptedBpmPrompt'));
 const UpdateNotification = React.lazy(() => import('./components/UpdateNotification'));
 const KeyboardShortcutsHelp = React.lazy(() => import('./components/KeyboardShortcutsHelp'));
 const WikiModal = React.lazy(() => import('./components/WikiModal'));
+const ArenaPlannerModal = React.lazy(() =>
+  import('./components/ArenaPlannerModal').then(m => ({ default: m.ArenaPlannerModal }))
+);
+const RoadmapModal = React.lazy(() =>
+  import('./components/roadmap/RoadmapModal').then(m => ({ default: m.RoadmapModal }))
+);
 const WifiQRModal = React.lazy(() =>
   import('./components/WifiQRModal').then(m => ({ default: m.WifiQRModal }))
 );
@@ -37,19 +44,23 @@ import { CompetitionViewSkeleton } from './components/Skeleton';
 import { ToastProvider, useToast } from './components/Toast';
 import { OperationProvider, useOperation } from './components/common/OperationProgress';
 import PrintDialogHost from './components/print/PrintDialogHost';
+import { PlatformProvider, usePlatform } from './platform/PlatformContext';
 import { ConfirmProvider, useConfirm } from './components/ConfirmDialog';
 import { TranslationProvider, useTranslation } from './contexts/TranslationContext';
+import { WikiHelpProvider, type WikiTarget } from './contexts/WikiHelpContext';
 import { executeSlashCommand, SHOW_SHORTCUTS_EVENT } from './services/slashCommands';
 import { saveActiveSection } from './components/settingsModal.helpers';
 import { ErrorBoundary, CompetitionErrorBoundary } from './components/ErrorBoundary';
 import { useAppState } from './hooks/useAppState';
-import { useAppMenuHandlers } from './hooks/useAppMenuHandlers';
+import { announceOpenedCompetitions, useAppMenuHandlers } from './hooks/useAppMenuHandlers';
+import { useCompetitionFileOpen } from './hooks/useCompetitionFileOpen';
 import { useTrainingSession } from './hooks/useTrainingSession';
 import { useClubTab } from './hooks/useClubTab';
-import { useCompetitionTabs } from './hooks/useCompetitionTabs';
+import { creationHandler, useCompetitionTabs } from './hooks/useCompetitionTabs';
 import { useAppGlobalEffects } from './hooks/useAppGlobalEffects';
 import { AppTabBar } from './components/app/AppTabBar';
 import { AppHeader } from './components/app/AppHeader';
+import { trainingAvailable } from './api/trainingApi';
 
 const AppContent: React.FC = () => {
   const { t, changeTheme, changeLanguage } = useTranslation();
@@ -58,9 +69,23 @@ const AppContent: React.FC = () => {
   const { confirm } = useConfirm();
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
+  /** Journée d'où la création est lancée (#2369) ; null : création ordinaire */
+  const [newCompetitionDayId, setNewCompetitionDayId] = useState<string | null>(null);
   const [showWikiModal, setShowWikiModal] = useState(false);
+  // Aide intégrée (#2013 F5) : section du wiki demandée par un écran (lien « ? » de la formule)
+  const [wikiTarget, setWikiTarget] = useState<WikiTarget | undefined>(undefined);
+  const openWikiAt = useCallback((target: WikiTarget) => {
+    setWikiTarget(target);
+    setShowWikiModal(true);
+  }, []);
+  const openWiki = useCallback(() => {
+    setWikiTarget(undefined);
+    setShowWikiModal(true);
+  }, []);
   const [showWifiQR, setShowWifiQR] = useState(false);
   const [showTVRemote, setShowTVRemote] = useState(false);
+  const [showArenaPlanner, setShowArenaPlanner] = useState(false);
+  const [showRoadmap, setShowRoadmap] = useState(false);
   const [remoteServerUrl, setRemoteServerUrl] = useState<string | null>(null);
   const [remoteArenaCount, setRemoteArenaCount] = useState<number>(1);
   // Entraînement / démo autonome : état et lancement (#1897)
@@ -121,6 +146,21 @@ const AppContent: React.FC = () => {
   // Accueil sans compétition : l'état vide porte déjà le CTA principal
   const isEmptyHome = view === 'home' && !isLoading && competitions.length === 0;
 
+  // Sauvegarde .bpm ouverte par l'accueil : fichier par la plateforme, fusion par le contrat
+  const announceOpened = useCallback(
+    (ids: string[]) =>
+      announceOpenedCompetitions(
+        {
+          reloadCompetitions: loadCompetitions,
+          openImportedCompetition: id => openImportedCompetitionRef.current(id),
+          showToast,
+        },
+        ids
+      ),
+    [loadCompetitions, showToast]
+  );
+  const bpmOpen = useCompetitionFileOpen(announceOpened);
+
   // Menu natif et fichiers (.bpm ouvert, sauvegarde) : hook dédié (#1897)
   useAppMenuHandlers({
     onNewCompetition: () => setShowNewCompetitionModal(true),
@@ -130,6 +170,7 @@ const AppContent: React.FC = () => {
     reloadCompetitions: loadCompetitions,
     openImportedCompetition: id => openImportedCompetitionRef.current(id),
     showToast,
+    onEncryptedFile: bpmOpen.requestPassword,
   });
 
   // Effets globaux : chargement initial, Ctrl+K, molette des champs numériques, logo (#1897)
@@ -180,7 +221,7 @@ const AppContent: React.FC = () => {
         openSettings: () => setShowSettingsModal(true),
         openTraining: () => !trainingActive && setShowTrainingModal(true),
         openWifi: () => setShowWifiQR(true),
-        openWiki: () => setShowWikiModal(true),
+        openWiki,
         openAbout: () => setShowAboutModal(true),
         openReport: () => setShowReportIssueModal(true),
         openHelp: () => window.dispatchEvent(new Event(SHOW_SHORTCUTS_EVENT)),
@@ -190,16 +231,17 @@ const AppContent: React.FC = () => {
         if (res.message) showToast(res.message, res.ok ? 'success' : 'error');
       });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- commandes du menu : setters et fonctions de thème / langue stables
     [view, activeTabId, competitions, t, trainingActive, handleOpenCompetitionById]
   );
 
   // Compétition affichée → main (« Enregistrer sous » l'exporte seule, #1117)
+  const desktop = usePlatform().desktop;
   useEffect(() => {
-    window.electronAPI?.setCurrentCompetition?.(
+    desktop?.setCurrentCompetition(
       view === 'competition' && currentCompetition ? currentCompetition.id : null
     );
-  }, [view, currentCompetition]);
+  }, [desktop, view, currentCompetition]);
 
   const openClub = useCallback(() => {
     setClubTabOpen(true);
@@ -217,7 +259,7 @@ const AppContent: React.FC = () => {
   );
 
   return (
-    <>
+    <WikiHelpProvider value={openWikiAt}>
       <Suspense fallback={null}>
         <UpdateNotification />
       </Suspense>
@@ -227,6 +269,15 @@ const AppContent: React.FC = () => {
       <Suspense fallback={null}>
         <PrivacyPrompts />
       </Suspense>
+      {bpmOpen.pending && (
+        <Suspense fallback={null}>
+          <EncryptedBpmPrompt
+            fileName={bpmOpen.pending.fileName}
+            onSubmit={bpmOpen.submitPassword}
+            onCancel={bpmOpen.cancel}
+          />
+        </Suspense>
+      )}
       <div className="app">
         <AppHeader
           isEmptyHome={isEmptyHome}
@@ -247,9 +298,11 @@ const AppContent: React.FC = () => {
             if (!trainingActive) setShowTrainingModal(true);
             else setShowTrainingPanel(v => !v);
           }}
-          onWiki={() => setShowWikiModal(true)}
+          onWiki={openWiki}
           onWifiQR={() => setShowWifiQR(true)}
           onTVRemote={() => setShowTVRemote(true)}
+          onArenaPlanner={() => setShowArenaPlanner(true)}
+          onRoadmap={() => setShowRoadmap(true)}
           onStartDemo={handleStartDemo}
           onSettings={() => setShowSettingsModal(true)}
         />
@@ -297,12 +350,16 @@ const AppContent: React.FC = () => {
                   onSelect={handleSelectCompetition}
                   onDelete={handleDeleteCompetition}
                   onExport={handleExportCompetition}
-                  onNewCompetition={() => setShowNewCompetitionModal(true)}
-                  onStartDemo={window.electronAPI?.training ? handleStartDemo : undefined}
-                  onOpenFile={
-                    window.electronAPI?.file?.openDialog
-                      ? () => void window.electronAPI.file.openDialog()
-                      : undefined
+                  onNewCompetition={dayId => {
+                    // Création depuis une Journée : épreuve rattachée à la journée (#2369)
+                    setNewCompetitionDayId(dayId ?? null);
+                    setShowNewCompetitionModal(true);
+                  }}
+                  onStartDemo={trainingAvailable() ? handleStartDemo : undefined}
+                  onOpenFile={() =>
+                    void bpmOpen
+                      .openFile()
+                      .catch(err => showActionableError('messages.import_failed', err))
                   }
                 />
                 <Suspense fallback={null}>
@@ -339,6 +396,8 @@ const AppContent: React.FC = () => {
                     setRemoteArenaCount(count);
                   }}
                   onOpenCompetition={handleOpenCompetitionById}
+                  onOpenArenaPlanner={() => setShowArenaPlanner(true)}
+                  onOpenRoadmap={() => setShowRoadmap(true)}
                 />
               </Suspense>
             </CompetitionErrorBoundary>
@@ -348,8 +407,13 @@ const AppContent: React.FC = () => {
         {showNewCompetitionModal && (
           <Suspense fallback={null}>
             <NewCompetitionModal
-              onClose={() => setShowNewCompetitionModal(false)}
-              onCreate={handleCreateCompetition}
+              onClose={() => {
+                setShowNewCompetitionModal(false);
+                setNewCompetitionDayId(null);
+              }}
+              onCreate={creationHandler(handleCreateCompetition, newCompetitionDayId, () =>
+                setNewCompetitionDayId(null)
+              )}
             />
           </Suspense>
         )}
@@ -379,13 +443,32 @@ const AppContent: React.FC = () => {
 
         {showWikiModal && (
           <Suspense fallback={null}>
-            <WikiModal onClose={() => setShowWikiModal(false)} />
+            <WikiModal
+              onClose={() => setShowWikiModal(false)}
+              initialArticleId={wikiTarget?.article}
+              initialAnchor={wikiTarget?.anchor}
+            />
           </Suspense>
         )}
 
         {showWifiQR && (
           <Suspense fallback={null}>
             <WifiQRModal onClose={() => setShowWifiQR(false)} />
+          </Suspense>
+        )}
+
+        {showArenaPlanner && (
+          <Suspense fallback={null}>
+            <ArenaPlannerModal
+              onClose={() => setShowArenaPlanner(false)}
+              competitionId={view === 'competition' ? (currentCompetition?.id ?? null) : null}
+            />
+          </Suspense>
+        )}
+
+        {showRoadmap && (
+          <Suspense fallback={null}>
+            <RoadmapModal onClose={() => setShowRoadmap(false)} competition={currentCompetition} />
           </Suspense>
         )}
 
@@ -464,21 +547,24 @@ const AppContent: React.FC = () => {
           </Suspense>
         )}
       </div>
-    </>
+    </WikiHelpProvider>
   );
 };
 
 const App: React.FC = () => {
+  // Plateforme au-dessus de la traduction : la langue initiale vient du bureau (ADR-0030)
   return (
-    <TranslationProvider>
-      <ToastProvider>
-        <ConfirmProvider>
-          <OperationProvider>
-            <AppContent />
-          </OperationProvider>
-        </ConfirmProvider>
-      </ToastProvider>
-    </TranslationProvider>
+    <PlatformProvider>
+      <TranslationProvider>
+        <ToastProvider>
+          <ConfirmProvider>
+            <OperationProvider>
+              <AppContent />
+            </OperationProvider>
+          </ConfirmProvider>
+        </ToastProvider>
+      </TranslationProvider>
+    </PlatformProvider>
   );
 };
 

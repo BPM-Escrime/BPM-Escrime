@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : création / modification d'un exercice
+ * BPM - Escrime - Mode Club (#1872) : création / modification d'un exercice
  * de la bibliothèque (titre, famille, durée, consignes, images).
  * Licensed under GPL-3.0
  */
@@ -68,6 +68,7 @@ export const ClubExerciseEditor: React.FC<ClubExerciseEditorProps> = ({
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={exercise ? t('clubExercises.edit_title') : t('clubExercises.new_title')}
       onClose={onClose}
       size="lg"

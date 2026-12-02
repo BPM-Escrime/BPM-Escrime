@@ -5,13 +5,16 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 vi.mock('../ConfirmDialog', () => ({
   useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }),
 }));
 import { ClubSessionsPanel } from './ClubSessionsPanel';
 import { Weapon } from '../../../shared/types';
+import { clubElectron } from '../../testUtils/clubBridge';
+import { remoteHandlers } from '../../testUtils/remoteBridge';
+import { trainingHandlers } from '../../testUtils/trainingBridge';
 
 const m = (id: string, lastName: string) => ({
   id,
@@ -92,11 +95,17 @@ beforeEach(() => {
   };
   remoteApi = { setArenaPassword: vi.fn().mockResolvedValue({ success: true }) };
   localStorage.clear();
-  (window as unknown as { electronAPI: unknown }).electronAPI = {
-    club: api,
-    training,
-    remote: remoteApi,
-  };
+  (window as unknown as { electronAPI: unknown }).electronAPI = clubElectron(api, {
+    // Serveur distant et serveur d'entraînement par le contrat : mot de passe des pistes,
+    // interfaces réseau, démarrage, session et thème
+    api: {
+      ...remoteHandlers({
+        ...remoteApi,
+        getNetworkInterfaces: vi.fn().mockResolvedValue({ success: false }),
+      }),
+      ...trainingHandlers(training),
+    },
+  });
 });
 
 describe('ClubSessionsPanel', () => {
@@ -358,6 +367,62 @@ describe('ClubSessionsPanel', () => {
         })
       )
     );
+  });
+
+  it('sections futures / passées / archivées, archivage et pliage (docs/adr/0057)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 2, 10));
+    try {
+      const sessions = [
+        { ...session, id: 'f1', status: 'planned', date: '2026-12-02', plan: [] },
+        { ...session, id: 'l1', status: 'planned', date: '2026-11-25', plan: [] },
+        { ...session, id: 'c1', status: 'closed', date: '2026-11-20', closedAt: 'x' },
+        { ...session, id: 'a1', status: 'archived', date: '2026-10-01', closedAt: 'x' },
+      ];
+      api.listSessions.mockResolvedValue(sessions);
+      api.archiveSession = vi.fn();
+      api.unarchiveSession = vi.fn();
+      render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+      const future = await screen.findByRole('region', { name: 'Séances futures (1)' });
+      expect(future).toHaveTextContent('2026-12-02');
+      expect(future).not.toHaveTextContent('2026-11-25');
+      const past = screen.getByRole('region', { name: 'Séances passées (2)' });
+      expect(past).toHaveTextContent('2026-11-25');
+      expect(past).toHaveTextContent('non tenue');
+      expect(past).toHaveTextContent('2026-11-20');
+      const archived = screen.getByRole('region', { name: 'Séances archivées (1)' });
+      expect(archived).toHaveTextContent('2026-10-01');
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'Archiver' })[1]);
+      await waitFor(() => expect(api.archiveSession).toHaveBeenCalledWith('c1'));
+      fireEvent.click(screen.getByRole('button', { name: 'Désarchiver' }));
+      await waitFor(() => expect(api.unarchiveSession).toHaveBeenCalledWith('a1'));
+      fireEvent.click(within(archived).getByRole('button', { name: 'Supprimer' }));
+      await waitFor(() => expect(api.deleteSession).toHaveBeenCalledWith('a1'));
+
+      // Pliage : contenu masqué, état retenu sur le poste
+      const toggle = screen.getByRole('button', { name: 'Séances archivées (1)' });
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.getByRole('button', { name: 'Désarchiver', hidden: true })).not.toBeVisible();
+      expect(localStorage.getItem('bp_club_fold_club-archived')).toBe('1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0057)', async () => {
+    const closed = { ...session, id: 'c2', status: 'closed', date: '2026-11-10', closedAt: 'x' };
+    const arch = { ...session, id: 'a2', status: 'archived', date: '2026-11-03', closedAt: 'x' };
+    api.listSessions.mockResolvedValue([session, closed, arch]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const select = await screen.findByLabelText('Passer à la séance…');
+    const values = within(select)
+      .getAllByRole('option')
+      .map(o => (o as HTMLOptionElement).value);
+    expect(values).toContain('c2');
+    expect(values).not.toContain('a2');
   });
 
   it('séance ouverte : bascule vers une séance prévue sans fermer la séance en cours', async () => {

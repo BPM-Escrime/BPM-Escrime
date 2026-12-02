@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Menu natif de l'application (i18n fr/en/de/pt/it/ru/zh-HK)
+ * BPM - Escrime - Menu natif de l'application (i18n fr/en/de/pt/it/ru/zh-HK)
  * (extrait de main.ts, #1341).
  * Licensed under GPL-3.0
  */
@@ -205,7 +205,7 @@ export function createMenu(
         {
           label: L.docs,
           click: () => {
-            shell.openExternal('https://github.com/BPM-Escrime/BPM-Escrime/wiki');
+            shell.openExternal('https://bpm-escrime.github.io/');
           },
         },
         {

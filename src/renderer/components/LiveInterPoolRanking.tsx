@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Live Inter-Pool Ranking
+ * BPM - Escrime - Live Inter-Pool Ranking
  * Classement général temps réel agrégeant toutes les poules
  * Licensed under GPL-3.0
  */
@@ -11,7 +11,7 @@ import { Pool, PoolRanking, Weapon, MatchStatus } from '../../shared/types';
 import {
   calculateOverallRanking,
   calculateOverallRankingQuest,
-} from '../../shared/utils/poolCalculations';
+} from '../../shared/domain/pools/poolRanking';
 import { formatIndex, formatQuestPerMatch } from '../../shared/utils/poolCalculations';
 import { getActiveLocale } from '../../shared/utils/localeFormat';
 
@@ -52,7 +52,7 @@ export const LiveInterPoolRanking: React.FC<LiveInterPoolRankingProps> = ({
     }));
   }, [pools, isLaserSabre]);
   // Horodatage = dernier changement réel des données (#1288)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- horodatage voulu au changement de ranking (#1288)
   const lastUpdate = useMemo(() => new Date(), [ranking]);
 
   const totalMatches = pools.reduce((s, p) => s + p.matches.length, 0);
@@ -112,17 +112,43 @@ export const LiveInterPoolRanking: React.FC<LiveInterPoolRankingProps> = ({
           <table className="live-inter-pool-ranking-10">
             <thead>
               <tr className="live-inter-pool-ranking-11">
-                <th style={thStyle}>{t('ranking.rank')}</th>
-                <th style={{ ...thStyle, textAlign: 'left' }}>{t('ranking.name')}</th>
-                <th style={{ ...thStyle, textAlign: 'left' }}>{t('ranking.club')}</th>
-                <th style={thStyle}>{t('liveInterPool.pool')}</th>
-                <th style={thStyle}>{t('ranking.victories')}</th>
-                <th style={thStyle}>{t('liveInterPool.defeats')}</th>
-                <th style={thStyle}>{t('ranking.touches_scored')}</th>
-                <th style={thStyle}>{t('ranking.touches_received')}</th>
-                <th style={thStyle}>{t('liveInterPool.ind')}</th>
-                {isLaserSabre && <th style={thStyle}>Quest</th>}
-                {isLaserSabre && <th style={thStyle}>{t('liveInterPool.qm')}</th>}
+                <th scope="col" style={thStyle}>
+                  {t('ranking.rank')}
+                </th>
+                <th scope="col" style={{ ...thStyle, textAlign: 'left' }}>
+                  {t('ranking.name')}
+                </th>
+                <th scope="col" style={{ ...thStyle, textAlign: 'left' }}>
+                  {t('ranking.club')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('liveInterPool.pool')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('ranking.victories')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('liveInterPool.defeats')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('ranking.touches_scored')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('ranking.touches_received')}
+                </th>
+                <th scope="col" style={thStyle}>
+                  {t('liveInterPool.ind')}
+                </th>
+                {isLaserSabre && (
+                  <th scope="col" style={thStyle}>
+                    Quest
+                  </th>
+                )}
+                {isLaserSabre && (
+                  <th scope="col" style={thStyle}>
+                    {t('liveInterPool.qm')}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>

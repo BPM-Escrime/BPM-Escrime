@@ -1,25 +1,32 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : plusieurs clubs. Choix / création d'un club
+ * BPM - Escrime - Mode Club (#1872) : plusieurs clubs. Choix / création d'un club
  * (onglet Club) et section « Clubs » de l'accueil (Général), visible dès qu'un club existe.
  * Licensed under GPL-3.0
  */
 
 import React, { useEffect, useState } from 'react';
-import { FolderOpen, Plus, Shield } from 'lucide-react';
+import { Dices, FolderOpen, Plus, Shield } from 'lucide-react';
 import type { ClubSummary } from '../../../shared/types/club';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
 import { useConfirm } from '../ConfirmDialog';
 import { importClubBackup } from './clubBackup';
+import { ClubSimulationModal } from './ClubSimulationModal';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 function useClubs(): [ClubSummary[] | null, () => Promise<void>] {
+  const api = useClubApi();
   const [clubs, setClubs] = useState<ClubSummary[] | null>(null);
   const reload = async () => {
-    const api = window.electronAPI?.club;
-    setClubs(api ? await api.listClubs() : []);
+    try {
+      setClubs(await api.listClubs());
+    } catch {
+      /* hors Electron : aucun club */
+      setClubs([]);
+    }
   };
   useEffect(() => {
     void reload();
@@ -32,6 +39,15 @@ const ClubCard: React.FC<{ club: ClubSummary; onOpen: () => void }> = ({ club, o
   const { t } = useTranslation();
   return (
     <button type="button" className="club-tile" onClick={onOpen}>
+      {club.loanAlerts > 0 && (
+        <span
+          className="club-tile-alert"
+          title={t('clubs.loan_alerts', { count: club.loanAlerts })}
+          aria-label={t('clubs.loan_alerts', { count: club.loanAlerts })}
+        >
+          {club.loanAlerts}
+        </span>
+      )}
       {club.logo ? (
         <img className="club-tile-logo" src={club.logo} alt="" />
       ) : (
@@ -58,11 +74,11 @@ const ClubCard: React.FC<{ club: ClubSummary; onOpen: () => void }> = ({ club, o
 const NewClubForm: React.FC<{ onCreated: (id: string) => void }> = ({ onCreated }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const api = useClubApi();
   const [name, setName] = useState('');
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    const api = window.electronAPI?.club;
-    if (!api || !name.trim()) return;
+    if (!name.trim()) return;
     try {
       const club = await api.createClub({ name });
       setName('');
@@ -125,6 +141,29 @@ const LoadBackup: React.FC<{ onLoaded: (id: string) => void }> = ({ onLoaded }) 
   );
 };
 
+/** Club de démonstration simulé (#2512) : une année de séances, combats, inventaire, prêts */
+const SimulateClub: React.FC<{ onCreated: (id: string) => void }> = ({ onCreated }) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="club-row">
+      <p className="club-muted club-grow">{t('clubSimulation.button_help')}</p>
+      <Button icon={<Dices size={15} aria-hidden="true" />} onClick={() => setOpen(true)}>
+        {t('clubSimulation.button')}
+      </Button>
+      {open && (
+        <ClubSimulationModal
+          onClose={() => setOpen(false)}
+          onCreated={r => {
+            setOpen(false);
+            onCreated(r.club.id);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
 /** Onglet Club sans club choisi : liste des clubs + création */
 export const ClubPicker: React.FC<{ onSelect: (clubId: string) => void }> = ({ onSelect }) => {
   const { t } = useTranslation();
@@ -151,6 +190,7 @@ export const ClubPicker: React.FC<{ onSelect: (clubId: string) => void }> = ({ o
       <section className="club-card" aria-label={t('clubs.create')}>
         <NewClubForm onCreated={onSelect} />
         <LoadBackup onLoaded={onSelect} />
+        <SimulateClub onCreated={onSelect} />
       </section>
     </div>
   );

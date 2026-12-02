@@ -6,7 +6,7 @@ import {
   seedFencersFromRanking,
   mergeRoundRankings,
 } from './poolRounds';
-import { distributeFencersToPoolsSerpentine } from './poolCalculations';
+import { distributeFencersToPoolsSerpentine } from '../domain/pools/poolDistribution';
 
 const fencer = (id: string, ranking?: number, status = FencerStatus.CHECKED_IN): Fencer =>
   ({ id, lastName: `N${id}`, firstName: `P${id}`, club: `C${id}`, ranking, status }) as Fencer;
@@ -69,11 +69,11 @@ describe('seedFencersFromRanking', () => {
     // Classement initial : f1..f8 ; classement du tour 1 inversé
     const fs = Array.from({ length: 8 }, (_, i) => fencer(`f${i + 1}`, i + 1));
     const round1 = [...fs].reverse().map((f, i) => entry(f, i + 1));
-    const initial = distributeFencersToPoolsSerpentine(fs, 2, []);
+    const initial = distributeFencersToPoolsSerpentine(fs, 2, [], [], Math.random);
     const seeded = seedFencersFromRanking(fs, round1);
     expect(seeded.map(f => f.id)).toEqual(['f8', 'f7', 'f6', 'f5', 'f4', 'f3', 'f2', 'f1']);
     const ids = (pools: Fencer[][]) => pools.map(p => p.map(f => f.id).sort());
-    const next = distributeFencersToPoolsSerpentine(seeded, 2, []);
+    const next = distributeFencersToPoolsSerpentine(seeded, 2, [], [], Math.random);
     // Têtes de série : f1 (tirage initial) vs f8 (tour 2)
     expect(ids(initial)[0]).toContain('f1');
     expect(ids(next)[0]).toContain('f8');
@@ -105,5 +105,26 @@ describe('mergeRoundRankings', () => {
     const round1 = [entry(fs[0], 1), entry(fs[1], 2), entry(fs[2], 3), entry(fs[3], 3)];
     const round2 = [entry(fs[1], 1), entry(fs[0], 2)];
     expect(mergeRoundRankings([round1, round2]).map(r => r.rank)).toEqual([1, 2, 3, 3]);
+  });
+});
+
+describe('selectNextRoundFencers : ex aequo à la barre (docs/adr/0040)', () => {
+  // f2, f3, f4 ex aequo à la 2e place ; rang d'entrée : f4 (2) avant f3 (5) avant f2 (8)
+  const fs = [fencer('f1', 1), fencer('f2', 8), fencer('f3', 5), fencer('f4', 2), fencer('f5', 3)];
+  const ranking = [1, 2, 2, 2, 5].map((rank, i) => entry(fs[i], rank));
+
+  it('défaut : tous les ex aequo retenus, signalés', () => {
+    const r = selectNextRoundFencers(ranking, 2);
+    expect(r.qualified.map(f => f.id)).toEqual(['f1', 'f2', 'f3', 'f4']);
+    expect(r.tiedAtBar).toEqual({ rank: 2, fencerIds: ['f2', 'f3', 'f4'], places: 1 });
+  });
+
+  it('« initial_ranking » : quota tenu, départagé au rang d’entrée, places renumérotées', () => {
+    const r = selectNextRoundFencers(ranking, 2, 'initial_ranking');
+    expect(r.qualified.map(f => [f.id, f.ranking])).toEqual([
+      ['f1', 1],
+      ['f4', 2],
+    ]);
+    expect(r.eliminated.map(f => f.id)).toEqual(['f2', 'f3', 'f5']);
   });
 });

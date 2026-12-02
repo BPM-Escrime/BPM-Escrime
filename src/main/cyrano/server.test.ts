@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import dgram from 'dgram';
-import { CyranoServer, findIPv4Subnet, inIPv4Subnet } from './server';
+import { CYRANO_LOG_SIZE, CyranoServer, findIPv4Subnet, inIPv4Subnet } from './server';
 import { parseCyrano } from './codec';
 
 /** Appareil simulé : socket UDP local qui collecte les trames reçues. */
@@ -136,6 +136,11 @@ describe('CyranoServer', () => {
     const server = new CyranoServer({ logSize: 3 });
     for (let i = 0; i < 5; i++) server.handle(`|EFP1.1|NEXT|${i}|x|%|`, '10.9.9.9', 1);
     expect(server.getLog()).toHaveLength(3);
+    // Par défaut : assez pour retrouver un envoi après plusieurs minutes sur une salle de 12 pistes
+    const big = new CyranoServer();
+    for (let i = 0; i < 600; i++) big.handle(`|EFP1.1|NEXT|${i}|x|%|`, '10.9.9.9', 1);
+    expect(big.getLog()).toHaveLength(600);
+    expect(CYRANO_LOG_SIZE).toBeGreaterThanOrEqual(10000);
   });
 
   it('version imposée par piste', async () => {
@@ -256,6 +261,55 @@ describe('détection de la version du protocole (piste en auto)', () => {
     expect(parseCyrano(await app.next())?.protocol).toBe('EFP1.1');
     server.tick();
     expect(parseCyrano(await app.next())?.protocol).toBe('EFP1.1');
+  });
+});
+
+describe('appareil sans HELLO (Saint-George, ADR-0038)', () => {
+  it('ni au démarrage, ni au battement, ni derrière un affichage : seul le DISP part', async () => {
+    const app = await fakeApparatus();
+    const server = new CyranoServer({ port: 0, host: '127.0.0.1', helloIntervalMs: 60_000 });
+    server.setPistes([{ piste: '1', ip: '127.0.0.1', port: app.port, arena: 1, hello: false }]);
+    try {
+      const port = await server.start();
+      server.tick();
+      expect(server.sendHello('1')).toBe(false);
+      // L'appareil émet seul ses INFO : il passe en ligne sans HELLO
+      const heard = new Promise<void>(resolve => server.once('info', () => resolve()));
+      await app.send('|EFP1.1|INFO|1|||||||03:00.00|I|F|N|W|%|', port);
+      await heard;
+      expect(server.findPiste('1')?.status).toBe('online');
+      server.sendDisp('1', {});
+      expect(parseCyrano(await app.next())?.command).toBe('DISP');
+    } finally {
+      await server.stop();
+      await app.close();
+    }
+  });
+});
+
+describe('envoi des HELLO choisi au démarrage (ADR-0038)', () => {
+  /** Première trame reçue par l'appareil : HELLO du démarrage, sinon le DISP repère */
+  const first = async (mode: 'device' | 'always' | 'never', hello?: boolean) => {
+    const app = await fakeApparatus();
+    const server = new CyranoServer({ port: 0, host: '127.0.0.1', helloIntervalMs: 60_000 });
+    server.setHelloMode(mode);
+    server.setPistes([{ piste: '1', ip: '127.0.0.1', port: app.port, hello, protocol: 'EFP1.1' }]);
+    try {
+      await server.start();
+      server.sendDisp('1', {});
+      expect(server.helloMode).toBe(mode);
+      return parseCyrano(await app.next())?.command;
+    } finally {
+      await server.stop();
+      await app.close();
+    }
+  };
+
+  it('device : selon la déclaration ; always : à tous ; never : à aucun', async () => {
+    expect(await first('device', false)).toBe('DISP');
+    expect(await first('device')).toBe('HELLO');
+    expect(await first('always', false)).toBe('HELLO');
+    expect(await first('never')).toBe('DISP');
   });
 });
 

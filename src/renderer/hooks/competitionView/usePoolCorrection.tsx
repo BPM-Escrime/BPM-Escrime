@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Poules figées après le tirage du tableau, correction vérifiée (#1996)
+ * BPM - Escrime - Poules figées après le tirage du tableau, correction vérifiée (#1996)
  * Dès qu'un tableau existe, une poule ne se modifie plus qu'en mode correction : chaque
  * score passe par une mesure d'impact, puis « garder le tableau » ou « refaire le tableau ».
  * Licensed under GPL-3.0
@@ -22,7 +22,7 @@ import type {
   ConsolationBracket,
   FinalResult,
   TableauMatch,
-} from '../../components/tableau/tableauTypes';
+} from '../../../shared/domain/tableau/tableauTypes';
 import type { PoolTableauFreeze } from '../../components/pool/poolViewTypes';
 import { PoolCorrectionDialog } from '../../components/pool/PoolCorrectionDialog';
 import { logger, LogCategory } from '@shared/services/logger';
@@ -46,7 +46,8 @@ interface Pending {
     matchIndex: number;
     input: PoolScoreInput;
     winner: 'A' | 'B' | null;
-    apply: (reason?: string) => void;
+    /** Rend l'issue de la commande (recordScore avec correction, docs/adr/0017) */
+    apply: (reason?: string, rebuildTableau?: boolean) => unknown;
   };
   impact: PoolCorrectionImpact;
 }
@@ -57,8 +58,8 @@ interface UsePoolCorrectionParams {
   overallRanking: PoolRanking[];
   tableauMatches: TableauMatch[];
   consolationBrackets: ConsolationBracket[];
-  /** Tableaux des groupes de répartition (formule à groupes) */
-  splitTableauStates?: Record<string, { matches: TableauMatch[] } | undefined>;
+  /** Tableaux séparés après les poules : tableaux de tous les groupes (docs/adr/0024) */
+  groupTableaux?: Record<string, { tableauMatches: TableauMatch[] } | undefined>;
   isLaserSabre: boolean;
   setTableauMatches: Dispatch<SetStateAction<TableauMatch[]>>;
   setConsolationBrackets: Dispatch<SetStateAction<ConsolationBracket[]>>;
@@ -66,6 +67,8 @@ interface UsePoolCorrectionParams {
   setCurrentPhase: (phase: Phase) => void;
   showToast: (message: string, type?: 'info' | 'success' | 'warning' | 'error') => void;
   t: (key: string, params?: Record<string, string | number>) => string;
+  /** Tableau retiré par le moteur (clearTableau, docs/adr/0017) ; absent : écran seul */
+  clearTableau?: () => Promise<'recorded' | 'local' | 'refused'>;
 }
 
 export function usePoolCorrection({
@@ -74,7 +77,7 @@ export function usePoolCorrection({
   overallRanking,
   tableauMatches,
   consolationBrackets,
-  splitTableauStates,
+  groupTableaux,
   isLaserSabre,
   setTableauMatches,
   setConsolationBrackets,
@@ -82,13 +85,14 @@ export function usePoolCorrection({
   setCurrentPhase,
   showToast,
   t,
+  clearTableau,
 }: UsePoolCorrectionParams) {
   const consolationMatches = useMemo(
     () => consolationBrackets.flatMap(b => b.matches),
     [consolationBrackets]
   );
-  const splitMatchCount = Object.values(splitTableauStates ?? {}).reduce(
-    (n, s) => n + (s?.matches.length ?? 0),
+  const splitMatchCount = Object.values(groupTableaux ?? {}).reduce(
+    (n, s) => n + (s?.tableauMatches.length ?? 0),
     0
   );
   const frozen = arePoolsFrozenByTableau(
@@ -140,7 +144,7 @@ export function usePoolCorrection({
       poolIndex: number,
       matchIndex: number,
       input: PoolScoreInput,
-      apply: (reason?: string) => void
+      apply: (reason?: string, rebuildTableau?: boolean) => unknown
     ) => {
       if (!frozen) {
         apply();
@@ -187,11 +191,12 @@ export function usePoolCorrection({
     ]
   );
 
-  const keepTableau = () => {
+  const keepTableau = async () => {
     if (!pending?.score) return;
-    pending.score.apply(
+    const outcome = await pending.score.apply(
       t(pending.impact.tableauOutdated ? 'poolCorrection.reason_keep' : 'poolCorrection.reason_ok')
     );
+    if (outcome === 'refused') return;
     showToast(
       t(
         pending.impact.tableauOutdated ? 'poolCorrection.applied_keep' : 'poolCorrection.applied_ok'
@@ -206,18 +211,30 @@ export function usePoolCorrection({
     if (tableauDrift) setPending({ impact: tableauDrift });
   }, [tableauDrift]);
 
-  const rebuildTableau = () => {
+  const rebuildTableau = async () => {
     if (!pending) return;
-    if (pending.score) pending.score.apply(t('poolCorrection.reason_rebuild'));
-    else
+    let engineCleared: boolean;
+    if (pending.score) {
+      // Correction et tableau retiré en une commande (recordScore, docs/adr/0017)
+      const outcome = await pending.score.apply(t('poolCorrection.reason_rebuild'), true);
+      if (outcome === 'refused') return;
+      engineCleared = outcome === 'recorded';
+    } else {
       logger.info(
         LogCategory.BUSINESS,
         'Tableau refait après corrections de poule cumulées (#1996)'
       );
-    // Tableau retiré sur le classement corrigé à l'ouverture de l'onglet Tableau
-    setTableauMatches([]);
-    setConsolationBrackets([]);
-    setFinalResults([]);
+      const outcome = clearTableau ? await clearTableau() : 'local';
+      if (outcome === 'refused') return;
+      engineCleared = outcome === 'recorded';
+    }
+    // Tableau retiré sur le classement corrigé à l'ouverture de l'onglet Tableau (par le
+    // moteur avec la correction, sinon à l'écran)
+    if (!engineCleared) {
+      setTableauMatches([]);
+      setConsolationBrackets([]);
+      setFinalResults([]);
+    }
     setCorrectingPoolId(null);
     setPending(null);
     showToast(

@@ -1,11 +1,12 @@
 /**
- * BellePoule Modern - Miroir des réglages du poste vers la base (#1880)
+ * BPM - Escrime - Miroir des réglages du poste vers la base (#1880)
  * Langue, thème, logo, HTTPS et interface du serveur distant vivent encore dans
  * localStorage côté écran ; ils sont recopiés dans app_settings pour le mode --headless
  * et le MCP. Reprise au démarrage (clés absentes de la base), puis à chaque écriture.
  * Licensed under GPL-3.0
  */
-import { LEGACY_LOCAL_STORAGE_KEYS } from '../../shared/types/appSettings';
+import { LEGACY_LOCAL_STORAGE_KEYS } from '../../shared/types/appSettingsLegacy';
+import { stationApi, stationAvailable } from '../api/stationApi';
 
 const KEYS = Object.keys(LEGACY_LOCAL_STORAGE_KEYS);
 /** Réglages choisis à l'écran à chaque démarrage : recopiés tels quels en base */
@@ -13,17 +14,16 @@ const SCREEN_FIRST = ['bellepoule-language', 'bellepoule-theme'];
 let installed = false;
 /** Stockage suivi (localStorage de la fenêtre) */
 let mirrored: Storage | null = null;
-const PATCHED = Symbol.for('bellepoule.appSettingsMirror');
+const PATCHED = Symbol.for('bpm-escrime.appSettingsMirror');
 
 function send(values: Record<string, string | null>, mode: 'missing' | 'write'): void {
-  const api = window.electronAPI?.settings;
-  if (!api) return;
-  void api.importLegacy(values, mode).catch(() => undefined);
+  if (!stationAvailable()) return;
+  void stationApi.settings.importLegacy(values, mode).catch(() => undefined);
 }
 
 /** À appeler une fois la base prête ; sans effet si déjà installé */
 export function installAppSettingsMirror(storage: Storage = window.localStorage): void {
-  if (installed || !window.electronAPI?.settings) return;
+  if (installed || !stationAvailable()) return;
   installed = true;
   // Langue et thème : l'écran fait foi (le splash vient de les confirmer) ; sinon un agent
   // qui déclenche « settings:changed » ramènerait l'écran à une ancienne langue en base

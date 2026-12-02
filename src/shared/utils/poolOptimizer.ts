@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - Optimisation des conflits de poules
+ * BPM - Escrime - Optimisation des conflits de poules
  * Échanges de tireurs entre poules pour réduire les conflits club / région / nation,
  * sans changer la taille des poules ni (autant que possible) l'équilibre du serpentin.
  * Licensed under GPL-3.0
  */
 
 import { Fencer } from '../types';
-import { SeparationCriterionKey } from './poolCalculations';
+import { SeparationCriterionKey } from '../domain/pools/poolDistribution';
 
 /** Valeur de séparation d'un tireur pour un critère (vide → aucun conflit possible) */
 export function separationValue(fencer: Fencer, key: SeparationCriterionKey): string | undefined {

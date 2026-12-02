@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - État « poules lancées » (#1499)
+ * BPM - Escrime - État « poules lancées » (#1499)
  * Licensed under GPL-3.0
  */
 
@@ -17,10 +17,16 @@ export const poolsHaveScores = (pools: Pool[]): boolean =>
 const isScored = (m: Pool['matches'][number]): boolean =>
   m.status !== MatchStatus.NOT_STARTED || m.scoreA != null || m.scoreB != null;
 
-/** Composition des poules (tireurs, ordre, matchs) : sert à détecter une modification en préparation (#1992) */
+/**
+ * Composition des poules (tireurs, ordre, matchs, arbitres prévus) : sert à détecter une
+ * modification en préparation (#1992, arbitres : docs/adr/0053)
+ */
 export const poolsLayoutKey = (pools: Pool[]): string =>
   pools
-    .map(p => `${p.fencers.map(f => f.id).join(',')}|${(p.matches ?? []).map(m => m.id).join(',')}`)
+    .map(
+      p =>
+        `${p.fencers.map(f => f.id).join(',')}|${(p.matches ?? []).map(m => m.id).join(',')}|${(p.referees ?? []).map(r => r.id).join(',')}`
+    )
     .join('/');
 
 /** Des matchs déjà saisis disparaîtraient en remplaçant `current` par `next` (#1992) */

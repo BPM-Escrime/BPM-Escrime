@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Report Issue Modal
+ * BPM - Escrime - Report Issue Modal
  * Creates a GitHub issue with pre-filled information
  * Licensed under GPL-3.0
  */
@@ -10,6 +10,7 @@ import Modal from './common/Modal';
 import { useToast } from './Toast';
 import { getActiveLocale } from '../../shared/utils/localeFormat';
 import { Button } from './common/Button';
+import { usePlatform } from '../platform/PlatformContext';
 
 interface ReportIssueModalProps {
   onClose: () => void;
@@ -24,6 +25,8 @@ interface VersionInfo {
 const ReportIssueModal: React.FC<ReportIssueModalProps> = ({ onClose }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const platform = usePlatform();
+  const desktop = platform.desktop;
   const [issueType, setIssueType] = useState<'bug' | 'feature'>('bug');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -32,16 +35,12 @@ const ReportIssueModal: React.FC<ReportIssueModalProps> = ({ onClose }) => {
 
   useEffect(() => {
     // Récupérer les infos de version
-    if (window.electronAPI?.getVersionInfo) {
-      window.electronAPI
-        .getVersionInfo()
-        .then((info: VersionInfo) => {
-          setVersionInfo(info);
-        })
-        .catch(() => {
-          setVersionInfo({ version: '1.0.0', build: 0, date: 'Inconnue' });
-        });
-    }
+    desktop
+      ?.getVersionInfo()
+      .then(setVersionInfo)
+      .catch(() => {
+        setVersionInfo({ version: '1.0.0', build: 0, date: 'Inconnue' });
+      });
 
     // Récupérer les infos système
     const userAgent = navigator.userAgent || '';
@@ -57,7 +56,7 @@ const ReportIssueModal: React.FC<ReportIssueModalProps> = ({ onClose }) => {
     }
 
     setSystemInfo(os);
-  }, []);
+  }, [desktop]);
 
   const handleSubmit = () => {
     if (!title.trim()) {
@@ -89,7 +88,7 @@ ${description || '_Aucune description fournie_'}
 ${issueType === 'bug' ? '_Décrivez les étapes pour reproduire le bug..._' : '_Ajoutez des détails si nécessaire..._'}
 
 ---
-_Issue créée automatiquement depuis BellePoule Modern_`;
+_Issue créée automatiquement depuis BPM - Escrime_`;
 
     // Construire l'URL GitHub
     const labels = issueType === 'bug' ? 'bug' : 'enhancement';
@@ -104,17 +103,14 @@ _Issue créée automatiquement depuis BellePoule Modern_`;
     const githubUrl = `https://github.com/BPM-Escrime/BPM-Escrime/issues/new?${params.toString()}`;
 
     // Ouvrir dans le navigateur
-    if (window.electronAPI?.openExternal) {
-      window.electronAPI.openExternal(githubUrl);
-    } else {
-      window.open(githubUrl, '_blank');
-    }
+    platform.openExternal(githubUrl);
 
     onClose();
   };
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={t('reportIssue.title')}
       onClose={onClose}
       footer={

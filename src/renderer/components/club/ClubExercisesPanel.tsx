@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : bibliothèque d'exercices (échauffements,
+ * BPM - Escrime - Mode Club (#1872) : bibliothèque d'exercices (échauffements,
  * technique, tactique…) réutilisable dans les plans de séance ; partagée entre clubs,
  * exportable / importable (fichier JSON) pour l'échange entre utilisateurs.
  * Licensed under GPL-3.0
@@ -9,7 +9,7 @@ import { categoryLabel } from '../../../shared/utils/categoryLabel';
 import { AgeCategoryFilter } from './ClubAgeRange';
 import { ExerciseWeaponFilter, exerciseMatchesWeapon } from './ClubExerciseWeapons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Upload, Pencil, Plus, Trash2, Download } from 'lucide-react';
 import type { ClubExercise, ClubExerciseCategory } from '../../../shared/types/club';
 import { EXERCISE_CATEGORIES, formatMinutes } from '../../../shared/utils/clubPlan';
 import {
@@ -19,6 +19,7 @@ import {
   shareFileName,
 } from '../../../shared/utils/clubShare';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { EmptyState } from '../common/EmptyState';
 import { useConfirm } from '../ConfirmDialog';
@@ -32,7 +33,7 @@ export const ClubExercisesPanel: React.FC = () => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const api = window.electronAPI?.club;
+  const api = useClubApi();
   const [list, setList] = useState<ClubExercise[]>([]);
   const [category, setCategory] = useState<ClubExerciseCategory | 'all'>('all');
   const [search, setSearch] = useState('');
@@ -41,7 +42,7 @@ export const ClubExercisesPanel: React.FC = () => {
   const [editing, setEditing] = useState<{ exercise: ClubExercise | null } | null>(null);
 
   const load = useCallback(async () => {
-    if (api) setList(await api.listExercises());
+    setList(await api.listExercises());
   }, [api]);
 
   useEffect(() => {
@@ -59,8 +60,6 @@ export const ClubExercisesPanel: React.FC = () => {
         (!q || `${e.title} ${e.details ?? ''}`.toLowerCase().includes(q))
     );
   }, [list, category, search, ageCategory, weapon]);
-
-  if (!api) return null;
 
   const run = async (fn: () => Promise<unknown>) => {
     try {
@@ -116,11 +115,14 @@ export const ClubExercisesPanel: React.FC = () => {
           <h2 id="club-exercises-title" className="club-card-title">
             {t('clubExercises.title', { count: list.length })}
           </h2>
-          <Button icon={<Upload size={15} aria-hidden="true" />} onClick={() => void importFile()}>
+          <Button
+            icon={<Download size={15} aria-hidden="true" />}
+            onClick={() => void importFile()}
+          >
             {t('clubExercises.import')}
           </Button>
           <Button
-            icon={<Download size={15} aria-hidden="true" />}
+            icon={<Upload size={15} aria-hidden="true" />}
             disabled={visible.length === 0}
             onClick={() => void exportVisible()}
           >
@@ -153,14 +155,16 @@ export const ClubExercisesPanel: React.FC = () => {
           </label>
           <AgeCategoryFilter value={ageCategory} onChange={setAgeCategory} />
           <ExerciseWeaponFilter value={weapon} onChange={setWeapon} />
-          <input
-            className="form-input club-grow"
-            type="search"
-            value={search}
-            placeholder={t('clubExercises.search')}
-            aria-label={t('clubExercises.search')}
-            onChange={e => setSearch(e.target.value)}
-          />
+          <label className="form-label club-grow">
+            {t('clubInventory.search')}
+            <input
+              className="form-input"
+              type="search"
+              value={search}
+              placeholder={t('clubExercises.search')}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </label>
         </div>
         {visible.length === 0 ? (
           <EmptyState

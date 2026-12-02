@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Penalties Index
+ * BPM - Escrime - Penalties Index
  * Feature 23: Main entry point
  * Licensed under GPL-3.0
  */
@@ -16,7 +16,7 @@ export type {
   PenaltyReason,
   CreatePenaltyDTO,
   PenaltyConfig,
-} from './types/penalty.types';
+} from '../../shared/domain/penalties/penalty.types';
 
 // Utils
 export { getPenaltyDescription, validatePenalty, getPenaltyColor } from './utils/penaltyUtils';

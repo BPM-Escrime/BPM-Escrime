@@ -1,10 +1,11 @@
 /**
- * BellePoule Modern - PDF Export Service
+ * BPM - Escrime - PDF Export Service
  * Helpers communs : sauvegarde PDF, helpers de template, CSS partagé
  * Licensed under GPL-3.0
  */
 
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
+import { defaultPlatform, PlatformError } from '../../platform/platforms';
 
 // ─── Traduction des PDF (#1159) ───────────────────────────────────────────────
 
@@ -34,36 +35,32 @@ export function pdfT(key: string, fr: string, params?: PdfParams): string {
   return fr.replace(/\{\{(\w+)\}\}/g, (m, k) => (params[k] === undefined ? m : String(params[k])));
 }
 
-/** Sauvegarde PDF via Electron IPC, avec dialogue de fichier. */
+/** Cause d'échec du main si elle existe, sinon le libellé traduit */
+const failure = (e: unknown, key: string, fr: string): Error =>
+  new Error(e instanceof PlatformError && e.detail ? e.detail : pdfT(key, fr));
+
+/** Enregistre le HTML en PDF (dialogue du poste, ADR-0021) ; rien si annulé. */
 export async function savePDF(html: string, defaultName: string): Promise<void> {
-  const api = window.electronAPI;
-  if (!api?.dialog?.saveFile || !api?.file?.printHtmlToPDF) {
+  const platform = defaultPlatform;
+  if (!platform.capabilities.printToPdf || !platform.exportPdf) {
     throw new Error(pdfT('api_unavailable', 'API Electron non disponible'));
   }
-
-  const result = await api.dialog.saveFile({
-    title: pdfT('save_title', 'Enregistrer le PDF'),
-    defaultPath: defaultName,
-    filters: [{ name: 'PDF', extensions: ['pdf'] }],
-  });
-
-  if (!result || result.canceled || !result.filePath) return;
-
-  const res = await api.file.printHtmlToPDF(html, result.filePath);
-  if (!res.success) {
-    throw new Error(res.error ?? pdfT('generation_failed', 'Échec de la génération PDF'));
+  try {
+    await platform.exportPdf(html, {
+      title: pdfT('save_title', 'Enregistrer le PDF'),
+      suggestedName: defaultName,
+    });
+  } catch (e) {
+    throw failure(e, 'generation_failed', 'Échec de la génération PDF');
   }
 }
 
-/** Impression via `file.printHtml` : boîte d'impression intégrée (aperçu) ou boîte système (#1214). */
+/** Impression : boîte d'impression intégrée (aperçu) dans Electron (#1214), sinon celle du navigateur. */
 export async function printHTML(html: string): Promise<void> {
-  const api = window.electronAPI;
-  if (!api?.file?.printHtml) {
-    throw new Error(pdfT('api_unavailable', 'API Electron non disponible'));
-  }
-  const res = await api.file.printHtml(html);
-  if (!res?.success) {
-    throw new Error(res?.error ?? pdfT('print_failed', "Échec de l'impression"));
+  try {
+    await defaultPlatform.print(html);
+  } catch (e) {
+    throw failure(e, 'print_failed', "Échec de l'impression");
   }
 }
 
@@ -93,6 +90,23 @@ function isVisible(t: PdfTemplate | undefined, id: string): boolean {
   if (!t) return true;
   return t.elements.find(e => e.id === id)?.visible ?? true;
 }
+
+/** Touches à cocher, de 1 au score maximum, en face d'un tireur (#2475). */
+export function touchMarksHTML(count: number): string {
+  if (count <= 0) return '';
+  const marks = Array.from({ length: count }, (_, i) => `<span class="touch-mark">${i + 1}</span>`);
+  return `<span class="touch-marks">${marks.join('')}</span>`;
+}
+
+/** Style des touches à cocher, commun aux feuilles de poule et de match. */
+export const TOUCH_MARKS_CSS = `
+    .touch-marks { display: inline-flex; flex-wrap: nowrap; gap: 0.6mm; }
+    .touch-mark {
+      display: inline-block; min-width: 3.6mm; padding: 0 0.3mm; text-align: center;
+      font-size: 6.5pt; line-height: 3.6mm; border: 0.2mm solid var(--gray-light, #d1d5db);
+      border-radius: 0.6mm; color: var(--gray, #6b7280);
+    }
+    .touches-cell { white-space: nowrap; text-align: center; }`;
 
 export function assembleBody(
   sections: Record<string, string>,

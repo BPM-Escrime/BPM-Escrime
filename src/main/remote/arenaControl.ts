@@ -1,14 +1,14 @@
 /**
- * BellePoule Modern - Actions arbitre (événement arena_control) (#1240)
+ * BPM - Escrime - Actions arbitre (événement arena_control) (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
+import { scoreRefusal } from './scoreCommand';
 import type { Socket } from 'socket.io';
 import { ArenaMatch } from '../../shared/types/remote';
 import { sanitizeAnnouncement } from './announcement';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { getSharedMainWindow } from '../mainWindowRef';
-import { emitCompetitionEvent } from '../ipc/dbHandlers';
 import { recordRemoteEvent } from './remoteEvents';
 import {
   addsCard,
@@ -17,6 +17,9 @@ import {
   isCyranoMasterOnline,
   isDeviceSocket,
 } from './cyranoLock';
+import { notifyScreen } from './remoteActivity';
+import { toArenaReferee } from './types';
+import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
 
 type S = RemoteScoreServer;
@@ -76,10 +79,14 @@ export function handleArenaControl(
     resting?: boolean;
     fencer?: 'A' | 'B';
     cardType?: 'white' | 'yellow' | 'red';
+    /** Zones d'une salve, dans l'ordre de saisie (action `salve`) */
+    zones?: string[];
     cardsA?: string[];
     cardsB?: string[];
     touchesA?: string[];
     touchesB?: string[];
+    corpsA?: string[]; // zones du corps (ADR-0055)
+    corpsB?: string[];
     suddenDeath?: boolean;
     winner?: 'A' | 'B';
     priority?: boolean;
@@ -118,7 +125,7 @@ export function handleArenaControl(
       if (data.match) {
         const m = data.match;
         ctx.logDiag(
-          `[select_match] arena=${data.arenaId} matchId=${m.id} isTableau=${(m as any).isTableau}`
+          `[select_match] arena=${data.arenaId} matchId=${m.id} isTableau=${m.isTableau}`
         );
         // Restaurer isTableau depuis sessionMatches car la tablette ne le transmet pas
         const sessionMatch = ctx.sessionMatches.find(sm => sm.id === m.id);
@@ -156,7 +163,7 @@ export function handleArenaControl(
             // masquage RGPD est actif, ils ne doivent pas remplacer les vrais (#1882)
             ...(sessionMatch?.fencerA ? { fencerA: sessionMatch.fencerA } : {}),
             ...(sessionMatch?.fencerB ? { fencerB: sessionMatch.fencerB } : {}),
-            ...(sessionMatch?.referee ? { referee: sessionMatch.referee } : {}),
+            ...(sessionMatch?.referee ? { referee: toArenaReferee(sessionMatch.referee) } : {}),
             isTableau: m.isTableau ?? sessionMatch?.isTableau ?? false,
             scoreA:
               typeof (m.scoreA as unknown) === 'object'
@@ -207,7 +214,14 @@ export function handleArenaControl(
         data.fightSeconds < 6 * 3600
       )
         arena.currentMatch.fightSeconds = Math.round(data.fightSeconds);
-      ctx.finishArenaMatch(data.arenaId);
+      {
+        // Refus du moteur (#2151) : rien d'écrit, match en cours, événements gardés, refus rendu
+        const refusal = ctx.finishArenaMatch(data.arenaId);
+        if (refusal) {
+          socket.emit('error', { message: refusal.message, ...scoreRefusal(refusal) });
+          break;
+        }
+      }
       ctx.arenaCards.set(data.arenaId, { cardsA: [], cardsB: [] });
       ctx.arenaTouches.set(data.arenaId, { touchesA: [], touchesB: [] });
       ctx.arenaExits.set(data.arenaId, []);
@@ -274,7 +288,8 @@ export function handleArenaControl(
       });
       const mainWin = getSharedMainWindow();
       if (mainWin) {
-        mainWin.webContents.send('remote:dt_call', {
+        notifyScreen({
+          kind: 'dt_call',
           arenaId: data.arenaId,
           arenaNumber: arena.number,
           matchNumber: null,
@@ -287,7 +302,11 @@ export function handleArenaControl(
     case 'dt_cancel': {
       const mainWin = getSharedMainWindow();
       if (mainWin) {
-        mainWin.webContents.send('remote:dt_cancel', { arenaId: data.arenaId });
+        notifyScreen({
+          kind: 'dt_call_cancelled',
+          competitionId: ctx.session?.competitionId ?? null,
+          arenaId: data.arenaId,
+        });
       }
       break;
     }
@@ -374,7 +393,14 @@ export function handleArenaControl(
         };
         if (data.touchesA !== undefined) currentTouches.touchesA = data.touchesA;
         if (data.touchesB !== undefined) currentTouches.touchesB = data.touchesB;
+        // Zones du corps (ADR-0055) : recopiées sur le combat pour la tablette (sync)
+        if (data.corpsA !== undefined) currentTouches.corpsA = data.corpsA;
+        if (data.corpsB !== undefined) currentTouches.corpsB = data.corpsB;
         ctx.arenaTouches.set(data.arenaId, currentTouches);
+        if (arena.currentMatch) {
+          arena.currentMatch.corpsA = currentTouches.corpsA ?? [];
+          arena.currentMatch.corpsB = currentTouches.corpsB ?? [];
+        }
         ctx.stampArenaEvents(data.arenaId, 'cardsA', currentCards.cardsA.length);
         ctx.stampArenaEvents(data.arenaId, 'cardsB', currentCards.cardsB.length);
         ctx.stampArenaEvents(data.arenaId, 'touchesA', currentTouches.touchesA.length);
@@ -389,6 +415,8 @@ export function handleArenaControl(
           cardsB: currentCards.cardsB,
           touchesA: currentTouches.touchesA,
           touchesB: currentTouches.touchesB,
+          corpsA: currentTouches.corpsA ?? [],
+          corpsB: currentTouches.corpsB ?? [],
           suddenDeath: ctx.arenaSuddenDeath.get(data.arenaId) ?? false,
           overtimeType: ctx.arenaOvertimeType.get(data.arenaId) ?? null,
           waitingOvertime: ctx.arenaWaitingOvertime.get(data.arenaId) ?? false,
@@ -425,6 +453,31 @@ export function handleArenaControl(
         });
       }
       break;
+    case 'salve': {
+      // Salve (Sabre Laser, entraînement et Mode Club) : compteur du combat, persisté avec le match
+      const match = arena.currentMatch;
+      if (!ctx.isTrainingMode || !match || match.status === 'finished') break;
+      if (data.fencer !== 'A' && data.fencer !== 'B') break;
+      if (data.fencer === 'A') match.salvesA = (match.salvesA ?? 0) + 1;
+      else match.salvesB = (match.salvesB ?? 0) + 1;
+      // Zones saisies (A/B/C, 8 au plus) : l'écran d'arène rejoue la même salve
+      const zones = Array.isArray(data.zones)
+        ? data.zones.filter((z): z is 'A' | 'B' | 'C' => z === 'A' || z === 'B' || z === 'C')
+        : [];
+      match.lastSalve = { fencer: data.fencer, zones: zones.slice(-8) };
+      ctx.persistArenaState(data.arenaId);
+      const cards = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
+      ctx.broadcastArenaUpdate(data.arenaId, {
+        arenaId: data.arenaId,
+        match,
+        scoreA: match.scoreA,
+        scoreB: match.scoreB,
+        cardsA: cards.cardsA,
+        cardsB: cards.cardsB,
+        status: arena.status,
+      });
+      break;
+    }
     case 'arena_exit':
       if (data.fencer) {
         const exits = ctx.arenaExits.get(data.arenaId) || [];
@@ -542,8 +595,18 @@ export function handleArenaControl(
     case 'change_referee': {
       if (!data.matchId || !data.refereeId || !arena.currentMatch) break;
       if (arena.currentMatch.id !== data.matchId) break;
-      ctx.db.updateMatch(data.matchId, { refereeId: data.refereeId });
-      emitCompetitionEvent('matches:changed', ctx.session?.competitionId);
+      // Commande assignReferee sur le match (docs/adr/0014, #2151) : session et base par le
+      // moteur ; refusée (arbitre ou match inconnu) : rien n'est changé
+      if (
+        !ctx.isTrainingMode &&
+        !assignMatchRefereeByCommand(
+          ctx.db,
+          ctx.session?.competitionId,
+          data.matchId,
+          data.refereeId
+        )
+      )
+        break;
       // Mettre à jour sessionMatches en mémoire
       const idx = ctx.sessionMatches.findIndex(m => m.id === data.matchId);
       if (idx >= 0)
@@ -557,7 +620,9 @@ export function handleArenaControl(
       // Application organisateur : sinon son état en mémoire réécrit l'ancien arbitre (#977)
       const mainWin = getSharedMainWindow();
       if (mainWin && !mainWin.isDestroyed?.()) {
-        mainWin.webContents.send('remote:referee_changed', {
+        notifyScreen({
+          kind: 'referee_changed',
+          competitionId: ctx.session?.competitionId ?? null,
           matchId: data.matchId,
           refereeId: data.refereeId,
         });

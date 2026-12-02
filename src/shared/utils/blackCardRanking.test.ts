@@ -1,6 +1,6 @@
 /**
  * Tests - classement final avec carton noir (#1418)
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import { describe, it, expect } from 'vitest';
@@ -73,6 +73,13 @@ describe('applyBlackCardRanking', () => {
     const l = [mk('a', 1), mk('b', 2, true), mk('c', 3), mk('d', 4)];
     const once = applyBlackCardRanking(l);
     expect(ids(applyBlackCardRanking(once))).toEqual(ids(once));
+  });
+
+  it('prédicat : tout exclu au bas sans rang (classement final générique, ADR-0043, F4d)', () => {
+    const l = [mk('a', 1), mk('b', 2, false, FencerStatus.EXCLUDED), mk('c', 3)];
+    expect(
+      ids(applyBlackCardRanking(l, new Map(), f => f.status === FencerStatus.EXCLUDED))
+    ).toEqual(['a:1', 'c:2', 'b:null']);
   });
 
   it('exclu simple (sans carton noir) : rang conservé', () => {

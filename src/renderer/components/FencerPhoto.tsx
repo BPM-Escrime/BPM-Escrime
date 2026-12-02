@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Fencer Photo Management
+ * BPM - Escrime - Fencer Photo Management
  * Component for uploading and displaying fencer photos
  * Licensed under GPL-3.0
  */
@@ -20,6 +20,8 @@ interface FencerPhotoProps {
   onPhotoChange?: (photoBase64: string | undefined) => void;
   size?: 'small' | 'medium' | 'large';
   editable?: boolean;
+  /** Bouton de prise de vue par webcam (masqué dans les listes compactes) */
+  webcam?: boolean;
 }
 
 export const FencerPhoto: React.FC<FencerPhotoProps> = ({
@@ -29,6 +31,7 @@ export const FencerPhoto: React.FC<FencerPhotoProps> = ({
   onPhotoChange,
   size = 'medium',
   editable = true,
+  webcam = true,
 }) => {
   const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
@@ -233,7 +236,7 @@ export const FencerPhoto: React.FC<FencerPhotoProps> = ({
         )}
       </div>
 
-      {editable && (
+      {editable && webcam && (
         <button
           type="button"
           onClick={e => {

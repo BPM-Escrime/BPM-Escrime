@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - TableauArenaModal
+ * BPM - Escrime - TableauArenaModal
  * Modal d'assignation d'un match du tableau à une piste
  * Licensed under GPL-3.0
  */
@@ -7,7 +7,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '../../hooks/useTranslation';
-import { TableauMatch } from './tableauTypes';
+import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { stripNumbers } from '../../../shared/utils/stripRange';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
@@ -37,7 +37,7 @@ const ARENA_STYLES = {
   } satisfies React.CSSProperties,
   arenaModalNoArenaBtn: { padding: '0.75rem' } satisfies React.CSSProperties,
   arenaQueueHint: {
-    fontSize: '0.7rem',
+    fontSize: '0.75rem',
     marginLeft: '0.3rem',
     color: 'var(--color-text-light)',
   } satisfies React.CSSProperties,

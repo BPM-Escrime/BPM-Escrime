@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Types et colonnes de FencerList (extrait, #1599)
+ * BPM - Escrime - Types et colonnes de FencerList (extrait, #1599)
  * Licensed under GPL-3.0
  */
 import { Competition, Fencer, FencerStatus } from '../../shared/types';
@@ -9,6 +9,8 @@ export type SortableCol =
   | 'lastName'
   | 'firstName'
   | 'birthDate'
+  | 'category'
+  | 'level'
   | 'club'
   | 'nationality'
   | 'region'
@@ -22,6 +24,8 @@ export const COLUMNS = [
   { id: 'lastName' as SortableCol, labelKey: 'fencerList.col_last_name' },
   { id: 'firstName' as SortableCol, labelKey: 'fencerList.col_first_name' },
   { id: 'birthDate' as SortableCol, labelKey: 'fencerList.col_birth', width: '70px' },
+  { id: 'category' as SortableCol, labelKey: 'fencerList.col_category', width: '70px' },
+  { id: 'level' as SortableCol, labelKey: 'fencerList.col_level', width: '110px' },
   { id: 'club' as SortableCol, labelKey: 'fencerList.col_club' },
   { id: 'nationality' as SortableCol, labelKey: 'fencerList.col_nationality', width: '110px' },
   { id: 'region' as SortableCol, labelKey: 'fencerList.col_region', width: '110px' },
@@ -42,7 +46,12 @@ export interface FencerListProps {
   onDeleteAllFencers?: () => void;
   onCheckInAll?: () => void;
   onUncheckAll?: () => void;
-  onSetFencerStatus?: (id: string, status: FencerStatus) => void;
+  /** Pointage par carte de membre du Mode Club (docs/adr/0051) : liste rechargée après pointage */
+  onCardCheckedIn?: () => void;
+  /** Catégorie d'âge calculée pour les tireurs qui n'en ont pas (docs/adr/0039) */
+  onComputeCategories?: () => void;
+  /** Rend l'issue de la commande (docs/adr/0016) : « refused » n'affiche pas « Statut modifié » */
+  onSetFencerStatus?: (id: string, status: FencerStatus) => void | Promise<unknown>;
   onImport?: (type: 'xml' | 'fff' | 'ranking') => void;
   onImportFFEConnect?: () => void;
   /** Import spécifique remplaçant le menu d'import (ex : équipes du tournoi des rapières) */
@@ -62,6 +71,8 @@ export interface FencerListProps {
   hiddenColumns?: SortableCol[];
   /** Valeurs de cellule remplacées (tri + affichage) : rapières → niveau, catégorie d'équipe (#1441) */
   cellValues?: Partial<Record<SortableCol, (fencer: Fencer) => string>>;
+  /** Entrée en équipes (ADR-0043) : libellés des niveaux ; absent : individuelle */
+  teamLevels?: readonly string[];
   /** Édition gérée par le parent (fenêtre spécifique) au lieu de la fenêtre tireur */
   onEditRequest?: (fencer: Fencer) => void;
 }

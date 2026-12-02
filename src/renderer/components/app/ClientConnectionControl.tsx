@@ -1,0 +1,138 @@
+/**
+ * BPM - Escrime - Mode client dans l'en-tête (#1982, docs/adr/0029, lot 4)
+ * Poste seul : bouton « Se connecter à un serveur ». Connecté : bandeau « Client · compte @
+ * serveur », connexion HTTP ou coupure signalées, déconnexion. Session fermée par le serveur :
+ * retour au poste seul, annoncé après rechargement.
+ * Licensed under GPL-3.0
+ */
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link2, Unlink } from 'lucide-react';
+import { Button } from '../common/Button';
+import { useTranslation } from '../../hooks/useTranslation';
+import { useBpmClient } from '../../api/BpmClientContext';
+import { useToast } from '../Toast';
+import { ConnectServerModal } from './ConnectServerModal';
+
+export interface ClientState {
+  status: 'disconnected' | 'connected' | 'reconnecting';
+  url?: string;
+  login?: string;
+  insecure?: boolean;
+  closedByServer?: boolean;
+}
+
+const CLOSED_FLAG = 'bpm_client_closed_by_server';
+
+/** Recharge l'écran : ses données changent de source (serveur ↔ poste) */
+const reloadScreen = () => window.location.reload();
+
+/** État de la connexion au poste serveur, suivi en direct */
+export function useClientConnection(): ClientState {
+  const client = useBpmClient();
+  const [state, setState] = useState<ClientState>({ status: 'disconnected' });
+  useEffect(() => {
+    let alive = true;
+    client
+      .query('getClientConnection', {})
+      .then(s => alive && setState(s))
+      .catch(() => undefined);
+    // Hors Electron (interface dans un navigateur), pas de transport : toujours poste seul
+    let off: () => void = () => undefined;
+    try {
+      off = client.subscribe('onClientConnection', {}, s => {
+        setState(s);
+        if (s.status === 'disconnected' && s.closedByServer) {
+          try {
+            sessionStorage.setItem(CLOSED_FLAG, '1');
+          } catch {
+            /* stockage indisponible : pas d'annonce après rechargement */
+          }
+          reloadScreen();
+        }
+      });
+    } catch {
+      /* API indisponible : poste seul */
+    }
+    return () => {
+      alive = false;
+      off();
+    };
+  }, [client]);
+  return state;
+}
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
+export const ClientConnectionControl: React.FC<{ state: ClientState }> = ({ state }) => {
+  const { t } = useTranslation();
+  const client = useBpmClient();
+  const { showToast } = useToast();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(CLOSED_FLAG)) {
+        sessionStorage.removeItem(CLOSED_FLAG);
+        showToast(t('client.closed_by_server'), 'warning');
+      }
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [showToast, t]);
+
+  if (state.status === 'disconnected') {
+    return (
+      <>
+        <Button
+          className="btn-icon-label"
+          onClick={() => setOpen(true)}
+          title={t('client.connect_title')}
+        >
+          <Link2 size={15} />
+          <span className="header-btn-label">{t('client.connect_button')}</span>
+        </Button>
+        {/* Hors de l'en-tête : son flou (backdrop-filter) contiendrait la fenêtre fixe */}
+        {open &&
+          createPortal(
+            <ConnectServerModal onClose={() => setOpen(false)} onConnected={reloadScreen} />,
+            document.body
+          )}
+      </>
+    );
+  }
+
+  return (
+    <div className="client-banner" role="status">
+      <span className="client-banner-label">
+        {t('client.banner', { login: state.login ?? '', server: hostOf(state.url ?? '') })}
+      </span>
+      {state.insecure && <span className="client-banner-chip">{t('client.insecure_chip')}</span>}
+      {state.status === 'reconnecting' && (
+        <span className="client-banner-chip client-banner-chip--alert">
+          {t('client.reconnecting')}
+        </span>
+      )}
+      <Button
+        variant="ghost"
+        className="btn-icon"
+        title={t('client.disconnect')}
+        aria-label={t('client.disconnect')}
+        onClick={() =>
+          void client
+            .call('disconnectServer', {})
+            .then(reloadScreen)
+            .catch(() => undefined)
+        }
+      >
+        <Unlink size={15} />
+      </Button>
+    </div>
+  );
+};

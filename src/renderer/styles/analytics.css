@@ -1,5 +1,5 @@
 /*
- * BellePoule Modern - Fenêtre analytique (AnalyticsDashboard) et mannequin des zones
+ * BPM - Escrime - Fenêtre analytique (AnalyticsDashboard) et mannequin des zones
  * de touche Sabre Laser (TouchZoneHeatmap)
  * Une teinte par zone (A ambre, B vert, C violet) ; foncé = zone la plus sollicitée,
  * moyen = intermédiaire, clair = la plus faible, gris = aucune touche.
@@ -42,7 +42,7 @@
   text-align: center;
 }
 .touch-zones__total {
-  font-size: 10px;
+  font-size: 0.75rem;
   color: #9ca3af;
 }
 
@@ -58,7 +58,7 @@
 }
 .zone-legend__name {
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 0.75rem;
   line-height: 1.25;
 }
 
@@ -227,7 +227,7 @@
   min-width: 20px;
   padding: 1px 4px;
   border-radius: 3px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
   color: #fff;

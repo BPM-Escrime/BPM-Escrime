@@ -1,18 +1,19 @@
 /**
- * BellePoule Modern - Diffusion des mises à jour d'arène et persistance d'état (#1240)
+ * BPM - Escrime - Diffusion des mises à jour d'arène et persistance d'état (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
 import type { Arena, ArenaUpdate } from '../../shared/types/remote';
-import { getSharedMainWindow } from '../mainWindowRef';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 import { needsLeftHandedSwap } from '../../shared/utils/handedness';
+import { notifyScreen } from './remoteActivity';
+import { arenaMatchRules, type ArenaRulesContext } from './arenaRules';
 
 type S = RemoteScoreServer;
 
 /** État et services du serveur utilisés par ce module. */
-export interface ArenaBroadcastContext {
+export interface ArenaBroadcastContext extends ArenaRulesContext {
   readonly arenaEventBuffer: S['arenaEventBuffer'];
   readonly arenaMatchQueue: S['arenaMatchQueue'];
   readonly arenaPhotoSentForMatch: S['arenaPhotoSentForMatch'];
@@ -99,6 +100,8 @@ export function broadcastArenaUpdate(
     restSeconds: ctx.sessionRestSeconds,
     modernRules: ctx.sessionModernRules,
     refereeSelected: ctx.arenaRefereeSelected.get(arenaId) ?? false,
+    // Score limite et rangs du tableau : cartons P de la tablette (#2214)
+    ...arenaMatchRules(ctx, update.match ?? arena?.currentMatch),
   };
 
   // Photos envoyées une seule fois par match : les updates suivants partent sans
@@ -126,7 +129,12 @@ export function broadcastArenaUpdate(
   ctx.io.to(`arena:${arenaId}`).emit(`arena:${arenaId}:update`, payload);
   ctx.notifyKioskData();
 
-  getSharedMainWindow()?.webContents.send('arena:update', { arenaId, update: payload });
+  notifyScreen({
+    kind: 'arena_updated',
+    competitionId: ctx.session?.competitionId ?? null,
+    arenaId,
+    update: payload,
+  });
   ctx.cyranoHook?.(arenaId, payload);
 }
 
@@ -177,6 +185,11 @@ export const ARENA_BROADCAST_CONTEXT_KEYS = {
     'sessionTheme',
     'sessionWeapon',
     'cyranoHook',
+    // Règles du match (arenaRules.ts, #2214)
+    'sessionMatches',
+    'sessionPoolMaxScore',
+    'sessionTableMaxScore',
+    'sessionCategory',
   ],
   methods: ['getArena', 'getSessionReferees', 'notifyKioskData'],
 } as const;

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Auto Updater
+ * BPM - Escrime - Auto Updater
  * Système de mise à jour automatique simplifié
  * Licensed under GPL-3.0
  */
@@ -18,9 +18,11 @@ import {
 } from './pendingUpdate';
 import { parseSha256Digest, isTrustedDownloadUrl, verifyFileSha256 } from './updateIntegrity';
 import {
+  isChannelDowngrade,
   isNewerRelease,
   parseReleaseBuild,
   pickLatestRelease,
+  type InstalledChannel,
   type ReleaseLike,
 } from './updateReleases';
 import { downloadToFile, getJson } from './updateHttp';
@@ -43,6 +45,13 @@ import {
 } from './updaterSettings';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 import { getVersionInfo } from './versionInfo';
+import { allowQuit } from './station/closeGuard';
+
+/** Installation demandée par l'utilisateur : arrêt sans confirmation des postes clients (#2483) */
+function quitForUpdate(): void {
+  allowQuit();
+  app.quit();
+}
 
 /** Libellé unique par build (les builds dev partagent la même version X.Y.Z). */
 function pendingVersionLabel(info: { latestVersion: string; latestBuild: number }): string {
@@ -71,6 +80,8 @@ interface GitHubRelease extends ReleaseLike {
 
 interface UpdateInfo {
   hasUpdate: boolean;
+  /** Retour du canal dev vers stable : release plus ancienne que le build installé. */
+  isDowngrade?: boolean;
   currentBuild: number;
   latestBuild: number;
   latestVersion: string;
@@ -236,7 +247,7 @@ export class AutoUpdater {
   /**
    * Canal de mise à jour choisi par l'utilisateur (persisté).
    * stable → releases `main` uniquement ; dev → pré-releases `dev` incluses.
-   * Pas de retour en arrière : seule une version plus récente (X.Y.Z puis build) est proposée.
+   * Passage dev → stable sur un build dev/rc : retour à la dernière stable proposé (isChannelDowngrade).
    */
   setChannel(channel: UpdateChannel): void {
     const userData = app.getPath('userData');
@@ -282,10 +293,13 @@ export class AutoUpdater {
 
       // Version X.Y.Z puis build : un correctif de maintenance 2.0.1 au build plus
       // élevé n'est pas proposé à un 3.0.0-dev (betaChannel ne filtre que les releases)
-      const hasUpdate = isNewerRelease(release, currentInfo);
+      // Canal stable choisi sur un build dev/rc : proposer le retour à la stable
+      const isDowngrade = isChannelDowngrade(release, currentInfo, this.config.betaChannel);
+      const hasUpdate = isDowngrade || isNewerRelease(release, currentInfo);
 
       this.updateInfo = {
         hasUpdate,
+        isDowngrade,
         currentBuild: currentInfo.build,
         latestBuild,
         latestVersion,
@@ -356,9 +370,9 @@ export class AutoUpdater {
 
   // version.json lu une seule fois (versionInfo.ts, mis en cache) : plus de lecture
   // disque synchrone à chaque vérification de mise à jour (#1776).
-  private getCurrentVersion(): { version: string; build: number } {
-    const { version, build } = getVersionInfo();
-    return { version, build };
+  private getCurrentVersion(): { version: string; build: number; channel?: InstalledChannel } {
+    const { version, build, channel } = getVersionInfo();
+    return { version, build, channel };
   }
 
   private showUpdateNotification(updateInfo: UpdateInfo): void {
@@ -654,7 +668,7 @@ export class AutoUpdater {
         writeUpdaterSettings(userData, { ...readUpdaterSettings(userData), cleanupExe: target });
         logger.info(LogCategory.SYSTEM, `✅ Nouvelle version portable : ${newExe}`);
         app.relaunch({ execPath: newExe, args: [] });
-        app.quit();
+        quitForUpdate();
         return;
       }
 
@@ -664,7 +678,7 @@ export class AutoUpdater {
           fs.rmSync(installerPath, { force: true });
           logger.info(LogCategory.SYSTEM, `✅ Application remplacée en place : ${target}`);
           app.relaunch({ execPath: target, args: [] });
-          app.quit();
+          quitForUpdate();
           return;
         }
         logger.warn(LogCategory.SYSTEM, `[AutoUpdater] Dossier non inscriptible : ${target}`);
@@ -678,7 +692,7 @@ export class AutoUpdater {
         fs.rmSync(installerPath, { force: true });
         logger.info(LogCategory.SYSTEM, `✅ Application remplacée en place : ${target}`);
         app.relaunch();
-        app.quit();
+        quitForUpdate();
         return;
       }
 
@@ -716,7 +730,7 @@ export class AutoUpdater {
 
       // Quitter l'application pour permettre l'installation (macOS/Linux uniquement)
       setTimeout(() => {
-        app.quit();
+        quitForUpdate();
       }, 2000);
     } catch (error) {
       logger.error(LogCategory.SYSTEM, 'Failed to launch installer:', toError(error));
@@ -738,7 +752,7 @@ export class AutoUpdater {
       }
       logger.info(LogCategory.SYSTEM, '✅ Installateur Windows lancé');
       // Laisser l'installeur démarrer puis libérer les fichiers de l'application
-      setTimeout(() => app.quit(), 3000);
+      setTimeout(() => quitForUpdate(), 3000);
     });
   }
 
@@ -761,7 +775,7 @@ export class AutoUpdater {
       fs.rmSync(installerPath, { force: true });
       logger.info(LogCategory.SYSTEM, '✅ Paquet installé');
       app.relaunch();
-      app.quit();
+      quitForUpdate();
     });
   }
 
@@ -820,8 +834,8 @@ export class AutoUpdater {
     const notes = this.updateInfo.releaseNotes;
     const response = dialog.showMessageBoxSync(this.mainWindow!, {
       type: 'info',
-      title: L.updAvailableTitle,
-      message: L.updAvailableMsg,
+      title: this.updateInfo.isDowngrade ? L.updDowngradeTitle : L.updAvailableTitle,
+      message: this.updateInfo.isDowngrade ? L.updDowngradeMsg : L.updAvailableMsg,
       detail:
         fmt(L.updAvailableDetail, {
           current: this.updateInfo.currentBuild,

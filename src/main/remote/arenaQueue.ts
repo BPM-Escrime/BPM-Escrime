@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - File des arènes : match suivant, réaffectation, répartition des poules, matchs de tableau (#1240)
+ * BPM - Escrime - File des arènes : match suivant, réaffectation, répartition des poules, matchs de tableau (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
@@ -10,7 +10,7 @@ import * as slots from './arenaSlots';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { logger, LogCategory } from '../../shared/services/logger';
 import { forcedPoolArena } from './stripHandover';
-import { nextFreeStrip } from './stripPlan';
+import { nextFreeStrip } from '../../shared/domain/planning/stripPlan';
 
 type S = RemoteScoreServer;
 
@@ -336,8 +336,8 @@ export function updateMatchArena(
         matchToMove = {
           id: sm.id,
           poolId: sm.poolId,
-          fencerA: fencerA ?? sm.fencerA,
-          fencerB: fencerB ?? sm.fencerB,
+          fencerA: fencerA ?? sm.fencerA!,
+          fencerB: fencerB ?? sm.fencerB!,
           scoreA: 0,
           scoreB: 0,
           status: 'not_started',
@@ -347,8 +347,8 @@ export function updateMatchArena(
       } else {
         matchToMove = {
           id: sm.id,
-          fencerA: fencerA ?? sm.fencerA,
-          fencerB: fencerB ?? sm.fencerB,
+          fencerA: fencerA ?? sm.fencerA!,
+          fencerB: fencerB ?? sm.fencerB!,
           scoreA: 0,
           scoreB: 0,
           status: 'not_started',
@@ -624,8 +624,8 @@ export function refreshDeMatches(
     const referee = ctx.resolveDeMatchReferee(match);
     queuesByArena.get(targetArenaId)!.push({
       id: match.id,
-      fencerA: match.fencerA,
-      fencerB: match.fencerB,
+      fencerA: match.fencerA!,
+      fencerB: match.fencerB!,
       scoreA: 0,
       scoreB: 0,
       status: 'not_started',

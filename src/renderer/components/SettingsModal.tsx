@@ -1,9 +1,9 @@
 /**
- * BellePoule Modern - Settings Modal Component
+ * BPM - Escrime - Settings Modal Component
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useId } from 'react';
 import { HINT, BOLD, SMALL_BTN, TOGGLE_LABEL } from './settingsModal.styles';
 import LanguageSelector from './LanguageSelector';
 import ProxySettingsSection from './ProxySettingsSection';
@@ -14,10 +14,20 @@ import VenuesSettingsSection from './VenuesSettingsSection';
 import { Bell, Hourglass } from 'lucide-react';
 // Chargé à la demande : embarque jsPDF, lourd pour le bundle initial
 import { InkSavingSettingsSection } from './InkSavingSettingsSection';
+import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
+import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
+import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
+import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
 const PdfTemplateModal = React.lazy(() => import('./PdfTemplateModal'));
 import { restartGuidedTour } from './guidedTourFlags';
 import { UI_SCALES, normalizeUiScale } from '../services/uiScale';
 import { UI_DENSITIES, normalizeUiDensity } from '../services/uiDensity';
+import {
+  TIME_FORMATS,
+  normalizeTimeFormat,
+  saveTimeFormat,
+  useTimeFormat,
+} from '../services/timeFormat';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import {
@@ -25,16 +35,21 @@ import {
   SettingsItemId,
   SETTINGS_SECTIONS,
   SECTION_STORAGE_KEY,
+  isSettingsItemAvailable,
   loadActiveSection,
   normalizeSearch,
+  type SettingsSectionDef,
   TTS_THRESHOLDS,
   type SettingsModalProps,
 } from './settingsModal.helpers';
 import { useSettingsHandlers } from '../hooks/settingsModal/useSettingsHandlers';
 import { useSettingsPreferences } from '../hooks/settingsModal/useSettingsPreferences';
+import { usePlatform } from '../platform/PlatformContext';
 
 const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) => {
+  const uid = useId();
   const settingsPreferences = useSettingsPreferences({ ...props });
+  const timeFormat = useTimeFormat();
   const settingsHandlers = useSettingsHandlers({ ...props, ...settingsPreferences });
   const {
     modalRef,
@@ -105,21 +120,26 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
   const normalizedQuery = normalizeSearch(query.trim());
   const searching = normalizedQuery.length > 0;
 
+  // Mise à jour et écran de démarrage : seulement dans l'application de bureau (ADR-0030)
+  const desktop = usePlatform().desktop;
+
   const visibleSections = useMemo(() => {
+    const available = (items: SettingsSectionDef['items']) =>
+      items.filter(item => isSettingsItemAvailable(item.id, desktop !== undefined));
     if (!searching) {
       const section = SETTINGS_SECTIONS.find(s => s.id === activeSection) ?? SETTINGS_SECTIONS[0];
-      return [{ section, items: section.items }];
+      return [{ section, items: available(section.items) }];
     }
     return SETTINGS_SECTIONS.map(section => {
       const sectionLabel = t(section.labelKey);
-      const items = section.items.filter(item =>
+      const items = available(section.items).filter(item =>
         normalizeSearch([sectionLabel, ...item.keys.map(k => t(k))].join(' ')).includes(
           normalizedQuery
         )
       );
       return { section, items };
     }).filter(entry => entry.items.length > 0);
-  }, [searching, activeSection, normalizedQuery, t]);
+  }, [searching, activeSection, normalizedQuery, t, desktop]);
 
   const matchCount = (id: SettingsSectionId): number =>
     visibleSections.find(entry => entry.section.id === id)?.items.length ?? 0;
@@ -168,8 +188,9 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return (
           <>
             <div className="form-group">
-              <label>{t('settings.theme')}</label>
+              <label htmlFor={`${uid}-theme`}>{t('settings.theme')}</label>
               <select
+                id={`${uid}-theme`}
                 className="form-input form-select"
                 value={settings.theme}
                 onChange={e => handleThemeChange(e.target.value as 'default' | 'light' | 'dark')}
@@ -215,6 +236,21 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 {UI_DENSITIES.map(d => (
                   <option key={d} value={d}>
                     {t(`settings.density_${d}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label htmlFor="settings-time-format">{t('settings.time_format')}</label>
+              <select
+                id="settings-time-format"
+                className="form-input form-select"
+                value={timeFormat}
+                onChange={e => saveTimeFormat(normalizeTimeFormat(e.target.value))}
+              >
+                {TIME_FORMATS.map(f => (
+                  <option key={f} value={f}>
+                    {t(`settings.time_format_${f}`)}
                   </option>
                 ))}
               </select>
@@ -319,6 +355,8 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         );
       case 'ink_saving':
         return <InkSavingSettingsSection />;
+      case 'formula_preview':
+        return <FormulaPreviewSettingsSection />;
       case 'tour':
         return (
           <>
@@ -411,18 +449,20 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 <span style={TOGGLE_LABEL}>{t('settings.animations_disable')}</span>
               </label>
             </div>
-            <div className="form-group">
-              <label style={BOLD}>{t('settings.splash_title')}</label>
-              <p style={HINT}>{t('settings.splash_hint')}</p>
-              <label className="u-row cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={splashEnabled}
-                  onChange={e => handleSplashEnabledChange(e.target.checked)}
-                />
-                <span style={TOGGLE_LABEL}>{t('settings.splash_enable')}</span>
-              </label>
-            </div>
+            {desktop && (
+              <div className="form-group">
+                <label style={BOLD}>{t('settings.splash_title')}</label>
+                <p style={HINT}>{t('settings.splash_hint')}</p>
+                <label className="u-row cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={splashEnabled}
+                    onChange={e => handleSplashEnabledChange(e.target.checked)}
+                  />
+                  <span style={TOGGLE_LABEL}>{t('settings.splash_enable')}</span>
+                </label>
+              </div>
+            )}
           </>
         );
       case 'updates':
@@ -498,6 +538,14 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <PrivacySettingsSection item={id} />;
       case 'venues':
         return <VenuesSettingsSection />;
+      case 'match_durations':
+        return <MatchDurationsSettingsSection />;
+      case 'salve_animation':
+        return <SalveAnimationSettingsSection />;
+      case 'station_server':
+        return <StationServerSettings />;
+      case 'station_accounts':
+        return <StationAccountsSettings />;
       case 'backup_dir':
         return <BackupDirSettingsSection />;
       case 'backup':
@@ -542,10 +590,13 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return (
           <>
             <div className="form-group">
-              <label style={BOLD}>{t('settings.webhook_title')}</label>
+              <label style={BOLD} htmlFor={`${uid}-webhook`}>
+                {t('settings.webhook_title')}
+              </label>
               <p style={HINT}>{t('settings.webhook_hint')}</p>
               <p style={HINT}>{t('privacy.export_warning')}</p>
               <input
+                id={`${uid}-webhook`}
                 type="url"
                 className="form-input mb-2"
                 placeholder="https://hooks.slack.com/services/..."
@@ -598,9 +649,12 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
               <label style={BOLD}>{t('settings.tts_title')}</label>
               <p style={HINT}>{t('settings.tts_hint')}</p>
 
-              <label className="is-933a8e">{t('settings.tts_voice')}</label>
+              <label className="is-933a8e" htmlFor={`${uid}-tts-voice`}>
+                {t('settings.tts_voice')}
+              </label>
               <div className="is-98cce7">
                 <select
+                  id={`${uid}-tts-voice`}
                   className="form-input form-select flex-1"
                   value={ttsConfig.voiceName ?? ''}
                   onChange={e => handleTtsVoiceChange(e.target.value)}

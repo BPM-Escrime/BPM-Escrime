@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - TableauToolbar
+ * BPM - Escrime - TableauToolbar
  * Barre d'outils du tableau à élimination directe
  * Licensed under GPL-3.0
  */
@@ -25,6 +25,7 @@ interface TableauToolbarProps {
   autoAssignArenas: boolean;
   onAutoAssignToggle: (enabled: boolean) => void;
   onBulkDeassign: () => void;
+  onAutoFillScores: () => void;
   /** Annulation discrète du dernier placement (#1301) : absent = masquée */
   onUndo?: () => void;
   viewMode: 'full' | 'pending';
@@ -35,6 +36,8 @@ interface TableauToolbarProps {
   onExportPdfClick: () => void;
   onExportTreeClick: () => void;
   champion: Fencer | null | undefined;
+  /** Recherche d'un match par code court (#2476), en tête des boutons de droite */
+  codeSearch?: React.ReactNode;
 }
 
 const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
@@ -44,6 +47,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   autoAssignArenas,
   onAutoAssignToggle,
   onBulkDeassign,
+  onAutoFillScores,
   onUndo,
   viewMode,
   onViewModeToggle,
@@ -53,6 +57,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   onExportPdfClick,
   onExportTreeClick,
   champion,
+  codeSearch,
 }) => {
   const { t } = useTranslation();
   const [fabOpen, setFabOpen] = useState(false);
@@ -92,6 +97,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
 
       {/* Right: view toggles + FAB */}
       <div className="tt-right">
+        {codeSearch}
         {onUndo && (
           <button onClick={onUndo} className="tt-toggle" title={t('tableauToolbar.undo')}>
             <Icon icon={Undo2} /> {t('tableauToolbar.undo')}
@@ -175,6 +181,12 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
                 </>
               )}
 
+              <span className="tableau-fab-section-label">{t('tableauToolbar.actions')}</span>
+              <button className="tableau-fab-item" onClick={() => closeAndRun(onAutoFillScores)}>
+                {t('tableauToolbar.autofill')}
+              </button>
+
+              <div className="tableau-fab-divider" />
               <span className="tableau-fab-section-label">{t('tableauToolbar.export')}</span>
               <button className="tableau-fab-item" onClick={() => closeAndRun(onExportPdfClick)}>
                 {t('tableauToolbar.export_pdf')}

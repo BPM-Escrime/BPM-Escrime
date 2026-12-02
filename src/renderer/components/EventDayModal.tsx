@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Journée multi-épreuves (#1714) : épreuves d'une même salle,
+ * BPM - Escrime - Journée multi-épreuves (#1714) : épreuves d'une même salle,
  * pistes de la salle, groupe d'arbitres partagé (armes, statut commun, conflits).
  * Licensed under GPL-3.0
  */
@@ -25,6 +25,7 @@ import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { useConfirm } from './ConfirmDialog';
 import { ToggleChip } from './common/ToggleChip';
+import { stationAvailable, useStationApi } from '../api/stationApi';
 
 const REFEREE_WEAPONS: Weapon[] = [Weapon.FOIL, Weapon.EPEE, Weapon.SABRE, Weapon.LASER];
 const POLL_MS = 10_000;
@@ -34,6 +35,11 @@ const today = () => new Date().toISOString().slice(0, 10);
 interface EventDayModalProps {
   competitions: Competition[];
   onClose: () => void;
+  /**
+   * Nouvelle épreuve créée dans la journée (#2369) : fenêtre de création ordinaire (formule
+   * proposée, import fédéral), épreuve rattachée à la journée
+   */
+  onNewCompetition?: (dayId: string) => void;
 }
 
 /** Armes de l'arbitre : cartes activables (#1872) */
@@ -57,10 +63,14 @@ const WeaponChecks: React.FC<{
   );
 };
 
-export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onClose }) => {
+export const EventDayModal: React.FC<EventDayModalProps> = ({
+  competitions,
+  onClose,
+  onNewCompetition,
+}) => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
-  const api = window.electronAPI?.eventDay;
+  const api = useStationApi().eventDay;
   const [days, setDays] = useState<EventDay[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState({ name: '', date: today(), stripCount: 16 });
@@ -102,7 +112,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
   const loadDays = useCallback(
     () =>
       api
-        ?.list()
+        .list()
         .then(list => {
           setDays(list);
           setSelectedId(prev => prev ?? list[0]?.id ?? null);
@@ -113,7 +123,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
 
   const loadDay = useCallback(
     () =>
-      api && selectedId
+      selectedId
         ? Promise.all([
             api.listReferees(selectedId),
             api.getOverview(selectedId),
@@ -130,9 +140,11 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
     [api, selectedId]
   );
 
+  // Liste des épreuves changée (épreuve créée depuis la journée, #2369) : rattachements relus
+  const competitionKey = competitions.map(c => c.id).join();
   useEffect(() => {
     void loadDays();
-  }, [loadDays]);
+  }, [loadDays, competitionKey]);
 
   // Statut commun rafraîchi périodiquement (tablettes, autres épreuves)
   useEffect(() => {
@@ -153,7 +165,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
     return m;
   }, [days]);
 
-  if (!api) return null;
+  if (!stationAvailable()) return null;
 
   const syncMessage = (r: DaySyncResult) =>
     [
@@ -232,7 +244,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
   };
 
   return (
-    <Modal title={t('eventDay.title')} onClose={onClose} size="xl" scroll>
+    <Modal closeOnOverlay={false} title={t('eventDay.title')} onClose={onClose} size="xl" scroll>
       <div className="event-day">
         <aside className="event-day-aside">
           <ul className="event-day-list event-day-list--days">
@@ -252,20 +264,24 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
           </ul>
           <form onSubmit={createDay}>
             <h3 className="form-label">{t('eventDay.new_day')}</h3>
-            <input
-              className="form-input"
-              aria-label={t('eventDay.name')}
-              placeholder={t('eventDay.name')}
-              value={draft.name}
-              onChange={e => setDraft({ ...draft, name: e.target.value })}
-            />
-            <input
-              className="form-input"
-              type="date"
-              aria-label={t('eventDay.date')}
-              value={draft.date}
-              onChange={e => setDraft({ ...draft, date: e.target.value })}
-            />
+            {/* Libellés visibles, pas de placeholder pour libellé (RGAA 11.1, 11.2, #2471) */}
+            <label className="form-label">
+              {t('eventDay.name')}
+              <input
+                className="form-input"
+                value={draft.name}
+                onChange={e => setDraft({ ...draft, name: e.target.value })}
+              />
+            </label>
+            <label className="form-label">
+              {t('eventDay.date')}
+              <input
+                className="form-input"
+                type="date"
+                value={draft.date}
+                onChange={e => setDraft({ ...draft, date: e.target.value })}
+              />
+            </label>
             <label className="form-label">
               {t('eventDay.strips')}
               <input
@@ -335,7 +351,18 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
                 </label>
               </div>
 
-              <h3>{t('eventDay.competitions')}</h3>
+              <div className="event-day-row">
+                <h3 className="event-day-h3-inline">{t('eventDay.competitions')}</h3>
+                {onNewCompetition && (
+                  <Button
+                    type="button"
+                    data-testid="event-day-new-competition"
+                    onClick={() => onNewCompetition(selected.id)}
+                  >
+                    {t('eventDay.new_competition')}
+                  </Button>
+                )}
+              </div>
               <p className="text-muted">{t('eventDay.competitions_hint')}</p>
               <ul className="event-day-list">
                 {competitions.map(c => {
@@ -392,28 +419,31 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
                 </p>
               )}
 
-              <form onSubmit={addReferee} className="event-day-row">
-                <input
-                  className="form-input event-day-input--md"
-                  aria-label={t('eventDay.first_name')}
-                  placeholder={t('eventDay.first_name')}
-                  value={newRef.firstName}
-                  onChange={e => setNewRef({ ...newRef, firstName: e.target.value })}
-                />
-                <input
-                  className="form-input event-day-input--md"
-                  aria-label={t('eventDay.last_name')}
-                  placeholder={t('eventDay.last_name')}
-                  value={newRef.lastName}
-                  onChange={e => setNewRef({ ...newRef, lastName: e.target.value })}
-                />
-                <input
-                  className="form-input event-day-input--md"
-                  aria-label={t('eventDay.club')}
-                  placeholder={t('eventDay.club')}
-                  value={newRef.club}
-                  onChange={e => setNewRef({ ...newRef, club: e.target.value })}
-                />
+              <form onSubmit={addReferee} className="event-day-row event-day-row--end">
+                <label className="form-label event-day-field">
+                  {t('eventDay.first_name')}
+                  <input
+                    className="form-input event-day-input--md"
+                    value={newRef.firstName}
+                    onChange={e => setNewRef({ ...newRef, firstName: e.target.value })}
+                  />
+                </label>
+                <label className="form-label event-day-field">
+                  {t('eventDay.last_name')}
+                  <input
+                    className="form-input event-day-input--md"
+                    value={newRef.lastName}
+                    onChange={e => setNewRef({ ...newRef, lastName: e.target.value })}
+                  />
+                </label>
+                <label className="form-label event-day-field">
+                  {t('eventDay.club')}
+                  <input
+                    className="form-input event-day-input--md"
+                    value={newRef.club}
+                    onChange={e => setNewRef({ ...newRef, club: e.target.value })}
+                  />
+                </label>
                 <WeaponChecks
                   value={newRef.weapons}
                   onChange={weapons => setNewRef({ ...newRef, weapons })}
@@ -431,11 +461,11 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({ competitions, onCl
               <table className="table event-day-table">
                 <thead>
                   <tr>
-                    <th>{t('eventDay.referee')}</th>
-                    <th>{t('eventDay.club')}</th>
-                    <th>{t('eventDay.weapons')}</th>
-                    <th>{t('eventDay.status')}</th>
-                    <th />
+                    <th scope="col">{t('eventDay.referee')}</th>
+                    <th scope="col">{t('eventDay.club')}</th>
+                    <th scope="col">{t('eventDay.weapons')}</th>
+                    <th scope="col">{t('eventDay.status')}</th>
+                    <th scope="col" />
                   </tr>
                 </thead>
                 <tbody>

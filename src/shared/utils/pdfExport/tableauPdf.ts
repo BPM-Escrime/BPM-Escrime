@@ -1,18 +1,22 @@
 /**
- * BellePoule Modern - PDF Export Service
+ * BPM - Escrime - PDF Export Service
  * Export PDF du tableau d'élimination directe (feuilles d'arbitrage)
  * Licensed under GPL-3.0
  */
 
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
+import { templateColumns, touchMarksCount } from '../../types/pdfTemplate.types';
 import {
   savePDF,
+  printHTML,
   buildCssOverrides,
   assembleBody,
   templateFor,
   BASE_CSS,
   pdfLang,
   pdfT,
+  touchMarksHTML,
+  TOUCH_MARKS_CSS,
 } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { cardsSummaryHTML, isPCard } from './poolPdf';
@@ -32,6 +36,8 @@ export interface TableauMatchForPDF {
   arena?: number | null;
   /** Libellé affiché à la place du nom du tour (ex. « Vague 2 — Poule 3 ») */
   label?: string;
+  /** Code court du match (#2476), à la place du numéro d'ordre de la feuille */
+  code?: string;
 }
 
 /** Variantes de rendu des feuilles (ex. feuilles de vague du tournoi des rapières, #1118) */
@@ -48,7 +54,12 @@ export interface TableauSheetOptions {
   sheetsOnly?: boolean;
   /** Cartons du match par tireur : matchId → { A, B } (types `yellow`, `red`, `p-red`…, #1829) */
   cards?: Record<string, { A?: string[]; B?: string[] }>;
+  /** Score maximum des matchs : touches 1 … N à cocher (colonne `touches` du modèle, #2475) */
+  maxScore?: number;
 }
+
+/** Colonnes de la feuille de match sans modèle : feuille historique (#2475). */
+const TABLEAU_DEFAULT_COLUMNS = ['letter', 'name', 'score', 'cards', 'signature'];
 
 /**
  * Cartons d'un tireur sur la feuille de match (#1829) : mêmes libellés et même décompte que la
@@ -91,6 +102,41 @@ export function generateTableauHTML(
 ): string {
   const template = templateFor(rawTemplate, 'tableau');
   const real = realMatches(matches);
+  const touches = touchMarksCount(options?.maxScore);
+  // Colonnes du modèle (#2475) ; club en colonne seulement s'il est choisi, sinon sous le nom
+  const columns = (templateColumns(template, 'tableau') ?? TABLEAU_DEFAULT_COLUMNS).filter(
+    id => id !== 'touches' || touches > 0
+  );
+  const clubColumn = columns.includes('club');
+  const COLUMN_CLASS: Record<string, string> = {
+    letter: 'col-rank',
+    name: 'col-name',
+    club: 'col-club',
+    score: 'col-score',
+    touches: 'col-touches',
+    cards: 'col-cards',
+    signature: 'col-sig',
+  };
+  const columnHeader = (id: string): string => {
+    switch (id) {
+      case 'letter':
+        return '<th></th>';
+      case 'name':
+        return `<th style="text-align:left">${pdfT('fencer', 'Tireur')}</th>`;
+      case 'club':
+        return `<th style="text-align:left">${pdfT('col_club', 'Club')}</th>`;
+      case 'score':
+        return `<th>${pdfT('score', 'Score')}</th>`;
+      case 'touches':
+        return `<th>${pdfT('col_touches', 'Touches')}</th>`;
+      case 'cards':
+        return `<th>${pdfT('cards_title', 'Cartons')}</th>`;
+      case 'signature':
+        return `<th>${pdfT('signature', 'Signature')}</th>`;
+      default:
+        return '';
+    }
+  };
   const now = new Date().toLocaleDateString(getActiveLocale(), {
     day: '2-digit',
     month: 'long',
@@ -124,43 +170,57 @@ export function generateTableauHTML(
     const matchCards = options?.cards?.[match.id];
     const cardsCellA = matchCardsCellHTML(matchCards?.A);
     const cardsCellB = matchCardsCellHTML(matchCards?.B);
+    const row = (
+      letter: string,
+      name: string,
+      club: string,
+      score: string,
+      cardsCell: string,
+      sigCell: string
+    ): string =>
+      columns
+        .map(id => {
+          switch (id) {
+            case 'letter':
+              return `<td class="row-letter">${letter}</td>`;
+            case 'name':
+              return `<td class="fencer-name">${name}${club && !clubColumn ? `<br><span class="fencer-club">${club}</span>` : ''}</td>`;
+            case 'club':
+              return `<td class="fencer-club-cell">${club}</td>`;
+            case 'score':
+              return `<td class="score-box">${score}</td>`;
+            case 'touches':
+              return `<td class="touches-cell">${touchMarksHTML(touches)}</td>`;
+            case 'cards':
+              return `<td class="cards-box">${cardsCell}</td>`;
+            case 'signature':
+              return `<td class="sig-box">${sigCell}</td>`;
+            default:
+              return '';
+          }
+        })
+        .join('\n        ');
     return `
 <div class="match-card">
   <div class="match-card-header">
     <span class="round-label">${roundName}</span>
-    <span class="match-num">N° ${num}</span>
+    <span class="match-num${match.code ? ' match-num--code' : ''}">${match.code ?? `N° ${num}`}</span>
   </div>
   <table class="match-table">
     <colgroup>
-      <col class="col-rank">
-      <col class="col-name">
-      <col class="col-score">
-      <col class="col-cards">
-      <col class="col-sig">
+      ${columns.map(id => (id === 'touches' ? `<col class="col-touches" style="width:${(touches * 4.3 + 2).toFixed(1)}mm">` : `<col class="${COLUMN_CLASS[id] ?? ''}">`)).join('\n      ')}
     </colgroup>
     <thead>
       <tr>
-        <th></th>
-        <th style="text-align:left">${pdfT('fencer', 'Tireur')}</th>
-        <th>${pdfT('score', 'Score')}</th>
-        <th>${pdfT('cards_title', 'Cartons')}</th>
-        <th>${pdfT('signature', 'Signature')}</th>
+        ${columns.map(columnHeader).join('\n        ')}
       </tr>
     </thead>
     <tbody>
       <tr class="row-a">
-        <td class="row-letter">A</td>
-        <td class="fencer-name">${nameA}${clubA ? `<br><span class="fencer-club">${clubA}</span>` : ''}</td>
-        <td class="score-box">${scoreCellA}</td>
-        <td class="cards-box">${cardsCellA}</td>
-        <td class="sig-box">${sigCellA}</td>
+        ${row('A', nameA, clubA, scoreCellA, cardsCellA, sigCellA)}
       </tr>
       <tr class="row-b">
-        <td class="row-letter">B</td>
-        <td class="fencer-name">${nameB}${clubB ? `<br><span class="fencer-club">${clubB}</span>` : ''}</td>
-        <td class="score-box">${scoreCellB}</td>
-        <td class="cards-box">${cardsCellB}</td>
-        <td class="sig-box">${sigCellB}</td>
+        ${row('B', nameB, clubB, scoreCellB, cardsCellB, sigCellB)}
       </tr>
     </tbody>
   </table>
@@ -266,7 +326,7 @@ export function generateTableauHTML(
       ? ''
       : `
   <div class="doc-footer">
-    <span>BellePoule Modern</span>
+    <span>BPM - Escrime</span>
     <span>${now}</span>
   </div>`,
   };
@@ -353,6 +413,11 @@ export function generateTableauHTML(
       color: var(--gold-light);
       font-weight: 600;
     }
+    .match-num--code {
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
     .match-table {
       width: 100%;
       border-collapse: collapse;
@@ -362,6 +427,9 @@ export function generateTableauHTML(
     col.col-score { width: 18mm; }
     col.col-cards { width: 34mm; }
     col.col-sig   { width: 38mm; }
+    col.col-club  { width: 30mm; }
+    .fencer-club-cell { font-size: 8pt; color: var(--gray, #6b7280); }
+    ${TOUCH_MARKS_CSS}
     .match-table thead th {
       background: var(--gray-xlight);
       font-size: 7.5pt;
@@ -495,12 +563,5 @@ export async function printTableauHTML(
     signatures,
     options
   );
-  const api = window.electronAPI;
-  if (!api?.file?.printHtml) {
-    throw new Error(pdfT('api_unavailable', 'API Electron non disponible'));
-  }
-  const res = await api.file.printHtml(html);
-  if (!res?.success) {
-    throw new Error(res?.error ?? pdfT('print_failed', "Échec de l'impression"));
-  }
+  await printHTML(html);
 }

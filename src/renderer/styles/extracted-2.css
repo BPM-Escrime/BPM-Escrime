@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern — styles extraits des `style={{…}}` statiques (#1300)
+ * BPM - Escrime — styles extraits des `style={{…}}` statiques (#1300)
  * Classes `is-<hash>` générées : une classe par jeu de déclarations (dédupliqué).
  * Le sélecteur doublé garde la priorité de l'ancien style inline sur les règles de composants.
  * Licensed under GPL-3.0
@@ -488,7 +488,7 @@
 }
 
 .is-8236e8.is-8236e8 {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -702,7 +702,7 @@
 }
 
 .is-50199d.is-50199d {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   opacity: 0.7;
 }
 
@@ -716,7 +716,7 @@
 
 .is-c3d23c.is-c3d23c {
   width: 20px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: #c7d2fe;
   text-align: right;
 }

@@ -1,11 +1,12 @@
 /**
- * BellePoule Modern - Export / import des paramètres (JSON, logos inclus)
+ * BPM - Escrime - Export / import des paramètres (JSON, logos inclus)
  * Seules les clés listées ici sont exportées / acceptées à l'import.
  * Licensed under GPL-3.0
  */
 
 import { UI_SCALES } from './uiScale';
 import { UI_DENSITIES } from './uiDensity';
+import { TIME_FORMATS } from './timeFormat';
 import { LOGO_STORAGE_KEY, LOGO_LIBRARY_KEY, sanitizeLogoLibrary } from './logoLibrary';
 
 export const SETTINGS_EXPORT_FORMAT = 'bellepoule-settings';
@@ -17,6 +18,7 @@ export const SETTINGS_TRANSFER_KEYS = [
   'bellepoule-theme',
   'bellepoule-ui-scale',
   'bellepoule-ui-density',
+  'bellepoule-time-format',
   'bellepoule-confetti-disabled',
   'bellepoule-audit-log-enabled',
   'bellepoule-quick-mouse-scoring',
@@ -56,6 +58,7 @@ const ENUM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'bellepoule-theme': ['default', 'light', 'dark'],
   'bellepoule-ui-scale': UI_SCALES.map(String),
   'bellepoule-ui-density': [...UI_DENSITIES],
+  'bellepoule-time-format': [...TIME_FORMATS],
 };
 
 const MAX_VALUE_LENGTH = 8 * 1024 * 1024;
@@ -80,7 +83,7 @@ export function buildSettingsExport(
 }
 
 export function settingsExportFileName(now: Date = new Date()): string {
-  return `bellepoule-parametres-${now.toISOString().slice(0, 10)}.json`;
+  return `bpm-escrime-parametres-${now.toISOString().slice(0, 10)}.json`;
 }
 
 function validValue(key: string, value: unknown): string | null {

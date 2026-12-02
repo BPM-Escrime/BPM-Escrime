@@ -1,9 +1,9 @@
 /**
- * BellePoule Modern - Types et helpers partagés de RemoteScoreManager (extrait, #1599)
+ * BPM - Escrime - Types et helpers partagés de RemoteScoreManager (extrait, #1599)
  * Licensed under GPL-3.0
  */
 import { Competition, Pool } from '../../../shared/types';
-import { TableauMatch, ConsolationBracket } from '../tableau/tableauTypes';
+import { TableauMatch, ConsolationBracket } from '../../../shared/domain/tableau/tableauTypes';
 
 export interface RemoteScoreManagerProps {
   competition: Competition;
@@ -28,7 +28,7 @@ export interface RemoteSession {
   strips: Array<{
     number: number;
     status: 'available' | 'occupied' | 'maintenance';
-    currentMatch?: any;
+    currentMatch?: unknown;
     assignedReferee?: string;
   }>;
   isRunning: boolean;

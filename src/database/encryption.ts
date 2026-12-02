@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Chiffrement au repos de la base (SQLCipher, #1882)
+ * BPM - Escrime - Chiffrement au repos de la base (SQLCipher, #1882)
  * Licensed under GPL-3.0
  *
  * - Moteur : better-sqlite3-multiple-ciphers en mode `cipher='sqlcipher'` (format SQLCipher 4).
@@ -95,7 +95,7 @@ export function openDatabaseFile(file: string, key: Buffer | null): Database.Dat
   return openEncryptedDatabase(file, key);
 }
 
-/** Écrase le contenu d'un fichier de zéros avant suppression (best effort, cf. docs/RGPD.md) */
+/** Écrase le contenu d'un fichier de zéros avant suppression (best effort, cf. docs/RGPD_TECHNIQUE.md) */
 export function shredFile(file: string): void {
   let fd: number;
   try {

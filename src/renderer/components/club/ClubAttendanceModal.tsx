@@ -1,6 +1,7 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : pointage des présents d'une séance.
- * Membres des catégories d'âge du cours (plage début → fin, modifiable), cases à cocher.
+ * BPM - Escrime - Mode Club (#1872) : pointage des présents d'une séance.
+ * Membres des catégories d'âge du cours (plage début → fin, modifiable), filtre par arme
+ * pratiquée (membre sans arme renseignée = toujours proposé), cases à cocher.
  * Licensed under GPL-3.0
  */
 import React, { useMemo, useState } from 'react';
@@ -17,6 +18,8 @@ import { ToggleChip } from '../common/ToggleChip';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { AgeRangeSelect } from './ClubAgeRange';
+import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
+import { CLUB_WEAPON_CHOICES, clubWeaponLabel } from './ClubWeaponSelect';
 
 interface ClubAttendanceModalProps {
   session: ClubSession;
@@ -38,7 +41,9 @@ export const ClubAttendanceModal: React.FC<ClubAttendanceModalProps> = ({
   const { t } = useTranslation();
   const [range, setRange] = useState<AgeRange>({ ageFrom: session.ageFrom, ageTo: session.ageTo });
   const [search, setSearch] = useState('');
-  const present = new Set(session.attendeeIds);
+  /** Arme pratiquée ; '' = toutes. Défaut : arme de la séance */
+  const [weapon, setWeapon] = useState<ClubWeaponCode | ''>(session.weapon ?? '');
+  const present = useMemo(() => new Set(session.attendeeIds), [session.attendeeIds]);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -48,12 +53,12 @@ export const ClubAttendanceModal: React.FC<ClubAttendanceModalProps> = ({
         m =>
           // Déjà pointé : toujours visible, même hors de la plage
           (present.has(m.id) || inAgeRange(cat.get(m.id), range)) &&
-          (!q || `${m.lastName} ${m.firstName}`.toLowerCase().includes(q))
+          (!q || `${m.lastName} ${m.firstName}`.toLowerCase().includes(q)) &&
+          (present.has(m.id) || !weapon || !m.weapons.length || m.weapons.includes(weapon))
       )
       .sort(compareByAgeCategory(m => cat.get(m.id)))
       .map(m => ({ m, cat: cat.get(m.id) }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [members, range, search, session.attendeeIds]);
+  }, [members, range, search, present, weapon]);
 
   const changeRange = (r: AgeRange) => {
     setRange(r);
@@ -76,14 +81,31 @@ export const ClubAttendanceModal: React.FC<ClubAttendanceModalProps> = ({
     >
       <div className="club-row">
         <AgeRangeSelect value={range} onChange={changeRange} />
-        <input
-          className="form-input club-grow"
-          type="search"
-          value={search}
-          placeholder={t('club.search')}
-          aria-label={t('club.search')}
-          onChange={e => setSearch(e.target.value)}
-        />
+        <label className="form-label">
+          {t('club.practiced_weapons')}
+          <select
+            className="form-input"
+            value={weapon}
+            onChange={e => setWeapon(e.target.value as ClubWeaponCode | '')}
+          >
+            <option value="">{t('clubExercises.weapon_any')}</option>
+            {CLUB_WEAPON_CHOICES.map(w => (
+              <option key={w} value={w}>
+                {clubWeaponLabel(w, t)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="form-label club-grow">
+          {t('clubInventory.search')}
+          <input
+            className="form-input"
+            type="search"
+            value={search}
+            placeholder={t('club.search')}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </label>
         <Button
           size="sm"
           disabled={absent.length === 0}

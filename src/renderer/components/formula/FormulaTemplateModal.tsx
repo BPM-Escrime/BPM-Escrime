@@ -1,8 +1,8 @@
 /**
- * BellePoule Modern - Modal Save/Load de formules nommées
+ * BPM - Escrime - Modal Save/Load de formules nommées
  */
 
-import React, { useRef, useState, memo } from 'react';
+import React, { useId, useRef, useState, memo } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { CustomFormulaConfig } from '../../../shared/types';
 import {
@@ -25,6 +25,7 @@ interface Props {
 
 const FormulaTemplateModal_: React.FC<Props> = ({ mode, currentFormula, onLoad, onClose }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const [name, setName] = useState('');
   const [templates, setTemplates] = useState(() => getCustomFormulaTemplates());
   const [error, setError] = useState('');
@@ -79,14 +80,18 @@ const FormulaTemplateModal_: React.FC<Props> = ({ mode, currentFormula, onLoad, 
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={mode === 'save' ? t('formulaTemplate.save_title') : t('formulaTemplate.load_title')}
       onClose={onClose}
     >
       {mode === 'save' && (
         <div className="form-group">
-          <label className="form-label">{t('formulaTemplate.name')}</label>
+          <label htmlFor={`${uid}-name`} className="form-label">
+            {t('formulaTemplate.name')}
+          </label>
           <div className="input-row">
             <input
+              id={`${uid}-name`}
               type="text"
               className="form-input"
               value={name}

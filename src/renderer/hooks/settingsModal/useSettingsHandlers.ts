@@ -1,17 +1,17 @@
 /**
- * BellePoule Modern - Gestionnaires de la fenêtre de paramètres : logos, webhook, préférences, sauvegarde et import
+ * BPM - Escrime - Gestionnaires de la fenêtre de paramètres : logos, webhook, préférences, sauvegarde et import
  * Licensed under GPL-3.0
  */
 
 import React, { useState, useRef, useCallback } from 'react';
 import type { Language } from '../../contexts/TranslationContext';
-import { CONFETTI_DISABLED_KEY, isConfettiDisabled } from '../../components/Confetti';
+import { isConfettiDisabled } from '../../components/Confetti';
 import { logger, LogCategory } from '@shared/services/logger';
 import { isWebhookUrlSafe } from '@shared/services/notificationService';
 import { loadUiScale, saveUiScale, type UiScale } from '../../services/uiScale';
 import { loadUiDensity, saveUiDensity, type UiDensity } from '../../services/uiDensity';
+import { reloadTimeFormat } from '../../services/timeFormat';
 import {
-  LOGO_STORAGE_KEY,
   LOGO_LIBRARY_MAX,
   type LogoEntry,
   loadLogoLibrary,
@@ -33,20 +33,22 @@ import { usePdfTemplateStore } from '../../../features/pdfTemplates/hooks/usePdf
 import {
   loadTtsConfig,
   resizeLogo,
-  WEBHOOK_STORAGE_KEY,
-  AUDIT_LOG_KEY,
-  QUICK_MOUSE_KEY,
-  SIMPLIFIED_INPUT_KEY,
-  CHAINED_INPUT_KEY,
   readInputModes,
   type SettingsModalProps,
 } from '../../components/settingsModal.helpers';
 import { useSettingsPreferences } from './useSettingsPreferences';
+import { useRemoteApi } from '../../api/remoteApi';
+import { stationAvailable, useStationApi } from '../../api/stationApi';
+import { getPref, setPref, safeStorage } from '../../services/preferences';
+import { usePlatform } from '../../platform/PlatformContext';
 
 type Ctx = SettingsModalProps & ReturnType<typeof useSettingsPreferences>;
 
 /** Gestionnaires de la fenêtre de paramètres : logos, webhook, préférences, sauvegarde et import (extrait de SettingsModal, #1599) */
 export function useSettingsHandlers(ctx: Ctx) {
+  const remote = useRemoteApi();
+  const station = useStationApi();
+  const desktop = usePlatform().desktop;
   const {
     setLogo,
     setLogos,
@@ -82,29 +84,36 @@ export function useSettingsHandlers(ctx: Ctx) {
     onClose,
   } = ctx;
 
-  // Logo actif : localStorage (PDF/kiosque) + logo.dat + serveurs distants
-  const setActiveLogo = useCallback((data: string | null) => {
-    setLogo(data);
-    if (data) localStorage.setItem(LOGO_STORAGE_KEY, data);
-    else localStorage.removeItem(LOGO_STORAGE_KEY);
-    const api = window.electronAPI;
-    if (api?.remote?.updateLogo)
-      api.remote.updateLogo(data).catch((err: unknown) => {
+  // Logo actif : copie locale (PDF) + paramètre du poste en base et serveurs distants (setRemoteLogo)
+  const setActiveLogo = useCallback(
+    (data: string | null) => {
+      setLogo(data);
+      setPref('logo', data);
+      void remote.updateLogo(data).then(res => {
+        if (!res.success) {
+          logger.warn(LogCategory.NETWORK, `Échec mise à jour logo remote : ${res.error ?? ''}`);
+        }
+      });
+    },
+    [remote]
+  );
+
+  // Bibliothèque : copie locale + bibliothèque du poste (updateLogoLibrary, docs/adr/0022)
+  const persistLogos = useCallback(
+    (next: LogoEntry[]) => {
+      setLogos(next);
+      saveLogoLibraryLocal(next);
+      if (!stationAvailable()) return;
+      station.logos.save(next).catch((err: unknown) => {
         logger.warn(
-          LogCategory.NETWORK,
-          'Échec mise à jour logo remote',
+          LogCategory.UI,
+          'Bibliothèque de logos non enregistrée',
           err instanceof Error ? err : undefined
         );
       });
-  }, []);
-
-  const persistLogos = useCallback((next: LogoEntry[]) => {
-    setLogos(next);
-    saveLogoLibraryLocal(next);
-    window.electronAPI?.saveLogos?.(next)?.catch?.(() => {
-      /* persistance disque indisponible */
-    });
-  }, []);
+    },
+    [setLogos, station]
+  );
 
   const applyLogo = useCallback(
     async (file: File) => {
@@ -163,11 +172,9 @@ export function useSettingsHandlers(ctx: Ctx) {
   const handleWebhookUrlChange = (url: string) => {
     setWebhookUrl(url);
     setWebhookTestStatus('idle');
-    localStorage.setItem(WEBHOOK_STORAGE_KEY, url);
+    setPref('webhookUrl', url);
     // Synchronise l'URL vers tous les serveurs distants actifs
-    window.electronAPI?.remote?.setWebhookUrl?.(url || null).catch(() => {
-      /* serveur inactif */
-    });
+    void remote.setWebhookUrl(url || null);
   };
 
   const handleTestWebhook = async () => {
@@ -181,7 +188,7 @@ export function useSettingsHandlers(ctx: Ctx) {
     setWebhookTestMessage('');
     try {
       // Envoi côté main : la CSP du renderer bloque les hôtes externes (#1269)
-      const res = await window.electronAPI?.remote?.testWebhook?.(webhookUrl.trim());
+      const res = await remote.testWebhook(webhookUrl.trim());
       if (!res?.success) throw new Error(res?.error ?? 'failed');
       setWebhookTestStatus('success');
       setWebhookTestMessage(t('settings.webhook_success'));
@@ -195,37 +202,36 @@ export function useSettingsHandlers(ctx: Ctx) {
 
   const handleAuditLogChange = (enabled: boolean) => {
     setAuditLogEnabled(enabled);
-    localStorage.setItem(AUDIT_LOG_KEY, String(enabled));
+    setPref('auditLog', enabled);
   };
 
   const handleQuickMouseScoringChange = (enabled: boolean) => {
     setQuickMouseScoring(enabled);
-    localStorage.setItem(QUICK_MOUSE_KEY, String(enabled));
+    setPref('quickMouseScoring', enabled);
   };
 
   const handleConfettiDisabledChange = (disabled: boolean) => {
     setConfettiDisabled(disabled);
-    localStorage.setItem(CONFETTI_DISABLED_KEY, String(disabled));
+    setPref('confettiDisabled', disabled);
   };
 
   const handleSplashEnabledChange = (enabled: boolean) => {
     setSplashEnabledState(enabled);
-    window.electronAPI?.splash?.setEnabled?.(enabled).catch(() => {
+    desktop?.setSplashEnabled(enabled).catch(() => {
       setSplashEnabledState(!enabled);
     });
   };
 
   const handleUpdateAutoCheckChange = (enabled: boolean) => {
     setUpdateAutoCheck(enabled);
-    window.electronAPI?.updater?.setAutoCheck?.(enabled).catch(() => {
+    desktop?.updater.setAutoCheck(enabled).catch(() => {
       setUpdateAutoCheck(!enabled);
     });
   };
 
   const handleChooseUpdateDir = () => {
-    const updater = window.electronAPI?.updater;
-    updater
-      ?.chooseDownloadDir?.()
+    desktop?.updater
+      .chooseDownloadDir()
       .then(r => {
         if (r.success && r.dir) setUpdateDir({ dir: r.dir, isDefault: false });
       })
@@ -235,9 +241,8 @@ export function useSettingsHandlers(ctx: Ctx) {
   };
 
   const handleResetUpdateDir = () => {
-    const updater = window.electronAPI?.updater;
-    updater
-      ?.resetDownloadDir?.()
+    desktop?.updater
+      .resetDownloadDir()
       .then(r => {
         if (r.success && r.dir) setUpdateDir({ dir: r.dir, isDefault: true });
       })
@@ -249,7 +254,7 @@ export function useSettingsHandlers(ctx: Ctx) {
   const handleUpdateChannelChange = (channel: 'stable' | 'dev') => {
     const previous = updateChannel;
     setUpdateChannel(channel);
-    window.electronAPI?.updater?.setChannel?.(channel).catch(() => {
+    desktop?.updater.setChannel(channel).catch(() => {
       setUpdateChannel(previous);
     });
   };
@@ -270,15 +275,15 @@ export function useSettingsHandlers(ctx: Ctx) {
   const handleSimplifiedInputModeChange = (enabled: boolean) => {
     setSimplifiedInputMode(enabled);
     setChainedInputMode(!enabled);
-    localStorage.setItem(SIMPLIFIED_INPUT_KEY, String(enabled));
-    localStorage.setItem(CHAINED_INPUT_KEY, String(!enabled));
+    setPref('simplifiedInput', enabled);
+    setPref('chainedInput', !enabled);
   };
 
   const handleChainedInputModeChange = (enabled: boolean) => {
     setChainedInputMode(enabled);
     setSimplifiedInputMode(!enabled);
-    localStorage.setItem(CHAINED_INPUT_KEY, String(enabled));
-    localStorage.setItem(SIMPLIFIED_INPUT_KEY, String(!enabled));
+    setPref('chainedInput', enabled);
+    setPref('simplifiedInput', !enabled);
   };
 
   // Export / import JSON des paramètres (logos inclus)
@@ -287,7 +292,7 @@ export function useSettingsHandlers(ctx: Ctx) {
 
   const handleExportSettings = () => {
     const now = new Date();
-    const blob = new Blob([JSON.stringify(buildSettingsExport(localStorage, now), null, 2)], {
+    const blob = new Blob([JSON.stringify(buildSettingsExport(safeStorage, now), null, 2)], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
@@ -308,22 +313,21 @@ export function useSettingsHandlers(ctx: Ctx) {
       applySettingsValues(values);
       // Rafraîchit l'état local + propage (main, serveurs distants)
       if (values['bellepoule-logos'] !== undefined) {
-        persistLogos(
-          ensureActiveInLibrary(loadLogoLibrary(), localStorage.getItem(LOGO_STORAGE_KEY))
-        );
+        persistLogos(ensureActiveInLibrary(loadLogoLibrary(), getPref('logo')));
       }
       if (values['bellepoule-logo'] !== undefined) setActiveLogo(values['bellepoule-logo']);
       if (values['bellepoule-tts-config'] !== undefined) persistTtsConfig(loadTtsConfig());
       if (values['bellepoule-webhook-url'] !== undefined)
         handleWebhookUrlChange(values['bellepoule-webhook-url']);
-      setAuditLogEnabled(localStorage.getItem(AUDIT_LOG_KEY) !== 'false');
-      setQuickMouseScoring(localStorage.getItem(QUICK_MOUSE_KEY) === 'true');
-      const inputModes = readInputModes(localStorage);
+      setAuditLogEnabled(getPref('auditLog'));
+      setQuickMouseScoring(getPref('quickMouseScoring'));
+      const inputModes = readInputModes(safeStorage);
       setSimplifiedInputMode(inputModes.simplified);
       setChainedInputMode(inputModes.chained);
       setConfettiDisabled(isConfettiDisabled());
       handleUiScaleChange(loadUiScale());
       handleUiDensityChange(loadUiDensity());
+      reloadTimeFormat();
       if (values['bellepoule-pdf-templates'] !== undefined)
         await usePdfTemplateStore.persist?.rehydrate?.();
       const lang = values['bellepoule-language'] as Language | undefined;

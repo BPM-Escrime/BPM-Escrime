@@ -1,8 +1,18 @@
 /**
- * BellePoule Modern - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
+ * BPM - Escrime - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
  * Licensed under GPL-3.0
  */
 
+import { recordFinishedScore, scoreRefusal } from '../scoreCommand';
+import { runRemoteCommand } from '../remoteCommand';
+
+/** Refus de signPoolSheet → réponse de la page (codes stables déjà traduits) */
+const POOL_SIGNATURE_REFUSALS: Record<string, [number, string]> = {
+  pool_not_found: [404, 'fencer_not_in_pool'],
+  fencer_not_in_pool: [404, 'fencer_not_in_pool'],
+  fencer_matches_pending: [403, 'fencer_matches_pending'],
+  signatures_locked: [409, 'signatures_locked'],
+};
 import path from 'path';
 import os from 'os';
 import type { Server as SocketIOServer } from 'socket.io';
@@ -12,7 +22,7 @@ import type { RegistrationRouteContext } from './registrationRoutes';
 import { baseArenaId } from '../arenaSlots';
 import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
-import { emitCompetitionEvent } from '../../ipc/dbHandlers';
+import { notifyScreen } from '../remoteActivity';
 
 /** Tireur d'une poule tel que transmis par le renderer. */
 export type PoolFencer = Record<string, unknown> & { id: string };
@@ -237,7 +247,9 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
           if (lastEntry.ipAddress && lastEntry.ipAddress !== clientIp) {
             const mainWin = getSharedMainWindow();
             if (mainWin) {
-              mainWin.webContents.send('score:ip-conflict', {
+              notifyScreen({
+                kind: 'score_ip_conflict',
+                competitionId: ctx.session?.competitionId ?? null,
                 matchId,
                 poolId,
                 matchNumber: lastEntry.matchNumber,
@@ -255,30 +267,32 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
         /* non bloquant */
       }
 
-      ctx.db.updateMatch(matchId, {
-        scoreA: scoreAObj,
-        scoreB: scoreBObj,
-        status: MatchStatus.FINISHED,
-      });
-      emitCompetitionEvent('matches:changed', ctx.session?.competitionId);
-
-      try {
-        ctx.db.logScoreChange({
-          matchId,
-          poolId,
-          previousScoreA: previousMatch?.scoreA ?? null,
-          previousScoreB: previousMatch?.scoreB ?? null,
-          newScoreA: scoreAObj,
-          newScoreB: scoreBObj,
-          changedBy: resolvedRef?.name ?? bodyRefereeId ?? 'referee',
+      // Score par la commande recordScore (#1980, ADR-0005) ; statut spécial du tireur
+      // concerné (abandon_A, forfait_B…) : score et retrait ensemble (docs/adr/0016).
+      // Égalité sans vainqueur : refusée par le moteur comme tout score hors règle (#2151)
+      const special = /^(abandon|forfait|exclusion)_(A|B)$/.exec(specialStatus ?? '');
+      if (specialStatus && !special) return res.status(400).json({ error: 'invalid_params' });
+      const specialKind = special?.[1] as 'abandon' | 'forfait' | 'exclusion' | undefined;
+      const specialWinner: 'A' | 'B' | null = special ? (special[2] === 'A' ? 'B' : 'A') : null;
+      const outcome = recordFinishedScore(ctx.db, {
+        competitionId: ctx.session?.competitionId,
+        matchId,
+        scoreA: sA,
+        scoreB: sB,
+        winner: specialWinner ?? winner,
+        ...(specialKind ? { specialStatus: specialKind } : {}),
+        source: 'tablet',
+        author: resolvedRef?.id ?? bodyRefereeId,
+        audit: {
           reason: 'pool_remote_entry',
           refereeId: resolvedRef?.id ?? bodyRefereeId,
           refereeName: resolvedRef?.name,
           ipAddress: clientIp,
-        });
-      } catch {
-        /* non bloquant */
-      }
+        },
+      });
+      // Refus (règle, match absent de la session, épreuve introuvable) : rien d'écrit, le DT
+      // corrige au poste ; plus de chemin historique (#2151, étape 3)
+      if (outcome.kind === 'refused') return res.status(409).json(scoreRefusal(outcome));
 
       // Mettre à jour le score en mémoire (pour les matchs du renderer non persistés en DB)
       ctx.sessionMatchScores.set(matchId, {
@@ -315,10 +329,13 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
       // Notifier le renderer de la mise à jour du score (pour affichage dans le tableau poule)
       const mainWindow = getSharedMainWindow();
       if (mainWindow) {
-        mainWindow.webContents.send('match:finished', {
+        notifyScreen({
+          kind: 'match_finished',
+          competitionId: ctx.session?.competitionId ?? null,
           matchId,
-          scoreA: scoreAObj.value,
-          scoreB: scoreBObj.value,
+          // Scores saisis et validés plus haut : jamais null ici
+          scoreA: scoreAObj.value as number,
+          scoreB: scoreBObj.value as number,
           poolId,
           isTableau: false,
         });
@@ -361,38 +378,23 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
       return ctx.db.getMatchesByPool(poolId);
     })();
 
-    const fencerMatches = allMatches.filter(
-      m =>
-        m.fencerA?.id === fencerId ||
-        (m as { fencerAId?: string }).fencerAId === fencerId ||
-        m.fencerB?.id === fencerId ||
-        (m as { fencerBId?: string }).fencerBId === fencerId
-    );
-
-    if (fencerMatches.length === 0) {
-      return res.status(404).json({ error: 'fencer_not_in_pool' });
-    }
-    const allDone = fencerMatches.every(m => m.status === MatchStatus.FINISHED);
-    if (!allDone) {
-      return res.status(403).json({ error: 'fencer_matches_pending' });
-    }
-
-    // Poule verrouillée dès que tous les tireurs ont signé : plus de re-signature (#1826)
-    const poolFencerIds = new Set<string>();
-    for (const m of allMatches) {
-      const a = m.fencerA?.id ?? (m as { fencerAId?: string }).fencerAId;
-      const b = m.fencerB?.id ?? (m as { fencerBId?: string }).fencerBId;
-      if (a) poolFencerIds.add(a);
-      if (b) poolFencerIds.add(b);
-    }
-    const signedIds = new Set(ctx.db.getPoolSignatures(poolId).map(sig => sig.fencerId));
-    if (poolFencerIds.size > 0 && [...poolFencerIds].every(id => signedIds.has(id))) {
-      return res.status(409).json({ error: 'signatures_locked' });
+    // Signature par la commande signPoolSheet (#2159) : tireur de la poule, matchs terminés,
+    // feuille verrouillée une fois signée par tous (#1826) : règles du moteur
+    const competitionId = ctx.session?.competitionId;
+    if (!competitionId) return res.status(503).json({ error: 'no_session' });
+    const run = runRemoteCommand(ctx.db, 'signPoolSheet', {
+      competitionId,
+      poolId,
+      fencerId,
+      signatureData,
+    });
+    if (!run.ok) {
+      const refusal = POOL_SIGNATURE_REFUSALS[run.code];
+      if (refusal) return res.status(refusal[0]).json({ error: refusal[1] });
+      return res.status(500).json({ error: 'signature_save_failed' });
     }
 
     try {
-      ctx.db.savePoolSignature(poolId, fencerId, signatureData);
-
       if (!ctx.poolSignaturesCache.has(poolId)) {
         ctx.poolSignaturesCache.set(poolId, new Map());
       }
@@ -418,7 +420,9 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
       if (mainWin) {
         const sigs = ctx.poolSignaturesCache.get(poolId)!;
         const poolFencers = ctx.poolFencersCache.get(poolId) ?? ctx.db.getPoolFencers(poolId);
-        mainWin.webContents.send('pool:signature:updated', {
+        notifyScreen({
+          kind: 'pool_signature_updated',
+          competitionId: ctx.session?.competitionId ?? null,
           poolId,
           signedFencerIds: Array.from(sigs.keys()),
           totalFencers: poolFencers.length,
@@ -533,28 +537,32 @@ export function registerPoolRoutes(ctx: PoolRouteContext): void {
       return res.status(400).json({ error: 'signature_too_large' });
     }
 
-    // Un match de tableau est envoyé à la tablette avec son id de tableau (ex: "r16-3") ;
-    // en base il est stocké sous "${competitionId}-${matchId}". On accepte les deux, ainsi
-    // que les matchs connus uniquement en mémoire de session.
-    const compositeId = ctx.session?.competitionId
-      ? `${ctx.session.competitionId}-${matchId}`
-      : null;
-    const dbMatch = ctx.db.getMatch(matchId) ?? (compositeId ? ctx.db.getMatch(compositeId) : null);
-    const inMemoryMatch = dbMatch ? undefined : ctx.sessionMatches.find(m => m.id === matchId);
-    if (!dbMatch && !inMemoryMatch) {
-      return res.status(404).json({ error: 'match_not_found' });
-    }
-    // Réservé aux matchs de tableau (pas de poule)
-    if ((dbMatch ?? inMemoryMatch)?.poolId) {
-      return res.status(400).json({ error: 'signature_tableau_only' });
+    // Signature par la commande signMatchSheet (#2159)
+    const competitionId = ctx.session?.competitionId;
+    if (!competitionId) return res.status(503).json({ error: 'no_session' });
+    const run = runRemoteCommand(ctx.db, 'signMatchSheet', {
+      competitionId,
+      matchId,
+      fencerId,
+      signatureData,
+    });
+    if (!run.ok) {
+      if (run.code === 'match_not_found') return res.status(404).json({ error: 'match_not_found' });
+      if (run.code === 'signature_tableau_only') {
+        return res.status(400).json({ error: 'signature_tableau_only' });
+      }
+      return res.status(500).json({ error: 'signature_save_failed' });
     }
 
     try {
-      ctx.db.saveDEMatchSignature(matchId, fencerId, signatureData);
-
       const mainWin = getSharedMainWindow();
       if (mainWin) {
-        mainWin.webContents.send('tableau:signature:updated', { matchId, fencerId });
+        notifyScreen({
+          kind: 'tableau_signature_updated',
+          competitionId: ctx.session?.competitionId ?? null,
+          matchId,
+          fencerId,
+        });
       }
 
       res.json({ success: true });

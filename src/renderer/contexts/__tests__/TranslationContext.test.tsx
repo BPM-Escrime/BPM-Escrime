@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import React from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import { TranslationProvider, useTranslation, type Language } from '../TranslationContext';
 import { getActiveLocale } from '@shared/utils/localeFormat';
+import { eventfulBridge } from '../../testUtils/stationBridge';
+import { PlatformProvider } from '../../platform/PlatformContext';
+import { fakeDesktop, fakePlatform } from '../../../shared/platform/testing';
 
 let api: ReturnType<typeof useTranslation>;
 function Probe() {
@@ -66,22 +69,18 @@ describe('TranslationContext : langue active (#1160)', () => {
 });
 
 describe('TranslationContext : réglages changés par l’agent (#1880)', () => {
-  type Handler = (e: { type: string }) => void;
-  let handler: Handler | null;
+  let emit: (name: string, event: unknown) => void;
   let unsubscribe: ReturnType<typeof vi.fn>;
-  let get: ReturnType<typeof vi.fn>;
+  let get: Mock<() => Promise<{ language: string; theme: string }>>;
 
   beforeEach(() => {
     localStorage.clear();
-    handler = null;
-    unsubscribe = vi.fn();
     get = vi.fn(async () => ({ language: 'en', theme: 'dark' }));
+    const bridge = eventfulBridge({ getStationSettings: () => get() });
+    emit = bridge.emit;
+    unsubscribe = vi.fn(bridge.api.unsubscribe);
     (window as unknown as { electronAPI: unknown }).electronAPI = {
-      onCompetitionEvent: (cb: Handler) => {
-        handler = cb;
-        return unsubscribe;
-      },
-      settings: { get },
+      api: { ...bridge.api, unsubscribe },
     };
   });
 
@@ -89,10 +88,10 @@ describe('TranslationContext : réglages changés par l’agent (#1880)', () => 
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;
   });
 
-  it('applique la langue et le thème de la base sur settings:changed', async () => {
+  it('applique la langue et le thème de la base sur onStationSettingsChanged', async () => {
     await mount('fr');
     await act(async () => {
-      handler!({ type: 'settings:changed' });
+      emit('onStationSettingsChanged', {});
     });
     await waitFor(() => expect(screen.getByTestId('lang').textContent).toBe('en'));
     expect(api.theme).toBe('dark');
@@ -101,21 +100,18 @@ describe('TranslationContext : réglages changés par l’agent (#1880)', () => 
     expect(localStorage.getItem('bellepoule-theme')).toBe('dark');
   });
 
-  it('ignore les autres événements, les valeurs identiques et inconnues', async () => {
+  it('ignore les valeurs identiques et inconnues', async () => {
     await mount('fr');
-    await act(async () => {
-      handler!({ type: 'competitions:changed' });
-    });
     expect(get).not.toHaveBeenCalled();
     get.mockResolvedValue({ language: 'fr', theme: 'default' });
     await act(async () => {
-      handler!({ type: 'settings:changed' });
+      emit('onStationSettingsChanged', {});
     });
     expect(get).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem('bellepoule-theme')).toBeNull();
     get.mockResolvedValue({ language: 'xx', theme: 'neon' });
     await act(async () => {
-      handler!({ type: 'settings:changed' });
+      emit('onStationSettingsChanged', {});
     });
     expect(screen.getByTestId('lang').textContent).toBe('fr');
     expect(api.theme).toBe('default');
@@ -130,5 +126,39 @@ describe('TranslationContext : réglages changés par l’agent (#1880)', () => 
     await screen.findByText('fr');
     unmount();
     expect(unsubscribe).toHaveBeenCalled();
+  });
+});
+
+describe('TranslationContext : langue du bureau (ADR-0030)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('langue initiale du bureau, menu natif prévenu au changement', async () => {
+    localStorage.setItem('bellepoule-language', 'fr');
+    const desktop = fakeDesktop({ initialLanguage: 'de' });
+    render(
+      <PlatformProvider platform={fakePlatform({ desktop })}>
+        <TranslationProvider>
+          <Probe />
+        </TranslationProvider>
+      </PlatformProvider>
+    );
+    await screen.findByText('de');
+    expect(localStorage.getItem('bellepoule-language')).toBe('de');
+    await act(() => api.changeLanguage('en'));
+    expect(desktop.notifyLanguageChanged).toHaveBeenCalledWith('en');
+  });
+
+  it('sans bureau (navigateur, vue DT) : langue du localStorage, aucune erreur', async () => {
+    localStorage.setItem('bellepoule-language', 'es');
+    render(
+      <PlatformProvider platform={fakePlatform()}>
+        <TranslationProvider>
+          <Probe />
+        </TranslationProvider>
+      </PlatformProvider>
+    );
+    await screen.findByText('es');
+    await act(() => api.changeLanguage('it'));
+    expect(screen.getByTestId('lang').textContent).toBe('it');
   });
 });

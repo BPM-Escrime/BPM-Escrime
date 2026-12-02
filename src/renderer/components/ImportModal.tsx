@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Import Modal Component
+ * BPM - Escrime - Import Modal Component
  * Licensed under GPL-3.0
  */
 
@@ -88,7 +88,7 @@ const ImportModal: React.FC<ImportModalProps> = ({
       setSelectedReferees(onImportReferees ? new Set(refs.map((_, i) => i)) : new Set());
       setView(parseResult.fencers.length === 0 && refs.length > 0 ? 'referees' : 'fencers');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- analyse relancée sur le fichier et le format seulement ; onImportReferees ne change pas le résultat
   }, [format, content, isRankingImport]);
 
   const referees = result?.referees ?? [];
@@ -218,11 +218,21 @@ const ImportModal: React.FC<ImportModalProps> = ({
                 <table style={TABLE}>
                   <thead style={STICKY_HEAD}>
                     <tr>
-                      <th style={TD_LEFT}>{t('importModal.last_name')}</th>
-                      <th style={TD_LEFT}>{t('importModal.first_name')}</th>
-                      <th style={TD_LEFT}>{t('importModal.club')}</th>
-                      <th style={TD_CENTER}>{t('importModal.ranking')}</th>
-                      <th style={TD_CENTER}>{t('importModal.status')}</th>
+                      <th scope="col" style={TD_LEFT}>
+                        {t('importModal.last_name')}
+                      </th>
+                      <th scope="col" style={TD_LEFT}>
+                        {t('importModal.first_name')}
+                      </th>
+                      <th scope="col" style={TD_LEFT}>
+                        {t('importModal.club')}
+                      </th>
+                      <th scope="col" style={TD_CENTER}>
+                        {t('importModal.ranking')}
+                      </th>
+                      <th scope="col" style={TD_CENTER}>
+                        {t('importModal.status')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -320,12 +330,26 @@ const ImportModal: React.FC<ImportModalProps> = ({
               <table style={TABLE}>
                 <thead style={STICKY_HEAD}>
                   <tr>
-                    {canSelect && <th style={TH_CHECK}>✓</th>}
-                    <th style={TD_LEFT}>{t('importModal.last_name')}</th>
-                    <th style={TD_LEFT}>{t('importModal.first_name')}</th>
-                    <th style={TD_CENTER}>{t('importModal.sex')}</th>
-                    <th style={TD_LEFT}>{t('importModal.club')}</th>
-                    <th style={TD_LEFT}>{t('importModal.referee_level')}</th>
+                    {canSelect && (
+                      <th scope="col" style={TH_CHECK}>
+                        ✓
+                      </th>
+                    )}
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.last_name')}
+                    </th>
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.first_name')}
+                    </th>
+                    <th scope="col" style={TD_CENTER}>
+                      {t('importModal.sex')}
+                    </th>
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.club')}
+                    </th>
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.referee_level')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -360,12 +384,24 @@ const ImportModal: React.FC<ImportModalProps> = ({
               <table style={TABLE}>
                 <thead style={STICKY_HEAD}>
                   <tr>
-                    <th style={TH_CHECK}>✓</th>
-                    <th style={TD_LEFT}>{t('importModal.last_name')}</th>
-                    <th style={TD_LEFT}>{t('importModal.first_name')}</th>
-                    <th style={TD_CENTER}>{t('importModal.sex')}</th>
-                    <th style={TD_LEFT}>{t('importModal.club')}</th>
-                    <th style={TD_CENTER}>{t('importModal.ranking')}</th>
+                    <th scope="col" style={TH_CHECK}>
+                      ✓
+                    </th>
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.last_name')}
+                    </th>
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.first_name')}
+                    </th>
+                    <th scope="col" style={TD_CENTER}>
+                      {t('importModal.sex')}
+                    </th>
+                    <th scope="col" style={TD_LEFT}>
+                      {t('importModal.club')}
+                    </th>
+                    <th scope="col" style={TD_CENTER}>
+                      {t('importModal.ranking')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

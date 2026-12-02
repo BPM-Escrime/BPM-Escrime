@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Tests de composant - EventDayModal (journée multi-épreuves, #1714)
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import '@testing-library/jest-dom';
@@ -10,6 +10,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 import { EventDayModal } from './EventDayModal';
+import { stationElectron } from '../testUtils/stationBridge';
 import { Weapon, type Competition } from '../../shared/types';
 
 const day = {
@@ -73,7 +74,7 @@ beforeEach(() => {
     getBusyElsewhere: vi.fn(),
     getStripOccupation: vi.fn().mockResolvedValue([]),
   };
-  (window as unknown as { electronAPI: unknown }).electronAPI = { eventDay: api };
+  (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({ eventDay: api });
 });
 
 describe('EventDayModal', () => {
@@ -104,7 +105,7 @@ describe('EventDayModal', () => {
     await screen.findByText('Anne Martin');
     fireEvent.change(screen.getByLabelText('Prénom'), { target: { value: 'Paul' } });
     // « Nom » : nom de la journée puis nom de famille de l'arbitre
-    fireEvent.change(screen.getAllByPlaceholderText('Nom').slice(-1)[0], {
+    fireEvent.change(screen.getAllByLabelText('Nom').slice(-1)[0], {
       target: { value: 'Durand' },
     });
     // Première carte « Épée » : formulaire d'ajout (avant le tableau des arbitres)
@@ -118,5 +119,42 @@ describe('EventDayModal', () => {
         weapons: [Weapon.EPEE],
       })
     );
+  });
+
+  it('nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus', async () => {
+    const onNewCompetition = vi.fn();
+    const { rerender } = render(
+      <EventDayModal
+        competitions={competitions}
+        onClose={vi.fn()}
+        onNewCompetition={onNewCompetition}
+      />
+    );
+    fireEvent.click(await screen.findByTestId('event-day-new-competition'));
+    expect(onNewCompetition).toHaveBeenCalledWith('d1');
+    // Épreuve créée et rattachée : la liste change, les journées sont relues
+    api.list.mockResolvedValue([{ ...day, competitionIds: ['c1', 'c3'] }]);
+    const calls = api.list.mock.calls.length;
+    rerender(
+      <EventDayModal
+        competitions={[
+          ...competitions,
+          { id: 'c3', title: 'M20 Sabre', weapon: Weapon.SABRE } as never,
+        ]}
+        onClose={vi.fn()}
+        onNewCompetition={onNewCompetition}
+      />
+    );
+    await waitFor(() => expect(api.list.mock.calls.length).toBeGreaterThan(calls));
+    expect(await screen.findByRole('button', { name: /M20 Sabre/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('sans création possible : pas de bouton', async () => {
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    expect(screen.queryByTestId('event-day-new-competition')).toBeNull();
   });
 });

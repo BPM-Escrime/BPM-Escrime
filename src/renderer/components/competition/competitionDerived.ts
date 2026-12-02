@@ -1,94 +1,11 @@
 /**
- * BellePoule Modern - Valeurs dérivées de la vue compétition, fonctions pures
- * (extrait de CompetitionView, #1599)
+ * BPM - Escrime - Valeurs dérivées de la vue compétition (extrait de CompetitionView, #1599)
+ * Les règles de classement sont dans src/shared/domain/ranking/tableauRanking.ts (#1979).
  * Licensed under GPL-3.0
  */
-import { MatchStatus } from '../../../shared/types';
-import type { Pool, PoolRanking } from '../../../shared/types';
-import { filterPoolWinners, getPoolWinnerIds } from '../../../shared/utils/poolCalculations';
-import { countTableauBouts } from '../../../shared/utils/tableauBouts';
-import {
-  applyTableauAdvancement,
-  getTableauAdvancement,
-} from '../../../shared/utils/customFormulaSettings';
-import type { getActiveFormula } from '../../../shared/utils/customFormulaSettings';
-import { rapieresTableauQualifiers } from '../../../features/rapieres/rapieresCalculations';
-import type { RapieresTableauMode } from '../../../features/rapieres/rapieres.types';
-import type { TableauMatch } from '../tableau/tableauTypes';
-
-export interface MatchProgress {
-  done: number;
-  total: number;
-  label: 'poules' | 'tableau';
-}
-
-/** Progression des matchs : poules si elles existent, sinon tableau, sinon null. */
-export function computeMatchProgress(
-  pools: Pool[],
-  tableauMatches: TableauMatch[]
-): MatchProgress | null {
-  if (pools.length > 0) {
-    const total = pools.reduce((s, p) => s + p.matches.length, 0);
-    const done = pools.reduce(
-      (s, p) => s + p.matches.filter(m => m.status === MatchStatus.FINISHED).length,
-      0
-    );
-    return { done, total, label: 'poules' };
-  }
-  if (tableauMatches.length > 0) {
-    // Exempts hors décompte ; tours suivants comptés même sans tireurs connus (#1817)
-    const { done, total } = countTableauBouts(tableauMatches);
-    return { done, total, label: 'tableau' };
-  }
-  return null;
-}
-
-interface TableauRankingOptions {
-  isRapieres: boolean;
-  rapieresTableauMode: RapieresTableauMode | undefined;
-  poolWinnersOnly: boolean;
-  customFormula: ReturnType<typeof getActiveFormula>;
-  postPoolSplitCriteria: string | undefined;
-  activeSplitGroup: string | null;
-  splitOffCompetitionIds: Partial<Record<string, string>> | undefined;
-}
-
-/** Classement effectif pour le tableau (filtré par vainqueurs de poule et/ou groupe actif). */
-export function computeEffectiveTableauRanking(
-  overallRanking: PoolRanking[],
-  pools: Pool[],
-  {
-    isRapieres,
-    rapieresTableauMode,
-    poolWinnersOnly,
-    customFormula,
-    postPoolSplitCriteria,
-    activeSplitGroup,
-    splitOffCompetitionIds,
-  }: TableauRankingOptions
-): PoolRanking[] {
-  let ranking = overallRanking;
-  if (isRapieres && pools.length > 0) {
-    // Rapières : toutes les équipes, ou les 4 demi-finalistes (#1441)
-    ranking = rapieresTableauQualifiers(pools, ranking, rapieresTableauMode);
-  } else if (poolWinnersOnly && pools.length > 0) {
-    ranking = filterPoolWinners(pools, ranking);
-  } else if (customFormula) {
-    // Qualifiés pour le tableau selon la formule (pourcentage, nombre, taille de tableau)
-    ranking = applyTableauAdvancement(ranking, getTableauAdvancement(customFormula));
-  }
-  if (postPoolSplitCriteria === 'gender' && activeSplitGroup) {
-    ranking = ranking
-      .filter(r => (r.fencer.gender as string) === activeSplitGroup)
-      .map((r, i) => ({ ...r, rank: i + 1 }));
-  } else if (postPoolSplitCriteria === 'gender' && splitOffCompetitionIds) {
-    // Groupes extraits dans une compétition séparée : exclus du tableau de cette compétition
-    ranking = ranking
-      .filter(r => !splitOffCompetitionIds[r.fencer.gender as string])
-      .map((r, i) => ({ ...r, rank: i + 1 }));
-  }
-  return ranking;
-}
+import type { Pool } from '../../../shared/types';
+import { getPoolWinnerIds } from '../../../shared/domain/pools/poolRanking';
+import { pendingSplitOf, type FormulaV2 } from '../../../shared/domain/formula/formulaV2';
 
 type TranslateFn = (key: string, params?: { [key: string]: string | number }) => string;
 
@@ -125,4 +42,36 @@ export function rankingTableauNavAction(params: {
         })
       : t('poolRanking.go_tableau');
   return { label, action: params.onGoToTableau };
+}
+
+/**
+ * Action « suite » sous le classement des poules : tour suivant, ou lancement de la scission
+ * (docs/adr/0039). Scission en attente : phase qui la précède close (dernier tour de poules),
+ * branches pas encore parties (`splitHistory` vide). Compétition couplée (branches toutes
+ * restées, E3) : rien à lancer, tableaux séparés (ADR-0024). Sinon toutes les branches partent
+ * en compétitions filles (pas de mélange, ADR-0039).
+ */
+export function rankingNextRoundAction(params: {
+  t: TranslateFn;
+  formula: FormulaV2 | undefined;
+  splitDone: boolean;
+  isLastPoolRound: boolean;
+  hasPools: boolean;
+  canAdvanceFromPools: boolean;
+  currentPoolRound: number;
+  hasDirectElimination: boolean;
+  onNextRound: () => void;
+  onLaunchSplit: () => void;
+}): { label: string; onClick: () => void; testId?: string } | undefined {
+  const { t } = params;
+  if (!params.isLastPoolRound && params.hasPools && params.canAdvanceFromPools) {
+    return {
+      label: t('pools.next_round_n', { n: params.currentPoolRound + 1 }),
+      onClick: params.onNextRound,
+    };
+  }
+  const pendingSplit =
+    params.formula && !params.splitDone ? pendingSplitOf(params.formula) : undefined;
+  if (!pendingSplit || !params.isLastPoolRound || params.hasDirectElimination) return undefined;
+  return { label: t('splitLaunch.action'), onClick: params.onLaunchSplit, testId: 'split-launch' };
 }

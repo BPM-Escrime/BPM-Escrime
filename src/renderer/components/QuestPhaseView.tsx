@@ -1,10 +1,10 @@
 /**
- * BellePoule Modern - Quest Phase View
+ * BPM - Escrime - Quest Phase View
  * Gestion du Tour Quest (Sabre Laser) : configuration, planning, combats
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useId } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import {
   Fencer,
@@ -14,6 +14,7 @@ import {
   MatchStatus,
   Score,
   PoolRanking,
+  Weapon,
 } from '../../shared/types';
 import {
   calculateFightsPerFencer,
@@ -22,7 +23,7 @@ import {
   QuestFight,
   OpponentConstraint,
 } from '../../shared/utils/questScheduler';
-import { calculatePoolRankingQuest } from '../../shared/utils/poolCalculations';
+import { calculateQuestRoundRanking } from '../../shared/domain/pools/poolRanking';
 import { formatRatio } from '../../shared/utils/poolCalculations';
 import PoolView from './PoolView';
 import {
@@ -41,23 +42,37 @@ import { Icon } from './common/Icon';
 interface QuestPhaseViewProps {
   fencers: Fencer[];
   questConfig: QuestPhaseConfig;
-  competitionWeapon: string;
+  competitionWeapon: Weapon;
   maxScore: number;
+  /** Réglage `questExcludedKeepsPoints` de l'épreuve (Livret 2 ASL VIII.7, docs/adr/0052) */
+  excludedKeepsPoints?: boolean;
   onQuestComplete: (ranking: PoolRanking[]) => void;
   onConfigUpdate?: (updates: Partial<QuestPhaseConfig>) => void;
 }
 
 type QuestState = 'config' | 'running';
 
+/**
+ * Classement du Tour Quest affiché et validé : règle de l'exclu selon le réglage de l'épreuve
+ * (Livret 2 ASL VIII.7, docs/adr/0052)
+ */
+export const questRoundRanking = (
+  pool: Pool,
+  cards: Record<string, number>,
+  excludedKeepsPoints: boolean
+): PoolRanking[] => calculateQuestRoundRanking(pool, cards, { excludedKeepsPoints });
+
 const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
   fencers,
   questConfig,
   competitionWeapon,
   maxScore,
+  excludedKeepsPoints = false,
   onQuestComplete,
   onConfigUpdate,
 }) => {
   const { t } = useTranslation();
+  const uid = useId();
   const [state, setState] = useState<QuestState>('config');
 
   // Config
@@ -209,7 +224,9 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
     const allComplete = pools.every(p => p.isComplete);
     const questPool = pools[0] ?? null;
     const ranking =
-      allComplete && questPool ? calculatePoolRankingQuest(questPool, cardCounts) : null;
+      allComplete && questPool
+        ? questRoundRanking(questPool, cardCounts, excludedKeepsPoints)
+        : null;
 
     const addCard = (fencerId: string) =>
       setCardCounts(prev => ({ ...prev, [fencerId]: (prev[fencerId] ?? 0) + 1 }));
@@ -231,7 +248,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
           <PoolView
             key={pool.id}
             pool={pool}
-            weapon={competitionWeapon as any}
+            weapon={competitionWeapon}
             competitionName="Tour Quest"
             maxScore={maxScore}
             onScoreUpdate={(matchIndex, scoreA, scoreB, winner, specialStatus) =>
@@ -310,15 +327,19 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
             <table className="is-81776f">
               <thead>
                 <tr className="is-0727f9">
-                  <th className="is-750d9b">{t('questPhase.rank')}</th>
-                  <th style={TH_LEFT}>{t('questPhase.fencer')}</th>
-                  <th style={TH_CENTER} title={t('questPhase.vm_title')}>
+                  <th scope="col" className="is-750d9b">
+                    {t('questPhase.rank')}
+                  </th>
+                  <th scope="col" style={TH_LEFT}>
+                    {t('questPhase.fencer')}
+                  </th>
+                  <th scope="col" style={TH_CENTER} title={t('questPhase.vm_title')}>
                     {t('questPhase.vm')}
                   </th>
-                  <th style={TH_CENTER} title={t('questPhase.pts_title')}>
+                  <th scope="col" style={TH_CENTER} title={t('questPhase.pts_title')}>
                     {t('questPhase.pts')}
                   </th>
-                  <th style={TH_CENTER} title={t('questPhase.cards_title')}>
+                  <th scope="col" style={TH_CENTER} title={t('questPhase.cards_title')}>
                     {t('questPhase.cards')}
                   </th>
                 </tr>
@@ -378,8 +399,11 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
 
         <div className="is-007ec8">
           <div>
-            <label style={labelStyle}>{t('questPhase.time_available')}</label>
+            <label htmlFor={`${uid}-time`} style={labelStyle}>
+              {t('questPhase.time_available')}
+            </label>
             <input
+              id={`${uid}-time`}
               type="number"
               style={inputStyle}
               value={timeMinutes}
@@ -392,8 +416,11 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
             />
           </div>
           <div>
-            <label style={labelStyle}>{t('questPhase.arena_count')}</label>
+            <label htmlFor={`${uid}-arenas`} style={labelStyle}>
+              {t('questPhase.arena_count')}
+            </label>
             <input
+              id={`${uid}-arenas`}
               type="number"
               style={inputStyle}
               value={arenas}
@@ -406,8 +433,16 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
             />
           </div>
           <div>
-            <label style={labelStyle}>{t('questPhase.qualified')}</label>
-            <input type="number" style={inputStyle} value={fencers.length} disabled />
+            <label htmlFor={`${uid}-qualified`} style={labelStyle}>
+              {t('questPhase.qualified')}
+            </label>
+            <input
+              id={`${uid}-qualified`}
+              type="number"
+              style={inputStyle}
+              value={fencers.length}
+              disabled
+            />
           </div>
         </div>
 
@@ -419,8 +454,11 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
         </div>
 
         <div>
-          <label style={labelStyle}>{t('questPhase.manual_override')}</label>
+          <label htmlFor={`${uid}-manual`} style={labelStyle}>
+            {t('questPhase.manual_override')}
+          </label>
           <input
+            id={`${uid}-manual`}
             type="number"
             style={{ ...inputStyle, maxWidth: '200px' }}
             value={manualFights}

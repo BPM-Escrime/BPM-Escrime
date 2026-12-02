@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readInputModes, SIMPLIFIED_INPUT_KEY, CHAINED_INPUT_KEY } from './settingsModal.helpers';
+import {
+  readInputModes,
+  SIMPLIFIED_INPUT_KEY,
+  CHAINED_INPUT_KEY,
+  SETTINGS_SECTIONS,
+} from './settingsModal.helpers';
 
 const storageOf = (entries: Record<string, string>) => ({
   getItem: (key: string) => (key in entries ? entries[key] : null),
@@ -34,5 +39,28 @@ describe('readInputModes (saisie simplifiée / enchaînée exclusives)', () => {
         expect(modes.simplified !== modes.chained).toBe(true);
       }
     }
+  });
+});
+
+describe('réglage formulaPreview (docs/adr/0032)', () => {
+  it('rubrique de Paramètres ▸ Système, avec le libellé « Nouvelle interface de formule »', () => {
+    const owners = SETTINGS_SECTIONS.filter(s => s.items.some(i => i.id === 'formula_preview'));
+    expect(owners.map(s => s.id)).toEqual(['system']);
+    const item = owners[0].items.find(i => i.id === 'formula_preview')!;
+    expect(item.keys).toContain('settings.formula_preview_title');
+  });
+});
+
+describe('Mode Client-Serveur (docs/adr/0029)', () => {
+  it('section entre « Salles et pistes » et « Système » : mode serveur, puis comptes', () => {
+    const ids = SETTINGS_SECTIONS.map(s => s.id);
+    expect(ids.slice(ids.indexOf('venues'), ids.indexOf('system') + 1)).toEqual([
+      'venues',
+      'client_server',
+      'system',
+    ]);
+    const section = SETTINGS_SECTIONS.find(s => s.id === 'client_server')!;
+    expect(section.labelKey).toBe('settings.section_client_server');
+    expect(section.items.map(i => i.id)).toEqual(['station_server', 'station_accounts']);
   });
 });

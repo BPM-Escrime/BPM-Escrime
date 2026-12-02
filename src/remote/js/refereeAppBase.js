@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Tablette arbitre : RefereeAppBase (1re moitié de RefereeApp : init, socket, affichage, chrono).
+ * BPM - Escrime - Tablette arbitre : RefereeAppBase (1re moitié de RefereeApp : init, socket, affichage, chrono).
  * Extrait de referee.html (#1600) ; RefereeApp (/js/refereeApp.js) en hérite et doit être chargé après.
  * Script classique chargé en <script src="/js/refereeAppBase.js"> (CSP : pas de script inline).
  * Licensed under GPL-3.0
@@ -71,6 +71,8 @@ class RefereeAppBase {
     this.customScoring = null; // Système de score de la formule personnalisée (#1125)
     this.isModernFencing = false; // Épée, fleuret, sabre (règles olympiques)
     this.restSeconds = 0; // Repos entre périodes (paramètre compétition, 0 = désactivé, #1134)
+    this.scoreLimit = 0; // Score limite du match envoyé par le serveur (0 = inconnu, #2214)
+    this.passivityRanks = null; // Rangs du tableau en cours pour le noir P (FFE M15+, #2214)
     this.isSuddenDeath = false;
     this.waitingOvertimeStart = false;
     this.waitingCoinFlip = false;
@@ -88,6 +90,10 @@ class RefereeAppBase {
     this.weapon = null; // arme de la session (/api/session)
     this.pausedForModal = false;
     this.trainingCustomRules = null; // { matchDurationSeconds, allowedZones, disableSuddenDeath }
+    this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
+    this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
+    this.salvesB = 0;
+    this.bodyZoneMode = false; // zones du corps (refereeBodyZones.js, docs/adr/0055)
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
     this._ttsAnnouncedSeconds = new Set();
@@ -136,7 +142,13 @@ class RefereeAppBase {
           // Formule personnalisée : règles choisies dans la formule (#1125)
           this.isModernFencing = ['E', 'F', 'S'].includes(s.weapon) || s.modernRules === true;
           this.rulesLoaded = true;
+          // Verrou des cartons chrono en marche : dépend des règles (#2254)
+          if (typeof this.updateCardButtons === 'function') this.updateCardButtons();
           if (s.trainingCustomRules) this.trainingCustomRules = s.trainingCustomRules;
+          window.BPRefereeBodyZones.preset(this, s.trainingCustomRules);
+          this.isTrainingMode = s.isTrainingMode === true;
+          this.applySalveButtons(s); // animation de la salve : réglage du poste
+          window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
           if (this.isModernFencing) {
@@ -531,6 +543,7 @@ class RefereeAppBase {
 
     this.socket.on('server:command', cmd => {
       if (cmd.type === 'refresh') {
+        if (this.signMatch) return; // signature en cours : pas de rechargement
         location.reload();
         return;
       }
@@ -577,6 +590,7 @@ class RefereeAppBase {
     });
 
     this.socket.on(`arena:${this.arenaId}:update`, data => {
+      window.bpApplyMatchCode?.(document, data); // code court du match de tableau (#2476)
       this.handleArenaUpdate(data);
     });
 
@@ -838,7 +852,7 @@ class RefereeAppBase {
     // Appareil de piste en maître et en ligne : la tablette ne fait que corriger (retrait), pas saisir (#1829)
     if (points > 0 && this.cyranoMasterLock) {
       this.showNotification(window.T('referee.cyrano_master_lock'));
-      return;
+      return false;
     }
     const check = BPRefereeScoring.validateAddScore({
       hasMatch: !!this.currentMatch,
@@ -851,15 +865,17 @@ class RefereeAppBase {
     });
     if (!check.ok) {
       if (check.notify) this.showNotification(window.T(check.notify, check.params));
-      return;
+      return false;
     }
 
+    const zone = this.zoneLetter(points);
+    // Salve ouverte : zone saisie, pas marquée (refereeSalve.js) ; vrai = touche prise
+    if (points > 0 && window.BPRefereeSalve?.record(this, fencer, zone)) return true;
     this.pushHistory('score');
     BPRefereeFeedback.afterScore(this, points);
     if (navigator.vibrate) navigator.vibrate(BPRefereeScoring.vibrationMs(points));
 
     const ef = this._effectiveFencer(fencer);
-    const zone = this.zoneLetter(points);
     if (ef === 'A') {
       this.scoreA = Math.max(0, this.scoreA + points);
       this.touchesA.push(zone);
@@ -879,6 +895,7 @@ class RefereeAppBase {
 
     this.broadcastUpdate();
     this.saveScore();
+    return true;
   }
 
   // Appareil de piste en maître et en ligne : les cartons viennent de l'appareil ; la tablette ne
@@ -899,13 +916,22 @@ class RefereeAppBase {
     this.socket.emit('arena_control', { arenaId: this.arenaId, action: 'start' });
   }
 
+  // Salve (Sabre Laser d'entraînement) : logique dans refereeSalve.js
+  applySalveButtons(session) {
+    window.BPRefereeSalve.apply(this, session);
+  }
+
+  addSalve(fencer) {
+    window.BPRefereeSalve.add(this, fencer);
+  }
+
   addCard(fencer, cardType) {
     if (!this.currentMatch) return;
     if (this.cyranoCardLocked()) return;
     if (this.matchStatus === 'finished') return;
     if (this.matchStatus === 'not_started') this._openMatchBeforeTimer();
-    // Pas de carton chrono en marche (#1826)
-    if (this.timerRunning) return;
+    // Olympique : pas de carton chrono en marche (#1826) ; Sabre Laser : le combat continue (#2254)
+    if (this.timerRunning && this.isModernFencing) return;
 
     this.pushHistory('card');
     if (navigator.vibrate) navigator.vibrate(BPRefereeCards.cardVibration(cardType));
@@ -920,6 +946,8 @@ class RefereeAppBase {
     });
     if (eff.secondWhite) this.showNotification(window.T('referee.second_white'));
     cards.push(eff.cardType);
+    const prevA = this.scoreA;
+    const prevB = this.scoreB;
     if (eff.opponentPoints) {
       if (ef === 'A') this.scoreB += eff.opponentPoints;
       else this.scoreA += eff.opponentPoints;
@@ -927,9 +955,26 @@ class RefereeAppBase {
     }
 
     this.updateScores();
+    // Points de carton (Sabre Laser) : les deux tireurs à 10 → mort subite challenger (#2254)
+    if (BPRefereeScoring.shouldTriggerChallenger(this)) this.triggerSuddenDeathChallenger();
     this.updateCardsDisplay();
     this.broadcastUpdate();
     this.saveScore();
+    this._finishIfPenaltyLimit(prevA, prevB);
+  }
+
+  // Points de pénalité au score limite : fin de match proposée sans attendre l'avis
+  // `score_limit_reached` du serveur, perdu si la mise à jour est filtrée ou hors ligne
+  _finishIfPenaltyLimit(prevA, prevB) {
+    const hit = BPRefereeCards.penaltyReachesLimit({
+      scoreA: this.scoreA,
+      scoreB: this.scoreB,
+      prevA,
+      prevB,
+      scoreLimit: this.scoreLimit,
+      isLaserSabre: this.isLaserSabre,
+    });
+    if (hit && typeof this.showFinishModal === 'function') this.showFinishModal();
   }
 
   // ── Gestion carton avec sélecteur de raison ──────────────────────────
@@ -972,8 +1017,8 @@ class RefereeAppBase {
     );
   }
 
-  // Carton de passivité : décerné aux deux tireurs, hors cumul des cartons classiques.
-  // P-rouge : un point à chaque tireur ; P-noir : fin du combat (#1026)
+  // Carton de passivité : décerné aux deux tireurs, hors cumul des cartons classiques (FIE t.124).
+  // P-jaune : avertissement ; P-rouge : un point à chaque tireur ; P-noir : fin du combat (#2214)
   addPassivityCard() {
     if (!this.currentMatch) return;
     if (this.cyranoCardLocked()) return;
@@ -982,24 +1027,37 @@ class RefereeAppBase {
       return;
     }
     if (this.matchStatus === 'finished') return;
+    // Aucun carton P à une touche du score limite des deux côtés, 14:14 (t.124.3)
+    const allowed = BPRefereeCards.passivityCardAllowed({
+      scoreA: this.scoreA,
+      scoreB: this.scoreB,
+      scoreLimit: this.scoreLimit,
+    });
+    if (!allowed) {
+      this.showNotification(window.T('referee.passivity_last_touch'));
+      return;
+    }
     const given = this.cardsA.filter(c => PASSIVITY_CARDS.includes(c)).length;
-    if (!BPRefereeCards.nextPassivityCard(given)) return;
+    const card = BPRefereeCards.nextPassivityCard(given);
+    if (!card) return;
     this.pushHistory('card');
     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-    if (given === 0) {
-      this.cardsA.push('p-red');
-      this.cardsB.push('p-red');
-      this.scoreA += 1;
-      this.scoreB += 1;
+    this.cardsA.push(card);
+    this.cardsB.push(card);
+    if (card !== 'p-black') {
+      if (card === 'p-red') {
+        this.scoreA += 1;
+        this.scoreB += 1;
+      }
       this.updateScores();
       this.updateCardsDisplay();
       this.broadcastUpdate();
       this.saveScore();
-      this.showNotification(window.T('referee.passivity_red'));
+      this.showNotification(
+        window.T(card === 'p-red' ? 'referee.passivity_red' : 'referee.passivity_yellow')
+      );
       return;
     }
-    this.cardsA.push('p-black');
-    this.cardsB.push('p-black');
     this.updateCardsDisplay();
     this.broadcastUpdate();
     this.saveScore();
@@ -1030,14 +1088,16 @@ class RefereeAppBase {
     this.showNotification(window.T('referee.passivity_undone'));
   }
 
-  // P-noir : vainqueur = score le plus haut ; à égalité, le mieux classé au départ ;
-  // sans classement, tirage au sort
+  // P-noir : vainqueur = score le plus haut ; à égalité, le mieux classé au départ (rang du
+  // tableau en cours dès M15, FFE) ; sans classement, tirage au sort
   finishByPassivity() {
+    const ranks = this.passivityRanks;
+    const withSeed = (f, seed) => (ranks ? { ...(f || {}), tableauSeed: seed } : f);
     const r = BPRefereeCards.passivityWinner({
       scoreA: this.scoreA,
       scoreB: this.scoreB,
-      fencerA: this.currentMatch?.fencerA,
-      fencerB: this.currentMatch?.fencerB,
+      fencerA: withSeed(this.currentMatch?.fencerA, ranks?.A),
+      fencerB: withSeed(this.currentMatch?.fencerB, ranks?.B),
     });
     if (r.action === 'finish') {
       this.confirmFinishWithCoinFlip(r.winner, window.T(r.reasonKey));
@@ -1074,6 +1134,12 @@ class RefereeAppBase {
     body.innerHTML = '';
     const reasons = this.isModernFencing ? FAULT_REASONS_OLYMPIC : FAULT_REASONS;
     const filteredReasons = reasons.filter(({ group }) => {
+      if (this.isModernFencing) {
+        // Numérotation FIE (#2207) : J = 1er groupe, R = 2e et 3e groupes
+        if (originalCardType === 'yellow') return group === 1;
+        if (originalCardType === 'red') return group === 2 || group === 3;
+        return true;
+      }
       if (originalCardType === 'white') return group === 1;
       if (originalCardType === 'yellow') return group === 2;
       if (originalCardType === 'red') return group === 3;
@@ -1086,14 +1152,19 @@ class RefereeAppBase {
           ? 'referee.card_white_short'
           : preview === 'yellow'
             ? 'referee.card_yellow_short'
-            : 'referee.card_red_short'
+            : preview === 'black'
+              ? 'referee.black_card_title'
+              : 'referee.card_red_short'
       );
       const titleEl = document.createElement('div');
       titleEl.className = 'reason-group-title';
       titleEl.textContent = `${window.T(labelKey)} → ${previewLabel}`;
       body.appendChild(titleEl);
 
-      faults.forEach(fault => {
+      // Motif propre à certaines armes (t.170 1.10 et 1.12) : masqué pour les autres
+      const forWeapon = f =>
+        !f.weapons || !['E', 'F', 'S'].includes(this.weapon) || f.weapons.includes(this.weapon);
+      faults.filter(forWeapon).forEach(fault => {
         const btn = document.createElement('button');
         btn.className = 'reason-btn';
         btn.textContent = window.T(fault.key);
@@ -1113,10 +1184,17 @@ class RefereeAppBase {
       return;
     }
     const cardType = this.determineCardFromGroup(group, fencer);
+    if (cardType === 'black') {
+      // Sabre Laser, récidive du 3e groupe (#2209) : noir, confirmé comme le bouton N
+      document.getElementById('reason-selector-overlay').classList.remove('open');
+      this._openRecidiveBlackCard(fencer, reason);
+      return;
+    }
     const history = fencer === 'A' ? this.faultHistoryA : this.faultHistoryB;
     const prevCount = history[group] || 0;
 
-    const isRevalorisation = group === 1 && prevCount === 1;
+    // Blanc devenu jaune : Sabre Laser seulement (pas de blanc en escrime olympique)
+    const isRevalorisation = !this.isModernFencing && group === 1 && prevCount === 1;
     history[group] = prevCount + 1;
 
     document.getElementById('reason-selector-overlay').classList.remove('open');
@@ -1171,6 +1249,19 @@ class RefereeAppBase {
     document.getElementById('black-card-fencer-name').textContent = fencerName;
     document.getElementById('black-card-cause').innerHTML =
       `<strong>${escHtml(window.T('referee.black_card_direct'))}</strong>`;
+    document.getElementById('black-card-modal').classList.add('active');
+  }
+
+  // Noir de récidive (fencer = position effective) : même confirmation que le noir direct
+  _openRecidiveBlackCard(fencer, reason) {
+    if (this.matchStatus === 'finished') return;
+    this._pendingBlackCardFencer = fencer;
+    const displayPos = this._effectiveFencer(fencer);
+    const nameEl = document.getElementById(`fencer-${displayPos.toLowerCase()}-name`);
+    document.getElementById('black-card-fencer-name').textContent = nameEl
+      ? nameEl.textContent.trim()
+      : window.T('referee.fencer_default', { pos: fencer });
+    document.getElementById('black-card-cause').innerHTML = `<strong>${escHtml(reason)}</strong>`;
     document.getElementById('black-card-modal').classList.add('active');
   }
 
@@ -1373,14 +1464,19 @@ class RefereeAppBase {
     const ef = this._effectiveFencer(fencer);
     // Escrime olympique : une seule touche ; Sabre Laser : 3 points (#1027)
     const points = this.isModernFencing ? 1 : 3;
+    const prevA = this.scoreA;
+    const prevB = this.scoreB;
     if (ef === 'A') {
       this.scoreB += points;
     } else {
       this.scoreA += points;
     }
     this.updateScores();
+    // Sabre Laser : les deux tireurs à 10 → mort subite challenger, comme au carton (#2254)
+    if (BPRefereeScoring.shouldTriggerChallenger(this)) this.triggerSuddenDeathChallenger();
     this.broadcastUpdate();
     this.saveScore();
+    this._finishIfPenaltyLimit(prevA, prevB);
     this.socket.emit('arena_control', {
       arenaId: this.arenaId,
       action: 'arena_exit',

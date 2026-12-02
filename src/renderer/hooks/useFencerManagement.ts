@@ -1,16 +1,20 @@
 /**
- * BellePoule Modern - Fencer Management Hook
+ * BPM - Escrime - Fencer Management Hook
  * Gestion des tireurs (CRUD, check-in, import)
  * Licensed under GPL-3.0
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Competition, Fencer, FencerStatus } from '../../shared/types';
-import { logger, LogCategory } from '@shared/services/logger';
+import { logger, LogCategory, toError } from '@shared/services/logger';
 import { useToast } from '../components/Toast';
 import { importRankingFromFFF, RankingImportResult } from '../../shared/utils/fileParser';
 import { useTranslation } from './useTranslation';
 import { useCompetitionEvent } from './useCompetitionEvent';
+import { useBpmClient } from '../api/BpmClientContext';
+import { canToggleCheckIn } from '../../shared/domain/fencers/fencerStatus';
+import { computeMissingCategories } from '../../shared/domain/fencers/fencerCategory';
+import { detailsInput, fencerFromDTO, registerInput } from '../api/fencerMapping';
 
 interface UseFencerManagementProps {
   competition: Competition;
@@ -25,6 +29,8 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
   const onUpdateRef = useRef(onUpdate);
   competitionRef.current = competition;
   onUpdateRef.current = onUpdate;
+  // Inscription par les commandes du contrat (docs/adr/0018)
+  const client = useBpmClient();
 
   // Synchroniser avec la compétition parente
   useEffect(() => {
@@ -33,18 +39,24 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
 
   // Charger les tireurs depuis la base de données
   const loadFencers = useCallback(async () => {
-    if (!window.electronAPI?.db?.getFencersByCompetition) return;
-
+    const comp = competitionRef.current;
+    let data: Fencer[];
     try {
-      const comp = competitionRef.current;
-      const data = await window.electronAPI.db.getFencersByCompetition(comp.id);
+      data = (await client.query('listFencers', { competitionId: comp.id })).map(fencerFromDTO);
+    } catch {
+      return; // API indisponible (hors Electron)
+    }
+    if (competitionRef.current.id !== comp.id) return; // autre épreuve affichée entre-temps
+    try {
       setFencers(data);
-      onUpdateRef.current({ ...comp, fencers: data });
+      // Épreuve relue après la requête : des réglages repris entre-temps (formule changée par
+      // le MCP ou l'éditeur, useAppGlobalEffects) ne sont pas écrasés par l'ancienne copie
+      onUpdateRef.current({ ...competitionRef.current, fencers: data });
     } catch (error) {
       logger.error(LogCategory.UI, 'Failed to load fencers', error as Error);
       showToast('Erreur lors du chargement des tireurs', 'error');
     }
-  }, [showToast]);
+  }, [client, showToast]);
 
   // Rechargement push (inscription distante, import…) : remplace tout poll (#1298).
   // Regroupe les rafales d'événements (import en masse) en un seul rechargement.
@@ -62,17 +74,15 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
 
   // Ajouter un tireur
   const addFencer = useCallback(
-    async (fencerData: Omit<Fencer, 'id' | 'createdAt' | 'updatedAt'>) => {
+    async (fencerData: Partial<Fencer>) => {
       logger.debug(LogCategory.UI, 'addFencer called', { fencerData });
 
-      if (!window.electronAPI?.db?.addFencer) {
-        logger.error(LogCategory.UI, 'electronAPI.db.addFencer is not available');
-        showToast('Erreur: API non disponible', 'error');
-        throw new Error('API non disponible');
-      }
-
       try {
-        const newFencer = await window.electronAPI.db.addFencer(competition.id, fencerData as any);
+        const r = await client.call('registerFencers', {
+          competitionId: competition.id,
+          fencers: [registerInput(fencerData)],
+        });
+        const newFencer = fencerFromDTO(r.fencers[0]);
 
         const updatedFencers = [...fencers, newFencer];
         setFencers(updatedFencers);
@@ -89,16 +99,39 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
         throw error;
       }
     },
-    [fencers, competition, onUpdate, showToast]
+    [client, fencers, competition, onUpdate, showToast]
+  );
+
+  /**
+   * Écriture d'une mise à jour : identité par updateFencerDetails, classement d'entrée par
+   * setFencerRankings (docs/adr/0018). Le statut et le motif ne s'écrivent que par les
+   * commandes qui portent leur règle (checkIn, withdrawFencer, reinstateFencer, closePoolRound :
+   * docs/adr/0016, 0024) ; ici ils ne changent que l'affichage (moteur absent).
+   */
+  const persistFencerUpdate = useCallback(
+    async (fencerId: string, updates: Partial<Fencer>) => {
+      const competitionId = competition.id;
+      const details = detailsInput(updates);
+      if (Object.keys(details).length > 0) {
+        await client.call('updateFencerDetails', { competitionId, fencerId, details });
+      }
+      if ('ranking' in updates) {
+        const ranking =
+          typeof updates.ranking === 'number' && updates.ranking >= 1 ? updates.ranking : null;
+        await client.call('setFencerRankings', {
+          competitionId,
+          rankings: [{ fencerId, ranking }],
+        });
+      }
+    },
+    [client, competition.id]
   );
 
   // Mettre à jour un tireur
   const updateFencer = useCallback(
     async (fencerId: string, updates: Partial<Fencer>) => {
-      if (!window.electronAPI?.db?.updateFencer) return;
-
       try {
-        await window.electronAPI.db.updateFencer(fencerId, updates);
+        await persistFencerUpdate(fencerId, updates);
         const updatedFencers = fencers.map(f =>
           f.id === fencerId ? { ...f, ...updates, updatedAt: new Date() } : f
         );
@@ -107,15 +140,15 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
         showToast('Tireur mis à jour', 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Failed to update fencer', error as Error);
-        showToast('Erreur lors de la mise à jour', 'error');
+        showToast(t('fencerList.update_failed', { message: toError(error).message }), 'error');
         throw error;
       }
     },
-    [fencers, competition, onUpdate, showToast]
+    [fencers, competition, onUpdate, showToast, persistFencerUpdate, t]
   );
 
-  // Mettre à jour plusieurs tireurs en une seule mise à jour d'état
-  // (updateFencer en boucle écrase les MAJ : closure sur `fencers` périmée)
+  // Plusieurs tireurs en une seule mise à jour d'état (updateFencer en boucle écrase les MAJ :
+  // closure sur `fencers` périmée). Affichage seulement : tour suivant hors moteur
   const updateFencers = useCallback(
     async (updates: Record<string, Partial<Fencer>>) => {
       const ids = Object.keys(updates);
@@ -126,18 +159,39 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
       );
       setFencers(updatedFencers);
       onUpdate({ ...competition, fencers: updatedFencers });
-      await Promise.allSettled(
-        ids.map(id =>
-          window.electronAPI?.db
-            ?.updateFencer?.(id, updates[id])
-            .catch(err =>
-              logger.error(LogCategory.UI, `Failed to update fencer ${id}`, err as Error)
-            )
-        )
-      );
     },
     [fencers, competition, onUpdate]
   );
+
+  /**
+   * « Calculer les catégories » (docs/adr/0039) : catégorie des tireurs qui n'en ont pas,
+   * d'après la date de naissance et la saison de l'épreuve ; écrite par updateFencerDetails
+   */
+  const computeCategories = useCallback(async () => {
+    const date = competition.date ? new Date(competition.date) : new Date();
+    const { updates, withoutBirthDate } = computeMissingCategories(fencers, date);
+    try {
+      for (const u of updates) {
+        await client.call('updateFencerDetails', {
+          competitionId: competition.id,
+          fencerId: u.fencerId,
+          details: { category: u.category },
+        });
+      }
+    } catch (error) {
+      showToast(t('fencerList.update_failed', { message: toError(error).message }), 'error');
+    }
+    await updateFencers(
+      Object.fromEntries(updates.map(u => [u.fencerId, { category: u.category }]))
+    );
+    showToast(
+      t('fencerList.compute_categories_done', {
+        count: updates.length,
+        missing: withoutBirthDate.length,
+      }),
+      withoutBirthDate.length > 0 ? 'warning' : 'success'
+    );
+  }, [competition.date, competition.id, fencers, client, updateFencers, showToast, t]);
 
   // Changer le statut de plusieurs tireurs
   const setFencersStatus = useCallback(
@@ -155,11 +209,12 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
   // Supprimer un tireur (annulable 5 s, sans confirmation modale : #1535)
   const deleteFencer = useCallback(
     async (fencerId: string) => {
-      if (!window.electronAPI?.db?.deleteFencer) return;
-
       try {
         const removed = fencers.find(f => f.id === fencerId);
-        await window.electronAPI.db.deleteFencer(fencerId);
+        await client.call('unregisterFencers', {
+          competitionId: competition.id,
+          fencerIds: [fencerId],
+        });
         const updatedFencers = fencers.filter(f => f.id !== fencerId);
         setFencers(updatedFencers);
         onUpdate({ ...competition, fencers: updatedFencers });
@@ -179,28 +234,87 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
         );
       } catch (error) {
         logger.error(LogCategory.UI, 'Failed to delete fencer', error as Error);
-        showToast('Erreur lors de la suppression', 'error');
+        showToast(t('fencerList.delete_failed', { message: toError(error).message }), 'error');
         throw error;
       }
     },
-    [fencers, competition, onUpdate, showToast, t]
+    [client, fencers, competition, onUpdate, showToast, t]
   );
 
   // Supprimer tous les tireurs
   const deleteAllFencers = useCallback(async () => {
-    if (!window.electronAPI?.db?.deleteAllFencers) return;
-
     try {
-      await window.electronAPI.db.deleteAllFencers(competition.id);
+      await client.call('unregisterFencers', { competitionId: competition.id, all: true });
       setFencers([]);
       onUpdate({ ...competition, fencers: [] });
       showToast('Tous les tireurs ont été supprimés', 'success');
     } catch (error) {
       logger.error(LogCategory.UI, 'Failed to delete all fencers', error as Error);
-      showToast('Erreur lors de la suppression', 'error');
+      showToast(t('fencerList.delete_failed', { message: toError(error).message }), 'error');
       throw error;
     }
-  }, [competition, onUpdate, showToast]);
+  }, [client, competition, onUpdate, showToast, t]);
+
+  // Pointage : un seul chemin, la commande checkIn du contrat (#1980, docs/adr/0005).
+  // Lots de 1000 (limite du contrat) ; une erreur remonte : pas de succès affiché.
+  const setPresence = useCallback(
+    async (ids: string[], present: boolean): Promise<number> => {
+      let updated = 0;
+      for (let i = 0; i < ids.length; i += 1000) {
+        const r = await client.call('checkIn', {
+          competitionId: competition.id,
+          fencers: ids.slice(i, i + 1000),
+          present,
+        });
+        updated += r.updated;
+      }
+      return updated;
+    },
+    [client, competition.id]
+  );
+
+  /** État local après une commande réussie : même règle que le moteur (canToggleCheckIn) */
+  const applyPresenceLocally = useCallback(
+    (ids: string[], present: boolean) => {
+      const set = new Set(ids);
+      const status = present ? FencerStatus.CHECKED_IN : FencerStatus.NOT_CHECKED_IN;
+      const updatedFencers = fencers.map(f =>
+        set.has(f.id) && canToggleCheckIn(f) ? { ...f, status, updatedAt: new Date() } : f
+      );
+      setFencers(updatedFencers);
+      onUpdate({ ...competition, fencers: updatedFencers });
+    },
+    [fencers, competition, onUpdate]
+  );
+
+  const presenceFailed = useCallback(
+    (err: unknown) => {
+      logger.error(LogCategory.UI, 'Failed to update check-in', toError(err));
+      showToast(t('fencerList.checkin_failed', { message: toError(err).message }), 'error');
+    },
+    [showToast, t]
+  );
+
+  // Pointer / dépointer un tireur (bouton de la liste)
+  const toggleCheckIn = useCallback(
+    async (fencerId: string) => {
+      const fencer = fencers.find(f => f.id === fencerId);
+      if (!fencer) return;
+      if (!canToggleCheckIn(fencer)) {
+        // Abandon, forfait, exclusion : se restaure, ne se pointe pas
+        showToast(t('fencerList.checkin_special_status'), 'warning');
+        return;
+      }
+      const present = fencer.status !== FencerStatus.CHECKED_IN;
+      try {
+        await setPresence([fencerId], present);
+        applyPresenceLocally([fencerId], present);
+      } catch (err) {
+        presenceFailed(err);
+      }
+    },
+    [fencers, setPresence, applyPresenceLocally, presenceFailed, showToast, t]
+  );
 
   // Pointer tous les tireurs
   const checkInAll = useCallback(async () => {
@@ -209,26 +323,15 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
       showToast('Tous les tireurs sont déjà pointés', 'info');
       return;
     }
-
-    const updatedFencers = fencers.map(f =>
-      f.status === FencerStatus.NOT_CHECKED_IN ? { ...f, status: FencerStatus.CHECKED_IN } : f
-    );
-
-    setFencers(updatedFencers);
-    onUpdate({ ...competition, fencers: updatedFencers });
-
-    // Update database en arrière-plan
-    const promises = notCheckedIn.map(f =>
-      window.electronAPI?.db
-        ?.updateFencer?.(f.id, { status: FencerStatus.CHECKED_IN })
-        .catch(err =>
-          logger.error(LogCategory.UI, `Failed to check in fencer ${f.id}`, err as Error)
-        )
-    );
-
-    await Promise.allSettled(promises);
-    showToast(t('plural.fencers_checked_in', { count: notCheckedIn.length }), 'success');
-  }, [fencers, competition, onUpdate, showToast, t]);
+    const ids = notCheckedIn.map(f => f.id);
+    try {
+      await setPresence(ids, true);
+      applyPresenceLocally(ids, true);
+      showToast(t('plural.fencers_checked_in', { count: notCheckedIn.length }), 'success');
+    } catch (err) {
+      presenceFailed(err);
+    }
+  }, [fencers, showToast, t, setPresence, applyPresenceLocally, presenceFailed]);
 
   // Dépointer tous les tireurs
   const uncheckAll = useCallback(async () => {
@@ -237,26 +340,15 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
       showToast("Aucun tireur n'est pointé", 'info');
       return;
     }
-
-    const updatedFencers = fencers.map(f =>
-      f.status === FencerStatus.CHECKED_IN ? { ...f, status: FencerStatus.NOT_CHECKED_IN } : f
-    );
-
-    setFencers(updatedFencers);
-    onUpdate({ ...competition, fencers: updatedFencers });
-
-    // Update database en arrière-plan
-    const promises = checkedIn.map(f =>
-      window.electronAPI?.db
-        ?.updateFencer?.(f.id, { status: FencerStatus.NOT_CHECKED_IN })
-        .catch(err =>
-          logger.error(LogCategory.UI, `Failed to uncheck fencer ${f.id}`, err as Error)
-        )
-    );
-
-    await Promise.allSettled(promises);
-    showToast(t('plural.fencers_checked_out', { count: checkedIn.length }), 'success');
-  }, [fencers, competition, onUpdate, showToast, t]);
+    const ids = checkedIn.map(f => f.id);
+    try {
+      await setPresence(ids, false);
+      applyPresenceLocally(ids, false);
+      showToast(t('plural.fencers_checked_out', { count: checkedIn.length }), 'success');
+    } catch (err) {
+      presenceFailed(err);
+    }
+  }, [fencers, showToast, t, setPresence, applyPresenceLocally, presenceFailed]);
 
   // Obtenir les tireurs pointés
   const getCheckedInFencers = useCallback(() => {
@@ -265,16 +357,14 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
 
   // Importer plusieurs tireurs en une seule opération (évite N re-renders)
   const bulkAddFencers = useCallback(
-    async (fencersData: Omit<Fencer, 'id' | 'createdAt' | 'updatedAt'>[]) => {
-      if (!window.electronAPI?.db?.addFencer) {
-        showToast('Erreur: API non disponible', 'error');
-        throw new Error('API non disponible');
-      }
-
+    async (fencersData: Partial<Fencer>[]) => {
       const added: Fencer[] = [];
-      for (const fencerData of fencersData) {
-        const newFencer = await window.electronAPI.db.addFencer(competition.id, fencerData as any);
-        added.push(newFencer);
+      for (let i = 0; i < fencersData.length; i += 2000) {
+        const r = await client.call('registerFencers', {
+          competitionId: competition.id,
+          fencers: fencersData.slice(i, i + 2000).map(registerInput),
+        });
+        added.push(...r.fencers.map(fencerFromDTO));
       }
 
       const updatedFencers = [...fencers, ...added];
@@ -286,17 +376,12 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
       );
       return added;
     },
-    [fencers, competition, onUpdate, showToast]
+    [client, fencers, competition, onUpdate, showToast]
   );
 
   // Importer un classement depuis un fichier FFF
   const importRanking = useCallback(
     async (fileContent: string): Promise<RankingImportResult> => {
-      if (!window.electronAPI?.db?.updateFencer) {
-        showToast('Erreur: API non disponible', 'error');
-        throw new Error('API non disponible');
-      }
-
       try {
         // Importer le classement uniquement pour les tireurs existants
         const result = importRankingFromFFF(fileContent, fencers);
@@ -309,20 +394,16 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
           return result;
         }
 
-        // Mettre à jour les tireurs en base de données
-        const updatePromises = result.details
+        // Classement d'entrée par le moteur (setFencerRankings) ; refusé après le tirage
+        const rankings = result.details
           .filter(d => d.matched && d.fencerId)
-          .map(d =>
-            window.electronAPI!.db!.updateFencer!(d.fencerId!, { ranking: d.ranking }).catch(err =>
-              logger.error(
-                LogCategory.UI,
-                `Failed to update ranking for fencer ${d.fencerId}`,
-                err as Error
-              )
-            )
-          );
-
-        await Promise.allSettled(updatePromises);
+          .map(d => ({
+            fencerId: d.fencerId!,
+            ranking: typeof d.ranking === 'number' && d.ranking >= 1 ? d.ranking : null,
+          }));
+        if (rankings.length > 0) {
+          await client.call('setFencerRankings', { competitionId: competition.id, rankings });
+        }
 
         // Mettre à jour l'état local
         const updatedFencers = fencers.map(f => {
@@ -358,11 +439,14 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
         return result;
       } catch (error) {
         logger.error(LogCategory.UI, 'Failed to import ranking', error as Error);
-        showToast("Erreur lors de l'import du classement", 'error');
+        showToast(
+          t('fencerList.ranking_import_failed', { message: toError(error).message }),
+          'error'
+        );
         throw error;
       }
     },
-    [fencers, competition, onUpdate, showToast]
+    [client, fencers, competition, onUpdate, showToast, t]
   );
 
   return {
@@ -376,8 +460,10 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
     setFencersStatus,
     deleteFencer,
     deleteAllFencers,
+    toggleCheckIn,
     checkInAll,
     uncheckAll,
+    computeCategories,
     getCheckedInFencers,
     importRanking,
   };

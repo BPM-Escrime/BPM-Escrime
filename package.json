@@ -1,17 +1,18 @@
 {
-  "name": "bellepoule-modern",
-  "productName": "BellePoule Modern",
-  "version": "2.0.1",
-  "description": "Modern fencing tournament management software - Rewritten from the original BellePoule",
+  "name": "bpm-escrime",
+  "productName": "BPM - Escrime",
+  "version": "3.0.0",
+  "description": "BPM - Escrime (Base de Poules et Management): modern fencing tournament management software",
   "main": "dist/main/main.js",
   "scripts": {
     "version:show": "node scripts/version.js show",
     "version:bump": "node scripts/version.js bump",
     "start": "npm run build && electron .",
-    "build": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js",
-    "build:ci": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js",
+    "build": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js",
+    "build:ci": "webpack --config webpack.main.config.js && webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js",
     "build:main": "webpack --config webpack.main.config.js",
-    "build:renderer": "webpack --config webpack.renderer.config.js",
+    "build:renderer": "webpack --config webpack.renderer.config.js && webpack --config webpack.dt.config.js",
+    "build:dt": "webpack --config webpack.dt.config.js",
     "dev": "concurrently \"npm run dev:main\" \"npm run dev:renderer\"",
     "dev:main": "webpack --watch --mode development --config webpack.main.config.js",
     "dev:renderer": "webpack serve --config webpack.renderer.config.js",
@@ -25,23 +26,27 @@
     "test:coverage": "vitest run --coverage",
     "bench": "vitest bench --run",
     "lint": "eslint .",
+    "lint:errors": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
     "type-check": "node node_modules/typescript7/bin/tsc --noEmit",
     "check:i18n": "node scripts/check-i18n-completeness.js",
+    "find:unused-i18n": "node scripts/find-unused-i18n.js",
     "check:bundle-size": "node scripts/check-bundle-size.js",
     "check:tests-doc": "node scripts/generate-tests-doc.js --check",
     "check:i18n-doc": "node scripts/generate-i18n-doc.js --check",
     "check:socket-doc": "node scripts/generate-socket-doc.js --check",
     "check:quality": "node scripts/check-quality-ratchet.js",
     "check:mcp-doc": "node scripts/generate-mcp-doc.js --check",
+    "check:docs": "node scripts/check-docs.mjs",
     "docs:tests": "node scripts/generate-tests-doc.js",
     "docs:i18n": "node scripts/generate-i18n-doc.js",
     "docs:socket": "node scripts/generate-socket-doc.js",
     "docs:mcp": "node scripts/generate-mcp-doc.js",
     "i18n:export": "node scripts/i18n-csv.js export",
     "i18n:import": "node scripts/i18n-csv.js import",
+    "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
     "e2e:debug": "playwright test --debug",
     "analyze": "webpack --config webpack.renderer.config.js --env analyze",
@@ -57,10 +62,10 @@
     "escrime",
     "tournament",
     "competition",
-    "bellepoule"
+    "bpm-escrime"
   ],
   "author": {
-    "name": "BellePoule Modern Contributors",
+    "name": "BPM - Escrime Contributors",
     "email": "yann.deboeuf@gmail.com"
   },
   "license": "GPL-3.0",
@@ -69,8 +74,8 @@
     "url": "https://github.com/BPM-Escrime/BPM-Escrime"
   },
   "build": {
-    "appId": "com.bellepoule.modern",
-    "productName": "BellePoule Modern",
+    "appId": "com.bpm-escrime.modern",
+    "productName": "BPM - Escrime",
     "directories": {
       "output": "release"
     },
@@ -108,7 +113,7 @@
         "portable"
       ],
       "icon": "resources/icons/icon.ico",
-      "artifactName": "BellePoule-Modern-${version}-win-${arch}.${ext}"
+      "artifactName": "BPM-Escrime-${version}-win-${arch}.${ext}"
     },
     "mac": {
       "target": [
@@ -135,9 +140,9 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
-        "NSCameraUsageDescription": "BellePoule Modern utilise la caméra pour la photo des tireurs."
+        "NSCameraUsageDescription": "BPM - Escrime utilise la caméra pour la photo des tireurs."
       },
-      "artifactName": "BellePoule-Modern-${version}-mac-${arch}.${ext}"
+      "artifactName": "BPM-Escrime-${version}-mac-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -147,56 +152,59 @@
       ],
       "icon": "resources/icons",
       "category": "Sports",
-      "artifactName": "BellePoule-Modern-${version}-linux-${arch}.${ext}"
+      "artifactName": "BPM-Escrime-${version}-linux-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "BellePoule-Modern-${version}-win-${arch}-setup.${ext}"
+      "include": "build/installer.nsh",
+      "artifactName": "BPM-Escrime-${version}-win-${arch}-setup.${ext}"
     },
     "portable": {
-      "artifactName": "BellePoule-Modern-${version}-win-${arch}-portable.${ext}",
-      "unpackDirName": "BellePouleModernPortable"
+      "artifactName": "BPM-Escrime-${version}-win-${arch}-portable.${ext}",
+      "unpackDirName": "BPMEscrimePortable"
     }
   },
   "dependencies": {
     "better-sqlite3-multiple-ciphers": "^13.2.0",
-    "lucide-react": "^1.72.0",
+    "lucide-react": "^1.84.0",
     "selfsigned": "^5.5.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@electron/rebuild": "^4.2.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.10",
+    "@testing-library/user-event": "^14.6.13",
     "@types/express": "^5.0.6",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.72.2",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.72.2",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "basic-ftp": "^6.2.6",
+    "bonjour-service": "^1.4.4",
     "concurrently": "^10.0.7",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",
-    "electron": "^45.3.2",
+    "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "express": "^5.3.0",
+    "express-rate-limit": "8.7.5",
     "fake-indexeddb": "^6.2.8",
     "globals": "^17.14.0",
     "html-webpack-plugin": "^5.6.8",
-    "immer": "^11.2.10",
+    "immer": "^11.2.13",
     "jsdom": "^31.0.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
@@ -204,12 +212,13 @@
     "jszip": "^3.10.2",
     "mini-css-extract-plugin": "^2.10.2",
     "pdfjs-dist": "6.5.438",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "terser-webpack-plugin": "^5.6.1",
     "tesseract.js": "^7.0.0",
     "ts-loader": "^9.6.2",
@@ -218,17 +227,20 @@
     "uuid": "^14.0.3",
     "vitest": "^5.1.0",
     "wait-on": "^9.5.1",
-    "webpack": "^5.112.2",
-    "webpack-bundle-analyzer": "^5.4.2",
+    "webpack": "^5.113.0",
+    "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^7.3.1",
     "webpack-dev-server": "^6.1.0",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "overrides": {
     "eslint-plugin-react": {
       "eslint": "$eslint"
     },
+    "cross-spawn": "^7.1.0",
+    "engine.io": "^6.6.13",
     "minimatch@>=7 <11.0.1": "^11.0.1",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   }
 }

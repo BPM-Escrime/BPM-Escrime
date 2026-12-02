@@ -1,66 +1,70 @@
 # Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)
 
+Guide d'utilisation : [Appareils de piste](APPAREILS_DE_PISTE.md). Cette page est la référence technique.
+
 > État (#1720, #1829) : codec, serveur UDP, supervision, simulateur, panneau de configuration,
 > raccordement aux arènes, **modes par piste** (appareil maître, afficheur, manuel), bascule en
 > manuel si l'appareil tombe, notification BAD MATCH, reprise des arènes au redémarrage (chrono
 > compris), saisie de la tablette verrouillée (points et cartons) quand l'appareil maître fait foi,
 > cartons sur les feuilles imprimées.
 > PREV (touche PREVIOUS de l'appareil ou secours du poste, fenêtre de 3 min), bandeau appareil
-> dans la vue arbitre, pistes en base par compétition, profils constructeur, ajout en lot,
-> import / export de la liste.
-> Validation de fin unifiée : règles uniques dans `src/shared/utils/matchEndValidation.ts`,
+> dans la vue arbitre. **Appareils déclarés sur la salle** (#2117, ADR-0023) : une épreuve reprend
+> ceux de sa salle et peut seulement passer une piste en manuel.
+> Validation de fin unifiée : règles uniques dans `src/shared/domain/match/matchEndValidation.ts`,
 > partagées par l'appareil, la tablette et la fin de match d'arène.
-> Cartons P (EFP1.1) lus sur l'appareil et repris dans le `DISP` ; test de bout en bout
+> Cartons P (EFP1.1) lus sur l'appareil et repris dans le `DISP` (jaune P compris, #2214) ; test de bout en bout
 > (`e2e.test.ts`, UDP réel, lancé avec les tests unitaires en CI).
 > **Couche multi-protocole** (§ 2 septies) : modèle commun `src/main/piste/`, pilote Cyrano,
 > barrière d'entrée des arènes (`ArenaInputGate`). **Équipes** (`Type=T`, § 2 octies) : relais FIE
 > de l'arène `/equipe{N}` sur l'appareil (relais, cumuls, cartons de la rencontre, remplaçant,
-> NEXT / PREV, verrou de la tablette équipe).
+> NEXT / PREV, verrou de la tablette équipe). Cartons jaunes et rouges de l'appareil en équipes
+> enregistrés par la commande `giveRelayCard` (ADR-0028, lot C3) : relais fini au palier + 1 avec
+> un rouge acquitté (t.41.1).
 > **Bouton « Match précédent » de la tablette** (liste des matchs, verdict du serveur affiché),
 > **pause sabre à 8 touches** (minute de repos sur la tablette), **rejeu d'un journal** et **cartons P**
 > dans le simulateur (#2001) ; recette sur appareil réel : § 3 bis.
 > Restent : pilotes RS422-FPA / Favero / OPP2-MQTT, équipes au format « arène laser », vainqueur
-> imposé en fin de rencontre par équipes, cartons d'appareil en équipes (sans motif : non
-> enregistrés comme cartons individuels).
+> imposé en fin de rencontre par équipes. Cartons P en équipes : lot C4 de l'ADR-0028 (noir P avec
+> la fin du relais → ACK et rencontre décidée).
 
 Spécification : [Cyrano 1.1](https://superfencingsystem.com/CyranoProtocol-1-1.pdf)
 (11 octobre 2019, rétrocompatible EFP1).
 
 ## 1. Protocole en bref
 
-| Élément | Valeur |
-|---|---|
-| Transport | UDP, port **50100** (paramétrable ; certains appareils utilisent 50101) |
-| Adressage | IP fixes, table « IP ↔ piste » côté logiciel |
-| Trame | `\|EFP1.1\|COM\|piste\|compé\|…\|%\|<tireur droit>\|%\|<tireur gauche>\|%\|` (~210 caractères max.) |
-| Logiciel → appareil | `HELLO` (toutes les 15 s), `DISP` (match à afficher), `ACK` / `NAK` (fin acceptée / refusée) |
-| Appareil → logiciel | `INFO` (partiel, complet, incomplet ; chrono au plus 1×/s), `NEXT`, `PREV` |
-| États appareil | `F` assaut, `H` halte, `P` pause, `E` fin en attente d'ACK, `W` attente |
-| Inversion droite/gauche | faite par l'appareil, qui échange les zones : le logiciel suit l'**Id** du tireur, jamais le nom |
-| Fin de match valide | scores différents, ou égalité avec priorité, ou abandon / exclusion d'un tireur |
+| Élément                 | Valeur                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Transport               | UDP, port **50100** (paramétrable ; certains appareils utilisent 50101)                             |
+| Adressage               | IP fixes, table « IP ↔ piste » côté logiciel                                                        |
+| Trame                   | `\|EFP1.1\|COM\|piste\|compé\|…\|%\|<tireur droit>\|%\|<tireur gauche>\|%\|` (~210 caractères max.) |
+| Logiciel → appareil     | `HELLO` (toutes les 15 s), `DISP` (match à afficher), `ACK` / `NAK` (fin acceptée / refusée)        |
+| Appareil → logiciel     | `INFO` (partiel, complet, incomplet ; chrono au plus 1×/s), `NEXT`, `PREV`                          |
+| États appareil          | `F` assaut, `H` halte, `P` pause, `E` fin en attente d'ACK, `W` attente                             |
+| Inversion droite/gauche | faite par l'appareil, qui échange les zones : le logiciel suit l'**Id** du tireur, jamais le nom    |
+| Fin de match valide     | scores différents, ou égalité avec priorité, ou abandon / exclusion d'un tireur                     |
 
 EFP1.1 ajoute le carton P (champ 12 de chaque zone tireur, 0 à 5) et le chrono au centième.
 
 ## 2. Code (`src/main/cyrano/`)
 
-| Fichier | Rôle |
-|---|---|
-| `codec.ts` | `parseCyrano(raw)` / `buildCyrano(msg)` : 3 zones, champs de fin omis, `\|` et `%` retirés des valeurs (pas d'échappement dans le protocole), troncature aux longueurs maximales de la spécification, carton P omis en EFP1. |
-| `names.ts` | `transliterate` (alphabet latin seul), `formatCyranoName(nom, prénom, 10 \| 12 \| 15 \| 20)` → `MARTIN P`, `formatCyranoNat` (3 caractères), `pickCyranoNat(tireur, 'country' \| 'club' \| 'region' \| 'auto')`. |
-| `disp.ts` | `buildDisp(match)` : descripteur neutre (phase, poule/tableau, n° de match, tireurs droit/gauche) → champs d'un `DISP`. Laser et CUSTOM : arme non transmise. `EMPTY_DISP` = « aucun match disponible ». |
-| `deviceState.ts` | Champs propres au protocole, utilisés par le pilote : Id tireur tronqué à **8 caractères** (`cyranoFencerId` ; les UUID BellePoule en font 36, la correspondance par préfixe est faite par `piste/pisteState.ts`), chrono `m:ss` / `m:ss.cc` → secondes (`parseCyranoStopwatch`), carton P du champ 12 ↔ compteurs jaune / rouge / noir P (`cyranoPCardCounts`, `cyranoPCardField` : 0 / 2 / 4). |
-| `driver.ts` | `CyranoPisteDriver` : pilote du modèle commun (§ 2 septies). INFO / NEXT / PREV → `PisteInput` (`cyranoToPisteState` : états, statuts, carton P 0-5 → jaune / rouge / noir P, chrono en secondes, priorité, type, relais ; n° de séquence attribué à la réception) ; `PisteCommand` → DISP / DISP vide / ACK / NAK (`pisteDisplayToDisp`, chrono `m:ss`). |
-| `server.ts` | `CyranoServer` : socket `dgram`, table des pistes (`setPistes`), liste blanche d'IP, HELLO toutes les 15 s, version du protocole par piste (`auto` = celle de la dernière trame reçue), supervision, journal borné des trames, événements `info` / `next` / `prev` / `status` / `unknown`, envois `sendDisp` / `sendAck` / `sendNak`. |
+| Fichier          | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `codec.ts`       | `parseCyrano(raw)` / `buildCyrano(msg)` : 3 zones, champs de fin omis, `\|` et `%` retirés des valeurs (pas d'échappement dans le protocole), troncature aux longueurs maximales de la spécification, carton P omis en EFP1.                                                                                                                                                                                                        |
+| `names.ts`       | `transliterate` (alphabet latin seul), `formatCyranoName(nom, prénom, 10 \| 12 \| 15 \| 20)` → `MARTIN P`, `formatCyranoNat` (3 caractères), `pickCyranoNat(tireur, 'country' \| 'club' \| 'region' \| 'auto')`.                                                                                                                                                                                                                    |
+| `disp.ts`        | `buildDisp(match)` : descripteur neutre (phase, poule/tableau, n° de match, tireurs droit/gauche) → champs d'un `DISP`. Laser et CUSTOM : arme non transmise. `EMPTY_DISP` = « aucun match disponible ».                                                                                                                                                                                                                            |
+| `deviceState.ts` | Champs propres au protocole, utilisés par le pilote : Id tireur tronqué à **8 caractères** (`cyranoFencerId` ; les UUID BPM - Escrime en font 36, la correspondance par préfixe est faite par `piste/pisteState.ts`), chrono `m:ss` / `m:ss.cc` → secondes (`parseCyranoStopwatch`), carton P du champ 12 ↔ compteurs jaune / rouge / noir P (`cyranoPCardCounts`, `cyranoPCardField` : 0 / 1 / 2 / 4, niveau le plus haut, #2214). |
+| `driver.ts`      | `CyranoPisteDriver` : pilote du modèle commun (§ 2 septies). INFO / NEXT / PREV → `PisteInput` (`cyranoToPisteState` : états, statuts, carton P 0-5 → jaune / rouge / noir P, chrono en secondes, priorité, type, relais ; n° de séquence attribué à la réception) ; `PisteCommand` → DISP / DISP vide / ACK / NAK (`pisteDisplayToDisp`, chrono `m:ss`).                                                                           |
+| `server.ts`      | `CyranoServer` : socket `dgram`, table des pistes (`setPistes`), liste blanche d'IP, HELLO toutes les 15 s, version du protocole par piste (`auto` = celle de la dernière trame reçue), supervision, journal borné des trames, événements `info` / `next` / `prev` / `status` / `unknown`, envois `sendDisp` / `sendAck` / `sendNak`.                                                                                               |
 
 Hors protocole (`src/main/piste/`) :
 
-| Fichier | Rôle |
-|---|---|
-| `types.ts` | Modèle commun : `PisteState`, `PisteInput`, `PisteCommand`, `PisteDisplay`, `PisteLink`, interface `PisteDriver` (§ 2 septies). |
-| `pisteState.ts` | État d'appareil rapporté au match : côtés A / B par **Id** (`mapPisteSides`, troncature fournie par le pilote), cartons au format des arènes (`sideCards`, `cardCounts`), validation de fin (`validatePisteEnd`, `pisteEndOutcome`) sur les règles de `shared/utils/matchEndValidation.ts`. |
-| `arenaInputGate.ts` | `ArenaInputGate` : barrière d'entrée des arènes (séquence par source). |
-| `pisteHub.ts` | `PisteHub` : raccordement aux arènes (voir § 2 bis). |
-| `teamRelayPiste.ts` | Relais par équipes sur l'appareil (§ 2 octies). |
+| Fichier             | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`          | Modèle commun : `PisteState`, `PisteInput`, `PisteCommand`, `PisteDisplay`, `PisteLink`, interface `PisteDriver` (§ 2 septies).                                                                                                                                                                                                                                                                                                                                       |
+| `pisteState.ts`     | État d'appareil rapporté au match : côtés A / B par **Id** (`mapPisteSides`, troncature fournie par le pilote), cartons au format des arènes (`sideCards`, `cardCounts` ; cartons P : l'appareil montre un niveau, `sideCards` le déplie en suite t.124 — rouge P = `p-yellow`, `p-red` ; noir P = `p-yellow`, `p-red`, `p-black` —, #2214), validation de fin (`validatePisteEnd`, `pisteEndOutcome`) sur les règles de `shared/domain/match/matchEndValidation.ts`. |
+| `arenaInputGate.ts` | `ArenaInputGate` : barrière d'entrée des arènes (séquence par source).                                                                                                                                                                                                                                                                                                                                                                                                |
+| `pisteHub.ts`       | `PisteHub` : raccordement aux arènes (voir § 2 bis).                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `teamRelayPiste.ts` | Relais par équipes sur l'appareil (§ 2 octies).                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### 2 bis. Raccordement aux arènes — mode appareil maître
 
@@ -68,16 +72,16 @@ Les entrées de l'appareil passent par le chemin de la tablette (`arena_control`
 `cyrano:<piste>`, sans anti-rebond) ; les mises à jour qui en résultent portent `source: 'device'`
 et la vue arbitre ouverte sur le même match les recopie (score, cartons, chrono).
 
-| Événement | Effet |
-|---|---|
-| `INFO` en `F` / `H` / `P` | match démarré sur l'arène ; score et cartons (jaune, rouges) appliqués s'ils changent ; chrono diffusé (`F` en marche, `H` / `P` arrêté) |
-| `INFO` en `W` sans le match de l'arène | `DISP` du match courant (appareil redémarré ou reconnecté) |
-| `INFO` d'autres tireurs que ceux du match (BAD MATCH) | ignoré ; alerte « BAD MATCH » sur la piste dans le panneau Cyrano, levée dès que l'appareil affiche le bon match |
-| `INFO` en `E` | état final appliqué, puis `ACK` et clôture du match ; égalité avec priorité (ou statuts `V` / `D`) → vainqueur prioritaire ; abandon (`A`) / exclusion (`E`) → l'adversaire gagne, abandon ou exclusion marqué ; `NAK` si fin invalide ou BAD MATCH ; END répété après clôture → nouvel `ACK` sans réenregistrement |
-| `NEXT` | match suivant seulement si le match de l'arène est terminé (ou absent) ; sinon `DISP` du match courant (pas d'abandon silencieux) |
-| `PREV` | rappel du dernier match terminé de l'arène pour correction (`recallPrevMatch`, 3 min après sa fin) : `DISP` avec ses scores et cartons, puis nouvelle validation (`END` → `ACK`) qui le réenregistre ; un match de tableau non commencé repasse en tête de file. Refus (combat en cours, rien à rappeler, délai dépassé) : `DISP` du match courant (ou affichage vide). Sans effet en afficheur. Même rappel depuis la tablette (bouton « Match précédent » de la liste des matchs, `arena_control` `prev`) : le serveur répond sur `arena:{id}:prev_result` (`{ ok: true }` ou `{ ok: false, reason: none \| expired \| in_progress \| error }`) et la tablette affiche le succès ou le motif du refus ; le match rappelé revient dans la liste |
-| Changement de match (file, vue arbitre, DT) | `DISP` ; jamais de `DISP` d'un match terminé |
-| Correction de score sur la tablette | `DISP` avec les scores corrigés (pas d'écho pour les scores venus de l'appareil) |
+| Événement                                             | Effet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `INFO` en `F` / `H` / `P`                             | match démarré sur l'arène ; score et cartons (jaune, rouges) appliqués s'ils changent ; chrono diffusé (`F` en marche, `H` / `P` arrêté)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `INFO` en `W` sans le match de l'arène                | `DISP` du match courant (appareil redémarré ou reconnecté)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `INFO` d'autres tireurs que ceux du match (BAD MATCH) | ignoré ; alerte « BAD MATCH » sur la piste dans le panneau Cyrano, levée dès que l'appareil affiche le bon match                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `INFO` en `E`                                         | état final appliqué, puis `ACK` et clôture du match ; égalité avec priorité (ou statuts `V` / `D`) → vainqueur prioritaire ; abandon (`A`) / exclusion (`E`) → l'adversaire gagne, abandon ou exclusion marqué ; `NAK` si fin invalide, BAD MATCH ou refus de `recordScore` (match absent de la session compris : rien d'écrit, #2151) ; END répété après clôture → nouvel `ACK` sans réenregistrement                                                                                                                                                                                                                                                                                                                                           |
+| `NEXT`                                                | match suivant seulement si le match de l'arène est terminé (ou absent) ; sinon `DISP` du match courant (pas d'abandon silencieux)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `PREV`                                                | rappel du dernier match terminé de l'arène pour correction (`recallPrevMatch`, 3 min après sa fin) : `DISP` avec ses scores et cartons, puis nouvelle validation (`END` → `ACK`) qui le réenregistre ; un match de tableau non commencé repasse en tête de file. Refus (combat en cours, rien à rappeler, délai dépassé) : `DISP` du match courant (ou affichage vide). Sans effet en afficheur. Même rappel depuis la tablette (bouton « Match précédent » de la liste des matchs, `arena_control` `prev`) : le serveur répond sur `arena:{id}:prev_result` (`{ ok: true }` ou `{ ok: false, reason: none \| expired \| in_progress \| error }`) et la tablette affiche le succès ou le motif du refus ; le match rappelé revient dans la liste |
+| Changement de match (file, vue arbitre, DT)           | `DISP` ; jamais de `DISP` d'un match terminé                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Correction de score sur la tablette                   | `DISP` avec les scores corrigés (pas d'écho pour les scores venus de l'appareil)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 **L'appareil fait foi** (appareil maître et en ligne, décision de l'auteur du ticket) : sur la
 tablette, l'ajout de points **et** de cartons (jaune, rouge, noir, P) est bloqué, avec une
@@ -107,42 +111,153 @@ champs R5 / L5), tant qu'il n'est pas relancé. Sabre laser et armes personnalis
 INFO ignorés, END → `NAK`, NEXT sans effet. Journal des scores : auteur `device` pour les saisies
 et fins de match venues de l'appareil (libellé « Appareil de piste »).
 
-### Panneau Cyrano (saisie distante)
+### Appareils déclarés sur la salle (#2117, [ADR-0023](adr/0023-appareils-de-piste-salle.md))
 
-| Réglage / action | Effet |
-|---|---|
-| Mode de la piste | `maître` (défaut), `afficheur` ou `manuel` (voir § 2 ter) ; changement pris en compte immédiatement |
-| Interface d'écoute | adresse IP locale (ou toutes les interfaces) ; prise en compte au démarrage. Une interface IPv4 choisie écoute en réalité sur toutes les interfaces (sinon les diffusions `x.x.x.255` ne sont pas reçues sous Linux / macOS) : les trames d'IP non déclarées hors de son sous-réseau sont ignorées sans trace |
-| Profil (ajout en lot) | `Standard` (50100), `EFP1.1` (50101), `Saint-George SG31 / SG32` (50101, IP `192.168.1.(100 + piste)` pré-remplie) |
-| Démarrer avec la saisie distante | serveur Cyrano démarré à chaque lancement de séance, avec la table des pistes mémorisée |
-| Secours `ACK` | ACK forcé : débloque un appareil resté en attente d'acquittement |
-| Secours `NEXT` | même effet que la touche NEXT de l'appareil (mêmes garde-fous) |
-| Secours `PREV` | même effet que la touche PREVIOUS de l'appareil : rappel du dernier match terminé (§ 2 bis) |
-| Secours « Resynchroniser » | oublie l'état connu de la piste et renvoie le match de l'arène (ou un affichage vide) |
-| Journal des trames | 200 dernières trames ; export texte, une trame par ligne : `horodatage ⇥ IN/OUT ⇥ ip:port ⇥ piste ⇥ trame [⇥ rejet]` |
+Un appareil se déclare **une fois, sur la piste de la salle** : Paramètres → Salles et pistes,
+colonne `venue_strips.device_config` (`protocol` `cyrano` ou `opp2`, adresse IP, port, version
+EFP1 / EFP1.1 / auto, identifiant OPP2, mode, arène — par défaut le numéro de la piste). Contrat :
+`setStripDevice`, `listStripDevices` (droit `remote:admin`, jamais sur le réseau).
 
-Table des pistes (mode compris) : **en base**, table `cyrano_pistes`, par compétition (ou par
-journée, § 2 quinquies). Une ancienne liste du `localStorage` est reprise une seule fois (migration
-puis suppression de la clé). Port, interface, options de noms et démarrage automatique restent
-mémorisés dans le navigateur de l'application (`localStorage`).
+- **Salle d'une épreuve** : sa salle (`setCompetitionVenue`, `competitions.venue_id`), sinon celle
+  de sa journée multi-épreuves, sinon la salle par défaut (`getCompetitionStripDevices`).
+- **Piste en manuel pour une épreuve** : réglage `manualStrips` de l'épreuve
+  (`updateCompetitionSettings`). Pour cette épreuve, le pilote n'envoie plus de match et ignore les
+  scores de l'appareil (END → NAK) ; une autre épreuve de la même salle affectée à la piste garde
+  l'appareil. La tablette saisit à la place.
+- **Pilotes** : les tables ne viennent plus de l'écran. Au démarrage (`startCyranoServer`,
+  `startOpp2Broker`), à chaque séance de saisie distante démarrée et à chaque changement de salle
+  ou d'appareil, le poste relit les appareils des salles des épreuves suivies (épreuve du panneau,
+  épreuves en saisie distante ; aucune : salle par défaut).
+- **Reprise** (migration 47) : les anciennes tables `cyrano_pistes` (par épreuve, ou `day:<id>`
+  par journée) sont recopiées sur la salle de la journée, sinon sur la salle par défaut (créée
+  s'il n'y en a aucune), sans écraser une piste déjà déclarée. Les lignes non reprises (piste non
+  numérique, configuration invalide, conflit avec une piste déclarée) sont listées au journal de
+  diagnostic au démarrage. `cyrano_pistes` reste en lecture seule jusqu'à la 3.0.
 
-Disposition : la rangée d'ajout (« Ajouter une piste », profil, première piste, nombre de pistes,
-« Ajouter en lot », export, import) tient sur une ligne de contrôles compacts. Le journal des trames
-défile jusqu'aux dernières trames (sauf si on remonte pour lire) dans son propre cadre, sans élargir
-la page ; l'export contient les 200 dernières trames et se rejoue dans le simulateur (§ 3).
+### Pilotes des appareils (Paramètres → Salles et pistes)
+
+Bouton **Appareils** d'une salle, cadre **Pilotes des appareils** (`StripDriversPanel`). Réglages
+du poste, valables pour toutes les épreuves : les boutons **Démarrer** / **Arrêter** restent
+affichés, pilote en marche ou non.
+
+| Réglage / action                 | Effet                                                                                                                                                                                                                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cyrano : port                    | port UDP d'écoute (50100 par défaut) ; prise en compte au démarrage                                                                                                                                                                                                                                           |
+| Cyrano : HELLO                   | envoi des HELLO, choisi au démarrage ([ADR-0038](adr/0038-cyrano-sans-hello-saint-george.md)) : **selon l'appareil** (déclaration `hello: false` = aucun, profil Saint-George), **toujours** (spécification § 3 : l'appareil suit la machine à états, BEGIN avant le chrono), **jamais** (mode autonome)      |
+| Interface d'écoute               | adresse IP locale (ou toutes les interfaces) ; prise en compte au démarrage. Une interface IPv4 choisie écoute en réalité sur toutes les interfaces (sinon les diffusions `x.x.x.255` ne sont pas reçues sous Linux / macOS) : les trames d'IP non déclarées hors de son sous-réseau sont ignorées sans trace |
+| Démarrer avec la saisie distante | pilotes démarrés à chaque lancement de séance, si la salle de l'épreuve déclare un appareil du protocole (réglages ci-dessus, HELLO compris)                                                                                                                                                                  |
+| OPP2 (MQTT)                      | port et démarrage du broker intégré ([OPP2.md](OPP2.md))                                                                                                                                                                                                                                                      |
+| Noms, nation, international      | longueur des noms, source du champ nation (pays, club, ligue), option internationale ; appliqués aussitôt si un pilote tourne                                                                                                                                                                                 |
+| Journal des trames               | trames de **toutes** les pistes du poste ; 200 dernières affichées ; export texte, une trame par ligne : `horodatage ⇥ IN/OUT ⇥ ip:port ⇥ piste ⇥ trame [⇥ rejet]`                                                                                                                                            |
+
+Port, interface, HELLO, port MQTT, options de noms et démarrage automatique restent mémorisés dans
+le navigateur de l'application (`localStorage`). Contrat : `startCyranoServer` (`hello`),
+`stopCyranoServer`, `getCyranoStatus` (`hello` en vigueur), `listCyranoLog`, `startOpp2Broker`,
+`stopOpp2Broker`, `getOpp2Status`, `setStripDeviceOptions` (ex-canaux `cyrano:*`, `opp2:*`).
+
+Disposition : le journal des trames défile jusqu'aux dernières trames (sauf si on remonte pour
+lire) dans son propre cadre, sans élargir la page ; l'export contient tout le journal gardé et se
+rejoue dans le simulateur (§ 3).
+
+### Appareils de l'épreuve (saisie distante, bloc Pistes)
+
+Affiché dans le bloc **Pistes** de la saisie distante (séance lancée ou non, tous modes) **dès
+qu'un pilote Cyrano ou OPP2 tourne** (`StripDevicesCard`). Seules les pistes de l'épreuve
+(arènes de la première à la dernière piste choisie) sont listées, pas toute la salle.
+
+| Réglage / action           | Effet                                                                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Salle de l'épreuve         | salle propre de l'épreuve, ou « salle de la journée ou par défaut » (`setCompetitionVenue`)                                                    |
+| Tableau des appareils      | appareils effectifs des pistes de l'épreuve (lecture seule : aucune adresse éditée ici), liaison, protocole détecté, BAD MATCH, épreuve suivie |
+| Manuel (par piste)         | passe la piste en manuel **pour cette épreuve** (`manualStrips`)                                                                               |
+| Secours `ACK`              | ACK forcé : débloque un appareil resté en attente d'acquittement                                                                               |
+| Secours `NEXT`             | même effet que la touche NEXT de l'appareil (mêmes garde-fous)                                                                                 |
+| Secours `PREV`             | même effet que la touche PREVIOUS de l'appareil : rappel du dernier match terminé (§ 2 bis)                                                    |
+| Secours « Resynchroniser » | oublie l'état connu de la piste et renvoie le match de l'arène (ou un affichage vide)                                                          |
+
+Contrat : `getCompetitionStripDevices`, `setCompetitionVenue`, `updateCompetitionSettings`
+(`manualStrips`), `listStripDeviceRoutes`, `runStripDeviceAction`. Le lien appareil → score passe
+par l'arène de la séance de saisie distante : sans séance lancée, l'état des appareils s'affiche
+mais aucun score n'est enregistré.
+
+### Pilotage de la salle (hors compétition, #2117)
+
+Paramètres → Salles et pistes → bouton **Appareils** d'une salle : déclaration en masse et
+pilotage direct des appareils de la salle, **sans compétition ouverte** (remplace l'application
+externe qui envoyait les ordres aux appareils). Capture : [26-pilotage-salle](screenshots/26-pilotage-salle.png).
+
+- **Grille** : n° et libellé, protocole, liaison (en ligne, incertain, hors ligne, jamais vu ;
+  « pilote arrêté » si le pilote du protocole ne tourne pas), épreuve en cours qui occupe la
+  piste, dernier envoi et son accusé, alerte **BAD MATCH** (l'appareil affiche un autre match que
+  celui de l'arène de l'épreuve).
+- **Secours par piste** (piste chargée dans un pilote démarré) : **ACK** forcé (appareil resté en
+  attente d'acquittement) et **Resynchroniser** (état oublié, match de l'arène ou affichage libre
+  renvoyé), mêmes commandes que dans la saisie distante (`runStripDeviceAction`). NEXT / PREV
+  restent dans la saisie distante : ils agissent sur la file des matchs de l'épreuve.
+- Pilotes : cadre **Pilotes des appareils** juste au-dessus
+  (démarrage et arrêt, HELLO, journal). Ouvrir la
+  grille charge les appareils de la salle dans les pilotes, après ceux des épreuves suivies
+  (une piste du pilote commune aux deux reste à l'épreuve).
+- **Envoi en masse** : pistes cochées (ou toutes), puis un seul envoi de l'**arme** (épée,
+  fleuret, sabre), des **noms** et **nations ou clubs** gauche / droite, ou une **remise à
+  blanc**. Champ vide : inchangé ; l'envoi est fusionné avec le précédent de la piste (envoyer
+  l'arme seule garde les noms).
+- **Résultat par piste** : `sent` (envoyé), `busy` (refusé : une épreuve en saisie distante dans
+  cette salle a l'arène de la piste dans sa séance ; une piste qu'elle a passée en manuel,
+  `manualStrips`, reste pilotable), `offline`, `not_declared`, `unavailable` (pilote arrêté, ou
+  piste du pilote prise par une autre salle).
+- **Trames** : Cyrano → `DISP` (EFP1 / EFP1.1 selon la piste) : arme, `Type=I`, `Round=1`, noms
+  par la convention et la troncature de `names.ts` (longueur des noms du panneau), nation sur 3
+  caractères, **sans Id de tireur** ; remise à blanc → `DISP` vide. OPP2 → `software/fencers`
+  (noms en majuscules, code CIO ou club, Id vide) et `software/match` (arme seule). Une piste
+  libre garde son affichage au retour en ligne de l'appareil ; le premier match envoyé par une
+  épreuve reprend la main.
+- **Accusé de réception** : Cyrano n'acquitte pas un `DISP` (seule la fin de match a ACK /
+  NAK). Le pilote envoie un `HELLO` juste derrière le `DISP` : l'appareil répond par un `INFO`
+  complet (appareil sans `HELLO`, ADR-0038 : son prochain `INFO` spontané en tient lieu). **Reçu** quand un `INFO` renvoie les noms envoyés et l'arme ; **refusé** quand
+  l'appareil est en plein combat (`F`, `H`, `P`, `E`) sans les afficher (un appareil conforme
+  ignore un `DISP` en état actif, § 4) ; un `INFO` croisé au repos est ignoré. OPP2 : l'écho
+  `apparatus/fencers` (noms) fait foi, `apparatus/state` actif vaut refus ; l'arme n'est pas
+  renvoyée par OPP2. Rien dans les **8 s** : **sans réponse** (pas forcément un échec : un
+  appareil OPP2 qui ne renvoie pas `apparatus/fencers` reste « sans réponse »).
+- **Ni fait d'épreuve, ni journal** : ordres d'affichage seulement, état en mémoire (perdu au
+  redémarrage) ; les noms ne sont jamais tracés (RGPD), l'avis `onStripControlChanged` ne porte
+  que des identifiants.
+- **Déclaration en masse** : ajout en lot (première piste, nombre, protocole, IP de la première
+  piste incrémentée, port, version, profil constructeur Standard / EFP1.1 / Saint-George, dont
+  l'IP `192.168.1.(100 + piste)` et `hello: false`), export et import JSON des appareils de la salle (format
+  `bellepoule-strip-devices` version 1 ; l'ancien export du panneau Cyrano est relu). Le fichier
+  circule par contenu (`usePlatform`), jamais par chemin. Import contrôlé d'abord : une ligne
+  invalide et rien n'est écrit, erreurs rendues ligne par ligne. Capture :
+  [25-salle-appareils](screenshots/25-salle-appareils.png).
+
+| Opération (droit `remote:admin`, jamais sur le réseau, pas de MCP)      | Rôle                                                          |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `listVenueStripControl({ venueId })`                                    | grille du pilotage                                            |
+| `sendStripDisplay({ venueId, strips, weapon?, left?, right?, clear? })` | affichage libre en masse, résultat par piste                  |
+| `onStripControlChanged`                                                 | avis : accusé ou liaison changés (l'écran relit la grille)    |
+| `setStripDevices({ venueId, devices })`                                 | ajout en lot : pistes citées seulement, une transaction       |
+| `getStripDevicesFile({ venueId })`                                      | contenu JSON et nom de fichier (requête, n’écrit rien)        |
+| `importStripDevices({ venueId, content, dryRun? })`                     | import validé ligne par ligne (`applied`, `strips`, `errors`) |
+
+Code : règles pures `src/shared/domain/stripDevices/stripControl.ts` (sélection, occupation,
+verdict, fusion, accusé) et `stripDevicesFile.ts` (lot, fichier) ; envoi et accusé
+`src/main/piste/stripControl.ts` (commande `panel` du modèle commun, événement `echo` des
+pilotes) ; handlers `src/main/engine/commands/devicesControl.ts` ; écran
+`VenueStripControlPanel.tsx`, `VenueStripBulkTools.tsx`.
 
 ### 2 ter. Modes par piste (#1829)
 
-| Mode | Sortie vers l'appareil | Entrées de l'appareil | Commandes du poste |
-|---|---|---|---|
-| `master` (défaut) | DISP, ACK / NAK | INFO, END, NEXT appliqués à l'arène | ACK, NEXT, resynchronisation |
-| `display` (afficheur) | DISP | INFO ignorés ; END → NAK ; NEXT sans effet | ACK, resynchronisation (pas NEXT) |
-| `manual` | aucune trame | tout ignoré ; END → NAK | ACK seulement |
+| Mode                  | Sortie vers l'appareil | Entrées de l'appareil                      | Commandes du poste                |
+| --------------------- | ---------------------- | ------------------------------------------ | --------------------------------- |
+| `master` (défaut)     | DISP, ACK / NAK        | INFO, END, NEXT appliqués à l'arène        | ACK, NEXT, resynchronisation      |
+| `display` (afficheur) | DISP                   | INFO ignorés ; END → NAK ; NEXT sans effet | ACK, resynchronisation (pas NEXT) |
+| `manual`              | aucune trame           | tout ignoré ; END → NAK                    | ACK seulement                     |
 
 - **Sabre laser et armes personnalisées** : toujours `display` (décision n°5), quel que soit le mode réglé.
 - **Appareil hors ligne** (statut `offline`) : la piste bascule en `manual` pour la suite (plus de DISP
   envoyé à un appareil muet). **Au retour en ligne**, le DISP du match courant est renvoyé.
-- **Changement de mode** depuis le panneau : un passage en `manual` coupe les trames, un retour en
+- **Changement de mode** (déclaration de la salle, case « Manuel » de l'épreuve) : un passage en `manual` coupe les trames, un retour en
   `master` ou `display` renvoie le DISP du match courant.
 - **BAD MATCH** : première alerte sur une piste → notification native au DT (un clic ramène la
   fenêtre au premier plan), libellée dans la langue de l'interface. Les alertes suivantes sur la même
@@ -173,11 +288,11 @@ chaque épreuve est la piste physique N. `PisteHub` reçoit **tous** les serveur
 chaque piste vers l'épreuve de son **affectation en cours** (`hasArenaAssignment` : match non
 terminé sur l'arène, ou match suivant en file) :
 
-| Situation | Épreuve suivie |
-|---|---|
-| Une seule épreuve a une affectation sur la piste | celle-ci |
-| Plusieurs | la dernière suivie (la piste reste prise jusqu'à la fin de son affectation), sinon celle en combat |
-| Aucune | la dernière suivie : rien n'est envoyé à l'appareil jusqu'à la prochaine affectation |
+| Situation                                        | Épreuve suivie                                                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Une seule épreuve a une affectation sur la piste | celle-ci                                                                                           |
+| Plusieurs                                        | la dernière suivie (la piste reste prise jusqu'à la fin de son affectation), sinon celle en combat |
+| Aucune                                           | la dernière suivie : rien n'est envoyé à l'appareil jusqu'à la prochaine affectation               |
 
 - Les mises à jour d'arène d'une autre épreuve que celle suivie n'atteignent pas l'appareil ; les
   INFO / END / NEXT / PREV de l'appareil vont à l'épreuve suivie.
@@ -188,10 +303,10 @@ terminé sur l'arène, ou match suivant en file) :
   de l'ancienne épreuve, publiée sur celle de la nouvelle, et republiée dès qu'elle manque
   (arènes recréées au démarrage d'une séance). Bandeau appareil et verrou de la tablette en
   dépendent.
-- **Table des pistes de la salle** : une épreuve rattachée à une journée lit et écrit la table
-  de la journée (clé `day:<id>` dans `cyrano_pistes`), partagée par toutes ses épreuves ; tant
-  qu'elle est vide, la table propre de l'épreuve est reprise. Le panneau l'indique et signale
-  les pistes suivies par une autre épreuve (`cyrano:getPistesScope`, `cyrano:getRoutes`).
+- **Appareils de la salle** : les épreuves d'une journée partagent les appareils déclarés sur la
+  salle (ADR-0023). Le panneau signale les pistes suivies par une autre épreuve
+  (`listStripDeviceRoutes`). Une piste passée en manuel par une épreuve (`manualStrips`) est
+  routée vers l'autre épreuve affectée à la même arène.
 
 ### 2 sexies. Cartons sur les feuilles imprimées (#1829)
 
@@ -201,10 +316,10 @@ feuilles (`cardsSummaryHTML`, `poolPdf.ts`) : libellés traduits (`pdf.card_*` :
 Rouge, Noir, Jaune P, Rouge P, Noir P), nombre si plus d'un (« Rouge ×2 »), et **cartons P à
 part** des cartons de faute, comme le veut le règlement FIE (t.124.3.e).
 
-| Feuille | Lecture | Rendu |
-|---|---|---|
-| Feuille de poule (impression d'une poule, impression ou PDF de toutes) | `withMatchCards` (`renderer/services/poolCards.ts`) : cartons des matchs terminés joints aux matchs (`db.getCards`) | `poolCardsSectionHTML` : section « Cartons » (élément `cards` des modèles, imprimée même avec un modèle antérieur), une ligne par tireur sanctionné, colonnes « Cartons » et « Cartons P (non-combativité) » |
-| Feuille de match de tableau (feuilles d'arbitrage) | `loadDECards` (`tableauDialogState.ts`) : une requête (`db.getCardsByMatchIds`) ; un match saisi à distance est relu sous son id composite `<compétition>-<match>` | colonne « Cartons » entre score et signature, sur la ligne de chaque tireur : cartons de faute, puis cartons P dessous ; vide (à remplir à la main) sans carton enregistré |
+| Feuille                                                                | Lecture                                                                                                                                                            | Rendu                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Feuille de poule (impression d'une poule, impression ou PDF de toutes) | `withMatchCards` (`renderer/services/poolCards.ts`) : cartons des matchs terminés joints aux matchs (`db.getCards`)                                                | `poolCardsSectionHTML` : section « Cartons » (élément `cards` des modèles, imprimée même avec un modèle antérieur), une ligne par tireur sanctionné, colonnes « Cartons » et « Cartons P (non-combativité) » |
+| Feuille de match de tableau (feuilles d'arbitrage)                     | `loadDECards` (`tableauDialogState.ts`) : une requête (`db.getCardsByMatchIds`) ; un match saisi à distance est relu sous son id composite `<compétition>-<match>` | colonne « Cartons » entre score et signature, sur la ligne de chaque tireur : cartons de faute, puis cartons P dessous ; vide (à remplir à la main) sans carton enregistré                                   |
 
 ### 2 septies. Couche multi-protocole (#1829)
 
@@ -235,9 +350,11 @@ appareil ◀─trames─── pilote ◀─────────────
   reprendre sa numérotation. **Avec Cyrano, elle ne rejette rien** : le protocole ne numérote
   pas ses trames, le pilote numérote à la réception (toujours croissant) ; un INFO dupliqué ou
   désordonné sur le réseau n'est pas détecté. C'est le socle des protocoles numérotés à venir.
-- Nouveau pilote (RS422-FPA, Favero série, OPP2/MQTT) : implémenter `PisteDriver`, le passer au
-  `PisteHub` (`main.ts`). Un seul pilote par hub pour l'instant ; le pseudo-socket des entrées
-  d'appareil reste `cyrano:<piste>` (verrou appareil maître, `cyranoLock.ts`).
+- Nouveau pilote (RS422-FPA, Favero série) : implémenter `PisteDriver`, l'ajouter au
+  `MultiPisteDriver` (`main.ts`). Plusieurs protocoles coexistent (#1960) : chaque piste appartient
+  au premier pilote qui la déclare, `fencerId(id, piste)` suit le protocole de la piste. Le
+  pseudo-socket des entrées d'appareil reste `cyrano:<piste>` (verrou appareil maître,
+  `cyranoLock.ts`). Pilote OPP2 (JSON sur MQTT) : [docs/OPP2.md](OPP2.md).
 
 ### 2 octies. Équipes — relais FIE (`Type=T`, #1829)
 
@@ -255,17 +372,18 @@ entrées) ; sinon l'arène individuelle `arena{N}`. Une rencontre terminée enco
 reçoit END répété et PREV que si l'arène individuelle N n'a aucune affectation. Toute
 modification de l'arène équipe (tablette, DT, appareil) prévient le hub (`cyranoTeamHook`).
 
-| Sens | Effet |
-|---|---|
-| DISP | `Type=T`, `Round` = n° du relais (1 à 9), zones tireur = tireurs du relais en cours (Id, nom en base, nation = équipe ; pays si compétition internationale ou source « pays »), **scores cumulés** de l'équipe ; cartons déjà reçus par chacun des deux tireurs **dans la rencontre** (ils se cumulent d'un relais à l'autre : dernier relais tiré vu par l'appareil et cartons de la tablette, par type le plus grand compte) ; Phase, PoulTab et Match renseignés comme en individuel (obligatoires, spéc. § 3) : poule et rang de la rencontre dans la poule, ou `A<tour>` et position + 1 pour une rencontre de tableau. Rencontre terminée ou retirée : DISP vide (sans effacer un match individuel affiché entre-temps) |
-| INFO actif | score cumulé → score du relais en cours (cumul − relais terminés). Mêmes bornes que la tablette : un cumul inférieur aux relais terminés ou au-delà du palier du relais (`relayCapFor` : n × 5, plafonné à 45) est ignoré, tracé, et le cumul de l'arène renvoyé ; cartons de l'appareil reportés au relais en cours (`deviceCards`, état en mémoire : l'appareil ne donne pas le motif) ; chrono du relais (3 min − temps restant) |
-| END d'un relais intermédiaire | correct (égalité comprise) : ACK, relais enregistré, puis DISP du relais suivant avec les cumuls (l'appareil ne remet pas les scores à zéro au BEGIN). END répété (ACK perdu) : nouvel ACK. Tireur en abandon (`A`) ou exclusion (`E`) : la fin d'un relais intermédiaire reste correcte (spéc. § 4) → ACK, relais enregistré, et **notification au DT** (piste, relais, tireur : suite à décider, rien n'est perdu en silence) ; cumul au-delà du palier : NAK |
-| END du dernier relais | règles de fin individuelles (`validatePisteEnd`) ; vainqueur imposé (priorité à égalité, abandon, exclusion) → NAK tracé : le modèle d'équipe déduit le vainqueur du cumul, à saisir par le DT |
-| END après la fin de la rencontre | répétition du dernier relais acquitté : ACK ; sinon NAK (jamais sans réponse) |
-| Remplaçant (`R11` / `L11` = `R`) | équipes seulement (en individuel : refusé, tracé) ; la demande peut être annulée pendant le relais où elle est posée (spéc. § 4) : elle est prise en compte **à la fin acquittée du relais**, si elle est toujours posée. Le remplaçant de l'équipe prend alors la place du tireur de la zone dans ses relais suivants non tirés (`team_bouts` mis à jour). Refusé et tracé : pas de remplaçant, remplaçant déjà présent dans la rencontre, plus de relais pour ce tireur |
-| NEXT | ne saute jamais un relais : relais en cours renvoyé ; rencontre terminée → DISP vide (rencontre suivante assignée par le DT) |
-| PREV | rappel du relais précédent (repasse en cours avec son score) si le relais en cours n'a pas commencé, ou après la fin de la rencontre ; la rencontre est recalculée en base (`reopenTeamBout` : statut en cours, vainqueur effacé, scores et relais courant). Sinon relais en cours renvoyé. Nouvel END → réenregistré |
-| BAD MATCH | tireurs d'un autre relais : alerte (`equipe{N}`), END → NAK |
+| Sens                             | Effet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DISP                             | `Type=T`, `Round` = n° du relais (1 à 9), zones tireur = tireurs du relais en cours (Id, nom en base, nation = équipe ; pays si compétition internationale ou source « pays »), **scores cumulés** de l'équipe ; cartons déjà reçus par chacun des deux tireurs **dans la rencontre** (ils se cumulent d'un relais à l'autre : dernier relais tiré vu par l'appareil et cartons enregistrés — tablette, écran, appareil —, par type le plus grand compte) ; Phase, PoulTab et Match renseignés comme en individuel (obligatoires, spéc. § 3) : poule et rang de la rencontre dans la poule, ou `A<tour>` et position + 1 pour une rencontre de tableau. Rencontre terminée ou retirée : DISP vide (sans effacer un match individuel affiché entre-temps)                                                                                                                                                                                                                                                                                                                        |
+| INFO actif                       | score cumulé → score du relais en cours (cumul − relais terminés). Mêmes bornes que la tablette : un cumul inférieur aux relais terminés ou au-delà du palier du relais (`relayCapFor` : n × 5, plafonné à 45, dépassé d'une touche par rouge adverse enregistré dans le relais, t.41.1) est ignoré, tracé, et le cumul de l'arène renvoyé. Cartons : **d'abord**, chaque jaune ou rouge montré et pas encore enregistré pour ce tireur dans la rencontre (`newDeviceCards`) est enregistré par `giveRelayCard` avec le type, sans motif (« groupe à compléter »), source `cyrano` ; un refus du moteur est tracé une fois et ne change ni le score ni la réponse à la fin du relais ; `deviceCards` (mémoire) ne sert plus qu'au DISP. Cartons P (P-card, rang le plus haut des deux zones : 1 jaune P, 2 ou 3 rouge P, 4 ou 5 noir P) : jaune P et rouge P pas encore enregistrés → `givePassivityCard` (aux deux équipes, escalade de la rencontre), le noir P attend l'END ; DISP : cartons P enregistrés repris aux deux tireurs. Chrono du relais (3 min − temps restant) |
+| END d'un relais intermédiaire    | correct (égalité comprise) : ACK, relais enregistré, puis DISP du relais suivant avec les cumuls (l'appareil ne remet pas les scores à zéro au BEGIN). END répété (ACK perdu) : nouvel ACK. Tireur en abandon (`A`) ou exclusion (`E`) : la fin d'un relais intermédiaire reste correcte (spéc. § 4) → ACK, relais enregistré, et **notification au DT** (piste, relais, tireur : suite à décider, rien n'est perdu en silence) ; cumul au-delà du palier et des rouges adverses : NAK (un rouge montré avec l'END est enregistré avant ce contrôle : END au palier + 1 avec ce rouge → ACK). Relais enregistré par la commande `recordRelayScore` (docs/adr/0024), contrôlée avant l'ACK : tout refus du moteur (code du catalogue) → NAK, rien d'écrit                                                                                                                                                                                                                                                                                                                        |
+| END avec noir P                  | quel que soit le relais (lot C4, t.124) : pas de règle de fin individuelle ; ACK, relais enregistré, puis `givePassivityCard` jusqu'au noir P qui décide la rencontre (score des relais, puis classement), même source ; pas de remplaçant. Dernier relais d'un tableau à égalité : NAK, à saisir par le DT (le relais ne s'enregistre pas sans vainqueur). Noir P refusé après l'ACK : tracé, à saisir par le DT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| END du dernier relais            | règles de fin individuelles (`validatePisteEnd`) ; égalité du cumul avec la priorité (`Prio` `R` / `L`, tirée avant la minute supplémentaire, t.41.5) → `recordRelayScore` avec `winner` = côté prioritaire, ACK, rencontre décidée (#2191) ; égalité sans priorité → NAK ; autre vainqueur imposé (abandon, exclusion, victoire / défaite) → NAK tracé, à saisir par le DT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| END après la fin de la rencontre | répétition du dernier relais acquitté : ACK ; sinon NAK (jamais sans réponse)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Remplaçant (`R11` / `L11` = `R`) | équipes seulement (en individuel : refusé, tracé) ; la demande peut être annulée pendant le relais où elle est posée (spéc. § 4) : elle est prise en compte **à la fin acquittée du relais**, si elle est toujours posée. Le remplaçant de l'équipe prend alors la place du tireur de la zone dans ses relais suivants non tirés (commande `substituteTeamFencer`, après l’enregistrement du relais). Refusé et tracé (code du catalogue) : pas de remplaçant (`no_reserve`), remplaçant déjà présent dans la rencontre (`reserve_used`), plus de relais pour ce tireur (`no_later_relay`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| NEXT                             | ne saute jamais un relais : relais en cours renvoyé ; rencontre terminée → DISP vide (rencontre suivante assignée par le DT)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| PREV                             | rappel du relais précédent (repasse en cours avec son score) si le relais en cours n'a pas commencé, ou après la fin de la rencontre ; le moteur rouvre le dernier relais terminé (`reopenRelay` : score conservé, rencontre en cours ; refus `next_match_played` si la rencontre suivante du tableau a commencé). Sinon relais en cours renvoyé. Nouvel END → réenregistré                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| BAD MATCH                        | tireurs d'un autre relais : alerte (`equipe{N}`), END → NAK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Modes : afficheur → DISP seul, END → NAK ; arme laser → affichage seul ; format « arène laser »
 non raccordé (assauts indépendants, pas de relais).
@@ -280,11 +398,11 @@ notification). Retrait d'une touche toujours permis (bouton −1, `team_touch` -
 
 ### Supervision
 
-| Statut | Condition |
-|---|---|
-| `never` | aucune trame reçue depuis la déclaration |
-| `online` | dernière trame < 20 s (l'appareil répond à chaque HELLO) |
-| `stale` | entre 20 s et 40 s |
+| Statut    | Condition                                                                 |
+| --------- | ------------------------------------------------------------------------- |
+| `never`   | aucune trame reçue depuis la déclaration                                  |
+| `online`  | dernière trame < 20 s (l'appareil répond à chaque HELLO)                  |
+| `stale`   | entre 20 s et 40 s                                                        |
 | `offline` | > 40 s (délai au-delà duquel l'appareil se considère lui-même déconnecté) |
 
 ### Sécurité réseau
@@ -300,15 +418,23 @@ elles sont traitées dans l'ordre, la dernière fait foi (`splitCyranoFrames`).
 Constaté en salle (12 SG32) : IP fixe `192.168.1.(100 + piste)`, écoute sur **50101**, INFO émis
 depuis 50101 en **diffusion** vers `192.168.1.255:50100` toutes les 2 à 4 s (aucune IP de serveur
 à régler sur l'appareil). Côté poste : port UDP 50100, IP dans `192.168.1.0/24` hors 101 à 112,
-profil `Saint-George`, numéro de piste BellePoule = numéro de l'appareil. La télécommande n'agit que
+profil `Saint-George`, numéro de piste BPM - Escrime = numéro de l'appareil. La télécommande n'agit que
 si elle est appairée à l'appareil (socle de charge) ; BEGIN fait passer de `W` à `H` (spéc. § 4).
+Le bip de la télécommande accuse seulement la réception de la touche.
+
+**Aucun HELLO** : un seul `HELLO` reçu sur 50101 (venu du port 50100) bloque le chrono du SG32 —
+BEGIN / STOP / GO bipent sans effet jusqu'au redémarrage de l'appareil. Un `DISP`, vide ou avec un
+match, ne bloque rien. Le profil `Saint-George` déclare donc `hello: false` ([ADR-0038](adr/0038-cyrano-sans-hello-saint-george.md)) :
+le pilote n'envoie jamais de `HELLO` à ces pistes, la supervision repose sur les `INFO` spontanés.
+Une salle déclarée avant ce correctif : la redéclarer avec le profil (ajout en lot), puis
+redémarrer les appareils.
 
 ### Pare-feu
 
-Le port UDP 50100 doit être ouvert **en entrée** sur le poste BellePoule :
+Le port UDP 50100 doit être ouvert **en entrée** sur le poste BPM - Escrime :
 
-- Windows : accepter l'invite du pare-feu au premier lancement, ou ajouter une règle entrante UDP 50100 pour BellePoule Modern.
-- macOS : Réglages Système → Réseau → Coupe-feu → autoriser BellePoule Modern.
+- Windows : accepter l'invite du pare-feu au premier lancement, ou ajouter une règle entrante UDP 50100 pour BPM - Escrime.
+- macOS : Réglages Système → Réseau → Coupe-feu → autoriser BPM - Escrime.
 - Linux : par exemple `sudo ufw allow 50100/udp`.
 
 ### 2 nonies. Conformité à la spécification Cyrano 1.1
@@ -316,32 +442,32 @@ Le port UDP 50100 doit être ouvert **en entrée** sur le poste BellePoule :
 Revue du 17 novembre 2026 (spécification du 11 octobre 2019), contrôlée par les tests et par une
 validation à l'écran avec quatre appareils simulés.
 
-| Point de la spécification | État |
-|---|---|
-| § 2 UDP, port 50100 modifiable, IP fixes, table IP ↔ piste | conforme |
-| § 3 HELLO toutes les 15 s, champs obligatoires seuls | conforme |
-| § 3 Champ Compe (obligatoire) | conforme : épreuve suivie par la piste (8 premiers caractères de son identifiant), reprise par les HELLO / ACK / NAK qui suivent le DISP |
-| § 3 Champ Phase | conforme : tour de poules en cours ; tableau = dernier tour de poules + 1 |
-| § 3 Chrono (champ 10) | conforme : centièmes obligatoires sous 10 s en EFP1.1, absents en EFP1 |
-| § 3 Longueurs maximales, syntaxe à deux niveaux, zones omises | conforme (`codec.ts`) |
-| § 3 Identification des tireurs par Id, inversion droite / gauche | conforme (Id tronqué à 8 caractères, correspondance par préfixe) |
-| § 3 Statut R5 / L5 lu seulement en fin de match | conforme ; renvoyé avec un match rappelé |
-| § 3 Carton P (R12 / L12, EFP1.1) | conforme, lu et repris dans le DISP |
-| § 1 Compatibilité EFP1 / EFP1.1 | conforme : version imposée par piste, ou `auto` (version de la dernière trame reçue ; tant que l'appareil n'a rien répondu, le HELLO alterne EFP1.1 / EFP1) |
-| § 4 END : fin correcte → ACK, incorrecte → NAK | conforme (individuel) |
-| § 4 Équipes : fin d'un relais intermédiaire toujours correcte | conforme, y compris avec abandon ou exclusion (DT prévenu) |
-| § 4 Remplaçant : équipes seulement, annulable pendant le relais | conforme (pris en compte à la fin du relais) |
-| § 5 Messages perdus (END ou ACK répété) | conforme : nouvel ACK, rien de réenregistré |
+| Point de la spécification                                        | État                                                                                                                                                        |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| § 2 UDP, port 50100 modifiable, IP fixes, table IP ↔ piste       | conforme                                                                                                                                                    |
+| § 3 HELLO toutes les 15 s, champs obligatoires seuls             | conforme ; sauf appareil déclaré `hello: false` (Saint-George SG31 / SG32 : un `HELLO` bloque son chrono jusqu'au redémarrage, ADR-0038)                    |
+| § 3 Champ Compe (obligatoire)                                    | conforme : épreuve suivie par la piste (8 premiers caractères de son identifiant), reprise par les HELLO / ACK / NAK qui suivent le DISP                    |
+| § 3 Champ Phase                                                  | conforme : tour de poules en cours ; tableau = dernier tour de poules + 1                                                                                   |
+| § 3 Chrono (champ 10)                                            | conforme : centièmes obligatoires sous 10 s en EFP1.1, absents en EFP1                                                                                      |
+| § 3 Longueurs maximales, syntaxe à deux niveaux, zones omises    | conforme (`codec.ts`)                                                                                                                                       |
+| § 3 Identification des tireurs par Id, inversion droite / gauche | conforme (Id tronqué à 8 caractères, correspondance par préfixe)                                                                                            |
+| § 3 Statut R5 / L5 lu seulement en fin de match                  | conforme ; renvoyé avec un match rappelé                                                                                                                    |
+| § 3 Carton P (R12 / L12, EFP1.1)                                 | conforme, lu et repris dans le DISP                                                                                                                         |
+| § 1 Compatibilité EFP1 / EFP1.1                                  | conforme : version imposée par piste, ou `auto` (version de la dernière trame reçue ; tant que l'appareil n'a rien répondu, le HELLO alterne EFP1.1 / EFP1) |
+| § 4 END : fin correcte → ACK, incorrecte → NAK                   | conforme (individuel)                                                                                                                                       |
+| § 4 Équipes : fin d'un relais intermédiaire toujours correcte    | conforme, y compris avec abandon ou exclusion (DT prévenu)                                                                                                  |
+| § 4 Remplaçant : équipes seulement, annulable pendant le relais  | conforme (pris en compte à la fin du relais)                                                                                                                |
+| § 5 Messages perdus (END ou ACK répété)                          | conforme : nouvel ACK, rien de réenregistré                                                                                                                 |
 
 Écarts assumés :
 
-| Écart | Raison |
-|---|---|
-| NEXT sur un match chargé mais non terminé : le match courant est renvoyé, pas le suivant | jamais d'abandon silencieux d'un assaut (question ouverte n°3 de #1829) |
-| PREV refusé au-delà de 3 minutes après la fin du match, ou si le match suivant a commencé | fenêtre de correction bornée (#1829, manque n°4) |
-| Équipes, dernier relais : fin à vainqueur imposé (priorité, abandon, exclusion) → NAK | le modèle d'équipe déduit le vainqueur du cumul ; la spécification la tient pour correcte |
-| Correction depuis la tablette pendant le combat : envoyée par DISP | un appareil conforme **ignore** un DISP reçu en état actif (§ 4). La correction n'atteint donc un tel appareil qu'en attente (match rappelé, avant BEGIN) ; en plein combat, l'état suivant de l'appareil rétablit son score. Le simulateur applique ce DISP (hors spécification). À vérifier sur un SG32 réel |
-| Compteur d'interventions médicales (R10 / L10) | lu, non exploité |
+| Écart                                                                                     | Raison                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NEXT sur un match chargé mais non terminé : le match courant est renvoyé, pas le suivant  | jamais d'abandon silencieux d'un assaut (question ouverte n°3 de #1829)                                                                                                                                                                                                                                        |
+| PREV refusé au-delà de 3 minutes après la fin du match, ou si le match suivant a commencé | fenêtre de correction bornée (#1829, manque n°4)                                                                                                                                                                                                                                                               |
+| Équipes, dernier relais : fin à vainqueur imposé (abandon, exclusion, V / D) → NAK        | le modèle d'équipe déduit le vainqueur du cumul ; la spécification la tient pour correcte. La priorité à égalité est acceptée (#2191)                                                                                                                                                                          |
+| Correction depuis la tablette pendant le combat : envoyée par DISP                        | un appareil conforme **ignore** un DISP reçu en état actif (§ 4). La correction n'atteint donc un tel appareil qu'en attente (match rappelé, avant BEGIN) ; en plein combat, l'état suivant de l'appareil rétablit son score. Le simulateur applique ce DISP (hors spécification). À vérifier sur un SG32 réel |
+| Compteur d'interventions médicales (R10 / L10)                                            | lu, non exploité                                                                                                                                                                                                                                                                                               |
 
 ## 3. Simulateur d'appareil
 
@@ -353,15 +479,15 @@ Le simulateur répond aux HELLO par un INFO complet, installe les DISP en état 
 cours : un DISP des mêmes tireurs corrige les scores), passe en W à la réception d'un ACK.
 Ses commandes reprennent la télécommande WSG des Saint-Georges SG31 / SG32 :
 
-| Groupe | Commandes (console) | Touche de la télécommande |
-|---|---|---|
-| Chrono | `stopgo` (`go`, `halt`), `pause`, `reset`, `round+` / `round-`, `clock+` / `clock-`, `init+` / `init-` | STOP/GO, PAUSE (minute de repos, état `P`), RESET (temps de la période), ROUND ∧∨, jaune CLOCK ∧∨ (±1 s), rouge RESET ∧∨ (durée ±1 min) |
-| Arme | `weapon`, `epee` / `foil` / `sabre` | touche arme, jaune + PAUSE / RESET / STOP/GO |
-| Priorité | `prio`, `pn` ; `pr` / `pl` (essais) | ⚄ (tirage au sort), jaune P RESET |
-| Score | `r+` `r-` `l+` `l-`, `yr` `yl` / `yr-` `yl-`, `rr` `rl` / `rr-` `rl-`, `swap`, `zero`, `cards0` | ∧ ∨, jaune ∧∨ (carton jaune), rouge ∧∨ (carton rouge), ⟷, 0:0, jaune CARDS RESET |
-| Cartons P (EFP1.1) | `pcr+` `pcr-` `pcl+` `pcl-` | champ 12 de la zone du tireur, 0 à 5 : 1 jaune P, 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P ; ∧ monte d'un cran, ∨ descend ; `cards0` les efface ; repris d'un DISP (match rappelé, correction) ; absents des trames en EFP1 |
-| Bloc PC | `next`, `prev`, `begin`, `end` (`validate`), `ar` / `al`, `er` / `el`, `resr` / `resl`, `mr` / `ml` | vert NEXT, PREVIOUS, BEGIN, VALIDATE ; jaune ABANDON, RESERVE ; rouge EXPULSION, assistance médicale |
-| Appareil | `raz`, `show`, `quit` | extinction / rallumage |
+| Groupe             | Commandes (console)                                                                                    | Touche de la télécommande                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrono             | `stopgo` (`go`, `halt`), `pause`, `reset`, `round+` / `round-`, `clock+` / `clock-`, `init+` / `init-` | STOP/GO, PAUSE (minute de repos, état `P`), RESET (temps de la période), ROUND ∧∨, jaune CLOCK ∧∨ (±1 s), rouge RESET ∧∨ (durée ±1 min)                                                                                                 |
+| Arme               | `weapon`, `epee` / `foil` / `sabre`                                                                    | touche arme, jaune + PAUSE / RESET / STOP/GO                                                                                                                                                                                            |
+| Priorité           | `prio`, `pn` ; `pr` / `pl` (essais)                                                                    | ⚄ (tirage au sort), jaune P RESET                                                                                                                                                                                                       |
+| Score              | `r+` `r-` `l+` `l-`, `yr` `yl` / `yr-` `yl-`, `rr` `rl` / `rr-` `rl-`, `swap`, `zero`, `cards0`        | ∧ ∨, jaune ∧∨ (carton jaune), rouge ∧∨ (carton rouge), ⟷, 0:0, jaune CARDS RESET                                                                                                                                                        |
+| Cartons P (EFP1.1) | `pcr+` `pcr-` `pcl+` `pcl-`                                                                            | champ 12 de la zone du tireur, 0 à 5 : 1 jaune P, 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P ; ∧ monte d'un cran, ∨ descend ; `cards0` les efface ; repris d'un DISP (match rappelé, correction) ; absents des trames en EFP1 |
+| Bloc PC            | `next`, `prev`, `begin`, `end` (`validate`), `ar` / `al`, `er` / `el`, `resr` / `resl`, `mr` / `ml`    | vert NEXT, PREVIOUS, BEGIN, VALIDATE ; jaune ABANDON, RESERVE ; rouge EXPULSION, assistance médicale                                                                                                                                    |
+| Appareil           | `raz`, `show`, `quit`                                                                                  | extinction / rallumage                                                                                                                                                                                                                  |
 
 - Chrono à 0:00 : GO refusé (comme l'appareil). `pause` lance la minute de repos ; à sa fin,
   le temps de la période revient et la période passe à la suivante ; `reset` l'écourte.
@@ -411,10 +537,9 @@ droite (vert), boutons groupés comme sur la télécommande (bloc PC, chrono, ar
 priorité, cartons P par côté), libellés colorés selon la touche de mode, et journal des trames (HELLO masqués).
 Au-delà de 4 pistes, les cartes s'ouvrent repliées sur une ligne (état, chrono, tireurs et score) ;
 un clic sur l'en-tête déplie la télécommande, boutons « Tout déplier / Tout replier » en haut.
-La table des pistes correspondante se déclare d'un coup depuis le panneau Cyrano : profil
-« Standard », première piste 1, nombre 16, **Ajouter en lot** (IP `127.0.0.N` à saisir ensuite pour
-chaque ligne), ou **Importer** un fichier exporté (`cyrano-pistes.json`). Elle est enregistrée en
-base (`cyrano_pistes`) ; le panneau la transmet au serveur au démarrage. Mêmes appareils simulés que la console
+Les appareils correspondants se déclarent sur la salle (Paramètres → Salles et pistes : protocole
+Cyrano, IP `127.0.0.N`, port `50100 + N`), ou par le contrat (`setStripDevice`) ; le serveur les
+charge au démarrage. Mêmes appareils simulés que la console
 (`scripts/lib/cyranoDevice.js`). Ne pas lancer en même temps un simulateur console sur les mêmes ports.
 
 Plusieurs simulateurs sur un même poste : le logiciel identifie une piste par son **IP**, donc
@@ -443,8 +568,9 @@ Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et
       `192.168.1.255:50100` ; le poste reçoit (piste « en ligne », pastille verte), le DISP arrive
       bien sur 50101. Piste « jamais vue » : pare-feu, interface d'écoute, IP de la table.
 - [ ] **Version EFP1.1** : la version détectée affichée à côté de la piste est `EFP1.1` (champ 12 des
-      zones tireur présent) ; en `auto`, le HELLO alterne EFP1.1 / EFP1 tant que l'appareil n'a rien
-      répondu.
+      zones tireur présent), déduite des INFO spontanés (aucun HELLO, ADR-0038).
+- [ ] **Aucun HELLO** : journal sans `OUT … HELLO` vers les SG32 ; GO de la télécommande lance
+      le chrono, pilote démarré.
 - [ ] **Rythme des INFO** : un INFO toutes les 2 à 4 s à l'arrêt, au plus 1 par seconde chrono en
       marche ; aucune trame collée perdue (datagramme de plusieurs trames : la dernière fait foi).
 
@@ -482,8 +608,8 @@ Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et
 - [ ] **Exclusion** (EXPULSION) : fin acceptée, tireur exclu, DT prévenu (rapport FFE si carton
       noir) ; statut `E` repris.
 - [ ] **Cartons P** (EFP1.1, champ 12) : jaune P, rouge P (×1 puis ×2), noir P (×1 puis ×2) :
-      valeurs 1 à 5 reprises dans le journal, cartons enregistrés (`p-red` / `p-black`) et visibles
-      sur la feuille ; DISP suivant renvoie la valeur (règle 2026-2027 : 0, 2 ou 4).
+      valeurs 1 à 5 reprises dans le journal, cartons enregistrés (`p-yellow` / `p-red` /
+      `p-black`) et visibles sur la feuille ; DISP suivant renvoie le niveau (t.124 : 0, 1, 2 ou 4).
 
 **Affichage seul**
 
@@ -495,12 +621,12 @@ journaux joints.
 
 ## 4. Décisions (#1720)
 
-| Sujet | Décision |
-|---|---|
+| Sujet                                     | Décision                                                                                                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mode par défaut d'une piste avec appareil | **Appareil maître** : score, cartons et chrono viennent de l'appareil ; tablette en miroir ; END sur l'appareil → ACK / NAK. Modes « afficheur » et « manuel » disponibles par piste. |
-| Champ « nation » (3 caractères) | **Réglage par compétition** : pays, club ou ligue ; `auto` = pays si compétition internationale, club sinon (`pickCyranoNat`). |
-| Correction de score en mode maître | **Arbitre et DT** depuis la tablette ; la correction est renvoyée à l'appareil par un DISP avec scores. |
-| Sabre laser et armes personnalisées | **Affichage seul** : DISP noms + score, champ arme vide, pas de télécommande. |
+| Champ « nation » (3 caractères)           | **Réglage par compétition** : pays, club ou ligue ; `auto` = pays si compétition internationale, club sinon (`pickCyranoNat`).                                                        |
+| Correction de score en mode maître        | **Arbitre et DT** depuis la tablette ; la correction est renvoyée à l'appareil par un DISP avec scores.                                                                               |
+| Sabre laser et armes personnalisées       | **Affichage seul** : DISP noms + score, champ arme vide, pas de télécommande.                                                                                                         |
 
 ## 5. Suite prévue (#1720)
 
@@ -509,7 +635,7 @@ journaux joints.
      (`PisteState`, `PisteInput`, `PisteCommand`) et pilotes déclarant leurs capacités
      (noms, télécommande, ACK, chrono, cartons P, équipes). `CyranoPisteDriver` est le premier
      pilote ; RS422-FPA, Favero série (lecture seule) et OPP2/MQTT suivront sans toucher aux arènes.
-   - **Une seule validation de fin** (fait, #1829) : `shared/utils/matchEndValidation.ts`
+   - **Une seule validation de fin** (fait, #1829) : `shared/domain/match/matchEndValidation.ts`
      (`validateMatchEnd`, `decideMatchWinner`, `resolveScoreLimit`, `passivityWinner`,
      `crossedSabreBreak`) utilisé par `piste/pisteState.ts` (fin d'appareil), `matchRoutes.ts`, `matchFinish.ts` et
      `arenaOps.ts` ; `scoreValidation.ts` (jamais appelé) supprimé.
@@ -524,10 +650,10 @@ journaux joints.
 3. Télécommande : NEXT / PREV via `arenaQueue`, END → ACK / NAK → `matchFinish`, alerte BAD MATCH.
    - PREV : rappel du match précédent (`recallPrevMatch`, #1852), fenêtre de correction de 3 min
      (cf. Engarde), relié à la touche PREVIOUS de l'appareil.
-4. Interface : table des pistes enregistrée en base, profils constructeur, format des noms.
+4. Interface : appareils déclarés sur la salle (ADR-0023), format des noms.
    - Actions de secours par piste : ACK forcé, passage en manuel, NEXT envoyé depuis le poste,
      remise à zéro de l'affichage.
-   - Ajout de pistes en lot, import / export de la liste, mur de pistes (mini-vues en grille).
+   - Mur de pistes (mini-vues en grille).
    - Écoute limitée à l'interface réseau choisie ; journal des trames exportable et rejouable
      dans le simulateur (`--replay`, § 3).
 5. Vue arbitre : bandeau appareil, choix de match → DISP.
@@ -542,6 +668,9 @@ Livré ensuite (#1829) : cartons de la feuille de poule et de la feuille de matc
 imprimées, **cartons P à part** (t.124.3.e, § 2 sexies) ; reprise du chrono au redémarrage
 (§ 2 quater) ; **rapport d'exclusion pré-rempli**
 pour la FFE (carton noir, annexe 14 : Résultats → Export → « Rapport FFE (carton noir) »).
+Depuis #2190 : aussi proposé sur l'appel DT d'un carton noir (« Rapport carton noir (PDF) ») ;
+heure, match et source (écran, tablette, appareil, agent) lus au journal (`FencerWithdrawn`) ;
+motifs du 4e groupe de l'arme à cocher, plus « Cumul de cartons » et « Autre ».
 
 Questions encore ouvertes : rattachement des sous-arènes (`arena3s2`) à un appareil ;
-second poste BellePoule en secours (maître / esclave, cf. Fencing Fox).
+second poste BPM - Escrime en secours (maître / esclave, cf. Fencing Fox).

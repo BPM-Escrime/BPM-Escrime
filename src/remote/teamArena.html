@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="team.arena_page_title">Arène équipe — BellePoule</title>
+    <title data-i18n="team.arena_page_title">Arène équipe — BPM - Escrime</title>
     <script src="/js/icons.js"></script><script src="/i18n.js"></script>
     <script src="/socket.io.min.js"></script>
     <link rel="stylesheet" href="/tokens.css" />
@@ -61,12 +61,23 @@
       .timer.warning { color: var(--c-ff4444); text-shadow: 0 0 20px rgba(255, 68, 68, 0.7); }
       .cards { margin-top: 1.5rem; font-size: 1.5rem; display: flex; justify-content: center; gap: 2rem; }
       .match-complete { font-size: 2rem; font-weight: 800; color: var(--tw-green-400); margin-top: 1rem; }
+      .match-code-line {
+        text-align: center;
+        font-family: ui-monospace, monospace;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        opacity: 0.85;
+      }
+      .match-code-line[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
     <main>
     <div id="waiting" data-i18n="team.waiting_display">En attente d'une rencontre équipe sur cette arène…</div>
     <div id="match">
+      <div class="match-code-line" id="match-code" hidden data-i18n-title="remote.match_code" title="Code du match"></div>
       <div class="bout-info" id="bout-info">Assaut —/—</div>
       <div class="teams">
         <div>
@@ -126,6 +137,10 @@
           waiting.style.display = 'none';
           match.style.display = 'block';
 
+          // Code court de la rencontre de tableau (#2476)
+          const matchCodeEl = document.getElementById('match-code');
+          matchCodeEl.textContent = lastState.matchCode || '';
+          matchCodeEl.hidden = !lastState.matchCode;
           document.getElementById('team-a-name').textContent = lastState.teamAName;
           document.getElementById('team-b-name').textContent = lastState.teamBName;
 

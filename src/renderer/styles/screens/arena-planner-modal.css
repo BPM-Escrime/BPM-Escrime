@@ -1,0 +1,545 @@
+/* BPM - Escrime - Planificateur de placement d'arène (#2075) — Licensed under GPL-3.0 */
+
+.arena-planner-lead {
+  margin-bottom: 0.75rem;
+}
+
+.arena-planner-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .arena-planner-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.arena-planner-sidebar,
+.arena-planner-main {
+  min-width: 0;
+}
+
+.arena-planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.arena-planner-hint {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  margin: 0.15rem 0 0.4rem;
+}
+
+.arena-planner-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+
+.arena-planner-actions,
+.arena-planner-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+
+/* Menu des équipements : largeur du contenu, pas de la colonne */
+.arena-planner-toolbar .arena-planner-equipment {
+  width: auto;
+  max-width: 16rem;
+}
+
+.arena-planner-rooms,
+.arena-planner-zoom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.arena-planner-zoom .arena-planner-hint {
+  margin: 0 0 0 0.4rem;
+}
+
+.arena-planner-svg-zoomed {
+  cursor: grab;
+}
+
+.arena-planner-svg-zoomed:active {
+  cursor: grabbing;
+}
+
+.arena-planner-site-room {
+  cursor: move;
+}
+
+.arena-planner-site-room:focus-visible {
+  outline: none;
+}
+
+.arena-planner-site-active {
+  stroke: #2563eb;
+  stroke-width: 0.25;
+}
+
+.arena-planner-text-field textarea {
+  resize: vertical;
+  min-width: 12rem;
+}
+
+.arena-planner-status {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.arena-planner-svg {
+  width: 100%;
+  max-height: 60vh;
+  touch-action: none;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.arena-planner-room {
+  fill: #ffffff;
+  stroke: #475569;
+  stroke-width: 0.1;
+}
+
+.arena-planner-grid {
+  stroke: #e2e8f0;
+  stroke-width: 0.03;
+}
+
+.arena-planner-dim {
+  fill: #334155;
+  font-size: 0.6px;
+  font-weight: 600;
+}
+
+.arena-planner-safety {
+  fill: none;
+  stroke: #2e7d32;
+  stroke-width: 0.08;
+  stroke-dasharray: 0.4 0.2;
+}
+
+.arena-planner-zone {
+  fill: #fde047;
+  fill-opacity: 0.6;
+  stroke: #dc2626;
+  stroke-width: 0.08;
+}
+
+.arena-planner-runoff {
+  fill: #e5e7eb;
+  stroke: #1e3a8a;
+  stroke-width: 0.05;
+}
+
+.arena-planner-piste {
+  fill: #bfdbfe;
+  stroke: #1e3a8a;
+  stroke-width: 0.08;
+}
+
+.arena-planner-piste-line,
+.arena-planner-piste-end {
+  stroke: #1e3a8a;
+  stroke-width: 0.08;
+}
+
+.arena-planner-piste-warning {
+  stroke: #1e3a8a;
+  stroke-width: 0.06;
+  stroke-dasharray: 0.2 0.12;
+}
+
+.arena-planner-stage {
+  fill: #fde68a;
+  fill-opacity: 0.7;
+  stroke: #92400e;
+  stroke-width: 0.1;
+}
+
+.arena-planner-guard-red {
+  stroke: #dc2626;
+  stroke-width: 0.12;
+}
+
+.arena-planner-guard-green {
+  stroke: #2e7d32;
+  stroke-width: 0.12;
+}
+
+.arena-planner-role {
+  fill: #111827;
+}
+
+.arena-planner-arena-name {
+  fill: var(--color-text);
+  font-size: 0.8px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.arena-planner-arena-names {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.arena-planner-arena-name-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.arena-planner-arena-name-row .form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.arena-planner-arena-name-row .btn {
+  white-space: nowrap;
+}
+
+.arena-planner-role-label {
+  fill: #ffffff;
+  font-size: 0.45px;
+}
+
+.arena-planner-item-group {
+  cursor: grab;
+  outline: none;
+}
+
+.arena-planner-item-group:focus-visible rect {
+  stroke: #2563eb;
+  stroke-width: 0.2;
+}
+
+.arena-planner-item {
+  stroke: #111827;
+  stroke-width: 0.05;
+}
+
+.arena-planner-item-table {
+  fill: #93c5fd;
+}
+
+.arena-planner-item-outlet {
+  fill: #fbbf24;
+}
+
+.arena-planner-item-accessory {
+  fill: #c4b5fd;
+}
+
+.arena-planner-item-exit {
+  fill: #86efac;
+}
+
+.arena-planner-item-blocked {
+  fill: #9ca3af;
+  fill-opacity: 0.85;
+}
+
+/* Zones de la salle : une couleur par type (menu « Zone ») */
+.arena-planner-item-blocked.arena-planner-zone-fencers {
+  fill: #86efac;
+}
+
+.arena-planner-item-blocked.arena-planner-zone-public {
+  fill: #c4b5fd;
+}
+
+.arena-planner-item-blocked.arena-planner-zone-dt {
+  fill: #fdba74;
+}
+
+.arena-planner-color-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.arena-planner-color-input {
+  display: block;
+  width: 48px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 4px);
+  background: none;
+  cursor: pointer;
+}
+
+.arena-planner-item-selected {
+  stroke: #2563eb;
+  stroke-width: 0.15;
+}
+
+.arena-planner-item-conflict {
+  stroke: #dc2626;
+  stroke-width: 0.15;
+}
+
+.arena-planner-item-label {
+  fill: #111827;
+  font-size: 0.35px;
+}
+
+.arena-planner-inspector {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  opacity: 0.95;
+}
+
+.arena-planner-inspector h3 {
+  font-size: 0.95rem;
+  margin: 0 0 0.4rem;
+}
+
+.arena-planner-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.arena-planner-legend-box {
+  margin: 0.6rem 0 0.2rem;
+}
+
+.arena-planner-legend-title {
+  font-size: 0.95rem;
+  margin: 0 0 0.3rem;
+}
+
+.arena-planner-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-planner-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.arena-planner-legend-swatch {
+  flex: none;
+}
+
+.arena-planner-help {
+  margin-top: 0.75rem;
+}
+
+.arena-planner-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.arena-planner-help ol,
+.arena-planner-help ul {
+  font-size: 0.85rem;
+  padding-left: 1.2rem;
+  margin: 0.4rem 0;
+}
+
+.arena-planner-handle {
+  fill: #2563eb;
+  stroke: #ffffff;
+  stroke-width: 0.06;
+}
+
+.arena-planner-handle-resize {
+  cursor: nwse-resize;
+}
+
+.arena-planner-handle-move {
+  cursor: move;
+  outline: none;
+}
+
+.arena-planner-handle-move:focus-visible {
+  stroke: #f59e0b;
+  stroke-width: 0.12;
+}
+
+.arena-planner-arena-selection {
+  fill: none;
+  stroke: #2563eb;
+  stroke-width: 0.08;
+  stroke-dasharray: 0.3 0.2;
+  pointer-events: none;
+}
+
+.arena-planner-handle-rotate {
+  cursor: grab;
+}
+
+.arena-planner-arena-rotate {
+  cursor: grab;
+  outline: none;
+}
+
+.arena-planner-arena-rotate:focus-visible .arena-planner-handle {
+  stroke: #f59e0b;
+  stroke-width: 0.12;
+}
+
+.arena-planner-handle-stem {
+  stroke: #2563eb;
+  stroke-width: 0.06;
+}
+
+.arena-planner-dimline {
+  stroke: #1d4ed8;
+  stroke-width: 0.05;
+}
+
+.arena-planner-dimtext {
+  fill: #1d4ed8;
+  font-size: 0.45px;
+  font-weight: 600;
+}
+
+.arena-planner-centre-mark line {
+  stroke: #1d4ed8;
+  stroke-width: 0.04;
+}
+
+.arena-planner-arena-grab {
+  cursor: move;
+}
+
+/* Propriétés de la salle : carte repliable, résumé toujours visible */
+.arena-planner-props {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+
+.arena-planner-props-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.arena-planner-props-summary::-webkit-details-marker {
+  display: none;
+}
+
+.arena-planner-props-summary::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.arena-planner-props[open] > .arena-planner-props-summary::before {
+  transform: rotate(45deg);
+}
+
+.arena-planner-props-summary:hover {
+  background: var(--color-bg);
+}
+
+.arena-planner-props-summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.arena-planner-props-title {
+  font-weight: 600;
+}
+
+.arena-planner-props-chip {
+  margin-left: auto;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.arena-planner-props-body {
+  padding: 0.25rem 0.75rem 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.arena-planner-group {
+  border: 0;
+  border-top: 1px dashed var(--color-border);
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0 0;
+  min-width: 0;
+}
+
+.arena-planner-group > legend {
+  padding: 0 0.35rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-planner-props-summary::before {
+    transition: none;
+  }
+}
+
+/* Largeur et longueur sur une ligne, indice commun */
+.arena-planner-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.arena-planner-row > .arena-planner-field {
+  margin-bottom: 0;
+}
+
+.arena-planner-row-hint {
+  margin-bottom: 0.6rem;
+}
+
+/* Menu des équipements à la hauteur des boutons de la barre d'outils */
+.arena-planner-toolbar .form-input.arena-planner-equipment {
+  height: auto;
+  min-height: 0;
+  padding: 0.3rem 1.8rem 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - WiFi QR Code Generator Modal
+ * BPM - Escrime - WiFi QR Code Generator Modal
  * Licensed under GPL-3.0
  */
 
@@ -94,6 +94,7 @@ const WifiQRModal_: React.FC<WifiQRModalProps> = ({ onClose }) => {
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={t('wifiQr.title')}
       onClose={onClose}
       size="md"

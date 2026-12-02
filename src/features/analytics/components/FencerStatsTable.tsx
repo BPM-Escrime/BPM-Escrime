@@ -1,13 +1,16 @@
 /**
- * BellePoule Modern - Tableau de statistiques par combattant
+ * BPM - Escrime - Tableau de statistiques par combattant
  * Licensed under GPL-3.0
  */
 
+import { SortButton, sortAria } from '../../../renderer/components/common/SortButton';
 import { Button } from '../../../renderer/components/common/Button';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Competition, FencerCompetitionStats, Weapon } from '../../../shared/types';
 import { FencerMatchRecord } from '../../../shared/types/preload';
 import { useTranslation } from '../../../renderer/contexts/TranslationContext';
+import { useBpmClient } from '../../../renderer/api/BpmClientContext';
+import { usePlatform } from '../../../renderer/platform/PlatformContext';
 import { CardIcon } from '../../../renderer/components/common/CardIcon';
 import { FencerDetailModal } from './FencerDetailModal';
 import {
@@ -33,6 +36,8 @@ function formatDuration(seconds: number): string {
 
 const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competition }) => {
   const { t } = useTranslation();
+  const platform = usePlatform();
+  const client = useBpmClient();
   const [stats, setStats] = useState<FencerCompetitionStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState<keyof FencerCompetitionStats>('fencerLastName');
@@ -57,6 +62,8 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
     ...(isLaser ? [{ id: 'exits', label: t('stats.arena_exits') }] : []),
     { id: 'matches', label: t('stats.matches_played') },
     { id: 'duration', label: t('stats.avg_duration') },
+    { id: 'durationWin', label: t('stats.avg_duration_win') },
+    { id: 'durationLoss', label: t('stats.avg_duration_loss') },
     { id: 'early', label: t('stats.early_finishes') },
   ];
   const { isVisible, toggle } = useColumnVisibility('bp-analytics-stats-columns', columns);
@@ -65,12 +72,14 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await window.electronAPI?.db.getCompetitionFencerStats(competition.id);
-      setStats((data as FencerCompetitionStats[]) ?? []);
+      const data = await client
+        .query('listFencerStats', { competitionId: competition.id })
+        .catch(() => null);
+      setStats(data ?? []);
     } finally {
       setLoading(false);
     }
-  }, [competition.id]);
+  }, [client, competition.id]);
 
   useEffect(() => {
     load();
@@ -121,12 +130,12 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
   }, [t]);
 
   const exportCompetitionPdf = async () => {
-    if (!window.electronAPI?.file) return;
+    if (!platform.capabilities.printToPdf) return;
     setExportingComp(true);
     try {
       const entries = await Promise.all(
         stats.map(async s => {
-          const hist = await window.electronAPI.db.getFencerHistory(s.fencerId);
+          const hist = await client.query('getFencerHistory', { fencerId: s.fencerId });
           return [s.fencerId, hist.matches] as [string, FencerMatchRecord[]];
         })
       );
@@ -139,10 +148,9 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
 
   // Fiche PDF d'un seul combattant, lancée depuis la ligne (sans ouvrir le modal)
   const exportFencerPdf = async (s: FencerCompetitionStats) => {
-    if (!window.electronAPI?.db) return;
     setExportingFencerId(s.fencerId);
     try {
-      const hist = await window.electronAPI.db.getFencerHistory(s.fencerId);
+      const hist = await client.query('getFencerHistory', { fencerId: s.fencerId });
       await exportFencerDetailPDF(s, hist.matches, competition, cardReasonLabels());
     } finally {
       setExportingFencerId(null);
@@ -150,7 +158,7 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
   };
 
   const exportPdf = async () => {
-    if (!window.electronAPI?.file) return;
+    if (!platform.capabilities.printToPdf) return;
     const rows = sorted
       .map(
         s => `
@@ -199,13 +207,9 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
       </tr></thead><tbody>${rows}</tbody></table>
       </body></html>`;
 
-    const result = await window.electronAPI.dialog.saveFile({
-      filters: [{ name: 'PDF', extensions: ['pdf'] }],
-      defaultPath: `stats-${competition.title.replace(/\s+/g, '-')}.pdf`,
+    await platform.exportPdf?.(html, {
+      suggestedName: `stats-${competition.title.replace(/\s+/g, '-')}.pdf`,
     });
-    if (result?.filePath) {
-      await window.electronAPI.file.printHtmlToPDF(html, result.filePath);
-    }
   };
 
   const Th: React.FC<{ k: keyof FencerCompetitionStats; label: React.ReactNode }> = ({
@@ -213,10 +217,13 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
     label,
   }) => (
     <th
-      className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase cursor-pointer hover:bg-gray-100 select-none"
-      onClick={() => handleSort(k)}
+      scope="col"
+      className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase hover:bg-gray-100 select-none"
+      aria-sort={sortAria(sortKey === k, sortAsc)}
     >
-      {label} {sortKey === k ? (sortAsc ? '↑' : '↓') : ''}
+      <SortButton active={sortKey === k} asc={sortAsc} onClick={() => handleSort(k)}>
+        {label}
+      </SortButton>
     </th>
   );
 
@@ -295,8 +302,14 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
                 {show('duration') && (
                   <Th k="averageDurationSeconds" label={t('stats.avg_duration')} />
                 )}
+                {show('durationWin') && (
+                  <Th k="averageWinDurationSeconds" label={t('stats.avg_duration_win')} />
+                )}
+                {show('durationLoss') && (
+                  <Th k="averageLossDurationSeconds" label={t('stats.avg_duration_loss')} />
+                )}
                 {show('early') && <Th k="matchesFinishedEarly" label={t('stats.early_finishes')} />}
-                <th className="px-2 py-2" aria-label={t('stats.export_fencer_pdf')} />
+                <th scope="col" className="px-2 py-2" aria-label={t('stats.export_fencer_pdf')} />
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-100">
@@ -340,6 +353,16 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
                   {show('duration') && (
                     <td className="px-2 py-2 text-center">
                       {formatDuration(s.averageDurationSeconds)}
+                    </td>
+                  )}
+                  {show('durationWin') && (
+                    <td className="px-2 py-2 text-center text-green-700">
+                      {formatDuration(s.averageWinDurationSeconds ?? 0)}
+                    </td>
+                  )}
+                  {show('durationLoss') && (
+                    <td className="px-2 py-2 text-center text-red-700">
+                      {formatDuration(s.averageLossDurationSeconds ?? 0)}
                     </td>
                   )}
                   {show('early') && (

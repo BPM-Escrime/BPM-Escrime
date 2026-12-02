@@ -11,6 +11,7 @@ const confirmMock = vi.fn();
 vi.mock('../ConfirmDialog', () => ({ useConfirm: () => ({ confirm: confirmMock }) }));
 vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 import { ClubSessionMenu } from './ClubSessionMenu';
+import { clubElectron } from '../../testUtils/clubBridge';
 
 const s = (id: string, date: string, status: string, label?: string) => ({
   id,
@@ -37,7 +38,7 @@ const setup = (sessions: unknown[]) => {
     startSession: vi.fn(),
     reopenSession: vi.fn(),
   };
-  (window as unknown as { electronAPI: unknown }).electronAPI = { club: api };
+  (window as unknown as { electronAPI: unknown }).electronAPI = clubElectron(api);
 };
 
 const renderMenu = (props: Partial<React.ComponentProps<typeof ClubSessionMenu>> = {}) =>
@@ -101,6 +102,19 @@ describe('ClubSessionMenu', () => {
     fireEvent.click(await screen.findByText('Rouvrir'));
     await waitFor(() => expect(api.reopenSession).toHaveBeenCalledWith('c'));
     expect(api.closeSession).not.toHaveBeenCalled();
+  });
+
+  it('séance archivée : absente des listes du menu (docs/adr/0057)', async () => {
+    setup([
+      s('o', '2026-11-17', 'open'),
+      s('c', '2026-11-10', 'closed'),
+      s('x', '2026-11-03', 'archived', 'Rangée'),
+    ]);
+    renderMenu();
+    fireEvent.click(await screen.findByText(/Séance du .* ouverte/));
+    expect(await screen.findByText('Rouvrir')).toBeInTheDocument();
+    expect(screen.queryByText(/2026-11-03/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Rangée/)).not.toBeInTheDocument();
   });
 
   it('refus de confirmation : rien ne change', async () => {

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Formatage du chrono au centième de seconde (#1416)
+ * BPM - Escrime - Formatage du chrono au centième de seconde (#1416)
  * Partagé arbitre / écran d'arène / vue publique. Servi en /js/timerFormat.js (CSP 'self').
  * Licensed under GPL-3.0
  */
@@ -20,8 +20,8 @@
     const t = Number.isFinite(timeSec) && timeSec > 0 ? timeSec : 0;
     const cs = Math.round(t * 100);
     const showFrac = (opts && opts.alwaysTenths) || cs <= TENTHS_THRESHOLD * 100;
-    // Sans fraction : arrondi supérieur (compte à rebours classique) ; avec : seconde entière écoulée
-    const secs = showFrac ? Math.floor(cs / 100) : Math.ceil(cs / 100);
+    // Seconde entière écoulée (arrondi inférieur) : identique à la tablette arbitre (#2388)
+    const secs = Math.floor(cs / 100);
     return {
       main: `${pad2(Math.floor(secs / 60))}:${pad2(secs % 60)}`,
       tenth: showFrac ? pad2(cs % 100) : '',

@@ -1,21 +1,24 @@
 /**
- * BellePoule Modern - Persistance et restauration de l'état de la compétition (extrait de
- * CompetitionView, #1599)
+ * BPM - Escrime - Restauration de l'état de la compétition à l'écran (extrait de
+ * CompetitionView, #1599). L'état de l'épreuve est écrit par le moteur seul (docs/adr/0017,
+ * 0024) ; l'écran le relit et garde l'état de son poste (posteUiState).
  * Licensed under GPL-3.0
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Pool, PoolRanking } from '../../shared/types';
-import { logger, LogCategory } from '@shared/services/logger';
 import type {
   ConsolationBracket,
   FinalResult,
   TableauMatch,
-} from '../components/tableau/tableauTypes';
+} from '../../shared/domain/tableau/tableauTypes';
+import type { SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
+import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
 import { inferPoolsLaunched } from '../components/poolLaunchState';
-import type { useRapieresSessionState } from '../../features/rapieres/useRapieresSessionState';
-import { useCompetitionSession, phaseFromNumber } from './useCompetitionSession';
-import type { Phase } from './useCompetitionSession';
+import type { useWavesSessionState } from '../../features/poolWaves/useWavesSessionState';
+import { useCompetitionSession, phaseFromNumber, phaseNumber } from './useCompetitionSession';
+import { readPoolDraft, readPosteUiState, tabToRestore, writePosteUiState } from './posteUiState';
+import type { Phase, SessionState } from './useCompetitionSession';
 import type { usePoolManagement } from './usePoolManagement';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -23,108 +26,76 @@ type PoolManagement = ReturnType<typeof usePoolManagement>;
 
 interface UseCompetitionRestoreParams {
   competitionId: string;
+  /**
+   * Tableaux séparés après les poules (docs/adr/0024) : l'état relu range un tableau par
+   * groupe ; l'écran affiche celui du groupe choisi (useSplitGroups), pas la racine
+   */
+  onGroupTableaux?: (state: Partial<SessionState>) => void;
   currentPhase: Phase;
   setCurrentPhase: Setter<Phase>;
-  currentPoolRound: number;
   setCurrentPoolRound: PoolManagement['setCurrentPoolRound'];
   pools: Pool[];
   setPools: Setter<Pool[]>;
-  poolHistory: Pool[][];
   setPoolHistory: PoolManagement['setPoolHistory'];
-  appelHistory: PoolManagement['appelHistory'];
   setAppelHistory: PoolManagement['setAppelHistory'];
-  overallRanking: PoolRanking[];
   setOverallRanking: Setter<PoolRanking[]>;
-  tableauMatches: TableauMatch[];
   setTableauMatches: Setter<TableauMatch[]>;
-  finalResults: FinalResult[];
   setFinalResults: Setter<FinalResult[]>;
-  consolationBrackets: ConsolationBracket[];
   setConsolationBrackets: Setter<ConsolationBracket[]>;
-  skipPoolPhase: boolean;
   setSkipPoolPhase: Setter<boolean>;
   setRankingValidated: Setter<boolean>;
   remoteArenaCount: number;
   setRemoteArenaCount: Setter<number>;
+  /** Piste de départ du plan des pistes, lue par le contrat (docs/adr/0015) */
   remoteStripStart: number;
-  setRemoteStripStart: Setter<number>;
-  isRapieres: boolean;
-  rapieresState: ReturnType<typeof useRapieresSessionState>['rapieresState'];
-  setRapieresState: ReturnType<typeof useRapieresSessionState>['setRapieresState'];
+  setRapieresState: ReturnType<typeof useWavesSessionState>['setRapieresState'];
+  setWavesState: ReturnType<typeof useWavesSessionState>['setWavesState'];
   minFencersPerPool: number;
   maxFencersPerPool: number;
   setMinFencersPerPool: Setter<number>;
   setMaxFencersPerPool: Setter<number>;
-  poolsLaunched: boolean;
   setPoolsLaunched: Setter<boolean>;
+  /** Étapes closes (tableau arrêté, docs/adr/0037) */
+  setStageHistory?: Setter<TableauStageRecord[]>;
+  /** Scission faite (docs/adr/0039) */
+  setSplitHistory?: Setter<SplitHistoryEntry[]>;
+  /** Rang d'entrée figé au premier tirage (docs/adr/0048) */
+  setEntryOrder?: Setter<string[] | undefined>;
 }
 
-/** Sauvegarde la session (phase, poules, tableau…) et la restaure au chargement. */
+/** Relit l'état de l'épreuve (phase, poules, tableau…) et l'applique à l'écran. */
 export function useCompetitionRestore({
   competitionId,
+  onGroupTableaux,
   currentPhase,
   setCurrentPhase,
-  currentPoolRound,
   setCurrentPoolRound,
   pools,
   setPools,
-  poolHistory,
   setPoolHistory,
-  appelHistory,
   setAppelHistory,
-  overallRanking,
   setOverallRanking,
-  tableauMatches,
   setTableauMatches,
-  finalResults,
   setFinalResults,
-  consolationBrackets,
   setConsolationBrackets,
-  skipPoolPhase,
   setSkipPoolPhase,
   setRankingValidated,
   remoteArenaCount,
   setRemoteArenaCount,
   remoteStripStart,
-  setRemoteStripStart,
-  isRapieres,
-  rapieresState,
   setRapieresState,
+  setWavesState,
   minFencersPerPool,
   maxFencersPerPool,
   setMinFencersPerPool,
   setMaxFencersPerPool,
-  poolsLaunched,
   setPoolsLaunched,
+  setStageHistory,
+  setSplitHistory,
+  setEntryOrder,
 }: UseCompetitionRestoreParams) {
-  const poolPrepParams = useMemo(
-    () => ({
-      poolCount: pools.length,
-      minFencersPerPool,
-      maxFencersPerPool,
-    }),
-    [pools.length, minFencersPerPool, maxFencersPerPool]
-  );
-
-  // Session state persistence
-  const { isLoaded, restoredState } = useCompetitionSession({
-    competitionId: competitionId,
-    currentPhase,
-    currentPoolRound,
-    pools,
-    poolHistory,
-    appelHistory,
-    overallRanking,
-    tableauMatches,
-    finalResults,
-    consolationBrackets,
-    skipPoolPhase,
-    remoteArenaCount,
-    remoteStripStart,
-    rapieres: isRapieres ? rapieresState : undefined,
-    poolPrepParams,
-    poolsLaunched,
-  });
+  // État de l'épreuve relu (getCompetitionState), écrit par le moteur seul
+  const { isLoaded, restoredState, preparedPools } = useCompetitionSession({ competitionId });
 
   // Synchroniser le nombre d'arènes avec le nombre de poules.
   // Ne se déclenche que lorsque le nombre de poules change : un nombre de pistes choisi par
@@ -144,14 +115,26 @@ export function useCompetitionRestore({
     }
   }, [isLoaded, pools.length, remoteStripStart]);
 
-  // Restaurer l'état au chargement
+  // Réglages du poste (onglet, préparation, pistes) appliqués une fois par montage : un second
+  // chargement complet (effets rejoués, chargements concurrents) relirait l'état du poste déjà
+  // réécrit avec les valeurs d'avant la restauration et ramènerait l'écran à l'appel
+  const posteAppliedRef = useRef(false);
   useEffect(() => {
     if (restoredState && isLoaded) {
       const restoredPhase = phaseFromNumber(restoredState.currentPhase);
-      if (restoredPhase) setCurrentPhase(restoredPhase);
+      const firstLoad = !restoredState.reloaded && !posteAppliedRef.current;
+      if (firstLoad) posteAppliedRef.current = true;
+      // Onglet : seulement au chargement, celui du poste s'il ne devance pas la phase de
+      // l'épreuve ; une relecture après une commande garde l'onglet affiché (docs/adr/0017)
+      const poste = readPosteUiState(competitionId);
+      if (firstLoad) {
+        const tab = tabToRestore(poste.tab, restoredPhase, phaseNumber);
+        if (tab) setCurrentPhase(tab);
+      }
       if (
         ['tableau', 'results', 'remote', 'ranking'].includes(restoredPhase ?? '') ||
-        (restoredState.tableauMatches && restoredState.tableauMatches.length > 0)
+        (restoredState.tableauMatches && restoredState.tableauMatches.length > 0) ||
+        Object.values(restoredState.groupTableaux ?? {}).some(g => g.tableauMatches.length > 0)
       ) {
         setRankingValidated(true);
       }
@@ -160,55 +143,69 @@ export function useCompetitionRestore({
       if (restoredState.poolHistory) setPoolHistory(restoredState.poolHistory || []);
       if (restoredState.appelHistory) setAppelHistory(restoredState.appelHistory);
       if (restoredState.overallRanking) setOverallRanking(restoredState.overallRanking);
-      if (restoredState.tableauMatches) setTableauMatches(restoredState.tableauMatches);
-      if (restoredState.finalResults) setFinalResults(restoredState.finalResults);
-      if (restoredState.consolationBrackets?.length)
-        setConsolationBrackets(restoredState.consolationBrackets);
-      if (restoredState.poolPrepParams) {
-        setMinFencersPerPool(restoredState.poolPrepParams.minFencersPerPool);
-        setMaxFencersPerPool(restoredState.poolPrepParams.maxFencersPerPool);
+      if (onGroupTableaux) onGroupTableaux(restoredState);
+      else {
+        if (restoredState.tableauMatches) setTableauMatches(restoredState.tableauMatches);
+        if (restoredState.finalResults) setFinalResults(restoredState.finalResults);
+        if (restoredState.consolationBrackets?.length)
+          setConsolationBrackets(restoredState.consolationBrackets);
+      }
+      // Préparation des poules et pistes : réglages du poste d'abord (docs/adr/0017)
+      if (firstLoad) {
+        const min = poste.minFencersPerPool ?? restoredState.poolPrepParams?.minFencersPerPool;
+        const max = poste.maxFencersPerPool ?? restoredState.poolPrepParams?.maxFencersPerPool;
+        if (min !== undefined) setMinFencersPerPool(min);
+        if (max !== undefined) setMaxFencersPerPool(max);
       }
       if (restoredState.skipPoolPhase) setSkipPoolPhase(restoredState.skipPoolPhase);
       setPoolsLaunched(
         restoredState.poolsLaunched ??
           inferPoolsLaunched(restoredPhase, restoredState.pools, restoredState.poolHistory)
       );
-      if (restoredState.remoteArenaCount != null)
-        setRemoteArenaCount(restoredState.remoteArenaCount);
-      setRemoteStripStart(restoredState.remoteStripStart ?? 1);
+      if (firstLoad) {
+        const arenas = poste.remoteArenaCount ?? restoredState.remoteArenaCount;
+        if (arenas != null) setRemoteArenaCount(arenas);
+      }
       if (restoredState.rapieres) setRapieresState(restoredState.rapieres);
+      setWavesState(restoredState.waves);
+      setStageHistory?.(restoredState.stageHistory ?? []);
+      setEntryOrder?.(restoredState.entryOrder);
+      setSplitHistory?.(restoredState.splitHistory ?? []);
     }
   }, [restoredState, isLoaded]);
 
-  // Fallback DB : si session state n'a pas de poules, essayer de les charger depuis la DB.
-  // Guard: ne pas déclencher si restoredState a déjà des poules (elles seront appliquées par
-  // l'effet [restoredState, isLoaded] dans le même cycle de rendu, évitant la race condition
-  // où l'IPC SQLite répond avant le prochain rendu React et écrase la session state).
+  // État d'interface du poste gardé dans le navigateur à chaque changement (docs/adr/0017)
+  useEffect(() => {
+    if (!isLoaded) return;
+    writePosteUiState(competitionId, {
+      tab: currentPhase,
+      minFencersPerPool,
+      maxFencersPerPool,
+      remoteArenaCount,
+    });
+  }, [
+    isLoaded,
+    competitionId,
+    currentPhase,
+    minFencersPerPool,
+    maxFencersPerPool,
+    remoteArenaCount,
+  ]);
+
+  // Préparation non lancée : tirage du poste (posteUiState), sinon celui qu'une version
+  // précédente écrivait en base (lecture seule : preparedPools de getCompetitionState).
+  // Guard : pas si l'état relu a déjà des poules (appliquées par l'effet
+  // [restoredState, isLoaded] dans le même cycle de rendu).
   useEffect(() => {
     if (!isLoaded || pools.length > 0) return;
     if (restoredState?.pools && restoredState.pools.length > 0) return;
-    let cancelled = false;
-    window.electronAPI.db
-      .getPhasesByCompetition(competitionId)
-      .then(phases => {
-        if (cancelled) return [];
-        const poolPhase = phases.find((p: { type: string }) => p.type === 'pool');
-        return poolPhase ? window.electronAPI.db.getPoolsByPhase(poolPhase.id) : [];
-      })
-      .then(dbPools => {
-        if (!cancelled && dbPools.length > 0) setPools(dbPools);
-      })
-      .catch((e: unknown) =>
-        logger.warn(
-          LogCategory.DATABASE,
-          'DB pool fallback failed',
-          e instanceof Error ? e : undefined
-        )
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, pools.length, competitionId, restoredState]);
+    const draft = readPoolDraft<Pool>(competitionId);
+    if (draft) {
+      setPools(draft);
+      return;
+    }
+    if (preparedPools.length > 0) setPools(preparedPools);
+  }, [isLoaded, pools.length, competitionId, restoredState, preparedPools]);
 
   return { isLoaded, restoredState };
 }

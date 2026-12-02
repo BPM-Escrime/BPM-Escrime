@@ -1,9 +1,9 @@
 /**
- * BellePoule Modern - Xiaomi TV Remote Control Panel
+ * BPM - Escrime - Xiaomi TV Remote Control Panel
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { ArrowLeftRight, Lightbulb, Lock, Monitor, Pencil, QrCode, Tv } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -18,6 +18,7 @@ import {
   isAssignable,
   type AssignRole,
 } from './remote/screenAssign';
+import { useRemoteApi } from '../api/remoteApi';
 
 interface XiaomiRemotePanelProps {
   competitionId: string;
@@ -128,6 +129,8 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
 }) => {
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const { t } = useTranslation();
+  const rotationId = useId();
+  const remote = useRemoteApi();
   const [clients, setClients] = useState<ConnectedClient[]>([]);
   const [message, setMessage] = useState('');
   const [msgDuration, setMsgDuration] = useState(5);
@@ -160,18 +163,18 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
   const lobbyUrl = `${base}/lobby`;
 
   const fetchClients = useCallback(async () => {
-    const res = await window.electronAPI.remote.getConnectedClients(competitionId);
+    const res = await remote.getConnectedClients(competitionId);
     if (res.success) setClients(res.clients);
-  }, [competitionId]);
+  }, [competitionId, remote]);
 
   useEffect(() => {
     fetchClients();
-    const unsub = window.electronAPI.remote.onClientListUpdate((updated, id) => {
+    const unsub = remote.onClientListUpdate((updated, id) => {
       if (id && id !== competitionId) return;
       setClients(updated);
     });
     return unsub;
-  }, [fetchClients, competitionId]);
+  }, [fetchClients, competitionId, remote]);
 
   useEffect(() => {
     if (!openNav) return;
@@ -184,16 +187,16 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
 
   const sendCmd = useCallback(
     (socketId: string, cmd: TVCommand) => {
-      window.electronAPI.remote.sendClientCommand(competitionId, socketId, cmd);
+      void remote.sendClientCommand(competitionId, socketId, cmd);
     },
-    [competitionId]
+    [competitionId, remote]
   );
 
   const broadcastCmd = useCallback(
     (cmd: TVCommand) => {
-      window.electronAPI.remote.broadcastCommand(competitionId, cmd);
+      void remote.broadcastCommand(competitionId, cmd);
     },
-    [competitionId]
+    [competitionId, remote]
   );
 
   const toggleSwap = (socketId: string) => {
@@ -223,7 +226,7 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
   const commitRename = () => {
     if (renameTarget) {
       const lbl = renameValue.trim();
-      window.electronAPI.remote.renameClient(competitionId, renameTarget, lbl);
+      void remote.renameClient(competitionId, renameTarget, lbl);
     }
     setRenameTarget(null);
     setRenameValue('');
@@ -236,7 +239,7 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
     } catch {
       /* ignore */
     }
-    window.electronAPI.remote.setClientKioskMode(competitionId, kioskTarget, kioskConfig);
+    void remote.setClientKioskMode(competitionId, kioskTarget, kioskConfig);
     setKioskTarget(null);
   };
 
@@ -384,6 +387,7 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
                           }
                         }}
                         placeholder={t('xiaomi.screen_name')}
+                        aria-label={t('xiaomi.rename')}
                         className="is-a5a491"
                       />
                     ) : (
@@ -445,9 +449,7 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
                   {/* Identifier */}
                   <Button
                     className="is-8078b9"
-                    onClick={() =>
-                      window.electronAPI.remote.identifyClient(competitionId, client.socketId)
-                    }
+                    onClick={() => void remote.identifyClient(competitionId, client.socketId)}
                     title={t('xiaomi.blink')}
                   >
                     {t('remote_score.identify_button')}
@@ -544,18 +546,15 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
               {t('xiaomi.swap_label')}{' '}
               {swapCandidates
                 .map(c => <strong key={c.socketId}>{clientLabel(c, t)}</strong>)
-                .reduce(
-                  (a, b) =>
-                    (
-                      <>
-                        {a}{' '}
-                        <span className="is-4cd15e">
-                          <Icon icon={ArrowLeftRight} />
-                        </span>{' '}
-                        {b}
-                      </>
-                    ) as any
-                )}
+                .reduce((a, b) => (
+                  <>
+                    {a}{' '}
+                    <span className="is-4cd15e">
+                      <Icon icon={ArrowLeftRight} />
+                    </span>{' '}
+                    {b}
+                  </>
+                ))}
               {swapSet.size === 1 && <span className="is-4cd15e"> {t('xiaomi.select_2nd')}</span>}
             </span>
             {canSwap && (
@@ -588,9 +587,11 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
                 if (e.key === 'Enter') sendMessage();
               }}
               placeholder={t('xiaomi.bottom_text')}
+              aria-label={t('xiaomi.global_message_label')}
               className="xiaomi-remote-panel-1"
             />
             <select
+              aria-label={t('a11y.message_duration')}
               value={msgDuration}
               onChange={e => setMsgDuration(Number(e.target.value))}
               className="xiaomi-remote-panel-2"
@@ -634,8 +635,11 @@ const XiaomiRemotePanelComponent: React.FC<XiaomiRemotePanelProps> = ({
               </label>
             ))}
             <div className="xiaomi-remote-panel-8">
-              <label className="xiaomi-remote-panel-9">{t('ui.rotation_label')}</label>
+              <label className="xiaomi-remote-panel-9" htmlFor={rotationId}>
+                {t('ui.rotation_label')}
+              </label>
               <input
+                id={rotationId}
                 type="number"
                 min={3}
                 max={300}

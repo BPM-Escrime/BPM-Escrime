@@ -1,14 +1,16 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : périodes (séance, mois, trimestre,
+ * BPM - Escrime - Mode Club (#1872) : périodes (séance, mois, trimestre,
  * saison sportive septembre → août) et statistiques des membres. Fonctions pures.
  * Licensed under GPL-3.0
  */
+import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
 import type {
   ClubBout,
   ClubHeadToHead,
   ClubMemberStats,
   ClubPeriod,
   ClubPeriodKind,
+  ClubZoneCounts,
 } from '../types/club';
 
 /** Premier mois de la saison sportive (septembre) */
@@ -16,6 +18,11 @@ export const SEASON_START_MONTH = 9;
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 const lastDay = (y: number, m: number): number => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+/** Date AAAA-MM-JJ du jour local de `d` (fuseau du poste, pas UTC) — docs/adr/0057 */
+export function localIsoDate(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 /** AAAA-MM-JJ valide ? */
 export function isIsoDate(s: unknown): s is string {
@@ -64,6 +71,11 @@ export function periodOf(date: string, kind: ClubPeriodKind): ClubPeriod {
 
 const finished = (b: ClubBout): boolean => b.status === 'finished';
 
+/** Ajoute les zones d'un combat (« ABAC ») aux comptes ; autres lettres ignorées */
+function addZones(counts: ClubZoneCounts, zones: string | undefined): void {
+  for (const z of zones ?? '') if (z === 'A' || z === 'B' || z === 'C') counts[z]++;
+}
+
 /** Statistiques d'un membre sur les combats terminés fournis */
 export function computeMemberStats(memberId: string, bouts: readonly ClubBout[]): ClubMemberStats {
   const s: ClubMemberStats = {
@@ -77,6 +89,10 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     touchesReceived: 0,
     indice: 0,
     sessions: 0,
+    zonesScored: { A: 0, B: 0, C: 0 },
+    zonesReceived: { A: 0, B: 0, C: 0 },
+    corpsScored: emptyBodyZoneCounts(),
+    corpsReceived: emptyBodyZoneCounts(),
   };
   const sessions = new Set<string>();
   for (const b of bouts) {
@@ -86,6 +102,10 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     s.bouts++;
     s.touchesScored += isA ? b.scoreA : b.scoreB;
     s.touchesReceived += isA ? b.scoreB : b.scoreA;
+    addZones(s.zonesScored, isA ? b.zonesA : b.zonesB);
+    addZones(s.zonesReceived, isA ? b.zonesB : b.zonesA);
+    addBodyZones(s.corpsScored, isA ? b.corpsA : b.corpsB);
+    addBodyZones(s.corpsReceived, isA ? b.corpsB : b.corpsA);
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;

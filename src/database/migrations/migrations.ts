@@ -1,9 +1,10 @@
 /**
- * BellePoule Modern - Liste des migrations DB
+ * BPM - Escrime - Liste des migrations DB
  * Ajouter ici chaque nouvelle migration avec un numéro de version croissant.
  */
 
 import { Migration } from './index';
+import { STRIP_DEVICES_MIGRATION, stripDeviceDiagnostics } from './stripDevices';
 
 export const ALL_MIGRATIONS: Migration[] = [
   {
@@ -1213,6 +1214,230 @@ export const ALL_MIGRATIONS: Migration[] = [
         db.run(`ALTER TABLE club_items ADD COLUMN image TEXT`);
       } catch {
         /* colonne déjà présente */
+      }
+    },
+  },
+  {
+    version: 45,
+    description: 'Journal des événements par épreuve, en ajout seul (#1980)',
+    up(db) {
+      db.run(`
+        CREATE TABLE IF NOT EXISTS competition_events (
+          competition_id TEXT NOT NULL,
+          revision INTEGER NOT NULL,
+          type TEXT NOT NULL,
+          payload TEXT NOT NULL,
+          author TEXT,
+          source TEXT NOT NULL,
+          at TEXT NOT NULL,
+          PRIMARY KEY (competition_id, revision)
+        )
+      `);
+    },
+  },
+  {
+    version: 46,
+    description:
+      'Journal : identifiant d’événement, de commande et version de charge (#1980, docs/adr/0007)',
+    up(db) {
+      // Changement de clé primaire : table recréée, lignes de la 45 recopiées.
+      // event_id : UUID v4 neuf ; command_id : identique pour les lignes d'un même ajout
+      // (même épreuve, même heure, même source) ; schema_version 1.
+      db.run(`
+        CREATE TABLE competition_events_v46 (
+          event_id TEXT PRIMARY KEY,
+          command_id TEXT NOT NULL,
+          competition_id TEXT NOT NULL,
+          revision INTEGER NOT NULL,
+          type TEXT NOT NULL,
+          schema_version INTEGER NOT NULL DEFAULT 1,
+          payload TEXT NOT NULL,
+          author TEXT,
+          source TEXT NOT NULL,
+          at TEXT NOT NULL,
+          UNIQUE (competition_id, revision)
+        )
+      `);
+      db.run(`
+        INSERT INTO competition_events_v46
+          (event_id, command_id, competition_id, revision, type, schema_version, payload, author, source, at)
+        SELECT
+          lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' ||
+            substr(lower(hex(randomblob(2))), 2) || '-' ||
+            substr('89ab', 1 + (abs(random()) % 4), 1) || substr(lower(hex(randomblob(2))), 2) ||
+            '-' || lower(hex(randomblob(6))),
+          'legacy:' || competition_id || ':' || source || ':' || at,
+          competition_id, revision, type, 1, payload, author, source, at
+        FROM competition_events
+      `);
+      db.run(`DROP TABLE competition_events`);
+      db.run(`ALTER TABLE competition_events_v46 RENAME TO competition_events`);
+      db.run(
+        `CREATE INDEX IF NOT EXISTS idx_competition_events_command ON competition_events (competition_id, command_id)`
+      );
+    },
+  },
+  {
+    version: 47,
+    description:
+      'Appareils de piste déclarés sur la salle : competitions.venue_id, venue_strips.device_config, reprise de cyrano_pistes (docs/adr/0023, docs/adr/0019)',
+    up(db) {
+      for (const sql of STRIP_DEVICES_MIGRATION) db.run(sql);
+    },
+    // Lignes de cyrano_pistes non reprises ou en conflit : journal de diagnostic
+    diagnose: stripDeviceDiagnostics,
+  },
+  {
+    version: 48,
+    description:
+      'Plan de salle du planificateur d’arène enregistré sur l’épreuve : competitions.arena_plan (docs/adr/0025)',
+    up(db) {
+      db.run(`ALTER TABLE competitions ADD COLUMN arena_plan TEXT`);
+    },
+  },
+  {
+    version: 49,
+    description:
+      'Cartons P (non-combativité) des rencontres par équipes : team_match_cards.team_id nullable, carton donné aux deux équipes (docs/adr/0028)',
+    up(db) {
+      // SQLite ne relâche pas un NOT NULL : table reconstruite à l'identique, team_id nullable.
+      // Clé étrangère vers teams conservée (vérifiée quand la valeur n'est pas nulle), cascade
+      // sur team_matches conservée, lignes recopiées (ordre rowid gardé), index recréé.
+      // Lignes orphelines (rencontre ou équipe disparue sous foreign_keys = OFF) : non
+      // recopiées, sinon la copie échouerait sous foreign_keys = ON et la base ne s'ouvrirait plus.
+      db.run(`
+        CREATE TABLE team_match_cards_v49 (
+          id TEXT PRIMARY KEY,
+          match_id TEXT NOT NULL,
+          team_id TEXT,
+          type TEXT NOT NULL,
+          reason TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (match_id) REFERENCES team_matches(id) ON DELETE CASCADE,
+          FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE
+        )
+      `);
+      db.run(`
+        INSERT INTO team_match_cards_v49 (id, match_id, team_id, type, reason, created_at)
+        SELECT id, match_id, team_id, type, reason, created_at FROM team_match_cards
+        WHERE match_id IN (SELECT id FROM team_matches)
+          AND (team_id IS NULL OR team_id IN (SELECT id FROM teams))
+        ORDER BY rowid
+      `);
+      db.run(`DROP TABLE team_match_cards`);
+      db.run(`ALTER TABLE team_match_cards_v49 RENAME TO team_match_cards`);
+      db.run(`CREATE INDEX IF NOT EXISTS idx_team_match_cards_match ON team_match_cards(match_id)`);
+    },
+  },
+  {
+    version: 50,
+    description:
+      'Plan des pistes de l’épreuve en base : competition_strip_plans (piste de départ, pistes indisponibles), reprise de la piste de départ de session_state (docs/adr/0015)',
+    up(db) {
+      // Purge RGPD, suppression et archive .bpm : parcours générique de competition_id
+      db.run(`
+        CREATE TABLE IF NOT EXISTS competition_strip_plans (
+          competition_id TEXT PRIMARY KEY,
+          start INTEGER NOT NULL DEFAULT 1,
+          unavailable TEXT NOT NULL DEFAULT '[]',
+          updated_at TEXT NOT NULL
+        )
+      `);
+      // Piste de départ de l'état de session (versions 2.x) : entier de 1 à 999 seulement
+      db.run(`
+        INSERT OR IGNORE INTO competition_strip_plans (competition_id, start, unavailable, updated_at)
+        SELECT s.competition_id, json_extract(s.state_json, '$.remoteStripStart'), '[]',
+               strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        FROM session_state s
+        WHERE json_valid(s.state_json)
+          AND json_type(s.state_json, '$.remoteStripStart') = 'integer'
+          AND json_extract(s.state_json, '$.remoteStripStart') BETWEEN 1 AND 999
+          AND s.competition_id IN (SELECT id FROM competitions)
+      `);
+    },
+  },
+  {
+    version: 51,
+    description:
+      'Mode Club : zones de touche des combats (Sabre Laser), club_bouts.zones_a et zones_b (docs/adr/0031)',
+    up(db) {
+      // Lettres A/B/C des touches portées par chaque membre, dans l'ordre ; NULL = inconnues
+      for (const col of ['zones_a', 'zones_b']) {
+        try {
+          db.run(`ALTER TABLE club_bouts ADD COLUMN ${col} TEXT`);
+        } catch {
+          /* colonne déjà présente */
+        }
+      }
+    },
+  },
+  {
+    version: 52,
+    description: 'Mode Club : surnom des membres, club_members.nickname (docs/adr/0034)',
+    up(db) {
+      try {
+        db.run(`ALTER TABLE club_members ADD COLUMN nickname TEXT`);
+      } catch {
+        /* colonne déjà présente */
+      }
+    },
+  },
+  {
+    version: 53,
+    description: 'Catégorie d’âge du tireur, fencers.category (docs/adr/0039)',
+    up(db) {
+      // Codes de Category (U9 … SEN, V1 … V4) ; NULL = inconnue
+      try {
+        db.run(`ALTER TABLE fencers ADD COLUMN category TEXT`);
+      } catch {
+        /* colonne déjà présente */
+      }
+    },
+  },
+  {
+    version: 54,
+    description:
+      'Entrée en équipes (binômes) : fencers.members, fencers.level, fencers.handicap (docs/adr/0043)',
+    up(db) {
+      // Colonnes sans valeur par défaut : NULL = tireur individuel, niveau et HANDI inconnus
+      //  - members : JSON [{ lastName, firstName, gender?, birthDate? }]
+      //  - level : indice (dès 1) dans les libellés de la formule, le plus grand est le plus fort
+      //  - handicap : 0 ou 1 (marqueur « HANDI », distinct de la catégorie)
+      for (const col of ['members TEXT', 'level INTEGER', 'handicap INTEGER']) {
+        try {
+          db.run(`ALTER TABLE fencers ADD COLUMN ${col}`);
+        } catch {
+          /* colonne déjà présente */
+        }
+      }
+    },
+  },
+  {
+    version: 55,
+    description: 'Rang d’entrée d’une équipe, teams.ranking (docs/adr/0044)',
+    up(db) {
+      // Rang d'entrée saisi ou importé (1 = le meilleur) ; NULL = non classée, rang calculé
+      // par le domaine (teamEntryRanking)
+      try {
+        db.run(`ALTER TABLE teams ADD COLUMN ranking INTEGER`);
+      } catch {
+        /* colonne déjà présente */
+      }
+    },
+  },
+  {
+    version: 56,
+    description:
+      'Mode Club : zones du corps touchées, club_bouts.corps_a et corps_b (docs/adr/0055)',
+    up(db) {
+      // Lettres des zones du corps (B A M J C P T R) des touches portées par chaque membre ;
+      // NULL = inconnues. Alphabet distinct de zones_a / zones_b (cible du Sabre Laser, ADR-0031)
+      for (const col of ['corps_a', 'corps_b']) {
+        try {
+          db.run(`ALTER TABLE club_bouts ADD COLUMN ${col} TEXT`);
+        } catch {
+          /* colonne déjà présente */
+        }
       }
     },
   },

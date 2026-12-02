@@ -181,8 +181,8 @@
 }
 .match-badges {
   top: 2px;
-  opacity: 0.55;
-  transition: opacity var(--duration-fast) ease;
+  /* Pleine opacité : libellés Piste / Arbitre lisibles hors survol (RGAA 3.2, #2471) */
+  opacity: 1;
 }
 
 /* Boutons Piste / Arbitre répartis sur toute la largeur de la carte (#1826) */
@@ -198,14 +198,23 @@
   white-space: nowrap;
 }
 
-.match-card:hover .match-badges,
-.match-card:focus-within .match-badges {
-  opacity: 1;
+/* Bouton de saisie couvrant la carte (#2471) : clic partout, focus dessiné sur la carte */
+.match-card-clickable {
+  position: relative;
 }
-
-.match-card:focus-visible {
+.match-card-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.match-card-hit:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  border-radius: inherit;
 }
 
 /* Minimap du tableau (#1542) */
@@ -229,4 +238,185 @@
   stroke: var(--color-primary);
   stroke-width: 2;
   pointer-events: none;
+}
+
+/* Tirage du tableau (docs/adr/0045 amendée le 2026-11-29) : choix machine ou manuel, bandeau */
+.tableau-draw-area {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.tableau-draw-choice {
+  margin-bottom: var(--space-4);
+}
+
+.tableau-draw-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tableau-draw-seed {
+  display: grid;
+  grid-template-columns: max-content minmax(8rem, 14rem) 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.tableau-draw-seed .form-label {
+  margin: 0;
+}
+
+.tableau-draw-invalid {
+  color: var(--color-danger);
+}
+
+.tableau-draw-manual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tableau-draw-manual p {
+  margin: 0;
+}
+
+.tableau-draw-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.tableau-draw-slots {
+  min-width: 10rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.tableau-draw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--fs-sm);
+}
+
+.tableau-draw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* État du match : forme + couleur (RGAA 3.1, 3.3 ; #2471) — terminé = plein, à jouer = anneau, en attente = creux */
+.match-card .match-status-dot {
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+}
+/* Code court + point d'état, en haut à gauche dans le bandeau (#2476) */
+.match-card-head {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 1;
+  pointer-events: none;
+}
+.match-card-head .match-status-dot {
+  position: static;
+}
+.match-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.match-card-slot--coded .match-badges.match-badges--assign {
+  left: 60px;
+}
+/* Match trouvé par la recherche de code (#2476) */
+.match-card--found {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* Recherche par code dans la barre d'outils (#2476) */
+.tt-code-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tt-code-search input {
+  width: 7.5rem;
+  padding: var(--space-2) 2rem var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.tt-code-search input::placeholder {
+  text-transform: none;
+}
+.tt-code-search button {
+  position: absolute;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.tt-code-search-msg {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: var(--fs-xs, 0.75rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+
+.match-status-dot--done {
+  background: #059669;
+}
+.match-status-dot--ready {
+  border: 3px solid #b45309;
+}
+.match-status-dot--waiting {
+  border: 1.5px solid #868e96;
+}
+.tsm-code {
+  margin-right: 0.5rem;
+  font-size: 0.875rem;
+  vertical-align: middle;
 }

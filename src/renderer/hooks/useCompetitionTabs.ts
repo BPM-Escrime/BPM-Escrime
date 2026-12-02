@@ -1,12 +1,11 @@
 /**
- * BellePoule Modern - Compétitions et onglets ouverts : création, ouverture, import .bpm,
+ * BPM - Escrime - Compétitions et onglets ouverts : création, ouverture, import .bpm,
  * export, fermeture d'onglet, suppression. Extrait d'App.tsx (#1897).
  * Licensed under GPL-3.0
  */
 
 import React, { useCallback, useRef } from 'react';
-import type { Competition } from '../../shared/types';
-import type { CompetitionCreateData } from '../../shared/types/preload';
+import { Category, Gender, Weapon, type Competition } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
 import type { AppState, AppStateActions } from './useAppState';
 import type { ToastType } from '../components/Toast';
@@ -14,6 +13,11 @@ import type { ConfirmOptions } from '../components/ConfirmDialog';
 import type { FederalCreationPayload } from './useFederalImport';
 import { applyFederalImport } from '../services/federalCreation';
 import { translateStatic } from '../contexts/TranslationContext';
+import { useBpmClient } from '../api/BpmClientContext';
+import { loadCompetition } from '../api/competitionMapping';
+import { useRemoteApi } from '../api/remoteApi';
+import { saveCompetitionFile, useFilesApi } from '../api/filesApi';
+import { usePlatform } from '../platform/PlatformContext';
 
 interface CompetitionTabsParams
   extends
@@ -33,6 +37,23 @@ interface CompetitionTabsParams
   confirm: (messageOrOptions: string | ConfirmOptions) => Promise<boolean>;
 }
 
+/**
+ * Rappel de la fenêtre de création (#2369) : données et import fédéral transmis tels quels
+ * (formule proposée comprise), journée d'origine ajoutée ; `done` une fois la création finie
+ */
+export const creationHandler =
+  (
+    create: (
+      data: Partial<Competition>,
+      imported?: FederalCreationPayload,
+      options?: { dayId?: string }
+    ) => Promise<void>,
+    dayId: string | null,
+    done: () => void
+  ) =>
+  (data: Partial<Competition>, imported?: FederalCreationPayload): void =>
+    void create(data, imported, dayId ? { dayId } : undefined).finally(done);
+
 export function useCompetitionTabs({
   openCompetitions,
   activeTabId,
@@ -48,49 +69,83 @@ export function useCompetitionTabs({
   runOperation,
   confirm,
 }: CompetitionTabsParams) {
+  // Création et suppression par les commandes du contrat (docs/adr/0018)
+  const client = useBpmClient();
+  const remote = useRemoteApi();
+  const files = useFilesApi();
+  const platform = usePlatform();
   const handleCreateCompetition = useCallback(
-    async (data: Partial<Competition>, imported?: FederalCreationPayload) => {
+    async (
+      data: Partial<Competition>,
+      imported?: FederalCreationPayload,
+      /**
+       * Création depuis une Journée (#2369) : épreuve rattachée à la journée, onglet non ouvert
+       * (le DT reste dans la Journée pour créer les suivantes)
+       */
+      options?: { dayId?: string }
+    ) => {
       try {
-        if (window.electronAPI) {
-          // Assurer que le titre est défini
-          const competitionData = {
-            title: data.title || 'Nouvelle compétition',
-            date: data.date || new Date(),
-            weapon: data.weapon || 'FOIL',
-            gender: data.gender || 'M',
-            category: data.category || 'SENIOR',
-            ...data,
-          };
-          const newComp = await window.electronAPI.db.createCompetition(
-            competitionData as unknown as CompetitionCreateData
-          );
-          setCompetitions(prev => [newComp, ...prev]);
-
-          // Tireurs, équipes et arbitres des fichiers de l'extranet (#1938)
-          if (imported) {
-            const counts = await applyFederalImport(
-              newComp.id,
-              imported,
-              newComp.settings?.minTeamSize ?? 3
-            );
-            showToast(translateStatic('federalImport.imported', { ...counts }), 'success');
-          }
-
-          // Ouvrir la compétition dans un nouvel onglet
-          const fencers = await window.electronAPI.db.getFencersByCompetition(newComp.id);
-          newComp.fencers = fencers;
-
-          setOpenCompetitions(prev => [...prev, { competition: newComp, isDirty: false }]);
-          setActiveTabId(newComp.id);
-          setCurrentCompetition(newComp);
-          setView('competition');
+        const created = await client.call('createCompetition', {
+          title: data.title || 'Nouvelle compétition',
+          date: new Date(data.date ?? Date.now()).toISOString(),
+          weapon: data.weapon ?? Weapon.FOIL,
+          gender: data.gender ?? Gender.MALE,
+          category: data.category ?? Category.SENIOR,
+          ...(data.location ? { location: data.location } : {}),
+          ...(data.color ? { color: data.color } : {}),
+          ...(data.isTeamEvent ? { isTeamEvent: true } : {}),
+          ...(data.settings
+            ? { settings: data.settings as unknown as Record<string, unknown> }
+            : {}),
+        });
+        // Journée : rattachement avant la mise à jour de la liste (la Journée la relit)
+        if (options?.dayId) {
+          await client.call('assignCompetitionToDay', {
+            competitionId: created.competitionId!,
+            dayId: options.dayId,
+          });
         }
+        const newComp = await loadCompetition(client, created.competitionId!);
+        if (!newComp) throw new Error('Épreuve créée introuvable');
+        // L'avis competitions:changed recharge déjà la liste : pas de doublon
+        setCompetitions(prev =>
+          prev.some(c => c.id === newComp.id)
+            ? prev.map(c => (c.id === newComp.id ? newComp : c))
+            : [newComp, ...prev]
+        );
+
+        // Tireurs, équipes et arbitres des fichiers de l'extranet (#1938)
+        if (imported) {
+          const counts = await applyFederalImport(
+            client,
+            newComp.id,
+            imported,
+            newComp.settings?.minTeamSize ?? 3
+          );
+          showToast(translateStatic('federalImport.imported', { ...counts }), 'success');
+        }
+
+        // Journée : on reste dans la Journée, l'épreuve s'ouvre plus tard depuis la liste
+        if (options?.dayId) {
+          setShowNewCompetitionModal(false);
+          return;
+        }
+
+        // Ouvrir la compétition dans un nouvel onglet (tireurs importés compris)
+        const withFencers = await loadCompetition(client, newComp.id, { withFencers: true });
+        newComp.fencers = withFencers?.fencers ?? [];
+
+        setOpenCompetitions(prev => [...prev, { competition: newComp, isDirty: false }]);
+        setActiveTabId(newComp.id);
+        setCurrentCompetition(newComp);
+        setView('competition');
       } catch (error) {
         logger.error(LogCategory.UI, 'Failed to create competition', error as Error);
       }
       setShowNewCompetitionModal(false);
     },
     [
+      client,
       setActiveTabId,
       setCompetitions,
       setCurrentCompetition,
@@ -109,32 +164,27 @@ export function useCompetitionTabs({
       });
 
       try {
-        if (window.electronAPI) {
-          const existingOpenComp = openCompetitions.find(
-            open => open.competition.id === competition.id
-          );
+        const existingOpenComp = openCompetitions.find(
+          open => open.competition.id === competition.id
+        );
 
-          if (existingOpenComp) {
-            setActiveTabId(competition.id);
-            setCurrentCompetition(existingOpenComp.competition);
+        if (existingOpenComp) {
+          setActiveTabId(competition.id);
+          setCurrentCompetition(existingOpenComp.competition);
+          setView('competition');
+        } else {
+          const comp = await loadCompetition(client, competition.id, { withFencers: true });
+
+          if (comp) {
+            setOpenCompetitions(prev => [...prev, { competition: comp, isDirty: false }]);
+            setActiveTabId(comp.id);
+            setCurrentCompetition(comp);
             setView('competition');
           } else {
-            const comp = await window.electronAPI.db.getCompetition(competition.id);
-
-            if (comp) {
-              const fencers = await window.electronAPI.db.getFencersByCompetition(competition.id);
-              comp.fencers = fencers;
-
-              setOpenCompetitions(prev => [...prev, { competition: comp, isDirty: false }]);
-              setActiveTabId(comp.id);
-              setCurrentCompetition(comp);
-              setView('competition');
-            } else {
-              logger.error(LogCategory.UI, 'Compétition non trouvée dans la DB', undefined, {
-                id: competition.id,
-              });
-              showToast('Erreur: Compétition non trouvée', 'error');
-            }
+            logger.error(LogCategory.UI, 'Compétition non trouvée dans la DB', undefined, {
+              id: competition.id,
+            });
+            showToast('Erreur: Compétition non trouvée', 'error');
           }
         }
       } catch (error) {
@@ -143,19 +193,21 @@ export function useCompetitionTabs({
       }
     },
     [
+      client,
       openCompetitions,
       showToast,
       setActiveTabId,
       setCurrentCompetition,
       setOpenCompetitions,
       setView,
+      remote,
     ]
   );
 
   // Ouvrir une compétition par id (ex : compétition séparée créée après poules)
   const handleOpenCompetitionById = useCallback(
     async (competitionId: string) => {
-      const comp = await window.electronAPI?.db.getCompetition(competitionId);
+      const comp = await loadCompetition(client, competitionId).catch(() => null);
       if (!comp) {
         showToast('Erreur: Compétition non trouvée', 'error');
         return;
@@ -163,15 +215,14 @@ export function useCompetitionTabs({
       setCompetitions(prev => (prev.some(c => c.id === comp.id) ? prev : [comp, ...prev]));
       await handleSelectCompetition(comp);
     },
-    [handleSelectCompetition, showToast, setCompetitions]
+    [client, handleSelectCompetition, showToast, setCompetitions]
   );
 
   // Ouvre (ou recharge) une compétition fusionnée depuis un .bpm (#1117)
   const openImportedCompetition = useCallback(
     async (id: string) => {
-      const comp = await window.electronAPI.db.getCompetition(id);
+      const comp = await loadCompetition(client, id, { withFencers: true });
       if (!comp) return;
-      comp.fencers = await window.electronAPI.db.getFencersByCompetition(id);
       // Onglet déjà ouvert : le démonter pour relire l'état importé
       setOpenCompetitions(prev => prev.filter(open => open.competition.id !== id));
       setCurrentCompetition(null);
@@ -185,7 +236,7 @@ export function useCompetitionTabs({
       setCurrentCompetition(comp);
       setView('competition');
     },
-    [setOpenCompetitions, setCurrentCompetition, setActiveTabId, setView]
+    [client, setOpenCompetitions, setCurrentCompetition, setActiveTabId, setView]
   );
   const openImportedCompetitionRef = useRef(openImportedCompetition);
   openImportedCompetitionRef.current = openImportedCompetition;
@@ -193,16 +244,15 @@ export function useCompetitionTabs({
   const handleExportCompetition = useCallback(
     async (id: string) => {
       try {
-        const res = await runOperation('export', async () =>
-          window.electronAPI?.file?.exportCompetition?.(id)
-        );
-        if (res?.success) showToast('Compétition exportée', 'success');
+        // Contenu par le contrat, enregistré par la plateforme (ADR-0021)
+        const saved = await runOperation('export', () => saveCompetitionFile(files, platform, id));
+        if (saved) showToast('Compétition exportée', 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Failed to export competition', error as Error);
         showActionableError('messages.export_competition_failed', error);
       }
     },
-    [showToast, showActionableError, runOperation]
+    [showToast, showActionableError, runOperation, files, platform]
   );
 
   const handleTabClose = useCallback(
@@ -224,7 +274,7 @@ export function useCompetitionTabs({
       localStorage.removeItem(`bellepoule-remote-launched-${competitionId}`);
       localStorage.removeItem(`bellepoule-remote-port-${competitionId}`);
       // Fermer la saisie distante restée active (#1009) ; erreur ignorée si non démarrée
-      window.electronAPI?.remote?.stopServer(competitionId).catch(() => undefined);
+      void remote.stopServer(competitionId);
 
       const newOpenCompetitions = openCompetitions.filter(
         open => open.competition.id !== competitionId
@@ -251,44 +301,44 @@ export function useCompetitionTabs({
       setCurrentCompetition,
       setOpenCompetitions,
       setView,
+      remote,
     ]
   );
 
   const handleDeleteCompetition = useCallback(
     async (id: string) => {
       try {
-        if (window.electronAPI) {
-          await window.electronAPI.db.deleteCompetition(id);
-          localStorage.removeItem(`bellepoule-remote-launched-${id}`);
-          localStorage.removeItem(`bellepoule-remote-port-${id}`);
-          setCompetitions(prev => prev.filter(c => c.id !== id));
+        await client.call('deleteCompetition', { competitionId: id });
+        localStorage.removeItem(`bellepoule-remote-launched-${id}`);
+        localStorage.removeItem(`bellepoule-remote-port-${id}`);
+        setCompetitions(prev => prev.filter(c => c.id !== id));
 
-          // Supprimer l'onglet ouvert pour cette compétition (évite le tab fantôme)
-          setOpenCompetitions(prev => {
-            const next = prev.filter(open => open.competition.id !== id);
-            if (activeTabId === id) {
-              if (next.length > 0) {
-                const lastComp = next[next.length - 1].competition;
-                setActiveTabId(lastComp.id);
-                setCurrentCompetition(lastComp);
-                setView('competition');
-              } else {
-                setActiveTabId(null);
-                setCurrentCompetition(null);
-                setView('home');
-              }
-            } else if (currentCompetition?.id === id) {
+        // Supprimer l'onglet ouvert pour cette compétition (évite le tab fantôme)
+        setOpenCompetitions(prev => {
+          const next = prev.filter(open => open.competition.id !== id);
+          if (activeTabId === id) {
+            if (next.length > 0) {
+              const lastComp = next[next.length - 1].competition;
+              setActiveTabId(lastComp.id);
+              setCurrentCompetition(lastComp);
+              setView('competition');
+            } else {
+              setActiveTabId(null);
               setCurrentCompetition(null);
               setView('home');
             }
-            return next;
-          });
-        }
+          } else if (currentCompetition?.id === id) {
+            setCurrentCompetition(null);
+            setView('home');
+          }
+          return next;
+        });
       } catch (error) {
         logger.error(LogCategory.UI, 'Failed to delete competition', error as Error);
       }
     },
     [
+      client,
       activeTabId,
       currentCompetition,
       setActiveTabId,
@@ -296,6 +346,7 @@ export function useCompetitionTabs({
       setCurrentCompetition,
       setOpenCompetitions,
       setView,
+      remote,
     ]
   );
 

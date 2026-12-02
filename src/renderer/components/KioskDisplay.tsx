@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Kiosk Display Component
+ * BPM - Escrime - Kiosk Display Component
  * Affichage grand écran public avec menu auto-masquant
  * Vues : Poules / Classement provisoire / Tableau d'élimination
  * Licensed under GPL-3.0
@@ -9,16 +9,16 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useTranslation } from '../hooks/useTranslation';
 import { Competition, Pool, Weapon, MatchStatus, Fencer } from '../../shared/types';
 import { OrgNote } from '../../shared/types/remote';
-import { TableauMatch } from './tableau/tableauTypes';
+import { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import {
   calculateOverallRanking,
   calculateOverallRankingQuest,
-  formatRatio,
-  formatIndex,
-} from '../../shared/utils/poolCalculations';
+} from '../../shared/domain/pools/poolRanking';
+import { formatRatio, formatIndex } from '../../shared/utils/poolCalculations';
 import { ChartColumn, Medal, Pause, Trophy } from 'lucide-react';
 import { RankMedal } from './common/RankMedal';
 import { Icon } from './common/Icon';
+import { useRemoteApi } from '../api/remoteApi';
 
 type KioskView = 'pools' | 'ranking' | 'tableau';
 
@@ -422,6 +422,7 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
 }) => {
   const isLaserSabre = weapon === 'L';
   const { t } = useTranslation();
+  const remote = useRemoteApi();
 
   // Déterminer la vue initiale selon les données disponibles
   const initialView = useMemo((): KioskView => {
@@ -430,16 +431,15 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
       pools.length > 0 && pools.every(p => p.matches.every(m => m.status === MatchStatus.FINISHED));
     if (allDone) return 'ranking';
     return 'pools';
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- vue initiale calculée au montage seulement
 
   const [currentView, setCurrentView] = useState<KioskView>(initialView);
 
   // Auto-switch vers tableau quand les matchs d'élimination arrivent (changement de phase en direct)
   useEffect(() => {
-    if (tableauMatches.length > 0 && currentView !== 'tableau') {
-      setCurrentView('tableau');
-    }
-  }, [tableauMatches.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Même valeur → React ignore la mise à jour : pas besoin de lire currentView
+    if (tableauMatches.length > 0) setCurrentView('tableau');
+  }, [tableauMatches.length]);
 
   const [menuVisible, setMenuVisible] = useState(true);
   const menuTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -643,10 +643,9 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
   const [orgNoteCountdown, setOrgNoteCountdown] = useState<string>('');
 
   useEffect(() => {
-    if (!window.electronAPI?.onKioskNoteUpdate) return;
-    const unsub = window.electronAPI.onKioskNoteUpdate(note => setOrgNote(note));
+    const unsub = remote.onActivity('org_note_changed', competition.id, e => setOrgNote(e.note));
     return unsub;
-  }, []);
+  }, [remote, competition.id]);
 
   useEffect(() => {
     if (!orgNote || orgNote.type !== 'target_time' || !orgNote.targetTime) {
@@ -661,7 +660,7 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
       if (target <= now) target.setDate(target.getDate() + 1); // lendemain si dépassé
       const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
       if (diffSec === 0) {
-        window.electronAPI.remote.clearOrgNote(competition.id);
+        void remote.clearOrgNote(competition.id);
         return;
       }
       const m = Math.floor(diffSec / 60);
@@ -890,15 +889,35 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
             <table style={KIOSK_STYLES.rankingTable}>
               <thead>
                 <tr style={KIOSK_STYLES.rankingThead}>
-                  <th style={KIOSK_STYLES.rankingThRg}>{t('ranking.rank')}</th>
-                  <th style={KIOSK_STYLES.rankingThName}>{t('fencer.last_name')}</th>
-                  <th style={KIOSK_STYLES.rankingThName}>{t('fencer.first_name')}</th>
-                  <th style={KIOSK_STYLES.rankingThName}>{t('fencer.club')}</th>
-                  <th style={KIOSK_STYLES.rankingThVm}>{t('ranking.ratio')}</th>
-                  <th style={KIOSK_STYLES.rankingThTd}>{t('ranking.touches_scored')}</th>
-                  <th style={KIOSK_STYLES.rankingThTr}>{t('ranking.touches_received')}</th>
-                  {isLaserSabre && <th style={KIOSK_STYLES.rankingThQuest}>{t('quest.label')}</th>}
-                  <th style={KIOSK_STYLES.rankingThIndice}>{t('ranking.index')}</th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThRg}>
+                    {t('ranking.rank')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThName}>
+                    {t('fencer.last_name')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThName}>
+                    {t('fencer.first_name')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThName}>
+                    {t('fencer.club')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThVm}>
+                    {t('ranking.ratio')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThTd}>
+                    {t('ranking.touches_scored')}
+                  </th>
+                  <th scope="col" style={KIOSK_STYLES.rankingThTr}>
+                    {t('ranking.touches_received')}
+                  </th>
+                  {isLaserSabre && (
+                    <th scope="col" style={KIOSK_STYLES.rankingThQuest}>
+                      {t('quest.label')}
+                    </th>
+                  )}
+                  <th scope="col" style={KIOSK_STYLES.rankingThIndice}>
+                    {t('ranking.index')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1143,11 +1162,21 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
                   <table style={KIOSK_STYLES.elimTable}>
                     <thead>
                       <tr style={KIOSK_STYLES.elimThead}>
-                        <th style={KIOSK_STYLES.elimThRg}>{t('ranking.rank')}</th>
-                        <th style={KIOSK_STYLES.elimThName}>{t('fencer.last_name')}</th>
-                        <th style={KIOSK_STYLES.elimThName}>{t('fencer.first_name')}</th>
-                        <th style={KIOSK_STYLES.elimThName}>{t('fencer.club')}</th>
-                        <th style={KIOSK_STYLES.elimThElimAt}>{t('tableau.elimination_in')}</th>
+                        <th scope="col" style={KIOSK_STYLES.elimThRg}>
+                          {t('ranking.rank')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThName}>
+                          {t('fencer.last_name')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThName}>
+                          {t('fencer.first_name')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThName}>
+                          {t('fencer.club')}
+                        </th>
+                        <th scope="col" style={KIOSK_STYLES.elimThElimAt}>
+                          {t('tableau.elimination_in')}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>

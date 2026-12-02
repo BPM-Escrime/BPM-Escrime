@@ -1,11 +1,11 @@
 /**
- * BellePoule Modern - Fin d’un match d’arène (enregistrement, historique, match suivant) (#1240)
+ * BPM - Escrime - Fin d’un match d’arène (enregistrement, historique, match suivant) (#1240)
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
-import { FencerStatus, MatchStatus } from '../../shared/types';
 import { recordRemoteEvent } from './remoteEvents';
-import { emitCompetitionEvent } from '../ipc/dbHandlers';
+import { checkFinishedScore, recordFinishedScore, type FinishOutcome } from './scoreCommand';
+import { runRemoteCommand } from './remoteCommand';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import type { ArenaEventList } from '../remoteScoreServer';
 import { getSharedMainWindow } from '../mainWindowRef';
@@ -18,7 +18,8 @@ import {
   type PrevRefusal,
 } from './prevMatch';
 import type { ArenaMatch } from '../../shared/types/remote';
-import { winnerByScore } from '../../shared/utils/matchEndValidation';
+import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
+import { notifyScreen, notifyTraining } from './remoteActivity';
 
 type S = RemoteScoreServer;
 
@@ -56,6 +57,31 @@ export interface MatchFinishContext {
 
 /** Fin d'un match d'entraînement : écouteurs du process principal (Mode Club #1872) */
 export type TrainingFinishRecord = S['trainingHistory'][number];
+
+/** Zones de touche de la tablette (copie), seulement si au moins une touche a une zone */
+function trainingZones(
+  touches:
+    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] } | undefined
+): {
+  touchesA?: string[];
+  touchesB?: string[];
+  corpsA?: string[];
+  corpsB?: string[];
+} {
+  if (!touches) return {};
+  const out: { touchesA?: string[]; touchesB?: string[]; corpsA?: string[]; corpsB?: string[] } =
+    {};
+  if (touches.touchesA.length + touches.touchesB.length > 0) {
+    out.touchesA = [...touches.touchesA];
+    out.touchesB = [...touches.touchesB];
+  }
+  // Zones du corps (ADR-0055), toute arme : copiées seulement si saisies
+  if ((touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0) {
+    out.corpsA = [...(touches.corpsA ?? [])];
+    out.corpsB = [...(touches.corpsB ?? [])];
+  }
+  return out;
+}
 export const trainingFinishListeners = new Set<(record: TrainingFinishRecord) => void>();
 
 /**
@@ -99,16 +125,8 @@ export function recallPrevMatchResult(
   }
 
   const restored = restoreForCorrection(snapshot);
-  // Purge des lignes DB du match : le « fin de match » suivant les réécrit (sinon doublons)
-  if (!ctx.isTrainingMode) {
-    try {
-      const dbId = ctx.resolveDbMatchId(restored);
-      if (dbId) ctx.db.clearArenaEvents(dbId);
-    } catch (e) {
-      logger.warn(LogCategory.NETWORK, '[RemoteScoreServer] PREV : purge DB échouée', e);
-      return { ok: false, reason: 'error' };
-    }
-  }
+  // Plus de purge des événements en base : la fin de match suivante les remplace d'un bloc
+  // (recordMatchEvents, #2175), sans doublon ni échec possible à ce stade
 
   const pending: ArenaMatch | null = arena.currentMatch;
   if (pending && pending.status !== 'finished' && pending.isTableau) {
@@ -132,9 +150,9 @@ export function recallPrevMatchResult(
 }
 
 /**
- * Exclusion signalée par l'appareil (statut E, #1829) : même traitement que le carton noir de la
- * tablette (remote/routes/matchRoutes.ts) — exclusion avec motif `black_card`, donc annulable depuis
- * la tablette, notification au renderer et appel DT.
+ * Exclusion signalée par l'appareil (statut E, #1829), déjà écrite par recordScore avec le score
+ * (docs/adr/0016) : appel DT, comme le carton noir de la tablette
+ * (remote/routes/matchRoutes.ts). Annulable depuis la tablette (motif `black_card`).
  */
 function applyDeviceExclusion(
   ctx: MatchFinishContext,
@@ -144,25 +162,6 @@ function applyDeviceExclusion(
 ): void {
   const culprit = side === 'A' ? match.fencerA : match.fencerB;
   if (!culprit?.id) return;
-  try {
-    ctx.db.updateFencer(culprit.id, {
-      status: FencerStatus.EXCLUDED,
-      exclusionReason: 'black_card',
-    });
-  } catch (e) {
-    logger.warn(
-      LogCategory.NETWORK,
-      '[RemoteScoreServer] exclusion appareil : mise à jour échouée',
-      e
-    );
-    return;
-  }
-  const mainWin = getSharedMainWindow();
-  mainWin?.webContents.send('remote:fencer_excluded', {
-    fencerId: culprit.id,
-    matchId: match.id,
-    reason: 'black_card',
-  });
   recordRemoteEvent(ctx, {
     type: 'dt_call',
     arenaId,
@@ -170,13 +169,16 @@ function applyDeviceExclusion(
     refereeId: match.referee?.id ?? null,
     detail: 'black_card',
   });
-  mainWin?.webContents.send('remote:dt_call', {
+  notifyScreen({
+    kind: 'dt_call',
     arenaId,
     arenaNumber: ctx.arenas.get(arenaId)?.number ?? null,
     matchNumber: (match as { number?: number }).number ?? null,
     competitionId: ctx.session?.competitionId ?? null,
     timestamp: Date.now(),
     reason: 'black_card',
+    // Rapport fédéral proposé depuis l'appel (#2190)
+    fencerId: culprit.id,
     fencerName: `${culprit.lastName ?? ''} ${culprit.firstName ?? ''}`.trim() || null,
   });
 }
@@ -199,7 +201,8 @@ function proposeAbandonToDT(
     refereeId: match.referee?.id ?? null,
     detail: 'abandon',
   });
-  getSharedMainWindow()?.webContents.send('remote:dt_call', {
+  notifyScreen({
+    kind: 'dt_call',
     arenaId,
     arenaNumber: ctx.arenas.get(arenaId)?.number ?? null,
     matchNumber: (match as { number?: number }).number ?? null,
@@ -213,19 +216,59 @@ function proposeAbandonToDT(
   });
 }
 
-export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void {
+/** Fin d'arène refusée par le moteur : code du catalogue et message, rien d'écrit (#2151) */
+export type FinishRefusal = Extract<FinishOutcome, { kind: 'refused' }>;
+
+/**
+ * Termine le match de l'arène. Score écrit d'abord par recordScore : refus → rien d'écrit, arène
+ * laissée en cours (match non avancé), refus rendu à l'appelant (tablette : 409) ; null sinon.
+ */
+export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): FinishRefusal | null {
   const arena = ctx.arenas.get(arenaId);
   ctx.logDiag(
     `[finishArenaMatch] arena=${arenaId} hasCurrent=${!!arena?.currentMatch} status=${arena?.status} matchId=${arena?.currentMatch?.id} isTableau=${(arena?.currentMatch as { isTableau?: boolean } | undefined)?.isTableau}`
   );
-  if (!arena || !arena.currentMatch) return;
+  if (!arena || !arena.currentMatch) return null;
   // Éviter le double-déclenchement (REST + Socket.IO)
-  if (arena.status === 'finished') return;
+  if (arena.status === 'finished') return null;
+
+  const finishedMatch = { ...arena.currentMatch };
+
+  // Score par la commande recordScore (#1980, ADR-0005) : session, base, journal et audit
+  // en une transaction ; exclusion (carton noir, statut E) avec le score (docs/adr/0016).
+  // Avant tout changement d'état : un refus laisse l'arène en cours (#2151, étape 3)
+  const deviceReason = finishedMatch.deviceEnd?.reason;
+  const finishWinner = resolveFinishWinner(ctx, finishedMatch);
+  // Exclu : carton noir de la tablette, ou statut E de l'appareil (le perdant)
+  const culpritSide: 'A' | 'B' | null =
+    finishedMatch.blackCardFencer ??
+    (deviceReason === 'exclusion' && finishWinner ? (finishWinner === 'A' ? 'B' : 'A') : null);
+  const outcome = ctx.isTrainingMode
+    ? null
+    : recordFinishedScore(ctx.db, {
+        competitionId: ctx.session?.competitionId,
+        matchId: finishedMatch.id,
+        scoreA: finishedMatch.scoreA,
+        scoreB: finishedMatch.scoreB,
+        winner: culpritSide ? (culpritSide === 'A' ? 'B' : 'A') : finishWinner,
+        source: finishedMatch.deviceEnd ? 'cyrano' : 'tablet',
+        // Exclusion (carton noir) : score et retrait en une commande (docs/adr/0016). Abandon
+        // signalé par l'appareil : score seul, le DT décide du retrait (t.45.1)
+        ...(culpritSide ? { specialStatus: 'exclusion' as const, blackCard: true } : {}),
+      });
+  // Refus après le contrôle de la tablette ou de l'appareil (course, match absent de la
+  // session) : rien d'écrit, match laissé en cours ; l'arbitre ou le DT corrige
+  if (outcome?.kind === 'refused') {
+    logger.error(
+      LogCategory.NETWORK,
+      `[finishArenaMatch] ${finishedMatch.id} : score refusé par le moteur (${outcome.code}), non enregistré`
+    );
+    return outcome;
+  }
+  const recorded = outcome?.kind === 'accepted';
 
   // Réinitialiser le flag de sélection arbitre (match terminé)
   ctx.arenaRefereeSelected.set(arenaId, false);
-
-  const finishedMatch = { ...arena.currentMatch };
 
   arena.status = 'finished';
   arena.currentMatch.status = 'finished';
@@ -259,94 +302,90 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void
   // Persistance secondaire (timing / cartons / touches / sorties) : ces écritures
   // utilisent arena.currentMatch.id qui, pour un match de tableau, n'est PAS l'id DB
   // (stocké en composite). Une éventuelle exception (ex: contrainte FK) NE DOIT PAS
-  // empêcher l'émission de match:finished vers le renderer (sinon : vainqueur jamais
+  // empêcher l'avis match_finished vers le renderer (sinon : vainqueur jamais
   // remonté, pas de passage au tour suivant). On isole donc tout ce bloc.
   if (!ctx.isTrainingMode)
     try {
       // Id DB du match : composite pour un match de tableau (sinon FK rejetée → journal vide, #1031)
       const matchId = ctx.resolveDbMatchId(arena.currentMatch);
-      // Persister le timing en DB
-      if (matchId && arena.startTime) {
-        const durationSec = arena.currentMatch.duration ?? 0;
-        ctx.db.updateMatchTiming(
-          matchId,
-          arena.startTime.toISOString(),
-          arena.currentMatch.endTime!.toISOString(),
-          durationSec
+      const competitionId = ctx.session?.competitionId;
+      if (matchId && competitionId) {
+        const now = new Date().toISOString();
+        const times = ctx.arenaEventTimes.get(arenaId);
+        // Horodatage réel de l'événement (replay #1074), sinon fin de match
+        const timeOf = (list: ArenaEventList, i: number) => times?.[list][i] ?? now;
+        const uid = (fencerId: string, kind: string, i: number) =>
+          `${matchId}-${fencerId}-${kind}-${i}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const sides = [
+          ['A', arena.currentMatch.fencerA?.id],
+          ['B', arena.currentMatch.fencerB?.id],
+        ] as const;
+        const cardLists = ctx.arenaCards.get(arenaId) ?? { cardsA: [], cardsB: [] };
+        const touchLists = ctx.arenaTouches.get(arenaId) ?? { touchesA: [], touchesB: [] };
+        const ZONE_POINTS: Record<string, number> = { A: 1, B: 3, C: 5 };
+        const cards = sides.flatMap(([side, fencerId]) =>
+          fencerId
+            ? cardLists[`cards${side}`].map((cardType, i) => ({
+                id: uid(fencerId, cardType, i),
+                fencerId,
+                cardType,
+                reason: 'unknown',
+                cardGroup: 1,
+                timestamp: timeOf(`cards${side}`, i),
+                pointsAwarded: 0,
+                resultingExclusion: false,
+              }))
+            : []
         );
-      }
-
-      // Persister les cartons accumulés en mémoire
-      const cards = ctx.arenaCards.get(arenaId) ?? { cardsA: [], cardsB: [] };
-      const now = new Date().toISOString();
-      const times = ctx.arenaEventTimes.get(arenaId);
-      // Horodatage réel de l'événement (replay #1074), sinon fin de match
-      const timeOf = (list: ArenaEventList, i: number) => times?.[list][i] ?? now;
-      if (matchId) {
-        const persistCards = (
-          list: string[],
-          fencerId: string | undefined,
-          key: ArenaEventList
-        ) => {
-          if (!fencerId) return;
-          for (const [i, cardType] of list.entries()) {
-            ctx.db.saveCard({
-              id: `${matchId}-${fencerId}-${cardType}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-              matchId,
-              fencerId,
-              cardType,
-              reason: 'unknown',
-              cardGroup: 1,
-              timestamp: timeOf(key, i),
-              pointsAwarded: 0,
-              resultingExclusion: false,
-            });
-          }
-        };
-        persistCards(cards.cardsA, arena.currentMatch.fencerA?.id, 'cardsA');
-        persistCards(cards.cardsB, arena.currentMatch.fencerB?.id, 'cardsB');
-
-        // Persister les touches par zone
-        const touches = ctx.arenaTouches.get(arenaId) ?? { touchesA: [], touchesB: [] };
-        const persistTouches = (
-          zoneList: string[],
-          fencerId: string | undefined,
-          key: ArenaEventList
-        ) => {
-          if (!fencerId) return;
-          const ZONE_POINTS: Record<string, number> = { A: 1, B: 3, C: 5 };
-          for (const [i, zone] of zoneList.entries()) {
-            ctx.db.saveTouch({
-              id: `${matchId}-${fencerId}-${zone}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-              matchId,
-              fencerId,
-              zone,
-              points: ZONE_POINTS[zone] ?? 1,
-              timestamp: timeOf(key, i),
-              isValidInSuddenDeath: false,
-              isReversed: false,
-            });
-          }
-        };
-        persistTouches(touches.touchesA, arena.currentMatch.fencerA?.id, 'touchesA');
-        persistTouches(touches.touchesB, arena.currentMatch.fencerB?.id, 'touchesB');
-
-        // Persister les sorties d'arène
-        const exits = ctx.arenaExits.get(arenaId) ?? [];
-        for (const [i, exit] of exits.entries()) {
+        const touches = sides.flatMap(([side, fencerId]) =>
+          fencerId
+            ? touchLists[`touches${side}`].map((zone, i) => ({
+                id: uid(fencerId, zone, i),
+                fencerId,
+                zone,
+                points: ZONE_POINTS[zone] ?? 1,
+                timestamp: timeOf(`touches${side}`, i),
+                isValidInSuddenDeath: false,
+                isReversed: false,
+              }))
+            : []
+        );
+        const exits = (ctx.arenaExits.get(arenaId) ?? []).flatMap((exit, i) => {
           const fencerId =
-            exit.fencer === 'A' ? arena.currentMatch.fencerA?.id : arena.currentMatch.fencerB?.id;
-          if (!fencerId) continue;
-          ctx.db.saveArenaExit({
-            id: `${matchId}-${fencerId}-exit-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-            matchId,
-            fencerId,
-            exitType: exit.isVoluntary ? 'arena_exit_voluntary' : 'arena_exit',
-            timestamp: timeOf('exits', i),
-            // Escrime olympique : une touche ; Sabre Laser : 3 points (#1027)
-            pointsAwarded: ctx.sessionModernRules ? 1 : 3,
-          });
-        }
+            exit.fencer === 'A' ? arena.currentMatch!.fencerA?.id : arena.currentMatch!.fencerB?.id;
+          return fencerId
+            ? [
+                {
+                  id: uid(fencerId, 'exit', i),
+                  fencerId,
+                  exitType: exit.isVoluntary
+                    ? ('arena_exit_voluntary' as const)
+                    : ('arena_exit' as const),
+                  timestamp: timeOf('exits', i),
+                  // Escrime olympique : une touche ; Sabre Laser : 3 points (#1027)
+                  pointsAwarded: ctx.sessionModernRules ? 1 : 3,
+                },
+              ]
+            : [];
+        });
+        // Commande recordMatchEvents (#2175) : un bloc, dans sa transaction, hors journal
+        const run = runRemoteCommand(ctx.db, 'recordMatchEvents', {
+          competitionId,
+          matchId,
+          cards,
+          touches,
+          exits,
+          ...(arena.startTime && arena.currentMatch.endTime
+            ? {
+                timing: {
+                  startTime: arena.startTime.toISOString(),
+                  endTime: new Date(arena.currentMatch.endTime).toISOString(),
+                  duration: arena.currentMatch.duration ?? 0,
+                },
+              }
+            : {}),
+        });
+        if (!run.ok) throw new Error(`recordMatchEvents refusée (${run.code})`);
       }
     } catch (e) {
       ctx.logDiag(
@@ -370,6 +409,11 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void
       scoreB: finishedMatch.scoreB,
       durationSec: finishedMatch.duration ?? 0,
       finishedAt: new Date().toISOString(),
+      ...trainingZones(ctx.arenaTouches.get(arenaId)),
+      // Salves du combat (compteur de la tablette, Sabre Laser) : seulement si comptées
+      ...(finishedMatch.salvesA || finishedMatch.salvesB
+        ? { salvesA: finishedMatch.salvesA ?? 0, salvesB: finishedMatch.salvesB ?? 0 }
+        : {}),
     });
     const record = ctx.trainingHistory[ctx.trainingHistory.length - 1];
     for (const listener of trainingFinishListeners) {
@@ -443,77 +487,12 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void
     text: `${competitionName ? `${competitionName} — ` : ''}Match terminé — Piste ${arenaRef.number} — ${finishedMatch.fencerA ? `${finishedMatch.fencerA.lastName} ${finishedMatch.fencerA.firstName}` : '?'} ${finishedMatch.scoreA} – ${finishedMatch.scoreB} ${finishedMatch.fencerB ? `${finishedMatch.fencerB.lastName} ${finishedMatch.fencerB.firstName}` : '?'}`,
   });
 
-  // Persister le score final dans la DB et dans l'audit log (pas en mode entraînement)
-  if (!ctx.isTrainingMode)
-    try {
-      const finalMatchId = finishedMatch.id;
-      const dbMatch = ctx.db.getMatch(finalMatchId);
-      // Pour les matchs TED, l'ID en base est "${competitionId}-${matchId}"
-      const compositeId = ctx.session?.competitionId
-        ? `${ctx.session.competitionId}-${finalMatchId}`
-        : null;
-      const dbTableauMatch =
-        !dbMatch && !finishedMatch.poolId && compositeId ? ctx.db.getMatch(compositeId) : null;
-      const effectiveDbMatch = dbMatch ?? dbTableauMatch;
-      const effectiveDbId = dbMatch ? finalMatchId : compositeId;
-
-      if (effectiveDbMatch && effectiveDbId) {
-        // Fin validée sur l'appareil de piste (#1720) : priorité, abandon, exclusion
-        const deviceEnd = finishedMatch.deviceEnd;
-        let winner: 'A' | 'B' | null =
-          deviceEnd?.winner ?? winnerByScore(finishedMatch.scoreA, finishedMatch.scoreB);
-        if (!winner) {
-          const mem = ctx.sessionMatchScores.get(finishedMatch.id);
-          if (isVictory(mem?.scoreA)) winner = 'A';
-          else if (isVictory(mem?.scoreB)) winner = 'B';
-        }
-        const out = (side: 'A' | 'B', reason: 'abandon' | 'exclusion') =>
-          deviceEnd?.reason === reason && !!winner && winner !== side;
-        const scoreAObj = {
-          value: finishedMatch.scoreA,
-          isVictory: winner === 'A',
-          isAbstention: out('A', 'abandon'),
-          isExclusion: out('A', 'exclusion'),
-          isForfait: false,
-        };
-        const scoreBObj = {
-          value: finishedMatch.scoreB,
-          isVictory: winner === 'B',
-          isAbstention: out('B', 'abandon'),
-          isExclusion: out('B', 'exclusion'),
-          isForfait: false,
-        };
-        ctx.db.updateMatch(effectiveDbId, {
-          scoreA: scoreAObj,
-          scoreB: scoreBObj,
-          status: MatchStatus.FINISHED,
-        });
-        emitCompetitionEvent('matches:changed', ctx.session?.competitionId);
-        // Fin signalée par l'appareil avec un tireur exclu (statut E) ou en abandon (statut A) (#1829)
-        if (deviceEnd?.reason === 'exclusion' && winner) {
-          applyDeviceExclusion(ctx, arenaId, finishedMatch, winner === 'A' ? 'B' : 'A');
-        } else if (deviceEnd?.reason === 'abandon' && winner) {
-          proposeAbandonToDT(ctx, arenaId, finishedMatch, winner === 'A' ? 'B' : 'A');
-        }
-        ctx.db.logScoreChange({
-          matchId: effectiveDbId,
-          arenaId,
-          previousScoreA: effectiveDbMatch.scoreA ?? null,
-          previousScoreB: effectiveDbMatch.scoreB ?? null,
-          newScoreA: scoreAObj,
-          newScoreB: scoreBObj,
-          changedBy: deviceEnd ? 'device' : 'referee',
-          reason: 'arena_finish',
-          poolId: finishedMatch.poolId,
-        });
-      }
-    } catch (e) {
-      logger.warn(
-        LogCategory.NETWORK,
-        '[RemoteScoreServer] logScoreChange (finishArenaMatch) failed:',
-        e
-      );
-    }
+  // Score et exclusion écrits par le moteur : appel DT et notification seulement
+  if (recorded && deviceReason === 'exclusion' && culpritSide) {
+    applyDeviceExclusion(ctx, arenaId, finishedMatch, culpritSide);
+  } else if (recorded && deviceReason === 'abandon' && finishWinner) {
+    proposeAbandonToDT(ctx, arenaId, finishedMatch, finishWinner === 'A' ? 'B' : 'A');
+  }
 
   // Émettre l'event pour le renderer (pour sauvegarder le score dans les pools)
   const mainWindow = getSharedMainWindow();
@@ -540,7 +519,9 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void
       if (isVictory(memScore?.scoreA)) winnerForRenderer = 'A';
       else if (isVictory(memScore?.scoreB)) winnerForRenderer = 'B';
     }
-    mainWindow.webContents.send('match:finished', {
+    notifyScreen({
+      kind: 'match_finished',
+      competitionId: ctx.session?.competitionId ?? null,
       matchId: finishedMatch.id,
       scoreA: finishedMatch.scoreA,
       scoreB: finishedMatch.scoreB,
@@ -555,7 +536,8 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void
     );
   }
   if (mainWindow && ctx.isTrainingMode) {
-    mainWindow.webContents.send('training:match_finished', {
+    notifyTraining({
+      kind: 'match_finished',
       record: ctx.trainingHistory[ctx.trainingHistory.length - 1] ?? null,
     });
   }
@@ -571,6 +553,55 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): void
       ctx.loadNextMatch(arenaId);
     }
   }, 3000);
+  return null;
+}
+
+/**
+ * Fin de match demandée par l'appareil de piste ou la tablette : score contrôlé par
+ * recordScore sans rien écrire. Refus (score maximal dépassé, égalité impossible, tableau
+ * tiré…) : verdict rendu, l'appareil reçoit NAK, la tablette le refus ; null sinon.
+ */
+export function checkArenaFinishOutcome(
+  ctx: MatchFinishContext,
+  arenaId: string,
+  source: 'cyrano' | 'tablet' = 'cyrano'
+): Extract<FinishOutcome, { kind: 'refused' }> | null {
+  const match = ctx.arenas.get(arenaId)?.currentMatch;
+  if (!match || ctx.isTrainingMode) return null;
+  const reason = match.deviceEnd?.reason;
+  const winner = resolveFinishWinner(ctx, match);
+  const culprit = match.blackCardFencer ?? null;
+  // Exclusion (statut E) : contrôlée avec le retrait, comme elle sera écrite (docs/adr/0016)
+  const outcome = checkFinishedScore(ctx.db, {
+    competitionId: ctx.session?.competitionId,
+    matchId: match.id,
+    scoreA: match.scoreA,
+    scoreB: match.scoreB,
+    winner: culprit ? (culprit === 'A' ? 'B' : 'A') : winner,
+    source,
+    ...((reason === 'exclusion' && winner) || culprit
+      ? { specialStatus: 'exclusion' as const, blackCard: true }
+      : {}),
+  });
+  return outcome.kind === 'refused' ? outcome : null;
+}
+
+/** Motif du refus de l'appareil de piste (NAK), null si la fin est acceptée */
+export function checkArenaFinish(ctx: MatchFinishContext, arenaId: string): string | null {
+  return checkArenaFinishOutcome(ctx, arenaId)?.code ?? null;
+}
+
+/** Vainqueur d'une fin de match : appareil, score, puis marque de victoire en mémoire */
+function resolveFinishWinner(
+  ctx: MatchFinishContext,
+  m: { id: string; scoreA: number; scoreB: number; deviceEnd?: { winner?: 'A' | 'B' } }
+): 'A' | 'B' | null {
+  const byScore = m.deviceEnd?.winner ?? winnerByScore(m.scoreA, m.scoreB);
+  if (byScore) return byScore;
+  const mem = ctx.sessionMatchScores.get(m.id);
+  if (isVictory(mem?.scoreA)) return 'A';
+  if (isVictory(mem?.scoreB)) return 'B';
+  return null;
 }
 
 /** Champs et méthodes du serveur exposés à ce contexte via liveContext (#1896) */

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Pool Ranking View Component
+ * BPM - Escrime - Pool Ranking View Component
  * Shows ranking after pools with export/print functionality
  * Licensed under GPL-3.0
  */
@@ -18,21 +18,19 @@ import { statusCode } from '../../shared/utils/forfeit';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { CENTER, W40, W50, W60, SM, FLEX_GAP } from './poolRankingView.styles';
 import { useTranslation } from '../hooks/useTranslation';
+import { formatRatio, formatIndex, formatQuestPerMatch } from '../../shared/utils/poolCalculations';
 import {
-  formatRatio,
-  formatIndex,
-  formatQuestPerMatch,
   calculateOverallRankingQuest,
   calculateOverallRanking,
   calculatePoolRanking,
   calculatePoolRankingQuest,
   getPoolWinnerIds,
-  splitRankingByGender,
-  isDnf,
-  isDnsRanking,
-} from '../../shared/utils/poolCalculations';
+} from '../../shared/domain/pools/poolRanking';
+import { isDnf, isDnsRanking } from '../../shared/domain/pools/poolForfeit';
+import { splitRankingByGender } from '../../shared/domain/ranking/splitGroups';
 import { useToast } from './Toast';
 import { CardIcon } from './common/CardIcon';
+import { RankingCriteriaInfo } from './RankingCriteriaInfo';
 import { Icon } from './common/Icon';
 import { Funnel, Lock, Printer } from 'lucide-react';
 import { useColumnVisibility, RANKING_COLUMNS, ColumnId } from '../hooks/useColumnVisibility';
@@ -44,6 +42,7 @@ import {
 } from './common/CollapseToggle';
 import { Button } from './common/Button';
 import { genderLabel } from './common/GenderLabel';
+import { isBlackCardExcluded as isBlackCardFencer } from '../../shared/domain/fencers/fencerStatus';
 
 interface PoolRankingViewProps {
   pools: Pool[];
@@ -62,10 +61,10 @@ interface PoolRankingViewProps {
   splitOffGroups?: Partial<Record<string, string>>;
   /** Extraire un groupe dans une compétition séparée (filles) */
   onSplitOff?: (group: string) => void;
-  /** Tour de poules intermédiaire : remplace le passage au tableau (#1051) */
-  nextRoundAction?: { label: string; onClick: () => void };
-  /** Tournoi des rapières : « Nom » / « Prénom » deviennent « Équipe » / « Tireurs » (#1279) */
-  rapieres?: boolean;
+  /** Tour de poules intermédiaire, ou scission (docs/adr/0039) : remplace le passage au tableau (#1051) */
+  nextRoundAction?: { label: string; onClick: () => void; testId?: string };
+  /** Entrée en équipes : « Nom » / « Prénom » deviennent « Équipe » / « Tireurs » (#1279) */
+  teamEntry?: boolean;
   /** Tableau tiré : classement figé, ni recalcul ni modification manuelle (#1996) */
   rankingFrozen?: boolean;
   /** Bouton « tableau » affiché dans la barre du haut : retiré du bas de page (#2008) */
@@ -89,7 +88,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   splitOffGroups,
   onSplitOff,
   nextRoundAction,
-  rapieres = false,
+  teamEntry = false,
   tableauActionInNav = false,
 }) => {
   const { t } = useTranslation();
@@ -238,8 +237,8 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   const rankingPdfArgs = () => {
     const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
     const cols = getVisibleColumns('ranking').filter(col => col !== 'quest' || isLaserSabre);
-    const nameLabels = rapieres
-      ? { lastName: t('rapieres.team'), firstName: t('rapieres.fencers') }
+    const nameLabels = teamEntry
+      ? { lastName: t('teamEntry.team'), firstName: t('teamEntry.fencers') }
       : undefined;
     return [
       overallRanking,
@@ -333,8 +332,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   };
 
   /** Exclusion par carton noir (rang affiché « - » + icône carton noir) (#1440) */
-  const isBlackCardExcluded = (r: PoolRanking) =>
-    r.fencer.status === FencerStatus.EXCLUDED && r.fencer.exclusionReason === 'black_card';
+  const isBlackCardExcluded = (r: PoolRanking) => isBlackCardFencer(r.fencer);
 
   /** Rang affiché : DNS / DNF (forfait, abandon, exclusion simple) / « - » (carton noir) */
   const displayRank = (r: PoolRanking): string | number => {
@@ -432,6 +430,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                 hiddenCount={Math.max(0, activeRanking.length - COMPACT_ROW_COUNT)}
               />
             )}
+            {!isInitialRanking && <RankingCriteriaInfo quest={isLaserSabre} />}
           </h2>
           <p className="text-sm text-muted">
             {isInitialRanking
@@ -498,10 +497,10 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                       onChange={() => toggleColumn('ranking', col.id)}
                       className="cursor-pointer"
                     />
-                    {rapieres && col.id === 'lastName'
-                      ? t('rapieres.team')
-                      : rapieres && col.id === 'firstName'
-                        ? t('rapieres.fencers')
+                    {teamEntry && col.id === 'lastName'
+                      ? t('teamEntry.team')
+                      : teamEntry && col.id === 'firstName'
+                        ? t('teamEntry.fencers')
                         : t(`poolColumns.col_${col.id}`)}
                   </label>
                 ))}
@@ -541,27 +540,63 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
         <table className="table">
           <thead>
             <tr>
-              {isVisible('rank') && <th style={W50}>{t('ranking.rank')}</th>}
+              {isVisible('rank') && (
+                <th scope="col" style={W50}>
+                  {t('ranking.rank')}
+                </th>
+              )}
               {isVisible('lastName') && (
-                <th>{rapieres ? t('rapieres.team') : t('ranking.name')}</th>
+                <th scope="col">{teamEntry ? t('teamEntry.team') : t('ranking.name')}</th>
               )}
               {isVisible('firstName') && (
-                <th>{rapieres ? t('rapieres.fencers') : t('ranking.first_name')}</th>
+                <th scope="col">{teamEntry ? t('teamEntry.fencers') : t('ranking.first_name')}</th>
               )}
-              {isVisible('club') && <th>{t('ranking.club')}</th>}
-              {isVisible('victories') && <th style={W40}>{t('ranking.victories')}</th>}
-              {isVisible('matches') && <th style={W40}>{t('ranking.matches')}</th>}
-              {isVisible('ratio') && <th style={W60}>{t('ranking.ratio')}</th>}
-              {isVisible('td') && <th style={W50}>{t('ranking.touches_scored')}</th>}
-              {isVisible('tr') && <th style={W50}>{t('ranking.touches_received')}</th>}
+              {isVisible('club') && <th scope="col">{t('ranking.club')}</th>}
+              {isVisible('victories') && (
+                <th scope="col" style={W40}>
+                  {t('ranking.victories')}
+                </th>
+              )}
+              {isVisible('matches') && (
+                <th scope="col" style={W40}>
+                  {t('ranking.matches')}
+                </th>
+              )}
+              {isVisible('ratio') && (
+                <th scope="col" style={W60}>
+                  {t('ranking.ratio')}
+                </th>
+              )}
+              {isVisible('td') && (
+                <th scope="col" style={W50}>
+                  {t('ranking.touches_scored')}
+                </th>
+              )}
+              {isVisible('tr') && (
+                <th scope="col" style={W50}>
+                  {t('ranking.touches_received')}
+                </th>
+              )}
               {isVisible('quest') && isLaserSabre && (
                 <>
-                  <th className="is-6c4608">Quest</th>
-                  <th className="is-0a3d27">{t('poolRanking.qm')}</th>
+                  <th scope="col" className="is-6c4608">
+                    Quest
+                  </th>
+                  <th scope="col" className="is-0a3d27">
+                    {t('poolRanking.qm')}
+                  </th>
                 </>
               )}
-              {isVisible('index') && <th style={W60}>{t('ranking.index')}</th>}
-              {poolWinnersOnly && <th className="is-be8da0">{t('poolRanking.qualif')}</th>}
+              {isVisible('index') && (
+                <th scope="col" style={W60}>
+                  {t('ranking.index')}
+                </th>
+              )}
+              {poolWinnersOnly && (
+                <th scope="col" className="is-be8da0">
+                  {t('poolRanking.qualif')}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -590,6 +625,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                       {isEditing ? (
                         <div className="is-de14c6">
                           <input
+                            aria-label={t('a11y.rank_of', { name: ranking.fencer.lastName })}
                             type="number"
                             min={1}
                             max={editedRanking.length}
@@ -689,6 +725,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                     <td className="is-017e40">
                       {isEditing ? (
                         <input
+                          aria-label={t('a11y.quest_points_of', { name: ranking.fencer.lastName })}
                           type="number"
                           min="0"
                           value={ranking.questPoints ?? 0}
@@ -784,7 +821,11 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
         </div>
         <div style={FLEX_GAP}>
           {nextRoundAction ? (
-            <Button variant="primary" onClick={nextRoundAction.onClick}>
+            <Button
+              variant="primary"
+              onClick={nextRoundAction.onClick}
+              data-testid={nextRoundAction.testId}
+            >
               {nextRoundAction.label}
             </Button>
           ) : hasDirectElimination ? (

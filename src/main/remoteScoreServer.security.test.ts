@@ -30,6 +30,8 @@ vi.mock('socket.io', () => ({
   Server: vi.fn().mockImplementation(function () {
     return {
       on: vi.fn(),
+      // Espace de noms /api de la vue DT (docs/adr/0020)
+      of: vi.fn(() => ({ use: vi.fn(), on: vi.fn(), disconnectSockets: vi.fn() })),
       emit: vi.fn(),
       to: vi.fn().mockReturnThis(),
     };
@@ -379,8 +381,6 @@ describe('RemoteScoreServer', () => {
         await protectArena();
         const state = seedTeamState();
         state.liveScoreA = 2;
-        (mockDb as any).updateTeamBout = vi.fn();
-        (mockDb as any).createTeamMatchCard = vi.fn().mockReturnValue({ id: 'c1' });
         const { handlers, socket } = connectSocket();
         handlers[ev]({ arenaId: 'arena1', ...extra });
         expect(socket.emit).toHaveBeenCalledWith('auth_error', expect.anything());
@@ -388,7 +388,9 @@ describe('RemoteScoreServer', () => {
         expect(state.timerStartedAt).toBeNull();
         expect(state.cards).toHaveLength(0);
         expect(state.fencerCards).toHaveLength(0);
-        expect((mockDb as any).updateTeamBout).not.toHaveBeenCalled();
+        // Fin de relais : ni commande ni refus rendu (docs/adr/0024)
+        expect(state.currentBoutIndex).toBe(0);
+        expect(socket.emit).not.toHaveBeenCalledWith('team_arena_error', expect.anything());
       });
 
       describe('relais FIE (#1086)', () => {
@@ -428,54 +430,10 @@ describe('RemoteScoreServer', () => {
           expect(state.liveScoreB).toBe(1);
         });
 
-        it('relais suivant : vainqueur au cumul, score du relais persisté', async () => {
-          const cookie = await protectArena();
-          // Relais 2 perdu 2-3 par A, mais cumul 7-6 → relais attribué à A
-          const state = seedTeamState({
-            format: 'fie-relay',
-            isLaserPoints: false,
-            bouts: relayBouts(),
-            currentBoutIndex: 1,
-            liveScoreA: 2,
-            liveScoreB: 3,
-          });
-          (mockDb as any).updateTeamBout = vi.fn();
-          const { handlers } = connectSocket(cookie);
-          handlers.team_advance_bout({ arenaId: 'arena1' });
-          expect((mockDb as any).updateTeamBout).toHaveBeenCalledWith('b2', 2, 3, 'finished', 'a2');
-          expect(state.currentBoutIndex).toBe(-1);
-        });
+        // Relais suivant par recordRelayScore : src/main/remote/teamArena.test.ts (base réelle)
 
-        it('carton individuel : escalade, persistance, motif inconnu refusé', async () => {
-          const cookie = await protectArena();
-          const state = seedTeamState({
-            format: 'fie-relay',
-            weapon: 'E',
-            isLaserPoints: false,
-            bouts: relayBouts(),
-            currentBoutIndex: 1,
-          });
-          const stored: any[] = [];
-          (mockDb as any).getTeamBoutCards = vi.fn(() =>
-            stored.map(card => ({ boutId: 'b2', card }))
-          );
-          (mockDb as any).createTeamBoutCard = vi.fn((_b: string, card: any) => {
-            stored.push(card);
-            return { id: card.id };
-          });
-          const { handlers } = connectSocket(cookie);
-          handlers.team_fencer_card({ arenaId: 'arena1', side: 'A', reason: 'not_a_reason' });
-          expect(state.fencerCards).toHaveLength(0);
-          handlers.team_fencer_card({ arenaId: 'arena1', side: 'A', reason: 'early_start' });
-          handlers.team_fencer_card({ arenaId: 'arena1', side: 'A', reason: 'early_start' });
-          expect(state.fencerCards.map((c: any) => [c.fencerId, c.boutId])).toEqual([
-            ['a2', 'b2'],
-            ['a2', 'b2'],
-          ]);
-          expect(state.fencerCards[0].type).toBe('WHITE');
-          expect(state.fencerCards[1].type).toBe('YELLOW'); // escalade depuis l'historique persisté
-          expect((mockDb as any).createTeamBoutCard).toHaveBeenCalledTimes(2);
-        });
+        // Cartons par giveTeamCard / giveRelayCard (escalade, refus, noir) :
+        // src/main/remote/teamArena.test.ts (base réelle, docs/adr/0028 lot C3)
 
         it('état public : cumul, palier du relais, cible, motifs de carton', () => {
           seedTeamState({
@@ -495,7 +453,8 @@ describe('RemoteScoreServer', () => {
           expect(pub.cap.maxTouches).toBe(10);
           expect(pub.boutComplete).toBe(false);
           expect(pub.target).toBe(45);
-          expect(pub.cardReasons).toContain('early_start');
+          expect(pub.cardReasons).toContain('fie_body_contact');
+          expect(pub.cardReasons).not.toContain('early_start');
         });
       });
 
@@ -693,8 +652,8 @@ describe('RemoteScoreServer', () => {
     }
 
     it('isAllowedOrigin : même hôte / LAN acceptés, origine externe refusée', () => {
-      const ok = (o: any) => (server as any).isAllowedOrigin(o, 'bellepoule.local:8066');
-      expect(ok('http://bellepoule.local:8066')).toBe(true);
+      const ok = (o: any) => (server as any).isAllowedOrigin(o, 'bpm-escrime.local:8066');
+      expect(ok('http://bpm-escrime.local:8066')).toBe(true);
       expect(ok('http://192.168.1.10:8066')).toBe(true);
       expect(ok('https://evil.example.com')).toBe(false);
       expect(ok('null')).toBe(false);

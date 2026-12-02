@@ -1,46 +1,16 @@
 /**
- * BellePoule Modern - Preload API Types
+ * BPM - Escrime - Preload API Types
  * Type-safe API interfaces for IPC communication
  * Licensed under GPL-3.0
  */
 
-import type { SettingsAPI } from './settingsApi';
-import {
-  Card,
-  Competition,
-  Fencer,
-  Match,
-  Pool,
-  PoolSnapshot,
-  Referee,
-  Score,
-  RefereeComment,
-  CompetitionSettings,
-  Phase,
-  FencerCompetitionStats,
-  RemoteEvent,
-  MatchTiming,
-} from '../types';
-import type { MatchSignatureRequest, RemoteSession, Arena, ArenaUpdate } from './remote';
-import type {
-  DayReferee,
-  DayRefereeAssignment,
-  DayRefereeConflict,
-  DayRefereeInput,
-  DayRefereeStatus,
-  DaySyncResult,
-  DayStripAPI,
-  EventDay,
-} from './eventDay';
-import type { ClubAPI } from './club';
-import type { PrivacyAPI } from './privacy';
-import type { McpAPI, McpScreenEvent } from './mcp';
-export type { ClubAPI, ClubMemberReport } from './club';
+import { Score, FencerCompetitionStats } from '../types';
+import type { McpScreenEvent } from './mcp';
+export type { ClubMemberReport } from './club';
 
 // Re-export Pool for preload
 export type { Pool, PoolSnapshot } from '../types';
 export type { TrainingCustomRules, TrainingMatchRecord, TrainingServerInfo } from './training';
-import type { TrainingCustomRules, TrainingMatchRecord, TrainingServerInfo } from './training';
 
 // Config TTS (minuteur vocal) des tablettes d'arbitrage, réglée dans les paramètres globaux
 export interface TtsConfig {
@@ -52,39 +22,6 @@ export interface TtsConfig {
 // ============================================================================
 // Database API Types
 // ============================================================================
-
-export interface CompetitionCreateData {
-  title: string;
-  date: Date;
-  weapon: string;
-  gender: string;
-  category: string;
-  settings?: Partial<CompetitionSettings>;
-}
-
-export interface CompetitionUpdateData {
-  title?: string;
-  date?: Date;
-  location?: string;
-  organizer?: string;
-  settings?: Partial<CompetitionSettings>;
-}
-
-export interface FencerCreateData {
-  ref?: number;
-  lastName: string;
-  firstName: string;
-  birthDate?: Date;
-  gender: string;
-  nationality: string;
-  region?: string;
-  department?: string;
-  club?: string;
-  license?: string;
-  ranking?: number;
-  status?: string;
-  photo?: string;
-}
 
 export interface FencerUpdateData {
   lastName?: string;
@@ -143,13 +80,6 @@ export interface MatchUpdateData {
 // ============================================================================
 
 export type {
-  MatchTouchData,
-  MatchCardData,
-  MatchTimingData,
-  SimulatedMatchEvents,
-  ArenaExitData,
-} from './matchEvents';
-import type {
   MatchTouchData,
   MatchCardData,
   MatchTimingData,
@@ -227,24 +157,6 @@ export interface AbandonSnapshot {
   createdAt: string;
 }
 
-/** Évènement IPC `arena:update` (main → renderer). */
-export interface RemoteArenaUpdateEvent {
-  arenaId: string;
-  update?: Partial<ArenaUpdate>;
-}
-
-/** Évènement IPC `match:finished` (main → renderer). */
-export interface RemoteMatchFinishedEvent {
-  matchId: string;
-  scoreA: number;
-  scoreB: number;
-  winner?: 'A' | 'B';
-  poolId?: string;
-  isTableau?: boolean;
-  /** Motif de fin signalé par l'appareil de piste : le perdant porte l'abandon / l'exclusion (#1829) */
-  deviceReason?: 'priority' | 'abandon' | 'exclusion';
-}
-
 export interface SessionState {
   currentPhase?: number;
   selectedPool?: string;
@@ -278,6 +190,10 @@ export interface FileSaveOptions {
 export interface FileOpenResult {
   filePath: string;
   content?: string;
+  /** Octets du fichier, quand le dialogue a été ouvert avec `binary` (ADR-0021) */
+  bytes?: Uint8Array;
+  /** Tous les fichiers choisis, avec `binary` et `multiSelections` (#2134) */
+  files?: Array<{ filePath: string; bytes: Uint8Array }>;
 }
 
 export interface FileSaveResult {
@@ -298,6 +214,8 @@ export interface DialogOpenOptions {
     extensions: string[];
   }>;
   properties?: Array<'openFile' | 'openDirectory' | 'multiSelections'>;
+  /** Lit les octets du fichier (`bytes`) au lieu du texte (ADR-0021) */
+  binary?: boolean;
 }
 
 export interface DialogSaveOptions {
@@ -307,16 +225,6 @@ export interface DialogSaveOptions {
     name: string;
     extensions: string[];
   }>;
-}
-
-// ============================================================================
-// Menu Event Types
-// ============================================================================
-
-export interface MenuEventData {
-  format?: string;
-  filepath?: string;
-  content?: string;
 }
 
 // ============================================================================
@@ -354,8 +262,7 @@ export interface UpdateProgressEvent {
   currentBuild?: number;
 }
 
-export type { ProxySettingsDTO, ProxyAPI, BackupDirDTO, BackupAPI } from './systemSettings';
-import type { ProxyAPI, BackupAPI } from './systemSettings';
+export type { ProxySettingsDTO, BackupDirDTO } from './systemSettings';
 
 export interface UpdaterAPI {
   check: () => Promise<UpdateInfo | null>;
@@ -433,628 +340,14 @@ export interface TVCommand {
   screenLabel?: string;
 }
 
-export interface RemoteServerAPI {
-  getNetworkInterfaces: () => Promise<{
-    success: boolean;
-    interfaces?: { name: string; address: string }[];
-  }>;
-  startServer: (
-    competitionId: string,
-    port?: number,
-    host?: string,
-    useHttps?: boolean
-  ) => Promise<{ success: boolean; serverInfo?: RemoteServerInfo; error?: string }>;
-  stopServer: (competitionId: string) => Promise<{ success: boolean; error?: string }>;
-  getServerInfo: (
-    competitionId: string
-  ) => Promise<{ success: boolean; serverInfo?: RemoteServerInfo; error?: string }>;
-  reloadServer: (
-    competitionId: string,
-    options?: { port?: number; host?: string; useHttps?: boolean }
-  ) => Promise<{ success: boolean; serverInfo?: RemoteServerInfo; error?: string; port?: number }>;
-  getCertFingerprint: () => Promise<{ success: boolean; fingerprint?: string; error?: string }>;
-  startSession: (
-    competitionId: string,
-    strips: number,
-    matches?: unknown[],
-    showPhotos?: boolean,
-    kioskViews?: Record<string, boolean>,
-    cardAnnounce?: boolean
-  ) => Promise<{ success: boolean; session?: RemoteSession; error?: string }>;
-  stopSession: (competitionId: string) => Promise<{ success: boolean; error?: string }>;
-  launchCompetition: (competitionId: string) => Promise<{ success: boolean; error?: string }>;
-  getSession: (
-    competitionId: string
-  ) => Promise<{ success: boolean; session?: RemoteSession; error?: string }>;
-  getArenas: (
-    competitionId: string
-  ) => Promise<{ success: boolean; arenas?: Arena[]; error?: string }>;
-  updateStripCount: (
-    competitionId: string,
-    count: number
-  ) => Promise<{ success: boolean; session?: RemoteSession; error?: string }>;
-  updateShowPhotos: (
-    competitionId: string,
-    value: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateCardAnnounce: (
-    competitionId: string,
-    value: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateMatchArena: (
-    competitionId: string,
-    matchId: string,
-    fromArena: number | null,
-    toArena: number | null,
-    fencerA?: Fencer | null,
-    fencerB?: Fencer | null
-  ) => Promise<{ success: boolean; error?: string }>;
-  updatePoolFencers: (
-    competitionId: string,
-    updates: Array<{ poolId: string; fencers: Fencer[] }>
-  ) => Promise<{ success: boolean; error?: string }>;
-  /**
-   * Tournoi des rapières : matchs de la vague active proposés aux tablettes (`null` : tous) ;
-   * `poolsClosed` : vagues terminées, plus aucun match de poule proposé (#1118)
-   */
-  setActiveWave: (
-    competitionId: string,
-    matchIds: string[] | null,
-    poolsClosed?: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  syncPoolMatches: (
-    competitionId: string,
-    poolsData: Array<{ poolId: string; matches: unknown[] }>
-  ) => Promise<{ success: boolean; error?: string }>;
-  /** Réassigne les poules aux pistes pendant une session active (#1037) */
-  assignPools: (
-    competitionId: string,
-    poolsData: Array<{
-      poolId: string;
-      poolNumber?: number;
-      strip?: number | null;
-      fencers?: Fencer[];
-      matches: unknown[];
-    }>
-  ) => Promise<{ success: boolean; error?: string }>;
-  refreshDeMatches: (
-    competitionId: string,
-    matches: unknown[]
-  ) => Promise<{ success: boolean; error?: string }>;
-  setArenaPassword: (
-    competitionId: string,
-    arenaId: string,
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateKioskViews: (
-    competitionId: string,
-    views: Record<string, boolean>
-  ) => Promise<{ success: boolean; error?: string }>;
-  setOrgNote: (
-    competitionId: string,
-    note: import('../types/remote').OrgNote
-  ) => Promise<{ success: boolean; error?: string }>;
-  clearOrgNote: (competitionId: string) => Promise<{ success: boolean; error?: string }>;
-  updateTheme: (
-    competitionId: string,
-    theme: import('../types/remote').DisplayTheme
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateArenaTheme: (
-    competitionId: string,
-    arenaId: string,
-    theme: import('../types/remote').DisplayTheme,
-    customTheme?: import('../types/remote').CustomTheme
-  ) => Promise<{ success: boolean; error?: string }>;
-  clearArenaThemeOverride: (
-    competitionId: string,
-    arenaId: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  setStripPlan: (
-    competitionId: string,
-    plan: { start: number; unavailable: number[] }
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateKioskTheme: (
-    competitionId: string,
-    variables: Record<string, string>
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateArenaScreenTheme: (
-    competitionId: string,
-    arenaId: string,
-    targetType: import('../types/remote').ThemeTargetType,
-    customTheme?: import('../types/remote').CustomTheme
-  ) => Promise<{ success: boolean; error?: string }>;
-  setWebhookUrl: (url: string | null) => Promise<{ success: boolean; error?: string }>;
-  testWebhook: (url: string) => Promise<{ success: boolean; status?: number; error?: string }>;
-  updateLogo: (logo: string | null) => Promise<{ success: boolean; error?: string }>;
-  setTtsConfig: (config: TtsConfig) => Promise<{ success: boolean; error?: string }>;
-  setWallpaper: (
-    competitionId: string,
-    wallpaper: string | null
-  ) => Promise<{ success: boolean; error?: string }>;
-  acknowledgeDTCall: (
-    competitionId: string,
-    arenaId: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  requestMatchSignature: (
-    competitionId: string,
-    arenaId: string,
-    request: MatchSignatureRequest
-  ) => Promise<{ success: boolean; error?: string }>;
-  resetPoolMatch: (
-    competitionId: string,
-    matchId: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  finishPoolMatch: (
-    competitionId: string,
-    matchId: string,
-    scoreA: number,
-    scoreB: number,
-    winner?: 'A' | 'B',
-    specialStatus?: 'abandon' | 'forfait' | 'exclusion'
-  ) => Promise<{ success: boolean; error?: string }>;
-  setTeamArenaMatch: (
-    competitionId: string,
-    arenaId: string,
-    matchId: string,
-    isLaserPoints: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  clearTeamArenaMatch: (
-    competitionId: string,
-    arenaId: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  setRegistrationEnabled: (
-    competitionId: string,
-    enabled: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  setCheckinEnabled: (
-    competitionId: string,
-    enabled: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  setCheckinPassword: (
-    competitionId: string,
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  setTrainerEnabled: (
-    competitionId: string,
-    enabled: boolean
-  ) => Promise<{ success: boolean; error?: string }>;
-  setTrainerPassword: (
-    competitionId: string,
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  getConnectedClients: (
-    competitionId: string
-  ) => Promise<{ success: boolean; clients: ConnectedClient[]; error?: string }>;
-  sendClientCommand: (
-    competitionId: string,
-    socketId: string,
-    command: TVCommand
-  ) => Promise<{ success: boolean; error?: string }>;
-  broadcastCommand: (
-    competitionId: string,
-    command: TVCommand
-  ) => Promise<{ success: boolean; error?: string }>;
-  onClientListUpdate: (
-    cb: (clients: ConnectedClient[], competitionId?: string | null) => void
-  ) => () => void;
-  renameClient: (
-    competitionId: string,
-    socketId: string,
-    label: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  identifyClient: (
-    competitionId: string,
-    socketId: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  setClientKioskMode: (
-    competitionId: string,
-    socketId: string,
-    config: KioskScreenConfig
-  ) => Promise<{ success: boolean; error?: string }>;
-}
-
 // ============================================================================
 // Complete API Interface Types
 // ============================================================================
 
 type CardRef = { matchId: string; fencerId: string; cardType: string };
-export interface DatabaseAPI {
-  // Competitions
-  createCompetition: (data: CompetitionCreateData) => Promise<Competition>;
-  getCompetition: (id: string) => Promise<Competition | null>;
-  getAllCompetitions: () => Promise<Competition[]>;
-  updateCompetition: (id: string, updates: CompetitionUpdateData) => Promise<void>;
-  deleteCompetition: (id: string) => Promise<void>;
-
-  // Fencers
-  addFencer: (competitionId: string, fencer: FencerCreateData) => Promise<Fencer>;
-  getFencer: (id: string) => Promise<Fencer | null>;
-  getFencersByCompetition: (competitionId: string) => Promise<Fencer[]>;
-  updateFencer: (id: string, updates: FencerUpdateData) => Promise<void>;
-  deleteFencer: (id: string) => Promise<void>;
-  deleteAllFencers: (competitionId: string) => Promise<void>;
-
-  // Matches
-  createMatch: (match: MatchCreateData, poolId?: string) => Promise<Match>;
-  getMatch: (id: string) => Promise<Match | null>;
-  getMatchesByPool: (poolId: string) => Promise<Match[]>;
-  updateMatch: (id: string, updates: MatchUpdateData) => Promise<void>;
-  upsertTableauMatch: (params: {
-    competitionId: string;
-    matchId: string;
-    round: number;
-    position: number;
-    fencerAId?: string | null;
-    fencerBId?: string | null;
-    scoreA?: Partial<Score> | null;
-    scoreB?: Partial<Score> | null;
-    status?: string;
-    maxScore?: number;
-    isBye?: boolean;
-  }) => Promise<void>;
-  upsertMultipleTableauMatches: (
-    competitionId: string,
-    matches: Array<{
-      matchId: string;
-      round: number;
-      position: number;
-      fencerAId?: string | null;
-      fencerBId?: string | null;
-      scoreA?: Partial<Score> | null;
-      scoreB?: Partial<Score> | null;
-      status?: string;
-      maxScore?: number;
-      isBye?: boolean;
-    }>
-  ) => Promise<void>;
-  getTableauMatchesForExport: (competitionId: string) => Promise<
-    Array<{
-      id: string;
-      round: number;
-      position: number;
-      isBye: boolean;
-      fencerA: { id: string; firstName?: string; lastName: string; club?: string } | null;
-      fencerB: { id: string; firstName?: string; lastName: string; club?: string } | null;
-      scoreA: number | null;
-      scoreB: number | null;
-      winner: { id: string } | null;
-    }>
-  >;
-
-  // Pools
-  createPool: (phaseId: string, number: number, poolId?: string) => Promise<Pool>;
-  clearPoolsForPhase: (phaseId: string) => Promise<void>;
-  addFencerToPool: (poolId: string, fencerId: string, position: number) => Promise<void>;
-  syncPoolSnapshot: (competitionId: string, snapshot: PoolSnapshot) => Promise<void>;
-  getPoolFencers: (poolId: string) => Promise<Fencer[]>;
-  getPoolsByPhase: (phaseId: string) => Promise<Pool[]>;
-  updatePool: (pool: Pool) => Promise<void>;
-  getPoolSignatures: (poolId: string) => Promise<{ fencerId: string; signatureData: string }[]>;
-  getDEMatchSignaturesByMatchIds: (
-    matchIds: string[]
-  ) => Promise<{ matchId: string; fencerId: string; signatureData: string }[]>;
-  updatePoolReferee: (poolId: string, refereeId: string | null) => Promise<void>;
-  updatePoolReferees: (poolId: string, refereeIds: string[]) => Promise<void>;
-
-  // Phases
-  createPhase: (competitionId: string, type: string, order: number, name: string) => Promise<Phase>;
-  getPhase: (id: string) => Promise<Phase | null>;
-  getPhasesByCompetition: (competitionId: string) => Promise<Phase[]>;
-  updatePhase: (id: string, updates: { name?: string; isComplete?: boolean }) => Promise<void>;
-  deletePhase: (id: string) => Promise<void>;
-
-  // Referees
-  createReferee: (
-    competitionId: string,
-    data: {
-      name: string;
-      gender?: string;
-      nationality?: string;
-      club?: string;
-      license?: string;
-      category?: string;
-    }
-  ) => Promise<Referee>;
-  getReferee: (id: string) => Promise<Referee | null>;
-  getRefereesByCompetition: (competitionId: string) => Promise<Referee[]>;
-  getRefereeComments: (competitionId: string, refereeId?: string) => Promise<RefereeComment[]>;
-  updateReferee: (id: string, updates: Record<string, string | undefined>) => Promise<void>;
-  deleteReferee: (id: string) => Promise<void>;
-  getMatchesWithReferees: (competitionId: string) => Promise<
-    Array<{
-      matchId: string;
-      matchNumber: number;
-      poolName: string | null;
-      fencerAName: string;
-      fencerBName: string;
-      scoreA: number | null;
-      scoreB: number | null;
-      status: string;
-      refereeId: string | null;
-      refereeName: string | null;
-    }>
-  >;
-  getRefereeStats: (competitionId: string) => Promise<
-    Array<{
-      refereeId: string;
-      refereeName: string;
-      matchesCount: number;
-      averageDuration: number;
-      cardsYellow: number;
-      cardsRed: number;
-      cardsBlack: number;
-      dtCalls: number;
-      averageRestSeconds: number;
-    }>
-  >;
-  getRemoteEvents: (competitionId: string) => Promise<RemoteEvent[]>;
-  getMatchTimings: (competitionId: string) => Promise<MatchTiming[]>;
-
-  // Touch / Card read
-  getTouches: (matchId: string) => Promise<
-    Array<{
-      id: string;
-      fencerId: string;
-      zone: string;
-      points: number;
-      timestamp: string;
-      isValidInSuddenDeath: boolean;
-      isReversed: boolean;
-    }>
-  >;
-  getCards: (matchId: string) => Promise<
-    Array<{
-      id: string;
-      fencerId: string;
-      cardType: string;
-      reason: string;
-      cardGroup: number;
-      timestamp: string;
-      pointsAwarded: number;
-      resultingExclusion: boolean;
-    }>
-  >;
-
-  getCardsByMatchIds: (ids: string[]) => Promise<CardRef[]>; // feuilles imprimées (#1829)
-  // Session State
-  /** conflict : état réécrit par le MCP depuis le chargement (#1880), rien n'est écrit */
-  saveSessionState: (id: string, state: SessionState) => Promise<void | { conflict: true }>;
-  saveSessionStateSync: (competitionId: string, state: unknown) => boolean;
-  getSessionState: (competitionId: string) => Promise<SessionState | null>;
-  clearSessionState: (competitionId: string) => Promise<void>;
-
-  // Statistiques combattants
-  saveTouch: (touch: MatchTouchData) => Promise<void>;
-  saveCard: (card: MatchCardData) => Promise<void>;
-  updateMatchTiming: (timing: MatchTimingData) => Promise<void>;
-  /** Remplissage automatique : remplace touches/cartons/timing simulés (null = effacer). false si match absent */
-  replaceSimulatedMatchEvents: (
-    matchId: string,
-    events: SimulatedMatchEvents | null
-  ) => Promise<boolean>;
-  getFencerHistory: (fencerId: string) => Promise<FencerHistory>;
-  saveArenaExit: (exit: ArenaExitData) => Promise<void>;
-  getFencerCompetitionStats: (fencerId: string) => Promise<FencerCompetitionStats>;
-  getCompetitionFencerStats: (competitionId: string) => Promise<FencerCompetitionStats[]>;
-  saveAbandonSnapshot: (
-    fencerId: string,
-    competitionId: string,
-    previousStatus: string,
-    abandonType: string,
-    matchSnapshots: MatchSnapshot[]
-  ) => Promise<void>;
-  getAbandonSnapshot: (fencerId: string) => Promise<AbandonSnapshot | null>;
-  deleteAbandonSnapshot: (fencerId: string) => Promise<void>;
-
-  // Score audit log
-  getScoreAuditLogByCompetition: (competitionId: string) => Promise<ScoreAuditEntry[]>;
-
-  // Classement saisonnier Quest
-  addCompetitionToSeason: (payload: {
-    competitionId: string;
-    competitionTitle: string;
-    competitionDate: string;
-    entries: Array<{
-      fencerId: string;
-      fencerLastName: string;
-      fencerFirstName: string;
-      fencerClub?: string;
-      victories: number;
-      matchesPlayed: number;
-      questPoints: number;
-      questV4: number;
-      questV3: number;
-      questV2: number;
-      questV1: number;
-      touchesScored: number;
-      touchesReceived: number;
-      redCards: number;
-      compRank: number;
-    }>;
-  }) => Promise<void>;
-  getSeasonRanking: () => Promise<
-    Array<{
-      fencerId: string;
-      fencerLastName: string;
-      fencerFirstName: string;
-      fencerClub: string | null;
-      totalVictories: number;
-      totalMatchesPlayed: number;
-      totalQuestPoints: number;
-      totalQuestV4: number;
-      totalQuestV3: number;
-      totalQuestV2: number;
-      totalQuestV1: number;
-      totalTouchesScored: number;
-      totalTouchesReceived: number;
-      totalRedCards: number;
-      competitionCount: number;
-      ratio: number;
-    }>
-  >;
-  getSeasonCompetitions: () => Promise<
-    Array<{
-      competitionId: string;
-      competitionTitle: string;
-      competitionDate: string;
-      fencerCount: number;
-      addedAt: string;
-    }>
-  >;
-  removeCompetitionFromSeason: (competitionId: string) => Promise<void>;
-  resetSeason: () => Promise<void>;
-
-  // Match timeline
-  getMatchTimeline: (matchId: string) => Promise<import('./index').MatchEventEntry[]>;
-  getCompetitionTimeline: (competitionId: string) => Promise<import('./index').MatchEventEntry[]>;
-
-  // Équipes
-  createTeam: (competitionId: string, name: string, club: string) => Promise<{ id: string }>;
-  getTeamsByCompetition: (competitionId: string) => Promise<
-    Array<{
-      id: string;
-      name: string;
-      club: string;
-      fencers: Array<{
-        fencerId: string;
-        fencerLastName: string;
-        fencerFirstName: string;
-        teamOrder: number;
-        isReserve: boolean;
-      }>;
-    }>
-  >;
-  deleteTeam: (teamId: string) => Promise<void>;
-  upsertTeamFencer: (
-    teamId: string,
-    fencerId: string,
-    teamOrder: number,
-    isReserve: boolean
-  ) => Promise<void>;
-  removeTeamFencer: (teamId: string, fencerId: string) => Promise<void>;
-  createTeamMatch: (
-    competitionId: string,
-    poolNumber: number,
-    teamAId: string,
-    teamBId: string,
-    round?: number
-  ) => Promise<{ id: string }>;
-  getTeamMatchesByCompetition: (competitionId: string) => Promise<
-    Array<{
-      id: string;
-      poolNumber: number;
-      round: number | null;
-      teamAId: string;
-      teamBId: string;
-      scoreBoutsA: number;
-      scoreBoutsB: number;
-      status: string;
-      winnerId: string | null;
-      currentBoutIndex: number;
-      bouts: Array<{
-        id: string;
-        boutOrder: number;
-        fencerAId: string;
-        fencerBId: string;
-        scoreA: number;
-        scoreB: number;
-        maxScore: number;
-        status: string;
-        winnerId: string | null;
-      }>;
-    }>
-  >;
-  createTeamBout: (
-    matchId: string,
-    boutOrder: number,
-    fencerAId: string,
-    fencerBId: string,
-    maxScore: number
-  ) => Promise<{ id: string }>;
-  updateTeamBout: (
-    boutId: string,
-    scoreA: number,
-    scoreB: number,
-    status: string,
-    winnerId: string | null
-  ) => Promise<void>;
-  createTeamTableauMatch: (
-    competitionId: string,
-    tableId: string,
-    round: number,
-    position: number,
-    teamAId: string,
-    teamBId: string
-  ) => Promise<{ id: string }>;
-  getTeamTableauMatches: (
-    competitionId: string,
-    tableId: string
-  ) => Promise<
-    Array<{
-      id: string;
-      round: number;
-      position: number;
-      teamAId: string;
-      teamBId: string;
-      scoreBoutsA: number;
-      scoreBoutsB: number;
-      status: string;
-      winnerId: string | null;
-      currentBoutIndex: number;
-      bouts: Array<{
-        id: string;
-        boutOrder: number;
-        fencerAId: string;
-        fencerBId: string;
-        scoreA: number;
-        scoreB: number;
-        maxScore: number;
-        status: string;
-        winnerId: string | null;
-      }>;
-    }>
-  >;
-  createTeamMatchCard: (
-    matchId: string,
-    teamId: string,
-    type: 'white' | 'yellow' | 'red' | 'black',
-    reason: string
-  ) => Promise<{ id: string }>;
-  getTeamMatchCards: (matchId: string) => Promise<
-    Array<{
-      id: string;
-      matchId: string;
-      teamId: string;
-      type: string;
-      reason: string;
-      createdAt: string;
-    }>
-  >;
-  /** Cartons individuels des relais par équipes, persistés (#1086) */
-  createTeamBoutCard: (boutId: string, card: Card) => Promise<{ id: string }>;
-  getTeamBoutCards: (matchId: string) => Promise<Array<{ boutId: string; card: Card }>>;
-}
-
 export interface FileAPI {
-  export: (filepath: string) => Promise<FileSaveResult>;
-  import: (filepath: string) => Promise<FileOpenResult>;
-  /** Ouvre le dialogue « Ouvrir » (.bpm/.db/.cotcot) — même flux que Fichier › Ouvrir */
-  openDialog: () => Promise<void>;
-  /** Décode des fichiers glissés-déposés (.zip de l'extranet, .xml, .fff, .txt) (#1938) */
-  unpackFederalFiles: (
-    inputs: Array<{ name: string; bytes: Uint8Array }>
-  ) => Promise<FederalTextFile[]>;
-  /** Exporte une compétition seule (état d'avancement compris) dans un .bpm nommé d'après elle */
-  exportCompetition: (
-    competitionId: string
-  ) => Promise<{ success: boolean; canceled?: boolean; path?: string; error?: string }>;
-  writeContent: (filepath: string, content: string) => Promise<void>;
-  /** Classeur .xlsx écrit par le main (une feuille) */
-  writeSpreadsheet: (
-    filepath: string,
-    rows: (string | number)[][],
-    sheetName?: string
-  ) => Promise<void>;
+  /** Écrit un texte (UTF-8) ou des octets au chemin choisi par le dialogue natif */
+  writeContent: (filepath: string, content: string | Uint8Array) => Promise<void>;
   printHtml: (html: string) => Promise<{ success: boolean; error?: string }>;
   printHtmlToPDF: (
     html: string,
@@ -1066,16 +359,6 @@ export interface FileAPI {
     html: string,
     title?: string
   ) => Promise<{ success: boolean; path?: string; error?: string }>;
-  exportPhotos: (competitionId: string, filepath: string) => Promise<{ count: number }>;
-  importPhotos: (
-    competitionId: string,
-    filepath: string
-  ) => Promise<{ matched: number; total: number }>;
-  exportFencersArchive: (competitionId: string, filepath: string) => Promise<{ count: number }>;
-  importFencersArchive: (
-    competitionId: string,
-    filepath: string
-  ) => Promise<{ added: number; updated: number }>;
 }
 
 /** Fichiers de l'extranet fédéral décodés (#1938) */
@@ -1087,8 +370,14 @@ export interface FederalTextFile {
 export interface DialogAPI {
   openFile: (options: DialogOpenOptions) => Promise<FileOpenResult | null>;
   /** Choisit le .zip de l'extranet (ou .xml / .fff / .txt) ; fichiers décodés un par un */
-  openFederalFiles: () => Promise<{ names: string[]; files: FederalTextFile[] } | null>;
   saveFile: (options: DialogSaveOptions) => Promise<FileSaveResult | null>;
+  /** Choix d'un dossier du poste ; chemin absolu, null si annulé. N'écrit rien (docs/adr/0030) */
+  pickDirectory: (request?: PickDirectoryRequest) => Promise<string | null>;
+}
+
+/** Titre du dialogue de choix d'un dossier */
+export interface PickDirectoryRequest {
+  title?: string;
 }
 
 export interface MenuAPI {
@@ -1099,20 +388,21 @@ export interface MenuAPI {
   onMenuAddReferee: (callback: () => void) => () => void;
   onMenuNextPhase: (callback: () => void) => () => void;
   onMenuExport: (callback: (format: string) => void) => () => void;
-  onMenuImport: (
-    callback: (format: string, filepath: string, content: string) => void
-  ) => () => void;
+  /** Nom du fichier choisi (jamais son chemin) et son contenu texte (ADR-0030) */
+  onMenuImport: (callback: (format: string, name: string, content: string) => void) => () => void;
   onMenuOpenSettings: (callback: () => void) => () => void;
   onMenuReportIssue: (callback: () => void) => () => void;
   onShowAbout: (callback: () => void) => () => void;
-  /** competitionIds : compétitions fusionnées depuis le .bpm ouvert (#1117) */
-  onFileOpened: (callback: (filepath: string, competitionIds?: string[]) => void) => () => void;
+  /** Compétitions fusionnées depuis le .bpm ouvert par Fichier → Ouvrir (#1117) */
+  onFileOpened: (callback: (competitionIds: string[]) => void) => () => void;
+  /** Fichier → Ouvrir a choisi une archive chiffrée : nom et contenu base64 (ADR-0021) */
+  onEncryptedFileOpened: (callback: (fileName: string, content: string) => void) => () => void;
   /** Compétition affichée : « Enregistrer sous » l'exporte seule */
-  setCurrentCompetition?: (competitionId: string | null) => void;
-  onFileSaved: (callback: (filepath: string) => void) => () => void;
+  setCurrentCompetition: (competitionId: string | null) => void;
   onAutosaveCompleted: (callback: () => void) => () => void;
   onAutosaveFailed: (callback: () => void) => () => void;
-  onDbReady: (callback: () => void) => void;
+  /** Résolue quand la base est ouverte (db:ready retenu par le préload), tout de suite après */
+  whenDbReady: () => Promise<void>;
 }
 
 export interface UtilityAPI {
@@ -1211,69 +501,6 @@ export interface ArenaStateData {
   extraData?: Record<string, unknown>;
 }
 
-/** Chiffrement OS (safeStorage) pour secrets locaux. Renvoie null si indisponible. */
-export interface CryptoAPI {
-  isAvailable: () => Promise<boolean>;
-  protect: (plaintext: string) => Promise<string | null>;
-  unprotect: (ciphertext: string) => Promise<string | null>;
-}
-
-/** Journée multi-épreuves : pistes et arbitres partagés (#1714) */
-/** Pistes en temps réel d'une journée (#1878) : voir eventDay.ts */
-export interface EventDayAPI extends DayStripAPI {
-  list: () => Promise<EventDay[]>;
-  create: (data: { name: string; date: string; stripCount?: number }) => Promise<EventDay>;
-  update: (
-    id: string,
-    updates: { name?: string; date?: string; stripCount?: number }
-  ) => Promise<EventDay | null>;
-  delete: (id: string) => Promise<void>;
-  setCompetitionDay: (competitionId: string, dayId: string | null) => Promise<DaySyncResult>;
-  listReferees: (dayId: string) => Promise<DayReferee[]>;
-  createReferee: (dayId: string, data: DayRefereeInput) => Promise<DayReferee>;
-  updateReferee: (id: string, data: DayRefereeInput) => Promise<void>;
-  deleteReferee: (id: string) => Promise<void>;
-  /** Reporte les arbitres de la journée dans chaque épreuve selon son arme */
-  syncReferees: (dayId: string) => Promise<DaySyncResult>;
-  /** Statut commun des arbitres + conflits sur toute la journée */
-  getOverview: (dayId: string) => Promise<EventDayOverview>;
-  getBusyElsewhere: (competitionId: string) => Promise<Record<string, DayRefereeAssignment[]>>;
-  getStripOccupation: (dayId: string) => Promise<import('./eventDay').DayStripStatus[]>;
-}
-
-export interface EventDayOverview {
-  statuses: DayRefereeStatus[];
-  conflicts: DayRefereeConflict[];
-}
-
-export interface TrainingAPI {
-  startServer: (
-    port?: number,
-    host?: string,
-    useHttps?: boolean
-  ) => Promise<{ success: boolean; serverInfo?: TrainingServerInfo; error?: string }>;
-  stopServer: () => Promise<{ success: boolean; error?: string }>;
-  startSession: (
-    strips: number,
-    weapon: string,
-    customRules?: TrainingCustomRules
-  ) => Promise<{ success: boolean; session?: RemoteSession; error?: string }>;
-  stopSession: () => Promise<{ success: boolean; error?: string }>;
-  setTheme: (theme: string) => Promise<{ success: boolean; error?: string }>;
-  getHistory: () => Promise<{ success: boolean; history: TrainingMatchRecord[]; error?: string }>;
-  getSession: () => Promise<{ success: boolean; session: RemoteSession | null; error?: string }>;
-  getArenas: () => Promise<{ success: boolean; arenas: Arena[]; error?: string }>;
-  getServerInfo: () => Promise<{
-    success: boolean;
-    serverInfo?: TrainingServerInfo;
-    error?: string;
-  }>;
-  /** Démo autonome : ouvre les écrans arène / tablette arbitre / kiosque du serveur d'entraînement */
-  openDemoScreens: (
-    strips: number
-  ) => Promise<{ success: boolean; count?: number; error?: string }>;
-}
-
 /** Boîte d'impression intégrée (#1214) */
 export interface PrintDialogSettings {
   printer: string;
@@ -1287,31 +514,6 @@ export interface PrintDialogSettings {
   margins: 'default' | 'none' | 'minimum';
   /** Échelle en % (10-200) */
   scale: number;
-}
-
-/** Rapport de diagnostic exporté en JSON (#1326) */
-export interface DiagnosticAPI {
-  exportReport: () => Promise<{ success: boolean; cancelled?: boolean; error?: string }>;
-}
-
-/** Publication GREG (escrime-info.com) : fichier XML + champs du formulaire (#1328) */
-export interface GregAPI {
-  publish: (request: {
-    fileName: string;
-    xml: string;
-    fields: Record<string, string>;
-  }) => Promise<{ success: boolean; error?: string }>;
-}
-
-/** Connecteur FTP/FTPS : dépôt du fichier de résultats (#1331) */
-export interface FtpAPI {
-  publish: (request: {
-    fileName: string;
-    xml: string;
-    url: string;
-    user: string;
-    password: string;
-  }) => Promise<{ success: boolean; error?: string }>;
 }
 
 export interface PrintDialogAPI {
@@ -1328,7 +530,7 @@ export interface PrintDialogAPI {
     html: string,
     settings?: Partial<PrintDialogSettings>,
     title?: string
-  ) => Promise<{ success: boolean; canceled?: boolean; path?: string; error?: string }>;
+  ) => Promise<{ success: boolean; canceled?: boolean; error?: string }>;
   /** Boîte d'impression native du système (secours) */
   systemDialog: (html: string) => Promise<{ success: boolean; error?: string }>;
   /** Enregistre la fenêtre qui traite les demandes `file.printHtml` (null = désenregistrer) */
@@ -1340,132 +542,15 @@ export interface PrintDialogAPI {
 /** Types d'événements du bus de données main → renderer (#1298) */
 export type CompetitionEventType = 'fencers:changed' | 'matches:changed' | McpScreenEvent;
 
-// ============================================================================
-// Cyrano API (#1720)
-// ============================================================================
-
-export interface CyranoPisteConfigDTO {
-  piste: string;
-  ip: string;
-  port?: number;
-  arena?: number;
-  protocol?: 'EFP1' | 'EFP1.1' | 'auto';
-  /** Mode de la piste (#1829) : appareil maître, afficheur, ou manuel. Défaut : maître */
-  mode?: 'master' | 'display' | 'manual';
-}
-
-export interface CyranoPisteStatusDTO extends CyranoPisteConfigDTO {
-  status: 'online' | 'stale' | 'offline' | 'never';
-  lastSeen: number | null;
-  detectedProtocol: 'EFP1' | 'EFP1.1' | null;
-  /** BAD MATCH : l'appareil affiche d'autres tireurs que le match de l'arène (#1720) */
-  alert?: { kind: 'bad_match'; since: number; arena: string; device: string } | null;
-}
-
-export interface CyranoStatusDTO {
-  running: boolean;
-  port: number;
-  pistes: CyranoPisteStatusDTO[];
-}
-
-export interface CyranoAPI {
-  start: (options?: {
-    port?: number;
-    host?: string;
-    compe?: string;
-  }) => Promise<{ success: boolean; port?: number; error?: string }>;
-  stop: () => Promise<void>;
-  isRunning: () => Promise<boolean>;
-  setPistes: (pistes: CyranoPisteConfigDTO[]) => Promise<void>;
-  getStatus: () => Promise<CyranoStatusDTO>;
-  getLog: () => Promise<CyranoFrameLogDTO[]>;
-  setOptions: (options: {
-    nameLength?: 10 | 12 | 15 | 20;
-    natSource?: 'country' | 'club' | 'region' | 'auto';
-    international?: boolean;
-  }) => Promise<void>;
-  /** Actions de secours par piste (#1829) */
-  pisteAction: (piste: string, action: 'ack' | 'next' | 'prev' | 'resync') => Promise<boolean>;
-  /** Table des pistes enregistrée en base, par compétition (#1829) */
-  loadPistes: (competitionId: string) => Promise<CyranoPisteConfigDTO[]>;
-  savePistes: (competitionId: string, pistes: CyranoPisteConfigDTO[]) => Promise<boolean>;
-  /** Épreuve d'une journée : table des pistes partagée par la salle (#1878), sinon null */
-  getPistesScope: (competitionId: string) => Promise<{ dayId: string; dayName: string } | null>;
-  /** Épreuve suivie par chaque piste (identifiant de compétition), #1878 */
-  getRoutes: () => Promise<Record<string, string | null>>;
-}
-
-/** Trame du journal Cyrano (#1829) */
-export type CyranoFrameLogDTO = { ts: number; dir: 'in' | 'out'; ip: string; port: number } & {
-  piste: string | null;
-  raw: string;
-  rejected?: 'unknown_ip' | 'malformed';
-};
-
 export interface ElectronAPI extends MenuAPI, UtilityAPI {
+  /** Contrat d'API (#1981) */
+  api: import('../api/client').ApiBridge;
   printDialog: PrintDialogAPI;
-  db: DatabaseAPI;
   file: FileAPI;
   dialog: DialogAPI;
   updater: UpdaterAPI;
-  proxy: ProxyAPI;
-  backup: BackupAPI;
-  privacy: PrivacyAPI;
-  /** Serveur MCP intégré, agent IA en lecture (#1880) */
-  mcp: McpAPI;
-  diagnostic: DiagnosticAPI;
-  greg: GregAPI;
-  ftp: FtpAPI;
-  crypto: CryptoAPI;
-  remote: RemoteServerAPI & import('./remote').RemoteFirewallAPI;
-  training: TrainingAPI;
-  eventDay: EventDayAPI;
-  settings: SettingsAPI;
-  club: ClubAPI;
-  cyrano: CyranoAPI;
   onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void;
   onUpdateProgress: (callback: (data: UpdateProgressEvent) => void) => () => void;
-  onRemoteArenaUpdate: (callback: (data: RemoteArenaUpdateEvent) => void) => () => void;
-  onRemoteMatchFinished: (callback: (data: RemoteMatchFinishedEvent) => void) => () => void;
-  onTrainingMatchFinished: (
-    callback: (data: { record: TrainingMatchRecord | null }) => void
-  ) => () => void;
-  onRemoteCheckinUpdated?: (
-    callback: (data: { kind: 'fencer' | 'referee'; id: string; present: boolean }) => void
-  ) => () => void;
-  /** Arbitre changé depuis une tablette (#977) */
-  onRemoteRefereeChanged?: (
-    callback: (data: { matchId: string; refereeId: string }) => void
-  ) => () => void;
-  /** Bus d'événements de données main → renderer (#1298) */
-  onCompetitionEvent: (
-    callback: (event: { type: CompetitionEventType; competitionId?: string }) => void
-  ) => () => void;
-  onRemoteFencerExcluded: (
-    callback: (data: { fencerId: string; matchId: string; reason?: 'black_card' }) => void
-  ) => () => void;
-  /** Carton noir annulé depuis une tablette : combattant réintégré, match rouvert */
-  onRemoteFencerReinstated?: (
-    callback: (data: {
-      fencerId: string;
-      matchId: string;
-      status: string;
-      scoreA: number;
-      scoreB: number;
-    }) => void
-  ) => () => void;
-  onKioskNoteUpdate: (
-    callback: (note: import('../types/remote').OrgNote | null) => void
-  ) => () => void;
-  onDTCall: (callback: (data: import('./remote').DTCallEvent) => void) => () => void;
-  onDTCallCancel: (callback: (data: { arenaId: string }) => void) => () => void;
-  onScoreIpConflict: (callback: (data: ScoreIpConflict) => void) => () => void;
-  onPoolSignatureUpdated: (
-    callback: (data: { poolId: string; signedFencerIds: string[]; totalFencers: number }) => void
-  ) => () => void;
-  onTableauSignatureUpdated: (
-    callback: (data: { matchId: string; fencerId: string }) => void
-  ) => () => void;
   notifyLanguageChanged: (lang: string) => void;
   /** Écran de démarrage affiché ou non (préférence persistée côté main) */
   splash?: {
@@ -1473,18 +558,4 @@ export interface ElectronAPI extends MenuAPI, UtilityAPI {
     setEnabled: (enabled: boolean) => Promise<{ success: boolean; enabled?: boolean }>;
   };
   initialLanguage: string | null;
-  getLogo: () => Promise<string | null>;
-  getLogos: () => Promise<{ id: string; name: string; data: string }[]>;
-  saveLogos: (
-    logos: { id: string; name: string; data: string }[]
-  ) => Promise<{ success: boolean; error?: string }>;
-  getTtsConfig: () => Promise<TtsConfig | null>;
-  onLogoLoaded: (callback: (logo: string | null) => void) => () => void;
-  themes: {
-    list: () => Promise<import('../types/remote').CustomTheme[]>;
-    save: (
-      theme: import('../types/remote').CustomTheme
-    ) => Promise<{ success: boolean; error?: string }>;
-    delete: (id: string) => Promise<{ success: boolean; error?: string }>;
-  };
 }

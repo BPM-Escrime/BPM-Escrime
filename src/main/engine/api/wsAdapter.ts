@@ -1,0 +1,216 @@
+/**
+ * BPM - Escrime - Adaptateur WebSocket du contrat d'API (#1981 lot 3, docs/adr/0020)
+ * Espace de noms Socket.IO `/api` du serveur distant : mêmes messages que l'IPC (api:invoke,
+ * api:subscribe / api:unsubscribe, événements sur api:event), même enveloppe ApiEnvelope.
+ * Sans compte (Vue DT) : lecture seule, limitée à l'épreuve du serveur, données filtrées par
+ * l'analyseur Socket.IO du serveur (publicDto). Avec un compte du multi-poste (docs/adr/0029) :
+ * droits du rôle (decideAccess) avant toute validation, journal au nom du compte ; servi par le
+ * serveur du mode Client-Serveur (station/stationApi.ts), sans filtre publicDto.
+ * Licensed under GPL-3.0
+ */
+import type { Namespace, Socket } from 'socket.io';
+import { contract, type Permission } from '../../../shared/api/contract';
+import { STATION_PERMISSIONS } from '../../../shared/api/contractDef';
+import { decideAccess, type StationAccount } from '../../../shared/domain/stations/roles';
+import {
+  ApiError,
+  WS_API_EVENTS,
+  WS_API_NAMESPACE,
+  type ApiEnvelope,
+} from '../../../shared/api/client';
+import type { CommandContext } from '../commands/context';
+import { invokeEnvelope } from './ipcAdapter';
+import { isOperation, subscribe, toApiError } from './engine';
+
+export { WS_API_EVENTS, WS_API_NAMESPACE };
+
+/** Droits servis à un socket sans compte (Vue DT, docs/adr/0020) */
+export const WS_READ_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
+  'competition:read',
+  'cards:read',
+]);
+
+/** Abonnements simultanés par socket (borne mémoire) */
+export const WS_MAX_SUBSCRIPTIONS = 20;
+
+/**
+ * Qui appelle : la Vue DT (mot de passe de l'espace, sans compte), ou un compte du multi-poste
+ * (docs/adr/0029), relu à chaque appel par `accountId`.
+ */
+export type WsPrincipal =
+  { kind: 'dtView' } | { kind: 'account'; accountId: string; sessionId: string };
+
+export interface WsApiOptions {
+  /** Épreuve du serveur distant (lue à chaque appel : session démarrée ou non) */
+  competitionId: string | (() => string | undefined);
+  /** Poignée de main : appelant reconnu, sinon null (refus `auth_required`) */
+  authenticate: (handshake: Socket['handshake']) => WsPrincipal | null;
+  /** Compte encore valide (rôle, épreuves désignées) ; null : supprimé, socket fermé */
+  account?: (accountId: string) => StationAccount | null;
+  /** Contexte des écritures d'un compte : journal au nom du compte, écran du poste prévenu */
+  accountContext?: (author: string) => CommandContext;
+}
+
+/**
+ * Socket sans compte. Refus avant toute validation de l'entrée : commande, droit non servi,
+ * autre épreuve. Une opération absente du contrat est laissée au moteur (unknown_operation).
+ */
+export function wsRefusal(
+  name: unknown,
+  input: unknown,
+  competitionId: string | undefined
+): ApiError | null {
+  if (!isOperation(name)) return null;
+  const def = contract[name];
+  if (def.kind === 'command' || !WS_READ_PERMISSIONS.has(def.permission)) {
+    return new ApiError('permission_denied', `« ${name} » n'est pas servi sur le réseau`);
+  }
+  // L'opération doit porter l'épreuve dans son schéma : sinon (ex. getMatchCards par matchId),
+  // un competitionId ajouté à l'entrée ne prouverait rien
+  const shape = (def.input as { shape?: Record<string, unknown> }).shape;
+  const target =
+    input && typeof input === 'object' ? (input as { competitionId?: unknown }).competitionId : '';
+  if (!competitionId || !shape || !('competitionId' in shape) || target !== competitionId) {
+    return new ApiError('permission_denied', 'Épreuve non servie par ce serveur');
+  }
+  return null;
+}
+
+/**
+ * Socket d'un compte du multi-poste (docs/adr/0029). Refus avant toute validation de l'entrée :
+ * fonction du poste (jamais sur le réseau), puis droits du rôle et portée du compte
+ * (decideAccess). Aucun bail ne se prend encore : l'orchestration est refusée (lease_required).
+ */
+export function wsAccountRefusal(
+  name: unknown,
+  input: unknown,
+  account: StationAccount,
+  sessionId: string
+): ApiError | null {
+  if (!isOperation(name)) return null;
+  const def = contract[name];
+  if (STATION_PERMISSIONS.has(def.permission)) {
+    return new ApiError('permission_denied', `« ${name} » n'est pas servi sur le réseau`);
+  }
+  // Épreuve visée lue dans l'entrée brute, seulement si le schéma la porte
+  const shape = (def.input as { shape?: Record<string, unknown> }).shape;
+  const raw =
+    shape && 'competitionId' in shape && input && typeof input === 'object'
+      ? (input as { competitionId?: unknown }).competitionId
+      : undefined;
+  if (shape && 'competitionId' in shape && typeof raw !== 'string') {
+    return new ApiError('permission_denied', 'Épreuve non désignée');
+  }
+  const decision = decideAccess(account, {
+    right: def.permission,
+    ...(typeof raw === 'string' ? { competitionId: raw } : {}),
+    stationId: sessionId,
+    lease: null,
+  });
+  if (decision.ok) return null;
+  return decision.code === 'lease_required'
+    ? new ApiError('lease_required', 'Seul le poste serveur orchestre cette épreuve')
+    : new ApiError('permission_denied', `« ${name} » refusé pour ce compte`);
+}
+
+const fail = (e: unknown): ApiEnvelope<never> => ({ ok: false, error: toApiError(e).toJSON() });
+
+/** Accusé de réception Socket.IO, s'il est fourni par le client */
+type Ack = (envelope: ApiEnvelope) => void;
+const ackOf = (v: unknown): Ack => (typeof v === 'function' ? (v as Ack) : () => undefined);
+
+export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOptions): void {
+  const served = () =>
+    typeof opts.competitionId === 'function' ? opts.competitionId() : opts.competitionId;
+  nsp.use((socket, next) => {
+    const principal = opts.authenticate(socket.handshake);
+    if (!principal) return next(new Error('auth_required'));
+    (socket.data as { principal?: WsPrincipal }).principal = principal;
+    next();
+  });
+
+  nsp.on('connection', socket => {
+    const principal = (socket.data as { principal: WsPrincipal }).principal;
+    /**
+     * Refus, contexte des écritures et emballage des sorties de l'appelant. Compte relu à
+     * chaque appel : supprimé, le socket est fermé ; rôle ou épreuves changés, pris en compte.
+     */
+    const gate = (
+      name: unknown,
+      input: unknown
+    ): { refusal: ApiError | null; ctx: CommandContext; close?: true } => {
+      if (principal.kind === 'dtView') {
+        return { refusal: wsRefusal(name, input, served()), ctx };
+      }
+      const account = opts.account?.(principal.accountId) ?? null;
+      if (!account) {
+        // Refus rendu, puis socket fermé
+        return {
+          refusal: new ApiError('permission_denied', 'Session fermée'),
+          ctx,
+          close: true,
+        };
+      }
+      const author = `${principal.accountId}@${principal.sessionId}`;
+      return {
+        refusal: wsAccountRefusal(name, input, account, principal.sessionId),
+        ctx: opts.accountContext?.(author) ?? { ...ctx, actor: { source: 'station', author } },
+      };
+    };
+
+    const subs = new Map<string, () => void>();
+    const release = (id?: string) => {
+      for (const [key, off] of subs) {
+        if (id !== undefined && key !== id) continue;
+        off();
+        subs.delete(key);
+      }
+    };
+    socket.on('disconnect', () => release());
+
+    socket.on(WS_API_EVENTS.invoke, async (name: unknown, input: unknown, ack: unknown) => {
+      const reply = ackOf(ack);
+      const { refusal, ctx: callCtx, close } = gate(name, input);
+      if (refusal) {
+        reply(fail(refusal));
+        if (close) socket.disconnect(true);
+        return;
+      }
+      try {
+        reply(await invokeEnvelope(callCtx, name, input));
+      } catch (e) {
+        reply(fail(e));
+      }
+    });
+
+    socket.on(
+      WS_API_EVENTS.subscribe,
+      (id: unknown, name: unknown, input: unknown, ack: unknown) => {
+        const reply = ackOf(ack);
+        try {
+          if (typeof id !== 'string' || !id || id.length > 100) {
+            throw new ApiError('invalid_input', 'Identifiant d’abonnement invalide');
+          }
+          const { refusal, ctx: callCtx, close } = gate(name, input);
+          if (close) setImmediate(() => socket.disconnect(true));
+          if (refusal) throw refusal;
+          if (!subs.has(id) && subs.size >= WS_MAX_SUBSCRIPTIONS) {
+            throw new ApiError('invalid_input', 'Trop d’abonnements sur cette connexion');
+          }
+          const off = subscribe(callCtx, name, input, event => {
+            socket.emit(WS_API_EVENTS.event, id, event);
+          });
+          subs.get(id)?.();
+          subs.set(id, off);
+          reply({ ok: true, data: null });
+        } catch (e) {
+          reply(fail(e));
+        }
+      }
+    );
+
+    socket.on(WS_API_EVENTS.unsubscribe, (id: unknown) => {
+      if (typeof id === 'string') release(id);
+    });
+  });
+}

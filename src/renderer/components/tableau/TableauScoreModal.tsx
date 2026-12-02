@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - TableauScoreModal
+ * BPM - Escrime - TableauScoreModal
  * Modale de saisie rapide du score d'un match de tableau
  * Licensed under GPL-3.0
  */
 
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TableauMatch } from './tableauTypes';
+import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { useTranslation } from '../../hooks/useTranslation';
 import { MedicalCrossIcon } from '../common/MedicalCrossIcon';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -20,6 +20,8 @@ import { tableauLeftSide, type TableauSide } from './tableauScoreSides';
 
 interface TableauScoreModalProps {
   match: TableauMatch;
+  /** Code court du match (#2476), en tête du titre */
+  code?: string;
   editScoreA: string;
   setEditScoreA: (v: string) => void;
   editScoreB: string;
@@ -46,6 +48,7 @@ interface TableauScoreModalProps {
 
 const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
   match,
+  code,
   editScoreA,
   setEditScoreA,
   editScoreB,
@@ -164,6 +167,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
       >
         <div className="modal-header is-0430c2">
           <h3 className="modal-title">
+            {code && <span className="match-code tsm-code">{code}</span>}
             {t('tableauScore.quick_entry', { round: getRoundName(match.round) })}
           </h3>
         </div>

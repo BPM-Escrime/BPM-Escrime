@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Sélection de la release GitHub à proposer
+ * BPM - Escrime - Sélection de la release GitHub à proposer
  * Licensed under GPL-3.0
  */
 
@@ -70,6 +70,25 @@ export function compareVersionPoints(a: VersionPoint, b: VersionPoint): number {
 export function isNewerRelease(release: ReleaseLike, current: VersionPoint): boolean {
   const latest = { version: parseReleaseVersion(release), build: parseReleaseBuild(release) };
   return compareVersionPoints(latest, current) > 0;
+}
+
+/** Canal du build installé (version.json). Absent : ancien build, traité comme stable. */
+export type InstalledChannel = 'dev' | 'rc' | 'stable' | undefined;
+
+/**
+ * Retour au canal stable : build installé dev/rc, canal stable choisi, release stable
+ * plus ancienne. Sans cela, passer de dev (build 2086) à stable (build 1986) ne
+ * proposait rien : seule une version plus récente l'était.
+ */
+export function isChannelDowngrade(
+  release: ReleaseLike,
+  current: VersionPoint & { channel?: InstalledChannel },
+  includePrerelease: boolean
+): boolean {
+  if (includePrerelease || release.prerelease || release.draft) return false;
+  if (current.channel !== 'dev' && current.channel !== 'rc') return false;
+  const latest = { version: parseReleaseVersion(release), build: parseReleaseBuild(release) };
+  return compareVersionPoints(latest, current) < 0;
 }
 
 /**

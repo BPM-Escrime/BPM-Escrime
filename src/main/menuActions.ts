@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Actions du menu natif (ouvrir, enregistrer, exporter, importer, à propos)
+ * BPM - Escrime - Actions du menu natif (ouvrir, enregistrer, exporter, importer, à propos)
  * (extraites de main.ts, #1341).
  * Licensed under GPL-3.0
  */
@@ -8,7 +8,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { DatabaseManager } from '../database';
 import { getL } from './menuLabels';
-import { authorizePath } from './pathAuthorization';
 import { readImportText } from './xlsxToCsv';
 import { isEncryptedBpm } from './bpmCrypto';
 
@@ -16,9 +15,11 @@ export interface MenuActionsContext {
   db: DatabaseManager;
   getMainWindow(): BrowserWindow | null;
   /** Archive .bpm chiffrée (RGPD, #1882) : le renderer demande le mot de passe */
-  onEncryptedBpm?: (filepath: string) => void;
+  onEncryptedBpm?: (filepath: string) => Promise<void> | void;
   /** Dossier de sauvegarde par défaut (Paramètres → Sauvegarde) */
   getBackupDir?: () => string;
+  /** Dossier propre d'une épreuve sur ce poste, null sinon (docs/adr/0030) */
+  getCompetitionBackupDir?: (competitionId: string) => string | null;
 }
 
 export function createMenuActions({
@@ -26,9 +27,10 @@ export function createMenuActions({
   getMainWindow,
   onEncryptedBpm,
   getBackupDir,
+  getCompetitionBackupDir,
 }: MenuActionsContext) {
   /** Chemin proposé par « Enregistrer sous » : dossier de sauvegarde + nom */
-  const defaultSavePath = (fileName: string, dedicatedDir?: string): string =>
+  const defaultSavePath = (fileName: string, dedicatedDir?: string | null): string =>
     path.join(dedicatedDir || (getBackupDir ? getBackupDir() : '.'), fileName);
 
   function startRemoteScoreServer(): void {
@@ -61,18 +63,20 @@ export function createMenuActions({
       const filepath = result.filePaths[0];
       try {
         if (/\.(cotcot|cocot)$/i.test(filepath)) {
-          // Fichier BellePoule classique : import XML dans la compétition ouverte
+          // Fichier BPM - Escrime classique : import XML dans la compétition ouverte.
+          // Nom et contenu, jamais le chemin (ADR-0030)
           const content = await readImportText(filepath);
-          getMainWindow()?.webContents.send('menu:import', 'xml', filepath, content);
+          getMainWindow()?.webContents.send('menu:import', 'xml', path.basename(filepath), content);
           return;
         }
         if (onEncryptedBpm && (await isEncryptedBpm(filepath))) {
-          onEncryptedBpm(filepath);
+          await onEncryptedBpm(filepath);
           return;
         }
         // Fusion dans la base active, état d'avancement compris (#1117)
         const ids = await db.mergeFromFile(filepath);
-        getMainWindow()?.webContents.send('file:opened', filepath, ids);
+        // Épreuves fusionnées seulement, sans le chemin (ADR-0030)
+        getMainWindow()?.webContents.send('file:opened', ids);
       } catch (error) {
         dialog.showErrorBox(L.errTitle, `${L.openErr} ${error}`);
       }
@@ -107,14 +111,13 @@ export function createMenuActions({
       title: L.saveTitle,
       defaultPath: defaultSavePath(
         competitionFileName(competition.title),
-        competition.settings?.backupDir
+        getCompetitionBackupDir?.(competitionId)
       ),
       filters: [{ name: L.filterBpm, extensions: ['bpm'] }],
     });
     if (result.canceled || !result.filePath) return { success: false, canceled: true };
     try {
       await db.exportCompetitionToFile(competitionId, result.filePath);
-      getMainWindow()?.webContents.send('file:saved', result.filePath);
       return { success: true, path: result.filePath };
     } catch (error) {
       dialog.showErrorBox(L.errTitle, `${L.saveErr} ${error}`);
@@ -130,7 +133,6 @@ export function createMenuActions({
     if (sessionBackupPath && fs.existsSync(path.dirname(sessionBackupPath))) {
       try {
         await db.exportToFile(sessionBackupPath);
-        getMainWindow()?.webContents.send('file:saved', sessionBackupPath);
         return;
       } catch {
         // Écriture impossible : repli sur « Enregistrer sous » ci-dessous
@@ -150,7 +152,6 @@ export function createMenuActions({
     try {
       await db.exportToFile(result.filePath);
       sessionBackupPath = result.filePath;
-      getMainWindow()?.webContents.send('file:saved', result.filePath);
     } catch (error) {
       dialog.showErrorBox(L.errTitle, `${L.saveErr} ${error}`);
     }
@@ -170,6 +171,11 @@ export function createMenuActions({
 
   async function handleImport(format: string): Promise<void> {
     const L = getL();
+    // Archive .bpf (binaire) : l'écran choisit le fichier et l'importe par le contrat (ADR-0021)
+    if (format === 'fencers-bpf') {
+      getMainWindow()?.webContents.send('menu:import', format, '', '');
+      return;
+    }
     let filters: Electron.FileFilter[];
     let title = L.importTitle;
 
@@ -186,10 +192,6 @@ export function createMenuActions({
         title = L.importRankingTitle;
         filters = [{ name: L.filterRanking, extensions: ['fff', 'csv', 'txt', 'xlsx'] }];
         break;
-      case 'fencers-bpf':
-        title = L.importBpfTitle;
-        filters = [{ name: 'BellePoule Fencers', extensions: ['bpf'] }];
-        break;
       default:
         filters = [{ name: L.filterAll, extensions: ['*'] }];
     }
@@ -203,14 +205,8 @@ export function createMenuActions({
     if (!result.canceled && result.filePaths.length > 0) {
       const filepath = result.filePaths[0];
       try {
-        if (format === 'fencers-bpf') {
-          // Fichier binaire : envoyer uniquement le chemin, le renderer appellera importFencersArchive
-          authorizePath(filepath, 'read');
-          getMainWindow()?.webContents.send('menu:import', format, filepath, '');
-        } else {
-          const content = await readImportText(filepath);
-          getMainWindow()?.webContents.send('menu:import', format, filepath, content);
-        }
+        const content = await readImportText(filepath);
+        getMainWindow()?.webContents.send('menu:import', format, path.basename(filepath), content);
       } catch (error) {
         dialog.showErrorBox(L.importErrTitle, `${L.importReadErr} ${error}`);
       }

@@ -1,13 +1,15 @@
 /**
- * BellePoule Modern - Historique des scores par poules
+ * BPM - Escrime - Historique des scores par poules
  * Licensed under GPL-3.0
  */
 
 import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import { ScoreAuditEntry, ScoreIpConflict } from '../../shared/types/preload';
 import { useToast } from './Toast';
+import { usePlatform } from '../platform/PlatformContext';
+import { useBpmClient } from '../api/BpmClientContext';
 import { useTranslation } from '../hooks/useTranslation';
-import { getRoundName } from './tableau/tableauCalculations';
+import { getRoundName } from '../../shared/domain/tableau/tableauCalculations';
 import type { MatchAuditOption } from './MatchAuditLog';
 import {
   CollapseToggle,
@@ -16,6 +18,7 @@ import {
   COMPACT_ROW_COUNT,
 } from './common/CollapseToggle';
 import { Button } from './common/Button';
+import { useRemoteApi } from '../api/remoteApi';
 
 interface Props {
   competitionId: string;
@@ -114,6 +117,9 @@ function buildSorters(refereeOf: RefereeLookup): Record<SortMode, Sorter> {
 
 const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
   const { showToast } = useToast();
+  const platform = usePlatform();
+  const client = useBpmClient();
+  const remote = useRemoteApi();
   const { t } = useTranslation();
   const [entries, setEntries] = useState<ScoreAuditEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -129,14 +135,14 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await window.electronAPI.db.getScoreAuditLogByCompetition(competitionId);
-      setEntries(data);
+      // Historique des scores par le contrat (listScoreAudit)
+      setEntries((await client.query('listScoreAudit', { competitionId })) as ScoreAuditEntry[]);
     } catch {
       showToast('Erreur chargement historique', 'error');
     } finally {
       setLoading(false);
     }
-  }, [competitionId, showToast]);
+  }, [competitionId, showToast, client]);
 
   useEffect(() => {
     load();
@@ -144,13 +150,17 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
 
   // Écoute des alertes de conflit IP
   useEffect(() => {
-    const unsub = window.electronAPI.onScoreIpConflict((conflict: ScoreIpConflict) => {
-      const msg = `Conflit IP — Poule ${conflict.poolNumber ?? '?'} Match ${conflict.matchNumber ?? '?'} : ${conflict.attemptReferee} (${conflict.attemptIp}) tente de modifier un score saisi par ${conflict.originalReferee ?? 'inconnu'} (${conflict.originalIp})`;
-      showToast(msg, 'error');
-      load();
-    });
+    const unsub = remote.onActivity(
+      'score_ip_conflict',
+      competitionId,
+      (conflict: ScoreIpConflict) => {
+        const msg = `Conflit IP — Poule ${conflict.poolNumber ?? '?'} Match ${conflict.matchNumber ?? '?'} : ${conflict.attemptReferee} (${conflict.attemptIp}) tente de modifier un score saisi par ${conflict.originalReferee ?? 'inconnu'} (${conflict.originalIp})`;
+        showToast(msg, 'error');
+        load();
+      }
+    );
     return unsub;
-  }, [load, showToast]);
+  }, [load, showToast, remote, competitionId]);
 
   const poolNumbers = Array.from(
     new Set(entries.map(e => e.poolNumber).filter(n => n != null))
@@ -197,19 +207,18 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
     });
     const csv = header + rows.join('\n');
     try {
-      const result = await window.electronAPI.dialog.saveFile({
+      const saved = await platform.saveFile({
         title: t('dialogs.exportScoreHistory'),
-        defaultPath: `historique_scores_${new Date().toISOString().slice(0, 10)}.csv`,
+        suggestedName: `historique_scores_${new Date().toISOString().slice(0, 10)}.csv`,
         filters: [{ name: 'CSV / TXT', extensions: ['csv', 'txt'] }],
+        content: csv,
+        mimeType: 'text/csv;charset=utf-8',
       });
-      if (result && !result.canceled && result.filePath) {
-        await window.electronAPI.file.writeContent(result.filePath, csv);
-        showToast('Fichier exporté', 'success');
-      }
+      if (saved) showToast('Fichier exporté', 'success');
     } catch {
       showToast('Erreur export', 'error');
     }
-  }, [filtered, refereeOf, showToast, t]);
+  }, [filtered, refereeOf, showToast, t, platform]);
 
   const visibleRows = collapsed ? filtered.slice(0, COMPACT_ROW_COUNT) : filtered;
   const hiddenCount = filtered.length - visibleRows.length;
@@ -229,6 +238,7 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
         <select
           value={filterPool}
           onChange={e => setFilterPool(e.target.value)}
+          aria-label={t('scoreAudit.phase_aria')}
           className="score-audit-log-4"
         >
           <option value="">{t('scoreAudit.all_phases')}</option>
@@ -252,13 +262,17 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
           <option value="referee">{t('scoreAudit.sort_referee')}</option>
         </select>
 
-        <input
-          type="text"
-          placeholder={t('scoreAudit.filter_referee')}
-          value={filterReferee}
-          onChange={e => setFilterReferee(e.target.value)}
-          className="score-audit-log-5"
-        />
+        {/* Libellé visible : le placeholder ne sert plus de libellé (RGAA 11.1, #2471) */}
+        <label className="score-audit-filter">
+          {t('scoreAudit.referee_label')}
+          <input
+            type="text"
+            placeholder={t('scoreAudit.filter_referee')}
+            value={filterReferee}
+            onChange={e => setFilterReferee(e.target.value)}
+            className="score-audit-log-5"
+          />
+        </label>
 
         <Button onClick={exportCsv} disabled={filtered.length === 0}>
           {t('scoreAudit.export_csv')}
@@ -277,13 +291,27 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
         <table className="score-audit-log-7">
           <thead>
             <tr className="score-audit-log-8">
-              <th style={th}>{t('scoreAudit.h_time')}</th>
-              <th style={th}>{t('scoreAudit.h_round')}</th>
-              <th style={th}>{t('scoreAudit.h_match')}</th>
-              <th style={th}>{t('scoreAudit.h_before')}</th>
-              <th style={th}>{t('scoreAudit.h_after')}</th>
-              <th style={th}>{t('scoreAudit.h_referee')}</th>
-              <th style={th}>IP</th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_time')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_round')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_match')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_before')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_after')}
+              </th>
+              <th scope="col" style={th}>
+                {t('scoreAudit.h_referee')}
+              </th>
+              <th scope="col" style={th}>
+                IP
+              </th>
             </tr>
           </thead>
           <tbody>

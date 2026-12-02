@@ -61,7 +61,7 @@
 }
 
 .venue-default {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   padding: 0 0.5rem;
   border-radius: 999px;
   background: var(--primary-light, #eff6ff);

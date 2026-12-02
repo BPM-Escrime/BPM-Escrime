@@ -1,11 +1,12 @@
 /**
- * BellePoule Modern - Enchaînement des phases : navigation, arbitres, groupes, valeurs dérivées et carte de poule
+ * BPM - Escrime - Enchaînement des phases : navigation, arbitres, groupes, valeurs dérivées et carte de poule
  * Licensed under GPL-3.0
  */
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { Fencer } from '../../../shared/types';
-import { rapieresCategoryAbbr, rapieresTeamCategory } from '../../../features/rapieres/rapieresAge';
+import { teamCategoryAbbr } from '../../../shared/domain/fencers/teamEntry';
+import { legacyRapieresRead } from '../../../shared/domain/formula/rapieresFormula';
 import type { PoolPrepLaunchAction } from '../../components/PoolPrepView';
 import { buildStripQrs } from '../useExport';
 import { usePoolStripChange } from '../usePoolStripChange';
@@ -14,15 +15,19 @@ import { useRemoteCheckinSync } from '../useRemoteCheckinSync';
 import { buildMatchAuditOptions } from '../../components/competition/matchAuditOptions';
 import CompetitionPoolCard from '../../components/competition/CompetitionPoolCard';
 import PoolRoundSelector from '../../components/competition/PoolRoundSelector';
-import {
-  computeEffectiveTableauRanking,
-  computeMatchProgress,
-} from '../../components/competition/competitionDerived';
+import { computeMatchProgress } from '../../../shared/domain/ranking/tableauRanking';
+import { useScreenTableauRanking } from './useScreenTableauRanking';
 import type { CompetitionViewProps } from '../../components/competition/competitionViewTypes';
 import { useCompetitionSessionSync } from './useCompetitionSessionSync';
 import { useCompetitionCore } from './useCompetitionCore';
 import { usePoolCorrection } from './usePoolCorrection';
 import { useToast } from '../../components/Toast';
+import { startsWithTableau } from '../../../shared/domain/formula/formulaSteps';
+import { hasTeamPools } from '../../../shared/domain/teams/teamMatchRule';
+import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
+import { useDirectEntries } from './useDirectEntries';
+import { useClosedBarrageOrder } from './useClosedBarrageOrder';
+import { cutPhaseKey } from '../../../shared/domain/formula/directEntries';
 
 type Ctx = CompetitionViewProps &
   ReturnType<typeof useCompetitionCore> &
@@ -41,8 +46,11 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     pools,
     poolHistory,
     areAllPoolsComplete,
-    isRapieres,
-    rapieres,
+    isTeamEntry,
+    legacyTableauMode,
+    withTeams,
+    isWaves,
+    waves,
     currentPoolRound,
     poolRounds,
     hasDirectElimination,
@@ -79,9 +87,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     updateScore,
     resetMatch,
     cancelMatch,
-    handleFencerForfeit,
     computePoolRanking,
-    updateFencer,
     fireWebhookNotif,
     remoteStripStart,
     remoteArenaCount,
@@ -94,7 +100,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     setTableauMatches,
     setConsolationBrackets,
     setFinalResults,
-    splitTableauStates,
+    groupTableaux,
     isLaserSabre,
   } = ctx;
   const { showToast } = useToast();
@@ -113,7 +119,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     overallRanking,
     tableauMatches,
     consolationBrackets,
-    splitTableauStates,
+    groupTableaux,
     isLaserSabre,
     setTableauMatches,
     setConsolationBrackets,
@@ -121,6 +127,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     setCurrentPhase,
     showToast,
     t,
+    clearTableau: () => ctx.runCompetitionCommand('clearTableau', {}),
   });
 
   const isTeamEvent = !!competition.isTeamEvent;
@@ -135,8 +142,8 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     pools,
     poolHistory,
     areAllPoolsComplete,
-    isRapieres,
-    rapieresWavesEnded: rapieres.wavesEnded,
+    isWaves,
+    wavesEnded: waves.ended,
     currentPoolRound,
     poolRounds,
     hasDirectElimination,
@@ -147,6 +154,13 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     questConfig,
     auditLogEnabled,
     refereeFeatureEnabled: !!competition.settings?.refereeFeatureEnabled,
+    // Formule enregistrée sans tour de poules : le tableau suit l'appel (ADR-0037)
+    tableauFirst:
+      !!competition.settings?.formula && startsWithTableau(competition.settings.formula),
+    closedTableau: !hasDirectElimination && ctx.stageHistory.length > 0,
+    stageBeforeTableau: hasDirectElimination && ctx.stageHistory.length > 0,
+    // Équipes : phase teampool seulement si la formule d'équipe a un tour de poules (ADR-0044)
+    teamPoolPhase: hasTeamPools(competition),
   });
   useRemoteCheckinSync({
     competitionId: competition.id,
@@ -197,30 +211,58 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     return () => document.removeEventListener('mousedown', handler);
   }, [modals.showActionsMenu, setShowActionsMenu]);
 
-  // Classement effectif pour le tableau (filtré par vainqueurs de poule et/ou groupe actif)
-  const effectiveTableauRanking = useMemo(
+  // Qualification vers le tableau de la formule v2, toutes armes (#2013 R1)
+  const storedFormula = competition.settings?.formula;
+  // Entrées directes et tableau qui suit un tableau arrêté (docs/adr/0048)
+  const directEntries = useDirectEntries({
+    formula: storedFormula,
+    fencers: ctx.fencers,
+    entryOrder: ctx.entryOrder,
+    pools,
+    poolHistory,
+    stageHistory: ctx.stageHistory,
+    overallRanking,
+    isLaserSabre,
+  });
+  // Après un tableau arrêté (pas de tableau à venir) : plus de qualification (ADR-0037) ; tableau
+  // suivant : qualification qui y mène (ADR-0048)
+  const tableauQualification = useMemo(
     () =>
-      computeEffectiveTableauRanking(overallRanking, pools, {
-        isRapieres,
-        rapieresTableauMode: rapieres.tableauMode,
-        poolWinnersOnly,
-        customFormula,
-        postPoolSplitCriteria,
-        activeSplitGroup,
-        splitOffCompetitionIds,
-      }),
-    [
-      overallRanking,
-      pools,
-      isRapieres,
-      rapieres.tableauMode,
-      poolWinnersOnly,
-      customFormula,
+      storedFormula && hasDirectElimination
+        ? tableauQualificationOf(storedFormula, directEntries.stages)
+        : undefined,
+    [storedFormula, hasDirectElimination, directEntries.stages]
+  );
+
+  // Barrage clos de la coupe du tableau (docs/adr/0049) : même ordre que le moteur
+  const barrageOrder = useClosedBarrageOrder(
+    competition.id,
+    cutPhaseKey(storedFormula, currentPoolRound)
+  );
+
+  // Classement effectif pour le tableau (vainqueurs de poule, groupe actif, ex aequo à la barre)
+  const effectiveTableauRanking = useScreenTableauRanking({
+    competitionId: competition.id,
+    overallRanking,
+    pools,
+    tableauMatches,
+    options: {
+      // Épreuve enregistrée en mode spécial : lue comme avant (docs/adr/0043, F4e)
+      legacyRapieres: legacyRapieresRead(
+        competition.settings,
+        legacyTableauMode ? { rapieres: { tableauMode: legacyTableauMode } } : undefined
+      ),
+      // Sans tableau à venir (après un tableau arrêté) : classement complet (ADR-0037)
+      poolWinnersOnly: poolWinnersOnly && hasDirectElimination,
+      customFormula: hasDirectElimination ? customFormula : undefined,
+      tableauQualification,
       postPoolSplitCriteria,
       activeSplitGroup,
       splitOffCompetitionIds,
-    ]
-  );
+      entries: directEntries.tableauEntries,
+      barrageOrder,
+    },
+  });
 
   // Calcul progression matchs
   const matchProgress = useMemo(
@@ -261,20 +303,13 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       />
     ) : null;
 
-  const handlePoolStripChange = usePoolStripChange(competition.id, pools, setPools);
+  const handlePoolStripChange = usePoolStripChange(pools, setPools, ctx.assignMatches);
 
   const stripQrs = buildStripQrs(pools, poolsRemoteInfo);
-  // Tournoi des rapières : colonne « Cat. » des poules (#1864)
-  const rapieresTeams = rapieres.teams;
+  // Équipes (binômes) : colonne « Cat. » des poules (#1864), catégorie d'équipe portée par le tireur
   const poolCategoryOf = useMemo(
-    () =>
-      isRapieres
-        ? (f: Fencer) => {
-            const info = rapieresTeams[f.id];
-            return info ? rapieresCategoryAbbr(rapieresTeamCategory(info)) : '';
-          }
-        : undefined,
-    [isRapieres, rapieresTeams]
+    () => (isTeamEntry ? (f: Fencer) => teamCategoryAbbr(withTeams([f])[0] ?? f) : undefined),
+    [isTeamEntry, withTeams]
   );
   const renderPoolCard = (pool: (typeof pools)[number], poolIndex: number) => (
     <CompetitionPoolCard
@@ -290,10 +325,10 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       updateScore={updateScore}
       resetMatch={resetMatch}
       cancelMatch={cancelMatch}
-      handleFencerForfeit={handleFencerForfeit}
       computePoolRanking={computePoolRanking}
       setPools={setPools}
-      updateFencer={updateFencer}
+      addPoolFencer={ctx.addPoolFencer}
+      clearScore={ctx.clearScore}
       fireWebhookNotif={fireWebhookNotif}
       assignedPoolFencerIds={assignedPoolFencerIds}
       remoteStripStart={remoteStripStart}
@@ -316,6 +351,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
 
   return {
     isTeamEvent,
+    directEntries,
     phases,
     handleGoBack,
     canAdvanceFromPools,

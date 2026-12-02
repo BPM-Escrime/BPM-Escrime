@@ -1,10 +1,10 @@
 /**
- * BellePoule Modern - FFE Export Modal
+ * BPM - Escrime - FFE Export Modal
  * Export direct des résultats vers l'API FFE Connect
  * Licensed under GPL-3.0
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { PoolRanking } from '../../shared/types';
 import { FFEConnectService, FFEResultEntry } from '@shared/services/ffeConnectService';
@@ -41,6 +41,7 @@ function toResultEntries(ranking: PoolRanking[]): {
 
 const FFEExportModal: React.FC<FFEExportModalProps> = ({ ranking, onClose }) => {
   const { t } = useTranslation();
+  const fieldId = useId();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [competitionCode, setCompetitionCode] = useState('');
   const [apiKey, setApiKey] = useState('');
@@ -88,8 +89,11 @@ const FFEExportModal: React.FC<FFEExportModalProps> = ({ ranking, onClose }) => 
 
         <div className="modal-body">
           <div className="form-group mb-4">
-            <label className="form-label">{t('ffeExport.code')}</label>
+            <label className="form-label" htmlFor={`${fieldId}-code`}>
+              {t('ffeExport.code')}
+            </label>
             <input
+              id={`${fieldId}-code`}
               className="form-input"
               type="text"
               placeholder={t('ffeExport.code_ph')}
@@ -99,8 +103,11 @@ const FFEExportModal: React.FC<FFEExportModalProps> = ({ ranking, onClose }) => 
             />
           </div>
           <div className="form-group mb-4">
-            <label className="form-label">{t('ffeExport.api_key')}</label>
+            <label className="form-label" htmlFor={`${fieldId}-key`}>
+              {t('ffeExport.api_key')}
+            </label>
             <input
+              id={`${fieldId}-key`}
               className="form-input"
               type="password"
               placeholder={t('ffeExport.api_key_ph')}

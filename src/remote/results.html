@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="results.page_title">Résultats – BellePoule</title>
+    <title data-i18n="results.page_title">Résultats – BPM - Escrime</title>
     <script src="/common.js"></script>
     <script src="/js/ui.js" data-bp-init></script>
     <script src="/i18n.js"></script>
@@ -57,6 +57,11 @@
         padding: 0.5rem 0.75rem;
         text-align: left;
         font-weight: 500;
+      }
+      /* Abréviation développée au survol et pour les lecteurs d'écran (#2471) */
+      th abbr {
+        text-decoration: none;
+        cursor: help;
       }
       td {
         padding: 0.5rem 0.75rem;
@@ -219,7 +224,7 @@
     </style>
   </head>
   <body>
-    <div id="app">
+    <div id="app" role="main">
       <div class="loading" data-i18n="results.loading">Chargement des résultats…</div>
     </div>
     <button class="refresh" id="refresh-btn" data-i18n-title="results.refresh" title="Actualiser">
@@ -281,6 +286,17 @@
           return tk('results.round_n', { n: round });
         }
 
+        // Tableaux séparés après les poules (docs/adr/0024) : libellé du groupe
+        function groupLabel(group) {
+          if (!group) return '';
+          const key = 'results.group_' + group;
+          const label = tk(key);
+          return label === key ? group : label;
+        }
+        function roundTitle(r) {
+          return roundLabel(r.round) + (r.group ? ' — ' + groupLabel(r.group) : '');
+        }
+
         // Participants : poules, tableau et classement final (#1858)
         function participants(data) {
           const map = new Map();
@@ -304,7 +320,13 @@
           if (f.club) html += '<p class="club">' + esc(f.club) + '</p>';
           const stats = [];
           const fin = (data.finalResults || []).find(r => r.fencer && r.fencer.id === f.id);
-          if (fin) stats.push(esc(tk('results.final_rank')) + ' : <b>' + esc(fin.rank) + '</b>');
+          if (fin)
+            stats.push(
+              esc(tk('results.final_rank')) +
+                ' : <b>' +
+                esc(fin.rank == null ? '-' : fin.rank) +
+                '</b>'
+            );
           const ovIdx = (data.overallRanking || []).findIndex(r => r.id === f.id);
           if (ovIdx >= 0)
             stats.push(esc(tk('results.pool_rank')) + ' : <b>' + esc(ovIdx + 1) + '</b>');
@@ -352,7 +374,7 @@
                   : esc(tk('results.match_lost'));
               rows.push(
                 '<tr><td>' +
-                  esc(roundLabel(r.round)) +
+                  esc(roundTitle(r)) +
                   '</td><td>' +
                   fullName(opp) +
                   '</td>' +
@@ -365,7 +387,16 @@
               );
             }
           }
-          if (rows.length) html += '<table><tbody>' + rows.join('') + '</tbody></table>';
+          if (rows.length)
+            html +=
+              '<table><thead><tr>' +
+              th('results.col_round') +
+              th('results.col_opponent') +
+              th('results.col_score', 'score') +
+              th('results.col_result') +
+              '</tr></thead><tbody>' +
+              rows.join('') +
+              '</tbody></table>';
           // Pas de lien vers /tireur/:id : suivi strictement personnel au tireur (#1858)
           return html + '</section>';
         }
@@ -375,7 +406,11 @@
           let html = '<h2 class="section-title">' + esc(tk('results.tableau_title')) + '</h2>';
           for (const r of data.tableau) {
             html +=
-              cardOpen('round-' + r.round, roundLabel(r.round), 'round-title') +
+              cardOpen(
+                'round-' + (r.group ? r.group + '-' : '') + r.round,
+                roundTitle(r),
+                'round-title'
+              ) +
               '<table class="bout"><colgroup><col class="side" /><col class="mid" /><col class="side" /></colgroup><tbody>';
             for (const m of r.matches) {
               const cls = id => (m.finished && m.winnerId === id ? 'win' : '');
@@ -407,19 +442,40 @@
           return html;
         }
 
+        // En-tête de colonne (RGAA 5.6, #2471) ; abréviation développée si `full` est donné
+        function th(key, cls, full) {
+          const label = esc(tk(key));
+          return (
+            '<th scope="col"' +
+            (cls ? ' class="' + cls + '"' : '') +
+            '>' +
+            (full ? '<abbr title="' + esc(tk(full)) + '">' + label + '</abbr>' : label) +
+            '</th>'
+          );
+        }
+
         function finalHtml(data) {
           if (!data.finalResults || data.finalResults.length === 0) return '';
           let html =
             '<h2 class="section-title">' +
             esc(tk('results.final_title')) +
-            '</h2><div class="pool"><table><tbody>';
+            '</h2><div class="pool"><table><thead><tr>' +
+            th('results.col_rank', 'rank') +
+            th('results.col_fencer') +
+            '</tr></thead><tbody>';
+          let group = null;
           for (const r of data.finalResults) {
             const hl = selectedId && r.fencer && r.fencer.id === selectedId;
+            if (r.group && r.group !== group) {
+              group = r.group;
+              html +=
+                '<tr><th colspan="2" scope="colgroup">' + esc(groupLabel(group)) + '</th></tr>';
+            }
             html +=
               '<tr' +
               (hl ? ' class="hl"' : '') +
               '><td class="rank">' +
-              esc(r.rank) +
+              esc(r.rank == null ? '-' : r.rank) +
               '</td><td><span class="name">' +
               fullName(r.fencer) +
               '</span>' +
@@ -484,21 +540,15 @@
               html +=
                 cardOpen('pool-' + pool.name, pool.name, '') +
                 '<table>' +
-                '<thead><tr><th class="rank">#</th><th>' +
-                esc(tk('results.col_fencer')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_victories')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_td')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_tr')) +
-                '</th>' +
-                '<th class="num">' +
-                esc(tk('results.col_index')) +
-                '</th></tr></thead><tbody>';
+                '<thead><tr><th scope="col" class="rank"><abbr title="' +
+                esc(tk('results.col_rank')) +
+                '">#</abbr></th>' +
+                th('results.col_fencer') +
+                th('results.col_victories', 'num', 'results.col_victories_full') +
+                th('results.col_td', 'num', 'results.col_td_full') +
+                th('results.col_tr', 'num', 'results.col_tr_full') +
+                th('results.col_index', 'num', 'results.col_index_full') +
+                '</tr></thead><tbody>';
               pool.rankings.forEach((f, i) => {
                 const ind = f.index >= 0 ? '+' + f.index : '' + f.index;
                 const cls = f.index > 0 ? 'pos' : f.index < 0 ? 'neg' : '';

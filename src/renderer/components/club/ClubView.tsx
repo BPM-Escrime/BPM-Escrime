@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : espace permanent du club, ouvert comme un
+ * BPM - Escrime - Mode Club (#1872) : espace permanent du club, ouvert comme un
  * onglet de compétition. Sous-onglets Identité / Membres / Maîtres d'armes / Séances /
  * Statistiques / Exercices / Matériel.
  * Licensed under GPL-3.0
@@ -28,6 +28,7 @@ import { ClubPicker } from './ClubPicker';
 import { ClubIdentityCard } from './ClubIdentityCard';
 import type { ClubSettings, ClubSyncState } from '../../../shared/types/club';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { ClubMembersPanel } from './ClubMembersPanel';
 import { ClubSessionsPanel } from './ClubSessionsPanel';
@@ -39,6 +40,7 @@ import { ClubInventoryPanel } from './ClubInventoryPanel';
 import { ClubTour } from './ClubTour';
 import type { ClubTourStepId } from './clubTourFlags';
 import { markCardsPrinted, readCardsPrinted, restartClubTour } from './clubTourFlags';
+import { loanDueLevel, localIsoDate } from '../../../shared/utils/clubInventory';
 
 type ClubTab =
   'identity' | 'members' | 'coaches' | 'sessions' | 'stats' | 'exercises' | 'inventory';
@@ -87,6 +89,7 @@ const ClubSpace: React.FC<{
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const api = useClubApi();
   const [tab, setTab] = useState<ClubTab>('members');
   const [settings, setSettings] = useState<ClubSettings>({ name: '', stripCount: 1 });
   const [settingsLoaded, setSettingsLoaded] = useState(false);
@@ -113,8 +116,6 @@ const ClubSpace: React.FC<{
   }, []);
 
   const loadSettings = useCallback(async () => {
-    const api = window.electronAPI?.club;
-    if (!api) return;
     const club = await api.getClub(clubId);
     // Club supprimé ou inconnu : retour au choix du club
     if (!club) {
@@ -123,11 +124,9 @@ const ClubSpace: React.FC<{
     }
     setSettings(club);
     setSettingsLoaded(true);
-  }, [clubId, onSelectClub]);
+  }, [api, clubId, onSelectClub]);
 
   const deleteClub = async () => {
-    const api = window.electronAPI?.club;
-    if (!api) return;
     const ok = await confirm({
       message: t('clubs.delete_confirm', { name: settings.name }),
       confirmLabel: t('actions.delete'),
@@ -148,14 +147,12 @@ const ClubSpace: React.FC<{
   };
 
   const loadSyncState = useCallback(async () => {
-    const api = window.electronAPI?.club;
-    if (!api) return;
     try {
       setSyncState((await api.syncStatus(clubId)).state);
     } catch {
       /* état indisponible : le bouton garde son dernier état */
     }
-  }, [clubId]);
+  }, [api, clubId]);
 
   const onCardsPrinted = useCallback(() => {
     markCardsPrinted();
@@ -168,14 +165,48 @@ const ClubSpace: React.FC<{
 
   // Reprise d'un fichier modifié sur un autre poste : recharger le club et ses panneaux
   useEffect(() => {
-    const off = window.electronAPI?.club?.onSynced?.(id => {
-      if (id !== clubId) return;
-      void loadSettings();
-      bumpPanel();
-      void loadSyncState();
-    });
+    let off: (() => void) | undefined;
+    try {
+      off = api.onSynced(id => {
+        if (id !== clubId) return;
+        void loadSettings();
+        bumpPanel();
+        void loadSyncState();
+      });
+    } catch {
+      /* hors Electron : pas d'avis de synchro */
+    }
     return () => off?.();
-  }, [clubId, loadSettings, bumpPanel, loadSyncState]);
+  }, [api, clubId, loadSettings, bumpPanel, loadSyncState]);
+
+  // Alertes d'échéance des prêts (J-7, J-3, retard) : à l'ouverture du club seulement
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const loans = await api.listLoans(clubId, { open: true });
+        if (cancelled) return;
+        const today = localIsoDate();
+        const count = { week: 0, soon: 0, overdue: 0 };
+        for (const l of loans) {
+          const level = loanDueLevel(l, today);
+          if (level !== 'none') count[level]++;
+        }
+        if (count.overdue > 0)
+          showToast(t('clubInventory.alert_overdue', { count: count.overdue }), 'error');
+        if (count.soon > 0)
+          showToast(t('clubInventory.alert_due_3', { count: count.soon }), 'warning');
+        if (count.week > 0)
+          showToast(t('clubInventory.alert_due_7', { count: count.week }), 'info');
+      } catch {
+        /* hors Electron : pas de prêts */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par ouverture du club
+  }, [clubId]);
 
   // Couleur du bouton Synchronisation : relue à l'ouverture et toutes les 30 s (cycle de synchro)
   useEffect(() => {
@@ -268,6 +299,7 @@ const ClubSpace: React.FC<{
             key={item.id}
             variant={tab === item.id ? 'primary' : 'ghost'}
             icon={item.icon}
+            className={`club-nav-tab club-nav-tab--${item.id}`}
             aria-current={tab === item.id ? 'page' : undefined}
             onClick={() => setTab(item.id)}
           >

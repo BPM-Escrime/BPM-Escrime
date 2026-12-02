@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Remote Score Management Component
+ * BPM - Escrime - Remote Score Management Component
  * Interface for managing remote score entry
  * Licensed under GPL-3.0
  */
@@ -16,6 +16,7 @@ import { ConnectedScreensPanel } from './remote/ConnectedScreensPanel';
 import { ipcErrorText } from '../services/ipcError';
 import { DisplayOptionsPanel } from './remote/DisplayOptionsPanel';
 import { UrlCopyRow } from './remote/UrlCopyRow';
+import { DtViewPanel } from './remote/DtViewPanel';
 import RemoteViewModeTabs from './remote/RemoteViewModeTabs';
 import { RSM_STYLES } from './remote/rsmStyles';
 import { StripPlanCard } from './remote/StripPlanCard';
@@ -26,22 +27,25 @@ import { useRemoteServerActions } from '../hooks/remoteScoreManager/useRemoteSer
 import { useRemoteServerState } from '../hooks/remoteScoreManager/useRemoteServerState';
 import { RemoteArenaGrid } from './remote/RemoteArenaGrid';
 import { RemoteHeaderSection } from './remote/RemoteHeaderSection';
-import { CyranoPanel } from './remote/CyranoPanel';
+import { StripDevicesCard } from './remote/StripDevicesCard';
 import { useRemoteFolds, RemoteFoldAllButton, type RemoteSectionId } from './remote/RemoteFold';
+import { useRemoteApi } from '../api/remoteApi';
 
 /** Volets affichés selon le mode (même conditions que le rendu ci-dessous) */
-function visibleSections(isExpert: boolean, trainerEnabled: boolean): RemoteSectionId[] {
+export function visibleSections(isExpert: boolean, trainerEnabled: boolean): RemoteSectionId[] {
   const ids: RemoteSectionId[] = ['strips', 'kiosk'];
   if (isExpert) ids.push('orgNote');
   ids.push('globalTheme');
-  if (isExpert) ids.push('displayOptions', 'overlay', 'checkin');
+  if (isExpert) ids.push('displayOptions', 'overlay', 'checkin', 'dtView');
   if (trainerEnabled) ids.push('trainer');
-  if (isExpert) ids.push('lobby', 'cyrano');
+  if (isExpert) ids.push('lobby');
   ids.push('screens');
   return ids;
 }
 
 const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScoreManagerProps) => {
+  const remote = useRemoteApi();
+  const pwdFieldId = React.useId();
   const remoteServerState = useRemoteServerState({ ...props });
   const remoteServerActions = useRemoteServerActions({ ...props, ...remoteServerState });
   const {
@@ -165,6 +169,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
               <div className="rsm-network-grid">
                 <select
                   id="remote-interface"
+                  aria-label={t('rsm.section_network')}
                   value={selectedInterface}
                   onChange={e => {
                     setSelectedInterface(e.target.value);
@@ -180,6 +185,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 </select>
                 <input
                   id="remote-port"
+                  aria-label={t('rsm.port')}
                   type="number"
                   min={1}
                   max={65535}
@@ -212,6 +218,9 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
               <span className="rsm-network-preview">{networkPreview}</span>
             </div>
           </div>
+
+          {/* Appareils des pistes de l'épreuve : dès qu'un pilote tourne, sans saisie distante */}
+          <StripDevicesCard competitionId={competition.id} start={stripStart} end={arenaCount} />
 
           {/* CTA */}
           <button
@@ -260,10 +269,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                     checked={showPhotos}
                     onChange={async e => {
                       setShowPhotos(e.target.checked);
-                      await window.electronAPI.remote.updateShowPhotos(
-                        competition.id,
-                        e.target.checked
-                      );
+                      await remote.updateShowPhotos(competition.id, e.target.checked);
                     }}
                   />
                   {t('rsm.show_photos_long')}
@@ -274,10 +280,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                     checked={cardAnnounce}
                     onChange={async e => {
                       setCardAnnounce(e.target.checked);
-                      await window.electronAPI.remote.updateCardAnnounce(
-                        competition.id,
-                        e.target.checked
-                      );
+                      await remote.updateCardAnnounce(competition.id, e.target.checked);
                     }}
                   />
                   {t('rsm.card_announce_long')}
@@ -306,6 +309,9 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 ✓
               </button>
             </div>
+
+            {/* Appareils des pistes de l'épreuve (pilote Cyrano ou OPP2 démarré) */}
+            <StripDevicesCard competitionId={competition.id} start={stripStart} end={arenaCount} />
 
             <RemoteArenaGrid ctx={ctx} />
           </>
@@ -370,6 +376,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                   </div>
                   <div className="remote-score-manager-5">
                     <select
+                      aria-label={t('a11y.theme_section')}
                       value={globalThemeSection}
                       onChange={e => {
                         setGlobalThemeSection(e.target.value as typeof globalThemeSection);
@@ -385,6 +392,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                       <option value="pool">{t('rsm.gt_pool')}</option>
                     </select>
                     <select
+                      aria-label={t('rsm.global_theme')}
                       value={globalThemeId}
                       onChange={e => setGlobalThemeId(e.target.value)}
                       className="remote-score-manager-7"
@@ -472,8 +480,11 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                   onQr={() => setActiveQR({ url: checkinUrl, label: t('rsm.checkin_qr') })}
                 />
                 <div className="arena-url-row">
-                  <span className="arena-url-label">{t('rsm.pwd')}</span>
+                  <label className="arena-url-label" htmlFor={`${pwdFieldId}-checkin`}>
+                    {t('rsm.pwd')}
+                  </label>
                   <input
+                    id={`${pwdFieldId}-checkin`}
                     type="password"
                     className="arena-password-input"
                     placeholder={t('rsm.checkin_pwd_placeholder')}
@@ -495,6 +506,18 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
             </>
           )}
 
+        {isExpert &&
+          fold('dtView')(
+            <DtViewPanel
+              competitionId={competition.id}
+              serverUrl={serverUrl}
+              isRemoteActive={isRemoteActive}
+              copiedIndex={copiedIndex}
+              onCopy={copyToClipboard}
+              onQr={(url, label) => setActiveQR({ url, label })}
+            />
+          )}
+
         {trainerEnabled &&
           fold('trainer')(
             <div className="arena-url-card" style={RSM_STYLES.kioskCard}>
@@ -509,8 +532,11 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                 onQr={() => setActiveQR({ url: trainerUrl, label: t('rsm.trainers') })}
               />
               <div className="arena-url-row">
-                <span className="arena-url-label">{t('rsm.pwd')}</span>
+                <label className="arena-url-label" htmlFor={`${pwdFieldId}-trainer`}>
+                  {t('rsm.pwd')}
+                </label>
                 <input
+                  id={`${pwdFieldId}-trainer`}
                   type="password"
                   className="arena-password-input"
                   placeholder={t('rsm.trainer_pwd_placeholder')}
@@ -551,7 +577,6 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
               />
             </div>
           )}
-        {isExpert && fold('cyrano')(<CyranoPanel competitionId={competition.id} />)}
 
         {/* ── Section : Écrans connectés (+ modale kiosk) — dans le même conteneur que les autres volets ── */}
         {fold('screens')(

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Barrière d'entrée des arènes (#1829, manque n°1)
+ * BPM - Escrime - Barrière d'entrée des arènes (#1829, manque n°1)
  * Une arène peut recevoir des entrées de plusieurs sources : tablette arbitre, appareil de
  * piste (un ou plusieurs pilotes). Pour les appareils, chaque entrée porte un numéro de
  * séquence croissant par piste : une entrée dont le numéro n'est pas supérieur au dernier
@@ -71,6 +71,12 @@ export class ArenaInputGate {
   forget(source: PisteSource): void {
     const key = sourceKey(source);
     for (const perArena of this.last.values()) perArena.delete(key);
+  }
+
+  /** Oublie une piste quel que soit son pilote (plusieurs protocoles, #1960). */
+  forgetPiste(piste: string): void {
+    for (const perArena of this.last.values())
+      for (const key of [...perArena.keys()]) if (key.endsWith(`:${piste}`)) perArena.delete(key);
   }
 
   /** Rejets récents (journal borné), du plus ancien au plus récent. */

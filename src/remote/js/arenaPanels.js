@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Écran d'arène : panneaux d'attente / présentation / match suivant,
+ * BPM - Escrime - Écran d'arène : panneaux d'attente / présentation / match suivant,
  * extraits de arena.html (#1401). Le DOM est injecté. Servi en /js/arenaPanels.js (CSP 'self').
  * Licensed under GPL-3.0
  */
@@ -110,6 +110,16 @@
     }
   }
 
+  /**
+   * Match de l'aperçu d'attente et son côté : en « ready », le match chargé (celui que
+   * l'arbitre a choisi) avec les côtés du match en cours ; sinon le match suivant annoncé.
+   * `nextMatch` est calculé à la fin du match précédent : il ne suit pas le choix de la tablette.
+   */
+  function idlePreview(status, current, next, aOnLeft, inv) {
+    if (status === 'ready' && current) return { match: current, aLeft: aOnLeft };
+    return { match: next || null, aLeft: inv };
+  }
+
   /** Aperçu du match suivant sur l'écran d'attente (remplace le numéro d'arène) */
   function updateIdleNextMatchDisplay(doc, next, inv) {
     const preview = doc.getElementById('next-idle-preview');
@@ -137,6 +147,7 @@
     photoSrc,
     setPhoto,
     visibilityPlan,
+    idlePreview,
     applyVisibility,
     updatePhotoIntro,
     updateNextMatchPanel,

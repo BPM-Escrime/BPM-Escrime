@@ -169,6 +169,27 @@ describe('parseFFEFile', () => {
     expect(result.fencers[0].lastName).toBe('DUPONT');
   });
 
+  it('date ISO AAAA-MM-JJ lue comme 15 mars 1995 (#2395)', () => {
+    const content =
+      'NOM;PRENOM;SEXE;DATE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT\nMARTIN;Sophie;F;1995-03-15;FRA;;;456;3';
+    const result = parseFFEFile(content);
+    expect(result.fencers).toHaveLength(1);
+    const birth = result.fencers[0].birthDate;
+    expect(birth?.getFullYear()).toBe(1995);
+    expect(birth?.getMonth()).toBe(2);
+    expect(birth?.getDate()).toBe(15);
+  });
+
+  it('date JJ/MM/AAAA toujours lue correctement (#2395)', () => {
+    const content =
+      'NOM;PRENOM;SEXE;DATE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT\nMARTIN;Sophie;F;15/03/1995;FRA;;;456;3';
+    const result = parseFFEFile(content);
+    const birth = result.fencers[0].birthDate;
+    expect(birth?.getFullYear()).toBe(1995);
+    expect(birth?.getMonth()).toBe(2);
+    expect(birth?.getDate()).toBe(15);
+  });
+
   it('ligne malformée (moins de 2 champs) ignorée avec warning', () => {
     const content = 'NOM;PRENOM\nDUPONT\nMARTIN;Sophie;F;01/01/1995;FRA;;;456;3';
     const result = parseFFEFile(content);
@@ -248,6 +269,12 @@ describe('parseXMLFile', () => {
     const xml = '<?xml version="1.0"?><Competition Titre="Test"></Competition>';
     const result = parseXMLFile(xml);
     expect(result.success).toBe(false);
+  });
+
+  it('catégorie du tireur lue si le fichier la porte (docs/adr/0039)', () => {
+    const xml = `<Competition><Tireur Nom="A" Prenom="a" Sexe="M" Categorie="V2"/><Tireur Nom="B" Prenom="b" Sexe="M" Categorie="M17"/><Tireur Nom="C" Prenom="c" Sexe="M"/></Competition>`;
+    const result = parseXMLFile(xml);
+    expect(result.fencers.map(f => f.category)).toEqual(['V2', 'U17', undefined]);
   });
 
   it('un tireur complet', () => {

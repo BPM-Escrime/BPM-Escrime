@@ -4,6 +4,7 @@ import { Swords, Minus, Plus, Clock, Zap, Network, Shuffle } from 'lucide-react'
 import { Weapon, TargetZone, ZONE_POINTS, ZONE_LABELS } from '../../../shared/types';
 import type { TrainingCustomRules } from '../../../shared/types/preload';
 import { Button } from '../common/Button';
+import { useRemoteApi } from '../../api/remoteApi';
 
 interface Props {
   onClose: () => void;
@@ -45,20 +46,22 @@ function loadSavedInterface(): string {
 
 const TrainingLauncherModal: React.FC<Props> = ({ onClose, onLaunch, isLoading }) => {
   const { t } = useTranslation();
+  const remote = useRemoteApi();
   const [weapon, setWeapon] = useState<string>(Weapon.EPEE);
   const [strips, setStrips] = useState(1);
   const [matchDuration, setMatchDuration] = useState(180);
   const [allowedZones, setAllowedZones] = useState<TargetZone[]>([]);
   const [disableSuddenDeath, setDisableSuddenDeath] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [bodyZones, setBodyZones] = useState(false); // zones du corps par défaut (#2530, ADR-0055)
   const [networkInterfaces, setNetworkInterfaces] = useState<{ name: string; address: string }[]>([
     { name: 'Toutes les interfaces', address: ALL_INTERFACES },
   ]);
   const [selectedInterface, setSelectedInterface] = useState<string>(loadSavedInterface);
 
   useEffect(() => {
-    window.electronAPI?.remote
-      ?.getNetworkInterfaces?.()
+    remote
+      .getNetworkInterfaces()
       .then(res => {
         const list = res?.success ? res.interfaces : undefined;
         if (list?.length) {
@@ -107,6 +110,7 @@ const TrainingLauncherModal: React.FC<Props> = ({ onClose, onLaunch, isLoading }
         allowedZones: allowedZones.map(z => z as string),
         disableSuddenDeath,
         demo: demoMode,
+        bodyZones,
       },
       selectedInterface
     );
@@ -388,6 +392,20 @@ const TrainingLauncherModal: React.FC<Props> = ({ onClose, onLaunch, isLoading }
               </div>
             </>
           )}
+
+          {/* Zones du corps : tablette en mode zones dès le départ (#2530, ADR-0055) */}
+          <div className="training-launcher-modal-5">
+            <label className="training-demo-toggle">
+              <div
+                className={`training-demo-switch${bodyZones ? ' is-on' : ''}`}
+                onClick={() => setBodyZones(v => !v)}
+              >
+                <div className="training-demo-knob" />
+              </div>
+              <span className="training-demo-label">{t('trainingLauncher.body_zones')}</span>
+            </label>
+            <p className="training-demo-hint">{t('trainingLauncher.body_zones_hint')}</p>
+          </div>
 
           <div className="training-launcher-modal-22">
             <Button type="button" onClick={onClose}>

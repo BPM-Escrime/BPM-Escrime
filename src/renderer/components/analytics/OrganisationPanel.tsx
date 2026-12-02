@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Onglet « Organisation » du tableau analytique (#1817)
+ * BPM - Escrime - Onglet « Organisation » du tableau analytique (#1817)
  * Avancement, fin estimée et écart au planning, débit, attentes, pistes actives,
  * pertes de connexion / défauts de synchro des saisies distantes.
  * Licensed under GPL-3.0
@@ -10,7 +10,7 @@ import { RotateCcw, TriangleAlert } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Donut } from './AnalyticsCharts';
-import type { OrganisationKpis } from '../../../features/analytics/services/competitionKpis';
+import type { OrganisationKpis } from '../../../shared/domain/analytics/competitionKpis';
 import {
   getFinalDeviation,
   getPlannedEnd,
@@ -161,7 +161,7 @@ export const OrganisationPanel: React.FC<{
   const tableauFromPlanning = hasPlannedEnd(competitionId, 'tableau');
   const projectedNow =
     !kpis.hasTableau && poolsBaseline != null && kpis.tableauProjectionMs != null
-      ? poolsBaseline + kpis.tableauProjectionMs
+      ? poolsBaseline + kpis.phaseBreakMs + kpis.tableauProjectionMs
       : null;
   const storedProjected = getProjectedEnd(competitionId);
   useEffect(() => {
@@ -274,6 +274,11 @@ export const OrganisationPanel: React.FC<{
                     strips: kpis.tableauCadence.strips,
                   })}
                 </div>
+                {kpis.phaseBreakMs > 0 && (
+                  <div>
+                    {t('organisation.eta_phase_break', { pause: fmtMinutes(kpis.phaseBreakMs) })}
+                  </div>
+                )}
                 {!kpis.hasTableau && kpis.tableauProjectionMs != null ? (
                   <div>{t('organisation.eta_projected')}</div>
                 ) : (

@@ -1,8 +1,9 @@
 /**
- * BellePoule Modern - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
+ * BPM - Escrime - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
  * Licensed under GPL-3.0
  */
 
+import { scoreRefusal } from '../scoreCommand';
 import type express from 'express';
 import type { Arena, ArenaMatch, OrgNote, RemoteSession } from '../../../shared/types/remote';
 import type { CustomScoringConfig } from '../../../shared/types';
@@ -37,7 +38,10 @@ export interface ApiRouteContext extends MatchRouteContext {
   readonly ttsConfig: { voiceName: string | null; rate: number; announce: Record<string, boolean> };
   readonly stripPlan: { start: number; unavailable: number[] };
   readonly arenaCards: Map<string, { cardsA: string[]; cardsB: string[] }>;
-  readonly arenaTouches: Map<string, { touchesA: string[]; touchesB: string[] }>;
+  readonly arenaTouches: Map<
+    string,
+    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] }
+  >;
   readonly arenaSuddenDeath: Map<string, boolean>;
   readonly arenaWaitingOvertime: Map<string, boolean>;
   readonly requireArenaAuth: express.RequestHandler<{ arenaId: string }>;
@@ -138,6 +142,8 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
             competitionName: 'Entraînement',
             isTrainingMode: true,
             trainingCustomRules: ctx.trainingCustomRules,
+            // Réglage du poste : animation de la salve sur la tablette et l'écran d'arène
+            salveAnimation: salveAnimationEnabled(ctx),
           }
         : {}),
     });
@@ -323,7 +329,9 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
   });
 
   ctx.app.post('/api/arenas/:arenaId/finish', ctx.requireArenaAuth, (req, res) => {
-    ctx.finishArenaMatch(req.params.arenaId);
+    // Refus du moteur : rien d'écrit, match en cours, refus rendu (#2151)
+    const refusal = ctx.finishArenaMatch(req.params.arenaId);
+    if (refusal) return res.status(409).json(scoreRefusal(refusal));
     res.json({ success: true });
   });
 
@@ -394,6 +402,15 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
       res.status(500).json({ error: 'journee_status_failed' });
     }
   });
+}
+
+/** Animation de la salve (réglage du poste `salveAnimation`) ; activée si illisible */
+export function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('salveAnimation') !== false;
+  } catch {
+    return true;
+  }
 }
 
 /** Champs et méthodes du serveur exposés à ce contexte via liveContext (#1896) */

@@ -1,10 +1,14 @@
 /**
- * BellePoule Modern - Types et styles de TableauView (extrait, #1599)
+ * BPM - Escrime - Types et styles de TableauView (extrait, #1599)
  * Licensed under GPL-3.0
  */
 import React from 'react';
 import { Fencer, PoolRanking, Weapon } from '../../../shared/types';
-import { TableauMatch, FinalResult, ConsolationBracket } from './tableauTypes';
+import {
+  TableauMatch,
+  FinalResult,
+  ConsolationBracket,
+} from '../../../shared/domain/tableau/tableauTypes';
 
 export interface BracketMatch {
   id: string;
@@ -18,6 +22,8 @@ export interface BracketMatch {
   isBye?: boolean;
 }
 
+export type RecordScoreOutcome = 'recorded' | 'local' | 'refused';
+
 export interface TableauViewProps {
   ranking: PoolRanking[];
   matches: TableauMatch[];
@@ -28,6 +34,8 @@ export interface TableauViewProps {
   onBlackCard?: (fencerId: string) => void;
   thirdPlaceMatch?: boolean;
   playAllPositions?: boolean;
+  /** Dernière place tirée en « toutes les places » (docs/adr/0046) ; absente : toutes */
+  placesUpTo?: number;
   arenaCount?: number;
   /** Première piste de l'intervalle (1 par défaut) */
   stripStart?: number;
@@ -35,10 +43,46 @@ export interface TableauViewProps {
     matchId: string,
     oldArena: number | null,
     newArena: number | null,
-    fencerA?: any,
-    fencerB?: any
+    fencerA?: Fencer | null,
+    fencerB?: Fencer | null
   ) => void;
   onMatchRefereeChange?: (matchId: string, refereeId: string | null) => void;
+  /**
+   * Score par la commande recordScore (#1980, ADR-0005) : « recorded » (écrit, session relue),
+   * « local » (format hors moteur : saisie locale), « refused » (refus affiché)
+   */
+  onRecordScore?: (input: {
+    matchId: string;
+    scoreA: number;
+    scoreB: number;
+    winner?: 'A' | 'B';
+  }) => Promise<RecordScoreOutcome>;
+  /**
+   * Tableau généré écrit par le moteur (generateTableau, docs/adr/0017) ; `matches` null : tirage
+   * par le moteur, sans placement de l'écran (docs/adr/0045)
+   */
+  onGenerateTableau?: (
+    matches: TableauMatch[] | null,
+    thirdPlaceMatch: boolean,
+    /** Tirage par le moteur : graine saisie, saisie manuelle, remplacement (ADR-0045) */
+    draw?: TableauDrawCommandInput
+  ) => Promise<RecordScoreOutcome>;
+  /**
+   * Le moteur tire le tableau (mode de tirage autre que strict, ou tableau au rang d'entrée,
+   * docs/adr/0045) : l'écran ne place ni ne régénère, il relit l'état
+   */
+  engineDraw?: boolean;
+  /** Tableau au rang d'entrée (sans poule) : « Classement d'entrée » au lieu d'« après poules » */
+  byEntryRank?: boolean;
+  /** Score annulé par clearScore (docs/adr/0017) */
+  onClearScore?: (matchId: string) => Promise<RecordScoreOutcome>;
+  /** Retrait d'un tireur par withdrawFencer (docs/adr/0016) : même issue que onRecordScore */
+  onWithdraw?: (input: {
+    fencerId: string;
+    reason: 'abandon' | 'forfait' | 'exclusion';
+    blackCard?: boolean;
+    matchId?: string;
+  }) => Promise<RecordScoreOutcome>;
   competitionId?: string;
   /** Arme : zones de touches simulées (Sabre Laser) au remplissage automatique */
   weapon?: Weapon;
@@ -142,6 +186,16 @@ export const TV_STYLES = {
     fontWeight: 'bold',
     marginRight: '0.25rem',
   } satisfies React.CSSProperties,
+  roundProgress: {
+    fontWeight: 'normal',
+    fontVariantNumeric: 'tabular-nums',
+    opacity: 0.8,
+  } satisfies React.CSSProperties,
+  roundProgressComplete: {
+    fontWeight: '600',
+    fontVariantNumeric: 'tabular-nums',
+    color: 'var(--color-success, #16a34a)',
+  } satisfies React.CSSProperties,
   fullRoundsRow: {
     display: 'flex',
     gap: '1rem',
@@ -165,3 +219,13 @@ export const TV_STYLES = {
     flexWrap: 'wrap' as const,
   } satisfies React.CSSProperties,
 } satisfies Record<string, React.CSSProperties>;
+
+/**
+ * Tirage demandé au moteur par l'écran (docs/adr/0045 amendée le 2026-11-29) : graine saisie ou
+ * rejouée, saisie manuelle (`manualOrder`, exclusive de `seed`), remplacement d'un tableau joué
+ */
+export interface TableauDrawCommandInput {
+  seed?: number;
+  manualOrder?: string[];
+  replace?: boolean;
+}

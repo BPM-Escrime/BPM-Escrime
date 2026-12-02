@@ -23,7 +23,12 @@ vi.mock('fs', () => ({
 }));
 vi.mock('socket.io', () => ({
   Server: vi.fn().mockImplementation(function () {
-    return { on: vi.fn(), emit: vi.fn(), to: vi.fn().mockReturnThis() };
+    return {
+      on: vi.fn(),
+      of: vi.fn(() => ({ use: vi.fn(), on: vi.fn(), disconnectSockets: vi.fn() })),
+      emit: vi.fn(),
+      to: vi.fn().mockReturnThis(),
+    };
   }),
 }));
 vi.mock('../ipc/dbHandlers', async importOriginal => ({
@@ -155,6 +160,13 @@ describe('stripHandover — travail en attente et piste libérée (#1878)', () =
     // Piste 5 de la salle libérée : la poule 3 y est accueillie
     expect(day().moveWorkToArena(day().getWaitingWork()[0], 5)).toBe(true);
     expect(server.getArena('arena5')?.currentMatch?.poolId).toBe('p3');
+  });
+
+  it('piste indisponible au plan en base, même inconnue du serveur (docs/adr/0015)', () => {
+    const fromDb = dayStripServer(server, () => [2]);
+    expect(day().canHostStrip(2)).toBe(true);
+    expect(fromDb.canHostStrip(2)).toBe(false);
+    expect(fromDb.canHostStrip(3)).toBe(true);
   });
 
   it('piste sous la plage de l’épreuve ou indisponible', async () => {

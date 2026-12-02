@@ -6,7 +6,7 @@
 
 Serveur : `src/main/remoteScoreServer.ts` + `src/main/remote/*.ts` (Express 5 + Socket.IO, port 8066).
 Clients : pages `src/remote/*.html`. `{…}` = segment dynamique (n° d'arène, de poule…).
-Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](../REMOTE_SCORE_GUIDE.md).
+Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md) ; référence technique : [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md).
 
 ## Client → serveur
 
@@ -23,6 +23,7 @@ Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](../REM
 | `team_advance_bout` | ✓ | `teamReferee.html` |
 | `team_card` | ✓ | `teamReferee.html` |
 | `team_fencer_card` | ✓ | `teamReferee.html` |
+| `team_passivity_card` | ✓ | `teamReferee.html` |
 | `team_reset_bout` | ✓ | `teamReferee.html` |
 | `team_timer_pause` | ✓ | `teamReferee.html` |
 | `team_timer_start` | ✓ | `teamReferee.html` |
@@ -31,7 +32,7 @@ Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](../REM
 ### Actions `arena_control`
 
 Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
-`add_card`, `arena_exit`, `card_announcement`, `change_referee`, `coin_flip`, `dt_call`, `dt_cancel`, `exit_announcement`, `finish`, `next`, `pause`, `pause_timer`, `prev`, `release_match`, `reset_scores`, `reset_timer`, `select_match`, `start`, `toggle_swap`, `update_score`, `update_timer`, `waiting_overtime`.
+`add_card`, `arena_exit`, `card_announcement`, `change_referee`, `coin_flip`, `dt_call`, `dt_cancel`, `exit_announcement`, `finish`, `next`, `pause`, `pause_timer`, `prev`, `release_match`, `reset_scores`, `reset_timer`, `salve`, `select_match`, `start`, `toggle_swap`, `update_score`, `update_timer`, `waiting_overtime`.
 
 ## Serveur → client
 
@@ -62,9 +63,29 @@ Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
 | `rankings:update` | ✓ | `dashboard.html` |
 | `server:command` | ✓ | `arena.html`, `kiosk.html`, `lobby.html`, `pool.html`, `public.html`, `referee.html` |
 | `strips:plan` | ✓ | — |
+| `team_arena_error` | ✓ | `teamReferee.html` |
 | `team_arena_state` | ✓ | `teamArena.html`, `teamReferee.html` |
+| `team_passivity_black` | ✓ | `teamReferee.html` |
 | `tts:update` | ✓ | `referee.html` |
 | `wallpaper:update` | ✓ | `arena.html` |
 
 ✗ dans « Émis par le serveur » : écouté par une page mais jamais émis tel quel
 (nom construit autrement, ou événement mort côté page).
+
+## Espace de noms `/api` : contrat d'API (ADR-0020)
+
+Vue DT dans un navigateur (`/dt/`, client `WsClient`) et poste client Electron, servis par
+`src/main/engine/api/wsAdapter.ts`. Poignée de main refusée sans le cookie `bp_dt_token` de
+l'espace « Vue DT » (`POST /api/dt/login`) ou le jeton de session d'un compte du multi-poste
+([ADR-0029](adr/0029-multi-poste-roles-bail.md)). Vue DT : lecture seule, requêtes et
+abonnements `competition:read` / `cards:read` de l'épreuve du serveur. Compte `assistant` :
+lecture de toutes les épreuves du poste serveur, `score:write` et `checkin:write` sur sa
+portée. Le reste répond `permission_denied` ou `lease_required`. Même enveloppe et mêmes codes d'erreur que l'IPC
+([API_CONTRACT.md](API_CONTRACT.md)).
+
+| Événement | Sens | Données |
+|---|---|---|
+| `api:invoke` | client → serveur | `(name, input, ack)` → `ApiEnvelope` |
+| `api:subscribe` | client → serveur | `(id, name, input, ack)` → `ApiEnvelope` |
+| `api:unsubscribe` | client → serveur | `(id)` |
+| `api:event` | serveur → client | `(id, signal)` : relire par une requête |

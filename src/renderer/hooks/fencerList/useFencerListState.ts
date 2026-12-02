@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Liste d'appel : tri, colonnes, filtrage, imports/exports et actions sur les tireurs
+ * BPM - Escrime - Liste d'appel : tri, colonnes, filtrage, imports/exports et actions sur les tireurs
  * Licensed under GPL-3.0
  */
 
@@ -17,6 +17,10 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { useToast } from '../../components/Toast';
 import { useDebounce } from '../useDebounce';
 import { SortableCol, COLUMNS, FencerListProps } from '../../components/fencerListShared';
+import { DEFAULT_TEAM_LEVELS } from '../../../shared/domain/fencers/teamEntry';
+import { ageCategoryRank } from '../../../shared/utils/clubAge';
+import { usePlatform } from '../../platform/PlatformContext';
+import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../../api/filesApi';
 
 /** Colonnes masquées de la liste d'appel (#1504) */
 const HIDDEN_COLS_KEY = 'bellepoule-fencer-hidden-cols';
@@ -35,6 +39,7 @@ export function useFencerListState(ctx: Ctx) {
     onDeleteAllFencers,
     onCheckInAll,
     onUncheckAll,
+    onComputeCategories,
     onSetFencerStatus,
     onImport,
     onImportFFEConnect,
@@ -48,9 +53,12 @@ export function useFencerListState(ctx: Ctx) {
     hiddenColumns,
     cellValues,
     onEditRequest,
+    teamLevels,
   } = ctx;
 
   const { t } = useTranslation();
+  const platform = usePlatform();
+  const files = useFilesApi();
   const { confirm } = useConfirm();
   const { runOperation } = useOperation();
   const { showToast } = useToast();
@@ -102,6 +110,16 @@ export function useFencerListState(ctx: Ctx) {
         for (const added of ['nationality', 'region', 'department'] as SortableCol[]) {
           if (!parsed.includes(added) && parsed.includes('club'))
             parsed.splice(parsed.indexOf('club') + 1 + (added === 'nationality' ? 0 : 1), 0, added);
+        }
+        // Catégorie (docs/adr/0039) : après la naissance
+        if (!parsed.includes('category')) {
+          const at = parsed.indexOf('birthDate');
+          parsed.splice(at >= 0 ? at + 1 : parsed.length, 0, 'category');
+        }
+        // Niveau (entrée en équipes, docs/adr/0043) : après la catégorie
+        if (!parsed.includes('level')) {
+          const at = parsed.indexOf('category');
+          parsed.splice(at >= 0 ? at + 1 : parsed.length, 0, 'level');
         }
         // Latéralité (#1504) : avant le classement
         if (!parsed.includes('handedness')) {
@@ -212,6 +230,11 @@ export function useFencerListState(ctx: Ctx) {
             return (
               dir * (new Date(a.birthDate ?? 0).getTime() - new Date(b.birthDate ?? 0).getTime())
             );
+          case 'category':
+            return dir * (ageCategoryRank(a.category) - ageCategoryRank(b.category));
+          case 'level':
+            // Du plus faible au plus fort ; sans niveau en dernier
+            return dir * ((a.level ?? 99) - (b.level ?? 99));
           case 'club':
             return dir * (a.club || '').localeCompare(b.club || '');
           case 'nationality':
@@ -267,36 +290,31 @@ export function useFencerListState(ctx: Ctx) {
     const extension = format === 'fff' ? 'fff' : 'txt';
     const filterName = format === 'fff' ? 'Fichier FFE' : 'Fichier texte';
 
-    const result = await window.electronAPI.dialog.saveFile({
+    await platform.saveFile({
       title: t('dialogs.exportFencers', { ext: extension }),
-      defaultPath: `tireurs.${extension}`,
+      suggestedName: `tireurs.${extension}`,
       filters: [
         { name: filterName, extensions: [extension] },
         { name: t('fencerList.all_files'), extensions: ['*'] },
       ],
-    });
-
-    if (result && !result.canceled && result.filePath) {
-      const content =
+      content:
         format === 'fff'
           ? exportFencersToFFF(ctx.competition!, fencers)
-          : exportFencersToTXT(fencers);
-      await window.electronAPI.file.writeContent(result.filePath, content);
-    }
+          : exportFencersToTXT(fencers),
+    });
   };
 
   const handleDownloadImportTemplate = async () => {
-    const result = await window.electronAPI.dialog.saveFile({
+    await platform.saveFile({
       title: t('fencerList.import_template'),
-      defaultPath: 'modele-import-tireurs.csv',
+      suggestedName: 'modele-import-tireurs.csv',
       filters: [
         { name: 'CSV', extensions: ['csv'] },
         { name: t('fencerList.all_files'), extensions: ['*'] },
       ],
+      content: buildFencerImportTemplate(),
+      mimeType: 'text/csv;charset=utf-8',
     });
-    if (result && !result.canceled && result.filePath) {
-      await window.electronAPI.file.writeContent(result.filePath, buildFencerImportTemplate());
-    }
   };
 
   const handleImportFencers = (type: 'xml' | 'fff' | 'ranking') => {
@@ -310,82 +328,69 @@ export function useFencerListState(ctx: Ctx) {
     setTimeout(() => setPhotoMessage(null), 4000);
   };
 
+  // Fichiers de données : contenu par le contrat, dialogue par la plateforme (ADR-0021)
   const handleExportPhotos = async () => {
     if (!competitionId) return;
-    const result = await window.electronAPI.dialog.saveFile({
-      title: t('dialogs.exportPhotos'),
-      defaultPath: 'photos-tireurs.zip',
-      filters: [{ name: 'Archive ZIP', extensions: ['zip'] }],
-    });
-    if (result && !result.canceled && result.filePath) {
-      try {
-        const { count } = await runOperation('export', () =>
-          window.electronAPI.file.exportPhotos(competitionId, result.filePath!)
-        );
-        showPhotoMessage(t('fencerList.photos_exported', { count }));
-      } catch (err) {
-        showPhotoMessage(actionableMessage(t, t('fencerList.export_error'), err));
-      }
+    try {
+      const file = await runOperation('export', () => files.photosArchive(competitionId));
+      const saved = await saveDataFile(platform, file, {
+        title: t('dialogs.exportPhotos'),
+        filters: DATA_FILE_FILTERS.zip,
+      });
+      if (saved) showPhotoMessage(t('fencerList.photos_exported', { count: file.count }));
+    } catch (err) {
+      showPhotoMessage(actionableMessage(t, t('fencerList.export_error'), err));
     }
   };
 
   const handleImportPhotos = async () => {
     if (!competitionId) return;
-    const result = await window.electronAPI.dialog.openFile({
-      title: t('dialogs.importPhotos'),
-      filters: [{ name: 'Archive ZIP', extensions: ['zip'] }],
-    });
-    if (result && result.filePath) {
-      try {
-        const { matched, total } = await runOperation('import', () =>
-          window.electronAPI.file.importPhotos(competitionId, result.filePath)
-        );
-        showPhotoMessage(
-          t('fencerList.photos_imported', { count: total, matched: String(matched) })
-        );
-      } catch (err) {
-        showPhotoMessage(actionableMessage(t, t('fencerList.import_error'), err));
-      }
+    try {
+      const picked = await openDataFile(platform, {
+        title: t('dialogs.importPhotos'),
+        filters: DATA_FILE_FILTERS.zip,
+      });
+      if (!picked) return;
+      const { matched, total } = await runOperation('import', () =>
+        files.importPhotos(competitionId, picked.content)
+      );
+      showPhotoMessage(t('fencerList.photos_imported', { count: total, matched: String(matched) }));
+    } catch (err) {
+      showPhotoMessage(actionableMessage(t, t('fencerList.import_error'), err));
     }
   };
 
   const handleExportFencersArchive = async () => {
     if (!competitionId) return;
-    const result = await window.electronAPI.dialog.saveFile({
-      title: t('dialogs.exportFencersArchive'),
-      defaultPath: 'tireurs.bpf',
-      filters: [{ name: 'BellePoule Fencers', extensions: ['bpf'] }],
-    });
-    if (result && !result.canceled && result.filePath) {
-      try {
-        const { count } = await runOperation('export', () =>
-          window.electronAPI.file.exportFencersArchive(competitionId, result.filePath!)
-        );
-        showPhotoMessage(t('fencerList.bpf_exported', { count }));
-      } catch (err) {
-        showPhotoMessage(actionableMessage(t, t('fencerList.bpf_export_error'), err));
-      }
+    try {
+      const file = await runOperation('export', () => files.fencersArchive(competitionId));
+      const saved = await saveDataFile(platform, file, {
+        title: t('dialogs.exportFencersArchive'),
+        filters: DATA_FILE_FILTERS.bpf,
+      });
+      if (saved) showPhotoMessage(t('fencerList.bpf_exported', { count: file.count }));
+    } catch (err) {
+      showPhotoMessage(actionableMessage(t, t('fencerList.bpf_export_error'), err));
     }
   };
 
   const handleImportFencersArchive = async () => {
     if (!competitionId) return;
-    const result = await window.electronAPI.dialog.openFile({
-      title: t('fencerList.import_bpf'),
-      filters: [{ name: 'BellePoule Fencers', extensions: ['bpf'] }],
-    });
-    if (result && result.filePath) {
-      try {
-        const { added, updated } = await runOperation('import', () =>
-          window.electronAPI.file.importFencersArchive(competitionId, result.filePath)
-        );
-        showPhotoMessage(
-          t('fencerList.bpf_imported', { added: String(added), updated: String(updated) })
-        );
-        if (onFencersImported) onFencersImported();
-      } catch (err) {
-        showPhotoMessage(actionableMessage(t, t('fencerList.bpf_import_error'), err));
-      }
+    try {
+      const picked = await openDataFile(platform, {
+        title: t('fencerList.import_bpf'),
+        filters: DATA_FILE_FILTERS.bpf,
+      });
+      if (!picked) return;
+      const { added, updated } = await runOperation('import', () =>
+        files.importFencersArchive(competitionId, picked.content)
+      );
+      showPhotoMessage(
+        t('fencerList.bpf_imported', { added: String(added), updated: String(updated) })
+      );
+      if (onFencersImported) onFencersImported();
+    } catch (err) {
+      showPhotoMessage(actionableMessage(t, t('fencerList.bpf_import_error'), err));
     }
   };
 
@@ -401,12 +406,14 @@ export function useFencerListState(ctx: Ctx) {
   const handleSetFencerStatus = (id: string, status: FencerStatus, name?: string) => {
     if (!onSetFencerStatus) return;
     const previous = fencers.find(f => f.id === id)?.status;
-    onSetFencerStatus(id, status);
-    if (previous === undefined || !name) return;
-    showToast(t('fencerList.status_changed', { name }), 'info', {
-      duration: 5000,
-      action: { label: t('fencerList.undo'), onClick: () => onSetFencerStatus(id, previous) },
-      undo: true, // Ctrl+Z (#1535)
+    // Succès annoncé après la réponse de la commande (ADR-0005) ; refus : message du moteur
+    void Promise.resolve(onSetFencerStatus(id, status)).then(outcome => {
+      if (outcome === 'refused' || previous === undefined || !name) return;
+      showToast(t('fencerList.status_changed', { name }), 'info', {
+        duration: 5000,
+        action: { label: t('fencerList.undo'), onClick: () => onSetFencerStatus(id, previous) },
+        undo: true, // Ctrl+Z (#1535)
+      });
     });
   };
 
@@ -428,9 +435,10 @@ export function useFencerListState(ctx: Ctx) {
     () =>
       colOrder
         .map(id => COLUMNS.find(c => c.id === id)!)
-        .filter(c => c && !hiddenCols.has(c.id))
+        // Colonne « Niveau » : entrée en équipes seulement (docs/adr/0043)
+        .filter(c => c && !hiddenCols.has(c.id) && (c.id !== 'level' || !!teamLevels))
         .map(c => ({ ...c, label: columnLabels?.[c.id] ?? t(c.labelKey) })),
-    [colOrder, hiddenCols, columnLabels, t]
+    [colOrder, hiddenCols, columnLabels, teamLevels, t]
   );
   const colSpanTotal = visibleCols.length + 1;
 
@@ -443,7 +451,12 @@ export function useFencerListState(ctx: Ctx) {
     const { exportAppelToPDF } = await import('../../../shared/utils/pdfExport');
     await exportAppelToPDF(
       filteredFencers,
-      visibleCols.map(c => c.id)
+      visibleCols.map(c => c.id),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      teamLevels?.map(l => (DEFAULT_TEAM_LEVELS.includes(l) ? t(`teamEntry.level_${l}`) : l))
     );
   };
 
@@ -456,6 +469,7 @@ export function useFencerListState(ctx: Ctx) {
     onDeleteAllFencers,
     onCheckInAll,
     onUncheckAll,
+    onComputeCategories,
     onSetFencerStatus,
     onImport,
     onImportFFEConnect,

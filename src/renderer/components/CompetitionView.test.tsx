@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Tests de composant - CompetitionView
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import '@testing-library/jest-dom';
@@ -12,7 +12,15 @@ import CompetitionView from './CompetitionView';
 import { ToastProvider } from './Toast';
 import { ConfirmProvider } from './ConfirmDialog';
 import { TranslationProvider } from '../contexts/TranslationContext';
-import { Category, Competition, Fencer, FencerStatus, Gender, Weapon } from '../../shared/types';
+import {
+  Category,
+  Competition,
+  Fencer,
+  FencerStatus,
+  Gender,
+  Pool,
+  Weapon,
+} from '../../shared/types';
 
 const fencer = (n: number, status = FencerStatus.CHECKED_IN): Fencer => ({
   id: `f${n}`,
@@ -55,10 +63,13 @@ const competition = (settings: Record<string, unknown> = {}): Competition =>
   }) as unknown as Competition;
 
 /** API Electron factice : toute méthode existe et résout une valeur neutre. */
-function mockElectronAPI(fencers: Fencer[], session: unknown = null) {
+function mockElectronAPI(
+  fencers: Fencer[],
+  session: unknown = null,
+  preparedPools: unknown[] = []
+) {
   const overrides: Record<string, (...args: any[]) => unknown> = {
     getFencersByCompetition: () => fencers,
-    getSessionState: () => session,
     getPhasesByCompetition: () => [],
     createPhase: () => ({ id: 'ph1', type: 'pool' }),
     updateFencer: () => undefined,
@@ -80,9 +91,47 @@ function mockElectronAPI(fencers: Fencer[], session: unknown = null) {
         },
       }
     );
-  const groups = ['db', 'file', 'dialog', 'updater', 'crypto', 'remote', 'training', 'themes'];
+  const groups = ['file', 'dialog', 'updater', 'crypto', 'remote', 'training', 'themes'];
   (window as any).electronAPI = {
     ...Object.fromEntries(groups.map(g => [g, group()])),
+    // Contrat d'API (#1981) : enveloppe de succès, appels relevés sous « api:<opération> »
+    api: {
+      invoke: (name: string, input: unknown) => {
+        (calls[`api:${name}`] ??= []).push([input]);
+        // Pas de moteur derrière le bouchon : poules et tableau retombent sur l'écran
+        if (
+          [
+            'generatePools',
+            'generateTableau',
+            'clearScore',
+            'assignMatches',
+            'adjustRanking',
+            'skipPools',
+            'clearTableau',
+          ].includes(name)
+        ) {
+          return Promise.resolve({
+            ok: false,
+            error: { code: 'unavailable', message: 'moteur absent (test)' },
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          data:
+            name === 'checkIn'
+              ? { dryRun: false, status: 'x', matched: 1, updated: 1, skipped: 0, unknown: [] }
+              : name === 'listFencers'
+                ? fencers
+                : // État de l'épreuve par le contrat (docs/adr/0017) : bloc du bouchon
+                  name === 'getCompetitionState'
+                  ? { state: session, sessionRevision: 0, revision: 0, preparedPools }
+                  : null,
+        });
+      },
+      subscribe: () => Promise.resolve({ ok: true, data: null }),
+      unsubscribe: () => {},
+      onEvent: () => () => {},
+    },
     initialLanguage: null,
     removeAllListeners: () => {},
     ...Object.fromEntries(
@@ -92,7 +141,7 @@ function mockElectronAPI(fencers: Fencer[], session: unknown = null) {
         'onMenuExport',
         'onFileOpened',
         'onMenuAddFencer',
-        'onRemoteCheckinUpdated',
+        'onMenuNextPhase',
       ].map(k => [k, () => () => {}])
     ),
   };
@@ -155,31 +204,75 @@ describe('CompetitionView', () => {
     expect(btn).toBeDisabled();
   });
 
-  it('génère les poules, les persiste en base et passe en préparation', async () => {
+  it('génère les poules, sans rien écrire en base, et passe en préparation', async () => {
     const calls = mockElectronAPI(Array.from({ length: 10 }, (_, i) => fencer(i + 1)));
     renderView();
     await screen.findByText('Nom1');
     const btn = screen.getByRole('button', { name: /Préparer les poules/ });
     expect(btn).toBeEnabled();
     fireEvent.click(btn);
-    await waitFor(() => expect(calls.createPool?.length).toBeGreaterThan(0));
-    // 10 tireurs en poules de 5 à 7 : 2 poules, 10 matchs par poule de 5
-    const poolIds = calls.createPool.map(a => a[2]);
-    expect(new Set(poolIds).size).toBe(calls.createPool.length);
-    expect(calls.addFencerToPool).toHaveLength(10);
-    const placed = new Set(calls.addFencerToPool.map(a => a[1]));
-    expect(placed.size).toBe(10);
-    expect(calls.createMatch.length).toBeGreaterThan(0);
     await waitFor(() =>
       expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
     );
+    // Tirage non lancé : travail du poste (docs/adr/0024, lot N), aucune écriture par le préload
+    const draft = JSON.parse(localStorage.getItem('bellepoule-pooldraft-c1') ?? '[]');
+    // 10 tireurs en poules de 5 à 7 : 2 poules
+    expect(draft).toHaveLength(2);
+    expect(new Set(draft.flatMap((p: Pool) => p.fencers.map(f => f.id))).size).toBe(10);
+    for (const write of ['createPool', 'addFencerToPool', 'createMatch', 'createPhase']) {
+      expect(calls[write] ?? []).toHaveLength(0);
+    }
+  });
+
+  it('préparation non lancée : le tirage du poste est relu au rechargement, pas de nouveau tirage', async () => {
+    const all = Array.from({ length: 10 }, (_, i) => fencer(i + 1));
+    mockElectronAPI(all);
+    const first = renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    await waitFor(() => expect(localStorage.getItem('bellepoule-pooldraft-c1')).not.toBeNull());
+    const drawn = localStorage.getItem('bellepoule-pooldraft-c1');
+    first.unmount();
+
+    // Rechargement avant « Lancer » : pas d'état du moteur, tirage relu sur le poste
+    mockElectronAPI(all);
+    renderView();
+    await screen.findByText('Nom1');
+    // Appel inchangé : « Aller à la préparation », pas « Préparer » ni « Repréparer »
+    const resume = document.querySelector('[data-tour="generate-pools"]') as HTMLElement;
+    await waitFor(() => expect(resume).toHaveTextContent('Aller à la préparation'));
+    fireEvent.click(resume);
+    await waitFor(() =>
+      expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
+    );
+    // Même appel : préparation reprise telle quelle, aucun nouveau tirage
+    expect(localStorage.getItem('bellepoule-pooldraft-c1')).toBe(drawn);
+  });
+
+  it('préparation écrite en base par une version précédente : relue (lecture seule)', async () => {
+    const all = Array.from({ length: 10 }, (_, i) => fencer(i + 1));
+    const dbPools = [0, 1].map(n => ({
+      id: `pool-${n}`,
+      number: n + 1,
+      fencers: all.filter((_, i) => i % 2 === n),
+      matches: [],
+    }));
+    // Poules relues par getCompetitionState (preparedPools), plus par window.electronAPI.db
+    const calls = mockElectronAPI(all, null, dbPools);
+    expect((window as any).electronAPI.db).toBeUndefined();
+    renderView();
+    await screen.findByText('Nom1');
+    await waitFor(() => expect(calls['api:getCompetitionState']?.length).toBeGreaterThan(0));
+    const resume = document.querySelector('[data-tour="generate-pools"]') as HTMLElement;
+    await waitFor(() => expect(resume).toHaveTextContent('Aller à la préparation'));
+    expect(calls.createPool ?? []).toHaveLength(0);
   });
 
   describe('accès aux étapes et relance (#1499)', () => {
     const steps = () => Array.from(document.querySelectorAll('.phase-step'));
 
     it('Préparation grisée avant « Préparer », Poules grisée avant « Lancer »', async () => {
-      mockElectronAPI(Array.from({ length: 10 }, (_, i) => fencer(i + 1)));
+      const calls = mockElectronAPI(Array.from({ length: 10 }, (_, i) => fencer(i + 1)));
       renderView();
       await screen.findByText('Nom1');
       expect(steps()[1]).toHaveClass('phase-step-disabled');
@@ -195,6 +288,8 @@ describe('CompetitionView', () => {
 
       fireEvent.click(await screen.findByRole('button', { name: /^Lancer les poules/ }));
       await waitFor(() => expect(steps()[2]).toHaveClass('phase-step-active'));
+      // Composition préparée envoyée au moteur (docs/adr/0017)
+      expect(calls['api:generatePools'][0][0]).toMatchObject({ replace: true });
       // Déplacement libre ensuite
       fireEvent.click(steps()[0]);
       await waitFor(() => expect(steps()[0]).toHaveClass('phase-step-active'));
@@ -265,8 +360,10 @@ describe('CompetitionView', () => {
     renderView();
     await screen.findByText('Nom1');
     fireEvent.click(screen.getByRole('button', { name: 'Pointer' }));
-    await waitFor(() => expect(calls.updateFencer?.length).toBeGreaterThan(0));
-    expect(calls.updateFencer[0][1]).toEqual({ status: FencerStatus.CHECKED_IN });
+    // Un seul chemin d'écriture : la commande checkIn du contrat (#1980, ADR-0005)
+    await waitFor(() => expect(calls['api:checkIn']?.length).toBeGreaterThan(0));
+    expect(calls['api:checkIn'][0][0]).toMatchObject({ fencers: ['f1'], present: true });
+    expect(calls.updateFencer).toBeUndefined();
   });
 
   describe('compétition par équipes (#1085)', () => {
@@ -288,11 +385,12 @@ describe('CompetitionView', () => {
     });
 
     it('« Composer les équipes » ouvre la phase équipes intégrée (sans modale)', async () => {
-      const calls = mockElectronAPI([1, 2, 3, 4].map(n => fencer(n)));
+      mockElectronAPI([1, 2, 3, 4].map(n => fencer(n)));
       renderView(teamComp());
       await screen.findByText('Nom1');
       fireEvent.click(screen.getByRole('button', { name: /Composer les équipes/ }));
-      await waitFor(() => expect(calls.getTeamsByCompetition?.length).toBeGreaterThan(0));
+      // Écran des équipes : état lu par le contrat (docs/adr/0024, lot E3)
+      expect(await screen.findByPlaceholderText('Ex : équipe A')).toBeInTheDocument();
       const active = document.querySelector('.phase-step-active');
       expect(active?.textContent).toMatch(/Équipes(fait|en cours|à faire|bloqué)$/);
       expect(document.querySelector('.fixed.inset-0')).toBeNull();

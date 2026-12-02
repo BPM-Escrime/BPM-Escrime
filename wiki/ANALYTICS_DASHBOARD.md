@@ -2,14 +2,14 @@
 
 ## Overview
 
-L'Analytics Dashboard de BellePoule Modern offre aux entraîneurs et organisateurs une vue complète en temps réel des performances et statistiques des compétitions.
+L'Analytics Dashboard de BPM - Escrime offre aux entraîneurs et organisateurs une vue complète en temps réel des performances et statistiques des compétitions.
 
 ## Fonctionnalités principales
 
 ### 📊 **Métriques en temps réel**
 - **Nombre total de tireurs** - Suivi des participants
 - **Matchs terminés** - Progression de la compétition
-- **Durée moyenne des matchs** - Performance temporelle
+- **Durée moyenne des matchs** - Performance temporelle (matchs chronométrés seulement)
 - **Dernière mise à jour** - Fraîcheur des données
 
 ### 🏆 **Classement des performeurs**

@@ -1,5 +1,5 @@
 /**
- * Tests unitaires — tableCalculations.ts (BellePoule Modern)
+ * Tests unitaires — tableCalculations.ts (BPM - Escrime)
  */
 
 import { describe, it, expect } from 'vitest';
@@ -9,6 +9,8 @@ import {
   getSeedPosition,
   generateSeedingChart,
   placeFencersInTable,
+} from '../domain/tableau/tableSeeding';
+import {
   createDirectEliminationTable,
   getRoundName,
   findNodeById,

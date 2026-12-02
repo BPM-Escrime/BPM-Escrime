@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Tests de composant - SettingsModal (navigation par onglets + recherche)
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import '@testing-library/jest-dom';
@@ -11,8 +11,16 @@ import { render, screen, fireEvent } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 vi.mock('./LanguageSelector', () => ({ default: () => <label>Langue</label> }));
 import SettingsModal from './SettingsModal';
+import { PlatformProvider } from '../platform/PlatformContext';
+import { fakePlatform } from '../../shared/platform/testing';
 
-const renderModal = () => render(<SettingsModal onClose={vi.fn()} onSave={vi.fn()} />);
+// Application de bureau par défaut ; `{ desktop: false }` : navigateur ou vue DT (ADR-0030)
+const renderModal = ({ desktop = true } = {}) =>
+  render(
+    <PlatformProvider platform={fakePlatform({ desktop })}>
+      <SettingsModal onClose={vi.fn()} onSave={vi.fn()} />
+    </PlatformProvider>
+  );
 
 beforeEach(() => {
   localStorage.clear();
@@ -21,7 +29,7 @@ beforeEach(() => {
 describe('SettingsModal', () => {
   it("affiche un onglet par section et seulement le contenu de l'onglet actif", () => {
     renderModal();
-    expect(screen.getAllByRole('tab')).toHaveLength(8);
+    expect(screen.getAllByRole('tab')).toHaveLength(10);
     expect(screen.getByRole('tab', { name: /Affichage/ })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Taille du texte')).toBeInTheDocument();
     expect(screen.queryByText('Notifications webhook')).not.toBeInTheDocument();
@@ -49,6 +57,22 @@ describe('SettingsModal', () => {
     expect(screen.getByText('Vérifier automatiquement les mises à jour')).toBeInTheDocument();
     expect(screen.queryByText('Taille du texte')).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Saisie des scores/ })).toBeDisabled();
+  });
+
+  it('écran de démarrage : réglage présent avec le bureau', () => {
+    localStorage.setItem('bellepoule-settings-section', 'display');
+    renderModal();
+    expect(screen.getByText('Écran de démarrage')).toBeInTheDocument();
+  });
+
+  it('sans bureau : ni réglage de mise à jour ni écran de démarrage', () => {
+    localStorage.setItem('bellepoule-settings-section', 'display');
+    renderModal({ desktop: false });
+    expect(screen.queryByText('Écran de démarrage')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Rechercher un paramètre…'), {
+      target: { value: 'mises a jour' },
+    });
+    expect(screen.queryByText('Vérifier automatiquement les mises à jour')).not.toBeInTheDocument();
   });
 
   it('affiche un message si aucun résultat', () => {
@@ -84,5 +108,22 @@ describe('SettingsModal – export / import des paramètres', () => {
     const file = new File(['{}'], 'p.json', { type: 'application/json' });
     fireEvent.change(screen.getByTestId('settings-import-input'), { target: { files: [file] } });
     expect(await screen.findByText(/Fichier invalide/)).toBeInTheDocument();
+  });
+
+  it('stockage du navigateur bloqué (navigation privée) : la modale reste utilisable (#2203)', () => {
+    const boom = () => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+    const spies = [
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(boom),
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(boom),
+    ];
+    try {
+      renderModal();
+      fireEvent.click(screen.getByRole('tab', { name: /Notifications/ }));
+      expect(screen.getByText('Notifications webhook')).toBeInTheDocument();
+    } finally {
+      spies.forEach(sp => sp.mockRestore());
+    }
   });
 });

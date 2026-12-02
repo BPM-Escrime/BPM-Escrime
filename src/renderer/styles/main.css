@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Main Styles
+ * BPM - Escrime - Main Styles
  * Composants partagés (.btn, .form-input, .card, .modal, .table, .badge, .tab, .phase-*) :
  * design.css (importé après) est la source unique — ne garder ici que les propriétés
  * qu'il ne définit pas (contrôlé par stylesheets.test.ts, #1098).
@@ -232,8 +232,8 @@ body {
 .pool-cell-header {
   background: var(--color-bg);
   font-weight: 700;
-  font-size: 0.7rem;
-  color: #6b7280;
+  font-size: 0.75rem;
+  color: var(--color-text-light);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -688,11 +688,11 @@ body {
   color: white;
 }
 .pool-prep-pill-toggle:not(.active) {
-  border-style: dashed;
-  opacity: 0.75;
+  border-style: dashed; /* inactif : texte secondaire, sans opacité (contraste, #2471) */
+  color: var(--color-text-light);
 }
 .pool-prep-pill-grip {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   opacity: 0.5;
   margin-right: 0.3rem;
 }
@@ -786,7 +786,7 @@ body {
   border-radius: var(--radius-full);
   background: var(--pool-accent-bg, var(--color-primary-glow));
   color: var(--pool-accent, var(--color-primary));
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .pool-prep-count-badge.danger {
@@ -796,7 +796,7 @@ body {
 
 /* Conflict warning */
 .pool-prep-conflict-warning {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--color-warning);
   font-weight: 600;
   white-space: nowrap;
@@ -864,7 +864,7 @@ body {
   border-radius: var(--radius-full);
   background: var(--pool-accent-bg, var(--color-primary-glow));
   color: var(--pool-accent, var(--color-primary));
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -885,7 +885,7 @@ body {
   border-radius: var(--radius-full);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   white-space: nowrap;
   max-width: 110px;
@@ -905,7 +905,7 @@ body {
 }
 .pool-prep-ranking,
 .pool-prep-strength {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -918,7 +918,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   background: var(--color-primary-glow);
   border: none;
   border-radius: var(--radius-sm);
@@ -940,7 +940,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -962,9 +962,9 @@ body {
 
 /* Unique badge */
 .pool-prep-badge-unique {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   background: var(--color-primary-glow);
-  color: var(--color-primary);
+  color: var(--color-primary-dark); /* ≥ 4,5:1 sur le voile bleu (#2471) */
   border-radius: var(--radius-full);
   padding: 0.1rem 0.5rem;
   font-weight: 600;
@@ -1114,7 +1114,7 @@ body {
   border-radius: var(--radius-full);
   background: rgba(13, 148, 136, 0.1);
   color: var(--color-success);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   border: 1px solid rgba(13, 148, 136, 0.2);
 }
@@ -1132,7 +1132,7 @@ body {
   padding: 0.4rem;
 }
 .ranking-col-menu-title {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
@@ -1161,7 +1161,7 @@ body {
 }
 
 .ranking-index--positive {
-  color: var(--color-success);
+  color: var(--color-win-text);
   font-weight: 600;
 }
 .ranking-index--negative {
@@ -1183,7 +1183,7 @@ body {
   border-radius: var(--radius-full);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
@@ -2065,7 +2065,7 @@ body {
 }
 
 .rsm-section-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -2816,7 +2816,7 @@ body {
   border: 1px solid var(--color-border-dark, #9ca3af);
   border-radius: 3px;
   padding: 0.0625rem 0.3125rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--color-text);
 }
@@ -2853,7 +2853,7 @@ body {
 .tab-phase-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   padding: 0.0625rem 0.3125rem;

@@ -1,5 +1,5 @@
 ﻿/**
- * BellePoule Modern - Remote Score Entry Server
+ * BPM - Escrime - Remote Score Entry Server
  * Web server for referees to enter scores remotely
  * Licensed under GPL-3.0
  */
@@ -19,6 +19,7 @@ import {
   CustomTheme,
   ThemeTargetType,
   MatchSignatureRequest,
+  ArenaTouchLists,
 } from '../shared/types/remote';
 import {
   Competition,
@@ -84,6 +85,7 @@ import {
 import { registerPageRoutes } from './remote/routes/pageRoutes';
 import { registerResultsRoutes } from './remote/routes/resultsRoutes';
 import { registerRegistrationRoutes } from './remote/routes/registrationRoutes';
+import { DT_VIEW_CONTEXT_KEYS, DtViewAccess, type DtViewHost } from './remote/dtView';
 import { registerPoolRoutes } from './remote/routes/poolRoutes';
 import { registerMatchRoutes } from './remote/routes/matchRoutes';
 import {
@@ -139,8 +141,10 @@ import {
 import type { DemoPlayer } from './remote/demoMode';
 import {
   finishArenaMatch,
+  checkArenaFinish,
   recallPrevMatch,
   recallPrevMatchResult,
+  type FinishRefusal,
   type MatchFinishContext,
   MATCH_FINISH_CONTEXT_KEYS,
 } from './remote/matchFinish';
@@ -269,9 +273,9 @@ export class RemoteScoreServer {
   private sessionTableMaxScore: number | null = null;
   private sessionRestSeconds: number = 0; // Repos entre périodes (escrime olympique, 0 = désactivé)
   private sessionModernRules = false; // Règles armes modernes (E/F/S ou formule personnalisée, #1125)
+  private sessionCategory: string | null = null; // Catégorie d'âge (noir P : FFE dès M15, #2214)
   private sessionMatches: SessionMatch[] = []; // Matches passés depuis le renderer
-  /** Tournoi des rapières : seuls les matchs de la vague active sont proposés aux tablettes (#1118). `null` = pas de filtre. */
-  private activeWaveMatchIds: Set<string> | null = null;
+  private activeWaveMatchIds: Set<string> | null = null; // Tour en vagues : matchs de la vague active (#1118, docs/adr/0043), null = pas de filtre
   /** Rapières : vagues terminées, plus aucun match de poule proposé aux tablettes (#1118) */
   private poolsClosed = false;
   private arenaSlots = new slots.ArenaSlotRegistry();
@@ -314,6 +318,9 @@ export class RemoteScoreServer {
     scoreB: number;
     durationSec: number;
     finishedAt: string;
+    touches?: ArenaTouchLists; // zones A/B/C (ADR-0031), zones du corps (ADR-0055)
+    salvesA?: number; // salves comptées par la tablette (Sabre Laser, entraînement et Mode Club)
+    salvesB?: number;
   }> = [];
   private trainingCustomRules: {
     matchDurationSeconds: number;
@@ -361,6 +368,7 @@ export class RemoteScoreServer {
   private checkinEnabled: boolean = true;
   private checkinPassword: string | null = null;
   private checkinTokens: Map<string, number> = new Map(); // token → expiresAt
+  readonly dtView = new DtViewAccess(); // Vue DT : contrat en lecture seule sur /api (ADR-0020)
   // Espace formateurs (#989) : commentaires d'arbitrage, mot de passe indépendant des pistes
   private trainerEnabled: boolean = false;
   private trainerPassword: string | null = null;
@@ -409,7 +417,7 @@ export class RemoteScoreServer {
     ((arenaId: string, update: import('../shared/types/remote').ArenaUpdate) => void) | undefined;
   public cyranoTeamHook: ((arenaId: string) => void) | undefined; // arène équipe → appareil de piste (#1829)
   // Registre des écrans / tablettes connectés (télécommande, #1896)
-  /** Écrans connectés : liste, commandes, renommage, mode kiosque (ipc/remoteClientsHandlers) */
+  /** Écrans connectés : liste, commandes, renommage, mode kiosque (engine/commands/remoteClients) */
   readonly clients = new ClientRegistry(
     () => this.io,
     () => this.broadcastClientList()
@@ -548,21 +556,17 @@ export class RemoteScoreServer {
       scoreUpdateDebounce: this.scoreUpdateDebounce,
     });
 
-    // Charger le client socket.io AVANT le HTML (injection inline dans loadHtmlFiles)
-    this.loadSocketIoClient();
+    // Client socket.io AVANT le HTML (injection inline dans loadHtmlFiles, remote/htmlLoader.ts)
+    this.socketIoClientJs = loadSocketIoClient();
     // Charger les fichiers HTML en mémoire au démarrage
     this.loadHtmlFiles();
 
     this.setupMiddleware();
     this.setupRoutes();
     this.setupSocketHandlers();
+    this.dtView.mount(this.ctx<DtViewHost>(DT_VIEW_CONTEXT_KEYS));
     this.initializeArenas();
     logger.info(NET, `[RemoteScoreServer] Serveur initialisé avec ${this.arenaCount} arènes`);
-  }
-
-  // Client socket.io + pages HTML en mémoire (src/main/remote/htmlLoader.ts)
-  private loadSocketIoClient(): void {
-    this.socketIoClientJs = loadSocketIoClient();
   }
 
   private loadHtmlFiles(): void {
@@ -754,7 +758,7 @@ export class RemoteScoreServer {
   // Stockage des cartons par arène
   readonly arenaCards: Map<string, { cardsA: string[]; cardsB: string[] }> = new Map();
   // Stockage des touches par zone par arène (zones : 'A' | 'B' | 'C')
-  private arenaTouches: Map<string, { touchesA: string[]; touchesB: string[] }> = new Map();
+  private arenaTouches: Map<string, ArenaTouchLists> = new Map();
   // Stockage des sorties d'arène par arène
   private arenaExits: Map<string, Array<{ fencer: 'A' | 'B'; isVoluntary: boolean }>> = new Map();
   // Horodatage réel de chaque touche / carton / sortie, aligné sur les listes ci-dessus (replay #1074)
@@ -843,7 +847,7 @@ export class RemoteScoreServer {
   }
 
   /**
-   * Définit les matchs de la vague active (`null` : tous les matchs, hors mode rapières).
+   * Définit les matchs de la vague active (`null` : tous les matchs, hors tour en vagues).
    * `poolsClosed` : vagues terminées, les matchs de poule restants ne sont plus joués (#1118).
    */
   public setActiveWaveMatchIds(ids: string[] | null, poolsClosed = false): void {
@@ -866,7 +870,7 @@ export class RemoteScoreServer {
     dropPendingPoolMatches(this.ctx<ArenaSetupContext>(ARENA_SETUP_CONTEXT_KEYS));
   }
 
-  /** Sous-piste d'une tablette arbitre : vagues des rapières (#1118), piste de poule (#2300) */
+  /** Sous-piste d'une tablette arbitre : vagues d'un tour en vagues (#1118, docs/adr/0043), piste de poule (#2300) */
   public claimArenaSlot(arenaId: string, deviceKey: string, current?: string): string {
     const ctx = this.ctx<slots.SlotClaimContext>(slots.SLOT_CLAIM_CONTEXT_KEYS);
     return slots.claimArenaSlot(ctx, { arenaId, deviceKey, current });
@@ -1025,8 +1029,13 @@ export class RemoteScoreServer {
     else logger.debug(NET, msg);
   }
 
-  public finishArenaMatch(arenaId: string): void {
+  public finishArenaMatch(arenaId: string): FinishRefusal | null {
     return finishArenaMatch(this.matchFinishCtx, arenaId);
+  }
+
+  /** Score de fin demandé par l'appareil de piste refusé par recordScore : motif (NAK), sinon null */
+  public checkArenaFinish(arenaId: string): string | null {
+    return checkArenaFinish(this.matchFinishCtx, arenaId);
   }
 
   /** Arbitres de la compétition au format session (lus en base). */
@@ -1120,9 +1129,9 @@ export class RemoteScoreServer {
    * Fin estimée de la phase en cours, d'après les durées réelles des matchs (#1077).
    * Tableau : seul le tour en cours compte (les tours suivants ne sont pas encore
    * connus, sinon l'estimation reculerait à chaque match terminé). Poules : chaque
-   * poule s'enchaîne sur une piste ; parallélisme = nombre de pistes de la session.
+   * poule s'enchaîne sur une piste ; parallélisme = nombre de pistes (public : MCP, #1965).
    */
-  private computePhaseEta(): PhaseEtaSummary {
+  public computePhaseEta(): PhaseEtaSummary {
     return computePhaseEta(this.dashboardCtx);
   }
 
@@ -1269,6 +1278,7 @@ export class RemoteScoreServer {
   }
 
   public stop(): void {
+    this.dtView.detach();
     return stopServer(this.lifecycleCtx);
   }
 

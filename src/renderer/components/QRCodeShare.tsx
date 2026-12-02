@@ -1,9 +1,9 @@
 /**
- * BellePoule Modern - QR Code Share Component
+ * BPM - Escrime - QR Code Share Component
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, useId, memo } from 'react';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useToast } from './Toast';
@@ -15,6 +15,9 @@ import { Smartphone } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { buildQrSheetsHTML } from './ArenaQrCodesModal';
 import { ipcErrorText } from '../services/ipcError';
+import { useRemoteApi } from '../api/remoteApi';
+import { usePlatform } from '../platform/PlatformContext';
+import { PlatformError } from '../../shared/platform/platforms';
 
 type QRMode = 'results' | 'checkin';
 
@@ -30,8 +33,11 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
   mode: initialMode = 'results',
 }) => {
   const { t } = useTranslation();
+  const urlId = useId();
+  const remote = useRemoteApi();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const { showToast } = useToast();
+  const platform = usePlatform();
   const [activeMode, setActiveMode] = useState<QRMode>(initialMode);
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(true);
@@ -40,7 +46,7 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
 
   useEffect(() => {
     generateQRCode();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- génération relancée par compétition et mode ; generateQRCode recréée à chaque rendu
   }, [competition.id, activeMode]);
 
   const generateQRCode = async () => {
@@ -49,7 +55,7 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
     setQrCodeUrl('');
 
     try {
-      const info = await window.electronAPI.remote.getServerInfo(competition.id);
+      const info = await remote.getServerInfo(competition.id);
       if (!info.success || !info.serverInfo) {
         setError(t('qrShare.server_required'));
         setIsGenerating(false);
@@ -100,11 +106,18 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
         1,
         competition.title
       );
-      const res = await window.electronAPI?.file?.printHtml?.(html);
-      if (res && !res.success) throw new Error(ipcErrorText(t, res, t('qrShare.print_error')));
+      await platform.print(html);
     } catch (err) {
       logger.error(LogCategory.UI, 'Erreur impression QR', err as Error);
-      showToast(err instanceof Error ? err.message : t('qrShare.print_error'), 'error');
+      const fallback = t('qrShare.print_error');
+      showToast(
+        err instanceof PlatformError
+          ? ipcErrorText(t, { error: err.detail }, fallback)
+          : err instanceof Error
+            ? err.message
+            : fallback,
+        'error'
+      );
     }
   };
 
@@ -199,9 +212,17 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
 
             {!error && shareUrl && (
               <div className="qrcode__url">
-                <label className="form-label">{t('qrShare.url')}</label>
+                <label className="form-label" htmlFor={urlId}>
+                  {t('qrShare.url')}
+                </label>
                 <div className="qrcode__url-input">
-                  <input type="text" value={shareUrl} readOnly className="form-control" />
+                  <input
+                    id={urlId}
+                    type="text"
+                    value={shareUrl}
+                    readOnly
+                    className="form-control"
+                  />
                   <Button onClick={copyToClipboard}>{t('qrShare.copy')}</Button>
                 </div>
               </div>

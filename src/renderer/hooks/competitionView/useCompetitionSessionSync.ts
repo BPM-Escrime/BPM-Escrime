@@ -1,17 +1,19 @@
 /**
- * BellePoule Modern - Session, synchronisation distante, menu natif et rapières de la compétition
+ * BPM - Escrime - Session, synchronisation distante, menu natif et entrée en équipes de la compétition
  * Licensed under GPL-3.0
  */
 
 import { usePrintShortcut } from '../usePrintShortcut';
-import { useState, useCallback } from 'react';
-import { FencerStatus, Pool } from '../../../shared/types';
+import { useState, useCallback, useMemo } from 'react';
+import { questStateOf } from './questState';
+import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
+import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import {
   poolsHaveScores,
   poolsMatchFencers,
   scoredMatchesLost,
 } from '../../components/poolLaunchState';
-import { persistPools } from '../../components/poolPersistence';
+import { writePoolDraft } from '../posteUiState';
 import type { PoolPrepDraft } from '../../components/PoolPrepView';
 import { useSplitGroups } from '../useSplitGroups';
 import { useCompetitionNavigation } from '../useCompetitionNavigation';
@@ -19,18 +21,47 @@ import { useCompetitionMenu } from '../useCompetitionMenu';
 import { useCompetitionBootstrap } from '../useCompetitionBootstrap';
 import { useCompetitionRestore } from '../useCompetitionRestore';
 import { useRemoteScoreSync } from '../useRemoteScoreSync';
+import { useRecordScore } from '../useRecordScore';
+import type {
+  RecordScoreOutcome,
+  TableauDrawCommandInput,
+} from '../../components/tableau/tableauViewShared';
+import { useFencerWithdrawal, type WithdrawInput } from '../useFencerWithdrawal';
+import {
+  usePoolFencerAdd,
+  usePoolsLaunch,
+  usePoolWaveCommands,
+  useAssignMatches,
+  useCompetitionCommand,
+  useScoreClear,
+  useTableauGenerate,
+} from '../usePoolsLaunch';
+import { checkInStatusUpdate } from '../../../shared/utils/forfeit';
+import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import {
+  WITHDRAWAL_STATUS,
+  type WithdrawalReason,
+} from '../../../shared/domain/fencers/withdrawal';
 import { useCompetitionReferees } from '../useCompetitionReferees';
-import { useRapieresCompetition } from '../../../features/rapieres/useRapieresCompetition';
-import { useMatchDbSync } from '../useMatchDbSync';
-import { useRapieresTeams } from '../../../features/rapieres/useRapieresTeams';
-import { useRapieresViewProps } from '../../../features/rapieres/useRapieresViewProps';
+import { useTeamEntryCompetition } from '../../../features/teamEntry/useTeamEntryCompetition';
+import { usePoolWavesView } from '../usePoolWavesView';
+import { useTeamImport } from '../../../features/teamEntry/useTeamImport';
 import type { CompetitionViewProps } from '../../components/competition/competitionViewTypes';
 import { useCompetitionCore } from './useCompetitionCore';
+import { useRemoteApi } from '../../api/remoteApi';
 
 type Ctx = CompetitionViewProps & ReturnType<typeof useCompetitionCore>;
 
-/** Session, synchronisation distante, menu natif et rapières de la compétition (extrait de CompetitionView, #1599) */
+/** Statut de la liste d'appel → motif de retrait (docs/adr/0016) */
+const REASON_BY_STATUS: Partial<Record<FencerStatus, WithdrawalReason>> = {
+  [FencerStatus.ABANDONED]: 'abandon',
+  [FencerStatus.FORFAIT]: 'forfait',
+  [FencerStatus.EXCLUDED]: 'exclusion',
+};
+
+/** Session, synchronisation distante, menu natif et entrée en équipes de la compétition (extrait de CompetitionView, #1599) */
 export function useCompetitionSessionSync(ctx: Ctx) {
+  const remote = useRemoteApi();
   const {
     competition,
     currentPhase,
@@ -41,7 +72,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setPools,
     poolHistory,
     setPoolHistory,
-    appelHistory,
     setAppelHistory,
     overallRanking,
     setOverallRanking,
@@ -51,14 +81,16 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setFinalResults,
     consolationBrackets,
     setConsolationBrackets,
-    skipPoolPhase,
     setSkipPoolPhase,
     setRankingValidated,
     remoteArenaCount,
     setRemoteArenaCount,
     remoteStripStart,
-    setRemoteStripStart,
-    isRapieres,
+    isTeamEntry,
+    isWaves,
+    waves,
+    setWavesState,
+    updateWaves,
     rapieresState,
     setRapieresState,
     minFencersPerPool,
@@ -72,15 +104,10 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     isRemoteActive,
     setIsRemoteActive,
     setRemoteServerUrl,
-    tableauMatchesRef,
-    consolationBracketsRef,
     poolsRef,
     handleFencerForfeitRef,
     setArenaStates,
-    updateMatchFromRemote,
-    handleBlackCardCancelled,
     updateFencer,
-    effectiveSettings,
     isLaserSabre,
     exports,
     setImportData,
@@ -89,11 +116,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     t,
     generatePoolsHook,
     getSeededCheckedInFencers,
-    rapieres,
-    addFencer,
     bulkAddFencers,
-    setRapieresTeam,
-    updateRapieres,
     remoteServerUrl,
     exportPoolsPDF,
     printPoolsPDF,
@@ -108,14 +131,13 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     hasDirectElimination,
     thirdPlaceMatch,
     playAllPositions,
-    setShowRapieresTableauDialog,
     setViewedPoolRound,
     rankingChanged,
     setRankingChanged,
     activeSplitGroup,
     setActiveSplitGroup,
-    splitTableauStates,
-    setSplitTableauStates,
+    groupTableaux,
+    setGroupTableaux,
     onOpenCompetition,
     setPendingSplitOffGroup,
     splitOffInProgress,
@@ -131,43 +153,156 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   // Modifications de préparation gardées au retour vers l'appel (#1649)
   const [poolPrepDraft, setPoolPrepDraft] = useState<PoolPrepDraft | null>(null);
 
+  // Tableaux séparés après les poules (docs/adr/0024) : un tableau par groupe, tenu par le
+  // moteur ; groupe affiché = préférence du poste
+  const splitCriteria = competition.settings?.postPoolSplitCriteria;
+  const {
+    splitGroups,
+    showSplitGroup,
+    applyGroupTableaux,
+    handleSwitchSplitGroup,
+    handleSplitOff,
+    createSplitOffCompetition,
+  } = useSplitGroups({
+    competition,
+    onUpdate,
+    onOpenCompetition,
+    setCurrentPhase,
+    overallRanking,
+    setTableauMatches,
+    setConsolationBrackets,
+    setFinalResults,
+    activeSplitGroup,
+    setActiveSplitGroup,
+    groupTableaux,
+    setGroupTableaux,
+    setPendingSplitOffGroup,
+    splitOffInProgress,
+    setSplitOffInProgress,
+  });
+
+  // Étape 4c (docs/adr/0017, 0024) : seul le moteur écrit l'état, tous formats ; l'écran relit
   const { isLoaded } = useCompetitionRestore({
     competitionId: competition.id,
+    onGroupTableaux: splitCriteria ? applyGroupTableaux : undefined,
     currentPhase,
     setCurrentPhase,
-    currentPoolRound,
     setCurrentPoolRound,
     pools,
     setPools,
-    poolHistory,
     setPoolHistory,
-    appelHistory,
     setAppelHistory,
-    overallRanking,
     setOverallRanking,
-    tableauMatches,
     setTableauMatches,
-    finalResults,
     setFinalResults,
-    consolationBrackets,
     setConsolationBrackets,
-    skipPoolPhase,
     setSkipPoolPhase,
     setRankingValidated,
     remoteArenaCount,
     setRemoteArenaCount,
     remoteStripStart,
-    setRemoteStripStart,
-    isRapieres,
-    rapieresState,
     setRapieresState,
+    setWavesState,
     minFencersPerPool,
     maxFencersPerPool,
     setMinFencersPerPool,
     setMaxFencersPerPool,
-    poolsLaunched,
     setPoolsLaunched,
+    setStageHistory: ctx.setStageHistory,
+    setSplitHistory: ctx.setSplitHistory,
+    setEntryOrder: ctx.setEntryOrder,
   });
+
+  // Hors Electron (pas de moteur) : état tenu en mémoire seulement, rien d'écrit
+  const { handleFencerForfeit: localForfeit } = ctx;
+  const localWithdraw = useCallback(
+    (fencerId: string, reason: WithdrawalReason, blackCard = false) => {
+      void localForfeit(fencerId, reason);
+      updateFencer(fencerId, {
+        ...checkInStatusUpdate(pools, fencerId, WITHDRAWAL_STATUS[reason]),
+        ...(reason === 'exclusion' ? { exclusionReason: blackCard ? 'black_card' : null } : {}),
+      });
+    },
+    [localForfeit, updateFencer, pools]
+  );
+  const localReinstate = useCallback(
+    (fencerId: string) => {
+      updateFencer(fencerId, { status: FencerStatus.CHECKED_IN, exclusionReason: null });
+    },
+    [updateFencer]
+  );
+
+  // Un fait, un chemin (#1980, ADR-0005) : scores saisis à l'écran par recordScore
+  const recordScreenScore = useRecordScore(competition.id);
+  const fencerWithdrawal = useFencerWithdrawal(competition.id);
+  const launchPools = usePoolsLaunch(competition.id);
+  const addPoolFencer = usePoolFencerAdd(competition.id);
+  const generateTableauCommand = useTableauGenerate(competition.id);
+  const poolWaves = usePoolWaveCommands(competition.id);
+  const clearScore = useScoreClear(competition.id);
+  const assignMatches = useAssignMatches(competition.id);
+  // Tableaux séparés (docs/adr/0024) : retirer « le tableau » sans groupe retire celui de
+  // chaque groupe qui en a un (classement après poules corrigé : tous sont à refaire)
+  const engineCompetitionCommand = useCompetitionCommand(competition.id);
+  const runCompetitionCommand: typeof engineCompetitionCommand = useCallback(
+    async (name, input) => {
+      if (!splitCriteria || name !== 'clearTableau' || (input as { group?: string }).group) {
+        return engineCompetitionCommand(name, input);
+      }
+      let outcome: Awaited<ReturnType<typeof engineCompetitionCommand>> = 'recorded';
+      for (const [group, t] of Object.entries(groupTableaux)) {
+        if (t.tableauMatches.length === 0 && t.consolationBrackets.length === 0) continue;
+        outcome = await engineCompetitionCommand(name, { ...input, group });
+        if (outcome !== 'recorded') return outcome;
+      }
+      return outcome;
+    },
+    [engineCompetitionCommand, splitCriteria, groupTableaux]
+  );
+  const localUpdateScore = ctx.updateScore;
+  const updateScore = useCallback(
+    (...args: Parameters<typeof localUpdateScore>): Promise<RecordScoreOutcome> => {
+      const [
+        poolIndex,
+        matchIndex,
+        scoreA,
+        scoreB,
+        winner,
+        specialStatus,
+        priority,
+        correction,
+        blackCard,
+        rebuildTableau,
+      ] = args;
+      const match = pools[poolIndex]?.matches[matchIndex];
+      if (!match) {
+        localUpdateScore(...args);
+        return Promise.resolve('local');
+      }
+      // Statut spécial : retrait du perdant par le moteur (docs/adr/0016) ; correction après
+      // tirage du tableau (#1996) : motif, tableau gardé ou retiré par le moteur (docs/adr/0017)
+      return recordScreenScore({
+        matchId: match.id,
+        scoreA,
+        scoreB,
+        ...(winner ? { winner } : {}),
+        ...(priority ? { priority } : {}),
+        ...(specialStatus ? { specialStatus } : {}),
+        ...(specialStatus === 'exclusion' && blackCard ? { blackCard: true } : {}),
+        ...(correction
+          ? { correction: { reason: correction, rebuildTableau: !!rebuildTableau } }
+          : {}),
+      }).then(outcome => {
+        if (outcome !== 'local') return outcome;
+        localUpdateScore(...args);
+        // Repli local : retrait du perdant à l'écran, comme avant le moteur
+        const loser = winner === 'A' ? match.fencerB : winner === 'B' ? match.fencerA : null;
+        if (specialStatus && loser) localWithdraw(loser.id, specialStatus, blackCard);
+        return outcome;
+      });
+    },
+    [pools, localUpdateScore, recordScreenScore, localWithdraw]
+  );
 
   useCompetitionBootstrap({
     competitionId: competition.id,
@@ -186,31 +321,16 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     competitionId: competition.id,
     competitionTitle: competition.title,
     isRemoteActive,
-    tableauMatchesRef,
-    consolationBracketsRef,
     poolsRef,
     handleFencerForfeitRef,
-    setTableauMatches,
-    setConsolationBrackets,
     setArenaStates,
-    updateMatchFromRemote,
-    handleBlackCardCancelled,
     updateFencer,
-  });
-
-  // Sync scores/statuts de poule et matchs de tableau vers la DB (#1599)
-  useMatchDbSync({
-    competitionId: competition.id,
-    pools,
-    tableauMatches,
-    isLoaded,
-    tableMaxScore: effectiveSettings?.defaultTableMaxScore,
+    withdraw: fencerWithdrawal.withdraw,
   });
 
   // Menu natif
   useCompetitionMenu({
     competitionId: competition.id,
-    competitionTitle: competition.title,
     currentPhase,
     fencers,
     hasPools: pools.length > 0,
@@ -224,22 +344,82 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setShowAddFencerModal: modals.setShowAddFencerModal,
   });
 
-  // Persister les poules générées dans les tables DB (pools, pool_fencers, matches)
-  const persistPoolsToDB = useCallback(
-    (generatedPools: Pool[]) => persistPools(competition.id, generatedPools),
-    [competition.id]
+  // Handlers
+  // Pointage : commande checkIn du contrat, seul chemin d'écriture (#1980, ADR-0005)
+  const handleCheckInFencer = (id: string) => {
+    void ctx.toggleCheckIn(id);
+  };
+
+  // Tableau écrit par le moteur ; rapières : le mode de tableau est dans la formule, plus joint à
+  // la commande (docs/adr/0043, F4b) ; tableaux séparés : tableau du groupe affiché
+  // (docs/adr/0024), jamais tous les tireurs ensemble
+  const generateTableau = useCallback(
+    (
+      matches: TableauMatch[] | null,
+      thirdPlaceMatch: boolean,
+      draw?: TableauDrawCommandInput
+    ): Promise<RecordScoreOutcome> =>
+      splitCriteria && !activeSplitGroup
+        ? Promise.resolve('refused')
+        : generateTableauCommand(
+            matches,
+            thirdPlaceMatch,
+            splitCriteria ? (activeSplitGroup ?? undefined) : undefined,
+            draw
+          ),
+    [generateTableauCommand, splitCriteria, activeSplitGroup]
   );
 
-  // Handlers
-  const handleCheckInFencer = (id: string) => {
-    const fencer = fencers.find(f => f.id === id);
-    if (fencer) {
-      const newStatus =
-        fencer.status === FencerStatus.CHECKED_IN
-          ? FencerStatus.NOT_CHECKED_IN
-          : FencerStatus.CHECKED_IN;
-      updateFencer(id, { status: newStatus });
+  // ─── Retrait et réintégration d'un tireur (docs/adr/0016) ─────────────────
+  /** Retrait (appel, poule, tableau) par withdrawFencer ; repli local si le moteur ne pilote pas */
+  const handleWithdrawFencer = useCallback(
+    async (input: WithdrawInput) => {
+      const outcome = await fencerWithdrawal.withdraw(input);
+      if (outcome === 'local') localWithdraw(input.fencerId, input.reason, input.blackCard);
+      return outcome;
+    },
+    [fencerWithdrawal, localWithdraw]
+  );
+
+  const handleReinstateFencer = useCallback(
+    async (fencerId: string) => {
+      const outcome = await fencerWithdrawal.reinstate(fencerId);
+      if (outcome === 'local') localReinstate(fencerId);
+      return outcome;
+    },
+    [fencerWithdrawal, localReinstate]
+  );
+
+  /** Statut posé depuis la liste d'appel : abandon, forfait, ou réactivation d'un tireur retiré */
+  const handleSetFencerStatus = async (
+    id: string,
+    status: FencerStatus
+  ): Promise<'recorded' | 'local' | 'refused'> => {
+    const reason = REASON_BY_STATUS[status];
+    if (reason) return handleWithdrawFencer({ fencerId: id, reason });
+    const current = fencers.find(f => f.id === id);
+    if (isWithdrawn(current)) {
+      const outcome = await handleReinstateFencer(id);
+      if (outcome === 'recorded' && status === FencerStatus.NOT_CHECKED_IN) {
+        await ctx.toggleCheckIn(id);
+      }
+      return outcome;
     }
+    if (current && current.status !== status) await ctx.toggleCheckIn(id);
+    return 'recorded';
+  };
+
+  /**
+   * Fiche du tireur : les champs descriptifs s'enregistrent tels quels ; un changement de
+   * statut passe par la commande qui porte sa règle (ADR-0008 : pas de patch sur le statut)
+   */
+  const handleEditFencer = async (id: string, updates: Partial<Fencer>) => {
+    const current = fencers.find(f => f.id === id);
+    const { status, exclusionReason: _reason, ...details } = updates;
+    const statusChange = status !== undefined && !!current && status !== current.status;
+    if (!statusChange) return updateFencer(id, updates);
+    if (Object.keys(details).length > 0) await updateFencer(id, details);
+    await handleSetFencerStatus(id, status);
   };
 
   /**
@@ -261,55 +441,56 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     if (!(await confirmScoresLoss())) return;
     const newPools = generatePoolsHook(getSeededCheckedInFencers(), currentPoolRound);
     if (newPools) {
-      resetRapieresWaves(newPools);
+      resetPoolWaves(newPools);
       setPoolPrepDraft(null);
       if (poolsLaunched) {
         setPoolsLaunched(false);
         setRelaunchPending(true);
       }
-      await persistPoolsToDB(newPools);
+      // Tirage non lancé : travail du poste, relu au rechargement avant « Lancer »
+      // (useCompetitionRestore). Rien en base avant le lancement (generatePools, docs/adr/0024)
+      writePoolDraft(competition.id, newPools);
       // Fermer l'inscription distante dès que les poules sont générées
-      if (isRemoteActive && window.electronAPI?.remote?.setRegistrationEnabled) {
-        window.electronAPI.remote.setRegistrationEnabled(competition.id, false).catch(() => {});
-        window.electronAPI.remote.setCheckinEnabled?.(competition.id, false).catch(() => {});
+      if (isRemoteActive) {
+        void remote.setRegistrationEnabled(competition.id, false);
+        void remote.setCheckinEnabled(competition.id, false);
       }
       setCurrentPhase('poolprep');
     }
   };
 
-  // ─── Tournoi des rapières : équipes enregistrées comme tireurs (#1118) ─────
-  const rapieresViewProps = useRapieresViewProps(rapieres.teams, t); // appel + préparation (#1441)
-  const rapieresTeams = useRapieresTeams({
+  // ─── Entrée en équipes : import des équipes (binômes tireurs, #1118, docs/adr/0043) ─────
+  const teamImport = useTeamImport({
     competitionDate: competition.date,
-    addFencer,
+    // Niveaux de la formule (colonne « niveau » de l'import, ADR-0043)
+    levels: ctx.entry.kind === 'team' ? ctx.entry.levels : undefined,
     bulkAddFencers,
-    updateFencer,
-    setRapieresTeam,
+    notify: ctx.showToast,
   });
-  const { rapieresFencerFields, handleSaveRapieresTeam } = rapieresTeams;
 
-  const {
-    resetRapieresWaves,
-    rapieresStats,
-    currentWaveMatchIds,
-    printWaves,
-    handlePrintWaveSheets,
-  } = useRapieresCompetition({
-    competitionId: competition.id,
-    competitionTitle: competition.title,
-    isRapieres,
+  const { teamStats } = useTeamEntryCompetition({
+    isTeamEntry,
     isLoaded,
-    isRemoteActive,
     fencers,
-    pools,
     overallRanking,
-    rapieres,
     rapieresState,
     setRapieresState,
-    updateRapieres,
     bulkAddFencers,
-    rapieresFencerFields,
+    teamFencerFields: teamImport.teamFencerFields,
   });
+
+  // Tour en vagues (formule) : vague en cours, tablettes, feuilles (docs/adr/0043)
+  const { resetPoolWaves, currentWaveMatchIds, printWaves, handlePrintWaveSheets } =
+    usePoolWavesView({
+      competitionId: competition.id,
+      competitionTitle: competition.title,
+      isWaves,
+      isRemoteActive,
+      pools,
+      waves,
+      updateWaves,
+      notify: ctx.showToast,
+    });
 
   // Saisie distante active : QR de la piste sur chaque feuille de poule (#1037)
   const poolsRemoteInfo =
@@ -333,7 +514,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     handleGoToRanking,
     handleSkipToRanking,
     handleGoToTableau,
-    handleRapieresTableauMode,
     handleThirdPlaceDecision,
     handleNextPoolRound,
   } = useCompetitionNavigation({
@@ -344,6 +524,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     updateFencers,
     getCheckedInFencers,
     pools,
+    poolHistory,
     setPools,
     overallRanking,
     setOverallRanking,
@@ -356,10 +537,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     hasDirectElimination,
     thirdPlaceMatch,
     playAllPositions,
-    isRapieres,
-    updateRapieres,
-    setShowRapieresTableauDialog,
-    setShowThirdPlaceDialog: modals.setShowThirdPlaceDialog,
     setPoolsLaunched,
     setViewedPoolRound,
     setRankingValidated,
@@ -370,38 +547,17 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setTableauMatches,
     consolationBrackets,
     setConsolationBrackets,
-    finalResults,
-    setFinalResults,
     activeSplitGroup,
-    setActiveSplitGroup,
-    splitTableauStates,
-    setSplitTableauStates,
+    groupTableaux,
+    showSplitGroup,
   });
-  const { splitGroups, handleSwitchSplitGroup, handleSplitOff, createSplitOffCompetition } =
-    useSplitGroups({
-      competition,
-      onUpdate,
-      onOpenCompetition,
-      setCurrentPhase,
-      overallRanking,
-      tableauMatches,
-      setTableauMatches,
-      consolationBrackets,
-      setConsolationBrackets,
-      finalResults,
-      setFinalResults,
-      activeSplitGroup,
-      setActiveSplitGroup,
-      setPendingSplitOffGroup,
-      splitOffInProgress,
-      setSplitOffInProgress,
-      splitTableauStates,
-      setSplitTableauStates,
-    });
 
-  const questConfig = competition.settings?.questConfig;
-  const questEnabled = isLaserSabre && questConfig?.enabled === true;
-  const questNoPool = questEnabled && !questConfig?.hasPreliminaryPools;
+  // Tour Quest lancé par la brique de la formule, sans regarder l'arme (ADR-0036, PR 2)
+  const { questConfig, questEnabled, questNoPool } = useMemo(
+    () => questStateOf(competition),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcul sur l'arme, la catégorie et les réglages
+    [competition.weapon, competition.category, competition.settings]
+  );
 
   // Arbitres proposés au remplissage automatique (tests) — uniquement si la gestion des arbitres est active
   const autoFillReferees = competition.settings?.refereeFeatureEnabled ? referees : undefined;
@@ -422,9 +578,23 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     consolationBrackets,
     setConsolationBrackets,
     tableMaxScore,
+    assign: assignMatches,
   });
 
   return {
+    updateScore,
+    recordScreenScore,
+    handleWithdrawFencer,
+    launchPools,
+    addPoolFencer,
+    generateTableau,
+    poolWaves,
+    clearScore,
+    assignMatches,
+    runCompetitionCommand,
+    handleReinstateFencer,
+    handleSetFencerStatus,
+    handleEditFencer,
     poolsLaunched,
     setPoolsLaunched,
     relaunchPending,
@@ -433,16 +603,13 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setPoolPrepDraft,
     isLoaded,
     fireWebhookNotif,
-    persistPoolsToDB,
     handleCheckInFencer,
     confirmScoresLoss,
     checkinUnchanged,
     handleGeneratePools,
-    rapieresViewProps,
-    rapieresTeams,
-    handleSaveRapieresTeam,
-    resetRapieresWaves,
-    rapieresStats,
+    teamImport,
+    resetPoolWaves,
+    teamStats,
     currentWaveMatchIds,
     printWaves,
     handlePrintWaveSheets,
@@ -453,7 +620,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     handleGoToRanking,
     handleSkipToRanking,
     handleGoToTableau,
-    handleRapieresTableauMode,
     handleThirdPlaceDecision,
     handleNextPoolRound,
     splitGroups,

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Écran d'arène : classe ArenaDisplay (socket, thème, annonces, mise à jour du match).
+ * BPM - Escrime - Écran d'arène : classe ArenaDisplay (socket, thème, annonces, mise à jour du match).
  * Extrait de arena.html (#1600) : lintable et testable ; la logique pure reste dans les modules arena*.js.
  * Script classique chargé en <script src="/js/arenaDisplay.js"> (CSP : pas de script inline).
  * Licensed under GPL-3.0
@@ -51,6 +51,8 @@ class ArenaDisplay {
     fetch('/api/session')
       .then(r => (r.ok ? r.json() : null))
       .then(s => {
+        // Animation de la salve : réglage du poste (Paramètres → Club / Entraînement)
+        this.salveAnimation = !(s && s.salveAnimation === false);
         if (ArenaClient.isOlympicSession(s)) {
           document
             .querySelectorAll('.arena-word-label')
@@ -284,6 +286,7 @@ class ArenaDisplay {
   }
 
   handleArenaUpdate(data) {
+    window.bpApplyMatchCode?.(document, data); // code court du match de tableau (#2476)
     if (data.resting !== undefined) this.applyRestingLabel(data.resting === true);
     // Plan pur (/js/arenaUpdate.js) : opérations ordonnées appliquées ici
     const ops = ArenaUpdate.planArenaUpdate(
@@ -295,6 +298,7 @@ class ArenaDisplay {
         showPhotos: this.showPhotos,
         inversionEnabled: this.inversionEnabled,
         leftHanded: this.leftHanded,
+        currentMatch: this.currentMatch,
       },
       data
     );
@@ -327,6 +331,9 @@ class ArenaDisplay {
         case 'updateTimerDisplay':
           this.updateTimerDisplay(o.timerStatus);
           break;
+        case 'salve':
+          this.playSalve(o.fencer, o.zones);
+          break;
         default:
           this[o.op]();
       }
@@ -335,6 +342,23 @@ class ArenaDisplay {
 
   updateStatusBadge() {
     BPArenaRender.updateStatusBadge(document, window.T, this.matchStatus);
+  }
+
+  /**
+   * Animation de la salve du tireur `fencer`, de son côté et à sa couleur (salveAnimation.js) ;
+   * `zones` : touches saisies par l'arbitre, sinon salve au hasard
+   */
+  playSalve(fencer, zones) {
+    const anim = window.BPSalveAnimation;
+    if (!anim || this.salveAnimation === false) return;
+    const side = anim.salveSide(fencer, this.aOnLeft());
+    const el = document.getElementById(side === 'left' ? 'fencer-a-display' : 'fencer-b-display');
+    anim.play(document, {
+      side,
+      color: anim.sideColor(el, side),
+      zones: zones || undefined,
+      label: window.T('referee.salve'),
+    });
   }
 
   /** Tireur A à gauche : inversion de vue XOR gaucher (#1439) */
@@ -405,6 +429,9 @@ class ArenaDisplay {
       this.inversionEnabled,
       this.refereeFeatureEnabled
     );
+    document
+      .getElementById('next-match-panel')
+      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
   }
 
   setNextFencerPhoto(side, photo) {
@@ -413,6 +440,9 @@ class ArenaDisplay {
 
   updatePhotoIntro() {
     BPArenaPanels.updatePhotoIntro(document, this.currentMatch, this.aOnLeft());
+    document
+      .getElementById('photo-intro')
+      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
   }
 
   setFencerPhoto(side, photo) {
@@ -420,7 +450,17 @@ class ArenaDisplay {
   }
 
   updateIdleNextMatchDisplay() {
-    BPArenaPanels.updateIdleNextMatchDisplay(document, this.nextMatch, this.inversionEnabled);
+    const { match, aLeft } = BPArenaPanels.idlePreview(
+      this.matchStatus,
+      this.currentMatch,
+      this.nextMatch,
+      this.aOnLeft(),
+      this.inversionEnabled
+    );
+    BPArenaPanels.updateIdleNextMatchDisplay(document, match, aLeft);
+    document
+      .getElementById('next-idle-preview')
+      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
   }
 
   setIdleFencerPhoto(side, photo) {

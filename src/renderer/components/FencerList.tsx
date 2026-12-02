@@ -1,20 +1,24 @@
 /**
- * BellePoule Modern - Fencer List Component
+ * BPM - Escrime - Fencer List Component
  * Licensed under GPL-3.0
  */
 
 import React from 'react';
-import { Funnel, QrCode, Trash2 } from 'lucide-react';
+import { Funnel, QrCode, ScanLine, Trash2 } from 'lucide-react';
 import { SearchDialogButton } from './common/SearchDialogButton';
 import { Icon } from './common/Icon';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
-import EditFencerModal from './EditFencerModal';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import { Button } from './common/Button';
 import { MENU_ITEM, DROPDOWN_WRAP } from './fencerList.styles';
 import { COLUMNS, FencerListProps } from './fencerListShared';
 import { useFencerListState } from '../hooks/fencerList/useFencerListState';
 import { FencerListTable } from './fencerList/FencerListTable';
+
+// Fiche du tireur chargée à l'ouverture (modale rare, budget du bundle)
+const EditFencerModal = React.lazy(() => import('./EditFencerModal'));
+// Pointage par carte de membre (docs/adr/0051) : webcam chargée à l'ouverture
+const CardCheckInModal = React.lazy(() => import('./fencerList/CardCheckInModal'));
 
 const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) => {
   const fencerListState = useFencerListState({ ...props });
@@ -26,6 +30,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
     readOnly,
     onCheckInAll,
     onUncheckAll,
+    onComputeCategories,
     onDeleteAllFencers,
     confirm,
     customImport,
@@ -67,6 +72,8 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
     setEditingFencer,
   } = { ...props, ...fencerListState };
   const ctx = { ...props, ...fencerListState };
+  const { onCardCheckedIn } = props;
+  const [cardScanOpen, setCardScanOpen] = React.useState(false);
 
   return (
     <div className="content">
@@ -96,9 +103,28 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                   ✓ {t('actions.check_in_all')}
                 </Button>
               )}
+              {onCardCheckedIn && competitionId && (
+                <Button
+                  data-testid="card-checkin"
+                  icon={<ScanLine size={15} aria-hidden="true" />}
+                  onClick={() => setCardScanOpen(true)}
+                  title={t('cardCheckIn.button_title')}
+                >
+                  {t('cardCheckIn.button')}
+                </Button>
+              )}
               {checkedInCount > 0 && onUncheckAll && (
                 <Button onClick={onUncheckAll} title={t('fencer.uncheck_all')}>
                   ✗ {t('actions.uncheck_all')}
+                </Button>
+              )}
+              {onComputeCategories && (
+                <Button
+                  onClick={onComputeCategories}
+                  title={t('fencerList.compute_categories_title')}
+                  data-testid="compute-categories"
+                >
+                  {t('fencerList.compute_categories')}
                 </Button>
               )}
               {onDeleteAllFencers && (
@@ -135,7 +161,7 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
               </Button>
               {colMenuOpen && (
                 <div className="is-a36aa5">
-                  {COLUMNS.map(col => (
+                  {COLUMNS.filter(col => col.id !== 'level' || props.teamLevels).map(col => (
                     <label key={col.id} className="is-80fd54">
                       <input
                         type="checkbox"
@@ -403,12 +429,25 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
 
       <FencerListTable ctx={ctx} />
 
+      {cardScanOpen && onCardCheckedIn && competitionId && (
+        <React.Suspense fallback={null}>
+          <CardCheckInModal
+            competitionId={competitionId}
+            onCheckedIn={onCardCheckedIn}
+            onClose={() => setCardScanOpen(false)}
+          />
+        </React.Suspense>
+      )}
+
       {editingFencer && (
-        <EditFencerModal
-          fencer={editingFencer}
-          onSave={handleEditSave}
-          onClose={() => setEditingFencer(null)}
-        />
+        <React.Suspense fallback={null}>
+          <EditFencerModal
+            fencer={editingFencer}
+            teamLevels={props.teamLevels}
+            onSave={handleEditSave}
+            onClose={() => setEditingFencer(null)}
+          />
+        </React.Suspense>
       )}
     </div>
   );

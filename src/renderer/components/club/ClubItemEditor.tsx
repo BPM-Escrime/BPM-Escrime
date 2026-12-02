@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (inventaire) : fiche d'un matériel (achat, garantie,
+ * BPM - Escrime - Mode Club (inventaire) : fiche d'un matériel (achat, garantie,
  * état, emplacement, numéro de série, quantité).
  * Licensed under GPL-3.0
  */
@@ -189,6 +189,7 @@ export const ClubItemEditor: React.FC<ClubItemEditorProps> = ({
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={item ? t('clubInventory.edit_title') : t('clubInventory.new_title')}
       onClose={onClose}
       size="lg"

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - TableauSignaturesModal
+ * BPM - Escrime - TableauSignaturesModal
  * Consultation des signatures des combattants d'un match terminé du tableau
  * + renvoi de la demande de signature vers une piste si le match n'est pas signé
  * Licensed under GPL-3.0
@@ -10,8 +10,10 @@ import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useTranslation } from '../../contexts/TranslationContext';
 import { ipcErrorText } from '../../services/ipcError';
-import { TableauMatch } from './tableauTypes';
+import { useBpmClient } from '../../api/BpmClientContext';
+import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { Button } from '../common/Button';
+import { useRemoteApi } from '../../api/remoteApi';
 
 interface TableauSignaturesModalProps {
   match: TableauMatch;
@@ -41,6 +43,8 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const client = useBpmClient();
+  const remote = useRemoteApi();
   const [loading, setLoading] = useState(true);
   const [sigs, setSigs] = useState<{ A?: string; B?: string }>({});
   const [arenas, setArenas] = useState<ArenaOption[]>([]);
@@ -51,8 +55,7 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
   const loadSigs = useCallback(
     async (isCancelled: () => boolean = () => false) => {
       try {
-        const rows =
-          (await window.electronAPI?.db?.getDEMatchSignaturesByMatchIds?.([match.id])) ?? [];
+        const rows = await client.query('getTableauSignatures', { matchIds: [match.id] });
         const out: { A?: string; B?: string } = {};
         for (const row of rows) {
           if (row.fencerId === match.fencerA?.id) out.A = row.signatureData;
@@ -65,21 +68,21 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
         if (!isCancelled()) setLoading(false);
       }
     },
-    [match.id, match.fencerA?.id, match.fencerB?.id]
+    [client, match.id, match.fencerA?.id, match.fencerB?.id]
   );
 
   useEffect(() => {
     let cancelled = false;
     loadSigs(() => cancelled);
     // Rafraîchissement temps réel quand la tablette renvoie les signatures
-    const unsub = window.electronAPI?.onTableauSignatureUpdated?.(data => {
+    const unsub = remote.onActivity('tableau_signature_updated', competitionId, data => {
       if (data.matchId === match.id) loadSigs(() => cancelled);
     });
     return () => {
       cancelled = true;
-      unsub?.();
+      unsub();
     };
-  }, [loadSigs, match.id]);
+  }, [loadSigs, match.id, remote, competitionId]);
 
   const fullySigned = !!sigs.A && !!sigs.B;
   const canSend = !loading && !fullySigned && !!competitionId && !!match.fencerA && !!match.fencerB;
@@ -88,8 +91,8 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
   useEffect(() => {
     if (!canSend) return;
     let cancelled = false;
-    window.electronAPI?.remote
-      ?.getArenas?.(competitionId!)
+    remote
+      .getArenas(competitionId!)
       .then(res => {
         if (cancelled || !res?.success || !res.arenas) return;
         const list: ArenaOption[] = res.arenas
@@ -106,7 +109,7 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [canSend, competitionId]);
+  }, [canSend, competitionId, remote]);
 
   const handleSend = async () => {
     if (!competitionId || !arenaId || !match.fencerA || !match.fencerB) return;
@@ -118,7 +121,7 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
         firstName: f.firstName,
         lastName: f.lastName,
       });
-      const res = await window.electronAPI.remote.requestMatchSignature(competitionId, arenaId, {
+      const res = await remote.requestMatchSignature(competitionId, arenaId, {
         match: { id: match.id, fencerA: pick(match.fencerA), fencerB: pick(match.fencerB) },
         scoreA: match.scoreA ?? 0,
         scoreB: match.scoreB ?? 0,

@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Competition List Component
+ * BPM - Escrime - Competition List Component
  * Licensed under GPL-3.0
  */
 
@@ -7,7 +7,7 @@ import React from 'react';
 import {
   CalendarDays,
   ChevronRight,
-  Download,
+  Upload,
   Pin,
   FolderOpen,
   LayoutGrid,
@@ -57,6 +57,7 @@ import { BrandLogo } from './common/BrandLogo';
 import { EventDayModal } from './EventDayModal';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
+import { stationAvailable } from '../api/stationApi';
 
 interface CompetitionListProps {
   competitions: Competition[];
@@ -65,7 +66,8 @@ interface CompetitionListProps {
   onDelete: (id: string) => void;
   /** Exporte la compétition en .bpm (#1117) */
   onExport?: (id: string) => void;
-  onNewCompetition: () => void;
+  /** dayId : création lancée depuis une Journée, épreuve rattachée à elle (#2369) */
+  onNewCompetition: (dayId?: string) => void;
   /** Ouvre un fichier compétition existant (absent hors Electron) */
   onOpenFile?: () => void;
   /** Importe une compétition depuis un .bpm (absent hors Electron) */
@@ -258,7 +260,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               variant="primary"
               size="lg"
               className="btn-icon-label"
-              onClick={onNewCompetition}
+              onClick={() => onNewCompetition()}
               style={{ padding: '0.75rem 2rem' }}
             >
               {/* Sans compétition : libellé seul, sans « + » (#1755) */}
@@ -337,7 +339,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               {t('demo.button')}
             </Button>
           )}
-          {window.electronAPI?.eventDay && competitions.length > 0 && (
+          {stationAvailable() && competitions.length > 0 && (
             <Button
               type="button"
               size="lg"
@@ -360,7 +362,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               {t('competitionList.open_file')}
             </Button>
           )}
-          <Button variant="primary" size="lg" onClick={onNewCompetition}>
+          <Button variant="primary" size="lg" onClick={() => onNewCompetition()}>
             + {t('menu.new_competition')}
           </Button>
         </div>
@@ -507,7 +509,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
                     title={t('competition.export_bpm')}
                     aria-label={t('competition.export_bpm')}
                   >
-                    <Download size={16} />
+                    <Upload size={16} />
                   </Button>
                 )}
                 <Button
@@ -548,7 +550,11 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
       </div>
 
       {showEventDays && (
-        <EventDayModal competitions={competitions} onClose={() => setShowEventDays(false)} />
+        <EventDayModal
+          competitions={competitions}
+          onClose={() => setShowEventDays(false)}
+          onNewCompetition={dayId => onNewCompetition(dayId)}
+        />
       )}
       {totalItems > pageSize && (
         <div className="pagination-bar competition-list-15">
@@ -588,6 +594,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
             »
           </Button>
           <select
+            aria-label={t('competitionList.per_page', { n: pageSize })}
             className="form-select form-select-sm competition-list-17"
             value={pageSize}
             onChange={e => setPageSize(Number(e.target.value))}

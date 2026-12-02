@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Libellé traduit d'une catégorie (#931)
+ * BPM - Escrime - Libellé traduit d'une catégorie (#931)
  * Licensed under GPL-3.0
  */
 
@@ -10,8 +10,10 @@ const CATEGORY_KEYS: Record<string, string> = {
   U15: 'U15',
   U17: 'U17',
   U20: 'U20',
+  U23: 'U23',
   SEN: 'senior',
   SENIOR: 'senior',
+  V35: 'V35',
   V1: 'V1',
   V2: 'V2',
   V3: 'V3',

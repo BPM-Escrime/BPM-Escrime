@@ -1,6 +1,6 @@
 # Stack technique et dépendances
 
-> Relevé au **23 octobre 2026** — version **1.2.1**, build **#1450**
+> Relevé au **23 novembre 2026** — version **3.0.0**, build **#2041**
 > (`package.json` / `version.json`). Versions = versions résolues dans `package-lock.json`.
 
 ---
@@ -28,7 +28,7 @@ reste est intégré par Webpack.
 | Paquet | Version | Rôle |
 |---|---|---|
 | better-sqlite3-multiple-ciphers | 13.2.0 | SQLite synchrone natif avec chiffrement SQLCipher (`src/database/index.ts`, `src/database/encryption.ts`). Fork de better-sqlite3. Externe Webpack, décompressé hors asar. |
-| lucide-react | 1.61.0 | Icônes React. |
+| lucide-react | 1.84.0 | Icônes React. |
 | selfsigned | 5.5.0 | Certificat TLS auto-signé du serveur HTTPS (`src/main/certManager.ts`). |
 
 ## 3. Dépendances de build / bundlées (`devDependencies`)
@@ -54,7 +54,9 @@ reste est intégré par Webpack.
 | Paquet | Version | Rôle |
 |---|---|---|
 | express | 5.3.0 | Serveur HTTP(S) des tablettes (`remoteScoreServer.ts`). |
+| express-rate-limit | 8.7.3 | Débit par IP des routes de la vue DT (`/api/dt/*`, ADR-0020), en plus de `LoginGuard`. |
 | socket.io | 4.8.4 | Temps réel. Client servi en mémoire sur `/bp-sio.js`. |
+| socket.io-client | 4.8.4 | Client du contrat pour la vue DT dans un navigateur (`WsClient`, ADR-0020). Absent du bundle de l'écran Electron. |
 
 ### Build et packaging
 
@@ -85,7 +87,7 @@ reste est intégré par Webpack.
 | @testing-library/react | 16.3.3 |
 | @testing-library/jest-dom | 7.0.1 (typage Vitest 5 : `src/renderer/jest-dom.d.ts`) |
 | @testing-library/user-event | 14.6.8 |
-| @playwright/test | 1.64.1 |
+| @playwright/test | 1.65.1 |
 | @axe-core/playwright | 4.14.0 |
 | eslint | 10.13.0 (flat config `eslint.config.js` ; `overrides` npm : eslint-plugin-react n'annonce pas ESLint 10, version React explicite au lieu de `detect`) |
 | @eslint/js | 10.0.1 |
@@ -120,9 +122,9 @@ Budget de taille vérifié par `npm run check:bundle-size`.
 
 | OS | Cibles | Nom |
 |---|---|---|
-| Windows | NSIS (installeur), portable | `BellePoule Modern-<ver>-setup.exe`, `-portable.exe` |
-| macOS | DMG + ZIP, x64 et arm64 | `BellePoule Modern-<ver>-<arch>.dmg` |
-| Linux | AppImage, deb, rpm | `BellePoule Modern-<ver>-<arch>.AppImage` |
+| Windows | NSIS (installeur), portable | `BPM - Escrime-<ver>-setup.exe`, `-portable.exe` |
+| macOS | DMG + ZIP, x64 et arm64 | `BPM - Escrime-<ver>-<arch>.dmg` |
+| Linux | AppImage, deb, rpm | `BPM - Escrime-<ver>-<arch>.AppImage` |
 
 `asarUnpack` : `dist/remote/**`, `better-sqlite3-multiple-ciphers`, `tesseract.js`.
 `extraResources` : `resources/`, `version.json`.

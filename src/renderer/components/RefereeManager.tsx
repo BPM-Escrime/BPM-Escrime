@@ -1,15 +1,35 @@
 /**
- * BellePoule Modern - Referee Manager Component
+ * BPM - Escrime - Referee Manager Component
  * Interface for managing referee assignments
  * Licensed under GPL-3.0
  */
 
 import { SMALL_BTN } from './fencerList.styles';
-import { Pencil, Trash2, TriangleAlert } from 'lucide-react';
+import { Lock, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 import { Icon } from './common/Icon';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Referee, Match, Pool, Competition, MatchStatus } from '../../shared/types';
+import {
+  Referee,
+  Match,
+  Pool,
+  Competition,
+  MatchStatus,
+  type RefereeingSettings,
+} from '../../shared/types';
+import {
+  resolveRefereeing,
+  type ResolvedRefereeing,
+} from '../../shared/domain/referees/refereeingSettings';
+import { useBpmClient } from '../api/BpmClientContext';
+import { refereeFromDTO, registerRefereeInput, splitRefereeName } from '../api/refereeMapping';
+import { useToast } from './Toast';
 import { RefereeManager, RefereeRotationConfig } from '../../shared/services/refereeManager';
+import {
+  autoAssignReferees,
+  AutoAssignShortage,
+  SlotRef,
+} from '../../shared/domain/referees/refereeAutoAssign';
+import { NeutralityRules, neutralityConflicts } from '../../shared/domain/referees/refereeMatching';
 import { parseEngardeRefereeFile } from '../../shared/utils/fileParser';
 import {
   computeRefereeMatchStats,
@@ -45,9 +65,6 @@ const PRESENCE_COLORS: Record<RefereePresence, string> = {
   free: '#166534',
 };
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const isUuid = (id: string) => UUID_RE.test(id);
-
 interface RefereeManagerProps {
   competition: Competition;
   referees: Referee[];
@@ -74,13 +91,43 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
   const { t } = useTranslation();
   // Journée multi-épreuves (#1714) : occupation dans les autres épreuves
   const busyElsewhere = useBusyElsewhere(competition.id);
-  const [config, setConfig] = useState<RefereeRotationConfig>({
-    maxConsecutiveMatches: 3,
-    minRestTimeMinutes: 15,
-    avoidSameClub: true,
-    balanceAssignment: true,
+  const client = useBpmClient();
+  const { showToast } = useToast();
+  // Réglages d'affectation enregistrés dans l'épreuve (docs/adr/0014), lus aussi par le MCP
+  const saved = resolveRefereeing(competition.settings?.refereeing);
+  const savedKey = JSON.stringify(saved);
+  const toConfig = (r: ResolvedRefereeing): RefereeRotationConfig => ({
+    maxConsecutiveMatches: r.maxConsecutiveMatches,
+    minRestTimeMinutes: r.minRestTimeMinutes,
+    avoidSameClub: r.neutrality.club,
+    balanceAssignment: r.balance,
   });
+  const [config, setConfig] = useState<RefereeRotationConfig>(() => toConfig(saved));
   const [assignments, setAssignments] = useState<Map<string, Referee>>(new Map());
+  // Affectation optimale (#1959) : neutralité réglable, verrous manuels, diagnostic
+  const [neutrality, setNeutrality] = useState<NeutralityRules>(() => saved.neutrality);
+  // Réglages relus (autre poste, MCP) : l'écran suit
+  useEffect(() => {
+    const next = resolveRefereeing(competition.settings?.refereeing);
+    setConfig(toConfig(next));
+    setNeutrality(next.neutrality);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- savedKey résume competition.settings.refereeing : relu quand le réglage enregistré change
+  }, [savedKey]);
+  /** Enregistre un réglage par le moteur (fusion côté moteur) ; l'écran affiche l'échec */
+  const saveRefereeing = (patch: RefereeingSettings) => {
+    client
+      .call('setRefereeingSettings', { competitionId: competition.id, ...patch })
+      .catch((e: unknown) =>
+        showToast(
+          t('refereeManager.settings_save_failed', {
+            message: e instanceof Error ? e.message : String(e),
+          }),
+          'error'
+        )
+      );
+  };
+  const [lockedMatchIds, setLockedMatchIds] = useState<Set<string>>(new Set());
+  const [shortages, setShortages] = useState<AutoAssignShortage[] | null>(null);
   const [showReport, setShowReport] = useState(false);
   const [activeTab, setActiveTab] = useState<'referees' | 'assignments' | 'history' | 'stats'>(
     'referees'
@@ -115,12 +162,12 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
 
   const loadHistory = useCallback(async () => {
     try {
-      const rows = await window.electronAPI.db.getMatchesWithReferees(competition.id);
+      const rows = await client.query('listRefereeMatches', { competitionId: competition.id });
       setHistoryRows(rows);
     } catch {
       /* silencieux */
     }
-  }, [competition.id]);
+  }, [client, competition.id]);
 
   useEffect(() => {
     const initial = new Map<string, Referee>();
@@ -152,29 +199,41 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     );
   }, [referees, config]);
 
-  const persistAssignments = async (map: Map<string, Referee>) => {
-    for (const [matchId, referee] of map.entries()) {
-      // Matchs de tableau (ID « 64-0 ») : persistés via l'état du tableau (onAssignmentsChange)
-      if (!isUuid(matchId)) continue;
-      try {
-        await window.electronAPI.db.updateMatch(matchId, { refereeId: referee.id });
-      } catch {
-        /* non bloquant */
-      }
-    }
-  };
-
   const handleAutoAssign = () => {
     // Copies : le service mute les arbitres (assignedMatches, status) — ne pas toucher l'état React
     const fresh = new RefereeManager(
       referees.map(r => ({ ...r })),
       config
     );
-    const newAssignments = fresh.assignRefereesToMatches(pendingMatches, pools);
+    // Matchs déjà arbitrés : rotation équitable
+    const matchesToday = new Map<string, number>();
+    for (const m of statsPoolMatches ?? matches) {
+      if (m.status === MatchStatus.FINISHED && m.referee?.id) {
+        matchesToday.set(m.referee.id, (matchesToday.get(m.referee.id) ?? 0) + 1);
+      }
+    }
+    const result = autoAssignReferees(pendingMatches, pools, referees, {
+      neutrality: { ...neutrality, club: config.avoidSameClub },
+      balance: config.balanceAssignment,
+      lockedMatchIds,
+      current: assignments,
+      busyElsewhere: new Set(Object.keys(busyElsewhere)),
+      matchesToday,
+    });
+    // Matchs en attente non couverts : sans arbitre (signalés dans le diagnostic)
+    const newAssignments = new Map(assignments);
+    for (const m of pendingMatches) newAssignments.delete(m.id);
+    for (const m of pendingMatches) {
+      const ref = result.assignments.get(m.id);
+      if (!ref) continue;
+      newAssignments.set(m.id, ref);
+      fresh.recordExternalAssignment(ref.id, m);
+    }
+    setShortages(result.shortages);
     setManager(fresh);
     setAssignments(newAssignments);
+    // Écrit par le moteur (assignMatches) via onAssignmentsChange
     onAssignmentsChange(newAssignments);
-    persistAssignments(newAssignments);
   };
 
   const handleManualAssign = (matchId: string, refereeId: string) => {
@@ -182,13 +241,17 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     if (referee) {
       const newAssignments = new Map(assignments);
       newAssignments.set(matchId, referee);
+      setLockedMatchIds(prev => new Set(prev).add(matchId));
       setAssignments(newAssignments);
       onAssignmentsChange(newAssignments);
-      if (isUuid(matchId)) {
-        window.electronAPI.db.updateMatch(matchId, { refereeId: referee.id }).catch(() => {});
-      }
     }
   };
+
+  const refName = (r: Referee) => `${r.firstName} ${r.lastName}`.trim();
+  const slotLabel = (s: SlotRef) =>
+    s.kind === 'pool'
+      ? t('refereeManager.pool_n', { n: s.number })
+      : t('refereeManager.match_n', { n: s.number });
 
   const getRefereeStats = (refereeId: string) => {
     return manager.getRefereeStats(refereeId);
@@ -198,14 +261,22 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     return manager.generateRotationReportDetailed();
   }, [manager, assignments]);
 
+  // Conflit de neutralité : même règle que le moteur d'affectation (docs/adr/0014)
   const getConflictWarning = (match: Match, referee: Referee): string | null => {
-    const fencerAClub = match.fencerA?.club;
-    const fencerBClub = match.fencerB?.club;
-
-    if (referee.club && (fencerAClub === referee.club || fencerBClub === referee.club)) {
-      return `Conflit : Arbitre du club ${referee.club}`;
-    }
-    return null;
+    const reasons = neutralityConflicts(
+      referee,
+      {
+        id: match.id,
+        clubs: [match.fencerA?.club, match.fencerB?.club],
+        nationalities: [match.fencerA?.nationality, match.fencerB?.nationality],
+        regions: [match.fencerA?.region, match.fencerB?.region],
+      },
+      { ...neutrality, club: config.avoidSameClub }
+    );
+    if (reasons.length === 0) return null;
+    return t('refereeManager.conflict_warning', {
+      reasons: reasons.map(r => t(`refereeManager.reason_${r}`)).join(', '),
+    });
   };
 
   const handleExportFile = useCallback(() => {
@@ -240,18 +311,13 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
       const parsed = parseEngardeRefereeFile(content);
       const errors: string[] = [...parsed.errors];
       const created: typeof referees = [];
-      for (const ref of parsed.referees) {
+      if (parsed.referees.length > 0) {
         try {
-          const name = `${ref.firstName} ${ref.lastName}`.trim();
-          const newRef = await window.electronAPI.db.createReferee(competition.id, {
-            name,
-            club: ref.club,
-            license: ref.license,
-            category: ref.category,
-            nationality: ref.nationality,
-            gender: ref.gender,
+          const r = await client.call('registerReferees', {
+            competitionId: competition.id,
+            referees: parsed.referees.map(registerRefereeInput),
           });
-          created.push(newRef);
+          created.push(...r.referees.map(refereeFromDTO));
         } catch (err) {
           errors.push((err as { message?: string } | null)?.message ?? 'Erreur import');
         }
@@ -260,7 +326,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
       setImportStatus({ count: created.length, errors });
       if (fileInputRef.current) fileInputRef.current.value = '';
     },
-    [competition.id, referees, onRefereesChange]
+    [client, competition.id, referees, onRefereesChange]
   );
 
   const matchStats = useMemo(
@@ -274,7 +340,11 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     const status: Referee['status'] =
       referee.status === 'unavailable' ? 'available' : 'unavailable';
     try {
-      await window.electronAPI.db.updateReferee(referee.id, { status });
+      await client.call('setRefereeAvailability', {
+        competitionId: competition.id,
+        refereeIds: [referee.id],
+        available: status === 'available',
+      });
       onRefereesChange(referees.map(r => (r.id === referee.id ? { ...r, status } : r)));
     } catch {
       /* silencieux */
@@ -296,10 +366,19 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
           category: newReferee.category,
           nationality: newReferee.nationality || 'FRA',
         };
-        await window.electronAPI.db.updateReferee(editingId, updates);
-        const parts = updates.name.split(/\s+/);
-        const firstName = parts.length > 1 ? parts.slice(0, -1).join(' ') : '';
-        const lastName = parts[parts.length - 1];
+        const { firstName, lastName } = splitRefereeName(updates.name);
+        await client.call('updateRefereeDetails', {
+          competitionId: competition.id,
+          refereeId: editingId,
+          details: {
+            firstName,
+            lastName,
+            club: updates.club || null,
+            license: updates.license || null,
+            category: updates.category || null,
+            nationality: updates.nationality,
+          },
+        });
         onRefereesChange(
           referees.map(r =>
             r.id === editingId
@@ -317,14 +396,19 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
         );
         setEditingId(null);
       } else {
-        const created = await window.electronAPI.db.createReferee(competition.id, {
-          name: newReferee.name.trim(),
-          club: newReferee.club || undefined,
-          license: newReferee.license || undefined,
-          category: newReferee.category || undefined,
-          nationality: newReferee.nationality || 'FRA',
+        const r = await client.call('registerReferees', {
+          competitionId: competition.id,
+          referees: [
+            registerRefereeInput({
+              ...splitRefereeName(newReferee.name),
+              club: newReferee.club,
+              license: newReferee.license,
+              category: newReferee.category,
+              nationality: newReferee.nationality || 'FRA',
+            }),
+          ],
         });
-        onRefereesChange([...referees, created]);
+        onRefereesChange([...referees, ...r.referees.map(refereeFromDTO)]);
       }
       setNewReferee({
         name: '',
@@ -342,16 +426,18 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
   // Tout pointer : même comportement que l'onglet Appel (#1826)
   const uncheckedReferees = referees.filter(r => r.status === 'unavailable');
   const checkInAllReferees = async () => {
-    const ids = new Set<string>();
-    for (const r of uncheckedReferees) {
-      try {
-        await window.electronAPI.db.updateReferee(r.id, { status: 'available' });
-        ids.add(r.id);
-      } catch {
-        /* silencieux */
-      }
+    if (uncheckedReferees.length === 0) return;
+    const ids = new Set(uncheckedReferees.map(r => r.id));
+    try {
+      await client.call('setRefereeAvailability', {
+        competitionId: competition.id,
+        refereeIds: [...ids],
+        available: true,
+      });
+    } catch {
+      return;
     }
-    if (ids.size > 0) {
+    {
       onRefereesChange(
         referees.map(r => (ids.has(r.id) ? { ...r, status: 'available' as const } : r))
       );
@@ -424,24 +510,28 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
             >
               <input
                 placeholder={t('refereeManager.ph_name')}
+                aria-label={t('refereeManager.ph_name')}
                 value={newReferee.name}
                 onChange={e => setNewReferee({ ...newReferee, name: e.target.value })}
                 style={INPUT}
               />
               <input
                 placeholder={t('refereeManager.ph_club')}
+                aria-label={t('refereeManager.ph_club')}
                 value={newReferee.club}
                 onChange={e => setNewReferee({ ...newReferee, club: e.target.value })}
                 style={INPUT}
               />
               <input
                 placeholder={t('refereeManager.ph_license')}
+                aria-label={t('refereeManager.ph_license')}
                 value={newReferee.license}
                 onChange={e => setNewReferee({ ...newReferee, license: e.target.value })}
                 style={INPUT}
               />
               <input
                 placeholder={t('refereeManager.ph_category')}
+                aria-label={t('refereeManager.ph_category')}
                 value={newReferee.category}
                 onChange={e => setNewReferee({ ...newReferee, category: e.target.value })}
                 style={INPUT}
@@ -535,7 +625,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     t('refereeManager.h_status'),
                     '',
                   ].map(h => (
-                    <th key={h} style={TH}>
+                    <th scope="col" key={h} style={TH}>
                       {h}
                     </th>
                   ))}
@@ -620,10 +710,14 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                           style={SMALL_BTN}
                           onClick={async () => {
                             try {
-                              await window.electronAPI.db.deleteReferee(ref.id);
+                              await client.call('unregisterReferee', {
+                                competitionId: competition.id,
+                                refereeId: ref.id,
+                              });
                               onRefereesChange(referees.filter(r => r.id !== ref.id));
-                            } catch {
-                              /* silencieux */
+                            } catch (err) {
+                              // Refus du moteur (arbitre d'un match en cours) : message affiché
+                              showToast((err as Error).message, 'error');
                             }
                           }}
                         >
@@ -655,7 +749,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     t('refereeManager.h_total_refereed'),
                     t('refereeManager.h_pending'),
                   ].map(h => (
-                    <th key={h} style={TH}>
+                    <th scope="col" key={h} style={TH}>
                       {h}
                     </th>
                   ))}
@@ -716,7 +810,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     t('refereeManager.h_status'),
                     t('refereeManager.col_referee'),
                   ].map(h => (
-                    <th key={h} style={TH}>
+                    <th scope="col" key={h} style={TH}>
                       {h}
                     </th>
                   ))}
@@ -761,15 +855,43 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                 <input
                   type="checkbox"
                   checked={config.avoidSameClub}
-                  onChange={e => setConfig({ ...config, avoidSameClub: e.target.checked })}
+                  onChange={e => {
+                    setConfig({ ...config, avoidSameClub: e.target.checked });
+                    saveRefereeing({ neutrality: { club: e.target.checked } });
+                  }}
                 />
                 {t('refereeManager.avoid_club')}
               </label>
               <label style={FLEX_GAP}>
                 <input
                   type="checkbox"
+                  checked={neutrality.nationality}
+                  onChange={e => {
+                    setNeutrality({ ...neutrality, nationality: e.target.checked });
+                    saveRefereeing({ neutrality: { nationality: e.target.checked } });
+                  }}
+                />
+                {t('refereeManager.neutral_nationality')}
+              </label>
+              <label style={FLEX_GAP}>
+                <input
+                  type="checkbox"
+                  checked={neutrality.region}
+                  onChange={e => {
+                    setNeutrality({ ...neutrality, region: e.target.checked });
+                    saveRefereeing({ neutrality: { region: e.target.checked } });
+                  }}
+                />
+                {t('refereeManager.neutral_region')}
+              </label>
+              <label style={FLEX_GAP}>
+                <input
+                  type="checkbox"
                   checked={config.balanceAssignment}
-                  onChange={e => setConfig({ ...config, balanceAssignment: e.target.checked })}
+                  onChange={e => {
+                    setConfig({ ...config, balanceAssignment: e.target.checked });
+                    saveRefereeing({ balance: e.target.checked });
+                  }}
                 />
                 {t('refereeManager.balance')}
               </label>
@@ -778,9 +900,11 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                 <input
                   type="number"
                   value={config.maxConsecutiveMatches}
-                  onChange={e =>
-                    setConfig({ ...config, maxConsecutiveMatches: parseInt(e.target.value) || 3 })
-                  }
+                  onChange={e => {
+                    const n = parseInt(e.target.value) || 3;
+                    setConfig({ ...config, maxConsecutiveMatches: n });
+                    saveRefereeing({ maxConsecutiveMatches: Math.min(20, Math.max(1, n)) });
+                  }}
                   style={{ ...SMALL_INPUT, width: '48px', marginLeft: 0, flexShrink: 0 }}
                   min="1"
                   max="10"
@@ -791,9 +915,11 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                 <input
                   type="number"
                   value={config.minRestTimeMinutes}
-                  onChange={e =>
-                    setConfig({ ...config, minRestTimeMinutes: parseInt(e.target.value) || 15 })
-                  }
+                  onChange={e => {
+                    const n = parseInt(e.target.value) || 15;
+                    setConfig({ ...config, minRestTimeMinutes: n });
+                    saveRefereeing({ minRestTimeMinutes: Math.min(240, Math.max(0, n)) });
+                  }}
                   style={{ ...SMALL_INPUT, width: '48px', marginLeft: 0, flexShrink: 0 }}
                   min="0"
                   max="60"
@@ -811,6 +937,47 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
               {showReport ? t('refereeManager.hide_report') : t('refereeManager.show_report')}
             </button>
           </div>
+
+          {/* Diagnostic des manques (#1959) */}
+          {shortages && shortages.length > 0 && (
+            <div role="alert" className="referee-manager-shortages">
+              {shortages.map((sh, i) => (
+                <div key={i} className="referee-manager-shortage">
+                  <strong>
+                    <Icon icon={TriangleAlert} />{' '}
+                    {t('refereeManager.shortage_title', {
+                      slots: sh.slots.map(slotLabel).join(', '),
+                      n: sh.missing,
+                    })}
+                  </strong>
+                  <div>
+                    {sh.compatible.length > 0
+                      ? t('refereeManager.shortage_compatible', {
+                          names: sh.compatible.map(refName).join(', '),
+                        })
+                      : t('refereeManager.shortage_no_compatible')}
+                  </div>
+                  {sh.conflicts.length > 0 && (
+                    <div>
+                      {t('refereeManager.shortage_conflicts', {
+                        list: sh.conflicts
+                          .map(
+                            c =>
+                              `${refName(c.referee)} (${slotLabel(c.slot)} : ${c.reasons
+                                .map(r => t(`refereeManager.reason_${r}`))
+                                .join(', ')})`
+                          )
+                          .join(' · '),
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {shortages && shortages.length === 0 && pendingMatches.length > 0 && (
+            <p style={SUB_TEXT}>{t('refereeManager.all_covered')}</p>
+          )}
 
           {/* Rotation Report */}
           {showReport && (
@@ -830,6 +997,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                       ] as const
                     ).map(h => (
                       <th
+                        scope="col"
                         key={h}
                         style={{
                           padding: '0.5rem',
@@ -1018,7 +1186,25 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                       {conflictWarning && (
                         <span className="referee-manager-9">{conflictWarning}</span>
                       )}
+                      {lockedMatchIds.has(match.id) && (
+                        <button
+                          type="button"
+                          style={SMALL_BTN}
+                          title={t('refereeManager.unlock')}
+                          aria-label={t('refereeManager.unlock')}
+                          onClick={() =>
+                            setLockedMatchIds(prev => {
+                              const next = new Set(prev);
+                              next.delete(match.id);
+                              return next;
+                            })
+                          }
+                        >
+                          <Icon icon={Lock} /> {t('refereeManager.locked')}
+                        </button>
+                      )}
                       <select
+                        aria-label={t('refereeManager.col_referee')}
                         value={assignedReferee?.id || ''}
                         onChange={e => handleManualAssign(match.id, e.target.value)}
                         className="referee-manager-10"

@@ -1,34 +1,33 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : fichiers de partage (JSON) et images.
+ * BPM - Escrime - Mode Club (#1872) : fichiers de partage (JSON) et images.
  * Licensed under GPL-3.0
  */
 
-/** Enregistre un texte via la boîte « Enregistrer sous » ; false si annulé */
+import { defaultPlatform } from '../../platform/PlatformContext';
+import { filesApi, saveDataFile } from '../../api/filesApi';
+
+/** Enregistre un texte (« Enregistrer sous », ou téléchargement hors Electron) ; false si annulé */
 export async function saveTextFile(
   defaultPath: string,
   content: string,
   title: string,
   ext: 'json' | 'csv' | 'fff' = 'json'
 ): Promise<boolean> {
-  const api = window.electronAPI;
-  if (!api?.dialog?.saveFile || !api.file?.writeContent) return false;
-  const r = await api.dialog.saveFile({
+  return defaultPlatform.saveFile({
     title,
-    defaultPath,
+    suggestedName: defaultPath,
     filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+    content,
   });
-  if (!r || r.canceled || !r.filePath) return false;
-  await api.file.writeContent(r.filePath, content);
-  return true;
 }
 
 /** Ouvre un fichier JSON ; null si annulé */
 export async function openTextFile(title: string): Promise<string | null> {
-  const r = await window.electronAPI?.dialog?.openFile({
+  const r = await defaultPlatform.openFile({
     title,
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
-  return r?.filePath ? (r.content ?? '') : null;
+  return r ? r.content : null;
 }
 
 const readAsDataUrl = (file: Blob): Promise<string> =>
@@ -70,43 +69,40 @@ export async function imageFileToDataUrl(file: File, maxSide = 1280): Promise<st
 
 /**
  * Ouvre un fichier de membres : FFE (.fff / TXT / XML), CSV ou Excel (.xlsx lu en CSV par le
- * main) ; null si annulé
+ * main) ; null si annulé. Par la plateforme (ADR-0021, #2134) : nom du fichier, jamais de chemin
  */
 export async function openMemberFile(
   title: string
-): Promise<{ filePath: string; content: string } | null> {
-  const r = await window.electronAPI?.dialog?.openFile({
+): Promise<{ name: string; content: string } | null> {
+  return defaultPlatform.openFile({
     title,
     filters: [{ name: 'Membres', extensions: ['fff', 'csv', 'txt', 'xml', 'xlsx'] }],
   });
-  return r?.filePath ? { filePath: r.filePath, content: r.content ?? '' } : null;
 }
 
 /** Ouvre un fichier CSV ou Excel (.xlsx lu en CSV par le main) ; null si annulé */
 export async function openInventoryFile(
   title: string
-): Promise<{ filePath: string; content: string } | null> {
-  const r = await window.electronAPI?.dialog?.openFile({
+): Promise<{ name: string; content: string } | null> {
+  return defaultPlatform.openFile({
     title,
     filters: [{ name: 'CSV, Excel', extensions: ['csv', 'xlsx'] }],
   });
-  return r?.filePath ? { filePath: r.filePath, content: r.content ?? '' } : null;
 }
 
-/** Enregistre une grille en classeur Excel ; false si annulé */
+/**
+ * Enregistre une grille en classeur Excel ; false si annulé. Classeur construit par le poste
+ * (getSpreadsheetFile, contenu base64), enregistré par la plateforme (ADR-0021)
+ */
 export async function saveSpreadsheetFile(
   defaultPath: string,
   rows: (string | number)[][],
   title: string
 ): Promise<boolean> {
-  const api = window.electronAPI;
-  if (!api?.dialog?.saveFile || !api.file?.writeSpreadsheet) return false;
-  const r = await api.dialog.saveFile({
-    title,
-    defaultPath,
-    filters: [{ name: 'Excel', extensions: ['xlsx'] }],
-  });
-  if (!r || r.canceled || !r.filePath) return false;
-  await api.file.writeSpreadsheet(r.filePath, rows);
-  return true;
+  const { content } = await filesApi.spreadsheet(rows);
+  return saveDataFile(
+    defaultPlatform,
+    { fileName: defaultPath, content },
+    { title, filters: [{ name: 'Excel', extensions: ['xlsx'] }] }
+  );
 }

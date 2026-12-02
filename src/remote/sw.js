@@ -1,10 +1,10 @@
 /**
- * BellePoule Modern - Service Worker for Offline Mode
+ * BPM - Escrime - Service Worker for Offline Mode
  * Enables offline functionality for referee tablets
  * Licensed under GPL-3.0
  */
 
-const CACHE_NAME = 'bellepoule-referee-v13';
+const CACHE_NAME = 'bellepoule-referee-v15';
 // Seuls les fichiers réellement servis (pas de /styles.css ni /app.js qui sont inline)
 // Modules /js/* des pages arbitre et arène (#1600) : cache granulaire, une modification n'invalide qu'un fichier
 const ASSETS = [
@@ -35,13 +35,18 @@ const ASSETS = [
   '/js/refereeClubCards.js',
   '/js/refereePrevBreak.js',
   '/js/refereeScoring.js',
+  '/js/refereeSalve.js',
+  '/js/refereeBodyZones.js',
   '/js/refereeTimer.js',
   '/js/refereeTts.js',
+  '/js/salveAnimation.js',
   '/js/refereeUpdate.js',
   '/js/timerFormat.js',
   '/fonts.css',
+  '/refereeInline.css',
   '/refereeBar.css',
   '/refereePhone.css',
+  '/passivityCards.css',
   '/licorne-pattern.svg',
   '/fonts/Inter-latin-Variable.woff2',
 ];

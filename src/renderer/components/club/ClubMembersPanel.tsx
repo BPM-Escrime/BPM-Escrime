@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : annuaire des membres (ajout, archivage, effacement, nouveau code carte) et impression des cartes.
+ * BPM - Escrime - Mode Club (#1872) : annuaire des membres (ajout, archivage, effacement, nouveau code carte) et impression des cartes.
  * Licensed under GPL-3.0
  */
 
@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
-  Download,
+  Upload,
   IdCard,
   Pencil,
   Printer,
@@ -15,7 +15,7 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  Upload,
+  Download,
 } from 'lucide-react';
 import type { ClubMember, ClubMemberInput, ClubSettings } from '../../../shared/types/club';
 import { periodOf } from '../../../shared/utils/clubStats';
@@ -41,6 +41,9 @@ import { categoryLabel } from '../../../shared/utils/categoryLabel';
 import { AgeCategoryFilter } from './ClubAgeRange';
 import { FencerPhoto } from '../FencerPhoto';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
+import { openDataFile, useFilesApi } from '../../api/filesApi';
+import { usePlatform } from '../../platform/PlatformContext';
 import { Button } from '../common/Button';
 import { EmptyState } from '../common/EmptyState';
 import { ToggleChip } from '../common/ToggleChip';
@@ -68,7 +71,9 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const api = window.electronAPI?.club;
+  const api = useClubApi();
+  const files = useFilesApi();
+  const platform = usePlatform();
 
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [showArchived, setShowArchived] = useState(false);
@@ -87,7 +92,6 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   } | null>(null);
 
   const load = useCallback(async () => {
-    if (!api) return;
     const list = await api.listMembers(clubId, showArchived);
     setMembers(list);
     // Sélection : seuls les membres encore présents restent cochés
@@ -117,7 +121,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
     const list = members.filter(
       m =>
         (!q ||
-          `${m.lastName} ${m.firstName} ${m.license ?? ''} ${m.cardCode}`
+          `${m.lastName} ${m.firstName} ${m.nickname ?? ''} ${m.license ?? ''} ${m.cardCode}`
             .toLowerCase()
             .includes(q)) &&
         (!ageFilter || ageCat.get(m.id) === ageFilter)
@@ -129,8 +133,6 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
 
   const selectedVisible = filtered.filter(m => selected.has(m.id));
   const allSelected = filtered.length > 0 && selectedVisible.length === filtered.length;
-
-  if (!api) return null;
 
   /** 1er clic : coche tous les membres affichés ; 2e clic : décoche tout */
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(filtered.map(m => m.id)));
@@ -177,7 +179,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
     try {
       const picked = await openMemberFile(t('club.import_menu'));
       if (!picked) return;
-      const fileName = picked.filePath.split(/[\\/]/).pop() ?? '';
+      const fileName = picked.name;
       const ext = fileName.toLowerCase().split('.').pop() ?? '';
       // CSV / Excel à colonnes « Nom » (format du club) ; sinon fichier FFE, comme avant
       const grid = ext === 'csv' || ext === 'xlsx' ? parseDelimited(picked.content) : [];
@@ -215,13 +217,14 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
 
   /** Photos par licence depuis un ZIP, comme dans la liste des tireurs */
   const importPhotos = async () => {
-    const result = await window.electronAPI?.dialog?.openFile({
-      title: t('dialogs.importPhotos'),
-      filters: [{ name: 'ZIP', extensions: ['zip'] }],
-    });
-    if (!result?.filePath) return;
     await run(async () => {
-      const { matched, total } = await api.importPhotos(clubId, result.filePath);
+      // Contenu par le contrat, fichier choisi par la plateforme (docs/adr/0021)
+      const picked = await openDataFile(platform, {
+        title: t('dialogs.importPhotos'),
+        filters: [{ name: 'ZIP', extensions: ['zip'] }],
+      });
+      if (!picked) return;
+      const { matched, total } = await files.club.importPhotos(clubId, picked.content);
       showToast(
         t('fencerList.photos_imported', { count: total, matched: String(matched) }),
         'success'
@@ -288,7 +291,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
           </div>
           <ClubExchangeMenu
             label={t('club.import_menu')}
-            icon={<Upload size={15} aria-hidden="true" />}
+            icon={<Download size={15} aria-hidden="true" />}
             dataTour="club-import"
             items={[
               { key: 'members', label: t('club.import'), onSelect: () => void importFile() },
@@ -301,7 +304,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
           />
           <ClubExchangeMenu
             label={t('club.export_menu')}
-            icon={<Download size={15} aria-hidden="true" />}
+            icon={<Upload size={15} aria-hidden="true" />}
             disabled={filtered.length === 0}
             items={[
               { key: 'fff', label: t('club.export'), onSelect: () => void exportMembers('fff') },
@@ -394,6 +397,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                 </th>
                 <th scope="col">{t('fencerList.col_last_name')}</th>
                 <th scope="col">{t('fencerList.col_first_name')}</th>
+                <th scope="col">{t('club.nickname')}</th>
                 <th scope="col">{t('fencerList.col_birth')}</th>
                 <th scope="col">{t('clubAge.category')}</th>
                 <th scope="col">{t('fencerList.col_handedness')}</th>
@@ -424,6 +428,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       firstName={m.firstName}
                       lastName={m.lastName}
                       size="small"
+                      webcam={false}
                       onPhotoChange={photo =>
                         void run(() => api.updateMember(m.id, { photo: photo ?? null }))
                       }
@@ -431,6 +436,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                   </td>
                   <td className="font-medium">{m.lastName}</td>
                   <td>{m.firstName}</td>
+                  <td className="text-sm text-muted">{m.nickname || '-'}</td>
                   <td className="text-sm text-muted">
                     <input
                       className="form-input club-date-input"

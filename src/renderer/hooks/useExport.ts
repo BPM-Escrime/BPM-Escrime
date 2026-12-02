@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Export Hook
+ * BPM - Escrime - Export Hook
  * Gestion des exports de données
  * Licensed under GPL-3.0
  */
@@ -7,27 +7,25 @@
 import { useCallback } from 'react';
 import { Competition, Fencer, Pool, PoolRanking, FencerStatus, Referee } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
-import { FinalResult } from '../components/tableau/tableauTypes';
+import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
 import { exportFencersToTXT, exportFencersToFFF } from '../../shared/utils/fencerExport';
+import type { XmlConsolationBracket } from '../../shared/utils/xmlTableauSuites';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { useToast } from '../components/Toast';
+import { usePlatform } from '../platform/PlatformContext';
 import { formatQuestPerMatch } from '../../shared/utils/poolCalculations';
 import {
   exportResultsHTML,
   exportRankingCSV,
   exportResultsXMLFFE,
   exportDetailedStatsCSV,
+  withTableauMaxScore,
   type TableauMatchForXML,
 } from '../../shared/utils/multiFormatExport';
 
 import { computePoolStrips } from '../../shared/utils/poolStrips';
 import { useStripAvailability } from './useStripAvailability';
-import {
-  buildGregFields,
-  gregFileName,
-  isGregUrl,
-  toNativeRootTag,
-} from '../../shared/utils/gregPublication';
+import { useBpmClient } from '../api/BpmClientContext';
 import type { PoolStripQr } from '../../shared/utils/pdfExport';
 import { withMatchCards } from '../services/poolCards';
 
@@ -80,6 +78,10 @@ interface UseExportProps {
   showToast: ReturnType<typeof useToast>['showToast'];
   /** Matchs du tableau, joints au XML (phase de tableaux, #1328) */
   tableauMatches?: TableauMatchForXML[];
+  /** Tableaux de classement (« toutes les places ») : une suite chacun (docs/adr/0046) */
+  consolationBrackets?: XmlConsolationBracket<TableauMatchForXML>[];
+  /** Score cible du tableau en cours (`ScoreMax` du XML, #1957) ; 0 ou absent : valeur par défaut */
+  tableMaxScore?: number;
   /** Tireurs courants : statut / carton noir à jour pour le classement du XML (#1418) */
   fencers?: Fencer[];
   /** Arbitres courants : liste + affectations publiées sur GREG (#1328) */
@@ -90,10 +92,14 @@ export const useExport = ({
   competition,
   showToast,
   tableauMatches,
+  consolationBrackets,
+  tableMaxScore,
   fencers,
   referees,
 }: UseExportProps) => {
   const poolTemplate = usePdfTemplateStore(s => s.templates.pool);
+  const platform = usePlatform();
+  const client = useBpmClient();
 
   // Helper pour télécharger un fichier
   const downloadFile = useCallback((content: string, filename: string, mimeType: string) => {
@@ -116,28 +122,25 @@ export const useExport = ({
         const extension = isFFF ? 'fff' : 'txt';
         const filterName = isFFF ? 'Fichier FFE' : 'Fichier texte';
 
-        const result = await window.electronAPI?.dialog?.saveFile({
+        const content = isFFF
+          ? exportFencersToFFF(competition, fencers)
+          : exportFencersToTXT(fencers, competition.title);
+        const saved = await platform.saveFile({
           title: `Exporter les tireurs (.${extension})`,
-          defaultPath: `tireurs_${competition.title.replace(/[^a-z0-9]/gi, '_')}.${extension}`,
+          suggestedName: `tireurs_${competition.title.replace(/[^a-z0-9]/gi, '_')}.${extension}`,
           filters: [
             { name: filterName, extensions: [extension] },
             { name: 'Tous les fichiers', extensions: ['*'] },
           ],
+          content,
         });
-
-        if (result && !result.canceled && result.filePath) {
-          const content = isFFF
-            ? exportFencersToFFF(competition, fencers)
-            : exportFencersToTXT(fencers, competition.title);
-          await window.electronAPI?.file?.writeContent(result.filePath, content);
-          showToast(`Export ${extension.toUpperCase()} des tireurs réussi`, 'success');
-        }
+        if (saved) showToast(`Export ${extension.toUpperCase()} des tireurs réussi`, 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Export fencers failed', error as Error);
         showToast('Export des tireurs échoué', 'error');
       }
     },
-    [competition.title, showToast]
+    [competition, platform, showToast]
   );
 
   // Export classement (CSV ou JSON)
@@ -361,7 +364,8 @@ export const useExport = ({
     [competition.title, downloadFile, showToast]
   );
 
-  // Export XML FFE (fichier), ou publication du même XML sur GREG (#1328) ou un serveur distant (#1331)
+  // Export XML FFE (fichier) ; publication sur GREG (#1328) ou un serveur distant (#1331) par le
+  // contrat : le moteur construit le XML depuis la base et l'envoie (publishResults, ADR-0022)
   const exportResultsXML = useCallback(
     async (
       poolRanking: PoolRanking[],
@@ -369,64 +373,62 @@ export const useExport = ({
       pools?: Pool[],
       target: XmlExportTarget = 'file'
     ) => {
+      if (target !== 'file') {
+        try {
+          const result = await client.call('publishResults', {
+            competitionId: competition.id,
+            target: typeof target === 'object' ? { ftp: target.ftp } : 'greg',
+          });
+          if (result.target === 'ftp') showToast('Résultats envoyés sur le serveur FTP', 'success');
+          else if (target !== 'greg-auto') showToast('Résultats envoyés à GREG', 'success');
+        } catch (error) {
+          logger.error(LogCategory.UI, 'Publication des résultats échouée', error as Error);
+          showToast(error instanceof Error ? error.message : 'Publication échouée', 'error');
+        }
+        return;
+      }
       try {
         const xml = exportResultsXMLFFE(
           competition,
           poolRanking,
           finalResults,
           pools,
-          tableauMatches,
+          withTableauMaxScore(tableauMatches, tableMaxScore),
           fencers,
-          referees
+          referees,
+          consolationBrackets?.map(b => ({
+            ...b,
+            matches: withTableauMaxScore(b.matches, tableMaxScore) ?? b.matches,
+          }))
         );
-        // Comme l'ancien BellePoule : une adresse escrime-info.com part toujours vers GREG (sans identifiant)
-        if (
-          target === 'greg' ||
-          target === 'greg-auto' ||
-          (typeof target === 'object' && isGregUrl(target.ftp.url))
-        ) {
-          const api = window.electronAPI?.greg;
-          if (!api) throw new Error('Publication GREG indisponible dans cette version');
-          const result = await api.publish({
-            fileName: gregFileName(competition.title),
-            xml: toNativeRootTag(xml, competition.isTeamEvent),
-            fields: { ...buildGregFields(competition) },
-          });
-          if (result.success) {
-            if (target !== 'greg-auto') showToast('Résultats envoyés à GREG', 'success');
-          } else
-            showToast(
-              `Échec de la publication GREG : ${result.error ?? 'erreur inconnue'}`,
-              'error'
-            );
-          return;
-        }
-        if (typeof target === 'object') {
-          const api = window.electronAPI?.ftp;
-          if (!api) throw new Error('Connecteur FTP indisponible dans cette version');
-          const result = await api.publish({
-            fileName: gregFileName(competition.title),
-            xml: toNativeRootTag(xml, competition.isTeamEvent),
-            url: target.ftp.url,
-            user: target.ftp.user,
-            password: target.ftp.password,
-          });
-          if (result.success) showToast('Résultats envoyés sur le serveur FTP', 'success');
-          else showToast(`Échec de l'envoi FTP : ${result.error ?? 'erreur inconnue'}`, 'error');
-          return;
-        }
-        const filename = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`;
-        downloadFile(xml, filename, 'application/xml');
-        showToast('Export XML FFE réussi', 'success');
+        // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
+        const saved = await platform.saveFile({
+          title: 'Exporter les résultats (.xml)',
+          suggestedName: `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`,
+          filters: [
+            { name: 'Fichier XML', extensions: ['xml'] },
+            { name: 'Tous les fichiers', extensions: ['*'] },
+          ],
+          content: xml,
+          mimeType: 'application/xml',
+        });
+        if (saved) showToast('Export XML FFE réussi', 'success');
       } catch (error) {
         logger.error(LogCategory.UI, 'Export XML failed', error as Error);
-        showToast(
-          error instanceof Error && target !== 'file' ? error.message : 'Export XML échoué',
-          'error'
-        );
+        showToast('Export XML échoué', 'error');
       }
     },
-    [competition, downloadFile, showToast, tableauMatches, fencers, referees]
+    [
+      client,
+      competition,
+      platform,
+      showToast,
+      tableauMatches,
+      consolationBrackets,
+      tableMaxScore,
+      fencers,
+      referees,
+    ]
   );
 
   // Export statistiques détaillées CSV

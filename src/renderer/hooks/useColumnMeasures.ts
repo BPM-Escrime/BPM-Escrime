@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mesure des colonnes du tableau pour les connecteurs SVG (#1241)
+ * BPM - Escrime - Mesure des colonnes du tableau pour les connecteurs SVG (#1241)
  * Licensed under GPL-3.0
  */
 import { useLayoutEffect, useRef, useState, type DependencyList } from 'react';
@@ -31,7 +31,7 @@ export function useColumnMeasures(active: boolean, deps: DependencyList) {
       }
       return prev;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances fournies par l'appelant (deps)
   }, [active, ...deps]);
 
   return { colRefs, bracketWrapRef, colMeasures };

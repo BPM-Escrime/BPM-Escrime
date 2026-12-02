@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Database Layer (better-sqlite3-multiple-ciphers, SQLCipher #1882)
+ * BPM - Escrime - Database Layer (better-sqlite3-multiple-ciphers, SQLCipher #1882)
  * Native SQLite binding — synchronous, 10-50× faster than sql.js at startup.
  * Licensed under GPL-3.0
  */
@@ -21,12 +21,14 @@ import { EventDayRepo } from './repos/eventDayRepo';
 import { StripRuleRepo } from './repos/stripRuleRepo';
 import { TeamRepo } from './repos/teamRepo';
 import { OrganisationRepo } from './repos/organisationRepo';
-import { CyranoRepo, type CyranoPisteRow } from './repos/cyranoRepo';
 import { ClubRepo } from './repos/clubRepo';
 import { ClubInventoryRepo } from './repos/clubInventoryRepo';
+import { ClubSimulationRepo } from './repos/clubSimulationRepo';
 import { ClubBackupRepo } from './repos/clubBackupRepo';
 import { PrivacyRepo } from './repos/privacyRepo';
 import { SettingsRepo } from './repos/settingsRepo';
+import { EventLogRepo } from './repos/eventLogRepo';
+import { StripPlanRepo } from './repos/stripPlanRepo';
 import type { SqlExecutor } from './repos/sqlExecutor';
 import { ALL_MIGRATIONS } from './migrations/migrations';
 
@@ -61,9 +63,9 @@ export class DatabaseManager {
   private readonly matches = new MatchRepo(this.sql, this);
   private readonly pools = new PoolRepo(this.sql, this);
   private readonly referees = new RefereeRepo(this.sql);
-  private readonly teams = new TeamRepo(this.sql);
+  /** Équipes : écritures du moteur (docs/adr/0024) ; l'écran passe encore par les délégations */
+  public readonly teams = new TeamRepo(this.sql);
   private readonly organisation = new OrganisationRepo(this.sql);
-  private readonly cyrano = new CyranoRepo(this.sql);
   /** Journée multi-épreuves : pistes et arbitres partagés (#1714) */
   public readonly eventDays = new EventDayRepo(this.sql);
   /** Journée multi-épreuves : réservation des pistes, affectation automatique (#1878) */
@@ -72,11 +74,17 @@ export class DatabaseManager {
   public readonly club = new ClubRepo(this.sql);
   /** Mode Club : inventaire du matériel et prêts aux tireurs */
   public readonly clubInventory = new ClubInventoryRepo(this.sql);
+  /** Club de démonstration simulé (#2512) */
+  public readonly clubSimulation = new ClubSimulationRepo(this.sql);
   public readonly clubBackup = new ClubBackupRepo(this.sql);
   /** RGPD : droits des personnes, conservation (#1882) */
   public readonly privacy = new PrivacyRepo(this.sql);
   /** Paramétrage global du poste et salles (#1880) */
   public readonly settings = new SettingsRepo(this.sql);
+  /** Journal des événements par épreuve, en ajout seul (#1980) */
+  public readonly eventLog = new EventLogRepo(this.sql);
+  /** Plan des pistes par épreuve (docs/adr/0015) */
+  public readonly stripPlans = new StripPlanRepo(this.sql);
 
   constructor(dbPath?: string) {
     this.dbPath = dbPath || path.join(process.cwd(), 'bellepoule.db');
@@ -88,8 +96,7 @@ export class DatabaseManager {
 
   /**
    * Ouvre la base. `encryptionKey` (RGPD #1882) : clé SQLCipher ; absente = base en clair.
-   * Sans clé, une base chiffrée est refusée. Un fichier ouvert via `importFromFile` est
-   * toujours ouvert sans clé (il garde son format).
+   * Sans clé, une base chiffrée est refusée.
    */
   public async open(
     dbPath?: string,
@@ -312,6 +319,18 @@ export class DatabaseManager {
     ...args: Parameters<CompetitionRepo['updateCompetition']>
   ): ReturnType<CompetitionRepo['updateCompetition']> {
     return this.competitions.updateCompetition(...args);
+  }
+
+  public getArenaPlan(
+    ...args: Parameters<CompetitionRepo['getArenaPlan']>
+  ): ReturnType<CompetitionRepo['getArenaPlan']> {
+    return this.competitions.getArenaPlan(...args);
+  }
+
+  public saveArenaPlan(
+    ...args: Parameters<CompetitionRepo['saveArenaPlan']>
+  ): ReturnType<CompetitionRepo['saveArenaPlan']> {
+    return this.competitions.saveArenaPlan(...args);
   }
 
   public createPhase(
@@ -550,6 +569,12 @@ export class DatabaseManager {
     return this.matches.saveCard(...args);
   }
 
+  public getTableauMatchMeta(
+    ...args: Parameters<MatchRepo['getTableauMatchMeta']>
+  ): ReturnType<MatchRepo['getTableauMatchMeta']> {
+    return this.matches.getTableauMatchMeta(...args);
+  }
+
   public updateMatchTiming(
     ...args: Parameters<MatchRepo['updateMatchTiming']>
   ): ReturnType<MatchRepo['updateMatchTiming']> {
@@ -732,14 +757,6 @@ export class DatabaseManager {
     return this.referees.getRefereeStats(...args);
   }
 
-  public getCyranoPistes(competitionId: string): CyranoPisteRow[] {
-    return this.cyrano.getCyranoPistes(competitionId);
-  }
-
-  public replaceCyranoPistes(competitionId: string, pistes: CyranoPisteRow[]): void {
-    return this.cyrano.replaceCyranoPistes(competitionId, pistes);
-  }
-
   public logRemoteEvent(
     ...args: Parameters<OrganisationRepo['logRemoteEvent']>
   ): ReturnType<OrganisationRepo['logRemoteEvent']> {
@@ -815,12 +832,6 @@ export class DatabaseManager {
     this.db.pragma('wal_checkpoint(TRUNCATE)');
   }
 
-  public async importFromFile(filepath: string): Promise<void> {
-    this.close();
-    this.dbPath = filepath;
-    await this.open();
-  }
-
   /** Exporte une seule compétition (état d'avancement compris) dans un .bpm (#1117) */
   public async exportCompetitionToFile(competitionId: string, filepath: string): Promise<void> {
     const copy = this.openPlainCopy(filepath);
@@ -850,7 +861,15 @@ export class DatabaseManager {
       const source = new DatabaseManager(tmp);
       await source.open();
       source.close();
-      this.db.prepare('ATTACH DATABASE ? AS bpm_import').run(tmp);
+      // Base chiffrée (SQLCipher) : sans KEY '', ATTACH lirait le .bpm en clair avec la clé de
+      // la base principale (« file is not a database »)
+      this.db
+        .prepare(
+          this.encryptionKey
+            ? "ATTACH DATABASE ? AS bpm_import KEY ''"
+            : 'ATTACH DATABASE ? AS bpm_import'
+        )
+        .run(tmp);
       try {
         return mergeAttachedDatabase(this.db, 'bpm_import', id => this.deleteCompetition(id));
       } finally {
@@ -923,18 +942,6 @@ export class DatabaseManager {
     return this.teams.removeTeamFencer(...args);
   }
 
-  public createTeamMatch(
-    ...args: Parameters<TeamRepo['createTeamMatch']>
-  ): ReturnType<TeamRepo['createTeamMatch']> {
-    return this.teams.createTeamMatch(...args);
-  }
-
-  public createTeamTableauMatch(
-    ...args: Parameters<TeamRepo['createTeamTableauMatch']>
-  ): ReturnType<TeamRepo['createTeamTableauMatch']> {
-    return this.teams.createTeamTableauMatch(...args);
-  }
-
   public getTeamTableauMatches(
     ...args: Parameters<TeamRepo['getTeamTableauMatches']>
   ): ReturnType<TeamRepo['getTeamTableauMatches']> {
@@ -945,50 +952,6 @@ export class DatabaseManager {
     ...args: Parameters<TeamRepo['getTeamMatchesByCompetition']>
   ): ReturnType<TeamRepo['getTeamMatchesByCompetition']> {
     return this.teams.getTeamMatchesByCompetition(...args);
-  }
-
-  public createTeamBout(
-    ...args: Parameters<TeamRepo['createTeamBout']>
-  ): ReturnType<TeamRepo['createTeamBout']> {
-    return this.teams.createTeamBout(...args);
-  }
-
-  public updateTeamBout(
-    ...args: Parameters<TeamRepo['updateTeamBout']>
-  ): ReturnType<TeamRepo['updateTeamBout']> {
-    return this.teams.updateTeamBout(...args);
-  }
-
-  public reopenTeamBout(boutId: string): void {
-    this.teams.reopenTeamBout(boutId);
-  }
-
-  public setTeamBoutFencer(...args: Parameters<TeamRepo['setTeamBoutFencer']>): void {
-    this.teams.setTeamBoutFencer(...args);
-  }
-
-  public createTeamMatchCard(
-    ...args: Parameters<TeamRepo['createTeamMatchCard']>
-  ): ReturnType<TeamRepo['createTeamMatchCard']> {
-    return this.teams.createTeamMatchCard(...args);
-  }
-
-  public createTeamBoutCard(
-    ...args: Parameters<TeamRepo['createTeamBoutCard']>
-  ): ReturnType<TeamRepo['createTeamBoutCard']> {
-    return this.teams.createTeamBoutCard(...args);
-  }
-
-  public getTeamBoutCards(
-    ...args: Parameters<TeamRepo['getTeamBoutCards']>
-  ): ReturnType<TeamRepo['getTeamBoutCards']> {
-    return this.teams.getTeamBoutCards(...args);
-  }
-
-  public getTeamMatchCards(
-    ...args: Parameters<TeamRepo['getTeamMatchCards']>
-  ): ReturnType<TeamRepo['getTeamMatchCards']> {
-    return this.teams.getTeamMatchCards(...args);
   }
 
   public getTeamMatchDetail(

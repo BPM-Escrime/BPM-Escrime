@@ -1,11 +1,23 @@
 /**
- * BellePoule Modern - Analytics Service
+ * BPM - Escrime - Analytics Service
  * Business logic for analytics and statistics
  * Licensed under GPL-3.0
  */
 
 import { Fencer, FencerCompetitionStats } from '../../../shared/types';
-import { calculateFencerPoolStats } from '../../../shared/utils/poolCalculations';
+import { defaultBpmClient } from '../../../renderer/api/IpcClient';
+import { fencerFromDTO } from '../../../renderer/api/fencerMapping';
+import { ApiError } from '../../../shared/api/client';
+
+/** Contrat indisponible (hors Electron, tests) : valeur neutre au lieu d'une erreur (#2134) */
+async function orIfUnavailable<T>(fallback: T, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'unavailable') return fallback;
+    throw e;
+  }
+}
 
 export interface CompetitionStats {
   totalFencers: number;
@@ -22,93 +34,30 @@ export interface CompetitionStats {
 
 export class AnalyticsService {
   /**
-   * Get comprehensive competition statistics from DB
+   * Chiffres de l'épreuve, calculés par le moteur (requête getCompetitionStats, #1981)
    */
   async getCompetitionStats(competitionId: string): Promise<CompetitionStats> {
-    if (typeof window === 'undefined' || !window.electronAPI?.db) {
+    const empty: CompetitionStats = {
+      totalFencers: 0,
+      totalMatches: 0,
+      completedMatches: 0,
+      averageMatchDuration: 0,
+      topFencers: [],
+    };
+    return orIfUnavailable(empty, async () => {
+      const stats = await defaultBpmClient.query('getCompetitionStats', { competitionId });
       return {
-        totalFencers: 0,
-        totalMatches: 0,
-        completedMatches: 0,
-        averageMatchDuration: 0,
-        topFencers: [],
+        ...stats,
+        topFencers: stats.topFencers.map(f => ({ ...f, fencer: fencerFromDTO(f.fencer) })),
       };
-    }
-
-    const fencers = await window.electronAPI.db.getFencersByCompetition(competitionId);
-    const phases = await window.electronAPI.db.getPhasesByCompetition(competitionId);
-
-    let allMatches: Awaited<ReturnType<typeof window.electronAPI.db.getMatchesByPool>>[] = [];
-    for (const phase of phases) {
-      const pools = await window.electronAPI.db.getPoolsByPhase(phase.id);
-      for (const pool of pools) {
-        const matches = await window.electronAPI.db.getMatchesByPool(pool.id);
-        allMatches = allMatches.concat(matches);
-      }
-    }
-
-    const flatMatches = allMatches.flat();
-    const completedMatches = flatMatches.filter(m => m.status === 'finished');
-
-    const totalDuration = completedMatches.reduce((sum: number, m) => sum + (m.duration ?? 0), 0);
-    const averageMatchDuration =
-      completedMatches.length > 0 ? totalDuration / completedMatches.length : 0;
-
-    // Build fencer stats using match data
-    const topFencers = fencers
-      .map(fencer => {
-        const stats = calculateFencerPoolStats(fencer, flatMatches);
-        return {
-          fencer,
-          victories: stats.victories,
-          touchesScored: stats.touchesScored,
-          touchesReceived: stats.touchesReceived,
-        };
-      })
-      .filter(f => f.victories > 0 || f.touchesScored > 0)
-      .sort((a, b) => b.victories - a.victories || b.touchesScored - a.touchesScored)
-      .slice(0, 10);
-
-    return {
-      totalFencers: fencers.length,
-      totalMatches: flatMatches.length,
-      completedMatches: completedMatches.length,
-      averageMatchDuration,
-      topFencers,
-    };
-  }
-
-  /**
-   * Get pool statistics from DB
-   */
-  async getPoolStats(poolId: string): Promise<{
-    totalMatches: number;
-    completedMatches: number;
-    averageDuration: number;
-  }> {
-    if (typeof window === 'undefined' || !window.electronAPI?.db) {
-      return { totalMatches: 0, completedMatches: 0, averageDuration: 0 };
-    }
-
-    const matches = await window.electronAPI.db.getMatchesByPool(poolId);
-    const completed = matches.filter(m => m.status === 'finished');
-    const totalDuration = completed.reduce((sum, m) => sum + (m.duration ?? 0), 0);
-
-    return {
-      totalMatches: matches.length,
-      completedMatches: completed.length,
-      averageDuration: completed.length > 0 ? totalDuration / completed.length : 0,
-    };
+    });
   }
 
   /**
    * Statistiques détaillées par combattant (touches, cartons, sorties, durée)
    */
   async getCompetitionFencerStats(competitionId: string): Promise<FencerCompetitionStats[]> {
-    if (typeof window === 'undefined' || !window.electronAPI?.db) return [];
-    return window.electronAPI.db.getCompetitionFencerStats(competitionId) as Promise<
-      FencerCompetitionStats[]
-    >;
+    return orIfUnavailable([], () => defaultBpmClient.query('listFencerStats', { competitionId }));
   }
 
   // Alias utilisé par useAnalyticsStore
@@ -117,10 +66,7 @@ export class AnalyticsService {
   }
 
   async getFencerCompetitionStats(fencerId: string): Promise<FencerCompetitionStats | null> {
-    if (typeof window === 'undefined' || !window.electronAPI?.db) return null;
-    return window.electronAPI.db.getFencerCompetitionStats(
-      fencerId
-    ) as Promise<FencerCompetitionStats>;
+    return orIfUnavailable(null, () => defaultBpmClient.query('getFencerStats', { fencerId }));
   }
 
   // Stub minimal pour getCompetitionMetrics (appelé par le store)

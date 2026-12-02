@@ -1,6 +1,6 @@
 /**
- * BellePoule Modern - Type Definitions
- * Based on the original BellePoule C++ codebase
+ * BPM - Escrime - Type Definitions
+ * Based on the original C++ codebase
  * Licensed under GPL-3.0
  */
 
@@ -61,6 +61,45 @@ export enum CardReason {
   REFUSAL = 'refusal',
   UNSPORTSMANLIKE = 'unsportsmanlike',
   CHEATING = 'cheating',
+  // Escrime olympique (épée, fleuret, sabre) : motifs du tableau t.170 du règlement technique FIE (#2207)
+  // 1er groupe (t.165)
+  FIE_LEAVING_PISTE = 'fie_leaving_piste',
+  FIE_BODY_CONTACT = 'fie_body_contact',
+  FIE_TURNING_BACK = 'fie_turning_back',
+  FIE_COVERING_TARGET = 'fie_covering_target',
+  FIE_TOUCHING_EQUIPMENT = 'fie_touching_equipment',
+  FIE_LATERAL_EXIT = 'fie_lateral_exit',
+  FIE_UNJUSTIFIED_STOP = 'fie_unjustified_stop',
+  FIE_NON_COMPLIANT_EQUIPMENT = 'fie_non_compliant_equipment',
+  FIE_STRAIGHTENING_BLADE = 'fie_straightening_blade',
+  FIE_POINT_ON_PISTE = 'fie_point_on_piste',
+  FIE_SABRE_FORWARD_CROSS = 'fie_sabre_forward_cross',
+  FIE_DISOBEDIENCE = 'fie_disobedience',
+  FIE_NON_COMPLIANT_HAIR = 'fie_non_compliant_hair',
+  FIE_JOSTLING = 'fie_jostling',
+  FIE_ABNORMAL_MOVEMENT = 'fie_abnormal_movement',
+  FIE_UNJUSTIFIED_APPEAL = 'fie_unjustified_appeal',
+  // 2e groupe (t.166)
+  FIE_UNARMED_ARM = 'fie_unarmed_arm',
+  FIE_MEDICAL_PRETEXT = 'fie_medical_pretext',
+  FIE_MISSING_CONTROL_MARK = 'fie_missing_control_mark',
+  FIE_DROPPING_WEAPON = 'fie_dropping_weapon',
+  FIE_HIT_OFF_TARGET = 'fie_hit_off_target',
+  FIE_VIOLENT_ACT = 'fie_violent_act',
+  // 3e groupe (t.167)
+  FIE_DISORDER = 'fie_disorder',
+  FIE_UNFAIR_FIGHT = 'fie_unfair_fight',
+  FIE_ADVERTISING = 'fie_advertising',
+  FIE_UNSPORTING = 'fie_unsporting',
+  // 4e groupe (t.169)
+  FIE_ELECTRONIC_DEVICE = 'fie_electronic_device',
+  FIE_FRAUD = 'fie_fraud',
+  FIE_TAMPERED_EQUIPMENT = 'fie_tampered_equipment',
+  FIE_REFUSAL_TO_FENCE = 'fie_refusal_to_fence',
+  FIE_SPORTING_SPIRIT = 'fie_sporting_spirit',
+  FIE_REFUSAL_TO_SALUTE = 'fie_refusal_to_salute',
+  FIE_COLLUSION = 'fie_collusion',
+  FIE_VIOLENCE = 'fie_violence',
 }
 
 export interface Card {
@@ -82,10 +121,19 @@ export interface WeaponCardScoreImpact {
   black: number;
 }
 
+/**
+ * Escalade des cartons : 'laser' (blanc → jaune, jaune → rouge…, Sabre Laser et arme à la carte)
+ * ou 'fie' (règlement technique FIE t.165 à t.169 : pas de blanc, jaune puis rouge au 1er groupe,
+ * rouge au 2e, rouge puis noir au 3e, noir au 4e).
+ */
+export type CardEscalation = 'laser' | 'fie';
+
 export interface WeaponCardConfig {
   availableReasons: CardReason[];
   reasonToGroup: Partial<Record<CardReason, CardGroup>>;
   scoreImpact: WeaponCardScoreImpact;
+  /** Absent = 'laser' */
+  escalation?: CardEscalation;
 }
 
 // ============================================================================
@@ -163,7 +211,9 @@ export enum Category {
   U15 = 'U15', // M15
   U17 = 'U17', // M17
   U20 = 'U20', // M20
+  U23 = 'U23', // M23 : catégorie d'épreuve seulement (docs/adr/0050)
   SENIOR = 'SEN', // Seniors
+  V35 = 'V35', // +35 (vétérans dames, « +35 à V4 ») : catégorie d'épreuve seulement (docs/adr/0050)
   V1 = 'V1', // Vétérans 1 (40-49)
   V2 = 'V2', // Vétérans 2 (50-59)
   V3 = 'V3', // Vétérans 3 (60-69)
@@ -187,11 +237,22 @@ export interface BaseEntity {
 // black_card : exclusion (carton noir) ; dns : forfait à l'appel, aucun match de poule commencé (#1256)
 export type ExclusionReason = 'black_card' | 'dns';
 
+/** Membre d'une équipe (entrée en binômes, docs/adr/0043) : donnée personnelle du tireur-équipe */
+export interface FencerMember {
+  lastName: string;
+  firstName: string;
+  gender?: 'M' | 'F';
+  /** AAAA-MM-JJ : sert à la catégorie de l'équipe */
+  birthDate?: string;
+}
+
 export interface Fencer extends BaseEntity {
   ref: number; // Numéro de référence unique dans la compétition
   lastName: string; // Nom
   firstName: string; // Prénom
   birthDate?: Date; // Date de naissance
+  /** Catégorie d'âge du tireur (import, calcul ou saisie ; scission par catégorie, docs/adr/0039) */
+  category?: Category;
   gender: Gender; // Sexe
   nationality: string; // Nation (code ISO)
   region?: string; // Région
@@ -205,6 +266,12 @@ export interface Fencer extends BaseEntity {
   seedNumber?: number; // Tête de série
   initialRanking?: number; // Classement initial
   finalRanking?: number; // Classement final
+  /** Entrée en équipes : les membres de l'équipe (nom du tireur = nom d'équipe, docs/adr/0043) */
+  members?: FencerMember[];
+  /** Entrée en équipes : niveau : indice (dès 1) dans les libellés de la formule, du plus faible au plus fort */
+  level?: number;
+  /** Marqueur « HANDI » de l'équipe, distinct de la catégorie (docs/adr/0043) */
+  handicap?: boolean;
 
   // Stats calculées dans les poules
   poolStats?: PoolStats;
@@ -381,7 +448,12 @@ export interface FencerCompetitionStats {
   // Durée des matchs
   matchesPlayed: number;
   totalDurationSeconds: number;
+  /** Durée moyenne de tous les matchs chronométrés (s) */
   averageDurationSeconds: number;
+  /** Durée moyenne des matchs gagnés, chronométrés (s). Absent des anciennes versions */
+  averageWinDurationSeconds?: number;
+  /** Durée moyenne des matchs perdus, chronométrés (s). Absent des anciennes versions */
+  averageLossDurationSeconds?: number;
   matchesFinishedEarly: number; // durée < 180s (avant le temps réglementaire)
 }
 
@@ -461,8 +533,13 @@ export interface RankingCriterion {
   enabled: boolean;
 }
 
+/**
+ * `pool_heads` (docs/adr/0043, F4b) : têtes de poule, puis suivants, jusqu'à `count` — premiers de
+ * chaque poule, puis deuxièmes, etc. Ordre d'entrée : au moins deux rangs de poule pris en entier,
+ * rang par rang dans l'ordre des poules ; sinon classement général.
+ */
 export type AdvancementMode =
-  'all' | 'percentage' | 'fixed_count' | 'fixed_bracket' | 'pool_winner';
+  'all' | 'percentage' | 'fixed_count' | 'fixed_bracket' | 'pool_winner' | 'pool_heads';
 
 // Critère de séparation post-poules en deux tableaux distincts (compétition couplée)
 export type PostPoolSplitCriteria = 'gender';
@@ -470,8 +547,13 @@ export type PostPoolSplitCriteria = 'gender';
 export interface AdvancementRule {
   mode: AdvancementMode;
   percentage?: number; // 0-100, utilisé si mode === 'percentage'
-  count?: number; // utilisé si mode === 'fixed_count' ou 'fixed_bracket'
+  count?: number; // utilisé si mode === 'fixed_count', 'fixed_bracket' ou 'pool_heads'
+  /** Ex aequo à la barre (docs/adr/0040) : absent = 'all' */
+  ties?: TiesAtBar;
 }
+
+/** Ex aequo à la barre de qualification (docs/adr/0040) ; 'draw' : tirage au sort ; 'barrage' : reporté */
+export type TiesAtBar = 'all' | 'initial_ranking' | 'draw' | 'barrage';
 
 export interface CustomTouchZone {
   id: string;
@@ -513,6 +595,14 @@ export interface FormulaPhaseNode {
 
 /** Modes spéciaux de l'arme « À la carte » (#1118) */
 export type CompetitionSpecialMode = 'rapieres';
+
+/**
+ * Ordre des matchs d'une poule : règlement FIE (défaut), rondes de Berger sans placement
+ * (« free », #1964), vagues (« waves » : toutes rondes, un tour en vagues) ou vagues
+ * classiques (« waves_classic » : tables fixes des poules de 10 à 15, sinon « waves »)
+ * (docs/adr/0043, F4a).
+ */
+export type PoolBoutOrder = 'fie' | 'free' | 'waves' | 'waves_classic';
 
 export interface CustomFormulaConfig {
   version: 1;
@@ -637,6 +727,8 @@ export interface TrainingCustomRules {
   matchDurationSeconds: number;
   allowedZones: TargetZone[]; // vide = toutes les zones autorisées
   disableSuddenDeath: boolean;
+  /** Tablette en mode « zones du corps » dès le départ (docs/adr/0055) */
+  bodyZones?: boolean;
 }
 
 /**
@@ -672,6 +764,21 @@ export interface CompetitionSchedule {
   start?: string;
 }
 
+/**
+ * Réglages d'affectation des arbitres d'une épreuve (docs/adr/0014), lus par le moteur et
+ * l'écran ; écrits par la commande setRefereeingSettings (fusion côté moteur).
+ */
+export interface RefereeingSettings {
+  /** Neutralité exigée ; défaut : club seul */
+  neutrality?: { club?: boolean; nationality?: boolean; region?: boolean };
+  /** Équilibrer la charge entre arbitres (défaut : oui) */
+  balance?: boolean;
+  /** Rapport de rotation : matchs consécutifs tolérés (défaut 3) */
+  maxConsecutiveMatches?: number;
+  /** Rapport de rotation : repos minimal en minutes (défaut 15) */
+  minRestTimeMinutes?: number;
+}
+
 export interface CompetitionSettings {
   defaultPoolMaxScore: number; // Score max en poules (défaut: 5)
   defaultTableMaxScore: number; // Score max en tableau (défaut: 10 ou 15)
@@ -680,6 +787,10 @@ export interface CompetitionSettings {
   restTimeSeconds?: number; // Repos entre périodes, escrime olympique (défaut: 60, 0 = désactivé)
   poolRounds: number; // Nombre de tours de poules (défaut: 1)
   poolRoundQualifiers?: number[]; // Qualifiés pour le tour i+2 (0/absent = tous) (#1051)
+  poolSizeMin?: number; // Taille de poule cible, minimum (formule, #2013) ; défaut 5
+  poolSizeMax?: number; // Taille de poule cible, maximum (formule, #2013) ; défaut 7
+  /** Affectation des arbitres (docs/adr/0014) : lue par le moteur ; défaut : neutralité de club seule */
+  refereeing?: RefereeingSettings;
   hasDirectElimination: boolean; // Phase d'élimination directe activée (défaut: true)
   thirdPlaceMatch: boolean; // Match pour la 3ème place activé (défaut: false)
   signTableauMatches?: boolean; // Signature des combattants sur tablette après chaque match du tableau (défaut: true)
@@ -694,12 +805,26 @@ export interface CompetitionSettings {
   // arène Sabre Laser (assauts indépendants plafonnés à 5 touches/3min, score = total de points).
   teamFormat?: 'fie-relay' | 'laser-arena';
   questConfig?: QuestPhaseConfig; // Configuration du Tour Quest (Sabre Laser uniquement)
+  /**
+   * Tour Quest : un match disputé contre un exclu compte pour l'adversaire (Livret 2 ASL VIII.7,
+   * docs/adr/0052). Posé par createCompetition ; absent (épreuve d'avant) : matchs de l'exclu annulés
+   */
+  questExcludedKeepsPoints?: boolean;
   refereeFeatureEnabled?: boolean; // Activer la gestion des arbitres sur arènes et saisie distante
   blackCardEnabled?: boolean; // Carton noir activé sur les tablettes (défaut: false)
   trainerCommentsEnabled?: boolean; // Saisie distante formateurs : commentaires d'arbitrage (#989)
-  backupDir?: string; // Dossier dédié aux sauvegardes de cette compétition (absent = dossier global)
   customFormula?: CustomFormulaConfig; // Formule à la carte (arme CUSTOM uniquement)
   specialMode?: CompetitionSpecialMode; // Mode spécial (arme CUSTOM) : tournoi des rapières (#1118)
+  /**
+   * Modèle d'où vient la formule (docs/adr/0033) : provenance, pas un réglage. Absent = formule
+   * libre. L'état Standard / Adaptée est calculé en comparant la formule à ce modèle.
+   */
+  formulaOrigin?: { templateId: string; season?: string };
+  /**
+   * Formule v2, commune à toutes les armes (docs/adr/0036) : arbre de phases lu par phase. Absente
+   * d'une épreuve existante tant que sa formule n'a pas été modifiée (construite à la lecture).
+   */
+  formula?: import('../domain/formula/formulaV2').FormulaV2;
   playAllPositions?: boolean; // Jouer toutes les places (tableaux de classement)
   expertMode?: boolean; // Mode expert : édition avancée des pistes et arbitres (actif par défaut)
   maxRefereesPerPool?: number; // Nombre max d'arbitres par poule (mode expert)
@@ -712,7 +837,25 @@ export interface CompetitionSettings {
   federal?: FederalCompetitionInfo; // Données de l'extranet fédéral (#1938)
   schedule?: CompetitionSchedule; // Horaires appel / scratch / début (#1938)
   gregLevel?: 'L' | 'Z' | 'CN' | 'A' | 'F' | 'IE' | 'X'; // Niveau GREG (publication, #1328) ; absent = X (Autre)
-  poolBoutOrder?: 'fie' | 'free'; // Ordre des matchs de poule : FIE o.69/o.70 (défaut) ou libre, rondes de Berger (#1964)
+  poolBoutOrder?: PoolBoutOrder; // Ordre des matchs de poule : FIE o.69/o.70 (défaut), libre (rondes de Berger, #1964) ou vagues (docs/adr/0043)
+  manualStrips?: number[]; // Pistes de la salle dont l'appareil est ignoré pour cette épreuve (docs/adr/0023)
+  /** Notes et retours de l'organisation, tenus tout le long de l'épreuve (shared/domain/organizerNotes) */
+  organizerNotes?: OrganizerNote[];
+}
+
+/** Note libre, incident, retour d'un participant, piste d'amélioration */
+export type OrganizerNoteKind = 'note' | 'incident' | 'feedback' | 'improvement';
+
+export interface OrganizerNote {
+  id: string;
+  kind: OrganizerNoteKind;
+  text: string;
+  /** Horodatage ISO 8601 de la saisie */
+  createdAt: string;
+  /** Étape de l'épreuve au moment de la saisie (appel, poules, tableau…) */
+  phase?: string;
+  /** Point traité (incident réglé, retour pris en compte) */
+  done?: boolean;
 }
 
 export interface Phase extends BaseEntity {

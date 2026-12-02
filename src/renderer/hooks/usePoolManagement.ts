@@ -1,14 +1,12 @@
 /**
- * BellePoule Modern - Pool Management Hook
+ * BPM - Escrime - Pool Management Hook
  * Gestion des poules, scores et classements
  * Licensed under GPL-3.0
  */
 
 import { useState, useCallback, useMemo } from 'react';
-import { Pool, Fencer, MatchStatus, FencerStatus, PoolRanking, Score } from '../../shared/types';
-import { logger, LogCategory } from '@shared/services/logger';
+import { Pool, Fencer, MatchStatus, PoolRanking } from '../../shared/types';
 import { useToast } from '../components/Toast';
-import type { AbandonSnapshot } from '../../shared/types/preload';
 import { mergeRoundRankings } from '../../shared/utils/poolRounds';
 import {
   applyFencerForfeit,
@@ -19,19 +17,19 @@ import {
   computePoolRankingFor,
 } from '../../shared/utils/poolOrchestration';
 import { useTranslation } from './useTranslation';
+import { areAllPoolsComplete as allPoolsComplete } from '../../shared/domain/pools/poolCompletion';
 
 interface UsePoolManagementProps {
   isLaserSabre: boolean;
-  poolMaxScore: number;
+  /** Score max des poules du tour `round` (1 = 1er), lu par phase dans la formule (ADR-0036) */
+  poolMaxScoreFor: (round: number) => number;
   showToast: ReturnType<typeof useToast>['showToast'];
-  competitionId?: string;
 }
 
 export const usePoolManagement = ({
   isLaserSabre,
-  poolMaxScore,
+  poolMaxScoreFor,
   showToast,
-  competitionId,
 }: UsePoolManagementProps) => {
   const { t } = useTranslation();
   const [pools, setPools] = useState<Pool[]>([]);
@@ -67,8 +65,8 @@ export const usePoolManagement = ({
   // Classement global courant mémoïsé — recalculé seulement quand pools ou poolHistory change
   const currentOverallRanking = useMemo(
     () => computeOverallRankingAllRounds(pools),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pools, poolHistory, isLaserSabre]
+    // computeOverallRankingAllRounds suit poolHistory et isLaserSabre
+    [pools, computeOverallRankingAllRounds]
   );
 
   // Générer les poules
@@ -82,7 +80,7 @@ export const usePoolManagement = ({
 
       // Tirage partagé avec la couche domaine (MCP, #1880)
       const generatedPools = buildPools(checkedInFencers, {
-        poolMaxScore,
+        poolMaxScore: poolMaxScoreFor(round),
         round,
         newId: () => crypto.randomUUID(),
       });
@@ -99,7 +97,7 @@ export const usePoolManagement = ({
       showToast(`${generatedPools.length} poules créées avec succès`, 'success');
       return generatedPools;
     },
-    [poolMaxScore, computeOverallRanking, computeOverallRankingAllRounds, showToast]
+    [poolMaxScoreFor, computeOverallRanking, computeOverallRankingAllRounds, showToast]
   );
 
   // Mettre à jour un score
@@ -114,7 +112,11 @@ export const usePoolManagement = ({
       /** Égalité sans V : le tireur prioritaire (tirage avant la minute supplémentaire) gagne (#1442) */
       priority?: 'A' | 'B',
       /** Correction après tirage du tableau : motif pour le journal des scores (#1996) */
-      correction?: string
+      correction?: string,
+      /** Exclusion sur carton noir : motif posé par le moteur (recordScore, docs/adr/0016) */
+      _blackCard?: boolean,
+      /** Correction : tableau retiré par le moteur (recordScore, docs/adr/0017) */
+      _rebuildTableau?: boolean
     ) => {
       setPools(prevPools => {
         const updatedPools = [...prevPools];
@@ -230,21 +232,8 @@ export const usePoolManagement = ({
   );
 
   // Vérifier si toutes les poules sont complètes
-  const areAllPoolsComplete = useCallback(() => {
-    const inactiveStatuses = new Set<FencerStatus>([
-      FencerStatus.ABANDONED,
-      FencerStatus.FORFAIT,
-      FencerStatus.EXCLUDED,
-    ]);
-    return pools.every(pool =>
-      pool.matches.every(match => {
-        const hasInactive =
-          inactiveStatuses.has(match.fencerA?.status as FencerStatus) ||
-          inactiveStatuses.has(match.fencerB?.status as FencerStatus);
-        return hasInactive || match.status === MatchStatus.FINISHED;
-      })
-    );
-  }, [pools]);
+  // Règle unique écran / moteur (#1979, lot 4)
+  const areAllPoolsComplete = useCallback(() => allPoolsComplete(pools), [pools]);
 
   // Obtenir les statistiques des poules
   const getPoolStats = useCallback(() => {
@@ -262,32 +251,11 @@ export const usePoolManagement = ({
     };
   }, [pools]);
 
-  // Gérer le forfait/abandon/exclusion d'un tireur sur tous ses matchs non encore disputés
-  // Met à jour le statut du tireur et grise ses matchs restants dans la grille
+  // Forfait/abandon/exclusion d'un tireur sur ses matchs non disputés, à l'affichage seulement
+  // (hors moteur). Le retrait de l'épreuve, son instantané et son annulation sont écrits par
+  // withdrawFencer / reinstateFencer (docs/adr/0016, 0024)
   const handleFencerForfeit = useCallback(
     async (fencerId: string, status: 'abandon' | 'forfait' | 'exclusion') => {
-      // --- Snapshot AVANT modification (pour pouvoir annuler) ---
-      const previousStatus =
-        pools.flatMap(p => p.fencers).find(f => f.id === fencerId)?.status ??
-        FencerStatus.CHECKED_IN;
-
-      const affectedSnapshots = pools.flatMap(pool =>
-        pool.matches
-          .filter(m => m.fencerA?.id === fencerId || m.fencerB?.id === fencerId)
-          .map(m => ({
-            matchId: m.id,
-            status: m.status as string,
-            scoreA: m.scoreA ? { ...m.scoreA } : null,
-            scoreB: m.scoreB ? { ...m.scoreB } : null,
-          }))
-      );
-
-      if (competitionId && window.electronAPI?.db?.saveAbandonSnapshot) {
-        await window.electronAPI.db
-          .saveAbandonSnapshot(fencerId, competitionId, previousStatus, status, affectedSnapshots)
-          .catch((e: Error) => logger.warn(LogCategory.DATABASE, 'Snapshot abandon échoué', e));
-      }
-
       // --- Statut propagé, matchs restants perdus : logique partagée (MCP, #1880) ---
       setPools(prevPools => {
         const { pools: updatedPools, modifiedCount } = applyFencerForfeit(
@@ -306,281 +274,7 @@ export const usePoolManagement = ({
         return updatedPools;
       });
     },
-    [competitionId, pools, isLaserSabre, computeOverallRankingAllRounds, showToast, t]
-  );
-
-  // Annuler un abandon/forfait/exclusion et restaurer les matchs affectés
-  const handleUndoAbandon = useCallback(
-    async (fencerId: string) => {
-      let snapshot: AbandonSnapshot | null = null;
-
-      if (competitionId && window.electronAPI?.db?.getAbandonSnapshot) {
-        snapshot = await window.electronAPI.db.getAbandonSnapshot(fencerId).catch(() => null);
-      }
-
-      setPools(prevPools => {
-        let restoredCount = 0;
-        const restoredStatus = snapshot
-          ? (snapshot.previousStatus as FencerStatus)
-          : FencerStatus.CHECKED_IN;
-
-        const updatedPools = prevPools.map(pool => {
-          const hasFencer =
-            pool.fencers.some(f => f.id === fencerId) ||
-            pool.matches.some(m => m.fencerA?.id === fencerId || m.fencerB?.id === fencerId);
-          if (!hasFencer) return pool;
-
-          const newFencers = pool.fencers.map(f =>
-            f.id === fencerId ? { ...f, status: restoredStatus } : f
-          );
-
-          const newMatches = pool.matches.map(match => {
-            const isFencerA = match.fencerA?.id === fencerId;
-            const isFencerB = match.fencerB?.id === fencerId;
-            if (!isFencerA && !isFencerB) return match;
-
-            if (snapshot) {
-              // Restauration depuis le snapshot
-              const saved = snapshot.matchSnapshots.find(s => s.matchId === match.id);
-              if (!saved) return match;
-              restoredCount++;
-              return {
-                ...match,
-                status: saved.status as MatchStatus,
-                scoreA: saved.scoreA as Score | null,
-                scoreB: saved.scoreB as Score | null,
-                fencerA:
-                  isFencerA && match.fencerA
-                    ? { ...match.fencerA, status: restoredStatus }
-                    : match.fencerA,
-                fencerB:
-                  isFencerB && match.fencerB
-                    ? { ...match.fencerB, status: restoredStatus }
-                    : match.fencerB,
-              };
-            } else {
-              // Fallback sans snapshot : réinitialise les matchs marqués abandon/forfait/exclusion
-              // uniquement si l'adversaire n'est pas lui-même en statut spécial
-              const myScore = isFencerA ? match.scoreA : match.scoreB;
-              const oppScore = isFencerA ? match.scoreB : match.scoreA;
-              if (
-                (myScore?.isAbstention || myScore?.isForfait || myScore?.isExclusion) &&
-                !oppScore?.isAbstention &&
-                !oppScore?.isForfait &&
-                !oppScore?.isExclusion
-              ) {
-                restoredCount++;
-                return {
-                  ...match,
-                  status: MatchStatus.NOT_STARTED,
-                  scoreA: null,
-                  scoreB: null,
-                  fencerA:
-                    isFencerA && match.fencerA
-                      ? { ...match.fencerA, status: FencerStatus.CHECKED_IN }
-                      : match.fencerA,
-                  fencerB:
-                    isFencerB && match.fencerB
-                      ? { ...match.fencerB, status: FencerStatus.CHECKED_IN }
-                      : match.fencerB,
-                };
-              }
-              return match;
-            }
-          });
-
-          const newPool = { ...pool, fencers: newFencers, matches: newMatches };
-          newPool.ranking = computePoolRanking(newPool);
-          newPool.updatedAt = new Date();
-          return newPool;
-        });
-
-        const newOverallRanking = computeOverallRankingAllRounds(updatedPools);
-        setOverallRanking(newOverallRanking);
-
-        if (restoredCount > 0) {
-          showToast(t('plural.matches_restored', { count: restoredCount }), 'success');
-        } else {
-          showToast('Statut restauré (aucun match à rétablir)', 'info');
-        }
-
-        return updatedPools;
-      });
-
-      // Supprimer le snapshot après restauration
-      if (snapshot && window.electronAPI?.db?.deleteAbandonSnapshot) {
-        await window.electronAPI.db.deleteAbandonSnapshot(fencerId).catch(() => {});
-      }
-    },
-    [competitionId, computePoolRanking, computeOverallRankingAllRounds, showToast, t]
-  );
-
-  // Mettre à jour un match depuis une source externe (serveur distant)
-  const updateMatchFromRemote = useCallback(
-    (
-      matchId: string,
-      scoreA: number,
-      scoreB: number,
-      status: MatchStatus,
-      winnerOverride?: 'A' | 'B',
-      loserMark?: 'abandon' | 'exclusion'
-    ) => {
-      setPools(prevPools => {
-        const updatedPools = [...prevPools];
-        let matchFound = false;
-
-        for (let poolIdx = 0; poolIdx < updatedPools.length; poolIdx++) {
-          const pool = updatedPools[poolIdx];
-          for (let matchIdx = 0; matchIdx < pool.matches.length; matchIdx++) {
-            if (pool.matches[matchIdx].id === matchId) {
-              matchFound = true;
-              const match = pool.matches[matchIdx];
-              // Le vainqueur transmis par le serveur fait foi, comme au tableau : tirage au sort
-              // (scores égaux), mais aussi abandon / exclusion signalés par l'appareil de piste
-              // (#1720), où le perdant peut mener au score
-              const winner =
-                winnerOverride ?? (scoreA > scoreB ? 'A' : scoreB > scoreA ? 'B' : null);
-
-              // Abandon / exclusion du perdant signalés par l'appareil : marque conservée,
-              // sinon l'annulation des résultats (#1144) ne s'applique pas (#1829)
-              const markA = !!winner && winner !== 'A' && loserMark !== undefined;
-              const markB = !!winner && winner !== 'B' && loserMark !== undefined;
-              const updatedPool = { ...pool };
-              const updatedMatches = [...pool.matches];
-              updatedMatches[matchIdx] = {
-                ...match,
-                scoreA: {
-                  value: scoreA,
-                  isVictory: winner === 'A',
-                  isAbstention: markA && loserMark === 'abandon',
-                  isExclusion: markA && loserMark === 'exclusion',
-                  isForfait: false,
-                },
-                scoreB: {
-                  value: scoreB,
-                  isVictory: winner === 'B',
-                  isAbstention: markB && loserMark === 'abandon',
-                  isExclusion: markB && loserMark === 'exclusion',
-                  isForfait: false,
-                },
-                status,
-                updatedAt: new Date(),
-              };
-              updatedPool.matches = updatedMatches;
-              updatedPool.updatedAt = new Date();
-              updatedPool.ranking = computePoolRanking(updatedPool);
-              updatedPools[poolIdx] = updatedPool;
-              break;
-            }
-          }
-          if (matchFound) break;
-        }
-
-        if (!matchFound) {
-          logger.warn(LogCategory.UI, '[usePoolManagement] Match non trouvé', { matchId });
-          return prevPools;
-        }
-
-        // Recalculer le classement général (tous les tours cumulés)
-        const newOverallRanking = computeOverallRankingAllRounds(updatedPools);
-        setOverallRanking(newOverallRanking);
-
-        logger.debug(
-          LogCategory.UI,
-          `[usePoolManagement] Match ${matchId} mis à jour depuis remote: ${scoreA}-${scoreB}`
-        );
-        return updatedPools;
-      });
-    },
-    [computePoolRanking, computeOverallRankingAllRounds]
-  );
-
-  // Synchroniser les données des tireurs (ex: photo) dans les matches de poule
-  // Annulation d'un carton noir distant : réintègre le combattant, rouvre le match
-  // interrompu (score conservé) et libère ses matchs marqués « exclusion »
-  const handleBlackCardCancelled = useCallback(
-    (
-      fencerId: string,
-      matchId: string,
-      restoredStatus: FencerStatus,
-      scoreA: number,
-      scoreB: number
-    ) => {
-      const reopened = (value: number): Score => ({
-        value,
-        isVictory: false,
-        isAbstention: false,
-        isExclusion: false,
-        isForfait: false,
-      });
-      setPools(prevPools => {
-        let changed = false;
-        const updatedPools = prevPools.map(pool => {
-          const hasFencer =
-            pool.fencers.some(f => f.id === fencerId) ||
-            pool.matches.some(m => m.fencerA?.id === fencerId || m.fencerB?.id === fencerId);
-          if (!hasFencer) return pool;
-          changed = true;
-
-          const restore = <T extends Fencer | null | undefined>(f: T): T =>
-            f && f.id === fencerId
-              ? ({ ...f, status: restoredStatus, exclusionReason: null } as T)
-              : f;
-
-          const newMatches = pool.matches.map(match => {
-            const isFencerA = match.fencerA?.id === fencerId;
-            const isFencerB = match.fencerB?.id === fencerId;
-            if (!isFencerA && !isFencerB) return match;
-            const base = {
-              ...match,
-              fencerA: restore(match.fencerA),
-              fencerB: restore(match.fencerB),
-            };
-
-            if (match.id === matchId) {
-              return {
-                ...base,
-                scoreA: reopened(scoreA),
-                scoreB: reopened(scoreB),
-                status: MatchStatus.IN_PROGRESS,
-                updatedAt: new Date(),
-              };
-            }
-            // Matchs suivants marqués non disputés suite à l'exclusion → à nouveau jouables
-            const myScore = isFencerA ? match.scoreA : match.scoreB;
-            const oppScore = isFencerA ? match.scoreB : match.scoreA;
-            if (
-              myScore?.isExclusion &&
-              !oppScore?.isAbstention &&
-              !oppScore?.isForfait &&
-              !oppScore?.isExclusion
-            ) {
-              return {
-                ...base,
-                scoreA: null,
-                scoreB: null,
-                status: MatchStatus.NOT_STARTED,
-                updatedAt: new Date(),
-              };
-            }
-            return base;
-          });
-
-          const newPool = {
-            ...pool,
-            fencers: pool.fencers.map(restore),
-            matches: newMatches,
-            updatedAt: new Date(),
-          };
-          newPool.ranking = computePoolRanking(newPool);
-          return newPool;
-        });
-        if (!changed) return prevPools;
-        setOverallRanking(computeOverallRankingAllRounds(updatedPools));
-        return updatedPools;
-      });
-    },
-    [computePoolRanking, computeOverallRankingAllRounds]
+    [isLaserSabre, computeOverallRankingAllRounds, showToast, t]
   );
 
   const syncFencersToPool = useCallback((updatedFencers: Fencer[]) => {
@@ -621,7 +315,6 @@ export const usePoolManagement = ({
     updateScore,
     resetMatch,
     cancelMatch,
-    updateMatchFromRemote,
     nextPoolRound,
     areAllPoolsComplete,
     getPoolStats,
@@ -630,8 +323,6 @@ export const usePoolManagement = ({
     computeOverallRankingAllRounds,
     currentOverallRanking,
     handleFencerForfeit,
-    handleUndoAbandon,
-    handleBlackCardCancelled,
     syncFencersToPool,
   };
 };

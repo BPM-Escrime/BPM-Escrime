@@ -1,11 +1,11 @@
 /**
- * BellePoule Modern - Live Public Dashboard
+ * BPM - Escrime - Live Public Dashboard
  * Public-facing interface for spectators
  * Licensed under GPL-3.0
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Competition, Pool, Match, MatchStatus, Weapon } from '../../shared/types';
+import { Competition, Fencer, Pool, Match, MatchStatus, Weapon } from '../../shared/types';
 import { formatIndex } from '../../shared/utils/poolCalculations';
 import {
   PANEL_TITLE,
@@ -23,12 +23,18 @@ import { useTranslation } from '../hooks/useTranslation';
 import { Award, ChartColumn, Medal, Swords, Trophy } from 'lucide-react';
 import { Icon } from './common/Icon';
 
+/** Ligne du classement final affichée en direct */
+interface LiveFinalResult {
+  fencer?: Pick<Fencer, 'firstName' | 'lastName' | 'club'>;
+  round?: number;
+}
+
 interface LiveDashboardProps {
   competition: Competition;
   pools: Pool[];
   currentPhase: 'pools' | 'tableau' | 'results';
   tableauMatches?: Match[];
-  finalResults?: any[];
+  finalResults?: LiveFinalResult[];
   weapon?: Weapon;
 }
 
@@ -323,13 +329,29 @@ const PoolResultsCard_: React.FC<{ pool: Pool; isLaserSabre?: boolean }> = ({
         <table style={TABLE}>
           <thead>
             <tr className="ld-head-row">
-              <th className="ld-th ld-th--left">{t('liveDashboard.rank')}</th>
-              <th className="ld-th ld-th--left">{t('liveDashboard.fencer')}</th>
-              <th className="ld-th">V</th>
-              {isLaserSabre && <th className="ld-th ld-th--quest">{t('liveDashboard.quest')}</th>}
-              <th className="ld-th">{t('ranking.touches_scored')}</th>
-              <th className="ld-th">{t('ranking.touches_received')}</th>
-              <th className="ld-th">{t('liveDashboard.ind')}</th>
+              <th scope="col" className="ld-th ld-th--left">
+                {t('liveDashboard.rank')}
+              </th>
+              <th scope="col" className="ld-th ld-th--left">
+                {t('liveDashboard.fencer')}
+              </th>
+              <th scope="col" className="ld-th">
+                V
+              </th>
+              {isLaserSabre && (
+                <th scope="col" className="ld-th ld-th--quest">
+                  {t('liveDashboard.quest')}
+                </th>
+              )}
+              <th scope="col" className="ld-th">
+                {t('ranking.touches_scored')}
+              </th>
+              <th scope="col" className="ld-th">
+                {t('ranking.touches_received')}
+              </th>
+              <th scope="col" className="ld-th">
+                {t('liveDashboard.ind')}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -428,7 +450,7 @@ const TableauView_: React.FC<{ matches: Match[] }> = ({ matches }) => {
 };
 
 // Final Ranking View
-const FinalRankingView_: React.FC<{ results: any[] }> = ({ results }) => {
+const FinalRankingView_: React.FC<{ results: LiveFinalResult[] }> = ({ results }) => {
   const { t } = useTranslation();
   return (
     <div className="ld-card ld-card--flush">
@@ -438,10 +460,18 @@ const FinalRankingView_: React.FC<{ results: any[] }> = ({ results }) => {
         <table style={TABLE}>
           <thead>
             <tr className="ld-final-head">
-              <th className="ld-final-th">{t('liveDashboard.rank')}</th>
-              <th style={TH}>{t('liveDashboard.fencer')}</th>
-              <th style={TH}>{t('liveDashboard.club')}</th>
-              <th className="ld-final-th">{t('liveDashboard.phase')}</th>
+              <th scope="col" className="ld-final-th">
+                {t('liveDashboard.rank')}
+              </th>
+              <th scope="col" style={TH}>
+                {t('liveDashboard.fencer')}
+              </th>
+              <th scope="col" style={TH}>
+                {t('liveDashboard.club')}
+              </th>
+              <th scope="col" className="ld-final-th">
+                {t('liveDashboard.phase')}
+              </th>
             </tr>
           </thead>
           <tbody>

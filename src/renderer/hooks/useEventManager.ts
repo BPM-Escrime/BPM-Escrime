@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Event Manager Hook
+ * BPM - Escrime - Event Manager Hook
  * Proper cleanup of event listeners and timers
  * Licensed under GPL-3.0
  */
@@ -226,49 +226,4 @@ export const useAutoSave = (
     startAutoSave,
     stopAutoSave,
   };
-};
-
-// ============================================================================
-// IPC Event Hook for Electron
-// ============================================================================
-
-export const useIPCEvents = (eventHandlers: Record<string, (...args: unknown[]) => void>) => {
-  const listenersRef = useRef<Array<() => void>>([]);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.electronAPI) {
-      // Register all event handlers
-      Object.entries(eventHandlers).forEach(([event, handler]) => {
-        const ipcHandler = (...args: unknown[]) => {
-          try {
-            handler(...args);
-          } catch (error) {
-            logger.error(LogCategory.UI, `Error in IPC event handler for ${event}`, error as Error);
-          }
-        };
-
-        // Register with electronAPI if method exists
-        const methodName =
-          `on${event.charAt(0).toUpperCase() + event.slice(1)}` as keyof typeof window.electronAPI;
-        const method = window.electronAPI[methodName];
-        if (typeof method === 'function') {
-          // Le préload retourne la fonction de désabonnement (#1894)
-          const off = (method as Function)(ipcHandler);
-          if (typeof off === 'function') listenersRef.current.push(off as () => void);
-        }
-      });
-    }
-
-    // Cleanup function
-    return () => {
-      listenersRef.current.forEach(off => {
-        try {
-          off();
-        } catch (error) {
-          logger.warn(LogCategory.UI, 'Error removing IPC listener', undefined, error as Error);
-        }
-      });
-      listenersRef.current = [];
-    };
-  }, [eventHandlers]);
 };

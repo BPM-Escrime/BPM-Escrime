@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Serveur UDP Cyrano (#1720)
+ * BPM - Escrime - Serveur UDP Cyrano (#1720)
  * Registre des pistes (IP ↔ piste), liste blanche d'IP, battement HELLO toutes les 15 s,
  * supervision (en ligne / incertain / hors ligne / jamais vu), journal des trames.
  * Le serveur ne connaît pas le domaine : il émet des événements (`info`, `next`, `prev`)
@@ -20,6 +20,7 @@ import {
   type CyranoProtocol,
 } from './codec';
 import { isIP } from 'net';
+import { CYRANO_HELLO_MODES, type CyranoHelloMode } from '../../shared/types/stripDevice';
 import os from 'os';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 
@@ -41,10 +42,15 @@ export interface CyranoPisteConfig {
   ip: string;
   /** Port UDP de l'appareil (50100 par défaut, 50101 sur certains modèles) */
   port?: number;
-  /** Arène BellePoule rattachée (`/arene{N}`) */
+  /** Arène BPM - Escrime rattachée (`/arene{N}`) */
   arena?: number;
   /** Version du protocole : imposée, ou `auto` (celle de la dernière trame reçue) */
   protocol?: CyranoProtocolSetting;
+  /**
+   * false : aucun HELLO vers l'appareil, ni battement ni accusé d'affichage (ADR-0038). Le
+   * Saint-George SG32 bloque son chrono à la réception d'un HELLO ; il émet seul ses INFO.
+   */
+  hello?: boolean;
   /** Mode de la piste ; `master` par défaut */
   mode?: CyranoPisteMode;
 }
@@ -85,6 +91,7 @@ export interface CyranoServerOptions {
   staleAfterMs?: number;
   /** Au-delà : hors ligne (la spécification fixe 40 s côté appareil) */
   offlineAfterMs?: number;
+  /** Trames gardées en mémoire (journal exporté) : 10 000, ~35 min avec 12 pistes */
   logSize?: number;
   now?: () => number;
 }
@@ -105,6 +112,12 @@ export interface CyranoServerEvents {
 interface PisteEntry extends CyranoPisteStatus {
   key: string;
 }
+
+/**
+ * Taille du journal des trames. Un appareil envoie un INFO toutes les 2 à 4 s : à 500 trames,
+ * 12 pistes ne laissaient que 2 min d'historique, trop peu pour retrouver un envoi à l'export.
+ */
+export const CYRANO_LOG_SIZE = 10000;
 
 const ipKey = (ip: string): string => ip.replace(/^::ffff:/, '').toLowerCase();
 
@@ -140,6 +153,7 @@ export function inIPv4Subnet(ip: string, subnet: IPv4Subnet): boolean {
 export class CyranoServer extends EventEmitter<CyranoServerEvents> {
   private socket: dgram.Socket | null = null;
   private helloTimer: NodeJS.Timeout | null = null;
+  private hello: CyranoHelloMode = 'device';
   private readonly pistes = new Map<string, PisteEntry>();
   private readonly log: CyranoFrameLogEntry[] = [];
   private readonly opts: Required<Omit<CyranoServerOptions, 'host'>> & { host?: string };
@@ -161,7 +175,7 @@ export class CyranoServer extends EventEmitter<CyranoServerEvents> {
       helloIntervalMs: options.helloIntervalMs ?? 15000,
       staleAfterMs: options.staleAfterMs ?? 20000,
       offlineAfterMs: options.offlineAfterMs ?? 40000,
-      logSize: options.logSize ?? 500,
+      logSize: options.logSize ?? CYRANO_LOG_SIZE,
       now: options.now ?? Date.now,
     };
   }
@@ -255,6 +269,7 @@ export class CyranoServer extends EventEmitter<CyranoServerEvents> {
         port: cfg.port ?? CYRANO_DEFAULT_PORT,
         arena: cfg.arena,
         protocol: cfg.protocol ?? 'auto',
+        ...(cfg.hello === false ? { hello: false } : {}),
         mode: CYRANO_PISTE_MODES.includes(cfg.mode as CyranoPisteMode)
           ? (cfg.mode as CyranoPisteMode)
           : 'master',
@@ -315,7 +330,25 @@ export class CyranoServer extends EventEmitter<CyranoServerEvents> {
     return this.send(piste, { command: 'NAK' });
   }
 
+  /** Envoi des HELLO choisi au démarrage (ADR-0038) */
+  get helloMode(): CyranoHelloMode {
+    return this.hello;
+  }
+
+  setHelloMode(mode: CyranoHelloMode): void {
+    this.hello = CYRANO_HELLO_MODES.includes(mode) ? mode : 'device';
+  }
+
+  /** La piste reçoit-elle des HELLO ? Selon le mode du pilote, puis sa déclaration */
+  private wantsHello(p: PisteEntry): boolean {
+    if (this.hello === 'always') return true;
+    if (this.hello === 'never') return false;
+    return p.hello !== false;
+  }
+
   sendHello(piste: string): boolean {
+    const entry = [...this.pistes.values()].find(p => p.piste === piste);
+    if (entry && !this.wantsHello(entry)) return false;
     return this.send(piste, { command: 'HELLO' });
   }
 
@@ -326,6 +359,7 @@ export class CyranoServer extends EventEmitter<CyranoServerEvents> {
    */
   sendHelloAll(): void {
     for (const p of this.pistes.values()) {
+      if (!this.wantsHello(p)) continue;
       const probing = (p.protocol ?? 'auto') === 'auto' && !p.detectedProtocol;
       if (!probing) {
         this.probes.delete(p.key);

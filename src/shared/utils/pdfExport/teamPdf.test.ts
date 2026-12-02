@@ -12,8 +12,8 @@ import {
   exportTeamPoolsToPDF,
   exportTeamBookToPDF,
 } from './teamPdf';
-import { placeRankedTeamsInTable } from '../../../features/teams/utils/teamCalculations';
-import type { TeamMatchRow, TeamRow } from '../../../features/teams/types/team.types';
+import { placeRankedTeamsInTable } from '../../domain/teams/teamCalculations';
+import type { TeamMatchRow, TeamRow } from '../../domain/teams/team.types';
 
 const team = (id: string): TeamRow => ({
   id,
@@ -157,9 +157,31 @@ describe('teamPdf', () => {
 
   it('HTML classement : rangs et tireurs titulaires', () => {
     const teams = ['A', 'B', 'C', 'D'].map(team);
-    const html = generateTeamRankingHTML(opts(teams), teams, tableau4(teams, ['A', 'B'], 'A'));
+    const html = generateTeamRankingHTML(
+      opts(teams),
+      computeTeamFinalRanking(teams, tableau4(teams, ['A', 'B'], 'A'))
+    );
     expect(html).toContain('Classement équipes —');
     expect(html).toContain('NOMA1 P');
+  });
+
+  it('HTML classement : classement de l’état rendu tel quel, jamais recalculé (ADR-0044)', () => {
+    const teams = ['A', 'B', 'C', 'D', 'E'].map(team);
+    // Classement du moteur : tableau de 4, équipe E coupée à l'issue des poules (5e)
+    const ranking = {
+      rows: [
+        { rank: 1, team: teams[1] },
+        { rank: 2, team: teams[0] },
+        { rank: 3, team: teams[3] },
+        { rank: 4, team: teams[2] },
+        { rank: 5, team: teams[4] },
+      ],
+      provisional: false,
+    };
+    const html = generateTeamRankingHTML(opts(teams), ranking);
+    const order = ['B', 'A', 'D', 'C', 'E'].map(id => html.indexOf(`Équipe ${id}</td>`));
+    expect(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]))).toBe(true);
+    expect(html).not.toContain('provisoire');
   });
 
   it('export : passe par savePDF (dialogue + impression HTML)', async () => {
@@ -191,7 +213,14 @@ describe('teamPdf', () => {
       },
     };
     const teams = ['A', 'B'].map(team);
-    await exportTeamBookToPDF(opts(teams), [match('A', 'B')], teams, [], ['teamRanking']);
+    await exportTeamBookToPDF(
+      opts(teams),
+      [match('A', 'B')],
+      teams,
+      [],
+      computeTeamFinalRanking(teams, []),
+      ['teamRanking']
+    );
     const html = printHtmlToPDF.mock.calls[0][0] as string;
     expect(html).toContain('Sommaire');
     expect(html).toContain('Classement équipes');
@@ -201,7 +230,47 @@ describe('teamPdf', () => {
 
   it('dossier équipes sans donnée : erreur explicite', async () => {
     vi.stubGlobal('localStorage', { getItem: () => null });
-    await expect(exportTeamBookToPDF(opts([]), [], [], [])).rejects.toThrow('Aucune donnée');
+    await expect(
+      exportTeamBookToPDF(opts([]), [], [], [], { rows: [], provisional: true })
+    ).rejects.toThrow('Aucune donnée');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('PDF du tableau d’équipes : petite finale et tableaux de classement (docs/adr/0046)', () => {
+  const teams = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map(team);
+  const opts8 = { title: 'Coupe', teams, fencerName: (id: string) => id };
+
+  it('petite finale (case t1-1) imprimée après la finale', () => {
+    const html = generateTeamTableauHTML(opts8, teams.slice(0, 4), [
+      match('A', 'D', { round: 2, position: 0 }),
+      match('C', 'B', { round: 2, position: 1 }),
+      match('A', 'C', { round: 1, position: 0 }),
+      match('D', 'B', { id: 'third', round: 1, position: 1 }),
+    ]);
+    expect(html).toContain('Petite finale');
+    expect(html.indexOf('Petite finale')).toBeGreaterThan(html.indexOf('Finale'));
+    expect(html).toContain('Équipe D');
+  });
+
+  it('tableaux de classement titrés par leurs places, rencontres et exempts', () => {
+    const html = generateTeamTableauHTML(
+      opts8,
+      teams,
+      [],
+      [
+        {
+          firstPlace: 5,
+          size: 4,
+          placement: ['E', 'H', 'G', null],
+          matches: [match('E', 'H', { round: 2, position: 0 })],
+        },
+        { firstPlace: 7, size: 2, placement: ['H', null], matches: [] },
+      ]
+    );
+    expect(html).toContain('Places 5 à 8');
+    expect(html).toContain('Places 7 à 8');
+    expect(html).toContain('Équipe G — exempt');
+    expect(html).toMatch(/Équipe E[\s\S]*Équipe H/);
   });
 });

@@ -1,11 +1,12 @@
 /**
- * BellePoule Modern - Scores max par défaut selon arme et catégorie (#1826)
+ * BPM - Escrime - Scores max par défaut selon arme et catégorie (#1826)
  * Escrime olympique (épée, fleuret, sabre) : 5 touches en poule, 15 au tableau,
  * sauf M9 (3/6), M11-M13 (4/8) et vétérans (5/10).
  * Licensed under GPL-3.0
  */
 
 import { Category, Weapon } from '../types';
+import { LASER_DEFAULT_MAX_SCORE } from '../domain/formula/laserMaxScores';
 
 export interface DefaultMaxScores {
   pool: number;
@@ -20,13 +21,14 @@ export function isOlympicWeapon(weapon: Weapon | string | undefined): boolean {
 }
 
 /**
- * Scores max par défaut. Hors armes olympiques : ancien comportement
- * (21 en poule, tableau sans limite = 0).
+ * Scores max par défaut. Sabre Laser : 25 / 25 (#2208). À la carte : 21 / sans limite (0).
  */
 export function getDefaultMaxScores(
   weapon: Weapon | string | undefined,
   category: Category | string | undefined
 ): DefaultMaxScores {
+  if (weapon === Weapon.LASER)
+    return { pool: LASER_DEFAULT_MAX_SCORE, table: LASER_DEFAULT_MAX_SCORE };
   if (!isOlympicWeapon(weapon)) return { pool: 21, table: 0 };
   switch (category) {
     case Category.U9:
@@ -34,6 +36,7 @@ export function getDefaultMaxScores(
     case Category.U11:
     case Category.U13:
       return { pool: 4, table: 8 };
+    case Category.V35:
     case Category.V1:
     case Category.V2:
     case Category.V3:

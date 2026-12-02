@@ -1,9 +1,9 @@
 /**
- * BellePoule Modern - File Parser - En-tête de compétition des fichiers fédéraux (#1938)
+ * BPM - Escrime - File Parser - En-tête de compétition des fichiers fédéraux (#1938)
  * Licensed under GPL-3.0
  *
  * Élément racine du XML FFE / FIE (spécification FIE « Définition des fichiers XML » v3.1,
- * plus les ajouts FFE / Engarde / BellePoule : Type, DateDebut, DateFin, DateFichierXML,
+ * plus les ajouts FFE / Engarde / BPM - Escrime : Type, DateDebut, DateFin, DateFichierXML,
  * Appel, Scratch, Debut, Lieu). Les valeurs brutes sont conservées telles quelles pour être
  * restituées à l'export ; la correspondance avec les énumérations de l'application est à part.
  */
@@ -25,7 +25,7 @@ export interface MappedCompetitionFields {
   category?: Category;
   location?: string;
   organizer?: string;
-  /** Niveau GREG : attribut `Niveau` d'un fichier BellePoule, sinon proposé d'après `Domaine` (#1328) */
+  /** Niveau GREG : attribut `Niveau` d'un fichier BPM - Escrime, sinon proposé d'après `Domaine` (#1328) */
   gregLevel?: GregLevel;
   isTeamEvent: boolean;
   checkInTime?: string;
@@ -53,12 +53,14 @@ const CATEGORY_CODES: Record<string, Category> = {
   M15: Category.U15,
   M17: Category.U17,
   M20: Category.U20,
+  M23: Category.U23, // docs/adr/0050
   U9: Category.U9,
   U11: Category.U11,
   U13: Category.U13,
   U15: Category.U15,
   U17: Category.U17,
   U20: Category.U20,
+  U23: Category.U23,
   C: Category.U17, // FIE : cadet
   CADET: Category.U17,
   J: Category.U20, // FIE : junior
@@ -67,6 +69,8 @@ const CATEGORY_CODES: Record<string, Category> = {
   SEN: Category.SENIOR,
   SENIOR: Category.SENIOR,
   SENIORS: Category.SENIOR,
+  '+35': Category.V35, // vétérans dames « +35 à V4 » (docs/adr/0050)
+  V35: Category.V35,
   V1: Category.V1,
   V2: Category.V2,
   V3: Category.V3,
@@ -180,7 +184,7 @@ export function parseCompetitionHeader(content: string): CompetitionHeader | nul
  */
 export function guessFieldsFromFileName(name: string): Partial<MappedCompetitionFields> {
   const base = name.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '');
-  const m = base.match(/([EFS])([HDMF])(M\d{1,2}|U\d{1,2}|SENIORS?|V[1-4])(?:_|-|$)/i);
+  const m = base.match(/([EFS])([HDMF])(M\d{1,2}|U\d{1,2}|SENIORS?|\+35|V35|V[1-4])(?:_|-|$)/i);
   if (!m) return {};
   return {
     weapon: mapFederalWeapon(m[1]),

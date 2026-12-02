@@ -11,6 +11,7 @@ vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 import VenuesSettingsSection, { resizeStrips } from './VenuesSettingsSection';
 import { ConfirmProvider } from './ConfirmDialog';
 import { ToastProvider } from './Toast';
+import { stationElectron } from '../testUtils/stationBridge';
 import type { Venue } from '../../shared/types/appSettings';
 
 const venue = (over: Partial<Venue> = {}): Venue => ({
@@ -35,7 +36,7 @@ beforeEach(() => {
     setDefaultVenue: vi.fn(async () => undefined),
     deleteVenue: vi.fn(async () => undefined),
   };
-  (window as unknown as { electronAPI: unknown }).electronAPI = { settings };
+  (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({ settings });
 });
 
 const wrap = () =>
@@ -104,19 +105,19 @@ describe('VenuesSettingsSection', () => {
     );
   });
 
-  it('enregistre libellé et appareil Cyrano d’une piste', async () => {
+  it('enregistre libellé et appareil d’une piste', async () => {
     wrap();
     fireEvent.click(await screen.findByRole('button', { name: 'Modifier Gymnase Nord' }));
     fireEvent.change(screen.getByLabelText('Libellé de la piste 2'), {
       target: { value: 'Piste rouge' },
     });
-    fireEvent.change(screen.getByLabelText("Adresse IP de l'appareil Cyrano de la piste 2"), {
+    fireEvent.change(screen.getByLabelText("Adresse IP de l'appareil de la piste 2"), {
       target: { value: '192.168.1.20' },
     });
-    fireEvent.change(screen.getByLabelText("Port de l'appareil Cyrano de la piste 2"), {
+    fireEvent.change(screen.getByLabelText("Port de l'appareil de la piste 2"), {
       target: { value: '50100' },
     });
-    fireEvent.change(screen.getByLabelText("Mode de l'appareil Cyrano de la piste 2"), {
+    fireEvent.change(screen.getByLabelText("Mode de l'appareil de la piste 2"), {
       target: { value: 'display' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
@@ -129,8 +130,40 @@ describe('VenuesSettingsSection', () => {
           {
             number: 2,
             label: 'Piste rouge',
-            cyranoConfig: { ip: '192.168.1.20', port: 50100, mode: 'display' },
+            deviceConfig: {
+              protocol: 'cyrano',
+              ip: '192.168.1.20',
+              port: 50100,
+              version: 'auto',
+              mode: 'display',
+            },
           },
+        ],
+      })
+    );
+  });
+
+  it('déclare un appareil OPP2 sur une piste (docs/adr/0023)', async () => {
+    wrap();
+    fireEvent.click(await screen.findByRole('button', { name: 'Modifier Gymnase Nord' }));
+    fireEvent.change(screen.getByLabelText("Protocole de l'appareil de la piste 1"), {
+      target: { value: 'opp2' },
+    });
+    fireEvent.change(screen.getByLabelText("Identifiant OPP2 de l'appareil de la piste 1"), {
+      target: { value: 'bleue' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(settings.upsertVenue).toHaveBeenCalledWith({
+        id: 'v1',
+        name: 'Gymnase Nord',
+        strips: [
+          {
+            number: 1,
+            label: 'Piste bleue',
+            deviceConfig: { protocol: 'opp2', opp2Id: 'bleue', mode: 'master' },
+          },
+          { number: 2 },
         ],
       })
     );
@@ -139,7 +172,7 @@ describe('VenuesSettingsSection', () => {
   it('refuse une adresse IPv4 invalide sans enregistrer', async () => {
     wrap();
     fireEvent.click(await screen.findByRole('button', { name: 'Modifier Gymnase Nord' }));
-    fireEvent.change(screen.getByLabelText("Adresse IP de l'appareil Cyrano de la piste 1"), {
+    fireEvent.change(screen.getByLabelText("Adresse IP de l'appareil de la piste 1"), {
       target: { value: '300.1.1.1' },
     });
     expect(await screen.findByRole('alert')).toHaveTextContent(

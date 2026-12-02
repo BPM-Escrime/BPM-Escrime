@@ -1,23 +1,23 @@
 # Guide — Gestion des photos de tireurs
 
-Ce guide couvre les 4 boutons de gestion de photos disponibles dans la liste des tireurs, ainsi que les conventions de nommage et les formats attendus.
+Ce guide couvre les 4 commandes de gestion de photos disponibles dans les menus **Exporter ▾** et **Importer ▾** de la liste des tireurs (onglet **Appel**), ainsi que les conventions de nommage et les formats attendus.
 
 ---
 
 ## Vue d'ensemble
 
-| Bouton | Raccourci visuel | Fonction |
+| Commande | Raccourci visuel | Fonction |
 |--------|-----------------|---------|
-| `📤 Export Photos` | ZIP | Exporte toutes les photos de la compétition dans un fichier `.zip` |
-| `📥 Import Photos` | ZIP | Importe des photos depuis un fichier `.zip` (matching par numéro de licence) |
-| `💾 .bpf` | Archive | Exporte tireurs + photos dans un fichier `.bpf` (BellePoule Fencers) |
-| `📦 .bpf` | Archive | Importe tireurs + photos depuis un fichier `.bpf` |
+| **Exporter ▾**, **Exporter photos (.zip)** | ZIP | Exporte toutes les photos de la compétition dans un fichier `.zip` |
+| **Importer ▾**, **Importer photos (.zip)** | ZIP | Importe des photos depuis un fichier `.zip` (matching par numéro de licence) |
+| **Exporter ▾**, **Exporter tireurs + photos (.bpf)** | Archive | Exporte tireurs + photos dans un fichier `.bpf` (BPM - Escrime Fencers) |
+| **Importer ▾**, **Importer tireurs + photos (.bpf)** | Archive | Importe tireurs + photos depuis un fichier `.bpf` |
 
-Ces boutons sont disponibles uniquement si une compétition est ouverte.
+Ces commandes sont disponibles uniquement si une compétition est ouverte.
 
 ---
 
-## 1. Export Photos (`📤 Export Photos`)
+## 1. Exporter photos (.zip)
 
 ### Ce que ça fait
 Exporte toutes les photos des tireurs inscrits dans la compétition courante vers un fichier `.zip`.
@@ -54,7 +54,7 @@ FR-2024-0042.jpg ← licence avec tirets
 
 ---
 
-## 2. Import Photos (`📥 Import Photos`)
+## 2. Importer photos (.zip)
 
 ### Ce que ça fait
 Lit un fichier `.zip` contenant des photos et les associe automatiquement aux tireurs par leur **numéro de licence**.
@@ -113,13 +113,13 @@ Signifie : 8 photos ont été associées à un tireur sur 12 fichiers image trou
 
 ---
 
-## 3. Export Archive (`.bpf`) — `💾 .bpf`
+## 3. Exporter tireurs + photos (.bpf)
 
 ### Ce que ça fait
 Exporte l'ensemble des tireurs (données + photos) dans un fichier archive `.bpf`.
 
 ### Format produit
-- **Extension** : `.bpf` (BellePoule Fencers — ZIP renommé)
+- **Extension** : `.bpf` (BPM - Escrime Fencers — ZIP renommé)
 - **Nom par défaut proposé** : `tireurs.bpf`
 - **Compression** : DEFLATE
 
@@ -158,19 +158,19 @@ tireurs.bpf
 
 ### Résultat affiché
 ```
-24 tireurs exportés
+24 tireurs exportés (.bpf)
 ```
 
 ---
 
-## 4. Import Archive (`.bpf`) — `📦 .bpf`
+## 4. Importer tireurs + photos (.bpf)
 
 ### Ce que ça fait
 Importe des tireurs (données + photos) depuis un fichier `.bpf` dans la compétition courante.
 
 ### Format attendu
 - **Extension** : `.bpf`
-- Doit contenir un fichier `fencers.json` valide (produit par BellePoule Modern)
+- Doit contenir un fichier `fencers.json` valide (produit par BPM - Escrime)
 
 ### Stratégie de matching
 L'import tente de faire correspondre chaque tireur importé dans cet ordre :
@@ -185,14 +185,14 @@ L'import tente de faire correspondre chaque tireur importé dans cet ordre :
 
 ### Résultat affiché
 ```
-5 ajoutés / 19 mis à jour
+5 ajouté(s), 19 mis à jour (.bpf)
 ```
 
 ---
 
 ## Résumé — Conventions de nommage
 
-### Fichiers ZIP pour `📥 Import Photos`
+### Fichiers ZIP pour **Importer photos (.zip)**
 
 | Pattern | Exemple | Résultat |
 |---------|---------|---------|
@@ -230,7 +230,7 @@ L'import tente de faire correspondre chaque tireur importé dans cet ordre :
 1. Récupérer la liste des licences des tireurs inscrits (export CSV ou liste imprimée).
 2. Renommer chaque photo au format `{licence}.jpg` (ou `.png`).
 3. Compresser tous les fichiers dans une archive `.zip` (à la racine, sans sous-dossiers).
-4. Cliquer sur `📥 Import Photos` et sélectionner le fichier.
+4. Cliquer sur **Importer ▾**, puis **Importer photos (.zip)**, et sélectionner le fichier.
 5. Vérifier le compteur `X/Y photos importées`.
 
 **Exemple de structure ZIP valide :**

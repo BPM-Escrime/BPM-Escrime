@@ -8,13 +8,43 @@ const prettier = require('eslint-plugin-prettier');
 const prettierConfig = require('eslint-config-prettier');
 const globals = require('globals');
 
+// ─── Couches et sens des dépendances (#1979, docs/adr/0002, 0004) ───────────
+// Motifs sur le chemin importé (relatif ou alias). Sans exception depuis le lot 3 de #1979 ;
+// le cliquet (rendererImports, featuresImports) reste à 0.
+const NO_RENDERER = {
+  regex: String.raw`(^|/)renderer(/|$)|^@renderer/`,
+  message:
+    'Couche interface : src/main, src/shared et src/database n’importent pas src/renderer (docs/adr/0002). Déplacer la règle dans src/shared/domain.',
+};
+const NO_FEATURES = {
+  regex: String.raw`(^|/)features(/|$)`,
+  message:
+    'src/features est une couche d’interface : src/main, src/shared et src/database ne l’importent pas (docs/adr/0004). Déplacer la règle dans src/shared/domain.',
+};
+const NO_APP_IN_DOMAIN = {
+  regex: String.raw`^(react|react-dom|electron|zustand)(/|$)|^(node:)?(fs|path|os|crypto|child_process|net|http|https|dgram|worker_threads)(/|$)|(^|/)(database|main|renderer|features)(/|$)|^@(database|main|renderer)/`,
+  message:
+    'Domaine pur (docs/adr/0002) : ni React, ni Electron, ni Node, ni base, ni main, ni interface. Injecter la dépendance en paramètre.',
+};
+const LAYER_FILES = ['src/main/**/*.ts', 'src/shared/**/*.ts', 'src/database/**/*.ts'];
+const LAYER_TESTS = ['**/*.test.ts', '**/__tests__/**'];
+// Pont Electron (docs/adr/0030) : seuls `src/shared/platform` (ElectronPlatform), `src/renderer/api`
+// (transport du contrat) et les tests lisent `electronAPI`. Une même règle `no-restricted-syntax`
+// déclarée dans un bloc plus tardif remplace les options des blocs précédents : tout bloc qui
+// recouvre ces fichiers reprend ELECTRON_API_SYNTAX (voir `src/shared/domain`).
+const ELECTRON_API_SYNTAX = {
+  selector:
+    "MemberExpression[property.name='electronAPI'], ObjectPattern > Property[key.name='electronAPI']",
+  message: 'Pont Electron : usePlatform() (desktop) ou client du contrat (docs/adr/0030).',
+};
+const restrict = (...patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
+
 module.exports = [
   {
     ignores: [
       'dist',
       'node_modules',
       'release',
-      'src/examples',
       '**/*.js',
       '!src/remote/**/*.js',
       '**/*.cjs',
@@ -96,6 +126,12 @@ module.exports = [
     rules: { 'max-lines': 'off' },
   },
   {
+    // Typage (#2198) : pas de `any` dans le partagé ni le serveur distant (données des tablettes)
+    files: ['src/shared/**/*.{ts,tsx}', 'src/main/remote/**/*.ts'],
+    ignores: ['**/*.test.{ts,tsx}', '**/__tests__/**'],
+    rules: { '@typescript-eslint/no-explicit-any': 'error' },
+  },
+  {
     // Serveur distant (score en direct) : pas d'E/S fs synchrone, elle bloque la boucle
     // d'événements des tablettes et arènes (#1776). Lecture au démarrage seulement
     // (htmlLoader, i18nBundle, middleware), puis service depuis la mémoire.
@@ -115,6 +151,64 @@ module.exports = [
           message:
             'E/S fs synchrone interdite dans le serveur distant (#1776) : fs.promises ou chargement au démarrage.',
         },
+      ],
+    },
+  },
+  // Couches (#1979)
+  {
+    files: LAYER_FILES,
+    ignores: LAYER_TESTS,
+    rules: restrict(NO_RENDERER, NO_FEATURES),
+  },
+  // Pont Electron (docs/adr/0030) : remplace le cliquet electronApiCalls / electronApiUses.
+  // Avant le bloc de `src/shared/domain`, qui redéclare no-restricted-syntax (dernier bloc gagnant).
+  {
+    files: ['src/renderer/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}', 'src/shared/**/*.{ts,tsx}'],
+    ignores: [
+      'src/shared/platform/**',
+      'src/shared/types/**',
+      'src/renderer/api/**',
+      ...LAYER_TESTS,
+      '**/*.test.tsx',
+      'src/renderer/testUtils/**',
+    ],
+    rules: { 'no-restricted-syntax': ['error', ELECTRON_API_SYNTAX] },
+  },
+  {
+    files: ['src/shared/domain/**/*.ts'],
+    ignores: LAYER_TESTS,
+    rules: {
+      ...restrict(NO_APP_IN_DOMAIN),
+      // Ni navigateur ni pont Electron : le domaine tourne aussi dans le main et le MCP
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'navigator'].map(name => ({
+          name,
+          message:
+            'Domaine pur : pas d’accès au navigateur ni à window.electronAPI (docs/adr/0002).',
+        })),
+      ],
+      // Ni heure système ni hasard : injectés par l'appelant (docs/adr/0002)
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Date',
+          property: 'now',
+          message: 'Domaine pur : recevoir l’heure en paramètre (docs/adr/0002).',
+        },
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Domaine pur : recevoir le tirage aléatoire en paramètre (docs/adr/0002).',
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: 'Domaine pur : recevoir l’heure en paramètre (docs/adr/0002).',
+        },
+        ELECTRON_API_SYNTAX,
       ],
     },
   },

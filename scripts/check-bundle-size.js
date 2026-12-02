@@ -15,10 +15,24 @@ const path = require('path');
 const DIST_DIR = path.join(__dirname, '..', 'dist', 'renderer');
 const MiB = 1024 * 1024;
 const INITIAL_CHUNKS = new Set(['runtime.js', 'react.js', 'vendors.js', 'main.js']);
+const DT_DIR = path.join(__dirname, '..', 'dist', 'remote', 'dt');
 const BUDGETS = {
-  initial: 2.75 * MiB,
-  chunk: 1.25 * MiB, // CompetitionView ≈ 1.0 MiB en build dev (nov. 2026)
-  total: 8.5 * MiB, // ≈ 8.07 MiB en build dev (nov. 2026, #1996 correction de poule après tableau ; 8.01 MiB avant)
+  // Vue DT dans un navigateur (ADR-0020, webpack.dt.config.js) : dt.js ≈ 1.65 MiB en build dev (nov. 2026)
+  dt: 2.25 * MiB,
+  // Relevé de 2.75 à 2.85 MiB (27 nov. 2026, accord du mainteneur) : G0 de #1948, ADR-0044
+  // (règle de rencontre des équipes, éditeur et écran des équipes ; ≈ 2.83 MiB).
+  initial: 2.85 * MiB,
+  chunk: 1.25 * MiB, // CompetitionView ≈ 1.23 MiB en build dev (25 nov. 2026, modales rares en React.lazy)
+  // ≈ 9.25 MiB en build dev (25 nov. 2026 ; 9.00 MiB avec ADR-0028 lots C1-C3, 8.51 MiB avec #1981).
+  // Relevé de 9.50 à 9.60 MiB (26 nov. 2026) : F2 de #2013, ADR-0041 (contrôles S1 à S6, remarques
+  // situées, mode expert de l'éditeur ; ≈ 9.54 MiB). Le build dev n'est pas minifié : le code et ses
+  // commentaires comptent en entier.
+  // Relevé de 9.60 à 9.75 MiB (27 nov. 2026, accord du mainteneur) : F4 de #2013, ADR-0043
+  // (vagues, têtes de poule, binômes ; ≈ 9.61 MiB). F4e retire le code du mode spécial.
+  // Relevé de 9.75 à 9.80 MiB (2 déc. 2026, accord du mainteneur) : croissance de dev (≈ 9.76 MiB).
+  // Relevé de 9.80 à 9.85 MiB (2 déc. 2026, accord du mainteneur) : bandeau d'épreuve #2541,
+  // audit RGAA #2471.
+  total: 9.85 * MiB,
 };
 
 function walkJsFiles(dir) {
@@ -62,6 +76,13 @@ const results = [
   { name: 'chunk', value: lazy.length ? lazy[0].bytes : 0, label: `plus gros chunk (${lazy[0]?.file ?? '—'})` },
   { name: 'total', value: sum(sizes), label: 'total JS' },
 ];
+// Bundle de la vue DT (sans les chunks de langue, chargés à la demande)
+const dtMain = path.join(DT_DIR, 'dt.js');
+if (fs.existsSync(dtMain)) {
+  results.push({ name: 'dt', value: fs.statSync(dtMain).size, label: 'vue DT (dt.js)' });
+} else {
+  console.warn(`\n(vue DT absente : ${path.relative(process.cwd(), dtMain)}, lancer npm run build:dt)`);
+}
 
 console.log('');
 let failed = false;

@@ -1,8 +1,10 @@
 /**
- * BellePoule Modern - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
+ * BPM - Escrime - Routes du serveur distant (extraites de remoteScoreServer.ts, #1065).
  * Licensed under GPL-3.0
  */
 
+import { checkFinishedScore, recordFinishedScore, scoreRefusal } from '../scoreCommand';
+import type { FinishRefusal } from '../matchFinish';
 import { FencerStatus, MatchStatus, type Match } from '../../../shared/types';
 import type {
   Arena,
@@ -15,10 +17,13 @@ import type { PoolRouteContext } from './poolRoutes';
 import { baseArenaId, matchesTakenBySiblings } from '../arenaSlots';
 import { getSharedMainWindow } from '../../mainWindowRef';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
-import { emitCompetitionEvent } from '../../ipc/dbHandlers';
 import { recordRemoteEvent } from '../remoteEvents';
-import { decideMatchWinner, isAcceptableScore } from '../../../shared/utils/matchEndValidation';
+import {
+  decideMatchWinner,
+  isAcceptableScore,
+} from '../../../shared/domain/match/matchEndValidation';
 import { isCyranoMasterOnline } from '../cyranoLock';
+import { notifyScreen } from '../remoteActivity';
 
 /** État et opérations utilisés par les routes de matchs des arènes. */
 export interface MatchRouteContext extends PoolRouteContext {
@@ -33,7 +38,7 @@ export interface MatchRouteContext extends PoolRouteContext {
     arenaId: string,
     fencerId: string
   ): { success: true; matchId: string } | { success: false; status: number; error: string };
-  finishArenaMatch(arenaId: string): void;
+  finishArenaMatch(arenaId: string): FinishRefusal | null;
   formatFencerName(fencer: unknown): string;
   getArenaBlackCards(arenaId: string): BlackCardRecord[];
   guestQueue(arenaId: string): ArenaMatch[];
@@ -346,6 +351,68 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
         priority: priorityWinner,
       });
 
+      // Contrôle du moteur avant toute écriture (#2151) : score refusé par une règle (bornes,
+      // égalité, tableau tiré, tour suivant joué…) → refus rendu à la tablette, rien d'écrit
+      const check = ctx.isTrainingMode
+        ? null
+        : checkFinishedScore(ctx.db, {
+            competitionId: ctx.session?.competitionId,
+            matchId,
+            scoreA,
+            scoreB,
+            winner,
+            source: 'tablet',
+            ...(blackCarded ? { specialStatus: 'exclusion' as const, blackCard: true } : {}),
+          });
+      if (check?.kind === 'refused') {
+        ctx.logDiag(`[REST /finish] score refusé (${check.code}) : ${matchId}`);
+        return res.status(409).json(scoreRefusal(check));
+      }
+
+      // Refus du moteur après coup (course) : score en mémoire d'avant rétabli, 409 (#2151)
+      const scoresBefore = ctx.sessionMatchScores.get(matchId);
+      const refuse = (outcome: Parameters<typeof scoreRefusal>[0]) => {
+        if (scoresBefore) ctx.sessionMatchScores.set(matchId, scoresBefore);
+        else ctx.sessionMatchScores.delete(matchId);
+        return res.status(409).json(scoreRefusal(outcome));
+      };
+      // Fin sur l'arène du match : score final de la tablette puis finishArenaMatch. Refus du
+      // moteur (même après le contrôle ci-dessus) : arène rétablie, match en cours (#2151)
+      const finishOnArena = (arenaId: string, withFight: boolean): FinishRefusal | null => {
+        const current = ctx.arenas.get(arenaId)!.currentMatch!;
+        const before = {
+          scoreA: current.scoreA,
+          scoreB: current.scoreB,
+          fightSeconds: current.fightSeconds,
+          blackCardFencer: current.blackCardFencer,
+        };
+        current.scoreA = scoreA;
+        current.scoreB = scoreB;
+        if (
+          withFight &&
+          Number.isFinite(fightSeconds) &&
+          fightSeconds > 0 &&
+          fightSeconds < 6 * 3600
+        )
+          current.fightSeconds = Math.round(fightSeconds);
+        if (blackCarded) current.blackCardFencer = blackCarded;
+        const refusal = ctx.finishArenaMatch(arenaId);
+        if (refusal) Object.assign(current, before);
+        return refusal;
+      };
+
+      // Exclu sur carton noir : statut d'avant la fin (annulation du carton), pour savoir ensuite
+      // si le moteur l'a exclu (recordScore avec statut, docs/adr/0016)
+      const culpritRef: FinishedMatchView | undefined = dbMatch || inMemoryMatch || undefined;
+      const culpritIdBefore = blackCarded
+        ? blackCarded === 'A'
+          ? (culpritRef?.fencerA?.id ?? culpritRef?.fencerAId)
+          : (culpritRef?.fencerB?.id ?? culpritRef?.fencerBId)
+        : undefined;
+      const culpritStatusBefore = culpritIdBefore
+        ? ctx.db.getFencer(culpritIdBefore)?.status
+        : undefined;
+
       // Arène du match (capturée avant que finishArenaMatch ne charge le match suivant)
       const blackCardArenaId = blackCarded
         ? (Array.from(ctx.arenas.entries()).find(([, a]) => a.currentMatch?.id === matchId)?.[0] ??
@@ -370,14 +437,8 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
       };
 
       if (dbMatch) {
-        // Match persisté en DB : mise à jour directe
-        ctx.db.updateMatch(matchId, {
-          scoreA: scoreAObj,
-          scoreB: scoreBObj,
-          status: MatchStatus.FINISHED,
-        });
-        emitCompetitionEvent('matches:changed', ctx.session?.competitionId);
-        // Synchroniser sessionMatchScores pour que peekNextMatch/loadNextMatch
+        // Match persisté en DB : écrit par recordScore (finishArenaMatch, ou ci-dessous hors
+        // arène), plus d'écriture directe (#2151). Synchroniser sessionMatchScores pour que peekNextMatch/loadNextMatch
         // puisse filtrer ce match comme terminé (sinon il réapparaît comme "prochain")
         ctx.sessionMatchScores.set(matchId, {
           scoreA: scoreAObj,
@@ -387,26 +448,31 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
         // Mettre à jour le score en mémoire de l'arène pour que le broadcast
         // finishArenaMatch envoie le vrai score (pas 0-0) à l'affichage, puis
         // libérer l'arène exactement comme le fait la console arbitre.
-        let arenaToFinish: string | null = null;
-        for (const [arenaId, arena] of ctx.arenas) {
-          if (arena.currentMatch && arena.currentMatch.id === matchId) {
-            arena.currentMatch.scoreA = scoreA;
-            arena.currentMatch.scoreB = scoreB;
-            if (Number.isFinite(fightSeconds) && fightSeconds > 0 && fightSeconds < 6 * 3600)
-              arena.currentMatch.fightSeconds = Math.round(fightSeconds);
-            arenaToFinish = arenaId;
-            break;
-          }
-        }
-        if (arenaToFinish) {
-          ctx.finishArenaMatch(arenaToFinish);
+        const onArena = [...ctx.arenas.entries()].find(([, a]) => a.currentMatch?.id === matchId);
+        if (onArena) {
+          const refusal = finishOnArena(onArena[0], true);
+          if (refusal) return refuse(refusal);
         } else {
           // Match non trouvé dans une arène active : notifier quand même le renderer
           // (cas où l'arbitre soumet depuis referee.html mais l'arène a déjà changé)
+          // Score par la commande recordScore (#1980) ; carton noir : score et exclusion ensemble.
+          // Refus (course après le contrôle) : rien d'écrit, refus rendu (#2151, étape 3)
+          const outcome = recordFinishedScore(ctx.db, {
+            competitionId: ctx.session?.competitionId,
+            matchId,
+            scoreA,
+            scoreB,
+            winner: winner as 'A' | 'B' | null,
+            source: 'tablet',
+            ...(blackCarded ? { specialStatus: 'exclusion' as const, blackCard: true } : {}),
+          });
+          if (outcome.kind === 'refused') return refuse(outcome);
           const mainWin = getSharedMainWindow();
           if (mainWin) {
             const isTableauMatch = !dbMatch.poolId;
-            mainWin.webContents.send('match:finished', {
+            notifyScreen({
+              kind: 'match_finished',
+              competitionId: ctx.session?.competitionId ?? null,
               matchId,
               scoreA,
               scoreB,
@@ -429,22 +495,29 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
           status: MatchStatus.FINISHED,
         });
         // Mettre à jour les scores de l'arène puis terminer le match via l'IPC
-        let arenaFoundForInMemory = false;
-        for (const [arenaId, arena] of ctx.arenas) {
-          if (arena.currentMatch && arena.currentMatch.id === matchId) {
-            arena.currentMatch.scoreA = scoreA;
-            arena.currentMatch.scoreB = scoreB;
-            ctx.finishArenaMatch(arenaId);
-            arenaFoundForInMemory = true;
-            break;
-          }
+        const onArena = [...ctx.arenas.entries()].find(([, a]) => a.currentMatch?.id === matchId);
+        if (onArena) {
+          const refusal = finishOnArena(onArena[0], false);
+          if (refusal) return refuse(refusal);
         }
-        if (!arenaFoundForInMemory) {
-          // Match en mémoire non trouvé dans une arène : notifier quand même le renderer
+        if (!onArena && !ctx.isTrainingMode) {
+          // Match hors arène : score par le moteur ; refus (course) rendu, rien d'écrit (#2151)
+          const outcome = recordFinishedScore(ctx.db, {
+            competitionId: ctx.session?.competitionId,
+            matchId,
+            scoreA,
+            scoreB,
+            winner: winner as 'A' | 'B' | null,
+            source: 'tablet',
+            ...(blackCarded ? { specialStatus: 'exclusion' as const, blackCard: true } : {}),
+          });
+          if (outcome.kind === 'refused') return refuse(outcome);
           const mainWin = getSharedMainWindow();
           if (mainWin) {
             const sm = ctx.sessionMatches.find(m => m.id === matchId);
-            mainWin.webContents.send('match:finished', {
+            notifyScreen({
+              kind: 'match_finished',
+              competitionId: ctx.session?.competitionId ?? null,
               matchId,
               scoreA,
               scoreB,
@@ -467,13 +540,23 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
           blackCarded === 'A'
             ? (matchObj?.fencerA?.id ?? matchObj?.fencerAId)
             : (matchObj?.fencerB?.id ?? matchObj?.fencerBId);
-        if (culpritId) {
+        const previousStatus = culpritId
+          ? (culpritStatusBefore ?? ctx.db.getFencer(culpritId)?.status)
+          : undefined;
+        // Exclusion écrite par le moteur avec le score (docs/adr/0016) ; sinon (score refusé
+        // après coup, tireur déjà exclu, entraînement) rien à mémoriser ni à notifier (#2151)
+        const engineExcluded =
+          !!culpritId &&
+          previousStatus !== FencerStatus.EXCLUDED &&
+          ctx.db.getFencer(culpritId)?.status === FencerStatus.EXCLUDED;
+        if (culpritId && !engineExcluded) {
+          logger.warn(
+            LogCategory.NETWORK,
+            `[RemoteScoreServer] Carton noir : exclusion de ${culpritId} non écrite par le moteur`
+          );
+        }
+        if (culpritId && engineExcluded) {
           try {
-            const previousStatus = ctx.db.getFencer(culpritId)?.status;
-            ctx.db.updateFencer(culpritId, {
-              status: FencerStatus.EXCLUDED,
-              exclusionReason: 'black_card',
-            });
             // Mémoriser le carton noir pour permettre son annulation depuis la tablette
             const culpritObj = blackCarded === 'A' ? matchObj?.fencerA : matchObj?.fencerB;
             const opponentObj = blackCarded === 'A' ? matchObj?.fencerB : matchObj?.fencerA;
@@ -494,11 +577,6 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
             // Notifier le renderer pour mettre à jour le statut dans son store
             const mainWin = getSharedMainWindow();
             if (mainWin) {
-              mainWin.webContents.send('remote:fencer_excluded', {
-                fencerId: culpritId,
-                matchId,
-                reason: 'black_card',
-              });
               // Carton noir → appel DT automatique (rapport fédéral)
               const culprit = blackCarded === 'A' ? matchObj?.fencerA : matchObj?.fencerB;
               const arena = Array.from(ctx.arenas.values()).find(
@@ -511,13 +589,15 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
                 refereeId: arena?.currentMatch?.referee?.id ?? matchObj?.referee?.id ?? null,
                 detail: 'black_card',
               });
-              mainWin.webContents.send('remote:dt_call', {
+              notifyScreen({
+                kind: 'dt_call',
                 arenaId: arena?.id ?? `match-${matchId}`,
                 arenaNumber: arena?.number ?? null,
                 matchNumber: matchObj?.number ?? null,
                 competitionId: ctx.session?.competitionId ?? null,
                 timestamp: Date.now(),
                 reason: 'black_card',
+                fencerId: culprit?.id ?? null,
                 fencerName: culprit
                   ? `${culprit.lastName ?? ''} ${culprit.firstName ?? ''}`.trim()
                   : null,

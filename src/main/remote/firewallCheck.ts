@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Diagnostic pare-feu Windows pour la saisie distante (lecture seule).
+ * BPM - Escrime - Diagnostic pare-feu Windows pour la saisie distante (lecture seule).
  * Lit la configuration du pare-feu (profils, réseaux actifs, règles entrantes) et en déduit
  * si le port du serveur peut recevoir des connexions. Ne teste PAS une vraie connexion :
  * sur la machine elle-même, le trafic vers sa propre IP LAN n'est pas représentatif.
@@ -72,7 +72,7 @@ function coversProgram(program: string, exePath: string): boolean {
 
 /**
  * Déduit les constats à partir des données brutes. Pure (testable sans Windows).
- * @param exePath chemin de l'exécutable BellePoule (règle « programme » éventuelle)
+ * @param exePath chemin de l'exécutable BPM - Escrime (règle « programme » éventuelle)
  */
 export function analyzeFirewall(
   raw: RawFirewallData,
@@ -160,8 +160,7 @@ export function parseFirewallOutput(
   let raw: RawFirewallData;
   try {
     // Sortie PowerShell : forme connue (voir buildFirewallScript), validée par analyzeFirewall
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parsed: Record<string, any> = JSON.parse(json);
+    const parsed: Record<string, unknown> = JSON.parse(json);
     if (typeof parsed.fatal === 'string') {
       return unreadable(port, `Erreur PowerShell : ${parsed.fatal}`);
     }
@@ -197,9 +196,10 @@ function unreadable(port: number, detail: string): FirewallDiagnosis {
   };
 }
 
-function toArray<T>(value: T | T[] | null | undefined): T[] {
+/** Sortie PowerShell : objet seul ou tableau ; forme validée ensuite par analyzeFirewall */
+function toArray<T>(value: unknown): T[] {
   if (value === null || value === undefined) return [];
-  return Array.isArray(value) ? value : [value];
+  return (Array.isArray(value) ? value : [value]) as T[];
 }
 
 /**

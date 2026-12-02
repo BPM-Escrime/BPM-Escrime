@@ -1,14 +1,29 @@
 /**
- * BellePoule Modern - Competition Session Hook
- * Gestion de la sauvegarde et restauration de l'état de session
+ * BPM - Escrime - État de l'épreuve relu par l'écran (docs/adr/0017, 0024)
+ * Seul le moteur écrit l'état (session_state, tables des équipes) ; l'écran le lit au
+ * chargement par getCompetitionState, puis le relit sur les signaux de l'épreuve. L'état propre
+ * au poste (onglet, groupe affiché, préparation) est dans posteUiState.
  * Licensed under GPL-3.0
  */
 
+import { splitHistoryOf, type SplitHistoryEntry } from '../../shared/domain/formula/splitPlan';
+import type { TableauStageRecord } from '../../shared/domain/tableau/tableauStage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Fencer, Pool, PoolRanking } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
-import { TableauMatch, FinalResult, ConsolationBracket } from '../components/tableau/tableauTypes';
-import type { RapieresLegacyState, RapieresSession } from '../../features/rapieres/rapieres.types';
+import type { CompetitionStateDTO } from '../../shared/api/contract';
+import { useBpmClient } from '../api/BpmClientContext';
+import {
+  TableauMatch,
+  FinalResult,
+  ConsolationBracket,
+} from '../../shared/domain/tableau/tableauTypes';
+import type {
+  RapieresLegacyState,
+  RapieresSession,
+} from '../../shared/domain/rapieres/rapieres.types';
+import type { GroupTableau } from '../../shared/domain/ranking/splitGroups';
+import type { PoolWavesState } from '../../shared/domain/pools/waves';
 
 export type Phase =
   | 'checkin'
@@ -17,6 +32,8 @@ export type Phase =
   | 'ranking'
   | 'quest'
   | 'tableau'
+  // Tableau arrêté clos consulté à côté du tableau qui le suit (ADR-0037 amendée, ADR-0048)
+  | 'stagetableau'
   | 'results'
   | 'remote'
   | 'logs'
@@ -34,6 +51,8 @@ const PHASE_NUMBERS: Record<Phase, number> = {
   pools: 2,
   ranking: 3,
   quest: 4,
+  // Onglet de consultation, sans numéro propre : enregistré comme le tableau (5), qui le reprend
+  stagetableau: 5,
   tableau: 5,
   results: 6,
   remote: 7,
@@ -49,6 +68,9 @@ const PHASES_BY_NUMBER: Record<number, Phase> = Object.fromEntries(
 );
 
 /** Phase correspondant au numéro sauvegardé (undefined si inconnu) */
+/** Numéro d'ordre d'une phase (onglet) */
+export const phaseNumber = (phase: Phase): number => PHASE_NUMBERS[phase];
+
 export const phaseFromNumber = (n: number | undefined): Phase | undefined =>
   PHASES_BY_NUMBER[n ?? 0];
 
@@ -67,9 +89,10 @@ export interface SessionState {
   /** Poules lancées au moins une fois (#1499) ; absent des anciennes sessions */
   poolsLaunched?: boolean;
   remoteArenaCount?: number;
-  remoteStripStart?: number;
   /** Tournoi des rapières : composition des équipes et vagues (#1118) */
   rapieres?: RapieresSession | RapieresLegacyState;
+  /** Vagues du tour courant (docs/adr/0043) ; absent : ancienne clé des rapières */
+  waves?: PoolWavesState;
   poolPrepParams: {
     poolCount: number;
     minFencersPerPool: number;
@@ -80,242 +103,181 @@ export interface SessionState {
     currentPoolRound: number;
     pools: number;
   };
+  /** Étapes closes : tableau arrêté à N tireurs (docs/adr/0037), lu seulement */
+  stageHistory?: TableauStageRecord[];
+  /** Rang d'entrée figé au premier tirage (entrées directes, docs/adr/0048), lu seulement */
+  entryOrder?: string[];
+  /** Scission faite : branches parties en compétitions filles (docs/adr/0039), lu seulement */
+  splitHistory?: SplitHistoryEntry[];
+  /** Tableaux séparés après les poules : un tableau par groupe, lu seulement (docs/adr/0024) */
+  groupTableaux?: Record<string, GroupTableau>;
   /** Révision de l'état : incrémentée par la couche domaine (MCP, #1880) */
   revision?: number;
+  /**
+   * État relu après une écriture du moteur (pas le chargement de l'épreuve) : l'onglet
+   * affiché n'est pas changé, c'est un état d'interface du poste (docs/adr/0017)
+   */
+  reloaded?: boolean;
 }
 
 interface UseCompetitionSessionProps {
   competitionId: string;
-  currentPhase: Phase;
-  currentPoolRound: number;
-  pools: Pool[];
-  poolHistory: Pool[][];
-  /** Appel figé de chaque tour de poules terminé (#1051) */
-  appelHistory?: Fencer[][];
-  overallRanking: PoolRanking[];
-  tableauMatches: TableauMatch[];
-  finalResults: FinalResult[];
-  consolationBrackets: ConsolationBracket[];
-  skipPoolPhase: boolean;
-  poolsLaunched?: boolean;
-  remoteArenaCount: number;
-  remoteStripStart?: number;
-  rapieres?: RapieresSession | RapieresLegacyState;
-  poolPrepParams: {
-    poolCount: number;
-    minFencersPerPool: number;
-    maxFencersPerPool: number;
-  };
+}
+
+/** État lu : projection du moteur et ses révisions */
+interface FetchedState {
+  state: (Partial<CompetitionStateDTO> & Pick<CompetitionStateDTO, 'currentPoolRound'>) | null;
+  sessionRevision: number;
+  revision: number;
+  /** Poules écrites en base par une version précédente (lecture seule) */
+  preparedPools: Pool[];
 }
 
 export const useCompetitionSession = (props: UseCompetitionSessionProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [restoredState, setRestoredState] = useState<Partial<SessionState> | null>(null);
-  const propsRef = useRef(props);
-  const isLoadedRef = useRef(false);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reloadingRef = useRef(false);
-  // Révision chargée : une sauvegarde sur un état réécrit depuis par le MCP est refusée
+  // Préparation écrite en base par une version précédente, lue au chargement (getCompetitionState)
+  const [preparedPools, setPreparedPools] = useState<Pool[]>([]);
+  // Révision du bloc chargé : une relecture sur signal ne l'applique que s'il a changé
   const revisionRef = useRef(0);
-  const restoreRef = useRef<() => Promise<void>>(async () => undefined);
-  propsRef.current = props;
-  isLoadedRef.current = isLoaded;
+  // Révision du journal de l'état chargé (getCompetitionState, docs/adr/0017)
+  const journalRevisionRef = useRef(0);
+  const reloadInFlightRef = useRef<Promise<void> | null>(null);
+  const reloadPendingRef = useRef(0);
+  const client = useBpmClient();
 
-  // Sauvegarder l'état - lit depuis propsRef pour rester stable (pas de re-création à chaque render)
-  const saveState = useCallback(async () => {
-    if (!window.electronAPI?.db?.saveSessionState || !isLoadedRef.current) return;
-    // Relecture en cours après une écriture du domaine : l'état affiché est périmé
-    if (reloadingRef.current) return;
-    const p = propsRef.current;
-
-    const state: SessionState = {
-      currentPhase: PHASE_NUMBERS[p.currentPhase],
-      pools: p.pools,
-      poolHistory: p.poolHistory,
-      appelHistory: p.appelHistory,
-      overallRanking: p.overallRanking,
-      tableauMatches: p.tableauMatches,
-      finalResults: p.finalResults,
-      consolationBrackets: p.consolationBrackets,
-      currentPoolRound: p.currentPoolRound,
-      skipPoolPhase: p.skipPoolPhase,
-      poolsLaunched: p.poolsLaunched,
-      remoteArenaCount: p.remoteArenaCount,
-      remoteStripStart: p.remoteStripStart,
-      ...(p.rapieres ? { rapieres: p.rapieres } : {}),
-      poolPrepParams: {
-        poolCount: p.poolPrepParams?.poolCount || 0,
-        minFencersPerPool: p.poolPrepParams?.minFencersPerPool || 5,
-        maxFencersPerPool: p.poolPrepParams?.maxFencersPerPool || 7,
-      },
-      uiState: {
-        currentPhase: p.currentPhase,
-        currentPoolRound: p.currentPoolRound,
-        pools: p.pools.length,
-      },
-    };
-
+  /**
+   * État de l'épreuve tenu par le moteur (getCompetitionState, docs/adr/0017) avec sa révision
+   * de journal ; null hors moteur (contrat indisponible).
+   */
+  const fetchState = useCallback(async (): Promise<FetchedState | null> => {
     try {
-      state.revision = revisionRef.current;
-      const result = await window.electronAPI.db.saveSessionState(p.competitionId, state);
-      if (result && result.conflict) {
-        // État réécrit hors écran entre-temps : on relit plutôt que d'écraser
-        logger.warn(LogCategory.UI, 'Session state changed elsewhere: reloading');
-        reloadingRef.current = true;
-        void restoreRef.current().finally(() => {
-          reloadingRef.current = false;
-        });
+      const r = await client.query('getCompetitionState', { competitionId: props.competitionId });
+      if (r && typeof r === 'object' && typeof r.revision === 'number') {
+        return {
+          state: r.state,
+          sessionRevision: r.sessionRevision,
+          revision: r.revision,
+          preparedPools: Array.isArray(r.preparedPools) ? r.preparedPools : [],
+        };
       }
     } catch (e) {
-      logger.error(LogCategory.UI, 'Failed to save session state', e as Error);
+      const code = (e as { code?: string }).code;
+      if (code !== 'unavailable' && code !== 'unknown_operation') throw e;
     }
-  }, []); // stable - lit les props depuis propsRef
+    return null;
+  }, [client, props.competitionId]);
 
   // Restaurer l'état
-  const restoreState = useCallback(async () => {
-    if (!window.electronAPI?.db?.getSessionState) {
-      setIsLoaded(true);
-      return;
-    }
+  // `onlyIfChanged` (relecture sur signal) : l'état n'est appliqué que si le moteur a réécrit le
+  // bloc (révision de session changée) ; un pointage avance le journal sans toucher au bloc.
+  const restoreState = useCallback(
+    async (onlyIfChanged = false) => {
+      try {
+        const fetched = await fetchState();
+        if (fetched) {
+          journalRevisionRef.current = Math.max(journalRevisionRef.current, fetched.revision);
+          if (onlyIfChanged && fetched.sessionRevision === revisionRef.current) return;
+          revisionRef.current = fetched.sessionRevision;
+          if (!onlyIfChanged) setPreparedPools(fetched.preparedPools);
+        }
+        const state = fetched?.state;
+        if (state) {
+          setRestoredState({
+            // Relecture sur signal : l'onglet affiché reste celui du poste (docs/adr/0017)
+            reloaded: onlyIfChanged,
+            currentPhase: state.currentPhase,
+            pools: state.pools || [],
+            poolHistory: state.poolHistory || [],
+            appelHistory: state.appelHistory || [],
+            overallRanking: state.overallRanking || [],
+            tableauMatches: state.tableauMatches || [],
+            finalResults: state.finalResults || [],
+            consolationBrackets: state.consolationBrackets || [],
+            currentPoolRound: state.currentPoolRound || 1,
+            skipPoolPhase: state.skipPoolPhase ?? false,
+            poolsLaunched: state.poolsLaunched,
+            remoteArenaCount: state.remoteArenaCount,
+            rapieres: state.rapieres,
+            waves: state.waves,
+            stageHistory: state.stageHistory ?? [],
+            ...(Array.isArray(state.entryOrder) ? { entryOrder: state.entryOrder } : {}),
+            splitHistory: splitHistoryOf(state.splitHistory),
+            ...(state.groupTableaux ? { groupTableaux: state.groupTableaux } : {}),
+            poolPrepParams: state.poolPrepParams || {
+              poolCount: 0,
+              minFencersPerPool: 5,
+              maxFencersPerPool: 7,
+            },
+          });
 
-    try {
-      const state = await window.electronAPI.db.getSessionState(props.competitionId);
-      if (state) {
-        const typedState = state as SessionState;
-        revisionRef.current = typeof typedState.revision === 'number' ? typedState.revision : 0;
-        setRestoredState({
-          currentPhase: typedState.currentPhase,
-          pools: typedState.pools || [],
-          poolHistory: typedState.poolHistory || [],
-          appelHistory: typedState.appelHistory || [],
-          overallRanking: typedState.overallRanking || [],
-          tableauMatches: typedState.tableauMatches || [],
-          finalResults: typedState.finalResults || [],
-          consolationBrackets: typedState.consolationBrackets || [],
-          currentPoolRound: typedState.uiState?.currentPoolRound || 1,
-          skipPoolPhase: typedState.skipPoolPhase ?? false,
-          poolsLaunched: typedState.poolsLaunched,
-          remoteArenaCount: typedState.remoteArenaCount,
-          remoteStripStart: typedState.remoteStripStart,
-          rapieres: typedState.rapieres,
-          poolPrepParams: typedState.poolPrepParams || {
-            poolCount: 0,
-            minFencersPerPool: 5,
-            maxFencersPerPool: 7,
-          },
-        });
-
-        logger.debug(LogCategory.UI, 'Session state restored');
+          logger.debug(LogCategory.UI, 'Session state restored');
+        }
+      } catch (e) {
+        logger.error(LogCategory.UI, 'Failed to restore session state', e as Error);
+      } finally {
+        setIsLoaded(true);
       }
-    } catch (e) {
-      logger.error(LogCategory.UI, 'Failed to restore session state', e as Error);
-    }
-    setIsLoaded(true);
-  }, [props.competitionId]);
-
-  restoreRef.current = restoreState;
+    },
+    [fetchState]
+  );
 
   // Restaurer au chargement
   useEffect(() => {
     restoreState();
   }, [restoreState]);
 
-  // Sauvegarde synchrone avant fermeture fenêtre (saveState async non awaitable dans beforeunload)
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
+  /**
+   * Relecture coalescée (docs/adr/0017, étape 4a) : une relecture à la fois ; un signal reçu
+   * pendant une relecture en déclenche une seule autre. `minRevision` (signal de journal) :
+   * rien à faire si l'état lu est déjà à cette révision. L'état relu n'est appliqué que si le
+   * moteur a réécrit le bloc ; il fait alors foi.
+   */
+  const requestReload = useCallback(
+    (minRevision?: number) => {
+      if (minRevision !== undefined && journalRevisionRef.current >= minRevision) return;
+      if (reloadInFlightRef.current) {
+        reloadPendingRef.current = Math.max(reloadPendingRef.current, minRevision ?? Infinity);
+        return;
       }
-      if (!window.electronAPI?.db?.saveSessionStateSync || !isLoadedRef.current) return;
-      const p = propsRef.current;
-      window.electronAPI.db.saveSessionStateSync(p.competitionId, {
-        revision: revisionRef.current,
-        currentPhase: PHASE_NUMBERS[p.currentPhase],
-        pools: p.pools,
-        poolHistory: p.poolHistory,
-        appelHistory: p.appelHistory,
-        overallRanking: p.overallRanking,
-        tableauMatches: p.tableauMatches,
-        finalResults: p.finalResults,
-        consolationBrackets: p.consolationBrackets,
-        currentPoolRound: p.currentPoolRound,
-        skipPoolPhase: p.skipPoolPhase,
-        poolsLaunched: p.poolsLaunched,
-        remoteArenaCount: p.remoteArenaCount,
-        remoteStripStart: p.remoteStripStart,
-        ...(p.rapieres ? { rapieres: p.rapieres } : {}),
-        poolPrepParams: p.poolPrepParams,
-        uiState: {
-          currentPhase: p.currentPhase,
-          currentPoolRound: p.currentPoolRound,
-          pools: p.pools.length,
-        },
-      });
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, []);
+      reloadInFlightRef.current = (async () => {
+        try {
+          do {
+            reloadPendingRef.current = 0;
+            await restoreState(true);
+          } while (
+            reloadPendingRef.current > 0 &&
+            journalRevisionRef.current < reloadPendingRef.current
+          );
+        } finally {
+          reloadInFlightRef.current = null;
+        }
+      })();
+    },
+    [restoreState]
+  );
 
-  // État de session réécrit hors écran (MCP : poules, scores, tableau, #1880) : la sauvegarde
-  // en attente est annulée et l'état est relu en base, sans écraser l'écriture du domaine.
+  // Signaux de l'épreuve par le contrat : journal:appended (révision du journal) et
+  // session:changed (écritures du moteur pas encore journalisées, jusqu'à l'étape 4b).
   useEffect(() => {
-    const subscribe = window.electronAPI?.onCompetitionEvent;
-    if (!subscribe) return;
-    return subscribe(event => {
-      if (event.type !== 'session:changed') return;
-      if (event.competitionId !== propsRef.current.competitionId) return;
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
-      }
-      reloadingRef.current = true;
-      void restoreState().finally(() => {
-        reloadingRef.current = false;
+    const competitionId = props.competitionId;
+    try {
+      return client.subscribe('onCompetitionEvents', { competitionId }, event => {
+        if (event.competitionId && event.competitionId !== competitionId) return;
+        if (event.type === 'journal:appended') requestReload(event.revision ?? Infinity);
+        else if (event.type === 'session:changed') requestReload();
       });
-    });
-  }, [restoreState]);
-
-  // Sauvegarder à chaque changement - debounced 500ms pour éviter les écritures en rafale
-  useEffect(() => {
-    if (!isLoaded) return;
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
-      saveTimerRef.current = null;
-      saveState();
-    }, 500);
-    return () => {
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
-        saveState(); // fire immédiatement sur unmount
-      }
-    };
-  }, [
-    isLoaded,
-    props.currentPhase,
-    props.currentPoolRound,
-    props.pools,
-    props.poolHistory,
-    props.appelHistory,
-    props.overallRanking,
-    props.tableauMatches,
-    props.finalResults,
-    props.consolationBrackets,
-    props.skipPoolPhase,
-    props.poolsLaunched,
-    props.remoteArenaCount,
-    props.remoteStripStart,
-    props.rapieres,
-    props.poolPrepParams,
-    saveState,
-  ]);
+    } catch {
+      // Contrat indisponible (hors moteur) : pas de relecture sur signal
+      return undefined;
+    }
+  }, [client, props.competitionId, requestReload]);
 
   return {
     isLoaded,
     restoredState,
+    preparedPools,
     restoreState,
-    saveState,
   };
 };
 

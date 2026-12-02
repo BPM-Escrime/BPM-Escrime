@@ -192,6 +192,15 @@ d('outils MCP — séances du club', () => {
         present: true,
       })
     ).toMatch(/Membre inconnu/);
+    // Commandes du contrat en une transaction (#2134) : un membre refusé, aucun pointé
+    expect(
+      await ko('check_in_club_members', {
+        sessionId: s.id,
+        memberIds: [a.id, stranger.id],
+        present: true,
+      })
+    ).toMatch(/Membre inconnu/);
+    expect((await ok('get_club_session', { sessionId: s.id })).attendeeCount).toBe(1);
   });
 
   it('met à jour le bilan et les notes ; refuse une mise à jour vide', async () => {
@@ -226,6 +235,10 @@ d('outils MCP — séances du club', () => {
     const all = await ok('list_club_sessions', { clubId });
     expect(all).toHaveLength(2);
     expect(await ok('list_club_sessions', { clubId, status: 'planned' })).toHaveLength(1);
+    // Filtre `archived` (docs/adr/0057)
+    db.club.archiveSession(a.id);
+    const archived = await ok('list_club_sessions', { clubId, status: 'archived' });
+    expect(archived.map((s: { id: string }) => s.id)).toEqual([a.id]);
     expect(await ok('list_club_sessions', { clubId, from: '2026-11-01' })).toHaveLength(1);
     expect(await ok('list_club_sessions', { clubId, to: '2026-10-31' })).toHaveLength(1);
   });

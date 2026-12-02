@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Paramètres → Confidentialité (RGPD, #1882)
+ * BPM - Escrime - Paramètres → Confidentialité (RGPD, #1882)
  * Noms sur le réseau, durée de conservation, droits des personnes (accès, portabilité,
  * anonymisation, effacement) et archives .bpm chiffrées.
  * Licensed under GPL-3.0
@@ -9,6 +9,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useConfirm } from './ConfirmDialog';
 import { useToast } from './Toast';
+import { usePlatform } from '../platform/PlatformContext';
+import { stationAvailable, useStationApi } from '../api/stationApi';
+import { useBpmClient } from '../api/BpmClientContext';
+import { DATA_FILE_FILTERS, saveDataFile, useFilesApi } from '../api/filesApi';
 import { Button } from './common/Button';
 import { HINT, BOLD, SMALL_BTN, TOGGLE_LABEL } from './settingsModal.styles';
 import type {
@@ -26,8 +30,6 @@ export type PrivacyItemId =
 const MASKINGS: NameMasking[] = ['full', 'initial', 'initials'];
 const MIN_PASSWORD = 8;
 
-const api = () => window.electronAPI?.privacy;
-
 const refOf = (p: PrivacyPerson): PrivacyPersonRef => ({
   fencerIds: p.fencers.map(f => f.fencerId),
   memberIds: p.members.map(m => m.memberId),
@@ -38,19 +40,26 @@ const nameOf = (p: { lastName: string; firstName: string }) =>
 
 /** Réglages RGPD chargés depuis le main ; null hors Electron */
 function usePrivacySettings() {
+  const api = useStationApi().privacy;
   const [settings, setSettings] = useState<PrivacySettings | null>(null);
   useEffect(() => {
-    api()
-      ?.getSettings?.()
+    api
+      .getSettings()
       .then(setSettings)
       .catch(() => {
         // hors Electron (tests, navigateur)
       });
-  }, []);
-  const update = useCallback(async (patch: Partial<PrivacySettings>) => {
-    const res = await api()?.setSettings(patch);
-    if (res?.success && res.settings) setSettings(res.settings);
-  }, []);
+  }, [api]);
+  const update = useCallback(
+    async (patch: Partial<PrivacySettings>) => {
+      try {
+        setSettings(await api.setSettings(patch));
+      } catch {
+        // réglage refusé : l'affichage garde les valeurs enregistrées
+      }
+    },
+    [api]
+  );
   return { settings, update };
 }
 
@@ -88,16 +97,17 @@ const RetentionItem: React.FC<{
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const api = useStationApi().privacy;
   const [candidates, setCandidates] = useState<RetentionCandidates | null>(null);
 
   const months = (v: string) => Math.max(0, Math.min(600, Math.floor(Number(v) || 0)));
 
   const check = async () => {
     try {
-      setCandidates((await api()?.retentionCandidates()) ?? null);
+      setCandidates(await api.retentionCandidates());
     } catch (e) {
       // Compétition ouverte : son état en mémoire réécrirait les noms (#1882)
-      const open = e instanceof Error && e.message.includes('competition_open');
+      const open = (e as { code?: unknown } | null)?.code === 'competition_open';
       showToast(t(open ? 'privacy.competition_open' : 'privacy.error'), 'error');
     }
   };
@@ -119,7 +129,7 @@ const RetentionItem: React.FC<{
     });
     if (!ok) return;
     try {
-      const r = await api()!.applyRetention({
+      const r = await api.applyRetention({
         competitionIds: candidates.competitions.map(c => c.id),
         memberIds: candidates.members.map(m => m.id),
       });
@@ -225,6 +235,8 @@ const PersonItem: React.FC = () => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const platform = usePlatform();
+  const api = useStationApi().privacy;
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PrivacyPerson[] | null>(null);
 
@@ -234,7 +246,7 @@ const PersonItem: React.FC = () => {
       return;
     }
     try {
-      setResults((await api()?.findPersons(q)) ?? []);
+      setResults(await api.findPersons(q));
     } catch {
       showToast(t('privacy.error'), 'error');
     }
@@ -251,13 +263,21 @@ const PersonItem: React.FC = () => {
 
   const exportJson = (p: PrivacyPerson) =>
     run(async () => {
-      const r = await api()!.exportPerson(refOf(p), nameOf(p));
-      if (r.success) showToast(t('privacy.exported'), 'success');
+      // Données par le contrat (getPersonData), fichier enregistré par la plateforme (ADR-0021)
+      const data = await api.getPersonData(refOf(p));
+      if (data.competitions.length === 0 && data.club.length === 0) return;
+      const saved = await platform.saveFile({
+        suggestedName: `${nameOf(p).replace(/[^\p{L}\p{N}]+/gu, '_') || 'donnees-personnelles'}.json`,
+        filters: [{ name: 'JSON', extensions: ['json'] }],
+        content: JSON.stringify(data, null, 2),
+        mimeType: 'application/json',
+      });
+      if (saved) showToast(t('privacy.exported'), 'success');
     });
 
   const exportPdf = (p: PrivacyPerson) =>
     run(async () => {
-      const data = await api()!.getPersonData(refOf(p));
+      const data = await api.getPersonData(refOf(p));
       const labels: PersonalDataLabels = {
         heading: t('privacy.pdf_heading', { name: nameOf(p) }),
         generated: t('privacy.pdf_generated', { date: new Date().toLocaleString() }),
@@ -270,14 +290,11 @@ const PersonItem: React.FC = () => {
         raw: t('privacy.pdf_raw'),
       };
       const html = personalDataHtml(data, labels);
-      const result = await window.electronAPI.dialog.saveFile({
-        filters: [{ name: 'PDF', extensions: ['pdf'] }],
-        defaultPath: `${nameOf(p).replace(/[^\p{L}\p{N}]+/gu, '_') || 'donnees'}.pdf`,
+      if (!platform.exportPdf) return;
+      const saved = await platform.exportPdf(html, {
+        suggestedName: `${nameOf(p).replace(/[^\p{L}\p{N}]+/gu, '_') || 'donnees'}.pdf`,
       });
-      if (result?.filePath) {
-        await window.electronAPI.file.printHtmlToPDF(html, result.filePath);
-        showToast(t('privacy.exported'), 'success');
-      }
+      if (saved) showToast(t('privacy.exported'), 'success');
     });
 
   const anonymize = async (p: PrivacyPerson) => {
@@ -287,7 +304,7 @@ const PersonItem: React.FC = () => {
     });
     if (!ok) return;
     await run(async () => {
-      const r = await api()!.anonymizePerson(refOf(p));
+      const r = await api.anonymizePerson(refOf(p));
       showToast(t('privacy.anonymized', { pseudonym: r.pseudonym }), 'success');
     });
   };
@@ -299,7 +316,7 @@ const PersonItem: React.FC = () => {
     });
     if (!ok) return;
     await run(async () => {
-      await api()!.erasePerson(refOf(p));
+      await api.erasePerson(refOf(p));
       showToast(t('privacy.erased'), 'success');
     });
   };
@@ -367,6 +384,9 @@ const PersonItem: React.FC = () => {
 const BpmItem: React.FC = () => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const client = useBpmClient();
+  const files = useFilesApi();
+  const platform = usePlatform();
   const [competitions, setCompetitions] = useState<Array<{ id: string; title: string }>>([]);
   const [scope, setScope] = useState('');
   const [password, setPassword] = useState('');
@@ -374,26 +394,27 @@ const BpmItem: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    window.electronAPI?.db
-      ?.getAllCompetitions?.()
+    client
+      .query('listCompetitions', {})
       .then(list => setCompetitions(list.map(c => ({ id: c.id, title: c.title }))))
       .catch(() => {
-        // hors Electron
+        // base fermée
       });
-  }, []);
+  }, [client]);
 
   const exportBpm = async () => {
     if (password.length < MIN_PASSWORD) return setError(t('privacy.bpm_too_short'));
     if (password !== password2) return setError(t('privacy.bpm_mismatch'));
     setError(null);
     try {
-      const r = await api()!.exportEncryptedBpm(scope || null, password);
-      if (r.success) {
+      // Archive chiffrée par le contrat (le mot de passe ne quitte pas le poste), enregistrée
+      // par la plateforme (ADR-0021)
+      const file = await files.encryptedCompetitionFile(scope || null, password);
+      const saved = await saveDataFile(platform, file, { filters: DATA_FILE_FILTERS.bpm });
+      if (saved) {
         showToast(t('privacy.bpm_saved'), 'success');
         setPassword('');
         setPassword2('');
-      } else if (!r.canceled) {
-        showToast(t('privacy.error'), 'error');
       }
     } catch {
       showToast(t('privacy.error'), 'error');
@@ -452,7 +473,7 @@ const BpmItem: React.FC = () => {
 
 const PrivacySettingsSection: React.FC<{ item: PrivacyItemId }> = ({ item }) => {
   const { settings, update } = usePrivacySettings();
-  if (!api()) return null;
+  if (!stationAvailable()) return null;
   switch (item) {
     case 'privacy_network':
       return settings ? <NetworkItem settings={settings} update={p => void update(p)} /> : null;

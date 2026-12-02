@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Translation Context
+ * BPM - Escrime - Translation Context
  * Global translation state using React Context
  * Licensed under GPL-3.0
  */
@@ -21,6 +21,8 @@ import {
 } from '@shared/utils/pseudoLocale';
 import { getActiveLanguage, pluralKeys, setActiveLanguage } from '@shared/utils/localeFormat';
 import { setPdfTranslator } from '@shared/utils/pdfExport/core';
+import { stationAvailable, useStationApi } from '../api/stationApi';
+import { usePlatform } from '../platform/PlatformContext';
 import frTranslations from '../locales/fr.json';
 
 export type Language = 'fr' | 'en' | 'br' | 'ca' | 'de' | 'es' | 'pt' | 'it' | 'ru' | 'zh-HK';
@@ -53,7 +55,7 @@ const TranslationContext = createContext<TranslationContextValue | undefined>(un
 const getFallbackTranslations = (language: Language): Translations => {
   const fallbackTranslations: Record<Language, Translations> = {
     fr: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Nouvelle compétition' },
       settings: { title: 'Paramètres' },
       messages: {
@@ -62,7 +64,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     en: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'New competition' },
       settings: { title: 'Settings' },
       messages: {
@@ -71,7 +73,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     br: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Nevezompetañ' },
       settings: { title: 'Arventennoù' },
       messages: {
@@ -80,7 +82,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     ca: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Nova Competició' },
       settings: { title: 'Configuració' },
       messages: {
@@ -89,7 +91,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     de: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Neuer Wettbewerb' },
       settings: { title: 'Einstellungen' },
       messages: {
@@ -98,7 +100,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     es: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Nueva Competición' },
       settings: { title: 'Ajustes' },
       messages: {
@@ -107,7 +109,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     pt: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Nova competição' },
       settings: { title: 'Definições' },
       messages: {
@@ -116,7 +118,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     it: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Nuova competizione' },
       settings: { title: 'Impostazioni' },
       messages: {
@@ -125,7 +127,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     ru: {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: 'Новое соревнование' },
       settings: { title: 'Настройки' },
       messages: {
@@ -134,7 +136,7 @@ const getFallbackTranslations = (language: Language): Translations => {
       },
     },
     'zh-HK': {
-      app: { title: 'BellePoule Modern' },
+      app: { title: 'BPM - Escrime' },
       menu: { new_competition: '新增比賽' },
       settings: { title: '設定' },
       messages: {
@@ -208,15 +210,21 @@ export const TranslationProvider: React.FC<TranslationProviderProps> = ({ childr
   const [translations, setTranslations] = useState<Translations>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  const changeLanguage = useCallback(async (newLanguage: Language) => {
-    setIsLoading(true);
-    const nextTranslations = await loadTranslations(newLanguage);
-    setLanguage(newLanguage);
-    setTranslations(nextTranslations);
-    localStorage.setItem('bellepoule-language', newLanguage);
-    window.electronAPI?.notifyLanguageChanged?.(newLanguage);
-    setIsLoading(false);
-  }, []);
+  const desktop = usePlatform().desktop;
+
+  const changeLanguage = useCallback(
+    async (newLanguage: Language) => {
+      setIsLoading(true);
+      const nextTranslations = await loadTranslations(newLanguage);
+      setLanguage(newLanguage);
+      setTranslations(nextTranslations);
+      localStorage.setItem('bellepoule-language', newLanguage);
+      // Menu natif reconstruit dans la langue choisie (bureau seulement, ADR-0030)
+      desktop?.notifyLanguageChanged(newLanguage);
+      setIsLoading(false);
+    },
+    [desktop]
+  );
 
   const changeTheme = useCallback((newTheme: Theme) => {
     setTheme(newTheme);
@@ -228,13 +236,12 @@ export const TranslationProvider: React.FC<TranslationProviderProps> = ({ childr
   // boucle (les valeurs identiques sont ignorées, les valeurs inconnues aussi)
   const currentRef = useRef({ language, theme });
   currentRef.current = { language, theme };
+  const settingsApi = useStationApi().settings;
   useEffect(() => {
-    const subscribe = window.electronAPI?.onCompetitionEvent;
-    if (!subscribe) return;
-    return subscribe(event => {
-      if (event.type !== 'settings:changed') return;
-      void window.electronAPI?.settings
-        ?.get()
+    if (!stationAvailable()) return;
+    return settingsApi.onChanged(() => {
+      void settingsApi
+        .get()
         .then(settings => {
           const { language: lang, theme: th } = currentRef.current;
           if (KNOWN_LANGUAGES.includes(settings.language) && settings.language !== lang) {
@@ -246,11 +253,12 @@ export const TranslationProvider: React.FC<TranslationProviderProps> = ({ childr
         })
         .catch(() => undefined);
     });
-  }, [changeLanguage, changeTheme]);
+  }, [settingsApi, changeLanguage, changeTheme]);
 
   useEffect(() => {
     const initialize = async () => {
-      const injectedLang = window.electronAPI?.initialLanguage as Language | null;
+      // Langue choisie sur l'écran de démarrage ; sans bureau : localStorage puis navigateur
+      const injectedLang = (desktop?.initialLanguage ?? null) as Language | null;
       const savedLanguage =
         injectedLang || (localStorage.getItem('bellepoule-language') as Language) || 'fr';
       if (injectedLang) localStorage.setItem('bellepoule-language', injectedLang);
@@ -268,7 +276,8 @@ export const TranslationProvider: React.FC<TranslationProviderProps> = ({ childr
     };
 
     initialize();
-  }, []);
+    // desktop : identité stable (detectPlatform), lu une fois au démarrage
+  }, [desktop]);
 
   // Langue active des formats Intl (dates, nombres) : fixée pendant le rendu, avant celui
   // des enfants, sinon ils formatent avec la langue précédente (#1213)

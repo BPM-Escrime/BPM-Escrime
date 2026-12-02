@@ -1,18 +1,17 @@
 /**
- * BellePoule Modern - Pool Preparation View Component
+ * BPM - Escrime - Pool Preparation View Component
  * Allows configuring pools before starting matches
  * Licensed under GPL-3.0
  */
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useId } from 'react';
 import { Fencer, Pool, Match, MatchStatus } from '../../shared/types';
+import type { Referee, RefereeingSettings } from '../../shared/types';
 import {
   calculateOptimalPoolCount,
-  distributeFencersToPoolsSerpentine,
-  distributeFencersGroupedByLevel,
   separationQuota,
   SeparationCriterionKey,
-} from '../../shared/utils/poolCalculations';
+} from '../../shared/domain/pools/poolDistribution';
 import {
   countConflicts,
   minConflicts,
@@ -24,14 +23,23 @@ import {
   planPoolBouts,
   type PoolBoutOrderMode,
   type PoolBoutPlan,
-} from '../../shared/utils/poolBoutOrder';
+} from '../../shared/domain/pools/poolBoutOrder';
+import { wavesSizeBounds } from '../../shared/domain/pools/waves';
 import { useUndoStack } from '../hooks/useUndoStack';
 import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
+import { useBpmClient } from '../api/BpmClientContext';
+import { loadCompetitionReferees } from '../api/refereeMapping';
+import { poolComposition } from '../hooks/usePoolsLaunch';
+import { neutralityConflicts } from '../../shared/domain/referees/refereeMatching';
+import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
+import { formatAssignment } from './eventDayFormat';
+import { resolveRefereeing } from '../../shared/domain/referees/refereeingSettings';
 import { stripNumbers } from '../../shared/utils/stripRange';
 import { Button } from './common/Button';
-import { SkipForward, TriangleAlert, UserRound } from 'lucide-react';
+import { SkipForward, TriangleAlert, UserRound, X } from 'lucide-react';
 import { Icon } from './common/Icon';
+import { drawPools, type PoolDistributionMode } from '../../shared/domain/pools/poolDraw';
 
 const HINT_DISMISSED_KEY = 'bp_poolprep_hint_dismissed';
 const NAMES_SWAPPED_KEY = 'bp_poolprep_names_swapped';
@@ -55,8 +63,32 @@ const CRITERION_LABEL: Record<SeparationCriterionKey, string> = {
   byNation: 'pools.prep_sep_nation',
 };
 
+/** Arbitres gardés par numéro de poule quand les poules sont retirées (docs/adr/0053) */
+function keepRefereesByNumber(previous: Pool[], next: Pool[]): Pool[] {
+  const byNumber = new Map(
+    previous.filter(p => p.referees?.length).map(p => [p.number, p.referees])
+  );
+  return next.map(p => {
+    const referees = byNumber.get(p.number);
+    return referees ? { ...p, referees } : p;
+  });
+}
+
+const refereeName = (r: Referee) => `${r.firstName} ${r.lastName}`;
+
 interface PoolPrepViewProps {
   fencers: Fencer[];
+  /** Épreuve : arbitres de la salle et proposition du moteur (absente hors moteur : pas d'arbitre) */
+  competitionId?: string;
+  /**
+   * Arbitres prévus à la préparation (défaut : oui). Non quand le moteur tire lui-même
+   * (ordre d'entrée provisoire, ADR-0048) : la composition n'est pas envoyée (ADR-0053)
+   */
+  refereePlanning?: boolean;
+  /** Arbitres au plus par poule (1 par défaut ; plus en mode expert) */
+  maxRefereesPerPool?: number;
+  /** Réglages d'arbitrage de l'épreuve : neutralité des arbitres choisis (ADR-0014) */
+  refereeingSettings?: RefereeingSettings;
   initialPools?: Pool[];
   maxScore: number;
   minFencersPerPool?: number;
@@ -87,6 +119,8 @@ interface PoolPrepViewProps {
   customDistribution?: (fencers: Fencer[], poolCount: number) => Fencer[][];
   /** Rang de niveau (0 = plus faible) : ajoute le critère « Niveau » qui regroupe les mêmes niveaux (#1441) */
   levelRankOf?: (fencer: Fencer) => number;
+  /** Répartition du tour (formule, ADR-0043) : « par niveau » active le critère « Niveau » */
+  distribution?: PoolDistributionMode;
   /** Critères proposés (défaut : club, région, nation [+ niveau]) — rapières : club + niveau */
   separationKeys?: Array<SeparationCriterionKey | 'byLevel' | 'byRanking'>;
   /** Affichage d'une ligne (rapières : nom d'équipe + bulle niveau) */
@@ -124,6 +158,10 @@ interface PoolStateSnapshot {
 
 const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   fencers,
+  competitionId: launchCompetitionId,
+  refereePlanning = true,
+  maxRefereesPerPool = 1,
+  refereeingSettings,
   initialPools,
   maxScore,
   minFencersPerPool: initialMin = 5,
@@ -140,6 +178,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   onLaunchActionChange,
   customDistribution,
   levelRankOf,
+  distribution,
   separationKeys,
   fencerDisplay,
   customMatchOrder,
@@ -149,7 +188,9 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   onDraftChange,
 }) => {
   const { t } = useTranslation();
-  const { showUndoToast } = useToast();
+  const uid = useId();
+  const { showUndoToast, showToast } = useToast();
+  const client = useBpmClient();
   // Brouillon pris à l'ouverture seulement (#1649)
   const [initialDraft] = useState(() => (draft && draft.pools.length > 0 ? draft : null));
   const [poolCount, setPoolCount] = useState<number>(initialDraft?.poolCount ?? 0);
@@ -161,6 +202,29 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   );
   const [dropTarget, setDropTarget] = useState<{ poolIndex: number; index: number } | null>(null);
 
+  // Arbitres de l'épreuve (contrat listReferees) : choix à la main et proposition (ADR-0053)
+  const competitionId = refereePlanning ? launchCompetitionId : undefined;
+  const [competitionReferees, setCompetitionReferees] = useState<Referee[]>([]);
+  const [proposing, setProposing] = useState(false);
+  useEffect(() => {
+    if (!competitionId) return;
+    let cancelled = false;
+    loadCompetitionReferees(client, competitionId)
+      .then(refs => {
+        if (!cancelled) setCompetitionReferees(refs);
+      })
+      .catch(() => {
+        if (!cancelled) setCompetitionReferees([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [client, competitionId]);
+  const neutrality = useMemo(
+    () => resolveRefereeing(refereeingSettings).neutrality,
+    [refereeingSettings]
+  );
+
   interface SeparationCriterion {
     key: SeparationCriterionKey | 'byLevel' | 'byRanking';
     label: string;
@@ -168,13 +232,15 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   }
   const [separationCriteria, setSeparationCriteria] = useState<SeparationCriterion[]>(() => {
     const defaults: SeparationCriterion[] = [
-      // Classement : rang 1 par défaut (BellePoule : serpentin puis échanges dans le chapeau),
+      // Classement : rang 1 par défaut (BPM - Escrime : serpentin puis échanges dans le chapeau),
       // toujours actif, déplaçable ; critères placés après = échange dans le chapeau
       { key: 'byRanking' as const, label: 'Classement', enabled: true },
       { key: 'byClub' as const, label: 'Club', enabled: !customDistribution },
       { key: 'byRegion' as const, label: 'Région', enabled: !customDistribution },
       { key: 'byNation' as const, label: 'Nation', enabled: false },
-      ...(levelRankOf ? [{ key: 'byLevel' as const, label: 'Niveau', enabled: false }] : []),
+      ...(levelRankOf
+        ? [{ key: 'byLevel' as const, label: 'Niveau', enabled: distribution === 'byLevel' }]
+        : []),
     ].filter(c => !separationKeys || separationKeys.includes(c.key));
     if (!initialDraft) return defaults;
     // Ordre et activation repris du brouillon (#1649)
@@ -191,16 +257,6 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
   const getActiveCriteria = (criteria: SeparationCriterion[]): SeparationCriterionKey[] =>
     criteria.filter(c => c.enabled).flatMap(c => (isSeparationKey(c.key) ? [c.key] : []));
-
-  /** Critères actifs avant / après la pastille Classement */
-  const splitByRanking = (criteria: SeparationCriterion[]) => {
-    const r = criteria.findIndex(c => c.key === 'byRanking');
-    if (r < 0) return { above: getActiveCriteria(criteria), below: [] };
-    return {
-      above: getActiveCriteria(criteria.slice(0, r)),
-      below: getActiveCriteria(criteria.slice(r + 1)),
-    };
-  };
 
   // Empêche la réinitialisation si initialPools arrive en retard (async restore)
   const hasInitialized = useRef(initialDraft !== null);
@@ -300,65 +356,25 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       ? { positions: poolFencers, bouts: customMatchOrder(poolFencers) }
       : planPoolBouts(poolFencers, criteria, { mode: boutOrderMode, keepPositions });
 
-  // Génère les poules avec la config passée explicitement (évite les closures périmées)
+  // Génère les poules avec la config passée explicitement (évite les closures périmées).
+  // Tirage unique écran / moteur (#1979, lot 4) : shared/domain/pools/poolDraw
   const generatePools = (count: number, criteria: SeparationCriterion[]) => {
     if (fencers.length === 0 || count <= 0) return;
-
-    // Niveau activé : les équipes de même niveau sont regroupées dans les mêmes poules (#1441)
-    const levelGroup = !!levelRankOf && criteria.some(c => c.key === 'byLevel' && c.enabled);
-    const distribution = customDistribution
-      ? customDistribution(fencers, count)
-      : levelGroup && levelRankOf
-        ? distributeFencersGroupedByLevel(
-            fencers,
-            count,
-            levelRankOf,
-            getActiveCriteria(criteria).includes('byClub')
-          )
-        : (() => {
-            const { above, below } = splitByRanking(criteria);
-            return distributeFencersToPoolsSerpentine(fencers, count, above, below);
-          })();
-
-    const generatedPools: Pool[] = distribution.map((drawn, index) => {
-      const { positions: poolFencers, bouts: matchOrder } = planFor(
-        drawn,
-        getActiveCriteria(criteria)
-      );
-      const now = new Date();
+    const drawn = drawPools(fencers, {
+      poolCount: count,
+      poolMaxScore: maxScore,
+      separation: criteria,
+      levelRankOf,
+      customDistribution,
+      customMatchOrder,
+      boutOrder: boutOrderMode,
       // IDs uniques : persistés en DB (clé primaire globale, toutes compétitions confondues)
-      const poolId = crypto.randomUUID();
-
-      const matches: Match[] = matchOrder.map(([a, b], matchIndex) => ({
-        id: crypto.randomUUID(),
-        number: matchIndex + 1,
-        fencerA: poolFencers[a - 1],
-        fencerB: poolFencers[b - 1],
-        scoreA: null,
-        scoreB: null,
-        maxScore,
-        status: MatchStatus.NOT_STARTED,
-        poolId,
-        createdAt: now,
-        updatedAt: now,
-      }));
-
-      return {
-        id: poolId,
-        number: index + 1,
-        phaseId: 'phase-pools',
-        fencers: poolFencers,
-        matches,
-        referees: [],
-        isComplete: false,
-        hasError: false,
-        ranking: [],
-        createdAt: now,
-        updatedAt: now,
-      };
+      newId: () => crypto.randomUUID(),
+      now: () => new Date(),
+      random: Math.random,
     });
-
-    setPools(generatedPools);
+    // Les arbitres suivent le numéro de poule quand il existe encore (ADR-0053)
+    setPools(previous => keepRefereesByNumber(previous, drawn));
   };
 
   // Initialisation unique : depuis initialPools (session restaurée) ou calcul optimal
@@ -392,8 +408,11 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     }
   };
 
+  // Tour en vagues : poules de 2 à 10 (vagues classiques : 15) tireurs (docs/adr/0043) ; sinon 3 à 64
+  const sizeBounds = wavesSizeBounds(boutOrderMode) ?? { min: 3, max: 64 };
+
   const handleMinFencersChange = (value: number) => {
-    if (value >= 3 && value <= maxFencersPerPool) {
+    if (value >= sizeBounds.min && value <= maxFencersPerPool) {
       saveToHistory();
       setMinFencersPerPool(value);
       onSettingsChange?.(value, maxFencersPerPool);
@@ -401,7 +420,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   };
 
   const handleMaxFencersChange = (value: number) => {
-    if (value >= minFencersPerPool && value <= 64) {
+    if (value >= minFencersPerPool && value <= sizeBounds.max) {
       saveToHistory();
       setMaxFencersPerPool(value);
       onSettingsChange?.(minFencersPerPool, value);
@@ -447,7 +466,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       mode: boutOrderMode,
       keepPositions: true,
     });
-    if (plan.table === 'standard' && plan.groups.length === 0) return null;
+    if (plan.table === 'waves' || (plan.table === 'standard' && plan.groups.length === 0))
+      return null;
     const detail = plan.groups
       .map(g => t('matchOrder.group', { value: g.value, positions: g.positions.join(', ') }))
       .join(' · ');
@@ -541,6 +561,66 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     );
   };
 
+  const setPoolReferees = (poolIndex: number, referees: Referee[]) => {
+    saveToHistory();
+    setPools(pools.map((p, i) => (i === poolIndex ? { ...p, referees } : p)));
+  };
+
+  // Arbitres occupés sur une autre épreuve de la journée (#1714) : avertissement, comme le moteur
+  // au lancement (refereeConflicts busy_elsewhere, amendement de l'ADR-0053)
+  const busyElsewhere = useBusyElsewhere(competitionId);
+
+  /** Critères de neutralité qu'un arbitre ne respecte pas sur la poule (même règle que le moteur) */
+  const refereeConflictReasons = (pool: Pool, referee: Referee) => {
+    const current = competitionReferees.find(r => r.id === referee.id) ?? referee;
+    return neutralityConflicts(
+      current,
+      {
+        id: pool.id,
+        clubs: pool.fencers.map(f => f.club),
+        nationalities: pool.fencers.map(f => f.nationality),
+        regions: pool.fencers.map(f => f.region),
+      },
+      neutrality
+    );
+  };
+
+  // Proposition du moteur sur les poules du brouillon (aperçu, rien n'est écrit : ADR-0053)
+  const handleProposeReferees = async () => {
+    if (!competitionId || pools.length === 0) return;
+    setProposing(true);
+    try {
+      const out = await client.call('assignReferees', {
+        competitionId,
+        composition: poolComposition(pools),
+        dryRun: true,
+      });
+      const byNumber = new Map(out.assignments.map(a => [a.poolNumber, a.refereeId]));
+      let applied = 0;
+      const next = pools.map(p => {
+        const referee = competitionReferees.find(r => r.id === byNumber.get(p.number));
+        if (!referee || p.referees?.length) return p;
+        applied++;
+        return { ...p, referees: [referee] };
+      });
+      if (applied > 0) {
+        saveToHistory();
+        setPools(next);
+        showToast(t('pools.prep_referee_proposed', { count: applied }), 'success');
+      }
+      out.warnings.forEach(w => showToast(w, 'warning'));
+    } catch (e) {
+      showToast(
+        t('pools.prep_referee_propose_failed', {
+          message: (e as Error).message ?? (e as { code?: string }).code ?? '',
+        }),
+        'error'
+      );
+    } finally {
+      setProposing(false);
+    }
+  };
+
   const handleStripChange = (poolIndex: number, strip: number | undefined) => {
     const pool = pools[poolIndex];
     setPools(pools.map((p, i) => (i === poolIndex ? { ...p, strip } : p)));
@@ -611,7 +691,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
   /**
    * Valeurs au-delà du quota dans une poule (club, région…) → nombre d'occurrences.
-   * Quota BellePoule : ⌈effectif de la valeur / nb poules⌉ (un gros club se répartit sans alerte).
+   * Quota BPM - Escrime : ⌈effectif de la valeur / nb poules⌉ (un gros club se répartit sans alerte).
    */
   const getPoolConflicts = (
     pool: Pool,
@@ -762,25 +842,31 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           {/* Min / Max fencers */}
           <div className="pool-prep-minmax">
             <div>
-              <label className="is-4a41e7">{t('pools.prep_min')}</label>
+              <label className="is-4a41e7" htmlFor={`${uid}-min`}>
+                {t('pools.prep_min')}
+              </label>
               <input
+                id={`${uid}-min`}
                 type="number"
                 value={minFencersPerPool}
                 onChange={e => handleMinFencersChange(parseInt(e.target.value) || 5)}
-                min={3}
+                min={sizeBounds.min}
                 max={maxFencersPerPool}
                 className="is-e30a97"
               />
             </div>
             <span className="pool-prep-minmax-sep" aria-hidden="true" />
             <div>
-              <label className="is-4a41e7">{t('pools.prep_max')}</label>
+              <label className="is-4a41e7" htmlFor={`${uid}-max`}>
+                {t('pools.prep_max')}
+              </label>
               <input
+                id={`${uid}-max`}
                 type="number"
                 value={maxFencersPerPool}
                 onChange={e => handleMaxFencersChange(parseInt(e.target.value) || 7)}
                 min={minFencersPerPool}
-                max={64}
+                max={sizeBounds.max}
                 className="is-e30a97"
               />
             </div>
@@ -838,7 +924,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                     <span className="is-d68a6d">{idx + 1}.</span>
                     {t(
                       criterion.key === 'byLevel'
-                        ? 'rapieres.level'
+                        ? 'teamEntry.level'
                         : criterion.key === 'byRanking'
                           ? 'pools.prep_sep_ranking'
                           : CRITERION_LABEL[criterion.key]
@@ -856,6 +942,20 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           >
             {t('pools.prep_match_order')}
           </Button>
+
+          {!refereePlanning && launchCompetitionId && poolCount > 0 && (
+            <p className="pool-prep-referee-hint">{t('pools.prep_referee_after_launch')}</p>
+          )}
+          {competitionId && poolCount > 0 && (
+            <Button
+              className="is-e39735"
+              onClick={handleProposeReferees}
+              disabled={proposing || pools.length === 0}
+              title={t('pools.prep_referee_propose_title')}
+            >
+              {t('pools.prep_referee_propose')}
+            </Button>
+          )}
 
           <Button
             variant="ghost"
@@ -1046,6 +1146,88 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                   </div>
                 </div>
 
+                {(competitionId || (pool.referees?.length ?? 0) > 0) && (
+                  <div className="pool-prep-referees">
+                    {competitionId && (pool.referees?.length ?? 0) < maxRefereesPerPool ? (
+                      <label className="pool-prep-referee-add">
+                        <span>{t('pools.prep_referee')}</span>
+                        <select
+                          value=""
+                          onChange={e => {
+                            const chosen = competitionReferees.find(r => r.id === e.target.value);
+                            if (chosen)
+                              setPoolReferees(poolIndex, [...(pool.referees ?? []), chosen]);
+                          }}
+                        >
+                          <option value="">{t('pools.prep_referee_choose')}</option>
+                          {competitionReferees
+                            .filter(
+                              r =>
+                                r.status !== 'unavailable' &&
+                                !(pool.referees ?? []).some(x => x.id === r.id)
+                            )
+                            .map(r => (
+                              <option key={r.id} value={r.id}>
+                                {refereeName(r)}
+                                {r.club ? ` (${r.club})` : ''}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    ) : (
+                      <span className="pool-prep-referees-label">{t('pools.prep_referee')}</span>
+                    )}
+                    {(pool.referees ?? []).map(referee => {
+                      const reasons = refereeConflictReasons(pool, referee)
+                        .map(r => t(`refereeManager.reason_${r}`))
+                        .join(', ');
+                      return (
+                        <span key={referee.id} className="pool-prep-referee-chip">
+                          <span>{refereeName(referee)}</span>
+                          {reasons && (
+                            <span
+                              className="pool-prep-referee-conflict"
+                              title={t('pools.prep_referee_conflict', { reasons })}
+                            >
+                              <Icon icon={TriangleAlert} />{' '}
+                              {t('pools.prep_referee_conflict', { reasons })}
+                            </span>
+                          )}
+                          {busyElsewhere[referee.id] && (
+                            <span
+                              className="pool-prep-referee-conflict"
+                              title={t('eventDay.busy_elsewhere_title')}
+                            >
+                              <Icon icon={TriangleAlert} />{' '}
+                              {t('eventDay.busy_elsewhere', {
+                                where: busyElsewhere[referee.id]
+                                  .map(a => formatAssignment(a, t))
+                                  .join(', '),
+                              })}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            className="pool-prep-referee-remove"
+                            aria-label={t('pools.prep_referee_remove', {
+                              name: refereeName(referee),
+                            })}
+                            title={t('pools.prep_referee_remove', { name: refereeName(referee) })}
+                            onClick={() =>
+                              setPoolReferees(
+                                poolIndex,
+                                (pool.referees ?? []).filter(r => r.id !== referee.id)
+                              )
+                            }
+                          >
+                            <Icon icon={X} />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+
                 <div className="is-146dad">
                   {pool.fencers.map((fencer, fencerIndex) => {
                     const hasClubConflict = fencer.club
@@ -1167,7 +1349,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                 </div>
                 <span
                   style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.75rem',
                     color:
                       timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60
                         ? 'var(--color-danger)'

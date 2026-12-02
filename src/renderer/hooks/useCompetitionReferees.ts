@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Assignation des arbitres aux matchs de poule / tableau (extrait de
+ * BPM - Escrime - Assignation des arbitres aux matchs de poule / tableau (extrait de
  * CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
@@ -7,9 +7,12 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { MatchStatus } from '../../shared/types';
 import type { Match, Pool, Referee } from '../../shared/types';
-import { logger, LogCategory } from '@shared/services/logger';
 import { poolMatchesWithReferee, propagatePoolReferee } from '../../shared/utils/refereeStats';
-import type { ConsolationBracket, TableauMatch } from '../components/tableau/tableauTypes';
+import type { ConsolationBracket, TableauMatch } from '../../shared/domain/tableau/tableauTypes';
+import type { AssignmentsInput } from './usePoolsLaunch';
+import { useRemoteApi } from '../api/remoteApi';
+import { useBpmClient } from '../api/BpmClientContext';
+import { loadCompetitionReferees } from '../api/refereeMapping';
 
 interface UseCompetitionRefereesParams {
   competitionId: string;
@@ -22,6 +25,8 @@ interface UseCompetitionRefereesParams {
   consolationBrackets: ConsolationBracket[];
   setConsolationBrackets: Dispatch<SetStateAction<ConsolationBracket[]>>;
   tableMaxScore: number;
+  /** Arbitres écrits par le moteur (assignMatches, docs/adr/0017) ; absent : écran seul */
+  assign?: (input: AssignmentsInput) => Promise<'recorded' | 'local' | 'refused'>;
 }
 
 /** Assignation d'arbitres : remplissage auto, arbitre de poule, changements depuis les tablettes. */
@@ -36,7 +41,10 @@ export function useCompetitionReferees({
   consolationBrackets,
   setConsolationBrackets,
   tableMaxScore,
+  assign,
 }: UseCompetitionRefereesParams) {
+  const remote = useRemoteApi();
+  const client = useBpmClient();
   // Applique des assignations d'arbitres (matchId → arbitre) aux matchs de poule
   const applyPoolRefereeAssignments = useCallback(
     (assignments: Map<string, Referee>) => {
@@ -55,86 +63,85 @@ export function useCompetitionReferees({
 
   // Remplissage automatique des poules : assignation persistée en DB
   const handlePoolAutoFillReferees = useCallback(
-    (assignments: Map<string, Referee>) => {
+    async (assignments: Map<string, Referee>) => {
+      // Par le moteur (assignMatches) ; repli local hors moteur
+      const outcome = assign
+        ? await assign({
+            matches: [...assignments].map(([matchId, ref]) => ({ matchId, refereeId: ref.id })),
+          })
+        : 'local';
+      if (outcome !== 'local') return;
+      // Hors moteur (hors Electron) : état local seulement, pas de base
       applyPoolRefereeAssignments(assignments);
-      for (const [matchId, ref] of assignments) {
-        // updateMatch lève une erreur synchrone si l'ID n'est pas un UUID
-        Promise.resolve()
-          .then(() => window.electronAPI.db.updateMatch(matchId, { refereeId: ref.id }))
-          .catch((e: unknown) =>
-            logger.warn(
-              LogCategory.DATABASE,
-              'updateMatch (arbitre auto) failed',
-              e instanceof Error ? e : undefined
-            )
-          );
-      }
     },
-    [applyPoolRefereeAssignments]
+    [applyPoolRefereeAssignments, assign]
   );
 
   // Arbitre(s) assigné(s) à une poule entière : l'arbitre principal est répercuté
   // sur les matchs de la poule (onglet Assignations + statistiques) (#977)
   const handlePoolRefereeAssigned = useCallback(
-    (poolId: string, poolReferees: Referee[]) => {
+    async (poolId: string, poolReferees: Referee[]) => {
       const pool = pools.find(p => p.id === poolId);
       if (!pool) return;
-      const { matches, changes } = propagatePoolReferee(
+      // Par le moteur : arbitres de la poule, principal propagé aux matchs ; l'écran relit
+      const outcome = assign
+        ? await assign({ pools: [{ poolId, refereeIds: poolReferees.map(r => r.id) }] })
+        : 'local';
+      if (outcome !== 'local') return;
+      const { matches } = propagatePoolReferee(
         pool.matches ?? [],
         pool.referees?.[0]?.id,
         poolReferees[0]
       );
+      // Hors moteur (hors Electron) : état local seulement, pas de base
       setPools(prev =>
         prev.map(p => (p.id === poolId ? { ...p, referees: poolReferees, matches } : p))
       );
-      for (const { matchId, refereeId } of changes) {
-        Promise.resolve()
-          .then(() => window.electronAPI.db.updateMatch(matchId, { refereeId }))
-          .catch((e: unknown) =>
-            logger.warn(
-              LogCategory.DATABASE,
-              'updateMatch (arbitre de poule) failed',
-              e instanceof Error ? e : undefined
-            )
-          );
-      }
     },
-    [pools, setPools]
+    [pools, setPools, assign]
   );
 
   // Arbitre changé depuis une tablette : répercuté sur poules, tableau et consolantes (#977)
   const refereesRef = useRef(referees);
   refereesRef.current = referees;
   useEffect(() => {
-    const off = window.electronAPI?.onRemoteRefereeChanged?.(async ({ matchId, refereeId }) => {
-      let ref = refereesRef.current.find(r => r.id === refereeId);
-      if (!ref) {
-        const rows: Referee[] = await window.electronAPI.db
-          .getRefereesByCompetition(competitionId)
-          .catch(() => []);
-        setReferees(rows);
-        ref = rows.find(r => r.id === refereeId);
+    const off = remote.onActivity(
+      'referee_changed',
+      competitionId,
+      async ({ matchId, refereeId }) => {
+        let ref = refereesRef.current.find(r => r.id === refereeId);
+        if (!ref) {
+          const rows: Referee[] = await loadCompetitionReferees(client, competitionId).catch(
+            () => []
+          );
+          setReferees(rows);
+          ref = rows.find(r => r.id === refereeId);
+        }
+        if (!ref) return;
+        const principal = ref;
+        const withReferee = <T extends { id: string; referees?: Array<{ id: string }> }>(
+          m: T
+        ): T =>
+          m.id !== matchId
+            ? m
+            : {
+                ...m,
+                referee: principal,
+                ...(m.referees?.length ? { referees: [principal, ...m.referees.slice(1)] } : {}),
+              };
+        applyPoolRefereeAssignments(new Map([[matchId, principal]]));
+        setTableauMatches(prev => prev.map(withReferee));
+        setConsolationBrackets(prev =>
+          prev.map(b =>
+            b.matches.some(m => m.id === matchId)
+              ? { ...b, matches: b.matches.map(withReferee) }
+              : b
+          )
+        );
       }
-      if (!ref) return;
-      const principal = ref;
-      const withReferee = <T extends { id: string; referees?: Array<{ id: string }> }>(m: T): T =>
-        m.id !== matchId
-          ? m
-          : {
-              ...m,
-              referee: principal,
-              ...(m.referees?.length ? { referees: [principal, ...m.referees.slice(1)] } : {}),
-            };
-      applyPoolRefereeAssignments(new Map([[matchId, principal]]));
-      setTableauMatches(prev => prev.map(withReferee));
-      setConsolationBrackets(prev =>
-        prev.map(b =>
-          b.matches.some(m => m.id === matchId) ? { ...b, matches: b.matches.map(withReferee) } : b
-        )
-      );
-    });
-    return () => off?.();
-  }, [competitionId, applyPoolRefereeAssignments]);
+    );
+    return () => off();
+  }, [client, competitionId, applyPoolRefereeAssignments, remote]);
 
   // Matchs proposés à l'assignation d'arbitres : poules + tableau + consolation
   const refereeAssignableMatches = useMemo<Match[]>(() => {

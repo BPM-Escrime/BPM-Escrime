@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Arbitre : barre « Arbitre : <nom> » et sélecteur d'arbitre,
+ * BPM - Escrime - Arbitre : barre « Arbitre : <nom> » et sélecteur d'arbitre,
  * chargée après le <style> de referee.html (extrait pour le plafond de lignes, #1936).
  * Licensed under GPL-3.0
  */
@@ -72,4 +72,83 @@
   background: var(--tw-gray-800);
   color: white;
   font-size: 0.9rem;
+}
+
+/* Salve (Sabre Laser d'entraînement) : bouton par tireur, affiché par refereeSalve.js */
+.card-btn-salve {
+  display: none;
+  background: var(--tw-indigo-600);
+  border: 2px solid var(--tw-indigo-700);
+  color: var(--color-white);
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.card-btn-salve.salve-on {
+  display: inline-block;
+}
+/* Salve ouverte : « Fin de salve » clignote, les touches du tireur saisissent les zones */
+.card-btn-salve.salve-recording {
+  background: var(--tw-pink-500);
+  border-color: var(--color-white);
+  animation: bp-salve-blink 0.6s ease-in-out infinite alternate;
+}
+.card-btn-salve:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@keyframes bp-salve-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-btn-salve.salve-recording {
+    animation: none;
+    outline: 3px solid var(--color-white);
+  }
+}
+
+/* Zones du corps (#2530, docs/adr/0055) : bascule et huit boutons par tireur, refereeBodyZones.js */
+.body-zone-toggle {
+  display: block;
+  margin: 0 auto 8px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.body-zone-toggle.body-zone-on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.body-zone-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.body-zone-btn {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.body-zone-btn:active {
+  transform: scale(0.97);
 }

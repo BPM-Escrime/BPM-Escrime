@@ -1,42 +1,70 @@
 /**
- * BellePoule Modern - Outils MCP : passerelle vers la couche domaine (#1880)
+ * BPM - Escrime - Outils MCP : passerelle vers la couche domaine (#1880)
  * Contexte de domaine construit depuis les dépendances des outils, erreurs métier
  * renvoyées à l'agent, lecture des arguments.
  * Licensed under GPL-3.0
  */
 
-import { DomainError, type DomainContext } from '../domain/context';
+import { CommandError, type CommandContext } from '../engine/commands/context';
+import { invokeSync, toApiError } from '../engine/api/engine';
+import type { Input, OperationName, Output } from '../../shared/api/contract';
 import { McpToolError, type McpDeps } from './mcpTools';
 import type { McpWriteDeps } from './mcpWriteTools';
 
 type Args = Record<string, unknown>;
 
 /** Contexte de domaine en lecture */
-export const readDomain = (deps: McpDeps): DomainContext => ({ db: deps.db });
+export const readDomain = (deps: McpDeps): CommandContext => ({ db: deps.db });
 
-/** Contexte de domaine en écriture : l'écran ouvert est prévenu (competition:event) */
-export function writeDomain(deps: McpWriteDeps): DomainContext {
-  return {
-    db: deps.db,
-    allowedRoots: deps.allowedRoots,
-    emitChange: ({ scope, competitionIds }) => {
-      if (scope === 'referees') return;
-      const type =
-        scope === 'settings'
-          ? 'settings:changed'
-          : scope === 'session'
-            ? 'session:changed'
+/** Écriture hors écran → événement competition:event de l'écran (MCP, IPC du contrat) */
+export function emitChangeVia(notify: McpWriteDeps['notify']): CommandContext['emitChange'] {
+  return ({ scope, competitionIds }) => {
+    if (scope === 'referees') return;
+    const type =
+      scope === 'settings'
+        ? 'settings:changed'
+        : scope === 'session'
+          ? 'session:changed'
+          : scope === 'strips'
+            ? 'strips:changed'
             : scope === 'fencers'
               ? 'fencers:changed'
               : 'competitions:changed';
-      if (competitionIds.length === 0) deps.notify(type);
-      for (const id of competitionIds) deps.notify(type, id);
-    },
+    if (competitionIds.length === 0) notify(type);
+    for (const id of competitionIds) notify(type, id);
   };
 }
 
+/** Contexte de domaine en écriture : l'écran ouvert est prévenu (competition:event) */
+export function writeDomain(deps: McpWriteDeps): CommandContext {
+  return {
+    db: deps.db,
+    allowedRoots: deps.allowedRoots,
+    emitChange: emitChangeVia(deps.notify),
+    actor: { source: 'mcp', author: 'agent' },
+  };
+}
+
+/**
+ * Commande du contrat exécutée pour un outil MCP composé (import de journée, de tireurs,
+ * d'arbitres…) : même validation, même handler et même journal que l'écran (ADR-0005,
+ * #2134). Synchrone, donc utilisable dans une transaction englobante (tout ou rien).
+ */
+export function runContractCommand<N extends OperationName>(
+  deps: McpWriteDeps,
+  name: N,
+  input: Input<N>
+): Output<N> {
+  try {
+    return invokeSync(writeDomain(deps), name, input);
+  } catch (e) {
+    const err = toApiError(e);
+    throw new McpToolError(`${err.message} (${err.code})`);
+  }
+}
+
 const asToolError = (e: unknown): unknown =>
-  e instanceof DomainError ? new McpToolError(`${e.message} (${e.code})`) : e;
+  e instanceof CommandError ? new McpToolError(`${e.message} (${e.code})`) : e;
 
 /** Erreur métier du domaine → résultat `isError` lisible par l'agent */
 export function guard<T>(fn: () => T): T {

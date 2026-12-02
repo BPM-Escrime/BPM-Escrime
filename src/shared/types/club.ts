@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : membres pré-enregistrés, séances libres,
+ * BPM - Escrime - Mode Club (#1872) : membres pré-enregistrés, séances libres,
  * combats sur pistes et statistiques par période.
  * Licensed under GPL-3.0
  */
@@ -14,14 +14,16 @@ export interface ClubMember {
   clubId: string;
   firstName: string;
   lastName: string;
+  /** Surnom affiché à côté du nom (docs/adr/0034) */
+  nickname?: string;
   license?: string;
   /** 'M' | 'F' | 'X' */
   gender?: string;
   birthYear?: number;
   /** Date de naissance AAAA-MM-JJ (fixe aussi birthYear) ; catégorie d'âge calculée */
   birthDate?: string;
-  /** Armes pratiquées (vide = toutes) */
-  weapons: Weapon[];
+  /** Armes pratiquées (vide = toutes), escrime artistique comprise (« A ») */
+  weapons: ClubWeaponCode[];
   laterality?: Laterality;
   category?: string;
   notes?: string;
@@ -91,6 +93,8 @@ export interface ClubSummary extends Club {
   openSessionDate: string | null;
   /** Nombre de séances ouvertes (plusieurs possibles) */
   openSessionCount: number;
+  /** Prêts en cours en alerte d'échéance (J-7, J-3 ou en retard), pastille de la carte */
+  loanAlerts: number;
 }
 
 export interface ClubUpdate {
@@ -113,7 +117,8 @@ export interface ClubSettings {
 }
 
 /** planned : préparée à l'avance ; open : en cours ; closed : terminée */
-export type ClubSessionStatus = 'planned' | 'open' | 'closed';
+/** `archived` : rangée hors des listes courantes, toujours comptée (docs/adr/0057) */
+export type ClubSessionStatus = 'planned' | 'open' | 'closed' | 'archived';
 
 /** Bilan d'une séance : ressenti global et pistes d'amélioration */
 export interface ClubSessionFeedback {
@@ -289,6 +294,15 @@ export interface ClubBout {
   finishedAt?: string;
   /** Durée en secondes */
   duration?: number;
+  /**
+   * Zones des touches portées par A / B (Sabre Laser, tablette) : une lettre A/B/C par touche,
+   * dans l'ordre. Absent : zones inconnues (docs/adr/0031)
+   */
+  zonesA?: string;
+  zonesB?: string;
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) ; absent : inconnues */
+  corpsA?: string;
+  corpsB?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -309,6 +323,12 @@ export interface ClubBoutResult {
   winnerId?: string | null;
   entryMode?: ClubEntryMode;
   duration?: number;
+  /** Zones des touches portées par A / B (tablette, docs/adr/0031) ; absent : inchangées */
+  zonesA?: readonly string[];
+  zonesB?: readonly string[];
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) ; absent : inchangées */
+  corpsA?: readonly string[];
+  corpsB?: readonly string[];
 }
 
 /** Filtre des combats (bornes incluses, dates AAAA-MM-JJ) */
@@ -348,6 +368,23 @@ export interface ClubMemberStats {
   indice: number;
   /** Nombre de séances distinctes avec au moins un combat */
   sessions: number;
+  /** Touches portées / reçues par zone (Sabre Laser, combats dont les zones sont connues) */
+  zonesScored: ClubZoneCounts;
+  zonesReceived: ClubZoneCounts;
+  /** Touches portées / reçues par zone du corps (docs/adr/0055), combats dont les zones sont connues */
+  corpsScored: BodyZoneCounts;
+  corpsReceived: BodyZoneCounts;
+}
+
+/** Nombre de touches par zone (A = 1 pt, B = 3 pts, C = 5 pts) */
+/** Zones du corps (docs/adr/0055) : B bras, A avant-bras, M main, J jambe, C cuisse, P pied, T tête, R tronc */
+export type BodyZoneCode = 'B' | 'A' | 'M' | 'J' | 'C' | 'P' | 'T' | 'R' | 'H';
+export type BodyZoneCounts = Record<BodyZoneCode, number>;
+
+export interface ClubZoneCounts {
+  A: number;
+  B: number;
+  C: number;
 }
 
 /** Face-à-face entre deux membres */
@@ -366,6 +403,49 @@ export interface ClubMemberReport {
   stats: ClubMemberStats;
   headToHead: ClubHeadToHead[];
   progression: Array<{ period: ClubPeriod; stats: ClubMemberStats }>;
+  /** Frise des séances et courbe de forme (absente : ancien poste) */
+  timeline?: ClubMemberTimeline;
+}
+
+/** Séance tenue sur la plage, vue d'un membre (frise d'assiduité) */
+export interface ClubTimelineSession {
+  sessionId: string;
+  date: string;
+  label?: string;
+  /** Pointé présent, ou au moins un combat terminé dans la séance */
+  present: boolean;
+  bouts: number;
+  victories: number;
+  defeats: number;
+  draws: number;
+  /** TD - TR de la séance */
+  indice: number;
+  /** Remarque du maître d'armes pour ce membre */
+  remark?: string;
+}
+
+/** Combat terminé d'un membre, avec la forme glissante (courbe de forme) */
+export interface ClubFormPoint {
+  boutId: string;
+  sessionId: string;
+  date: string;
+  opponentId: string;
+  /** V victoire, D défaite, N égalité */
+  result: 'V' | 'D' | 'N';
+  touchesScored: number;
+  touchesReceived: number;
+  /** % de victoires sur les `window` derniers combats (0..1) */
+  rollingWinRate: number;
+  /** Indice moyen par combat sur les `window` derniers combats */
+  rollingIndice: number;
+}
+
+/** Frise d'un membre : séances (assiduité) et combats (forme) sur la même plage */
+export interface ClubMemberTimeline {
+  /** Taille de la fenêtre glissante (combats) */
+  window: number;
+  sessions: ClubTimelineSession[];
+  form: ClubFormPoint[];
 }
 
 /** Catégorie de matériel (inventaire du club) */
@@ -532,161 +612,6 @@ export interface ClubItemBrandDef {
   updatedAt: string;
 }
 
-/** Mode Club : membres, séances, combats libres, statistiques (#1872) */
-export interface ClubAPI {
-  /** Clubs avec effectif et séance ouverte (accueil) */
-  listClubs: () => Promise<ClubSummary[]>;
-  getClub: (id: string) => Promise<Club | null>;
-  createClub: (data: { name: string; stripCount?: number }) => Promise<Club>;
-  /** logo: null efface le logo */
-  updateClub: (id: string, data: ClubUpdate) => Promise<Club | null>;
-  /** Supprime le club et toutes ses données (membres, séances, combats) */
-  deleteClub: (id: string) => Promise<void>;
-  /** Saisie distante : serveur d'entraînement actif, URL, nombre d'arènes */
-  remoteStatus: () => Promise<{ active: boolean; url: string | null; strips: number }>;
-  /** Envoie le combat à la tablette arbitre de sa piste */
-  pushBout: (boutId: string) => Promise<'ok' | 'no_server' | 'no_arena' | 'busy'>;
-  /** Séance dont les tablettes peuvent lancer des combats par scan des cartes (null = aucune) */
-  linkRemote: (sessionId: string | null) => Promise<void>;
-  /** Combat annulé : libère l'arène */
-  releaseBout: (boutId: string) => Promise<void>;
-  /** Photos d'un ZIP (fichiers nommés par licence, comme en compétition) */
-  importPhotos: (clubId: string, filepath: string) => Promise<{ matched: number; total: number }>;
-  listMembers: (clubId: string, includeInactive?: boolean) => Promise<ClubMember[]>;
-  /** Membre d'après le code lu sur sa carte (actifs seulement ; clubId : de ce club) */
-  findMemberByCardCode: (code: string, clubId?: string) => Promise<ClubMember | null>;
-  /** Nouveau code : l'ancienne carte devient invalide */
-  regenerateCardCode: (id: string) => Promise<ClubMember | null>;
-  createMember: (clubId: string, data: ClubMemberInput) => Promise<ClubMember>;
-  updateMember: (id: string, data: Partial<ClubMemberInput>) => Promise<ClubMember | null>;
-  /** Effacement définitif (RGPD) : présences et combats compris ; archiver = active:false */
-  deleteMember: (id: string) => Promise<void>;
-  /** Maîtres d'armes ; archivés inclus si includeInactive */
-  listCoaches: (clubId: string, includeInactive?: boolean) => Promise<ClubCoach[]>;
-  createCoach: (clubId: string, data: ClubCoachInput) => Promise<ClubCoach>;
-  updateCoach: (id: string, data: Partial<ClubCoachInput>) => Promise<ClubCoach | null>;
-  /** Suppression définitive (retiré des séances) */
-  deleteCoach: (id: string) => Promise<void>;
-  /** Import en lot : nouveaux créés, existants complétés (licence puis nom), doublons ignorés */
-  importMembers: (
-    clubId: string,
-    inputs: ClubMemberInput[]
-  ) => Promise<import('../utils/clubImport').ClubImportResult>;
-  listSessions: (clubId: string, range?: { from?: string; to?: string }) => Promise<ClubSession[]>;
-  getSession: (id: string) => Promise<ClubSession | null>;
-  createSession: (clubId: string, data: ClubSessionInput) => Promise<ClubSession>;
-  /** Séances préparées répétées (même plan, une série) ; renvoie les séances créées */
-  createSeries: (
-    clubId: string,
-    data: ClubSessionInput,
-    recurrence: ClubRecurrence
-  ) => Promise<ClubSession[]>;
-  /** Séances préparées sur les jours d'ouverture entre deux dates (une série) */
-  generateSessions: (
-    clubId: string,
-    data: ClubSessionInput,
-    options: ClubScheduleOptions
-  ) => Promise<ClubScheduleResult>;
-  /** Fermeture : supprime les séances prévues (ni ouvertes ni closes) sur une ou plusieurs périodes ; renvoie le nombre */
-  deletePlannedInPeriods: (clubId: string, periods: ClubDateRange[]) => Promise<number>;
-  updateSession: (id: string, data: Partial<ClubSessionInput>) => Promise<ClubSession | null>;
-  /** Ferme la séance : combats non terminés annulés */
-  closeSession: (id: string) => Promise<ClubSession | null>;
-  reopenSession: (id: string) => Promise<ClubSession | null>;
-  /** Remarque pour un tireur présent (vide = effacée) */
-  setMemberFeedback: (sessionId: string, memberId: string, text: string) => Promise<void>;
-  /** Remarques reçues par un tireur, plus récentes d'abord */
-  getMemberFeedback: (memberId: string) => Promise<ClubMemberFeedback[]>;
-  /** Bibliothèque d'exercices */
-  listExercises: () => Promise<ClubExercise[]>;
-  createExercise: (data: ClubExerciseInput) => Promise<ClubExercise>;
-  updateExercise: (id: string, data: Partial<ClubExerciseInput>) => Promise<ClubExercise | null>;
-  deleteExercise: (id: string) => Promise<void>;
-  /** Import d'un fichier partagé : doublons (même titre et famille) ignorés */
-  importExercises: (list: ClubExerciseInput[]) => Promise<{ created: number; skipped: number }>;
-  /** Séance préparée → ouverte (une seule séance ouverte par club) */
-  startSession: (id: string) => Promise<ClubSession | null>;
-  deleteSession: (id: string) => Promise<void>;
-  /** Renvoie les présents de la séance */
-  setAttendance: (sessionId: string, memberId: string, present: boolean) => Promise<string[]>;
-  listBouts: (filter?: ClubBoutFilter) => Promise<ClubBout[]>;
-  createBout: (data: ClubBoutInput) => Promise<ClubBout>;
-  startBout: (id: string) => Promise<ClubBout | null>;
-  updateBoutScore: (id: string, scoreA: number, scoreB: number) => Promise<ClubBout | null>;
-  finishBout: (id: string, result: ClubBoutResult) => Promise<ClubBout | null>;
-  cancelBout: (id: string) => Promise<ClubBout | null>;
-  deleteBout: (id: string) => Promise<void>;
-  getLeaderboard: (filter?: ClubBoutFilter) => Promise<ClubMemberStats[]>;
-  getMemberReport: (
-    memberId: string,
-    filter?: ClubBoutFilter,
-    groupBy?: ClubPeriodKind
-  ) => Promise<ClubMemberReport>;
-  /** Inventaire : matériel du club (réformés inclus si includeRetired) */
-  listItems: (clubId: string, includeRetired?: boolean) => Promise<ClubItem[]>;
-  createItem: (clubId: string, data: ClubItemInput) => Promise<ClubItem>;
-  /** Ajout en série : count fiches « Nom-01 … » (1 exemplaire chacune), sans doublon de nom */
-  createItemSeries: (clubId: string, data: ClubItemInput, count: number) => Promise<ClubItem[]>;
-  updateItem: (id: string, data: Partial<ClubItemInput>) => Promise<ClubItem | null>;
-  /** Refusé si du matériel est prêté ; l'historique des prêts rendus est effacé avec lui */
-  deleteItem: (id: string) => Promise<void>;
-  /** Prêts (défaut : tous), plus récents d'abord */
-  listLoans: (clubId: string, filter?: ClubLoanFilter) => Promise<ClubLoan[]>;
-  /** Prête `quantity` exemplaires à un tireur (dans la limite des disponibles) */
-  lendItem: (data: ClubLoanInput) => Promise<ClubLoan>;
-  returnLoan: (id: string, data?: ClubLoanReturn) => Promise<ClubLoan | null>;
-  /** Supprime un prêt rendu (correction de saisie) ; un prêt en cours se rend d'abord */
-  deleteLoan: (id: string) => Promise<void>;
-  /** Catégories créées par le club (triées par nom) */
-  listCategories: (clubId: string) => Promise<ClubItemCategoryDef[]>;
-  /** Nom unique dans le club (sans tenir compte de la casse) */
-  createCategory: (clubId: string, name: string) => Promise<ClubItemCategoryDef>;
-  renameCategory: (id: string, name: string) => Promise<ClubItemCategoryDef | null>;
-  /** Refusé si des fiches utilisent la catégorie */
-  deleteCategory: (id: string) => Promise<void>;
-  /** Catalogue de marques (triées par nom) */
-  listBrands: (clubId: string) => Promise<ClubItemBrandDef[]>;
-  createBrand: (clubId: string, name: string) => Promise<ClubItemBrandDef>;
-  /** Les fiches portant l'ancienne marque prennent le nouveau nom */
-  renameBrand: (id: string, name: string) => Promise<ClubItemBrandDef | null>;
-  /** Refusé si des fiches portent la marque */
-  deleteBrand: (id: string) => Promise<void>;
-  /** Verrou : inventaire en consultation seule (true) ou modifiable (false) */
-  getInventoryLock: (clubId: string) => Promise<boolean>;
-  setInventoryLock: (clubId: string, locked: boolean) => Promise<boolean>;
-  /** Import CSV / Excel : fiches ajoutées ; doublons de n° de série ignorés */
-  importItems: (
-    clubId: string,
-    items: ClubItemInput[]
-  ) => Promise<{ created: number; skipped: number }>;
-  /** Sauvegarde complète du club dans un fichier .bpclub (chemin choisi par dialogue) */
-  exportBackup: (clubId: string, filePath: string) => Promise<{ clubName: string }>;
-  /**
-   * Recharge une sauvegarde .bpclub. Club déjà présent : erreur « CLUB_EXISTS »,
-   * sauf replace (données du club remplacées)
-   */
-  importBackup: (
-    filePath: string,
-    replace?: boolean
-  ) => Promise<{ clubId: string; clubName: string; replaced: boolean; rows: number }>;
-  /** Synchronisation vers un dossier (Drive, Dropbox…) : état d'un club */
-  syncStatus: (clubId: string) => Promise<ClubSyncStatus>;
-  /** Sélecteur de dossier puis activation ; null si annulé */
-  syncEnable: (clubId: string) => Promise<ClubSyncStatus | null>;
-  syncDisable: (clubId: string) => Promise<ClubSyncStatus>;
-  syncNow: (clubId: string) => Promise<ClubSyncStatus>;
-  /** Conflit : « file » garde le fichier, « app » garde ce poste */
-  syncResolve: (clubId: string, keep: 'file' | 'app') => Promise<ClubSyncStatus>;
-  /** Sauvegardes locales du club (2 max, les plus récentes d'abord) */
-  backupList: (clubId: string) => Promise<ClubBackupEntry[]>;
-  /** Nouvelle sauvegarde ; la plus ancienne est supprimée. Renvoie la liste à jour */
-  backupCreate: (clubId: string) => Promise<ClubBackupEntry[]>;
-  /** Restaure une sauvegarde : remplace les données du club sur ce poste */
-  backupRestore: (clubId: string, id: string) => Promise<{ clubName: string }>;
-  /** Reprise du fichier par synchro : la vue doit se recharger. Renvoie la désinscription. */
-  onSynced: (callback: (clubId: string) => void) => () => void;
-}
-
 export type ClubSyncState = 'off' | 'synced' | 'conflict' | 'error';
 
 export interface ClubBackupEntry {
@@ -703,4 +628,107 @@ export interface ClubSyncStatus {
   fileName: string | null;
   lastSync: string | null;
   error: string | null;
+}
+
+/** Club de démonstration créé par `simulateClubSeason` (#2512) : club et volumes écrits */
+export interface ClubSimulationResult {
+  club: Club;
+  seed: number;
+  members: number;
+  sessions: number;
+  bouts: number;
+  items: number;
+  loans: number;
+}
+
+// ─── Club de démonstration simulé (#2512) : plan tiré par shared/domain/clubSimulation ───
+
+/** Arme de compétition simulée (codes de `Weapon`) */
+export type ClubSimulationWeapon = 'E' | 'F' | 'S' | 'L';
+
+export interface SimulatedMember {
+  firstName: string;
+  lastName: string;
+  gender: 'M' | 'F';
+  birthDate: string;
+  laterality: 'R' | 'L';
+  /** Niveau caché au début de la période (sert aux scores) */
+  level: number;
+  /** Progression du niveau sur toute la période */
+  growth: number;
+  /** Assiduité propre (probabilité de venir) */
+  assiduity: number;
+  /** Indice de la première séance où il vient (arrivée en cours de saison) */
+  joinIndex: number;
+  /** Indice de la séance à partir de laquelle il ne vient plus (abandon) ; absent : jamais */
+  quitIndex?: number;
+}
+
+export interface SimulatedBout {
+  /** Indices dans `members` */
+  a: number;
+  b: number;
+  scoreA: number;
+  scoreB: number;
+  maxScore: number;
+  strip: number;
+  /** Minutes après le début de la séance */
+  startMinute: number;
+  /** Durée en secondes */
+  duration: number;
+  entryMode: 'master' | 'referee' | 'self';
+  /** Zones des touches (Sabre Laser, saisie arbitre seulement) */
+  zonesA?: string;
+  zonesB?: string;
+  /** Salves comptées par tireur (Sabre Laser seulement, tirées avec les touches) */
+  salvesA?: number;
+  salvesB?: number;
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) */
+  corpsA?: string;
+  corpsB?: string;
+  /** Vainqueur au score (égalité : null), tiré par le domaine */
+  winner: 'A' | 'B' | null;
+}
+
+export interface SimulatedSession {
+  date: string;
+  startTime: string;
+  /** Indices des présents, dans l'ordre d'arrivée */
+  attendees: number[];
+  /** Minutes après le début de la séance du pointage de chaque présent (même ordre) */
+  arrivalMinutes: number[];
+  /** Minutes après le début de la séance de sa clôture */
+  endMinute: number;
+  bouts: SimulatedBout[];
+  /** Bilan de la séance (note, ce qui a marché, à améliorer) ; absent : bilan non rempli */
+  feedback?: ClubSessionFeedback;
+  /** Remarques par tireur présent : [indice du membre, texte] */
+  memberFeedback: Array<[number, string]>;
+}
+
+export interface SimulatedItem {
+  name: string;
+  category: ClubItemCategoryStandard;
+  brand: string;
+  weapon?: ClubSimulationWeapon;
+  size?: string;
+  quantity: number;
+  purchaseDate: string;
+  purchasePrice: number;
+  condition: ClubItemCondition;
+  location: string;
+}
+
+export interface SimulatedLoan {
+  /** Indices dans `items` et `members` */
+  item: number;
+  member: number;
+  quantity: number;
+  /** Date du prêt (AAAA-MM-JJ) */
+  lentOn: string;
+  dueDate: string;
+  /** Date de retour ; absente : prêt en cours */
+  returnedOn?: string;
+  conditionOut: ClubItemCondition;
+  conditionIn?: ClubItemCondition;
 }

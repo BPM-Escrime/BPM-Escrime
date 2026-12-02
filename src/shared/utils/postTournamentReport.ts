@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Rapport post-tournoi PDF
+ * BPM - Escrime - Rapport post-tournoi PDF
  * Génère un rapport HTML complet pour export PDF
  * Licensed under GPL-3.0
  */
@@ -13,6 +13,8 @@ import {
   PoolRanking,
 } from '../types';
 import { getActiveLocale } from './localeFormat';
+import { defaultPlatform } from '../platform/platforms';
+import type { BpmClient } from '../api/client';
 import { escHtml } from './pdfExport/bookToc';
 
 interface MatchWithReferee {
@@ -53,8 +55,10 @@ function categoryLabel(c: string): string {
     U15: 'M15',
     U17: 'M17',
     U20: 'M20',
+    U23: 'M23',
     SEN: 'Seniors',
     SENIOR: 'Seniors',
+    V35: '+35',
     V1: 'Vétérans 1',
     V2: 'Vétérans 2',
     V3: 'Vétérans 3',
@@ -378,7 +382,7 @@ export function generatePostTournamentReportHTML(
   }
 
   <div class="footer">
-    Rapport généré par BellePoule Modern · ${new Date().toLocaleString(getActiveLocale())}
+    Rapport généré par BPM - Escrime · ${new Date().toLocaleString(getActiveLocale())}
   </div>
 </body>
 </html>`;
@@ -456,15 +460,19 @@ export function buildReportExtras({
   return { ranking, rankingKind, matchCounts: { total, finished } };
 }
 
-/** Charge stats + matchs arbitrés, génère le rapport et l'enregistre en PDF */
+/**
+ * Charge stats + matchs arbitrés par le contrat (listFencerStats, listRefereeMatches, #1981),
+ * génère le rapport et l'enregistre en PDF
+ */
 export async function exportPostTournamentPDF(
   competition: Competition,
-  source: ReportSource
+  source: ReportSource,
+  client: BpmClient
 ): Promise<void> {
-  const api = window.electronAPI;
+  const competitionId = competition.id;
   const [fencerStats, matchesWithRefs] = await Promise.all([
-    api.db.getCompetitionFencerStats(competition.id),
-    api.db.getMatchesWithReferees(competition.id),
+    client.query('listFencerStats', { competitionId }),
+    client.query('listRefereeMatches', { competitionId }),
   ]);
   const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
   const html = generatePostTournamentReportHTML(
@@ -476,12 +484,7 @@ export async function exportPostTournamentPDF(
   );
 
   const title = competition.title ?? (competition as { name?: string }).name ?? 'competition';
-  const result = await api.dialog.saveFile({
-    defaultPath: `rapport-${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
-    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+  await defaultPlatform.exportPdf!(html, {
+    suggestedName: `rapport-${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
   });
-  if (!result || result.canceled || !result.filePath) return;
-
-  const res = await api.file.printHtmlToPDF(html, result.filePath);
-  if (res && !res.success) throw new Error(res.error ?? 'PDF export failed');
 }

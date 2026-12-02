@@ -1,23 +1,27 @@
 /**
- * BellePoule Modern - Competition Header Sub-component
+ * BPM - Escrime - Competition Header Sub-component
  * Licensed under GPL-3.0
  */
 
+import { readableHeaderColor } from '../../utils/readableHeaderColor';
 import { Tooltip } from '../Tooltip';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
-  MoreHorizontal,
+  Menu,
+  Info,
+  ListOrdered,
+  Scale,
   Swords,
   BarChart2,
   Share2,
   Monitor,
   Smartphone,
-  Settings,
   ChevronDown,
   ChevronUp,
   Trophy,
-  Download,
+  Upload,
   Radio,
+  Globe,
 } from 'lucide-react';
 import { Competition, MatchStatus } from '../../../shared/types';
 import Confetti from '../Confetti';
@@ -25,6 +29,7 @@ import CoachMark from '../CoachMark';
 import { Phase } from '../../hooks/useCompetitionSession';
 import { categoryLabel, weaponLabel, genderLabel } from '../../../shared/utils/categoryLabel';
 import { toBcp47 } from '../../../shared/utils/localeFormat';
+import type { PropertiesTab } from '../CompetitionPropertiesModal';
 
 interface MatchProgress {
   done: number;
@@ -53,10 +58,16 @@ interface CompetitionHeaderProps {
   setShowPresentation: React.Dispatch<React.SetStateAction<boolean>>;
   setShowKiosk: React.Dispatch<React.SetStateAction<boolean>>;
   setShowKioskDisplay: React.Dispatch<React.SetStateAction<boolean>>;
-  setShowPropertiesModal: React.Dispatch<React.SetStateAction<boolean>>;
+  /** Ouvre la fenêtre Propriétés sur l'onglet choisi (menu Actions, #2541) */
+  onOpenProperties: (tab: PropertiesTab) => void;
+  /** Aperçu de formule actif : pas d'onglet Formule dans les propriétés */
+  formulaPreview?: boolean;
   setShowExportCenter: React.Dispatch<React.SetStateAction<boolean>>;
   /** Ouvre l'onglet Saisie distante / Piste (#1414) */
   onOpenRemote?: () => void;
+  /** Publication GREG automatique (#1328), dans le menu d'actions (#2471) */
+  gregAutoOn?: boolean;
+  onGregAutoChange?: (on: boolean) => void;
 }
 
 const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
@@ -80,9 +91,12 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
   setShowPresentation,
   setShowKiosk,
   setShowKioskDisplay,
-  setShowPropertiesModal,
+  onOpenProperties,
+  formulaPreview = false,
   setShowExportCenter,
   onOpenRemote,
+  gregAutoOn,
+  onGregAutoChange,
 }) => {
   const storageKey = `bellepoule-header-expanded-${competition.id}`;
   const [expanded, setExpanded] = useState(() => {
@@ -105,12 +119,72 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
     });
   }, [storageKey]);
 
+  // Écrans : présentation et kiosque en poules, écran public dès qu'il y a des matchs
+  const showPoolScreens = currentPhase === 'pools' && pools.length > 0;
+  const showPublicScreen = pools.length > 0 || tableauMatches.length > 0;
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuItems = () =>
+    Array.from(
+      dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? []
+    );
+
+  // Menu ouvert : focus sur la première entrée (#2541)
+  useEffect(() => {
+    if (showActionsMenu) menuItems()[0]?.focus();
+  }, [showActionsMenu]);
+
+  // Clavier du menu : flèches, Début / Fin, Échap rend le focus au bouton
+  const onMenuKeyDown = (e: React.KeyboardEvent) => {
+    const items = menuItems();
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    const move: Record<string, number> = {
+      ArrowDown: (i + 1) % items.length,
+      ArrowUp: (i - 1 + items.length) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    };
+    if (e.key === 'Escape' || e.key === 'Tab') {
+      if (e.key === 'Escape') e.preventDefault();
+      setShowActionsMenu(false);
+      if (e.key === 'Escape') triggerRef.current?.focus();
+    } else if (e.key in move && items.length > 0) {
+      e.preventDefault();
+      items[move[e.key]]?.focus();
+    }
+  };
+
+  const menuItem = (icon: React.ReactNode, label: string, onSelect: () => void) => (
+    <button
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      className="comp-header-dropdown-item"
+      onClick={() => {
+        onSelect();
+        setShowActionsMenu(false);
+      }}
+    >
+      {icon} {label}
+    </button>
+  );
+
+  const menuGroup = (id: string, title: string, items: React.ReactNode) => (
+    <div role="group" aria-labelledby={`comp-actions-${id}`} className="comp-header-dropdown-group">
+      <div id={`comp-actions-${id}`} className="comp-header-dropdown-title" role="presentation">
+        {title}
+      </div>
+      {items}
+    </div>
+  );
+
   return (
     <>
       <Confetti active={showConfetti} />
       <div
         className={`comp-header${expanded ? '' : ' comp-header-compact'}${showActionsMenu ? ' comp-header-menu-open' : ''}`}
-        style={{ '--comp-color': competition.color } as React.CSSProperties}
+        style={{ '--comp-color': readableHeaderColor(competition.color) } as React.CSSProperties}
       >
         <div className="comp-header-bg" />
         <div className="comp-header-content">
@@ -150,18 +224,6 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
 
           {/* Stats + actions */}
           <div className="comp-header-right">
-            {/* Propriétés de la compétition — accès direct, à gauche des stats */}
-            <Tooltip content={t('competitionHeader.properties')}>
-              <button
-                type="button"
-                className="comp-header-menu-btn"
-                onClick={() => setShowPropertiesModal(true)}
-
-                aria-label={t('competitionHeader.properties')}
-              >
-                <Settings size={18} />
-              </button>
-            </Tooltip>
             {expanded && (
               <div className="comp-header-stats">
                 <div className="comp-stat">
@@ -203,7 +265,7 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
               </button>
             </Tooltip>
 
-            {/* Menu actions */}
+            {/* Menu actions : bouton libellé, entrées groupées (#2541) */}
             <div className="comp-header-actions" ref={actionsMenuRef}>
               <CoachMark
                 id="actions-menu"
@@ -211,98 +273,141 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
                 message={t('competitionHeader.actions_hint')}
                 position="left"
               >
-                <Tooltip content={t('competitionHeader.actions')}>
-                  <button
-                    className="comp-header-menu-btn"
-                    onClick={() => setShowActionsMenu(v => !v)}
-                    aria-label={t('competitionHeader.actions')}
-                  >
-                    <MoreHorizontal size={18} />
-                  </button>
-                </Tooltip>
+                <button
+                  ref={triggerRef}
+                  type="button"
+                  className="comp-header-actions-btn"
+                  aria-haspopup="menu"
+                  aria-expanded={showActionsMenu}
+                  aria-controls={showActionsMenu ? 'comp-actions-menu' : undefined}
+                  onClick={() => setShowActionsMenu(v => !v)}
+                  onKeyDown={e => {
+                    if (e.key === 'ArrowDown' && !showActionsMenu) {
+                      e.preventDefault();
+                      setShowActionsMenu(true);
+                    }
+                  }}
+                >
+                  <Menu size={16} aria-hidden="true" />
+                  <span>{t('competitionHeader.actions')}</span>
+                  <ChevronDown
+                    size={14}
+                    aria-hidden="true"
+                    className="comp-header-actions-chevron"
+                  />
+                </button>
               </CoachMark>
               {showActionsMenu && (
-                <div className="comp-header-dropdown">
-                  <button
-                    className="comp-header-dropdown-item"
-                    onClick={() => {
-                      setShowFencerComparison(true);
-                      setShowActionsMenu(false);
-                    }}
-                  >
-                    <Swords size={14} /> {t('competition.comparisons')}
-                  </button>
-                  <button
-                    className="comp-header-dropdown-item"
-                    onClick={() => {
-                      setShowAnalytics(true);
-                      setShowActionsMenu(false);
-                    }}
-                  >
-                    <BarChart2 size={14} /> {t('competition.analytics')}
-                  </button>
-                  {competition.weapon === 'L' && (
-                    <button
-                      className="comp-header-dropdown-item"
-                      onClick={() => {
-                        setShowSeasonRanking(true);
-                        setShowActionsMenu(false);
-                      }}
-                    >
-                      <Trophy size={14} /> {t('competitionHeader.season_quest')}
-                    </button>
-                  )}
-                  <button
-                    className="comp-header-dropdown-item"
-                    onClick={() => {
-                      setShowQRCode(true);
-                      setShowActionsMenu(false);
-                    }}
-                  >
-                    <Share2 size={14} /> {t('competitionHeader.share')}
-                  </button>
-                  {currentPhase === 'pools' && pools.length > 0 && (
+                <div
+                  ref={dropdownRef}
+                  id="comp-actions-menu"
+                  role="menu"
+                  aria-label={t('competitionHeader.actions')}
+                  className="comp-header-dropdown"
+                  onKeyDown={onMenuKeyDown}
+                >
+                  {menuGroup(
+                    'competition',
+                    t('competitionHeader.group_competition'),
                     <>
-                      <button
-                        className="comp-header-dropdown-item"
-                        onClick={() => {
-                          setShowPresentation(true);
-                          setShowActionsMenu(false);
-                        }}
-                      >
-                        <Monitor size={14} /> {t('competitionHeader.presentation')}
-                      </button>
-                      <button
-                        className="comp-header-dropdown-item"
-                        onClick={() => {
-                          setShowKiosk(true);
-                          setShowActionsMenu(false);
-                        }}
-                      >
-                        <Smartphone size={14} /> {t('competitionHeader.kiosk_mode')}
-                      </button>
+                      {menuItem(
+                        <Info size={14} aria-hidden="true" />,
+                        t('properties.general_info'),
+                        () => onOpenProperties('general')
+                      )}
+                      {!formulaPreview &&
+                        menuItem(
+                          <ListOrdered size={14} aria-hidden="true" />,
+                          t('properties.formula'),
+                          () => onOpenProperties('formula')
+                        )}
+                      {menuItem(
+                        <Scale size={14} aria-hidden="true" />,
+                        t('properties.refereeing'),
+                        () => onOpenProperties('refereeing')
+                      )}
                     </>
                   )}
-                  {(pools.length > 0 || tableauMatches.length > 0) && (
-                    <button
-                      className="comp-header-dropdown-item"
-                      onClick={() => {
-                        setShowKioskDisplay(true);
-                        setShowActionsMenu(false);
-                      }}
-                    >
-                      <Monitor size={14} /> {t('competitionHeader.kiosk_public')}
-                    </button>
+                  {(showPoolScreens || showPublicScreen) &&
+                    menuGroup(
+                      'screens',
+                      t('competitionHeader.group_screens'),
+                      <>
+                        {showPoolScreens && (
+                          <>
+                            {menuItem(
+                              <Monitor size={14} aria-hidden="true" />,
+                              t('competitionHeader.presentation'),
+                              () => setShowPresentation(true)
+                            )}
+                            {menuItem(
+                              <Smartphone size={14} aria-hidden="true" />,
+                              t('competitionHeader.kiosk_mode'),
+                              () => setShowKiosk(true)
+                            )}
+                          </>
+                        )}
+                        {showPublicScreen &&
+                          menuItem(
+                            <Monitor size={14} aria-hidden="true" />,
+                            t('competitionHeader.kiosk_public'),
+                            () => setShowKioskDisplay(true)
+                          )}
+                      </>
+                    )}
+                  {menuGroup(
+                    'share',
+                    t('competitionHeader.group_share'),
+                    <>
+                      {menuItem(
+                        <Share2 size={14} aria-hidden="true" />,
+                        t('competitionHeader.share'),
+                        () => setShowQRCode(true)
+                      )}
+                      {menuItem(<Upload size={14} aria-hidden="true" />, t('actions.export'), () =>
+                        setShowExportCenter(true)
+                      )}
+                      {onGregAutoChange && (
+                        <button
+                          type="button"
+                          role="menuitemcheckbox"
+                          tabIndex={-1}
+                          aria-checked={!!gregAutoOn}
+                          className="comp-header-dropdown-item"
+                          onClick={() => {
+                            onGregAutoChange(!gregAutoOn);
+                            setShowActionsMenu(false);
+                          }}
+                        >
+                          <Globe size={14} aria-hidden="true" /> {t('exportCenter.greg_auto_title')}
+                          {' · '}
+                          {gregAutoOn ? 'ON' : 'OFF'}
+                        </button>
+                      )}
+                    </>
                   )}
-                  <button
-                    className="comp-header-dropdown-item"
-                    onClick={() => {
-                      setShowExportCenter(true);
-                      setShowActionsMenu(false);
-                    }}
-                  >
-                    <Download size={14} /> {t('actions.export')}
-                  </button>
+                  {menuGroup(
+                    'analysis',
+                    t('competitionHeader.group_analysis'),
+                    <>
+                      {menuItem(
+                        <Swords size={14} aria-hidden="true" />,
+                        t('competition.comparisons'),
+                        () => setShowFencerComparison(true)
+                      )}
+                      {menuItem(
+                        <BarChart2 size={14} aria-hidden="true" />,
+                        t('competition.analytics'),
+                        () => setShowAnalytics(true)
+                      )}
+                      {competition.weapon === 'L' &&
+                        menuItem(
+                          <Trophy size={14} aria-hidden="true" />,
+                          t('competitionHeader.season_quest'),
+                          () => setShowSeasonRanking(true)
+                        )}
+                    </>
+                  )}
                 </div>
               )}
             </div>

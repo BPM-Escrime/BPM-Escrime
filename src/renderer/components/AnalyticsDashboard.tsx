@@ -1,12 +1,14 @@
 /**
- * BellePoule Modern - Analytics Dashboard Component
+ * BPM - Escrime - Analytics Dashboard Component
  * Real-time performance analytics for coaches
  * Licensed under GPL-3.0
  */
 
+import { useDurationSources } from '../hooks/useDurationSources';
 import React, { useState, useEffect, useMemo, useCallback, memo, Suspense } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useTranslation } from '../hooks/useTranslation';
+import { useBpmClient } from '../api/BpmClientContext';
 import {
   Competition,
   Fencer,
@@ -28,14 +30,16 @@ import {
   averageMatchSeconds,
   markLatePools,
   organisationKpis,
+  kpiCompetitionOptions,
   type KpiTableauMatch,
   type LiveArena,
-} from '../../features/analytics/services/competitionKpis';
+} from '../../shared/domain/analytics/competitionKpis';
 import { exportPostTournamentPDF } from '../../shared/utils/postTournamentReport';
 import { FileText, Hourglass, Square } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { Button } from './common/Button';
 import { useToast } from './Toast';
+import { useRemoteApi } from '../api/remoteApi';
 const MatchAuditLog = React.lazy(() =>
   import('./MatchAuditLog').then(m => ({ default: m.MatchAuditLog }))
 );
@@ -81,6 +85,9 @@ interface PoolProgress {
   total: number;
 }
 
+export type AnalyticsTab =
+  'performance' | 'stats' | 'charts' | 'organisation' | 'journal' | 'referees';
+
 export interface AnalyticsDashboardProps {
   competition: Competition;
   pools: Pool[];
@@ -94,6 +101,8 @@ export interface AnalyticsDashboardProps {
   overallRanking?: PoolRanking[];
   /** Classement final après tableaux */
   finalResults?: Array<{ rank: number; fencer: { id: string } }>;
+  /** Onglet affiché à l'ouverture (raccourci « Planning » → Organisation, #1817) */
+  initialTab?: AnalyticsTab;
   className?: string;
   onClose?: () => void;
 }
@@ -314,13 +323,13 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
   consolationBrackets = [],
   overallRanking = [],
   finalResults = [],
+  initialTab = 'performance',
   className = '',
   onClose,
 }) => {
   const { t } = useTranslation();
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
-  type AnalyticsTab = 'performance' | 'stats' | 'charts' | 'organisation' | 'journal' | 'referees';
-  const [activeTab, setActiveTab] = useState<AnalyticsTab>('performance');
+  const [activeTab, setActiveTab] = useState<AnalyticsTab>(initialTab);
   const [fencerStats, setFencerStats] = useState<FencerCompetitionStats[]>([]);
   const [refereeStats, setRefereeStats] = useState<
     Array<{
@@ -361,16 +370,22 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [exporting, setExporting] = useState(false);
   const { showToast } = useToast();
+  const client = useBpmClient();
+  const remote = useRemoteApi();
 
   const loadFencerStats = useCallback(async () => {
-    const data = await window.electronAPI?.db?.getCompetitionFencerStats?.(competition.id);
-    if (data) setFencerStats(data as FencerCompetitionStats[]);
-  }, [competition.id]);
+    const data = await client
+      .query('listFencerStats', { competitionId: competition.id })
+      .catch(() => null);
+    if (data) setFencerStats(data);
+  }, [client, competition.id]);
 
   const loadRefereeStats = useCallback(async () => {
-    const data = await window.electronAPI?.db?.getRefereeStats?.(competition.id);
+    const data = await client
+      .query('listRefereeStats', { competitionId: competition.id })
+      .catch(() => null);
     if (data) setRefereeStats(data);
-  }, [competition.id]);
+  }, [client, competition.id]);
 
   useEffect(() => {
     loadFencerStats();
@@ -378,11 +393,10 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
 
   // Horodatage des matchs, événements distants et pistes en direct (#1817)
   const loadOrganisation = useCallback(async () => {
-    const api = window.electronAPI;
     const [tm, ev, ar] = await Promise.all([
-      api?.db?.getMatchTimings?.(competition.id).catch(() => null),
-      api?.db?.getRemoteEvents?.(competition.id).catch(() => null),
-      api?.remote?.getArenas?.(competition.id).catch(() => null),
+      client.query('listMatchTimings', { competitionId: competition.id }).catch(() => null),
+      client.query('listRemoteEvents', { competitionId: competition.id }).catch(() => null),
+      remote.getArenas(competition.id),
     ]);
     if (Array.isArray(tm)) setTimings(tm);
     if (Array.isArray(ev)) setRemoteEvents(ev);
@@ -394,7 +408,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
       }))
     );
     setNow(Date.now());
-  }, [competition.id]);
+  }, [client, remote, competition.id]);
 
   useEffect(() => {
     void loadOrganisation();
@@ -406,20 +420,33 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
     return () => window.clearInterval(id);
   }, [autoRefresh, activeTab, loadOrganisation]);
 
-  const playAll = !!competition.settings?.playAllPositions;
+  // Mode « toutes les places » et durées de référence (#1965)
+  const kpiOpts = useMemo(() => kpiCompetitionOptions(competition), [competition]);
+  const durationSources = useDurationSources();
   const orgKpis = useMemo(
     () =>
       organisationKpis({
         pools,
         tableauMatches,
         consolationMatches: consolationBrackets.map(b => b.matches),
-        playAllPositions: playAll,
+        ...kpiOpts,
+        durationSources,
         timings,
         events: remoteEvents,
         arenas: liveArenas,
         now,
       }),
-    [pools, tableauMatches, consolationBrackets, playAll, timings, remoteEvents, liveArenas, now]
+    [
+      pools,
+      tableauMatches,
+      consolationBrackets,
+      kpiOpts,
+      durationSources,
+      timings,
+      remoteEvents,
+      liveArenas,
+      now,
+    ]
   );
   const poolRanks = useMemo(
     () => new Map(overallRanking.map(r => [r.fencer.id, r.rank])),
@@ -434,7 +461,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
     setExporting(true);
     try {
       const source = { matches, tableauMatches, fencers, overallRanking, finalResults };
-      await exportPostTournamentPDF(competition, source);
+      await exportPostTournamentPDF(competition, source, client);
     } catch (e) {
       showToast(`${t('fencerList.export_error')} : ${e instanceof Error ? e.message : e}`, 'error');
     } finally {
@@ -583,41 +610,65 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
                     <table className="w-full text-sm border-collapse">
                       <thead>
                         <tr className="bg-gray-50 border-b-2 border-gray-200">
-                          <th className="text-left px-3 py-2 font-semibold text-gray-500">
+                          <th
+                            scope="col"
+                            className="text-left px-3 py-2 font-semibold text-gray-500"
+                          >
                             {t('analytics.referee')}
                           </th>
                           {refCols.isVisible('matches') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.matches')}
                             </th>
                           )}
                           {refCols.isVisible('duration') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.avg_duration_short')}
                             </th>
                           )}
                           {refCols.isVisible('rest') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.avg_rest')}
                             </th>
                           )}
                           {refCols.isVisible('dt') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-500">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-500"
+                            >
                               {t('analytics.dt_calls')}
                             </th>
                           )}
                           {refCols.isVisible('yellow') && (
-                            <th className="text-right px-3 py-2 font-semibold text-yellow-600">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-yellow-600"
+                            >
                               <Icon icon={Square} className="icon-fill icon-yellow" />
                             </th>
                           )}
                           {refCols.isVisible('red') && (
-                            <th className="text-right px-3 py-2 font-semibold text-red-600">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-red-600"
+                            >
                               <Icon icon={Square} className="icon-fill icon-red" />
                             </th>
                           )}
                           {refCols.isVisible('black') && (
-                            <th className="text-right px-3 py-2 font-semibold text-gray-800">
+                            <th
+                              scope="col"
+                              className="text-right px-3 py-2 font-semibold text-gray-800"
+                            >
                               <Icon icon={Square} className="icon-fill icon-black" />
                             </th>
                           )}
@@ -733,7 +784,7 @@ const AnalyticsDashboard_: React.FC<AnalyticsDashboardProps> = ({
                               <div
                                 className={`text-xs px-2 py-1 rounded-full ${getFormColor(perf.recentForm)}`}
                               >
-                                {perf.recentForm}
+                                {t(`analytics.form_${perf.recentForm}`)}
                               </div>
                             </div>
                           </div>

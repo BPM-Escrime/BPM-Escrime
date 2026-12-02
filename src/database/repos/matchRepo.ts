@@ -131,17 +131,6 @@ export class MatchRepo {
         const scoreChanged =
           storedValue(prev?.a) !== storedValue(m.scoreA) ||
           storedValue(prev?.b) !== storedValue(m.scoreB);
-        if (!m.isBye && m.scoreA != null && m.scoreB != null && scoreChanged) {
-          this.logScoreChange({
-            matchId: dbId,
-            previousScoreA: prev?.a ?? undefined,
-            previousScoreB: prev?.b ?? undefined,
-            newScoreA: m.scoreA,
-            newScoreB: m.scoreB,
-            changedBy: audit.changedBy,
-            reason: audit.reason,
-          });
-        }
         const scoreA = keepScoreMarks(prev?.a, m.scoreA);
         const scoreB = keepScoreMarks(prev?.b, m.scoreB);
         stmt.run(
@@ -159,6 +148,18 @@ export class MatchRepo {
           now,
           now
         );
+        // Après l'insertion : l'historique référence le match (clé étrangère)
+        if (!m.isBye && m.scoreA != null && m.scoreB != null && scoreChanged) {
+          this.logScoreChange({
+            matchId: dbId,
+            previousScoreA: prev?.a ?? undefined,
+            previousScoreB: prev?.b ?? undefined,
+            newScoreA: m.scoreA,
+            newScoreB: m.scoreB,
+            changedBy: audit.changedBy,
+            reason: audit.reason,
+          });
+        }
       }
     });
     insertMany(matches);
@@ -287,6 +288,29 @@ export class MatchRepo {
     });
   }
 
+  /**
+   * Score cible et heure de début enregistrés des matchs de tableau (export XML FIE, #1957),
+   * par identifiant en base (`épreuve-match`). `startTime` : ISO, posé à l'ouverture sur la piste.
+   */
+  public getTableauMatchMeta(
+    competitionId: string
+  ): Map<string, { maxScore: number | null; startTime: string | null }> {
+    if (!this.sql.db) throw new Error('Database not open');
+    const rows = this.sql.queryAll<SqlRow>(
+      `SELECT id, max_score, start_time FROM matches WHERE table_id = ? AND round IS NOT NULL`,
+      [competitionId]
+    );
+    return new Map(
+      rows.map(r => [
+        r.id as string,
+        {
+          maxScore: typeof r.max_score === 'number' ? r.max_score : null,
+          startTime: (r.start_time as string | null) ?? null,
+        },
+      ])
+    );
+  }
+
   public getMatch(id: string): Match | null {
     if (!this.sql.db) throw new Error('Database not open');
     const row = this.sql.queryOne<SqlRow>('SELECT * FROM matches WHERE id = ?', [id]);
@@ -377,6 +401,8 @@ export class MatchRepo {
         referee: row.referee_id
           ? (refereesById.get(row.referee_id as string) ?? undefined)
           : undefined,
+        // Durée en secondes (updateMatchTiming) : moyenne des chiffres de l'épreuve
+        ...(row.duration != null ? { duration: Number(row.duration) } : {}),
         createdAt: new Date(row.created_at as string),
         updatedAt: new Date(row.updated_at as string),
       };

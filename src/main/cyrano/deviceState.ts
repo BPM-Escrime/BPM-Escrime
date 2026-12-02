@@ -1,8 +1,8 @@
 /**
- * BellePoule Modern - Champs Cyrano d'un appareil : Id, chrono, cartons P (#1720, #1829)
+ * BPM - Escrime - Champs Cyrano d'un appareil : Id, chrono, cartons P (#1720, #1829)
  * Conversions propres au protocole, utilisées par le pilote Cyrano (`driver.ts`) ; la lecture
  * d'un état rapportée au match de l'arène est hors protocole (`src/main/piste/pisteState.ts`).
- * - Id tireur : le protocole limite le champ à 8 caractères ; les identifiants BellePoule
+ * - Id tireur : le protocole limite le champ à 8 caractères ; les identifiants BPM - Escrime
  *   (UUID, 36 caractères) arrivent tronqués.
  * - Chrono `m:ss` / `m:ss.cc` → secondes.
  * - Carton P (EFP1.1, champ 12) ↔ compteurs jaune / rouge / noir P.
@@ -56,9 +56,14 @@ export function cyranoPCardCounts(value: number | undefined): PCardCounts {
   }
 }
 
-/** Champ 12 du DISP : règle 2026-2027, 0, 2 ou 4 ; le noir P prime sur le rouge P. */
+/**
+ * Champ 12 du DISP (Cyrano 1.1, § 3) : niveau le plus haut des cartons P donnés, suite t.124
+ * jaune P → rouge P → noir P : 1 jaune P, 2 rouge P, 4 noir P (3 et 5, deux rouges ou deux
+ * noirs P, ne sont pas écrits : la suite ne donne qu'un carton de chaque, #2214).
+ */
 export function cyranoPCardField(counts: PCardCounts): number {
   if ((counts.pBlack ?? 0) > 0) return 4;
   if ((counts.pRed ?? 0) > 0) return 2;
+  if ((counts.pYellow ?? 0) > 0) return 1;
   return 0;
 }

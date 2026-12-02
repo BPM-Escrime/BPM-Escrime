@@ -5,6 +5,7 @@ import {
   Competition,
   CompetitionSettings,
   Fencer,
+  FencerMember,
   FencerStatus,
   ExclusionReason,
   Gender,
@@ -16,6 +17,8 @@ import {
   MatchEventType,
 } from '../../shared/types';
 import { safeJsonParse } from './dbUtils';
+import { getFallbackCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
+import { readLaserMaxScores } from '../../shared/domain/formula/laserMaxScores';
 import { logger, LogCategory, toError } from '../../shared/services/logger';
 
 /** Ligne SQLite brute (colonnes snake_case) : chaque lecture est convertie explicitement (#1775) */
@@ -26,21 +29,11 @@ type LoggedScore = { value: number | null } | null;
 
 export function parseCompetitionRow(row: SqlRow): Competition {
   try {
-    let settings: CompetitionSettings = {
-      defaultPoolMaxScore: 5,
-      defaultTableMaxScore: 21,
-      defaultPoolTimerSeconds: 180,
-      defaultTableTimerSeconds: 180,
-      poolRounds: 1,
-      hasDirectElimination: true,
-      thirdPlaceMatch: true,
-      signTableauMatches: false,
-      blackCardEnabled: false,
-      manualRanking: false,
-      defaultRanking: 0,
-      randomScore: false,
-      minTeamSize: 3,
-    };
+    // Repli unifié avec la création et les propriétés (#2013)
+    let settings: CompetitionSettings = getFallbackCompetitionSettings(
+      row.weapon as Weapon,
+      row.category as Category
+    );
     if (row.settings) {
       try {
         settings = JSON.parse(row.settings as string);
@@ -63,7 +56,8 @@ export function parseCompetitionRow(row: SqlRow): Competition {
       currentPhaseIndex: row.current_phase_index as number,
       isTeamEvent: row.is_team_event === 1,
       status: row.status as Competition['status'],
-      settings,
+      // Sabre Laser individuel créé avec l'ancien repli 5 / 21 : lu 25 / 25 (#2208)
+      settings: readLaserMaxScores(row.weapon as string, row.is_team_event === 1, settings),
       fencers: [],
       ...(row.fencer_count != null ? { fencerCount: Number(row.fencer_count) } : {}),
       referees: [],
@@ -75,6 +69,20 @@ export function parseCompetitionRow(row: SqlRow): Competition {
     logger.error(LogCategory.DATABASE, 'DB: Error parsing competition data:', toError(error));
     throw error;
   }
+}
+
+/** Entrée en équipes (docs/adr/0043) : membres (JSON), niveau, marqueur HANDI ; absents si NULL */
+function parseTeamEntry(row: SqlRow): Pick<Fencer, 'members' | 'level' | 'handicap'> {
+  const members = row.members
+    ? safeJsonParse<FencerMember[] | null>(row.members, null, `membres du tireur ${row.id}`)
+    : null;
+  return {
+    ...(Array.isArray(members) ? { members } : {}),
+    ...(typeof row.level === 'number' ? { level: row.level } : {}),
+    ...(row.handicap === null || row.handicap === undefined
+      ? {}
+      : { handicap: row.handicap === 1 }),
+  };
 }
 
 export function parseFencerRow(row: SqlRow): Fencer {
@@ -99,6 +107,7 @@ export function parseFencerRow(row: SqlRow): Fencer {
     lastName: row.last_name as string,
     firstName: row.first_name as string,
     birthDate: row.birth_date ? new Date(row.birth_date as string) : undefined,
+    category: (row.category as Category | null) || undefined,
     gender: row.gender as Gender,
     nationality: row.nationality as string,
     region: row.region as string,
@@ -112,6 +121,7 @@ export function parseFencerRow(row: SqlRow): Fencer {
     seedNumber: row.seed_number as number,
     finalRanking: row.final_ranking as number,
     poolStats,
+    ...parseTeamEntry(row),
     photo: (row.photo as string) || undefined,
     createdAt: row.created_at ? new Date(row.created_at as string) : new Date(),
     updatedAt: row.updated_at ? new Date(row.updated_at as string) : new Date(),

@@ -28,6 +28,10 @@ import type {
   Laterality,
 } from '../../shared/types/club';
 import { normalizeCardCode } from '../../shared/utils/clubQr';
+import { bodyZonesString } from '../../shared/domain/club/bodyZones';
+
+/** Zones du corps (docs/adr/0055) : re-export pour les autres dépôts du club */
+export { bodyZonesString };
 import {
   birthYearOfDate,
   normalizeAgeCategories,
@@ -49,7 +53,6 @@ import {
 import { safeJsonParse } from './dbUtils';
 import { planClubImport, type ClubImportResult } from '../../shared/utils/clubImport';
 import { isIsoDate, winnerFromScore } from '../../shared/utils/clubStats';
-import { parseWeapons, serializeWeapons } from '../../shared/utils/eventDay';
 import {
   isRemoteScorable,
   parseClubWeapons,
@@ -57,6 +60,7 @@ import {
   type ClubWeaponCode,
 } from '../../shared/utils/clubWeapon';
 import { normalizeExerciseWeapons } from '../../shared/utils/clubWeapon';
+import { countLoanAlerts, localIsoDate } from '../../shared/utils/clubInventory';
 import { sanitizeText } from '../validation';
 import type { SqlExecutor } from './sqlExecutor';
 
@@ -89,6 +93,7 @@ interface MemberRow {
   club_id: string | null;
   first_name: string | null;
   last_name: string | null;
+  nickname?: string | null;
   license: string | null;
   gender: string | null;
   birth_year: number | null;
@@ -158,8 +163,21 @@ interface BoutRow {
   started_at: string | null;
   finished_at: string | null;
   duration: number | null;
+  zones_a?: string | null;
+  zones_b?: string | null;
+  corps_a?: string | null;
+  corps_b?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** Zones de touche gardées : lettres A/B/C, 200 au plus (docs/adr/0031) */
+const MAX_ZONES = 200;
+export function boutZones(list: readonly unknown[]): string {
+  return list
+    .filter((z): z is 'A' | 'B' | 'C' => z === 'A' || z === 'B' || z === 'C')
+    .slice(0, MAX_ZONES)
+    .join('');
 }
 
 const ENTRY_MODES: readonly ClubEntryMode[] = ['referee', 'self', 'master'];
@@ -179,7 +197,7 @@ const clampInt = (v: unknown, min: number, max: number, fallback: number): numbe
 const optInt = (v: unknown, min: number, max: number): number | null =>
   v === undefined || v === null || v === '' ? null : clampInt(v, min, max, min);
 const laterality = (v: unknown): Laterality | null => (v === 'L' || v === 'R' ? v : null);
-const entryMode = (v: unknown): ClubEntryMode =>
+export const entryMode = (v: unknown): ClubEntryMode =>
   ENTRY_MODES.includes(v as ClubEntryMode) ? (v as ClubEntryMode) : 'master';
 /** Arme de club / séance : compétition ou « A » (escrime artistique) */
 const oneWeapon = (v: unknown): ClubWeaponCode | null =>
@@ -210,11 +228,12 @@ function rowToMember(r: MemberRow): ClubMember {
     clubId: r.club_id ?? '',
     firstName: r.first_name ?? '',
     lastName: r.last_name ?? '',
+    nickname: opt(r.nickname ?? null),
     license: opt(r.license),
     gender: opt(r.gender),
     birthYear: opt(r.birth_year),
     birthDate: isIsoDate(r.birth_date) ? r.birth_date : undefined,
-    weapons: parseWeapons(r.weapons),
+    weapons: parseClubWeapons(r.weapons),
     laterality: opt(laterality(r.laterality)),
     category: opt(r.category),
     notes: opt(r.notes),
@@ -261,6 +280,10 @@ function rowToBout(r: BoutRow): ClubBout {
     startedAt: opt(r.started_at),
     finishedAt: opt(r.finished_at),
     duration: opt(r.duration),
+    zonesA: opt(r.zones_a),
+    zonesB: opt(r.zones_b),
+    corpsA: opt(r.corps_a),
+    corpsB: opt(r.corps_b),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -313,9 +336,19 @@ export class ClubRepo {
   /** Clubs par nom, avec effectif actif et date de la séance ouverte */
   public listClubs(): ClubSummary[] {
     if (!this.sql.db) return [];
+    const today = localIsoDate();
     return this.sql
-      .queryAll<ClubRow & { members_count: number; open_date: string | null; open_count: number }>(
+      .queryAll<
+        ClubRow & {
+          members_count: number;
+          open_date: string | null;
+          open_count: number;
+          due_dates: string | null;
+        }
+      >(
         `SELECT c.*,
+           (SELECT GROUP_CONCAT(l.due_date) FROM club_loans l
+              WHERE l.club_id = c.id AND l.returned_at IS NULL AND l.due_date IS NOT NULL) AS due_dates,
            (SELECT COUNT(*) FROM club_members m WHERE m.club_id = c.id AND m.active = 1) AS members_count,
            (SELECT MAX(s.date) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_date,
            (SELECT COUNT(*) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_count
@@ -326,6 +359,7 @@ export class ClubRepo {
         membersCount: r.members_count ?? 0,
         openSessionDate: r.open_date ?? null,
         openSessionCount: r.open_count ?? 0,
+        loanAlerts: countLoanAlerts((r.due_dates ?? '').split(','), today),
       }));
   }
 
@@ -456,6 +490,7 @@ export class ClubRepo {
     const cols: Record<string, unknown> = {};
     if (data.firstName !== undefined) cols.first_name = str(data.firstName) ?? '';
     if (data.lastName !== undefined) cols.last_name = str(data.lastName) ?? '';
+    if (data.nickname !== undefined) cols.nickname = str(data.nickname);
     if (data.license !== undefined) cols.license = str(data.license);
     if (data.gender !== undefined) cols.gender = str(data.gender);
     if (data.birthYear !== undefined) cols.birth_year = optInt(data.birthYear, 1900, 2100);
@@ -465,7 +500,7 @@ export class ClubRepo {
       cols.birth_date = by ? data.birthDate : null;
       if (by) cols.birth_year = by;
     }
-    if (data.weapons !== undefined) cols.weapons = serializeWeapons(data.weapons);
+    if (data.weapons !== undefined) cols.weapons = serializeClubWeapons(data.weapons);
     if (data.laterality !== undefined) cols.laterality = laterality(data.laterality);
     if (data.category !== undefined) cols.category = str(data.category);
     if (data.notes !== undefined)
@@ -866,7 +901,9 @@ export class ClubRepo {
 
   private attendees(sessionId: string): string[] {
     return this.sql
-      .queryAll<{ member_id: string }>(
+      .queryAll<{
+        member_id: string;
+      }>(
         'SELECT member_id FROM club_attendance WHERE session_id = ? ORDER BY checked_in_at, member_id',
         [sessionId]
       )
@@ -881,7 +918,9 @@ export class ClubRepo {
       label: opt(r.label),
       weapon: opt(oneWeapon(r.weapon)),
       stripCount: r.strip_count ?? 1,
-      status: (['planned', 'closed'].includes(r.status) ? r.status : 'open') as ClubSessionStatus,
+      status: (['planned', 'closed', 'archived'].includes(r.status)
+        ? r.status
+        : 'open') as ClubSessionStatus,
       openedAt: r.opened_at,
       closedAt: opt(r.closed_at),
       attendeeIds: this.attendees(r.id),
@@ -1204,6 +1243,31 @@ export class ClubRepo {
     return this.getSession(id);
   }
 
+  /** Séance fermée ou préparée → archivée ; une séance ouverte reste ouverte (docs/adr/0057) */
+  public archiveSession(id: string): ClubSession | null {
+    this.ensureOpen();
+    const s = this.getSession(id);
+    if (!s || (s.status !== 'closed' && s.status !== 'planned')) return s;
+    this.sql.run(`UPDATE club_sessions SET status = 'archived', updated_at = ? WHERE id = ?`, [
+      new Date().toISOString(),
+      id,
+    ]);
+    return this.getSession(id);
+  }
+
+  /** Séance archivée → fermée si elle a été tenue (closed_at), sinon préparée (docs/adr/0057) */
+  public unarchiveSession(id: string): ClubSession | null {
+    this.ensureOpen();
+    const s = this.getSession(id);
+    if (!s || s.status !== 'archived') return s;
+    this.sql.run(`UPDATE club_sessions SET status = ?, updated_at = ? WHERE id = ?`, [
+      s.closedAt ? 'closed' : 'planned',
+      new Date().toISOString(),
+      id,
+    ]);
+    return this.getSession(id);
+  }
+
   public deleteSession(id: string): void {
     this.ensureOpen();
     this.sql.transaction(() => {
@@ -1371,9 +1435,16 @@ export class ClubRepo {
         : undefined;
     const winnerId = explicit ?? winnerFromScore(b.memberAId, b.memberBId, scoreA, scoreB);
     const now = new Date().toISOString();
+    // Zones de la tablette (docs/adr/0031) ; saisie sans zones : celles déjà enregistrées
+    const zones = (list: readonly string[] | undefined, old: string | undefined) =>
+      list ? boutZones(list) : (old ?? null);
+    // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R H
+    const corps = (list: readonly string[] | undefined, old: string | undefined) =>
+      list ? bodyZonesString(list) : (old ?? null);
     this.sql.run(
       `UPDATE club_bouts SET score_a = ?, score_b = ?, winner_id = ?, status = 'finished',
-         entry_mode = ?, duration = ?, started_at = COALESCE(started_at, ?),
+         entry_mode = ?, duration = ?, zones_a = ?, zones_b = ?, corps_a = ?, corps_b = ?,
+         started_at = COALESCE(started_at, ?),
          finished_at = COALESCE(finished_at, ?), updated_at = ? WHERE id = ?`,
       [
         scoreA,
@@ -1381,6 +1452,10 @@ export class ClubRepo {
         winnerId,
         result.entryMode ? entryMode(result.entryMode) : b.entryMode,
         optInt(result.duration, 0, 86400) ?? b.duration ?? null,
+        zones(result.zonesA, b.zonesA),
+        zones(result.zonesB, b.zonesB),
+        corps(result.corpsA, b.corpsA),
+        corps(result.corpsB, b.corpsB),
         now,
         now,
         now,

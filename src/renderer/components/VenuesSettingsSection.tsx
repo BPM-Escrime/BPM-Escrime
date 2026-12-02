@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - Paramètres → Salles et pistes (#1880)
+ * BPM - Escrime - Paramètres → Salles et pistes (#1880)
  * Salles déclarées une fois (nom, nombre de pistes), reprises par les journées, le Mode Club,
  * le serveur d'arbitrage et Cyrano. Une salle est « par défaut ».
  * Licensed under GPL-3.0
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { Pencil, Plus, RadioTower, Star, Trash2, X } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useConfirm } from './ConfirmDialog';
 import { useToast } from './Toast';
@@ -16,14 +16,16 @@ import { HINT, BOLD, SMALL_BTN, TOGGLE_LABEL } from './settingsModal.styles';
 import { MAX_VENUE_STRIPS, type Venue, type VenueInput } from '../../shared/types/appSettings';
 import VenueStripsEditor from './VenueStripsEditor';
 import { applyStripEdits, stripEditError, type StripEdit } from './venueStripsEdit';
-
-const api = () => window.electronAPI?.settings;
+import { useStationApi } from '../api/stationApi';
+import VenueStripControlPanel from './VenueStripControlPanel';
+import StripDriversPanel from './StripDriversPanel';
+import VenueStripBulkTools from './VenueStripBulkTools';
 
 interface Draft {
   id?: string;
   name: string;
   stripCount: number;
-  /** Libellés et appareils Cyrano saisis, par numéro de piste (pistes non touchées absentes) */
+  /** Libellés et appareils (Cyrano ou OPP2) saisis, par numéro de piste (pistes non touchées absentes) */
   edits: Record<number, StripEdit>;
 }
 
@@ -118,22 +120,25 @@ const VenuesSettingsSection: React.FC = () => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
+  const api = useStationApi().settings;
   const [venues, setVenues] = useState<Venue[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [nameInvalid, setNameInvalid] = useState(false);
+  /** Salle dont on pilote les appareils (#2117) ; `revision` relit la grille après un ajout */
+  const [controlled, setControlled] = useState<{ id: string; revision: number } | null>(null);
 
   const reload = useCallback(async () => {
-    setVenues(await api()!.listVenues());
-  }, []);
+    setVenues(await api.listVenues());
+  }, [api]);
 
   useEffect(() => {
-    api()
-      ?.listVenues?.()
+    api
+      .listVenues()
       .then(setVenues)
       .catch(() => {
         // hors Electron (tests, navigateur)
       });
-  }, []);
+  }, [api]);
 
   /** Action sur les salles : rechargement + toast de succès ou d'erreur */
   const run = async (action: () => Promise<unknown>, successKey?: string): Promise<boolean> => {
@@ -164,7 +169,7 @@ const VenuesSettingsSection: React.FC = () => {
       name,
       strips: applyStripEdits(strips, draft.edits),
     };
-    if (await run(() => api()!.upsertVenue(input), 'venues.saved')) closeForm();
+    if (await run(() => api.upsertVenue(input), 'venues.saved')) closeForm();
   };
 
   const remove = async (venue: Venue) => {
@@ -172,7 +177,7 @@ const VenuesSettingsSection: React.FC = () => {
       message: t('venues.delete_confirm', { name: venue.name }),
       confirmLabel: t('venues.delete'),
     });
-    if (ok) await run(() => api()!.deleteVenue(venue.id), 'venues.deleted');
+    if (ok) await run(() => api.deleteVenue(venue.id), 'venues.deleted');
   };
 
   const openForm = (d: Draft) => {
@@ -210,12 +215,23 @@ const VenuesSettingsSection: React.FC = () => {
                 >
                   {t('venues.edit')}
                 </Button>
+                <Button
+                  style={SMALL_BTN}
+                  icon={<Icon icon={RadioTower} />}
+                  aria-label={t('stripControl.open', { name: v.name })}
+                  aria-pressed={controlled?.id === v.id}
+                  onClick={() =>
+                    setControlled(controlled?.id === v.id ? null : { id: v.id, revision: 0 })
+                  }
+                >
+                  {t('stripControl.open_short')}
+                </Button>
                 {!v.isDefault && (
                   <Button
                     style={SMALL_BTN}
                     icon={<Icon icon={Star} />}
                     aria-label={`${t('venues.set_default')} ${v.name}`}
-                    onClick={() => void run(() => api()!.setDefaultVenue(v.id))}
+                    onClick={() => void run(() => api.setDefaultVenue(v.id))}
                   >
                     {t('venues.set_default')}
                   </Button>
@@ -232,6 +248,34 @@ const VenuesSettingsSection: React.FC = () => {
             </li>
           ))}
         </ul>
+      )}
+
+      {controlled && venues.some(v => v.id === controlled.id) && (
+        <div className="strip-control-box">
+          <div className="u-row-between">
+            <strong>{venues.find(v => v.id === controlled.id)?.name}</strong>
+            <Button
+              style={SMALL_BTN}
+              icon={<Icon icon={X} />}
+              aria-label={t('stripControl.close')}
+              onClick={() => setControlled(null)}
+            >
+              {t('stripControl.close')}
+            </Button>
+          </div>
+          <StripDriversPanel />
+          <VenueStripBulkTools
+            venueId={controlled.id}
+            onChanged={() => {
+              void reload();
+              setControlled({ id: controlled.id, revision: controlled.revision + 1 });
+            }}
+          />
+          <VenueStripControlPanel
+            key={`${controlled.id}-${controlled.revision}`}
+            venueId={controlled.id}
+          />
+        </div>
       )}
 
       {draft ? (

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="arena.title">Arène BellePoule</title>
+    <title data-i18n="arena.title">Arène BPM - Escrime</title>
     <script src="/common.js"></script><script src="/js/icons.js"></script><link rel="stylesheet" href="/tokens.css" />
     <script src="/i18n.js"></script>
     <script src="/socket.io.min.js"></script>
@@ -13,6 +13,7 @@
     <script src="/js/arenaRender.js"></script>
     <script src="/js/arenaPanels.js"></script>
     <script src="/js/arenaUpdate.js"></script>
+    <script src="/js/salveAnimation.js"></script>
     <script src="/js/arenaClient.js"></script><script src="/js/arenaScreen.js" data-bp-init></script>
     <style>
       /* Police 7 segments — style radio-réveil LCD (embarquée en base64) */
@@ -401,10 +402,9 @@
         align-items: center;
         backdrop-filter: blur(10px);
         flex-shrink: 0;
-        position: fixed;
-        top: 52px;
-        left: 0;
-        right: 0;
+        /* Dans le flux (sous le bandeau numéro fixe de 52px, cf. padding du body) : les cadres des tireurs
+           démarrent sous ce bandeau, quelle que soit sa hauteur ou son retour à la ligne (#2402) */
+        position: relative;
         z-index: 100;
         transition: transform 0.4s ease, opacity 0.4s ease;
       }
@@ -676,22 +676,9 @@
         border: 2px solid var(--color-black);
       }
 
-      /* Cartons de passivité (escrime olympique, #1026) */
-      .card-p-red {
-        background: var(--red-500);
-        color: white;
-        border: 2px dashed var(--tw-red-900);
-      }
-
-      .card-p-black {
-        background: var(--c-111111);
-        color: white;
-        border: 2px dashed var(--tw-gray-400);
-      }
-
       .score-big {
         font-family: 'DSEG7Classic', monospace;
-        font-size: var(--score-font-size, clamp(7rem, 23vw, 44vh));
+        font-size: var(--score-font-size, clamp(5rem, 23vw, calc((100vh - 200px) * 0.46)));
         font-weight: bold;
         line-height: 1.1;
         letter-spacing: 0.02em;
@@ -745,7 +732,7 @@
         background: var(--timer-bg);
         padding: 0.4rem 1rem;
         border-radius: 0.5rem;
-        font-size: var(--timer-font-size, clamp(3.5rem, 11vw, 18vh));
+        font-size: var(--timer-font-size, clamp(2.5rem, 11vw, calc((100vh - 200px) * 0.2)));
         font-weight: bold;
         font-family: 'DSEG7Classic', monospace;
         color: var(--timer-color);
@@ -952,6 +939,9 @@
 
       .photo-card-a { color: var(--red-500); }
       .photo-card-b { color: var(--green-500); }
+      /* Inversion de vue : gauche en vert, comme l'écran du match */
+      .colors-swapped .photo-card-a { color: var(--green-500); }
+      .colors-swapped .photo-card-b { color: var(--red-500); }
 
       .photo-circle {
         width: min(30vw, 42vh);
@@ -971,6 +961,12 @@
         height: 100%;
         object-fit: cover;
         display: none;
+      }
+
+      /* Tireur de droite : face au tireur de gauche */
+      .photo-card-b .default-icon,
+      .next-fighter-b .next-default-icon {
+        transform: scaleX(-1);
       }
 
       .photo-circle .default-icon {
@@ -1081,8 +1077,11 @@
         min-width: 0;
       }
 
-      .next-fighter-a { color: var(--tw-green-700); }
-      .next-fighter-b { color: var(--color-danger); }
+      /* Gauche rouge, droite verte, comme l'écran du match ; inversion de vue : l'inverse */
+      .next-fighter-a { color: var(--color-danger); }
+      .next-fighter-b { color: var(--tw-green-700); }
+      .colors-swapped .next-fighter-a { color: var(--tw-green-700); }
+      .colors-swapped .next-fighter-b { color: var(--color-danger); }
 
       .next-photo-wrap {
         width: 2.4rem;
@@ -1318,9 +1317,11 @@
       body.colorblind .score-big.red { text-shadow: 0 0 6px rgba(249, 115, 22, 0.95), 0 0 18px var(--score-red-glow); }
       .arena-resting-label { position: fixed; top: 0.4rem; right: 1rem; padding: 0.3rem 1.2rem; font-size: 1.4rem; border-radius: 1rem; background: var(--color-warning); color: var(--color-black); font-weight: 700; z-index: 200; } /* Repos appareil de piste (état P, #2000) : masqué via l'attribut hidden */
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }
-    </style>
+    </style><link rel="stylesheet" href="/passivityCards.css" />
   </head>
   <body>
+    <!-- Tireur en garde, tourné vers la droite (miroir CSS pour le côté droit) -->
+    <svg width="0" height="0" aria-hidden="true"><symbol id="bp-fencer" viewBox="0 0 100 120"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M41 38 L30 31 L27 17" stroke-width="7"/><path d="M44 66 L30 86 L17 112 M17 112 L9 112" stroke-width="9"/><path d="M49 66 L64 86 L69 112 M69 112 L79 112" stroke-width="9"/><path d="M53 40 L65 50 L76 47" stroke-width="7"/><path d="M80 45 L100 36" stroke-width="2.5"/></g><path d="M39 36 Q48 32 57 37 L54 68 Q46 70 40 67 Z"/><ellipse cx="78" cy="46" rx="2.5" ry="6" transform="rotate(-25 78 46)"/><circle cx="47" cy="21" r="12"/><path d="M50 12 Q61 14 60 25 Q58 32 51 31 Z" opacity="0.35" fill="var(--color-black)"/></symbol></svg>
     <!-- Overlay tirage au sort (pièce 3D) -->
     <div id="coin-flip-overlay" class="hidden">
       <div class="coin-flip-content">
@@ -1345,13 +1346,13 @@
     <div id="card-announcement-banner" class="card-announcement-banner" role="alert"></div>
 
     <div class="arena-number-strip">
-      <span class="arena-word-label" data-i18n="remote.arena">Arène</span> <span id="arena-strip-number">1</span>
+      <span class="arena-word-label" data-i18n="remote.arena">Arène</span> <span id="arena-strip-number">1</span><span data-match-code hidden data-i18n-title="remote.match_code" title="Code du match"></span>
     </div>
 
     <header class="header">
       <div class="arena-title">
         <span data-icon="swords"></span>
-        <span><span class="arena-word-label" data-i18n="remote.arena">Arène</span> <span id="arena-number">1</span></span>
+        <span><span class="arena-word-label" data-i18n="remote.arena">Arène</span> <span id="arena-number">1</span><span data-match-code hidden data-i18n-title="remote.match_code" title="Code du match"></span></span>
       </div>
       <div class="status-section">
         <div class="inversion-toggle">
@@ -1377,15 +1378,7 @@
             <div class="photo-card photo-card-a">
               <div class="photo-circle">
                 <img id="idle-photo-a" src="" alt="" />
-                <svg id="idle-icon-a" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="18" r="15"/>
-                  <rect x="37" y="10" width="26" height="13" rx="3" opacity="0.35" fill="var(--color-black)"/>
-                  <path d="M33 38 Q50 34 67 38 L70 82 Q50 78 30 82 Z"/>
-                  <line x1="67" y1="47" x2="92" y2="31" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="92" y1="31" x2="100" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                  <line x1="86" y1="35" x2="97" y2="27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M36 82 L28 118 M64 82 L72 118" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
-                </svg>
+                <svg id="idle-icon-a" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><use href="#bp-fencer"/></svg>
               </div>
               <div class="intro-fencer-name" id="idle-name-a">-</div>
               <div class="intro-fencer-club" id="idle-club-a"></div>
@@ -1396,15 +1389,7 @@
             <div class="photo-card photo-card-b">
               <div class="photo-circle">
                 <img id="idle-photo-b" src="" alt="" />
-                <svg id="idle-icon-b" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="18" r="15"/>
-                  <rect x="37" y="10" width="26" height="13" rx="3" opacity="0.35" fill="var(--color-black)"/>
-                  <path d="M33 38 Q50 34 67 38 L70 82 Q50 78 30 82 Z"/>
-                  <line x1="67" y1="47" x2="92" y2="31" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="92" y1="31" x2="100" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                  <line x1="86" y1="35" x2="97" y2="27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M36 82 L28 118 M64 82 L72 118" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
-                </svg>
+                <svg id="idle-icon-b" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><use href="#bp-fencer"/></svg>
               </div>
               <div class="intro-fencer-name" id="idle-name-b">-</div>
               <div class="intro-fencer-club" id="idle-club-b"></div>
@@ -1423,15 +1408,7 @@
         <div class="photo-card photo-card-a">
           <div class="photo-circle">
             <img id="photo-a" src="" alt="" />
-            <svg id="default-icon-a" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="50" cy="18" r="15"/>
-              <rect x="37" y="10" width="26" height="13" rx="3" opacity="0.35" fill="var(--color-black)"/>
-              <path d="M33 38 Q50 34 67 38 L70 82 Q50 78 30 82 Z"/>
-              <line x1="67" y1="47" x2="92" y2="31" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-              <line x1="92" y1="31" x2="100" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="86" y1="35" x2="97" y2="27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <path d="M36 82 L28 118 M64 82 L72 118" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
-            </svg>
+            <svg id="default-icon-a" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><use href="#bp-fencer"/></svg>
           </div>
           <div class="intro-fencer-name" id="intro-name-a">-</div>
           <div class="intro-fencer-club" id="intro-club-a"></div>
@@ -1444,15 +1421,7 @@
         <div class="photo-card photo-card-b">
           <div class="photo-circle">
             <img id="photo-b" src="" alt="" />
-            <svg id="default-icon-b" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="50" cy="18" r="15"/>
-              <rect x="37" y="10" width="26" height="13" rx="3" opacity="0.35" fill="var(--color-black)"/>
-              <path d="M33 38 Q50 34 67 38 L70 82 Q50 78 30 82 Z"/>
-              <line x1="67" y1="47" x2="92" y2="31" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-              <line x1="92" y1="31" x2="100" y2="9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="86" y1="35" x2="97" y2="27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <path d="M36 82 L28 118 M64 82 L72 118" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
-            </svg>
+            <svg id="default-icon-b" class="default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><use href="#bp-fencer"/></svg>
           </div>
           <div class="intro-fencer-name" id="intro-name-b">-</div>
           <div class="intro-fencer-club" id="intro-club-b"></div>
@@ -1500,11 +1469,7 @@
             <div class="next-fighter next-fighter-a">
               <div class="next-photo-wrap">
                 <img id="next-photo-a" src="" alt="" />
-                <svg id="next-icon-a" class="next-default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="18" r="15"/>
-                  <path d="M33 38 Q50 34 67 38 L70 82 Q50 78 30 82 Z"/>
-                  <path d="M36 82 L28 118 M64 82 L72 118" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
-                </svg>
+                <svg id="next-icon-a" class="next-default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><use href="#bp-fencer"/></svg>
               </div>
               <span class="next-fighter-name" id="next-name-a">-</span>
             </div>
@@ -1512,11 +1477,7 @@
             <div class="next-fighter next-fighter-b">
               <div class="next-photo-wrap">
                 <img id="next-photo-b" src="" alt="" />
-                <svg id="next-icon-b" class="next-default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="18" r="15"/>
-                  <path d="M33 38 Q50 34 67 38 L70 82 Q50 78 30 82 Z"/>
-                  <path d="M36 82 L28 118 M64 82 L72 118" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
-                </svg>
+                <svg id="next-icon-b" class="next-default-icon" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><use href="#bp-fencer"/></svg>
               </div>
               <span class="next-fighter-name" id="next-name-b">-</span>
             </div>

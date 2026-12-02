@@ -1,12 +1,16 @@
 /**
- * BellePoule Modern - Mode Club (membres) : format d'échange CSV / Excel de l'annuaire.
+ * BPM - Escrime - Mode Club (membres) : format d'échange CSV / Excel de l'annuaire.
  * En-têtes et libellés en français fixes (indépendants de la langue de l'interface) ;
  * à l'import, les colonnes sont reconnues par leur intitulé (sans accents ni casse).
  * Licensed under GPL-3.0
  */
 import type { ClubMember, ClubMemberInput, Laterality } from '../types/club';
-import type { Weapon } from '../types';
+import { ARTISTIC_CODE, oneClubWeapon, type ClubWeaponCode } from './clubWeapon';
 import { MAX_IMPORT_ROWS, WEAPON_BY_LABEL, WEAPON_FR, normKey, toIsoDate } from './clubInventoryIO';
+
+/** Escrime artistique : libellé exporté et libellés reconnus à l'import */
+const ARTISTIC_FR = 'Escrime artistique';
+const ARTISTIC_LABELS = new Set([normKey(ARTISTIC_FR), 'artistique', 'a']);
 
 export const MEMBER_HEADERS = [
   'Nom',
@@ -81,7 +85,9 @@ export function membersToRows(members: readonly ClubMemberExportRow[]): (string 
       m.gender ?? '',
       dateFr(m.birthDate),
       m.birthYear ?? '',
-      (m.weapons ?? []).map((w: Weapon) => WEAPON_FR[w] ?? w).join(', '),
+      (m.weapons ?? [])
+        .map(w => (w === ARTISTIC_CODE ? ARTISTIC_FR : WEAPON_FR[w]) ?? w)
+        .join(', '),
       m.laterality ? LATERALITY_FR[m.laterality] : '',
       m.category ?? '',
       m.active === false ? 'Non' : 'Oui',
@@ -144,8 +150,10 @@ export function rowsToMembers(rows: readonly string[][]): ClubMemberImportResult
 
     const weapons = at(r, 'Armes')
       .split(/[,;/]/)
-      .map(s => WEAPON_BY_LABEL[normKey(s)])
-      .filter((w): w is Weapon => w !== undefined);
+      .map(s =>
+        oneClubWeapon(ARTISTIC_LABELS.has(normKey(s)) ? ARTISTIC_CODE : WEAPON_BY_LABEL[normKey(s)])
+      )
+      .filter((w): w is ClubWeaponCode => w !== undefined);
     if (weapons.length > 0) m.weapons = weapons;
 
     const laterality = LATERALITY_BY_KEY[normKey(at(r, 'Latéralité'))];

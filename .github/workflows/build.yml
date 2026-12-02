@@ -11,6 +11,8 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Webpack renderer : tas Node par défaut (~2 Go) insuffisant sur macos-15-intel (OOM)
+  NODE_OPTIONS: --max-old-space-size=6144
 
 jobs:
   quality:
@@ -23,6 +25,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          # Nix amont + cache.nixos.org seul : le cache install.determinate.systems
+          # renvoyait des 502 et faisait échouer le build
+          determinate: false
+          extra-conf: |
+            fallback = true
       - name: Build Nix package
         run: nix build .#default --no-link --print-build-logs
 
@@ -90,7 +98,7 @@ jobs:
         run: npm run build:ci
 
       - name: Package with Electron Builder
-        run: npx electron-builder --win portable --x64
+        run: npx electron-builder --win nsis portable --x64
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -389,7 +397,7 @@ jobs:
           make_latest: true
           name: ${{ needs.version.outputs.title }}
           body: |
-            ## BellePoule Modern ${{ needs.version.outputs.version }}
+            ## BPM - Escrime ${{ needs.version.outputs.version }}
 
             **Version** : `${{ needs.version.outputs.version }}` • **Build** : `#${{ needs.version.outputs.build }}`
 
@@ -399,9 +407,10 @@ jobs:
 
             | Plateforme | Architecture | Fichier |
             |------------|--------------|---------|
-            | **Windows** | x64 | `BellePoule-Modern-${{ needs.version.outputs.version }}-win-x64-portable.exe` |
-            | **macOS** | x64 | `BellePoule-Modern-${{ needs.version.outputs.version }}-mac-x64.dmg` |
-            | **macOS** | ARM64 | `BellePoule-Modern-${{ needs.version.outputs.version }}-mac-arm64.dmg` (Apple Silicon) |
+            | **Windows** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-win-x64-setup.exe` (installeur) |
+            | **Windows** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-win-x64-portable.exe` (portable) |
+            | **macOS** | x64 | `BPM-Escrime-${{ needs.version.outputs.version }}-mac-x64.dmg` |
+            | **macOS** | ARM64 | `BPM-Escrime-${{ needs.version.outputs.version }}-mac-arm64.dmg` (Apple Silicon) |
             | **Linux** | x64 | `…-linux-x86_64.AppImage`, `.deb`, `.rpm` |
             | **Linux** | ARM64 | `…-linux-arm64.AppImage`, `.deb` (Raspberry Pi…) |
 

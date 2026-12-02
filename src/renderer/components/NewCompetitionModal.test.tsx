@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Tests de composant - NewCompetitionModal
- * BellePoule Modern
+ * BPM - Escrime
  */
 
 import '@testing-library/jest-dom';
@@ -20,6 +20,23 @@ const setup = () => {
   const { container } = render(<NewCompetitionModal onCreate={onCreate} onClose={onClose} />);
   return { onCreate, onClose, container };
 };
+
+/**
+ * Fichier choisi par le dialogue (plateforme Electron), décodé par la requête
+ * listFederalFiles du contrat (#2134)
+ */
+function mockFederalFiles(fileName: string, files: Array<{ name: string; content: string }>) {
+  (window as unknown as { electronAPI: unknown }).electronAPI = {
+    dialog: {
+      openFile: vi.fn().mockResolvedValue({ filePath: fileName, bytes: new Uint8Array([1]) }),
+    },
+    api: {
+      invoke: vi.fn(async (name: string) =>
+        name === 'listFederalFiles' ? { ok: true, data: files } : { ok: true, data: null }
+      ),
+    },
+  };
+}
 
 describe('NewCompetitionModal', () => {
   it('crée une compétition avec le titre saisi', () => {
@@ -53,6 +70,16 @@ describe('NewCompetitionModal', () => {
     expect(onCreate.mock.calls[0][0].title).toBe('Titre via propriétés');
   });
 
+  it('ni un clic à côté ni Échap ne ferment la modale ; la croix la ferme', () => {
+    const { onClose, container } = setup();
+    fireEvent.click(container.querySelector('.modal-overlay')!);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(container.querySelector('.modal')!, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('actions.close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('le bouton annuler ferme la modale', () => {
     const { onClose } = setup();
     fireEvent.click(screen.getByText('actions.cancel'));
@@ -69,14 +96,7 @@ describe('NewCompetitionModal', () => {
         )
         .join('') +
       '</Tireurs><Arbitres/><Equipes/></BaseCompetitionParEquipes>';
-    (window as unknown as { electronAPI: unknown }).electronAPI = {
-      dialog: {
-        openFederalFiles: vi.fn().mockResolvedValue({
-          names: ['EXEMPLE_equ.zip'],
-          files: [{ name: 'EngardeSDSENIOR.xml', content: xml }],
-        }),
-      },
-    };
+    mockFederalFiles('EXEMPLE_equ.zip', [{ name: 'EngardeSDSENIOR.xml', content: xml }]);
     const { onCreate, container } = setup();
     fireEvent.click(screen.getByText('federalImport.choose'));
     await waitFor(() => expect(screen.getByTestId('federal-import-panel')).toBeInTheDocument());
@@ -87,7 +107,8 @@ describe('NewCompetitionModal', () => {
       )
     );
     expect(container.querySelector('input[type="date"]')).toBeDisabled();
-    expect(container.querySelector('#new-competition-check_in')).toHaveValue('08:30');
+    expect(container.querySelector('#new-competition-check_in')).toHaveValue('08');
+    expect(screen.getAllByLabelText('time.minutes')[0]).toHaveValue('30');
 
     fireEvent.submit(container.querySelector('form')!);
     const [data, imported] = onCreate.mock.calls[0];
@@ -104,5 +125,26 @@ describe('NewCompetitionModal', () => {
     expect(imported.teams).toEqual([
       expect.objectContaining({ name: 'CLUB 1', members: expect.any(Array) }),
     ]);
+  });
+  it("niveau GREG de l'import visible et modifiable dans Propriétés à la création (#1328)", async () => {
+    const xml =
+      '<BaseCompetitionIndividuelle Date="20.06.2027" Annee="2026 - 2027" TitreLong="Circuit national" Categorie="SENIOR" Domaine="N" Sexe="M" Arme="E" ID="123456" Championnat="FFE"><Tireurs>' +
+      '<Tireur Nom="NOM1" Prenom="P1" Licence="900001" Sexe="M" Club="CLUB"/>' +
+      '</Tireurs><Arbitres/></BaseCompetitionIndividuelle>';
+    mockFederalFiles('EXEMPLE.xml', [{ name: 'EXEMPLE.xml', content: xml }]);
+    const { onCreate, container } = setup();
+    fireEvent.click(screen.getByText('federalImport.choose'));
+    await waitFor(() =>
+      expect(screen.getByPlaceholderText('newCompetition.title_ph')).toHaveValue('Circuit national')
+    );
+
+    fireEvent.click(screen.getByText('competitionHeader.properties'));
+    const level = document.getElementById('greg-level') as HTMLSelectElement;
+    expect(level).toHaveValue('CN');
+    fireEvent.change(level, { target: { value: 'F' } });
+    fireEvent.click(screen.getByText('properties.save'));
+
+    fireEvent.submit(container.querySelector('form')!);
+    expect(onCreate.mock.calls[0][0].settings.gregLevel).toBe('F');
   });
 });

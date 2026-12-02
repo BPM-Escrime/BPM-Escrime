@@ -1,12 +1,12 @@
 /**
- * BellePoule Modern - ConsolationBracketsSection
+ * BPM - Escrime - ConsolationBracketsSection
  * Affichage des brackets de consolation (mode Jouer toutes les places)
  * Licensed under GPL-3.0
  */
 
-import React, { useState } from 'react';
-import { TableauMatch, ConsolationBracket } from './tableauTypes';
-import { BASE_MATCH_HEIGHT } from './tableauCalculations';
+import React, { useEffect, useState } from 'react';
+import { TableauMatch, ConsolationBracket } from '../../../shared/domain/tableau/tableauTypes';
+import { BASE_MATCH_HEIGHT } from './tableauLayout';
 import MatchCard from './MatchCard';
 import { CollapseToggle } from '../common/CollapseToggle';
 import { translateStatic } from '../../contexts/TranslationContext';
@@ -23,6 +23,10 @@ interface ConsolationBracketsSectionProps {
   onRefereeClick: (matchId: string) => void;
   onSignaturesClick?: (match: TableauMatch) => void;
   seedRanks?: Map<string, number>;
+  /** Codes courts des matchs (#2476) */
+  matchCodes?: ReadonlyMap<string, string>;
+  /** Match trouvé par la recherche de code : son tableau se déplie */
+  foundMatchId?: string | null;
 }
 
 // ─── Static style constants ───────────────────────────────────────────────────
@@ -102,9 +106,23 @@ const ConsolationBracketsSection: React.FC<ConsolationBracketsSectionProps> = ({
   onRefereeClick,
   onSignaturesClick,
   seedRanks,
+  matchCodes,
+  foundMatchId,
 }) => {
   // Fenêtres « Places X–Y » repliées (ids des brackets)
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
+  // Match trouvé par code dans un tableau replié : on le déplie (#2476)
+  useEffect(() => {
+    if (!foundMatchId) return;
+    const owner = consolationBrackets.find(b => b.matches.some(m => m.id === foundMatchId));
+    if (!owner) return;
+    setCollapsedIds(prev => {
+      if (!prev.has(owner.id)) return prev;
+      const next = new Set(prev);
+      next.delete(owner.id);
+      return next;
+    });
+  }, [foundMatchId, consolationBrackets]);
   const allCollapsed =
     consolationBrackets.length > 0 && consolationBrackets.every(b => collapsedIds.has(b.id));
   const toggleBracket = (id: string) =>
@@ -193,6 +211,8 @@ const ConsolationBracketsSection: React.FC<ConsolationBracketsSectionProps> = ({
                             <MatchCard
                               key={match.id}
                               match={match}
+                              code={matchCodes?.get(match.id)}
+                              highlighted={foundMatchId === match.id}
                               viewMode="full"
                               baseMatchHeight={BASE_MATCH_HEIGHT}
                               onMatchClick={m => onMatchClick(m, bracket.id)}

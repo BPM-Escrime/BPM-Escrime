@@ -17,22 +17,28 @@ Nix de `flake.nix`. Ce n'est pas une dépendance des builds par plateforme.
 |---|---|---|
 | Typage | `npm run type-check` | erreur TypeScript (`tsc --noEmit`, mode strict) |
 | i18n | `npm run check:i18n` | clé manquante / en trop vs `fr.json`, ou vs `src/remote/i18n/fr.js` pour les pages distantes (paramètres `{{x}}` compris) ; avertit sans échouer des libellés > 1,6x le français (`scripts/check-i18n-completeness.js`) |
+| Clés i18n inutilisées | `npm run find:unused-i18n` (`-- --check` : échec s'il en reste ; contrôlé aussi par `src/renderer/locales/unusedKeys.test.ts`) | clé de `fr.json` sans référence dans `src/` (pluriels, préfixes dynamiques, `errors.<code>` et `pdfT` pris en compte) ; `-- --write` la retire des 10 locales (#2219) |
 | Doc i18n | `npm run check:i18n-doc` | `docs/I18N.md` pas à jour, ou clé `data-i18n` d'une page distante absente de `src/remote/i18n.js` |
 | Doc Socket.IO | `npm run check:socket-doc` | `docs/SOCKET_EVENTS.md` pas à jour, ou événement émis par une page sans écouteur serveur |
 | Doc MCP | dans `npm run test:run` (`src/main/mcp/mcpDoc.test.ts`) ; seul : `npm run check:mcp-doc` | référence des outils de `docs/MCP.md` pas à jour vs leurs schémas (`npm run docs:mcp` pour régénérer, #1880) |
-| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Cliquet qualité | `npm run check:quality` | hausse du nombre de textes JSX en dur, `any`, `console.*`, `style={{…}}` (#1157), `fontSize` en px (#1156), locale `'fr'` en dur (#1160), messages d'erreur serveur en clair (#1159), emoji en tête de texte d’interface ou de libellé de locale, ou emoji dans les pages distantes `src/remote` (#1532), ou couleur hexadécimale en dur dans les pages distantes `src/remote` (hors `tokens.css`, #1538), sonde de débogage `DIAGNOSTIC` / `remote:diag` restée dans `src` (#1773), fichiers de `src/main`, `src/shared` ou `src/database` qui importent `src/renderer` (`rendererImports`) ou `src/features` (`featuresImports`), fichiers de `src/shared/domain` qui importent `src/shared/utils` (`domainUtilsImports`, ADR-0002, #2197), canaux `ipcMain.handle` / `ipcMain.on` de `src/main` (`ipcChannels`, ADR-0005 et 0018) ou canal absent de la liste autorisée `ipcChannelAllowlist` (ADR-0030, #2432), écritures directes en base (`…db….createX(`, `updateX`, `setX`…) dans `src/main/remote` et `src/main/mcp` (`directDbWrites`, #2134, #2151), désactivation de `react-hooks/exhaustive-deps` sans raison après « -- » (`depsUnjustified`, #2201), accessibilité RGAA (#2471) : champ sans étiquette (`unlabeledField`), `<th>` sans `scope` (`thWithoutScope`), bouton sans nom des pages distantes (`remoteUnnamedButton`), texte sous 12 px (`tinyFont`), ou fichier source > 1500 lignes (exceptions plafonnées, #1155) vs `scripts/quality-baseline.json` ; en CI, une baisse non verrouillée échoue aussi (`--update` pour verrouiller, #1895) |
+| Lint (erreurs) | `npm run lint:errors` (`eslint . --quiet`) | erreur ESLint : import d'une couche interdite (`src/main`, `src/shared`, `src/database` → `src/renderer` ou `src/features` ; `src/shared/domain` → React, Electron, Node, base ; dans le domaine, `Date.now`, `new Date()`, `Math.random`, `window`, `document`, `localStorage` interdits ; #1979, `docs/adr/0002`), `alert`/`confirm`, E/S fs synchrone dans le serveur distant (#1776), accès à `electronAPI` (`window.electronAPI`, `globalThis.electronAPI`, déstructuration, transtypage) dans `src/renderer`, `src/features` et `src/shared`, hors `src/shared/platform`, `src/shared/types`, `src/renderer/api` et les tests (`no-restricted-syntax`, ADR-0030, #2252). Les avertissements n'échouent pas |
+| E2E (PR) | job `e2e` : `npx playwright install --with-deps chromium` puis `xvfb-run -a npm run test:e2e` (build compris) | un test Playwright échoue : interface dans le navigateur (`chromium`) ou application Electron réelle (`electron`) ; rapport `playwright-report` en artefact (#2045) |
 | Build Nix | `nix build .#default` (job `nix-build`) | le paquet `flake.nix` ne build pas : `npmDepsHash` périmé vs `package-lock.json`, dépendance native cassée, etc. |
 | Tests unitaires | `npm run test:run` | un test Vitest échoue |
-| Budget bundle | `npm run build:renderer` + `node scripts/check-bundle-size.js` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 6.5 MiB, ou aucun chunk à la demande (`scripts/check-bundle-size.js`) |
+| Budget bundle | `npm run build:renderer` + `node scripts/check-bundle-size.js` | JS renderer : initial > 2.75 MiB, un chunk à la demande > 1.25 MiB, total > 8.5 MiB, aucun chunk à la demande, ou vue DT (`dist/remote/dt/dt.js`, ADR-0020) > 2.25 MiB (`scripts/check-bundle-size.js`) |
 
-Hors CI (manuel) : `npm run lint`, `npm run format:check`, `npm run test:coverage`,
-`npm run test:e2e`. Débordements de libellés dans les dix langues à 1024×768 (#1543) :
+Hors CI (manuel) : `npm run lint` (avertissements compris), `npm run format:check`, `npm run test:coverage`. Débordements de libellés dans les dix langues à 1024×768 (#1543) :
 `npm run check:i18n-visual` (`scripts/capture-i18n.js`, Electron, après `npm run build` ;
 `xvfb-run -a` sous Linux ; `-- --pseudo` pour la pseudo-localisation) : échoue si un écran clé
 défile horizontalement, rogne un libellé sans ellipse ni infobulle, coupe un mot sur deux lignes
 ou sort de la fenêtre ; captures + `report.json` dans `test-results/i18n-captures`. Simulateur d'appareil de piste Cyrano : `npm run cyrano:sim` (`scripts/cyrano-simulator.js`, voir `docs/CYRANO.md`).
 
 Sécurité : `.github/workflows/codeql.yml` (CodeQL JS/TS, PR vers `dev` + hebdo) et `security.yml` (`npm audit --omit=dev` non bloquant + SBOM CycloneDX), Dependabot (`.github/dependabot.yml`).
+
+Revue ADR : `.github/workflows/adr-review.yml` (lundi 6 h UTC, non bloquant) publie `scripts/adr-review-report.js` en commentaire de l'issue « Revue ADR hebdomadaire » (label `revue-adr`) : références du cliquet relevées, fichiers garde-fous modifiés, migrations et ADR citée, lignes apparues à vérifier (`eslint-disable`, `any`, écritures directes en base dans `src/main/remote` et `src/main/mcp`, canaux IPC, `window.electronAPI`).
+
+Site de documentation : `.github/workflows/docs-site.yml`, job `check` sur les PR qui touchent la doc (non requis par le ruleset). Échoue si un guide (pages `demarrer/` et `guides/` de `website/pages.mjs`) contient un numéro d'issue, une référence ADR, un chemin `src/` ou un build en dur (`npm run check:docs`, `scripts/check-docs.mjs` ; `-- --labels` liste aussi les textes en gras absents de l'interface, pour information), si une page publiée n'a pas d'adresse (`node website/prepare.mjs --strict`) ou si la construction Zensical stricte signale un lien ou une ancre cassé. Sur `dev` et `main`, le job `deploy` publie le site (mike).
 
 Revue de code automatique : `.github/workflows/claude-code-review.yml` sur les PR.
 
@@ -52,19 +58,26 @@ npx vitest run src/shared/utils/poolCalculations.test.ts   # un fichier
 
 ## Tests E2E — Playwright
 
-- Config : `playwright.config.ts` — `testDir: ./e2e`, projets chromium, firefox,
-  webkit, Mobile Chrome, Mobile Safari ; 2 retries et 1 worker en CI.
-- `webServer` : `npm run dev`, attendu sur `baseURL` `http://localhost:3000`.
-  ⚠️ Le dev server Webpack écoute sur le port **8066** : aligner `baseURL`/`url`
-  avant de lancer la suite.
-- **Non exécutés en CI.**
-- Beaucoup de scénarios appellent `test.skip()` à l'exécution si l'état requis
-  (compétition existante, poule, tableau…) est absent.
+- Config : `playwright.config.ts` — `testDir: ./e2e`, deux projets (#2045) :
+  - `chromium` : l'interface servie par `npm run dev:renderer` (Webpack, port **8066**), dans le
+    navigateur, sans `window.electronAPI` (accueil, fenêtres, accessibilité axe, débordements i18n) ;
+  - `electron` : l'application construite (`dist/`), lancée par `_electron.launch` avec un profil
+    vierge (`e2e/electron/app.ts`) — parcours qui écrivent en base : créer, rouvrir, supprimer une
+    épreuve ; tireurs, pointage, poules, saisie d'un score. Ignorés sans build ou sans écran.
+- Audit axe écran par écran (`e2e/electron/a11y.spec.ts`, WCAG 2.1 A/AA, #2471) : accueil, nouvelle
+  compétition, appel, préparation, poules. Cliquet `e2e/a11y-baseline.json` (nœuds en violation par écran
+  et par règle, ne peut que baisser) ; verrouiller un gain : `A11Y_BASELINE_UPDATE=1`.
+- `pretest:e2e` construit l'application (`npm run build`) ; sous Linux sans écran : `xvfb-run -a`.
+- `E2E_ALL_BROWSERS=1` ajoute Firefox, WebKit, Mobile Chrome, Mobile Safari ; 2 retries et 1 worker en CI.
+- Navigateur : `npx playwright install chromium` (version attendue par Playwright).
+- **CI** : job `e2e` des PR (`.github/workflows/e2e.yml`, appelé par `pr-quality.yml`) : Chromium installé, build, `xvfb-run -a` ; rapport HTML en artefact si échec (#2045).
+- Quelques scénarios appellent `test.skip()` si l'état requis (compétition existante, tableau…) est absent.
 
 ```bash
-npm run test:e2e         # tous navigateurs
-npm run e2e:debug        # mode debug
-npx playwright test --project=chromium e2e/pools.spec.ts
+xvfb-run -a npm run test:e2e                      # navigateur + Electron (Linux sans écran)
+npm run test:e2e -- --project=chromium            # interface seule
+E2E_ALL_BROWSERS=1 npm run test:e2e               # tous navigateurs
+npm run e2e:debug                                 # mode debug
 ```
 
 ## Simulateur et benchmarks
@@ -88,32 +101,37 @@ npx playwright test --project=chromium e2e/pools.spec.ts
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 948 |
-| `src/shared/services/` | 8 | 95 |
-| Feature `analytics` (`src/features/analytics/`) | 4 | 38 |
-| Feature `bracket` (`src/features/bracket/`) | 2 | 26 |
-| Feature `competition` (`src/features/competition/`) | 3 | 20 |
+| `src/shared/utils/` | 84 | 923 |
+| `src/shared/services/` | 7 | 59 |
+| Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
 | Feature `latefencers` (`src/features/latefencers/`) | 1 | 14 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
-| Feature `pools` (`src/features/pools/`) | 3 | 32 |
-| Feature `rapieres` (`src/features/rapieres/`) | 8 | 58 |
-| Feature `teams` (`src/features/teams/`) | 7 | 59 |
-| `src/database/` | 20 | 262 |
-| `src/main/` | 113 | 945 |
-| `src/renderer/services/` | 11 | 57 |
-| `src/renderer/hooks/` | 35 | 172 |
-| `src/renderer/components/` | 121 | 649 |
-| E2E Playwright (`e2e/`) | 10 | 39 |
-| `src/remote/` | 60 | 417 |
-| `src/renderer/contexts/` | 1 | 7 |
-| `src/renderer/styles/` | 5 | 17 |
-| `src/renderer/utils/` | 1 | 1 |
-| **Total** | **503** | **3920** |
+| Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
+| Feature `teams` (`src/features/teams/`) | 1 | 7 |
+| `src/database/` | 30 | 311 |
+| `src/main/` | 199 | 1826 |
+| `src/renderer/services/` | 14 | 71 |
+| `src/renderer/hooks/` | 49 | 273 |
+| `src/renderer/components/` | 177 | 1091 |
+| E2E Playwright (`e2e/`) | 25 | 63 |
+| `src/remote/` | 65 | 489 |
+| `src/renderer/api/` | 10 | 46 |
+| `src/renderer/contexts/` | 1 | 9 |
+| `src/renderer/dt/` | 2 | 7 |
+| `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
+| `src/renderer/locales/` | 2 | 11 |
+| `src/renderer/styles/` | 5 | 21 |
+| `src/renderer/utils/` | 2 | 4 |
+| `src/shared/api/` | 5 | 24 |
+| `src/shared/domain/` | 99 | 1261 |
+| `src/shared/platform/` | 3 | 32 |
+| `src/shared/types/` | 1 | 1 |
+| **Total** | **797** | **6645** |
 
-Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 772 fichiers, 6582 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -131,7 +149,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/blackCardRanking.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/blackCardRanking.test.ts</code> — 11 tests</summary>
 
 - **isBlackCarded**
   - exclusion avec motif black\_card uniquement
@@ -144,6 +162,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - ex aequo 3e AU-DESSUS de l'exclu : inchangés
   - plusieurs cartons noirs
   - idempotent
+  - prédicat : tout exclu au bas sans rang (classement final générique, ADR-0043, F4d)
   - exclu simple (sans carton noir) : rang conservé
 
 </details>
@@ -194,65 +213,20 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/cardSystem.test.ts</code> — 40 tests</summary>
+<summary><code>src/shared/utils/categoriesM23Plus35.test.ts</code> — 11 tests</summary>
 
-- **determineCardType - Système d'escalade FFE**
-  - **Groupe 1: Blanc → Jaune → Jaune**
-    - 1ère faute Groupe 1 = Carton BLANC (0 point)
-    - 2ème faute Groupe 1 = Carton JAUNE (+1 point)
-    - 3ème faute Groupe 1 = Carton JAUNE (+1 point)
-    - 4ème faute Groupe 1 = Carton JAUNE (+1 point, pas de Noir)
-  - **Groupe 2: Jaune → Rouge → Rouge**
-    - 1ère faute Groupe 2 = Carton JAUNE (+1 point)
-    - 2ème faute Groupe 2 = Carton ROUGE (+1 point)
-    - 3ème faute Groupe 2 = Carton ROUGE (+1 point, pas de Noir)
-  - **Groupe 3: Rouge → Exclusion**
-    - 1ère faute Groupe 3 = Carton ROUGE (+1 point)
-    - 2ème faute Groupe 3 = Carton NOIR (exclusion)
-  - **Groupe 4: Exclusion immédiate**
-    - Refus de combattre = Carton NOIR direct
-    - Tricherie = Carton NOIR direct
-    - Anti-sportif = Carton NOIR direct
-  - **Isolation entre groupes**
-    - Les cartons d'un groupe n'affectent pas les autres groupes
-- **createCard**
-  - crée un carton avec un ID unique
-  - associe correctement le match et le tireur
-  - définit le groupe correct pour chaque raison
-  - ajoute un timestamp
-- **getReasonsByGroup**
-  - retourne les 4 groupes
-  - Groupe 1 contient les bonnes raisons
-  - Groupe 4 contient les exclusions directes
-- **getCardsForFencer**
-  - filtre correctement les cartons par tireur
-  - retourne un tableau vide si pas de cartons
-- **isFencerExcluded**
-  - retourne true si carton noir reçu
-  - retourne false si pas de carton noir
-  - retourne false pour un tireur sans cartons
-- **Labels français**
-  - toutes les raisons ont un label
-  - tous les groupes ont un label
-  - les labels sont en français
-- **Dissociation par arme**
-  - **getWeaponCardConfig**
-    - retourne une config pour chaque arme
-    - chaque arme a une config indépendante (pas de référence partagée)
-  - **getAvailableReasons**
-    - retourne toutes les raisons pour le Sabre Laser
-    - retourne des raisons pour l'épée
-  - **getReasonsByGroupForWeapon**
-    - retourne les 4 groupes pour le Laser
-    - retourne les 4 groupes pour l'épée
-  - **determineCardType avec weapon param**
-    - comportement identique avec ou sans weapon (config actuelle identique)
-    - scoreImpact yellow reflète la config arme
-    - scoreImpact personnalisable par arme
-    - raison non applicable retourne BLANC (0 point)
-  - **createCard avec weapon param**
-    - crée un carton avec l'arme courante
-    - reste compatible sans weapon param
+- **catégories M23 et +35 (docs/adr/0050)**
+  - représentation : U23 et V35, valeurs existantes inchangées, ordre d’affichage
+  - catégorie d’épreuve seulement : le tireur garde une tranche d’âge
+  - en-tête fédéral « Categorie » et nom de fichier : M23 / U23, +35 / V35
+  - aller-retour export XML → import : M23 et +35 relus à l’identique
+  - libellés : court (PDF, liste des tireurs) et traduit, dans les 10 langues
+  - scores par défaut : M23 comme les seniors, +35 comme les vétérans
+  - export FFF : M23 → senior, +35 → veteran
+  - publication GREG : M23 et +35 non publiables, refus explicite
+  - durées de match : clé au code, repli sur la clé sans catégorie
+  - filtre du classement : M23 entre M20 et Senior, +35 avant V1
+  - modèles « bpm » : déclinaisons U23 et V35 ajoutées, existants inchangés
 
 </details>
 
@@ -296,7 +270,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubInventory.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/utils/clubInventory.test.ts</code> — 21 tests</summary>
 
 - **normalizeItemInput**
   - exige un nom
@@ -322,6 +296,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - élargit la numérotation au-delà de 99
   - échappe les caractères spéciaux du nom
   - refuse un nom vide
+- **échéance des prêts (#1872)**
+  - J-7 alerte, J-3 orangé, dépassé rouge ; rendu ou sans date : rien
+  - compte les prêts en alerte pour la pastille du club
 
 </details>
 
@@ -347,7 +324,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubLoanContract.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/utils/clubLoanContract.test.ts</code> — 7 tests</summary>
 
 - **clubLoanContract**
   - échappe les données saisies
@@ -357,6 +334,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - garde les codes valides, sans doublon, dans l ordre canonique
 - **facture PDF**
   - accepte un PDF base64 et refuse le reste
+- **contrat de prêt groupé (#1872)**
+  - regroupe les prêts en cours du même tireur, même jour, même échéance
+  - un seul contrat liste tout le matériel, emprunteur une fois
 
 </details>
 
@@ -435,7 +415,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 15 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -451,38 +431,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - progression par trimestre, chronologique
   - progression par saison : un seul groupe
   - winnerFromScore
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/conflictResolution.test.ts</code> — 20 tests</summary>
-
-- **resolveConflict**
-  - **Cas sans conflit**
-    - retourne local si remote est null
-    - retourne remote si local est null
-    - retourne local si les deux sont null
-    - retourne local si timestamps identiques
-  - **Résolution de conflits**
-    - préfère la version la plus récente (local)
-    - préfère la version la plus récente (remote)
-  - **Gestion des timestamps manquants**
-    - gère local sans timestamp
-    - gère remote sans timestamp
-    - préfère local si aucun timestamp
-- **mergeActionsById**
-  - fusionne des listes sans doublons
-  - garde la version la plus récente en cas de doublon
-  - garde la version locale si plus récente
-  - gère les listes vides
-  - préserve tous les items sans timestamp en cas de conflit
-- **detectConflicts**
-  - détecte les items uniquement locaux
-  - détecte les items uniquement distants
-  - détecte les conflits (timestamps différents)
-  - ne détecte pas de conflit si timestamps identiques
-  - gère les listes vides
-  - cas complexe avec tous types
+- **Mode Club : zones de touche Sabre Laser (docs/adr/0031)**
+  - portées et reçues par zone, côté A ou B, zones inconnues et autres lettres ignorées
+- **Mode Club : zones du corps (docs/adr/0055)**
+  - touches portées / reçues par zone du corps, côté A ou B, indépendantes du score
+- **localIsoDate (docs/adr/0057)**
+  - jour local, quel que soit le fuseau du poste
 
 </details>
 
@@ -525,7 +479,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/customRankingCalculator.test.ts</code> — 30 tests</summary>
+<summary><code>src/shared/utils/customRankingCalculator.test.ts</code> — 33 tests</summary>
 
 - **buildRankingComparator**
   - sorts by vm\_ratio — higher ratio ranks first
@@ -562,6 +516,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - computes bracket size as next power of 2
   - warns when too many byes
   - includes classification phase without match count
+  - tableau sans petite finale : tireurs − 1 (exempts non comptés)
+  - petite finale : tableau de 8 → 8 matchs, durée comprise
+  - toutes les places : tableau de 16 → 32 matchs ; borne 8 → 20 (15, 3e place, places 5-8)
 
 </details>
 
@@ -590,7 +547,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - M9 : 3 touches en poule, 6 au tableau
   - équipe : taille et remplaçants repris
   - Sabre Laser équipe : mode et format
-  - Sabre Laser individuel : aucun réglage imposé
+  - Sabre Laser individuel : score max 25 / 25 (provisoire, #2208)
   - arme personnalisée : formule et réglages dérivés
 
 </details>
@@ -603,7 +560,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - M9 : 3 / 6
   - M11 et M13 : 4 / 8
   - vétérans : 5 / 10
-  - hors olympique : comportement historique
+  - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : comportement historique
 
 </details>
 
@@ -637,6 +594,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/utils/escapeHtml.test.ts</code> — 4 tests</summary>
+
+- **escapeHtml (src/shared/utils)**
+  - échappe & \< \> " ' et \`
+  - null et undefined donnent une chaîne vide, 0 reste 0
+  - même résultat que escHtml de src/remote/common.js
+  - aucune copie locale dans app.js, bookToc.ts, clubLoanContract.ts
+
+</details>
+
+<details>
 <summary><code>src/shared/utils/eventDay.test.ts</code> — 9 tests</summary>
 
 - **eventDay (#1714)**
@@ -654,7 +622,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fencerExport.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/utils/fencerExport.test.ts</code> — 20 tests</summary>
 
 - **exportFencersToFFF**
   - commence par l’en-tête FFF;WIN;COMPETITION puis la ligne de compétition
@@ -681,6 +649,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **encodeFFFWin1252**
   - encode les accents en cp1252 (é = 0xE9, € = 0x80)
   - remplace les caractères hors cp1252 par ?
+- **tireur-binôme : listes et résultats FFF sans membres (docs/adr/0043, F4c)**
+  - liste FFF, liste TXT et résultats FFF : le nom d’équipe seul
 
 </details>
 
@@ -722,7 +692,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fileParser.test.ts</code> — 49 tests</summary>
+<summary><code>src/shared/utils/fileParser.test.ts</code> — 52 tests</summary>
 
 - **parseSimpleTXTFile**
   - fichier vide → success=false, erreur
@@ -745,6 +715,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - fichier vide → success=false, erreur
   - format standard NOM;PRENOM;SEXE;DATE;NATION;LIGUE;CLUB;LICENCE;CLASSEMENT
   - BOM UTF-8 supprimé
+  - date ISO AAAA-MM-JJ lue comme 15 mars 1995 (#2395)
+  - date JJ/MM/AAAA toujours lue correctement (#2395)
   - ligne malformée (moins de 2 champs) ignorée avec warning
   - gender F détecté
   - gender M détecté
@@ -755,6 +727,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **parseXMLFile**
   - XML vide → success=false
   - XML sans balises Tireur → success=false
+  - catégorie du tireur lue si le fichier la porte (docs/adr/0039)
   - un tireur complet
   - tireur féminin détecté
   - plusieurs tireurs
@@ -783,7 +756,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fileParser/federalImport.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/utils/fileParser/federalImport.test.ts</code> — 18 tests</summary>
 
 - **decodeXmlEntities**
   - décode les entités nommées et numériques en un seul passage
@@ -791,6 +764,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - décode les entités, lit la date de naissance
   - reconstitue les équipes depuis l'attribut Equipe (section \<Equipes/\> vide)
   - utilise le nom de la section \<Equipes\> quand Equipe référence un ID
+  - lit le rang d’entrée de l’équipe (Classement) quand le fichier le porte (docs/adr/0044)
 - **parseCompetitionHeader**
   - lit les valeurs brutes et les fait correspondre au formulaire
   - reconnaît une épreuve par équipes
@@ -865,10 +839,24 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/utils/formulaCoherence.test.ts</code> — 6 tests</summary>
+
+- **getCoherenceIssues**
+  - épée seniors 5 / 15 : conforme
+  - M13 en 5 / 15 : deux écarts, valeurs attendues 4 / 8
+  - phase absente : pas de relevé sur elle
+  - pas de référentiel pour le laser et « À la carte »
+- **getFallbackCompetitionSettings (défauts unifiés)**
+  - arme olympique : touches de la catégorie, pas de petite finale
+  - Sabre Laser : 25 / 25 (#2208) ; arme à la carte : 5 / 21 (comportement existant)
+
+</details>
+
+<details>
 <summary><code>src/shared/utils/gregLevel.test.ts</code> — 10 tests</summary>
 
 - **niveau GREG (#1328)**
-  - garde les 7 codes de l’ancien BellePoule, « Autre » par défaut
+  - garde les 7 codes de l’ancien BPM - Escrime, « Autre » par défaut
   - envoie le niveau choisi dans le champ niveau du formulaire
   - envoie « Autre » tant qu’aucun niveau n’est choisi
 - **levelFromFederalDomain (#1328)**
@@ -876,7 +864,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - retombe sur « Autre » pour I, C, \* et les valeurs inconnues
   - ne propose rien sans Domaine
 - **niveau à l’import (#1328)**
-  - lit l’attribut Niveau d’un fichier BellePoule
+  - lit l’attribut Niveau d’un fichier BPM - Escrime
   - propose le niveau d’après Domaine quand Niveau est absent
   - n’invente rien sans Niveau ni Domaine
 - **export XML : attribut Niveau (#1328)**
@@ -890,7 +878,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **buildGregFields (#1328)**
   - traduit une compétition individuelle en champs GREG
   - bascule sur les équipes, le sexe féminin et le statut terminé
-  - mixte = H comme dans l'ancien BellePoule
+  - mixte = H comme dans l'ancien BPM - Escrime
   - refuse une compétition sans lieu (le serveur l'exige)
   - refuse les armes et catégories sans code GREG
   - mappe les catégories jeunes sur leur code M\<âge\>
@@ -900,7 +888,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - passe au pluriel pour les équipes
   - laisse le XML individuel intact
 - **isGregUrl (#1331)**
-  - reconnaît les adresses escrime-info.com comme l'ancien BellePoule
+  - reconnaît les adresses escrime-info.com comme l'ancien BPM - Escrime
   - laisse passer les autres serveurs
 
 </details>
@@ -943,19 +931,28 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/inlineScoreInput.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/utils/inlineScoreInput.test.ts</code> — 27 tests</summary>
 
 - **parseInlineScoreInput**
   - vide
   - score numérique
   - V = score max (insensible à la casse)
   - V sans score max = invalide
-  - W+chiffre = victoire de départage
+  - W+chiffre = victoire au score indiqué (#2484)
   - formats invalides
 - **resolveInlineSubmit : règlement o.17**
   - W5 contre 5 : égalité au score max refusée
   - V contre 5 : refusé, sans fenêtre de départage
   - W4 contre 4 : victoire à égalité sous le max acceptée
+  - W4 contre 2 : victoire 4-2 enregistrée, sans vainqueur imposé (#2484)
+  - W4 dans la case miroir (inversée), contre 2 déjà saisi : victoire 2-4
+  - W3 contre 4 : refusé, le vainqueur doit avoir le score le plus haut
+  - W saisi en premier puis adversaire plus haut : refusé
+  - W5 (score max) contre 2 : équivaut à V
+  - W4 contre 4 sans départage par victoire : égalité refusée
+  - W4 contre 2 sans départage par victoire : victoire au score acceptée
+  - Sabre Laser : W contre un score différent refusé (W réservé à l’égalité)
+  - Sabre Laser : W15 contre 15 désigne le vainqueur
   - Sabre Laser : égalité au max acceptée avec vainqueur
   - Sabre Laser : égalité sans vainqueur → départage, jamais de match nul
   - Sabre Laser : V refusé
@@ -964,7 +961,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - max 15 : « 1 » attend un second chiffre
   - incomplet : W seul, vide, sans max, V au laser
 - **inlineCellText / victoryLabel**
-  - victoire au max = V, à égalité = W, sinon le score
+  - victoire au max = V, sous le max ou à égalité = W, sinon le score
+  - Sabre Laser : victoire au score, W seulement à égalité
   - affichage : V seul au max, V+score sinon, toujours V+score au laser
 
 </details>
@@ -984,27 +982,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - 0 / 1 / 2 en français (0 est singulier) et en anglais
   - cantonais : une seule forme
   - clés candidates : catégorie, puis \_other, puis la clé nue
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/matchEndValidation.test.ts</code> — 9 tests</summary>
-
-- **validateMatchEnd (spécification Cyrano §4)**
-  - %s _(each)_
-- **decideMatchWinner**
-  - %s _(each)_
-  - winnerByScore
-- **isAcceptableScore (tablette)**
-  - %s → %s _(each)_
-- **resolveScoreLimit**
-  - %s _(each)_
-  - limites FIE issues des réglages par défaut (t.38, t.40, t.42)
-  - crossedScoreLimit : franchissement seulement
-- **crossedSabreBreak (t.39.1)**
-  - %s _(each)_
-- **passivityWinner (P-noir)**
-  - score, puis classement initial, puis tirage
 
 </details>
 
@@ -1036,7 +1013,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 57 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 64 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1067,7 +1044,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - maps ELIMINATED to E
   - **carton noir (#1418)**
     - rang vide (NULL) pour le carton noir, les suivants remontent
-    - exclusion simple : rang conservé
+    - poules seules : les ex aequo du classement des poules sont gardés (ADR-0043, F4d)
+    - exclusion simple : sans rang, les suivants remontent (FIE o.74, ADR-0043 amendée, F4d)
 - **exportDetailedStatsCSV**
   - includes competition title in header
   - includes VMoy and DMoy columns
@@ -1104,14 +1082,38 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - exporte le score cible réel du tableau (maxScore), 15 par défaut
   - un exempt produit deux \<Tireur\>, le second vide
   - ajoute Date et Heure au match à partir de startTime
+  - withTableauMaxScore : score cible posé sur les matchs qui n’en ont pas, ScoreMax écrit
+  - **statuts abandon / forfait / exclusion en tableau (#1957, lot 2)**
+    - %s du tireur A : « %s », adversaire « V » _(each)_
+    - statut du tireur B : le code va au bon côté, même si son score est le plus haut
+    - sans statut spécial (ou tireur inconnu du match) : V / D selon le score
+- **tireur-binôme : exports fédéraux et CSV sans membres (docs/adr/0043, F4c)**
+  - XML FFE : le binôme est exporté sous son nom, sans ses membres
+  - CSV du classement et CSV des statistiques : sans membres
 
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/blackCardReportPdf.test.ts</code> — 1 test</summary>
+<summary><code>src/shared/utils/pdfExport/blackCardReportPdf.test.ts</code> — 2 tests</summary>
 
 - **generateBlackCardReportHTML (#1829, annexe 14 FFE)**
   - une page par tireur exclu, champs pré-remplis et échappés
+  - motifs de l’arme à cocher, cumul et autre ; source du journal (#2190)
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/bookPdf.test.ts</code> — 7 tests</summary>
+
+- **countSectionPages**
+  - sans bureau (navigateur) : undefined
+  - préload sans comptage : undefined
+  - une valeur par section, dans l’ordre
+  - un échec ou une exception : undefined
+- **exportBookPDF**
+  - avec comptage : numéros de page au sommaire (2 pages de garde + sommaire)
+  - sans comptage : sommaire sans numéros, PDF produit quand même
+  - sans donnée : erreur explicite
 
 </details>
 
@@ -1165,6 +1167,21 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - poule : titre personnalisé d’un modèle « classement » ignoré
 - **exportFullCompetitionPDF – coins OCR (#1712)**
   - pas de cadre OCR fixe répété sur toutes les pages du dossier
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/pdfColumns.test.ts</code> — 8 tests</summary>
+
+- **Colonnes du modèle PDF (#2475)**
+  - sans choix de colonnes : poule et tableau inchangés
+  - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
+  - poule : touches de 1 au score maximum en face de chaque tireur
+  - poule : touches absentes si le score maximum est inconnu ou illimité
+  - tableau : ordre choisi, club en colonne, touches 1 … 15
+  - tableau : le nom reste imprimé même décoché, à sa place
+  - modèle antérieur : colonne nouvelle ajoutée masquée ; autre type ignoré
+  - touchMarksCount : entier de 1 à 45
 
 </details>
 
@@ -1282,7 +1299,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/teamPdf.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/utils/pdfExport/teamPdf.test.ts</code> — 15 tests</summary>
 
 - **teamPdf**
   - groupTeamPools : regroupe par numéro de poule
@@ -1293,10 +1310,14 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - HTML poules format arène : poules A/B, points cumulés
   - HTML tableau : tours, exempt et matchs
   - HTML classement : rangs et tireurs titulaires
+  - HTML classement : classement de l’état rendu tel quel, jamais recalculé (ADR-0044)
   - export : passe par savePDF (dialogue + impression HTML)
   - export sans rencontre : erreur explicite
   - dossier équipes : sommaire + sections choisies dans l ordre
   - dossier équipes sans donnée : erreur explicite
+- **PDF du tableau d’équipes : petite finale et tableaux de classement (docs/adr/0046)**
+  - petite finale (case t1-1) imprimée après la finale
+  - tableaux de classement titrés par leurs places, rencontres et exempts
 
 </details>
 
@@ -1340,36 +1361,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - plus de poules que de pistes : répartition sur la piste la moins chargée
   - aucun groupe → 0 vague
   - estimatePhaseEta tient compte des pistes pour les poules
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/poolBoutOrder.test.ts</code> — 21 tests</summary>
-
-- **tables officielles (o.69, o.70)**
-  - poules de 6 et 7 : tables o.69
-  - tables spéciales o.70.3.b, o.70.3.c et o.70.4.b
-  - tables 3 à 8 inchangées (non-régression)
-  - tables 9 à 12 : première et dernière rencontre de la table d’usage
-  - chaque table est un tournoi complet, sans match consécutif dès 5 tireurs
-- **detectTeammateGroups**
-  - suit l’ordre des critères ; un tireur appartient au premier groupe trouvé
-  - ignore la casse et les espaces, pas les valeurs vides
-- **planPoolBouts**
-  - sans coéquipiers : numéros et ordre identiques à aujourd’hui
-  - poule de 6, deux tireurs du même club : n°1 et 2, premier match, table o.69
-  - poule de 6, trois paires : (1,2) (3,4) (5,6), chacune tire son premier match entre elle
-  - poule de 6, trio + paire : trio en 1-2-3, paire en 4-5, table trio de 6
-  - poule de 6, deux trios : 1-2-3 et 4-5-6
-  - poule de 6, quatuor : 1 à 4, table quatuor de 6
-  - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
-  - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
-  - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
-  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
-  - groupe majoritaire (o.70.2) : pas de placement automatique
-  - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
-  - ordre libre : rondes de Berger, numéros du serpentin
-  - au-delà de 12 tireurs : pas de placement
 
 </details>
 
@@ -1436,7 +1427,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - séparation club : clubs alternés à niveau égal
 - **distributeFencersToPoolsSerpentine — classement déplaçable**
   - club avant classement : descente hors du chapeau pour éviter le conflit
-  - quota BellePoule : club plus nombreux que les poules → ⌈N/poules⌉ par poule toléré
+  - quota BPM - Escrime : club plus nombreux que les poules → ⌈N/poules⌉ par poule toléré
   - classement en rang 1 : échanges au plus proche classement → quotas club respectés
   - têtes de poule jamais déplacées (premier chapeau)
   - nation vide : pas de conflit entre tireurs sans nationalité
@@ -1475,7 +1466,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/poolRounds.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/poolRounds.test.ts</code> — 12 tests</summary>
 
 - **getRoundQualifierCount**
   - retourne le nombre pour le tour demandé
@@ -1491,6 +1482,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **mergeRoundRankings**
   - dernier tour puis éliminés, sans cumul, éliminés marqués
   - conserve les ex-aequo des éliminés
+- **selectNextRoundFencers : ex aequo à la barre (docs/adr/0040)**
+  - défaut : tous les ex aequo retenus, signalés
+  - « initial\_ranking » : quota tenu, départagé au rang d’entrée, places renumérotées
 
 </details>
 
@@ -1550,17 +1544,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/refereeStats.test.ts</code> — 15 tests</summary>
+<summary><code>src/shared/utils/refereeStats.test.ts</code> — 11 tests</summary>
 
 - **computeRefereeMatchStats**
   - compte matchs de poule terminés et en attente
   - compte matchs de tableau, ignore les exempts, crédite chaque arbitre en mode expert
   - trie par total décroissant puis nom
-- **autoAssignReferees**
-  - répartit les matchs sur l’arbitre le moins chargé
-  - évite les conflits de club et les indisponibles
-  - tient compte de la charge existante et la met à jour
-  - retourne une map vide sans arbitre
 - **getRefereePresence (#1016)**
   - non pointé si indisponible
   - pointé tant qu’aucun match n’est généré
@@ -1583,19 +1572,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - Sabre Laser : touches par zone cohérentes avec le score
   - arme classique : pas de zones, durée et horodatages dans le match
   - cartons générés avec motif (rng forcé)
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/splitCompetition.test.ts</code> — 6 tests</summary>
-
-- **splitCompetition**
-  - propose un titre par défaut
-  - copie les paramètres sans le mode couplé et lie la compétition source
-  - borne le score de poule et normalise une date sérialisée
-  - extrait et renumérote le classement du groupe
-  - prépare les données tireur avec le rang après poules et pointe les non-pointés
-  - remappe les tireurs en conservant les stats de poule
 
 </details>
 
@@ -1739,26 +1715,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/tableauBouts.test.ts</code> — 12 tests</summary>
-
-- **tableauBouts (#1817)**
-  - premier tour = plus grand numéro de tour
-  - compte les tours suivants même sans tireurs connus, exempts exclus
-  - tableau de 64 complet : 63 matchs dès le premier tour
-  - qualification d’office (vainqueur sans adversaire) hors décompte
-  - petite finale comptée avec la finale
-  - sans numéro de tour : seuls les matchs aux deux tireurs connus
-  - vagues restantes : tours enchaînés, pistes partagées dans un tour
-- **toutes les places (#1817)**
-  - tableau complet de 2^k : 2^(k−1) × k matchs
-  - exempts au premier tour
-  - barrages : tireurs au-delà de la puissance de 2
-  - taille du champ déduite des barrages
-  - deux décomptes : principal et compétition, consolantes jouées comprises
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/tieBreak.test.ts</code> — 2 tests</summary>
 
 - **allowsVictoryTieBreak**
@@ -1846,21 +1802,28 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 
 </details>
 
-### `src/shared/services/`
-
 <details>
-<summary><code>src/shared/services/cloudSyncService.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/utils/xmlTableauSuites.test.ts</code> — 12 tests</summary>
 
-- **compression (round-trip)**
-  - compresse puis décompresse vers la donnée d’origine
-  - renvoie la donnée telle quelle si compression désactivée
-  - decompressData laisse passer un JSON non préfixé
-- **chiffrement (round-trip AES-GCM)**
-  - chiffre puis déchiffre vers la donnée d’origine
-  - ne chiffre pas sans clé
-  - ne chiffre pas si encryptData=false
+- **XML d’équipes : structure de l’export réel de Tarbes (ADR-0046)**
+  - 26 équipes, places 1 à 16 : huit suites, tailles, destinations et exempts identiques
+  - \<Phases\>, PhaseDeTableaux et \<Equipe REF RangInitial RangFinal\>
+  - rencontre : deux \<Equipe REF Score Statut Place Cote\>, un \<Assaut\> par relais, cumul des touches
+  - exempt : \<Equipe REF Statut="V" Place\> face à une \<Equipe/\> vide
+  - aucun \<TourDePoules\> : le tour de poules d’équipes n’est pas exporté (ADR-0046, #2366), même après des poules
+  - sans tableau : pas de \<Phases\> (épreuve sans tableau tiré)
+- **XML individuel : une suite par tableau (ADR-0046)**
+  - petite finale : suite « Match pour la 3e place », plus de tableau A3
+  - toutes les places, 16 tireurs : tableaux de classement dans l’ordre de création, comme l’export réel
+  - barrages : premier tableau de la suite principale, de taille double, perdants tirés
+  - layoutSuites : lettres A… Z puis AA
+- **code court d’une rencontre d’équipes : lettre de suite de l’export XML (#2476)**
+  - ${n} équipes${placesUpTo ? \`, places jusqu’à ${placesUpTo}\` : ''}
+  - principal de 8 : Q1…Q4, D1, D2, F, petite finale en suite propre
 
 </details>
+
+### `src/shared/services/`
 
 <details>
 <summary><code>src/shared/services/errorService.test.ts</code> — 6 tests</summary>
@@ -1888,6 +1851,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - reporte le classement sur ranking et initialRanking
   - parse une date de naissance valide
   - ignore une date de naissance invalide
+
+</details>
+
+<details>
+<summary><code>src/shared/services/keyValueStore.test.ts</code> — 2 tests</summary>
+
+- **keyValueStore (#2203)**
+  - localStorage du navigateur par défaut
+  - stockage injecté : le code partagé écrit dedans, pas dans localStorage
 
 </details>
 
@@ -1956,67 +1928,22 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/services/refereeManager.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/services/refereeManager.test.ts</code> — 9 tests</summary>
 
 - **RefereeManager**
   - **constructeur**
     - filtre les arbitres unavailable
     - config par défaut appliquée
     - config partielle fusionne avec defaults
-  - **assignRefereesToMatches**
-    - 1 match + 1 arbitre → assignment créée
-    - 0 arbitres → map vide
-    - 0 matchs → map vide
-    - plusieurs matchs avec plusieurs arbitres → tous assignés si possible
-    - arbitre assigné a son status mis à jour
-  - **conflit de club**
-    - arbitre et tireurA même club → conflit détecté (warning dans recordAssignment)
-    - arbitre sans club → pas de conflit
-    - conflit via fenceur dans pool → arbitre pénalisé
-  - **rotation / maxConsecutiveMatches**
-    - un arbitre reçoit plusieurs matchs si assez de matchs
-    - maxMatchesPerDay limite les assignations
+  - **recordExternalAssignment**
+    - cumule les matchs d’un arbitre
+    - arbitre inconnu ou indisponible : ignoré
   - **getRefereeStats**
     - retourne 0 matchs pour un arbitre non assigné
     - compte les matchs après assignation
   - **generateRotationReport**
     - rapport vide si aucun arbitre
     - rapport contient toutes les infos
-
-</details>
-
-<details>
-<summary><code>src/shared/services/tournamentFlow.test.ts</code> — 24 tests</summary>
-
-- **TournamentFlowManager**
-  - constructeur avec config par défaut crée une instance
-  - DEFAULT\_TOURNAMENT\_CONFIG a les valeurs attendues
-  - constructeur avec config personnalisée
-  - 0 matchs → schedule vide
-  - 0 matchs → metrics.totalDuration = 0
-  - plusieurs matchs non terminés → schedule non vide
-  - matchs FINISHED exclus du schedule
-  - 0 arènes disponibles → schedule vide
-  - arène unavailable ignorée
-  - 1 arène disponible → schedule contient arenaId correct
-  - résultat contient metrics avec arenaUtilization
-  - schedule trié par scheduledTime croissant
-  - updateHistoricalData ne plante pas sur match FINISHED
-  - updateHistoricalData ignoré si match pas FINISHED
-- **TournamentFlowManager — calculs successifs (#1018)**
-  - un second calcul ne plante pas et repart de maintenant
-  - planning vide : pas de NaN ni d’exception
-- **TournamentFlowManager — estimations du planning (#1018)**
-  - fin estimée = fin du dernier match planifié, pas maintenant
-  - pas de « pistes sous-utilisées » quand toutes les pistes servent
-  - signale les pistes inutilisées quand il y en a trop
-  - calcule l'attente des tireurs entre deux matchs
-- **TournamentFlowManager — ordre officiel des poules (#1018)**
-  - conserve l’ordre des matchs de chaque poule, une piste par poule
-  - attente calculée sur la poule la plus grande, selon son ordre
-- **TournamentFlowManager — planning du tableau (#1018)**
-  - compte les duels prêts et en attente, enchaîne les tours
-  - une seule piste : les duels se suivent
 
 </details>
 
@@ -2036,57 +1963,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/features/analytics/services/analyticsService.test.ts</code> — 8 tests</summary>
+<summary><code>src/features/analytics/services/analyticsService.test.ts</code> — 5 tests</summary>
 
-- **getPoolStats**
-  - retourne des zéros sans electronAPI
-  - agrège matchs, terminés et durée moyenne
-  - durée moyenne 0 si aucun match terminé
 - **getCompetitionStats**
   - retourne une structure vide sans electronAPI
-  - agrège matchs sur phases/poules et calcule la durée moyenne
+  - passe par la requête getCompetitionStats ; palmarès converti en tireurs
 - **getCompetitionMetrics**
   - dérive totalFencers et completedMatches de getCompetitionStats
 - **getCompetitionFencerStats / getFencerCompetitionStats**
   - retournent des valeurs vides sans electronAPI
-  - délèguent à electronAPI.db
-
-</details>
-
-<details>
-<summary><code>src/features/analytics/services/competitionKpis.test.ts</code> — 22 tests</summary>
-
-- **normalizeFinishedMatches**
-  - ordonne les poules par fin puis ajoute le tableau du plus grand tour au plus petit
-- **fencerIndexRanking**
-  - classe par TD − TR moyen
-- **fencerMatchKpis**
-  - écarts moyens, victoires serrées/dominantes et séries
-  - aucun match → zéros
-- **classement**
-  - rang d’entrée parmi les présents, non classés en fin
-  - progression : delta positif = places gagnées
-- **organisationKpis**
-  - avancement, poules en retard, anneau, débit, attente, pistes actives
-  - tout terminé → pas d’estimation
-- **averageMatchSeconds**
-  - temps de combat si connu, sinon début → fin
-- **weaponKpis (#1817)**
-  - écart moyen, cartons par match, temps limite, statuts
-  - aucun match : zéros
-- **organisationKpis.lastEndAt (#1817)**
-  - fin du dernier match horodaté
-- **bandeau Organisation poules / compétition (#1817)**
-  - tableauWaves : exempts déduits, tours successifs
-  - cadence par défaut : 3 min de match + 3 min entre deux matchs (#1817)
-  - pistes : 3 poules sur 2 pistes → la piste la plus chargée fixe la fin (#1817)
-  - délai entre deux matchs mesuré sur les enchaînements d’une piste (#1817)
-  - poules en cours : fin des poules + tableau projeté
-  - poules finies : fin réelle des poules, tableau généré = ETA globale
-  - tableau en cours : total et fin estimée incluent les tours aux tireurs inconnus (#1817)
-  - tableau : match de 15 touches à 4 min 30 par défaut + 3 min entre deux matchs (#1817)
-  - tableau de 64 sur 10 pistes : vagues par tour × 7 min 30 (#1817)
-  - toutes les places : total de la compétition et deux décomptes (#1817)
+  - passent par le contrat d’API
 
 </details>
 
@@ -2098,102 +1984,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - écart final mémorisé puis effacé
   - JSON corrompu : valeurs vides
   - fin de compétition projetée conservée après génération du tableau (#1817)
-
-</details>
-
-### Feature `bracket` (`src/features/bracket/`)
-
-<details>
-<summary><code>src/features/bracket/services/bracketGenerator.test.ts</code> — 16 tests</summary>
-
-- **BracketGenerator.generate**
-  - generates correct node count for table of 8
-  - generates correct node count for table of 16
-  - generates correct node count for table of 4
-  - generates correct node count for table of 2
-  - assigns unique node IDs
-  - final match is at round=1 (lowest round)
-  - first competition round (highest round number) has tableSize/2 nodes
-  - all rounds except the first competition round have parent links
-  - parent links point to valid node IDs
-  - isBye is false on generated nodes by default
-  - accepts empty seededFencers without error
-- **BracketGenerator.generateByes**
-  - returns empty array when fencerCount equals tableSize
-  - returns correct bye count
-  - returns tableSize byes when fencerCount is 0
-  - bye positions are within bracket bounds
-  - returns 1 bye for 15 fencers in table of 16
-
-</details>
-
-<details>
-<summary><code>src/features/bracket/services/bracketService.test.ts</code> — 10 tests</summary>
-
-- **generateBracket - emptyTable**
-  - retourne un tableau vide sans electronAPI, taille = puissance de 2 ≥ count
-  - arrondit la taille (12 → 16, 64 → 64)
-  - vide aussi si la liste de tireurs est vide
-- **generateBracket - avec tireurs**
-  - construit un tableau et y injecte le competitionId
-- **updateMatchResult**
-  - ne fait rien si le match est introuvable
-  - marque la victoire du bon tireur (A) et termine le match
-  - gère les scores absents (value null)
-- **getProgression**
-  - valeurs par défaut sans electronAPI
-  - agrège complétés/total et déduit le tour courant
-  - currentRound = totalRounds quand tout est terminé
-
-</details>
-
-### Feature `competition` (`src/features/competition/`)
-
-<details>
-<summary><code>src/features/competition/hooks/useCompetitionStore.test.tsx</code> — 8 tests</summary>
-
-- **loadCompetitions**
-  - charge les compétitions via le service
-  - positionne une erreur si la DB est indisponible
-- **createCompetition**
-  - ajoute en tête et définit la compétition courante
-  - propage l’erreur et la stocke
-- **selectCompetition / deleteCompetition**
-  - selectCompetition met à jour la compétition courante
-  - deleteCompetition retire de la liste
-- **setCurrentCompetition / clearError**
-  - définit la compétition courante
-  - efface l’erreur
-
-</details>
-
-<details>
-<summary><code>src/features/competition/services/competitionService.test.ts</code> — 6 tests</summary>
-
-- **garde "Database not available"**
-  - chaque méthode rejette sans electronAPI
-- **délégation à la DB**
-  - getAll / getById relaient les appels DB
-  - create transmet les champs et settings par défaut {}
-  - create conserve les settings fournis
-  - update appelle updateCompetition et retourne le patch
-  - delete appelle deleteCompetition
-
-</details>
-
-<details>
-<summary><code>src/features/competition/utils/competitionUtils.test.ts</code> — 6 tests</summary>
-
-- **validateCompetition**
-  - retourne null pour des données valides
-  - exige un titre non vide
-  - exige date, arme, genre, catégorie
-- **generateCompetitionId**
-  - génère des UUID distincts
-- **formatCompetitionDate**
-  - formate en français lisible
-- **generateCompetitionTitle**
-  - assemble arme/genre/catégorie/date
 
 </details>
 
@@ -2366,164 +2156,56 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 
 </details>
 
-### Feature `pools` (`src/features/pools/`)
+### Feature `teamEntry` (`src/features/teamEntry/`)
 
 <details>
-<summary><code>src/features/pools/hooks/usePoolStore.test.tsx</code> — 5 tests</summary>
+<summary><code>src/features/teamEntry/TeamEntryComponents.test.tsx</code> — 2 tests</summary>
 
-- **loadPools**
-  - charge les poules via le service
-  - retourne une liste vide sans API (pas d’erreur)
-- **computeRanking**
-  - stocke le classement calculé
-- **setCurrentPool / clearError**
-  - définit la poule courante
-  - efface l’erreur
-
-</details>
-
-<details>
-<summary><code>src/features/pools/services/poolCalculator.test.ts</code> — 19 tests</summary>
-
-- **PoolCalculator.calculatePoolDistribution**
-  - returns 1 pool when fencer count fits single pool
-  - returns correct distribution for 35 fencers (5-7)
-  - fencersPerPool sums to fencerCount
-  - falls back to single pool when no valid distribution exists
-  - uses default min=5 max=7 when not provided
-  - returns pool count of 1 for small number of fencers within range
-- **PoolCalculator.isPoolComplete**
-  - returns false for empty matches
-  - returns true when all matches are finished
-  - returns false when any match is not finished
-  - returns false when matches array is undefined
-- **PoolCalculator.calculateRankings**
-  - returns rankings for all fencers
-  - returns isComplete=true when all matches finished
-  - returns isComplete=false with pending match
-  - returns correct completedMatches count
-  - returns 0 averageTouchesPerMatch when no completed matches
-  - calculates correct average touches per match
-- **PoolCalculator.calculateVictoryRatio**
-  - returns 1.0 for fencer who won all matches
-  - returns 0.0 for fencer who lost all matches
-  - returns 0.5 for fencer with equal wins and losses
-
-</details>
-
-<details>
-<summary><code>src/features/pools/services/poolService.test.ts</code> — 8 tests</summary>
-
-- **getByCompetition**
-  - retourne \[\] sans electronAPI
-  - agrège les poules de toutes les phases
-- **updateScore**
-  - ne fait rien sans electronAPI.db.updateMatch
-  - construit les scores avec victoire du gagnant A
-  - positionne le flag abandon sur le perdant
-  - laisse un score à undefined s’il n’est pas fourni
-- **computeOverallRanking**
-  - retourne \[\] s’il n’y a pas de poule
-  - trie par ratio puis index et réassigne les rangs
-
-</details>
-
-### Feature `rapieres` (`src/features/rapieres/`)
-
-<details>
-<summary><code>src/features/rapieres/RapieresComponents.test.tsx</code> — 3 tests</summary>
-
-- **Tournoi des rapières : composants (#1118)**
-  - fenêtre équipe : nom, niveau, deux tireurs avec catégorie
+- **Tour en vagues et entrée en équipes : composants (#1118, ADR-0043)**
   - barre des vagues : lancement, vague incomplète, fin anticipée
   - fenêtre d'import : équipes cochées par défaut, sélection transmise (#1211)
 
 </details>
 
 <details>
-<summary><code>src/features/rapieres/rapieresAge.test.ts</code> — 8 tests</summary>
+<summary><code>src/features/teamEntry/TeamRankingPanel.test.tsx</code> — 4 tests</summary>
 
-- **rapieresAge**
-  - lit l’année de naissance depuis AAAA-MM-JJ
-  - applique les tranches d’âge de la saison (1er septembre)
-  - catégorie d’équipe = moyenne des années de naissance des deux tireurs
-  - âge moyen décimal arrondi au-dessus (#1864)
-  - année de naissance seule compte, pas la date (#1864)
-  - une seule date connue : elle sert ; aucune : catégorie saisie
-  - sexe d’équipe : M, F, mixte ; indéterminé si un sexe manque
-  - abréviation de catégorie pour la colonne « Cat. » des poules (#1864)
+- **TeamRankingPanel : filtres**
+  - filtres de la formule des rapières : catégorie, sexe, niveau et HANDI
+  - niveau : équipes seules, rangs depuis 1 ; HANDI cumulable
+  - PDF : classement filtré, critères dans le sous-titre
+  - filtres de la formule : seuls ceux-là sont proposés
 
 </details>
 
 <details>
-<summary><code>src/features/rapieres/rapieresCalculations.test.ts</code> — 21 tests</summary>
+<summary><code>src/features/teamEntry/teamImport.test.ts</code> — 14 tests</summary>
 
-- **Tournoi des rapières (#1118)**
-  - libellé des tireurs de l’équipe
-  - **répartition**
-    - regroupe par niveau, tailles équilibrées
-  - **vagues**
-    - ${n} équipes (impair) : une équipe au repos par vague, la dernière d'abord
-    - ${n} équipes : round-robin complet, toutes les équipes tirent à chaque vague
-    - ordre des matchs de la poule suivant les vagues
-    - vague suivante lancée seulement quand la précédente est saisie
-    - équipe retirée : ses matchs ne bloquent pas la vague
-  - **feuilles de la vague active**
-    - ne contient que les matchs de la vague, triés par poule
-    - vague 0 ou inexistante : aucune feuille
-    - exclut les matchs annulés et ceux d’une équipe retirée
-    - reprend la piste de la poule
-  - **qualification**
-    - mode %s : toutes les équipes au tableau _(each)_
-    - mode semis : 4 équipes
-    - équipe retirée exclue
-    - réglages : petite finale sauf en normal, toutes places en « all »
-  - **classements**
-    - filtre par niveau : équipes seules, rangs conservés (#1441)
-    - filtre par catégorie d’équipe (moyenne des années de naissance, #1441)
-    - filtre par sexe d’équipe : M, F, mixte ; sexe incomplet exclu (#1441)
-    - filtres cumulables (niveau + sexe)
-    - rapieresPoolNumbers : numéro de poule par équipe
-    - final : tableau, puis non qualifiées, exclues en dernier
-
-</details>
-
-<details>
-<summary><code>src/features/rapieres/rapieresClassicOrder.test.ts</code> — 6 tests</summary>
-
-- **ordre classique des rapières (#1816)**
-  - poule de %i : chaque paire une seule fois _(each)_
-  - nombre de tours par taille
-  - pas de table hors 10 à 15
-  - applyClassicOrder renumérote, garde les ids et donne les vagues des tours
-  - ordre standard conservé si la poule ne suit pas la table
-  - poule sans table inchangée
-
-</details>
-
-<details>
-<summary><code>src/features/rapieres/rapieresImport.test.ts</code> — 10 tests</summary>
-
-- **rapieresImport (#1211)**
+- **teamImport (#1211)**
   - parseDelimited gère BOM, guillemets et CRLF
   - parseBirthDate lit JJ/MM/AAAA, ISO et série Excel
   - catégorie selon l’âge atteint dans l’année de début de saison
-  - parseRapieresGender reconnaît homme/femme et variantes
-  - parseRapieresTeams lit le sexe en R et W
-  - parseRapieresTeams lit D/E/Q, T/U/V et Y, ignore l’en-tête et les lignes incomplètes
-- **rapieresImport : club de l’équipe (#1441)**
+  - parseImportGender reconnaît homme/femme et variantes
+  - parseTeamImport lit le sexe en R et W
+  - parseTeamImport lit D/E/Q, T/U/V et Y, ignore l’en-tête et les lignes incomplètes
+- **teamImport : club de l’équipe (#1441)**
   - club des deux tireurs (colonnes S et X) : distincts joints par « / », identiques une seule fois
-- **buildRapieresImportTemplate (modèle d'import des équipes)**
-  - commence par un BOM et reprend les 25 colonnes de l'export d'inscriptions
+- **buildTeamImportTemplate (modèle d'import des équipes)**
+  - commence par un BOM, reprend les 25 colonnes de l'export d'inscriptions, puis « niveau »
   - est relu par l'import : une équipe d'exemple, colonnes correctement placées
   - un modèle sans ligne d'exemple ne produit aucune équipe
+- **niveau des équipes (colonne Z, niveaux de la formule, ADR-0043)**
+  - libellé des niveaux de la formule, sans majuscules ni accents, ou rang
+  - absent, inconnu ou rang hors liste : premier niveau
+  - niveaux par défaut : code ou libellé traduit
+  - le modèle porte le premier niveau en exemple, relu par l’import
 
 </details>
 
 <details>
-<summary><code>src/features/rapieres/rapieresPdf.test.ts</code> — 3 tests</summary>
+<summary><code>src/features/teamEntry/teamRankingPdf.test.ts</code> — 3 tests</summary>
 
-- **generateRapieresRankingHTML**
+- **generateTeamRankingHTML**
   - aligne les colonnes selon leur nature quand des colonnes sont masquées (#1279)
   - garde la mise en page par défaut sans kinds
   - reprend le style du classement après poules et colore l'indice (#1279)
@@ -2531,22 +2213,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/features/rapieres/rapieresSemifinals.test.ts</code> — 6 tests</summary>
+<summary><code>src/features/teamEntry/useTeamImport.test.tsx</code> — 1 test</summary>
 
-- **rapieresSemifinalists**
-  - 2 poules : croisement A1–B2 et B1–A2, ordre de tête de série
-  - 3 poules : 1res + meilleure 2e du général, ordre du général
-  - 4 poules : les 4 premiers de poule
-  - 1 poule : les 4 premières de la poule
-  - plus de 4 poules : pas de scénario
-  - équipe retirée : écartée, rangs de poule renumérotés
-
-</details>
-
-<details>
-<summary><code>src/features/rapieres/useRapieresTeams.test.tsx</code> — 1 test</summary>
-
-- **useRapieresTeams : import des équipes (#1211)**
+- **useTeamImport : import des équipes (#1211)**
   - ouvre la fenêtre de sélection puis ajoute toutes les équipes en un lot
 
 </details>
@@ -2571,131 +2240,23 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 
 </details>
 
-<details>
-<summary><code>src/features/teams/utils/laserArenaBracketRules.test.ts</code> — 4 tests</summary>
-
-- **buildPoolPairHistory**
-  - n'enregistre que les rencontres de poule terminées
-- **applyRematchAvoidanceSwap**
-  - ne modifie rien avec moins de 6 équipes classées
-  - ne modifie rien si aucune revanche n'est détectée au 1er tour
-  - échange les équipes classées 5 et 6 si leur confrontation au 1er tour est une revanche de poule
-
-</details>
-
-<details>
-<summary><code>src/features/teams/utils/laserArenaCalculations.test.ts</code> — 9 tests</summary>
-
-- **getLaserArenaBoutCap**
-  - plafonne à 5 touches ou 3 minutes
-- **isLaserArenaBoutComplete**
-  - se termine dès que le cumul des deux côtés atteint 5
-  - se termine au bout de 3 minutes même sans 5 touches
-- **calculateLaserArenaMatchScore**
-  - additionne uniquement les assauts terminés
-- **isLaserArenaMatchComplete / getLaserArenaMatchWinner**
-  - n'est pas terminée tant que tous les assauts ne le sont pas
-  - désigne le vainqueur au total de points, pas au nombre d’assauts gagnés
-  - renvoie null en cas d’égalité totale (départage au niveau poule)
-- **calculateLaserArenaPoolRanking**
-  - classe par total de points marqués, pas par nombre de victoires
-  - signale une égalité totale (points et ratio) sans la départager
-
-</details>
-
-<details>
-<summary><code>src/features/teams/utils/laserArenaPoolSchedules.test.ts</code> — 5 tests</summary>
-
-- **getLaserArenaPoolSchedule**
-  - renvoie le calendrier figé pour 8 et 12 équipes uniquement
-- **assignTeamsToPoolSlots**
-  - affecte les équipes par blocs de 4 (A puis B puis C)
-- **resolveLaserArenaSchedule — 12 équipes**
-  - génère exactement 6 rencontres par poule (round-robin complet à 4 équipes)
-  - chaque équipe rencontre toutes les autres de sa poule exactement une fois
-- **resolveLaserArenaSchedule — 8 équipes**
-  - génère exactement 6 rencontres par poule pour 2 poules de 4
-
-</details>
-
-<details>
-<summary><code>src/features/teams/utils/teamCalculations.test.ts</code> — 27 tests</summary>
-
-- **generateRelayBouts**
-  - génère 9 relais dans l’ordre standard
-  - ignore les réservistes et trie par teamOrder
-  - lève une erreur si moins de 3 titulaires
-- **calculateTeamScore**
-  - compte uniquement les relais terminés avec vainqueur
-- **validateTeamComposition**
-  - valide une équipe de 3 titulaires d’ordres 1,2,3
-  - refuse moins de 3 titulaires
-  - refuse plus d’un réserviste
-- **isTeamMatchComplete / getTeamMatchWinner**
-  - est complet après 9 relais terminés
-  - retourne null si le match n’est pas terminé
-- **generateRelayOrder**
-  - génère la rotation en diagonale pour une équipe de 3
-  - génère N² relais où chaque titulaire rencontre chaque adversaire exactement une fois (N=4)
-- **relayOrderFor**
-  - arme %s à 3 : ordre officiel FIE (o.99.3) _(each)_
-  - arme %s : ordre inchangé _(each)_
-  - sans arme ou avec une autre taille d’équipe : ordre inchangé
-  - ordre FIE : chaque titulaire rencontre chaque adversaire une fois, jamais deux relais de suite
-  - renvoie une copie : la constante FIE n’est pas modifiable par l’appelant
-  - generateRelayBouts suit l’arme : relais 1 = 3 contre 6 en sabre, 1 contre 4 en Sabre Laser
-- **getTeamTargetRule / getRelayCap**
-  - E/F/S comptent toujours en touches, cible = stepSize × N²
-  - Sabre Laser respecte le mode configuré (touches ou points)
-  - getRelayCap calcule le palier cumulé (5-10-15…)
-- **calculateTeamPoolRanking**
-  - classe les équipes par victoires, puis relais gagnés, puis touches
-  - ignore les matchs non terminés
-- **placeRankedTeamsInTable / resolveTeamTableauSlot**
-  - place la tête de série n°1 en première position
-  - résout un exempt (bye) quand une équipe est seule dans son couple de départ
-  - propage un exempt jusqu’à la finale quand l’adversaire du tour suivant est aussi exempté
-  - résout la finale à partir des vainqueurs des demi-finales persistées en DB
-  - demi-finale terminée + autre en cours : finale en attente, pas d’exempt prématuré
-
-</details>
-
-<details>
-<summary><code>src/features/teams/utils/teamCardEscalation.test.ts</code> — 3 tests</summary>
-
-- **determineTeamCardEscalation**
-  - attribue un carton blanc à la première désignation tardive de la rencontre
-  - attribue un carton jaune dès qu’un blanc a déjà été donné, même dans un autre assaut
-- **countTeamYellowCards**
-  - compte uniquement les jaunes de l’équipe concernée
-
-</details>
-
-<details>
-<summary><code>src/features/teams/utils/teamRelayLive.test.ts</code> — 4 tests</summary>
-
-- **teamRelayLive (#1086)**
-  - cumul = relais précédents terminés + relais en cours
-  - palier progressif plafonné à la cible
-  - relais terminé au palier ou au bout de 3 minutes
-  - vainqueur au cumul, null si égalité
-
-</details>
-
 ### `src/database/`
 
 <details>
-<summary><code>src/database/bpmSnapshot.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/bpmSnapshot.test.ts</code> — 5 tests</summary>
 
 - **.bpm snapshot (DatabaseManager réel)**
   - restitue à l’identique le contenu de chaque table de la compétition
   - n’embarque aucune donnée d’une autre compétition
   - ré-import remplace l’état existant : aucun match obsolète ne subsiste
+  - **entrée en équipes (ADR-0043, F4c) : membres, niveau, handicap**
+    - .bpm en clair : members, level et handicap identiques après réimport
+    - .bpm chiffré : members, level et handicap identiques après déchiffrement et réimport
 
 </details>
 
 <details>
-<summary><code>src/database/competitionArchive.test.ts</code> — 5 tests</summary>
+<summary><code>src/database/competitionArchive.test.ts</code> — 6 tests</summary>
 
 - **competitionArchive (#1117)**
   - keepOnlyCompetition ne garde que la compétition demandée
@@ -2703,6 +2264,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - mergeAttachedDatabase importe la compétition et remplace l'état existant
   - mergeAttachedDatabase purge les orphelins au lieu d'échouer (FOREIGN KEY)
   - keepOnlyCompetition retire poules et matchs des autres compétitions
+  - archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)
 
 </details>
 
@@ -2768,11 +2330,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/databaseEncryption.test.ts</code> — 2 tests</summary>
+<summary><code>src/database/databaseEncryption.test.ts</code> — 3 tests</summary>
 
 - **DatabaseManager chiffré (#1882)**
   - migration en clair puis ouverture chiffrée avec migrations
   - export / sauvegarde auto depuis une base chiffrée : copie en clair lisible
+  - fusion d’un .bpm en clair dans une base chiffrée (ouverture d’une sauvegarde)
 
 </details>
 
@@ -2791,10 +2354,107 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/layerImports.test.ts</code> — 2 tests</summary>
+
+- **src/database : couche de persistance**
+  - n’importe pas src/main (ADR-0002)
+  - le dépôt du club simulé ne lit que shared/types (ADR-0002, database ──▶ shared/types)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/clubBodyZones.test.ts</code> — 2 tests</summary>
+
+- **migration 56 : zones du corps des combats du club**
+  - base 55 : combat existant gardé, zones du corps nulles, puis écrites
+  - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/clubBoutZones.test.ts</code> — 2 tests</summary>
+
+- **migration 51 : zones de touche des combats du club**
+  - base 50 : combat existant gardé, zones nulles, puis écrites
+  - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/fencerCategory.test.ts</code> — 2 tests</summary>
+
+- **migration 53 : catégorie du tireur**
+  - base 52 : tireur existant gardé, catégorie nulle, puis écrite
+  - rejouée sans erreur (colonne déjà présente)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/fencerTeamEntry.test.ts</code> — 3 tests</summary>
+
+- **migration 54 : entrée en équipes (binômes)**
+  - cite l’ADR-0043 dans sa description
+  - base 53 : tireur existant gardé, colonnes nulles, puis écrites
+  - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/migrationsAdr.test.ts</code> — 2 tests</summary>
+
+- **migrations et ADR (ADR-0011)**
+  - les versions se suivent sans trou ni doublon
+  - la migration %i cite une ADR acceptée _(each)_
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/stripDevices.test.ts</code> — 3 tests</summary>
+
+- **migration 47 : appareils de piste sur la salle**
+  - sans salle : salle par défaut créée, pistes reprises et normalisées
+  - journée → salle de la journée, épreuve sans journée → salle par défaut, rien d’écrasé
+  - cyrano\_pistes vide : aucune salle créée
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/stripPlans.test.ts</code> — 3 tests</summary>
+
+- **migration 50 : plan des pistes par épreuve**
+  - base 49 : piste de départ reprise de session\_state, valeurs invalides ignorées
+  - base vierge : table créée, vide, valeurs par défaut
+  - rejouée sur une base déjà migrée : sans effet
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/teamMatchCardsNullable.test.ts</code> — 4 tests</summary>
+
+- **migration 49 : team\_match\_cards.team\_id nullable**
+  - avant : team\_id NOT NULL refuse le carton P
+  - cartons E déjà en base recopiés dans leur ordre ; carton P à team\_id NULL accepté
+  - clés étrangères conservées : équipe inconnue refusée, cascade sur la rencontre
+  - base vierge : toutes les migrations s’appliquent, table vide et nullable
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/teamRanking.test.ts</code> — 3 tests</summary>
+
+- **migration 55 : rang d’entrée d’une équipe**
+  - cite l’ADR-0044 dans sa description
+  - base 54 : équipe existante gardée, rang nul, sans valeur par défaut, puis écrit
+  - rejouable : colonne déjà présente
+
+</details>
+
+<details>
+<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 4 tests</summary>
 
 - **ClubBackupRepo (sauvegarde / chargement d’un club)**
   - recharge tout le club sur un autre poste (via le fichier .bpclub)
+  - séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)
   - club déjà présent : refus sans remplacement, remplacement sans doublon
   - refuse un fichier qui n’est pas une sauvegarde de club
 
@@ -2837,12 +2497,13 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 46 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 49 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
     - crée, normalise et liste par nom
     - import en lot : création, complément, doublons
+    - surnom : enregistré, effacé par une chaîne vide (ADR-0034)
     - photo : validée, effaçable, import par licence
     - nom requis
     - archive : masqué par défaut, visible avec includeInactive
@@ -2880,6 +2541,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - **combats**
     - contrôles à la création
     - cycle : départ, score en cours, fin
+    - zones de touche (docs/adr/0031) : lettres A/B/C gardées, conservées sans nouvelles zones
+    - zones du corps (docs/adr/0055) : lettres B A M J C P T R gardées, indépendantes du score
     - correction après coup + vainqueur explicite
     - piste occupée : second combat refusé, libérée une fois terminé
     - annulé : non terminable
@@ -2907,16 +2570,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/cyranoRepo.test.ts</code> — 3 tests</summary>
-
-- **CyranoRepo (#1829)**
-  - enregistre et relit les pistes dans l’ordre
-  - remplace la liste entière sans toucher aux autres compétitions
-  - compétition absente ou identifiant vide : liste vide, pas d’écriture
-
-</details>
-
-<details>
 <summary><code>src/database/repos/eventDayRepo.test.ts</code> — 8 tests</summary>
 
 - **EventDayRepo (#1714)**
@@ -2932,6 +2585,30 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/repos/eventLogRepo.test.ts</code> — 7 tests</summary>
+
+- **EventLogRepo (#1980)**
+  - révision par épreuve, croissante ; identifiants d’événement et de commande
+  - commande déjà inscrite : détectée (idempotence)
+  - sans identifiant de commande : un par ajout, commun à ses événements
+  - resynchronisation : seulement les événements après la révision connue
+  - historique d’un match : chaque modification, auteur, source
+  - même révision deux fois : refusée (unicité épreuve + révision)
+- **migration 46 : journal de la 45 repris (#1980, ADR-0007)**
+  - lignes recopiées : event\_id neuf, command\_id par ajout, schema\_version 1
+
+</details>
+
+<details>
+<summary><code>src/database/repos/fencerRepo.test.ts</code> — 2 tests</summary>
+
+- **FencerRepo.getFencerHistory : bye de tableau**
+  - exclut le bye (fencer\_b absent) de l’historique
+  - garde les matchs réels où le tireur est absent côté A
+
+</details>
+
+<details>
 <summary><code>src/database/repos/organisationRepo.test.ts</code> — 3 tests</summary>
 
 - **OrganisationRepo (#1817)**
@@ -2942,7 +2619,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/privacyRepo.test.ts</code> — 12 tests</summary>
+<summary><code>src/database/repos/privacyRepo.test.ts</code> — 20 tests</summary>
 
 - **identityKey / scrubIdentityInJson**
   - regroupe par licence, sinon par nom sans accents
@@ -2958,6 +2635,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - membre sans licence : pas rattaché à un homonyme d’une autre date de naissance (#1882)
   - competitionIdsOf : compétitions de la personne (#1882)
   - supprime une compétition sans laisser de données orphelines
+  - supprime une épreuve par équipes, clés étrangères actives
+  - **équipe : membres, niveau, HANDI (docs/adr/0043)**
+    - les membres, le niveau et le marqueur HANDI sont lus et mis à jour
+    - un tireur individuel n’a ni membres, ni niveau, ni marqueur
+    - l’export de la personne emporte les membres de l’équipe
+    - un membre nommé retrouve l’équipe qui le porte
+    - l’anonymisation efface les membres du tireur et de la session
+    - l’effacement emporte les membres du tireur et de la session
+    - la suppression du tireur supprime ses membres
 
 </details>
 
@@ -2997,30 +2683,23 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **StripRuleRepo (#1878)**
   - réservation enregistrée, relue, retirée par la règle par défaut
   - affectation automatique par journée
-  - suppression de la journée : réservations et table Cyrano de la salle supprimées
+  - suppression de la journée : réservations supprimées
 
 </details>
 
 <details>
-<summary><code>src/database/repos/teamRepo.test.ts</code> — 1 test</summary>
-
-- **TeamRepo.reopenTeamBout**
-  - rencontre terminée → en cours, vainqueur effacé, scores et relais courant recalculés
-
-</details>
-
-<details>
-<summary><code>src/database/repos/touchStats.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/repos/touchStats.test.ts</code> — 4 tests</summary>
 
 - **Touches données / reçues par zone**
   - compte les touches reçues des adversaires, par zone, hors touches annulées
+  - durées moyennes : total, victoires et défaites, sur les seuls matchs chronométrés
   - replaceSimulatedMatchEvents remplace puis efface les seuls événements simulés
   - getCardsByMatchIds : cartons de plusieurs matchs en ordre chronologique (feuilles, #1829)
 
 </details>
 
 <details>
-<summary><code>src/database/validation.test.ts</code> — 87 tests</summary>
+<summary><code>src/database/validation.test.ts</code> — 88 tests</summary>
 
 - **ValidationError**
   - est une instance de Error
@@ -3099,6 +2778,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - rejette une nationalité invalide
   - accepte une nationalité 2 lettres
   - rejette une date de naissance dans le futur
+  - équipe (docs/adr/0043) : membres, niveau, marqueur HANDI
 - **validateMatchData**
   - accepte des données valides
   - rejette un maxScore de 0
@@ -3152,8 +2832,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **runBackupAutosave**
   - écrit la base complète dans le dossier global
   - utilise le dossier global réglé par l’utilisateur
-  - une compétition avec dossier dédié est copiée seule dans ce dossier
-  - un dossier dédié invalide (relatif) est ignoré
+  - une épreuve avec un dossier propre sur le poste est copiée seule dans ce dossier (ADR-0030)
+  - l’ancien settings.backupDir de l’épreuve n’est plus lu
   - un échec sur une compétition n’empêche pas les autres
 - **competitionAutosaveName**
   - assainit le titre et ajoute un suffixe d’id
@@ -3162,19 +2842,25 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/backupSettings.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/backupSettings.test.ts</code> — 12 tests</summary>
 
 - **sanitizeBackupDir**
   - accepte un chemin absolu et le normalise
   - refuse vide, relatif, octet nul ou non-texte
 - **dossier par défaut**
-  - vaut \<Documents\>/BellePoule sans réglage
+  - vaut \<Documents\>/BPM - Escrime sans réglage
   - un réglage invalide dans le fichier retombe sur le défaut
   - fichier corrompu : pas d’exception, défaut
 - **réglage utilisateur**
   - écrit puis relit le dossier choisi
   - réinitialiser (réglage vide) rétablit le défaut
   - le nom de la sauvegarde automatique est fixe
+- **dossier propre d’une épreuve (docs/adr/0030)**
+  - table épreuve → dossier : fixée, relue, retirée ; dossier du poste gardé
+  - entrée invalide du fichier (relative) ignorée à la lecture
+- **reprise de settings.backupDir (docs/adr/0030)**
+  - dossier existant repris, absent ignoré, puis plus jamais refaite
+  - un dossier déjà réglé sur le poste n’est pas remplacé ; dossier du poste gardé
 
 </details>
 
@@ -3190,11 +2876,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/certManager.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/certManager.test.ts</code> — 3 tests</summary>
 
 - **certManager**
   - buildAltNames : localhost, loopback et IPv4 externes uniquement
   - ensureCert génère un certificat avec SAN réels, puis le réutilise
+  - ensureCert : deux appels simultanés au premier démarrage, un seul certificat (#1982)
 
 </details>
 
@@ -3204,7 +2891,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **parseCliArgs**
   - sans option : mode fenêtré
   - --headless
-  - BELLEPOULE\_HEADLESS=1
+  - BPM\_ESCRIME\_HEADLESS=1
   - arguments inconnus ignorés
   - --batch-import \<manifeste\> implique --headless
   - --batch-import=\<manifeste\>
@@ -3212,6 +2899,25 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - --mcp-print-config implique --headless
   - --mcp-new-token : régénère puis affiche la configuration
   - --batch-import sans valeur : ignoré
+
+</details>
+
+<details>
+<summary><code>src/main/client/clientConnection.test.ts</code> — 12 tests</summary>
+
+- se connecte sans avertissement ; relaie lecture et saisie au nom du compte
+- un poste client saisit un score de poule, le poste serveur le voit
+- abonnement relayé : événements de l’épreuve du serveur
+- coupure du transport : reconnexion, abonnements rouverts
+- identifiants faux refusés ; mot de passe jamais retenu
+- compte supprimé sur le serveur : poste client déconnecté, sans reprise
+- première connexion : empreinte à confirmer, identique à celle du poste serveur
+- épinglage : un autre certificat que celui retenu est refusé par TLS
+- empreinte différente de celle retenue : connexion refusée
+- **poste client : adresses et routage (docs/adr/0029, lot 4)**
+  - adresse : origine http(s) seulement, https par défaut, sans identifiants
+  - HTTP hors boucle locale : à accepter explicitement, avant tout envoi
+  - relais : opérations d’épreuve vers le serveur, fonctions du poste en local
 
 </details>
 
@@ -3229,6 +2935,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - restaure une sauvegarde en remplaçant le club
   - refuse un identifiant de fichier hors format (pas de chemin arbitraire)
   - refuse la restauration d’une sauvegarde d’un autre club
+
+</details>
+
+<details>
+<summary><code>src/main/clubPort.test.ts</code> — 3 tests</summary>
+
+- **clubPort (#1872, docs/adr/0022)**
+  - score de la tablette → combat club terminé (saisie arbitre), autres matchs ignorés
+  - zones de la tablette gardées en Sabre Laser seulement (docs/adr/0031)
+  - combat annulé : score ignoré
 
 </details>
 
@@ -3324,7 +3040,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - parseCyranoStopwatch : m:ss et m:ss.cc
 - **cartons P EFP1.1 (#1829)**
   - champ 12 → compteurs jaune / rouge / noir P
-  - compteurs → champ 12 du DISP (0, 2 ou 4, noir prime)
+  - compteurs → champ 12 du DISP (0, 1, 2 ou 4, niveau le plus haut, #2214)
 
 </details>
 
@@ -3336,7 +3052,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - états, statuts et cartons P (0 à 5)
   - INFO minimal : champs absents omis (pas de priorité inventée)
 - **Conversion affichage → DISP**
-  - individuel : chrono m:ss, cartons, carton P (rouge = 2, noir = 4)
+  - individuel : chrono m:ss, cartons, carton P (jaune = 1, rouge = 2, noir = 4)
   - équipes : Type=T, Round = n° du relais, phase / poule / match omis
   - chrono : m:ss, centièmes sous 10 s, arrondi
 - **CyranoPisteDriver**
@@ -3362,14 +3078,19 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cyrano/e2eTeam.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/cyrano/e2eTeam.test.ts</code> — 11 tests</summary>
 
-- **Cyrano bout en bout : relais par équipes, UDP réel (#1829)**
-  - DISP Type=T reçu par UDP : relais 1, tireurs du relais, nation = équipe
-  - relais 1 : touches de l’appareil → score du relais sur l’arène équipe
-  - VALIDATE → ACK → relais 2 affiché avec les scores cumulés
-  - relais 2 : BEGIN sans remise à zéro, remplaçant demandé (RESERVE), pas encore pris en compte
-  - VALIDATE → relais 3 ; PREV avant BEGIN → relais 2 rappelé aux mêmes cumuls
+- DISP Type=T reçu par UDP : relais 1 (ordre FIE), tireurs du relais, nation = équipe
+- relais 1 : touches de l’appareil → score du relais sur l’arène équipe, rien en base
+- VALIDATE → ACK → relais enregistré par recordRelayScore, relais 2 affiché aux cumuls
+- relais 2 : BEGIN sans remise à zéro, remplaçant demandé (RESERVE), pas encore pris en compte
+- VALIDATE → relais 3 ; remplaçant par substituteTeamFencer ; PREV → relais 2 rouvert
+- relais 2 réenregistré puis relais 3 à 9 : rencontre terminée, journal rejoué sans écart
+- relais 9 terminé à 45-45 sans priorité : NAK, rien d’enregistré
+- priorité à gauche puis VALIDATE : ACK, rencontre décidée pour l’équipe B, rejeu sans écart
+- END au palier + 1 sans rouge : NAK, rien d’enregistré, appareil ramené au palier
+- rouge de l’appareil → giveRelayCard (cyrano), END au palier + 1 → ACK (t.41.1)
+- cartons en base après redémarrage (#2182) : arène rouverte, rejeu sans écart
 
 </details>
 
@@ -3386,7 +3107,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cyrano/pisteHub.test.ts</code> — 55 tests</summary>
+<summary><code>src/main/cyrano/pisteHub.test.ts</code> — 56 tests</summary>
 
 - **PisteHub — mode appareil maître (#1720)**
   - DISP du match chargé : Id tronqués à 8 caractères, arme, n° de poule et de match
@@ -3399,6 +3120,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - END valide : ACK, résultat de l’appareil enregistré, pas de DISP du match terminé
   - END envoyé directement (score dans la même trame, sans INFO préalable) : score final retenu
   - END invalide (égalité sans priorité) → NAK, match non clos
+  - END dont le score est refusé par recordScore → NAK, match non clos (ADR-0005)
   - END ou INFO d’un autre match (BAD MATCH) → NAK, arène inchangée
   - NEXT pendant un match non terminé : refusé, DISP du match courant renvoyé
   - NEXT après ACK : match suivant chargé et envoyé
@@ -3407,8 +3129,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - sabre laser : champ arme vide dans le DISP
   - END à égalité avec priorité : vainqueur = tireur prioritaire, inversion comprise
   - END à égalité, A à gauche après inversion, priorité à droite → B
-  - END sur abandon : l’adversaire gagne même mené au score, abandon marqué
-  - END sur exclusion (statut E) : tireur exclu comme pour un carton noir, annulable (#1829)
+  - END sur abandon : l’adversaire gagne même mené au score, le DT décide du retrait
+  - END sur exclusion (statut E) : exclusion par le moteur avec le score, rien d’écrit en direct (#2151)
   - END sur abandon : aucune exclusion automatique, le DT est sollicité
   - END sur exclusion : exclusion marquée sur le tireur exclu
   - journal des scores : auteur « device » pour l’appareil, « referee » pour la tablette
@@ -3452,7 +3174,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cyrano/pisteHubRouting.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/cyrano/pisteHubRouting.test.ts</code> — 9 tests</summary>
 
 - **PisteHub — pistes partagées entre épreuves (#1878)**
   - la piste suit l’épreuve de son affectation : DISP avec l’arme et l’épreuve du match
@@ -3461,11 +3183,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - liaison appareil (bandeau, verrou tablette) : publiée sur l’arène de l’épreuve suivie
   - aucune affectation : la piste reste sur sa dernière épreuve, rien n’est envoyé
   - une seule épreuve ouverte : comportement inchangé (serveur unique)
+  - **piste passée en manuel par une épreuve (docs/adr/0023)**
+    - l’épreuve en manuel ne reçoit ni DISP ni scores ; l’autre épreuve garde l’appareil
+    - seule épreuve sur la piste : mode manuel, scores ignorés, fin refusée
+    - retour en appareil : le match courant est renvoyé
 
 </details>
 
 <details>
-<summary><code>src/main/cyrano/server.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/cyrano/server.test.ts</code> — 16 tests</summary>
 
 - **CyranoServer**
   - interface d’écoute : adresse IP ou vide, refus sinon (#1829)
@@ -3483,6 +3209,10 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **détection de la version du protocole (piste en auto)**
   - appareil jamais entendu : HELLO alterné EFP1.1 / EFP1, puis la version entendue
   - version imposée : jamais d’alternance
+- **appareil sans HELLO (Saint-George, ADR-0038)**
+  - ni au démarrage, ni au battement, ni derrière un affichage : seul le DISP part
+- **envoi des HELLO choisi au démarrage (ADR-0038)**
+  - device : selon la déclaration ; always : à tous ; never : à aucun
 - **champ Compe**
   - DISP d’une épreuve : repris par les HELLO, ACK et NAK suivants de la piste
 
@@ -3515,7 +3245,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/dbKey.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/dbKey.test.ts</code> — 6 tests</summary>
 
 - **clé de la base (SQLCipher, #1882)**
   - crée une clé de 256 bits au premier lancement, stockée chiffrée
@@ -3523,6 +3253,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - trousseau indisponible : pas de clé (base en clair signalée par l’appelant)
   - fichier de clé illisible : erreur, aucune nouvelle clé générée
   - base chiffrée sans fichier de clé : erreur, pas de nouvelle clé
+  - clé du trousseau renouvelée : même clé de base, fichier rechiffré (#1988)
 
 </details>
 
@@ -3540,22 +3271,683 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/diagnosticReport.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/devicesPort.test.ts</code> — 5 tests</summary>
+
+- sans épreuve suivie : appareils de la salle par défaut, tables par protocole
+- épreuves suivies : salles de l’épreuve du panneau puis des épreuves en saisie distante
+- démarrage et arrêt : PisteHub branché tant qu’un pilote tourne ; interface invalide refusée
+- manualStripsOf : réglage de l’épreuve normalisé
+- pilotage de la salle : salle pilotée chargée après les épreuves, liaison par protocole
+
+</details>
+
+<details>
+<summary><code>src/main/diagnosticReport.test.ts</code> — 4 tests</summary>
 
 - **buildDiagnosticReport (#1326)**
   - ne garde que la liste blanche de champs
   - sérialise la date en ISO et conserve les versions
 - **diagnosticFileName (#1326)**
   - produit un nom de fichier horodaté sans caractères interdits
-- **exportDiagnosticReport (#1326)**
-  - écrit le JSON au chemin choisi avec le nom proposé
-  - signale une annulation sans rien écrire
-  - renvoie une erreur lisible si l'écriture échoue
+- **diagnosticReportFile (#1326)**
+  - nom proposé horodaté et JSON indenté terminé par un saut de ligne
 
 </details>
 
 <details>
-<summary><code>src/main/domain/settings.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/engine/api/contractApi.test.ts</code> — 11 tests</summary>
+
+- **contrat d’API (#1981)**
+  - entrée invalide : même erreur en IPC et en MCP
+  - erreur métier : code du domaine conservé
+  - opération inconnue ou abonnement appelé en commande : refusés
+  - checkIn par IPC : pointe, prévient l’écran ; même résultat par MCP
+  - requête de cartons : servie en IPC, pas exposée en MCP
+  - outils MCP générés pour chaque opération marquée mcp, sans doublon
+  - abonnement : événements filtrés par épreuve, désabonnement
+- **journal par épreuve (#1980)**
+  - commande : événements au journal (identifiants, source), révision rendue et diffusée
+  - dryRun ou rien à faire : ni événement ni révision
+  - révision attendue périmée : refus revision\_conflict avec les événements manquants
+  - getCompetitionEvents / getMatchHistory : lecture du journal
+
+</details>
+
+<details>
+<summary><code>src/main/engine/api/invokeSync.test.ts</code> — 4 tests</summary>
+
+- commande d’épreuve : réglages par défaut du moteur, puis inscription journalisée
+- fonction du poste (journée) : exécutée sans journal
+- entrée invalide ou requête : refus du contrat, rien d’écrit
+- transaction englobante : un échec annule les commandes déjà passées
+
+</details>
+
+<details>
+<summary><code>src/main/engine/api/runCommand.test.ts</code> — 8 tests</summary>
+
+- révision à jour : écrit, rend la révision avant et après
+- révision périmée : refus revision\_conflict, rien d’écrit
+- erreur après une écriture : tout est annulé (journal compris)
+- commande asynchrone : refusée, aucune écriture validée
+- sans révision attendue : pas de contrôle, la commande écrit
+- événements d’une commande : même commandId, fourni par l’appelant
+- sans commandId : un identifiant généré par commande
+- commande rejouée (même commandId) : refusée, rien de réécrit (idempotence)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 12 tests</summary>
+
+- refuse une poignée de main sans jeton valide
+- sert une requête de lecture de l’épreuve du serveur
+- refuse commandes, autres épreuves et entrées sans épreuve (permission\_denied)
+- même erreur que l’IPC : opération inconnue, entrée invalide
+- retire licence et date de naissance, masque les noms selon le réglage RGPD
+- abonnement : événements de l’épreuve, désabonnement, libération à la déconnexion
+- wsRefusal : seuls les droits de lecture passent
+- lit toutes les épreuves de la journée, pas seulement celle du serveur
+- pointe dans ses épreuves, au journal au nom du compte (source station)
+- refuse hors portée, l’orchestration sans bail et les fonctions du poste
+- compte supprimé : appel refusé, socket fermé
+- wsAccountRefusal : bail exigé pour la structure (DT d’épreuve), poste jamais servi
+
+</details>
+
+<details>
+<summary><code>src/main/engine/api/wsLocalRefusal.test.ts</code> — 6 tests</summary>
+
+- **wsRefusal : opérations %s\*** _(each)_
+  - le contrat compte des opérations de ce groupe
+  - aucun droit du groupe n’est servi sur le réseau
+  - %s est refusé (permission\_denied) _(each)_
+  - %s est refusé à un compte, même admin (permission\_denied) _(each)_
+- **opérations du poste : pas d’outil MCP**
+  - aucune opération club:\*, station:\* ou remote:\* n’est exposée à l’agent, sauf exception d’ADR
+- **STATION\_PERMISSIONS (pas de journal, pas de réseau)**
+  - couvre exactement les droits club:, station: et remote: du contrat
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/arenaPlan.test.ts</code> — 5 tests</summary>
+
+- aucun plan : null
+- saveArenaPlan puis getArenaPlan : plan relu à l’identique ; null l’efface
+- dryRun : rien n’est écrit
+- le plan survit aux écritures de l’état de session et des réglages
+- plan invalide ou épreuve inconnue refusés
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/barrage.test.ts</code> — 19 tests</summary>
+
+- coupe du tour (2 ex aequo) : simulation, barrage\_pending, generateBarrage, score, coupe relancée
+- tableau (3 ex aequo, égalité absolue tirée au sort), réouverture par clearScore
+- ADR-0007 : BarrageGenerated et BarrageCompleted au passé en PascalCase, charges en identifiants et nombres
+- relance (replace) après un retrait pendant un barrage à 3 : barrage à 2, le premier remplacé ; clos : replace refusé
+- barrage ouvert devenu inutile (amendée le 2026-11-30) : relance refusée, coupe sans lui, barrage effacé de l’état et de la projection
+- nouveau tirage des poules (PoolsGenerated, amendée le 2026-11-30) : barrage encore exigé gardé, devenu inutile effacé
+- clôture du tour (PoolRoundClosed, amendée le 2026-11-30) : barrage devenu inutile effacé, un autre barrage se lance ensuite
+- borne d’une entrée directe (mixte A, o.86.2) : préliminaire refusé avant le barrage, ordre gardé
+- refus : aucun barrage en attente ; formule d’équipe ; MCP generate\_barrage
+- tablettes : la poule de barrage part au serveur distant, matchs marqués, 5 touches
+- sans « barrage » : épreuve rejouée comme avant (tous les ex aequo passent)
+- entrée à la borne réglée « initial\_ranking » : ex aequo départagés par le rang d’entrée, sans barrage
+- tableau composé par l’écran après le barrage : coupe avec l’ordre du barrage acceptée, coupe sans lui refusée (ADR-0040, même fonction et mêmes entrées)
+- borne d’une entrée sans « ties », ex aequo à cheval : coupe par position, inchangée
+- borne d’une entrée en barrage, 3 ex aequo : poule de barrage tous contre tous, ordre appliqué à l’entrée
+- « barrage » réglé et coupe nette : ni barrage, ni refus
+- match de barrage : abandon, forfait, exclusion refusés (unsupported\_format)
+- mixte A : l’ordre du barrage sert au tableau principal après le préliminaire et à un nouveau tirage ; plus de réouverture
+- deux barrages : un seul en cours ; la borne d’entrée close reste à côté du barrage de coupe
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/club.test.ts</code> — 23 tests</summary>
+
+- crée, relit, modifie et supprime un club
+- inscrit, modifie, archive et efface un membre
+- carte : retrouve le membre par son code, le code régénéré invalide l’ancien
+- import en lot : créés puis doublons ignorés
+- entrée hors bornes : invalid\_input ; refus du dépôt : club\_refused avec son message
+- maîtres d’armes : ajout, archivage, suppression
+- séance : préparée, ouverte, pointage, remarque, fermée
+- archivage d’une séance préparée : désarchivée, elle redevient préparée
+- archivage : rien au journal (ADR-0022, docs/adr/0057)
+- séries, jours d’ouverture et fermeture du club
+- séance fermée : un combat y est refusé (club\_refused)
+- combat : création, score, fin, classement et fiche du membre
+- exercices : création, import sans doublon, suppression
+- matériel : fiche, série, prêt, retour, suppression
+- catégories, marques, verrou et import
+- sans port : état inactif, autres opérations « unavailable »
+- tablettes : état, envoi du combat, liaison de la séance, libération
+- synchro et sauvegardes passent par le port
+- une erreur du port est rendue en club\_refused avec son message
+- onClubSynced : relaie la reprise du fichier ou la sauvegarde restaurée
+- **Mode Club : jamais sur le réseau (docs/adr/0022)**
+  - le contrat déclare les opérations du club
+  - aucune opération club:\* n’a d’outil MCP
+- **erreurs du Mode Club**
+  - refus du dépôt : club\_refused avec son message ; panne SQLite : erreur interne
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/clubSimulation.test.ts</code> — 5 tests</summary>
+
+- écrit un club complet lisible par les statistiques
+- même graine, mêmes volumes
+- refuse une période sans jour d’ouverture
+- refuse une période de plus de 366 jours, sans rien écrire
+- n’écrit rien au journal (ADR-0022)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/competitionFormula.test.ts</code> — 36 tests</summary>
+
+- liste : fournis puis personnels, standard du contexte
+- enregistrer une copie, la retrouver, la supprimer ; un modèle fourni est refusé
+- formule hors bornes refusée à l’entrée
+- liste avec « federal » : classement de suggestTemplates, score et raisons (docs/adr/0047)
+- liste avec « title » : motif cherché dans le titre (Championnat=FFE) ; sans « federal », standard en tête (docs/adr/0047, G4)
+- liste sans « federal » : standard en tête, score et raisons sur chaque modèle
+- un modèle personnel plus précis reste après les fournis (docs/adr/0033)
+- en-tête fédéral hors schéma refusé à l’entrée
+- enregistrer une copie d’un modèle fédéral : personnel, sans « validation »
+- appliquer un modèle fédéral : formule et origine écrites, état standard (docs/adr/0047)
+- appliquer un modèle fédéral par équipes : relais, tirage et places gardés
+- MCP : liste en lecture, aucun outil d’écriture des modèles
+- lecture : frise, briques autorisées, état libre sans origine
+- appliquer le standard : état standard ; modifier : adaptée avec l’écart
+- tout ou rien : une opération refusée n’écrit rien
+- modèle incompatible ou inconnu refusé
+- createCompetition avec un modèle : Tournoi des rapières, arme « Autre »
+- outils MCP de la formule d’une épreuve
+- updateCompetitionFormula écrit formula et les réglages plats du 1er tour
+- tour en vagues (docs/adr/0043) : ordre « waves », poules de 2 à 10, au-delà refusé
+- arme « Autre » : tour en vagues de 2 à 10 aussi, ordre gardé dans les réglages plats
+- tieBreakByVictory : posé et retiré par le contrat, lu par la formule (docs/adr/0043, F4e)
+- tieBreakByVictory non booléen : refus invalid\_settings, rien d’écrit
+- bornes du tour 2 refusées
+- réglages plats écrits sans formula : reportés dans la formule (ADR-0036 amendée), ou formule retirée pour la structure
+- modèle appliqué ou choisi à la création : formula enregistrée
+- S3 : refus invalid\_settings, une remarque par ligne avec la clé de la phase
+- S4 : l’effectif connu borne la somme des parts d’une scission par rang
+- S6 : tour clos (closePoolRound), la qualification qui en sort est verrouillée dès la clôture
+- S6 : updateCompetitionSettings ne contourne pas le verrou du tour clos
+- ADR-0043 F4b : petite finale et « toutes les places » modifiables jusqu’au tirage du tableau
+- S6 : après un tour joué, la phase commencée ne se retire plus
+- **modèles « bpm » retirés en G0 (docs/adr/0047, « Les modèles « bpm » ne changent pas »)**
+  - connus : 2 tours et poules seules des équipes relais FIE, épée, fleuret, sabre et Sabre Laser (#2370)
+  - épreuve d’origine retirée : « Standard » tant que la formule est celle du modèle, « Adaptée » si elle diffère
+  - jamais proposés : absents de la liste, avec ou sans contexte
+  - jamais appliqués : formula\_template\_not\_found, comme pour un identifiant inconnu
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 13 tests</summary>
+
+- createCompetition : défauts du moteur, réglages choisis fusionnés, clé inconnue et valeur invalide refusées
+- createCompetition : réglage questExcludedKeepsPoints posé à toute création, même demandé à faux (docs/adr/0052)
+- createCompetition : catégories M23 et +35 enregistrées, relues, scores par défaut (docs/adr/0050)
+- createCompetition : formule v2 écrite pour toute arme, sans customFormula ; même formule, mêmes réglages (ADR-0036, 2026-11-30)
+- createCompetition « Autre » avec customFormula dans le patch (défauts de l’écran) : formule v2 écrite, ancien format effacé (ADR-0036, 2026-11-30)
+- createCompetition : Sabre Laser individuel et par équipes créés (score max 25)
+- Sabre Laser créé avec l’ancien repli 5 / 21 (#2174 → #2205) : lu 25 / 25 (#2208)
+- escrime olympique inchangée : poule à 5, 6-2 refusé, formule au-delà de 15 refusée
+- updateCompetitionDetails : titre, date, lieu ; entrée stricte
+- updateCompetitionSettings : fusion, serveur distant prévenu, arme figée après le tirage
+- deleteCompetition : saisie distante arrêtée, épreuve supprimée
+- getCompetition et listCompetitions : dates ISO, réglages, nombre de tireurs
+- formule validée à chaque écriture (docs/adr/0012) ; réglage ancien hors bornes toléré
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 13 tests</summary>
+
+- getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile
+- archive chiffrée : mot de passe requis, faux, puis bon ; mot de passe trop court refusé
+- toute la base chiffrée (competitionId nul) ; fichier qui n’est pas une sauvegarde : invalid\_file
+- contenu qui n’est pas du base64 : invalid\_input
+- export puis réimport : mise à jour par licence, ajout sinon ; statut jamais importé
+- équipe (docs/adr/0043) : membres, niveau et marqueur HANDI suivent le tireur
+- archive invalide : invalid\_file ; épreuve inconnue : competition\_not\_found
+- export puis import : photo appliquée au tireur de même licence
+- sauvegarde .bpclub rechargée ; club déjà présent : club\_exists, sauf replace
+- photos du club par licence
+- grille → classeur en base64, relu à l’identique
+- droits : club:read pour le tableur, station:admin pour le diagnostic, jamais sur le réseau
+- cellule d’un autre type ou trop de colonnes : invalid\_input
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/devices.test.ts</code> — 10 tests</summary>
+
+- setStripDevice : piste créée au besoin, appareil relu, retiré par null ; pilotes rechargés
+- salle inconnue : venue\_not\_found ; Cyrano sans adresse refusé par le schéma
+- saveVenue garde les appareils des pistes envoyées sans deviceConfig
+- salle propre → salle de la journée → salle par défaut
+- manualStrips par updateCompetitionSettings : pistes marquées pour cette épreuve seulement
+- démarrage : port renvoyé, appareils rechargés pour l’épreuve ; déjà démarré : même port
+- envoi des HELLO choisi au démarrage (ADR-0038) ; valeur inconnue refusée
+- refus du pilote : device\_refused (message pour l’opérateur)
+- état, routes, options, secours
+- sans pilote (tests, MCP) : unavailable ; la déclaration reste possible
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/devicesControl.test.ts</code> — 7 tests</summary>
+
+- grille : protocole, liaison, BAD MATCH, piste occupée, dernier envoi ; salle chargée dans les pilotes
+- envoi en masse : verdict par piste, piste manuelle de l’épreuve libre, aucun journal
+- « toutes » les pistes déclarées ; arme seule fusionnée ; remise à blanc ; rien à envoyer refusé
+- piste inconnue du pilote au moment de l’envoi : indisponible
+- setStripDevices : pistes citées seulement, libellé gardé si absent, pistes créées
+- export puis import dans une autre salle ; essai à blanc ; erreurs ligne par ligne
+- import de l’ancien export du panneau Cyrano
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 16 tests</summary>
+
+- exemptés, 16 premiers des poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs
+- séries 2 et 1 entrées aux tours 2 et 3, en tête du serpentin
+- 32 directs et 64 qualifiés par le tableau réunis en 96, placés selon la qualificative
+- tour suivant : qualifiés = cible − entrées directes présentes
+- tableau : entrées directes en tête, puis les meilleurs des poules jusqu’à la cible
+- outils MCP générés : entries et target portés par update\_competition\_formula
+- updateCompetitionFormula : entrées par la clé de la phase, verrou S6, équipes refusées
+- score maximum et petite finale du second tableau ; effectif cible verrouillé (S6)
+- figé au premier tirage, pas recalculé par un nouveau tirage, rendu par getCompetitionState
+- départage au hasard du moteur ; non classés à la suite ; figé, rendu par getCompetitionState
+- ex aequo à cheval sur la borne d’une plage initial : chaque tireur joue le tour 1 ou entre directement, une fois
+- entrée initial ajoutée après le tirage du tour 1 : lit l’ordre figé au tour 1, stable
+- épreuve sans entrée directe : mêmes poules au même hasard, entryOrder ajouté à l’état seul
+- épreuve sans poules : skipPools ne fige rien, le tableau fige son ordre d’entrée
+- épreuve sans poules, ex aequo et non classés : entryOrder suit la graine du tableau, un seul départage
+- épreuve sans poules, tirage manuel : entryOrder = ordre d’entrée issu de la saisie
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/eventDay.test.ts</code> — 5 tests</summary>
+
+- **opérations de la journée (#1714)**
+  - importe les arbitres des épreuves puis synchronise toutes les épreuves (#1872)
+  - rattacher importe et synchronise la journée, détacher non
+  - vue d’ensemble : statut commun et conflits
+  - occupé ailleurs : vide hors journée, sinon autres épreuves seulement
+  - réservation et affectation automatique : écrites par la commande (#2134)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/exportXmlTableau.test.ts</code> — 4 tests</summary>
+
+- statut %s : perdant « %s », adversaire « V » _(each)_
+- victoire normale : V / D selon le score, sans statut spécial
+- ScoreMax : le score cible de l’épreuve (10), pas le 15 par défaut
+- Date et Heure : l’heure de début enregistrée du match de tableau
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/fencers.test.ts</code> — 7 tests</summary>
+
+- registerFencers : inscrit, statut pointé admis, doublons signalés
+- updateFencerDetails : identité seulement, champ effacé par null
+- catégorie du tireur (docs/adr/0039) : inscrite, modifiée, effacée, refusée hors codes
+- équipe (docs/adr/0043) : membres, niveau, HANDI ; catégorie et sexe déduits des membres
+- équipe sans date de naissance : catégorie et sexe inchangés
+- setFencerRankings et unregisterFencers : avant le tirage seulement
+- listFencers : ordre des dossards, dates ISO
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/finalRankingEngine.test.ts</code> — 3 tests</summary>
+
+- resultsData : tableau, non-qualifiés dans l’ordre des poules, exclus au bas sans rang
+- exports FFF et HTML : même classement, exclus absents du FFF
+- XML (GREG) : mêmes rangs, exclus sans classement
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/formulaLegacyRead.test.ts</code> — 4 tests</summary>
+
+- %s : relue à l’identique, puis formule enregistrée à la 1re écriture _(each)_
+- arme « Autre » d’avant, poules tirées : formule enregistrée, ancienne clé figée réécrite telle quelle
+- arme « Autre » avec sa seule formule : vue v1 de getCompetitionFormula dérivée d’elle, pas le défaut
+- arène Sabre Laser créée sans modèle : pas de formule construite (ADR-0044)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/groupTableaux.test.ts</code> — 8 tests</summary>
+
+- groupe exigé avec le réglage, refusé sans ; groupe inconnu
+- épreuve à deux groupes jouée par les commandes, rejouée sans écart
+- retirer le tableau d’un groupe laisse l’autre ; rejeu et reconstruction
+- placement de l’écran admis pour un groupe, identifiants préfixés
+- « toutes les places » par groupe : tableaux de classement préfixés, rejeu sans écart
+- reprise : tableau tiré à la racine avant les groupes, déplacé dans le groupe de ses tireurs
+- affichage : état de l’écran, résultats, vue du tableau et page publique lisent tous les tableaux
+- nouveau tirage des poules : tableaux des groupes retirés
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/matchCodes.test.ts</code> — 2 tests</summary>
+
+- list\_matches : chaque match de tableau porte son code, les poules aucun
+- stables après un résultat
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/matchDurations.test.ts</code> — 4 tests</summary>
+
+- sans donnée : valeurs par défaut (poule d’épée 3:30, tableau de sabre 8:00)
+- réglage du DT : l’emporte, puis retiré ; changement de piste enregistré
+- refuse une durée hors bornes (schéma)
+- historique : épreuve sans match mesuré, épreuve inconnue refusée, réinitialisation
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/memberCardCheckIn.test.ts</code> — 8 tests</summary>
+
+- **checkInByMemberCard (docs/adr/0051)**
+  - QR lu → licence normalisée → tireur pointé présent
+  - code seul accepté ; dryRun n’écrit rien
+  - déjà présent : signalé, rien réécrit
+  - refus nommés
+- **listCheckInCandidates (docs/adr/0051)**
+  - nom et prénom sans accents ni casse ; n’écrit rien
+- **checkInByMemberCard : journal et transaction (ADR-0006, 0007, 0051)**
+  - dans la transaction de runCommand ; seul événement FencerCheckedIn ; sortie sans donnée du membre
+  - expectedRevision périmée : revision\_conflict, rien écrit ; commandId rejoué refusé
+- **contrat (ADR-0008, 0009, 0051)**
+  - droits, sortie stricte, catégories des codes
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 12 tests</summary>
+
+- tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
+- tour 2 : réparti sur le classement du tour 1, pas sur le rang relu en base
+- tour 2 : tireurs non pointés écartés, poules lancées, replace refusé sans lui
+- tableau après deux tours : les survivants du tour 2, sur son classement
+- scission après deux tours : poules du tour 2 tirées par le moteur, puis scission
+- arbitres du tour courant : poules du tour 2
+- 3e tour « cumulative » : serpentin sur le classement cumulé, pas sur le tour 2 seul
+- 3e tour « previous\_round » (défaut) : serpentin sur le tour 2 seul
+- tour suivant tiré par le moteur sur le rang d’entrée au tableau
+- plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
+- outil MCP close\_tableau\_stage : clôture du tableau arrêté ouverte à l’agent (ADR-0042)
+- %s : tirage sans composition, tableau et arbitres refusés _(each)_
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/passivityCards.test.ts</code> — 8 tests</summary>
+
+- jaune P, rouge P (sans touche), noir P : rencontre décidée au score, même commandId, rejeu
+- pas de carton P à 44:44 (t.124.3) : score affiché (liveScore) ou relais enregistrés
+- noir P à égalité de score : meilleur classement (rang du tableau), rencontre suivante formée
+- rencontre tirée jusqu’au bout : noir P accepté sans changer le résultat, ou qui décide l’égalité de poule
+- Sabre Laser (relais ou arène) : unsupported\_format, rien d’écrit
+- annulation : Directoire technique seulement, jaune ou rouge P ; noir P refusé ; rejeu
+- dépôt : cartons E et cartons P de la même table lus séparément (même milliseconde)
+- outil MCP give\_passivity\_card (écriture sportive)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/poolHeads.test.ts</code> — 8 tests</summary>
+
+- 2 poules, 4 qualifiés : A1, B1, A2, B2, donc A1–B2 et B1–A2
+- le tableau tiré garde ces 4 qualifiés, sans composition
+- plus de poules que de qualifiés : la formule est refusée (S4), avec la phase en cause
+- formule « têtes de poule » 4 : les 4 demi-finalistes, croisement
+- mode hérité « semis » (clé de session rapieres) : même sortie, sans formule
+- tableau tiré : changer la qualification du tour est refusé (invalid\_settings), le reste passe
+- la formule décide ensuite
+- simulation : rien n’est effacé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/poolRefereesPreparation.test.ts</code> — 13 tests</summary>
+
+- écrits au lancement sur la poule et ses matchs, en session et en base
+- relance avec la composition : les arbitres sont conservés
+- arbitre non neutre : écrit et signalé dans refereeConflicts
+- arbitre occupé sur une autre épreuve de la journée : écrit et signalé busy\_elsewhere (amendement)
+- arbitre inconnu : referee\_not\_found, rien d’écrit
+- plus d’arbitres que maxRefereesPerPool : invalid\_composition
+- onze arbitres sur une poule : invalid\_composition (pas de refus de schéma)
+- journal inchangé : PoolsGenerated ne porte pas les arbitres
+- maxRefereesPerPool = 2 : deux arbitres, le principal passe sur les matchs
+- composition sans dryRun : invalid\_composition, rien d’écrit
+- aperçu identique au résultat sur les mêmes poules lancées, sans écriture
+- poule à arbitre prévu gardée (sauf replace), les autres proposées
+- arbitre occupé sur une autre épreuve de la journée : écarté de l’aperçu
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/poolWaves.test.ts</code> — 10 tests</summary>
+
+- le tirage suit l’ordre des vagues, launchPoolWave lance une vague, journal PoolWaveLaunched
+- épreuve sans tour en vagues : commandes refusées
+- vagues arrêtées : tour terminé sans les matchs non joués, puis reprises
+- reconstruction : l’état des vagues est réaligné sur le journal (clé waves)
+- tablettes : le moteur pousse la vague active (lancée, arrêtée, reprise, tirage)
+- vagues classiques : poules de 11 à 15 tirées avec la table fixe
+- un nouveau tirage remet les vagues à zéro
+- ordre « waves\_classic » : table fixe des poules de 10, vagues lues sur les matchs
+- poules de 2 : admises pour un tour en vagues, refusées sinon
+- ancienne clé rapieres.launchedWave lue comme alias de waves ; journal mêlant anciens et nouveaux événements, sans écart
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/privacy.test.ts</code> — 8 tests</summary>
+
+- **applyRetention**
+  - anonymise par défaut, supprime sur demande
+  - restreint à la sélection
+  - ignore une compétition ouverte, compacte la base après purge (#1882)
+- **opérations RGPD du contrat**
+  - enregistre et applique les réglages (noms abrégés à chaud)
+  - entrées non fiables refusées par le schéma, requête tronquée à 100 caractères
+  - compétition ouverte : anonymisation et effacement refusés (#1882)
+  - effacement : base compactée ensuite (#1882)
+  - conservation par le contrat : seuls les identifiants listés sont traités
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/publishResults.test.ts</code> — 13 tests</summary>
+
+- construit le XML depuis la base et l’envoie avec les champs du formulaire
+- une adresse escrime-info.com saisie comme dépôt part vers GREG, sans identifiants
+- épreuve sans lieu : not\_publishable, rien n’est envoyé
+- échec du serveur : publication\_failed, message pour l’opérateur
+- dépose le XML à l’adresse indiquée avec les identifiants
+- URL refusée %s : invalid\_url, rien n’est envoyé _(each)_
+- échec réseau : publication\_failed, mot de passe masqué et jamais logué
+- mot de passe trop long : invalid\_input, sans écho de la valeur
+- sans port de publication (MCP, tests) : unavailable
+- épreuve inconnue : competition\_not\_found
+- droit du poste, pas d’outil MCP, refusé sur le réseau, pas de journal
+- rend les poules écrites en base tant que l’état n’en a pas
+- vide sans préparation en base, ou quand l’état a ses poules
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/questBrick.test.ts</code> — 11 tests</summary>
+
+- Tour Quest → Tableau sans poules : formule enregistrée (zéro tour accepté), questConfig absent
+- réglages du Tour Quest par la commande de formule : brique mise à jour, formule gardée
+- réglage du Tour Quest écrit à plat (onglet Propriétés) : reporté dans la brique, formule gardée
+- Sabre Laser d’avant (questConfig, sans formule) : Tour Quest relu, puis dans la brique à la 1re écriture
+- onglet Formule des Propriétés (FormulaDraft) : Tour Quest lu dans la brique enregistrée
+- réglage de structure sans rapport (tableau retiré) : formule retirée, Tour Quest gardé à la relecture
+- changement d’arme (Sabre Laser → épée) : formule retirée, questConfig non écrit
+- **Tour Quest par la brique (domaine)**
+  - questConfigOf : brique de la formule, quelle que soit l’arme ; sans brique : rien
+  - withFlatSettings : réglages du Tour Quest reportés dans la brique ; l’ajouter ou le retirer reste une structure
+  - bornes du Tour Quest jugées dans la formule (qualifiés ≥ 2, combats ≥ 1)
+  - questPhaseSettings : champs modifiables seulement
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/rapieresBricks.test.ts</code> — 6 tests</summary>
+
+- modèle bpm/C/rapieres : tirage sans composition par niveau, vagues, tableau
+- modèle bpm/C/rapieres en « toutes les places » (#2013, F4g) : vagues → tableau → classement complet, tout par le moteur
+- mode spécial plus écrit : création et modification refusées
+- épreuve enregistrée en mode spécial : pilotée par le moteur, niveau lu dans la session
+- formule modifiée avant le tirage : le mode spécial est effacé, les briques gardées
+- ordre classique réglé dans la formule, ancienne épreuve comprise (waves\_classic, F4e)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/rapieresLegacyReplay.test.ts</code> — 0 test</summary>
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/refereeing.test.ts</code> — 7 tests</summary>
+
+- fusionne côté moteur sans toucher aux autres réglages de l’épreuve
+- dryRun : rien d’écrit
+- neutralité de nation lue dans les réglages : arbitre français écarté
+- par le contrat : sortie validée, outil MCP « assign\_referees »
+- arbitre non neutre accepté et signalé ; null retire l’arbitre
+- arbitre d’un match (#2151) : ce match seulement, en session et en base
+- poule ou arbitre inconnus : erreurs codées
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/referees.test.ts</code> — 4 tests</summary>
+
+- registerReferees : non pointés, doublons signalés ; listReferees
+- updateRefereeDetails, setRefereeAvailability, unregisterReferee
+- addRefereeComment (#2159) : commentaire relu par listRefereeComments, arbitre exigé
+- unregisterReferee : refusé pour l’arbitre d’un match en cours
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/remote.test.ts</code> — 31 tests</summary>
+
+- **cycle de vie du serveur**
+  - démarre, rend l’adresse, puis arrête (commandes asynchrones, sans journal)
+  - refuse un double démarrage et un port pris, avec le port en donnée
+  - arrêt d’un serveur absent : remote\_not\_running
+  - rechargement : serveur absent refusé, port hors bornes refusé par le schéma
+  - empreinte du certificat et diagnostic du pare-feu
+  - sans port du poste (MCP, tests) : unavailable
+- **session et pistes**
+  - session : démarrage, lecture, nombre de pistes, arrêt
+  - serveur sans session : getRemoteSession rend null
+  - pistes et rencontres d’équipe
+  - signature d’un match : piste absente refusée
+  - vague active : mémorisée par le port, même serveur arrêté
+- **synchro d’affichage : l’écran pousse son état, aucun fait écrit**
+  - chaque poussée appelle la méthode du serveur, sans toucher au journal
+  - fin ou remise à zéro d’un match, serveur absent : rien à prévenir
+  - un score hors bornes est refusé par le schéma
+- **mots de passe, inscription, pointage, espace formateurs**
+  - mot de passe de piste : trop court → weak\_password, piste inconnue → remote\_refused
+  - configureCheckin et configureTrainerSpace : ouverture et mot de passe, ensemble ou séparés
+  - serveur absent : toutes ces opérations refusent par remote\_not\_running
+- **thèmes, kiosque, fond d’écran**
+  - thème de l’épreuve, d’une piste et d’un type d’écran
+  - un thème invalide est refusé par le schéma
+  - kiosque et fond d’écran
+- **note d’organisation et avis**
+  - setOrgNote et clearOrgNote : serveur prévenu, avis publié à l’écran
+  - une note aux champs inconnus est refusée
+  - onRemoteActivity : filtre par épreuve, livre les avis sans épreuve à tous
+  - onRemoteClients relaie la liste des clients du serveur émetteur
+- **clients connectés**
+  - serveur arrêté : aucun client
+  - liste, commandes, nom, identification, mode kiosque
+  - une commande inconnue est refusée par le schéma
+  - commande sur un serveur arrêté : remote\_not\_running
+- **réglages valables pour tous les serveurs**
+  - webhook poussé à chaque serveur actif
+  - test du webhook : succès, URL refusée, échec du service
+  - logo et synthèse vocale : validés puis confiés au port
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/replay.test.ts</code> — 9 tests</summary>
+
+- épreuve complète : appel, poules, abandon, annulation, retrait et réintégration, tableau
+- « toutes les places » : tableaux de classement à identifiants déterministes
+- tours multiples : tour clos archivé, éliminés, tour 2
+- écart détecté : score modifié hors commande, tableau retiré hors journal
+- journal sans tirage : incomplet, seuls les statuts sont comparés
+- état conforme : rien à faire
+- score de poule et statut modifiés hors commande : dryRun puis réparation
+- décision du tableau effacée hors commande : vainqueur rendu, tableau propagé
+- écart de structure : rendu, non corrigé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/replayFormats.test.ts</code> — 4 tests</summary>
+
+- tableaux séparés, deux groupes : poules, tableau de chaque groupe, retrait, sans écart
+- épreuve séparée : groupe extrait, tableau joué dans chaque épreuve, sans écart
+- relais FIE : poule, retrait et réintégration, remplaçant, tableau jusqu’à la finale, sans écart
+- arène Sabre Laser : calendrier de 8 équipes, tableau jusqu’à la finale, sans écart
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/reports.test.ts</code> — 4 tests</summary>
+
+- getCompetitionStats : matchs de poule, durée moyenne, palmarès
+- listScoreAudit : historique des scores de l’épreuve
+- listRefereeComments : tous, ou ceux d’un arbitre
+- getTableauSignatures : signatures des matchs demandés
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/season.test.ts</code> — 2 tests</summary>
+
+- includeInSeason : classement calculé par le moteur, reversement sans doublon
+- excludeFromSeason et resetSeason
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/settings.test.ts</code> — 8 tests</summary>
 
 - valeurs par défaut, validation, reprise douce des valeurs localStorage
 - dossiers de l’agent : chemins absolus seulement
@@ -3570,7 +3962,66 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/domain/sport.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/commands/signatures.test.ts</code> — 3 tests</summary>
+
+- matchs terminés exigés, puis feuille verrouillée une fois signée par tous
+- tireur hors poule, image non PNG : refus
+- match de poule refusé, match inconnu refusé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/simulation.test.ts</code> — 4 tests</summary>
+
+- remplace touches, cartons et durée ; null efface ; rien au journal
+- match absent : found faux ; épreuve inconnue ou entrée invalide refusées
+- remplace les événements du match d’un bloc, chrono compris ; listes vides : effacés
+- match pas en base : found faux, rien d’écrit
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/splitCompetition.test.ts</code> — 20 tests</summary>
+
+- outil MCP split\_competition, droit competition:write
+- qualification du tour appliquée : les non-qualifiés restent classés dans l’origine
+- par rang : une fille par branche, tireurs copiés, journaux, historique, rejeu
+- écart d’historique réparé par la reconstruction (projection du journal)
+- par sexe, branche « poules puis tableau » : appel, tireurs pointés, rang d’entrée
+- par catégorie : catégorie de la fille quand la branche n’en a qu’une
+- par catégorie : plusieurs catégories dans la branche → la plus jeune (V3 + V4 → V3)
+- split\_value\_missing : tireur sans catégorie ; la simulation le liste sans refuser
+- refus : sans scission, poules non terminées, branche manuelle inconnue
+- échec au milieu : tout est annulé (ni fille, ni tireurs, ni marque, ni journal)
+- clôture sans nouveau tour, puis restants répartis par rang d’entrée au tableau
+- manuelle : affectations de l’écran, classement d’entrée dans la simulation
+- compétition couplée (toutes les branches restent) : refus, tableaux séparés
+- ancienne compétition couplée (réglage seul, sans formule) : refus
+- une branche restée, l’autre partie : formule refusée (pas de mélange)
+- par sexe, toutes les branches partent : deux filles, aucun groupe extrait par sexe
+- qualifiés du deuxième tour dans l’ordre de son classement
+- la fille tire selon le mode de sa branche : graine, aperçu rejouable, journal, rang d’entrée
+- barrage ouvert devenu inutile effacé par la scission, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
+- fille de scission : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/splitOff.test.ts</code> — 8 tests</summary>
+
+- crée l’épreuve séparée en une commande, journalise les deux faits, rejoue sans écart
+- après l’extraction : le groupe n’a plus de tableau ici, l’épreuve séparée tire le sien
+- refus : sans tableaux séparés, groupe inconnu, déjà extrait, tableau tiré ; dryRun
+- échec au milieu : tout est annulé (ni épreuve, ni tireurs, ni marque, ni journal)
+- rebuildCompetitionState : marque et classement importé rendus d’après le journal
+- outil MCP split\_off\_group (écriture)
+- barrage ouvert devenu inutile effacé par l’extraction, barrage encore exigé gardé (docs/adr/0049, amendée le 2026-11-30)
+- épreuve extraite : reprend le réglage questExcludedKeepsPoints de l’origine (docs/adr/0052)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/sport.test.ts</code> — 34 tests</summary>
 
 - poules → arbitres → scores → tableau → classement final → exports
 - régénérer des poules jouées exige replace
@@ -3578,13 +4029,389 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - formats non pris en charge : erreur explicite
 - pas assez de tireurs pointés
 - abandon en poule : statut du tireur, ses autres matchs perdus, écarté du tableau
-- Sabre Laser : scores max effectifs de l’écran (21 en poule)
+- Sabre Laser : score max 25 par défaut en poule et au tableau, réglable (#2208)
 - tableau terminé : phase Résultats
+- deux saisies du même match (docs/adr/0029) : la dernière l’emporte, le journal garde les deux
+- journal de l’épreuve (#1980) : scores, poule terminée, tableau, auteur et source
 - révision : une sauvegarde de l’écran sur un état périmé est refusée
 - export : dossier hors périmètre refusé, pas d’écrasement par défaut
+- tours multiples : score du tour courant, tour terminé figé
+- rapières : score de poule admis
+- équipes : refusé
+- toutes les places : barrages, tableaux de classement, classement complet
+- projection du moteur avec la révision du journal ; null avant ouverture
+- composition telle quelle, journal PoolsGenerated, bornes de taille conservées
+- tour 2 : historique gardé ; rapières admises, vagues remises à zéro
+- composition invalide ou épreuve par équipes : refus, rien d’écrit
+- tireur en retard : un match contre chacun, poule rouverte, PoolFencerAdded
+- qualifiés et éliminés, tour archivé avec son appel, tour 2 tiré par composition
+- « toutes les places » : placement tel quel, TableauGenerated, jouable jusqu’au bout
+- « toutes les places » sans placement (#2013, F4g) : tableau de l’écran, classement complet
+- placement invalide ou tableaux séparés sans groupe : refus
+- sans correction : refusée ; avec motif : tableau gardé, journal des scores et du journal
+- tableau à refaire : retiré avec la correction ; statut spécial refusé
+- poule : match remis à jouer, classement recalculé, ScoreCleared
+- tableau : match rouvert tant que le tour suivant n’est pas joué ; poules figées
+- poule : piste et arbitres (principal propagé aux matchs) ; match de tableau : piste et arbitre
+- adjustRanking : ordre du DT, classements de poule alignés, RankingAdjusted
+- skipPools puis tableau ; clearTableau retire le tableau
 - **validation des scores de poule (identique à l’écran)**
   - score max, égalité, vainqueur contraire
   - statut spécial au perdant, priorité marquée
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 40 tests</summary>
+
+- lit les valeurs par défaut, modifie puis relit
+- mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
+- animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
+- refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
+- résout le nombre de pistes : journée, sinon salle par défaut
+- reprise des réglages localStorage : « missing » ne remplace pas, « write » écrit
+- dossiers de l’agent : défauts du poste, retrait
+- dossier de sauvegarde : lu, puis remis au défaut (#2134)
+- setBackupDir (docs/adr/0030) : dossier existant enregistré ; absent ou relatif refusé
+- setBackupDir : dossier en lecture seule refusé
+- dossier propre d’une épreuve : réglage du poste, lu, fixé, retiré (docs/adr/0030)
+- dossier propre d’une épreuve : refus dir\_not\_found, competition\_not\_found
+- le champ settings.backupDir sort de updateCompetitionSettings (schéma)
+- addAgentFolder (docs/adr/0030) : dossier existant ajouté une fois ; absent refusé
+- onStationSettingsChanged : relaie les changements de paramètres, pas les autres
+- crée, renomme, désigne par défaut et supprime
+- refus du dépôt rendus en station\_refused, message gardé
+- enregistre, remplace par identifiant, supprime
+- deux sauvegardes concurrentes ne s’écrasent pas ; thème invalide refusé
+- sans port du poste : unavailable
+- crée, modifie, rattache des épreuves, supprime
+- arbitres de la journée : inscription, armes, vue d’ensemble, report dans les épreuves
+- occupation des pistes : une entrée par piste de la salle, toutes libres au départ
+- pistes en temps réel : tableau sans serveur ouvert, réservation, affectation automatique
+- retrouve une personne par nom ou licence, exporte ses données
+- anonymise : la personne n’est plus retrouvée, l’autre reste
+- efface ; une épreuve ouverte ou servie refuse l’anonymisation et l’effacement
+- réglages : enregistrés dans le dossier du poste, assainis
+- conservation : candidats échus, application aux seuls identifiants listés
+- sans port du poste : réglages indisponibles, droits des personnes fonctionnent
+- état, réglages, jeton, journal : par le port du serveur
+- bibliothèque : vide, puis enregistrée dans logos.json sans doublon d’id
+- logo qui n’est pas une image, ou plus de 20 logos : invalid\_input
+- logo actif : ancien logo.dat repris en base une fois, puis supprimé
+- système par défaut, manuel normalisé et enregistré, essai par le port
+- adresse invalide ou avec identifiants : station\_refused, réglage inchangé
+- contenu JSON en base64, nom horodaté, liste blanche de champs
+- **contrat du poste**
+  - 76 opérations (dont 6 du mode Client-Serveur et 6 du poste client), chacune avec son gestionnaire
+- **listPlaceSuggestions (docs/adr/0026)**
+  - texte nettoyé transmis au port, langue par défaut fr
+  - texte trop court : refus du contrat ; poste sans service : indisponible
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/stationAccounts.test.ts</code> — 5 tests</summary>
+
+- créer, lister, modifier, supprimer : jamais le mot de passe, rien au journal
+- refus du moteur : login\_taken, weak\_password, account\_not\_found, rôle hors contrat
+- sans port du poste (MCP, tests) : unavailable
+- état et réglages par le port \`ctx.station.server\`, rien au journal
+- entrée hors contrat refusée ; sans port du poste : unavailable
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/strips.test.ts</code> — 13 tests</summary>
+
+- plan par défaut sans ligne ; épreuve inconnue refusée
+- setStripStart : écrit, journalise, signale ; même valeur : rien
+- setStripAvailability : panne puis remise en service, journal et rejeu sans écart
+- rejeu : un plan changé hors commande est un écart
+- eventDayId : la panne vaut pour toutes les épreuves de la journée, un commandId
+- journée : une runCommand par épreuve, journal:appended pour chacune, commandId repris
+- journée : rejouer le même commandId ne réécrit rien (command\_already\_applied)
+- journée : une épreuve en échec au milieu → aucune écriture, aucun événement
+- journée : expectedRevision refusé (une révision par épreuve)
+- refus : journée inconnue, ni ou les deux identifiants, piste hors bornes
+- outils MCP : lecture du plan, écriture par la même commande
+- serveur distant : reçoit le plan relu après la commande (écran ou MCP)
+- suppression de l’épreuve et archive .bpm : parcours générique de competition\_id
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/tableauDraw.test.ts</code> — 13 tests</summary>
+
+- paires : graine tirée, emplacements par paire, seedA/seedB = rang d’entrée, état et journal
+- paires bornées (ADR-0045 amendée) : drawHeads placés, paires jusqu’à drawUpTo, strict au-delà
+- bornes sans tirage par paires : formule refusée (invalid\_settings)
+- aperçu puis tirage avec la graine de l’aperçu : même tableau ; même graine, même tirage
+- graine hors bornes refusée par le contrat
+- refus de la composition de l’écran : mode autre que strict (invalid\_composition)
+- strict sans formule : tableau identique au placement strict (épreuve existante)
+- clearTableau efface le tirage ; un nouveau tirage tire une nouvelle graine
+- tableaux séparés : tirage rangé avec le tableau du groupe
+- journal : un tirage différent de l’état est un écart (tableau\_draw)
+- S6 : draw verrouillé une fois le tableau tiré
+- skipPools range par rang puis par nom ; fencerIds ne sert qu’à choisir
+- strict compris : ex aequo et non classés tirés avec la graine ; composition refusée
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/tableauManualDraw.test.ts</code> — 5 tests</summary>
+
+- par paires : aperçu avec blocs, manualOrder appliqué, journal et état manual sans graine, projection
+- refus invalid\_draw : sortie de paire, oubli, doublon, avec seed ; rien d’écrit
+- refus invalid\_draw : manualOrder avec une composition de l’écran (strict après poules) ; rien d’écrit
+- tableau au rang d’entrée : ex aequo et non classés rangés par le DT, mentions gardées
+- Rejouer avec cette graine : même tirage ; matchs joués : bracket\_has\_scores sans replace
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/tableauPlacesUpTo.test.ts</code> — 3 tests</summary>
+
+- 32 tireurs, places jusqu’à 8 : tableau 5-8 seul, classement complet par tour puis rang d’entrée
+- sans borne : tous les tableaux de classement (épreuve existante rejouée à l’identique)
+- S6 : placesUpTo verrouillé une fois le tableau tiré ; refus invalid\_settings des valeurs
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/tableauStage.test.ts</code> — 5 tests</summary>
+
+- demies jouées : finalistes au tour suivant par rang d’entrée, demi-finalistes éliminés
+- refus : demie non jouée, ou formule sans tableau arrêté
+- tours après l’arrêt : score refusé, écran comme tablettes (ADR-0037)
+- pilotage hors écran (MCP) : plusieurs tours de poules plus refusés (ADR-0042)
+- publication du moteur (GREG / FTP) : restants, éliminés du tableau, puis des poules
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teamAllPlaces.test.ts</code> — 10 tests</summary>
+
+- 8 équipes : tableau 5-8 créé à la fin des quarts, identifiants -c5, journal et projection
+- placesUpTo 4 : petite finale seule, perdants des quarts 5e à 8e, rangs distincts par place d’entrée (FIE o.98.3)
+- 5 équipes (exempts) : une seule perdante des quarts, exempte dans son tableau, 5e
+- réouverture d’un quart : demi-finale et tableau 5-8 retirés ; refusée si une rencontre de classement est jouée
+- rencontre de classement : remplaçant et cartons par les mêmes commandes, rejeu sans écart
+- sans « toutes les places » : ni tableau de classement ni champ \`table\` (épreuve existante)
+- replace + seed : même tirage refait, tableau, classement, relais et cartons du tableau effacés, poules intactes, rejeu sans écart ; sans replace : bracket\_has\_scores
+- équipe retirée (%s) sur une rencontre du tableau : replace refusé (team\_withdrawn), dryRun compris, rien n’est effacé _(each)_
+- équipe retirée en poule seulement : replace accepté, tableau refait
+- allPlaces et placesUpTo acceptés ; stopAt refusé ; placesUpTo figé une fois le tableau tiré
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teamCards.test.ts</code> — 11 tests</summary>
+
+- jaune puis rouge (t.165), palier + 1 seulement avec le rouge (t.41.1), état, rejeu
+- entrée : exactement un de reason/type ; motif hors arme, relais inconnu, type d’appareil
+- carton après le END du dernier relais : accepté tant que la rencontre suivante n’a pas commencé
+- armes olympiques : tireur exclu, rencontre perdue, équipe exclue sous le même commandId
+- Sabre Laser : noir individuel, tireur retiré seulement (Livret 2 VIII.7, XII « A venir »)
+- withdrawTeam (o.99.7.a) : rencontre perdue, équipe retirée ; tableau : rencontre suivante créée
+- escalade E, noir accepté, équipe hors rencontre, annulation, rejeu
+- carton E hors arène refusé ; withdrawTeam en arène refusé
+- annulation d’un rouge : escalade recalculée, palier de nouveau strict
+- épreuve antérieure : cartons en table sans événement, pas de faux écart
+- give\_team\_card, give\_relay\_card, cancel\_\*, withdraw\_team (écriture sportive)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teamEntry.test.ts</code> — 7 tests</summary>
+
+- individuelle par défaut ; équipes de 2 avec libellés ; retour à l’individuelle
+- entrée %j refusée _(each)_
+- répartition du tour : serpentin par défaut, « par niveau » réglable, valeur inconnue refusée
+- aucun par défaut ; critères réglables, vides ou null : retirés
+- critères %j refusés _(each)_
+- « par niveau » : équipes de même niveau regroupées, les plus faibles dans la 1re poule
+- serpentin (défaut) : niveaux mélangés, tirage inchangé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teamRelays.test.ts</code> — 14 tests</summary>
+
+- 9 relais : score de chaque relais, cumul calculé, vainqueur, journal, rejeu sans écart
+- refus : ordre des relais, relais terminé, palier, rencontre inconnue ; égalité en poule admise
+- épreuve individuelle refusée ; recordScore et generateTableau nomment la commande d’équipe
+- réouverture du dernier relais : score gardé, rencontre en cours, nouvel enregistrement
+- remplaçant : relais non terminés du tireur sortant ; un seul par équipe et par rencontre
+- le remplaçant sort, le tireur remplacé revient à sa place, une fois ; journal et rejeu
+- retour : seul le tireur remplacé revient (invalid\_composition sinon)
+- remplacement définitif : journal porte final, retour refusé
+- final facultatif, faux par défaut : absent du journal
+- placement, demi-finales, finale créée après les deux demi-finales, rejeu sans écart
+- remplacement du tableau tant qu’aucun relais n’est joué ; refus : titulaires manquants
+- 5 équipes sans poules : exemptés, rencontre du 2e tour formée d’emblée
+- relais écrit hors moteur (version antérieure) sur une rencontre du journal : écart rendu
+- outils MCP des relais et du tableau d’équipes (écriture sportive)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teams.test.ts</code> — 9 tests</summary>
+
+- inscrit, compose et supprime sans journal
+- refus : épreuve individuelle, équipe inconnue, tireur d’une autre épreuve ou d’une autre équipe
+- relais FIE : poule unique, rencontres et relais déterministes, journal, rejeu sans écart
+- composition figée après le tirage ; nouveau tirage par « replace » tant qu’aucun relais n’est joué
+- arène Sabre Laser : calendrier figé de 8 équipes, plafond 5 ; refus hors 8 ou 12
+- refus : titulaires manquants, moins de 2 équipes, épreuve individuelle ; generatePools nomme la commande d’équipe
+- écarts : relais retiré ou rencontre hors journal signalés
+- outil MCP generate\_team\_pools (écriture sportive)
+- rencontres de l’ancien écran (UUID) lues dans le bloc « teams », journal incomplet sans écart
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teamsFederalImport.test.ts</code> — 4 tests</summary>
+
+- rang d’entrée : somme des classements des titulaires du fichier ; équipe incomplète au nom
+- sans formule d’équipe : poule unique tous contre tous dans l’ordre des noms, rejeu identique
+- formule « individuelle » enregistrée (sans general.teamMatch) : même poule unique
+- formule d’équipe : 2 poules de 4 en serpentin au rang d’entrée importé, tableau, rejeu
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/teamsFormula.test.ts</code> — 67 tests</summary>
+
+- registerTeam : rang facultatif, rendu par la commande et le bloc « teams »
+- updateTeam : nom, club, rang (null le retire), sans journal ; refus après le tirage
+- outil MCP update\_team (inscription)
+- noir P à égalité de score en poule : rang d’entrée (rang saisi), pas le nom
+- noir P en poule sans rang saisi : somme des classements des titulaires
+- formule d’équipe : poules de la taille du tour, serpentin au rang d’entrée, journal, rejeu
+- generateTeamPools et generateTeamTableau lisent leurs phases par phaseSettings (ADR-0036)
+- formule « individuelle » enregistrée (sans general.teamMatch) : poule unique par nom, à l’identique
+- poolCount : nombre de poules demandé (formule d’équipe) ; trop de poules refusé ; sans formule d’équipe, poule unique gardée
+- tableau seul : pas de poules (no\_pools) ; tableau placé au rang d’entrée
+- qualification du tour vers le tableau : nombre, coupe à la barre (ADR-0040)
+- formule avec tour de poules : tableau refusé avant le tirage des poules
+- relais créés avec la règle de leur phase ; rencontre figée si la formule change
+- épée à 3 titulaires : palier par phase, ordre FIE dans chaque phase
+- ordre FIE imposé à 3 titulaires en épée, fleuret, sabre : rotation refusée (invalid\_team\_match)
+- tableau sans poule tiré : composition et inscription figées (ADR-0024 amendée, ADR-0044)
+- remplaçants contrôlés par le moteur à l’inscription (assignTeamFencer)
+- remplaçants contrôlés au remplacement (substituteTeamFencer) : règle de la phase
+- perdants des demi-finales en petite finale ; rouvrir une demi-finale la retire
+- épreuve sans formule d’équipe : même résultat que l’écran (computeTeamFinalRanking)
+- formule d’équipe : petite finale, puis équipes éliminées à l’issue des poules
+- updateCompetitionFormula : règle de rencontre posée depuis les réglages, réglages plats écrits
+- refus : brique non admise (team\_brick\_unsupported), effectif d’équipes (S3)
+- arène Sabre Laser : formule d’un modèle fixe, non modifiable (unsupported\_format)
+- arène Sabre Laser : un réglage de structure ne retire pas la formule figée (ADR-0036 amendée, ADR-0044)
+- épreuve individuelle : teamMatch (général et de phase) retiré à l’écriture, aucun réglage d’équipe dérivé
+- épreuve devenue individuelle : règle de rencontre retirée de la formule enregistrée
+- pose general.teamMatch depuis les réglages ; garde celle de la formule écrite
+- rotation à 3 titulaires en épée refusée (invalid\_team\_match), rien d’écrit
+- brique Tour Quest refusée pour une épreuve par équipes (team\_brick\_unsupported)
+- formule valide acceptée ; effectif d’équipes jugé (S3) comme par updateCompetitionFormula
+- réglage de structure (poolRounds, hasDirectElimination) : refusé, la formule d’équipe reste
+- réglage reporté : formule gardée avec sa règle de rencontre, jugée par les contrôles d’équipe
+- remarque déjà présente dans la formule enregistrée : un autre réglage plat reste écrit
+- changement d’arme avant le tirage : la formule d’équipe est retirée (ADR-0044, ADR-0036)
+- formule « individuelle » à 2 tours qui deviendrait formule d’équipe au report : contrôles d’équipe, refus
+- formule sans règle de rencontre (épreuve existante) : un réglage plat reporté pose la règle (ADR-0044)
+- formule sans règle de rencontre (épreuve existante) : réglage de structure écrit, formule relue
+- poules d’équipes tirées : type d’épreuve, formule à la carte, classement d’entrée, désinscription refusés
+- tableau d’équipes tiré sans poule : arme figée
+- formule d’équipe palier 4, 3 titulaires : cible 36 ; score\_above\_max au-delà
+- relais FIE : formule enregistrée avec general.teamMatch, tirée par la formule
+- formule créée jugée par les contrôles d’équipe : 2 tours de poules refusés ; modèles « équipes » sans 2 tours ni poules seules
+- arène Sabre Laser, épreuve individuelle : pas de règle de rencontre posée
+- choix du 2e remplaçant ; non-remplaçant refusé ; un seul remplaçant par rencontre ; rejeu
+- sans inFencerId : le premier remplaçant (comme avant)
+- qualification qui coupe : classement d’entrée coupé avant le tirage, tableau tiré ensuite
+- tableau sans poule : rang d’entrée, avant et après le tirage
+- tableau sans poule : à égalité, le noir P donne la rencontre à la meilleure tête de série, pas au nom
+- coupe après les poules : équipe coupée après le tableau, petite finale
+- tableau seul : classement du tableau placé au rang d’entrée
+- tableau d’équipes tiré : petite finale figée au tirage (updateCompetitionFormula refusé)
+- tableau d’équipes tiré : petite finale figée aussi par updateCompetitionSettings (réglage plat, settings.formula)
+- poules d’équipes tirées : une écriture plate qui retire le tour est refusée (formule à la carte figée, S6)
+- poules d’équipes tirées : le tour de poules ne se retire plus
+- poules jouées et tableau tiré : la qualification du tour ne change plus
+- tableau sans poule par paires : graine, emplacements par paire, ordre d’entrée gardé, journal et état
+- tableau sans poule par paires borné : drawHeads placés (o.102.1), paires ensuite
+- tirage manuel : manualOrder appliqué, journal et état manual sans graine, projection sans écart
+- tirage manuel refusé : sortie de paire, oubli, avec une graine (invalid\_draw)
+- règle ffe (RS FFE 9.2.1) : total des trois meilleurs numéros, remplaçants compris ; ex aequo tirés avec la graine
+- règle entered (FIE) : pas de rang calculé, équipes sans rang saisi tirées au sort
+- règle ffe aux poules : serpentin au total FFE ; ex aequo tirés par le hasard injecté (sans hasard : au nom)
+- règle ffe, generateTeamPools : équipes à total et meilleur numéro égaux placées au serpentin par le hasard injecté (ADR-0044)
+- sans poule : rang effectif égal et sans rang tirés au sort avec la graine, pas au nom
+- après des poules, strict : placement au classement de poule, inchangé
+- S6 : draw du tableau d’équipes verrouillé une fois tiré
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/ties.test.ts</code> — 15 tests</summary>
+
+- tableau, réglage absent : tous les ex aequo passent ; la simulation les signale
+- tableau : « ties » de la commande prime ; départage au rang d’entrée, quota tenu
+- tirage non strict (ADR-0045) : même coupe, mêmes ex aequo à la barre, mêmes qualifiés
+- tableau : réglage de la formule « initial\_ranking » appliqué sans champ
+- tour de poules : simulation, réglage de la formule, « ties » qui prime, PoolRoundClosed
+- « barrage » : barrage\_pending tant que le barrage n’est pas joué (docs/adr/0049), rien d’écrit
+- scission par rang : simulation, réglage de la branche, « ties » qui prime, GroupSplitOff
+- scission : « barrage » en attente (barrage\_pending), aucune fille créée
+- scission par rang avec barrage joué : l’ordre du barrage fait la coupe (docs/adr/0049)
+- 2e tour : rang d’entrée = place au tour précédent, pas le classement initial
+- scission après deux tours : rang d’entrée = place au tour précédent
+- classement final du tableau : coupe figée par le tableau tiré, pas par la formule
+- « draw » (F1c) : tirage au sort par le moteur au moment de la coupe, figé par l’événement
+- « draw » : tableau et scission tirés au sort par le moteur, quota tenu
+- MCP : même champ « ties » sur les outils de coupe (ADR-0008)
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/training.test.ts</code> — 15 tests</summary>
+
+- **serveur d’entraînement**
+  - démarre, rend l’adresse, puis arrête
+  - refuse un double démarrage (training\_already\_started)
+  - refus du port rendu sous son code, port hors bornes refusé par le schéma
+  - arrêt d’un serveur absent : training\_not\_started
+  - hors du poste Electron (pas de port) : unavailable
+- **session**
+  - démarre la session avec les règles libres, puis l’arrête
+  - refus du serveur (session déjà active) : remote\_refused, message gardé
+  - entrées bornées : pistes, arme et règles inconnues refusées
+  - session, arènes et historique du serveur démarré
+- **serveur arrêté**
+  - historique, arènes et session vides (comme l’ancien canal)
+  - session, thème et démo refusés : training\_not\_started
+- **thème et démo**
+  - applique le thème %s _(each)_
+  - refuse un thème inconnu ou personnalisé (invalid\_theme), avant l’état du serveur
+  - ouvre les écrans de démo et rend leur nombre
+- **onTrainingActivity**
+  - relaie le match fini jusqu’à la désinscription
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/withdrawal.test.ts</code> — 9 tests</summary>
+
+- à l’appel : forfait DNS, journal, puis réintégration
+- en poules : matchs non disputés perdus, simulation sans écriture, réintégration
+- instantané écrit par l’écran d’avant le lot N (même format) : relu par reinstateFencer
+- au tableau : exclusion sur carton noir, l’adversaire passe ; réintégration bornée
+- adversaire pas encore connu au tableau : match\_not\_ready
+- recordScore avec statut du perdant : ScoreRecorded et FencerWithdrawn sous une commande
+- recordScore : exclusion sur carton noir, motif black\_card
+- tireur inconnu : refus
+- épreuve par équipes (docs/adr/0024, §3) : statut et motif, journal sans match, pas d’instantané
 
 </details>
 
@@ -3609,247 +4436,62 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/ipc/clubHandlers.test.ts</code> — 9 tests</summary>
-
-- **handlers club:\* (#1872)**
-  - enregistre tous les canaux club:\*
-  - jours d’ouverture et fermetures : délèguent au dépôt
-  - inventaire : délègue au dépôt, filtres et booléens par défaut
-  - booléens stricts et filtres par défaut
-  - club : objets vides par défaut
-  - classement : force les combats terminés
-  - fiche membre : stats, face-à-face, progression par trimestre
-  - période inconnue → mois
-  - score de la tablette → combat club terminé (saisie arbitre), autres matchs ignorés
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/cryptoHandlers.test.ts</code> — 4 tests</summary>
-
-- **registerCryptoHandlers (#1341)**
-  - enregistre les trois canaux crypto:\*
-  - protect / unprotect font l’aller-retour en base64
-  - renvoie null sans chiffrement disponible
-  - refuse les entrées non-chaîne
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/cyranoHandlers.test.ts</code> — 6 tests</summary>
-
-- **cyranoHandlers — table des pistes**
-  - épreuve hors journée : table propre à l’épreuve
-  - épreuves d’une même journée : une seule table, partagée
-  - journée encore vide : la table existante de l’épreuve est reprise
-  - épreuve suivie par piste
-  - table modifiée serveur démarré : HELLO envoyé aussitôt
-  - entrées invalides refusées
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/dayStripHandlers.test.ts</code> — 4 tests</summary>
-
-- **dayStripHandlers (#1878)**
-  - tableau des pistes : occupée, libre avec proposition
-  - affectation : piste hors salle ou réservée refusée, piste libre acceptée
-  - réservation : entrées invalides refusées, null retire la réservation
-  - affectation automatique : la piste libre est prise sans clic
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/dbHandlers.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/ipc/dbHandlers.test.ts</code> — 1 test</summary>
 
 - **bus d’événements db (#1298)**
-  - emitCompetitionEvent diffuse aux fenêtres
-  - db:updateMatch et db:createMatch émettent matches:changed
-  - db:updateMatch : motif de correction au journal, jamais écrit dans le match (#1996)
-  - db:addFencer émet fencers:changed pour la compétition
+  - emitCompetitionEvent publie sur le bus du contrat, plus sur un canal IPC (ADR-0010)
 
 </details>
 
 <details>
-<summary><code>src/main/ipc/eventDayHandlers.test.ts</code> — 4 tests</summary>
-
-- **handlers eventDay:\* (#1714)**
-  - importe les arbitres des épreuves puis synchronise toutes les épreuves (#1872)
-  - rattacher importe et synchronise la journée, détacher non
-  - vue d’ensemble : statut commun et conflits
-  - occupé ailleurs : vide hors journée, sinon autres épreuves seulement
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/fileHandlers.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/ipc/fileHandlers.test.ts</code> — 6 tests</summary>
 
 - **registerFileHandlers (#1341)**
   - enregistre les canaux file:\* et dialog:\*
   - refuse d’écrire un chemin non autorisé par une boîte de dialogue (#1146)
+  - écrit des octets (fichier de données rendu par le contrat, ADR-0021) ou du texte
+  - dialog:openFile texte : fichier lu en texte par le main, chemin autorisé en lecture (ADR-0021)
+  - dialog:openFile binaire : octets bruts, option retirée du dialogue natif
+  - dialog:pickDirectory (docs/adr/0030) : chemin rendu, null si annulé, rien d’autre
 
 </details>
 
 <details>
-<summary><code>src/main/ipc/ftpHandlers.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/ipc/ipcChannelAllowlist.test.ts</code> — 3 tests</summary>
 
-- **parseRemoteUrl (#1331)**
-  - accepte ftp et ftps, avec port et dossier décodé
-  - accepte http et https pour un dépôt HTTP PUT
-  - refuse les autres schémas, les URL sans hôte et les identifiants dans l'URL
-- **parseFtpRequest (#1331)**
-  - accepte une requête bien formée
-  - refuse un nom de fichier, un XML, une URL ou des identifiants invalides
-- **publishRemote en FTP/FTPS (#1331)**
-  - se connecte, va dans le dossier, dépose le fichier puis ferme
-  - n'envoie pas d'identifiant vide et ne change pas de dossier à la racine
-  - ferme toujours la connexion et remonte l'erreur, sans le mot de passe
-- **publishRemote en HTTP PUT (#1331)**
-  - envoie le XML en PUT vers \<dossier\>/\<fichier\> avec authentification Basic
-  - sans identifiant complet, n'envoie pas d'en-tête Authorization
-  - remonte le code HTTP en cas d'échec, sans le mot de passe
-- **publishRemote : URL refusée (#1331)**
-  - ne se connecte pas si le schéma est refusé
+- **liste autorisée des canaux IPC (#2432, ADR-0030)**
+  - refuse un canal inconnu même si un autre disparaît (nombre inchangé)
+  - accepte les canaux de la liste, enregistrés plusieurs fois ou non
+  - src/main : chaque canal est dans la liste, et la liste ne garde aucun canal retiré
 
 </details>
 
 <details>
-<summary><code>src/main/ipc/gregHandlers.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/ipc/privacyHandlers.test.ts</code> — 1 test</summary>
 
-- **parseGregRequest (#1328)**
-  - accepte une requête bien formée
-  - refuse un nom de fichier qui sort du dossier attendu
-  - refuse un champ inconnu ou manquant
-  - ignore les champs supplémentaires (jamais transmis)
-  - refuse un XML vide ou une requête non objet
-- **publishToGreg (#1328)**
-  - envoie le fichier puis valide le formulaire, dans cet ordre
-  - s'arrête à la première étape en erreur HTTP
-  - remonte une erreur réseau sans lever d'exception
+- **RGPD côté main**
+  - archive chiffrée du menu : nom et contenu base64 envoyés à l’écran, aucun canal ipcMain
 
 </details>
 
 <details>
-<summary><code>src/main/ipc/mcpHandlers.test.ts</code> — 2 tests</summary>
-
-- **contrôleur MCP**
-  - désactivé par défaut ; --mcp l’active sans toucher aux réglages enregistrés
-  - jeton illisible : serveur non démarré, erreur token\_unreadable, puis régénération
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/privacyHandlers.test.ts</code> — 8 tests</summary>
-
-- **applyRetention**
-  - anonymise par défaut, supprime sur demande
-  - restreint à la sélection
-  - ignore une compétition ouverte, compacte la base après purge (#1882)
-- **handlers privacy:\***
-  - enregistre et applique les réglages (noms abrégés à chaud)
-  - filtre les entrées non fiables
-  - compétition ouverte : anonymisation et effacement refusés (#1882)
-  - effacement : base compactée ensuite (#1882)
-  - archive chiffrée : mot de passe trop court, aucun fichier en attente
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/remoteClientsHandlers.test.ts</code> — 4 tests</summary>
-
-- **registerRemoteClientsHandlers (#1341)**
-  - enregistre les canaux clients et synthèse vocale
-  - getConnectedClients : serveur absent → liste vide
-  - getLogos : fichier absent → liste vide
-  - saveLogos : entrée non tableau refusée
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/remoteDisplayHandlers.test.ts</code> — 2 tests</summary>
-
-- **registerRemoteDisplayHandlers (#1341)**
-  - enregistre les canaux écrans / notes / signature
-  - clearOrgNote : serveur absent
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/remoteMatchHandlers.test.ts</code> — 2 tests</summary>
-
-- **registerRemoteMatchHandlers (#1341)**
-  - enregistre tous les canaux de session / rencontres
-  - refuse proprement quand le serveur n’est pas démarré
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/remoteServerHandlers.test.ts</code> — 8 tests</summary>
-
-- **registerRemoteServerHandlers (#1341)**
-  - enregistre les canaux de cycle de vie du serveur
-  - getServerInfo / stopServer : serveur absent
-  - getNetworkInterfaces propose toujours 0.0.0.0
-  - **reloadServer (rechargement à chaud)**
-    - serveur absent
-    - port invalide refusé sans redémarrage
-    - port d’un autre serveur refusé
-    - change port et interface, met à jour le registre (même instance conservée)
-    - échec du redémarrage : registre inchangé
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/remoteSessionHandlers.test.ts</code> — 2 tests</summary>
-
-- **registerRemoteSessionHandlers (#1341)**
-  - enregistre les canaux de session et de réglages
-  - stopSession : serveur absent
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/remoteSettingsHandlers.test.ts</code> — 2 tests</summary>
-
-- **registerRemoteSettingsHandlers (#1341)**
-  - enregistre les canaux de réglages
-  - setCheckinEnabled : serveur absent
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/trainingHandlers.test.ts</code> — 6 tests</summary>
-
-- **training:setTheme**
-  - applique un thème intégré au serveur d’entraînement
-  - accepte le thème Mousquetaires (#1500)
-  - refuse un thème inconnu ou personnalisé
-- **registerTrainingHandlers : arrêt du serveur d’entraînement / démo**
-  - stopServer libère le port et arrête le serveur
-  - fenêtre principale fermée (macOS, app dans le Dock) → serveur arrêté
-  - fenêtre principale rechargée (bouton « Arrêter » perdu) → serveur arrêté
-
-</details>
-
-<details>
-<summary><code>src/main/ipc/validation.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/ipc/validation.test.ts</code> — 2 tests</summary>
 
 - **validation IPC (#1774)**
   - validateUUID accepte un UUID, refuse le reste
-  - validateCompetitionData exige titre, date (Date) et arme
-  - validateFencerData exige nom/prénom, ref optionnelle positive
   - validateMatchData exige numéro et score max positifs
 
 </details>
 
 <details>
-<summary><code>src/main/ipc/windowPrintHandlers.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/ipc/windowPrintHandlers.test.ts</code> — 5 tests</summary>
 
 - **rendu PDF isolé (#1880)**
   - seuls le HTML temporaire et les data: URL sont chargés
 - **registerWindowPrintHandlers (#1341)**
   - enregistre les canaux fenêtre / impression / shell
   - shell:openExternal : https uniquement
+  - file:printHtmlToPDF : refuse un chemin non choisi par une boîte de dialogue (ADR-0021, #2432)
   - sans fenêtre : setSize et print sont sans effet
 
 </details>
@@ -3881,6 +4523,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/mcp/mcpController.test.ts</code> — 2 tests</summary>
+
+- **contrôleur MCP**
+  - désactivé par défaut ; --mcp l’active sans toucher aux réglages enregistrés
+  - jeton illisible : serveur non démarré, erreur token\_unreadable, puis régénération
+
+</details>
+
+<details>
 <summary><code>src/main/mcp/mcpDoc.test.ts</code> — 2 tests</summary>
 
 - **docs/MCP.md**
@@ -3890,7 +4541,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpExtraTools.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/mcp/mcpExtraTools.test.ts</code> — 19 tests</summary>
 
 - sans écriture : outils de lecture seulement, écritures refusées
 - noms d’outils uniques, outils destructifs annotés
@@ -3901,7 +4552,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - import\_referees : épreuve (gestion des arbitres activée) puis rejoué sans doublon
 - import\_referees : journée avec armes, reportés dans les épreuves de ces armes
 - start / stop\_remote\_server passent par le serveur distant de l’application
-- assign\_referees : arbitre du club d’un tireur signalé faute d’arbitre neutre
+- assign\_referees : pas d’arbitre du club d’un tireur, poule signalée sans arbitre (ADR-0014)
 - arènes du serveur distant sans écran : poules, sinon pistes de la salle, sinon 1
 - delete\_competition : titre exact exigé
 - salle par défaut → pistes ; réglages sans secret ni dossiers de l’agent
@@ -3909,6 +4560,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - TXT séparé par des espaces lu comme à l’écran ; fichier sans tireur signalé
 - import\_day : un fichier manquant fait échouer l’import sans rien écrire
 - manifeste de import\_day, chemins relatifs au manifeste, rejouable
+- get\_match\_durations : références par défaut (poule d’épée 3:30, tableau de sabre 8:00)
+- server\_status : fin estimée de la phase si une séance est ouverte, sinon null
 
 </details>
 
@@ -3944,11 +4597,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpWriteTools.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/mcp/mcpWriteTools.test.ts</code> — 6 tests</summary>
 
 - **outils d’écriture MCP**
   - écriture non autorisée : outil refusé et absent de tools/list
   - create\_competition : dryRun sans écriture, puis création avec réglages par défaut
+  - create\_competition : Sabre Laser et arme « Autre » acceptés, templateId transmis (docs/adr/0033)
   - check\_in : pointe par id ou dossard, laisse les abandons
   - import\_fencers : doublons ignorés, dryRun, chemin et extension contrôlés
 - **import\_day (#1880)**
@@ -3959,11 +4613,26 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 <details>
 <summary><code>src/main/mcp/plugin.test.ts</code> — 4 tests</summary>
 
-- **plugin bellepoule**
+- **plugin bpm-escrime**
   - manifestes : plugin, marketplace, serveur MCP local à jeton
   - userConfig : jeton sensible, repli sur les variables d'environnement (#1947)
   - commandes : description en en-tête
   - outils cités dans la skill et les commandes : tous publiés
+
+</details>
+
+<details>
+<summary><code>src/main/mdns/lanAnnouncer.test.ts</code> — 6 tests</summary>
+
+- **annonce mDNS du poste serveur (docs/adr/0029, lot 6)**
+  - un service par serveur en marche, retiré à l’arrêt ; machine, port, protocole seulement
+  - découverte : adresse IPv4, protocole annoncé, doublons fusionnés
+  - multicast indisponible : ni annonce ni découverte, sans exception
+  - vrai mDNS sur cette machine : un poste annoncé est trouvé
+- **serveur annoncé (docs/adr/0029)**
+  - mode Client-Serveur en marche seulement, sur le port écouté
+- **écran du poste client : CSP fermée au réseau (docs/adr/0029, lot 4)**
+  - index.html : ni connexion ni ressource hors de l’application
 
 </details>
 
@@ -3985,6 +4654,87 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - showAbout prévient le renderer
   - « Enregistrer sous » exporte la compétition courante, nom de fichier assaini
   - sans compétition courante : export global
+
+</details>
+
+<details>
+<summary><code>src/main/opp2/driver.test.ts</code> — 11 tests</summary>
+
+- **pilote OPP2 (#1960)**
+  - démarrage : BPM - Escrime annoncé (retenu), appareil en ligne via apparatus/connection
+  - état, score, chrono, lampes, cartons P, médical → état complet
+  - doublon QoS 1 écarté ; redémarrage (seq plus petit, ts plus récent) accepté
+  - END + état E : une seule fin proposée ; NEXT / PREV ; piste inconnue relevée
+  - affichage : software/fencers, match, score, clock ; Id attendus dans l’état ; ACK / NAK
+  - cartons P repris : software/uw2f (ordinal 0 à 5, jaune P = 1), absent sans carton P
+  - créneau : software/record retenu, épreuve du dernier affichage ; wantsRecord
+  - inversion gaucher par l’arbitre : apparatus/fencers échange les Id
+  - reprise après coupure : états retenus relus au démarrage
+- **plusieurs protocoles (#1960)**
+  - créneau : seul le pilote OPP2 le demande
+  - chaque piste routée vers son pilote ; Id tronqué selon le protocole de la piste
+
+</details>
+
+<details>
+<summary><code>src/main/opp2/e2e.test.ts</code> — 6 tests</summary>
+
+- **OPP2 bout en bout : broker MQTT réel, appareil simulé (#1960)**
+  - affichage reçu par l’appareil : tireurs (Id complets), arme, poule et match
+  - software/record : créneau de la poule, sans résultat ni match actif
+  - assaut et touches : l’arène suit l’appareil
+  - END valide → ACK, match terminé ; NEXT → match suivant
+  - END à égalité sans priorité → NAK, match non terminé
+  - coupure : hors ligne (dernière volonté) ; retour : état repris des messages retenus
+
+</details>
+
+<details>
+<summary><code>src/main/opp2/e2eTeam.test.ts</code> — 10 tests</summary>
+
+- relais 1 à 3 : END → ACK, relais enregistré par le moteur (source opp2), relais suivant affiché
+- PREV avant le début du relais 4 : relais 3 rouvert par reopenRelay, puis réenregistré
+- END au-delà du palier du relais : NAK, rien d’enregistré
+- relais 4 à 9 : rencontre terminée par le moteur, journal rejoué sans écart
+- relais 9 terminé à 45-45 sans priorité : NAK, rien d’enregistré
+- priorité à droite : ACK, rencontre décidée pour l’équipe A (source opp2), rejeu sans écart
+- END au palier + 1 sans rouge : NAK, rien d’enregistré
+- rouge de l’appareil → giveRelayCard (opp2), END au palier + 1 → ACK (t.41.1)
+- cartons en base après redémarrage (#2182) : arène rouverte, rejeu sans écart
+- noir P de l’appareil (p\_card 4) avec la fin du relais : ACK, rencontre décidée (C4)
+
+</details>
+
+<details>
+<summary><code>src/main/opp2/mqttBroker.test.ts</code> — 5 tests</summary>
+
+- **broker MQTT intégré (#1960)**
+  - messages retenus livrés à l’abonnement, réseau et interne
+  - dernière volonté publiée sur coupure brutale, pas sur DISCONNECT
+  - authentification et droit de publication par rôle
+  - règle par défaut (main.ts) : software/\* réservé au logiciel, will compris
+  - paquet invalide : connexion coupée
+
+</details>
+
+<details>
+<summary><code>src/main/opp2/mqttPacket.test.ts</code> — 5 tests</summary>
+
+- **paquets MQTT 3.1.1 (#1960)**
+  - CONNECT avec dernière volonté et identifiants : aller-retour
+  - PUBLISH QoS 1 retenu : aller-retour
+  - flux morcelé puis groupé
+  - paquet trop volumineux ou type inconnu : erreur de protocole
+  - jokers + et #
+
+</details>
+
+<details>
+<summary><code>src/main/opp2/simulatorDevice.test.ts</code> — 2 tests</summary>
+
+- **appareil OPP2 simulé (scripts/lib/opp2Device.js)**
+  - match reçu (fencers + match + uw2f), touches, END → ACK, NEXT
+  - créneau software/record noté ; débranchement → hors ligne
 
 </details>
 
@@ -4047,7 +4797,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/piste/arenaInputGate.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/piste/arenaInputGate.test.ts</code> — 9 tests</summary>
 
 - **ArenaInputGate**
   - séquence croissante admise, trame en double ou désordonnée rejetée et tracée
@@ -4055,6 +4805,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - séquences indépendantes par source (pilote + piste) et par arène
   - séquence non numérique rejetée
   - forget : un appareil redémarré reprend sa numérotation
+  - forgetPiste : la piste repart à zéro quel que soit son pilote (#1960)
   - journal des rejets borné
   - fromInput : entrée de pilote → entrée de barrière
   - rejet journalisé (logger.warn)
@@ -4062,55 +4813,109 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/piste/pisteState.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/piste/pisteRecord.test.ts</code> — 2 tests</summary>
+
+- **buildPisteRecord : code court (#2476)**
+  - tableau : « Tableau de 8 · Q3 »
+  - sans code : libellé inchangé
+
+</details>
+
+<details>
+<summary><code>src/main/piste/pisteState.test.ts</code> — 6 tests</summary>
 
 - **pisteState**
   - resolveSide : Id tronqué (pilote) ou complet ; inconnu ou ambigu → null
   - mapPisteSides : droite/gauche → A/B, inversion comprise
-  - sideCards : jaune, rouges, puis rouges et noirs P (jaune P non repris)
+  - sideCards : jaune, rouges, puis cartons P au niveau montré (jaune P → rouge P → noir P, #2214)
   - cardCounts : cartons d’arène → compteurs à afficher
+  - cartons P : aller-retour arène → appareil → arène stable (#2214)
   - isActiveState : assaut, halte, pause
 
 </details>
 
 <details>
-<summary><code>src/main/piste/teamRelayPiste.test.ts</code> — 30 tests</summary>
+<summary><code>src/main/piste/stripControl.test.ts</code> — 7 tests</summary>
 
-- **PisteHub — relais FIE par équipes (Type=T)**
-  - rencontre assignée : DISP Type=T du relais 1, tireurs du relais, nation = équipe
-  - rencontre de tableau : phase du tableau, A\<tour\>, position + 1
-  - compétition internationale : nation = pays du tireur
-  - état reçu : score cumulé → score du relais, cartons reportés au relais, chrono, sans écho
-  - cartons cumulés sur la rencontre : le DISP d’un relais reprend ceux déjà reçus par chaque tireur
-  - inversion droite / gauche : équipe A suivie par Id, pas par position
-  - fin d’un relais intermédiaire : toujours correcte, ACK puis DISP du relais suivant avec les cumuls
-  - relais intermédiaire avec abandon ou exclusion : fin toujours correcte (spéc. § 4), ACK et DT prévenu
-  - relais suivant : score du relais = cumul − relais terminés ; END répété (ACK perdu) → nouvel ACK
-  - cumul inférieur aux relais terminés : ignoré, cumul de l’arène renvoyé à l’appareil
-  - cumul au-delà du palier du relais ou de l’objectif : ignoré, tracé, cumul de l’arène renvoyé
-  - BAD MATCH : tireurs d’un autre relais → alerte ; END → NAK
-  - appareil au repos sans le relais en cours → DISP du relais
-  - arme laser : affichage seul (END → NAK) ; format arène laser : non raccordé
-  - rencontre terminée encore assignée : l’arène individuelle N reçoit les entrées
-  - rencontre retirée de l’arène : affichage vide
-  - **remplaçant (R11 / L11 = R)**
-    - accepté : le remplaçant prend la place du tireur dans ses relais suivants
-    - annulé pendant le relais : aucun remplacement
-    - refusé : équipe sans remplaçant, remplaçant déjà utilisé (tracé)
-  - **NEXT / PREV dans la rencontre**
-    - NEXT pendant un relais : refusé, relais en cours renvoyé
-    - PREV avant le début du relais suivant : relais précédent rappelé avec son score
-    - PREV après la fin de la rencontre : dernier relais rouvert, rencontre recalculée en base
-    - PREV refusé une fois le relais en cours commencé
-    - afficheur : NEXT / PREV ignorés, END → NAK
-  - **dernier relais : règles de fin individuelles**
-    - END après une rencontre terminée hors de ce poste (aucun ACK donné) : NAK
-    - égalité sans priorité : NAK
-    - vainqueur imposé (priorité à égalité) : NAK, non enregistrable par le modèle d’équipe
-    - victoire au cumul : ACK, rencontre terminée, affichage vide
-  - **verrou appareil maître sur la tablette équipe**
-    - maître et en ligne : ajout de touche, cartons, relais suivant, remise à zéro refusés ; retrait permis
-    - afficheur ou appareil absent : tablette libre
+- **affichage libre Cyrano**
+  - DISP : arme, noms translittérés et tronqués, nations sur 3 caractères, sans Id
+- **StripControl**
+  - Cyrano : DISP puis HELLO, piste gardée, INFO qui reflète l’envoi = reçu
+  - Cyrano : appareil en plein combat = refusé ; sans INFO = sans réponse
+  - Cyrano : INFO au repos qui ne reflète pas l’envoi = affichage différent au délai
+  - OPP2 : fencers + match publiés sans Id ; écho apparatus/fencers = reçu
+  - OPP2 : appareil en combat = refusé ; piste inconnue ou pilote arrêté : pas d’envoi
+- **PisteHub : affichage libre gardé sur une piste libre**
+  - retour en ligne sans épreuve : pas de remise à blanc si la piste est pilotée par la salle
+
+</details>
+
+<details>
+<summary><code>src/main/piste/teamRelayPiste.test.ts</code> — 38 tests</summary>
+
+- rencontre assignée : DISP Type=T du relais 1, tireurs du relais, nation = équipe
+- rencontre de tableau : phase du tableau, A\<tour\>, position + 1
+- compétition internationale : nation = pays du tireur
+- état reçu : score cumulé → score du relais, cartons reportés au relais, chrono, sans écho
+- cartons cumulés sur la rencontre : le DISP d’un relais reprend ceux déjà reçus par chaque tireur
+- inversion droite / gauche : équipe A suivie par Id, pas par position
+- fin d’un relais intermédiaire : toujours correcte, ACK puis DISP du relais suivant avec les cumuls
+- relais intermédiaire avec abandon ou exclusion : fin toujours correcte (spéc. § 4), ACK et DT prévenu
+- relais suivant : score du relais = cumul − relais terminés ; END répété (ACK perdu) → nouvel ACK
+- cumul inférieur aux relais terminés : ignoré, cumul de l’arène renvoyé à l’appareil
+- cumul au-delà du palier du relais ou de l’objectif : ignoré, tracé, cumul de l’arène renvoyé
+- BAD MATCH : tireurs d’un autre relais → alerte ; END → NAK
+- appareil au repos sans le relais en cours → DISP du relais
+- arme laser : affichage seul (END → NAK) ; format arène laser : non raccordé
+- rencontre terminée encore assignée : l’arène individuelle N reçoit les entrées
+- rencontre retirée de l’arène : affichage vide
+- **cartons de l’appareil par giveRelayCard (docs/adr/0028, lot C3)**
+  - END au palier + 1 sans rouge : NAK ; rouge montré → enregistré avant le contrôle, ACK (t.41.1)
+  - rouge de l’autre côté : pas de dépassement pour l’équipe sanctionnée (NAK)
+  - carton refusé par le moteur : tracé une fois, fin du relais décidée normalement (ACK)
+- **cartons P de l’appareil par givePassivityCard (docs/adr/0028, lot C4)**
+  - jaune P puis rouge P à l’état reçu ; noir P avec la fin du relais : ACK, rencontre décidée au score
+  - rouge P montré d’emblée : jaune P puis rouge P dans l’escalade de la rencontre
+  - noir P au dernier relais à égalité (poule) : ACK au lieu de NAK, rencontre décidée au classement
+- **remplaçant (R11 / L11 = R)**
+  - accepté : le remplaçant prend la place du tireur dans ses relais suivants
+  - annulé pendant le relais : aucun remplacement
+  - refusé : équipe sans remplaçant, remplaçant déjà utilisé (code du catalogue, tracé)
+- **NEXT / PREV dans la rencontre**
+  - NEXT pendant un relais : refusé, relais en cours renvoyé
+  - PREV avant le début du relais suivant : relais précédent rouvert par le moteur avec son score
+  - PREV après la fin de la rencontre : dernier relais rouvert, rencontre recalculée par le moteur
+  - PREV refusé une fois le relais en cours commencé
+  - afficheur : NEXT / PREV ignorés, END → NAK
+- **dernier relais : règles de fin individuelles**
+  - END après une rencontre terminée hors de ce poste (aucun ACK donné) : NAK
+  - égalité sans priorité : NAK
+  - priorité à égalité (t.41.5) : ACK, rencontre décidée pour le prioritaire
+  - victoire / défaite imposée à égalité, sans priorité : NAK, rien d’enregistré
+  - priorité sans égalité : ignorée, vainqueur au cumul
+  - victoire au cumul : ACK, rencontre terminée par le moteur, affichage vide
+- **verrou appareil maître sur la tablette équipe**
+  - maître et en ligne : ajout de touche, cartons, relais suivant, remise à zéro refusés ; retrait permis
+  - afficheur ou appareil absent : tablette libre
+
+</details>
+
+<details>
+<summary><code>src/main/placeSearch.test.ts</code> — 4 tests</summary>
+
+- **createPlaceSearch**
+  - Photon répond : pas d’appel à la Géoplateforme, réponse gardée
+  - Photon en panne → Géoplateforme
+  - hors ligne → unavailable, rien de gardé
+  - en-têtes valides pour fetch (ASCII) : sinon tout appel échoue, « pas de connexion »
+
+</details>
+
+<details>
+<summary><code>src/main/preloadApi/dbReady.test.ts</code> — 1 test</summary>
+
+- **whenDbReady (préload)**
+  - attend db:ready, puis se résout tout de suite pour un appel tardif
 
 </details>
 
@@ -4185,6 +4990,45 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/publication/ftpUpload.test.ts</code> — 12 tests</summary>
+
+- **parseRemoteUrl (#1331)**
+  - accepte ftp et ftps, avec port et dossier décodé
+  - accepte http et https pour un dépôt HTTP PUT
+  - refuse les autres schémas, les URL sans hôte et les identifiants dans l'URL
+- **parseFtpRequest (#1331)**
+  - accepte une requête bien formée
+  - refuse un nom de fichier, un XML, une URL ou des identifiants invalides
+- **publishRemote en FTP/FTPS (#1331)**
+  - se connecte, va dans le dossier, dépose le fichier puis ferme
+  - n'envoie pas d'identifiant vide et ne change pas de dossier à la racine
+  - ferme toujours la connexion et remonte l'erreur, sans le mot de passe
+- **publishRemote en HTTP PUT (#1331)**
+  - envoie le XML en PUT vers \<dossier\>/\<fichier\> avec authentification Basic
+  - sans identifiant complet, n'envoie pas d'en-tête Authorization
+  - remonte le code HTTP en cas d'échec, sans le mot de passe
+- **publishRemote : URL refusée (#1331)**
+  - ne se connecte pas si le schéma est refusé
+
+</details>
+
+<details>
+<summary><code>src/main/publication/gregUpload.test.ts</code> — 8 tests</summary>
+
+- **parseGregRequest (#1328)**
+  - accepte une requête bien formée
+  - refuse un nom de fichier qui sort du dossier attendu
+  - refuse un champ inconnu ou manquant
+  - ignore les champs supplémentaires (jamais transmis)
+  - refuse un XML vide ou une requête non objet
+- **publishToGreg (#1328)**
+  - envoie le fichier puis valide le formulaire, dans cet ordre
+  - s'arrête à la première étape en erreur HTTP
+  - remonte une erreur réseau sans lever d'exception
+
+</details>
+
+<details>
 <summary><code>src/main/remote/activeWave.test.ts</code> — 4 tests</summary>
 
 - **applyActiveWave**
@@ -4202,6 +5046,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - gaucher A contre droitier B : A rouge
   - droitier A ou deux gauchers : placement de l’appel (A vert)
   - arme non olympique ou pas de match : rien
+
+</details>
+
+<details>
+<summary><code>src/main/remote/arenaControl.changeReferee.test.ts</code> — 3 tests</summary>
+
+- **arena\_control change\_referee (#2151)**
+  - commande acceptée : arène et session en mémoire suivent, base laissée au moteur
+  - commande refusée : rien ne change
+  - entraînement : pas d’épreuve, l’arène seule change
 
 </details>
 
@@ -4224,6 +5078,18 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 5 tests</summary>
+
+- **arena\_control salve**
+  - compte une salve pour le tireur A et la renvoie aux tablettes
+  - garde les zones saisies (A/B/C seulement) pour l’écran d’arène
+  - ne change pas le score
+  - refusé hors entraînement
+  - refusé après la fin du match et pour un tireur inconnu
+
+</details>
+
+<details>
 <summary><code>src/main/remote/arenaControl.selectMatch.test.ts</code> — 5 tests</summary>
 
 - **arena\_control select\_match (#1882)**
@@ -4238,11 +5104,35 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/arenaOps.barrage.test.ts</code> — 2 tests</summary>
+
+- **getScoreLimit : barrage (docs/adr/0049)**
+  - match de barrage : 5 touches, quel que soit le score des poules
+  - match de poule ordinaire : score des poules
+
+</details>
+
+<details>
 <summary><code>src/main/remote/arenaOps.sabreBreak.test.ts</code> — 2 tests</summary>
 
 - **pause sabre à 8 touches (#2001)**
   - émet sabre\_break une fois en franchissant 8 au sabre en tableau à 15
   - pas de pause hors sabre, hors tableau, ou limite différente de 15
+
+</details>
+
+<details>
+<summary><code>src/main/remote/arenaRules.test.ts</code> — 7 tests</summary>
+
+- **arenaMatchRules**
+  - sans match : rien
+  - score limite : tableau 15, poule 5, sans limite = 0 (JSON)
+  - barrage des ex aequo (docs/adr/0049) : 5 touches du match, même si les poules sont en 4
+  - barrage : durée du tour de poules coupé portée par le match (timerDuration)
+  - noir P : rangs du tirage du tableau en cours dès M15, au tableau seulement
+- **code court du match de tableau (#2476)**
+  - match de tableau : code lu sur l’épreuve
+  - poule, barrage des ex aequo ou code inconnu : aucun
 
 </details>
 
@@ -4270,10 +5160,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/auth.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/remote/auth.test.ts</code> — 12 tests</summary>
 
 - **parseCookies**
   - décode les paires et ignore les parties malformées
+  - readCookie : un seul cookie, parties malformées ignorées
+  - ignore les noms qui viseraient le prototype
 - **mots de passe scrypt**
   - hash salé, vérification à temps constant
   - variante asynchrone équivalente (#1154)
@@ -4291,7 +5183,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/clubArena.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/remote/clubArena.test.ts</code> — 11 tests</summary>
 
 - **saisie distante Mode Club (#1872)**
   - identifiant de match club
@@ -4304,6 +5196,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - une carte passée : combat libre non enregistré, nom connu affiché
   - erreurs : carte inconnue, même tireur, piste occupée ou absente
   - piste occupée : vue arbitre directe ; combat libre par défaut : lecture des cartes
+- **liste des présents sur la tablette arbitre**
+  - présents du club, triés, sans code de carte
+  - tireur choisi : code de sa carte s’il est présent
 
 </details>
 
@@ -4346,6 +5241,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/dayStripService.test.ts</code> — 3 tests</summary>
+
+- **dayStripService (#1878)**
+  - tableau des pistes : occupée, libre avec proposition
+  - affectation : piste hors salle ou réservée refusée, piste libre acceptée
+  - affectation automatique : la piste libre est prise sans clic
+
+</details>
+
+<details>
 <summary><code>src/main/remote/demoMode.test.ts</code> — 13 tests</summary>
 
 - **touchPoints**
@@ -4384,6 +5289,24 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/dtView.test.ts</code> — 11 tests</summary>
+
+- fermé par défaut : connexion refusée, statut
+- mot de passe faux refusé ; juste : cookie, puis /api servi
+- débit limité par IP : 429 au-delà de 60 requêtes par minute
+- page /dt/ : coquille en mémoire avec CSP ; épreuve donnée une fois connecté
+- session non démarrée : rien n’est servi
+- fermeture ou nouveau mot de passe : vues déconnectées, jeton invalidé
+- jeton de session valide d’un compte refusé à la poignée de main de /api
+- serveur arrêté : statut éteint, réglage refusé
+- ouvrir exige un mot de passe robuste ; dryRun sans effet
+- **limites des sockets de /api (docs/adr/0020, serveur du mode Client-Serveur)**
+  - plafond par IP du réseau : refus au-delà, place rendue à la déconnexion
+  - boucle locale non plafonnée
+
+</details>
+
+<details>
 <summary><code>src/main/remote/fencerSchedule.test.ts</code> — 9 tests</summary>
 
 - **buildFencerSchedule (#1078)**
@@ -4397,6 +5320,19 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
     - prochain match de tableau : piste assignée au match
     - piste du match en cours prioritaire sur la piste prévue
     - piste prévue de la poule quand aucune arène ne la joue encore (#1078)
+
+</details>
+
+<details>
+<summary><code>src/main/remote/finishByEngine.test.ts</code> — 6 tests</summary>
+
+- tablette, fin d’arène : score écrit par recordScore, journal sans écart
+- feuille de poule, match absent de la session : 409 match\_not\_found, rien d’écrit
+- tablette, fin d’arène refusée par une règle : 409, match non terminé, rien d’écrit
+- fin d’arène refusée par le moteur après le contrôle : 409 à la tablette, arène en cours, rien d’écrit
+- **appareil de piste Cyrano (maître)**
+  - END valide : ACK, score écrit par le moteur (source cyrano), journal sans écart
+  - END d’un match absent de la session : NAK, rien d’écrit, match non terminé
 
 </details>
 
@@ -4481,6 +5417,23 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/portProbe.test.ts</code> — 9 tests</summary>
+
+- **isPortFree**
+  - port libre : vrai
+  - tenu sur 127.0.0.1 alors qu’on écoute sur 0.0.0.0 : faux
+  - tenu sur 127.0.0.1 alors qu’on écoute sur une autre interface : faux
+  - tenu sur ::1 : faux (si IPv6 disponible)
+- **findFreePort**
+  - prend le port demandé s’il est libre
+  - saute un port tenu par un programme tiers sur 127.0.0.1
+  - saute les ports réservés par BPM
+  - aucun port libre dans la plage : undefined
+  - port demandé invalide : repart du port par défaut
+
+</details>
+
+<details>
 <summary><code>src/main/remote/prevMatch.test.ts</code> — 7 tests</summary>
 
 - **checkPrevEligibility**
@@ -4518,17 +5471,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/recallPrev.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remote/recallPrev.test.ts</code> — 6 tests</summary>
 
 - **recallPrevMatch**
   - rend le match terminé à l’arène, scores conservés, et restaure les événements
   - refuse sans rien modifier hors fenêtre
   - refuse un combat en cours
-  - n’efface rien et ne rend rien si la purge DB échoue
   - remet en tête de file un match DE non commencé
 - **recallPrevMatchResult (motif du refus pour la tablette, #2001)**
   - renvoie ok au succès
-  - renvoie le motif : aucun match, hors fenêtre, combat en cours, purge en échec
+  - renvoie le motif : aucun match, hors fenêtre, combat en cours
 
 </details>
 
@@ -4553,6 +5505,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/routes/apiRoutesSalve.test.ts</code> — 2 tests</summary>
+
+- **salveAnimationEnabled**
+  - suit le réglage du poste
+  - réglage illisible : animation gardée
+
+</details>
+
+<details>
 <summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 4 tests</summary>
 
 - **registerPageRoutes (#1065)**
@@ -4560,6 +5521,21 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - planning tireur : matchs de tableau terminés lus en base
   - planning tireur : 404 inconnu, 400 identifiant invalide
   - ETA publique : null sans session ou en entraînement
+
+</details>
+
+<details>
+<summary><code>src/main/remote/routes/publicFinalResults.test.ts</code> — 7 tests</summary>
+
+- **publicFinalResults**
+  - aucun résultat de tableau : pas de classement final
+  - le tableau, puis les non-qualifiés dans l’ordre des poules
+  - exclu, même après son entrée au tableau : au bas sans rang, les autres renumérotés
+  - liste courante : le statut du tireur est rafraîchi
+  - tableaux des groupes : chaque groupe avec ses non-qualifiés
+- **kioskFinalResults (/api/bracket)**
+  - même classement que la page publique : non-qualifiés compris, exclu au bas sans rang
+  - tableau principal seulement : les classements des groupes restent hors du kiosque
 
 </details>
 
@@ -4590,20 +5566,54 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/sessionOps.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/remote/scoreCommand.barrage.test.ts</code> — 1 test</summary>
 
-- **updateMatchScore**
-  - match d’entraînement sur une arène : score appliqué, pas d’erreur
-  - match introuvable partout : erreur « Match non trouvé »
+- appareil de piste : score du barrage par recordScore, barrage clos ; 6 touches refusées
 
 </details>
 
 <details>
-<summary><code>src/main/remote/stripHandover.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/scoreCommand.test.ts</code> — 6 tests</summary>
+
+- tablette : session, journal (identifiant de l’arbitre), audit (nom, adresse)
+- appareil de piste : match de tableau par son identifiant composite
+- match inconnu, sans épreuve, règle : refus rendu, rien d’écrit (#2151, étape 3)
+- contrôle sans écriture (appareil de piste) : refus motivé, rien au journal
+- carton noir de la tablette : score et exclusion en une commande, annulation par le moteur
+- **sessionMatchId**
+  - retire le préfixe composite des matchs de tableau
+
+</details>
+
+<details>
+<summary><code>src/main/remote/sessionOps.test.ts</code> — 4 tests</summary>
+
+- **updateMatchScore**
+  - match d’entraînement sur une arène : score appliqué, pas d’erreur
+  - match introuvable partout : erreur « Match non trouvé »
+  - match en base : mémoire seulement, jamais terminé par ce chemin (#2175)
+  - match déjà terminé (hors arène) : file hors-ligne rejouée sans effet (#2175)
+
+</details>
+
+<details>
+<summary><code>src/main/remote/sessionSettings.test.ts</code> — 3 tests</summary>
+
+- **applyCompetitionSettings : tour de poules en cours**
+  - tour 1 puis tour 2 : réglages du tour
+  - sans formule enregistrée : réglages communs, comme avant
+- **applyCompetitionSettings : tableau qui suit un tableau arrêté (ADR-0036, ADR-0048)**
+  - chrono et score max du tableau courant : premier, puis celui qui suit
+
+</details>
+
+<details>
+<summary><code>src/main/remote/stripHandover.test.ts</code> — 7 tests</summary>
 
 - **stripHandover — travail en attente et piste libérée (#1878)**
   - poule sans piste : accueillie sur une piste hors de la plage de l’épreuve
   - épreuve sur les pistes 3–4 : la poule sans piste attend, jamais placée sur une piste masquée
+  - piste indisponible au plan en base, même inconnue du serveur (docs/adr/0015)
   - piste sous la plage de l’épreuve ou indisponible
   - poule en file derrière une piste occupée : installée sur la piste libre, qui la garde
   - match de tableau en file derrière une piste occupée : déplacé sur la piste libre
@@ -4612,17 +5622,40 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/stripPlan.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/stripPlan.test.ts</code> — 4 tests</summary>
 
-- **normalizeStripPlan**
-  - valeurs par défaut pour une entrée invalide
-  - trie, déduplique et filtre les pistes indisponibles
 - **visibleArenas**
   - masque les arènes avant la piste de départ
   - tout visible par défaut
-- **nextFreeStrip (#1878)**
-  - première piste libre dans l’intervalle, hors pistes prises ou indisponibles
-  - aucune piste libre dans l’intervalle : null (la poule attend)
+- **envoi du plan au serveur distant (docs/adr/0015)**
+  - pushStripPlan : plan relu en base, sans date
+  - watchStripPlans : strips:changed → serveur de l’épreuve ; autres signaux ignorés
+
+</details>
+
+<details>
+<summary><code>src/main/remote/teamArena.test.ts</code> — 9 tests</summary>
+
+- relais FIE complet : 9 relais par la tablette, rencontre terminée, rejeu sans écart
+- relais au-delà du palier : refusé par le moteur, motif rendu à la tablette, rien d’écrit
+- égalité au tableau à la fin du dernier relais : draw\_needs\_winner, rencontre non décidée
+- égalité au tableau au dernier relais : priorité choisie à la tablette (t.41.5), rencontre décidée
+- carton de relais : escalade par giveRelayCard, palier dépassé d’un rouge, rejeu sans écart
+- carton noir de relais (escrime olympique) : tireur retiré, équipe exclue, rencontre décidée
+- carton E (arène Sabre Laser) : giveTeamCard, équipe étrangère refusée (#2183), noir accepté (#2186)
+- carton P (relais FIE) : jaune P, rouge P, noir P confirmé puis rencontre décidée (#2227)
+- carton P : refusé quand l’appareil maître fait foi, absent en Sabre Laser (#2227)
+
+</details>
+
+<details>
+<summary><code>src/main/remote/teamArenaSync.test.ts</code> — 5 tests</summary>
+
+- carton de relais donné à l’écran : arène relue et diffusée
+- relais enregistré à l’écran : relais suivant, score en direct remis à zéro
+- carton P donné à l’écran, noir P compris : rencontre décidée sur l’arène
+- carton E donné à l’écran (Sabre Laser) ; rencontre non affichée : rien de diffusé
+- commande venue de la tablette : une seule diffusion, pas de doublon après le signal
 
 </details>
 
@@ -4652,15 +5685,47 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 1 test</summary>
+<summary><code>src/main/remoteLifecycle.test.ts</code> — 7 tests</summary>
 
-- **RemoteScoreServer.restart**
-  - nouveau port, session et pistes conservées
+- **cycle de vie du serveur distant (#1341, #1981)**
+  - serveur absent : pas d’adresse
+  - listNetworkInterfaces propose toujours 0.0.0.0 en premier
+  - **reloadRemoteServer (rechargement à chaud)**
+    - serveur absent
+    - port invalide refusé sans redémarrage
+    - port d’un autre serveur refusé
+    - change port et interface, met à jour le registre (même instance conservée)
+    - échec du redémarrage : registre inchangé
 
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.security.test.ts</code> — 43 tests</summary>
+<summary><code>src/main/remoteLifecyclePort.test.ts</code> — 7 tests</summary>
+
+- **startRemoteServer : port tenu par un autre programme**
+  - webpack serve sur 127.0.0.1:P, écoute demandée sur 0.0.0.0:P : repli sur le port suivant
+  - port pris entre le sondage et l’écoute : nouvelle tentative sur le port suivant, serveur raté nettoyé
+  - échec persistant : port\_in\_use, rien au registre, serveurs nettoyés
+  - autre erreur d’écoute : message conservé, serveur nettoyé, registre vide
+  - après un échec, un nouveau démarrage est possible (pas d’état résiduel)
+  - refus rendu au contrat par le code port\_in\_use avec le port
+- **reloadRemoteServer : port tenu par un autre programme**
+  - refusé port\_in\_use sans toucher à l’écoute courante
+
+</details>
+
+<details>
+<summary><code>src/main/remoteScoreServer.restart.test.ts</code> — 2 tests</summary>
+
+- **RemoteScoreServer.restart**
+  - nouveau port, session et pistes conservées
+- **RemoteScoreServer.start : port tenu par un autre programme (#2423)**
+  - 127.0.0.1 tenu, écoute sur 0.0.0.0 : EADDRINUSE puis stop() sans erreur
+
+</details>
+
+<details>
+<summary><code>src/main/remoteScoreServer.security.test.ts</code> — 41 tests</summary>
 
 - **RemoteScoreServer**
   - **route /api/auth/login/:arenaId**
@@ -4685,8 +5750,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
       - team\_touch accepté avec cookie, points invalides ignorés
       - **relais FIE (#1086)**
         - touche simple uniquement (pas de zones hors mode points)
-        - relais suivant : vainqueur au cumul, score du relais persisté
-        - carton individuel : escalade, persistance, motif inconnu refusé
         - état public : cumul, palier du relais, cible, motifs de carton
   - **P1 : anti force brute**
     - hash scrypt salé : deux hash du même mot de passe diffèrent et se vérifient
@@ -4719,7 +5782,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 70 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 73 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -4793,10 +5856,13 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
     - match en file d'attente : arbitre porté
   - **annulation carton noir depuis la tablette**
     - égalité finale : le tireur prioritaire tiré (coin\_flip) gagne (#1442)
+    - score refusé par le moteur : 409, rien d’écrit ni terminé (#2151)
+    - feuille de poule : score refusé → 409, égalité sans vainqueur comprise (#2151)
     - vainqueur et bornes via les règles partagées (#1829)
     - appareil de piste maître en ligne : carton noir de la tablette refusé (#1829)
     - liste le carton noir de l'arène
     - annule : réintègre le combattant, rouvre le match avec son score et rend ses matchs jouables
+    - commande refusée : 409, rien d’écrit ni rouvert (#2134)
     - refuse l'annulation d'un carton noir en tableau
     - 404 pour une autre arène
   - **appel distant (#919)**
@@ -4843,6 +5909,75 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - splash activé par défaut
   - désactivation du splash conserve la langue
   - closeSplash sans fenêtre appelle le rappel immédiatement
+
+</details>
+
+<details>
+<summary><code>src/main/station/closeGuard.test.ts</code> — 6 tests</summary>
+
+- **confirmation de fermeture du poste serveur (#2483)**
+  - sessions listées par heure de connexion ; Annuler par défaut et à Échap
+  - croix : Annuler garde l’application, aucun poste client déconnecté
+  - Fermer quand même : postes clients déconnectés, puis arrêt sans nouvelle question
+  - Quitter (menu, raccourci) pendant une question en cours : une seule question
+  - sans session, sans fenêtre (--headless), macOS à la croix : pas de confirmation
+  - installation d’une mise à jour : arrêt sans confirmation (allowQuit)
+
+</details>
+
+<details>
+<summary><code>src/main/station/stationServer.test.ts</code> — 17 tests</summary>
+
+- désactivé par défaut : port 8065, HTTPS, rien n’écoute
+- activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
+- port pris : port libre suivant
+- ports des serveurs distants réservés : sautés
+- serveur unique : connexion des comptes et /api, rien d’autre
+- démarrage impossible : codes du catalogue (port\_in\_use, internal), rien n’écoute
+- HTTPS : empreinte du certificat du poste
+- réglages enregistrés appliqués au démarrage de l’application
+- sans compte : connexion fermée
+- identifiants faux refusés ; justes : jeton et cookie, /api servi
+- mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
+- tentatives limitées comme pour les arènes : 429 après plusieurs échecs
+- pointage d’un compte : journal au nom du compte (source station), code d’échec stable
+- désactiver le mode serveur ferme les connexions des postes clients
+- seau à jetons par socket : rafale au-delà de 40 appels, socket fermé
+- sessions connectées (compte, adresse, heure) ; arrêt : postes clients renvoyés au poste seul
+- données complètes pour un compte, sans le masquage des noms du réseau public
+
+</details>
+
+<details>
+<summary><code>src/main/stationAccounts.test.ts</code> — 7 tests</summary>
+
+- **comptes du multi-poste (docs/adr/0029)**
+  - sans fichier : aucun compte, mode multi-poste inactif
+  - mot de passe haché dans le fichier, jamais renvoyé ni en clair
+  - identifiant unique sans casse ni espaces, valide ; mot de passe robuste ; assistant seul
+  - connexion : identifiant sans casse, mot de passe exact
+  - session : 8 h, puis refusée
+  - épreuves désignées modifiées sans fermer la session ; mot de passe changé : fermée
+  - compte supprimé : sessions fermées, auditeurs prévenus
+
+</details>
+
+<details>
+<summary><code>src/main/trainingPort.test.ts</code> — 10 tests</summary>
+
+- **createTrainingPort : démarrage**
+  - enregistre le serveur sous l’identifiant d’entraînement et réserve son port
+  - refuse un second démarrage (training\_already\_started)
+  - port indisponible : refus remote\_refused, rien n’est enregistré
+  - config vocale absente : ignorée (optionnelle)
+- **createTrainingPort : thème et démo**
+  - applique le thème au serveur d’entraînement
+  - ouvre les écrans de démo et les ferme avec la fenêtre principale
+- **createTrainingPort : arrêt du serveur d’entraînement / démo**
+  - stop libère le port et arrête le serveur
+  - stop sans serveur : false
+  - fenêtre principale fermée (macOS, app dans le Dock) → serveur arrêté
+  - fenêtre principale rechargée (bouton « Arrêter » perdu) → serveur arrêté
 
 </details>
 
@@ -4916,7 +6051,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/updateReleases.test.ts</code> — 13 tests</summary>
+<summary><code>src/main/updateReleases.test.ts</code> — 19 tests</summary>
 
 - **parseReleaseBuild**
   - lit le build dans le nom, sinon le tag, sinon le corps
@@ -4936,6 +6071,13 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - un 3.0.0-dev ne se voit pas proposer la 2.0.1
   - un 2.0.0 stable se voit proposer la 2.0.1
   - un testeur 3.0.0-dev.1995 ne redescend pas vers la 3.0.0 (Build #1990)
+- **isChannelDowngrade (passage dev → stable)**
+  - build dev 2086, canal stable, stable 1986 : retour proposé
+  - même version X.Y.Z, build dev plus élevé : retour proposé
+  - build rc de maintenance, canal stable : retour proposé
+  - canal dev conservé : pas de retour
+  - build stable installé : jamais de retour
+  - release dev ou stable plus récente : pas un retour
 
 </details>
 
@@ -5015,11 +6157,24 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/services/blackCardReport.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/services/blackCardReport.test.ts</code> — 5 tests</summary>
 
 - **buildBlackCardEntries (#1829)**
   - match de la sanction : celui qui porte le carton noir en base
   - aucun exclu : rien
+  - journal : match, heure et source du retrait sur carton noir (#2190)
+  - appel DT : tireur demandé, même pas encore exclu
+  - motifs du 4e groupe par règlement
+
+</details>
+
+<details>
+<summary><code>src/renderer/services/federalCreation.test.ts</code> — 3 tests</summary>
+
+- **applyFederalImport**
+  - inscrit tireurs et arbitres d’un bloc, équipes avec leurs membres
+  - rang d’entrée de l’équipe lu dans le fichier : transmis à registerTeam (docs/adr/0044)
+  - bloc refusé : un par un, l’entrée invalide seule écartée
 
 </details>
 
@@ -5084,6 +6239,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/services/preferences.test.ts</code> — 4 tests</summary>
+
+- **preferences (#2203)**
+  - valeurs par défaut sans clé enregistrée
+  - écrit et relit sous les clés existantes
+  - logo null → clé retirée
+  - stockage qui lève (navigation privée) : défauts, aucune exception
+
+</details>
+
+<details>
 <summary><code>src/renderer/services/resizeGuard.test.ts</code> — 2 tests</summary>
 
 - **installResizeGuard (#1652)**
@@ -5105,7 +6271,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/services/slashCommands.test.ts</code> — 14 tests</summary>
+<summary><code>src/renderer/services/simulatedEventsPersistence.test.ts</code> — 3 tests</summary>
+
+- **persistSimulatedEvents**
+  - écrit chaque match par la commande, avec l’épreuve
+  - match pas encore en base : réessayé jusqu’à ce qu’il existe
+  - moteur absent (unavailable) ou sans épreuve : rien de plus
+
+</details>
+
+<details>
+<summary><code>src/renderer/services/slashCommands.test.ts</code> — 15 tests</summary>
 
 - **slashCommands – analyse**
   - parse le nom et les arguments
@@ -5114,6 +6290,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - résout la sélection : gabarit, saisie ou complétion
   - toutes les commandes ont une description i18n
 - **slashCommands – exécution**
+  - /update sans bureau (navigateur, vue DT) : indisponible, rien d’appelé
   - /update quiet active le mode silencieux, /update quiet off le coupe
   - /update vérifie et signale une version disponible
   - /update channel et /update auto
@@ -5149,7 +6326,26 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 ### `src/renderer/hooks/`
 
 <details>
-<summary><code>src/renderer/hooks/competitionView/usePoolCorrection.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/hooks/competitionView/questState.test.ts</code> — 2 tests</summary>
+
+- **questStateOf (écran du Tour Quest)**
+  - brique « quest » : lancé, sans poules préliminaires (%s) _(each)_
+  - sans brique : pas de Tour Quest, même avec un ancien questConfig
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/competitionView/useDirectEntries.test.ts</code> — 3 tests</summary>
+
+- **useDirectEntries (ADR-0048)**
+  - tableau qui suit le tableau arrêté : entrées directes, puis restants à leur rang d’entrée
+  - ordre d’entrée de l’état (figé par le moteur) prime sur le rang d’entrée
+  - formule sans entrée directe : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/competitionView/usePoolCorrection.test.tsx</code> — 12 tests</summary>
 
 - **usePoolCorrection (#1996)**
   - sans tableau : score appliqué directement, poules non figées
@@ -5157,6 +6353,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - tableau tiré : impact affiché, rien n’est appliqué avant la décision
   - garder le tableau : score appliqué avec motif, tableau intact
   - refaire le tableau : matchs joués → mot de confirmation exigé
+  - refaire le tableau par le moteur : tableau retiré avec la correction, pas par l’écran
   - abandon / forfait / exclusion refusés une fois le tableau tiré
   - **corrections cumulées, tableau refait en une fois**
     - sans correction : tableau conforme, pas d’écart
@@ -5164,6 +6361,60 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
     - correction suivante : impact cumulé depuis le tirage (retour au tirage = conforme)
     - refaire le tableau sans nouvelle correction : pas de score, tableau effacé
     - refaire le tableau avec matchs joués : mot de confirmation exigé
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/competitionView/useScreenTableauRanking.test.ts</code> — 3 tests</summary>
+
+- **useScreenTableauRanking (ADR-0040)**
+  - choix au passage au tableau appliqué, puis coupe figée par le tableau tiré
+  - « draw » : tirage fait une fois au choix, le même à chaque calcul
+- **useScreenTableauRanking : barrage joué (docs/adr/0049)**
+  - ordre du barrage clos lu par useClosedBarrageOrder : l’écran coupe comme le moteur
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/desktopHooks.test.tsx</code> — 10 tests</summary>
+
+- **useAppGlobalEffects : chargement après whenReady**
+  - bureau : attend la base, puis charge une fois
+  - bureau, base déjà ouverte : charge sans délai de secours
+  - sans bureau : charge tout de suite
+- **usePoolsWindowSize**
+  - bureau : ajuste la fenêtre en vue « poule unique »
+  - sans bureau : rien, aucune erreur
+- **useMenuEvents**
+  - bureau : import (nom + contenu), export et propriétés relayés ; désabonnement
+  - sans bureau : aucun abonnement, aucune erreur
+  - #2394 : export XML/PDF/CSV sans objet dans la phase → indication, jamais silence
+  - #2394 : export XML des résultats finaux routé vers l'export XML
+  - #2394 : classement sans données → indication
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 5 tests</summary>
+
+- **posteUiState**
+  - écrit et relit par épreuve, fusionne les champs
+  - stockage illisible : rien
+  - onglet du poste borné par la phase de l’épreuve ; onglets latéraux libres
+  - épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)
+  - tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/remoteScoreManager/useRemoteServerFailure.test.tsx</code> — 4 tests</summary>
+
+- **démarrage refusé**
+  - port occupé : l’écran repasse à l’état inactif
+  - déjà démarré (sans session) : l’écran reste actif
+- **arrêt**
+  - serveur absent (remote\_not\_started) : écran remis à l’état arrêté
+  - autre erreur d’arrêt : l’écran reste actif
 
 </details>
 
@@ -5183,12 +6434,24 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useAppMenuHandlers.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/hooks/useAppGlobalEffects.test.tsx</code> — 2 tests</summary>
+
+- **useAppGlobalEffects : formule relue après un changement du moteur**
+  - competitions:changed : épreuve ouverte et onglet reprennent la formule en base
+  - autre épreuve ou autre signal : rien n’est relu
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useAppMenuHandlers.test.tsx</code> — 6 tests</summary>
 
 - **useAppMenuHandlers**
   - relaie les événements vers les derniers handlers, sans réabonnement
   - .bpm ouvert : recharge, toast, ouvre la compétition unique
-  - démontage : tous les désabonnements appelés
+  - archive chiffrée choisie par le menu : nom et contenu relayés à l’invite
+  - sauvegarde automatique : avis seulement en cas d’échec
+  - démontage : tous les écouteurs retirés
+  - sans bureau : aucun abonnement, aucune erreur
 
 </details>
 
@@ -5207,7 +6470,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - bascule sur l’onglet ouvert correspondant
   - ne fait rien pour un onglet inexistant
 - **loadCompetitions**
-  - charge depuis electronAPI et termine le chargement
+  - charge par listCompetitions (contrat) et termine le chargement
 - **setters de modals**
   - basculent les drapeaux d’affichage
 
@@ -5256,22 +6519,84 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionEvent.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionEvent.test.tsx</code> — 4 tests</summary>
 
 - **useCompetitionEvent**
-  - appelle le callback pour la compétition concernée uniquement
+  - s’abonne par le contrat et appelle le callback pour la compétition concernée
   - filtre par type : matches:changed n'active pas fencers:changed
   - se désabonne au démontage
-  - ne plante pas sans electronAPI
+  - ne plante pas hors Electron (client sans transport)
 
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionNavigation.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionFileOpen.test.tsx</code> — 3 tests</summary>
+
+- **useCompetitionFileOpen**
+  - sauvegarde en clair : fusion directe, épreuves annoncées
+  - archive chiffrée : invite, mot de passe faux puis bon
+  - archive du menu : invite ouverte par requestPassword, annulation
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionNavigation.test.tsx</code> — 17 tests</summary>
 
 - **handleGoToTableau (#1996)**
   - tableau déjà tiré : retour au tableau, rien n’est effacé
-  - pas encore de tableau : choix de la petite finale avant le tirage
+  - pas encore de tableau : petite finale reprise de la formule, sans question (#2013) — %s _(each)_
+- **passage au tableau des rapières : plus de fenêtre de mode (docs/adr/0043, F4b)**
+  - tirage direct avec les réglages de la formule (3e place), sans rien demander
+  - demi-finales (têtes de poule 4) : ex aequo à la barre proposés comme pour toute épreuve
+  - formule réglée en barrage (docs/adr/0049) : le choix pour ce tableau est proposé (ADR-0040) ; un autre réglage tire le tableau sans barrage
+- **passage au tableau : barrage à la borne d’une entrée directe (docs/adr/0049)**
+  - « Générer le tableau » : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, tableau suspendu
+- **passage au tableau : ex aequo à la barre (ADR-0040)**
+  - ex aequo listés avant la génération ; le choix vaut pour ce tableau
+  - choix annulé : rien n’est tiré
+  - sans ex aequo à la barre : pas de question, choix précédent oublié
+- **handleNextPoolRound par le moteur (docs/adr/0017)**
+  - simulation pour la confirmation, puis closePoolRound ; écran vers l’appel
+  - confirmation refusée : aucune clôture
+  - ex aequo à la barre (ADR-0040) : listés, choix pour cette coupe, closePoolRound avec « ties »
+  - barrage en attente (docs/adr/0049) : bandeau des ex aequo, « Lancer le barrage » appelle generateBarrage, coupe suspendue
+  - ex aequo à la barre : choix annulé, aucune clôture
+  - moteur absent (repli local) : ex aequo listés et choisis, comme le moteur
+- **Tour Quest : réglages écrits dans sa brique (ADR-0036, amendée le 2026-11-30, PR 2)**
+  - setPhase « quest » par la commande de formule, champs modifiables seulement
+  - sans Tour Quest dans la formule : rien n’est écrit
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionPhases.test.tsx</code> — 12 tests</summary>
+
+- **navigation dérivée de formulaSteps (ADR-0037)**
+  - formule standard
+  - 0 tour de poules : appel, classement d’entrée, tableau
+  - tableau bloqué : infobulle sans poule (classement d’entrée) ou après les poules
+  - tableau arrêté : mêmes onglets avant et après la clôture (étape close consultable)
+  - scission après les poules : pas d’onglet de plus (ADR-0039)
+  - tableau arrêté suivi d’une scission : mêmes onglets avant et après la clôture
+  - compétition couplée (branches restées) : onglet Tableau, comme les tableaux séparés
+- **tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée, ADR-0048)**
+  - onglet « Tableau (clos) » ouvert, avant l’onglet du tableau en cours
+  - retour depuis le tableau : classement, pas l’onglet de consultation
+- **phases d’une épreuve par équipes tirées de la formule (docs/adr/0044)**
+  - sans formule d’équipe (épreuve existante, formule « individuelle ») : phases d’avant
+  - formule d’équipe avec un tour de poules : teampool affichée
+  - formule d’équipe sans tour de poules (tableau seul) : pas de teampool
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 4 tests</summary>
+
+- **onglet restauré (docs/adr/0017)**
+  - chargement de l’épreuve : onglet de la session
+  - relecture après une commande : onglet du poste conservé
+  - chargement : onglet du poste s’il ne devance pas la phase de l’épreuve
+  - second chargement complet (effets rejoués) : réglages du poste appliqués une seule fois
 
 </details>
 
@@ -5288,14 +6613,31 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionSession.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionSession.test.tsx</code> — 8 tests</summary>
 
 - **restoreState**
   - marque isLoaded même sans electronAPI
-  - restaure l’état depuis la DB avec mapping de phase
-- **saveState**
-  - ne sauvegarde pas tant que non chargé / sans API
-  - sérialise l’état et mappe la phase en nombre
+  - restaure l’état lu par getCompetitionState (plus de repli db.getSessionState)
+  - ordre d’entrée figé par le moteur (entryOrder) repris de l’état ; absent : non inventé
+- **projection du moteur (docs/adr/0017, étape 4a)**
+  - restaure par getCompetitionState
+  - relit sur journal:appended plus récent, ignore une révision déjà lue
+  - rafale de signaux : une relecture en cours, une seule de plus au besoin
+  - journal avancé sans réécriture du bloc (pointage) : saisie locale gardée
+- **lot N (docs/adr/0017, 0024) : l’écran n’écrit plus l’état, tous formats**
+  - aucune écriture de l’état, ni pendant la saisie ni à la fermeture
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 4 tests</summary>
+
+- **useCompetitionTabs : création depuis une Journée (#2369)**
+  - rattachée à la journée avant la liste, onglet non ouvert
+  - création ordinaire : pas de rattachement, onglet ouvert
+  - formule proposée et import fédéral transmis à la création dans la journée (ADR-0047)
+- **creationHandler (fenêtre de création → création, #2369)**
+  - données et import transmis tels quels, journée ajoutée, puis done
 
 </details>
 
@@ -5306,21 +6648,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - retourne la valeur initiale immédiatement
   - ne met à jour la valeur qu’après le délai
   - réinitialise le minuteur à chaque changement rapide
-
-</details>
-
-<details>
-<summary><code>src/renderer/hooks/useElectronDB.test.tsx</code> — 6 tests</summary>
-
-- **useElectronDB - délégation**
-  - getAllCompetitions relaie l’appel DB
-  - getCompetition transmet l’identifiant
-  - createCompetition transmet les données
-- **useElectronDB - API indisponible**
-  - lève ElectronAPIUnavailableError si la méthode manque
-  - lève aussi si db existe mais pas la méthode
-- **useElectronDB - propagation d’erreur**
-  - relaie l’erreur du backend
 
 </details>
 
@@ -5341,24 +6668,34 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 11 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
   - écrit un contenu TXT incluant le titre de la compétition
   - n’écrit rien si la boîte de dialogue est annulée
   - notifie une erreur si l’écriture échoue
+- **exportResultsXML : publication par le contrat (#1981 lot 4)**
+  - GREG : commande publishResults, sans XML ni window.electronAPI
+  - GREG périodique : aucun toast de succès
+  - FTP : coordonnées du dépôt transmises au moteur
+  - refus du moteur : message pour l’opérateur
+- **exportResultsXML (#2394, ADR-0021)**
+  - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
+  - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
+  - annulation du dialogue (saveFile rend false) : pas de message de succès
 
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useFencerManagement.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/hooks/useFencerManagement.test.tsx</code> — 14 tests</summary>
 
 - **addFencer**
   - ajoute le tireur et notifie le parent
   - lève une erreur si l’API est absente
 - **updateFencer**
   - met à jour le tireur et notifie
+  - classement par setFencerRankings ; statut à l’affichage seulement (commandes, ADR-0024)
 - **setFencersStatus**
   - met à jour plusieurs tireurs en un seul état (#1051)
 - **updateFencers**
@@ -5370,6 +6707,22 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - vide la liste et notifie
 - **bus fencers:changed (#1298)**
   - recharge les tireurs une seule fois pour une rafale, et se désabonne
+- **pointage : un seul chemin, la commande checkIn (#1980, ADR-0005)**
+  - pointer un tireur : commande checkIn, puis état local ; jamais updateFencer
+  - échec de la commande : pas de changement local, erreur affichée
+  - tireur en abandon : pas de commande, invité à le restaurer
+  - tout pointer : succès affiché seulement après la commande
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useFencerWithdrawal.test.tsx</code> — 4 tests</summary>
+
+- **useFencerWithdrawal**
+  - retrait par la commande ; matchs perdus annoncés
+  - réintégration par la commande
+  - hors Electron : repli local, sans message ; plus de repli sur unsupported\_format
+  - refus du moteur : message, rien d’appliqué
 
 </details>
 
@@ -5381,6 +6734,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - appelle onClose sur Échap
   - boucle du dernier au premier avec Tab
   - boucle du premier au dernier avec Shift+Tab
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useFormulaExpert.test.tsx</code> — 3 tests</summary>
+
+- **useFormulaExpert**
+  - hors poste : éteint, valable pour l’édition en cours seulement
+  - au poste : lit la préférence puis l’écrit par updateStationSettings
+  - écriture refusée : la valeur revient
 
 </details>
 
@@ -5455,7 +6818,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolManagement.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/hooks/usePoolManagement.test.tsx</code> — 6 tests</summary>
 
 - **generatePools**
   - refuse moins de 4 tireurs
@@ -5467,13 +6830,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - vrai si tous les matchs sont terminés
 - **computePoolRanking**
   - retourne un classement (tableau)
-- **handleBlackCardCancelled**
-  - réintègre le combattant, rouvre le match du carton et rend ses résultats aux adversaires
-- **updateMatchFromRemote**
-  - vainqueur transmis par le serveur prioritaire, même si le perdant mène (abandon, #1720)
-  - abandon signalé par l’appareil : marque du perdant conservée (#1829)
-  - exclusion signalée par l’appareil : marque du perdant, pas celle du vainqueur (#1829)
-  - sans vainqueur transmis : vainqueur au score
 
 </details>
 
@@ -5493,6 +6849,41 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - formate l’affichage long et court
 - **usePoolGridData**
   - remplit la grille avec scores et vainqueur
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/usePoolWavesView.test.tsx</code> — 4 tests</summary>
+
+- **usePoolWavesView**
+  - tour en vagues : matchs de la vague en cours, tablettes suivent la vague active
+  - vagues arrêtées : plus de surbrillance, tablettes sans match de poule
+  - tour ordinaire : aucune vague, tablettes non filtrées
+  - nouvelles poules sans match joué : vagues remises à zéro
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 13 tests</summary>
+
+- **usePoolsLaunch**
+  - composition : identifiants, piste, ordre des matchs
+  - composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas
+  - generatePools avec la composition, remplacement admis
+  - ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition
+  - hors moteur : local ; refus : message
+- **usePoolWaveCommands**
+  - vague lancée et vagues arrêtées par le moteur
+  - hors moteur : local
+- **useScoreClear**
+  - annulation par le moteur ; tour suivant joué : message traduit
+- **tableauAssignmentsDiff**
+  - piste ou arbitre changés seuls : affectations
+  - autre changement (score, tireur) : null, écriture de l’écran
+- **tableauScoreOps (retour arrière, remplissage automatique)**
+  - remplissage : scores du premier tour vers la finale, vainqueur précisé sur égalité
+  - retour arrière : annulations de la finale vers le premier tour
+  - statut spécial ou matchs différents : null
 
 </details>
 
@@ -5517,6 +6908,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useRecordScore.test.tsx</code> — 4 tests</summary>
+
+- **useRecordScore**
+  - écrit par la commande
+  - épreuve par équipes (unsupported\_format) : refus affiché, plus de saisie locale
+  - score refusé : message, rien d’appliqué
+  - hors Electron ou sans épreuve : saisie locale
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useRemoteNetworkSettings.test.tsx</code> — 3 tests</summary>
 
 - **useRemoteNetworkSettings**
@@ -5533,16 +6935,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - expose les valeurs initiales et accepte valeur ou fonction
   - garde des setters stables
   - gère les Set immuables
-
-</details>
-
-<details>
-<summary><code>src/renderer/hooks/useStripPlanSync.test.tsx</code> — 3 tests</summary>
-
-- **useStripPlanSync**
-  - envoie le plan quand la session est active
-  - ne fait rien sans session active
-  - renvoie le plan quand les pistes indisponibles changent
 
 </details>
 
@@ -5595,21 +6987,25 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 ### `src/renderer/components/`
 
 <details>
-<summary><code>src/renderer/components/AboutModal.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/AboutModal.test.tsx</code> — 8 tests</summary>
 
 - **AboutModal**
   - affiche le titre et la licence
   - bouton fermer déclenche onClose
   - affiche un placeholder de version sans electronAPI
-  - affiche la version récupérée via electronAPI
+  - sans bureau (navigateur, vue DT) : pas de lecture de version, pas d’erreur
+  - affiche la version récupérée par le bureau
   - affiche le suffixe -dev.N pour un build du canal dev
+  - sans poste : pas de bouton de diagnostic
+  - rapport de diagnostic : contenu du poste enregistré par la plateforme
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/AddFencerModal.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/AddFencerModal.test.tsx</code> — 10 tests</summary>
 
 - **AddFencerModal**
+  - fenêtre de saisie : un clic à côté ne la ferme pas
   - ajoute un tireur avec nom en majuscules puis ferme
   - ne soumet pas sans nom/prénom
   - annuler efface les champs sans fermer la modale
@@ -5617,6 +7013,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - département choisi dans la liste transmis (#1504)
   - Ajouter garde la modale ouverte et vide le formulaire
   - la liste déroulante des nationalités sélectionne le code
+- **AddFencerModal : entrée en équipes (docs/adr/0043, F4c)**
+  - saisie des membres, du niveau et du marqueur HANDI ; pas de prénom propre
+  - refuse une équipe sans membre nommé
 
 </details>
 
@@ -5625,18 +7024,61 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 
 - **AddFencerToPoolModal**
   - affiche les tireurs disponibles (hors poule)
-  - sélectionne un tireur et confirme l’ajout (poule locale + synchro DB)
-  - ajoute quand même le tireur si la poule est absente de la base (#905)
+  - moteur absent : ajout à l’affichage seulement, rien écrit en base
+  - ajout par la commande addPoolFencer : rien d’écrit localement, fenêtre fermée
   - exclut les tireurs déjà placés dans une autre poule
   - le bouton ajouter est désactivé sans sélection
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/AnalyticsDashboard.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/AnalyticsDashboard.test.tsx</code> — 2 tests</summary>
 
 - **AnalyticsDashboard**
   - n'avance l'horodatage que lorsque les données changent, sans timer
+  - ouvre l'onglet demandé (raccourci « Planning » → Organisation, #1817)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ArenaPlannerModal.test.tsx</code> — 23 tests</summary>
+
+- **ArenaPlannerModal**
+  - affiche que la salle tient pour une arène dans 20 × 20 m
+  - signale une salle trop petite et met à jour l'aperçu
+  - refuse des dimensions non positives
+  - ajoute un élément et le déplace au clavier (flèches), retenu dans la salle
+  - supprime l'élément sélectionné avec la touche Suppr
+  - ajoute une issue de secours collée au mur, sans alerte
+  - ajoute une zone bloquée et permet de changer sa largeur
+  - ajoute une zone public nommée depuis le menu « Zone »
+  - nomme une arène et affiche son nom sur le plan
+  - tourne une arène : lignes de mise en garde, arbitre et assesseurs tournent avec elle
+  - tourne une arène librement par sa poignée ronde du plan, touche R : quart de tour
+  - clic sur une arène : carré de déplacement (flèches), Échap désélectionne
+  - change la couleur d'une zone puis revient à la couleur par défaut
+  - Optimiser affiche le maximum trouvé et règle le nombre d'arènes
+  - ne permet jamais plus d'arènes que le maximum de la zone
+  - étire les arènes avec « Espacées » et les centre avec « Centré »
+  - affiche les cotes techniques quand la case est cochée
+  - affiche la légende avec un repère par élément posé, et la masque sur demande
+  - passe en escrime (pistes) puis en escrime artistique (scènes), légende adaptée
+  - modifie le texte affiché sur une table, sur plusieurs lignes
+  - ajoute une deuxième salle indépendante, puis la supprime
+  - zoome et revient à la taille réelle sans changer la vue d'export
+  - vue d'ensemble : déplace une salle au clavier et l'ouvre avec Entrée
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/BackupDirSettingsSection.test.tsx</code> — 5 tests</summary>
+
+- **BackupDirSettingsSection**
+  - choix du dossier puis setBackupDir : chemin affiché, retour au défaut
+  - choix annulé : rien n’est enregistré
+  - refus %s (#2260) : toast d’erreur, dossier affiché inchangé _(each)_
+  - succès : pas de toast d’erreur
+  - sans bureau : dossier affiché, bouton de choix absent
 
 </details>
 
@@ -5656,6 +7098,21 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - liste les autres poules (pas la poule courante)
   - le bouton déplacer est désactivé tant qu’aucune poule n’est choisie
   - sélectionner une poule puis déplacer appelle onMove + onClose
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 7 tests</summary>
+
+- **mode serveur (docs/adr/0029)**
+  - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
+  - port changé à la sortie du champ ; HTTP signalé, sans empreinte
+  - démarrage impossible : motif affiché
+- **comptes des postes clients (docs/adr/0029)**
+  - sans compte : poste seul ; compte créé pour toutes les épreuves
+  - refus du moteur traduit (ADR-0009), saisie gardée
+  - compte créé avant le mode Client-Serveur : épreuves désignées gardées
+  - mot de passe changé par updateStationAccount
 
 </details>
 
@@ -5705,24 +7162,45 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/CompetitionPropertiesModal.test.tsx</code> — 21 tests</summary>
 
 - **CompetitionPropertiesModal**
-  - affiche 4 onglets verticaux et seulement le contenu de l'onglet actif
-  - range scores, temps et cases à cocher dans des champs distincts de la formule
-  - place tours de poules et élimination directe dans Configuration
+  - affiche 3 onglets verticaux, sans « Configuration » (#2013)
+  - initialTab %s : ouverte sur l’onglet « %s » (menu Actions, #2541) _(each)_
+  - initialTab formula en aperçu de formule : Informations générales (#2541)
+  - onglet Formule (aperçu désactivé) : éditeur de la formule v2, quelle que soit l’arme (ADR-0036, PR 3)
+  - formule modifiée : commande de formule, puis réglages relus enregistrés (ADR-0036, PR 3)
+  - formule inchangée : aucune commande de formule
+  - passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8 dans la formule
+  - « Garder » conserve les touches et masque l’alerte
+  - signature des matchs de tableau dans Arbitrage
   - enregistre les valeurs saisies dans les autres onglets
+  - arme « Autre » avec sa seule formule enregistrée : enregistrer ne renvoie pas d’ancien format (ADR-0036, 2026-11-30)
+  - Sabre Laser créé avec sa formule, sans Tour Quest : enregistrer ne renvoie pas de questConfig (ADR-0036, 2026-11-30)
+  - Sabre Laser avec Tour Quest dans la formule : enregistrer garde ses réglages (contrainte d’adversaire) (ADR-0036, PR 2 et 3)
+  - arme « Autre » : onglet Formule sur l’éditeur v2, commande de formule, jamais l’ancien format (ADR-0036, PR 3)
+  - à la création (épreuve sans identifiant) : formule modifiée envoyée avec ses réglages, sans commande
+  - arme changée en même temps que la formule : pas de commande de formule (le changement d’arme la retire)
+  - **dossier propre de l’épreuve sur ce poste (docs/adr/0030)**
+    - lu sur le poste, choisi puis enregistré par la commande, retiré ; pas dans l’épreuve
+    - succès : pas de toast d'erreur
+    - à la création (épreuve sans identifiant) : section absente, rien n’est lu
+    - sans bureau : section absente, enregistrement possible
+    - **refus %s (#2260)** _(each)_
+      - toast d'erreur, dossier affiché inchangé
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 14 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
   - sans élimination directe, la phase tableau est absente
   - « Préparer les poules » désactivé sous 4 tireurs pointés
-  - génère les poules, les persiste en base et passe en préparation
+  - génère les poules, sans rien écrire en base, et passe en préparation
+  - préparation non lancée : le tirage du poste est relu au rechargement, pas de nouveau tirage
+  - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
   - cliquer une phase désactivée ne change pas de phase
   - plusieurs tours de poules : libellé « tour 1/2 »
@@ -5733,6 +7211,29 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - **compétition par équipes (#1085)**
     - remplace poules/tableau individuels par les phases équipes
     - « Composer les équipes » ouvre la phase équipes intégrée (sans modale)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/CompetitionViewSplit.test.tsx</code> — 2 tests</summary>
+
+- deux groupes tirés et joués, changement d’onglet, rechargement : les deux tableaux restent
+- groupe des femmes extrait en épreuve séparée par la commande (lot A3)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/CompetitionViewTeams.test.tsx</code> — 9 tests</summary>
+
+- épreuve neuve : état et bloc « teams » dès la création, sans écriture de l’écran
+- épreuve d’avant E1 (rencontres de l’écran) : reprise telle quelle, rien réécrit ni tiré
+- composition et poules depuis l’écran : inscription, affectation, tirage par le contrat
+- relais à l’écran : touches comptées localement, fin, réouverture, remplacement, refus traduit
+- tableau : rien à l’ouverture, tiré par le bouton ; égalité au dernier relais tranchée
+- carton de relais : donné et annulé par le moteur, affiché après sa réponse, refus traduit
+- noir individuel en FIE : tireur et équipe exclus (o.99.7.b), « Exclue », rencontres refusées
+- abandon sans remplaçant : withdrawTeam (o.99.7.a), « N’a pas terminé »
+- carton E (arène Sabre Laser) : escalade du moteur, annulation
 
 </details>
 
@@ -5780,12 +7281,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 6 tests</summary>
 
 - **EditFencerModal**
   - préremplit les champs depuis le tireur
   - enregistre les modifications (nom en majuscules) puis ferme
   - le bouton fermer ferme la modale
+- **EditFencerModal : entrée en équipes (docs/adr/0043, F4c)**
+  - préremplit les membres et le niveau ; individuel : aucun champ d’équipe
+  - niveau et marqueur modifiés ; catégorie saisie gardée tant que les naissances ne changent pas
+  - une date de naissance modifiée laisse le moteur recalculer la catégorie
 
 </details>
 
@@ -5800,17 +7305,19 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 5 tests</summary>
 
 - **EventDayModal**
   - affiche la journée, ses épreuves et le statut commun des arbitres
   - rattache une épreuve et reporte les arbitres
   - ajoute un arbitre avec ses armes
+  - nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus
+  - sans création possible : pas de bouton
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/FencerList.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/FencerList.test.tsx</code> — 8 tests</summary>
 
 - **FencerList**
   - affiche les tireurs
@@ -5818,6 +7325,19 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - colonne nationalité masquée par défaut, affichable avec drapeau
   - le bouton ajouter déclenche onAddFencer
   - abandon : sans modale, toast Annuler qui restaure le statut
+  - entrée en équipes (docs/adr/0043) : colonne Niveau et marqueur HANDI
+  - « Scanner une carte » (docs/adr/0051) : fenêtre ouverte, liste rechargée après pointage
+  - pas de bouton de scan sans rechargement ni épreuve
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/FormulaPreviewSettingsSection.test.tsx</code> — 3 tests</summary>
+
+- **FormulaPreviewSettingsSection**
+  - libellé « Nouvelle interface de formule (aperçu) » ; case cochée sur un profil vierge
+  - décocher enregistre formulaPreview: false et prévient les écrans ouverts
+  - poste qui a désactivé le réglage : case décochée
 
 </details>
 
@@ -5901,14 +7421,18 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/McpSettingsSection.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/McpSettingsSection.test.tsx</code> — 9 tests</summary>
 
 - **McpSettingsSection**
   - configuration du client : URL locale et jeton porteur
   - jeton illisible : message dédié plutôt que l’erreur brute
   - journal des appels : plus récent d’abord, erreurs signalées
   - journal vide : message
-  - dossiers de l’agent : défauts, ajout par le main, retrait
+  - dossiers de l’agent : défauts, choix du dossier puis commande addAgentFolder, retrait
+  - choix annulé : rien n’est ajouté
+  - refus %s (#2260) : toast d’erreur, liste inchangée _(each)_
+  - succès : pas de toast d’erreur
+  - sans bureau (navigateur, vue DT) : bouton d’ajout absent, liste affichée
 
 </details>
 
@@ -5923,19 +7447,32 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/NewCompetitionModal.federal.test.tsx</code> — 4 tests</summary>
+
+- **NewCompetitionModal : modèle proposé à l’import fédéral (docs/adr/0047)**
+  - le mieux classé est choisi par défaut, avec sa raison et le badge « À valider »
+  - le DT peut en choisir un autre
+  - le DT peut choisir une formule libre : épreuve créée sans formulaOrigin
+  - contexte changé (sexe) : retour au standard (Q21)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 7 tests</summary>
 
 - **NewCompetitionModal**
   - crée une compétition avec le titre saisi
   - génère un titre par défaut si vide
   - propriétés saisies à la création : appliquées à cette compétition seulement
+  - ni un clic à côté ni Échap ne ferment la modale ; la croix la ferme
   - le bouton annuler ferme la modale
   - pré-remplit et verrouille les champs depuis le .zip de l'extranet (#1938)
+  - niveau GREG de l'import visible et modifiable dans Propriétés à la création (#1328)
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 24 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -5950,11 +7487,22 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - modification manuelle → brouillon transmis
 - **PoolPrepView — pastille du critère prioritaire (#1440)**
   - club en priorité 1 : pastille club, orange si doublon dans la poule
-  - doublon inévitable (quota BellePoule) : pas d’alerte
+  - doublon inévitable (quota BPM - Escrime) : pas d’alerte
 - **PoolPrepView — ordre officiel des matchs (#1964)**
   - trio du même club : n° 1, 2, 3 et table « trio de 7 »
   - pastille d’ordre sur sa propre ligne, après le titre « Poule N » (#2300)
   - ordre libre : pas de placement, pastille « Ordre libre »
+- **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
+  - choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule
+  - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
+  - retrait de l’arbitre
+  - ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication
+  - conflit recalculé à la permutation d’un tireur entre poules (docs/adr/0053)
+  - conflit de neutralité (club d’un tireur) : texte et icône
+  - proposition du moteur en aperçu, appliquée par numéro de poule
+  - les arbitres déjà choisis partent dans la composition de la proposition
+  - les arbitres suivent le numéro de poule à un nouveau tirage
+  - sans épreuve (hors moteur) : ni proposition ni choix
 
 </details>
 
@@ -5967,7 +7515,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 26 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 33 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -5990,7 +7538,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - V = victoire au score maximum
   - W+chiffre désigne le vainqueur d’une égalité (case saisie en premier)
   - W+chiffre désigne le vainqueur d’une égalité (case miroir)
-  - W refusé hors égalité
+  - W+chiffre hors égalité : victoire au score indiqué (#2484)
+  - W+chiffre face à un score plus élevé : refusé (#2484)
   - W refusé si le départage par victoire est inactif
   - refuse un score supérieur au maximum
   - bouton « Annuler ce résultat » : déclenche onMatchReset sans ouvrir la saisie
@@ -5999,15 +7548,23 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **PoolView - poule figée par le tableau (#1996)**
   - tableau tiré : bandeau, cases verrouillées, pas de saisie
   - mode correction : saisie possible, transmise pour vérification
+- **PoolView - fenêtre de saisie du score (validatePoolScore, #1979 lot 4b)**
+  - score valide : enregistré, sans vainqueur imposé
+  - vue inversée : scores remis dans l’ordre du match
+  - refusé : %s _(each)_
+  - égalité + V à gauche : vainqueur A
+  - vue inversée, égalité + V à gauche : vainqueur B (tireur affiché à gauche)
+  - égalité sans V, départage actif : choix du vainqueur proposé, rien enregistré
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/PrivacySettingsSection.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/PrivacySettingsSection.test.tsx</code> — 3 tests</summary>
 
 - **PrivacySettingsSection**
   - trouve une personne et l’anonymise après confirmation
   - archive chiffrée : refuse des mots de passe différents
+  - export JSON d’une personne : getPersonData puis « Enregistrer sous »
 
 </details>
 
@@ -6024,17 +7581,64 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/ResultsView.filters.test.tsx</code> — 10 tests</summary>
+
+- **Résultats : filtres du classement final**
+  - aucun filtre réglé : rien n’est proposé, classement complet inchangé
+  - formule sans filtres : rien n’est proposé non plus
+  - seuls les critères réglés sont proposés, avec les valeurs présentes
+  - filtre : lignes gardées, rangs depuis 1, ex aequo conservés
+  - niveaux de la formule : libellés saisis tels quels
+  - CSV : classement filtré
+  - PDF du classement et impression : classement filtré, critères dans le titre
+  - XML fédéral et FFF : classement complet, jamais filtré
+  - livre PDF signé : classement complet, jamais filtré (docs/adr/0043, F4d)
+  - champion et podium : toujours ceux du classement complet
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ResultsView.split.test.tsx</code> — 6 tests</summary>
+
+- **Résultats de l’épreuve d’origine scindée (ADR-0039)**
+  - bloc « Branches » : libellé, nombre de tireurs, bouton « Ouvrir »
+  - « Ouvrir » ouvre la compétition fille
+  - classement : seuls les tireurs restés dans l’origine, ni champion ni podium
+  - par sexe, Hommes et Dames partis : ni champion ni podium, seuls les éliminés classés
+  - tous les tireurs partis dans les filles : pas de tableau de classement vide
+  - épreuve non scindée : pas de bloc « Branches »
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ResultsView.stage.test.tsx</code> — 6 tests</summary>
+
+- **Résultats après un tableau arrêté (ADR-0037)**
+  - écran : restants, puis éliminés du tableau « Tableau de 4 »
+  - CSV : même classement et même libellé
+  - XML FFE : classement final et tableau clos
+  - XML FFE : score cible du tableau (ScoreMax) sur le tableau principal et les tableaux de classement (#1957)
+  - PDF du classement et livret : classement final, tableau clos
+- **Résultats : tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
+  - livret : tableau en cours, puis le préliminaire clos
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 10 tests</summary>
 
 - **SettingsModal**
   - affiche un onglet par section et seulement le contenu de l'onglet actif
   - change d'onglet et mémorise le choix
   - rouvre sur le dernier onglet utilisé
   - la recherche filtre toutes les sections (insensible aux accents)
+  - écran de démarrage : réglage présent avec le bureau
+  - sans bureau : ni réglage de mise à jour ni écran de démarrage
   - affiche un message si aucun résultat
 - **SettingsModal – export / import des paramètres**
   - importe un fichier JSON (logo inclus) et met à jour le stockage
   - signale un fichier invalide
+  - stockage du navigateur bloqué (navigation privée) : la modale reste utilisable (#2203)
 
 </details>
 
@@ -6047,7 +7651,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/TableauView.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/StripDriversPanel.test.tsx</code> — 3 tests</summary>
+
+- **StripDriversPanel**
+  - démarre Cyrano avec l’envoi des HELLO choisi, puis propose l’arrêt
+  - démarre le broker OPP2 sans épreuve
+  - journal des trames affiché à la demande ; interfaces proposées
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/TableauView.test.tsx</code> — 14 tests</summary>
 
 - **TableauView**
   - génère un tableau de 8 pour 5 à 8 tireurs (7 matchs, byes inclus)
@@ -6058,6 +7672,71 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - affiche les noms des tireurs et ouvre la saisie de score au clic sur un match
   - saisir un score fait avancer le vainqueur au tour suivant
   - playAllPositions : notifie les brackets de consolation sans erreur
+  - tableau à tirer par le moteur, sans poule : taille prévue et « Classement d’entrée »
+  - après des poules : titre « Classement après poules » inchangé
+  - **vue pyramidale (#2480)**
+    - disposition horizontale : un clic sur un match à deux tireurs ouvre la saisie
+    - disposition pyramide : un clic sur un match à deux tireurs ouvre la saisie
+    - un exempt n’ouvre pas la saisie
+    - le score validé apparaît dans la vue pyramidale
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/TeamManagerViewFormula.test.tsx</code> — 21 tests</summary>
+
+- **TeamManagerView — rang d’entrée (docs/adr/0044)**
+  - inscription : rang facultatif transmis à registerTeam
+  - rang affiché ; modifié par updateTeam, vidé : rang retiré (null)
+- **TeamManagerView — phases de la formule d’équipe (docs/adr/0044)**
+  - sans formule d’équipe : « Générer la poule », comme avant
+  - tableau seul : le tableau se tire depuis l’onglet Équipes, puis s’affiche
+  - petite finale (case round 1, position 1) affichée après la finale
+  - classement final lu dans l’état (teams.finalRanking), jamais recalculé
+- **TeamManagerView — tableau tiré par le moteur (teams.tableauSeeds, docs/adr/0044)**
+  - qualification qui coupe : 4 équipes au tableau sur 5, comme le moteur
+  - tableau tiré : tableau de 4 sans exempt, PDF sur les mêmes têtes de série
+  - tableau sans poule : têtes de série au rang d’entrée du moteur
+- **TeamManagerView — tableau tiré au sort (teams.tableauPlacement, docs/adr/0045)**
+  - placement affiché et PDF : équipes par emplacement tiré, pas les têtes de série
+- **TeamManagerView — mode, graine et PV du tableau d’équipes (docs/adr/0045)**
+  - tableau sans poule tiré par paires : mode et graine affichés, PV imprimé par la plateforme
+- **TeamManagerView — PDF du classement lu dans l’état (teams.finalRanking, docs/adr/0044)**
+  - PDF du classement : classement final du moteur, équipe coupée comprise
+- **TeamManagerView — export fédéral lu dans l’état (teams.finalRanking, docs/adr/0044)**
+  - FFF et XML FFE : classement final du moteur, équipe coupée comprise, sans poule
+- **TeamManagerView — remplaçant choisi (inFencerId, docs/adr/0044)**
+  - deux remplaçants : celui qui entre se choisit
+  - case « Remplacement définitif » : final envoyé (o.99.6.b) ; remplaçant sortant : retour sans entrant choisi
+- **TeamManagerView — tirage du tableau d’équipes : machine ou manuel (docs/adr/0045)**
+  - vue Équipes : choix du tirage en tête, avec le bouton qui le valide, avant la liste
+  - graine saisie : transmise en seed à generateTeamTableau
+  - tirage manuel par paires : aperçu, un clic pour l’emplacement du haut, manualOrder envoyé
+  - Rejouer avec cette graine, aucun relais joué : même graine, remplacement
+  - Rejouer avec cette graine : grisé, avec infobulle, si une équipe est retirée sur le tableau ; un retrait en poule ne grise pas
+  - Rejouer avec cette graine, relais joués : confirmation explicite d’abord
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/TeamManagerViewPassivity.test.tsx</code> — 6 tests</summary>
+
+- **TeamManagerView — cartons P (#2227)**
+  - relais FIE : jaune P envoyé sans confirmation (essai à blanc puis commande)
+  - relais Sabre Laser : pas de bouton carton P
+  - arène Sabre Laser : pas de bouton carton P
+  - noir P : confirmation avec rappel du relais en cours ; refus = rien envoyé
+  - noir P confirmé : commande envoyée, rencontre décidée annoncée
+  - cartons P listés ; jaune et rouge P annulables (cancelTeamCard), noir P non
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/TeamTableauView.test.tsx</code> — 2 tests</summary>
+
+- **TeamTableauView : petite finale et tableaux de classement (ADR-0046)**
+  - petite finale, puis tableaux de classement titrés par leurs places
+  - sans « toutes les places » : aucun tableau de classement
 
 </details>
 
@@ -6083,10 +7762,11 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 6 tests</summary>
 
 - **Tooltip**
   - apparaît au focus clavier avec role=tooltip et aria-describedby, se ferme avec Échap
+  - ouverte au survol : Échap la ferme, texte long non tronqué (#2471)
   - TipButton : aria-label par défaut et pas de title natif
 - **placeTooltip (#1755)**
   - au-dessus, centré sur le déclencheur
@@ -6096,7 +7776,23 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/VenuesSettingsSection.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/VenueStripControlPanel.test.tsx</code> — 7 tests</summary>
+
+- **buildRequest**
+  - seuls les champs saisis partent
+- **VenueStripControlPanel**
+  - grille : liaison, piste occupée, accusé reçu
+  - BAD MATCH signalé ; secours ACK et Resynchroniser sur les pistes chargées
+  - envoi en masse : arme, noms, nations ; résultat par piste ; toutes ; remise à blanc
+  - sans sélection ni champ : rien n’est envoyé
+- **VenueStripBulkTools**
+  - ajout en lot (IP incrémentée) puis export par contenu
+  - import : erreurs du contrôle affichées ligne par ligne, rien d’écrit
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/VenuesSettingsSection.test.tsx</code> — 11 tests</summary>
 
 - **resizeStrips**
   - conserve les libellés, tronque ou complète
@@ -6105,11 +7801,21 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - crée une salle
   - refuse un nom vide
   - modifie une salle en gardant les libellés de pistes
-  - enregistre libellé et appareil Cyrano d’une piste
+  - enregistre libellé et appareil d’une piste
+  - déclare un appareil OPP2 sur une piste (docs/adr/0023)
   - refuse une adresse IPv4 invalide sans enregistrer
   - définit la salle par défaut
   - supprime après confirmation seulement
   - affiche une erreur en toast si l’enregistrement échoue
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/WikiModalHelp.test.tsx</code> — 2 tests</summary>
+
+- **WikiModal : ouverture sur une section**
+  - affiche l'article demandé et amène l'ancre en vue
+  - sans cible : démarrage rapide, aucun défilement
 
 </details>
 
@@ -6134,13 +7840,14 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/__tests__/DTCallNotification.test.tsx</code> — 5 tests</summary>
 
 - **DTCallNotification — abandon (#2000)**
   - affiche « Abandon — NOM Prénom (à confirmer par le DT) » et le bouton d'enregistrement
   - pas de bouton d'abandon pour un carton noir
   - le bouton demande l'abandon du tireur à la compétition puis solde l'appel
   - sans compétition ouverte pour traiter l'abandon, l'appel reste affiché
+  - carton noir : le bouton demande le rapport fédéral du tireur (#2190)
 
 </details>
 
@@ -6156,13 +7863,41 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/ProxySettingsSection.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/__tests__/ProxySettingsSection.test.tsx</code> — 5 tests</summary>
 
 - **ProxySettingsSection**
   - système / aucun : appliqué immédiatement
   - manuel : serveur + exclusions envoyés au clic sur Appliquer
-  - refus du main → message d’adresse invalide
+  - sans poste : section masquée
+  - refus du poste → message d’adresse invalide
   - test de connexion : route affichée
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/__tests__/RankingCriteriaInfo.test.tsx</code> — 5 tests</summary>
+
+- **RankingCriteriaInfo (#2363)**
+  - est fermé par défaut, puis s’ouvre au clic
+  - épée / fleuret / sabre : V/M, indice, touches données, sans Quest
+  - sabre laser : points Quest/match et victoires par cotation
+  - se ferme avec Échap et rend le focus au bouton
+  - se ferme avec le bouton Fermer
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 8 tests</summary>
+
+- **Gestion des arbitres par les commandes du contrat (docs/adr/0018)**
+  - ajout par la touche Entrée : prénom et nom séparés, arbitre ajouté à la liste
+  - nom vide : message, aucune commande
+  - modification : identité envoyée à updateRefereeDetails
+  - pointage d’un arbitre : setRefereeAvailability
+  - « Tout pointer » : une seule commande pour tous les non pointés
+  - suppression : unregisterReferee, arbitre retiré de la liste
+  - suppression refusée par le moteur (match en cours) : message, liste inchangée
+  - historique : lu par listRefereeMatches
 
 </details>
 
@@ -6179,6 +7914,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/__tests__/SeasonRankingView.test.tsx</code> — 4 tests</summary>
+
+- **Classement de saison par le contrat (docs/adr/0018)**
+  - lit le classement et les épreuves versées par getSeasonRanking
+  - verse une épreuve : includeInSeason, puis relecture
+  - retire une épreuve : excludeFromSeason
+  - remise à zéro après confirmation : resetSeason
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/__tests__/ThemeEditor.test.tsx</code> — 3 tests</summary>
 
 - **ThemeEditor – thèmes prédéfinis**
@@ -6189,9 +7935,10 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/UpdateMenuButton.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/__tests__/UpdateMenuButton.test.tsx</code> — 7 tests</summary>
 
 - **UpdateMenuButton — bouton clignotant de l’en-tête**
+  - sans bureau (navigateur, vue DT) : aucun bouton de mise à jour
   - « À jour » après vérification ; clic → revérifie
   - « Mise à jour dispo » clignotant dès update:available
   - vérification au lancement désactivée : pas de requête, bouton « Vérifier »
@@ -6202,9 +7949,11 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/UpdateNotification.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/__tests__/UpdateNotification.test.tsx</code> — 8 tests</summary>
 
 - **UpdateNotification — mise à jour intégrée**
+  - sans bureau : aucun abonnement, rien ne s’affiche
+  - se désabonne au démontage (ses écouteurs seulement)
   - s’affiche sur update:available et installe sans ouvrir le navigateur
   - affiche la progression du téléchargement
   - téléchargement lancé depuis le menu : bannière + barre de progression sans update:available
@@ -6255,6 +8004,43 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **AppTabBar**
   - affiche les onglets et relaie les actions
   - glisser-déposer : réordonne les onglets
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/app/ClientConnection.test.tsx</code> — 8 tests</summary>
+
+- **ConnectServerModal (docs/adr/0029)**
+  - HTTPS, première fois : empreinte affichée, connexion après confirmation
+  - recherche sur le réseau (mDNS) : un poste trouvé remplit l’adresse et vérifie
+  - empreinte différente de celle retenue : connexion impossible
+  - HTTP hors boucle locale : avertissement à accepter, puis refus traduit
+- **bandeau du mode client (docs/adr/0029)**
+  - hors Electron (navigateur) : poste seul, sans erreur
+  - session fermée par le serveur : retour au poste seul annoncé après rechargement
+  - poste seul : bouton de connexion
+  - connecté : compte, serveur, HTTP et coupure signalés
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/categoriesM23Plus35.test.tsx</code> — 3 tests</summary>
+
+- **catégories M23 et +35 à l’écran (docs/adr/0050)**
+  - création : M23 et +35 proposés dans l’ordre, M23 choisi puis créé
+  - propriétés : M23 et +35 proposés dans le même ordre
+  - éditeur de scission par catégorie : ni M23 ni +35
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 4 tests</summary>
+
+- **mannequin des zones du corps (docs/adr/0055)**
+  - zone la plus touchée : premier maximum, null sans touche
+  - intensité : gris sans touche, teinte rouge (portées) ou bleue (reçues) selon le total
+  - zones montrées : saisies toujours, retirées (avant-bras, cuisse, pied) si touchées
+  - rendu : zones retirées jamais touchées absentes de la légende et de l’aria-label
 
 </details>
 
@@ -6310,13 +8096,23 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/club/ClubMemberTimeline.test.tsx</code> — 2 tests</summary>
+
+- **ClubMemberTimeline**
+  - un point par combat, un par séance, courbe, remarque en infobulle
+  - rien à montrer → rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 5 tests</summary>
 
 - **ClubsHomeSection (Général)**
   - liste les clubs, ouvre le club choisi
   - aucun club : rien n’est affiché
 - **ClubPicker (onglet Club)**
   - choisir un club existant ou en créer un
+  - simuler un club de démonstration (#2512)
   - premier club : message d’accueil
 
 </details>
@@ -6331,19 +8127,20 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionMenu.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionMenu.test.tsx</code> — 6 tests</summary>
 
 - **ClubSessionMenu**
   - ouvre une séance prévue sans fermer la séance ouverte, puis l’affiche
   - plusieurs séances ouvertes : affichage et fermeture de l’une d’elles
   - rouvre une séance passée sans fermer la séance ouverte
+  - séance archivée : absente des listes du menu (docs/adr/0057)
   - refus de confirmation : rien ne change
   - Préparer renvoie vers l’onglet Séances
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 21 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
@@ -6361,6 +8158,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - séance en cours : exercice coché, notes enregistrées
   - fermeture : bilan proposé, note et remarque par tireur
   - préparer une séance à l’avance puis la démarrer
+  - sections futures / passées / archivées, archivage et pliage (docs/adr/0057)
+  - séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0057)
   - séance ouverte : bascule vers une séance prévue sans fermer la séance en cours
   - plusieurs séances ouvertes : affiche la séance choisie, liste des ouvertes
   - ouverture : date choisie dans le mini-calendrier
@@ -6369,13 +8168,14 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 4 tests</summary>
 
 - **scopeFilter**
   - saison, trimestre, mois, séance, tout
 - **ClubStatsPanel**
   - classement de la saison, changement de période
   - fiche membre : progression par trimestre et face-à-face
+  - fiche membre Sabre Laser : mannequins des touches portées et reçues (docs/adr/0031)
 
 </details>
 
@@ -6401,7 +8201,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - l'en-tête n'a plus de crayon d'édition de l'identité (#1872)
   - importe un fichier FFE .fff
   - importe un tableau CSV du club (colonne Nom)
-  - nombre de pistes enregistré, import des photos ZIP
+  - nombre de pistes enregistré, import des photos ZIP (contenu par le contrat)
 
 </details>
 
@@ -6475,11 +8275,29 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/common/PlaceSearchField.test.tsx</code> — 2 tests</summary>
+
+- **PlaceSearchField**
+  - cherche après la pause, choix → « nom, commune » et onPick
+  - hors ligne : message, saisie libre gardée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/common/RankMedal.test.tsx</code> — 2 tests</summary>
 
 - **RankMedal**
   - affiche une médaille décorative pour les trois premiers rangs
   - ne rend rien au-delà du 3e rang ni sans rang
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/common/SortButton.test.tsx</code> — 2 tests</summary>
+
+- **SortButton**
+  - aria-sort : sens de la colonne triée, absent sinon
+  - bouton nommé par le libellé, flèche décorative
 
 </details>
 
@@ -6495,7 +8313,24 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/common/primitives.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/common/TimeInput.test.tsx</code> — 8 tests</summary>
+
+- **conversions**
+  - splitTime
+  - to12h / from12h
+- **TimeInput**
+  - 24 h par défaut
+  - 24 h : heures 00–23, pas de AM/PM
+  - AM/PM : affiche 03 PM, renvoie toujours HH:MM en 24 h
+  - vider l’heure vide la valeur
+- **TimeInput : groupe nommé (#2471)**
+  - label → groupe heure + minutes nommé, listes nommées
+  - sans label : pas de groupe
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/common/primitives.test.tsx</code> — 12 tests</summary>
 
 - **Modal**
   - rend titre, corps et pied ; le dialogue est nommé par son titre
@@ -6508,6 +8343,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - loading : désactivé, aria-busy, spinner masqué aux lecteurs, libellé conservé
   - sans loading : ni aria-busy ni spinner
   - icône seule : classe btn-icon-only et nom accessible via aria-label
+  - icône seule : le nom est repris en infobulle, sauf infobulle explicite (#2471)
 - **Card**
   - en-tête, corps et pied
   - sans titre ni actions : pas d’en-tête
@@ -6515,36 +8351,97 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/competition/CompetitionHeader.test.tsx</code> — 15 tests</summary>
 
-- **CompetitionHeader - bouton propriétés (#1505)**
-  - affiche le bouton directement dans le bandeau et ouvre les propriétés
+- **CompetitionHeader - menu Actions (#2541)**
+  - bouton libellé « Actions », menu annoncé, plus de bouton Propriétés isolé
+  - clic : bascule l’ouverture du menu
+  - groupe Épreuve en tête : Informations générales, Formule, Arbitrage, sur leur onglet
+  - aperçu de formule : pas d’entrée Formule
+  - groupes titrés ; groupe Écrans absent sans poule ni tableau
+  - poules en cours : groupe Écrans avec présentation, kiosque et écran public
+  - Saison Quest seulement au sabre laser
+  - clavier : focus sur la 1re entrée, flèches circulaires, Échap ferme et rend le focus
 - **CompetitionHeader - bouton saisie distante**
   - affiche le bouton et ouvre la saisie distante au clic
   - reste surligné (aria-current) quand la vue saisie distante est active
   - non surligné hors de la vue saisie distante
   - sans gestionnaire : pas de bouton
+- **CompetitionHeader - publication GREG dans le menu (#2471)**
+  - case à cocher de menu, état lu par aria-checked, bascule au clic
+  - activée : aria-checked vrai, clic la coupe
+  - sans gestionnaire : pas d’entrée GREG
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/competitionDerived.test.ts</code> — 12 tests</summary>
+<summary><code>src/renderer/components/competition/OrganizationModal.test.tsx</code> — 2 tests</summary>
 
-- **computeMatchProgress**
-  - renvoie null sans poule ni tableau
-  - compte les matchs de poule terminés
-  - retombe sur le tableau quand il n’y a pas de poule
-  - tableau terminé avec un exempt : pas plus de matchs faits que de matchs à jouer (15/14)
-  - compte les tours suivants dont les tireurs ne sont pas encore connus (#1817)
-- **computeEffectiveTableauRanking**
-  - garde le classement tel quel sans option
-  - ne garde que le groupe actif et renumérote
-  - exclut les groupes déjà extraits dans une compétition séparée
+- **OrganizationModal**
+  - ouvre le plan de salle et ferme la page
+  - ouvre la feuille de route
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 4 tests</summary>
+
+- **barre des vagues d’un tour en vagues (docs/adr/0043)**
+  - tour en vagues hors mode rapières : barre affichée, vague lancée au clic
+  - vague lancée : suivante bloquée tant que la vague n’est pas saisie ; arrêt proposé
+  - vagues arrêtées : reprise proposée
+  - tour ordinaire : pas de barre des vagues
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/QuestSection.test.tsx</code> — 2 tests</summary>
+
+- **QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0052)**
+  - réglage de l’épreuve %s → règle %s _(each)_
+  - CompetitionView transmet les réglages de l’épreuve à la section (ADR-0052)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/SplitLaunchDialog.test.tsx</code> — 6 tests</summary>
+
+- **SplitLaunchDialog (ADR-0039)**
+  - simulation, confirmation, puis commande
+  - tireurs sans valeur : liste, moyen de corriger, pas de confirmation
+  - refus du moteur à la simulation : message, fenêtre fermée
+  - manuelle : une branche par tireur, tri, « Tout dans… », confirmation après affectation
+  - barrage en attente (docs/adr/0049) : ex aequo listés, « Lancer le barrage » appelle generateBarrage, scission suspendue
+  - ex aequo à la borne (ADR-0040) : listés, choix pour cette scission, commande avec « ties »
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/closedStageView.test.ts</code> — 4 tests</summary>
+
+- **tableau préliminaire clos suivi d’un tableau (ADR-0037 amendée)**
+  - onglet « Tableau (clos) » : le préliminaire, en lecture seule
+  - résultats et livret : tableau en cours et matchs du préliminaire
+  - second tableau pas encore tiré : le préliminaire tient lieu de tableau des résultats
+  - tableau arrêté suivi de poules : onglet « Tableau » en consultation, comme avant
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/competitionDerived.test.ts</code> — 10 tests</summary>
+
 - **rankingTableauNavAction (#2008)**
   - libellé « Voir le tableau » quand le classement est figé
   - libellé « Passer au tableau » sinon
   - déclenche le passage au tableau
   - aucun bouton : %s _(each)_
+- **rankingNextRoundAction (docs/adr/0039)**
+  - compétition couplée (les deux branches restent) : pas de scission proposée
+  - scission vers des filles en attente : action « split-launch »
+  - par sexe, toutes les branches partent : la scission, pas de tableau dans l’épreuve
+  - déjà scindée (splitHistory non vide) : pas d’action
+  - poules non finies / pas le dernier tour : tour suivant, sinon rien
+  - sans formule, ou scission sans branche restée et tableau de la formule : pas d’action
 
 </details>
 
@@ -6615,6 +8512,248 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - cherche dans le lieu
   - cherche dans la date (année)
   - toutes les parties de la requête doivent correspondre
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/fencerList/CardCheckInModal.test.tsx</code> — 5 tests</summary>
+
+- **CardCheckInModal**
+  - carte lue → checkInByMemberCard, liste rechargée
+  - refus → repli par nom ; rien pointé avant confirmation
+  - %s ouvre le repli par nom _(each)_
+  - fencer\_status\_locked : message, pas de repli
+  - plusieurs résultats : liste à choisir ; zéro : message
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/CompetitionFormulaModalFederal.test.tsx</code> — 2 tests</summary>
+
+- **Organisation ▸ Formule : modèle fédéral (docs/adr/0047)**
+  - badge « À valider » et raison de l’en-tête fédéral ; état Standard
+  - sans en-tête fédéral : badge « À valider », référence sans raison
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditor.test.tsx</code> — 34 tests</summary>
+
+- **FormulaEditor (formule v2)**
+  - frise : appel, poules, tableau, classement ; pas de « + Classement »
+  - simulation : effectif modifiable
+  - « ＋ » insère un tour ; le tour 2 se règle seul (touches, répartition)
+  - retirer le tableau rend le « ＋ » de fin de frise
+  - dernier tour avant le tableau (épée) : qualification complète (#2013 R1)
+  - tableau arrêté à N : un tour de poules s’ajoute après le tableau (ADR-0037)
+  - scission (ADR-0039) : ajoutée par le « ＋ » après les poules, panneau des branches
+  - scission : sexe, catégories, ajout et retrait de branche, problèmes affichés
+  - scission manuelle (étape E3) : critère, libellés et modèles éditables
+  - scission par sexe : « Rester dans l’épreuve » pour toute la scission, jamais une branche
+  - compétition couplée : scission par sexe restée, tableau réglé pour les deux branches
+  - arme « Autre » : règles, barème, qualification complète
+- **Organisation ▸ Formule : réglages affichés après enregistrement**
+  - formule v2 et réglages plats du 1er tour
+- **Création : formule repliée (aperçu)**
+  - « À la carte » devient « Autre »
+  - sans personnaliser : mêmes réglages qu’aujourd’hui, plus l’origine standard
+  - changer de catégorie présélectionne le standard de la nouvelle catégorie
+  - choisir un autre modèle fourni : appliqué et enregistré avec son origine
+  - arme « Autre » : le modèle Tournoi des rapières est une formule en briques, sans mode spécial
+  - personnalisée : le tour ajouté est enregistré
+  - « Revenir au modèle » annule la personnalisation
+  - arme « Autre » : formule enregistrée sans « Classement final »
+- **FormulaEditor : qualification « têtes de poule, puis suivants » (docs/adr/0043, F4b)**
+  - mode expert : option proposée avant un tableau, 4 qualifiés par défaut
+  - niveau simple : option absente (réglage expert)
+  - formule des rapières : briques expertes, mode expert rallumé ; tous qualifiés ou têtes de poule (ADR-0043)
+- **FormulaEditor : entrée en équipes et répartition par niveau (docs/adr/0043, F4c)**
+  - entrée individuelle par défaut ; équipes de 2 avec les libellés par défaut
+  - libellés des niveaux modifiables ; retour à l’individuelle retire le réglage
+  - répartition : serpentin par défaut, par niveau réglable (réglage expert)
+  - niveau simple : ni entrée en équipes ni répartition
+- **FormulaEditor : filtres du classement final (docs/adr/0043, F4d)**
+  - aucun filtre par défaut ; critères cochés dans l’ordre canonique (réglage expert)
+  - tout décocher retire le réglage
+  - niveau simple : pas de filtres du classement
+- **FormulaEditor : aide intégrée (#2013 F5)**
+  - un « ? » par phase affichée, vers la section de sa brique
+  - tableau arrêté : la section du tableau arrêté
+  - mode expert : lien vers sa section ; sans fournisseur du wiki, aucun lien
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditorDirectEntries.test.tsx</code> — 6 tests</summary>
+
+- **éditeur : entrées directes et effectif cible (ADR-0048)**
+  - tableau qui suit un tableau arrêté : sa carte, ses réglages
+  - entrée directe ajoutée, source et plage réglées, puis flèche dans la frise
+  - effectif cible saisi puis vidé
+  - première phase et épreuve par équipes : pas d’entrées directes
+- **éditeur : entrées directes réservées au mode expert (ADR-0048, Écran)**
+  - mode normal : ni entrées directes ni effectif cible sur la carte
+  - formule qui porte entries ou target : mode expert rallumé, champs affichés
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditorDraw.test.tsx</code> — 3 tests</summary>
+
+- **liste « Placement » de la carte du tableau (ADR-0045)**
+  - mode normal : strict par défaut, pairs / groups / random réglés dans la formule
+- **S6 à l’écran : mode de tirage d’un tableau tiré verrouillé (ADR-0041 amendée)**
+  - tableau tiré : changer le placement grise Enregistrer ; pas tiré : modifiable
+- **Enregistrer : réglages relus au moteur (#1948, G3c)**
+  - onApplied reçoit la formule enregistrée par le moteur, pas la copie de l’éditeur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditorPlacesUpTo.test.tsx</code> — 4 tests</summary>
+
+- **liste « Places tirées jusqu’à » (ADR-0046)**
+  - individuel : visible sous « toutes les places », « toutes » par défaut, 4 à 256
+  - équipes : « toutes les places » et sa borne proposés (ADR-0044 amendée)
+- **aperçu de simulation : petite finale et tableaux de classement comptés (ADR-0046)**
+  - tableau seul de 16 : 15 (+ 3e place), toutes les places 32, jusqu’à 8 : 20
+- **S6 à l’écran : borne d’un tableau tiré verrouillée (ADR-0041 amendée le 2026-11-28)**
+  - tableau tiré : changer la borne grise Enregistrer ; pas tiré : modifiable
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditorRemarks.test.tsx</code> — 21 tests</summary>
+
+- **remarques en direct sur la carte de la phase (ADR-0041)**
+  - formule valide : aucune remarque
+  - S3 : la remarque s’affiche sur la phase fautive, pas sur les autres
+  - la remarque disparaît dès que l’erreur est corrigée
+  - formule entière : remarque en tête (plus de 5 tours)
+  - S6 : phase commencée retirée, remarque sur sa clé ou en tête
+- **mode expert de l’éditeur (ADR-0041, Q17)**
+  - niveau simple : ni Tour Quest ni scission au « ＋ », ni tableau arrêté, ni réglages avancés
+  - niveau simple : la fin de frise ne propose pas la scission
+  - interrupteur : expert allumé propose scission, ex aequo, arrêt du tableau, ordre des matchs
+  - ordre des matchs en vagues : proposé en expert, poules de 2 à 10 (docs/adr/0043)
+  - vagues classiques : poules jusqu’à 15 (docs/adr/0043)
+  - formule en vagues : mode expert rallumé pour cette édition
+  - préférence allumée : expert d’emblée
+  - formule qui contient de l’expert : mode rallumé pour cette édition, préférence intacte
+  - tableau arrêté déjà dans la formule : expert rallumé, tableau arrêté réglable
+- **Organisation ▸ Formule : Enregistrer grisé tant qu’une remarque bloque**
+  - formule valide : Enregistrer actif
+  - remarque bloquante : Enregistrer grisé, remarque sur la phase
+  - phase commencée : sa suppression grise Enregistrer (S6)
+  - tableau tiré : changer la qualification du tour grise Enregistrer (S6, ADR-0041)
+  - tour clos, tableau pas tiré : changer la qualification grise Enregistrer
+  - tour lancé, non clos : la qualification reste modifiable
+- **avertissements dans l’aperçu (ADR-0041)**
+  - poules de moins de 4 tireurs, moins de 4 qualifiés, plus de 3 tours
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaEditorTeams.test.tsx</code> — 13 tests</summary>
+
+- **Éditeur de formule, épreuve par équipes en relais FIE (docs/adr/0044)**
+  - règle générale : titulaires, remplaçants, palier, ordre ; ordre FIE à 3 titulaires seulement
+  - épée à 3 titulaires : ordre FIE imposé, rotation non proposée (o.99.3, ADR-0044 amendée)
+  - surcharge par phase, champ par champ ; champ vidé : règle générale
+  - briques non admises masquées : pas de 2e tour, de Tour Quest, de scission, de vagues ni de binômes
+  - tableau seul : le « ＋ » propose le tour de poules, rien d’autre
+  - effectif d’équipes (S3) : remarque bloquante sur le tour de poules
+  - épreuve individuelle : ni règle de rencontre ni filtre des briques
+  - arène Sabre Laser : éditeur en consultation seule
+- **Organisation ▸ Formule d’une épreuve par équipes (docs/adr/0044)**
+  - relais FIE : règle de rencontre posée depuis les réglages, effectif d’équipes lu dans l’état
+  - arène Sabre Laser : consultation, Enregistrer grisé, aucun modèle proposé
+- **Organisation ▸ Formule d’une épreuve par équipes commencée (S6, ADR-0041, ADR-0044)**
+  - tableau d’équipes tiré : la petite finale ne change plus, remarque sur la carte du tableau
+  - poules d’équipes tirées : le tour ne se retire plus
+  - rien de tiré : la petite finale reste modifiable
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaHelpLink.test.tsx</code> — 2 tests</summary>
+
+- **FormulaHelpLink**
+  - ouvre l'article du guide sur l'ancre de la brique
+  - rien sans fournisseur du wiki
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaTemplateHelpModal.test.tsx</code> — 2 tests</summary>
+
+- **FormulaTemplateHelpModal**
+  - ouverte par « Comprendre les formules » : modèle de l’épreuve, déroulé, règlement ; autre modèle au clic ; recherche
+  - sans modèle : pas de bouton
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/FormulaTemplatePicker.test.tsx</code> — 19 tests</summary>
+
+- **FormulaTemplatePicker : modèle fédéral (docs/adr/0047)**
+  - modèle « à valider » : badge, raison et référence ; le badge Standard reste
+  - option de la liste marquée « à valider », modèle utilisable
+  - modèle « bpm » : ni badge « à valider » ni raison
+  - raison en clair : catégorie, arme, type, validé, saison
+- **FormulaTemplatePicker : un seul champ, recherche et liste déroulante**
+  - fermé : le champ montre le nom du choix courant, sans liste ; pas d'ancien champ de recherche
+  - chevron : toute la liste, groupes fournis puis personnels, « Libre » en tête
+  - taper « Poule » filtre la liste ; vider remet toute la liste
+  - le filtre porte aussi sur le nom saisi, la source, la saison et la référence, sans casse ni accents
+  - clavier : flèche bas ouvre, ↑/↓ naviguent, Entrée choisit et ferme sur le nom
+  - taper puis Entrée choisit le premier résultat
+  - Entrée ne soumet jamais le formulaire englobant
+  - Échap ferme et rend le nom du choix courant ; texte libre jamais validé
+  - Entrée sans résultat : rien n’est choisi
+  - Tab et clic hors du champ ferment la liste
+  - le chevron referme une liste ouverte
+  - « Libre » sélectionnable
+  - sans modèle choisi : le champ montre « Libre », option « Libre » marquée choisie
+  - modèle choisi sans onSelectFree : pas d’option « Libre »
+  - badge « À valider » et raisons de la proposition visibles dans la liste
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/formulaHelp.test.ts</code> — 7 tests</summary>
+
+- **helpTopicOfPhase : ancre par type de brique**
+  - tour de poules → pools, tableau → tableau
+  - Tour Quest → quest, scission → split
+  - tableau arrêté à N → stopped-tableau
+  - tour en vagues → waves (le tour voisin reste pools)
+- **sujets du guide**
+  - l'article du wiki existe
+  - chaque ancre est un titre h2 de l’article en %s _(each)_
+  - chaque sujet a son libellé traduit
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/formulaTemplateHelp.test.ts</code> — 4 tests</summary>
+
+- **formulaHelpSteps : un modèle en clair**
+  - FIE mixte A : poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs, paires jusqu’à 16
+  - modèle bpm (brouillon) : lu sous l’arme de l’épreuve, finit par le classement final
+  - chaque modèle fourni se lit sans clé manquante
+  - équipes : règle de rencontre et rang des équipes
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/formula/screenFormulaProgress.test.ts</code> — 4 tests</summary>
+
+- **screenFormulaProgress (S6, ADR-0041)**
+  - poules tirées mais non lancées : rien de commencé
+  - tour 1 lancé, puis tour 1 joué et tour 2 lancé
+  - tableau tiré après deux tours
+  - tour clos : le nombre de tours clos suit l’historique, tour en cours exclu
 
 </details>
 
@@ -6703,7 +8842,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/pool/poolMatrixNav.test.ts</code> — 5 tests</summary>
+<summary><code>src/renderer/components/pool/poolMatrixNav.test.ts</code> — 6 tests</summary>
 
 - **poolMatrixNav**
   - reconnaît les flèches
@@ -6711,6 +8850,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - bas/haut : saute la diagonale
   - bords : null
   - touche non fléchée : null
+- **poolMatrixNav : cases dans un emplacement role="cell" (#2471)**
+  - flèches identiques à travers les emplacements
 
 </details>
 
@@ -6731,7 +8872,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 
 - **usePoolReferees**
   - bascule la sélection sans dépasser maxRefereesPerPool
-  - enregistre l’affectation et notifie le parent
+  - notifie le parent, qui l’écrit par le moteur, sans écriture directe en base
 
 </details>
 
@@ -6769,7 +8910,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/print/PrintDialog.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/components/print/PrintDialog.test.tsx</code> — 17 tests</summary>
 
 - **PrintDialog (#1214)**
   - présélectionne l’imprimante par défaut et génère l’aperçu avec les réglages
@@ -6787,6 +8928,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **PrintDialogHost (#1214)**
   - enregistre le gestionnaire, ouvre la boîte à la demande et renvoie le résultat
   - désenregistre le gestionnaire au démontage
+  - sans bureau (navigateur, vue DT) : ne rend rien, aucun gestionnaire
 - **plages de pages côté renderer (#1214)**
   - isValidPageRanges(%j) = %s _(each)_
   - pageRangesBeyond
@@ -6805,15 +8947,11 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/CyranoPanel.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/questRoundRanking.screen.test.ts</code> — 2 tests</summary>
 
-- **CyranoPanel — alerte BAD MATCH (#1720)**
-  - signale la piste dont l’appareil affiche un autre match
-- **CyranoPanel — secours et journal (#1829)**
-  - actions de secours envoyées pour la piste
-  - journal affiché à la demande ; interfaces proposées
-  - journal : défile jusqu’aux dernières trames, dans son cadre (#2001)
-  - ajout de pistes : contrôles compacts sur une rangée, sans style en ligne
+- **questRoundRanking (écran du Tour Quest, docs/adr/0052)**
+  - réglage vrai : A garde la victoire et les 4 points contre l’exclu
+  - réglage faux : match contre l’exclu annulé
 
 </details>
 
@@ -6827,11 +8965,13 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/GregAutoPublishToggle.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/remote/DtViewPanel.test.tsx</code> — 4 tests</summary>
 
-- **GregAutoPublishToggle**
-  - affiche OFF puis bascule en ON au clic
-  - affiche ON quand actif
+- **DtViewPanel (docs/adr/0020)**
+  - affiche l’URL /dt/ ; ouverture impossible sans mot de passe
+  - mot de passe puis ouverture : commandes du contrat
+  - refus du moteur : message affiché
+  - saisie distante arrêtée : réglage désactivé
 
 </details>
 
@@ -6847,12 +8987,32 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/StripPlanCard.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/remote/StripDevicesCard.test.tsx</code> — 7 tests</summary>
+
+- **devicesInRange**
+  - garde les appareils dont l’arène est dans la plage de l’épreuve
+- **StripDevicesCard — appareils des pistes de l’épreuve (docs/adr/0023)**
+  - pilotes arrêtés : rien n’est affiché
+  - seules les pistes de l’épreuve, sans édition d’adresse
+  - case « manuel » : écrit manualStrips de l’épreuve
+  - salle de l’épreuve choisie par setCompetitionVenue
+- **StripDevicesCard — alerte et secours (#1720, #1829)**
+  - signale la piste dont l’appareil affiche un autre match
+  - actions de secours envoyées pour la piste
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/remote/StripPlanCard.test.tsx</code> — 10 tests</summary>
 
 - **StripPlanCard**
   - est replié par défaut puis affiche les pistes de l’intervalle
-  - passe une piste en indisponible (rouge) et la persiste
-  - recharge les pistes indisponibles d’une compétition
+  - passe une piste en indisponible par la commande du moteur, sans localStorage
+- **useStripPlan (docs/adr/0015)**
+  - lit le plan du moteur, puis le relit sur strips:changed (autre poste, MCP)
+  - setStart passe par setStripStart
+  - reprise unique : pistes et piste de départ du poste envoyées, clés effacées
+  - reprise : piste de départ déjà écrite en base gardée, ancienne clé effacée
 - **répartition automatique avec pistes indisponibles**
   - availableStrips exclut les indisponibles, sans jamais renvoyer une liste vide
   - stripAtIndex tourne sur les pistes disponibles
@@ -6902,30 +9062,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/remote/cyranoPisteTools.test.ts</code> — 9 tests</summary>
-
-- **profils constructeur (#1829)**
-  - port 50100 en standard, 50101 en EFP1.1
-- **ajout en lot**
-  - profil Saint-George : port 50101, IP 192.168.1.(100 + piste)
-  - numéros consécutifs, piste n ↔ arène n, port du profil
-  - ignore les numéros déjà présents
-  - ne dépasse jamais le maximum de pistes
-- **export / import**
-  - aller-retour sans perte
-  - accepte aussi un tableau nu
-  - écarte les lignes invalides et les doublons, et le compte est rendu
-  - refuse le JSON cassé, le mauvais format et la liste vide
-
-</details>
-
-<details>
 <summary><code>src/renderer/components/remote/cyranoSettings.test.ts</code> — 4 tests</summary>
 
-- **réglages Cyrano (#1829)**
+- **réglages des pilotes (#1829, docs/adr/0023)**
   - démarrage automatique désactivé par défaut
-  - démarrage automatique : port, interface, pistes complètes et options
-  - démarrage automatique sans piste : rien
+  - démarrage automatique : port, interface, HELLO, épreuve et options ; OPP2 si la salle en déclare
+  - démarrage automatique sans appareil dans la salle : rien
   - journal exportable : une trame par ligne
 
 </details>
@@ -6946,6 +9088,14 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/remote/remoteSections.test.ts</code> — 1 test</summary>
+
+- **volets de la saisie distante (docs/adr/0029)**
+  - pas de volet « Postes clients », en mode simple comme en expert
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/remote/remoteViewMode.test.tsx</code> — 4 tests</summary>
 
 - **remoteViewMode**
@@ -6958,24 +9108,140 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/components/results/resultsExportData.test.ts</code> — 4 tests</summary>
+
+- **resultsExportData**
+  - tireurs : listFencers converti au format de l’écran ; échec : liste vide
+  - poules et tableau : état de l’épreuve ; sans état ou échec : vides
+  - signatures des poules par poule et tireur ; échec : objet vide
+  - signatures du tableau rangées par côté ; échec : objet vide
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/roadmap/RoadmapPreview.test.tsx</code> — 3 tests</summary>
+
+- **RoadmapPreview**
+  - clic sur une variable sans valeur → onPickVariable, pas la section
+  - clic ailleurs dans une section → onPickSection
+  - {date} manquante dans l’en-tête → onPickVariable("date")
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/roadmap/roadmapDocx.test.ts</code> — 3 tests</summary>
+
+- **roadmapDocx**
+  - échappe le XML et retire les caractères interdits
+  - parties du paquet, texte résolu, bandeau coloré, section masquée absente
+  - fichier zip relisible
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/roadmap/roadmapFields.test.tsx</code> — 3 tests</summary>
+
+- **VariableChips**
+  - sans champ actif : clic → champ source
+  - champ actif : clic → insertion ; clic droit → champ source
+- **TextField**
+  - affiche les variables alimentées à côté du libellé
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/settingsModal.helpers.test.ts</code> — 6 tests</summary>
 
 - **readInputModes (saisie simplifiée / enchaînée exclusives)**
   - défaut : enchaînée active, simplifiée annulée
   - simplifiée active → enchaînée désactivée
   - ne retourne jamais les deux modes actifs, même si les deux clés sont à true
   - exactement un mode actif dans tous les cas
+- **réglage formulaPreview (docs/adr/0032)**
+  - rubrique de Paramètres ▸ Système, avec le libellé « Nouvelle interface de formule »
+- **Mode Client-Serveur (docs/adr/0029)**
+  - section entre « Salles et pistes » et « Système » : mode serveur, puis comptes
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/tableau/MatchCard.test.tsx</code> — 10 tests</summary>
 
 - **MatchCard clavier**
-  - Entrée sur la carte ouvre la saisie
-  - Espace ouvre aussi la saisie
+  - la carte porte un vrai bouton de saisie (Entrée / Espace natifs)
+  - aucun contrôle imbriqué : les badges sont hors de la carte (#2471)
   - Entrée sur le bouton piste n'ouvre pas la saisie
   - lecture seule : carte non focusable
+- **MatchCard accessibilité (RGAA, #2471)**
+  - état du match : forme dédiée et nom accessible, pas la couleur seule
+  - vainqueur et battu annoncés en texte, coche masquée aux lecteurs d’écran
+  - carte cliquable : état et vainqueur dans le nom accessible
+  - tête de série lue en clair, place vide « à déterminer »
+- **MatchCard code court (#2476)**
+  - pastille en haut à gauche, lue en tête du nom du bouton
+  - sans code : pas de pastille ; trouvé par la recherche : mis en évidence
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/MatchCodeSearch.test.tsx</code> — 5 tests</summary>
+
+- **MatchCodeSearch**
+  - Entrée : recherche ; message affiché sous le champ, effacé à la frappe
+  - loupe : même recherche ; champ vide : rien
+  - Échap vide le champ
+  - resetToken qui change : champ vidé et focus rendu
+  - « / » hors d’un champ : focus sur la recherche
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/TableauCodeSearch.test.tsx</code> — 4 tests</summary>
+
+- **TableauView : recherche par code court (#2476)**
+  - codes sur les cartes : Q1…Q4, D1, D2, F
+  - match jouable (q3, casse indifférente) : la saisie du score s’ouvre, titrée par le code
+  - match en attente : pas de saisie, carte mise en évidence, en attente des quarts
+  - code inconnu ou mal formé : message sous le champ
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/TableauDraw.test.tsx</code> — 6 tests</summary>
+
+- **TableauView : le moteur tire (ADR-0045)**
+  - tableau à tirer : rien n’est tiré à l’ouverture, le DT choisit (TableauDrawStart)
+  - tableau tiré : jamais régénéré, même si le classement a changé
+  - strict après des poules : l’écran garde son placement (chemin actuel)
+- **useTableauGenerate : tirage par le moteur**
+  - matches null : generateTableau sans composition ni remplacement
+- **TableauDrawPanel : mode, graine et PV (ADR-0045)**
+  - affiche le mode et la graine du tableau tiré ; PV imprimé par la plateforme
+  - tableau séparé : tirage du groupe
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/TableauDrawManual.test.tsx</code> — 13 tests</summary>
+
+- **TableauDrawStart : tirage par la machine**
+  - graine vide : le moteur la tire (aucune graine envoyée)
+  - graine saisie : transmise en seed
+  - graine invalide : tirage impossible
+- **TableauDrawStart : tirage manuel**
+  - par paires : aperçu du moteur, un clic désigne l’emplacement du haut
+  - groupe : emplacement choisi pour chacun, l’occupant prend sa place
+- **useTableauGenerate : graine, saisie manuelle, remplacement**
+  - seed, manualOrder et replace transmis au moteur
+- **TableauDrawPanel : tirage manuel affiché, « Rejouer avec cette graine »**
+  - tirage manuel : « tirage manuel » à la place de la graine, pas de bouton Rejouer
+  - aucun match joué : rejoue avec la graine, sans confirmation ni replace
+  - matchs joués : confirmation explicite, puis replace
+  - strict après des poules : la graine ne fait rien, pas de bouton Rejouer
+- **Tirage du tableau : primitives de BPM (Card, ToggleChip, Button)**
+  - choix : carte titrée, modes en ToggleChip, bouton « Tirer » principal dans l’en-tête
+  - tirage manuel : une ligne par paire, qualifiés en ToggleChip, le choisi activé
+  - bandeau du tirage : faits puis actions en boutons BPM regroupés à droite
 
 </details>
 
@@ -7012,6 +9278,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/TableauStageBanner.test.tsx</code> — 2 tests</summary>
+
+- **TableauStageBanner**
+  - bouton actif une fois les tours avant l’arrêt joués, puis clôture par le moteur
+  - scission après le tableau (ADR-0039) : message propre à la scission
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/matchCardNav.test.ts</code> — 5 tests</summary>
 
 - **matchCardNav**
@@ -7036,31 +9311,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/tableauCalculations.test.ts</code> — 9 tests</summary>
-
-- **autoFillAllPositions**
-  - %i tireurs (tableau de %i) : classement complet _(each)_
-- **calculateFinalResults - abandon / forfait / exclusion (#1012)**
-  - mentionne l’évènement entre parenthèses pour le tireur concerné
-- **calculateFinalResults - 3e place non jouée (#1864)**
-  - deux 3es ex æquo, pas de 4e, puis 5e
-  - petite finale jouée : 3e et 4e distincts
-- **generateFIESeeding (#1080)**
-  - tables en dur identiques à la construction FIE générique
-  - tableau de 256 seedé (1 et 2 ne se rencontrent qu’en finale)
-- **rangs figés au tirage du tableau (#1996)**
-  - premier tour : rang de sortie de poules de chaque tireur
-  - barrages : rangs posés sur les matchs de barrage
-  - tableau tiré avant l’enregistrement des rangs : aucun rang figé
-
-</details>
-
-<details>
-<summary><code>src/renderer/components/tableau/tableauDialogState.test.ts</code> — 6 tests</summary>
+<summary><code>src/renderer/components/tableau/tableauDialogState.test.ts</code> — 7 tests</summary>
 
 - **tableauDialogState**
   - états initiaux
-  - loadDESignatures associe signature au bon côté
+  - loadDESignatures associe signature au bon côté (getTableauSignatures)
+  - loadDESignatures : identifiants envoyés par lots de 512 (borne du contrat)
   - loadDECards : id composite (saisie distante) ou id simple, rangés par côté (#1829)
   - loadDECards : match saisi à distance, lignes sous l’id simple ignorées (pas de doublon)
   - loadDECards : undefined sans carton ou en cas d erreur
@@ -7076,28 +9332,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - deux gauchers : le second appelé à gauche
   - gaucher contre droitier : le gaucher à gauche
   - tireur absent : second appelé à gauche
-
-</details>
-
-<details>
-<summary><code>src/renderer/components/tableau/tableauTypes.test.ts</code> — 11 tests</summary>
-
-- **propagateWinners**
-  - apparie les feeders par position même si matchList est désordonné
-- **propagateWinners - taille périmée/invalide**
-  - propage même si size vaut 0
-  - propage le vainqueur des 8es vers les quarts (size correct)
-- **propagateWinners - abandon / forfait / exclusion (#1012)**
-  - conserve le vainqueur d’un match sans score (abandon en finale)
-  - efface un vainqueur périmé qui n’est plus dans le match
-- **resetTableauMatch (#1115)**
-  - efface le score et retire le vainqueur du tour suivant
-  - refuse si le match suivant a déjà été joué
-  - vide les perdants de la petite finale pour une demi-finale
-- **resolveTableauWinner**
-  - le score décide hors égalité, un V éventuel est ignoré
-  - en égalité, le vainqueur désigné (V ou tirage) gagne
-  - en égalité sans vainqueur désigné, pas de vainqueur
 
 </details>
 
@@ -7119,6 +9353,42 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/themeEditor/themeEditor.test.tsx</code> — 2 tests</summary>
+
+- **themeTargetConfig (#2200)**
+  - piste par défaut, kiosque à part
+- **VarRow (#2200)**
+  - ligne texte : libellé affiché, saisie transmise
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ties/BarragePanel.test.tsx</code> — 5 tests</summary>
+
+- **BarragePanel (docs/adr/0049)**
+  - sans barrage : rien d’affiché
+  - barrage en cours : match listé, score envoyé par recordScore
+  - affichée comme une poule : grille des ex aequo (lecture seule)
+  - barrage clos : ordre du barrage affiché
+  - barrage ouvert : « Relancer le barrage » confirmé dans la page, generateBarrage avec replace
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/ties/TiesAtBar.test.tsx</code> — 6 tests</summary>
+
+- **éditeur de formule : ex aequo à la barre (ADR-0040)**
+  - règle à nombre fixé : réglage proposé, gardé quand le mode change
+  - barrage proposé dans l’éditeur (docs/adr/0049) : enregistré dans la règle
+  - tous qualifiés : pas de réglage (aucune barre)
+  - niveau simple : réglage réservé au mode expert (ADR-0041)
+  - scission par rang : réglage sur le nombre de la branche
+- **fenêtre de confirmation : choose**
+  - un bouton par choix ; la valeur cliquée est rendue
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/training/TrainingPrintModal.test.ts</code> — 3 tests</summary>
 
 - **buildTrainingQrTargets (#1500)**
@@ -7136,12 +9406,12 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - port facultatif entre 1 et 65535
   - erreur : IP saisie invalide ou port invalide ; IP vide acceptée
 - **stripToEdit**
-  - relit libellé et appareil, mode maître par défaut
+  - relit libellé et appareil, Cyrano maître par défaut
 - **applyStripEdits**
   - ne touche pas aux pistes non modifiées
-  - pose libellé et appareil, garde arène et protocole
-  - retire l’appareil sans adresse IP, garde le libellé
-  - écrit le port numérique
+  - pose libellé et appareil, garde l’arène
+  - retire l’appareil sans adresse IP ou sans protocole (null), garde le libellé
+  - écrit le port numérique ; OPP2 avec ou sans identifiant
 
 </details>
 
@@ -7183,12 +9453,11 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/competition-full.spec.ts</code> — 6 tests</summary>
+<summary><code>e2e/competition-full.spec.ts</code> — 5 tests</summary>
 
 - **Flow complet compétition**
   - ouvrir l'app affiche l'écran principal
   - cliquer "Nouvelle compétition" ouvre le formulaire
-  - remplir et sauvegarder une nouvelle compétition
   - la liste de compétitions ou l'état vide est affiché
   - ouvrir une compétition existante affiche l'onglet tireurs
   - ajouter un tireur manuellement
@@ -7196,12 +9465,137 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/competition.spec.ts</code> — 3 tests</summary>
+<summary><code>e2e/electron/a11y.spec.ts</code> — 2 tests</summary>
 
-- **Competition Management**
-  - should create a new competition
-  - should display competition details
-  - should delete a competition
+- axe écran par écran : aucune hausse des violations (#2471)
+- axe : classement, tableau, résultats, Paramètres (#2471)
+
+</details>
+
+<details>
+<summary><code>e2e/electron/client-station.spec.ts</code> — 1 test</summary>
+
+- poste client : connexion au poste serveur, bandeau, saisie d’une poule
+
+</details>
+
+<details>
+<summary><code>e2e/electron/competition.spec.ts</code> — 3 tests</summary>
+
+- **Compétitions (application Electron)**
+  - créer une compétition ouvre son onglet
+  - la compétition créée figure sur l’accueil et se rouvre
+  - supprimer une compétition la retire de l’accueil
+
+</details>
+
+<details>
+<summary><code>e2e/electron/dt-view.spec.ts</code> — 1 test</summary>
+
+- vue DT : connexion par mot de passe, épreuve suivie en lecture seule
+
+</details>
+
+<details>
+<summary><code>e2e/electron/fencer-category.spec.ts</code> — 1 test</summary>
+
+- catégorie : importée, calculée, corrigée à la main
+
+</details>
+
+<details>
+<summary><code>e2e/electron/files.spec.ts</code> — 2 tests</summary>
+
+- archive de tireurs .bpf : export puis réimport dans une autre épreuve
+- sauvegarde .bpm : export depuis l’accueil, suppression, réouverture
+
+</details>
+
+<details>
+<summary><code>e2e/electron/formula-preview.spec.ts</code> — 5 tests</summary>
+
+- **Formule : interface actuelle et aperçu (application Electron)**
+  - par défaut (profil vierge) : nouvelle interface
+  - réglage désactivé : ancienne interface inchangée
+  - avec le réglage : formule repliée, personnalisée, puis Organisation ▸ Formule
+  - réglage désactivé : onglet Formule des Propriétés sur la formule v2, enregistrée par la commande de formule (ADR-0036)
+  - 0 tour de poules : l’appel mène au classement d’entrée puis au tableau (ADR-0037)
+
+</details>
+
+<details>
+<summary><code>e2e/electron/persistence.spec.ts</code> — 1 test</summary>
+
+- poules lancées et score saisi retrouvés après rechargement de la fenêtre
+
+</details>
+
+<details>
+<summary><code>e2e/electron/pools.spec.ts</code> — 3 tests</summary>
+
+- **Poules (application Electron)**
+  - six tireurs pointés : une poule de 15 matchs
+  - lancement par le moteur : PoolsGenerated au journal, source écran (#1980)
+  - saisir un score de poule l’inscrit dans la matrice
+
+</details>
+
+<details>
+<summary><code>e2e/electron/remote-scoring.spec.ts</code> — 1 test</summary>
+
+- tablette (piste 1) et appareil Cyrano (piste 2) : scores par le moteur, affichés à l’écran
+
+</details>
+
+<details>
+<summary><code>e2e/electron/split-competition.spec.ts</code> — 1 test</summary>
+
+- scission par rang : deux compétitions filles, branches aux résultats
+
+</details>
+
+<details>
+<summary><code>e2e/electron/split-manual.spec.ts</code> — 1 test</summary>
+
+- scission manuelle : affectation tireur par tireur, deux compétitions filles
+
+</details>
+
+<details>
+<summary><code>e2e/electron/split-tableaux.spec.ts</code> — 2 tests</summary>
+
+- tableaux séparés : deux tableaux joués, retrouvés après rechargement
+- tableaux séparés : groupe extrait en épreuve séparée
+
+</details>
+
+<details>
+<summary><code>e2e/electron/strip-control.spec.ts</code> — 1 test</summary>
+
+- pilotage de la salle : arme et noms envoyés à 2 pistes, accusé visible
+
+</details>
+
+<details>
+<summary><code>e2e/electron/tableau-stage.spec.ts</code> — 1 test</summary>
+
+- tableau arrêté à 4 : poule finale des restants et classement final
+
+</details>
+
+<details>
+<summary><code>e2e/electron/teams.spec.ts</code> — 3 tests</summary>
+
+- équipes : poule et tableau joués à l’écran par le moteur, retrouvés au rechargement
+- équipes : relais FIE joués sur la tablette /equipe1/arbitre par le moteur (lot E4)
+- équipes : carton donné à l’écran, vu sur la tablette sans renvoi de la rencontre (#2267)
+
+</details>
+
+<details>
+<summary><code>e2e/electron/withdrawal.spec.ts</code> — 1 test</summary>
+
+- sortie médicale depuis l’appel puis réactivation : matchs perdus puis rendus
 
 </details>
 
@@ -7224,15 +9618,6 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - le modal d'import se ferme avec Annuler/Fermer
   - le bouton Export est accessible depuis une compétition
   - l'import via CSV affiche un feedback d'erreur si fichier invalide
-
-</details>
-
-<details>
-<summary><code>e2e/pools.spec.ts</code> — 2 tests</summary>
-
-- **Pool Management**
-  - should generate pools
-  - should update pool scores
 
 </details>
 
@@ -7392,12 +9777,13 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 7 tests</summary>
+<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 8 tests</summary>
 
 - **arenaDisplay.js ArenaDisplay**
   - déduit la piste de l URL et affiche son numéro
   - rejoint l arène et s enregistre à la connexion
   - applique les opérations du plan de mise à jour
+  - salve : animée par défaut, pas quand le poste l’a désactivée (/api/session)
   - signale la déconnexion
   - bandeau Repos (#2000) : masqué hors repos, visible en état P
   - bandeau Repos (#2000) : les règles CSS sont dans arena.html (pas styles.css, non chargée)
@@ -7434,7 +9820,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaPanels.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/arenaPanels.test.ts</code> — 9 tests</summary>
 
 - **arenaPanels.js**
   - photoSrc : préfixe ajouté seulement si absent
@@ -7443,6 +9829,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - applyVisibility : pose les classes
   - updatePhotoIntro : inversion et noms par défaut
   - updateNextMatchPanel : arbitre affiché seulement si la fonction est active
+  - idlePreview : en « ready », match chargé et ses côtés, pas le match suivant figé
   - updateIdleNextMatchDisplay : aperçu ou numéro d’arène
   - arena.html charge le module
 
@@ -7477,10 +9864,11 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaUpdate.test.ts</code> — 10 tests</summary>
+<summary><code>src/remote/js/arenaUpdate.test.ts</code> — 11 tests</summary>
 
 - **arenaUpdate.js planArenaUpdate**
   - gaucher (#1439) : A rouge à gauche, scores placés en conséquence
+  - salve : animation si le compteur du même combat monte, pour le bon tireur
   - message vide : bannières et visibilité seulement
   - thème : appliqué si changé, ou personnalisé modifié
   - tireur prioritaire : cadre effacé si le nouveau match ne le contient pas
@@ -7613,10 +10001,11 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/kioskLists.test.ts</code> — 10 tests</summary>
+<summary><code>src/remote/js/kioskLists.test.ts</code> — 11 tests</summary>
 
 - **kioskLists.js computeFinalRanking**
   - finalResults de l’application prioritaires, triés par place
+  - exclu (rang null, docs/adr/0043 amendée) : en bas, affiché « - »
   - non terminé : pas de tableau ou finale sans vainqueur
   - finale + petite finale + perdants des tours précédents
   - sans petite finale : perdants de demi-finale classés 3e et 4e par tête de série
@@ -7695,7 +10084,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 18 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 31 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -7715,17 +10104,46 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - chrono local prioritaire sur celui du serveur
   - maître en ligne : ajout de carton bloqué (classique, P, noir), rien n’est envoyé
   - maître en ligne : retrait d’un carton permis pour corriger
+  - non-combativité : jaune P, rouge P (+1 chacun), puis noir P (t.124, #2214)
+  - pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)
+  - noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)
   - carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue
   - appareil hors ligne : ajout de carton de nouveau permis
+- **Sabre Laser : cartons chrono en marche et mort subite au carton (#2254)**
+  - Laser, chrono en marche : boutons actifs, carton jaune enregistré (+3 adverse)
+  - olympique, chrono en marche : boutons grisés, carton refusé (#1826)
+  - Laser : un carton qui porte les deux tireurs à 10 déclenche la mort subite challenger
+  - Laser : un carton qui porte un tireur au-delà de 15 ouvre la fin de match
+  - Laser : un carton sous la limite ne termine pas le match
 - **cartons avant le départ du chrono (#2300)**
   - épée : carton rouge avant le chrono, touche adverse comptée, chrono arrêté
   - « Démarrer » lance ensuite le chrono sans effacer la touche de pénalité
   - Sabre Laser : carton jaune avant le chrono, +3 adverse
+- **zones du corps (ADR-0055, ADR-0058) : le clic passe par le vrai addScore**
+  - addScore rend vrai si la touche est prise, faux si elle est refusée
+  - tête → +5, bras → +3, manche → +1 ; la zone part avec la touche
+  - barème du combat : le palier de la zone donne les points du barème
+  - six boutons par tireur, dans l’ordre bras, jambe, main, manche, tronc, tête
+  - touche refusée (combat non commencé, appareil maître) : ni point ni zone
 
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeCards.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/refereeBodyZones.test.ts</code> — 7 tests</summary>
+
+- **refereeBodyZones.js**
+  - boutons de la tablette = zones saisies du domaine, même zone de touche
+  - points = bodyZoneSlot du domaine, pour chaque code et chaque mode
+  - main et manche → +1, bras et jambe → +3, tronc et tête → +5
+  - la zone est comptée et envoyée à l’arène avec la touche
+  - touche refusée par addScore : ni zone ni envoi
+  - olympique sans barème : toute zone vaut 1
+  - code inconnu ou retiré (avant-bras) : rien
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeCards.test.ts</code> — 18 tests</summary>
 
 - **refereeCards.js cartons**
   - modernYellowOrRed : rouge si déjà jaune ou rouge
@@ -7734,15 +10152,25 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - cardEffect : moderne, jaune sans point, rouge +1
   - cardVibration
 - **refereeCards.js passivité**
-  - nextPassivityCard : rouge, noir, puis plus rien
+  - nextPassivityCard : jaune, rouge, noir, puis plus rien (FIE t.124, #2214)
+  - nextPassivityCard : même suite que les relais par équipes du domaine
   - passivityWinner : score, puis classement initial, puis tirage
   - passivityWinner : parité avec le module partagé (matchEndValidation.ts, #1829)
+  - passivityCardAllowed : pas de carton P à 14:14, parité avec le domaine (#2214)
+  - cardFromGroup olympique : parité avec determineCardType (domain/penalties/cards.ts, #2207)
+  - Sabre Laser : carton par groupe, parité tablette / domaine (#2209)
+  - Sabre Laser : points des cartons, parité tablette / domaine (provisoire, #2208)
+  - motifs olympiques de la tablette = motifs FIE du domaine, mêmes groupes (t.163, #2207)
   - referee.html charge le module et délègue
+- **penaltyReachesLimit : points de pénalité au score limite**
+  - carton qui porte un tireur à 15 ou au-delà : vrai
+  - sous la limite ou déjà au-delà : faux
+  - limite inconnue : 15 au Sabre Laser, rien ailleurs ; illimitée : faux
 
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeClubCards.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/refereeClubCards.test.ts</code> — 12 tests</summary>
 
 - **refereeClubCards (#1872)**
   - lit le QR de la carte ou le code en clair
@@ -7753,11 +10181,15 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - combat déjà sur la piste : vue arbitre directe, cartes via l’en-tête
   - caméra utilisable : contexte sécurisé + getUserMedia
   - piste sans combat : lecture des cartes à l’ouverture
+  - liste des présents : tireur déjà choisi exclu, aucun présent → pas de liste
+  - champs envoyés : code lu ou tireur de la liste
+  - motif de la caméra indisponible
+  - caméra arrière absente : second essai avec n’importe quelle caméra
 
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeControls.test.ts</code> — 12 tests</summary>
+<summary><code>src/remote/js/refereeControls.test.ts</code> — 13 tests</summary>
 
 - **refereeControls.js controlButtonsState**
   - tirage du prioritaire : tout verrouillé
@@ -7769,7 +10201,8 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 - **refereeControls.js chrono et repos**
   - timerClasses
   - scoreButtonsLocked
-  - cardButtonsLocked : chrono en marche (#1826)
+  - cardButtonsLocked : chrono en marche, escrime olympique (#1826)
+  - cardButtonsLocked : Sabre Laser, cartons chrono en marche (#2254)
   - cardButtonsLocked : actifs avant le départ du chrono (#1936)
   - canStartRest : toutes les conditions requises
   - referee.html charge le module et délègue
@@ -7791,7 +10224,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 
 - **refereeFaults.js**
   - chaque groupe a une clé de libellé et des fautes avec key + fr
-  - clés de faute uniques et groupes olympiques 2-3
+  - clés de faute uniques et groupes olympiques 1-3 (numérotation FIE, #2207)
   - cartons de passivité vs standard
   - lastIndexWhere
   - referee.html charge le module et ne redéfinit plus les constantes
@@ -7820,7 +10253,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeLists.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/refereeLists.test.ts</code> — 9 tests</summary>
 
 - **refereeLists.js données**
   - pendingMatches : à jouer ou en cours seulement, réponse vide tolérée
@@ -7830,6 +10263,7 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - liste vide : message de fin et liens signature / journal de l’arène
   - numéro d’arène échappé
   - cartes : noms, clubs, badge selon le statut, id en data-args
+  - badge de statut hors du bloc des noms (rogné sinon, #2401)
   - tireur inconnu : « ? » ; XSS échappé (noms, clubs, id)
   - referee.html charge le module et délègue
 
@@ -7890,12 +10324,27 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - pause sabre avec appareil maître : annonce seulement
   - un repos classique (sans pause sabre) garde son comportement
 - **câblage de la page**
-  - script, écouteurs et cache hors-ligne ; pas de bouton « Match précédent » en 2.0.x (#2300)
+  - bouton, script, écouteurs et cache hors-ligne
 
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoring.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/refereeSalve.test.ts</code> — 8 tests</summary>
+
+- **refereeSalve.js**
+  - Salve ouvre la salve : « Fin de salve » clignote, rien n’est compté ni envoyé
+  - B, A, C, A puis Fin de salve : marque C seulement, compte la salve, anime les 4 zones
+  - A puis B puis C : marque C ; les touches de l’adversaire restent normales
+  - salve vide : annulée, rien n’est compté
+  - inversion : le bouton de droite compte pour A et anime à droite
+  - combat changé ou terminé : la salve ouverte est abandonnée
+  - combat non commencé : ni salve, ni animation
+  - animation désactivée (réglage du poste) : salve comptée et envoyée, sans animation
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeScoring.test.ts</code> — 11 tests</summary>
 
 - **refereeScoring.js zones**
   - activeCustomZones : standard, pool/tableau, zones tronquées à 3
@@ -7909,6 +10358,9 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - shouldTriggerChallenger
   - challengerExit : sous 10 -\> retour supplémentaire ou fin de mort subite
   - referee.html charge le module et délègue
+- **salve (Sabre Laser, entraînement)**
+  - bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)
+  - salve refusée sans combat, avant départ et après fin
 
 </details>
 
@@ -7973,12 +10425,31 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/timerFormat.test.ts</code> — 8 tests</summary>
+<summary><code>src/remote/js/salveAnimation.test.ts</code> — 11 tests</summary>
+
+- **salveAnimation.js**
+  - pickSalveZones : zone inférieure vers zone supérieure, jamais l’inverse
+  - isValidSalve : A→B, A→C, B→C seulement
+  - salveSide : côté du tireur qui salve selon la position de A
+  - sideColor : couleur de la boîte du tireur, sinon rouge à gauche
+  - bladeTo : la lame atteint chaque zone
+  - play : overlay du côté et à la couleur du tireur, deux touches dans l’ordre, retiré
+  - play : zones saisies jouées telles quelles, zone la plus haute retenue
+  - play : salve A puis B puis C, et salve d’une seule touche
+  - play : zones inconnues ignorées ; aucune → salve au hasard valable
+  - bestZone et cleanZones
+  - play : tireur de gauche, rouge par défaut
+
+</details>
+
+<details>
+<summary><code>src/remote/js/timerFormat.test.ts</code> — 9 tests</summary>
 
 - **timerFormat.js**
   - arbitre : dixièmes + centièmes toujours affichés
   - pause : la fraction n'est pas arrondie à la seconde
   - écrans : fraction seulement dans les 10 dernières secondes
+  - écrans et tablette affichent la même seconde (#2388) : pas de décalage d'1 s au-dessus de 10 s
   - valeurs invalides ou négatives : 00:00
   - renderTimer : texte + span fraction
   - withTenths : timerSeconds arrondi sup. sur un stockage en centièmes
@@ -8011,6 +10482,16 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - se resynchronise sur événements, reconnexion, visibilité et retour réseau
   - backoff exponentiel avec jitter sur échec
   - timers d’animation suspendus quand la page est masquée
+
+</details>
+
+<details>
+<summary><code>src/remote/matchCode.test.ts</code> — 3 tests</summary>
+
+- **code court du match sur les pages distantes (#2476)**
+  - %s : pastille masquée, puis code du match _(each)_
+  - match sans code (poule) ou plus de match : masquée ; événement sans match : inchangée
+  - %s : emplacement du code de la rencontre _(each)_
 
 </details>
 
@@ -8127,6 +10608,17 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/remoteUnnamedButton.test.ts</code> — 4 tests</summary>
+
+- **remoteUnnamedButtons (#2471)**
+  - icône seule sans nom : comptée, à sa ligne
+  - icône de gabarit sans nom : comptée
+  - nommé par attribut, data-i18n, texte ou expression : ignoré
+  - symbole seul (×) sans nom : compté
+
+</details>
+
+<details>
 <summary><code>src/remote/swPrecache.test.ts</code> — 2 tests</summary>
 
 - **sw.js précache (#1600)**
@@ -8136,18 +10628,146 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/teamRefereeLock.test.ts</code> — 2 tests</summary>
+<summary><code>src/remote/teamRefereeLock.test.ts</code> — 6 tests</summary>
 
 - **tablette équipe — verrou appareil maître**
   - maître et en ligne : bandeau, ajouts bloqués avec notification, retrait permis
   - afficheur ou hors ligne : tablette libre
+- **tablette équipe — cartons P (relais FIE, #2227)**
+  - relais FIE : bouton qui envoie la commande, cartons P affichés
+  - Sabre Laser (passivityEnabled faux) : pas de bouton carton P
+  - noir P : confirmation explicite avant envoi, annulable
+  - appareil maître et en ligne : carton P bloqué avec notification
+
+</details>
+
+### `src/renderer/api/`
+
+<details>
+<summary><code>src/renderer/api/IpcClient.test.ts</code> — 3 tests</summary>
+
+- **IpcClient**
+  - commande : donnée de l’enveloppe ; erreur : ApiError avec code
+  - hors Electron : ApiError « unavailable »
+  - abonnement : événements routés par id, désabonnement
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/WsClient.test.ts</code> — 5 tests</summary>
+
+- requête servie, erreur du moteur levée en ApiError
+- abonnement : événements reçus, rouvert après reconnexion, puis fermé
+- abonnement refusé : écouteur retiré
+- **WsClient : coupures**
+  - non connecté : envoi à la connexion ; sinon unavailable au délai, sans rien envoyer
+  - coupure pendant l’appel, ou délai dépassé : unavailable
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/clubApi.test.ts</code> — 4 tests</summary>
+
+- **createClubApi : entrées du contrat**
+  - %s _(each)_
+  - couvre toutes les méthodes de l’écran
+  - toutes les opérations club:\* du contrat sont appelées par l’écran
+  - un nombre de séries hors bornes est refusé par le contrat
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/competitionMapping.test.ts</code> — 3 tests</summary>
+
+- **loadCompetition**
+  - épreuve convertie : Date, réglages, sans tireurs par défaut
+  - avec les tireurs : listFencers joint
+  - épreuve absente : null ; autre erreur : propagée
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/competitionUpdate.test.ts</code> — 3 tests</summary>
+
+- **persistCompetitionUpdate**
+  - rien de changé : aucune commande
+  - titre et lieu → updateCompetitionDetails ; réglage modifié seul → updateCompetitionSettings
+  - arme changée : updateCompetitionSettings sans réglages
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/devicesApi.test.ts</code> — 3 tests</summary>
+
+- **devicesApi : entrées du contrat**
+  - %s _(each)_
+  - chaque opération des appareils est atteignable par un appel de l’écran
+  - onStripControlChanged : abonnement de l’écran
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/filesApi.test.ts</code> — 6 tests</summary>
+
+- **filesApi : entrées du contrat**
+  - %s _(each)_
+  - toutes les opérations des fichiers de données sont appelées par l’écran
+  - pas de mot de passe vide envoyé à l’ouverture
+- **enregistrer et ouvrir par la plateforme**
+  - saveDataFile : octets décodés du base64, nom proposé par le contrat
+  - openDataFile : octets encodés en base64 ; annulé → null
+  - saveCompetitionFile : contenu par le contrat puis « Enregistrer sous » .bpm
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/remoteApi.test.ts</code> — 8 tests</summary>
+
+- **remoteApi : entrées du contrat**
+  - %s _(each)_
+  - chaque opération du contrat est atteignable par un appel de l’écran
+- **remoteApi : enveloppe historique**
+  - une réponse est rangée dans son champ
+  - un refus du contrat devient success: false, avec le code traduisible
+  - une entrée refusée par le schéma revient avec son message
+  - hors Electron (pas de pont) : success: false, jamais de rejet
+- **remoteApi : avis**
+  - onActivity ne livre que le genre demandé
+  - onClientListUpdate livre la liste et l’épreuve du serveur émetteur
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/stationApi.test.ts</code> — 5 tests</summary>
+
+- **createStationApi : entrées du contrat**
+  - %s _(each)_
+  - couvre toutes les méthodes de l’écran
+  - toutes les opérations station:admin du contrat sont appelées par l’écran
+  - un logo qui n’est pas une image est refusé par le contrat
+  - une entrée hors bornes est refusée par le contrat
+
+</details>
+
+<details>
+<summary><code>src/renderer/api/trainingApi.test.ts</code> — 6 tests</summary>
+
+- **trainingApi : entrées du contrat**
+  - %s _(each)_
+  - chaque opération d’entraînement est atteignable par un appel de l’écran
+- **trainingApi : enveloppe historique**
+  - une réponse est rangée dans son champ
+  - un refus du contrat devient success: false, avec le code traduisible
+  - hors Electron (pas de pont) : success: false, jamais de rejet, historique vide
+- **trainingApi : avis**
+  - onMatchFinished livre la ligne d’historique jusqu’à la désinscription
 
 </details>
 
 ### `src/renderer/contexts/`
 
 <details>
-<summary><code>src/renderer/contexts/__tests__/TranslationContext.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/contexts/__tests__/TranslationContext.test.tsx</code> — 9 tests</summary>
 
 - **TranslationContext : langue active (#1160)**
   - attribut lang du document et formats Intl suivent la langue
@@ -8155,20 +10775,90 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
   - paramètre 0 interpolé (plus remplacé par le gabarit)
   - pluriel : clés \_one / \_other selon Intl.PluralRules
 - **TranslationContext : réglages changés par l’agent (#1880)**
-  - applique la langue et le thème de la base sur settings:changed
-  - ignore les autres événements, les valeurs identiques et inconnues
+  - applique la langue et le thème de la base sur onStationSettingsChanged
+  - ignore les valeurs identiques et inconnues
   - se désabonne au démontage
+- **TranslationContext : langue du bureau (ADR-0030)**
+  - langue initiale du bureau, menu natif prévenu au changement
+  - sans bureau (navigateur, vue DT) : langue du localStorage, aucune erreur
+
+</details>
+
+### `src/renderer/dt/`
+
+<details>
+<summary><code>src/renderer/dt/DtApp.test.tsx</code> — 3 tests</summary>
+
+- **DtApp : accès**
+  - espace fermé : message
+  - mot de passe faux puis juste : connexion par cookie, épreuve chargée
+- **DtCompetition : lecture seule**
+  - feuille de poule affichée, relue au signal
+
+</details>
+
+<details>
+<summary><code>src/renderer/dt/dtFormat.test.ts</code> — 4 tests</summary>
+
+- **dtFormat**
+  - browserLanguage : première langue prise en charge, zh → zh-HK, sinon fr
+  - fencerName : NOM Prénom, tiret sans tireur
+  - poolCell : score de la ligne contre la colonne, V au maximum, statuts
+  - tableauRounds : du plus grand tour à la finale, exempts retirés, ordre des positions
+
+</details>
+
+### `src/renderer/formulaDraftReaders.test.ts/`
+
+<details>
+<summary><code>src/renderer/formulaDraftReaders.test.ts</code> — 1 test</summary>
+
+- **lecteurs de FormulaDraft à l’écran (ADR-0036)**
+  - aucun (onglet Formule des Propriétés sur la formule v2)
+
+</details>
+
+### `src/renderer/locales/`
+
+<details>
+<summary><code>src/renderer/locales/placeholders.test.ts</code> — 1 test</summary>
+
+- **locales : paramètres {{nom}}**
+  - %s : aucun paramètre à accolade simple _(each)_
+
+</details>
+
+<details>
+<summary><code>src/renderer/locales/unusedKeys.test.ts</code> — 10 tests</summary>
+
+- **find-unused-i18n : détection**
+  - une clé citée dans un appel t() est gardée, les autres sont signalées
+  - pluriel : le jeton sans \_one / \_other garde les deux formes
+  - un nom terminé par \_two n’est pas pris pour un pluriel
+  - préfixe dynamique : gabarit et concaténation gardent toute la famille
+  - un préfixe sans point (a${x}) ne garde rien
+  - chemin cité comme base (const base = "a.b") garde son sous-arbre
+  - errors : code du catalogue en clé d’objet ou en chaîne
+  - les préfixes ne sont pas relevés dans les fichiers du process principal
+  - removeKeys retire les feuilles et les objets devenus vides
+- **locales : pas de clé inutilisée**
+  - fr.json n’a aucune clé sans référence dans src/
 
 </details>
 
 ### `src/renderer/styles/`
 
 <details>
-<summary><code>src/renderer/styles/contrast.test.ts</code> — 2 tests</summary>
+<summary><code>src/renderer/styles/contrast.test.ts</code> — 6 tests</summary>
 
 - **contraste AA des teintes sémantiques (#1531)**
   - thème clair
   - thème sombre
+- **contraste des jetons de texte et de bordure (#2471)**
+  - écran, thème clair
+  - écran, thème sombre
+  - pages distantes, clair et sombre
+  - bandeau du champion : texte lisible sur les deux teintes du dégradé
 
 </details>
 
@@ -8219,9 +10909,2357 @@ Unitaires : 493 fichiers, 3881 tests. E2E : 10 fichiers, 39 tests (comptage stat
 ### `src/renderer/utils/`
 
 <details>
+<summary><code>src/renderer/utils/readableHeaderColor.test.ts</code> — 3 tests</summary>
+
+- **readableHeaderColor**
+  - couleur claire (cyan, jaune) assombrie jusqu’à 4,5:1
+  - couleur déjà lisible : inchangée
+  - absente ou illisible : renvoyée telle quelle
+
+</details>
+
+<details>
 <summary><code>src/renderer/utils/writeHtmlWithCssom.test.ts</code> — 1 test</summary>
 
 - **writeHtmlWithCssom**
   - écrit le document et réapplique les attributs style par CSSOM
+
+</details>
+
+### `src/shared/api/`
+
+<details>
+<summary><code>src/shared/api/contractClubDoc.test.ts</code> — 1 test</summary>
+
+- **docs/API\_CONTRACT.md : opérations du Mode Club**
+  - le décompte annoncé est celui de contractClub.ts
+
+</details>
+
+<details>
+<summary><code>src/shared/api/contractNaming.test.ts</code> — 12 tests</summary>
+
+- **nommage du contrat (ADR-0008)**
+  - %s est en camelCase _(each)_
+  - une commande est un verbe + objet, sans préfixe de lecture ou d’abonnement
+  - une requête commence par get (un objet) ou list (une collection)
+  - un abonnement commence par on
+  - un outil MCP porte le nom de l’opération en snake\_case
+  - les noms MCP hérités restent en snake\_case et désignent une opération existante
+- **droits du contrat (ADR-0029)**
+  - pointage : checkin:write
+  - structure de l’épreuve : structure:write, classée consciemment
+  - score:write ne garde que la saisie de la piste
+  - saisie, pointage et structure visent toujours une épreuve (competitionId)
+  - droit d’épreuve sans competitionId : lecture, ou commande de la journée
+  - une seule liste de droits du poste, celle des rôles
+
+</details>
+
+<details>
+<summary><code>src/shared/api/contractOutputs.test.ts</code> — 3 tests</summary>
+
+- **sorties z.custom (ADR-0008 amendée)**
+  - seules les fonctions du poste rendent z.custom\<T\>()
+  - archiveClubSession / unarchiveClubSession : commandes club:write (docs/adr/0057)
+  - archiveClubSession / unarchiveClubSession : T est un type nommé de src/shared/types
+
+</details>
+
+<details>
+<summary><code>src/shared/api/errors.test.ts</code> — 6 tests</summary>
+
+- **catalogue des codes d’erreur (ADR-0009)**
+  - codes en snake\_case
+  - isApiErrorCode reconnaît le catalogue seulement
+  - les levées de src/main et src/shared citent un code du catalogue
+  - barrage\_pending : catégorie rule, comme pools\_not\_complete (docs/adr/0049)
+  - codes du multi-poste : catégories de l’ADR-0029
+  - docs/API\_CONTRACT.md liste le catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/api/registration.test.ts</code> — 2 tests</summary>
+
+- **tireur saisi ou importé → commandes d’inscription : catégorie (docs/adr/0039)**
+  - catégorie reconnue transmise, vide ou inconnue effacée
+  - inscription : catégorie importée gardée
+
+</details>
+
+### `src/shared/domain/`
+
+<details>
+<summary><code>src/shared/domain/analytics/competitionKpis.test.ts</code> — 24 tests</summary>
+
+- **normalizeFinishedMatches**
+  - ordonne les poules par fin puis ajoute le tableau du plus grand tour au plus petit
+- **fencerIndexRanking**
+  - classe par TD − TR moyen
+- **fencerMatchKpis**
+  - écarts moyens, victoires serrées/dominantes et séries
+  - aucun match → zéros
+- **classement**
+  - rang d’entrée parmi les présents, non classés en fin
+  - progression : delta positif = places gagnées
+- **organisationKpis**
+  - avancement, poules en retard, anneau, débit, attente, pistes actives
+  - tout terminé → pas d’estimation
+- **averageMatchSeconds**
+  - temps de combat si connu, sinon début → fin
+- **weaponKpis (#1817)**
+  - écart moyen, cartons par match, temps limite, statuts
+  - aucun match : zéros
+- **organisationKpis.lastEndAt (#1817)**
+  - fin du dernier match horodaté
+- **bandeau Organisation poules / compétition (#1817)**
+  - tableauWaves : exempts déduits, tours successifs
+  - cadence par défaut : 3 min de match + 3 min entre deux matchs (#1817)
+  - pistes : 3 poules sur 2 pistes → la piste la plus chargée fixe la fin (#1817)
+  - délai entre deux matchs mesuré sur les enchaînements d’une piste (#1817)
+  - poules en cours : fin des poules + pause de 30 min + tableau projeté
+  - poules finies : fin réelle des poules, tableau généré = ETA globale
+  - tableau en cours : total et fin estimée incluent les tours aux tireurs inconnus (#1817)
+  - tableau : match de 15 touches à 4 min 30 par défaut + 3 min entre deux matchs (#1817)
+  - tableau de 64 sur 10 pistes : vagues par tour × 7 min 30 (#1817)
+  - toutes les places : total de la compétition et deux décomptes (#1817)
+- **organisationKpis : durées de référence (#1965)**
+  - tableau d’épée sans mesure : 12 min + changement de piste
+  - sans clé : anciennes valeurs par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/arena/arenaDisciplines.test.ts</code> — 12 tests</summary>
+
+- **disciplines du planificateur**
+  - laser : cercle de sécurité Ø 12 m
+  - escrime : piste 14 × 2 m, dégagements 2 m, couloir 1,5 m
+  - escrime artistique : scène 10 × 8 m, jury face à la scène, au sud
+  - optimiseur : pistes empilées en grille, sans quinconce
+  - espacées : pistes réparties sur la longueur
+  - élément dans le couloir de la piste signalé, hors couloir accepté
+  - glisser une piste sur une autre la repousse bord contre bord
+  - cotes décalées selon l'emprise rectangulaire
+- **rotation des arènes**
+  - laser : quart de tour, retour à 0 après 270
+  - piste et scène : demi-tour, emprise alignée sur les murs
+  - souris : libre en laser (aimantation optionnelle), demi-tour pour piste et scène
+  - valeur invalide ou négative ramenée au pas
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/arena/arenaPlanner.test.ts</code> — 54 tests</summary>
+
+- **computeArenaGeometry**
+  - place les lignes de mise en garde à 2 m du centre, soit 4 m entre elles
+  - a une zone de Ø 8 m et une limite de sécurité de Ø 12 m
+  - place combattants, arbitres et e-arbitre selon le schéma
+- **polarPoint**
+  - 0° pointe vers le nord (y décroissant)
+- **planArenaGrid**
+  - une arène tient dans une salle de 12 m + marges
+  - refuse une salle trop petite
+  - espace les centres de 12 m (cercles de sécurité jointifs, pas de chevauchement)
+  - choisit une disposition qui minimise la surface requise
+  - gère zéro arène
+- **checkRoomItems**
+  - accepte un élément loin de l'arène et dans la salle
+  - signale un élément hors de la salle
+  - signale un élément dans la zone de sécurité d'une arène
+  - ne signale rien pour une prise juste hors du cercle de 6 m
+- **createRoomItem / moveRoomItem**
+  - crée un élément à la taille par défaut, dans la salle
+  - déplace un élément et le retient dans la salle
+  - signale une issue de secours qui ne touche aucun mur
+  - accepte une issue de secours collée à un mur
+  - signale un élément posé sur une zone bloquée
+  - signale une zone bloquée qui recouvre une arène
+  - redimensionne une zone bloquée sans sortir de la salle
+  - optimise : une arène par défaut dans 14 × 14 m, marge 1 m
+  - optimise : quatre arènes en carré dans 30 × 30 m, marge 1 m
+  - optimise : les arènes trouvées ne se chevauchent pas et restent dans la salle
+  - optimise : une zone bloquée réduit le nombre d'arènes possibles
+  - snapToStep arrondit au demi-mètre
+  - tourne un élément de 90° : la boîte englobante échange largeur et longueur
+  - rotateRoomItem garde l'élément tourné dans la salle
+  - détecte le chevauchement de deux éléments tournés
+  - normalise les angles
+  - redimensionne en gardant le centre
+- **technicalDimensions**
+  - donne la salle, le diamètre des arènes et les espacements alignés
+  - donne les dimensions des éléments
+- **moveArenaWithPush**
+  - repousse une arène voisine qui chevauche l'arène déplacée
+  - repousse un élément posé dans le cercle de sécurité hors du cercle
+  - borne l'arène déplacée à la marge de la salle
+- **alignArenaCenters**
+  - colle à gauche à la marge
+  - colle à droite à la marge
+  - centre le bloc dans la salle
+  - ne change pas les écarts entre arènes
+  - se rapproche de la position initiale si une zone bloquée gêne
+  - gère une liste vide
+- **spreadArenaCenters**
+  - étire la grille pour occuper toute la salle, marges comprises
+  - garde au moins 2 × rayon entre arènes voisines
+  - renvoie null si la salle est trop petite
+  - renvoie null si une arène tombe sur une zone bloquée
+  - gère zéro arène
+- **équipements de salle (catalogue du menu déroulant)**
+  - identifiants uniques, tailles positives
+  - vestiaires : zone bloquée à la taille du catalogue, dans la salle
+  - salle plus petite que l’équipement : taille bornée à la salle
+- **placeOnFreeSpot**
+  - place libre : inchangé
+  - place occupée : décalé à côté, sans chevauchement
+  - zone de sécurité d’une arène évitée
+- **ROOM\_ZONES**
+  - donne à chaque zone son type (couleur sur le plan), emprise évitée par les arènes
+  - laisse sans type de zone un équipement du catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 7 tests</summary>
+
+- **zones du corps (docs/adr/0055)**
+  - alphabet fermé : neuf lettres reconnues, anciennes zones comprises
+  - saisie : bras, jambe, main, manche du sabre, tronc, tête
+  - palier (ADR-0058) : A → 1, B → 3, C → 5 ; olympique sans barème → 1
+  - zone de touche (ADR-0058) : main, manche → A ; bras, jambe → B ; tronc, tête → C
+  - bodyZonesString garde les lettres valides, dans l’ordre, et plafonne
+  - combats antérieurs : avant-bras, cuisse, pied restent comptés (ADR-0058)
+  - addBodyZones compte chaque zone
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 5 tests</summary>
+
+- **buildMemberTimeline**
+  - séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan
+  - séance archivée (docs/adr/0057) : tenue gardée, jamais tenue écartée
+  - séance hors catégorie : masquée si absent, gardée si présent
+  - forme : ordre chronologique, fenêtre glissante, combats des autres ignorés
+  - fenêtre invalide → 1 au minimum ; défaut 5
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 12 tests</summary>
+
+- **simulation du Mode Club**
+  - même graine, même club ; autre graine, autre club
+  - séances sur les jours d’ouverture, hors vacances
+  - période : 366 jours au plus, dates valides
+  - présents et absents : taux global proche du réglage
+  - combats entre deux présents distincts, score valide, piste du club
+  - bilans de séance : note, points forts / à améliorer, remarques aux présents
+  - Sabre Laser : zones A/B/C cohérentes avec le score
+  - Sabre Laser : salves générées, entre 0 et le nombre de touches du tireur
+  - Fleuret / épée : pas de salves
+  - zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête
+  - les meilleurs gagnent plus souvent
+  - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/durations/matchDurations.test.ts</code> — 18 tests</summary>
+
+- **matchDurations (#1965)**
+  - valeurs par défaut : poule d’épée 3 min 30, tableau de sabre 8 min
+  - score différent : durée proportionnelle (relais 45 touches)
+  - arme L / C : depuis le chrono et le score, jamais 0
+  - priorité : réglage \> historique (≥ 30 matchs) \> défaut
+  - clé précise sans valeur : remonte à la clé plus large
+  - mélange : suit la formule avec 0, 3, 5, 10 et 20 matchs mesurés
+  - fenêtre glissante de 20 matchs
+  - match de 25 min (blessure) ou de 10 s : sans effet
+  - fourchette : 80ᵉ centile ≥ médiane
+  - agrégats : médiane, 80ᵉ centile et nombre par clé, sans donnée personnelle
+  - code arme depuis un libellé
+  - fin de phase et simulation : même durée pour la même clé
+  - fin de phase avec référence : mesuré dès 3 matchs, aberrants exclus
+- **paramétrage du poste et historique (#1965, lot 3)**
+  - occupation de la piste (début → fin), sinon chrono de la tablette, sinon rien
+  - agrégats d’une épreuve : clé arme · sexe · catégorie · score, aberrants exclus, sans donnée personnelle
+  - historique : apport d’une épreuve remplacé, fusion pondérée, seuil de 30 matchs
+  - réglage du DT posé puis retiré ; validation du paramètre enregistré
+  - table de l’écran : clés par défaut, puis réglages et historique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/fencerCategory.test.ts</code> — 5 tests</summary>
+
+- **catégorie du tireur (docs/adr/0039)**
+  - codes reconnus : U17, M17, Senior, V3 ; inconnus rejetés
+  - date de naissance et saison de l’épreuve (1er septembre → 31 août)
+  - « Calculer les catégories » : seulement les tireurs sans catégorie
+  - libellé court comme les feuilles FFE
+  - catégorie de la fille de scission : la plus jeune de la branche, sinon l’origine
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/memberCheckIn.test.ts</code> — 3 tests</summary>
+
+- **memberCheckIn (docs/adr/0051)**
+  - normalise la licence : espaces retirés, majuscules
+  - retrouve le tireur par la licence normalisée
+  - candidats par nom : nom et prénom, prénom facultatif
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/teamEntry.test.ts</code> — 13 tests</summary>
+
+- **catégorie d’équipe**
+  - lit l’année de naissance depuis AAAA-MM-JJ
+  - moyenne des années de naissance, saison au 1er septembre
+  - âge moyen décimal arrondi au-dessus (39,5 ans → 40 → V1)
+  - catégories jeunes d’après l’âge de fin de saison
+  - une seule date connue : elle sert ; aucune : undefined (catégorie saisie)
+  - la date de saison est injectée (pas d’horloge)
+- **sexe d’équipe**
+  - commun : celui des membres ; différent : mixte
+  - indéterminé (undefined) si un sexe manque
+- **niveau et libellés**
+  - niveaux par défaut du plus faible au plus fort (liste des rapières), le plus grand est le plus fort
+  - codes par défaut traduits, libellé saisi tel quel
+  - niveau lu d’un texte : rang, libellé saisi ou code traduit, sans casse ni accents
+  - rang de regroupement : du plus faible au plus fort, sans niveau en dernier
+  - noms des membres en majuscules, séparés par « / »
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/withdrawal.test.ts</code> — 6 tests</summary>
+
+- **planWithdrawal**
+  - appel : statut seul, DNS pour un forfait
+  - poules : matchs non disputés perdus, motif DNS seulement sans match commencé
+  - déjà retiré : refus
+  - tableau : match en cours perdu, adversaire inconnu refusé
+- **planReinstatement**
+  - sans instantané : withdrawal\_not\_found
+  - poules : statut et matchs d’avant
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 10 tests</summary>
+
+- **entrants d’une phase (ADR-0048)**
+  - phase intermédiaire : entrées d’une phase ultérieure écartées (ni répartition, ni qualification)
+  - blocs dans l’ordre de « entries », à leur classement ; absents retirés
+  - effectif cible : qualifiés = cible − entrées directes présentes
+  - ordre d’entrée en blocs : rangs à la suite, ex aequo gardés dans un bloc
+  - tour de poules : entrées en tête du serpentin, réservés écartés au premier tour
+- **déroulé à plusieurs tableaux (ADR-0048, ADR-0037 et 0042 amendées)**
+  - tableau arrêté puis tableau : segment de chaque étape
+- **classement final par phase atteinte (ADR-0048)**
+  - entrée directe éliminée à sa phase : devant les éliminés du tableau arrêté
+- **ordre d’entrée de l’épreuve (ADR-0048 amendée)**
+  - gel avec hasard : ex aequo tirés, non classés après les classés, absents écartés
+  - sans hasard (aperçu) : par nom ; un ordre figé prime sur le hasard
+- **ordre d’entrée provisoire (ADR-0048 amendée)**
+  - premier tour d’une formule à entrée initial, ordre pas encore figé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/directEntriesIssues.test.ts</code> — 19 tests</summary>
+
+- **tableau qui suit un tableau arrêté (ADR-0048, S2 amendé)**
+  - formule mixte A : valide, frise pool-0, tableau, tableau-1
+  - tableau complet suivi d’un tableau : refusé
+  - « ＋ » : un tableau après un tableau arrêté, jamais après un tableau complet
+  - retrait du tableau qui suit : le tableau arrêté va de nouveau jusqu’à la finale
+  - opérations du contrat : insertion d’un tableau après un tableau arrêté
+  - operationsBetweenV2 : la formule mixte A se reconstruit depuis un tour et un tableau
+- **réglages du tableau qui suit un tableau arrêté : phaseSettings (ADR-0036 amendée)**
+  - index 0 (défaut) : premier tableau ; index 1 : tableau qui suit
+  - étapes closes → rang du tableau courant ; tirage lu par la même entrée
+- **entrées directes : validité (ADR-0048)**
+  - plage invalide : refus de l’opération et remarque
+  - phase désignée : antérieure, tour de poules ou tableau
+  - pas de chevauchement entre deux entrées
+  - pas de phase qui suit une scission
+- **effectif cible et nombre d’entrants (ADR-0048, S3 S4 amendés)**
+  - qualification de la phase précédente « tous » exigée
+  - atteignable : entrées directes connues plus restants du tableau arrêté
+  - pas moins que les entrées directes ; compatible avec la phase
+  - S3, S4 : entrants = qualifiés fixés + entrées directes
+- **verrou S6 et épreuves par équipes (ADR-0048)**
+  - entrées et effectif cible d’une phase commencée ne changent plus
+  - effectif cible seul changé sur une phase commencée (pas la première) : refusé par S6
+  - formule d’équipe : entrées directes et effectif cible refusés
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaCoupled.test.ts</code> — 20 tests</summary>
+
+- **rester dans l’épreuve : grammaire (ADR-0039, E3)**
+  - scission par sexe, branches réduites à un tableau : acceptée
+  - branche avec des poules : refusée
+  - toutes restées : deux branches, Hommes et Dames, seulement
+  - critère autre que le sexe : refusé
+  - après un tableau arrêté : refusée (tableaux séparés après les poules)
+  - branches restées : un seul jeu de réglages du tableau
+  - critère changé : « rester dans l’épreuve » retiré hors du sexe
+- **reprise de la compétition couplée (ADR-0039, E3)**
+  - postPoolSplitCriteria = gender, sans formule enregistrée : scission Hommes / Dames restée
+  - flatSettingsOf : mêmes réglages plats qu’aujourd’hui, tableaux séparés gardés
+  - aller-retour : réglages plats → formule → réglages plats → formule
+  - qualification du tour qui précède la scission restée : celle du tableau
+  - formule enregistrée avant E3 (ancienne forme) : relue comme la scission
+  - sans place pour la scission (Tour Quest, pas de tableau) : ancienne forme gardée
+  - sans place pour la scission (pas de tour de poules juste avant le tableau) : ancienne forme gardée
+  - scission sans branche restée : pas de tableaux séparés
+  - une branche reste, l’autre part : refusée, pas de tableaux séparés écrits
+  - aller-retour de la compétition couplée : postPoolSplitCriteria écrit puis relu
+- **opérations sur la compétition couplée (contrat, ADR-0039 E3)**
+  - setGeneral postPoolSplitCriteria : scission restée posée, puis retirée
+  - setPhase tableau : réglé pour chaque branche restée
+  - opérations entre deux formules : couplée ↔ tableau unique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaDraft.test.ts</code> — 7 tests</summary>
+
+- **formulaDraft**
+  - sans réglages : repli unifié (5 / 15, poules 5 à 7, pas de 3e place)
+  - aller-retour réglages → brouillon → réglages
+  - plafond de ${MAX\_POOL\_ROUNDS} tours, aligné sur la validation
+  - retirer le tour 2 sur 3 : les qualifiés du tour 3 remontent
+  - dernier tour non retirable
+  - laser : Tour Quest sans poules → 0 tour, poules ajoutées → 1 tour
+  - scission vide : clé retirée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaDraw.test.ts</code> — 18 tests</summary>
+
+- **réglage draw de la phase tableau (ADR-0045, « Modes de tirage »)**
+  - absent : strict ; setPhase règle pairs, groups, random ; strict ou null retire la clé
+  - valeur inconnue refusée
+  - opérations de l’éditeur : le changement de draw devient un setPhase du tableau
+  - mode normal : draw ne demande pas le mode expert
+  - branche de scission : le tableau d’une branche porte son draw
+  - compétition couplée : un seul tableau joué, même draw pour les branches restées
+- **aucun réglage plat ne porte draw (ADR-0045, « Éditeur et contrôles »)**
+  - réglages plats dérivés sans draw ; un réglage plat garde le draw de la formule
+  - épreuve sans formule enregistrée : placement strict
+- **S6 : le mode de tirage d’un tableau tiré ne change plus (ADR-0041 amendée le 2026-11-28)**
+  - tableau tiré : draw verrouillé
+  - tableau pas tiré : draw modifiable
+  - compétition couplée : tableau de groupe tiré, draw des branches restées verrouillé
+- **paires bornées : drawHeads et drawUpTo (ADR-0045 amendée le 2026-11-28)**
+  - setPhase règle drawHeads et drawUpTo ; null les retire
+  - valeur non entière refusée par l’opération (invalid\_settings au moteur)
+  - contrôle : entiers ≥ 0, avec le tirage par paires seulement
+  - lecture : avec pairs seulement ; absent : 0 et jusqu’au dernier qualifié
+  - opérations de l’éditeur : bornes en setPhase du tableau
+  - compétition couplée : mêmes bornes pour les branches restées
+  - S6 : bornes figées une fois le tableau tiré, modifiables avant
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaFrieze.test.ts</code> — 17 tests</summary>
+
+- **frise : épée, fleuret, sabre, Sabre Laser**
+  - standard : un tour de poules puis le tableau
+  - « ＋ » : poules avant le tableau, rien après le tableau
+  - tableau proposé en fin de frise seulement quand il est absent
+  - insérer un tour en tête décale les qualifiés
+  - brique interdite : aucun changement
+  - retrait : il reste toujours une phase de combat
+  - Sabre Laser : Tour Quest après les poules
+  - résumé sur une ligne
+- **frise : arme « Autre »**
+  - « Classement final » retiré, il est implicite
+  - normalisation : premier tableau seul, en dernier ; réglages exécutés inchangés
+  - insérer un tour reprend les réglages du tour voisin, tous qualifiés
+  - tableau : seulement en fin de frise, et une seule fois
+  - retrait : il reste une phase de combat, le dernier tour ne se retire pas
+  - nœud d’une phase de la frise
+  - résumé sur une ligne
+- **simulation de la formule de l’épée… Sabre Laser**
+  - 2 tours (24 qualifiés) puis tableau : effectifs simulés
+  - poules seules : pas de tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaOneFormat.test.ts</code> — 8 tests</summary>
+
+- **une formule, un format (ADR-0036, amendée le 2026-11-30)**
+  - flatSettingsOf : mêmes réglages pour toutes les armes, ni customFormula ni Tour Quest absent
+  - arme « Autre » d’avant (%s) : relue par legacyFormulaOf, mêmes règles et barème qu’avec la v2 _(each)_
+  - arme « Autre » : une customFormula restée à côté de la formule v2 n’est plus lue
+  - règle du tableau « Autre » (%s) : lue dans la formule enregistrée, identique à la v1 _(each)_
+  - archive .bpm d’une épreuve « Autre » d’avant : réglages JSON bruts relus à l’identique
+  - cliquet : ni formulaOf ni flatSettingsOf ne regardent l’arme
+- **legacyCustomView (vues v1 de compatibilité)**
+  - formule enregistrée : vue dérivée d’elle, même si une ancienne clé reste
+  - sans formule : ancienne clé, sinon formule par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaPlacesUpTo.test.ts</code> — 12 tests</summary>
+
+- **réglage placesUpTo de la phase tableau (ADR-0046)**
+  - valeurs admises : 4, 8, 16, 32, 64, 128, 256
+  - setPhase règle placesUpTo ; null le retire (toutes les places)
+  - valeur non entière refusée par l’opération (invalid\_settings au moteur)
+  - contrôle : hors des valeurs admises, ou sans « toutes les places », refusé
+  - opérations de l’éditeur : le changement de borne devient un setPhase du tableau
+  - compétition couplée : même borne pour les branches restées
+- **lecture : avec « toutes les places » seulement, aucun réglage plat (ADR-0046)**
+  - tableauPlacesUpToOf : borne de la formule ; absente sans formule, sans allPlaces ou sans borne
+  - reliquats placesToFence et fifthPlaceMatch (legacy) : non lus
+  - réglages plats dérivés sans borne ; « toutes les places » retiré par un réglage plat retire la borne
+- **S6 : la borne d’un tableau tiré ne change plus (ADR-0041 amendée le 2026-11-28)**
+  - tableau tiré : placesUpTo verrouillé (ajout, retrait, changement)
+  - tableau pas tiré : placesUpTo modifiable
+  - compétition couplée : tableau de groupe tiré, borne des branches restées verrouillée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaSplit.test.ts</code> — 29 tests</summary>
+
+- **grammaire de la scission (ADR-0039)**
+  - « ＋ » : scission en fin de frise après un tour de poules ou un tableau arrêté
+  - scission par défaut : par rang, « Tableau A » (16) et « Tableau B » (le reste)
+  - toujours la dernière phase : rien ne s’insère après elle, une seule scission
+  - pas de Tour Quest avec une scission
+  - scission après un tableau jusqu’à la finale : refusée
+  - tableau arrêté suivi d’une scission : valide, compte comme arrêté (ADR-0037 amendée)
+  - retrait de la scission qui suit un tableau arrêté : le tableau redevient complet
+  - retrait d’une phase qui laisserait la scission mal placée : refusé
+- **règles de la scission (formulaV2Issues, ADR-0039)**
+  - deux branches au moins, chacune avec une phase, sans scission ni Tour Quest
+  - libellés non vides et distincts
+  - rang : « take » sur toutes les branches sauf la dernière, qui prend le reste
+  - sexe : un sexe par branche, distinct
+  - catégorie : catégories non vides et disjointes
+  - rester dans l’épreuve : refusé hors du critère sexe (étape E3)
+  - bornes des phases d’une branche jugées comme celles de l’épreuve
+- **opérations sur la scission (ADR-0039)**
+  - setPhase règle le critère et les branches ; forme contrôlée
+  - removePhase split
+  - modèle de branche : phases par défaut de l’arme
+  - aller-retour : ajout et retrait d’une scission après les poules
+  - aller-retour : tableau complet ↔ tableau arrêté suivi d’une scission
+  - aller-retour : tour d’après ↔ scission après le tableau arrêté
+  - modification de la scission gardée : setPhase seul ; tableau ajouté avant elle
+- **déroulé et lecteurs (ADR-0039)**
+  - formulaSteps : étape scission avant les résultats
+  - formulaSegment : tableau arrêté puis scission ; après clôture, pas de tableau
+  - réglages plats, résumé et simulation ignorent la scission
+- **édition de la scission à l’écran (ADR-0039, étape E2b)**
+  - modèle de branche lu depuis ses phases
+  - critère changé : champs de l’ancien critère retirés, ceux du nouveau posés
+  - branche ajoutée : « le reste » par rang, l’ancienne dernière reçoit une part
+  - branche retirée : deux au moins, la nouvelle dernière prend le reste
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaSteps.test.ts</code> — 5 tests</summary>
+
+- **déroulé dérivé de la formule (ADR-0037)**
+  - standard : appel, poules, tableau, résultats
+  - tours consécutifs regroupés ; 5 tours
+  - 0 tour de poules : le tableau suit l’appel
+- **tableau arrêté à N, tours après le tableau (ADR-0037, D2)**
+  - déroulé : poules, tableau arrêté, poules des restants
+  - partie en cours : avant la clôture, tours d’avant et tableau ; après, plus de tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaStructure.test.ts</code> — 64 tests</summary>
+
+- **remarques situées (ADR-0041)**
+  - formule par défaut : aucune remarque
+  - chaque remarque porte un code snake\_case et la clé de sa phase
+  - formule entière : phase null
+  - message du moteur : une remarque par ligne avec la clé de phase
+- **S1 : au moins une phase de combat**
+  - formule sans phase, ou réduite à une scission
+  - chaque branche, sur la carte de la scission
+- **S3 : le nombre fixé suffit à la phase suivante**
+  - tour de poules suivi de poules : au moins sizeMin
+  - suivi d’un tableau : au moins 2
+  - suivi d’un tableau arrêté : plus de stopAt
+  - un pourcentage ne bloque pas (avertissement de la simulation)
+  - part d’une branche par rang vers sa première phase
+- **S4 : le nombre se répartit en poules de sizeMin à sizeMax**
+  - 8 qualifiés ne font pas des poules de 5 à 7 ; 10 et 16 oui
+  - part d’une branche vers un tour de poules
+  - somme des parts sous l’effectif connu
+  - splitIssues rend aussi des remarques situées sur la scission
+- **têtes de poule (pool\_heads) : remarques S3 / S4 (docs/adr/0043, F4b, ADR-0041)**
+  - avant un tableau, avec assez de qualifiés : aucune remarque
+  - plus de poules que de qualifiés : remarque bloquante sur le tour (S4)
+  - nombre de qualifiés : entier ≥ 1
+  - ne qualifie que pour un tableau qui suit le tour
+  - un seul qualifié ne suffit pas au tableau (S3)
+  - réglage expert : la formule rallume le mode expert
+- **S5 : chaque branche finit par une phase qui classe**
+  - branche terminée par un tableau arrêté
+  - branche : tableau arrêté suivi de poules, valide
+- **S6 : phases commencées**
+  - rien de commencé, ou structure respectée : aucune remarque
+  - une phase commencée ne se retire pas
+  - ne change pas de nature, rien ne s’insère avant elle
+  - un tour inséré après la dernière phase commencée est permis
+- **S6 : la qualification qui mène à une phase commencée ne change plus (ADR-0041, amendement)**
+  - tableau tiré : la règle du tour qui le précède est figée, sur sa carte
+  - toutes les règles : nombre, pourcentage, têtes de poule, ex aequo
+  - règle identique (ex aequo « all » = absent) : aucune remarque
+  - phase suivante pas commencée : la règle reste modifiable ; sans formule enregistrée, pas de contrôle
+  - tour suivant lancé : la règle du tour précédent est figée, pas celle du dernier tour
+- **S6 : la qualification qui sort d’un tour de poules clos ne change plus (ADR-0041, amendement)**
+  - tour clos, phase suivante pas commencée : verrouillé dès la clôture, sur sa carte
+  - tour non clos (lancé, en cours) : la règle reste modifiable
+  - avancement copié (déstructuration, JSON) : le tour clos reste verrouillé (#2353)
+  - tour clos, règle identique : aucune remarque
+  - seul le tour clos est verrouillé, pas le tour en cours
+  - tableau arrêté clos : non concerné (ses réglages restent admis)
+  - formulaProgress : porte les tours clos de l’historique, hors énumération
+- **formulaProgress : phases commencées d’après l’état de session**
+  - rien : aucune phase
+  - poules du tour courant lancées, ou tours clos dans l’historique
+  - tableau tiré : les tours qui le précèdent sont commencés
+  - tableau tiré dans un groupe (tableaux séparés)
+  - étape close : tableau arrêté commencé, tour d’après en cours
+  - scission faite
+  - Tour Quest ouvert
+- **avertissements de la simulation (ADR-0041)**
+  - poules de moins de 4 tireurs
+  - moins de 4 qualifiés
+  - plus de la moitié d’exempts au premier tour du tableau (taille automatique)
+  - taille de tableau imposée : la taille effective compte
+  - plus de 3 tours de poules
+- **tour en vagues : poules de 2 à 10 (docs/adr/0043, F4a)**
+  - poules de 2 à 10 admises pour « waves » et « waves\_classic »
+  - au-delà de 10, ou sous 2 : remarque sur le tour
+  - vagues classiques : jusqu’à 15 ; « waves » reste borné à 10
+  - borne basse 2 pour ce seul ordre : sous 3, FIE et libre refusés
+  - chaque tour jugé avec son ordre : un tour en vagues à côté d’un tour FIE
+- **mode expert : briques et réglages**
+  - une formule reste valide quel que soit le mode : le jugement ignore le mode expert
+  - formule par défaut : simple ; formule des rapières (vagues, binômes) : experte (docs/adr/0043)
+  - entrées directes ou effectif cible : réglage expert (docs/adr/0048)
+  - ordre des matchs en vagues : réglage avancé (docs/adr/0043)
+  - scission, Tour Quest, tableau arrêté
+  - réglages avancés : ex aequo, cumul, ordre libre, barème à zones
+  - formule rendue par les opérations (aucun expert par défaut)
+  - briques proposées : le niveau simple retire Tour Quest et scission
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaTeamEntryRanking.test.ts</code> — 4 tests</summary>
+
+- **general.teamEntryRanking (ADR-0044 amendée le 2026-11-28)**
+  - setGeneral règle ffe ou entered ; bpm ou null retire la clé (absent : bpm)
+  - valeur inconnue refusée (opération, et remarque de la formule)
+  - opérations de l’éditeur : setGeneral
+  - lecture : formule d’équipe seulement ; absent ou sans formule d’équipe : bpm
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaTemplate.test.ts</code> — 22 tests</summary>
+
+- **catalogue fourni (docs/adr/0033)**
+  - identifiants uniques, modèles valides, lecture seule
+  - un standard par arme × catégorie × type, égal aux défauts de création
+  - épée M13 : standard 4 / 8 touches
+  - arme « Autre » : standard et Tournoi des rapières, rien d’autre
+  - modèles « custom » et « draft » appliqués : formule v2 écrite, jamais customFormula (ADR-0036, 2026-11-30)
+  - recherche sans accents ni casse
+- **modèles « bpm » retirés en G0 : connus pour l’origine, jamais proposés (docs/adr/0047)**
+  - retirés : équipes en relais FIE (Sabre Laser compris), 2 tours et poules seules ; absents du catalogue proposé
+  - modèles d’équipe proposés : aucune remarque teamFormulaIssues (#2370, docs/adr/0044)
+  - templateForOrigin : fournis, personnels, puis retirés ; withRetiredTemplates sans doublon
+  - formulaDeviations : origine retirée = Standard ; sans les retirés, Libre
+- **compatibilité, modèles personnels**
+  - un modèle « draft » ne s’applique pas à l’arme « Autre », ni l’inverse
+  - personnels après les fournis
+  - bibliothèque validée : formule hors bornes refusée
+  - état : libre sans origine, adaptée avec écart
+- **opérations de formule (updateCompetitionFormula)**
+  - insère un tour, règle les qualifiés et le tableau, tout ou rien
+  - refus : brique interdite, phase inconnue, réglage non modifiable ici
+  - arme « Autre » : barème et règles, classement final implicite
+  - vue : briques autorisées à chaque position, relevé de cohérence
+- **opérations entre deux formules (écran → updateCompetitionFormula)**
+  - épée : aucune modification, aucune opération
+  - épée : %s _(each)_
+  - Sabre Laser : Tour Quest ajouté
+  - arme « Autre » : tour ajouté, barème et règles
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaTies.test.ts</code> — 4 tests</summary>
+
+- **ex aequo à la barre dans la formule (ADR-0040)**
+  - réglage absent : comportement actuel, aucune remarque
+  - « initial\_ranking » et « all » : acceptés et gardés sur la règle du tour
+  - « barrage » accepté (docs/adr/0049) ; valeur inconnue refusée
+  - branche de scission par rang : « take.ties » jugé de même
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaV2.test.ts</code> — 17 tests</summary>
+
+- **formule v2 construite à la lecture (épée… Sabre Laser)**
+  - %s : mêmes réglages qu’aujourd’hui _(each)_
+  - lecture par phase : chaque tour et le tableau
+  - formule enregistrée prioritaire sur les réglages plats
+- **arme « Autre » : customFormula v1 ↔ v2**
+  - %s : aller-retour sans perte, mêmes réglages dérivés _(each)_
+  - « toutes les places » de la brique tableau projeté sur les réglages plats (#2013, F4g)
+  - lecture par phase : touches du tour 2 distinctes du tour 1
+- **qualification vers le tableau (#2013 R1)**
+  - règle du tour juste avant le tableau
+  - tous qualifiés, sans tableau ou tableau en tête : aucune
+  - Tour Quest avant le tableau : aucune
+  - épreuve sans formule v2 : réglages plats, aucune qualification en % (comportement historique)
+- **ordre des matchs du tour tiré (ADR-0042 : réglages du tour)**
+  - réglage du tour dans la formule, sinon le réglage plat
+- **départage par vainqueur désigné : tieBreakByVictoryOf (docs/adr/0043, F4e)**
+  - armes olympiques et Sabre Laser : toujours, quelle que soit la formule
+  - arme « Autre » : par défaut non, oui si la formule le demande (valeur lue)
+  - ancienne épreuve rapières (specialMode, sans formule) : lue comme la formule des rapières
+- **withFlatSettings : réglages plats reportés dans la formule (ADR-0036 amendée)**
+  - scores, durées, tailles des poules (tous les tours), tableau et repos ; le reste gardé
+  - structure ou phase absente : null (formule retirée, relue à plat)
+  - compétition couplée : tableau des branches restées mis à jour
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/formulaV2Operations.test.ts</code> — 22 tests</summary>
+
+- **frise sur la formule v2 (ADR-0036)**
+  - mêmes briques autorisées que la frise de l’écran
+  - chaque tour se règle séparément (noms v2)
+  - anciens noms de l’écran : réglage commun à tous les tours
+  - tableau retiré puis remis : réglages enregistrés repris
+  - refus : brique mal placée, phase inconnue, réglage d’une autre phase
+  - bornes jugées tour par tour
+  - arme « Autre » : mêmes opérations, barème du tour 2
+  - Sabre Laser : Tour Quest au plus après un tour de poules
+- **tableau arrêté à N (ADR-0037, D2)**
+  - « ＋ » après le tableau seulement s’il est arrêté
+  - tours d’après : formule valide, tours numérotés à la suite
+  - arrêt refusé hors puissances de 2 ; 0 : jusqu’à la finale
+  - bornes de l’arrêt : 2 et 128 acceptés
+  - pas de Tour Quest avec un tableau arrêté
+  - dernier tour d’après retiré : le tableau va de nouveau jusqu’à la finale
+  - opérations entre deux formules : aller et retour
+  - entrée en équipes et répartition par niveau : aller et retour (docs/adr/0043)
+  - entrée ou répartition invalide : remarque bloquante sur la formule
+  - filtres du classement final : aller et retour, ordre canonique, vide = retiré (docs/adr/0043, F4d)
+  - tieBreakByVictory : posé, retiré par null ou false, aller et retour (docs/adr/0043, F4e)
+  - tieBreakByVictory : une valeur qui n’est pas un booléen est refusée
+  - filtres du classement final invalides : refus de l’opération et remarque bloquante
+  - réglages plats : vainqueurs de poule lus au tour qui précède le tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/laserMaxScores.test.ts</code> — 4 tests</summary>
+
+- **readLaserMaxScores**
+  - ancien repli 5 / 21 : lu 25 / 25
+  - poule ou tableau sous 15 : lu 25 ; tableau 21 seul conservé
+  - réglage valide, sans limite (0) ou absent : tel quel
+  - épreuve par équipes et autres armes : tel quel
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/presets/federalTemplates.test.ts</code> — 32 tests</summary>
+
+- **catalogue fédéral : fichiers, saison, référence, statut (docs/adr/0047)**
+  - un fichier par source et saison, assemblé avec « bpm » dans providedTemplates()
+  - saison du document fourni, référence, corps en formule v2, né « à valider »
+  - tirage « groups » : aucun modèle fédéral (fie, ffe, asl) ne l’emploie (docs/adr/0045)
+  - modèles « bpm » : ni validation ni saison (aucun règlement revendiqué)
+  - critères : arme, catégories, type, domaine ; FFE au fleuret seulement ; ASL individuel
+  - un modèle par sexe quand la formule d’un championnat diffère (RS fleuret 21.2/21.3, 24.2/24.3, 25.1/25.2)
+- **chaque modèle fourni : aucune remarque bloquante (docs/adr/0047)**
+  - templateIssues (formulaV2Issues, teamFormulaIssues compris) : aucune
+  - %s : formulaV2Issues et teamFormulaIssues sur des effectifs donnés _(each)_
+  - appliqué à une épreuve : formule écrite, état Standard
+- **simulation : places tirées du modèle (docs/adr/0046)**
+  - simulationFormulaOf porte « toutes les places » et placesUpTo ; customFormulaOf non
+- **FIE 2026-2027 : formules et simulation (Règlement d’organisation, août 2026)**
+  - mixte B (o.67, o.72, o.89-o.94) : poules de 7 et 6, éliminés réglés par le DT, tableau sans 3e place
+  - vétérans individuel (o.118) : aucun éliminé, poule unique sous 10 concurrents
+  - équipes, Championnats du monde (o.97-o.99) : tableau seul, 3 + 1, ordre FIE, strict, places jusqu’à 16
+  - équipes, Coupe du monde (o.100, o.102.1) : 4 têtes placées puis tirage par paires
+  - équipes vétérans (o.119.2) : 3 + 2, relais à 45 touches, 3e place, places jusqu’à 16, rang saisi
+- **FFE fleuret 2025-2026 : formules et simulation (RS fleuret, 01-09-2025)**
+  - nationale sur 1 jour (18.3, 19.1.2, 19.2.2, 23.1) : 7 ou 6, jusqu’à 30 % d’éliminés
+  - CdF M17 / M20 N1 et N2 hommes (21.1-21.2) : poules de 6 ou 5, sans éliminé
+  - CdF M17 / M20 N2 dames et N3 hommes (21.3-21.4) : 7 ou 6, jusqu’à 20 % d’éliminés
+  - CdF seniors N1 et N2 hommes (24.1-24.2) : tableau sans poule
+  - CdF seniors N2 dames (24.3) sans éliminée, N3 hommes (24.4) jusqu’à 20 %
+  - Challenge M13 (16.1-16.2) et Fête des Jeunes M15 (17.1.3-17.1.4) : 7 ou 6, sans éliminé
+  - équipes seniors N1 et N2 hommes (25.1, 9.2.2) : sans poule, paires, toutes les places, rang saisi
+  - équipes seniors N2 dames et N3 hommes (25.2-25.3) : 3e place et places 5 à 8, numéros de série
+  - équipes M17 / M20 : ½ finale (20), finale N1/N2 (21.5.1), N3 (21.5.2-21.5.3)
+- **ASL 2026-2027 : formule « ASL Compétition » (livret 2, IX à XI)**
+  - 15 points, 3 minutes, poules de 8 au plus, tableau avec 3e place
+  - épreuve nationale (X.2) : 64 combattants, 8 poules de 8, 64 qualifiés, tableau de 64
+  - épreuve internationale (X.3) : open, 64 qualifiés
+  - CFSL senior (X.4) et M17 (XI.2) : 40 combattants, 5 poules de 8, tableau de 64
+- **catégories absentes (#2371) : aucun modèle M23 ni vétérans FFE**
+  - FFE : aucune catégorie vétérans
+- **entrées directes et tableau préliminaire (docs/adr/0048)**
+  - FIE, mixte A (o.83-o.88) : exemptés, préliminaire jusqu’à 32, tableau de 64 en trois blocs
+  - FFE, nationale M17 dames sur 1,5 jour (RS fleuret 19.1.1) : 17 directes et 32 du tableau en 49
+  - FFE, nationale M17 / M20 hommes sur 1,5 jour (RS fleuret 19.2.1) : 34 directs et 64 du tableau en 98
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/splitPlan.test.ts</code> — 13 tests</summary>
+
+- **planSplit par rang (ADR-0039)**
+  - nombre : chaque branche prend son nombre, la dernière le reste ; rangs depuis 1
+  - ex aequo à la borne : gardés dans la branche, comme la qualification
+  - ex aequo à la borne, « initial\_ranking » (ADR-0040) : départagés au rang d’entrée
+  - pourcentage de l’effectif entrant (arrondi comme la qualification)
+  - pourcentage avec ex aequo à la borne
+- **planSplit par sexe, catégorie, manuel (ADR-0039)**
+  - sexe : champ du tireur ; sans sexe (ou mixte) : manquant
+  - catégorie : une ou plusieurs par branche ; sans catégorie : manquant
+  - manuel : affectations de l’écran ; tireur non affecté : manquant
+- **classement de l’épreuve d’origine après la scission (Q6, Q5 amendée)**
+  - rangs renumérotés, égalités gardées
+  - les restants partis dans les filles ; éliminés du tableau, puis des poules
+- **classement final de l’épreuve d’origine (ADR-0039, Q5 d’ADR-0037)**
+  - sans les tireurs partis, puis éliminés du tableau arrêté avant ceux des poules
+- **simulation de la scission (éditeur de formule)**
+  - par rang : nombre, pourcentage, puis le reste
+  - sexe, catégorie, manuelle : effectif inconnu avant l’épreuve
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/templateSelection.test.ts</code> — 24 tests</summary>
+
+- **suggestTemplates : écartement (docs/adr/0047)**
+  - incompatible par l’arme, la catégorie ou le type : écarté
+  - sexe ou tranche d’effectif contraires au contexte connu : écarté ; inconnus : gardés sans point
+  - templateMatches : même écartement pour le sexe et la tranche (retour au standard, Q21)
+- **suggestTemplates : fournis puis personnels (docs/adr/0033)**
+  - un personnel mieux classé reste après les fournis, chaque groupe classé par score
+  - sans en-tête fédéral : fournis d’abord aussi
+  - seuls des personnels : classés entre eux
+- **suggestTemplates : score dans l’ordre des critères (docs/adr/0047)**
+  - chaque critère pèse plus que tous les suivants réunis
+  - 1 championnat \> 2 domaine \> 3 sexe \> 4 effectif \> 5 catégorie et arme explicites \> 6 validé \> 7 saison
+  - saison : deux saisons d’un même règlement, la plus récente passe devant
+  - domaine contraire : ne compte pas, sans écarter le modèle
+  - à score égal, l’ordre du catalogue décide
+  - raisons : critères satisfaits, dans l’ordre d’affichage
+  - sexe lu dans l’en-tête fédéral quand le contexte ne le donne pas
+- **suggestTemplates : sexe et championnat non reconnu (docs/adr/0047, amendée le 2026-11-28)**
+  - championnat non reconnu : pas de point sur le sexe, ni raison « gender »
+  - modèle plus loin dans le catalogue : il passe devant le modèle de championnat
+  - championnat reconnu : le sexe compte à nouveau
+  - modèle sans motif championship : le sexe compte, avec ou sans championnat dans l’en-tête
+  - catalogue FFE, en-tête Championnat="FFE", fleuret seniors dames, domaine N : nationale sur 1 jour devant CdF N2 dames
+- **championshipMatch : motif comparé sans casse au champ « Championnat »**
+  - alternatives, casse et accents ignorés, mot entier
+- **suggestTemplates sur le catalogue fourni**
+  - sans en-tête fédéral : le standard actuel en tête (ADR-0033, inchangé)
+  - en-tête FFE N2, fleuret M17 dames : CdF M17 / M20 N2 dames, avec sa raison
+  - en-tête FIE, épée seniors par équipes, Coupe du monde : tirage par paires après 4 têtes
+  - en-tête ASL, Sabre Laser seniors, CFSL : version CFSL
+  - en-tête sans critère satisfait : le modèle explicite le mieux placé du catalogue
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/templateSelectionTitle.test.ts</code> — 4 tests</summary>
+
+- **motif de championnat : champ « Championnat », puis titre de l’épreuve**
+  - championshipMatch lit le titre réel, mot entier, sans casse ni accents
+  - demi-finale par équipes : le modèle ½ finale passe en tête par le titre (fleuret, même en-tête)
+  - épreuve du circuit national (« Epreuve National(e) 3 ») : aucun championnat N3 reconnu
+  - titre donné par le contexte (\`title\`) : prioritaire sur celui de l’en-tête
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/formula/validateFormulaSettings.test.ts</code> — 9 tests</summary>
+
+- **validateFormulaSettings**
+  - réglages par défaut et de repli : conformes pour toutes les armes et catégories
+  - bornes : score de poule, tours, tailles de poule
+  - ordre des matchs : valeurs connues ; tour en vagues, poules de 2 à 10 (docs/adr/0043)
+  - score max du Sabre Laser individuel : 15 à 50 (#2208) ; équipes et olympique : 1-15
+  - qualifiés : pas plus de valeurs que de tours suivants
+  - formule à la carte : ex aequo à la barre (ADR-0040), « barrage » accepté (ADR-0049)
+  - formule à la carte : « têtes de poule » connu, nombre ≥ 1 (docs/adr/0043, F4b)
+  - formule à la carte : version, phases, règles de passage, taille de tableau
+  - champs jugés : un réglage ancien hors bornes ne bloque pas une autre modification
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/journal/projectCompetition.barrage.test.ts</code> — 3 tests</summary>
+
+- **projection : barrage ouvert effacé par la coupe (ADR-0049, amendée le 2026-11-30)**
+  - %s retire le barrage ouvert devenu inutile (retrait), garde le barrage clos (appliqué) _(each)_
+  - %s garde un barrage ouvert encore exigé (aucun retrait) _(each)_
+  - sans coupe ni tirage : le barrage ouvert reste, même après un retrait
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/journal/projectCompetition.test.ts</code> — 18 tests</summary>
+
+- **projectCompetition**
+  - journal complet seulement s’il commence (après l’appel) par un tirage
+  - tableau arrêté clos (ADR-0037) : éliminés sortis, tableau archivé
+  - tirage refait sur le même tour : il remplace le précédent
+  - score, annulation ; statut spécial : perdant seulement
+  - correction avec tableau à refaire : tableau retiré
+  - tableau : décision, retrait puis réintégration (match rouvert)
+  - tour en vagues : vague, arrêt, remise à zéro au tirage suivant (anciens et nouveaux noms)
+- **tableaux séparés après les poules (docs/adr/0024)**
+  - un tableau par groupe ; décisions rangées dans leur tableau
+  - nouveau tirage d’un groupe : ses décisions seules sont retirées
+  - nouveau tirage des poules : tous les tableaux retirés
+  - groupe extrait (lot A3) : noté, plus de tableau pour lui ici
+  - épreuve séparée : journal complet dès le classement importé
+- **projectCompetition : épreuves par équipes (docs/adr/0024, lot E1)**
+  - poules d’équipes et rencontres ; journal complet ; nouveau tirage remplace les rencontres de poule
+- **projectCompetition : relais et tableau d’équipes (docs/adr/0024, lot E2)**
+  - tableau tiré : journal complet ; scores des relais, rencontres décidées, finale formée
+  - relais rouvert : résultat et décision retirés, rencontre suivante retirée
+  - ADR-0046 : \`table\` rangé avec la rencontre de classement ; ancien événement sans \`table\` = tableau principal
+  - remplaçant : tireur changé dans les relais nommés ; nouveau tableau remplace le précédent
+  - tirage du tableau (ADR-0045) : rejoué ; événement antérieur sans draw lisible
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/match/matchEndValidation.test.ts</code> — 13 tests</summary>
+
+- **validateMatchEnd (spécification Cyrano §4)**
+  - %s _(each)_
+- **decideMatchWinner**
+  - %s _(each)_
+  - winnerByScore
+- **isAcceptableScore (tablette)**
+  - %s → %s _(each)_
+- **resolveScoreLimit**
+  - %s _(each)_
+  - limites FIE issues des réglages par défaut (t.38, t.40, t.42)
+  - crossedScoreLimit : franchissement seulement
+- **crossedSabreBreak (t.39.1)**
+  - %s _(each)_
+- **passivityWinner (P-noir)**
+  - score, puis classement initial, puis tirage
+  - FFE dès M15 : rang du tableau en cours, pas le classement initial de l’épreuve (#2214)
+- **passivityUsesTableauSeed (FFE, règlement de l’arbitrage 4.3.2)**
+  - tableau dès M15 seulement
+- **passivityCardAllowed (t.124.3)**
+  - aucun carton P à limite − 1 des deux côtés (14:14, 44:44)
+  - limite inconnue, nulle ou infinie : permis
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/organizerNotes/organizerNotes.test.ts</code> — 6 tests</summary>
+
+- **organizerNotes**
+  - ajoute en tête, horodate, garde la phase, ignore le vide
+  - tronque le texte et borne la liste
+  - bascule, modifie, supprime
+  - compte les incidents et améliorations ouverts
+  - filtre par catégorie, statut et texte
+  - produit un compte rendu groupé et chronologique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/penalties/cards.test.ts</code> — 55 tests</summary>
+
+- **determineCardType - Système d'escalade FFE**
+  - **Groupe 1: Blanc → Jaune → Jaune**
+    - 1ère faute Groupe 1 = Carton BLANC (0 point)
+    - 2ème faute Groupe 1 = Carton JAUNE (+1 point)
+    - 3ème faute Groupe 1 = Carton JAUNE (+1 point)
+    - 4ème faute Groupe 1 = Carton JAUNE (+1 point, pas de Noir)
+  - **Groupe 2: Jaune → Rouge → Rouge**
+    - 1ère faute Groupe 2 = Carton JAUNE (+1 point)
+    - 2ème faute Groupe 2 = Carton ROUGE (+1 point)
+    - 3ème faute Groupe 2 = Carton ROUGE (+1 point, pas de Noir)
+  - **Groupe 3: Rouge → Exclusion**
+    - 1ère faute Groupe 3 = Carton ROUGE (+1 point)
+    - 2ème faute Groupe 3 = Carton NOIR (exclusion)
+  - **Groupe 4: Exclusion immédiate**
+    - Refus de combattre = Carton NOIR direct
+    - Tricherie = Carton NOIR direct
+    - Anti-sportif = Carton NOIR direct
+  - **Isolation entre groupes**
+    - Les cartons d'un groupe n'affectent pas les autres groupes
+- **buildCard**
+  - déterministe : identifiant et heure injectés, rien de tiré
+  - associe correctement le match et le tireur
+  - définit le groupe correct pour chaque raison
+  - carton sans groupe (appareil de piste) : ignoré par l’escalade du groupe
+- **getReasonsByGroupForWeapon (Sabre Laser)**
+  - retourne les 4 groupes
+  - Groupe 1 contient les bonnes raisons
+  - Groupe 4 contient les exclusions directes
+- **getCardsForFencer**
+  - filtre correctement les cartons par tireur
+  - retourne un tableau vide si pas de cartons
+- **isFencerExcluded**
+  - retourne true si carton noir reçu
+  - retourne false si pas de carton noir
+  - retourne false pour un tireur sans cartons
+- **Labels français**
+  - toutes les raisons ont un label
+  - les labels sont en français
+- **Dissociation par arme**
+  - **getWeaponCardConfig**
+    - retourne une config pour chaque arme
+    - chaque arme a une config indépendante (pas de référence partagée)
+  - **getAvailableReasons**
+    - retourne toutes les raisons pour le Sabre Laser
+    - retourne des raisons pour l'épée
+  - **getReasonsByGroupForWeapon**
+    - retourne les 4 groupes pour le Laser
+    - retourne les 4 groupes pour l'épée
+  - **determineCardType avec weapon param**
+    - comportement identique avec ou sans weapon (config actuelle identique)
+    - scoreImpact yellow reflète la config arme
+    - scoreImpact personnalisable par arme
+    - raison non applicable retourne BLANC (0 point)
+  - **buildCard avec weapon param**
+    - crée un carton avec l'arme courante
+    - reste compatible sans weapon param
+- **Escrime olympique (%s) : cartons FIE** _(each)_
+  - jaune = avertissement, 0 point (t.162.1)
+  - 1er groupe : jaune, puis rouge (+1) à chaque nouvelle faute du groupe (t.165)
+  - 1er groupe : rouge d'emblée après un rouge du 2e groupe (t.165)
+  - 1er groupe : rouge d'emblée après un rouge du 3e groupe (t.165)
+  - 2e groupe : rouge dès la 1re faute, puis rouge (t.166)
+  - 2e groupe : rouge même après un jaune du 1er groupe
+  - 3e groupe : rouge, puis noir à la récidive (t.167)
+  - 3e groupe : rouge à la 1re faute même après des rouges du 1er ou du 2e groupe (t.167.1)
+  - 4e groupe : noir dès la 1re faute (t.169)
+  - aucun carton blanc, quel que soit le motif ou l’historique
+  - motifs du tableau t.170 seulement, ni motif du Sabre Laser
+  - chaque motif olympique a un libellé français
+- **Escrime olympique : motifs propres à une arme (t.170 1.10 et 1.12)**
+  - pointe sur la piste : fleuret et épée ; coquille et croisement : sabre
+  - motif hors liste (ancien motif du Sabre Laser) : groupe d'origine, escalade FIE, jamais de blanc
+- **Sabre Laser et arme à la carte**
+  - %s : motifs, groupes, barème _(each)_
+  - %s : escalade blanc → jaune, jaune → rouge, rouge → noir _(each)_
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/places/placeSearch.test.ts</code> — 6 tests</summary>
+
+- **placeSearch**
+  - requête : espaces réduits, 3 caractères minimum
+  - URL Photon : langue connue ou « default »
+  - Photon : nom, adresse, commune
+  - Photon : adresse sans nom → nom = adresse
+  - Géoplateforme : lieu (tableaux) et adresse
+  - réponse invalide → liste vide ; doublons retirés
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/planning/dayPlanner.test.ts</code> — 14 tests</summary>
+
+- **splitPools / tableauRounds**
+  - répartit en poules équilibrées
+  - ne compte pas les exempts
+- **planDay**
+  - donne une fin estimée à chaque épreuve et occupe les 4 pistes
+  - ne met jamais deux blocs sur la même piste en même temps
+  - sépare deux tours d’une même épreuve du temps de repos
+  - ne commence pas une épreuve avant son scratch
+  - respecte les réservations de pistes (#1878)
+  - alerte quand aucune piste n’autorise un bloc
+  - alerte et réduit les pistes quand les arbitres de l’arme manquent
+  - ignore les arbitres d’une autre arme
+  - recalage en direct : un retard sur les poules décale le tableau, sans toucher aux blocs commencés
+  - les durées mesurées allongent l’estimation
+  - épreuve en élimination directe seule, finale sur une piste
+  - est déterministe
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/planning/stripPlan.test.ts</code> — 9 tests</summary>
+
+- **normalizeStripPlan**
+  - valeurs par défaut pour une entrée invalide
+  - trie, déduplique et filtre les pistes indisponibles
+- **withStripAvailability**
+  - marque et remet en service, liste triée
+  - rien ne change : null
+- **nextFreeStrip (#1878)**
+  - première piste libre dans l’intervalle, hors pistes prises ou indisponibles
+  - aucune piste libre dans l’intervalle : null (la poule attend)
+- **distributeArenasRoundRobin**
+  - tourne sur les pistes disponibles de l’intervalle
+  - saute exemptions, matchs joués, matchs incomplets et ceux que le filtre écarte
+  - aucune piste : rien ne change
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolBoutOrder.test.ts</code> — 21 tests</summary>
+
+- **tables officielles (o.69, o.70)**
+  - poules de 6 et 7 : tables o.69
+  - tables spéciales o.70.3.b, o.70.3.c et o.70.4.b
+  - tables 3 à 8 inchangées (non-régression)
+  - tables 9 à 12 : première et dernière rencontre de la table d’usage
+  - chaque table est un tournoi complet, sans match consécutif dès 5 tireurs
+- **detectTeammateGroups**
+  - suit l’ordre des critères ; un tireur appartient au premier groupe trouvé
+  - ignore la casse et les espaces, pas les valeurs vides
+- **planPoolBouts**
+  - sans coéquipiers : numéros et ordre identiques à aujourd’hui
+  - poule de 6, deux tireurs du même club : n°1 et 2, premier match, table o.69
+  - poule de 6, trois paires : (1,2) (3,4) (5,6), chacune tire son premier match entre elle
+  - poule de 6, trio + paire : trio en 1-2-3, paire en 4-5, table trio de 6
+  - poule de 6, deux trios : 1-2-3 et 4-5-6
+  - poule de 6, quatuor : 1 à 4, table quatuor de 6
+  - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
+  - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
+  - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
+  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
+  - groupe majoritaire (o.70.2) : pas de placement automatique
+  - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
+  - ordre libre : rondes de Berger, numéros du serpentin
+  - au-delà de 12 tireurs : pas de placement
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolCompletion.test.ts</code> — 5 tests</summary>
+
+- **statuts de tireur (#1979, lot 4)**
+  - retiré : abandon, forfait, exclusion
+  - éligible au tableau : ni retiré ni éliminé
+  - carton noir : exclusion motivée seulement
+- **poule terminée (#1979, lot 4)**
+  - match terminé ou tireur retiré : réglé
+  - toutes les poules
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolComposition.test.ts</code> — 3 tests</summary>
+
+- **composePools**
+  - identifiants, piste, ordre des matchs et tour conservés
+  - refus %# _(each)_
+  - un tireur dans deux poules, identifiant répété : refus
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolDraw.test.ts</code> — 10 tests</summary>
+
+- **tirage des poules : fonction unique (#1979, lot 4)**
+  - défaut : classement puis club et région dans le chapeau
+  - buildPools (MCP) et drawPools (écran) donnent le même tirage par défaut
+  - critères de l’écran transmis au MCP : même résultat
+  - ni tireur ni poule : aucun tirage
+- **répartition par niveau (docs/adr/0043, F4c)**
+  - séparation : « par niveau » ajoutée et activée, serpentin inchangé
+  - rang : du plus faible (niveau 1) au plus fort, sans niveau en dernier
+  - équipes de même niveau regroupées, poule après poule, tailles équilibrées
+  - écran (critères + rang) et moteur (distribution) : même tirage
+  - rapières : la répartition par le rang du mode spécial et par le niveau du tireur est la même
+  - serpentin : distribution absente ou « serpentine » = tirage par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/questRoundRanking.test.ts</code> — 9 tests</summary>
+
+- **calculateQuestRoundRanking (VIII.5)**
+  - somme des points Quest avant le taux de victoires
+  - à points égaux : nombre de victoires, puis cotation la plus haute
+  - à égalité parfaite : moins de cartons, puis classement initial
+- **Tour Quest : exclu (Livret 2 ASL VIII.7, docs/adr/0052)**
+  - réglage posé : points, victoire, cotation et touches gardés contre l’exclu, exclu dernier
+  - réglage absent (épreuve d’avant) : matchs de l’exclu annulés, comme avant
+  - match annulé (sans score) contre l’exclu : ignoré même avec le réglage
+  - poule ASL Compétition (calculatePoolRankingQuest) : inchangée, matchs de l’exclu annulés
+  - poule des armes FIE (calculatePoolRanking) : inchangée, matchs de l’exclu annulés
+  - adversaire en forfait ou abandon : règle inchangée avec le réglage (match annulé ignoré, disputé gardé)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/rankingCriteria.test.ts</code> — 9 tests</summary>
+
+- **rankingCriteriaFor**
+  - épée / fleuret / sabre : V/M, indice, touches données
+  - sabre laser : V/M, points Quest/match, indice, victoires par cotation
+- **critères standard : chaque critère de la liste départage réellement**
+  - V/M prime sur tout le reste
+  - à V/M égal, l’indice départage
+  - à V/M et indice égaux, les touches données départagent
+  - tous critères égaux : ex aequo (même rang)
+- **critères Sabre Laser : même ordre que le tri appliqué**
+  - chaque critère a un cas qui ne se départage que par lui
+  - la liste reproduit compareQuestRanking sur des paires variées
+  - la liste standard n’inclut pas les points Quest
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/roundSeeding.test.ts</code> — 4 tests</summary>
+
+- **répartition du tour suivant (Q4, ADR-0036)**
+  - cumul des tours : victoires et touches additionnées
+  - défaut : classement du tour terminé
+  - cumul choisi sur le tour suivant, qualifiés du tour terminé
+  - sans formule enregistrée : comportement historique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/waves.test.ts</code> — 14 tests</summary>
+
+- **Tour en vagues (docs/adr/0043)**
+  - **vagues**
+    - ${n} équipes (impair) : une équipe au repos par vague, la dernière d'abord
+    - ${n} équipes : round-robin complet, toutes les équipes tirent à chaque vague
+    - ordre des matchs de la poule suivant les vagues
+    - vague suivante lancée seulement quand la précédente est saisie
+    - équipe retirée : ses matchs ne bloquent pas la vague
+  - **feuilles de la vague active**
+    - ne contient que les matchs de la vague, triés par poule
+    - vague 0 ou inexistante : aucune feuille
+    - exclut les matchs annulés et ceux d’une équipe retirée
+    - reprend la piste de la poule
+  - **ordre « waves » et « waves\_classic », état de session**
+    - isWavesOrder : seulement waves et waves\_classic
+    - « waves » : ordre des vagues, toutes tailles de 2 à 10
+    - « waves\_classic » : table fixe de la taille (10), sinon vagues calculées
+    - poolWavesOf : clé waves, sinon ancienne clé des rapières (alias), sinon rien
+    - isPoolRoundFinished : poules réglées, ou vagues arrêtées pour un tour en vagues
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/wavesClassicOrder.test.ts</code> — 6 tests</summary>
+
+- **ordre classique des rapières (#1816)**
+  - poule de %i : chaque paire une seule fois _(each)_
+  - nombre de tours par taille
+  - pas de table hors 10 à 15
+  - applyClassicOrder renumérote, garde les ids et donne les vagues des tours
+  - ordre standard conservé si la poule ne suit pas la table
+  - poule sans table inchangée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/advancement.test.ts</code> — 9 tests</summary>
+
+- **cutAtBar : ex aequo à la barre (docs/adr/0040)**
+  - sans ex aequo à la barre : quota tenu, rien à signaler
+  - « all » (défaut, réglage absent) : tous les ex aequo passent, quota dépassé
+  - « initial\_ranking » : départagés par le rang d’entrée, quota tenu
+  - « initial\_ranking » : rang d’entrée égal ou absent → ordre du classement, puis nom
+  - rang d’entrée fourni par l’appelant (4e paramètre \`entryRank\`)
+  - quota absent ou ≥ effectif : tout le monde passe
+  - nombre de qualifiés : règle inchangée
+  - « draw » (FIE o.73.2.f) : tirage au sort des ex aequo, hasard injecté, quota tenu
+  - « draw » sans hasard (affichage avant la coupe) : tous les ex aequo restent
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/barrage.test.ts</code> — 7 tests</summary>
+
+- **poule de barrage (docs/adr/0049)**
+  - deux ex aequo : un match ; trois : tous contre tous ; 5 touches ; rang d’entrée retiré
+  - classement V/M puis TD-TR ; égalité absolue tirée au sort par le hasard injecté
+  - coupe à la barre en « barrage » : ordre du barrage clos, sinon tous les ex aequo restent
+  - entrée directe : « ties » d’une phase bornée seulement ; « all » et « draw » refusés
+  - épreuve par équipes : barrage refusé (team\_brick\_unsupported)
+- **barrages de l’état : un par coupe (ADR-0049, amendée le 2026-11-29)**
+  - liste relue, ancien emplacement unique relu, barrage en cours, barrage d’un match
+  - ordres d’une phase mis bout à bout ; résolution par phase et barre
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/finalRanking.test.ts</code> — 10 tests</summary>
+
+- **finalRanking**
+  - sans tableau : classement des poules, rangs 1…n, « Poules »
+  - tableau puis éliminés des poules dans l’ordre des poules
+  - 3es ex aequo : les éliminés des poules suivent le nombre de lignes du tableau
+  - tableau arrêté : rangs du classement final, ex aequo compris, « Tableau de N »
+  - carton noir : rang perdu, en dernier, les suivants remontent
+  - égalités du tableau gardées sans exclu : 3es ex aequo, puis 5e
+  - rang des poules gardé, égalités comprises (XML fédéral) ; l’exclu reste au bas sans rang
+  - exclu, même après son entrée au tableau : au bas sans rang, les autres renumérotés (FIE o.74)
+  - exclu parmi les non-qualifiés (motif autre que le carton noir) : au bas sans rang
+  - statut rafraîchi : le tireur figé est remplacé, le rang reste
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/poolHeads.test.ts</code> — 14 tests</summary>
+
+- **poolHeadsCut : count 4**
+  - 1 poule : les 4 premiers
+  - 2 poules : A1, B1, A2, B2, donc au tableau A1–B2 et B1–A2
+  - 2 poules : le croisement tient même si un 2e devance un 1er du général
+  - 3 poules : les 3 premiers et le meilleur deuxième du général
+  - 4 poules : les premiers, dans l’ordre du général
+  - équipe retirée : écartée, rangs de poule renumérotés
+- **poolHeadsCut : autres nombres et poules en surnombre**
+  - count 6 sur 2 poules : trois rangs de poule complets, rang par rang
+  - count 5 sur 2 poules : A1, B1, A2, B2 puis le meilleur 3e du général
+  - plus de poules que de qualifiés : seuls les meilleurs premiers de poule passent
+  - getAdvancementCount : count
+- **poolHeadsCut : ex aequo à la barre (ADR-0040) sur le dernier rang de poule**
+  - 'all' (par défaut) : tous les ex aequo passent, le quota est dépassé
+  - 'initial\_ranking' : départagés par le rang d'entrée, le quota est tenu
+  - 'draw' : tirage au sort avec le hasard injecté, le quota est tenu
+  - pas d’ex aequo à la barre : rien à proposer
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/rankingFilters.test.ts</code> — 13 tests</summary>
+
+- **filterRanking : renumération depuis 1, ex aequo gardés**
+  - sans critère : classement rendu tel quel, y compris sans valeur connue
+  - un critère : seuls les classés qui le passent, rangs depuis 1
+  - critères cumulables
+  - un classé sans valeur connue ne passe aucun critère retenu
+  - ex aequo conservés et renumérotés : 1, 1, 3
+  - ex aequo conservés : le suivant d’un groupe garde le rang de sa position
+  - lignes sans rang (carton noir) : gardées sans rang, derrière les classés
+  - ne modifie pas le classement d’origine
+- **critères de la formule**
+  - liste valide : critères connus et distincts
+  - normalisation : ordre canonique, sans inconnu ni doublon
+  - un filtre posé hors des critères proposés est ignoré
+  - valeurs proposées : catégories dans l’ordre des âges, sexes M F X, niveaux croissants
+  - valeurs d’un tireur
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/resultsRanking.test.ts</code> — 5 tests</summary>
+
+- **resultsRanking**
+  - classement complet : le tableau, puis les non-qualifiés dans l’ordre des poules
+  - un exclu du tableau : au bas sans rang, les autres renumérotés
+  - tableaux séparés : le groupe affiché et ses non-qualifiés seulement
+  - épreuve scindée : sans les tireurs partis dans une branche
+  - tableau arrêté : restants, éliminés du tableau « Tableau de N », puis les autres
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/splitGroups.test.ts</code> — 14 tests</summary>
+
+- **splitCompetition**
+  - propose un titre par défaut
+  - copie les paramètres sans le mode couplé et lie la compétition source
+  - borne le score de poule et normalise une date sérialisée
+  - extrait et renumérote le classement du groupe
+  - prépare les données tireur avec le rang après poules et pointe les non-pointés
+  - remappe les tireurs en conservant les stats de poule
+- **tableaux séparés (docs/adr/0024)**
+  - planSplitGroups : groupes triés, mixte et groupes extraits écartés, rangs renumérotés
+  - filterSplitGroup : groupe affiché, ou groupes extraits écartés
+  - identifiants préfixés par le groupe, sans double préfixe
+  - lecture de tous les tableaux : racine et groupes
+  - reprise : groupe d’un tableau tiré à la racine, d’après ses tireurs
+- **extraction d’un groupe (docs/adr/0024, lot A3)**
+  - refus : sans tableaux séparés, groupe extrait, tableau tiré, groupe absent
+  - projection de départ : phase Classement, sans poules ni tableau
+  - classement importé : statistiques de l’épreuve d’origine, sinon rangs seuls
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/ranking/tableauRanking.test.ts</code> — 20 tests</summary>
+
+- **computeMatchProgress**
+  - renvoie null sans poule ni tableau
+  - compte les matchs de poule terminés
+  - retombe sur le tableau quand il n’y a pas de poule
+  - tableau terminé avec un exempt : pas plus de matchs faits que de matchs à jouer (15/14)
+  - compte les tours suivants dont les tireurs ne sont pas encore connus (#1817)
+- **computeEffectiveTableauRanking**
+  - garde le classement tel quel sans option
+  - ne garde que le groupe actif et renumérote
+  - exclut les groupes déjà extraits dans une compétition séparée
+  - formule v2 (épée) : % de qualifiés vers le tableau, égalité à la coupe gardée (#2013 R1)
+- **tableauCut : ex aequo à la barre du tableau (docs/adr/0040)**
+  - réglage de la formule par défaut : tous les ex aequo ; simulation des ex aequo
+  - « ties » de l’écran ou de la commande : prime sur la formule
+- **rankingOfDrawnTableau : coupe figée par le tableau tiré (docs/adr/0040)**
+  - ex aequo absents du tableau retirés ; les autres tireurs gardés
+  - sans ex aequo à la barre ou sans tableau : classement inchangé
+- **tableauRankingOfScreen : classement, PDF et résultats de l’écran (docs/adr/0040)**
+  - avant le tirage : choix de l’écran, sinon la formule
+  - tableau tiré : coupe figée par le tableau, même si le choix est perdu (rechargement)
+- **tableauCut : têtes de poule (pool\_heads, docs/adr/0043, F4b)**
+  - épreuve non rapières : règle de la formule v2, 4 qualifiés croisés
+  - épreuve du mode spécial : la formule « têtes de poule » donne les demi-finales
+  - épreuve du mode spécial : sans « têtes de poule », mode hérité « semis » (valeur par défaut) ou toutes les équipes
+  - épreuve du mode spécial : la formule prime sur le mode hérité
+  - ex aequo à la barre : proposés, choix de l’écran appliqué
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/rapieres/rapieresAge.test.ts</code> — 8 tests</summary>
+
+- **rapieresAge**
+  - lit l’année de naissance depuis AAAA-MM-JJ
+  - applique les tranches d’âge de la saison (1er septembre)
+  - catégorie d’équipe = moyenne des années de naissance des deux tireurs
+  - âge moyen décimal arrondi au-dessus (#1864)
+  - année de naissance seule compte, pas la date (#1864)
+  - une seule date connue : elle sert ; aucune : catégorie saisie
+  - sexe d’équipe : M, F, mixte ; indéterminé si un sexe manque
+  - abréviation de catégorie pour la colonne « Cat. » des poules (#1864)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/rapieres/rapieresEntry.test.ts</code> — 8 tests</summary>
+
+- **niveaux des rapières comme niveaux de la formule**
+  - 1 = débutant, 2 = intermédiaire, 3 = expert (le plus grand est le plus fort), et retour
+- **rapieresTeamEntry : composition → champs du tireur**
+  - membres, niveau, catégorie (moyenne des naissances) et sexe mixte
+  - HANDI devient le marqueur handicap, plus une catégorie
+  - sans date de naissance : catégorie saisie des membres
+  - membre sans nom : non écrit
+- **withLegacyTeams : champs du tireur de préférence, sinon l’ancienne clé de session**
+  - le tireur porte la composition : elle prime sur la session
+  - tireur sans composition : la session (alias de compatibilité) ; sans rien : inchangé
+  - la catégorie et le club du tireur priment ; aucune écriture (copie)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/rapieres/rapieresSemifinals.test.ts</code> — 6 tests</summary>
+
+- **rapieresSemifinalists**
+  - 2 poules : croisement A1–B2 et B1–A2, ordre de tête de série
+  - 3 poules : 1res + meilleure 2e du général, ordre du général
+  - 4 poules : les 4 premiers de poule
+  - 1 poule : les 4 premières de la poule
+  - plus de 4 poules : pas de scénario
+  - équipe retirée : écartée, rangs de poule renumérotés
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/rapieres/tableauQualifiers.test.ts</code> — 4 tests</summary>
+
+- **qualification (mode de tableau hérité)**
+  - mode %s : toutes les équipes au tableau _(each)_
+  - mode semis : 4 équipes
+  - équipe retirée exclue
+  - réglages : petite finale sauf en normal, toutes places en « all »
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/referees/refereeAutoAssign.test.ts</code> — 8 tests</summary>
+
+- **autoAssignReferees**
+  - exemple de l’issue : chaque poule a un arbitre neutre, même arbitre pour toute la poule
+  - ignore les arbitres occupés dans une autre épreuve et diagnostique le manque
+  - garde l’arbitre verrouillé à la main
+  - tableau : neutralité sur les deux tireurs, un arbitre par match du tour
+- **autoAssignReferees — réutilisation et matchs de tableau (#1979, ADR-0014)**
+  - sans reuseReferees : un arbitre pour deux poules simultanées → une poule en manque
+  - avec reuseReferees : le même arbitre enchaîne les deux poules
+  - réutilisation sans lever la neutralité : arbitre du club de la poule jamais choisi
+  - accepte des matchs de tableau réduits (TableauMatch : round, position, arena)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/referees/refereeMatching.test.ts</code> — 16 tests</summary>
+
+- **hungarian**
+  - trouve l’affectation de coût minimal
+  - matrice vide
+- **neutralityConflicts**
+  - club, nationalité et ligue selon les règles
+  - arbitre sans club : neutre
+- **solveRefereeMatching**
+  - exemple de l’issue : P1/P2/R1/R2, deux poules neutres (le glouton échoue)
+  - met les meilleurs arbitres sur les poules les plus relevées
+  - rotation : préfère l’arbitre qui a le moins arbitré
+  - stabilité : garde l’arbitre sur sa piste
+  - écarte les arbitres indisponibles et au plafond
+  - neutralité de nationalité (épreuve internationale)
+  - respecte les affectations verrouillées
+  - verrou en conflit de neutralité : conservé tel quel
+  - diagnostic de Hall : poules 4 et 7, un seul arbitre neutre
+  - trouve une répartition complète si elle existe (cas aléatoires)
+  - plus de poules que d’arbitres
+- **refereeLevelFromCategory**
+  - ordonne international \> national \> régional \> autre
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 3 tests</summary>
+
+- **réglages d’affectation des arbitres (ADR-0014)**
+  - sans réglage : neutralité de club seule, charge équilibrée
+  - réglage partiel : complété par les défauts
+  - fusion : la neutralité se modifie champ par champ, le reste est conservé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/roadmap/roadmap.test.ts</code> — 17 tests</summary>
+
+- **roadmap : dates et horaires**
+  - saison sportive à partir du 1er septembre
+  - date limite : N jours avant, change de mois
+  - ouverture et scratch suggérés depuis le début
+  - heure à la française
+- **roadmap : champs → variables**
+  - chaque champ annonce les variables qu’il alimente
+- **roadmap : variables**
+  - valeurs dérivées
+  - remplace les connues, signale les vides, laisse les inconnues
+  - expandVariables garde les vides
+  - puces et paragraphes
+- **roadmap : modèles et complétude**
+  - modèle sabre laser : sections de la feuille Briva Isara
+  - l'essentiel connu est repris
+  - complétude : champs requis, lignes vides, variables sans valeur
+  - section désactivée ignorée
+  - section de la bibliothèque : identifiants libres
+  - moveItem borné
+- **roadmap : relecture**
+  - aller-retour JSON
+  - rejette un autre fichier, nettoie les champs
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 14 tests</summary>
+
+- **bail par épreuve**
+  - libre, tenu, orphelin après 60 s sans battement
+  - prendre : libre ou déjà à soi ; refusé chez un autre poste, même orphelin
+  - battement : le poste revient, l’épreuve orpheline redevient tenue
+  - rendre : seul le poste qui tient le bail
+  - transfert : le nouveau poste tient, l’ancien perd l’orchestration
+- **rôles et droits**
+  - seul admin a les fonctions du poste
+  - pointage : pointe sans bail, ne saisit pas de score
+  - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
+  - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
+  - même épreuve sur deux postes : B saisit les poules sans bail, A seul orchestre
+  - DT d’épreuve à épreuves désignées : saisit dans sa liste, ni saisie ni bail ailleurs
+  - sans bail pris (lot 3) : tout poste distant est refusé à l’orchestration
+  - DT général : gère les baux, transfère au lieu de passer outre
+  - arbitre : saisie limitée à son arène ; public : lecture seule
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stripDevices/stripControl.test.ts</code> — 13 tests</summary>
+
+- **selectStrips**
+  - toutes : pistes déclarées ; liste : sans doublon, triée, gardée telle quelle
+- **stripOccupancy**
+  - épreuve de la salle dont la séance a l’arène de la piste (arène déclarée sur l’appareil)
+  - piste passée en manuel par l’épreuve : libre ; autre salle : ignorée
+  - deux épreuves : la piste manuelle de l’une reste occupée par l’autre
+- **stripSendOutcome**
+  - ordre : non déclarée, occupée, indisponible, hors ligne, envoyée
+- **mergeStripPanel**
+  - champ absent : inchangé ; chaîne vide : effacé ; espaces réduits
+  - remise à blanc : repart de rien, puis applique la même demande
+  - affichage vide, demande vide
+- **stripAckVerdict**
+  - noms et arme renvoyés : reçu (casse et espaces ignorés)
+  - appareil en plein combat sans l’affichage : refusé ; au repos : affichage différent
+  - champs en écart : arme, gauche, droite (absents : non comparés)
+  - morceau sans nom ni arme : rien de conclusif ; remise à blanc : noms vides
+  - délai d’attente
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stripDevices/stripDevices.test.ts</code> — 10 tests</summary>
+
+- **toStripDevice**
+  - ancienne configuration Cyrano : protocol devient version
+  - déclaration Cyrano et OPP2 ; champs invalides écartés
+  - Cyrano sans adresse, valeur non objet : null
+- **normalizeManualStrips**
+  - entiers 1…100, sans doublon, triés
+- **resolveVenue**
+  - salle de l’épreuve, puis de la journée, puis par défaut
+  - salle disparue sautée ; aucune salle : null
+- **effectiveStripDevices**
+  - pistes déclarant un appareil valide, arène par défaut = numéro de piste
+  - pistes manuelles de l’épreuve marquées
+- **driverTables**
+  - sépare Cyrano et OPP2, première déclaration d’une piste gardée
+  - appareil sans HELLO (Saint-George, ADR-0038) : transmis au pilote ; autre valeur ignorée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/stripDevices/stripDevicesFile.test.ts</code> — 7 tests</summary>
+
+- **incrementIpv4**
+  - dernier octet puis retenue ; adresse invalide ou hors plage : null
+- **buildStripDeviceBatch**
+  - Cyrano : IP de départ incrémentée, port, version, mode
+  - profil Saint-George : IP déduite du numéro de piste, sans HELLO ; sans IP : piste écartée
+  - OPP2 ; plage bornée à la piste 100
+- **fichier d’appareils**
+  - export puis lecture : lignes numérotées
+  - ancien export Cyrano repris ; tableau nu accepté ; erreurs de format
+  - doublons ; déclarations d’une salle triées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/matchCode.test.ts</code> — 10 tests</summary>
+
+- **code du tour et du match**
+  - lettre par taille, 128 et plus : taille + M
+  - rang = position + 1, finale sans rang, suite collée devant
+- **tableau principal**
+  - 32 tireurs, petite finale : S1…S16, H1…H8, Q1…Q4, D1, D2, F, petite finale BF
+  - exempts : numéro de la case, pas de décalage
+  - tableau de 128 : 128M1…128M64
+- **toutes les places : lettres de l’export XML, codes stables**
+  - ${n} tireurs${placesUpTo ? \`, places jusqu’à ${placesUpTo}\` : ''}
+  - 16 tireurs : 3e place en suite H (HF), demi 5-8 en F (FD1)
+- **saisie**
+  - normalisée : casse, espaces, points, tirets
+  - bien formé
+  - recherche : trouvé, inconnu, mal formé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauBouts.test.ts</code> — 17 tests</summary>
+
+- **tableauBouts (#1817)**
+  - premier tour = plus grand numéro de tour
+  - compte les tours suivants même sans tireurs connus, exempts exclus
+  - tableau de 64 complet : 63 matchs dès le premier tour
+  - qualification d’office (vainqueur sans adversaire) hors décompte
+  - petite finale comptée avec la finale
+  - sans numéro de tour : seuls les matchs aux deux tireurs connus
+  - vagues restantes : tours enchaînés, pistes partagées dans un tour
+- **toutes les places (#1817)**
+  - tableau complet de 2^k : 2^(k−1) × k matchs
+  - exempts au premier tour
+  - barrages : tireurs au-delà de la puissance de 2
+  - taille du champ déduite des barrages
+  - deux décomptes : principal et compétition, consolantes jouées comprises
+- **avancement d’un tour (#2479)**
+  - tour avec exempts : exempts exclus du numérateur et du dénominateur
+  - exempt signalé isBye exclu
+  - tour complet : saisis = total
+  - match à venir sans tireurs connus compté dans le total
+  - tour vide ou absent : 0/0
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauCalculations.test.ts</code> — 13 tests</summary>
+
+- **autoFillAllPositions**
+  - %i tireurs (tableau de %i) : classement complet _(each)_
+- **calculateFinalResults - abandon / forfait / exclusion (#1012)**
+  - mentionne l’évènement entre parenthèses pour le tireur concerné
+- **calculateFinalResults - 3e place non jouée (#1864)**
+  - deux 3es ex æquo, pas de 4e, puis 5e
+  - petite finale jouée : 3e et 4e distincts
+- **generateFIESeeding (#1080)**
+  - tables en dur identiques à la construction FIE générique
+  - tableau de 256 seedé (1 et 2 ne se rencontrent qu’en finale)
+- **rangs figés au tirage du tableau (#1996)**
+  - premier tour : rang de sortie de poules de chaque tireur
+  - barrages : rangs posés sur les matchs de barrage
+  - tableau tiré avant l’enregistrement des rangs : aucun rang figé
+- **planTableau : génération unique écran / moteur (#1979, lot 4e)**
+  - qualifiés triés par rang, retirés et éliminés écartés
+  - « toutes les places » : plus grand tableau plein
+  - petite finale selon le réglage
+- **calculateFinalResults : tableau de 256**
+  - 256 tireurs : tous classés par le tableau, perdants du premier tour « Tableau de 256 »
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauComposition.test.ts</code> — 2 tests</summary>
+
+- **composeTableau**
+  - aller-retour avec planTableau : barrages, exemptions et rangs conservés
+  - refus : tireur inconnu, tireur deux fois dans un tour, case répétée, tour invalide
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauDraw.test.ts</code> — 26 tests</summary>
+
+- **mulberry32 (générateur du domaine, sans état global)**
+  - même graine, même suite ; graines différentes, suites différentes
+  - graine : entier de 0 à 2³² − 1
+- **drawTableau : modes (ADR-0045, Décision « Modes de tirage »)**
+  - strict : placement au rang, emplacement k = rang k
+  - paires : chaque paire 1-2, 3-4… reste sur ses deux emplacements ; emplacements attendus
+  - groupes : 1 et 2 placés, puis 3-4, 5-8, 9-16 sur les emplacements de leur groupe
+  - intégral : tous les qualifiés tirés sur les emplacements 1 à N
+  - byes jamais tirés : seuls les emplacements 1 à N, groupe tronqué et paire seule laissée
+  - même graine, même tirage ; autre graine, autre tirage
+- **drawTableau : tableau au rang d’entrée (non classés et ex aequo tirés)**
+  - classés par rang, ex aequo départagés par tirage, non classés ensuite dans un ordre tiré
+  - le tirage de l’ordre dépend de la graine
+  - échelles distinctes (équipes) : rangs égaux de deux échelles non ex aequo
+  - après des poules : ordre d’entrée inchangé, aucune mention
+- **lecture du mode et du tirage enregistré**
+  - mode inconnu ou absent : strict
+  - état illisible : null
+- **planTableau avec tirage : grille unique, rang d’entrée gardé (seedA, seedB)**
+  - sans tirage et en strict : même tableau
+  - paires : emplacements permutés, seedA / seedB = rang d’entrée du tireur
+  - byes inchangés : avec 12 qualifiés, les emplacements 13 à 16 restent vides
+  - « toutes les places » : barrages gardés, emplacements relus barrages compris
+  - au rang d’entrée : non classés tirés, rangs renumérotés dans l’ordre tiré
+- **sortByEntryRank (skipPools, écran et moteur)**
+  - par rang d’entrée, puis par nom ; non classés à la suite, au nom
+- **drawByEntryRank (ordre d’entrée tiré, ADR-0048)**
+  - hasard injecté : deux valeurs, deux ordres pour les ex aequo
+  - classés par rang, non classés après les classés dans un ordre tiré
+  - même hasard, même ordre ; indépendant de l’ordre de la liste
+- **engineDrawRequired (ADR-0045 : le moteur tire, l’écran ne place plus)**
+  - mode autre que strict : le moteur tire, avec ou sans poules
+  - tableau au rang d’entrée (sans poule) : le moteur tire, strict compris
+  - strict après des poules : l’écran garde son placement
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauDrawBounds.test.ts</code> — 9 tests</summary>
+
+- **drawBlocks : paires bornées par drawHeads et drawUpTo**
+  - sans borne : paires 1-2, 3-4… jusqu’au dernier qualifié (comportement inchangé)
+  - drawHeads = 4 : rangs 1 à 4 placés, paires 5-6, 7-8… (o.102.1)
+  - drawUpTo = 16 : paires jusqu’au rang 16, strict au-delà (o.87.2)
+  - drawHeads et drawUpTo ensemble ; paire tronquée par la borne laissée
+  - bornes ignorées hors du mode paires
+- **drawTableau : paires bornées**
+  - drawHeads : les rangs placés gardent leur emplacement, quelle que soit la graine
+  - drawUpTo : au-delà, placement strict ; en deçà, paires
+  - sans borne : tirage identique à celui d’avant l’amendement (rejeu)
+  - non classés toujours tirés au sort à la suite des classés (tableau au rang d’entrée)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauDrawReport.test.ts</code> — 5 tests</summary>
+
+- **tableauDrawReport (domaine, heure injectée)**
+  - en-tête : épreuve, tableau, groupe, heure du tirage, mode, graine, heure d’édition
+  - lignes : rang d’entrée tiré, nom, club ou nation, emplacement, mentions
+  - après des poules : aucune mention
+  - tirage manuel : pas de graine, « tirage manuel » à sa place, mode gardé
+  - document HTML : données échappées, mentions et graine présentes
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauManualDraw.test.ts</code> — 13 tests</summary>
+
+- **checkManualDraw : saisie valide par mode**
+  - par paires : chaque paire tirée par le DT ; emplacements comme drawTableau
+  - strict : seul le placement au rang est admis
+  - par groupes : rangs 1 et 2 placés, 3-4, 5-8, 9-16 permutés dans leur groupe
+  - intégral : toute permutation est admise
+  - accepte tout tirage de la machine (même blocs) et rend ses emplacements
+- **checkManualDraw : rangs placés et au-delà de drawUpTo fixes**
+  - paires 5-6 et 7-8 tirées ; rangs 1 à 4 et au-delà de 8 à leur place
+- **checkManualDraw : saisies refusées**
+  - sortie d’un bloc
+  - oubli, doublon, qualifié inconnu
+- **checkManualDraw : non classés et ex aequo d’entrée (tableau au rang d’entrée)**
+  - strict : ex aequo et non classés rangés par le DT dans leur bloc
+  - un classé ne quitte pas son rang ; un non classé ne passe pas devant un classé
+  - par paires : ex aequo à cheval sur deux paires, chacun dans une paire qu’il touche
+- **manualDrawBlocks : blocs de la saisie (aperçu, écran)**
+  - par paires : une paire par bloc, emplacements 1 à N couverts
+  - ex aequo réunis aux paires qu’ils touchent ; non classés en un bloc
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauMatchCount.test.ts</code> — 7 tests</summary>
+
+- **tableauMatchCount : matchs tirés (simulation, docs/adr/0046)**
+  - tableau seul : entrants − 1, exempts non comptés
+  - petite finale : + 1, sauf à moins de 4 (une demi-finale est un exempt)
+  - toutes les places : 16 → 32 (16 × 4 / 2), 8 → 12, 4 → 4, 32 → 80
+  - toutes les places bornées : 16 jusqu’à 8 → 20 (principal 15, 3e place, places 5-8)
+  - toutes les places avec exempts : 12 équipes jusqu’à 16 → 11 + 3e place + classements
+  - individuel : égal aux matchs joués par le moteur (barrages, sous-tableaux)
+  - équipes : égal aux rencontres créées par le moteur (tableau englobant, exempts)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauPlacesUpTo.test.ts</code> — 7 tests</summary>
+
+- **placesUpTo borne les tableaux de classement (ADR-0046)**
+  - drawsPlace : première place ≤ borne ; sans borne, toutes
+  - 32 tireurs, places tirées jusqu’à 8 : seul le tableau des places 5 à 8 est créé
+  - 32 tireurs, places jusqu’à 16 : tableaux 5-8, 9-16 et leurs sous-tableaux ; 17-32 non tirées
+  - sans borne : toutes les places, comme avant (rejeu à l’identique)
+  - 27 tireurs (barrages), places jusqu’à 16 : principal de 16 et barrages inchangés, perdants des barrages 17-27
+  - places jusqu’à 4 : aucun tableau de classement, petite finale seule
+  - syncConsolationBrackets : tour du principal fini, borne lue à la création
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauStage.test.ts</code> — 14 tests</summary>
+
+- **tableau arrêté à N (ADR-0037)**
+  - seuls les tours où il reste plus de N tireurs se jouent
+  - restants par rang d’entrée ; éliminés par tour atteint puis rang d’entrée (Q5)
+  - étape non terminée : pas de clôture
+- **classement final après un tableau arrêté (Q5)**
+  - restants, puis éliminés du tableau (tour, rang d’entrée), puis éliminés des poules
+  - même tour et même rang d’entrée : ex aequo
+  - sans étape close : classement inchangé
+- **répartition du tour après un tableau arrêté (Q5)**
+  - restants seuls, dans l’ordre de leur rang d’entrée
+- **tableau des résultats et des exports (ADR-0037)**
+  - tableau clos repris quand aucun tableau n’est en cours
+- **répartition du tour à tirer, écran (Q5, ADR-0037)**
+  - premier tour après le tableau clos : restants par rang d’entrée
+  - autres tours, ou sans étape close : classement du dernier tour
+- **répartition du tour à tirer : cumul des tours (Q4, ADR-0036)**
+  - tour à tirer « cumulative » : classement cumulé de tous les tours joués
+  - « previous\_round » (défaut), ou sans formule : classement du dernier tour seul
+  - le réglage lu est celui du tour à tirer, pas celui du tour terminé
+- **classement final avant le tour suivant (restants renumérotés)**
+  - restants rangés depuis 1 même si le classement reçu est celui d’avant le tableau
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauTypes.test.ts</code> — 12 tests</summary>
+
+- **propagateWinners**
+  - apparie les feeders par position même si matchList est désordonné
+- **propagateWinners - taille périmée/invalide**
+  - propage même si size vaut 0
+  - propage le vainqueur des 8es vers les quarts (size correct)
+- **propagateWinners - abandon / forfait / exclusion (#1012)**
+  - conserve le vainqueur d’un match sans score (abandon en finale)
+  - efface un vainqueur périmé qui n’est plus dans le match
+- **resetTableauMatch (#1115)**
+  - efface le score et retire le vainqueur du tour suivant
+  - refuse si le match suivant a déjà été joué
+  - vide les perdants de la petite finale pour une demi-finale
+- **resolveTableauWinner**
+  - le score décide hors égalité, un V éventuel est ignoré
+  - en égalité, le vainqueur désigné (V ou tirage) gagne
+  - en égalité sans vainqueur désigné, pas de vainqueur
+- **vainqueur au tableau = règle commune de fin de match (#1979, lot 4c)**
+  - %i-%i, désigné %s → %s _(each)_
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/laserArenaBracketRules.test.ts</code> — 4 tests</summary>
+
+- **buildPoolPairHistory**
+  - n'enregistre que les rencontres de poule terminées
+- **applyRematchAvoidanceSwap**
+  - ne modifie rien avec moins de 6 équipes classées
+  - ne modifie rien si aucune revanche n'est détectée au 1er tour
+  - échange les équipes classées 5 et 6 si leur confrontation au 1er tour est une revanche de poule
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/laserArenaCalculations.test.ts</code> — 9 tests</summary>
+
+- **getLaserArenaBoutCap**
+  - plafonne à 5 touches ou 3 minutes
+- **isLaserArenaBoutComplete**
+  - se termine dès que le cumul des deux côtés atteint 5
+  - se termine au bout de 3 minutes même sans 5 touches
+- **calculateLaserArenaMatchScore**
+  - additionne uniquement les assauts terminés
+- **isLaserArenaMatchComplete / getLaserArenaMatchWinner**
+  - n'est pas terminée tant que tous les assauts ne le sont pas
+  - désigne le vainqueur au total de points, pas au nombre d’assauts gagnés
+  - renvoie null en cas d’égalité totale (départage au niveau poule)
+- **calculateLaserArenaPoolRanking**
+  - classe par total de points marqués, pas par nombre de victoires
+  - signale une égalité totale (points et ratio) sans la départager
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/laserArenaPoolSchedules.test.ts</code> — 5 tests</summary>
+
+- **getLaserArenaPoolSchedule**
+  - renvoie le calendrier figé pour 8 et 12 équipes uniquement
+- **assignTeamsToPoolSlots**
+  - affecte les équipes par blocs de 4 (A puis B puis C)
+- **resolveLaserArenaSchedule — 12 équipes**
+  - génère exactement 6 rencontres par poule (round-robin complet à 4 équipes)
+  - chaque équipe rencontre toutes les autres de sa poule exactement une fois
+- **resolveLaserArenaSchedule — 8 équipes**
+  - génère exactement 6 rencontres par poule pour 2 poules de 4
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/passivityCards.test.ts</code> — 7 tests</summary>
+
+- **passivityCardFor**
+  - escalade jaune P, rouge P, noir P ; heure et identifiant injectés
+  - noir P à égalité : meilleur classement ; classement inconnu ou égal : draw\_needs\_winner
+  - rencontre terminée : noir P conforme au résultat, ou décide l’égalité ; sinon refus
+  - aucun carton P à cible finale − 1 des deux côtés, 44:44 (t.124.3, #2214)
+  - Sabre Laser et arme à la carte : pas de carton P
+- **cartons P de l’appareil**
+  - niveau Cyrano → rang dans l’escalade, rattrapage borné
+  - type rangé en table
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/relay.test.ts</code> — 19 tests</summary>
+
+- **relay : identifiants déterministes (docs/adr/0024)**
+  - rencontre de poule, de tableau, relais
+- **relay : titulaires et ordre des relais**
+  - titulaires triés par teamOrder, remplaçant exclu
+  - ordre FIE à 3 titulaires en épée : 3-6, 1-5, 2-4, 1-6, 3-4, 2-5, 1-4, 2-6, 3-5
+  - Sabre Laser : ordre diagonal, N² relais
+  - titulaires manquants : pas de relais
+  - score maximal d’un relais : palier FIE, plafond de l’arène
+- **relay : tirage des poules d’équipes**
+  - relais FIE : poule unique tous contre tous, identifiants déterministes
+  - arène Sabre Laser : calendrier figé de 8 équipes, deux poules
+  - refus : moins de 2 équipes, arène hors 8 ou 12, titulaires manquants
+- **relay : score du relais, cumul, ordre, issue**
+  - cumul calculé à partir du score de chaque relais
+  - palier : min(ordre × pas, cible) en FIE, plafond de l’assaut en arène
+  - un relais ne s’enregistre que si les précédents sont terminés
+  - fin de rencontre : tous les relais terminés ; égalité tranchée par l’appelant
+- **relay : remplaçant (o.99.5, o.99.6)**
+  - prend la place du sortant dans les relais non tirés
+  - refus : sans remplaçant, remplaçant déjà utilisé, plus de relais, absent
+- **relay : retour du tireur remplacé (o.99.5.a, o.99.6.b ; ADR-0044, ADR-0024 amendées)**
+  - le remplaçant sort, le tireur remplacé revient à sa place dans les relais non tirés
+  - une fois seulement dans la rencontre
+  - jamais après un remplacement définitif (o.99.6.b)
+  - autre tireur que le remplacé refusé ; plus aucun relais à tirer refusé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamCalculations.test.ts</code> — 29 tests</summary>
+
+- **generateRelayBouts**
+  - génère 9 relais dans l’ordre standard
+  - ignore les réservistes et trie par teamOrder
+  - lève une erreur si moins de 3 titulaires
+- **calculateTeamScore**
+  - compte uniquement les relais terminés avec vainqueur
+- **validateTeamComposition**
+  - valide une équipe de 3 titulaires d’ordres 1,2,3
+  - refuse moins de 3 titulaires
+  - refuse plus d’un réserviste
+- **isTeamMatchComplete / getTeamMatchWinner**
+  - est complet après 9 relais terminés
+  - retourne null si le match n’est pas terminé
+- **generateRelayOrder**
+  - génère la rotation en diagonale pour une équipe de 3
+  - génère N² relais où chaque titulaire rencontre chaque adversaire exactement une fois (N=4)
+- **relayOrderFor**
+  - arme %s à 3 : ordre officiel FIE (o.99.3) _(each)_
+  - arme %s : ordre inchangé _(each)_
+  - sans arme ou avec une autre taille d’équipe : ordre inchangé
+  - ordre FIE : chaque titulaire rencontre chaque adversaire une fois, jamais deux relais de suite
+  - renvoie une copie : la constante FIE n’est pas modifiable par l’appelant
+  - generateRelayBouts suit l’arme : relais 1 = 3 contre 6 en sabre, 1 contre 4 en Sabre Laser
+- **getTeamTargetRule / getRelayCap**
+  - E/F/S comptent toujours en touches, cible = stepSize × N²
+  - Sabre Laser respecte le mode configuré (touches ou points)
+  - getRelayCap calcule le palier cumulé (5-10-15…)
+- **calculateTeamPoolRanking**
+  - classe les équipes par victoires, puis relais gagnés, puis touches
+  - ignore les matchs non terminés
+- **placeRankedTeamsInTable / resolveTeamTableauSlot**
+  - place la tête de série n°1 en première position
+  - résout un exempt (bye) quand une équipe est seule dans son couple de départ
+  - propage un exempt jusqu’à la finale quand l’adversaire du tour suivant est aussi exempté
+  - résout la finale à partir des vainqueurs des demi-finales persistées en DB
+  - demi-finale terminée + autre en cours : finale en attente, pas d’exempt prématuré
+- **matchRelayCap : plafond affiché d’un relais (docs/adr/0044)**
+  - palier figé dans les relais de la rencontre (règle de la phase), pas la règle générale
+  - sans palier figé : règle générale ; mode points du Sabre Laser : règle générale
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamCards.test.ts</code> — 27 tests</summary>
+
+- **determineTeamCardEscalation**
+  - attribue un carton blanc à la première désignation tardive de la rencontre
+  - attribue un carton jaune dès qu’un blanc a déjà été donné, même dans un autre assaut
+  - même fonction que teamCardEscalation.ts
+- **countTeamYellowCards**
+  - compte uniquement les jaunes de l’équipe concernée
+- **teamCardFor**
+  - escalade E par équipe et par rencontre : blanc, puis jaune
+  - type donné par l’arbitre : retenu tel quel, noir toujours accepté (question 4)
+  - équipe hors rencontre refusée
+- **relayCardFor : motif, escalade sur la rencontre**
+  - tireur du côté dans le relais, carton rattaché au relais, id et heure injectés
+  - cumul sur toute la rencontre, tous relais confondus (t.159), tireur par tireur
+  - remplaçant : le tireur est celui porté par le relais
+  - Sabre Laser : escalade inchangée, jaune +3 (provisoire, #2208)
+  - noir de l’escalade : exclusion portée par le carton
+  - motif hors du règlement de l’arme refusé
+- **relayCardFor : type imposé par l’appareil**
+  - ni motif ni groupe ; points du barème de l’arme
+  - pas de blanc en escrime olympique ; type inconnu refusé
+- **relayCardFor : refus**
+  - relais inconnu
+  - rencontre terminée : dernier relais tant que la rencontre suivante n’a pas commencé (#2213)
+  - rencontre décidée avant son dernier relais (exclusion, abandon)
+  - relais hors ordre (§ 5)
+- **relayAcceptsCard (§ 5)**
+  - relais en cours
+  - dernier relais terminé tant que le suivant n’a pas commencé
+  - relais futur, inconnu, rencontre terminée
+  - rencontre terminée : dernier relais accepté jusqu’au début de la rencontre suivante
+- **newDeviceCards**
+  - compteurs de l’appareil sans rien d’enregistré : tout est nouveau, dans l’ordre
+  - pas de doublon : seul l’excédent de l’appareil est nouveau
+  - états successifs : rejouer le même état ne crée rien
+  - compteurs : format des arènes et cartons enregistrés (blanc et noir ignorés)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamClassification.test.ts</code> — 17 tests</summary>
+
+- **identifiants des tableaux de classement (ADR-0046)**
+  - table\_id \`\<épreuve\>-c\<première place\>\`, rencontre \`-c\<place\>-t\<tour\>-\<position\>\`
+- **4 équipes : petite finale du principal seule (ADR-0046)**
+  - places 1 à 4, petite finale en case t1-1, aucun tableau de classement
+- **8 équipes : tableau 5-8 et match pour la 7e place (ADR-0046)**
+  - perdants des quarts : tableau c5 de taille 4 au rang d’entrée, puis c7 de taille 2
+  - création au fil des résultats : le tableau 5-8 attend la fin des quarts
+  - surprises : places lues dans les tableaux de classement
+- **16 équipes : toutes les places, et bornées (ADR-0046)**
+  - tableaux c9, c13, c15, c11, c5, c7 dans l’ordre de la règle ; places 1 à 16
+  - placesUpTo 8 : pas de tableau 9-16 ; perdants du tour de 8 rencontres 9e à 16e, rangs distincts par rang d’entrée (FIE o.98.3)
+  - placesUpTo 4 : petite finale seule
+  - sans « toutes les places » : ni tableau de classement ni petite finale (rejeu à l’identique)
+- **27 équipes (tableau de 32, 5 exempts) : exempts des tableaux de classement (ADR-0046)**
+  - perdants du premier tour (11) : tableau c17 de taille 16, têtes de série exemptes ; places 1 à 27
+  - placesUpTo 16 : places 17 à 27 par tour atteint, rangs distincts (FIE o.98.3)
+  - placesUpTo 4 sur 16 : par tour (quarts 5e à 8e, puis 9e à 16e), puis place d’entrée
+- **placement tiré (docs/adr/0045) : lu tel quel par le classement final**
+  - placement donné : la perdante est lue sur la rencontre réelle
+- **réouverture : rencontres formées par un résultat (ADR-0046)**
+  - quart du principal : demi-finale suivante et tout le tableau 5-8
+  - demi-finale du principal : finale et petite finale
+  - demi-finale du tableau 5-8 : sa finale et le match pour la 7e place
+  - finale ou petite finale : aucune
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamEntryRanking.test.ts</code> — 3 tests</summary>
+
+- **teamEntryKey**
+  - rang saisi d’abord ; sinon somme des titulaires tous classés ; remplaçant ignoré
+- **teamEntryRanking**
+  - rangs saisis d’abord, puis rangs calculés, puis sans rang au nom ; échelles jamais mêlées
+  - sans aucun classement : ordre des noms (comme avant)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamEntryRankingRules.test.ts</code> — 13 tests</summary>
+
+- **règle lue dans la formule**
+  - absente ou inconnue : bpm ; règles bpm, ffe, entered
+- **'bpm' (absent) : règle de G0, rejeu identique**
+  - sans règle et avec bpm : même ordre, somme des titulaires tous classés
+- **'ffe' (RS FFE 9.2.1) : numéros de série, trois meilleurs, remplaçants compris**
+  - numéro de série tel quel ; non classé : plus grand numéro engagé + 1 ; total des trois meilleurs
+  - équipe sans aucun classé : chacun au plus grand numéro engagé + 1, rang calculé quand même
+  - numéro de série tel quel, pas de +1000 : 1072 compte 1072
+  - top 64 FIE saisi à la main (936 à 999) : passe devant un classé national
+  - équipe de moins de trois tireurs : manquants comptés non classés
+  - égalité de total : l’équipe au meilleur numéro devant
+  - égalité de total et de meilleur numéro : tirage au sort (hasard injecté) ; sans hasard, le nom
+  - tableau sans poule : ex aequo FFE tirés avec la graine du tableau (ADR-0045)
+  - rangs saisis toujours devant les rangs calculés
+- **'entered' (FIE) : pas de rang calculé**
+  - sans rang saisi : non classée (au nom pour l’affichage) ; rang saisi devant
+  - tableau sans poule : équipes sans rang saisi tirées au sort
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamFinalRanking.test.ts</code> — 3 tests</summary>
+
+- **teamFinalRanking (docs/adr/0044)**
+  - computeTeamFinalRanking (écran, PDF, exports) délègue au domaine : rangs d’avant
+  - petite finale jouée : vainqueur 3e, perdant 4e
+  - éliminées à l’issue des poules : après les équipes du tableau, dans l’ordre donné
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamFormulaPhases.test.ts</code> — 16 tests</summary>
+
+- **planTeamPools avec la formule (docs/adr/0044)**
+  - serpentin au rang d’entrée (ordre fourni) : 7 équipes en 2 poules
+  - ordre officiel des rencontres pour la taille de poule ; relais de la règle du tour
+  - poule unique : cas particulier, une poule de la taille de l’effectif
+  - séparation par club : deux équipes du même club dans deux poules
+  - titulaires de la règle du tour : équipe de 2 incomplète pour une règle à 3
+  - arène Sabre Laser : calendrier figé, tirage de la formule ignoré
+- **Classement d’entrée du tableau (docs/adr/0044)**
+  - rangs du classement de poule : égalité de victoires et d’indices → même rang
+  - coupe à la barre : nombre, pourcentage ; ex aequo gardés ou départagés au rang d’entrée
+  - sans tour de poules : rang d’entrée
+- **Classement toutes poules confondues : ratio V/M (docs/adr/0044 amendée)**
+  - poule unique : exactement le classement actuel (victoires), même poule en cours
+  - plusieurs poules : ratio victoires / rencontres avant les victoires brutes
+- **Classement toutes poules confondues : départages (ADR-0044 amendée)**
+  - ratio égal : indice des relais, puis indice des touches
+- **Tableau d’équipes : petite finale, têtes de série (docs/adr/0044)**
+  - perdants des demi-finales en petite finale (case t1-1), avec la finale
+  - une seule demi-finale terminée, ou petite finale déjà créée : rien de plus
+  - demi-finale exemptée (3 équipes) : pas de petite finale
+  - têtes de série retrouvées depuis les cases du tableau tiré
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamFormulaProgress.test.ts</code> — 4 tests</summary>
+
+- **teamFormulaProgress (S6, ADR-0041, ADR-0044)**
+  - rien de tiré : rien de commencé
+  - poules d’équipes tirées : tour de poules commencé, non clos
+  - rencontres de poule finies et tableau tiré : tour clos, tableau commencé
+  - tableau seul tiré : tableau commencé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamMatchRule.test.ts</code> — 18 tests</summary>
+
+- **teamMatchRuleOf : règle générale, surcharge par phase, repli (ADR-0044)**
+  - formule absente : réglages d’épreuve, défauts 1 remplaçant, palier 5, ordre de l’arme
+  - règle générale, puis surcharge de la phase champ par champ
+  - ordre non réglé : celui des titulaires de la phase ; « fie » hors 3 titulaires : rotation
+  - paires des relais : ordre FIE o.99.3 ou rotation
+- **Formule d’équipe : marque \`general.teamMatch\` (ADR-0044)**
+  - formule « individuelle » enregistrée ou arène : pas de formule d’équipe
+  - withTeamMatch pose la règle des réglages d’une épreuve par équipes en relais FIE
+  - withTeamMatch retire teamMatch (général, de phase) hors épreuve par équipes en relais FIE
+- **Réglages plats depuis la règle générale (flatSettingsOf, withFlatSettings)**
+  - flatSettingsOf écrit minTeamSize, teamReserveCount, teamRelayStepSize
+  - withFlatSettings reporte les réglages d’équipe dans la règle générale
+- **Opérations de la frise : teamMatch général et par phase**
+  - setGeneral et setPhase posent puis retirent la règle (null)
+- **Contrôles d’une épreuve par équipes en relais FIE (ADR-0044)**
+  - formule admise : un tour de poules puis un tableau, ou un tableau seul
+  - team\_brick\_unsupported : Quest, scission, vagues, têtes de poule, binômes, 2 tours, tableau arrêté
+  - ADR-0044 amendée le 2026-11-28 (ADR-0046) : « toutes les places » admis, avec sa borne ; seul stopAt refusé
+  - arène Sabre Laser et épreuve individuelle : aucune remarque d’équipe
+  - bornes de la règle : titulaires 2-4, remplaçants 0-2, palier ≥ 1, ordre FIE à 3
+  - ordre FIE imposé à 3 titulaires en épée, fleuret, sabre : rotation refusée (o.99.3, ADR-0044 amendée)
+  - S3, S4 sur l’effectif d’équipes : poules réalisables, 2 équipes pour un tableau
+  - formulaV2Issues applique les contrôles d’équipe (scope teamFormat, teamCount)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamRelayLive.test.ts</code> — 4 tests</summary>
+
+- **teamRelayLive (#1086)**
+  - cumul = relais précédents terminés + relais en cours
+  - palier progressif plafonné à la cible
+  - relais terminé au palier ou au bout de 3 minutes
+  - vainqueur au cumul, null si égalité
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamTableau.test.ts</code> — 10 tests</summary>
+
+- **teamTableau : placement (docs/adr/0024, lot E2)**
+  - 4 équipes : tableau de 4, têtes de série 1-4 et 2-3
+  - 5 équipes : tableau de 8, trois exemptés ; deux exemptés voisins forment déjà une rencontre du 2e tour
+  - avancement : la finale n’est créée qu’une fois les deux demi-finales décidées
+  - case suivante du vainqueur ; finale sans suite
+  - classement : relais FIE par victoires ; arène par points avec évitement de revanche
+- **relay : score et vainqueur d’un relais (docs/adr/0024, lot E2)**
+  - palier du relais FIE : cumul plafonné à ordre × 5 ; arène : 5 par assaut
+  - Sabre Laser en touches, arme à la carte : pas de dépassement (t.41.1 est FIE, #2208)
+  - Sabre Laser en points : dernière touche jusqu’à 5 points au-delà du palier − 1 (#2188)
+  - vainqueur : meneur au cumul en relais FIE, score de l’assaut en arène
+  - issue : égalité tranchée par le vainqueur donné
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamWithdrawal.test.ts</code> — 4 tests</summary>
+
+- **withoutWithdrawnTeams (o.99.8)**
+  - retire l’équipe et toutes ses rencontres, y compris celles gagnées par ses adversaires
+- **nextTeamMatchStarted**
+  - rencontre suivante de l’équipe pas commencée, puis commencée (relais en cours)
+  - rencontre d’une autre équipe ou antérieure : sans effet ; rencontre inconnue : false
+- **relayPenaltyTouches (t.162.2)**
+  - un rouge donne une touche à l’équipe adverse ; jaunes et noirs sans touche
+
+</details>
+
+### `src/shared/platform/`
+
+<details>
+<summary><code>src/shared/platform/binary.test.ts</code> — 2 tests</summary>
+
+- **base64**
+  - aller-retour exact sur tous les octets, identique à Buffer
+  - contenu de plus d’un bloc (découpage sans dépassement de pile)
+
+</details>
+
+<details>
+<summary><code>src/shared/platform/desktop.test.ts</code> — 20 tests</summary>
+
+- **ElectronDesktop**
+  - chaque méthode appelle la bonne fonction du préload
+  - écran de démarrage : actif par défaut sans groupe splash, erreur si non enregistré
+  - abonnements : rend le désabonnement du préload, sans removeAllListeners
+  - countHtmlPages : nombre de pages, null si absent, en échec ou à zéro (#2252)
+  - rien n’est lu au chargement : le préload est lu à l’appel
+- **PlatformServices.desktop**
+  - Electron : desktop présent et capabilities.updater vrai
+  - navigateur : desktop absent et capabilities.updater faux
+  - plateforme par défaut : suit le préload, même objet d’un accès à l’autre
+- **fakePlatform**
+  - sans desktop : navigateur
+  - avec desktop : appels enregistrés, événements émis aux abonnés encore inscrits
+  - fakeDesktop : une méthode se remplace, le reste garde sa valeur par défaut
+- **ElectronDesktop : menu, fichiers, fenêtre, langue (lot 3b)**
+  - onMenu : chaque action reçoit sa charge utile typée
+  - désabonnement : retire son écouteur seulement
+  - fichiers ouverts : épreuves fusionnées, archive chiffrée (nom + contenu)
+  - onAutosave : réussite et échec, un seul désabonnement pour les deux
+  - whenReady : attend db:ready, puis se résout tout de suite
+  - fenêtre, épreuve courante, langue, impression : relais vers le préload
+- **fakeDesktop (lot 3b)**
+  - émet menu, fichiers et sauvegarde aux abonnés encore inscrits
+- **pickDirectory (lot 3c, docs/adr/0030)**
+  - ElectronDesktop : relais vers dialog.pickDirectory du préload, null si annulé
+  - fakeDesktop : annulé par défaut, remplaçable
+
+</details>
+
+<details>
+<summary><code>src/shared/platform/platforms.test.ts</code> — 10 tests</summary>
+
+- **ElectronPlatform**
+  - dialogue natif puis écriture du contenu au chemin choisi
+  - annulation : false, rien n’est écrit
+- **BrowserPlatform**
+  - téléchargement : lien Blob au nom proposé, URL libérée
+- **détection**
+  - Electron si le préload est là, navigateur sinon ; défaut résolu à chaque appel
+- **ouvrir, imprimer, PDF, liens (ADR-0021)**
+  - Electron : ouvrir rend le nom seul et le contenu ; annulé → null
+  - Electron : impression et PDF, cause du main gardée en détail
+  - navigateur : choix de fichier lu en texte, annulation, pas de PDF, lien dans un onglet
+  - navigateur : impression par une iframe retirée ensuite
+- **fichiers binaires (fichiers de données du contrat, ADR-0021)**
+  - Electron : octets écrits tels quels ; ouverture binaire par le dialogue natif
+  - navigateur : téléchargement en octets bruts, fichier lu en octets
+
+</details>
+
+### `src/shared/types/`
+
+<details>
+<summary><code>src/shared/types/formulaPreviewScope.test.ts</code> — 1 test</summary>
+
+- **formulaPreview : réglage lu par l’écran seulement (ADR-0032)**
+  - aucune lecture dans le moteur, le MCP, la base ni le domaine
 
 </details>

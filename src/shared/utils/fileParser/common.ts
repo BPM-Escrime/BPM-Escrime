@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - File Parser - Types et helpers partagés
+ * BPM - Escrime - File Parser - Types et helpers partagés
  * Licensed under GPL-3.0
  */
 
@@ -13,6 +13,8 @@ export type ImportedReferee = Pick<Referee, 'firstName' | 'lastName' | 'gender' 
 export interface ImportedTeam {
   name: string;
   club?: string;
+  /** Rang d'entrée de l'équipe (attribut Classement de <Equipe>, docs/adr/0044) */
+  ranking?: number;
   /** Clés des tireurs membres (voir fencerKey) */
   members: string[];
 }

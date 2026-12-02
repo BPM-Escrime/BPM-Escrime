@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Mode Club (#1872) : préparation d'une séance de cours.
+ * BPM - Escrime - Mode Club (#1872) : préparation d'une séance de cours.
  * Date, intitulé, objectifs, plan (exercices avec durée et consignes), notes.
  * Licensed under GPL-3.0
  */
@@ -33,7 +33,9 @@ import { AgeRangeSelect } from './ClubAgeRange';
 import { ClubCoachPicker } from './ClubCoachPicker';
 import { formatMinutes, planDuration } from '../../../shared/utils/clubPlan';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useClubApi } from '../../api/clubApi';
 import { ToggleChip } from '../common/ToggleChip';
+import { TimeInput } from '../common/TimeInput';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { ClubWeaponSelect } from './ClubWeaponSelect';
@@ -119,6 +121,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
     .filter(x => x.id !== session?.id)
     .sort((a, b) => b.date.localeCompare(a.date));
   const { showToast } = useToast();
+  const api = useClubApi();
 
   /** Exercices de la bibliothèque ajoutés au plan (ligne vide initiale remplacée) */
   const addFromLibrary = (list: ClubExercise[]) => {
@@ -136,7 +139,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
 
   const saveToLibrary = async (it: ClubPlanItem) => {
     try {
-      await window.electronAPI?.club?.createExercise({
+      await api.createExercise({
         title: it.title,
         category: it.category ?? 'other',
         minutes: it.minutes,
@@ -172,6 +175,7 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
 
   return (
     <Modal
+      closeOnOverlay={false}
       title={session ? t('clubPlan.edit_title') : t('clubPlan.new_title')}
       onClose={onClose}
       size="xl"
@@ -221,11 +225,11 @@ export const ClubSessionPlanner: React.FC<ClubSessionPlannerProps> = ({
             <div className="form-label">
               <label>
                 {t('clubSession.start_time')}
-                <input
-                  className="form-input club-time-input"
-                  type="time"
+                <TimeInput
+                  className="form-input form-select"
+                  label={t('clubSession.start_time')}
                   value={startTime}
-                  onChange={e => setStartTime(e.target.value)}
+                  onChange={setStartTime}
                 />
               </label>
               {startTime && (

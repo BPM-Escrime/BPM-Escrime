@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Types RGPD (#1882) : droits des personnes, conservation,
+ * BPM - Escrime - Types RGPD (#1882) : droits des personnes, conservation,
  * exposition réseau, archives .bpm chiffrées.
  * Licensed under GPL-3.0
  */
@@ -80,40 +80,4 @@ export const DEFAULT_PRIVACY_SETTINGS: PrivacySettings = {
 export interface RetentionPurgeResult {
   competitions: number;
   members: number;
-}
-
-export interface PrivacyAPI {
-  getSettings: () => Promise<PrivacySettings>;
-  setSettings: (
-    settings: Partial<PrivacySettings>
-  ) => Promise<{ success: boolean; settings?: PrivacySettings; error?: string }>;
-  findPersons: (query: string) => Promise<PrivacyPerson[]>;
-  /** Boîte d'enregistrement puis export JSON des données de la personne */
-  exportPerson: (
-    ref: PrivacyPersonRef,
-    defaultName?: string
-  ) => Promise<{ success: boolean; canceled?: boolean; path?: string; error?: string }>;
-  /** Données de la personne (export PDF côté renderer) */
-  getPersonData: (ref: PrivacyPersonRef) => Promise<PersonalDataExport>;
-  anonymizePerson: (
-    ref: PrivacyPersonRef
-  ) => Promise<{ fencers: number; members: number; pseudonym: string }>;
-  erasePerson: (ref: PrivacyPersonRef) => Promise<{ fencers: number; members: number }>;
-  retentionCandidates: () => Promise<RetentionCandidates>;
-  /** Applique l'action de conservation aux éléments choisis (tous les candidats si omis) */
-  applyRetention: (selection?: {
-    competitionIds?: string[];
-    memberIds?: string[];
-  }) => Promise<RetentionPurgeResult>;
-  /** Exporte une compétition (ou toute la base si null) dans un .bpm chiffré par mot de passe */
-  exportEncryptedBpm: (
-    competitionId: string | null,
-    password: string
-  ) => Promise<{ success: boolean; canceled?: boolean; path?: string; error?: string }>;
-  /** Mot de passe de l'archive chiffrée en attente d'ouverture (Fichier → Ouvrir) */
-  openEncryptedBpm: (
-    password: string
-  ) => Promise<{ success: boolean; ids?: string[]; error?: string }>;
-  cancelEncryptedBpm: () => Promise<void>;
-  onEncryptedBpmRequest: (callback: (fileName: string) => void) => () => void;
 }

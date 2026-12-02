@@ -1,5 +1,5 @@
 /**
- * BellePoule Modern - Préférences de l'application : affichage, voix, mises à jour, webhook (état et effets)
+ * BPM - Escrime - Préférences de l'application : affichage, voix, mises à jour, webhook (état et effets)
  * Licensed under GPL-3.0
  */
 
@@ -11,7 +11,6 @@ import { isConfettiDisabled } from '../../components/Confetti';
 import { loadUiScale, type UiScale } from '../../services/uiScale';
 import { loadUiDensity, type UiDensity } from '../../services/uiDensity';
 import {
-  LOGO_STORAGE_KEY,
   type LogoEntry,
   loadLogoLibrary,
   saveLogoLibraryLocal,
@@ -20,19 +19,22 @@ import {
 } from '../../services/logoLibrary';
 import {
   loadTtsConfig,
-  WEBHOOK_STORAGE_KEY,
-  AUDIT_LOG_KEY,
-  TTS_CONFIG_KEY,
-  QUICK_MOUSE_KEY,
   readInputModes,
   TtsConfig,
   type SettingsModalProps,
 } from '../../components/settingsModal.helpers';
+import { useRemoteApi } from '../../api/remoteApi';
+import { stationAvailable, useStationApi } from '../../api/stationApi';
+import { getPref, setPref, safeStorage } from '../../services/preferences';
+import { usePlatform } from '../../platform/PlatformContext';
 
 type Ctx = SettingsModalProps;
 
 /** Préférences de l'application : affichage, voix, mises à jour, webhook (état et effets) (extrait de SettingsModal, #1599) */
 export function useSettingsPreferences(ctx: Ctx) {
+  const remote = useRemoteApi();
+  const station = useStationApi();
+  const desktop = usePlatform().desktop;
   const { onClose, onSave } = ctx;
 
   const modalRef = useFocusTrap<HTMLDivElement>(true, onClose);
@@ -43,29 +45,27 @@ export function useSettingsPreferences(ctx: Ctx) {
     language: language,
     theme: theme,
   });
-  const [logo, setLogo] = useState<string | null>(() => localStorage.getItem(LOGO_STORAGE_KEY));
+  const [logo, setLogo] = useState<string | null>(() => getPref('logo'));
   const [logos, setLogos] = useState<LogoEntry[]>(() =>
-    ensureActiveInLibrary(loadLogoLibrary(), localStorage.getItem(LOGO_STORAGE_KEY))
+    ensureActiveInLibrary(loadLogoLibrary(), getPref('logo'))
   );
   const [isDragging, setIsDragging] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Activé par défaut (journal désactivable explicitement, pas activable par défaut négatif)
-  const [auditLogEnabled, setAuditLogEnabled] = useState<boolean>(
-    () => localStorage.getItem(AUDIT_LOG_KEY) !== 'false'
-  );
+  const [auditLogEnabled, setAuditLogEnabled] = useState<boolean>(() => getPref('auditLog'));
 
-  const [quickMouseScoring, setQuickMouseScoring] = useState<boolean>(
-    () => localStorage.getItem(QUICK_MOUSE_KEY) === 'true'
+  const [quickMouseScoring, setQuickMouseScoring] = useState<boolean>(() =>
+    getPref('quickMouseScoring')
   );
 
   const [simplifiedInputMode, setSimplifiedInputMode] = useState<boolean>(
-    () => readInputModes(localStorage).simplified
+    () => readInputModes(safeStorage).simplified
   );
 
   const [chainedInputMode, setChainedInputMode] = useState<boolean>(
-    () => readInputModes(localStorage).chained
+    () => readInputModes(safeStorage).chained
   );
 
   const [uiScale, setUiScale] = useState<UiScale>(() => loadUiScale());
@@ -78,37 +78,35 @@ export function useSettingsPreferences(ctx: Ctx) {
   // Écran de démarrage : préférence stockée côté main (lue avant la création des fenêtres)
   const [splashEnabled, setSplashEnabledState] = useState<boolean>(true);
   useEffect(() => {
-    window.electronAPI?.splash
-      ?.getEnabled?.()
-      .then(r => setSplashEnabledState(r.enabled))
+    desktop
+      ?.getSplashEnabled()
+      .then(setSplashEnabledState)
       .catch(() => {
         // indisponible (dev / tests)
       });
-  }, []);
+  }, [desktop]);
   useEffect(() => {
-    const updater = window.electronAPI?.updater;
+    const updater = desktop?.updater;
     updater
-      ?.getDownloadDir?.()
+      ?.getDownloadDir()
       .then(r => setUpdateDir({ dir: r.dir, isDefault: r.isDefault }))
       .catch(() => {
         // updater indisponible (dev / tests)
       });
     updater
-      ?.getAutoCheck?.()
+      ?.getAutoCheck()
       .then(r => setUpdateAutoCheck(r.enabled))
       .catch(() => {
         // updater indisponible (dev / tests)
       });
     updater
-      ?.getChannel?.()
+      ?.getChannel()
       .then(r => setUpdateChannel(r.channel))
       .catch(() => {
         // updater indisponible (dev / tests)
       });
-  }, []);
-  const [webhookUrl, setWebhookUrl] = useState<string>(
-    () => localStorage.getItem(WEBHOOK_STORAGE_KEY) ?? ''
-  );
+  }, [desktop]);
+  const [webhookUrl, setWebhookUrl] = useState<string>(() => getPref('webhookUrl'));
   const [webhookTestStatus, setWebhookTestStatus] = useState<
     'idle' | 'testing' | 'success' | 'error'
   >('idle');
@@ -122,28 +120,32 @@ export function useSettingsPreferences(ctx: Ctx) {
     setSettings(prev => ({ ...prev, language, theme }));
   }, [language, theme]);
 
-  // Sync persisted logo from main process if localStorage is empty
+  // Logo actif du poste (paramètre `logo`, en base) si l'écran n'en a pas, et bibliothèque
+  // du poste fusionnée avec la copie locale (getLogoLibrary, docs/adr/0022)
   useEffect(() => {
+    if (!stationAvailable()) return;
     if (!logo) {
-      const api = window.electronAPI;
-      api?.getLogo?.().then((persisted: string | null) => {
-        if (persisted) {
-          setLogo(persisted);
-          localStorage.setItem(LOGO_STORAGE_KEY, persisted);
-        }
-      });
+      station.settings
+        .get()
+        .then(({ logo: persisted }) => {
+          if (persisted) {
+            setLogo(persisted);
+            setPref('logo', persisted);
+          }
+        })
+        .catch(() => {
+          /* logo optionnel */
+        });
     }
-    const api = window.electronAPI;
-    // Bibliothèque persistée (logos.json) : fusion avec la copie locale
-    api
-      ?.getLogos?.()
-      .then((raw: unknown) => {
+    station.logos
+      .list()
+      .then(raw => {
         const disk = sanitizeLogoLibrary(raw);
         if (disk.length === 0) return;
         setLogos(prev => {
           const ids = new Set(disk.map(l => l.id));
           const merged = sanitizeLogoLibrary([...disk, ...prev.filter(l => !ids.has(l.id))]);
-          const withActive = ensureActiveInLibrary(merged, localStorage.getItem(LOGO_STORAGE_KEY));
+          const withActive = ensureActiveInLibrary(merged, getPref('logo'));
           saveLogoLibraryLocal(withActive);
           return withActive;
         });
@@ -151,16 +153,7 @@ export function useSettingsPreferences(ctx: Ctx) {
       .catch(() => {
         /* bibliothèque optionnelle */
       });
-    const unsub = api?.onLogoLoaded?.((persisted: string | null) => {
-      if (persisted && !localStorage.getItem(LOGO_STORAGE_KEY)) {
-        setLogo(persisted);
-        localStorage.setItem(LOGO_STORAGE_KEY, persisted);
-      }
-    });
-    return () => {
-      if (typeof unsub === 'function') unsub();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chargement du logo et de la bibliothèque au montage seulement
   }, []);
 
   // Liste des voix disponibles (peut arriver de façon asynchrone)
@@ -175,13 +168,14 @@ export function useSettingsPreferences(ctx: Ctx) {
   }, []);
 
   // Pousse la config TTS : persistance locale + serveurs distants actifs
-  const persistTtsConfig = useCallback((next: TtsConfig) => {
-    setTtsConfig(next);
-    localStorage.setItem(TTS_CONFIG_KEY, JSON.stringify(next));
-    window.electronAPI?.remote?.setTtsConfig?.(next)?.catch?.(() => {
-      /* serveur inactif */
-    });
-  }, []);
+  const persistTtsConfig = useCallback(
+    (next: TtsConfig) => {
+      setTtsConfig(next);
+      setPref('ttsConfig', JSON.stringify(next));
+      void remote.setTtsConfig(next);
+    },
+    [remote]
+  );
 
   const handleTtsVoiceChange = (voiceName: string) => {
     persistTtsConfig({ ...ttsConfig, voiceName: voiceName || null });

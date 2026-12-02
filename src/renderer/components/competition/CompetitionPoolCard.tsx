@@ -1,19 +1,18 @@
 /**
- * BellePoule Modern - Carte de poule de la phase Poules (extrait de CompetitionView, #1599)
+ * BPM - Escrime - Carte de poule de la phase Poules (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
 import React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Fencer, Pool, Referee, Weapon } from '../../../shared/types';
 import type { Arena } from '../../../shared/types/remote';
-import { specialStatusPatch } from '../../../shared/utils/forfeit';
-import type { useFencerManagement } from '../../hooks/useFencerManagement';
 import type { usePoolManagement } from '../../hooks/usePoolManagement';
 import type { usePoolStripChange } from '../../hooks/usePoolStripChange';
 import type { buildStripQrs } from '../../hooks/useExport';
 import { presetScale } from '../pool/WindowSizePresets';
 import type { PoolTableauFreeze } from '../pool/poolViewTypes';
 import type { usePoolCorrection } from '../../hooks/competitionView/usePoolCorrection';
+import { useRemoteApi } from '../../api/remoteApi';
 
 const PoolView = React.lazy(() => import('../PoolView'));
 
@@ -28,13 +27,16 @@ export interface CompetitionPoolCardProps {
   tieBreakByVictory: boolean;
   poolMaxScore: number;
   maxRefereesPerPool: number;
-  updateScore: PoolManagement['updateScore'];
+  /** Rend l'issue de la commande (écran par recordScore, docs/adr/0017) */
+  updateScore: (...args: Parameters<PoolManagement['updateScore']>) => unknown;
   resetMatch: PoolManagement['resetMatch'];
   cancelMatch: PoolManagement['cancelMatch'];
-  handleFencerForfeit: PoolManagement['handleFencerForfeit'];
   computePoolRanking: PoolManagement['computePoolRanking'];
   setPools: Dispatch<SetStateAction<Pool[]>>;
-  updateFencer: ReturnType<typeof useFencerManagement>['updateFencer'];
+  /** Score annulé par la commande clearScore (docs/adr/0017) */
+  clearScore?: (matchId: string) => Promise<'recorded' | 'local' | 'refused'>;
+  /** Tireur ajouté à une poule par la commande addPoolFencer (docs/adr/0017) */
+  addPoolFencer?: (poolId: string, fencerId: string) => Promise<'recorded' | 'local' | 'refused'>;
   fireWebhookNotif: (title: string, body: string) => void;
   assignedPoolFencerIds: Set<string>;
   remoteStripStart: number;
@@ -68,10 +70,10 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   updateScore,
   resetMatch,
   cancelMatch,
-  handleFencerForfeit,
   computePoolRanking,
   setPools,
-  updateFencer,
+  addPoolFencer,
+  clearScore,
   fireWebhookNotif,
   assignedPoolFencerIds,
   remoteStripStart,
@@ -90,6 +92,7 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   tableauFreeze,
   requestScore,
 }) => {
+  const remote = useRemoteApi();
   // Tableau tiré : ni remise à zéro, ni abandon, ni ajout ou déplacement de tireur (#1996)
   const frozen = !!tableauFreeze;
   // Enregistrement du score (+ notification et tablette), après vérification éventuelle (#1996)
@@ -100,9 +103,22 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
     winner?: 'A' | 'B',
     specialStatus?: 'abandon' | 'forfait' | 'exclusion',
     priority?: 'A' | 'B',
-    correction?: string
+    correction?: string,
+    blackCard?: boolean,
+    rebuildTableau?: boolean
   ) => {
-    updateScore(poolIndex, matchIndex, scoreA, scoreB, winner, specialStatus, priority, correction);
+    const outcome = updateScore(
+      poolIndex,
+      matchIndex,
+      scoreA,
+      scoreB,
+      winner,
+      specialStatus,
+      priority,
+      correction,
+      blackCard,
+      rebuildTableau
+    );
     if (winner) {
       const m = pool.matches[matchIndex];
       const nameA = m?.fencerA ? `${m.fencerA.lastName}` : 'A';
@@ -115,11 +131,12 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
     if (isRemoteActive && competitionId) {
       const match = pool.matches[matchIndex];
       if (match) {
-        window.electronAPI.remote
+        remote
           .finishPoolMatch(competitionId, match.id, scoreA, scoreB, winner, specialStatus)
           .catch(() => {});
       }
     }
+    return outcome;
   };
 
   return (
@@ -133,9 +150,19 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
         competitionId={competitionId}
         maxRefereesPerPool={maxRefereesPerPool}
         tableauFreeze={tableauFreeze}
-        onScoreUpdate={(matchIndex, scoreA, scoreB, winner, specialStatus, priority) => {
-          const apply = (correction?: string) =>
-            applyScore(matchIndex, scoreA, scoreB, winner, specialStatus, priority, correction);
+        onScoreUpdate={(matchIndex, scoreA, scoreB, winner, specialStatus, priority, blackCard) => {
+          const apply = (correction?: string, rebuildTableau?: boolean) =>
+            applyScore(
+              matchIndex,
+              scoreA,
+              scoreB,
+              winner,
+              specialStatus,
+              priority,
+              correction,
+              blackCard,
+              rebuildTableau
+            );
           if (requestScore) {
             requestScore(
               poolIndex,
@@ -150,39 +177,37 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
         onMatchReset={
           frozen
             ? undefined
-            : matchIndex => {
+            : async matchIndex => {
                 const match = pool.matches[matchIndex];
                 if (!match) return;
-                resetMatch(poolIndex, matchIndex);
+                // Annulation par le moteur (ScoreCleared) ; repli local hors moteur
+                const outcome = clearScore ? await clearScore(match.id) : 'local';
+                if (outcome === 'refused') return;
+                if (outcome === 'local') resetMatch(poolIndex, matchIndex);
                 if (competitionId) {
-                  window.electronAPI.remote.resetPoolMatch(competitionId, match.id).catch(() => {});
+                  remote.resetPoolMatch(competitionId, match.id).catch(() => {});
                 }
               }
         }
         onMatchCancel={
           frozen
             ? undefined
-            : matchIndex => {
+            : async matchIndex => {
                 const match = pool.matches[matchIndex];
                 if (!match) return;
-                cancelMatch(poolIndex, matchIndex);
+                // Annulation par le moteur (ScoreCleared) ; repli local hors moteur
+                const outcome = clearScore ? await clearScore(match.id) : 'local';
+                if (outcome === 'refused') return;
+                if (outcome === 'local') cancelMatch(poolIndex, matchIndex);
                 if (competitionId) {
-                  window.electronAPI.remote.resetPoolMatch(competitionId, match.id).catch(() => {});
+                  remote.resetPoolMatch(competitionId, match.id).catch(() => {});
                 }
               }
         }
-        onFencerStatusChange={
-          frozen
-            ? undefined
-            : (fencerId, status, blackCard) => {
-                if (status === 'abandon' || status === 'forfait' || status === 'exclusion') {
-                  handleFencerForfeit(fencerId, status);
-                  // Liste d'appel : statut aligné avec la saisie manuelle du score
-                  updateFencer(fencerId, specialStatusPatch(status, blackCard));
-                }
-              }
-        }
+        // Retrait du perdant d'un match à statut spécial : porté par le score (recordScore,
+        // docs/adr/0016), repli local dans updateScore ; plus d'écriture séparée ici
         assignedFencerIds={assignedPoolFencerIds}
+        onAddFencerByCommand={addPoolFencer ? id => addPoolFencer(pool.id, id) : undefined}
         onFencerAdded={
           frozen
             ? undefined
@@ -200,7 +225,7 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
         stripQr={stripQrs?.[pool.id]}
         onMatchArenaChange={(matchId, oldArena, newArena, fencerA, fencerB) => {
           if (!isRemoteActive || !competitionId) return;
-          window.electronAPI.remote
+          remote
             .updateMatchArena(
               competitionId,
               matchId,
