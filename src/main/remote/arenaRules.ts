@@ -13,6 +13,8 @@ import {
 } from '../../shared/domain/match/matchEndValidation';
 import { tableauSeedRanks } from '../../shared/domain/tableau/tableauCalculations';
 import type { SessionMatch } from './types';
+import type { DatabaseManager } from '../../database';
+import { matchCodeOf } from './matchCodeLookup';
 
 /** État de session lu pour les règles du match */
 export interface ArenaRulesContext {
@@ -21,6 +23,11 @@ export interface ArenaRulesContext {
   readonly sessionPoolMaxScore: number | null;
   readonly sessionTableMaxScore: number | null;
   readonly sessionCategory: string | null;
+  /** Base et session : code court du match de tableau (#2476), lu sur l'état de l'épreuve */
+  readonly db?: DatabaseManager;
+  readonly session?: { competitionId?: string | null } | null;
+  /** Lecture du code remplacée (tests) */
+  readonly matchCodeOf?: (matchId: string) => string | undefined;
 }
 
 /** Rangs du tirage du tableau du match (même `tableId`), ou null s'ils sont inconnus */
@@ -51,7 +58,7 @@ function passivityRanks(
 export function arenaMatchRules(
   ctx: ArenaRulesContext,
   match: ArenaMatch | null | undefined
-): Pick<ArenaUpdate, 'scoreLimit' | 'passivityRanks' | 'timerDuration'> {
+): Pick<ArenaUpdate, 'scoreLimit' | 'passivityRanks' | 'timerDuration' | 'matchCode'> {
   if (!match) return {};
   const session = ctx.sessionMatches.find(m => m.id === match.id);
   // Même lecture que `getScoreLimit` (arenaOps.ts)
@@ -65,7 +72,13 @@ export function arenaMatchRules(
     matchMaxScore: session?.maxScore,
   });
   const bySeed = passivityUsesTableauSeed({ isTableau, category: ctx.sessionCategory });
+  // Code court (#2476) : matchs de tableau seulement (ni poule ni barrage des ex aequo)
+  const codeOf =
+    ctx.matchCodeOf ??
+    (ctx.db ? (id: string) => matchCodeOf(ctx.db!, ctx.session?.competitionId, id) : undefined);
+  const matchCode = isTableau && !session?.barrageId ? codeOf?.(match.id) : undefined;
   return {
+    ...(matchCode ? { matchCode } : {}),
     // JSON : Infinity deviendrait null ; 0 = sans limite
     scoreLimit: Number.isFinite(limit) ? limit : 0,
     passivityRanks: bySeed ? passivityRanks(ctx, match, session) : null,

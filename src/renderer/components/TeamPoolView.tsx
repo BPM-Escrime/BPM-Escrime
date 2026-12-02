@@ -110,6 +110,10 @@ interface Props {
   /** Équipes retirées ou exclues, par équipe */
   withdrawn?: Record<string, TeamWithdrawalDTO>;
   onAssignArena?: (matchId: string, arenaId: string) => void;
+  /** Code court d'une rencontre de tableau (#2476) : pastille en tête */
+  codeOf?: (m: TeamMatchRow) => string | undefined;
+  /** Rencontre trouvée par la recherche de code : mise en évidence */
+  highlightedId?: string | null;
 }
 
 const TeamPoolView: React.FC<Props> = ({
@@ -138,6 +142,8 @@ const TeamPoolView: React.FC<Props> = ({
   cards = {},
   withdrawn = {},
   onAssignArena,
+  codeOf,
+  highlightedId,
 }) => {
   const { prompt } = useConfirm();
   const { t } = useTranslation();
@@ -190,10 +196,22 @@ const TeamPoolView: React.FC<Props> = ({
               : 'bg-white border-gray-200';
 
         return (
-          <div key={m.id} className={`border rounded-lg overflow-hidden ${statusColor}`}>
+          <div
+            key={m.id}
+            data-match-id={m.id}
+            className={`border rounded-lg overflow-hidden ${statusColor}${highlightedId === m.id ? ' match-card--found' : ''}`}
+          >
             {/* Match header */}
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex items-center gap-4 flex-1">
+                {codeOf?.(m) && (
+                  <span
+                    className="match-code"
+                    title={t('matchCard.code', { code: codeOf(m) ?? '' })}
+                  >
+                    {codeOf(m)}
+                  </span>
+                )}
                 <div className="text-center flex-1">
                   <div className="font-bold text-gray-900">{ta?.name ?? '—'}</div>
                   <div className="text-xs text-gray-400">{ta?.club}</div>

@@ -577,6 +577,8 @@
     "arena_exits": "Sortides de pista",
     "matches_played": "Combats",
     "avg_duration": "Durada mit.",
+    "avg_duration_win": "Durada victòries",
+    "avg_duration_loss": "Durada derrotes",
     "early_finishes": "< 3 min",
     "export_pdf": "Exportar estadístiques (PDF)",
     "export_fencer_pdf": "Exportar tirador (PDF)",
@@ -806,6 +808,10 @@
     "kiosk_mode": "Mode quiosc",
     "matches": "combats",
     "actions": "Accions",
+    "group_competition": "Competició",
+    "group_screens": "Pantalles",
+    "group_share": "Compartir i exportar",
+    "group_analysis": "Anàlisi",
     "collapse": "Redueix",
     "expand": "Desplega",
     "season_quest": "Classificació de temporada Quest",
@@ -813,7 +819,7 @@
     "presentation": "Mode presentació",
     "kiosk_public": "Quiosc públic",
     "properties": "Propietats",
-    "actions_hint": "Comparació, analítiques, compartir QR...",
+    "actions_hint": "Propietats, arbitratge, pantalles, compartir, exportar, estadístiques",
     "remote_button": "Entrada remota / Pista"
   },
   "poolView": {
@@ -2358,7 +2364,10 @@
     "bracket": "Quadre",
     "bracket_view": "Vista de quadre",
     "pyramid_view": "Vista piramidal",
-    "pyramid": "Piràmide"
+    "pyramid": "Piràmide",
+    "code_search_placeholder": "Codi (Q3…)",
+    "code_search_label": "Cerca un combat pel seu codi",
+    "code_search_go": "Cerca"
   },
   "formulaBuilder": {
     "name_ph": "Nom de la fórmula",
@@ -2590,7 +2599,12 @@
     "order_asc": "Ascendent",
     "order_desc": "Descendent",
     "expand_all": "Desplegar-ho tot",
-    "collapse_all": "Plegar-ho tot"
+    "collapse_all": "Plegar-ho tot",
+    "code_malformed": "Codi no vàlid: {{code}} (p. ex. Q3, CD1, 128M1)",
+    "code_unknown": "Cap combat {{code}}",
+    "code_bye": "{{code}}: exempt",
+    "code_waiting": "{{code}}: esperant {{list}}",
+    "code_not_ready": "{{code}}: tiradors encara no coneguts"
   },
   "arenaQr": {
     "title": "Codis QR de les pistes",
@@ -3112,7 +3126,8 @@
     "winner": "guanyador",
     "loser": "derrotat",
     "winner_is": "guanyador: {{name}}",
-    "seed": "Cap de sèrie núm. {{n}}"
+    "seed": "Cap de sèrie núm. {{n}}",
+    "code": "Combat {{code}}"
   },
   "seedingTable": {
     "title": "Classificació després de les poules",

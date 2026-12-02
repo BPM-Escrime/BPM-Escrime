@@ -583,6 +583,8 @@
   "stats": {
     "arena_exits": "Verlassen der Bahn",
     "avg_duration": "Ø Dauer",
+    "avg_duration_win": "Ø Dauer Siege",
+    "avg_duration_loss": "Ø Dauer Niederlagen",
     "early_finishes": "< 3 Min.",
     "export_competition_pdf": "Wettkampf PDF exportieren",
     "export_fencer_pdf": "Fechter exportieren (PDF)",
@@ -806,6 +808,10 @@
     "kiosk_mode": "Kiosk-Modus",
     "matches": "Gefechte",
     "actions": "Aktionen",
+    "group_competition": "Wettbewerb",
+    "group_screens": "Bildschirme",
+    "group_share": "Teilen und Export",
+    "group_analysis": "Analyse",
     "collapse": "Einklappen",
     "expand": "Ausklappen",
     "season_quest": "Quest-Saisonrangliste",
@@ -813,7 +819,7 @@
     "presentation": "Präsentationsmodus",
     "kiosk_public": "Öffentlicher Kiosk",
     "properties": "Eigenschaften",
-    "actions_hint": "Vergleich, Analysen, QR-Teilen...",
+    "actions_hint": "Eigenschaften, Schiedsrichter, Bildschirme, Teilen, Export, Statistiken",
     "remote_button": "Fernerfassung / Planche"
   },
   "poolView": {
@@ -2358,7 +2364,10 @@
     "bracket": "Tableau",
     "bracket_view": "Tableau-Ansicht",
     "pyramid_view": "Pyramidenansicht",
-    "pyramid": "Pyramide"
+    "pyramid": "Pyramide",
+    "code_search_placeholder": "Code (Q3…)",
+    "code_search_label": "Gefecht über seinen Code suchen",
+    "code_search_go": "Suchen"
   },
   "formulaBuilder": {
     "name_ph": "Name der Formel",
@@ -2590,7 +2599,12 @@
     "order_asc": "Aufsteigend",
     "order_desc": "Absteigend",
     "expand_all": "Alle aufklappen",
-    "collapse_all": "Alle zuklappen"
+    "collapse_all": "Alle zuklappen",
+    "code_malformed": "Ungültiger Code: {{code}} (z. B. Q3, CD1, 128M1)",
+    "code_unknown": "Kein Gefecht {{code}}",
+    "code_bye": "{{code}}: Freilos",
+    "code_waiting": "{{code}}: wartet auf {{list}}",
+    "code_not_ready": "{{code}}: Fechter noch nicht bekannt"
   },
   "arenaQr": {
     "title": "QR-Codes der Bahnen",
@@ -3112,7 +3126,8 @@
     "winner": "Sieger",
     "loser": "besiegt",
     "winner_is": "Sieger: {{name}}",
-    "seed": "Setzplatz {{n}}"
+    "seed": "Setzplatz {{n}}",
+    "code": "Gefecht {{code}}"
   },
   "seedingTable": {
     "title": "Rangliste nach den Pools",

@@ -577,6 +577,8 @@
     "arena_exits": "Ezhamoù arena",
     "matches_played": "Emgannioù",
     "avg_duration": "Padelezh keiñv.",
+    "avg_duration_win": "Padelezh gounezioù",
+    "avg_duration_loss": "Padelezh collioù",
     "early_finishes": "< 3 min",
     "export_pdf": "Ezporzhiañ stadegoù (PDF)",
     "export_fencer_pdf": "Ezporzhiañ treuzour (PDF)",
@@ -806,6 +808,10 @@
     "kiosk_mode": "Mod kiosk",
     "matches": "emgann",
     "actions": "Oberoù",
+    "group_competition": "Kevezadeg",
+    "group_screens": "Skrammoù",
+    "group_share": "Rannañ hag ezporzhiañ",
+    "group_analysis": "Dielfennañ",
     "collapse": "Bihanaat",
     "expand": "Astenn",
     "season_quest": "Renkadur koulzad Quest",
@@ -813,7 +819,7 @@
     "presentation": "Mod kinnig",
     "kiosk_public": "Kiosk foran",
     "properties": "Perzhioù",
-    "actions_hint": "Keñveriañ, dielfennañ, rannañ QR...",
+    "actions_hint": "Perzhioù, breutaerezh, skrammoù, rannañ, ezporzhiañ, stadegoù",
     "remote_button": "Enrolladenn a-bell / Pist"
   },
   "poolView": {
@@ -2358,7 +2364,10 @@
     "bracket": "Taolenn",
     "bracket_view": "Gwel taolenn",
     "pyramid_view": "Gwel piramidek",
-    "pyramid": "Piramidenn"
+    "pyramid": "Piramidenn",
+    "code_search_placeholder": "Kod (Q3…)",
+    "code_search_label": "Klask un emgann dre e god",
+    "code_search_go": "Klask"
   },
   "formulaBuilder": {
     "name_ph": "Anv ar formulenn",
@@ -2590,7 +2599,12 @@
     "order_asc": "O kreskiñ",
     "order_desc": "O tigreskiñ",
     "expand_all": "Displegañ pep tra",
-    "collapse_all": "Pakañ pep tra"
+    "collapse_all": "Pakañ pep tra",
+    "code_malformed": "Kod fazius : {{code}} (e.e. Q3, CD1, 128M1)",
+    "code_unknown": "Emgann {{code}} ebet",
+    "code_bye": "{{code}} : digor",
+    "code_waiting": "{{code}} : o c'hortoz {{list}}",
+    "code_not_ready": "{{code}} : tireerien n'int ket anavezet c'hoazh"
   },
   "arenaQr": {
     "title": "Kodoù QR an tachennoù",
@@ -3112,7 +3126,8 @@
     "winner": "trec'her",
     "loser": "faezhet",
     "winner_is": "trec'her : {{name}}",
-    "seed": "Penn-rummad niv. {{n}}"
+    "seed": "Penn-rummad niv. {{n}}",
+    "code": "Emgann {{code}}"
   },
   "seedingTable": {
     "title": "Renkadur goude ar poulennoù",

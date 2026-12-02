@@ -126,6 +126,8 @@ export interface TeamArenaState {
   competitionId: string;
   /** Poule (ou tour et position du tableau) et rang de la rencontre : champs de l'appareil de piste */
   coords?: { poolNumber: number; round: number | null; position: number | null; number: number };
+  /** Code court de la rencontre de tableau (#2476) */
+  matchCode?: string;
   teamAId: string;
   teamAName: string;
   teamBId: string;

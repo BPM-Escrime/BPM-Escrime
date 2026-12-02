@@ -577,6 +577,8 @@
     "arena_exits": "Sorties d'arène",
     "matches_played": "Matchs joués",
     "avg_duration": "Durée moy.",
+    "avg_duration_win": "Durée victoires",
+    "avg_duration_loss": "Durée défaites",
     "early_finishes": "< 3 min",
     "export_pdf": "Exporter les statistiques (PDF)",
     "export_fencer_pdf": "Exporter ce combattant (PDF)",
@@ -806,6 +808,10 @@
     "kiosk_mode": "Mode kiosque",
     "matches": "matchs",
     "actions": "Actions",
+    "group_competition": "Épreuve",
+    "group_screens": "Écrans",
+    "group_share": "Partage et export",
+    "group_analysis": "Analyse",
     "collapse": "Réduire",
     "expand": "Développer",
     "season_quest": "Classement saison Quest",
@@ -813,7 +819,7 @@
     "presentation": "Mode Présentation",
     "kiosk_public": "Kiosque public",
     "properties": "Propriétés",
-    "actions_hint": "Comparaison, analytiques, partage QR...",
+    "actions_hint": "Propriétés, arbitrage, écrans, partage, export, statistiques",
     "remote_button": "Saisie distante / Piste"
   },
   "poolView": {
@@ -2358,7 +2364,10 @@
     "bracket": "Tableau",
     "bracket_view": "Vue tableau",
     "pyramid_view": "Vue pyramidale",
-    "pyramid": "Pyramide"
+    "pyramid": "Pyramide",
+    "code_search_placeholder": "Code (Q3…)",
+    "code_search_label": "Rechercher un match par son code",
+    "code_search_go": "Rechercher"
   },
   "formulaBuilder": {
     "name_ph": "Nom de la formule",
@@ -2590,7 +2599,12 @@
     "order_asc": "Croissant",
     "order_desc": "Décroissant",
     "expand_all": "Tout déplier",
-    "collapse_all": "Tout compacter"
+    "collapse_all": "Tout compacter",
+    "code_malformed": "Code invalide : {{code}} (ex. Q3, CD1, 128M1)",
+    "code_unknown": "Aucun match {{code}}",
+    "code_bye": "{{code}} : exempt",
+    "code_waiting": "{{code}} : en attente de {{list}}",
+    "code_not_ready": "{{code}} : tireurs pas encore connus"
   },
   "arenaQr": {
     "title": "QR Codes des pistes",
@@ -3112,7 +3126,8 @@
     "winner": "vainqueur",
     "loser": "battu",
     "winner_is": "vainqueur : {{name}}",
-    "seed": "Tête de série n° {{n}}"
+    "seed": "Tête de série n° {{n}}",
+    "code": "Match {{code}}"
   },
   "seedingTable": {
     "title": "Classement après poules",

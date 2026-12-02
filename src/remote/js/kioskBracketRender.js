@@ -85,9 +85,12 @@
         const winB = match.winnerId && fB && match.winnerId === fB.id;
         const sA = match.scoreA !== null && match.scoreA !== undefined ? match.scoreA : '';
         const sB = match.scoreB !== null && match.scoreB !== undefined ? match.scoreB : '';
-        const arenaHtml = match.arenaName
-          ? `<div class="bm-arena">${escHtml(match.arenaName)}</div>`
-          : '';
+        // Code court du match (#2476), devant la piste
+        const codeHtml = match.code ? `<strong>${escHtml(match.code)}</strong>` : '';
+        const arenaHtml =
+          match.arenaName || codeHtml
+            ? `<div class="bm-arena">${/* html */ codeHtml}${codeHtml && match.arenaName ? ' · ' : ''}${escHtml(match.arenaName || '')}</div>`
+            : '';
         const fontSize = scale < 0.7 ? 'style="font-size:0.62rem"' : '';
 
         cardsHtml += `<div class="${cls}" style="position:absolute;left:${escHtml(colX)}px;top:${escHtml(yTop)}px;width:${escHtml(sCardW)}px;height:${escHtml(sCardH)}px">

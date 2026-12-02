@@ -21,7 +21,9 @@ import {
   exportTeamResultsXMLFFE,
   type TeamXmlMatch,
 } from './multiFormatExport';
-import { layoutSuites, individualBracket } from './xmlTableauSuites';
+import { layoutSuites, individualBracket, teamBracket } from './xmlTableauSuites';
+import { mainBracketTable } from '../domain/teams/teamClassification';
+import { teamMatchCoder } from '../domain/teams/teamMatchCode';
 
 const competition = {
   id: 'E',
@@ -301,5 +303,45 @@ describe('XML individuel : une suite par tableau (ADR-0046)', () => {
     const suites = layoutSuites(deep(1, 27));
     expect(suites[25].id).toBe('SuiteTab_Z');
     expect(suites[26].id).toBe('SuiteTab_AA');
+  });
+});
+
+// ─── Code court des rencontres (#2476) : lettres de suite de l'export ───────
+
+describe('code court d’une rencontre d’équipes : lettre de suite de l’export XML (#2476)', () => {
+  for (const [n, placesUpTo] of [
+    [4, undefined],
+    [8, undefined],
+    [26, 16],
+    [27, undefined],
+  ] as const) {
+    it(`${n} équipes${placesUpTo ? `, places jusqu’à ${placesUpTo}` : ''}`, () => {
+      const { tableau, tables, matches } = playTeams(n, placesUpTo);
+      const suites = layoutSuites(teamBracket(mainBracketTable('E', tableau), tables, matches));
+      const coder = teamMatchCoder('E', tableau.size, n, { allPlaces: true, placesUpTo });
+      const codes = new Set<string>();
+      for (const s of suites)
+        for (const t of s.tableaux)
+          for (const e of t.matches) {
+            if (e.kind !== 'match') continue;
+            const m = e.match as TeamXmlMatch & { table: string };
+            const code = coder({ table: m.table, round: m.round, position: m.position })!;
+            const letter = code.match(/^([A-Z]*?)(F|[DQHST]\d+|\d+M\d+)$/)?.[1] || 'A';
+            expect(letter, code).toBe(s.id.slice('SuiteTab_'.length));
+            codes.add(code);
+          }
+      // Uniques
+      const all = [...matches.values()].flat();
+      expect(codes.size).toBe(all.length);
+    });
+  }
+
+  it('principal de 8 : Q1…Q4, D1, D2, F, petite finale en suite propre', () => {
+    const coder = teamMatchCoder('E', 8, 8, {});
+    expect(coder({ table: null, round: 4, position: 2 })).toBe('Q3');
+    expect(coder({ table: 'E', round: 2, position: 1 })).toBe('D2');
+    expect(coder({ table: 'E', round: 1, position: 0 })).toBe('F');
+    expect(coder({ table: 'E', round: 1, position: 1 })).toBe('BF');
+    expect(coder({ table: null, round: null, position: null })).toBeUndefined();
   });
 });

@@ -21,6 +21,8 @@ import { JOURNAL_EVENT } from '../../shared/api/events';
 import type { CardReason } from '../../shared/types';
 import type { TeamArenaCard, TeamArenaFencerCard, TeamArenaState } from './types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
+import type { CommandContext } from '../engine/commands/context';
+import { teamTableauCodes } from '../engine/commands/matchCodes';
 import { runTeamCommand, type TeamCommandOutcome, type TeamSource } from './teamCommand';
 
 type S = RemoteScoreServer;
@@ -315,6 +317,16 @@ export function setTeamArenaMatch(
   );
   const current = currentRelayIndex(detail);
   const reopened = detail.bouts[current]?.status === 'in_progress' ? detail.bouts[current] : null;
+  // Code court de la rencontre de tableau (#2476) ; poule : aucun
+  let matchCode: string | undefined;
+  if (competition && detail.round != null && detail.poolNumber == null) {
+    try {
+      const engineCtx = { db: ctx.db } as unknown as CommandContext;
+      matchCode = teamTableauCodes(engineCtx, competition).get(detail.id);
+    } catch {
+      matchCode = undefined;
+    }
+  }
   ctx.teamArenaState.set(arenaId, {
     format: settings?.teamFormat === 'laser-arena' ? 'laser-arena' : 'fie-relay',
     weapon,
@@ -329,6 +341,7 @@ export function setTeamArenaMatch(
       position: detail.position ?? null,
       number: detail.number ?? 1,
     },
+    ...(matchCode ? { matchCode } : {}),
     teamAId: detail.teamAId,
     teamAName: detail.teamAName,
     teamBId: detail.teamBId,
@@ -395,6 +408,7 @@ export function getPublicTeamArenaState(ctx: TeamArenaContext, arenaId: string):
     fencerCards: state.fencerCards,
     cardReasons: relay ? getAvailableReasons(state.weapon) : [],
     matchId: state.matchId,
+    matchCode: state.matchCode ?? null,
     teamAId: state.teamAId,
     teamAName: state.teamAName,
     teamBId: state.teamBId,

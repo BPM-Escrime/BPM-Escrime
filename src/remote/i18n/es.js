@@ -27,6 +27,7 @@
     'Control de asistencia no configurado: el DT debe definir una contraseña.',
   /* commun */
   'remote.arena': 'Arena',
+  'remote.match_code': 'Código del combate',
   'remote.piste': 'Pista',
   'remote.connecting': 'Conectando...',
   'remote.syncing': '⟳ Sincronizando...',

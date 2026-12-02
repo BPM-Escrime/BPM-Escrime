@@ -27,6 +27,7 @@
     'Anwesenheitskontrolle nicht eingerichtet: Die Turnierleitung muss ein Passwort festlegen.',
   /* commun */
   'remote.arena': 'Arena',
+  'remote.match_code': 'Gefechtscode',
   'remote.piste': 'Bahn',
   'remote.connecting': 'Verbinden...',
   'remote.syncing': '⟳ Sync...',

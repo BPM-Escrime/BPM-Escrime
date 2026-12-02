@@ -130,6 +130,8 @@ const FencerStatsSchema = z.object({
   matchesPlayed: z.number(),
   totalDurationSeconds: z.number(),
   averageDurationSeconds: z.number(),
+  averageWinDurationSeconds: z.number().optional(),
+  averageLossDurationSeconds: z.number().optional(),
   matchesFinishedEarly: z.number(),
 });
 

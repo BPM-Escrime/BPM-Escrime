@@ -25,6 +25,7 @@
   'checkin.not_configured': "Appel non configuré : le DT doit définir un mot de passe d'appel.",
   /* commun */
   'remote.arena': 'Arène',
+  'remote.match_code': 'Code du match',
   'remote.piste': 'Piste',
   'remote.connecting': 'Connexion...',
   'remote.syncing': '⟳ Sync...',

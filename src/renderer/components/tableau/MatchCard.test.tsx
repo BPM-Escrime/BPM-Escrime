@@ -107,3 +107,21 @@ describe('MatchCard accessibilité (RGAA, #2471)', () => {
     expect(container.querySelectorAll('.match-fencer-name')[1]).toHaveTextContent('—à déterminer');
   });
 });
+
+describe('MatchCard code court (#2476)', () => {
+  it('pastille en haut à gauche, lue en tête du nom du bouton', () => {
+    const { container } = setup({ code: 'Q1' });
+    expect(container.querySelector('.match-card-head .match-code')).toHaveTextContent('Q1');
+    expect(container.querySelector('.match-card-hit')!.getAttribute('aria-label')).toMatch(/Q1/);
+    expect(container.querySelector('.match-card-slot')).toHaveAttribute('data-match-id', 'm1');
+  });
+
+  it('sans code : pas de pastille ; trouvé par la recherche : mis en évidence', () => {
+    const { container, rerender } = setup();
+    expect(container.querySelector('.match-code')).toBeNull();
+    rerender(
+      <MatchCard match={match} viewMode="full" baseMatchHeight={100} code="Q1" highlighted />
+    );
+    expect(container.querySelector('.match-card')).toHaveClass('match-card--found');
+  });
+});

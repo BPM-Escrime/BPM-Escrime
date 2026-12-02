@@ -5,7 +5,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import CompetitionHeader from './CompetitionHeader';
 import type { Competition } from '../../../shared/types';
 
@@ -22,11 +22,7 @@ const competition = {
 
 const noop = () => {};
 
-function renderHeader(
-  onOpenRemote?: () => void,
-  setShowPropertiesModal: () => void = noop,
-  currentPhase: 'checkin' | 'remote' = 'checkin'
-) {
+function renderHeader(onOpenRemote?: () => void, currentPhase: 'checkin' | 'remote' = 'checkin') {
   return render(
     <CompetitionHeader
       competition={competition}
@@ -49,19 +45,128 @@ function renderHeader(
       setShowPresentation={noop}
       setShowKiosk={noop}
       setShowKioskDisplay={noop}
-      setShowPropertiesModal={setShowPropertiesModal}
+      onOpenProperties={noop}
       setShowExportCenter={noop}
       onOpenRemote={onOpenRemote}
     />
   );
 }
 
-describe('CompetitionHeader - bouton propriétés (#1505)', () => {
-  it('affiche le bouton directement dans le bandeau et ouvre les propriétés', () => {
+type MenuProps = Partial<React.ComponentProps<typeof CompetitionHeader>>;
+
+function renderMenu(props: MenuProps = {}) {
+  return render(
+    <CompetitionHeader
+      competition={competition}
+      language="fr"
+      t={(k: string) => k}
+      matchProgress={null}
+      showConfetti={false}
+      showActionsMenu={true}
+      setShowActionsMenu={noop}
+      actionsMenuRef={{ current: null }}
+      currentPhase="checkin"
+      pools={[]}
+      tableauMatches={[]}
+      fencersCount={0}
+      checkedInCount={0}
+      setShowFencerComparison={noop}
+      setShowAnalytics={noop}
+      setShowSeasonRanking={noop}
+      setShowQRCode={noop}
+      setShowPresentation={noop}
+      setShowKiosk={noop}
+      setShowKioskDisplay={noop}
+      onOpenProperties={noop}
+      setShowExportCenter={noop}
+      {...props}
+    />
+  );
+}
+
+describe('CompetitionHeader - menu Actions (#2541)', () => {
+  it('bouton libellé « Actions », menu annoncé, plus de bouton Propriétés isolé', () => {
+    renderHeader();
+    const trigger = screen.getByRole('button', { name: 'competitionHeader.actions' });
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'competitionHeader.properties' })).toBeNull();
+  });
+
+  it('clic : bascule l’ouverture du menu', () => {
     const setShow = vi.fn();
-    renderHeader(undefined, setShow);
-    fireEvent.click(screen.getByRole('button', { name: 'competitionHeader.properties' }));
-    expect(setShow).toHaveBeenCalledWith(true);
+    renderMenu({ showActionsMenu: false, setShowActionsMenu: setShow });
+    fireEvent.click(screen.getByRole('button', { name: 'competitionHeader.actions' }));
+    expect(setShow).toHaveBeenCalledTimes(1);
+  });
+
+  it('groupe Épreuve en tête : Informations générales, Formule, Arbitrage, sur leur onglet', () => {
+    const onOpen = vi.fn();
+    const setShow = vi.fn();
+    renderMenu({ onOpenProperties: onOpen, setShowActionsMenu: setShow });
+    const items = screen.getAllByRole('menuitem').map(i => i.textContent?.trim());
+    expect(items.slice(0, 3)).toEqual([
+      'properties.general_info',
+      'properties.formula',
+      'properties.refereeing',
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'properties.general_info' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'properties.formula' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'properties.refereeing' }));
+    expect(onOpen.mock.calls).toEqual([['general'], ['formula'], ['refereeing']]);
+    expect(setShow).toHaveBeenCalledWith(false);
+  });
+
+  it('aperçu de formule : pas d’entrée Formule', () => {
+    renderMenu({ formulaPreview: true });
+    expect(screen.queryByRole('menuitem', { name: 'properties.formula' })).toBeNull();
+  });
+
+  it('groupes titrés ; groupe Écrans absent sans poule ni tableau', () => {
+    renderMenu();
+    expect(screen.getAllByRole('group').map(g => g.getAttribute('aria-labelledby'))).toEqual([
+      'comp-actions-competition',
+      'comp-actions-share',
+      'comp-actions-analysis',
+    ]);
+    expect(
+      screen.getByRole('group', { name: 'competitionHeader.group_competition' })
+    ).toBeInTheDocument();
+  });
+
+  it('poules en cours : groupe Écrans avec présentation, kiosque et écran public', () => {
+    renderMenu({ currentPhase: 'pools', pools: [{ matches: [] }] });
+    const screens = screen.getByRole('group', { name: 'competitionHeader.group_screens' });
+    expect(screens).toHaveTextContent('competitionHeader.presentation');
+    expect(screens).toHaveTextContent('competitionHeader.kiosk_mode');
+    expect(screens).toHaveTextContent('competitionHeader.kiosk_public');
+  });
+
+  it('Saison Quest seulement au sabre laser', () => {
+    renderMenu();
+    expect(screen.queryByRole('menuitem', { name: 'competitionHeader.season_quest' })).toBeNull();
+    cleanup();
+    renderMenu({ competition: { ...competition, weapon: 'L' } as Competition });
+    expect(
+      screen.getByRole('menuitem', { name: 'competitionHeader.season_quest' })
+    ).toBeInTheDocument();
+  });
+
+  it('clavier : focus sur la 1re entrée, flèches circulaires, Échap ferme et rend le focus', () => {
+    const setShow = vi.fn();
+    renderMenu({ setShowActionsMenu: setShow });
+    const items = screen.getAllByRole('menuitem');
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(items[0], { key: 'ArrowDown' });
+    expect(items[1]).toHaveFocus();
+    fireEvent.keyDown(items[1], { key: 'ArrowUp' });
+    fireEvent.keyDown(items[0], { key: 'ArrowUp' });
+    expect(items[items.length - 1]).toHaveFocus();
+    fireEvent.keyDown(items[items.length - 1], { key: 'Home' });
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(items[0], { key: 'Escape' });
+    expect(setShow).toHaveBeenCalledWith(false);
+    expect(screen.getByRole('button', { name: 'competitionHeader.actions' })).toHaveFocus();
   });
 });
 
@@ -74,7 +179,7 @@ describe('CompetitionHeader - bouton saisie distante', () => {
   });
 
   it('reste surligné (aria-current) quand la vue saisie distante est active', () => {
-    renderHeader(vi.fn(), noop, 'remote');
+    renderHeader(vi.fn(), 'remote');
     expect(screen.getByText('competitionHeader.remote_button').closest('button')).toHaveAttribute(
       'aria-current',
       'page'
@@ -95,39 +200,12 @@ describe('CompetitionHeader - bouton saisie distante', () => {
 });
 
 describe('CompetitionHeader - publication GREG dans le menu (#2471)', () => {
-  const renderMenu = (gregAutoOn: boolean, onGregAutoChange?: (on: boolean) => void) =>
-    render(
-      <CompetitionHeader
-        competition={competition}
-        language="fr"
-        t={(k: string) => k}
-        matchProgress={null}
-        showConfetti={false}
-        showActionsMenu={true}
-        setShowActionsMenu={noop}
-        actionsMenuRef={{ current: null }}
-        currentPhase="checkin"
-        pools={[]}
-        tableauMatches={[]}
-        fencersCount={0}
-        checkedInCount={0}
-        setShowFencerComparison={noop}
-        setShowAnalytics={noop}
-        setShowSeasonRanking={noop}
-        setShowQRCode={noop}
-        setShowPresentation={noop}
-        setShowKiosk={noop}
-        setShowKioskDisplay={noop}
-        setShowPropertiesModal={noop}
-        setShowExportCenter={noop}
-        gregAutoOn={gregAutoOn}
-        onGregAutoChange={onGregAutoChange}
-      />
-    );
+  const renderGreg = (gregAutoOn: boolean, onGregAutoChange?: (on: boolean) => void) =>
+    renderMenu({ gregAutoOn, onGregAutoChange });
 
   it('case à cocher de menu, état lu par aria-checked, bascule au clic', () => {
     const onChange = vi.fn();
-    renderMenu(false, onChange);
+    renderGreg(false, onChange);
     const item = screen.getByRole('menuitemcheckbox', { name: /exportCenter.greg_auto_title/ });
     expect(item).toHaveAttribute('aria-checked', 'false');
     fireEvent.click(item);
@@ -136,7 +214,7 @@ describe('CompetitionHeader - publication GREG dans le menu (#2471)', () => {
 
   it('activée : aria-checked vrai, clic la coupe', () => {
     const onChange = vi.fn();
-    renderMenu(true, onChange);
+    renderGreg(true, onChange);
     const item = screen.getByRole('menuitemcheckbox');
     expect(item).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(item);
@@ -144,7 +222,7 @@ describe('CompetitionHeader - publication GREG dans le menu (#2471)', () => {
   });
 
   it('sans gestionnaire : pas d’entrée GREG', () => {
-    renderMenu(false);
+    renderGreg(false);
     expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
   });
 });
