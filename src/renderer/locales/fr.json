@@ -3549,7 +3549,8 @@
     "C": "Cuisse",
     "P": "Pied",
     "T": "Tête",
-    "R": "Tronc"
+    "R": "Tronc",
+    "H": "Manche du sabre"
   },
   "clubStats": {
     "body_zones_title": "Zones du corps touchées",

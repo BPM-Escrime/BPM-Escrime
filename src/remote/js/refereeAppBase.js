@@ -852,7 +852,7 @@ class RefereeAppBase {
     // Appareil de piste en maître et en ligne : la tablette ne fait que corriger (retrait), pas saisir (#1829)
     if (points > 0 && this.cyranoMasterLock) {
       this.showNotification(window.T('referee.cyrano_master_lock'));
-      return;
+      return false;
     }
     const check = BPRefereeScoring.validateAddScore({
       hasMatch: !!this.currentMatch,
@@ -865,17 +865,17 @@ class RefereeAppBase {
     });
     if (!check.ok) {
       if (check.notify) this.showNotification(window.T(check.notify, check.params));
-      return;
+      return false;
     }
 
-    // Salve ouverte pour ce tireur : la zone est saisie, pas marquée (refereeSalve.js)
-    if (points > 0 && window.BPRefereeSalve?.record(this, fencer, this.zoneLetter(points))) return;
+    const zone = this.zoneLetter(points);
+    // Salve ouverte : zone saisie, pas marquée (refereeSalve.js) ; vrai = touche prise
+    if (points > 0 && window.BPRefereeSalve?.record(this, fencer, zone)) return true;
     this.pushHistory('score');
     BPRefereeFeedback.afterScore(this, points);
     if (navigator.vibrate) navigator.vibrate(BPRefereeScoring.vibrationMs(points));
 
     const ef = this._effectiveFencer(fencer);
-    const zone = this.zoneLetter(points);
     if (ef === 'A') {
       this.scoreA = Math.max(0, this.scoreA + points);
       this.touchesA.push(zone);
@@ -895,6 +895,7 @@ class RefereeAppBase {
 
     this.broadcastUpdate();
     this.saveScore();
+    return true;
   }
 
   // Appareil de piste en maître et en ligne : les cartons viennent de l'appareil ; la tablette ne

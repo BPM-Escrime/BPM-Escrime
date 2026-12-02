@@ -52,6 +52,7 @@
   'referee.body_zone_foot': 'Fuß',
   'referee.body_zone_head': 'Kopf',
   'referee.body_zone_trunk': 'Rumpf',
+  'referee.body_zone_hilt': 'Säbelgriff',
   'referee.salve_aria': 'Salve für diesen Fechter zählen',
   'referee.salve_title': 'Salve für diesen Fechter zählen',
   'referee.card_yellow': 'Gelbe Karte (+3 Gegner)',

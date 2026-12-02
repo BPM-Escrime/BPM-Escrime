@@ -3549,7 +3549,8 @@
     "C": "Coxa",
     "P": "Pé",
     "T": "Cabeça",
-    "R": "Tronco"
+    "R": "Tronco",
+    "H": "Punho do sabre"
   },
   "clubStats": {
     "body_zones_title": "Zonas do corpo atingidas",

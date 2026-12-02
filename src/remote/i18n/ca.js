@@ -51,6 +51,7 @@
   'referee.body_zone_foot': 'Peu',
   'referee.body_zone_head': 'Cap',
   'referee.body_zone_trunk': 'Tronc',
+  'referee.body_zone_hilt': 'Empunyadura del sabre',
   'referee.salve_aria': 'Comptar una salva per a aquest tirador',
   'referee.salve_title': 'Comptar una salva per a aquest tirador',
   'referee.card_yellow': 'Targeta groga (+3 adv.)',

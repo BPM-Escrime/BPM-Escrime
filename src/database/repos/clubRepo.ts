@@ -1438,7 +1438,7 @@ export class ClubRepo {
     // Zones de la tablette (docs/adr/0031) ; saisie sans zones : celles déjà enregistrées
     const zones = (list: readonly string[] | undefined, old: string | undefined) =>
       list ? boutZones(list) : (old ?? null);
-    // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R
+    // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R H
     const corps = (list: readonly string[] | undefined, old: string | undefined) =>
       list ? bodyZonesString(list) : (old ?? null);
     this.sql.run(

@@ -50,6 +50,7 @@
   'referee.body_zone_foot': 'Pied',
   'referee.body_zone_head': 'Tête',
   'referee.body_zone_trunk': 'Tronc',
+  'referee.body_zone_hilt': 'Manche du sabre',
   'referee.salve_aria': 'Compter une salve pour ce tireur',
   'referee.salve_title': 'Compter une salve pour ce tireur',
   'referee.card_yellow': 'Carton jaune (+3 adv)',

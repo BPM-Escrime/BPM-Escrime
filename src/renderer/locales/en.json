@@ -3549,7 +3549,8 @@
     "C": "Thigh",
     "P": "Foot",
     "T": "Head",
-    "R": "Trunk"
+    "R": "Trunk",
+    "H": "Sabre hilt"
   },
   "clubStats": {
     "body_zones_title": "Body zones hit",

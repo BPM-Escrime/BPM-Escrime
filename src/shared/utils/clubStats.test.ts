@@ -100,8 +100,8 @@ describe('Mode Club : statistiques (#1872)', () => {
       sessions: 3,
       zonesScored: { A: 0, B: 0, C: 0 },
       zonesReceived: { A: 0, B: 0, C: 0 },
-      corpsScored: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
-      corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
+      corpsScored: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 },
+      corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 },
     });
   });
 

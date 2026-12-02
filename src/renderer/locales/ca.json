@@ -3549,7 +3549,8 @@
     "C": "Cuixa",
     "P": "Peu",
     "T": "Cap",
-    "R": "Tronc"
+    "R": "Tronc",
+    "H": "Empunyadura del sabre"
   },
   "clubStats": {
     "body_zones_title": "Zones del cos tocades",
