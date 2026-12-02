@@ -11,6 +11,8 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Webpack renderer : tas Node par défaut (~2 Go) insuffisant sur macos-15-intel (OOM)
+  NODE_OPTIONS: --max-old-space-size=6144
 
 jobs:
   quality:
