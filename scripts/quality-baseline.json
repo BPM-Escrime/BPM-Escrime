@@ -27,7 +27,7 @@
   "tinyFont": 0,
   "diagProbe": 0,
   "lineExceptions": {
-    "src/renderer/styles/design.css": 2024,
+    "src/renderer/styles/design.css": 1957,
     "src/renderer/styles/main.css": 2994,
     "src/renderer/components/wiki/wikiData.ts": 2035,
     "src/remote/kiosk.html": 1673,
