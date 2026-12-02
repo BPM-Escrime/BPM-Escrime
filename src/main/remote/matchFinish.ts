@@ -17,9 +17,10 @@ import {
   type LastFinishedSnapshot,
   type PrevRefusal,
 } from './prevMatch';
-import type { ArenaMatch } from '../../shared/types/remote';
+import type { ArenaMatch, ArenaTouches } from '../../shared/types/remote';
 import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
 import { notifyScreen, notifyTraining } from './remoteActivity';
+import { bodyZoneList } from '../../shared/domain/club/bodyZones';
 
 type S = RemoteScoreServer;
 
@@ -59,26 +60,20 @@ export interface MatchFinishContext {
 export type TrainingFinishRecord = S['trainingHistory'][number];
 
 /** Zones de touche de la tablette (copie), seulement si au moins une touche a une zone */
-function trainingZones(
-  touches:
-    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] } | undefined
-): {
-  touchesA?: string[];
-  touchesB?: string[];
-  corpsA?: string[];
-  corpsB?: string[];
-} {
+function trainingZones(touches: ArenaTouches | undefined): Partial<ArenaTouches> {
   if (!touches) return {};
-  const out: { touchesA?: string[]; touchesB?: string[]; corpsA?: string[]; corpsB?: string[] } =
-    {};
+  const out: Partial<ArenaTouches> = {};
   if (touches.touchesA.length + touches.touchesB.length > 0) {
     out.touchesA = [...touches.touchesA];
     out.touchesB = [...touches.touchesB];
   }
-  // Zones du corps (ADR-0055), toute arme : copiées seulement si saisies
-  if ((touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0) {
-    out.corpsA = [...(touches.corpsA ?? [])];
-    out.corpsB = [...(touches.corpsB ?? [])];
+  // Zones du corps (ADR-0055), toute arme : alphabet fermé, ≤ 200 par côté, gardées si saisies.
+  // Historique d'entraînement en mémoire, une lettre par touche (format de corps_a / corps_b)
+  const corpsA = bodyZoneList(touches.corpsA);
+  const corpsB = bodyZoneList(touches.corpsB);
+  if (corpsA.length + corpsB.length > 0) {
+    out.corpsA = corpsA;
+    out.corpsB = corpsB;
   }
   return out;
 }

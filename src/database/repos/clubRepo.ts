@@ -52,7 +52,7 @@ import {
 } from '../../shared/utils/clubPlan';
 import { safeJsonParse } from './dbUtils';
 import { planClubImport, type ClubImportResult } from '../../shared/utils/clubImport';
-import { isIsoDate, winnerFromScore } from '../../shared/utils/clubStats';
+import { isIsoDate, winnerFromScore } from '../../shared/domain/club/clubStats';
 import {
   isRemoteScorable,
   parseClubWeapons,

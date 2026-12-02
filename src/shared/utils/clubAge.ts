@@ -3,7 +3,7 @@
  * plages de catégories (séances, pointage, exercices, statistiques) et séances récurrentes.
  * Licensed under GPL-3.0
  */
-import { isIsoDate } from './clubStats';
+import { isIsoDate } from '../domain/club/clubStats';
 
 // Règles d'âge dans le domaine (docs/adr/0002, 0039) ; réexportées pour le Mode Club
 export {

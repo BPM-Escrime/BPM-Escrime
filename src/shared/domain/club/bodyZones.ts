@@ -20,6 +20,14 @@ export function isBodyZoneCode(z: unknown): z is BodyZoneCode {
   return typeof z === 'string' && (BODY_ZONE_CODES as readonly string[]).includes(z);
 }
 
+/**
+ * Zones reçues d'une tablette (valeur quelconque) → liste d'une lettre par touche, alphabet
+ * fermé, au plus MAX_BODY_ZONES ; lettres inconnues écartées, non-tableau → liste vide
+ */
+export function bodyZoneList(list: unknown): BodyZoneCode[] {
+  return Array.isArray(list) ? list.filter(isBodyZoneCode).slice(0, MAX_BODY_ZONES) : [];
+}
+
 /** Liste de zones → chaîne d'une lettre par touche ; lettres inconnues écartées */
 export function bodyZonesString(list: readonly unknown[]): string {
   return list.filter(isBodyZoneCode).slice(0, MAX_BODY_ZONES).join('');

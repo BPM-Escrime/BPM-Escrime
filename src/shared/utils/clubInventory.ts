@@ -13,7 +13,7 @@ import type {
   ClubLoan,
 } from '../types/club';
 import { Weapon } from '../types';
-import { isIsoDate } from './clubStats';
+import { isIsoDate } from '../domain/club/clubStats';
 
 export const ITEM_CATEGORIES: readonly ClubItemCategoryStandard[] = [
   'weapon',

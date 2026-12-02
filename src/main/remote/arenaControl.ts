@@ -21,6 +21,7 @@ import { notifyScreen } from './remoteActivity';
 import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
+import { bodyZoneList } from '../../shared/domain/club/bodyZones';
 
 type S = RemoteScoreServer;
 
@@ -391,9 +392,9 @@ export function handleArenaControl(
         };
         if (data.touchesA !== undefined) currentTouches.touchesA = data.touchesA;
         if (data.touchesB !== undefined) currentTouches.touchesB = data.touchesB;
-        // Zones du corps (ADR-0055) : recopiées sur le combat pour la tablette (sync)
-        if (data.corpsA !== undefined) currentTouches.corpsA = data.corpsA;
-        if (data.corpsB !== undefined) currentTouches.corpsB = data.corpsB;
+        // Zones du corps (ADR-0055) : alphabet fermé, ≤ 200 par côté, recopiées sur le combat
+        if (data.corpsA !== undefined) currentTouches.corpsA = bodyZoneList(data.corpsA);
+        if (data.corpsB !== undefined) currentTouches.corpsB = bodyZoneList(data.corpsB);
         ctx.arenaTouches.set(data.arenaId, currentTouches);
         if (arena.currentMatch) {
           arena.currentMatch.corpsA = currentTouches.corpsA ?? [];

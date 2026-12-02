@@ -229,6 +229,21 @@ d('Mode Club : séances, présence et combats', () => {
     });
     expect(report.stats).toMatchObject({ bouts: 1, victories: 1 });
     expect(report.headToHead).toHaveLength(1);
+
+    // Zones du corps (docs/adr/0055) : passées par le contrat, filtrées, sans effet sur le résultat
+    const zoned = await op('finishClubBout', {
+      boutId: bout.id,
+      result: { scoreA: 5, scoreB: 2, corpsA: ['B', 'J', 'x'], corpsB: ['T'] },
+    });
+    expect(zoned).toMatchObject({ corpsA: 'BJ', corpsB: 'T', winnerId: a.id, scoreA: 5 });
+    const zonedReport = await op('getClubMemberReport', {
+      memberId: a.id,
+      clubId: c.id,
+      groupBy: 'quarter',
+    });
+    expect(zonedReport.stats).toMatchObject({ victories: 1, indice: 3 });
+    expect(zonedReport.stats.corpsScored).toMatchObject({ B: 1, J: 1 });
+    expect(zonedReport.stats.corpsReceived).toMatchObject({ T: 1 });
     expect(report.progression.map((p: { period: { key: string } }) => p.period.key)).toEqual([
       '2026-T4',
     ]);

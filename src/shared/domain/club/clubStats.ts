@@ -1,9 +1,9 @@
 /**
  * BPM - Escrime - Mode Club (#1872) : périodes (séance, mois, trimestre,
- * saison sportive septembre → août) et statistiques des membres. Fonctions pures.
+ * saison sportive septembre → août) et statistiques des membres. Fonctions pures (docs/adr/0002, 0055).
  * Licensed under GPL-3.0
  */
-import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
+import { addBodyZones, emptyBodyZoneCounts } from './bodyZones';
 import type {
   ClubBout,
   ClubHeadToHead,
@@ -11,7 +11,7 @@ import type {
   ClubPeriod,
   ClubPeriodKind,
   ClubZoneCounts,
-} from '../types/club';
+} from '../../types/club';
 
 /** Premier mois de la saison sportive (septembre) */
 export const SEASON_START_MONTH = 9;

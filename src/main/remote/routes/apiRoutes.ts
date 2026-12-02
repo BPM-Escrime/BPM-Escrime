@@ -5,7 +5,13 @@
 
 import { scoreRefusal } from '../scoreCommand';
 import type express from 'express';
-import type { Arena, ArenaMatch, OrgNote, RemoteSession } from '../../../shared/types/remote';
+import type {
+  Arena,
+  ArenaMatch,
+  ArenaTouches,
+  OrgNote,
+  RemoteSession,
+} from '../../../shared/types/remote';
 import type { CustomScoringConfig } from '../../../shared/types';
 import type { MatchRouteContext } from './matchRoutes';
 import { registerClubRoutes } from './clubRoutes';
@@ -38,10 +44,7 @@ export interface ApiRouteContext extends MatchRouteContext {
   readonly ttsConfig: { voiceName: string | null; rate: number; announce: Record<string, boolean> };
   readonly stripPlan: { start: number; unavailable: number[] };
   readonly arenaCards: Map<string, { cardsA: string[]; cardsB: string[] }>;
-  readonly arenaTouches: Map<
-    string,
-    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] }
-  >;
+  readonly arenaTouches: Map<string, ArenaTouches>;
   readonly arenaSuddenDeath: Map<string, boolean>;
   readonly arenaWaitingOvertime: Map<string, boolean>;
   readonly requireArenaAuth: express.RequestHandler<{ arenaId: string }>;

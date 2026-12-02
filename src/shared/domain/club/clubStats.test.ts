@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ClubBout } from '../types/club';
+import type { ClubBout } from '../../types/club';
 import {
   computeHeadToHead,
   computeLeaderboard,

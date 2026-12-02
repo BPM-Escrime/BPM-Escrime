@@ -178,6 +178,14 @@ export interface ArenaMatch {
   recalledOut?: { fencer: 'A' | 'B'; reason: 'abandon' | 'exclusion' };
 }
 
+/** Touches d'une arène : zones de cible A / B / C (docs/adr/0031), zones du corps (docs/adr/0055) */
+export interface ArenaTouches {
+  touchesA: string[];
+  touchesB: string[];
+  corpsA?: string[];
+  corpsB?: string[];
+}
+
 export interface ArenaUpdate {
   arenaId: string;
   match: ArenaMatch | null;

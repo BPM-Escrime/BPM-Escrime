@@ -19,7 +19,7 @@ import {
   computeLeaderboard,
   computeMemberStats,
   statsByPeriod,
-} from '../../../shared/utils/clubStats';
+} from '../../../shared/domain/club/clubStats';
 import { inAgeRange, memberAgeCategory } from '../../../shared/utils/clubAge';
 import { buildMemberTimeline } from '../../../shared/domain/club/memberTimeline';
 import type { CommandContext } from './context';

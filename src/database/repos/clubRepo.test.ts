@@ -6,6 +6,7 @@ import { ClubRepo } from './clubRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
 import { Weapon } from '../../shared/types';
+import { computeMemberStats } from '../../shared/domain/club/clubStats';
 
 let DatabaseSync: (new (path: string) => SqliteDb) | null = null;
 try {
@@ -597,6 +598,20 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
         corpsA: 'BJT',
         corpsB: 'M',
       });
+      // Ni vainqueur ni indice : des zones toutes portées par B ne changent pas le résultat
+      const plain = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      const p0 = repo.finishBout(plain.id, { scoreA: 5, scoreB: 3 })!;
+      const zoned = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      const z0 = repo.finishBout(zoned.id, {
+        scoreA: 5,
+        scoreB: 3,
+        corpsA: [],
+        corpsB: Array(20).fill('T'),
+      })!;
+      expect(z0.winnerId).toBe(p0.winnerId);
+      expect(z0.winnerId).toBe(a);
+      expect([z0.scoreA, z0.scoreB]).toEqual([p0.scoreA, p0.scoreB]);
+      expect(computeMemberStats(a, [z0]).indice).toBe(computeMemberStats(a, [p0]).indice);
       // Zones de cible (Sabre Laser, A/B/C) n'écrivent pas les zones du corps
       expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, zonesA: ['A'] })).toMatchObject({
         zonesA: 'A',

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_BODY_ZONES,
   addBodyZones,
+  bodyZoneList,
   bodyZonesString,
   emptyBodyZoneCounts,
   isBodyZoneCode,
@@ -16,6 +17,13 @@ describe('zones du corps (docs/adr/0055)', () => {
   it('bodyZonesString garde les lettres valides, dans l’ordre, et plafonne', () => {
     expect(bodyZonesString(['B', 'x', 'J', 'A', 'Z'])).toBe('BJA');
     expect(bodyZonesString(Array(MAX_BODY_ZONES + 50).fill('T'))).toHaveLength(MAX_BODY_ZONES);
+  });
+
+  it('bodyZoneList filtre une valeur de tablette quelconque, dans l’ordre, et plafonne', () => {
+    expect(bodyZoneList(['B', 'x', 'J', 3, null, 'R'])).toEqual(['B', 'J', 'R']);
+    expect(bodyZoneList(Array(MAX_BODY_ZONES + 1).fill('P'))).toHaveLength(MAX_BODY_ZONES);
+    expect(bodyZoneList('BJ')).toEqual([]);
+    expect(bodyZoneList(undefined)).toEqual([]);
   });
 
   it('addBodyZones compte chaque zone sans lien avec un barème de points', () => {

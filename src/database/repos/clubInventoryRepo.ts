@@ -27,7 +27,7 @@ import {
   pdfDataUrl,
   seriesNames,
 } from '../../shared/utils/clubInventory';
-import { isIsoDate } from '../../shared/utils/clubStats';
+import { isIsoDate } from '../../shared/domain/club/clubStats';
 import type { SqlExecutor } from './sqlExecutor';
 
 interface ItemRow {

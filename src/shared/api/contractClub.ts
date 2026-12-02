@@ -62,6 +62,8 @@ const ClubWeapon = z.union([WeaponEnum, z.literal('A')]) satisfies z.ZodType<Clu
 /** Image en data URL (plan de cours, exercice) : 1,4 M de caractères au plus comme le dépôt */
 const Image = z.string().max(1_400_000);
 const Score = z.number().int().min(0).max(999);
+/** Zones du corps d'un côté (docs/adr/0055) : filtrées et plafonnées à 200 par le dépôt */
+const BodyZoneList = z.array(z.string().max(1)).max(1000).readonly();
 
 const ExerciseCategory = z.enum([
   'warmup',
@@ -518,6 +520,12 @@ export const clubOperations = {
         entryMode: EntryMode.optional(),
         /** Durée en secondes */
         duration: z.number().min(0).max(86_400).optional(),
+        /**
+         * Zones du corps des touches portées par A / B (docs/adr/0055) : une lettre par touche,
+         * B A M J C P T R ; lettre inconnue écartée par le dépôt. Absent : zones déjà enregistrées
+         */
+        corpsA: BodyZoneList.optional(),
+        corpsB: BodyZoneList.optional(),
       }),
     }),
     output: z.custom<ClubBout | null>(),

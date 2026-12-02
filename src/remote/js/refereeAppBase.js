@@ -55,12 +55,7 @@ class RefereeAppBase {
     this.currentMatch = null;
     this.scoreA = 0;
     this.scoreB = 0;
-    this.cardsA = [];
-    this.cardsB = [];
-    this.touchesA = []; // zones touchées par A : 'A' | 'B' | 'C'
-    this.touchesB = []; // zones touchées par B : 'A' | 'B' | 'C'
-    this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
-    this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
+    this._resetBoutMarks(); // cartons, touches, zones du corps, fautes
     this.matchStatus = 'not_started';
     this.defaultTimerSeconds = 180; // durée par défaut, mise à jour depuis les settings
     this.timerSeconds = 180; // 3 minutes
@@ -93,8 +88,6 @@ class RefereeAppBase {
     this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
     this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
     this.salvesB = 0;
-    this.corpsA = []; // zones du corps (docs/adr/0055), recopiées du serveur
-    this.corpsB = [];
     this.bodyZoneMode = false; // mode « zones du corps » de la tablette (refereeBodyZones.js)
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
@@ -147,14 +140,9 @@ class RefereeAppBase {
           // Verrou des cartons chrono en marche : dépend des règles (#2254)
           if (typeof this.updateCardButtons === 'function') this.updateCardButtons();
           if (s.trainingCustomRules) this.trainingCustomRules = s.trainingCustomRules;
-          // Zones du corps demandées au lancement (#2530) : mode activé une fois, bascule ensuite libre
-          if (s.trainingCustomRules?.bodyZones === true && !this.bodyZonesPresetApplied) {
-            this.bodyZonesPresetApplied = true;
-            this.bodyZoneMode = true;
-          }
           this.isTrainingMode = s.isTrainingMode === true;
           this.applySalveButtons();
-          this.applyBodyZones();
+          window.BPRefereeBodyZones.applyRules(this, s.trainingCustomRules);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
           if (this.isModernFencing) {
@@ -730,14 +718,7 @@ class RefereeAppBase {
     this.currentMatch = match;
     this.scoreA = match.scoreA?.value || 0;
     this.scoreB = match.scoreB?.value || 0;
-    this.cardsA = [];
-    this.cardsB = [];
-    this.touchesA = [];
-    this.touchesB = [];
-    this.corpsA = [];
-    this.corpsB = [];
-    this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
-    this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
+    this._resetBoutMarks();
     this.timerSeconds = this.defaultTimerSeconds;
     this.isSuddenDeath = false;
     this.waitingOvertimeStart = false;
@@ -930,9 +911,16 @@ class RefereeAppBase {
     window.BPRefereeSalve.add(this, fencer);
   }
 
-  // Zones du corps (#2530, docs/adr/0055) : logique dans refereeBodyZones.js
-  applyBodyZones() {
-    window.BPRefereeBodyZones.render(this);
+  // Cartons, zones de cible (ADR-0031), zones du corps (ADR-0055) et fautes remis à zéro
+  _resetBoutMarks() {
+    this.cardsA = [];
+    this.cardsB = [];
+    this.touchesA = [];
+    this.touchesB = [];
+    this.corpsA = [];
+    this.corpsB = [];
+    this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
+    this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
   }
 
   addCard(fencer, cardType) {

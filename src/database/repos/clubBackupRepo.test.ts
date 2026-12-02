@@ -73,7 +73,9 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     const k = a.club.createCoach(cid, { firstName: 'Jean', lastName: 'Maître' });
     const s = a.club.createSession(cid, { date: '2026-11-16', coachIds: [k.id] });
     a.club.setAttendance(s.id, m1.id, true);
-    a.club.createBout({ sessionId: s.id, memberAId: m1.id, memberBId: m2.id });
+    const bout = a.club.createBout({ sessionId: s.id, memberAId: m1.id, memberBId: m2.id });
+    // Zones du corps (docs/adr/0055) : copiées avec les autres colonnes de club_bouts
+    a.club.finishBout(bout.id, { scoreA: 2, scoreB: 1, corpsA: ['B', 'J'], corpsB: ['T'] });
     const cat = a.inv.createCategory(cid, 'Lames');
     a.inv.createBrand(cid, 'Allstar');
     const item = a.inv.createItem(cid, { name: 'Lame', category: cat.key, quantity: 4 });
@@ -97,7 +99,9 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     const [coach] = b.club.listCoaches(cid);
     expect(coach.lastName).toBe('Maître');
     expect(session.coachIds).toEqual([coach.id]);
-    expect(b.club.listBouts({ clubId: cid, includeUnfinished: true })).toHaveLength(1);
+    const bouts = b.club.listBouts({ clubId: cid, includeUnfinished: true });
+    expect(bouts).toHaveLength(1);
+    expect(bouts[0]).toMatchObject({ corpsA: 'BJ', corpsB: 'T' });
     expect(b.inv.listCategories(cid).map(c => c.name)).toEqual(['Lames']);
     expect(b.inv.listBrands(cid).map(x => x.name)).toEqual(['Allstar']);
     const [item] = b.inv.listItems(cid);

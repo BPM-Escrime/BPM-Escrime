@@ -71,6 +71,16 @@ Statuts d'une séance (`club_sessions`) :
 - Sabre Laser : zones relevées par la tablette arbitre seulement (`club_bouts.zones_a` /
   `zones_b`, [ADR-0031](adr/0031-zones-de-touche-combats-club.md)) ; saisie manuelle et combats
   antérieurs : pas de zones.
+- Zones du corps, toute arme : `club_bouts.corps_a` / `corps_b` (migration 56,
+  [ADR-0055](adr/0055-zones-du-corps-par-touche.md)), une lettre par touche portée par A / B,
+  alphabet fermé `B` bras, `A` avant-bras, `M` main, `J` jambe, `C` cuisse, `P` pied, `T` tête,
+  `R` tronc ; au plus 200 par côté, autre lettre écartée (`src/shared/domain/club/bodyZones.ts`).
+  `NULL` : zones inconnues. Ne pas confondre avec `zones_a` (cible du Sabre Laser, A / B / C).
+  Saisie : mode « zones du corps » de la tablette arbitre (entraînement et Mode Club), passé à
+  `finishClubBout` en `corpsA` / `corpsB` ; sans ce champ, les zones enregistrées restent.
+  Compteurs seulement : ni score, ni vainqueur, ni indice. `computeMemberStats`
+  (`src/shared/domain/club/clubStats.ts`) calcule `corpsScored` / `corpsReceived` ; la fiche du
+  membre les affiche par période.
 
 ## 6. Bibliothèque d'exercices
 
@@ -125,18 +135,18 @@ Interface : `src/renderer/components/club/ClubInventoryPanel.tsx`, `ClubItemEdit
 
 ## 9. Code
 
-| Élément                 | Fichier                                                                                                                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Types, contrat d'API    | `src/shared/types/club.ts`, `src/shared/api/contractClub.ts` (ADR-0022), `src/renderer/api/clubApi.ts`                                                                                                                             |
-| Dépôt SQLite            | `src/database/repos/clubRepo.ts` (tables `clubs`, `club_members`, `club_coaches`, `club_sessions`, `club_session_coaches`, `club_attendance`, `club_bouts`, `club_exercises`) |
-| Commandes et requêtes   | `src/main/engine/commands/club.ts`, `clubStation.ts` (port `ctx.club` : `src/main/clubPort.ts`) ; photos ZIP et .bpclub en contenu par le contrat : `src/main/engine/commands/dataFiles.ts` (`importClubPhotos`, `getClubBackupFile`, `importClubBackup`)                                                                                                                                                |
-| Saisie distante         | `src/main/remote/clubArena.ts`, `src/main/remote/routes/clubRoutes.ts`, `src/remote/js/refereeClubCards.js`                                                                   |
-| Utilitaires             | `src/shared/utils/club*.ts` (âge, QR, import, plan, partage, stats, scan)                                                                                                     |
-| PDF                     | `src/shared/utils/pdfExport/clubCardsPdf.ts`, `clubPlanPdf.ts`                                                                                                                |
-| Inventaire              | `src/database/repos/clubInventoryRepo.ts`, `src/shared/utils/clubInventory.ts`, `src/renderer/components/club/ClubInventoryPanel.tsx` (tables `club_items`, `club_loans`)     |
-| Synchronisation dossier | `src/main/clubSync.ts` (décision pure `decideSync`, service), `src/main/clubPort.ts` (opérations `enableClubSync`, `syncClubNow`…), `src/renderer/components/club/ClubSyncModal.tsx`         |
-| Sauvegarde              | `src/database/repos/clubBackupRepo.ts`, `src/main/clubBackupFile.ts`, `src/renderer/components/club/clubBackup.ts` (contrat `getClubBackupFile`, `importClubBackup`)             |
-| Interface               | `src/renderer/components/club/`                                                                                                                                               |
+| Élément                 | Fichier                                                                                                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types, contrat d'API    | `src/shared/types/club.ts`, `src/shared/api/contractClub.ts` (ADR-0022), `src/renderer/api/clubApi.ts`                                                                                                                                                    |
+| Dépôt SQLite            | `src/database/repos/clubRepo.ts` (tables `clubs`, `club_members`, `club_coaches`, `club_sessions`, `club_session_coaches`, `club_attendance`, `club_bouts`, `club_exercises`)                                                                             |
+| Commandes et requêtes   | `src/main/engine/commands/club.ts`, `clubStation.ts` (port `ctx.club` : `src/main/clubPort.ts`) ; photos ZIP et .bpclub en contenu par le contrat : `src/main/engine/commands/dataFiles.ts` (`importClubPhotos`, `getClubBackupFile`, `importClubBackup`) |
+| Saisie distante         | `src/main/remote/clubArena.ts`, `src/main/remote/routes/clubRoutes.ts`, `src/remote/js/refereeClubCards.js`                                                                                                                                               |
+| Utilitaires             | `src/shared/utils/club*.ts` (âge, QR, import, plan, partage, stats, scan)                                                                                                                                                                                 |
+| PDF                     | `src/shared/utils/pdfExport/clubCardsPdf.ts`, `clubPlanPdf.ts`                                                                                                                                                                                            |
+| Inventaire              | `src/database/repos/clubInventoryRepo.ts`, `src/shared/utils/clubInventory.ts`, `src/renderer/components/club/ClubInventoryPanel.tsx` (tables `club_items`, `club_loans`)                                                                                 |
+| Synchronisation dossier | `src/main/clubSync.ts` (décision pure `decideSync`, service), `src/main/clubPort.ts` (opérations `enableClubSync`, `syncClubNow`…), `src/renderer/components/club/ClubSyncModal.tsx`                                                                      |
+| Sauvegarde              | `src/database/repos/clubBackupRepo.ts`, `src/main/clubBackupFile.ts`, `src/renderer/components/club/clubBackup.ts` (contrat `getClubBackupFile`, `importClubBackup`)                                                                                      |
+| Interface               | `src/renderer/components/club/`                                                                                                                                                                                                                           |
 
 ## Compléments (#1872, retours de séance)
 

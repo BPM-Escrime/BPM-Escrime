@@ -82,7 +82,7 @@
     });
   }
 
-  /** Bascule points ↔ zones du corps (pendant le combat, aucun effet sur le score) */
+  /** Bascule points / zones du corps (pendant le combat, aucun effet sur le score) */
   function toggle(app) {
     app.bodyZoneMode = !app.bodyZoneMode;
     render(app);
@@ -108,7 +108,16 @@
     render(app);
   }
 
-  const api = { render, toggle, add, sync };
+  /** Règles de la séance : zones du corps demandées au lancement → mode activé une fois */
+  function applyRules(app, rules) {
+    if (rules?.bodyZones === true && !app.bodyZonesPresetApplied) {
+      app.bodyZonesPresetApplied = true;
+      app.bodyZoneMode = true;
+    }
+    render(app);
+  }
+
+  const api = { render, toggle, add, sync, applyRules };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BPRefereeBodyZones = api;
 })(typeof window !== 'undefined' ? window : globalThis);

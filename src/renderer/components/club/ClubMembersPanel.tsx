@@ -18,7 +18,7 @@ import {
   Download,
 } from 'lucide-react';
 import type { ClubMember, ClubMemberInput, ClubSettings } from '../../../shared/types/club';
-import { periodOf } from '../../../shared/utils/clubStats';
+import { periodOf } from '../../../shared/domain/club/clubStats';
 import {
   classifyClubImport,
   fencersToClubMembers,

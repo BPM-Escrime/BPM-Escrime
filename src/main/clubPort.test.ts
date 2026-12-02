@@ -50,6 +50,39 @@ describe('clubPort (#1872, docs/adr/0022)', () => {
     expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('zonesA');
   });
 
+  it('zones du corps de la tablette passées en corpsA / corpsB, toute arme (docs/adr/0055)', () => {
+    const club = {
+      getBout: vi.fn((id: string) => ({ id, status: 'in_progress', weapon: 'E' })),
+      finishBout: vi.fn(),
+    };
+    const db = { club } as unknown as DatabaseManager;
+    const rec = { arenaId: 'arena1', arenaNumber: 1, weapon: 'E', finishedAt: '', durationSec: 30 };
+    onClubRemoteFinish(db, {
+      ...rec,
+      id: 'club:b1',
+      scoreA: 2,
+      scoreB: 1,
+      touches: { touchesA: [], touchesB: [], corpsA: ['B', 'J'], corpsB: ['T'] },
+    });
+    onClubRemoteFinish(db, {
+      ...rec,
+      id: 'club:b2',
+      scoreA: 1,
+      scoreB: 0,
+      touches: { touchesA: [], touchesB: [] },
+    });
+    expect(club.finishBout).toHaveBeenNthCalledWith(1, 'b1', {
+      scoreA: 2,
+      scoreB: 1,
+      entryMode: 'referee',
+      duration: 30,
+      corpsA: ['B', 'J'],
+      corpsB: ['T'],
+    });
+    // Sans zones saisies : champ absent, zones déjà enregistrées conservées par le dépôt
+    expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('corpsA');
+  });
+
   it('combat annulé : score ignoré', () => {
     const club = {
       getBout: vi.fn(() => ({ id: 'b2', status: 'cancelled' })),
