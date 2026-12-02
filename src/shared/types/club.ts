@@ -378,7 +378,7 @@ export interface ClubMemberStats {
 
 /** Nombre de touches par zone (A = 1 pt, B = 3 pts, C = 5 pts) */
 /** Zones du corps (docs/adr/0055) : B bras, A avant-bras, M main, J jambe, C cuisse, P pied, T tête, R tronc */
-export type BodyZoneCode = 'B' | 'A' | 'M' | 'J' | 'C' | 'P' | 'T' | 'R';
+export type BodyZoneCode = 'B' | 'A' | 'M' | 'J' | 'C' | 'P' | 'T' | 'R' | 'H';
 export type BodyZoneCounts = Record<BodyZoneCode, number>;
 
 export interface ClubZoneCounts {

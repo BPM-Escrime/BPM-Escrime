@@ -50,6 +50,7 @@
   'referee.body_zone_foot': 'Troad',
   'referee.body_zone_head': 'Penn',
   'referee.body_zone_trunk': 'Kont',
+  'referee.body_zone_hilt': 'Dornell ar sabrenn',
   'referee.salve_aria': 'Kontañ un salv evit an ergel-mañ',
   'referee.salve_title': 'Kontañ un salv evit an ergel-mañ',
   'referee.card_yellow': 'Kartenn velen (+3 enebour)',

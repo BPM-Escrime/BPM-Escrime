@@ -145,7 +145,7 @@ describe('simulation du Mode Club', () => {
       const bouts = p.sessions.flatMap(s => s.bouts);
       const letters = bouts.flatMap(b => [...(b.corpsA ?? ''), ...(b.corpsB ?? '')]);
       expect(letters.length).toBeGreaterThan(0);
-      expect(letters.every(c => 'BAMJCPTR'.includes(c))).toBe(true);
+      expect(letters.every(c => 'BJMHRT'.includes(c))).toBe(true);
       // Chaque combat : au moins autant de zones que de touches portées (une par action)
       for (const b of bouts) {
         if (b.scoreA > 0) expect((b.corpsA ?? '').length).toBeGreaterThan(0);

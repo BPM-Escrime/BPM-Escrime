@@ -47,6 +47,7 @@
   'referee.body_zone_foot': 'Piede',
   'referee.body_zone_head': 'Testa',
   'referee.body_zone_trunk': 'Tronco',
+  'referee.body_zone_hilt': 'Impugnatura della sciabola',
   'referee.salve_aria': 'Conta una salva per questo tiratore',
   'referee.salve_title': 'Conta una salva per questo tiratore',
   'referee.card_yellow': 'Cartellino giallo (+3 avv.)',

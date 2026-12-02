@@ -3549,7 +3549,8 @@
     "C": "Muslo",
     "P": "Pie",
     "T": "Cabeza",
-    "R": "Tronco"
+    "R": "Tronco",
+    "H": "Empuñadura del sable"
   },
   "clubStats": {
     "body_zones_title": "Zonas del cuerpo tocadas",

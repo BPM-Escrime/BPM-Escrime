@@ -51,6 +51,7 @@
   'referee.body_zone_foot': 'Pé',
   'referee.body_zone_head': 'Cabeça',
   'referee.body_zone_trunk': 'Tronco',
+  'referee.body_zone_hilt': 'Punho do sabre',
   'referee.salve_aria': 'Contar uma salva para este atirador',
   'referee.salve_title': 'Contar uma salva para este atirador',
   'referee.card_yellow': 'Cartão amarelo (+3 adv.)',

@@ -1,8 +1,9 @@
 /**
- * BPM - Escrime - Arbitre : mode « zones du corps » (#2530, docs/adr/0055).
- * Bascule entre les boutons de points et huit boutons de zone du corps par tireur
- * (bras, avant-bras, main, jambe, cuisse, pied, tête, tronc). Compteurs indépendants du score.
- * Les compteurs viennent du serveur (sync) ; l'ajout les envoie tout de suite à l'arène.
+ * BPM - Escrime - Arbitre : mode « zones du corps » (#2530, docs/adr/0055, docs/adr/0058).
+ * Bascule entre les boutons de points et six boutons de zone du corps par tireur
+ * (bras, jambe, main, manche du sabre, tronc, tête). Un clic marque la touche de la zone
+ * A / B / C correspondante (ADR-0058 : main, manche → A ; bras, jambe → B ;
+ * tronc, tête → C) et compte la zone. Les zones viennent du serveur (sync).
  * Servi en /js/refereeBodyZones.js (CSP 'self').
  * Licensed under GPL-3.0
  */
@@ -10,17 +11,34 @@
   'use strict';
 
   const SIDES = ['a', 'b'];
-  /** Code (alphabet ADR-0055) → clé i18n du libellé */
+  /**
+   * Code (alphabet ADR-0055) → clé i18n, zone de touche. Copie de BODY_ZONE_TOUCH / bodyZoneSlot
+   * (src/shared/domain/club/bodyZones.ts) : égalité testée (refereeBodyZones.test.ts)
+   */
   const ZONES = [
-    ['B', 'referee.body_zone_arm'],
-    ['A', 'referee.body_zone_forearm'],
-    ['M', 'referee.body_zone_hand'],
-    ['J', 'referee.body_zone_leg'],
-    ['C', 'referee.body_zone_thigh'],
-    ['P', 'referee.body_zone_foot'],
-    ['T', 'referee.body_zone_head'],
-    ['R', 'referee.body_zone_trunk'],
+    ['B', 'referee.body_zone_arm', 'B'],
+    ['J', 'referee.body_zone_leg', 'B'],
+    ['M', 'referee.body_zone_hand', 'A'],
+    ['H', 'referee.body_zone_hilt', 'A'],
+    ['R', 'referee.body_zone_trunk', 'C'],
+    ['T', 'referee.body_zone_head', 'C'],
   ];
+  /** Zone de touche → palier de points (1 / 3 / 5), points réels selon le barème du combat */
+  const SLOT = { A: 1, B: 3, C: 5 };
+
+  /** Palier (1 / 3 / 5) d'une zone du corps ; null si zone inconnue */
+  function slotOf(code) {
+    const entry = ZONES.find(([c]) => c === code);
+    return entry ? SLOT[entry[2]] : null;
+  }
+
+  /** Points de la touche (bodyZoneSlot) : palier 1 en olympique sans barème, puis barème du combat */
+  function pointsOf(app, code) {
+    const slot = slotOf(code);
+    if (slot === null) return null;
+    if (app.isModernFencing && !app.customScoring) return 1;
+    return app.slotPoints(slot);
+  }
 
   /** Zones du corps du combat en cours, recopiées du serveur (lettres par touche, dans l'ordre) */
   const corps = { A: [], B: [] };
@@ -39,7 +57,7 @@
     anchor.parentNode.insertBefore(btn, anchor);
   }
 
-  /** Crée les huit boutons de zone de chaque tireur (une fois), masqués par défaut */
+  /** Crée les six boutons de zone de chaque tireur (une fois), masqués par défaut */
   function ensureZoneRows(app) {
     SIDES.forEach(side => {
       if (document.getElementById(`body-zones-${side}`)) return;
@@ -100,13 +118,15 @@
     app.bodyZoneMode = true;
   }
 
-  /** Compte une zone du corps pour le tireur (effectif) du bouton, et l'envoie à l'arène */
+  /**
+   * Marque la touche de la zone pour le tireur du bouton (addScore : contrôles, chrono, mort
+   * subite, envoi), puis compte la zone du corps et l'envoie à l'arène. Touche refusée : rien.
+   */
   function add(app, fencer, code) {
-    if (!app.currentMatch || app.matchStatus === 'not_started' || app.matchStatus === 'finished') {
-      return;
-    }
+    const points = pointsOf(app, code);
+    if (points === null) return;
+    if (!app.addScore(fencer, points)) return;
     const ef = app._effectiveFencer(fencer);
-    if (navigator.vibrate) navigator.vibrate(30);
     corps[ef === 'A' ? 'A' : 'B'].push(code);
     app.socket.emit('arena_control', {
       arenaId: app.arenaId,
@@ -129,7 +149,7 @@
     render(app);
   }
 
-  const api = { render, toggle, add, sync, preset };
+  const api = { render, toggle, add, sync, preset, slotOf, pointsOf, ZONES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BPRefereeBodyZones = api;
 })(typeof window !== 'undefined' ? window : globalThis);

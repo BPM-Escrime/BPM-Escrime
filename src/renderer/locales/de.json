@@ -3549,7 +3549,8 @@
     "C": "Oberschenkel",
     "P": "Fuß",
     "T": "Kopf",
-    "R": "Rumpf"
+    "R": "Rumpf",
+    "H": "Säbelgriff"
   },
   "clubStats": {
     "body_zones_title": "Getroffene Körperzonen",

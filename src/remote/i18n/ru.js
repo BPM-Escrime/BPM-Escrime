@@ -50,6 +50,7 @@
   'referee.body_zone_foot': 'Стопа',
   'referee.body_zone_head': 'Голова',
   'referee.body_zone_trunk': 'Торс',
+  'referee.body_zone_hilt': 'Рукоять сабли',
   'referee.salve_aria': 'Засчитать залп этому фехтовальщику',
   'referee.salve_title': 'Засчитать залп этому фехтовальщику',
   'referee.card_yellow': 'Жёлтая карточка (+3 соп.)',

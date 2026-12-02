@@ -50,6 +50,7 @@
   'referee.body_zone_foot': 'Foot',
   'referee.body_zone_head': 'Head',
   'referee.body_zone_trunk': 'Trunk',
+  'referee.body_zone_hilt': 'Sabre hilt',
   'referee.salve_aria': 'Count a salvo for this fencer',
   'referee.salve_title': 'Count a salvo for this fencer',
   'referee.card_yellow': 'Yellow card (+3 opp)',

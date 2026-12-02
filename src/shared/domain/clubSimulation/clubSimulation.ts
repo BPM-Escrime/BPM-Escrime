@@ -363,16 +363,14 @@ function salvesFor(r: Rng, touches: number): number {
   return Math.min(touches, Math.round(touches * (0.3 + r() * 0.2)));
 }
 
-/** Zones du corps des touches (docs/adr/0055) : poids relatifs, bras et tronc les plus fréquents */
+/** Zones du corps saisies (docs/adr/0055, docs/adr/0058) : poids relatifs, bras et jambe les plus fréquents */
 const BODY_ZONES: ReadonlyArray<[BodyZoneCode, number]> = [
-  ['B', 30],
-  ['J', 22],
+  ['B', 36],
+  ['J', 28],
   ['R', 16],
-  ['A', 8],
   ['T', 8],
-  ['M', 6],
-  ['C', 5],
-  ['P', 5],
+  ['M', 7],
+  ['H', 5],
 ];
 
 /** Zone du corps d'une touche tirée au poids */
@@ -394,7 +392,16 @@ function fight(
   weapon: ClubSimulationWeapon
 ): Pick<
   SimulatedBout,
-  'scoreA' | 'scoreB' | 'maxScore' | 'duration' | 'zonesA' | 'zonesB' | 'salvesA' | 'salvesB' | 'corpsA' | 'corpsB'
+  | 'scoreA'
+  | 'scoreB'
+  | 'maxScore'
+  | 'duration'
+  | 'zonesA'
+  | 'zonesB'
+  | 'salvesA'
+  | 'salvesB'
+  | 'corpsA'
+  | 'corpsB'
 > {
   const laser = weapon === 'L';
   const maxScore = laser ? 15 : 5;

@@ -50,6 +50,7 @@
   'referee.body_zone_foot': '腳',
   'referee.body_zone_head': '頭',
   'referee.body_zone_trunk': '軀幹',
+  'referee.body_zone_hilt': '劍柄',
   'referee.salve_aria': '為此擊劍員計算一次齊射',
   'referee.salve_title': '為此擊劍員計算一次齊射',
   'referee.card_yellow': '黃牌 (+3 對手)',

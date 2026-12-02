@@ -3549,7 +3549,8 @@
     "C": "Coscia",
     "P": "Piede",
     "T": "Testa",
-    "R": "Tronco"
+    "R": "Tronco",
+    "H": "Impugnatura della sciabola"
   },
   "clubStats": {
     "body_zones_title": "Zone del corpo colpite",

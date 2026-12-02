@@ -52,6 +52,7 @@
   'referee.body_zone_foot': 'Pie',
   'referee.body_zone_head': 'Cabeza',
   'referee.body_zone_trunk': 'Tronco',
+  'referee.body_zone_hilt': 'Empuñadura del sable',
   'referee.salve_aria': 'Contar una salva para este tirador',
   'referee.salve_title': 'Contar una salva para este tirador',
   'referee.card_yellow': 'Tarjeta amarilla (+3 adv.)',
