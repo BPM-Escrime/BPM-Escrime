@@ -117,7 +117,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 177 | 1086 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 62 | 456 |
+| `src/remote/` | 64 | 468 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 99 | 1256 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **792** | **6591** |
+| **Total** | **794** | **6603** |
 
-Unitaires : 767 fichiers, 6528 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 769 fichiers, 6540 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9842,10 +9842,11 @@ Unitaires : 767 fichiers, 6528 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaUpdate.test.ts</code> — 10 tests</summary>
+<summary><code>src/remote/js/arenaUpdate.test.ts</code> — 11 tests</summary>
 
 - **arenaUpdate.js planArenaUpdate**
   - gaucher (#1439) : A rouge à gauche, scores placés en conséquence
+  - salve : animation si le compteur du même combat monte, pour le bon tireur
   - message vide : bannières et visibilité seulement
   - thème : appliqué si changé, ou personnalisé modifié
   - tireur prioritaire : cadre effacé si le nouveau match ne le contient pas
@@ -10286,6 +10287,16 @@ Unitaires : 767 fichiers, 6528 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/js/refereeSalve.test.ts</code> — 3 tests</summary>
+
+- **refereeSalve.js**
+  - clic sur Salve du tireur de gauche : compte et anime à gauche, en rouge
+  - inversion : le bouton de droite anime à droite, à la couleur de sa boîte
+  - combat non commencé : ni salve, ni animation
+
+</details>
+
+<details>
 <summary><code>src/remote/js/refereeScoring.test.ts</code> — 11 tests</summary>
 
 - **refereeScoring.js zones**
@@ -10363,6 +10374,21 @@ Unitaires : 767 fichiers, 6528 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - gaucher A contre droitier B, arme olympique : inversion
   - B gaucher, deux gauchers, Laser, sans match : pas d’inversion
   - planDeviceMirror : seulement les mises à jour de l’appareil pour le match ouvert (#1720)
+
+</details>
+
+<details>
+<summary><code>src/remote/js/salveAnimation.test.ts</code> — 8 tests</summary>
+
+- **salveAnimation.js**
+  - pickSalveZones : zone inférieure vers zone supérieure, jamais l’inverse
+  - isValidSalve : A→B, A→C, B→C seulement
+  - salveSide : côté du tireur qui salve selon la position de A
+  - sideColor : couleur de la boîte du tireur, sinon rouge à gauche
+  - bladeTo : la lame atteint chaque zone
+  - play : overlay du côté et à la couleur du tireur, deux touches dans l’ordre, retiré
+  - play : salve non valable (C→A) remplacée par une salve valable
+  - play : tireur de gauche, rouge par défaut
 
 </details>
 
