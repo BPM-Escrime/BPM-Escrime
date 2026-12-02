@@ -47,6 +47,8 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[]]> =
   startClubSession: ['startSession', i => [i.sessionId]],
   closeClubSession: ['closeSession', i => [i.sessionId]],
   reopenClubSession: ['reopenSession', i => [i.sessionId]],
+  archiveClubSession: ['archiveSession', i => [i.sessionId]],
+  unarchiveClubSession: ['unarchiveSession', i => [i.sessionId]],
   deleteClubSession: ['deleteSession', i => [i.sessionId]],
   setClubAttendance: ['setAttendance', i => [i.sessionId, i.memberId, i.present]],
   setClubMemberFeedback: ['setMemberFeedback', i => [i.sessionId, i.memberId, i.text]],

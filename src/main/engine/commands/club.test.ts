@@ -155,11 +155,28 @@ d('Mode Club : séances, présence et combats', () => {
     const closed = await op('closeClubSession', { sessionId: s.id });
     expect(closed.status).toBe('closed');
     expect((await op('reopenClubSession', { sessionId: s.id })).status).toBe('open');
+    // Archivage (docs/adr/0056) : séance ouverte inchangée, fermée → archivée → fermée
+    expect((await op('archiveClubSession', { sessionId: s.id })).status).toBe('open');
+    await op('closeClubSession', { sessionId: s.id });
+    expect((await op('archiveClubSession', { sessionId: s.id })).status).toBe('archived');
+    expect((await op('getClubSession', { sessionId: s.id })).status).toBe('archived');
+    expect((await op('unarchiveClubSession', { sessionId: s.id })).status).toBe('closed');
     expect(
       await op('listClubSessions', { clubId: c.id, from: '2026-11-01', to: '2026-11-30' })
     ).toHaveLength(1);
     await op('deleteClubSession', { sessionId: s.id });
     expect(await op('getClubSession', { sessionId: s.id })).toBeNull();
+  });
+
+  it('archivage d’une séance préparée : désarchivée, elle redevient préparée', async () => {
+    const c = await club();
+    const s = await op('planClubSession', {
+      clubId: c.id,
+      details: { date: '2026-11-16', planned: true },
+    });
+    expect((await op('archiveClubSession', { sessionId: s.id })).status).toBe('archived');
+    expect((await op('unarchiveClubSession', { sessionId: s.id })).status).toBe('planned');
+    expect((await op('unarchiveClubSession', { sessionId: s.id })).status).toBe('planned');
   });
 
   it('séries, jours d’ouverture et fermeture du club', async () => {

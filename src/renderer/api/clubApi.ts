@@ -85,6 +85,8 @@ export function createClubApi(client: BpmClient) {
     startSession: (sessionId: string) => c('startClubSession', { sessionId }),
     closeSession: (sessionId: string) => c('closeClubSession', { sessionId }),
     reopenSession: (sessionId: string) => c('reopenClubSession', { sessionId }),
+    archiveSession: (sessionId: string) => c('archiveClubSession', { sessionId }),
+    unarchiveSession: (sessionId: string) => c('unarchiveClubSession', { sessionId }),
     deleteSession: (sessionId: string) => c('deleteClubSession', { sessionId }),
     setAttendance: (sessionId: string, memberId: string, present: boolean) =>
       c('setClubAttendance', { sessionId, memberId, present }),

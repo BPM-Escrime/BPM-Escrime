@@ -3531,7 +3531,13 @@
     "lobby_copied": "已複製大堂連結",
     "lobby_qr_alt": "劍道大堂二維碼",
     "lobby_hint": "以平板掃描此二維碼，選擇劍道並執法。",
-    "remote_cards_hint": "平板會先後要求劍手 A 及劍手 B 的會員卡（可略過）：兩張卡均已識別時，比賽會記錄於課節中。"
+    "remote_cards_hint": "平板會先後要求劍手 A 及劍手 B 的會員卡（可略過）：兩張卡均已識別時，比賽會記錄於課節中。",
+    "past_count": "過往訓練（{{count}}）",
+    "archived_count": "已封存訓練（{{count}}）",
+    "none_archived": "沒有已封存的訓練。",
+    "not_held": "未舉行",
+    "archive": "封存",
+    "unarchive": "取消封存"
   },
   "clubStats": {
     "period": "期間",
@@ -3750,7 +3756,8 @@
     "series_created": "已準備課節：{{count}}",
     "series_badge": "定期",
     "series_history": "此系列其他課節（{{count}}）",
-    "series_empty": "空白教案"
+    "series_empty": "空白教案",
+    "future": "未來訓練（{{count}}）"
   },
   "clubFeedback": {
     "title": "{{date}} 訓練總結",

@@ -3531,7 +3531,13 @@
     "lobby_copied": "Link della lobby copiato",
     "lobby_qr_alt": "Codice QR della lobby delle pedane",
     "lobby_hint": "Scansiona questo codice QR con un tablet per scegliere una pedana e arbitrare.",
-    "remote_cards_hint": "Sul tablet vengono chieste la tessera dello schermidore A e poi quella dello schermidore B (identificazione facoltativa): con entrambe, l'assalto viene registrato nella sessione."
+    "remote_cards_hint": "Sul tablet vengono chieste la tessera dello schermidore A e poi quella dello schermidore B (identificazione facoltativa): con entrambe, l'assalto viene registrato nella sessione.",
+    "past_count": "Sedute passate ({{count}})",
+    "archived_count": "Sedute archiviate ({{count}})",
+    "none_archived": "Nessuna seduta archiviata.",
+    "not_held": "non svolta",
+    "archive": "Archivia",
+    "unarchive": "Ripristina"
   },
   "clubStats": {
     "period": "Periodo",
@@ -3750,7 +3756,8 @@
     "series_created": "Sessioni preparate: {{count}}",
     "series_badge": "Ricorrente",
     "series_history": "Altre sessioni della serie ({{count}})",
-    "series_empty": "Piano vuoto"
+    "series_empty": "Piano vuoto",
+    "future": "Sedute future ({{count}})"
   },
   "clubFeedback": {
     "title": "Bilancio della seduta del {{date}}",

@@ -117,7 +117,8 @@ export interface ClubSettings {
 }
 
 /** planned : préparée à l'avance ; open : en cours ; closed : terminée */
-export type ClubSessionStatus = 'planned' | 'open' | 'closed';
+/** `archived` : rangée hors des listes courantes, toujours comptée (docs/adr/0056) */
+export type ClubSessionStatus = 'planned' | 'open' | 'closed' | 'archived';
 
 /** Bilan d'une séance : ressenti global et pistes d'amélioration */
 export interface ClubSessionFeedback {

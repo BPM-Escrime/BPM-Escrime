@@ -6,6 +6,8 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Archive,
+  ArchiveRestore,
   ArrowRightLeft,
   CalendarDays,
   CalendarPlus,
@@ -46,6 +48,7 @@ import type {
 import { inAgeRange, type AgeRange } from '../../../shared/utils/clubAge';
 import { AgeCategoryFilter, AgeRangeSelect, ageRangeText } from './ClubAgeRange';
 import { ClubAttendanceModal } from './ClubAttendanceModal';
+import { ClubFoldSection } from './ClubFoldSection';
 import { ClubLobbyQr } from './ClubLobbyQr';
 import { ClubRemoteSettingsModal } from './ClubRemoteSettingsModal';
 import { ClubStripLinksModal } from './ClubStripLinksModal';
@@ -98,7 +101,11 @@ interface RemoteState {
   strips: number;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** Date du jour, locale au poste (AAAA-MM-JJ) */
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 /** Séance pour la catégorie choisie : plage du cours contenant la catégorie ('' = toutes) */
 const forCategory = (s: ClubSession, cat: string) => !cat || inAgeRange(cat, s);
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -337,10 +344,19 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
     return m ? `${m.lastName} ${m.firstName}` : '?';
   };
 
-  const planned = sessions
-    .filter(s => s.status === 'planned' && forCategory(s, listCategory))
+  // Futures : préparées à partir d'aujourd'hui ; passées : fermées, et préparées jamais tenues
+  // dont la date est dépassée ; archivées à part (docs/adr/0056)
+  const day = today();
+  const listed = sessions.filter(s => forCategory(s, listCategory));
+  const future = listed
+    .filter(s => s.status === 'planned' && s.date >= day)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const past = sessions.filter(s => s.status === 'closed' && forCategory(s, listCategory));
+  const past = listed
+    .filter(s => s.status === 'closed' || (s.status === 'planned' && s.date < day))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const archived = listed
+    .filter(s => s.status === 'archived')
+    .sort((a, b) => b.date.localeCompare(a.date));
   /** Intitulé + catégories du cours + maîtres d'armes + série */
   const coachText = (s: ClubSession) => {
     const names = coachNames(s.coachIds ?? [], coaches);
@@ -490,7 +506,8 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   /** Jours ayant déjà une séance, marqués dans les calendriers */
   const dayMarks: Record<string, DayMark> = {};
   for (const s of sessions)
-    if (!dayMarks[s.date] || s.status === 'open') dayMarks[s.date] = s.status;
+    if (!dayMarks[s.date] || s.status === 'open')
+      dayMarks[s.date] = s.status === 'archived' ? 'closed' : s.status;
 
   const scheduleModal = scheduleOpen && (
     <ClubScheduleModal
@@ -531,10 +548,11 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
     return (
       <div className="club-members">
         {opened.length > 0 && (
-          <section className="club-card club-card--green" aria-labelledby="club-opened-title">
-            <h2 id="club-opened-title" className="club-card-title">
-              {t('clubSessionMenu.opened_list', { count: opened.length })}
-            </h2>
+          <ClubFoldSection
+            id="club-opened"
+            tone="green"
+            title={t('clubSessionMenu.opened_list', { count: opened.length })}
+          >
             <table className="table">
               <tbody>
                 {opened.map(s => (
@@ -555,12 +573,9 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                 ))}
               </tbody>
             </table>
-          </section>
+          </ClubFoldSection>
         )}
-        <section className="club-card club-card--blue" aria-labelledby="club-open-title">
-          <h2 id="club-open-title" className="club-card-title">
-            {t('clubSession.open_title')}
-          </h2>
+        <ClubFoldSection id="club-open" tone="blue" title={t('clubSession.open_title')}>
           <div className="club-open-form">
             <div className="form-label">
               <MiniCalendar
@@ -614,45 +629,48 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
               </div>
             </div>
           </div>
-        </section>
-        <section className="club-card club-card--violet" aria-labelledby="club-planned-title">
-          <div className="club-row club-row--between">
-            <h2 id="club-planned-title" className="club-card-title">
-              {t('clubPlan.upcoming')}
-            </h2>
-            <div className="club-course-filter">
-              <AgeCategoryFilter
-                value={listCategory}
-                onChange={setListCategory}
-                label={t('clubAge.course_for')}
-              />
-            </div>
-            <Button
-              icon={<Download size={15} aria-hidden="true" />}
-              onClick={() => void importPlan()}
-            >
-              {t('clubPlan.import_plan')}
-            </Button>
-            <Button
-              icon={<CalendarDays size={15} aria-hidden="true" />}
-              onClick={() => setScheduleOpen(true)}
-            >
-              {t('clubSchedule.open_btn')}
-            </Button>
-            <Button
-              data-tour="club-plan-session"
-              icon={<ClipboardList size={15} aria-hidden="true" />}
-              onClick={() => setPlanner({ session: null })}
-            >
-              {t('clubPlan.prepare')}
-            </Button>
-          </div>
-          {planned.length === 0 ? (
+        </ClubFoldSection>
+        <ClubFoldSection
+          id="club-planned"
+          tone="violet"
+          title={t('clubPlan.future', { count: future.length })}
+          actions={
+            <>
+              <div className="club-course-filter">
+                <AgeCategoryFilter
+                  value={listCategory}
+                  onChange={setListCategory}
+                  label={t('clubAge.course_for')}
+                />
+              </div>
+              <Button
+                icon={<Download size={15} aria-hidden="true" />}
+                onClick={() => void importPlan()}
+              >
+                {t('clubPlan.import_plan')}
+              </Button>
+              <Button
+                icon={<CalendarDays size={15} aria-hidden="true" />}
+                onClick={() => setScheduleOpen(true)}
+              >
+                {t('clubSchedule.open_btn')}
+              </Button>
+              <Button
+                data-tour="club-plan-session"
+                icon={<ClipboardList size={15} aria-hidden="true" />}
+                onClick={() => setPlanner({ session: null })}
+              >
+                {t('clubPlan.prepare')}
+              </Button>
+            </>
+          }
+        >
+          {future.length === 0 ? (
             <p className="club-muted">{t('clubPlan.none_planned')}</p>
           ) : (
             <table className="table">
               <tbody>
-                {planned.map(s => (
+                {future.map(s => (
                   <tr key={s.id}>
                     <td className="font-medium">{s.date}</td>
                     <td>{sessionLabel(s)}</td>
@@ -722,11 +740,12 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
               </tbody>
             </table>
           )}
-        </section>
-        <section className="club-card club-card--slate" aria-labelledby="club-past-title">
-          <h2 id="club-past-title" className="club-card-title">
-            {t('clubSession.past')}
-          </h2>
+        </ClubFoldSection>
+        <ClubFoldSection
+          id="club-past"
+          tone="slate"
+          title={t('clubSession.past_count', { count: past.length })}
+        >
           {past.length === 0 ? (
             <EmptyState title={t('clubSession.none')} />
           ) : (
@@ -735,32 +754,117 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
                 {past.map(s => (
                   <tr key={s.id}>
                     <td className="font-medium">{s.date}</td>
-                    <td>{sessionLabel(s)}</td>
+                    <td>
+                      {sessionLabel(s)}
+                      {s.status === 'planned' && (
+                        <span className="club-tag">{t('clubSession.not_held')}</span>
+                      )}
+                    </td>
                     <td className="text-sm text-muted">
-                      {t('clubSession.present_count', { count: s.attendeeIds.length })}
+                      {s.status === 'planned'
+                        ? t('clubPlan.summary', {
+                            count: s.plan.length,
+                            duration: formatMinutes(planDuration(s.plan)),
+                          })
+                        : t('clubSession.present_count', { count: s.attendeeIds.length })}
+                      {s.feedback?.rating ? ` · ${'★'.repeat(s.feedback.rating)}` : ''}
+                    </td>
+                    <td className="club-actions">
+                      {s.status === 'planned' ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          icon={<Play size={14} aria-hidden="true" />}
+                          onClick={() =>
+                            void run(async () => {
+                              await api.startSession(s.id);
+                              showSession(s.id);
+                            })
+                          }
+                        >
+                          {t('clubPlan.start')}
+                        </Button>
+                      ) : (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            icon={<MessageSquare size={14} aria-hidden="true" />}
+                            onClick={() => setFeedbackFor(s)}
+                          >
+                            {t('clubFeedback.button')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            icon={<Unlock size={14} aria-hidden="true" />}
+                            onClick={() =>
+                              void run(async () => {
+                                await api.reopenSession(s.id);
+                                showSession(s.id);
+                              })
+                            }
+                          >
+                            {t('clubSession.reopen')}
+                          </Button>
+                        </>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Archive size={14} aria-hidden="true" />}
+                        onClick={() => void run(() => api.archiveSession(s.id))}
+                      >
+                        {t('clubSession.archive')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Trash2 size={14} aria-hidden="true" />}
+                        aria-label={t('actions.delete')}
+                        title={t('actions.delete')}
+                        onClick={() =>
+                          void (s.status === 'planned' ? removePlanned(s) : removePast(s))
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </ClubFoldSection>
+        <ClubFoldSection
+          id="club-archived"
+          tone="stone"
+          title={t('clubSession.archived_count', { count: archived.length })}
+        >
+          {archived.length === 0 ? (
+            <p className="club-muted">{t('clubSession.none_archived')}</p>
+          ) : (
+            <table className="table">
+              <tbody>
+                {archived.map(s => (
+                  <tr key={s.id}>
+                    <td className="font-medium">{s.date}</td>
+                    <td>
+                      {sessionLabel(s)}
+                      {!s.closedAt && <span className="club-tag">{t('clubSession.not_held')}</span>}
+                    </td>
+                    <td className="text-sm text-muted">
+                      {s.closedAt
+                        ? t('clubSession.present_count', { count: s.attendeeIds.length })
+                        : ''}
                       {s.feedback?.rating ? ` · ${'★'.repeat(s.feedback.rating)}` : ''}
                     </td>
                     <td className="club-actions">
                       <Button
                         size="sm"
                         variant="ghost"
-                        icon={<MessageSquare size={14} aria-hidden="true" />}
-                        onClick={() => setFeedbackFor(s)}
+                        icon={<ArchiveRestore size={14} aria-hidden="true" />}
+                        onClick={() => void run(() => api.unarchiveSession(s.id))}
                       >
-                        {t('clubFeedback.button')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        icon={<Unlock size={14} aria-hidden="true" />}
-                        onClick={() =>
-                          void run(async () => {
-                            await api.reopenSession(s.id);
-                            showSession(s.id);
-                          })
-                        }
-                      >
-                        {t('clubSession.reopen')}
+                        {t('clubSession.unarchive')}
                       </Button>
                       <Button
                         size="sm"
@@ -776,7 +880,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
               </tbody>
             </table>
           )}
-        </section>
+        </ClubFoldSection>
         {plannerModal}
         {scheduleModal}
         {feedbackModal}
@@ -990,11 +1094,12 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
         onSaveNotes={notes => void run(() => api.updateSession(current.id, { notes }))}
       />
 
-      <section className="club-card club-card--cyan" aria-labelledby="club-remote-title">
-        <div className="club-row club-row--between club-row--align-end">
-          <h2 id="club-remote-title" className="club-card-title">
-            {t('clubSession.remote')}
-          </h2>
+      <ClubFoldSection
+        id="club-remote"
+        tone="cyan"
+        headerClassName="club-row--align-end"
+        title={t('clubSession.remote')}
+        actions={
           <div className="club-row">
             <Button
               variant="ghost"
@@ -1033,7 +1138,8 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
               </Button>
             )}
           </div>
-        </div>
+        }
+      >
         <p className="club-muted">
           {remote.active && remote.url
             ? t('clubSession.remote_on', { url: remote.url })
@@ -1055,12 +1161,9 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             onClose={() => setRemoteSettingsOpen(false)}
           />
         )}
-      </section>
+      </ClubFoldSection>
 
-      <section className="club-card club-card--orange" aria-labelledby="club-strips-title">
-        <h2 id="club-strips-title" className="club-card-title">
-          {t('clubSession.strips')}
-        </h2>
+      <ClubFoldSection id="club-strips" tone="orange" title={t('clubSession.strips')}>
         {candidates.length < 2 && live.length === 0 && (
           <p className="club-muted">
             {members.length === 0 ? t('club.no_members_desc') : t('clubSession.need_two')}
@@ -1118,12 +1221,13 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             );
           })}
         </ul>
-      </section>
+      </ClubFoldSection>
 
-      <section className="club-card club-card--rose" aria-labelledby="club-results-title">
-        <h2 id="club-results-title" className="club-card-title">
-          {t('clubSession.results', { count: finished.length })}
-        </h2>
+      <ClubFoldSection
+        id="club-results"
+        tone="rose"
+        title={t('clubSession.results', { count: finished.length })}
+      >
         {finished.length > 0 && (
           <table className="table">
             <thead>
@@ -1154,7 +1258,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
             </tbody>
           </table>
         )}
-      </section>
+      </ClubFoldSection>
 
       {plannerModal}
       {scheduleModal}
