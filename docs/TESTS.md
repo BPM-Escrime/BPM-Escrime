@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 99 | 1254 |
+| `src/shared/domain/` | 99 | 1256 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **792** | **6589** |
+| **Total** | **792** | **6591** |
 
-Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 767 fichiers, 6528 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11058,7 +11058,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 12 tests</summary>
 
 - **simulation du Mode Club**
   - même graine, même club ; autre graine, autre club
@@ -11068,6 +11068,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - combats entre deux présents distincts, score valide, piste du club
   - bilans de séance : note, points forts / à améliorer, remarques aux présents
   - Sabre Laser : zones A/B/C cohérentes avec le score
+  - Sabre Laser : salves générées, entre 0 et le nombre de touches du tireur
+  - Fleuret / épée : pas de salves
   - zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête
   - les meilleurs gagnent plus souvent
   - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
