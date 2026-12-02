@@ -514,7 +514,8 @@ const KioskDisplay: React.FC<KioskDisplayProps> = ({
 
     // Tours suivants : perdants de chaque round
     let currentPlace = results.length + 1;
-    for (const round of [8, 16, 32, 64, 128]) {
+    // Jusqu'au premier tour, tableau de 256 compris
+    for (let round = 8; round <= 1024; round *= 2) {
       const roundMatches = tableauMatches.filter(m => m.round === round && m.winner);
       if (roundMatches.length === 0) break;
       for (const m of roundMatches) {
