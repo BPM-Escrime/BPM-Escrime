@@ -83,6 +83,8 @@ export function handleArenaControl(
     cardsB?: string[];
     touchesA?: string[];
     touchesB?: string[];
+    corpsA?: string[]; // zones du corps (ADR-0055)
+    corpsB?: string[];
     suddenDeath?: boolean;
     winner?: 'A' | 'B';
     priority?: boolean;
@@ -389,7 +391,14 @@ export function handleArenaControl(
         };
         if (data.touchesA !== undefined) currentTouches.touchesA = data.touchesA;
         if (data.touchesB !== undefined) currentTouches.touchesB = data.touchesB;
+        // Zones du corps (ADR-0055) : recopiées sur le combat pour la tablette (sync)
+        if (data.corpsA !== undefined) currentTouches.corpsA = data.corpsA;
+        if (data.corpsB !== undefined) currentTouches.corpsB = data.corpsB;
         ctx.arenaTouches.set(data.arenaId, currentTouches);
+        if (arena.currentMatch) {
+          arena.currentMatch.corpsA = currentTouches.corpsA ?? [];
+          arena.currentMatch.corpsB = currentTouches.corpsB ?? [];
+        }
         ctx.stampArenaEvents(data.arenaId, 'cardsA', currentCards.cardsA.length);
         ctx.stampArenaEvents(data.arenaId, 'cardsB', currentCards.cardsB.length);
         ctx.stampArenaEvents(data.arenaId, 'touchesA', currentTouches.touchesA.length);
@@ -404,6 +413,8 @@ export function handleArenaControl(
           cardsB: currentCards.cardsB,
           touchesA: currentTouches.touchesA,
           touchesB: currentTouches.touchesB,
+          corpsA: currentTouches.corpsA ?? [],
+          corpsB: currentTouches.corpsB ?? [],
           suddenDeath: ctx.arenaSuddenDeath.get(data.arenaId) ?? false,
           overtimeType: ctx.arenaOvertimeType.get(data.arenaId) ?? null,
           waitingOvertime: ctx.arenaWaitingOvertime.get(data.arenaId) ?? false,

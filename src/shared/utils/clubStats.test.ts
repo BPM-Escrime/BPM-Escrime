@@ -99,6 +99,8 @@ describe('Mode Club : statistiques (#1872)', () => {
       sessions: 3,
       zonesScored: { A: 0, B: 0, C: 0 },
       zonesReceived: { A: 0, B: 0, C: 0 },
+      corpsScored: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
+      corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
     });
   });
 
@@ -168,5 +170,21 @@ describe('Mode Club : zones de touche Sabre Laser (docs/adr/0031)', () => {
     expect(s.zonesScored).toEqual({ A: 3, B: 1, C: 1 });
     expect(s.zonesReceived).toEqual({ A: 0, B: 2, C: 1 });
     expect(computeMemberStats('bob', bouts).zonesReceived).toEqual({ A: 3, B: 1, C: 1 });
+  });
+});
+
+describe('Mode Club : zones du corps (docs/adr/0055)', () => {
+  it('touches portées / reçues par zone du corps, côté A ou B, indépendantes du score', () => {
+    const bouts = [
+      bout('alice', 'bob', 9, 6, '2026-11-16', { corpsA: 'BJB', corpsB: 'T' }),
+      bout('bob', 'alice', 5, 2, '2026-11-16', { corpsA: 'M', corpsB: 'XJ' }),
+      bout('alice', 'carl', 5, 1),
+      bout('alice', 'bob', 0, 0, '2026-11-16', { status: 'cancelled', corpsA: 'JJJ' }),
+    ];
+    const s = computeMemberStats('alice', bouts);
+    // alice : portées B2 J2 (A 'BJB', puis B 'XJ'), reçues T1 M1
+    expect(s.corpsScored).toMatchObject({ B: 2, J: 2, M: 0 });
+    expect(s.corpsReceived).toMatchObject({ T: 1, M: 1, J: 0 });
+    expect(computeMemberStats('bob', bouts).corpsScored).toMatchObject({ T: 1, M: 1 });
   });
 });

@@ -59,12 +59,28 @@ export interface MatchFinishContext {
 export type TrainingFinishRecord = S['trainingHistory'][number];
 
 /** Zones de touche de la tablette (copie), seulement si au moins une touche a une zone */
-function trainingZones(touches: { touchesA: string[]; touchesB: string[] } | undefined): {
+function trainingZones(
+  touches:
+    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] } | undefined
+): {
   touchesA?: string[];
   touchesB?: string[];
+  corpsA?: string[];
+  corpsB?: string[];
 } {
-  if (!touches || touches.touchesA.length + touches.touchesB.length === 0) return {};
-  return { touchesA: [...touches.touchesA], touchesB: [...touches.touchesB] };
+  if (!touches) return {};
+  const out: { touchesA?: string[]; touchesB?: string[]; corpsA?: string[]; corpsB?: string[] } =
+    {};
+  if (touches.touchesA.length + touches.touchesB.length > 0) {
+    out.touchesA = [...touches.touchesA];
+    out.touchesB = [...touches.touchesB];
+  }
+  // Zones du corps (ADR-0055), toute arme : copiées seulement si saisies
+  if ((touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0) {
+    out.corpsA = [...(touches.corpsA ?? [])];
+    out.corpsB = [...(touches.corpsB ?? [])];
+  }
+  return out;
 }
 export const trainingFinishListeners = new Set<(record: TrainingFinishRecord) => void>();
 

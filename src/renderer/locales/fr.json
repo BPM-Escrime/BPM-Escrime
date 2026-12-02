@@ -2490,6 +2490,8 @@
     "network": "Interface réseau",
     "zones": "Zones autorisées",
     "zones_hint": "(vide = toutes)",
+    "body_zones": "Zones du corps",
+    "body_zones_hint": "(la tablette compte bras, jambe, main…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
@@ -3533,7 +3535,19 @@
     "lobby_hint": "Scannez ce QR code avec une tablette pour choisir une piste et arbitrer.",
     "remote_cards_hint": "Sur la tablette, la carte du tireur A puis celle du tireur B sont demandées (identification facultative) : avec les deux cartes, le combat est enregistré dans la séance."
   },
+  "bodyZone": {
+    "B": "Bras",
+    "A": "Avant-bras",
+    "M": "Main",
+    "J": "Jambe",
+    "C": "Cuisse",
+    "P": "Pied",
+    "T": "Tête",
+    "R": "Tronc"
+  },
   "clubStats": {
+    "body_zones_title": "Zones du corps touchées",
+    "body_zone_most": "Le plus touché : {{zone}} ({{count}})",
     "period": "Période",
     "scope_season": "Saison {{key}}",
     "scope_quarter": "Trimestre {{key}}",

@@ -638,6 +638,8 @@ class RefereeApp extends RefereeAppBase {
         this.cardsB = [];
         this.touchesA = [];
         this.touchesB = [];
+        this.corpsA = [];
+        this.corpsB = [];
         this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
         this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
         this.coinFlipWinner = null;
@@ -718,6 +720,8 @@ class RefereeApp extends RefereeAppBase {
       cardsB: this.cardsB,
       touchesA: this.touchesA,
       touchesB: this.touchesB,
+      corpsA: this.corpsA,
+      corpsB: this.corpsB,
       suddenDeath: this.isSuddenDeath,
       overtimeType: this.overtimeType,
     });
@@ -858,6 +862,8 @@ class RefereeApp extends RefereeAppBase {
         this.cardsB = [];
         this.touchesA = [];
         this.touchesB = [];
+        this.corpsA = [];
+        this.corpsB = [];
         this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
         this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
         this.matchStatus = 'not_started';
@@ -1132,6 +1138,7 @@ class RefereeApp extends RefereeAppBase {
     }
 
     if (data.match) window.BPRefereeSalve.sync(this, data.match); // salves du combat (serveur)
+    window.BPRefereeBodyZones.sync(this, data.match ?? null); // zones du corps (serveur)
     if (data.cardAnnounce !== undefined) {
       this.cardAnnounceEnabled = data.cardAnnounce;
     }
@@ -1248,7 +1255,10 @@ class RefereeApp extends RefereeAppBase {
     this.cardsB = [];
     this.touchesA = [];
     this.touchesB = [];
+    this.corpsA = [];
+    this.corpsB = [];
     window.BPRefereeSalve.sync(this, null);
+    window.BPRefereeBodyZones.sync(this, null);
     this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
     this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
     this.matchStatus = 'not_started';

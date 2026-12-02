@@ -2490,6 +2490,8 @@
     "network": "Interfaccia di rete",
     "zones": "Zone consentite",
     "zones_hint": "(vuoto = tutte)",
+    "body_zones": "Zone del corpo",
+    "body_zones_hint": "(il tablet conta braccio, gamba, mano…)",
     "zone_n": "Zona {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pt",
@@ -3533,7 +3535,19 @@
     "lobby_hint": "Scansiona questo codice QR con un tablet per scegliere una pedana e arbitrare.",
     "remote_cards_hint": "Sul tablet vengono chieste la tessera dello schermidore A e poi quella dello schermidore B (identificazione facoltativa): con entrambe, l'assalto viene registrato nella sessione."
   },
+  "bodyZone": {
+    "B": "Braccio",
+    "A": "Avambraccio",
+    "M": "Mano",
+    "J": "Gamba",
+    "C": "Coscia",
+    "P": "Piede",
+    "T": "Testa",
+    "R": "Tronco"
+  },
   "clubStats": {
+    "body_zones_title": "Zone del corpo colpite",
+    "body_zone_most": "Più colpita: {{zone}} ({{count}})",
     "period": "Periodo",
     "scope_season": "Stagione {{key}}",
     "scope_quarter": "Trimestre {{key}}",
