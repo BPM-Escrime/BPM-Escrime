@@ -722,6 +722,8 @@ export interface TrainingCustomRules {
   matchDurationSeconds: number;
   allowedZones: TargetZone[]; // vide = toutes les zones autorisées
   disableSuddenDeath: boolean;
+  /** Tablette en mode « zones du corps » dès le départ (docs/adr/0055) */
+  bodyZones?: boolean;
 }
 
 /**

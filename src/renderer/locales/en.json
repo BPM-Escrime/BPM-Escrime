@@ -2481,6 +2481,8 @@
     "network": "Network interface",
     "zones": "Allowed zones",
     "zones_hint": "(empty = all)",
+    "body_zones": "Body zones",
+    "body_zones_hint": "(the tablet counts arm, leg, hand…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",

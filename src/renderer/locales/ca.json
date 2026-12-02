@@ -2481,6 +2481,8 @@
     "network": "Interfície de xarxa",
     "zones": "Zones permeses",
     "zones_hint": "(buit = totes)",
+    "body_zones": "Zones del cos",
+    "body_zones_hint": "(la tauleta compta braç, cama, mà…)",
     "zone_n": "Zona {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",

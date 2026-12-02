@@ -2481,6 +2481,8 @@
     "network": "Etrefas rouedad",
     "zones": "Takadoù aotreet",
     "zones_hint": "(goullo = an holl)",
+    "body_zones": "Takadoù ar c'horf",
+    "body_zones_hint": "(ar tablez a gont breac'h, gar, dorn…)",
     "zone_n": "Takad {{z}}",
     "pts_one": "{{count}} poent",
     "pts_other": "{{count}} poent",

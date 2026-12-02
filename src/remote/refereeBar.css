@@ -91,3 +91,40 @@
 .card-btn-salve.salve-on {
   display: inline-block;
 }
+
+/* Zones du corps (#2530, docs/adr/0055) : bascule et huit boutons par tireur, refereeBodyZones.js */
+.body-zone-toggle {
+  display: block;
+  margin: 0 auto 8px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.body-zone-toggle.body-zone-on {
+  background: #6d28d9;
+  border-color: #6d28d9;
+  color: #fff;
+}
+.body-zone-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.body-zone-btn {
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.body-zone-btn:active {
+  transform: scale(0.97);
+}

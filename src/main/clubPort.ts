@@ -39,6 +39,10 @@ export function onClubRemoteFinish(db: DatabaseManager, record: TrainingFinishRe
     ...(isLaser && record.touches
       ? { zonesA: record.touches.touchesA, zonesB: record.touches.touchesB }
       : {}),
+    // Zones du corps (docs/adr/0055) : seulement si la tablette en a saisi
+    ...(record.touches?.corpsA || record.touches?.corpsB
+      ? { corpsA: record.touches.corpsA ?? [], corpsB: record.touches.corpsB ?? [] }
+      : {}),
   });
 }
 

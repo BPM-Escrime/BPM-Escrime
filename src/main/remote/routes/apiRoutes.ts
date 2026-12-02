@@ -38,7 +38,10 @@ export interface ApiRouteContext extends MatchRouteContext {
   readonly ttsConfig: { voiceName: string | null; rate: number; announce: Record<string, boolean> };
   readonly stripPlan: { start: number; unavailable: number[] };
   readonly arenaCards: Map<string, { cardsA: string[]; cardsB: string[] }>;
-  readonly arenaTouches: Map<string, { touchesA: string[]; touchesB: string[] }>;
+  readonly arenaTouches: Map<
+    string,
+    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] }
+  >;
   readonly arenaSuddenDeath: Map<string, boolean>;
   readonly arenaWaitingOvertime: Map<string, boolean>;
   readonly requireArenaAuth: express.RequestHandler<{ arenaId: string }>;

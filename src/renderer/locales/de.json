@@ -2481,6 +2481,8 @@
     "network": "Netzwerkschnittstelle",
     "zones": "Erlaubte Zonen",
     "zones_hint": "(leer = alle)",
+    "body_zones": "Körperzonen",
+    "body_zones_hint": "(das Tablet zählt Arm, Bein, Hand…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} Pkt.",
     "pts_other": "{{count}} Pkt.",

@@ -2481,6 +2481,8 @@
     "network": "Interfaccia di rete",
     "zones": "Zone consentite",
     "zones_hint": "(vuoto = tutte)",
+    "body_zones": "Zone del corpo",
+    "body_zones_hint": "(il tablet conta braccio, gamba, mano…)",
     "zone_n": "Zona {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pt",

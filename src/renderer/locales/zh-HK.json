@@ -2481,6 +2481,8 @@
     "network": "網絡介面",
     "zones": "允許區域",
     "zones_hint": "（留空＝全部）",
+    "body_zones": "身體部位",
+    "body_zones_hint": "（平板記錄手臂、腿、手等）",
     "zone_n": "區域 {{z}}",
     "pts_one": "{{count}} 分",
     "pts_other": "{{count}} 分",
