@@ -129,7 +129,7 @@ Mode écran de salle : ajouter `?display=1` à l'adresse de `/kiosk`, `/arene{N}
 
 ### Propriétés de la compétition
 
-Bouton **Propriétés** de la compétition :
+Menu **Actions** de l'en-tête de la compétition, groupe **Épreuve** (**Informations générales**, **Arbitrage**) :
 
 | Option | Effet sur les tablettes |
 |---|---|

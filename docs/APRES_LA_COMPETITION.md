@@ -112,7 +112,7 @@ Il faut une connexion à internet.
 
 ### GREG (escrime-info.com)
 
-1. Ouvrez la compétition, puis **Propriétés** (icône d'engrenage de l'en-tête), onglet **Informations générales**.
+1. Ouvrez la compétition, puis menu **Actions** de l'en-tête, **Informations générales**.
 2. Renseignez le **Lieu** : GREG le refuse s'il est vide.
 3. Choisissez le **Niveau GREG** : CID, Zone, Circuit national, Coupe du monde, Championnats de France, Championnats du monde ou Autre. Sans choix, c'est « Autre ». Cliquez sur **Enregistrer**.
 4. Ouvrez le Centre d'export (**⋯**, **Exporter**).

@@ -808,6 +808,10 @@
     "kiosk_mode": "Mod kiosk",
     "matches": "emgann",
     "actions": "Oberoù",
+    "group_competition": "Kevezadeg",
+    "group_screens": "Skrammoù",
+    "group_share": "Rannañ hag ezporzhiañ",
+    "group_analysis": "Dielfennañ",
     "collapse": "Bihanaat",
     "expand": "Astenn",
     "season_quest": "Renkadur koulzad Quest",
@@ -815,7 +819,7 @@
     "presentation": "Mod kinnig",
     "kiosk_public": "Kiosk foran",
     "properties": "Perzhioù",
-    "actions_hint": "Keñveriañ, dielfennañ, rannañ QR...",
+    "actions_hint": "Perzhioù, breutaerezh, skrammoù, rannañ, ezporzhiañ, stadegoù",
     "remote_button": "Enrolladenn a-bell / Pist"
   },
   "poolView": {

@@ -30,14 +30,20 @@ import { loadCompetition } from '../api/competitionMapping';
 import { useToast } from './Toast';
 import { ApiError } from '../../shared/api/client';
 
+/** Onglet de la fenêtre, ouvert directement depuis le menu Actions du bandeau (#2541) */
+export type PropertiesTab = 'general' | 'formula' | 'refereeing';
+
 interface CompetitionPropertiesModalProps {
   competition: Competition;
+  /** Onglet ouvert à l'affichage ; Formule absente en aperçu de formule → Informations générales */
+  initialTab?: PropertiesTab;
   onSave: (updates: Partial<Competition>) => void;
   onClose: () => void;
 }
 
 const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   competition,
+  initialTab = 'general',
   onSave,
   onClose,
 }) => {
@@ -187,13 +193,15 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   }).coherence;
   const contextChanged = category !== competition.category || weapon !== competition.weapon;
 
-  type TabId = 'general' | 'formula' | 'refereeing';
+  type TabId = PropertiesTab;
   const TABS: { id: TabId; label: string }[] = [
     { id: 'general', label: t('properties.general_info') },
     ...(formulaPreview ? [] : [{ id: 'formula' as const, label: t('properties.formula') }]),
     { id: 'refereeing', label: t('properties.refereeing') },
   ];
-  const [activeTab, setActiveTab] = useState<TabId>('general');
+  const [selectedTab, setActiveTab] = useState<TabId>(initialTab);
+  // Réglage d'aperçu relu après l'ouverture : onglet Formule absent → Informations générales
+  const activeTab: TabId = selectedTab === 'formula' && formulaPreview ? 'general' : selectedTab;
 
   function renderGeneral() {
     return (

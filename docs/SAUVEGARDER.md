@@ -47,8 +47,8 @@ Ce dossier sert aussi de point de départ aux fenêtres **Enregistrer** et **Enr
 
 Une compétition peut avoir sa propre copie, dans un autre dossier : celui d'une clé USB, par exemple.
 
-1. Ouvrez la compétition, puis ses **Propriétés** (icône d'engrenage de l'en-tête).
-2. Onglet **Informations générales**, **Dossier de sauvegarde dédié (facultatif)** : **Choisir le dossier…**.
+1. Ouvrez la compétition, puis menu **Actions** de l'en-tête, **Informations générales**.
+2. **Dossier de sauvegarde dédié (facultatif)** : **Choisir le dossier…**.
 3. **Retirer le dossier dédié** supprime ce réglage.
 
 Les copies de cette compétition y sont écrites toutes les 2 minutes, **en plus** de la copie générale. Le fichier est nommé d'après le titre de la compétition, par exemple `Épée senior-1a2b3c4d-autosave.bpm`. Ce réglage est propre au poste : il ne suit pas la compétition sur un autre ordinateur.

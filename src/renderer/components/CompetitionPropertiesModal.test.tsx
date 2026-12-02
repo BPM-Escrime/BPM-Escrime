@@ -10,7 +10,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 // Onglet Formule des Propriétés, réglage formulaPreview désactivé (activé par défaut depuis
 // #2397) : éditeur de la formule v2 depuis #2350 (ADR-0032 et ADR-0036 amendées le 2026-11-30)
-vi.mock('../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => false }));
+const preview = vi.hoisted(() => ({ on: false }));
+vi.mock('../hooks/useFormulaPreview', () => ({ useFormulaPreview: () => preview.on }));
 // Réglages relus après la commande de formule (ADR-0036, PR 3)
 const { fresh } = vi.hoisted(() => ({ fresh: { hasDirectElimination: false, poolRounds: 1 } }));
 vi.mock('../api/competitionMapping', () => ({
@@ -58,6 +59,41 @@ describe('CompetitionPropertiesModal', () => {
     ]);
     expect(document.querySelector('#title')).not.toBeNull();
     expect(document.querySelector('#poolMaxScore')).toBeNull();
+  });
+
+  it.each([
+    ['general', 'Informations générales'],
+    ['formula', 'Formule de compétition'],
+    ['refereeing', 'Arbitrage'],
+  ] as const)('initialTab %s : ouverte sur l’onglet « %s » (menu Actions, #2541)', (tab, label) => {
+    render(
+      <CompetitionPropertiesModal
+        competition={competition}
+        initialTab={tab}
+        onSave={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent(label);
+  });
+
+  it('initialTab formula en aperçu de formule : Informations générales (#2541)', () => {
+    preview.on = true;
+    try {
+      render(
+        <CompetitionPropertiesModal
+          competition={competition}
+          initialTab="formula"
+          onSave={vi.fn()}
+          onClose={vi.fn()}
+        />
+      );
+      expect(screen.getByRole('tab', { selected: true })).toHaveTextContent(
+        'Informations générales'
+      );
+    } finally {
+      preview.on = false;
+    }
   });
 
   it('onglet Formule (aperçu désactivé) : éditeur de la formule v2, quelle que soit l’arme (ADR-0036, PR 3)', () => {

@@ -808,6 +808,10 @@
     "kiosk_mode": "Режим киоска",
     "matches": "боёв",
     "actions": "Действия",
+    "group_competition": "Соревнование",
+    "group_screens": "Экраны",
+    "group_share": "Публикация и экспорт",
+    "group_analysis": "Анализ",
     "collapse": "Свернуть",
     "expand": "Развернуть",
     "season_quest": "Сезонный рейтинг Quest",
@@ -815,7 +819,7 @@
     "presentation": "Режим презентации",
     "kiosk_public": "Публичный киоск",
     "properties": "Свойства",
-    "actions_hint": "Сравнение, аналитика, обмен через QR...",
+    "actions_hint": "Свойства, судейство, экраны, публикация, экспорт, статистика",
     "remote_button": "Удалённый ввод / Дорожка"
   },
   "poolView": {
