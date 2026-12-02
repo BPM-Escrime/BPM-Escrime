@@ -208,3 +208,19 @@ describe('planTableau : génération unique écran / moteur (#1979, lot 4e)', ()
     expect(sans.matches.some(m => m.round === 3)).toBe(false);
   });
 });
+
+describe('calculateFinalResults : tableau de 256', () => {
+  // Les perdants du premier tour d'un tableau de 256 étaient omis du classement du tableau et
+  // apparaissaient « éliminés en poules » à partir du 129e
+  it('256 tireurs : tous classés par le tableau, perdants du premier tour « Tableau de 256 »', () => {
+    const ranking = mkRanking(256);
+    const matches = buildTableauMatches(ranking, 256, false, false);
+    let seed = 3;
+    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const { updatedMatches } = autoFillAllPositions(matches, [], 15, 256, ranking, { random }, 0);
+    const results = calculateFinalResults(updatedMatches, ranking, 256);
+    expect(results).toHaveLength(256);
+    expect(results.filter(r => r.eliminatedAt === 'Tableau de 256')).toHaveLength(128);
+    expect(results[results.length - 1].rank).toBe(256);
+  });
+});
