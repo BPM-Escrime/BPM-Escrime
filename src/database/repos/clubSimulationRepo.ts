@@ -8,7 +8,7 @@
  */
 import { v4 as uuidv4 } from 'uuid';
 import type { SimulatedLoan, SimulatedSession } from '../../shared/types/club';
-import { boutZones, entryMode } from './clubRepo';
+import { bodyZonesString, boutZones, entryMode } from './clubRepo';
 import type { SqlExecutor } from './sqlExecutor';
 
 /** Instant ISO d'une heure locale de séance (HH:MM) + minutes */
@@ -75,8 +75,8 @@ export class ClubSimulationRepo {
         this.sql.run(
           `INSERT INTO club_bouts (id, club_id, session_id, date, strip, member_a_id, member_b_id,
              score_a, score_b, max_score, winner_id, status, entry_mode, weapon, started_at,
-             finished_at, duration, zones_a, zones_b, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'finished', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             finished_at, duration, zones_a, zones_b, corps_a, corps_b, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'finished', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             uuidv4(),
             club.id,
@@ -96,6 +96,8 @@ export class ClubSimulationRepo {
             b.duration,
             b.zonesA !== undefined ? boutZones([...b.zonesA]) : null,
             b.zonesB !== undefined ? boutZones([...b.zonesB]) : null,
+            b.corpsA !== undefined ? bodyZonesString([...b.corpsA]) : null,
+            b.corpsB !== undefined ? bodyZonesString([...b.corpsB]) : null,
             nowIso,
             nowIso,
           ]

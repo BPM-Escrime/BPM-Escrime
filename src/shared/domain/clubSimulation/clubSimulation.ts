@@ -18,6 +18,7 @@ import type {
   SimulatedSession,
 } from '../../types/club';
 import { winnerByScore } from '../match/matchEndValidation';
+import type { BodyZoneCode } from '../../types/club';
 
 // Forme du plan : shared/types/club.ts (lue aussi par la persistance, docs/adr/0002)
 export type {
@@ -356,13 +357,45 @@ const LASER_ZONES: ReadonlyArray<['A' | 'B' | 'C', number]> = [
   ['C', 5],
 ];
 
+/** Salves d'un tireur : environ un tiers à la moitié de ses touches, jamais plus de touches */
+function salvesFor(r: Rng, touches: number): number {
+  if (touches === 0) return 0;
+  return Math.min(touches, Math.round(touches * (0.3 + r() * 0.2)));
+}
+
+/** Zones du corps des touches (docs/adr/0055) : poids relatifs, bras et tronc les plus fréquents */
+const BODY_ZONES: ReadonlyArray<[BodyZoneCode, number]> = [
+  ['B', 30],
+  ['J', 22],
+  ['R', 16],
+  ['A', 8],
+  ['T', 8],
+  ['M', 6],
+  ['C', 5],
+  ['P', 5],
+];
+
+/** Zone du corps d'une touche tirée au poids */
+function pickBodyZone(r: Rng): BodyZoneCode {
+  const total = BODY_ZONES.reduce((sum, [, w]) => sum + w, 0);
+  let x = r() * total;
+  for (const [code, w] of BODY_ZONES) {
+    x -= w;
+    if (x < 0) return code;
+  }
+  return BODY_ZONES[BODY_ZONES.length - 1][0];
+}
+
 /** Combat entre deux niveaux : touches tirées une à une, nul possible à la fin du temps */
 function fight(
   r: Rng,
   levelA: number,
   levelB: number,
   weapon: ClubSimulationWeapon
-): Pick<SimulatedBout, 'scoreA' | 'scoreB' | 'maxScore' | 'duration' | 'zonesA' | 'zonesB'> {
+): Pick<
+  SimulatedBout,
+  'scoreA' | 'scoreB' | 'maxScore' | 'duration' | 'zonesA' | 'zonesB' | 'salvesA' | 'salvesB' | 'corpsA' | 'corpsB'
+> {
   const laser = weapon === 'L';
   const maxScore = laser ? 15 : 5;
   const pA = 1 / (1 + Math.exp(-(levelA - levelB) * 1.1));
@@ -370,6 +403,8 @@ function fight(
   let scoreB = 0;
   let zonesA = '';
   let zonesB = '';
+  let corpsA = '';
+  let corpsB = '';
   let seconds = 0;
   const limit = 180;
   // Doubles en épée : les deux tireurs marquent
@@ -378,15 +413,19 @@ function fight(
     if (weapon === 'E' && r() < 0.12) {
       scoreA++;
       scoreB++;
+      corpsA += pickBodyZone(r);
+      corpsB += pickBodyZone(r);
       continue;
     }
     const [zone, pts] = laser ? pick(r, LASER_ZONES) : (['A', 1] as const);
     if (r() < pA) {
       scoreA += pts;
       zonesA += zone;
+      corpsA += pickBodyZone(r);
     } else {
       scoreB += pts;
       zonesB += zone;
+      corpsB += pickBodyZone(r);
     }
   }
   // Double à 4-4 en épée : un seul vainqueur à 5
@@ -399,7 +438,17 @@ function fight(
     scoreB: Math.min(scoreB, laser ? 99 : maxScore),
     maxScore,
     duration: Math.min(seconds, limit) + int(r, 20, 60),
-    ...(laser ? { zonesA, zonesB } : {}),
+    ...(laser
+      ? {
+          zonesA,
+          zonesB,
+          // Salves : une part des touches de chaque tireur part en salve (0 à 2 par touche)
+          salvesA: salvesFor(r, zonesA.length),
+          salvesB: salvesFor(r, zonesB.length),
+        }
+      : {}),
+    corpsA,
+    corpsB,
   };
 }
 

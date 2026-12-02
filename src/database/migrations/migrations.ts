@@ -1425,4 +1425,20 @@ export const ALL_MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    version: 56,
+    description:
+      'Mode Club : zones du corps touchées, club_bouts.corps_a et corps_b (docs/adr/0055)',
+    up(db) {
+      // Lettres des zones du corps (B A M J C P T R) des touches portées par chaque membre ;
+      // NULL = inconnues. Alphabet distinct de zones_a / zones_b (cible du Sabre Laser, ADR-0031)
+      for (const col of ['corps_a', 'corps_b']) {
+        try {
+          db.run(`ALTER TABLE club_bouts ADD COLUMN ${col} TEXT`);
+        } catch {
+          /* colonne déjà présente */
+        }
+      }
+    },
+  },
 ];

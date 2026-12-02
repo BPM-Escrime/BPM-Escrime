@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 921 |
+| `src/shared/utils/` | 84 | 922 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -111,11 +111,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 29 | 307 |
+| `src/database/` | 30 | 310 |
 | `src/main/` | 198 | 1820 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 176 | 1084 |
+| `src/renderer/components/` | 177 | 1086 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 62 | 456 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 98 | 1250 |
+| `src/shared/domain/` | 99 | 1256 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **789** | **6579** |
+| **Total** | **792** | **6591** |
 
-Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 767 fichiers, 6528 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -415,7 +415,7 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 14 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -433,6 +433,8 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - winnerFromScore
 - **Mode Club : zones de touche Sabre Laser (docs/adr/0031)**
   - portées et reçues par zone, côté A ou B, zones inconnues et autres lettres ignorées
+- **Mode Club : zones du corps (docs/adr/0055)**
+  - touches portées / reçues par zone du corps, côté A ou B, indépendantes du score
 
 </details>
 
@@ -2359,6 +2361,15 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/migrations/clubBodyZones.test.ts</code> — 2 tests</summary>
+
+- **migration 56 : zones du corps des combats du club**
+  - base 55 : combat existant gardé, zones du corps nulles, puis écrites
+  - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/clubBoutZones.test.ts</code> — 2 tests</summary>
 
 - **migration 51 : zones de touche des combats du club**
@@ -2483,7 +2494,7 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 48 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 49 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
@@ -2528,6 +2539,7 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
     - contrôles à la création
     - cycle : départ, score en cours, fin
     - zones de touche (docs/adr/0031) : lettres A/B/C gardées, conservées sans nouvelles zones
+    - zones du corps (docs/adr/0055) : lettres B A M J C P T R gardées, indépendantes du score
     - correction après coup + vainqueur explicite
     - piste occupée : second combat refusé, libérée une fois terminé
     - annulé : non terminable
@@ -8006,6 +8018,15 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 2 tests</summary>
+
+- **mannequin des zones du corps (docs/adr/0055)**
+  - zone la plus touchée : premier maximum, null sans touche
+  - intensité : gris sans touche, teinte rouge (portées) ou bleue (reçues) selon le total
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ClubCoachesPanel.test.tsx</code> — 2 tests</summary>
 
 - **ClubCoachesPanel**
@@ -11016,6 +11037,16 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 3 tests</summary>
+
+- **zones du corps (docs/adr/0055)**
+  - alphabet fermé : seules les huit lettres sont reconnues
+  - bodyZonesString garde les lettres valides, dans l’ordre, et plafonne
+  - addBodyZones compte chaque zone sans lien avec un barème de points
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 4 tests</summary>
 
 - **buildMemberTimeline**
@@ -11027,7 +11058,7 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 12 tests</summary>
 
 - **simulation du Mode Club**
   - même graine, même club ; autre graine, autre club
@@ -11037,6 +11068,9 @@ Unitaires : 764 fichiers, 6516 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - combats entre deux présents distincts, score valide, piste du club
   - bilans de séance : note, points forts / à améliorer, remarques aux présents
   - Sabre Laser : zones A/B/C cohérentes avec le score
+  - Sabre Laser : salves générées, entre 0 et le nombre de touches du tireur
+  - Fleuret / épée : pas de salves
+  - zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête
   - les meilleurs gagnent plus souvent
   - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
 
