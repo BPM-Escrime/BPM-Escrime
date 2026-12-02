@@ -106,6 +106,15 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.club.listClubs()).toHaveLength(1);
   });
 
+  it('salves des combats gardées au rechargement (docs/adr/0056)', async () => {
+    const [bout] = a.club.listBouts({ clubId: cid, includeUnfinished: true });
+    a.club.finishBout(bout.id, { scoreA: 5, scoreB: 2, salvesA: 3, salvesB: 1 });
+    const file = await encodeClubBackup(a.backup.exportClub(cid));
+    b.backup.importClub(await decodeClubBackup(file));
+    const [copy] = b.club.listBouts({ clubId: cid, includeUnfinished: true });
+    expect(copy).toMatchObject({ id: bout.id, scoreA: 5, salvesA: 3, salvesB: 1 });
+  });
+
   it('club déjà présent : refus sans remplacement, remplacement sans doublon', () => {
     const data = a.backup.exportClub(cid);
     b.backup.importClub(data);
