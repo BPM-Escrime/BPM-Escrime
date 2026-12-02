@@ -3645,7 +3645,7 @@
 <p><img alt="Onglet Appel" src="../../assets/captures/04-appel.png" /></p>
 <p>À l'écran, au-dessus de la liste, vous voyez le nombre de tireurs inscrits, le nombre de pointés et d'en attente, et une barre de progression <strong>Pointage</strong>.</p>
 <ol>
-<li>Pour chaque tireur présent, cliquez sur <strong>Pointer</strong> dans la colonne <strong>Actions</strong>. Son statut passe à <strong>Présent</strong>, et le bouton devient <strong>Annuler</strong> (pour retirer le pointage).</li>
+<li>Pour chaque tireur présent, cliquez sur <strong>Pointer</strong> dans la colonne <strong>Actions</strong>. Son statut passe à <strong>Présent</strong>, et le bouton devient <strong>Absent</strong> (pour retirer le pointage).</li>
 <li>Pour pointer tout le monde d'un coup, cliquez sur <strong>Tout pointer</strong>. <strong>Tout dépointer</strong> annule tous les pointages.</li>
 <li>Pour retrouver un tireur dans une longue liste, utilisez la loupe, qui ouvre le champ <strong>Rechercher un tireur…</strong>.</li>
 <li>Un tireur ne peut plus tirer : les boutons de la colonne <strong>Actions</strong> permettent de le déclarer en <strong>Sortie médicale</strong> ou en <strong>Forfait</strong>. Le bouton <strong>Réactiver</strong> annule cette décision.</li>
@@ -3664,6 +3664,7 @@
 <li><strong>Ordre des matchs</strong> : affiche l'ordre officiel des matchs selon la taille de la poule.</li>
 </ul>
 <p>En dessous, une carte par poule, avec la liste des tireurs, leur classement et leur club. Pour déplacer un tireur, glissez-le dans une autre poule. Un menu <strong>Piste</strong> sur chaque poule permet d'attribuer une piste.</p>
+<p>Si la gestion des arbitres est activée, chaque poule a aussi un menu <strong>Arbitre</strong> : l'arbitre se prévoit dès la préparation et reste attaché à la poule au lancement. <strong>Proposer les arbitres</strong> remplit ces menus en respectant la neutralité (club, région, nation) et en écartant les arbitres déjà occupés sur une autre épreuve de la journée. Un conflit de neutralité est signalé sur la poule, sans bloquer le lancement.</p>
 <p>Quand la répartition vous convient, cliquez sur <strong>Lancer les poules</strong>. <strong>Retour</strong> revient à l'appel, par exemple pour pointer un retardataire. Pour refaire le tirage, cliquez sur <strong>Repréparer les poules</strong> depuis l'appel.</p>
 <blockquote>
 <p>Si des scores de poules sont déjà saisis, relancer les poules les efface. L'application demande confirmation.</p>
@@ -3679,6 +3680,7 @@
 </ol>
 <p>Le résultat apparaît dans les deux cases du match : vert pour la victoire, rouge pour la défaite. L'application refuse un score supérieur au maximum de la poule et, en général, un match nul.</p>
 <p>Quand l'épreuve prévoit un départage à la victoire (Sabre Laser notamment), un bouton <strong>V</strong> apparaît à côté du score. Il désigne le vainqueur en cas d'égalité.</p>
+<p>En saisie au clavier dans la case, <strong>V</strong> marque une victoire au score maximum et <strong>W</strong> suivi d'un chiffre une victoire au score indiqué : <strong>W4</strong> face à 2 donne 4-2, <strong>W4</strong> face à 4 départage une égalité, <strong>W</strong> suivi du score maximum vaut <strong>V</strong>. L'application refuse un <strong>W</strong> si l'adversaire a un score plus élevé. En Sabre Laser, <strong>W</strong> reste réservé au départage d'une égalité.</p>
 <p>Dans cette même fenêtre, les boutons <strong>Médical</strong>, <strong>Forfait</strong>, <strong>Exclusion</strong> et <strong>Annuler match</strong> traitent un tireur qui ne peut pas finir son match.</p>
 <p>Pour annuler ou rétablir une saisie, utilisez <strong>Ctrl+Z</strong> et <strong>Ctrl+Y</strong>. Le badge <strong>Terminée</strong> s'affiche sur une poule dont tous les matchs sont saisis.</p>
 <p>Les réglages de saisie (saisie directe dans la case, saisie enchaînée, saisie à la souris) sont dans <strong>Paramètres</strong>, section <strong>Saisie des scores</strong>.</p>
@@ -3739,7 +3741,7 @@
 <p>Le tableau se lit de gauche à droite : <strong>Tableau de 32</strong>, <strong>Tableau de 16</strong>, <strong>Quarts de finale</strong>, <strong>Demi-finales</strong>, <strong>Petite finale</strong>, <strong>Finale</strong>. Les cases s'adaptent au nombre de qualifiés.</p>
 <p>Pour saisir un score :</p>
 <ol>
-<li>Cliquez sur la carte du match. Une fenêtre <strong>Saisie rapide</strong> s'ouvre, avec le nom du tour.</li>
+<li>Cliquez sur la carte du match. Une fenêtre <strong>Saisie rapide</strong> s'ouvre, avec le nom du tour et le code du match.</li>
 <li>Tapez les deux scores. Le tableau n'accepte pas d'égalité : en cas d'égalité, désignez le vainqueur ou lancez un <strong>Tirage au sort</strong>.</li>
 <li>Cliquez sur <strong>Valider</strong>. Le vainqueur avance dans le tableau.</li>
 </ol>
@@ -3747,11 +3749,13 @@
 <p>Au-dessus du tableau :</p>
 <ul>
 <li><strong>Liste des matchs</strong> : bascule vers une liste des matchs plutôt que l'arbre.</li>
-<li><strong>Pyramide</strong> : change la présentation du tableau.</li>
+<li><strong>Pyramide</strong> : présente le tableau en arbre ; un clic sur un match ouvre aussi la saisie du score.</li>
+<li>Champ <strong>Code (Q3…)</strong> (raccourci <strong>/</strong>) : tapez le code court d'un match puis <strong>Entrée</strong>. Un match prêt à jouer ouvre sa saisie ; un match en attente est mis en évidence.</li>
 <li>L'icône d'imprimante imprime le tableau.</li>
 <li><strong>Options</strong> : attribue les pistes (<strong>Assignation auto</strong>, <strong>Désaffecter tout</strong>) et exporte le tableau (<strong>Export PDF</strong>, <strong>Arbre PDF</strong>).</li>
 </ul>
 <p>Les cartes du tableau portent aussi des boutons <strong>Piste</strong> et <strong>Arbitre</strong> pour organiser les matchs.</p>
+<p>Chaque carte affiche en haut à gauche le <strong>code court</strong> du match : <strong>F</strong> (finale), <strong>D1</strong>, <strong>D2</strong> (demi-finales), <strong>Q1</strong> à <strong>Q4</strong> (quarts), <strong>H</strong> (tableau de 16), <strong>S</strong> (de 32), <strong>T</strong> (de 64), puis la taille du tour suivie de <strong>M</strong> à partir du tableau de 128 (<strong>128M1</strong>). Les tableaux de classement sont préfixés par leur lettre (<strong>CD1</strong>…). Ce code figure aussi sur les feuilles de match PDF, l'arbre imprimé, les tablettes et les écrans. L'en-tête de chaque tour indique son avancement (matchs saisis / à disputer), en vert quand le tour est complet.</p>
 <p>Quand la finale est jouée, l'application passe seule à l'onglet <strong>Résultats</strong>. Si vous revenez au tableau, il est en lecture seule (« Tableau en lecture seule : résultats finaux générés »). Le bouton <strong>Modifier le tableau</strong> le déverrouille, après confirmation, car cela efface les résultats finaux.</p>
 <h2 id="8-les-résultats-les-exports-et-la-sauvegarde">8. Les résultats, les exports et la sauvegarde<a class="headerlink" href="#8-les-résultats-les-exports-et-la-sauvegarde" title="Permanent link">&para;</a></h2>
 <p>L'onglet <strong>Résultats</strong> affiche le <strong>Champion</strong>, le podium (1er, 2ème, 3ème) et le <strong>classement final</strong> de tous les tireurs, avec leur club et le tour où ils ont été éliminés.</p>
@@ -3769,12 +3773,12 @@
 <li><strong>PDF complet avec signatures</strong> : vous choisissez les sections et leur ordre (appel, poules, classement provisoire, tableaux, classement final) ;</li>
 <li><strong>PDF complet sans signature</strong> : poules et tableaux, sans les signatures des tireurs.</li>
 </ul>
-<p>Le <strong>Centre d'export</strong> regroupe tous les exports de la compétition : bouton <strong>⋯</strong> (<strong>Actions</strong>) de l'en-tête, puis <strong>Exporter</strong>. On y trouve aussi <strong>Envoyer à la FFE</strong> et la publication des résultats (<strong>Publier sur GREG</strong>, <strong>Publier sur le serveur FTP</strong>). Pour les documents PDF et leurs modèles, voir <a href="../../guides/exports-pdf/">Guide d'Export PDF - BPM - Escrime</a>.</p>
+<p>Le <strong>Centre d'export</strong> regroupe tous les exports de la compétition : bouton <strong>Actions ▾</strong> de l'en-tête, puis <strong>Exporter</strong>. On y trouve aussi <strong>Envoyer à la FFE</strong> et la publication des résultats (<strong>Publier sur GREG</strong>, <strong>Publier sur le serveur FTP</strong>). Pour les documents PDF et leurs modèles, voir <a href="../../guides/exports-pdf/">Guide d'Export PDF - BPM - Escrime</a>.</p>
 <h3 id="sauvegarder-la-compétition-dans-un-fichier-bpm">Sauvegarder la compétition dans un fichier .bpm<a class="headerlink" href="#sauvegarder-la-compétition-dans-un-fichier-bpm" title="Permanent link">&para;</a></h3>
 <p>Un fichier <code>.bpm</code> contient toute la compétition (tireurs, poules, scores, tableau). Il sert de sauvegarde et permet de la déplacer sur un autre ordinateur. Trois façons de le créer :</p>
 <ol>
 <li>Compétition ouverte, menu <strong>Fichier</strong>, puis <strong>Enregistrer sous...</strong> (<strong>Ctrl+Maj+S</strong>).</li>
-<li>Bouton <strong>⋯</strong> de l'en-tête, puis <strong>Exporter</strong>, puis <strong>Sauvegarder l'état d'avancement (.bpm)</strong>.</li>
+<li>Bouton <strong>Actions ▾</strong> de l'en-tête, puis <strong>Exporter</strong>, puis <strong>Sauvegarder l'état d'avancement (.bpm)</strong>.</li>
 <li>Sur l'onglet <strong>Général</strong>, l'icône de téléchargement de la carte de la compétition (infobulle <strong>Exporter (.bpm)</strong>).</li>
 </ol>
 <p>Pour rouvrir un fichier, cliquez sur <strong>Ouvrir…</strong> (accueil ou liste des compétitions), ou menu <strong>Fichier</strong>, puis <strong>Ouvrir...</strong> (<strong>Ctrl+O</strong>).</p>
