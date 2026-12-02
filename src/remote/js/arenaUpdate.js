@@ -9,7 +9,7 @@
 
   /**
    * @param {object} s état courant {_prioFencerId, theme, currentCustomTheme, matchStatus,
-   *   showPhotos, inversionEnabled}
+   *   showPhotos, inversionEnabled, currentMatch}
    * @param {object} data message serveur (arena_update)
    * @returns {{op: string, [k: string]: any}[]} opérations dans l'ordre d'application
    */
@@ -70,6 +70,12 @@
     }
 
     if (data.match) {
+      // Salve (Sabre Laser, entraînement) : compteur du même combat qui monte → animation
+      const prev = st.currentMatch;
+      if (prev && prev.id === data.match.id) {
+        if ((data.match.salvesA ?? 0) > (prev.salvesA ?? 0)) ops.push({ op: 'salve', fencer: 'A' });
+        if ((data.match.salvesB ?? 0) > (prev.salvesB ?? 0)) ops.push({ op: 'salve', fencer: 'B' });
+      }
       set('currentMatch', data.match);
       ops.push({ op: 'updateMatchDisplay' });
       photoIntro();
