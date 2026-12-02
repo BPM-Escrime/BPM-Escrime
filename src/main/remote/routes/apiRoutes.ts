@@ -142,6 +142,8 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
             competitionName: 'Entraînement',
             isTrainingMode: true,
             trainingCustomRules: ctx.trainingCustomRules,
+            // Réglage du poste : animation de la salve sur la tablette et l'écran d'arène
+            salveAnimation: salveAnimationEnabled(ctx),
           }
         : {}),
     });
@@ -400,6 +402,15 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
       res.status(500).json({ error: 'journee_status_failed' });
     }
   });
+}
+
+/** Animation de la salve (réglage du poste `salveAnimation`) ; activée si illisible */
+export function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('salveAnimation') !== false;
+  } catch {
+    return true;
+  }
 }
 
 /** Champs et méthodes du serveur exposés à ce contexte via liveContext (#1896) */

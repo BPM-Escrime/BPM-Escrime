@@ -51,6 +51,8 @@ class ArenaDisplay {
     fetch('/api/session')
       .then(r => (r.ok ? r.json() : null))
       .then(s => {
+        // Animation de la salve : réglage du poste (Paramètres → Club / Entraînement)
+        this.salveAnimation = !(s && s.salveAnimation === false);
         if (ArenaClient.isOlympicSession(s)) {
           document
             .querySelectorAll('.arena-word-label')
@@ -348,7 +350,7 @@ class ArenaDisplay {
    */
   playSalve(fencer, zones) {
     const anim = window.BPSalveAnimation;
-    if (!anim) return;
+    if (!anim || this.salveAnimation === false) return;
     const side = anim.salveSide(fencer, this.aOnLeft());
     const el = document.getElementById(side === 'left' ? 'fencer-a-display' : 'fencer-b-display');
     anim.play(document, {

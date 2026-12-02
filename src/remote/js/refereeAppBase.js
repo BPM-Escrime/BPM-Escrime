@@ -147,7 +147,7 @@ class RefereeAppBase {
           if (s.trainingCustomRules) this.trainingCustomRules = s.trainingCustomRules;
           window.BPRefereeBodyZones.preset(this, s.trainingCustomRules);
           this.isTrainingMode = s.isTrainingMode === true;
-          this.applySalveButtons();
+          this.applySalveButtons(s); // animation de la salve : réglage du poste
           window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
@@ -917,8 +917,8 @@ class RefereeAppBase {
   }
 
   // Salve (Sabre Laser d'entraînement) : logique dans refereeSalve.js
-  applySalveButtons() {
-    window.BPRefereeSalve.apply(this);
+  applySalveButtons(session) {
+    window.BPRefereeSalve.apply(this, session);
   }
 
   addSalve(fencer) {

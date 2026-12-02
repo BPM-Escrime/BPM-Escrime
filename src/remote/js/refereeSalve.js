@@ -59,7 +59,9 @@
   }
 
   /** Crée les boutons, les affiche selon le mode, et rafraîchit les compteurs */
-  function apply(app) {
+  function apply(app, session) {
+    // Réglage du poste lu dans /api/session : animation de la salve (Paramètres → Club / Entraînement)
+    if (session) app.salveAnimation = session.salveAnimation !== false;
     ensureButtons();
     const visible = window.BPRefereeScoring.salveButtonVisible({
       isLaserSabre: app.isLaserSabre,
@@ -141,7 +143,7 @@
     if (rec.fencer === 'A') app.salvesA += 1;
     else app.salvesB += 1;
     renderAll(app);
-    animate(fencer, zones);
+    if (app.salveAnimation !== false) animate(fencer, zones);
     app.socket.emit('arena_control', {
       arenaId: app.arenaId,
       action: 'salve',

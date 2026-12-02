@@ -4,6 +4,7 @@
  */
 import {
   Bell,
+  Dumbbell,
   FileText,
   MapPin,
   Network,
@@ -25,6 +26,7 @@ export type SettingsSectionId =
   | 'referee'
   | 'notifications'
   | 'privacy'
+  | 'club'
   | 'venues'
   | 'client_server'
   | 'system';
@@ -57,6 +59,7 @@ export type SettingsItemId =
   | 'privacy_bpm'
   | 'venues'
   | 'match_durations'
+  | 'salve_animation'
   | 'station_server'
   | 'station_accounts';
 
@@ -139,6 +142,21 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       { id: 'privacy_network', keys: ['privacy.network_title', 'privacy.network_hint'] },
       { id: 'privacy_retention', keys: ['privacy.retention_title', 'privacy.retention_hint'] },
       { id: 'privacy_bpm', keys: ['privacy.bpm_title', 'privacy.bpm_hint'] },
+    ],
+  },
+  {
+    id: 'club',
+    icon: Dumbbell,
+    labelKey: 'settings.section_club',
+    items: [
+      {
+        id: 'salve_animation',
+        keys: [
+          'settings.salve_animation_title',
+          'settings.salve_animation_hint',
+          'settings.salve_animation_disable',
+        ],
+      },
     ],
   },
   {

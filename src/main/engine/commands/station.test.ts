@@ -197,6 +197,18 @@ d('Poste : réglages', () => {
     );
   });
 
+  it('animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée', async () => {
+    expect((await op('getStationSettings')).salveAnimation).toBe(true);
+    expect(await op('getResolvedSetting', { key: 'salveAnimation' })).toBe(true);
+    expect(await op('updateStationSettings', { salveAnimation: false })).toMatchObject({
+      salveAnimation: false,
+    });
+    expect((await op('getStationSettings')).salveAnimation).toBe(false);
+    expect((await refusal(op('updateStationSettings', { salveAnimation: 'non' }))).code).toBe(
+      'invalid_input'
+    );
+  });
+
   it('refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)', async () => {
     expect((await refusal(op('updateStationSettings', { color: 'red' }))).code).toBe(
       'invalid_input'
