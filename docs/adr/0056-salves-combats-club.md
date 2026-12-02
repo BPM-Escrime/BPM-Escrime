@@ -29,7 +29,8 @@ Faits dans le code :
 - Un compte est un entier de 0 à 999 ; toute autre valeur est écartée.
 - Les salves **ne modifient ni le score, ni le vainqueur, ni l'indice** : ce sont des compteurs.
 - On place la règle dans `src/shared/domain/arena/salves.ts`, pure : salve permise
-  (`salveAllowed`), compte suivant (`nextSalveCount`), compte normalisé (`salveCount`). Le serveur
+  (`salveAllowed`), compte suivant (`nextSalveCount`), compte normalisé (`salveCount`), salves
+  d'un combat terminé (`finishedSalves`). Le serveur
   (`arenaControl.ts`) et le dépôt l'appellent ; la tablette, en JavaScript servi tel quel, garde
   sa copie, tenue égale par un test.
 - Les salves de la tablette sont passées à `finishBout` par `onClubRemoteFinish` dans un champ
@@ -40,7 +41,8 @@ Faits dans le code :
   `salves` (salves du membre) et `salveBouts` (combats où elles sont connues), pour la période
   choisie, séance comprise.
 - **Entraînement** : pas de dépôt en base. Les salves restent dans l'historique de la séance
-  (`TrainingMatchRecord.salvesA` / `salvesB`), par combat, avec le total de la séance.
+  (`TrainingMatchRecord.salvesA` / `salvesB`), par combat, avec le total de la séance
+  (`sessionSalvesTotal`, même fichier du domaine).
 - Sauvegardes `.bpclub` et synchronisation : copie générique des colonnes, rien à changer.
   Purge RGPD : la ligne part avec le membre, comme aujourd'hui.
 

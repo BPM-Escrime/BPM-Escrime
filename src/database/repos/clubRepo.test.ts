@@ -619,6 +619,10 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       expect(
         repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, salvesA: -2, salvesB: 1000 })
       ).toMatchObject({ salvesA: 4, salvesB: 0 });
+      // Vainqueur fixé par le score seul : B a plus de salves et perd quand même
+      expect(
+        repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, salvesA: 0, salvesB: 12 })
+      ).toMatchObject({ winnerId: a, salvesB: 12 });
     });
 
     it('correction après coup + vainqueur explicite', () => {

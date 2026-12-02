@@ -49,3 +49,13 @@ export function finishedSalves(
   const sb = salveCount(b) ?? 0;
   return sa || sb ? { salvesA: sa, salvesB: sb } : null;
 }
+
+/** Total des salves d'une séance d'entraînement (les deux côtés de chaque combat) */
+export function sessionSalvesTotal(
+  records: readonly { salvesA?: number; salvesB?: number }[]
+): number {
+  return records.reduce(
+    (n, r) => n + (salveCount(r.salvesA) ?? 0) + (salveCount(r.salvesB) ?? 0),
+    0
+  );
+}

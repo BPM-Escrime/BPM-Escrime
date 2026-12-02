@@ -216,6 +216,13 @@ d('Mode Club : séances, présence et combats', () => {
     });
     const done = await op('finishClubBout', { boutId: bout.id, result: { scoreA: 5, scoreB: 2 } });
     expect(done).toMatchObject({ status: 'finished', winnerId: a.id, scoreA: 5, scoreB: 2 });
+    // Salves : jamais écrites par la saisie manuelle (docs/adr/0056), champ écarté ou refusé
+    const manual = await op('finishClubBout', {
+      boutId: bout.id,
+      result: { scoreA: 5, scoreB: 2, salvesA: 4, salvesB: 1 },
+    }).catch(() => null);
+    expect(manual?.salvesA).toBeUndefined();
+    expect(db.club.getBout(bout.id)!.salvesA).toBeUndefined();
 
     expect(await op('listClubBouts', { sessionId: s.id })).toHaveLength(1);
     const board = await op('getClubLeaderboard', { clubId: c.id, includeUnfinished: true });

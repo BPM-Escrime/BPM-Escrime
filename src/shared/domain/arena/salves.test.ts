@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { finishedSalves, MAX_SALVES, nextSalveCount, salveAllowed, salveCount } from './salves';
+import {
+  finishedSalves,
+  MAX_SALVES,
+  nextSalveCount,
+  salveAllowed,
+  salveCount,
+  sessionSalvesTotal,
+} from './salves';
 
 describe('salves (docs/adr/0056)', () => {
   const base = { trainingMode: true, laserSabre: true, hasMatch: true, matchStatus: 'in_progress' };
@@ -35,5 +42,12 @@ describe('salves (docs/adr/0056)', () => {
     expect(finishedSalves(undefined, undefined)).toBeNull();
     expect(finishedSalves(0, 0)).toBeNull();
     expect(finishedSalves(2, undefined)).toEqual({ salvesA: 2, salvesB: 0 });
+  });
+
+  it('total de la séance : les deux côtés de chaque combat, valeurs invalides ignorées', () => {
+    expect(sessionSalvesTotal([])).toBe(0);
+    expect(
+      sessionSalvesTotal([{ salvesA: 2, salvesB: 1 }, {}, { salvesA: 4 }, { salvesB: -3 }])
+    ).toBe(7);
   });
 });

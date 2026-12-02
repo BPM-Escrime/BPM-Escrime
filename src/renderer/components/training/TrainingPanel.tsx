@@ -1,5 +1,6 @@
 import { Tooltip } from '../Tooltip';
 import React, { useEffect, useState, useCallback } from 'react';
+import { sessionSalvesTotal } from '../../../shared/domain/arena/salves';
 import { useTranslation } from '../../hooks/useTranslation';
 import {
   Swords,
@@ -242,7 +243,7 @@ const TrainingPanel: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [history, setHistory] = useState<TrainingMatchRecord[]>([]);
-  const salvesTotal = history.reduce((n, r) => n + (r.salvesA ?? 0) + (r.salvesB ?? 0), 0);
+  const salvesTotal = sessionSalvesTotal(history);
   const [printOpen, setPrintOpen] = useState(false);
   const [theme, setTheme] = useState<TrainingTheme>('dark');
   const training = useTrainingApi();

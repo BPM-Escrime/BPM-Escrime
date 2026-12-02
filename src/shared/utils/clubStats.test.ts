@@ -205,3 +205,18 @@ describe('Mode Club : salves (docs/adr/0056)', () => {
     expect(computeMemberStats('carl', bouts)).toMatchObject({ salves: 0, salveBouts: 0 });
   });
 });
+
+describe('Mode Club : salves sans effet sur le bilan (docs/adr/0056)', () => {
+  it('victoires, défaites, indice et touches identiques avec ou sans salves', () => {
+    const plain = [bout('alice', 'bob', 5, 3), bout('bob', 'alice', 5, 1)];
+    const withSalves = [
+      bout('alice', 'bob', 5, 3, '2026-11-16', { salvesA: 0, salvesB: 9 }),
+      bout('bob', 'alice', 5, 1, '2026-11-16', { salvesA: 4, salvesB: 7 }),
+    ];
+    const pick = ({ salves: _s, salveBouts: _b, ...rest }: ReturnType<typeof computeMemberStats>) =>
+      rest;
+    for (const id of ['alice', 'bob']) {
+      expect(pick(computeMemberStats(id, withSalves))).toEqual(pick(computeMemberStats(id, plain)));
+    }
+  });
+});
