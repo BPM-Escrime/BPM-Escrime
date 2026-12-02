@@ -4,6 +4,7 @@ export interface TrainingCustomRules {
   matchDurationSeconds: number;
   allowedZones: string[];
   disableSuddenDeath: boolean;
+  bodyZones?: boolean; // zones du corps dès le départ (docs/adr/0055)
   /** Mode démo : matchs aléatoires joués automatiquement */
   demo?: boolean;
 }

@@ -28,6 +28,10 @@ import type {
   Laterality,
 } from '../../shared/types/club';
 import { normalizeCardCode } from '../../shared/utils/clubQr';
+import { bodyZonesString } from '../../shared/domain/club/bodyZones';
+
+/** Zones du corps (docs/adr/0055) : re-export pour les autres dépôts du club */
+export { bodyZonesString };
 import {
   birthYearOfDate,
   normalizeAgeCategories,
@@ -161,6 +165,8 @@ interface BoutRow {
   duration: number | null;
   zones_a?: string | null;
   zones_b?: string | null;
+  corps_a?: string | null;
+  corps_b?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -276,6 +282,8 @@ function rowToBout(r: BoutRow): ClubBout {
     duration: opt(r.duration),
     zonesA: opt(r.zones_a),
     zonesB: opt(r.zones_b),
+    corpsA: opt(r.corps_a),
+    corpsB: opt(r.corps_b),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -1403,9 +1411,13 @@ export class ClubRepo {
     // Zones de la tablette (docs/adr/0031) ; saisie sans zones : celles déjà enregistrées
     const zones = (list: readonly string[] | undefined, old: string | undefined) =>
       list ? boutZones(list) : (old ?? null);
+    // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R
+    const corps = (list: readonly string[] | undefined, old: string | undefined) =>
+      list ? bodyZonesString(list) : (old ?? null);
     this.sql.run(
       `UPDATE club_bouts SET score_a = ?, score_b = ?, winner_id = ?, status = 'finished',
-         entry_mode = ?, duration = ?, zones_a = ?, zones_b = ?, started_at = COALESCE(started_at, ?),
+         entry_mode = ?, duration = ?, zones_a = ?, zones_b = ?, corps_a = ?, corps_b = ?,
+         started_at = COALESCE(started_at, ?),
          finished_at = COALESCE(finished_at, ?), updated_at = ? WHERE id = ?`,
       [
         scoreA,
@@ -1415,6 +1427,8 @@ export class ClubRepo {
         optInt(result.duration, 0, 86400) ?? b.duration ?? null,
         zones(result.zonesA, b.zonesA),
         zones(result.zonesB, b.zonesB),
+        corps(result.corpsA, b.corpsA),
+        corps(result.corpsB, b.corpsB),
         now,
         now,
         now,

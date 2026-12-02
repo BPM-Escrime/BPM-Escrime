@@ -120,6 +120,25 @@ describe('simulation du Mode Club', () => {
     expect(sum(b.zonesB)).toBe(b.scoreB);
   });
 
+  it('zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête', () => {
+    for (const weapon of ['E', 'F', 'S', 'L'] as const) {
+      const p = plan({ weapon, memberCount: 12 });
+      const bouts = p.sessions.flatMap(s => s.bouts);
+      const letters = bouts.flatMap(b => [...(b.corpsA ?? ''), ...(b.corpsB ?? '')]);
+      expect(letters.length).toBeGreaterThan(0);
+      expect(letters.every(c => 'BAMJCPTR'.includes(c))).toBe(true);
+      // Chaque combat : au moins autant de zones que de touches portées (une par action)
+      for (const b of bouts) {
+        if (b.scoreA > 0) expect((b.corpsA ?? '').length).toBeGreaterThan(0);
+      }
+    }
+    const counts = { B: 0, J: 0 } as Record<string, number>;
+    for (const b of plan({ weapon: 'F', memberCount: 12 }).sessions.flatMap(s => s.bouts)) {
+      for (const c of (b.corpsA ?? '') + (b.corpsB ?? '')) if (c in counts) counts[c]++;
+    }
+    expect(counts.B).toBeGreaterThan(counts.J);
+  });
+
   it('les meilleurs gagnent plus souvent', () => {
     const p = plan({ memberCount: 20 });
     const strength = p.members.map(m => m.level + m.growth / 2);

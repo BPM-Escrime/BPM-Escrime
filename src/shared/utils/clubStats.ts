@@ -3,6 +3,7 @@
  * saison sportive septembre → août) et statistiques des membres. Fonctions pures.
  * Licensed under GPL-3.0
  */
+import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
 import type {
   ClubBout,
   ClubHeadToHead,
@@ -85,6 +86,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     sessions: 0,
     zonesScored: { A: 0, B: 0, C: 0 },
     zonesReceived: { A: 0, B: 0, C: 0 },
+    corpsScored: emptyBodyZoneCounts(),
+    corpsReceived: emptyBodyZoneCounts(),
   };
   const sessions = new Set<string>();
   for (const b of bouts) {
@@ -96,6 +99,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     s.touchesReceived += isA ? b.scoreB : b.scoreA;
     addZones(s.zonesScored, isA ? b.zonesA : b.zonesB);
     addZones(s.zonesReceived, isA ? b.zonesB : b.zonesA);
+    addBodyZones(s.corpsScored, isA ? b.corpsA : b.corpsB);
+    addBodyZones(s.corpsReceived, isA ? b.corpsB : b.corpsA);
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;
