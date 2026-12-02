@@ -3533,7 +3533,13 @@
     "lobby_copied": "Enlace del vestíbulo copiado",
     "lobby_qr_alt": "Código QR del vestíbulo de pistas",
     "lobby_hint": "Escanee este código QR con una tableta para elegir una pista y arbitrar.",
-    "remote_cards_hint": "En la tableta se pide la tarjeta del tirador A y luego la del tirador B (identificación opcional): con las dos tarjetas, el asalto se registra en la sesión."
+    "remote_cards_hint": "En la tableta se pide la tarjeta del tirador A y luego la del tirador B (identificación opcional): con las dos tarjetas, el asalto se registra en la sesión.",
+    "past_count": "Sesiones pasadas ({{count}})",
+    "archived_count": "Sesiones archivadas ({{count}})",
+    "none_archived": "Ninguna sesión archivada.",
+    "not_held": "no realizada",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar"
   },
   "bodyZone": {
     "B": "Brazo",
@@ -3764,7 +3770,8 @@
     "series_created": "Sesiones preparadas: {{count}}",
     "series_badge": "Recurrente",
     "series_history": "Otras sesiones de la serie ({{count}})",
-    "series_empty": "Plan vacío"
+    "series_empty": "Plan vacío",
+    "future": "Sesiones futuras ({{count}})"
   },
   "clubFeedback": {
     "title": "Balance de la sesión del {{date}}",

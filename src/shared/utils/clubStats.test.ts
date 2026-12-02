@@ -5,6 +5,7 @@ import {
   computeLeaderboard,
   computeMemberStats,
   isIsoDate,
+  localIsoDate,
   periodOf,
   statsByPeriod,
   winnerFromScore,
@@ -186,5 +187,13 @@ describe('Mode Club : zones du corps (docs/adr/0055)', () => {
     expect(s.corpsScored).toMatchObject({ B: 2, J: 2, M: 0 });
     expect(s.corpsReceived).toMatchObject({ T: 1, M: 1, J: 0 });
     expect(computeMemberStats('bob', bouts).corpsScored).toMatchObject({ T: 1, M: 1 });
+  });
+});
+
+describe('localIsoDate (docs/adr/0057)', () => {
+  it('jour local, quel que soit le fuseau du poste', () => {
+    expect(localIsoDate(new Date(2026, 11, 2, 0, 30))).toBe('2026-12-02');
+    expect(localIsoDate(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
+    expect(localIsoDate(new Date(2026, 0, 5, 12))).toBe('2026-01-05');
   });
 });

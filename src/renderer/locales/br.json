@@ -3533,7 +3533,13 @@
     "lobby_copied": "Liamm al lobi eilskrivet",
     "lobby_qr_alt": "Kod QR lobi ar pistoù",
     "lobby_hint": "Skanit ar c'hod QR-mañ gant un dablezenn evit dibab ur bistenn ha barnañ.",
-    "remote_cards_hint": "War an dablezenn e vez goulennet kartenn ar c'hleziad A ha goude hini ar c'hleziad B (dibar eo) : gant an div gartenn e vez enrollet an emgann en emvod."
+    "remote_cards_hint": "War an dablezenn e vez goulennet kartenn ar c'hleziad A ha goude hini ar c'hleziad B (dibar eo) : gant an div gartenn e vez enrollet an emgann en emvod.",
+    "past_count": "Abadennoù tremenet ({{count}})",
+    "archived_count": "Abadennoù diellet ({{count}})",
+    "none_archived": "Abadenn diellet ebet.",
+    "not_held": "n'eo ket bet graet",
+    "archive": "Diellañ",
+    "unarchive": "Dizdiellañ"
   },
   "bodyZone": {
     "B": "Breac'h",
@@ -3764,7 +3770,8 @@
     "series_created": "Emvodoù prientet : {{count}}",
     "series_badge": "Distro",
     "series_history": "Emvodoù all an heuliad ({{count}})",
-    "series_empty": "Steuñv goullo"
+    "series_empty": "Steuñv goullo",
+    "future": "Abadennoù da zont ({{count}})"
   },
   "clubFeedback": {
     "title": "Bilañs an abadenn {{date}}",

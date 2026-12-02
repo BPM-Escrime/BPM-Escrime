@@ -155,11 +155,38 @@ d('Mode Club : séances, présence et combats', () => {
     const closed = await op('closeClubSession', { sessionId: s.id });
     expect(closed.status).toBe('closed');
     expect((await op('reopenClubSession', { sessionId: s.id })).status).toBe('open');
+    // Archivage (docs/adr/0057) : séance ouverte inchangée, fermée → archivée → fermée
+    expect((await op('archiveClubSession', { sessionId: s.id })).status).toBe('open');
+    await op('closeClubSession', { sessionId: s.id });
+    expect((await op('archiveClubSession', { sessionId: s.id })).status).toBe('archived');
+    expect((await op('getClubSession', { sessionId: s.id })).status).toBe('archived');
+    expect((await op('unarchiveClubSession', { sessionId: s.id })).status).toBe('closed');
     expect(
       await op('listClubSessions', { clubId: c.id, from: '2026-11-01', to: '2026-11-30' })
     ).toHaveLength(1);
     await op('deleteClubSession', { sessionId: s.id });
     expect(await op('getClubSession', { sessionId: s.id })).toBeNull();
+  });
+
+  it('archivage d’une séance préparée : désarchivée, elle redevient préparée', async () => {
+    const c = await club();
+    const s = await op('planClubSession', {
+      clubId: c.id,
+      details: { date: '2026-11-16', planned: true },
+    });
+    expect((await op('archiveClubSession', { sessionId: s.id })).status).toBe('archived');
+    expect((await op('unarchiveClubSession', { sessionId: s.id })).status).toBe('planned');
+    expect((await op('unarchiveClubSession', { sessionId: s.id })).status).toBe('planned');
+  });
+
+  it('archivage : rien au journal (ADR-0022, docs/adr/0057)', async () => {
+    const c = await club();
+    const s = await op('planClubSession', { clubId: c.id, details: { date: '2026-11-16' } });
+    await op('closeClubSession', { sessionId: s.id });
+    const append = vi.spyOn(db.eventLog, 'append');
+    await op('archiveClubSession', { sessionId: s.id });
+    await op('unarchiveClubSession', { sessionId: s.id });
+    expect(append).not.toHaveBeenCalled();
   });
 
   it('séries, jours d’ouverture et fermeture du club', async () => {
@@ -221,6 +248,12 @@ d('Mode Club : séances, présence et combats', () => {
     const board = await op('getClubLeaderboard', { clubId: c.id, includeUnfinished: true });
     expect(board.map((x: { memberId: string }) => x.memberId)).toEqual([a.id, b.id]);
     expect(board[0]).toMatchObject({ victories: 1, touchesScored: 5, touchesReceived: 2 });
+    // Séance archivée : toujours dans les statistiques (docs/adr/0057)
+    await op('closeClubSession', { sessionId: s.id });
+    await op('archiveClubSession', { sessionId: s.id });
+    expect(await op('getClubLeaderboard', { clubId: c.id, includeUnfinished: true })).toEqual(
+      board
+    );
 
     const report = await op('getClubMemberReport', {
       memberId: a.id,

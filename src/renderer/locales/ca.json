@@ -3533,7 +3533,13 @@
     "lobby_copied": "Enllaç del vestíbul copiat",
     "lobby_qr_alt": "Codi QR del vestíbul de pistes",
     "lobby_hint": "Escanegeu aquest codi QR amb una tauleta per triar una pista i arbitrar.",
-    "remote_cards_hint": "A la tauleta es demana el carnet del tirador A i després el del tirador B (identificació opcional): amb els dos carnets, l'assalt es desa a la sessió."
+    "remote_cards_hint": "A la tauleta es demana el carnet del tirador A i després el del tirador B (identificació opcional): amb els dos carnets, l'assalt es desa a la sessió.",
+    "past_count": "Sessions passades ({{count}})",
+    "archived_count": "Sessions arxivades ({{count}})",
+    "none_archived": "Cap sessió arxivada.",
+    "not_held": "no feta",
+    "archive": "Arxivar",
+    "unarchive": "Desarxivar"
   },
   "bodyZone": {
     "B": "Braç",
@@ -3764,7 +3770,8 @@
     "series_created": "Sessions preparades: {{count}}",
     "series_badge": "Recurrent",
     "series_history": "Altres sessions de la sèrie ({{count}})",
-    "series_empty": "Pla buit"
+    "series_empty": "Pla buit",
+    "future": "Sessions futures ({{count}})"
   },
   "clubFeedback": {
     "title": "Balanç de la sessió del {{date}}",

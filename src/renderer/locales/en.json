@@ -3533,7 +3533,13 @@
     "lobby_copied": "Lobby link copied",
     "lobby_qr_alt": "Strip lobby QR code",
     "lobby_hint": "Scan this QR code with a tablet to pick a strip and referee.",
-    "remote_cards_hint": "On the tablet, fencer A's card then fencer B's card are requested (identification optional): with both cards, the bout is recorded in the session."
+    "remote_cards_hint": "On the tablet, fencer A's card then fencer B's card are requested (identification optional): with both cards, the bout is recorded in the session.",
+    "past_count": "Past sessions ({{count}})",
+    "archived_count": "Archived sessions ({{count}})",
+    "none_archived": "No archived sessions.",
+    "not_held": "not held",
+    "archive": "Archive",
+    "unarchive": "Unarchive"
   },
   "bodyZone": {
     "B": "Arm",
@@ -3764,7 +3770,8 @@
     "series_created": "Sessions prepared: {{count}}",
     "series_badge": "Recurring",
     "series_history": "Other sessions in the series ({{count}})",
-    "series_empty": "Empty plan"
+    "series_empty": "Empty plan",
+    "future": "Upcoming sessions ({{count}})"
   },
   "clubFeedback": {
     "title": "Session review — {{date}}",

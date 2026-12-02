@@ -918,7 +918,9 @@ export class ClubRepo {
       label: opt(r.label),
       weapon: opt(oneWeapon(r.weapon)),
       stripCount: r.strip_count ?? 1,
-      status: (['planned', 'closed'].includes(r.status) ? r.status : 'open') as ClubSessionStatus,
+      status: (['planned', 'closed', 'archived'].includes(r.status)
+        ? r.status
+        : 'open') as ClubSessionStatus,
       openedAt: r.opened_at,
       closedAt: opt(r.closed_at),
       attendeeIds: this.attendees(r.id),
@@ -1238,6 +1240,31 @@ export class ClubRepo {
       `UPDATE club_sessions SET status = 'open', closed_at = NULL, updated_at = ? WHERE id = ?`,
       [new Date().toISOString(), id]
     );
+    return this.getSession(id);
+  }
+
+  /** Séance fermée ou préparée → archivée ; une séance ouverte reste ouverte (docs/adr/0057) */
+  public archiveSession(id: string): ClubSession | null {
+    this.ensureOpen();
+    const s = this.getSession(id);
+    if (!s || (s.status !== 'closed' && s.status !== 'planned')) return s;
+    this.sql.run(`UPDATE club_sessions SET status = 'archived', updated_at = ? WHERE id = ?`, [
+      new Date().toISOString(),
+      id,
+    ]);
+    return this.getSession(id);
+  }
+
+  /** Séance archivée → fermée si elle a été tenue (closed_at), sinon préparée (docs/adr/0057) */
+  public unarchiveSession(id: string): ClubSession | null {
+    this.ensureOpen();
+    const s = this.getSession(id);
+    if (!s || s.status !== 'archived') return s;
+    this.sql.run(`UPDATE club_sessions SET status = ?, updated_at = ? WHERE id = ?`, [
+      s.closedAt ? 'closed' : 'planned',
+      new Date().toISOString(),
+      id,
+    ]);
     return this.getSession(id);
   }
 

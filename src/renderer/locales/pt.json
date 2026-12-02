@@ -3533,7 +3533,13 @@
     "lobby_copied": "Ligação do lobby copiada",
     "lobby_qr_alt": "Código QR do lobby das pistas",
     "lobby_hint": "Leia este código QR com um tablet para escolher uma pista e arbitrar.",
-    "remote_cards_hint": "No tablet são pedidos o cartão do atirador A e depois o do atirador B (identificação opcional): com os dois cartões, o assalto é registado na sessão."
+    "remote_cards_hint": "No tablet são pedidos o cartão do atirador A e depois o do atirador B (identificação opcional): com os dois cartões, o assalto é registado na sessão.",
+    "past_count": "Sessões passadas ({{count}})",
+    "archived_count": "Sessões arquivadas ({{count}})",
+    "none_archived": "Nenhuma sessão arquivada.",
+    "not_held": "não realizada",
+    "archive": "Arquivar",
+    "unarchive": "Desarquivar"
   },
   "bodyZone": {
     "B": "Braço",
@@ -3764,7 +3770,8 @@
     "series_created": "Sessões preparadas: {{count}}",
     "series_badge": "Recorrente",
     "series_history": "Outras sessões da série ({{count}})",
-    "series_empty": "Plano vazio"
+    "series_empty": "Plano vazio",
+    "future": "Sessões futuras ({{count}})"
   },
   "clubFeedback": {
     "title": "Balanço da sessão de {{date}}",

@@ -3533,7 +3533,13 @@
     "lobby_copied": "Lien du lobby copié",
     "lobby_qr_alt": "QR code du lobby des pistes",
     "lobby_hint": "Scannez ce QR code avec une tablette pour choisir une piste et arbitrer.",
-    "remote_cards_hint": "Sur la tablette, la carte du tireur A puis celle du tireur B sont demandées (identification facultative) : avec les deux cartes, le combat est enregistré dans la séance."
+    "remote_cards_hint": "Sur la tablette, la carte du tireur A puis celle du tireur B sont demandées (identification facultative) : avec les deux cartes, le combat est enregistré dans la séance.",
+    "past_count": "Séances passées ({{count}})",
+    "archived_count": "Séances archivées ({{count}})",
+    "none_archived": "Aucune séance archivée.",
+    "not_held": "non tenue",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver"
   },
   "bodyZone": {
     "B": "Bras",
@@ -3764,7 +3770,8 @@
     "series_created": "Séances préparées : {{count}}",
     "series_badge": "Récurrente",
     "series_history": "Autres séances de la série ({{count}})",
-    "series_empty": "Plan vide"
+    "series_empty": "Plan vide",
+    "future": "Séances futures ({{count}})"
   },
   "clubFeedback": {
     "title": "Bilan de la séance du {{date}}",
