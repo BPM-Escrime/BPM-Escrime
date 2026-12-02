@@ -60,6 +60,8 @@
     app.salvesA = match?.salvesA ?? 0;
     app.salvesB = match?.salvesB ?? 0;
     SIDES.forEach(side => renderButton(app, side));
+    // Zones du corps du combat, même recopie (refereeBodyZones.js, docs/adr/0055)
+    if (root.BPRefereeBodyZones) root.BPRefereeBodyZones.sync(app, match ?? null);
   }
 
   /** Compte une salve pour le tireur du bouton ; le serveur fait foi au retour */

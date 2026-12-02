@@ -2,6 +2,7 @@
  * BPM - Escrime - Arbitre : mode « zones du corps » (#2530, docs/adr/0055).
  * Bascule entre les boutons de points et huit boutons de zone du corps par tireur
  * (bras, avant-bras, main, jambe, cuisse, pied, tête, tronc). Compteurs indépendants du score.
+ * Les compteurs viennent du serveur (sync) ; l'ajout les envoie tout de suite à l'arène.
  * Servi en /js/refereeBodyZones.js (CSP 'self').
  * Licensed under GPL-3.0
  */
@@ -20,6 +21,10 @@
     ['T', 'referee.body_zone_head'],
     ['R', 'referee.body_zone_trunk'],
   ];
+
+  /** Zones du corps du combat en cours, recopiées du serveur (lettres par touche, dans l'ordre) */
+  const corps = { A: [], B: [] };
+  let presetDone = false;
 
   /** Crée le bouton de bascule (une fois) avant les cartes des tireurs */
   function ensureToggle(app) {
@@ -74,7 +79,7 @@
         row.style.display = on ? '' : 'none';
         row.querySelectorAll('.body-zone-btn').forEach(b => {
           const entry = ZONES.find(([code]) => code === b.dataset.zone);
-          b.textContent = entry ? `${b.dataset.zone} · ${window.T(entry[1])}` : b.dataset.zone;
+          b.textContent = entry ? `${b.dataset.zone}: ${window.T(entry[1])}` : b.dataset.zone;
         });
       }
       const scoreRow = document.querySelector(`#fencer-${side}-box .score-buttons`);
@@ -82,33 +87,49 @@
     });
   }
 
-  /** Bascule points ↔ zones du corps (pendant le combat, aucun effet sur le score) */
+  /** Bascule entre points et zones du corps (pendant le combat, aucun effet sur le score) */
   function toggle(app) {
     app.bodyZoneMode = !app.bodyZoneMode;
     render(app);
   }
 
-  /** Compte une zone du corps pour le tireur (effectif) du bouton ; diffusé à l'arène */
+  /** Zones demandées au lancement de l'entraînement : mode activé une fois, bascule ensuite libre */
+  function preset(app, rules) {
+    if (presetDone || rules?.bodyZones !== true) return;
+    presetDone = true;
+    app.bodyZoneMode = true;
+  }
+
+  /** Compte une zone du corps pour le tireur (effectif) du bouton, et l'envoie à l'arène */
   function add(app, fencer, code) {
     if (!app.currentMatch || app.matchStatus === 'not_started' || app.matchStatus === 'finished') {
       return;
     }
     const ef = app._effectiveFencer(fencer);
     if (navigator.vibrate) navigator.vibrate(30);
-    if (ef === 'A') app.corpsA.push(code);
-    else app.corpsB.push(code);
-    app.broadcastUpdate();
-    app.saveScore();
+    corps[ef === 'A' ? 'A' : 'B'].push(code);
+    app.socket.emit('arena_control', {
+      arenaId: app.arenaId,
+      action: 'update_score',
+      scoreA: app.scoreA,
+      scoreB: app.scoreB,
+      cardsA: app.cardsA,
+      cardsB: app.cardsB,
+      touchesA: app.touchesA,
+      touchesB: app.touchesB,
+      corpsA: [...corps.A],
+      corpsB: [...corps.B],
+    });
   }
 
-  /** Recopie les zones du combat (serveur) ou les remet à zéro sans combat */
+  /** Recopie les zones du combat (serveur) ; `match` absent = plus de combat, zones vides */
   function sync(app, match) {
-    app.corpsA = match?.corpsA ? [...match.corpsA] : [];
-    app.corpsB = match?.corpsB ? [...match.corpsB] : [];
+    corps.A = match?.corpsA ? [...match.corpsA] : [];
+    corps.B = match?.corpsB ? [...match.corpsB] : [];
     render(app);
   }
 
-  const api = { render, toggle, add, sync };
+  const api = { render, toggle, add, sync, preset };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BPRefereeBodyZones = api;
 })(typeof window !== 'undefined' ? window : globalThis);

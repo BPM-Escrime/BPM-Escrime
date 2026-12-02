@@ -105,9 +105,9 @@
   cursor: pointer;
 }
 .body-zone-toggle.body-zone-on {
-  background: #6d28d9;
-  border-color: #6d28d9;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .body-zone-row {
   display: grid;
