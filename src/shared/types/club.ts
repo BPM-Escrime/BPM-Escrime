@@ -299,6 +299,9 @@ export interface ClubBout {
    */
   zonesA?: string;
   zonesB?: string;
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) ; absent : inconnues */
+  corpsA?: string;
+  corpsB?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -322,6 +325,9 @@ export interface ClubBoutResult {
   /** Zones des touches portées par A / B (tablette, docs/adr/0031) ; absent : inchangées */
   zonesA?: readonly string[];
   zonesB?: readonly string[];
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) ; absent : inchangées */
+  corpsA?: readonly string[];
+  corpsB?: readonly string[];
 }
 
 /** Filtre des combats (bornes incluses, dates AAAA-MM-JJ) */
@@ -364,9 +370,16 @@ export interface ClubMemberStats {
   /** Touches portées / reçues par zone (Sabre Laser, combats dont les zones sont connues) */
   zonesScored: ClubZoneCounts;
   zonesReceived: ClubZoneCounts;
+  /** Touches portées / reçues par zone du corps (docs/adr/0055), combats dont les zones sont connues */
+  corpsScored: BodyZoneCounts;
+  corpsReceived: BodyZoneCounts;
 }
 
 /** Nombre de touches par zone (A = 1 pt, B = 3 pts, C = 5 pts) */
+/** Zones du corps (docs/adr/0055) : B bras, A avant-bras, M main, J jambe, C cuisse, P pied, T tête, R tronc */
+export type BodyZoneCode = 'B' | 'A' | 'M' | 'J' | 'C' | 'P' | 'T' | 'R';
+export type BodyZoneCounts = Record<BodyZoneCode, number>;
+
 export interface ClubZoneCounts {
   A: number;
   B: number;
@@ -669,6 +682,9 @@ export interface SimulatedBout {
   /** Salves comptées par tireur (Sabre Laser seulement, tirées avec les touches) */
   salvesA?: number;
   salvesB?: number;
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) */
+  corpsA?: string;
+  corpsB?: string;
   /** Vainqueur au score (égalité : null), tiré par le domaine */
   winner: 'A' | 'B' | null;
 }

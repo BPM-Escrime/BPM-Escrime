@@ -1,4 +1,4 @@
-# ADR-0054 — Les salves des combats du Mode Club sont enregistrées sur le combat (`club_bouts.salves_a` / `salves_b`, migration), et la simulation de club en génère
+# ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat (`club_bouts.salves_a` / `salves_b`, migration), et la simulation de club en génère
 
 - **Statut** : Proposée
 - **Date** : 2026-12-02

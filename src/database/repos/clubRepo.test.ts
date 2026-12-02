@@ -582,6 +582,28 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       ).toMatchObject({ zonesA: '', zonesB: '' });
     });
 
+    it('zones du corps (docs/adr/0055) : lettres B A M J C P T R gardées, indépendantes du score', () => {
+      const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      expect(repo.finishBout(bt.id, { scoreA: 2, scoreB: 1 })!.corpsA).toBeUndefined();
+      const done = repo.finishBout(bt.id, {
+        scoreA: 2,
+        scoreB: 1,
+        corpsA: ['B', 'J', 'x', 'T'],
+        corpsB: ['M'],
+      })!;
+      expect(done).toMatchObject({ corpsA: 'BJT', corpsB: 'M', scoreA: 2, scoreB: 1 });
+      // Saisie sans zones : celles déjà enregistrées
+      expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1 })).toMatchObject({
+        corpsA: 'BJT',
+        corpsB: 'M',
+      });
+      // Zones de cible (Sabre Laser, A/B/C) n'écrivent pas les zones du corps
+      expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, zonesA: ['A'] })).toMatchObject({
+        zonesA: 'A',
+        corpsA: 'BJT',
+      });
+    });
+
     it('correction après coup + vainqueur explicite', () => {
       const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
       repo.finishBout(bt.id, { scoreA: 5, scoreB: 2 });

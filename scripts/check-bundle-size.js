@@ -29,7 +29,8 @@ const BUDGETS = {
   // commentaires comptent en entier.
   // Relevé de 9.60 à 9.75 MiB (27 nov. 2026, accord du mainteneur) : F4 de #2013, ADR-0043
   // (vagues, têtes de poule, binômes ; ≈ 9.61 MiB). F4e retire le code du mode spécial.
-  total: 9.75 * MiB,
+  // Relevé de 9.75 à 9.80 MiB (2 déc. 2026, accord du mainteneur) : croissance de dev (≈ 9.76 MiB).
+  total: 9.8 * MiB,
 };
 
 function walkJsFiles(dir) {

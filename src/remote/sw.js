@@ -36,6 +36,7 @@ const ASSETS = [
   '/js/refereePrevBreak.js',
   '/js/refereeScoring.js',
   '/js/refereeSalve.js',
+  '/js/refereeBodyZones.js',
   '/js/refereeTimer.js',
   '/js/refereeTts.js',
   '/js/refereeUpdate.js',

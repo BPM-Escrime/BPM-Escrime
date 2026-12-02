@@ -1,6 +1,6 @@
 # ADR-0055 — Zone du corps par touche : compteurs par zone en Entraînement et en Club
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (au merge de la PR #2531, revue du mainteneur)
 - **Date** : 2026-12-01
 - **Tickets** : #2530 (mode « zone » Entraînement et Club) ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 

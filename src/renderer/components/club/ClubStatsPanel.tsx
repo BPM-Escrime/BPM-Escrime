@@ -28,6 +28,8 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
+import { BodyZoneFigure } from './BodyZoneFigure';
+import { emptyBodyZoneCounts } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
 
@@ -39,6 +41,8 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 /** Comptes par zone ; absents (ancien poste) → zéro */
 const NO_ZONES = { A: 0, B: 0, C: 0 };
 const zoneTotal = (z: { A: number; B: number; C: number } = NO_ZONES) => z.A + z.B + z.C;
+const bodyTotal = (z: Record<string, number> | undefined) =>
+  Object.values(z ?? emptyBodyZoneCounts()).reduce((n, v) => n + v, 0);
 
 /** Filtre des combats pour la portée choisie */
 export function scopeFilter(scope: Scope, sessionId: string, date = today()): ClubBoutFilter {
@@ -256,6 +260,27 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
                   zoneA={report.stats.zonesReceived?.A ?? 0}
                   zoneB={report.stats.zonesReceived?.B ?? 0}
                   zoneC={report.stats.zonesReceived?.C ?? 0}
+                />
+              </div>
+            </section>
+          )}
+
+        {/* Zones du corps touchées : mannequins portées / reçues (docs/adr/0055) */}
+        {report &&
+          bodyTotal(report.stats.corpsScored) + bodyTotal(report.stats.corpsReceived) > 0 && (
+            <section className="club-card" aria-labelledby="club-body-zones-title">
+              <h2 id="club-body-zones-title" className="club-card-title">
+                {t('clubStats.body_zones_title')}
+              </h2>
+              <div className="flex justify-center gap-8">
+                <BodyZoneFigure
+                  label={t('fencerDetail.touches_given')}
+                  counts={report.stats.corpsScored ?? emptyBodyZoneCounts()}
+                />
+                <BodyZoneFigure
+                  label={t('fencerDetail.touches_received')}
+                  variant="received"
+                  counts={report.stats.corpsReceived ?? emptyBodyZoneCounts()}
                 />
               </div>
             </section>
