@@ -1,0 +1,4155 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Logiciel libre de gestion de compétitions d&#x27;escrime — poules, tableaux, arbitrage sur tablette, appareils de piste.">
+      
+      
+      
+        <link rel="canonical" href="https://bpm-escrime.github.io/BPM-Escrime/stable/demarrer/depannage/">
+      
+      
+      
+        <link rel="prev" href="../passer-de-bellepoule/">
+      
+      
+        <link rel="next" href="../glossaire/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.1.1">
+    
+    
+      
+        <title>Dépannage - BPM - Escrime</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Aller au contenu
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../.." title="BPM - Escrime" class="md-header__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BPM - Escrime
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dépannage
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Thème du système"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Thème du système" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème sombre"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Thème sombre" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème clair"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Thème clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Recherche</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Recherche">
+  <button type="button" class="md-search__button">
+    Recherche
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../presentation/" class="md-tabs__link">
+          
+  
+  Démarrer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/formules/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/commandes/" class="md-tabs__link">
+          
+  
+  Référence
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developpeurs/adr/" class="md-tabs__link">
+          
+  
+  Développeurs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../projet/feuille-de-route/" class="md-tabs__link">
+          
+  
+  Projet
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BPM - Escrime" class="md-nav__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    BPM - Escrime
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Accueil
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Démarrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Démarrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../presentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Présentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../premiere-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ma première compétition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Version macOS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../captures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Captures d'écran
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../passer-de-bellepoule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passer de BellePoule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dépannage
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dépannage
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#lapplication-ne-démarre-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'application ne démarre pas
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="L&#x27;application ne démarre pas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#windows---windows-a-protégé-votre-ordinateur-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Windows : « Windows a protégé votre ordinateur »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#macos---bpm---escrime-est-endommagé-et-ne-peut-pas-être-ouvert-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        macOS : « BPM - Escrime est endommagé et ne peut pas être ouvert »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linux--rien-ne-se-passe-en-double-cliquant-sur-lappimage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linux : rien ne se passe en double-cliquant sur l'AppImage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linux-ubuntu-2404-et-plus-récent---the-suid-sandbox-helper-binary-was-found-but-is-not-configured-correctly-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linux (Ubuntu 24.04 et plus récent) : « The SUID sandbox helper binary was found, but is not configured correctly »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toutes-plateformes--un-message-derreur-mentionne--la-clé-de-la-base-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Toutes plateformes : un message d'erreur mentionne « la clé de la base »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#une-tablette-ou-un-écran-narrive-pas-à-se-connecter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Une tablette ou un écran n'arrive pas à se connecter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#avertissement-de-certificat-sur-les-tablettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Avertissement de certificat sur les tablettes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mot-de-passe-refusé-sur-une-tablette" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mot de passe refusé sur une tablette
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#les-écrans-ou-le-classement-ne-se-mettent-pas-à-jour" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Les écrans ou le classement ne se mettent pas à jour
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Les écrans ou le classement ne se mettent pas à jour">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#un-arbitre-a-saisi-un-score-sans-réseau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un arbitre a saisi un score sans réseau
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#un-appareil-de-piste-ne-répond-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un appareil de piste ne répond pas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limport-des-tireurs-échoue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'import des tireurs échoue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limpression-ou-le-pdf-ne-fonctionne-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'impression ou le PDF ne fonctionne pas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#une-compétition-semble-perdue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Une compétition semble perdue
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Une compétition semble perdue">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vérifications-rapides" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vérifications rapides
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#récupérer-à-partir-de-la-sauvegarde-automatique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Récupérer à partir de la sauvegarde automatique
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#faire-une-sauvegarde-à-la-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Faire une sauvegarde à la main
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#où-sont-les-données" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Où sont les données
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#la-mise-à-jour-ne-se-fait-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La mise à jour ne se fait pas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lenteurs-et-problèmes-daffichage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lenteurs et problèmes d'affichage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pour-les-utilisateurs-avancés" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pour les utilisateurs avancés
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pour les utilisateurs avancés">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rapport-de-diagnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rapport de diagnostic
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messages-techniques-de-lapplication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Messages techniques de l'application
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-de-lancement-utiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Options de lancement utiles
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signaler-un-problème" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Signaler un problème
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossaire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossaire
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organiser
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Organiser
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sabre-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sabre Laser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/photos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Photos des tireurs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Préparer la salle
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/preparer-la-salle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle pas à pas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/appareils-de-piste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appareils de piste
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/telecommande-tv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Télécommande TV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Arbitrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Arbitrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/arbitrage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface d'arbitrage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scenarios-de-match/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scénarios de match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/interface-tablette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface tablette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Le jour J
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Le jour J
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/jour-j/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Réagir en cas de problème
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sauvegarder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sauvegarder et restaurer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Après la compétition
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Après la compétition
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/apres-la-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Résultats, publication, archivage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/exports-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exports PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/formats-de-fichiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/analytique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tableau de bord analytique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Club
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Club
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/exercices-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bibliothèque d'exercices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Données et sécurité
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Données et sécurité
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/securite-saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécuriser la saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Référence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/commandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commandes Ctrl+K
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/mises-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mises à jour
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules (contrôles, mode expert)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante (API, sécurité)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cyrano/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole Cyrano
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/opp2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole OPP2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/agent-ia-outils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Outils de l'agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../developpeurs/adr/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeurs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Développeurs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/stack-technique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stack technique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contrat-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contrat d'API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/evenements-socket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Événements Socket.IO
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/securite-electron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécurité Electron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/export-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/primitives-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Primitives d'interface
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/flux-de-tournoi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flux de tournoi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduire l'application
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduction-pages-distantes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduction des pages distantes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/versionnage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versionnage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contribuer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contribuer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projet
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projet
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/feuille-de-route/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feuille de route
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/securite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Politique de sécurité
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#lapplication-ne-démarre-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'application ne démarre pas
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="L&#x27;application ne démarre pas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#windows---windows-a-protégé-votre-ordinateur-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Windows : « Windows a protégé votre ordinateur »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#macos---bpm---escrime-est-endommagé-et-ne-peut-pas-être-ouvert-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        macOS : « BPM - Escrime est endommagé et ne peut pas être ouvert »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linux--rien-ne-se-passe-en-double-cliquant-sur-lappimage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linux : rien ne se passe en double-cliquant sur l'AppImage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linux-ubuntu-2404-et-plus-récent---the-suid-sandbox-helper-binary-was-found-but-is-not-configured-correctly-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linux (Ubuntu 24.04 et plus récent) : « The SUID sandbox helper binary was found, but is not configured correctly »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toutes-plateformes--un-message-derreur-mentionne--la-clé-de-la-base-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Toutes plateformes : un message d'erreur mentionne « la clé de la base »
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#une-tablette-ou-un-écran-narrive-pas-à-se-connecter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Une tablette ou un écran n'arrive pas à se connecter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#avertissement-de-certificat-sur-les-tablettes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Avertissement de certificat sur les tablettes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mot-de-passe-refusé-sur-une-tablette" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mot de passe refusé sur une tablette
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#les-écrans-ou-le-classement-ne-se-mettent-pas-à-jour" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Les écrans ou le classement ne se mettent pas à jour
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Les écrans ou le classement ne se mettent pas à jour">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#un-arbitre-a-saisi-un-score-sans-réseau" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un arbitre a saisi un score sans réseau
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#un-appareil-de-piste-ne-répond-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un appareil de piste ne répond pas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limport-des-tireurs-échoue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'import des tireurs échoue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limpression-ou-le-pdf-ne-fonctionne-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'impression ou le PDF ne fonctionne pas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#une-compétition-semble-perdue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Une compétition semble perdue
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Une compétition semble perdue">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#vérifications-rapides" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vérifications rapides
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#récupérer-à-partir-de-la-sauvegarde-automatique" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Récupérer à partir de la sauvegarde automatique
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#faire-une-sauvegarde-à-la-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Faire une sauvegarde à la main
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#où-sont-les-données" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Où sont les données
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#la-mise-à-jour-ne-se-fait-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La mise à jour ne se fait pas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lenteurs-et-problèmes-daffichage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lenteurs et problèmes d'affichage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pour-les-utilisateurs-avancés" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pour les utilisateurs avancés
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pour les utilisateurs avancés">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rapport-de-diagnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rapport de diagnostic
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messages-techniques-de-lapplication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Messages techniques de l'application
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-de-lancement-utiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Options de lancement utiles
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signaler-un-problème" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Signaler un problème
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="dépannage">Dépannage<a class="headerlink" href="#dépannage" title="Permanent link">&para;</a></h1>
+<p>En pleine compétition : <a href="../../guides/jour-j/">Le jour J : réagir en cas de problème</a>.</p>
+<p>Ce guide s'adresse aux organisateurs. Cherchez votre symptôme dans le tableau, puis suivez les étapes de la section correspondante. Les causes sont données de la plus probable à la plus rare.</p>
+<table>
+<thead>
+<tr>
+<th>Ce que vous constatez</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L'application ne s'ouvre pas, ou affiche une erreur au démarrage</td>
+<td><a href="#lapplication-ne-démarre-pas">L'application ne démarre pas</a></td>
+</tr>
+<tr>
+<td>Une tablette ou un écran n'arrive pas à ouvrir la page</td>
+<td><a href="#une-tablette-ou-un-écran-narrive-pas-à-se-connecter">Une tablette ou un écran n'arrive pas à se connecter</a></td>
+</tr>
+<tr>
+<td>Le navigateur parle d'un certificat ou d'une connexion non privée</td>
+<td><a href="#avertissement-de-certificat-sur-les-tablettes">Avertissement de certificat</a></td>
+</tr>
+<tr>
+<td>La tablette refuse le mot de passe ou revient à la page de connexion</td>
+<td><a href="#mot-de-passe-refusé-sur-une-tablette">Mot de passe refusé</a></td>
+</tr>
+<tr>
+<td>Un score saisi n'apparaît pas, un écran reste figé</td>
+<td><a href="#les-écrans-ou-le-classement-ne-se-mettent-pas-à-jour">Les écrans ou le classement ne se mettent pas à jour</a></td>
+</tr>
+<tr>
+<td>Le boîtier de piste ne répond pas</td>
+<td><a href="#un-appareil-de-piste-ne-répond-pas">Un appareil de piste ne répond pas</a></td>
+</tr>
+<tr>
+<td>L'import d'une liste de tireurs échoue ou donne un résultat étrange</td>
+<td><a href="#limport-des-tireurs-échoue">L'import des tireurs échoue</a></td>
+</tr>
+<tr>
+<td>L'impression ne part pas, l'aperçu est vide, le PDF est faux</td>
+<td><a href="#limpression-ou-le-pdf-ne-fonctionne-pas">L'impression ou le PDF ne fonctionne pas</a></td>
+</tr>
+<tr>
+<td>Une compétition ou des scores ont disparu</td>
+<td><a href="#une-compétition-semble-perdue">Une compétition semble perdue</a></td>
+</tr>
+<tr>
+<td>La mise à jour n'est pas proposée ou échoue</td>
+<td><a href="#la-mise-à-jour-ne-se-fait-pas">La mise à jour ne se fait pas</a></td>
+</tr>
+<tr>
+<td>L'application est lente ou l'affichage est déformé</td>
+<td><a href="#lenteurs-et-problèmes-daffichage">Lenteurs et problèmes d'affichage</a></td>
+</tr>
+</tbody>
+</table>
+<p>Avant tout, une règle simple : le jour de la compétition, ne désinstallez rien et ne supprimez aucun dossier. Les compétitions sont enregistrées en dehors de l'application. Les réinstaller ne les efface pas, mais les supprimer à la main peut les faire perdre.</p>
+<h2 id="lapplication-ne-démarre-pas">L'application ne démarre pas<a class="headerlink" href="#lapplication-ne-démarre-pas" title="Permanent link">&para;</a></h2>
+<h3 id="windows---windows-a-protégé-votre-ordinateur-">Windows : « Windows a protégé votre ordinateur »<a class="headerlink" href="#windows---windows-a-protégé-votre-ordinateur-" title="Permanent link">&para;</a></h3>
+<p>Les installeurs ne sont pas signés. Windows SmartScreen affiche donc un avertissement au premier lancement.</p>
+<ol>
+<li>Dans la fenêtre bleue, cliquez sur <strong>Informations complémentaires</strong>.</li>
+<li>Cliquez sur <strong>Exécuter quand même</strong>.</li>
+</ol>
+<p>Si un antivirus met le fichier en quarantaine, restaurez-le depuis l'antivirus, ou téléchargez-le de nouveau depuis la <a href="https://github.com/BPM-Escrime/BPM-Escrime/releases/latest">page des versions</a>. Téléchargez toujours depuis cette page.</p>
+<p>La version portable (<code>-portable.exe</code>) ne s'installe pas : elle se lance directement. Elle se décompresse dans un dossier <code>BPMEscrimePortable</code> au premier lancement, ce qui peut prendre quelques secondes.</p>
+<h3 id="macos---bpm---escrime-est-endommagé-et-ne-peut-pas-être-ouvert-">macOS : « BPM - Escrime est endommagé et ne peut pas être ouvert »<a class="headerlink" href="#macos---bpm---escrime-est-endommagé-et-ne-peut-pas-être-ouvert-" title="Permanent link">&para;</a></h3>
+<p>L'application n'est pas notariée par Apple. Après un téléchargement par navigateur, macOS la met en quarantaine et ne propose pas toujours <strong>Ouvrir quand même</strong>.</p>
+<ol>
+<li>Glissez l'application dans le dossier <strong>Applications</strong> (pas depuis le disque <code>.dmg</code> ouvert).</li>
+<li>Ouvrez <strong>Terminal</strong> et tapez :</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>xattr<span class="w"> </span>-cr<span class="w"> </span><span class="s2">"/Applications/BPM - Escrime.app"</span>
+</code></pre></div>
+<ol>
+<li>Lancez l'application normalement.</li>
+</ol>
+<p>Si macOS répond « Vous ne pouvez pas ouvrir l'application » sur un Mac Intel, vous avez installé la version Apple Silicon (<code>arm64</code>). Prenez la version <code>x64</code>. Pour savoir laquelle choisir, voir <a href="../macos/">macOS : choisir la bonne version (Apple Silicon ou Intel)</a>.</p>
+<p>Fermer la fenêtre sur macOS ne quitte pas l'application. Pour la quitter vraiment, utilisez <strong>Cmd+Q</strong>.</p>
+<h3 id="linux--rien-ne-se-passe-en-double-cliquant-sur-lappimage">Linux : rien ne se passe en double-cliquant sur l'AppImage<a class="headerlink" href="#linux--rien-ne-se-passe-en-double-cliquant-sur-lappimage" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Rendez le fichier exécutable : <code>chmod +x BPM-Escrime-*-linux-*.AppImage</code>.</li>
+<li>Lancez-le depuis un terminal pour lire le message d'erreur : <code>./BPM-Escrime-*-linux-*.AppImage</code>.</li>
+</ol>
+<h3 id="linux-ubuntu-2404-et-plus-récent---the-suid-sandbox-helper-binary-was-found-but-is-not-configured-correctly-">Linux (Ubuntu 24.04 et plus récent) : « The SUID sandbox helper binary was found, but is not configured correctly »<a class="headerlink" href="#linux-ubuntu-2404-et-plus-récent---the-suid-sandbox-helper-binary-was-found-but-is-not-configured-correctly-" title="Permanent link">&para;</a></h3>
+<p>Ubuntu 24.04 interdit par défaut à un programme ordinaire de créer l'espace isolé que le navigateur intégré à l'application utilise pour se protéger. L'application s'arrête alors dès le lancement.</p>
+<p>Dépannage ponctuel : lancez l'application avec l'option <code>--no-sandbox</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./BPM-Escrime-*-linux-*.AppImage<span class="w"> </span>--no-sandbox
+</code></pre></div>
+<p>Cette option désactive une protection de l'application. Réservez-la à un poste qui n'affiche que vos compétitions et n'ouvre pas de contenu d'origine inconnue. Pour un réglage durable, un administrateur peut autoriser l'application dans AppArmor : la marche à suivre est dans <a href="../../developpeurs/securite-electron/">Durcissement Electron</a>, section « Sandbox Chromium sous Linux ».</p>
+<h3 id="toutes-plateformes--un-message-derreur-mentionne--la-clé-de-la-base-">Toutes plateformes : un message d'erreur mentionne « la clé de la base »<a class="headerlink" href="#toutes-plateformes--un-message-derreur-mentionne--la-clé-de-la-base-" title="Permanent link">&para;</a></h3>
+<p>Au démarrage, une fenêtre d'erreur peut indiquer « Clé de la base illisible » ou « La base … est chiffrée mais la clé … est absente ». La base de données est chiffrée. Sa clé est gardée dans le trousseau du système et liée à votre compte.</p>
+<p>Causes probables :</p>
+<ul>
+<li>vous êtes connecté avec un autre compte du système que d'habitude ;</li>
+<li>le trousseau du système a été réinitialisé (changement de mot de passe, restauration du système) ;</li>
+<li>les données ont été copiées depuis un autre ordinateur.</li>
+</ul>
+<p>Que faire :</p>
+<ol>
+<li>Ouvrez une session avec le compte habituel et relancez l'application.</li>
+<li>Sinon, utilisez la dernière sauvegarde <code>.bpm</code> (voir <a href="#une-compétition-semble-perdue">Une compétition semble perdue</a>). Pour repartir d'une base vide, <strong>renommez</strong> (sans les supprimer) les fichiers <code>bellepoule.db</code> et <code>db-key.bin</code> du dossier des données (voir <a href="#où-sont-les-données">Où sont les données</a>), puis relancez l'application et rouvrez la sauvegarde avec <strong>Fichier</strong>, <strong>Ouvrir</strong>. Si vous hésitez, <a href="#signaler-un-problème">demandez de l'aide</a> avant de toucher aux fichiers.</li>
+</ol>
+<p>Ne remplacez jamais <code>bellepoule.db</code> par un autre fichier : sans la bonne clé, il serait illisible.</p>
+<h2 id="une-tablette-ou-un-écran-narrive-pas-à-se-connecter">Une tablette ou un écran n'arrive pas à se connecter<a class="headerlink" href="#une-tablette-ou-un-écran-narrive-pas-à-se-connecter" title="Permanent link">&para;</a></h2>
+<p>La saisie distante transforme l'ordinateur de l'organisateur en petit serveur. Les tablettes et les écrans s'y connectent avec un navigateur. Internet n'est pas nécessaire, mais tous les appareils doivent être sur le même réseau.</p>
+<p>Vérifiez dans cet ordre :</p>
+<ol>
+<li><strong>La saisie distante est démarrée.</strong> Dans l'onglet <strong>Saisie distante</strong> de la compétition, le bouton doit indiquer <strong>Arrêter la saisie distante</strong> et l'adresse du serveur doit s'afficher. Sinon, cliquez sur <strong>Démarrer la saisie distante</strong>.</li>
+<li><strong>Même réseau.</strong> Le poste et la tablette doivent être sur le même Wi-Fi (ou le même réseau filaire). Une tablette en 4G ou 5G ne peut pas se connecter. Certains réseaux invités ou publics isolent les appareils les uns des autres : utilisez plutôt un routeur de salle, ou le partage de connexion d'un téléphone auquel le poste et les tablettes se connectent.</li>
+<li><strong>Bonne adresse.</strong> Tapez l'adresse exactement comme affichée (par exemple <code>https://192.168.1.20:8066</code>) ou scannez le QR code. Si le poste a changé de réseau ou d'adresse depuis l'impression des QR codes, rescannez-les.</li>
+<li><strong>Bonne carte réseau.</strong> Si le poste est branché sur plusieurs réseaux (Ethernet du bureau et Wi-Fi de la salle, par exemple), choisissez la bonne interface dans la section <strong>Réseau</strong> avant de démarrer, puis rescannez les QR codes.</li>
+<li><strong>Pare-feu.</strong> Le pare-feu du poste doit laisser entrer les connexions sur le port du serveur (8066 par défaut).</li>
+<li>Windows : acceptez l'invite du pare-feu au premier lancement. Si elle n'est jamais apparue, cliquez sur <strong>Vérifier le pare-feu Windows</strong> dans l'onglet <strong>Saisie distante</strong>. Le diagnostic lit la configuration et indique si le port est bloqué ou si le réseau est classé « Public ». Dans ce cas, passez le réseau en « Privé » dans les paramètres de Windows.</li>
+<li>macOS : <strong>Réglages Système</strong>, <strong>Réseau</strong>, <strong>Coupe-feu</strong>, puis autorisez BPM - Escrime.</li>
+<li>Linux : par exemple <code>sudo ufw allow 8066/tcp</code>.</li>
+<li><strong>Le port est déjà pris.</strong> Le message « Le port 8066 est déjà utilisé » (ou le numéro choisi) indique qu'un autre programme écoute sur ce port. Choisissez un autre numéro dans la section <strong>Réseau</strong>, puis redémarrez. Si deux compétitions de l'application sont ouvertes en même temps, la seconde reçoit automatiquement le port libre suivant : utilisez l'adresse affichée pour chacune.</li>
+<li><strong>Test depuis le poste lui-même.</strong> Ouvrez dans le navigateur du poste l'adresse <code>https://localhost:8066</code> (avec le port affiché). Un avertissement de certificat est normal. Si la page s'ouvre sur le poste mais pas sur la tablette, le problème vient du réseau ou du pare-feu. Si elle ne s'ouvre pas non plus, redémarrez la saisie distante.</li>
+</ol>
+<p>Après avoir modifié l'interface, le port ou HTTPS, le bouton <strong>Recharger</strong> applique les changements sans perdre la session : pistes, matchs et scores sont conservés.</p>
+<p>Le serveur est prévu pour le réseau local de la salle. Il n'est pas conçu pour être joint depuis Internet.</p>
+<h2 id="avertissement-de-certificat-sur-les-tablettes">Avertissement de certificat sur les tablettes<a class="headerlink" href="#avertissement-de-certificat-sur-les-tablettes" title="Permanent link">&para;</a></h2>
+<p>Quand HTTPS est activé (c'est le cas par défaut), l'application crée un certificat propre au poste. Aucun organisme ne le garantit : le navigateur de la tablette affiche donc un avertissement (« connexion non privée » ou équivalent) à la première connexion. C'est normal.</p>
+<ol>
+<li>Sur le poste, relevez l'<strong>Empreinte cert. SHA-256</strong> affichée sous l'adresse du serveur.</li>
+<li>Sur la tablette, ouvrez le détail de l'avertissement et comparez l'empreinte.</li>
+<li>Si elle est identique, acceptez l'exception (<strong>Continuer</strong> ou <strong>Accéder au site</strong>, selon le navigateur). Si elle diffère, ne continuez pas.</li>
+</ol>
+<p>L'avertissement ne revient pas tant que le certificat du poste reste le même. Il revient si le certificat est recréé (autre compte, données supprimées).</p>
+<p>Vous pouvez décocher <strong>Activer HTTPS</strong> avant de démarrer, mais les mots de passe et les sessions circulent alors en clair sur le Wi-Fi : l'application l'indique par un avertissement. Certaines fonctions des tablettes, comme la caméra, ne marchent qu'en HTTPS.</p>
+<p>Détails : <a href="../../guides/securite-saisie-distante/">Sécurité de la saisie distante</a>.</p>
+<h2 id="mot-de-passe-refusé-sur-une-tablette">Mot de passe refusé sur une tablette<a class="headerlink" href="#mot-de-passe-refusé-sur-une-tablette" title="Permanent link">&para;</a></h2>
+<p>Chaque arène peut avoir un mot de passe (8 caractères minimum). Il n'existe pas de code individuel par arbitre. Un <strong>MDP Pistes</strong> commun peut aussi s'appliquer à toutes les pistes.</p>
+<ul>
+<li><strong>« Mot de passe incorrect »</strong> : vérifiez le mot de passe dans l'onglet <strong>Saisie distante</strong>. Pour autoriser un accès libre, videz le champ.</li>
+<li><strong>« Trop de tentatives. Réessayez dans N s. »</strong> : après plusieurs échecs, l'accès est bloqué pour cet appareil et cette arène, de 30 secondes jusqu'à 15 minutes. Attendez, puis saisissez le bon mot de passe.</li>
+<li><strong>La page de connexion revient en boucle</strong> : les cookies sont bloqués ou la navigation est privée. Passez en navigation normale et autorisez les cookies. L'accès d'un arbitre est mémorisé 8 heures.</li>
+<li><strong>Après un redémarrage du serveur ou un changement de mot de passe</strong>, les tablettes doivent se reconnecter.</li>
+<li><strong>« Mot de passe trop court (8 caractères min.) »</strong> : choisissez un mot de passe plus long.</li>
+</ul>
+<h2 id="les-écrans-ou-le-classement-ne-se-mettent-pas-à-jour">Les écrans ou le classement ne se mettent pas à jour<a class="headerlink" href="#les-écrans-ou-le-classement-ne-se-mettent-pas-à-jour" title="Permanent link">&para;</a></h2>
+<p>Les écrans d'arène, le kiosque et les tablettes reçoivent les scores en direct. Un indicateur donne l'état de la liaison (<strong>Connecté</strong>, <strong>Déconnecté</strong>, <strong>Hors-ligne</strong>).</p>
+<ol>
+<li><strong>Vérifiez l'indicateur de l'appareil.</strong> S'il indique <strong>Déconnecté</strong>, reprenez la section <a href="#une-tablette-ou-un-écran-narrive-pas-à-se-connecter">Une tablette ou un écran n'arrive pas à se connecter</a>. Un Wi-Fi de salle saturé ou instable est la cause la plus courante.</li>
+<li><strong>Rechargez la page</strong> du navigateur de l'écran ou de la tablette.</li>
+<li><strong>Le serveur est-il toujours démarré ?</strong> Dans l'onglet <strong>Saisie distante</strong> du poste, le bouton doit indiquer <strong>Arrêter la saisie distante</strong>.</li>
+<li><strong>L'adresse a-t-elle changé ?</strong> Si le poste a changé de réseau, l'adresse est différente : rescannez les QR codes.</li>
+<li><strong>Le poste s'est-il mis en veille ?</strong> Une veille ou un verrouillage peut couper le réseau. Désactivez la mise en veille pendant la compétition.</li>
+</ol>
+<h3 id="un-arbitre-a-saisi-un-score-sans-réseau">Un arbitre a saisi un score sans réseau<a class="headerlink" href="#un-arbitre-a-saisi-un-score-sans-réseau" title="Permanent link">&para;</a></h3>
+<p>La tablette de l'arbitre garde en mémoire les actions saisies quand le réseau coupe. Son indicateur affiche alors <strong>Hors ligne – N en attente</strong>. À la reconnexion, elle les envoie toute seule.</p>
+<ul>
+<li>Si l'indicateur affiche <strong>Échec – Réessayer</strong>, touchez-le pour relancer l'envoi.</li>
+<li>Ne fermez pas l'onglet et n'effacez pas les données du navigateur tant que des actions sont en attente.</li>
+<li>Si le score n'arrive toujours pas, confirmez-le de nouveau une fois la tablette reconnectée, ou saisissez-le à la main depuis l'application.</li>
+</ul>
+<p>La saisie manuelle depuis l'application reste toujours possible : l'arène est alors libérée. Pour corriger un match de poule, vous pouvez le réinitialiser depuis l'application.</p>
+<h2 id="un-appareil-de-piste-ne-répond-pas">Un appareil de piste ne répond pas<a class="headerlink" href="#un-appareil-de-piste-ne-répond-pas" title="Permanent link">&para;</a></h2>
+<p>Le boîtier de piste (Cyrano, OPP2) est facultatif : sans lui, l'arbitre saisit tout sur la tablette. Si un appareil devient muet, la piste bascule d'elle-même en saisie manuelle, et le match en cours lui est renvoyé quand il revient.</p>
+<p>Contrôles rapides :</p>
+<ol>
+<li>Dans <strong>Saisie distante</strong>, bloc <strong>Pistes</strong>, la carte <strong>Appareils de piste</strong> montre l'état de chaque liaison : verte (répond), orange (pas de nouvelle depuis 20 à 40 secondes), rouge (plus de 40 secondes), grise (jamais vu).</li>
+<li>Le pilote est-il démarré ? Dans <strong>Paramètres</strong>, <strong>Salles et pistes</strong>, bouton <strong>Appareils</strong> de la salle, cadre <strong>Pilotes des appareils</strong> : cliquez sur <strong>Démarrer</strong>.</li>
+<li>Le poste et le boîtier sont-ils sur le même réseau local, dans le même sous-réseau ?</li>
+<li>Le pare-feu laisse-t-il passer le port UDP 50100 (Cyrano) ou TCP 1883 (OPP2) ?</li>
+<li>Les scores du boîtier ne sont pris en compte que si la saisie distante de l'épreuve est démarrée.</li>
+</ol>
+<p>En cas de panne franche, cochez <strong>Manuel</strong> sur la ligne de la piste (carte <strong>Appareils de piste</strong>) : l'arbitre saisit alors sur la tablette. Décochez pour rendre la piste à l'appareil.</p>
+<p>Procédure complète : <a href="../../guides/appareils-de-piste/">Brancher un appareil de piste</a>.</p>
+<h2 id="limport-des-tireurs-échoue">L'import des tireurs échoue<a class="headerlink" href="#limport-des-tireurs-échoue" title="Permanent link">&para;</a></h2>
+<p>Les formats acceptés pour une liste de tireurs sont le fichier fédéral (<code>.fff</code>, <code>.csv</code>, <code>.txt</code>) et l'export XML de l'application. Le détail de chaque format est dans <a href="../../guides/formats-de-fichiers/">Formats de fichiers : quel fichier pour quoi</a>.</p>
+<ul>
+<li><strong>« Le fichier est vide »</strong> : le fichier ne contient aucune ligne lisible. Rouvrez-le dans un tableur ou un éditeur pour vérifier son contenu, et réexportez-le depuis sa source.</li>
+<li><strong>« Aucun tireur trouvé dans le fichier. Vérifiez le format. »</strong> : le fichier n'a pas le format attendu. Utilisez le bon menu : <strong>Importer liste FFE (.fff)</strong> pour un fichier fédéral, <strong>Importer XML (BPM - Escrime)</strong> pour un export de l'application. L'application reconnaît le format d'après le contenu du fichier, quelle que soit son extension.</li>
+<li><strong>« Ligne N : … »</strong> : une ligne précise est invalide (par exemple « NOM ou PRENOM manquant »). Corrigez la ligne signalée dans le fichier, puis réimportez.</li>
+<li><strong>Les accents sont déformés</strong> : l'application lit l'UTF-8, l'UTF-16 et l'ancien codage Windows (Windows-1252). Si les accents sont tout de même abîmés, le fichier a probablement été enregistré par un autre logiciel dans un codage inhabituel. Rouvrez-le dans un tableur, puis enregistrez-le en <strong>CSV UTF-8</strong>.</li>
+<li><strong>Une liste préparée dans Excel</strong> : le menu <strong>Importer</strong> propose <strong>Télécharger le modèle d'import (CSV / Excel)</strong>. Remplissez ce modèle et importez-le.</li>
+<li><strong>Import d'un classement</strong> : les tireurs du fichier sont rapprochés de la liste d'appel. La fenêtre d'import indique combien sont mis à jour et combien sont « non trouvés dans la liste d'appel ». Importez d'abord les tireurs, puis le classement.</li>
+<li><strong>Photos</strong> : <strong>Importer photos (.zip)</strong> associe les photos aux tireurs déjà inscrits. Le message indique le nombre de photos rapprochées sur le total.</li>
+</ul>
+<h2 id="limpression-ou-le-pdf-ne-fonctionne-pas">L'impression ou le PDF ne fonctionne pas<a class="headerlink" href="#limpression-ou-le-pdf-ne-fonctionne-pas" title="Permanent link">&para;</a></h2>
+<p>L'application ouvre sa propre fenêtre d'impression, avec aperçu, choix de l'imprimante, des pages, du papier et de l'échelle.</p>
+<ul>
+<li><strong>« Aperçu impossible. Vous pouvez utiliser la boîte de dialogue système. »</strong> : cliquez sur <strong>Boîte de dialogue système…</strong> pour imprimer par le système.</li>
+<li><strong>« Aucune imprimante détectée »</strong> : vérifiez que l'imprimante est installée et allumée dans le système. En attendant, cliquez sur <strong>Enregistrer en PDF</strong>, puis imprimez le PDF depuis un autre programme.</li>
+<li><strong>« Échec de l'impression »</strong> : réessayez une fois. Si cela échoue encore, enregistrez en PDF.</li>
+<li><strong>Une poule déborde de la page</strong> : utilisez <strong>Mise à l'échelle conseillée</strong>, ou réglez l'<strong>Échelle (%)</strong> et l'<strong>Orientation</strong> dans la fenêtre d'impression.</li>
+<li><strong>Recto-verso ou format de papier indisponible</strong> : ces choix dépendent du pilote de l'imprimante.</li>
+<li><strong>Trop d'encre consommée</strong> : activez <strong>Économie d'encre</strong> dans <strong>Paramètres</strong>, section <strong>Documents &amp; PDF</strong>. Les fonds colorés disparaissent des impressions et des PDF.</li>
+<li><strong>Le fichier PDF ne s'enregistre pas</strong> : choisissez un autre dossier. Si le message mentionne un fichier utilisé par un autre programme, fermez-le (lecteur PDF, tableur), puis réessayez.</li>
+</ul>
+<h2 id="une-compétition-semble-perdue">Une compétition semble perdue<a class="headerlink" href="#une-compétition-semble-perdue" title="Permanent link">&para;</a></h2>
+<p>Pour apprendre à sauvegarder, restaurer et changer d'ordinateur sans rien perdre, voir <a href="../../guides/sauvegarder/">Sauvegarder, restaurer, changer de poste</a>.</p>
+<p>Les compétitions sont enregistrées dans une base de données du poste, distincte de l'application : elle survit à une réinstallation. L'application en fait en plus une copie de sauvegarde au format <code>.bpm</code>.</p>
+<h3 id="vérifications-rapides">Vérifications rapides<a class="headerlink" href="#vérifications-rapides" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Bon compte du système ?</strong> Les données sont propres à chaque compte Windows, macOS ou Linux. Ouvrez la session de l'ordinateur avec laquelle vous avez créé la compétition.</li>
+<li><strong>Bonne compétition affichée ?</strong> Revenez à la liste des compétitions et vérifiez la saison et les filtres.</li>
+<li><strong>Fermeture normale ?</strong> Quittez par <strong>Fichier</strong>, <strong>Quitter</strong> (ou Cmd+Q sous macOS), sans couper le courant.</li>
+</ol>
+<h3 id="récupérer-à-partir-de-la-sauvegarde-automatique">Récupérer à partir de la sauvegarde automatique<a class="headerlink" href="#récupérer-à-partir-de-la-sauvegarde-automatique" title="Permanent link">&para;</a></h3>
+<p>Toutes les 2 minutes, l'application écrit une copie complète dans le dossier de sauvegarde, sous le nom <code>BPM-Escrime-autosave.bpm</code>. Ce fichier est remplacé à chaque cycle. Par défaut, le dossier est <strong>BPM - Escrime</strong>, dans vos <strong>Documents</strong>.</p>
+<p>Si une compétition a un <strong>dossier de sauvegarde dédié</strong> (réglé dans ses <strong>Propriétés</strong>), une copie de cette seule compétition y est aussi écrite, sous un nom de la forme <code>titre-identifiant-autosave.bpm</code>.</p>
+<ol>
+<li><strong>Copiez tout de suite</strong> le fichier <code>.bpm</code> ailleurs (clé USB, autre dossier). Il est écrasé toutes les 2 minutes : une compétition supprimée par erreur disparaîtrait aussi de la copie au cycle suivant.</li>
+<li>Dans l'application, cliquez sur <strong>Fichier</strong>, <strong>Ouvrir…</strong> et choisissez la copie.</li>
+<li>Les compétitions du fichier sont ajoutées à celles du poste. Une compétition déjà présente (même compétition, par exemple ouverte une seconde fois) est remplacée par celle du fichier. Le fichier d'origine n'est pas modifié.</li>
+</ol>
+<p>Si la notification « Échec de la sauvegarde automatique » apparaît, la copie n'a pas pu être écrite : le dossier de sauvegarde est introuvable ou protégé en écriture, ou le disque est plein. Dans <strong>Paramètres</strong>, section <strong>Système</strong>, <strong>Dossier des sauvegardes</strong>, choisissez un autre dossier. Le bouton <strong>Rétablir le dossier par défaut</strong> revient au dossier <strong>Documents</strong>.</p>
+<h3 id="faire-une-sauvegarde-à-la-main">Faire une sauvegarde à la main<a class="headerlink" href="#faire-une-sauvegarde-à-la-main" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Fichier</strong>, <strong>Enregistrer sous…</strong> (Ctrl+Maj+S) enregistre la compétition ouverte dans un fichier <code>.bpm</code>. Sans compétition ouverte, il enregistre toutes les compétitions du poste.</li>
+<li><strong>Fichier</strong>, <strong>Enregistrer</strong> (Ctrl+S) enregistre toutes les compétitions du poste dans un fichier <code>.bpm</code>. L'application demande l'emplacement la première fois, puis réutilise le même fichier pendant la session.</li>
+</ul>
+<p>Faites une copie sur une clé USB avant et après une grosse journée. Les fichiers <code>.bpm</code> ordinaires ne sont pas chiffrés et contiennent les noms des tireurs : rangez-les avec soin.</p>
+<h3 id="où-sont-les-données">Où sont les données<a class="headerlink" href="#où-sont-les-données" title="Permanent link">&para;</a></h3>
+<p>La base de données se nomme <code>bellepoule.db</code>. Elle se trouve, avec le certificat de la saisie distante et les réglages, dans le dossier de données de l'application :</p>
+<table>
+<thead>
+<tr>
+<th>Système</th>
+<th>Dossier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\BPM - Escrime</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/BPM - Escrime</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/BPM - Escrime</code></td>
+</tr>
+</tbody>
+</table>
+<p>La base est chiffrée. Ne la copiez pas d'un ordinateur à l'autre et ne la remplacez pas à la main : utilisez les fichiers <code>.bpm</code> (menu <strong>Fichier</strong>). Pour transporter des données en les protégeant, voir <a href="../../guides/rgpd/">RGPD : données personnelles dans BPM - Escrime</a> (archive <code>.bpm</code> chiffrée).</p>
+<h2 id="la-mise-à-jour-ne-se-fait-pas">La mise à jour ne se fait pas<a class="headerlink" href="#la-mise-à-jour-ne-se-fait-pas" title="Permanent link">&para;</a></h2>
+<p>L'application vérifie l'existence d'une nouvelle version au démarrage, puis toutes les 12 heures. Vous pouvez lancer la vérification vous-même avec <strong>Aide</strong>, <strong>Vérifier les mises à jour…</strong>. Rien n'est téléchargé sans votre accord.</p>
+<ol>
+<li><strong>Aucune mise à jour proposée.</strong> Vérifiez que le poste accède à Internet. Dans <strong>Paramètres</strong>, section <strong>Système</strong>, <strong>Mises à jour</strong>, contrôlez que <strong>Vérifier automatiquement les mises à jour</strong> est coché et que le <strong>Canal de mise à jour</strong> est celui que vous voulez. Le canal stable ne propose que les versions stables.</li>
+<li><strong>Le poste passe par un proxy</strong> (réseau de mairie, de club ou d'entreprise). Dans <strong>Paramètres</strong>, section <strong>Système</strong>, <strong>Proxy réseau</strong>, laissez <strong>Proxy du système</strong> ou renseignez le proxy, puis cliquez sur <strong>Tester la connexion</strong>. Ce réglage ne concerne pas la saisie distante.</li>
+<li><strong>« L'intégrité de la mise à jour n'a pas pu être vérifiée. Installation annulée. »</strong> : le fichier téléchargé ne correspond pas à l'empreinte publiée. Réessayez. Sinon, téléchargez la version à la main depuis la <a href="https://github.com/BPM-Escrime/BPM-Escrime/releases/latest">page des versions</a>.</li>
+<li><strong>« Impossible de lancer l'installateur. Veuillez installer manuellement. »</strong> : téléchargez et installez la version depuis la page des versions. Vos compétitions sont conservées.</li>
+<li><strong>Sur Mac</strong>, vérifiez que le nom du fichier contient la bonne architecture (<code>arm64</code> ou <code>x64</code>) : voir <a href="../macos/">macOS : choisir la bonne version (Apple Silicon ou Intel)</a>.</li>
+</ol>
+<p>Ne mettez pas l'application à jour pendant une compétition. Faites-le la veille, après avoir copié une sauvegarde <code>.bpm</code>.</p>
+<p>Détails : <a href="../../reference/mises-a-jour/">Mises à jour automatiques</a>, <a href="../installation/">Installation</a>.</p>
+<h2 id="lenteurs-et-problèmes-daffichage">Lenteurs et problèmes d'affichage<a class="headerlink" href="#lenteurs-et-problèmes-daffichage" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>L'application devient lente au fil de la journée.</strong> Quittez-la et relancez-la entre deux épreuves, et fermez les programmes lourds (navigateur avec de nombreux onglets, visioconférence). Les compétitions sont enregistrées : le redémarrage ne fait rien perdre.</li>
+<li><strong>Un message indique « base de données occupée »</strong> : attendez quelques secondes, puis réessayez.</li>
+<li><strong>L'écran est noir, clignote ou est déformé (Linux, machine virtuelle ou ordinateur sans carte graphique).</strong> Lancez l'application avec le rendu logiciel, qui n'utilise pas la carte graphique :</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">BPM_ESCRIME_SW_RENDER</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>./BPM-Escrime-*-linux-*.AppImage
+</code></pre></div>
+<p>Ce rendu est plus lent, mais plus tolérant.
+- <strong>Le texte est trop petit ou trop grand.</strong> Dans <strong>Paramètres</strong>, section <strong>Affichage</strong>, réglez <strong>Taille du texte</strong> et <strong>Densité</strong>, ou utilisez le zoom du menu <strong>Affichage</strong>.
+- <strong>Un écran de salle affiche des menus et des réglages.</strong> Ajoutez <code>?display=1</code> à la fin de l'adresse du kiosque, de la page spectateur ou de l'overlay : menus et réglages disparaissent.</p>
+<h2 id="pour-les-utilisateurs-avancés">Pour les utilisateurs avancés<a class="headerlink" href="#pour-les-utilisateurs-avancés" title="Permanent link">&para;</a></h2>
+<h3 id="rapport-de-diagnostic">Rapport de diagnostic<a class="headerlink" href="#rapport-de-diagnostic" title="Permanent link">&para;</a></h3>
+<p><strong>Aide</strong>, <strong>À propos de BPM - Escrime</strong>, bouton <strong>Exporter un rapport de diagnostic</strong>. L'application enregistre un petit fichier JSON qui contient :</p>
+<ul>
+<li>la version, le numéro de build et le canal ;</li>
+<li>le système, son architecture, sa version et la langue ;</li>
+<li>les versions des composants intégrés (Electron, Chrome, Node) ;</li>
+<li>la durée de fonctionnement, la mémoire utilisée et le nombre de serveurs de saisie distante actifs.</li>
+</ul>
+<p>Il ne contient ni nom de tireur, ni mot de passe, ni jeton, ni chemin de vos fichiers. Vous pouvez le joindre à un signalement.</p>
+<h3 id="messages-techniques-de-lapplication">Messages techniques de l'application<a class="headerlink" href="#messages-techniques-de-lapplication" title="Permanent link">&para;</a></h3>
+<p>L'application n'écrit pas de fichier journal. Les avertissements et les erreurs sont affichés dans la console du programme. Pour les lire, lancez l'application depuis un terminal.</p>
+<ul>
+<li>Linux : <code>./BPM-Escrime-*-linux-*.AppImage</code></li>
+<li>macOS : <code>"/Applications/BPM - Escrime.app/Contents/MacOS/BPM - Escrime"</code></li>
+<li>Windows : lancez le fichier <code>.exe</code> depuis une invite de commandes.</li>
+</ul>
+<p>Copiez les dernières lignes dans votre signalement, en retirant tout nom de personne.</p>
+<h3 id="options-de-lancement-utiles">Options de lancement utiles<a class="headerlink" href="#options-de-lancement-utiles" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--no-sandbox</code></td>
+<td>Dépannage ponctuel sous Ubuntu 24.04 (voir plus haut). Désactive une protection : à éviter en usage normal.</td>
+</tr>
+<tr>
+<td><code>BPM_ESCRIME_SW_RENDER=1</code> (variable d'environnement, Linux)</td>
+<td>Rendu logiciel, sans carte graphique.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="signaler-un-problème">Signaler un problème<a class="headerlink" href="#signaler-un-problème" title="Permanent link">&para;</a></h2>
+<p>Si rien de ce qui précède ne règle votre problème, ouvrez un signalement sur <a href="https://github.com/BPM-Escrime/BPM-Escrime/issues">github.com/BPM-Escrime/BPM-Escrime/issues</a>. Un compte GitHub est nécessaire. Dans l'application, <strong>Aide</strong>, <strong>Signaler un bug / Suggestion</strong> (Ctrl+Maj+I) ouvre la page de création dans le navigateur, avec la version et le système déjà renseignés.</p>
+<p>Indiquez :</p>
+<ul>
+<li>ce que vous vouliez faire, ce qui s'est passé à la place, et le message d'erreur exact ;</li>
+<li>les étapes pour reproduire le problème ;</li>
+<li>la version et le numéro de build (menu <strong>Aide</strong>, <strong>À propos</strong>) ;</li>
+<li>le système (Windows, macOS ou Linux, avec sa version) ;</li>
+<li>pour un problème de réseau : le type de réseau (Wi-Fi de salle, partage de connexion, Ethernet), les appareils concernés (modèle de tablette, navigateur) et si HTTPS est activé ;</li>
+<li>le rapport de diagnostic (voir plus haut) et, si possible, une capture d'écran.</li>
+</ul>
+<p>Ne joignez pas de fichier <code>.bpm</code> ni de liste de tireurs : ils contiennent des données personnelles. Décrivez le contenu à la place, ou fournissez un fichier d'exemple anonymisé.</p>
+<p>Pour comprendre une fonction plutôt que dépanner : <a href="../premiere-competition/">Ma première compétition</a>, <a href="../../guides/saisie-distante/">BPM - Escrime (Base de Poules et Management) : saisie distante (guide organisateur)</a>, <a href="../../guides/formats-de-fichiers/">Formats de fichiers : quel fichier pour quoi</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
+        
+          
+          <a href="../passer-de-bellepoule/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Passer de BellePoule">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Précédent
+              </span>
+              <div class="md-ellipsis">
+                Passer de BellePoule
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../glossaire/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Glossaire">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Suivant
+              </span>
+              <div class="md-ellipsis">
+                Glossaire
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      BPM - Escrime — logiciel libre
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/BPM-Escrime/BPM-Escrime" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","navigation.indexes","navigation.footer","search.highlight","search.suggest","content.code.copy","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":{"default":"stable","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      
+    
+  </body>
+</html>

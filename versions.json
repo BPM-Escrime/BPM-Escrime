@@ -1,5 +1,10 @@
 [
   {
+    "version": "stable",
+    "title": "3.0.0 (stable)",
+    "aliases": []
+  },
+  {
     "version": "dev",
     "title": "dev (3.0.0)",
     "aliases": []

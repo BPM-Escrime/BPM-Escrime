@@ -1,0 +1,3897 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Logiciel libre de gestion de compétitions d&#x27;escrime — poules, tableaux, arbitrage sur tablette, appareils de piste.">
+      
+      
+      
+        <link rel="canonical" href="https://bpm-escrime.github.io/BPM-Escrime/stable/guides/mode-club/">
+      
+      
+      
+        <link rel="prev" href="../analytique/">
+      
+      
+        <link rel="next" href="../exercices-club/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.1.1">
+    
+    
+      
+        <title>Mode Club - BPM - Escrime</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Aller au contenu
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../.." title="BPM - Escrime" class="md-header__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BPM - Escrime
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Mode Club
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Thème du système"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Thème du système" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème sombre"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Thème sombre" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème clair"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Thème clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Recherche</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Recherche">
+  <button type="button" class="md-search__button">
+    Recherche
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../demarrer/presentation/" class="md-tabs__link">
+          
+  
+  Démarrer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../formules/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/commandes/" class="md-tabs__link">
+          
+  
+  Référence
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developpeurs/adr/" class="md-tabs__link">
+          
+  
+  Développeurs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../projet/feuille-de-route/" class="md-tabs__link">
+          
+  
+  Projet
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BPM - Escrime" class="md-nav__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    BPM - Escrime
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Accueil
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Démarrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Démarrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/presentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Présentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/premiere-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ma première compétition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Version macOS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/captures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Captures d'écran
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/passer-de-bellepoule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passer de BellePoule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/depannage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dépannage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demarrer/glossaire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossaire
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organiser
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Organiser
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sabre-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sabre Laser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../photos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Photos des tireurs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Préparer la salle
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preparer-la-salle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle pas à pas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appareils-de-piste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appareils de piste
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../telecommande-tv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Télécommande TV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Arbitrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Arbitrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arbitrage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface d'arbitrage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scenarios-de-match/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scénarios de match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interface-tablette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface tablette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Le jour J
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Le jour J
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jour-j/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Réagir en cas de problème
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sauvegarder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sauvegarder et restaurer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Après la compétition
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Après la compétition
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apres-la-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Résultats, publication, archivage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exports-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exports PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formats-de-fichiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analytique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tableau de bord analytique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Club
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Club
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#club-de-démonstration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Club de démonstration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-onglets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Onglets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-membres" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Membres
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Membres">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cartes-de-membre-et-qr-des-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cartes de membre et QR des pistes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maîtres-darmes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maîtres d'armes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-séances" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Séances
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Séances">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pointage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pointage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-pistes-et-combats" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Pistes et combats
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Pistes et combats">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saisie-distante-en-séance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Saisie distante en séance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-statistiques" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Statistiques
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-bibliothèque-dexercices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Bibliothèque d'exercices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-inventaire" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Inventaire
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-sauvegarde-et-changement-dordinateur" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Sauvegarde et changement d'ordinateur
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#détails-daffichage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Détails d'affichage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exercices-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bibliothèque d'exercices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Données et sécurité
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Données et sécurité
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../securite-saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécuriser la saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Référence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/commandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commandes Ctrl+K
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/mises-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mises à jour
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules (contrôles, mode expert)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante (API, sécurité)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cyrano/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole Cyrano
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/opp2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole OPP2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/agent-ia-outils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Outils de l'agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../developpeurs/adr/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeurs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Développeurs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/stack-technique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stack technique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contrat-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contrat d'API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/evenements-socket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Événements Socket.IO
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/securite-electron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécurité Electron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/export-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/primitives-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Primitives d'interface
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/flux-de-tournoi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flux de tournoi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduire l'application
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/traduction-pages-distantes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduction des pages distantes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/versionnage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versionnage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developpeurs/contribuer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contribuer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projet
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projet
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/feuille-de-route/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feuille de route
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projet/securite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Politique de sécurité
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#club-de-démonstration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Club de démonstration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-onglets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Onglets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-membres" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Membres
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Membres">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cartes-de-membre-et-qr-des-pistes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cartes de membre et QR des pistes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maîtres-darmes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maîtres d'armes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-séances" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Séances
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Séances">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pointage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pointage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-pistes-et-combats" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Pistes et combats
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Pistes et combats">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saisie-distante-en-séance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Saisie distante en séance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-statistiques" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Statistiques
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-bibliothèque-dexercices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Bibliothèque d'exercices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-inventaire" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Inventaire
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-sauvegarde-et-changement-dordinateur" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Sauvegarde et changement d'ordinateur
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#détails-daffichage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Détails d'affichage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="mode-club">Mode Club<a class="headerlink" href="#mode-club" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Référence technique (code, données, formats) : <a href="../../reference/mode-club/">Mode Club : référence technique</a>.
+Exemples d'exercices : <a href="../exercices-club/">Bibliothèque d'exercices du club</a>.</p>
+</blockquote>
+<p>Le Mode Club sert à gérer la vie du club hors compétition : membres pré-enregistrés, séances
+libres, combats enchaînés sur les pistes, statistiques par tireur sur une séance, un mois, un
+trimestre ou une saison. Plusieurs clubs sont possibles. Les données sont conservées d'une
+saison à l'autre.</p>
+<p>Accès : bouton <strong>Club</strong> de l'en-tête (logo du club s'il est défini) ou section <strong>Clubs</strong> de
+l'accueil. Un parcours guidé accompagne la première ouverture.</p>
+<h3 id="club-de-démonstration">Club de démonstration<a class="headerlink" href="#club-de-démonstration" title="Permanent link">&para;</a></h3>
+<p>Bouton <strong>Simuler un club</strong> (choix des clubs) : crée un <strong>nouveau</strong> club rempli au hasard, pour
+découvrir les statistiques ou faire une démonstration sans saisir des mois de données.</p>
+<ul>
+<li>Réglages : nom, période (12 derniers mois par défaut, 366 jours au plus), jours d'ouverture,
+  nombre de membres, présence moyenne, combats par présent, arme, pistes, fermeture à Noël
+  et l'été, inventaire et prêts, graine (même graine = même club).</li>
+<li>Contenu : membres fictifs (âges variés, quelques arrivées et départs en cours de saison),
+  séances closes avec <strong>présents et absents</strong> (assiduité propre à chacun, absences en série),
+  combats entre présents (les meilleurs gagnent plus souvent, progression sur l'année,
+  zones de touche en Sabre Laser), <strong>bilans de séance</strong> (note, ce qui a marché, à améliorer,
+  remarques à quelques tireurs selon leurs combats du jour), matériel et prêts (rendus, en
+  retard ou en cours).</li>
+<li>Les autres clubs ne sont pas touchés. <strong>Supprimer le club</strong> efface toute la démonstration.</li>
+</ul>
+<h2 id="1-onglets">1. Onglets<a class="headerlink" href="#1-onglets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Onglet</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identité</strong></td>
+<td>Nom, logo, armes du club (cartes : F, E, S, L, A = escrime artistique ; la 1re arme de compétition sert d'arme par défaut), nombre de pistes, QR des pistes.</td>
+</tr>
+<tr>
+<td><strong>Membres</strong></td>
+<td>Annuaire, cartes de membre.</td>
+</tr>
+<tr>
+<td><strong>Maîtres d'armes</strong></td>
+<td>Encadrement du club : fonction / diplôme, contact, armes enseignées, notes, archivage.</td>
+</tr>
+<tr>
+<td><strong>Séances</strong></td>
+<td>Ouverture du jour, séances préparées (plan de cours, récurrence), séance en cours (pistes, pointage, saisie distante, notes, bilan).</td>
+</tr>
+<tr>
+<td><strong>Statistiques</strong></td>
+<td>Classement du club et fiche membre par période et par catégories d'âge.</td>
+</tr>
+<tr>
+<td><strong>Exercices</strong></td>
+<td>Bibliothèque d'exercices partagée entre clubs, exportable / importable.</td>
+</tr>
+<tr>
+<td><strong>Inventaire</strong></td>
+<td>Matériel du club (masques, armes, vestes…), achats, garanties, états, prêts aux tireurs.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-membres">2. Membres<a class="headerlink" href="#2-membres" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Champs : nom, prénom, licence, sexe, <strong>date de naissance</strong> (ou année seule si importée
+  ainsi), latéralité, armes, photo, notes, actif / archivé. La photo se choisit dans la fiche du
+  membre, depuis un fichier ou la webcam.</li>
+<li><strong>Nouveau membre</strong> : fenêtre de création (nom, prénom, licence, date de naissance, latéralité ;
+  la catégorie d'âge ne se saisit que sans date de naissance). Le bouton est à droite du titre
+  de la carte.</li>
+<li><strong>Catégorie d'âge</strong> calculée pour la saison en cours : M9 → M20 d'après l'âge atteint
+  l'année de fin de saison (règle FFE), Seniors, vétérans V1 → V4 d'après l'âge atteint l'année
+  de début de saison. Sans date de naissance : catégorie saisie.</li>
+<li>Liste filtrable par catégorie, triable par nom ou par catégorie.</li>
+<li>Menu <strong>Importer</strong> : fichier FFE <code>.fff</code> / XML / TXT, <strong>CSV ou Excel <code>.xlsx</code></strong> (choix des
+  personnes, dédoublonnage par licence puis nom, membres existants complétés (licence, sexe,
+  date de naissance) sans écrasement), ou photos par licence depuis un ZIP.</li>
+<li>Menu <strong>Exporter</strong> : <code>.fff</code> (réimportable), <strong>CSV</strong> (séparateur <code>;</code>) ou <strong>Excel</strong>, lignes visibles
+  (filtres appliqués). Colonnes d'échange en français : Nom, Prénom, Licence, Sexe, Date de
+  naissance, Année de naissance, Armes, Latéralité, Catégorie, Actif, Notes. Un CSV / Excel
+  contenant une colonne « Nom » est lu avec ces intitulés ; sinon il est traité comme un fichier FFE.</li>
+<li>Archivage (statistiques conservées) ou effacement définitif (RGPD : présences et combats
+  compris, voir <a href="../rgpd/">RGPD : données personnelles dans BPM - Escrime</a>).</li>
+</ul>
+<h3 id="cartes-de-membre-et-qr-des-pistes">Cartes de membre et QR des pistes<a class="headerlink" href="#cartes-de-membre-et-qr-des-pistes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Carte : logo, nom, prénom, saison, QR et code en clair (10 caractères).
+  Code régénérable (carte perdue : l'ancienne devient invalide).</li>
+<li><strong>Imprimer les cartes</strong> ouvre la boîte de dialogue d'impression ; l'icône voisine enregistre
+  un PDF. Seuls les membres affichés (recherche, filtre) et actifs sont imprimés.</li>
+<li>QR des pistes (2 par feuille A4) : impression ou PDF.</li>
+</ul>
+<h3 id="maîtres-darmes">Maîtres d'armes<a class="headerlink" href="#maîtres-darmes" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Ajouter</strong> (à droite du titre) ouvre la fiche vierge ; même fiche pour modifier.</li>
+<li>Fiche : nom, prénom, fonction / diplôme (Maître d'armes, Prévôt, Éducateur…), téléphone,
+  e-mail, armes enseignées (vide = toutes), notes, actif / archivé.</li>
+<li>Distincts des membres : pas de carte, pas de pointage, pas de combats ni de statistiques.</li>
+<li>Archivé : plus proposé sur les nouvelles séances, reste affiché sur les séances passées.</li>
+<li>Suppression définitive : retiré de l'encadrement de toutes les séances.</li>
+</ul>
+<h2 id="3-séances">3. Séances<a class="headerlink" href="#3-séances" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Statut</th>
+<th>Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prévue</td>
+<td>Préparée à l'avance, démarrée plus tard (<strong>Démarrer</strong>).</td>
+</tr>
+<tr>
+<td>Ouverte</td>
+<td>En cours ; plusieurs possibles, fermée sur décision explicite.</td>
+</tr>
+<tr>
+<td>Passée</td>
+<td>Terminée ; combats non terminés annulés. Réouverture possible.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Ouverture : date (mini-calendrier), intitulé, arme (règles de la saisie distante),
+  <strong>catégories d'âge du cours</strong> (de … à …, bornes incluses), <strong>maîtres d'armes</strong> de la séance
+  (cartes activables, plusieurs possibles ; modifiables ensuite dans l'éditeur de séance, copiés
+  sur chaque séance d'une série). Affichés avec l'intitulé (« Encadrement : … »).</li>
+<li>Préparation : objectifs, plan de cours (exercices avec durée, famille, consignes, 3 images),
+  notes ; export PDF, impression, partage du plan (fichier sans date ni présents).</li>
+<li><strong>Répéter cette séance</strong> (nouvelle séance préparée) : <strong>Tous les (jours)</strong> (7 = chaque semaine), N fois ou
+  jusqu'à une date, 60 séances au plus. Chaque séance de la série a sa propre copie du plan,
+  modifiable d'une semaine à l'autre ; l'éditeur montre les plans des autres séances de la
+  série (suivi de l'évolution des exercices).</li>
+<li><strong>Séances sur jours d'ouverture</strong> (bouton de la liste des séances préparées, « Générer des
+  séances ») : sélectionner les jours (lun → dim), une ou plusieurs périodes du / au (<strong>Ajouter une
+  période</strong> ; 366 jours au plus par période, 10 périodes au plus, 1 000 séances au plus par
+  action), intitulé, catégories d'âge et encadrement. Crée une série de séances <strong>préparées</strong>,
+  une par date ; une même date n'est créée qu'une fois ; les dates déjà occupées par une séance
+  du club sont ignorées (le résultat l'indique). Pas de jours mémorisés : ils se choisissent à
+  chaque génération.</li>
+<li><strong>Fermeture</strong> (même fenêtre, « Supprimer les séances prévues ») : supprime les séances
+  <strong>prévues</strong> sur une ou plusieurs périodes (ex. Toussaint et Noël en une seule action), après
+  confirmation. Les séances ouvertes ou passées ne sont jamais supprimées.</li>
+<li>Listes des séances préparées et passées filtrables par catégorie d'âge.</li>
+<li><strong>Séances précédentes</strong> : suppression possible, après confirmation. Les combats de la séance sont
+  alors effacés aussi.</li>
+<li><strong>Plusieurs séances ouvertes</strong> : ouvrir, démarrer ou rouvrir une séance ne ferme pas les
+  autres. Une séance reste ouverte jusqu'à <strong>Fermer la séance</strong>. L'onglet Séances affiche
+  une séance ouverte à la fois (la plus récente par défaut) ; <strong>Changer de séance</strong> bascule
+  vers une autre (ouverte, prévue ou passée) sans rien fermer ; <strong>Toutes les séances</strong>
+  revient à la liste (séances ouvertes, ouverture, prévues, passées). La saisie distante
+  suit la séance affichée.</li>
+<li><strong>Gestion des séances</strong> (bouton <strong>Séances prévues : N</strong> ou <strong>Séance du … ouverte</strong> dans l'en-tête du club, visible depuis tous les onglets) : séances
+  ouvertes (<strong>Afficher</strong>, <strong>Fermer la séance</strong>), séances prévues par date (<strong>Ouvrir</strong>) et 5
+  dernières séances passées (<strong>Rouvrir</strong>). <strong>Préparer une séance</strong> renvoie à l'onglet
+  Séances.</li>
+<li>Bilan à la fermeture : note sur 5, ce qui a marché, à améliorer, remarque par tireur présent.</li>
+</ul>
+<h3 id="pointage">Pointage<a class="headerlink" href="#pointage" title="Permanent link">&para;</a></h3>
+<p>Bouton <strong>Pointage (n)</strong> de la séance en cours : fenêtre listant les membres des catégories du
+cours (plage début → fin modifiable, retenue pour la séance), recherche, cartes activables,
+<strong>Tout cocher</strong>. Les membres déjà pointés restent visibles hors de la plage.</p>
+<h2 id="4-pistes-et-combats">4. Pistes et combats<a class="headerlink" href="#4-pistes-et-combats" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Appariement manuel sur chaque piste libre parmi les présents, ou <strong>Scanner</strong> : webcam du
+  poste, QR de la piste puis cartes des deux tireurs (pointés présents au passage).</li>
+<li>Score saisi par le maître d'armes, ou sur une tablette arbitre (saisie distante).</li>
+<li>Chaque combat est enregistré avec la séance, la piste, les tireurs, les scores, le vainqueur,
+  la durée, la façon dont le score a été saisi et l'heure.</li>
+</ul>
+<h3 id="saisie-distante-en-séance">Saisie distante en séance<a class="headerlink" href="#saisie-distante-en-séance" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Activer la saisie distante</strong> démarre le serveur du mode entraînement sur l'<strong>interface
+  réseau</strong> choisie (mémorisée, partagée avec le mode entraînement), une arène par piste, aux
+  règles de l'arme de la séance.</li>
+<li><strong>Lobby des pistes</strong> : lien et QR à scanner par les tablettes, qui choisissent une piste
+  libre (même lobby que le mode entraînement).</li>
+<li>Les combats lancés depuis le poste sont envoyés à la tablette de leur piste ; le score
+  validé revient dans la séance (rafraîchie toutes les 5 secondes).</li>
+<li><strong>Cartes sur la tablette</strong> : si un combat est déjà sur la piste (scanné ou lancé depuis le
+  poste), la tablette ouvre directement la vue arbitre ; sinon elle demande la carte du tireur A
+  puis celle du tireur B. Le bouton <strong>Cartes</strong> (en-tête, et vue du combat à côté de Retour /
+  Lobby) relance l'identification : caméra arrière de la tablette si la connexion est sécurisée,
+  ou code en clair saisi. Chaque carte peut être <strong>passée</strong> :</li>
+<li>deux cartes reconnues : membres pointés, combat enregistré dans la séance et chargé sur
+    la piste (un combat prévu non commencé sur cette piste est annulé) ;</li>
+<li>une ou aucune carte : combat libre avec les noms connus, <strong>non comptabilisé</strong> ;</li>
+<li><strong>Arbitrer sans cartes</strong> : la piste garde son combat libre.</li>
+<li>Fermer la séance coupe son lien avec les tablettes.</li>
+</ul>
+<h2 id="5-statistiques">5. Statistiques<a class="headerlink" href="#5-statistiques" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Portée : saison sportive (1er septembre → 31 août), trimestre, mois, séance, tout ;
+  plage de <strong>catégories d'âge</strong> (classement limité aux membres de ces catégories, séances
+  proposées limitées aux cours de ces catégories).</li>
+<li>Par tireur : combats, V / D / nuls, % de victoires, TD / TR / indice, séances,
+  progression (jour, mois, trimestre, saison), face-à-face, remarques reçues.</li>
+<li>Sabre Laser : mannequins des touches <strong>portées</strong> et <strong>reçues</strong> par zone (A = 1 pt, B = 3 pts,
+  C = 5 pts) sur la fiche membre. Zones relevées par la tablette arbitre seulement ;
+  saisie manuelle et combats antérieurs : pas de zones.</li>
+<li>Frise du membre (fiche statistique) : courbe du % de victoires glissant sur les 5 derniers
+  combats, au-dessus de la frise des séances (présent : bilan du jour ; absent : cercle creux ;
+  remarque du maître d'armes en infobulle).</li>
+<li>Sabre Laser : bouton <strong>Salve</strong> par tireur sur la tablette arbitre (entraînement et Mode Club).
+  1er clic : « Fin de salve » clignote, les boutons de touche du tireur saisissent les zones
+  (ex. B, A, C, A) sans marquer. 2e clic : seule la zone la plus haute est marquée (ici C), la
+  salve est comptée (sur le bouton) et l'animation rejoue les zones saisies, sur la tablette et
+  l'écran d'arène (<code>arena_control</code> <code>salve</code> + <code>zones</code>, <code>match.lastSalve</code>). Salve vide : annulée.
+  Le panneau d'entraînement relève les salves de chaque combat.</li>
+</ul>
+<h2 id="6-bibliothèque-dexercices">6. Bibliothèque d'exercices<a class="headerlink" href="#6-bibliothèque-dexercices" title="Permanent link">&para;</a></h2>
+<p>Titre, famille (échauffement, technique, tactique, assauts, physique, retour au calme, autre),
+durée, consignes, images, <strong>catégories d'âge visées</strong> (aucune = commun à tous), armes (vide =
+toutes ; filtre dans la bibliothèque et le sélecteur d'exercices). Filtre par famille et par
+catégorie (une catégorie montre aussi les exercices communs). Dans le plan d'une séance,
+<strong>Depuis la bibliothèque</strong> propose les exercices des catégories du cours et les exercices
+communs. Export / import de fichier (doublons titre + famille ignorés).</p>
+<p>Huit exemples d'exercices complets, à recopier ou adapter, sont réunis dans
+<a href="../exercices-club/">Bibliothèque d'exercices du club</a>.</p>
+<h2 id="7-inventaire">7. Inventaire<a class="headerlink" href="#7-inventaire" title="Permanent link">&para;</a></h2>
+<p>Matériel possédé par le club, suivi par <strong>fiche</strong> (un modèle, plusieurs exemplaires) et par
+<strong>prêts</strong> à un tireur du club.</p>
+<ul>
+<li><strong>Catégories</strong> : les standard (arme, lame, masque, veste, plastron, gant, culotte, câble,
+  électrique, sac, autre) plus celles créées par le club (bouton <strong>Catégories</strong> : ajout, renommage,
+  suppression). Une catégorie du club apparaît dans les menus de la fiche et du filtre, et est
+  propre au club ; elle ne peut pas être supprimée tant qu'une fiche l'utilise.</li>
+<li><strong>Fiche</strong> : nom, catégorie, arme, marque, modèle, numéro de série, taille, couleur, quantité,
+  <strong>date d'achat</strong>, <strong>prix d'achat</strong> (€), fournisseur, référence de facture, <strong>garantie jusqu'au</strong>,
+  <strong>état</strong> (neuf, bon, usé, abîmé, hors service), <strong>emplacement</strong> de rangement, notes.
+  Contrôles : nom requis, dates AAAA-MM-JJ, garantie non antérieure à l'achat, prix 0 à 10 M€,
+  quantité 1 à 999. La <strong>facture</strong> peut être jointe à la fiche en PDF (5 Mo au plus).</li>
+<li><strong>Ajouter en série</strong> (nouvelle fiche, carte <em>Ajouter en série</em>) : N fiches d'un exemplaire chacune
+  (1 à 200), nommées <code>Nom-01</code>, <code>Nom-02</code>… Numérotation reprise après le plus grand suffixe déjà
+  présent (<code>Plastron-07</code> existe → <code>Plastron-08</code>), aucun doublon de nom (casse ignorée), deux
+  chiffres minimum. Le numéro de série n'est pas recopié. Tout est créé en une seule fois.</li>
+<li><strong>Colonnes</strong> (bouton <strong>Colonnes</strong>) : afficher ou masquer chaque colonne du tableau du matériel
+  (catégorie, arme, marque, modèle, n° de série, taille, couleur, quantité, état, emplacement,
+  achat, fournisseur, facture, garantie, notes). Le nom reste affiché. Choix mémorisé sur le poste.</li>
+<li><strong>Marques</strong> : catalogue propre au club (bouton <strong>Marques</strong> : ajout, renommage, suppression).
+  Le champ Marque de la fiche propose ces marques (saisie libre toujours possible). Renommer une
+  marque met à jour les fiches ; suppression refusée tant qu'une fiche la porte.</li>
+<li><strong>Verrou</strong> (bouton <strong>Verrouiller</strong> / <strong>Déverrouiller</strong>) : inventaire en consultation seule. Tant
+  qu'il est verrouillé, aucune fiche, prêt, retour, import, catégorie ou marque ne peut être modifié.
+  Consultation et export restent possibles. Le verrou est propre au club.</li>
+<li><strong>Réformer</strong> retire la fiche des prêts sans l'effacer (historique conservé) ; <strong>Remettre en
+  service</strong> l'inverse. Affichage des réformés : carte activable.</li>
+<li><strong>Prêter</strong> : choix du tireur (membres actifs du club uniquement), quantité (dans la limite des
+  disponibles), retour prévu facultatif (date future), état au départ, remarque. La fenêtre affiche
+  ce que le tireur détient déjà. Le bouton « Imprimer le contrat de prêt » de chaque prêt produit
+  un contrat avec zones de signature du prêteur et de l'emprunteur.</li>
+<li><strong>Enregistrer le retour</strong> : date de retour (maintenant par défaut), <strong>état au retour</strong>, qui
+  devient l'état de la fiche, remarque. Un retour ne peut pas précéder le prêt.</li>
+<li><strong>Prêts en retard</strong> : prêt en cours dont la date de retour prévue est dépassée (badge, compteur).</li>
+<li><strong>Garanties expirant sous 90 j</strong> : garanties qui expirent dans les 90 jours.</li>
+<li>Compteurs de l'inventaire : <strong>Exemplaires</strong>, <strong>Exemplaires prêtés</strong>, <strong>Valeur d'achat</strong> (prix × quantité, hors réformés),
+  <strong>Prêts en retard</strong>, garanties expirant bientôt.</li>
+<li><strong>Refus</strong> : suppression d'une fiche tant qu'un exemplaire est prêté ; quantité réduite sous le
+  nombre prêté ; prêt d'un matériel réformé, d'un tireur archivé ou d'un autre club.</li>
+<li><strong>Historique</strong> : prêts rendus (repliable). Un prêt rendu peut être supprimé (correction de saisie).</li>
+<li><strong>Exporter (CSV)</strong> et <strong>Exporter (Excel)</strong> : lignes visibles (filtres appliqués). CSV à séparateur <code>;</code> (tableur
+  français) ; Excel <code>.xlsx</code> une feuille.</li>
+<li><strong>Importer</strong> (CSV ou Excel) : colonne « Nom » obligatoire, autres colonnes reconnues par leur intitulé
+  (sans accents ni casse, ordre libre). Catégorie, arme, état : libellés français. Dates
+  AAAA-MM-JJ, jj/mm/aaaa ou date Excel. Prix « 12,5 » ou « 12.5 ». « Réformé » : oui / non.
+  Un aperçu indique le nombre de fiches et les lignes en erreur (ignorées) avant l'import ; une fiche
+  dont le n° de série existe déjà dans le club est ignorée. 2 000 lignes maximum. Les colonnes
+  « Exemplaires prêtés » sont informatives (les prêts ne s'importent pas).
+  En-têtes d'échange en français, quelle que soit la langue de l'interface.</li>
+<li><strong>Effacement RGPD d'un tireur</strong> : son identité est retirée de ses prêts ; un matériel encore
+  prêté reste compté (« Tireur effacé »). <strong>Effacement d'un club</strong> : matériel et prêts supprimés.</li>
+</ul>
+<h2 id="8-sauvegarde-et-changement-dordinateur">8. Sauvegarde et changement d'ordinateur<a class="headerlink" href="#8-sauvegarde-et-changement-dordinateur" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Sauvegarder le club</strong> (en-tête du club) : fichier <code>.bpclub</code> avec tout le club :
+  fiche, membres (photos comprises), maîtres d'armes, séances (encadrement compris), présences,
+  combats, inventaire, prêts, catégories, marques, et la bibliothèque d'exercices du poste.</li>
+<li><strong>Charger une sauvegarde</strong> (écran de choix du club) : recrée le club à l'identique sur l'autre
+  poste. Club déjà présent (même club, déjà chargé) : confirmation, puis ses données sont
+  <strong>remplacées</strong> par celles du fichier. Exercices : ajoutés s'ils manquent, jamais écrasés.
+  Salle d'une séance inconnue sur ce poste : retirée de la séance. Tout ou rien : en cas de
+  problème, rien n'est modifié.</li>
+<li>Fichier refusé s'il n'est pas une sauvegarde de club ou s'il vient d'une version plus récente.</li>
+<li>Données personnelles : le fichier n'est pas chiffré, le conserver en lieu sûr
+  (voir <a href="../rgpd/">RGPD : données personnelles dans BPM - Escrime</a>).</li>
+<li><strong>Synchronisation vers un dossier</strong> (bouton <strong>Synchronisation</strong> de l'en-tête) : le club est
+  écrit dans un fichier <code>.bpclub</code> au nom du club, dans un dossier choisi sur le poste (Google
+  Drive, Dropbox…, via leur client de bureau). Reprise automatique toutes les 30 secondes dans
+  les deux sens : un changement d'un seul côté l'emporte ; si le fichier <strong>et</strong> le poste ont
+  changé depuis la dernière synchro, rien n'est écrasé et deux choix sont proposés (garder le
+  fichier / garder ce poste). Plusieurs postes peuvent pointer le même dossier. Dossier absent
+  (disque ou Drive non monté) : erreur signalée, rien n'est recréé. Fichier non chiffré
+  (voir ci-dessus).</li>
+</ul>
+<h2 id="détails-daffichage">Détails d'affichage<a class="headerlink" href="#détails-daffichage" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Les cases à cocher du Mode Club et de la journée multi-épreuves sont des boutons à bascule
+  (« cartes activables »), bleus quand ils sont sélectionnés.</li>
+<li>Dans la préparation d'une séance, la répétition se règle sous l'arme et l'intitulé ; le libellé
+  « Nombre de pistes » est au-dessus du champ.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
+        
+          
+          <a href="../analytique/" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Tableau de bord analytique">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Précédent
+              </span>
+              <div class="md-ellipsis">
+                Tableau de bord analytique
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../exercices-club/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Bibliothèque d&#x27;exercices">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Suivant
+              </span>
+              <div class="md-ellipsis">
+                Bibliothèque d'exercices
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      BPM - Escrime — logiciel libre
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/BPM-Escrime/BPM-Escrime" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","navigation.indexes","navigation.footer","search.highlight","search.suggest","content.code.copy","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":{"default":"stable","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      
+    
+  </body>
+</html>
