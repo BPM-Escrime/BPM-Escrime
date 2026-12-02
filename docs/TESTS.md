@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 98 | 1249 |
+| `src/shared/domain/` | 98 | 1250 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **789** | **6569** |
+| **Total** | **789** | **6570** |
 
-Unitaires : 764 fichiers, 6506 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 764 fichiers, 6507 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -12488,7 +12488,7 @@ Unitaires : 764 fichiers, 6506 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/tableau/tableauCalculations.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/domain/tableau/tableauCalculations.test.ts</code> — 13 tests</summary>
 
 - **autoFillAllPositions**
   - %i tireurs (tableau de %i) : classement complet _(each)_
@@ -12508,6 +12508,8 @@ Unitaires : 764 fichiers, 6506 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - qualifiés triés par rang, retirés et éliminés écartés
   - « toutes les places » : plus grand tableau plein
   - petite finale selon le réglage
+- **calculateFinalResults : tableau de 256**
+  - 256 tireurs : tous classés par le tableau, perdants du premier tour « Tableau de 256 »
 
 </details>
 
