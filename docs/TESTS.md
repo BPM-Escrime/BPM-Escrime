@@ -115,9 +115,9 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 198 | 1823 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 177 | 1089 |
+| `src/renderer/components/` | 177 | 1091 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 64 | 475 |
+| `src/remote/` | 65 | 487 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 24 |
-| `src/shared/domain/` | 99 | 1257 |
+| `src/shared/domain/` | 99 | 1261 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **795** | **6622** |
+| **Total** | **796** | **6640** |
 
-Unitaires : 770 fichiers, 6559 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -8024,11 +8024,13 @@ Unitaires : 770 fichiers, 6559 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 4 tests</summary>
 
 - **mannequin des zones du corps (docs/adr/0055)**
   - zone la plus touchée : premier maximum, null sans touche
   - intensité : gris sans touche, teinte rouge (portées) ou bleue (reçues) selon le total
+  - zones montrées : saisies toujours, retirées (avant-bras, cuisse, pied) si touchées
+  - rendu : zones retirées jamais touchées absentes de la légende et de l’aria-label
 
 </details>
 
@@ -10071,7 +10073,7 @@ Unitaires : 770 fichiers, 6559 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 26 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 31 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -10106,6 +10108,26 @@ Unitaires : 770 fichiers, 6559 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - épée : carton rouge avant le chrono, touche adverse comptée, chrono arrêté
   - « Démarrer » lance ensuite le chrono sans effacer la touche de pénalité
   - Sabre Laser : carton jaune avant le chrono, +3 adverse
+- **zones du corps (ADR-0055, ADR-0058) : le clic passe par le vrai addScore**
+  - addScore rend vrai si la touche est prise, faux si elle est refusée
+  - tête → +5, bras → +3, manche → +1 ; la zone part avec la touche
+  - barème du combat : le palier de la zone donne les points du barème
+  - six boutons par tireur, dans l’ordre bras, jambe, main, manche, tronc, tête
+  - touche refusée (combat non commencé, appareil maître) : ni point ni zone
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeBodyZones.test.ts</code> — 7 tests</summary>
+
+- **refereeBodyZones.js**
+  - boutons de la tablette = zones saisies du domaine, même zone de touche
+  - points = bodyZoneSlot du domaine, pour chaque code et chaque mode
+  - main et manche → +1, bras et jambe → +3, tronc et tête → +5
+  - la zone est comptée et envoyée à l’arène avec la touche
+  - touche refusée par addScore : ni zone ni envoi
+  - olympique sans barème : toute zone vaut 1
+  - code inconnu ou retiré (avant-bras) : rien
 
 </details>
 
@@ -11089,12 +11111,16 @@ Unitaires : 770 fichiers, 6559 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 7 tests</summary>
 
 - **zones du corps (docs/adr/0055)**
-  - alphabet fermé : seules les huit lettres sont reconnues
+  - alphabet fermé : neuf lettres reconnues, anciennes zones comprises
+  - saisie : bras, jambe, main, manche du sabre, tronc, tête
+  - palier (ADR-0058) : A → 1, B → 3, C → 5 ; olympique sans barème → 1
+  - zone de touche (ADR-0058) : main, manche → A ; bras, jambe → B ; tronc, tête → C
   - bodyZonesString garde les lettres valides, dans l’ordre, et plafonne
-  - addBodyZones compte chaque zone sans lien avec un barème de points
+  - combats antérieurs : avant-bras, cuisse, pied restent comptés (ADR-0058)
+  - addBodyZones compte chaque zone
 
 </details>
 
