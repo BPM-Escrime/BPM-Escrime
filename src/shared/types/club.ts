@@ -679,6 +679,9 @@ export interface SimulatedBout {
   /** Zones des touches (Sabre Laser, saisie arbitre seulement) */
   zonesA?: string;
   zonesB?: string;
+  /** Salves comptées par tireur (Sabre Laser seulement, tirées avec les touches) */
+  salvesA?: number;
+  salvesB?: number;
   /** Zones du corps des touches portées par A / B (docs/adr/0055) */
   corpsA?: string;
   corpsB?: string;

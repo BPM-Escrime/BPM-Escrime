@@ -120,6 +120,25 @@ describe('simulation du Mode Club', () => {
     expect(sum(b.zonesB)).toBe(b.scoreB);
   });
 
+  it('Sabre Laser : salves générées, entre 0 et le nombre de touches du tireur', () => {
+    const p = plan({ weapon: 'L', memberCount: 10 });
+    const bouts = p.sessions.flatMap(s => s.bouts);
+    expect(bouts.some(b => (b.salvesA ?? 0) > 0)).toBe(true);
+    for (const b of bouts) {
+      expect(b.salvesA).toBeGreaterThanOrEqual(0);
+      expect(b.salvesA!).toBeLessThanOrEqual([...(b.zonesA ?? '')].length);
+      expect(b.salvesB!).toBeLessThanOrEqual([...(b.zonesB ?? '')].length);
+    }
+  });
+
+  it('Fleuret / épée : pas de salves', () => {
+    const p = plan({ weapon: 'E', memberCount: 10 });
+    for (const b of p.sessions.flatMap(s => s.bouts)) {
+      expect(b.salvesA).toBeUndefined();
+      expect(b.salvesB).toBeUndefined();
+    }
+  });
+
   it('zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête', () => {
     for (const weapon of ['E', 'F', 'S', 'L'] as const) {
       const p = plan({ weapon, memberCount: 12 });

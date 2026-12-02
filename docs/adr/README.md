@@ -67,6 +67,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0053](0053-arbitres-preparation-des-poules.md)       | Arbitres planifiés dès la préparation des poules : `refereeIds` dans la composition de `generatePools`, proposition par `assignReferees` en aperçu sur des poules provisoires, journal inchangé         | Acceptée (amendée)  |
 | [0054](0054-amendement-0029-rbac-granulaire.md)       | Amendement de l'ADR-0029 : permissions granulaires du catalogue, rôles personnalisés, portées et attributions directes des comptes du poste serveur ; MCP et tablettes hors périmètre                   | Proposée            |
 | [0055](0055-zones-du-corps-par-touche.md)             | Zone du corps par touche (`club_bouts.corps_a` / `corps_b`, migration 56) : compteurs par zone en Entraînement et en Club, sans points                                                                  | Acceptée            |
+| [0056](0056-salves-combats-club.md)                   | Salves des combats du Mode Club : colonnes `club_bouts.salves_a` / `salves_b` (migration, ADR à accepter), écrites par le combat ; simulation de club qui en génère ; agrégat par tireur                | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
