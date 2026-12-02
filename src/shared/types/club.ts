@@ -666,6 +666,9 @@ export interface SimulatedBout {
   /** Zones des touches (Sabre Laser, saisie arbitre seulement) */
   zonesA?: string;
   zonesB?: string;
+  /** Salves comptées par tireur (Sabre Laser seulement, tirées avec les touches) */
+  salvesA?: number;
+  salvesB?: number;
   /** Vainqueur au score (égalité : null), tiré par le domaine */
   winner: 'A' | 'B' | null;
 }

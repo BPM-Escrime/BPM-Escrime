@@ -356,13 +356,22 @@ const LASER_ZONES: ReadonlyArray<['A' | 'B' | 'C', number]> = [
   ['C', 5],
 ];
 
+/** Salves d'un tireur : environ un tiers à la moitié de ses touches, jamais plus de touches */
+function salvesFor(r: Rng, touches: number): number {
+  if (touches === 0) return 0;
+  return Math.min(touches, Math.round(touches * (0.3 + r() * 0.2)));
+}
+
 /** Combat entre deux niveaux : touches tirées une à une, nul possible à la fin du temps */
 function fight(
   r: Rng,
   levelA: number,
   levelB: number,
   weapon: ClubSimulationWeapon
-): Pick<SimulatedBout, 'scoreA' | 'scoreB' | 'maxScore' | 'duration' | 'zonesA' | 'zonesB'> {
+): Pick<
+  SimulatedBout,
+  'scoreA' | 'scoreB' | 'maxScore' | 'duration' | 'zonesA' | 'zonesB' | 'salvesA' | 'salvesB'
+> {
   const laser = weapon === 'L';
   const maxScore = laser ? 15 : 5;
   const pA = 1 / (1 + Math.exp(-(levelA - levelB) * 1.1));
@@ -399,7 +408,15 @@ function fight(
     scoreB: Math.min(scoreB, laser ? 99 : maxScore),
     maxScore,
     duration: Math.min(seconds, limit) + int(r, 20, 60),
-    ...(laser ? { zonesA, zonesB } : {}),
+    ...(laser
+      ? {
+          zonesA,
+          zonesB,
+          // Salves : une part des touches de chaque tireur part en salve (0 à 2 par touche)
+          salvesA: salvesFor(r, zonesA.length),
+          salvesB: salvesFor(r, zonesB.length),
+        }
+      : {}),
   };
 }
 
