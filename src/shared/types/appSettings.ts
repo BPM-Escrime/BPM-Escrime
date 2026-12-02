@@ -36,6 +36,11 @@ export interface AppSettings {
   /** Économie d'encre à l'impression : fonds retirés, texte et traits en noir (PDF compris) */
   inkSaving: boolean;
   /**
+   * Animation de la salve (Sabre Laser, entraînement et Mode Club) sur la tablette arbitre et
+   * l'écran d'arène. Activée par défaut ; éteinte, la salve est comptée sans animation.
+   */
+  salveAnimation: boolean;
+  /**
    * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : lu par l'écran seulement,
    * jamais par le moteur ni le MCP. Activé par défaut depuis le 2026-11-29 (#2397, ADR-0032
    * amendée) ; le désactiver rend l'ancienne interface. Retiré à la sortie de la 3.0.
@@ -68,6 +73,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   remoteInterface: '0.0.0.0',
   agentFolders: [],
   inkSaving: false,
+  salveAnimation: true,
   formulaPreview: true,
   formulaExpert: false,
   matchDurations: DEFAULT_DURATION_CONFIG,
@@ -124,6 +130,7 @@ export function validateAppSetting<K extends AppSettingKey>(
       if (typeof value !== 'string' || !IPV4.test(value)) fail('adresse IPv4');
       return value as AppSettings[K];
     case 'inkSaving':
+    case 'salveAnimation':
     case 'formulaPreview':
     case 'formulaExpert':
       if (typeof value !== 'boolean') fail('booléen');

@@ -92,6 +92,7 @@ const SettingsPatchSchema = z
     remoteHttps: z.boolean(),
     remoteInterface: z.string().max(45),
     inkSaving: z.boolean(),
+    salveAnimation: z.boolean(),
     formulaPreview: z.boolean(),
     formulaExpert: z.boolean(),
   })
@@ -106,6 +107,7 @@ const ResolvableKeySchema = z.enum([
   'remoteInterface',
   'agentFolders',
   'inkSaving',
+  'salveAnimation',
   'formulaPreview',
   'formulaExpert',
   'stripCount',

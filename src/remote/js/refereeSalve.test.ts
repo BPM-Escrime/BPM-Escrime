@@ -153,4 +153,23 @@ describe('refereeSalve.js', () => {
     expect(app.socket.emit).not.toHaveBeenCalled();
     expect(document.getElementById(w.BPSalveAnimation.OVERLAY_ID as string)).toBeNull();
   });
+
+  it('animation désactivée (réglage du poste) : salve comptée et envoyée, sans animation', () => {
+    const app = makeApp();
+    R.apply(app, { salveAnimation: false });
+    expect(app.salveAnimation).toBe(false);
+    const btn = document.getElementById('btn-salve-a')!;
+    btn.click();
+    app.addScore('A', 3);
+    btn.click();
+    expect(app.scored).toEqual([['A', 3]]);
+    expect(app.salvesA).toBe(1);
+    expect(app.socket.emit).toHaveBeenCalledWith('arena_control', {
+      arenaId: 1,
+      action: 'salve',
+      fencer: 'A',
+      zones: ['B'],
+    });
+    expect(document.getElementById(w.BPSalveAnimation.OVERLAY_ID as string)).toBeNull();
+  });
 });

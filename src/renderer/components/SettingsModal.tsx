@@ -14,6 +14,7 @@ import VenuesSettingsSection from './VenuesSettingsSection';
 import { Bell, Hourglass } from 'lucide-react';
 // Chargé à la demande : embarque jsPDF, lourd pour le bundle initial
 import { InkSavingSettingsSection } from './InkSavingSettingsSection';
+import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
 import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
@@ -539,6 +540,8 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <VenuesSettingsSection />;
       case 'match_durations':
         return <MatchDurationsSettingsSection />;
+      case 'salve_animation':
+        return <SalveAnimationSettingsSection />;
       case 'station_server':
         return <StationServerSettings />;
       case 'station_accounts':
