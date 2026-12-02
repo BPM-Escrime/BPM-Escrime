@@ -5,7 +5,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 vi.mock('../ConfirmDialog', () => ({
   useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }),
@@ -397,6 +397,8 @@ describe('ClubSessionsPanel', () => {
       await waitFor(() => expect(api.archiveSession).toHaveBeenCalledWith('c1'));
       fireEvent.click(screen.getByRole('button', { name: 'Désarchiver' }));
       await waitFor(() => expect(api.unarchiveSession).toHaveBeenCalledWith('a1'));
+      fireEvent.click(within(archived).getByRole('button', { name: 'Supprimer' }));
+      await waitFor(() => expect(api.deleteSession).toHaveBeenCalledWith('a1'));
 
       // Pliage : contenu masqué, état retenu sur le poste
       const toggle = screen.getByRole('button', { name: 'Séances archivées (1)' });
