@@ -345,3 +345,11 @@ export interface RemoteClientsEvent<C = unknown> {
   competitionId: string | null;
   clients: C[];
 }
+
+/** Zones des touches par côté : A/B/C (ADR-0031) et zones du corps (ADR-0055) */
+export interface ArenaTouchLists {
+  touchesA: string[];
+  touchesB: string[];
+  corpsA?: string[];
+  corpsB?: string[];
+}
