@@ -38,6 +38,7 @@ const ASSETS = [
   '/js/refereeSalve.js',
   '/js/refereeTimer.js',
   '/js/refereeTts.js',
+  '/js/salveAnimation.js',
   '/js/refereeUpdate.js',
   '/js/timerFormat.js',
   '/fonts.css',

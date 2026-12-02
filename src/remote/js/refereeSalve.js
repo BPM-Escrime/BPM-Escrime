@@ -2,6 +2,7 @@
  * BPM - Escrime - Arbitre : bouton Salve (Sabre Laser, entraînement et Mode Club).
  * Un bouton par tireur dans la carte du tireur, affiché seulement en Sabre Laser d'entraînement.
  * Le compte vient du serveur (`match.salvesA` / `salvesB`) ; la tablette l'affiche et signale les salves.
+ * Clic : animation de la salve du côté du tireur (salveAnimation.js).
  * Servi en /js/refereeSalve.js (CSP 'self'). Règles pures : refereeScoring.js.
  * Licensed under GPL-3.0
  */
@@ -77,7 +78,21 @@
     if (ef === 'A') app.salvesA += 1;
     else app.salvesB += 1;
     SIDES.forEach(side => renderButton(app, side));
+    animate(fencer);
     app.socket.emit('arena_control', { arenaId: app.arenaId, action: 'salve', fencer: ef });
+  }
+
+  /** Animation de la salve, du côté et à la couleur du tireur du bouton (A = gauche) */
+  function animate(fencer) {
+    const anim = window.BPSalveAnimation;
+    if (!anim) return;
+    const side = fencer === 'A' ? 'left' : 'right';
+    const box = document.getElementById(`fencer-${side === 'left' ? 'a' : 'b'}-box`);
+    anim.play(document, {
+      side,
+      color: anim.sideColor(box, side),
+      label: window.T('referee.salve'),
+    });
   }
 
   const api = { apply, sync, add };

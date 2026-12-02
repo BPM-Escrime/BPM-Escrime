@@ -31,6 +31,20 @@ describe('arenaUpdate.js planArenaUpdate', () => {
     expect(ops).toContainEqual({ op: 'score', id: 'score-b', value: 2 });
   });
 
+  it('salve : animation si le compteur du même combat monte, pour le bon tireur', () => {
+    const s = { ...base, currentMatch: { id: 'm1', salvesA: 1, salvesB: 0 } };
+    const a = A.planArenaUpdate(s, { match: { id: 'm1', salvesA: 2, salvesB: 0 } });
+    expect(a).toContainEqual({ op: 'salve', fencer: 'A' });
+    expect(a).not.toContainEqual({ op: 'salve', fencer: 'B' });
+    const b = A.planArenaUpdate(s, { match: { id: 'm1', salvesA: 1, salvesB: 1 } });
+    expect(b).toContainEqual({ op: 'salve', fencer: 'B' });
+    expect(names(A.planArenaUpdate(s, { match: { id: 'm1', salvesA: 1 } }))).not.toContain('salve');
+    expect(names(A.planArenaUpdate(s, { match: { id: 'm2', salvesA: 5 } }))).not.toContain('salve');
+    expect(names(A.planArenaUpdate(base, { match: { id: 'm1', salvesA: 1 } }))).not.toContain(
+      'salve'
+    );
+  });
+
   it('message vide : bannières et visibilité seulement', () => {
     expect(names(A.planArenaUpdate(base, {}))).toEqual([
       'updateWaitingOvertimeBanner',

@@ -296,6 +296,7 @@ class ArenaDisplay {
         showPhotos: this.showPhotos,
         inversionEnabled: this.inversionEnabled,
         leftHanded: this.leftHanded,
+        currentMatch: this.currentMatch,
       },
       data
     );
@@ -328,6 +329,9 @@ class ArenaDisplay {
         case 'updateTimerDisplay':
           this.updateTimerDisplay(o.timerStatus);
           break;
+        case 'salve':
+          this.playSalve(o.fencer);
+          break;
         default:
           this[o.op]();
       }
@@ -336,6 +340,19 @@ class ArenaDisplay {
 
   updateStatusBadge() {
     BPArenaRender.updateStatusBadge(document, window.T, this.matchStatus);
+  }
+
+  /** Animation de la salve du tireur `fencer`, de son côté et à sa couleur (salveAnimation.js) */
+  playSalve(fencer) {
+    const anim = window.BPSalveAnimation;
+    if (!anim) return;
+    const side = anim.salveSide(fencer, this.aOnLeft());
+    const el = document.getElementById(side === 'left' ? 'fencer-a-display' : 'fencer-b-display');
+    anim.play(document, {
+      side,
+      color: anim.sideColor(el, side),
+      label: window.T('referee.salve'),
+    });
   }
 
   /** Tireur A à gauche : inversion de vue XOR gaucher (#1439) */
