@@ -868,6 +868,8 @@ class RefereeAppBase {
       return;
     }
 
+    // Salve ouverte pour ce tireur : la zone est saisie, pas marquée (refereeSalve.js)
+    if (points > 0 && window.BPRefereeSalve?.record(this, fencer, this.zoneLetter(points))) return;
     this.pushHistory('score');
     BPRefereeFeedback.afterScore(this, points);
     if (navigator.vibrate) navigator.vibrate(BPRefereeScoring.vibrationMs(points));

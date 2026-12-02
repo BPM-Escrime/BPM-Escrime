@@ -40,6 +40,8 @@
   'referee.title': 'Arbitragem - Pista BPM - Escrime',
   'referee.card_white': 'Cartão branco',
   'referee.salve': 'Salva',
+  'referee.salve_end': 'Fim da salva',
+  'referee.salve_end_title': 'Terminar a salva: conta a zona mais alta',
   'referee.body_zone_mode': 'Zonas do corpo',
   'referee.body_zone_arm': 'Braço',
   'referee.body_zone_forearm': 'Antebraço',

@@ -168,9 +168,12 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
 - Frise du membre (fiche statistique) : courbe du % de victoires glissant sur les 5 derniers
   combats, au-dessus de la frise des séances (présent : bilan du jour ; absent : cercle creux ;
   remarque du maître d'armes en infobulle).
-- Sabre Laser : bouton **Salve** par tireur sur la tablette arbitre (entraînement et Mode Club),
-  compte affiché sur le bouton, sans effet sur le score. Le panneau d'entraînement relève les
-  salves de chaque combat.
+- Sabre Laser : bouton **Salve** par tireur sur la tablette arbitre (entraînement et Mode Club).
+  1er clic : « Fin de salve » clignote, les boutons de touche du tireur saisissent les zones
+  (ex. B, A, C, A) sans marquer. 2e clic : seule la zone la plus haute est marquée (ici C), la
+  salve est comptée (sur le bouton) et l'animation rejoue les zones saisies, sur la tablette et
+  l'écran d'arène (`arena_control` `salve` + `zones`, `match.lastSalve`). Salve vide : annulée.
+  Le panneau d'entraînement relève les salves de chaque combat.
 
 ## 6. Bibliothèque d'exercices
 

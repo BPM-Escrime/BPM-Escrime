@@ -40,6 +40,8 @@
   'referee.title': 'Arbitratge - Arena BPM - Escrime',
   'referee.card_white': 'Targeta blanca',
   'referee.salve': 'Salva',
+  'referee.salve_end': 'Fi de salva',
+  'referee.salve_end_title': 'Acaba la salva: es compta la zona més alta',
   'referee.body_zone_mode': 'Zones del cos',
   'referee.body_zone_arm': 'Braç',
   'referee.body_zone_forearm': 'Avantbraç',

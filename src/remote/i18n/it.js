@@ -36,6 +36,8 @@
   'referee.title': 'Arbitraggio - Arena BPM - Escrime',
   'referee.card_white': 'Cartellino bianco',
   'referee.salve': 'Salva',
+  'referee.salve_end': 'Fine salva',
+  'referee.salve_end_title': 'Termina la salva: conta la zona più alta',
   'referee.body_zone_mode': 'Zone del corpo',
   'referee.body_zone_arm': 'Braccio',
   'referee.body_zone_forearm': 'Avambraccio',

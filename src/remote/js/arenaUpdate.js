@@ -73,8 +73,14 @@
       // Salve (Sabre Laser, entraînement) : compteur du même combat qui monte → animation
       const prev = st.currentMatch;
       if (prev && prev.id === data.match.id) {
-        if ((data.match.salvesA ?? 0) > (prev.salvesA ?? 0)) ops.push({ op: 'salve', fencer: 'A' });
-        if ((data.match.salvesB ?? 0) > (prev.salvesB ?? 0)) ops.push({ op: 'salve', fencer: 'B' });
+        // Zones saisies par l'arbitre (dernière salve du même tireur), sinon salve au hasard
+        const last = data.match.lastSalve;
+        const zonesOf = f =>
+          last && last.fencer === f && Array.isArray(last.zones) ? last.zones : null;
+        if ((data.match.salvesA ?? 0) > (prev.salvesA ?? 0))
+          ops.push({ op: 'salve', fencer: 'A', zones: zonesOf('A') });
+        if ((data.match.salvesB ?? 0) > (prev.salvesB ?? 0))
+          ops.push({ op: 'salve', fencer: 'B', zones: zonesOf('B') });
       }
       set('currentMatch', data.match);
       ops.push({ op: 'updateMatchDisplay' });

@@ -41,6 +41,8 @@
   'referee.title': 'Arbitraje - Arena BPM - Escrime',
   'referee.card_white': 'Tarjeta blanca',
   'referee.salve': 'Salva',
+  'referee.salve_end': 'Fin de salva',
+  'referee.salve_end_title': 'Terminar la salva: se cuenta la zona más alta',
   'referee.body_zone_mode': 'Zonas del cuerpo',
   'referee.body_zone_arm': 'Brazo',
   'referee.body_zone_forearm': 'Antebrazo',

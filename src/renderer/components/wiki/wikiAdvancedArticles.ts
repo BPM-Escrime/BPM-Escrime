@@ -345,7 +345,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Salve' },
         {
           type: 'p',
-          text: "Sur la tablette arbitre, en Mode entraînement et en Mode Club, un bouton « Salve » par tireur compte les salves. Le compte s'affiche sur le bouton et le score ne change pas.",
+          text: "Sur la tablette arbitre, en Mode entraînement et en Mode Club, un bouton « Salve » par tireur compte les salves. Un clic ouvre la salve : le bouton passe à « Fin de salve » et clignote, et les boutons de touche du tireur saisissent les zones (ex. B, A, C, A) sans marquer. « Fin de salve » marque la zone la plus haute (ici C), compte la salve et lance l'animation des zones saisies. Une salve vide est annulée.",
         },
         {
           type: 'tip',
@@ -385,7 +385,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Salvo' },
         {
           type: 'p',
-          text: 'On the referee tablet, in Training mode and Club Mode, a "Salvo" button for each fencer counts salvos. The count is shown on the button and the score does not change.',
+          text: 'On the referee tablet, in Training mode and Club Mode, a "Salvo" button for each fencer counts salvos. A tap opens the salvo: the button turns into a blinking "End salvo", and the fencer’s touch buttons record zones (e.g. B, A, C, A) without scoring. "End salvo" scores the highest zone (here C), counts the salvo and plays the animation of the recorded zones. An empty salvo is cancelled.',
         },
         {
           type: 'tip',
@@ -425,7 +425,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Salve' },
         {
           type: 'p',
-          text: 'Auf dem Schiedsrichter-Tablet zählt im Trainingsmodus und im Vereinsmodus eine Schaltfläche „Salve“ pro Fechter die Salven. Die Zahl steht auf der Schaltfläche, die Wertung ändert sich nicht.',
+          text: 'Auf dem Schiedsrichter-Tablet zählt im Trainingsmodus und im Vereinsmodus eine Schaltfläche „Salve“ pro Fechter die Salven. Ein Tippen öffnet die Salve: die Schaltfläche wird zu „Salve beenden“ und blinkt, die Trefferschaltflächen des Fechters erfassen die Zonen (z. B. B, A, C, A) ohne zu werten. „Salve beenden“ wertet die höchste Zone (hier C), zählt die Salve und spielt die Animation der erfassten Zonen. Eine leere Salve wird verworfen.',
         },
         {
           type: 'tip',
@@ -465,7 +465,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Salva' },
         {
           type: 'p',
-          text: 'En la tablet del árbitro, en Modo entrenamiento y en Modo Club, un botón «Salva» por tirador cuenta las salvas. El recuento se muestra en el botón y la puntuación no cambia.',
+          text: 'En la tablet del árbitro, en Modo entrenamiento y en Modo Club, un botón «Salva» por tirador cuenta las salvas. Un toque abre la salva: el botón pasa a «Fin de salva» y parpadea, y los botones de tocado del tirador registran las zonas (p. ej. B, A, C, A) sin puntuar. «Fin de salva» puntúa la zona más alta (aquí C), cuenta la salva y lanza la animación de las zonas registradas. Una salva vacía se anula.',
         },
         {
           type: 'tip',
@@ -505,7 +505,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: '齊射' },
         {
           type: 'p',
-          text: '在裁判平板上，於訓練模式和會所模式中，每位選手有一個「齊射」按鈕用來計算齊射次數。次數顯示在按鈕上，比分不變。',
+          text: '在裁判平板上，於訓練模式和會所模式中，每位選手有一個「齊射」按鈕用來計算齊射次數。按一下開始齊射：按鈕變為閃爍的「結束齊射」，選手的擊中按鈕改為記錄區域（例如 B、A、C、A）而不計分。按「結束齊射」只計最高區域（此例為 C），計入一次齊射並播放所記錄區域的動畫。空的齊射會被取消。',
         },
         { type: 'tip', text: '各區（A/B/C）統計可於「分析」查看（比賽的「操作 ▾」選單）。' },
       ],
@@ -542,7 +542,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Salv' },
         {
           type: 'p',
-          text: 'War tablet an arbitr, er Mod stummañ hag er Mod Klub, ur bouton « Salv » evit pep klezeier a gont ar salvoù. Ar jedadenn a zo war ar bouton ha ne cheñch ket ar skor.',
+          text: 'War tablet an arbitr, er Mod stummañ hag er Mod Klub, ur bouton « Salv » evit pep klezeier a gont ar salvoù. Ur stokadenn a zigor ar salv : ar bouton a dro da « Fin ar salv » hag a vlinkr, ha boutonoù taol ar c’hlezeier a enrol an takadoù (sk. B, A, C, A) hep merkañ. « Fin ar salv » a verk an takad uhelañ (amañ C), a gont ar salv hag a lañs bevadur an takadoù enrollet. Ur salv goullo a vez nullet.',
         },
         {
           type: 'tip',
@@ -582,7 +582,7 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Salva' },
         {
           type: 'p',
-          text: "A la tauleta de l'àrbitre, al Mode entrenament i al Mode Club, un botó «Salva» per tirador compta les salves. El compte es mostra al botó i la puntuació no canvia.",
+          text: "A la tauleta de l'àrbitre, al Mode entrenament i al Mode Club, un botó «Salva» per tirador compta les salves. Un toc obre la salva: el botó passa a «Fi de salva» i parpelleja, i els botons de tocat del tirador registren les zones (p. ex. B, A, C, A) sense puntuar. «Fi de salva» puntua la zona més alta (aquí C), compta la salva i llança l’animació de les zones registrades. Una salva buida s’anul·la.",
         },
         {
           type: 'tip',

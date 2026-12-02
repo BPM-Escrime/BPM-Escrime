@@ -330,7 +330,7 @@ class ArenaDisplay {
           this.updateTimerDisplay(o.timerStatus);
           break;
         case 'salve':
-          this.playSalve(o.fencer);
+          this.playSalve(o.fencer, o.zones);
           break;
         default:
           this[o.op]();
@@ -342,8 +342,11 @@ class ArenaDisplay {
     BPArenaRender.updateStatusBadge(document, window.T, this.matchStatus);
   }
 
-  /** Animation de la salve du tireur `fencer`, de son côté et à sa couleur (salveAnimation.js) */
-  playSalve(fencer) {
+  /**
+   * Animation de la salve du tireur `fencer`, de son côté et à sa couleur (salveAnimation.js) ;
+   * `zones` : touches saisies par l'arbitre, sinon salve au hasard
+   */
+  playSalve(fencer, zones) {
     const anim = window.BPSalveAnimation;
     if (!anim) return;
     const side = anim.salveSide(fencer, this.aOnLeft());
@@ -351,6 +354,7 @@ class ArenaDisplay {
     anim.play(document, {
       side,
       color: anim.sideColor(el, side),
+      zones: zones || undefined,
       label: window.T('referee.salve'),
     });
   }

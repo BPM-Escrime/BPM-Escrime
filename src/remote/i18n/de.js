@@ -41,6 +41,8 @@
   'referee.title': 'Kampfrichter - Arena BPM - Escrime',
   'referee.card_white': 'Weiße Karte',
   'referee.salve': 'Salve',
+  'referee.salve_end': 'Salve beenden',
+  'referee.salve_end_title': 'Salve beenden: die höchste Zone zählt',
   'referee.body_zone_mode': 'Körperzonen',
   'referee.body_zone_arm': 'Arm',
   'referee.body_zone_forearm': 'Unterarm',
