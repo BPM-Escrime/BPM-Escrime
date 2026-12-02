@@ -405,7 +405,7 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
 }
 
 /** Animation de la salve (réglage du poste `salveAnimation`) ; activée si illisible */
-function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+export function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
   try {
     return ctx.db.settings.getSetting('salveAnimation') !== false;
   } catch {
