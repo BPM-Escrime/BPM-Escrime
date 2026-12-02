@@ -112,12 +112,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 30 | 311 |
-| `src/main/` | 198 | 1823 |
+| `src/main/` | 199 | 1826 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 177 | 1091 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 65 | 487 |
+| `src/remote/` | 65 | 489 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 99 | 1261 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **796** | **6640** |
+| **Total** | **797** | **6645** |
 
-Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 772 fichiers, 6582 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4062,10 +4062,11 @@ Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 39 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 40 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
+- animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
 - refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
 - résout le nombre de pistes : journée, sinon salle par défaut
 - reprise des réglages localStorage : « missing » ne remplace pas, « write » écrit
@@ -5500,6 +5501,15 @@ Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - resolvePoolReferee : joint les arbitres de la poule, repli sur les champs du payload
   - resolveTableauMatchReferees : seulement à partir de 2 arbitres, consolantes incluses
   - resolveDeMatchReferee : referees, puis referee, puis refereeId
+
+</details>
+
+<details>
+<summary><code>src/main/remote/routes/apiRoutesSalve.test.ts</code> — 2 tests</summary>
+
+- **salveAnimationEnabled**
+  - suit le réglage du poste
+  - réglage illisible : animation gardée
 
 </details>
 
@@ -9767,12 +9777,13 @@ Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 7 tests</summary>
+<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 8 tests</summary>
 
 - **arenaDisplay.js ArenaDisplay**
   - déduit la piste de l URL et affiche son numéro
   - rejoint l arène et s enregistre à la connexion
   - applique les opérations du plan de mise à jour
+  - salve : animée par défaut, pas quand le poste l’a désactivée (/api/session)
   - signale la déconnexion
   - bandeau Repos (#2000) : masqué hors repos, visible en état P
   - bandeau Repos (#2000) : les règles CSS sont dans arena.html (pas styles.css, non chargée)
@@ -10318,7 +10329,7 @@ Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeSalve.test.ts</code> — 7 tests</summary>
+<summary><code>src/remote/js/refereeSalve.test.ts</code> — 8 tests</summary>
 
 - **refereeSalve.js**
   - Salve ouvre la salve : « Fin de salve » clignote, rien n’est compté ni envoyé
@@ -10328,6 +10339,7 @@ Unitaires : 771 fichiers, 6577 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - inversion : le bouton de droite compte pour A et anime à droite
   - combat changé ou terminé : la salve ouverte est abandonnée
   - combat non commencé : ni salve, ni animation
+  - animation désactivée (réglage du poste) : salve comptée et envoyée, sans animation
 
 </details>
 
