@@ -412,6 +412,19 @@ describe('ClubSessionsPanel', () => {
     }
   });
 
+  it('séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0056)', async () => {
+    const closed = { ...session, id: 'c2', status: 'closed', date: '2026-11-10', closedAt: 'x' };
+    const arch = { ...session, id: 'a2', status: 'archived', date: '2026-11-03', closedAt: 'x' };
+    api.listSessions.mockResolvedValue([session, closed, arch]);
+    render(<ClubSessionsPanel clubId="c1" settings={settings} />);
+    const select = await screen.findByLabelText('Passer à la séance…');
+    const values = within(select)
+      .getAllByRole('option')
+      .map(o => (o as HTMLOptionElement).value);
+    expect(values).toContain('c2');
+    expect(values).not.toContain('a2');
+  });
+
   it('séance ouverte : bascule vers une séance prévue sans fermer la séance en cours', async () => {
     const planned = { ...session, id: 'p1', status: 'planned', date: '2026-11-20', plan: [] };
     api.listSessions.mockResolvedValue([session, planned]);
