@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Animation d'une salve (Sabre Laser, entraînement et Mode Club).
- * Salve : une seule action, deux touches enchaînées sans réarmer, sur deux zones différentes
- * (A main/arme, B bras/jambes, C tête/tronc). La lame laser part du côté du tireur qui salve,
+ * Salve : une seule action, deux touches enchaînées sans réarmer, d'une zone inférieure vers une
+ * zone supérieure (A main/arme → B bras/jambes → C tête/tronc) : A→B, A→C, B→C, jamais C→A. La lame laser part du côté du tireur qui salve,
  * à sa couleur, touche une zone de l'adversaire, puis une autre (éclat + pastille de zone).
  * Tablette arbitre (clic sur Salve) et écran d'arène (compteur de salves qui monte).
  * Servi en /js/salveAnimation.js (CSP 'self'). Pas d'innerHTML : DOM seulement.
@@ -31,13 +31,27 @@
   const OVERLAY_ID = 'bp-salve-anim';
   const O = `#${OVERLAY_ID}`;
 
-  /** Deux zones différentes ; `rand` injecté (0 ≤ r < 1) */
+  /** Salves valables : d'une zone inférieure vers une zone supérieure, jamais l'inverse */
+  const SALVES = [
+    ['A', 'B'],
+    ['A', 'C'],
+    ['B', 'C'],
+  ];
+
+  /** Salve valable tirée au hasard ; `rand` injecté (0 ≤ r < 1) */
   function pickSalveZones(rand) {
     const r = typeof rand === 'function' ? rand : Math.random;
-    const first = ZONES[Math.min(2, Math.floor(r() * 3))];
-    const others = ZONES.filter(z => z !== first);
-    const second = others[Math.min(1, Math.floor(r() * 2))];
-    return [first, second];
+    return SALVES[Math.min(SALVES.length - 1, Math.floor(r() * SALVES.length))].slice();
+  }
+
+  /** Salve valable : deux zones, la seconde strictement supérieure à la première */
+  function isValidSalve(zones) {
+    return (
+      Array.isArray(zones) &&
+      zones.length === 2 &&
+      ZONES.indexOf(zones[0]) >= 0 &&
+      ZONES.indexOf(zones[0]) < ZONES.indexOf(zones[1])
+    );
   }
 
   /** Côté d'écran du tireur qui salve : `aOnLeft` = tireur A affiché à gauche */
@@ -461,7 +475,7 @@
     const o = opts || {};
     const side = o.side === 'right' ? 'right' : 'left';
     const color = o.color === 'green' ? 'green' : o.color === 'red' ? 'red' : sideColor(null, side);
-    const zones = o.zones && o.zones.length === 2 ? o.zones : pickSalveZones(o.rand);
+    const zones = isValidSalve(o.zones) ? o.zones : pickSalveZones(o.rand);
     ensureStyle(d);
     const prev = d.getElementById(OVERLAY_ID);
     if (prev) prev.remove();
@@ -492,6 +506,8 @@
 
   const api = {
     pickSalveZones,
+    isValidSalve,
+    SALVES,
     salveSide,
     sideColor,
     bladeTo,

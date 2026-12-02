@@ -20,16 +20,22 @@ beforeEach(() => {
 });
 
 describe('salveAnimation.js', () => {
-  it('pickSalveZones : deux zones différentes, toujours', () => {
-    expect(S.pickSalveZones(seq(0, 0))).toEqual(['A', 'B']);
-    expect(S.pickSalveZones(seq(0.99, 0.99))).toEqual(['C', 'B']);
-    expect(S.pickSalveZones(seq(0.5, 0))).toEqual(['B', 'A']);
-    for (let i = 0; i < 50; i++) {
-      const [a, b] = S.pickSalveZones();
-      expect(S.ZONES).toContain(a);
-      expect(S.ZONES).toContain(b);
-      expect(a).not.toBe(b);
-    }
+  it('pickSalveZones : zone inférieure vers zone supérieure, jamais l’inverse', () => {
+    expect(S.pickSalveZones(seq(0))).toEqual(['A', 'B']);
+    expect(S.pickSalveZones(seq(0.5))).toEqual(['A', 'C']);
+    expect(S.pickSalveZones(seq(0.99))).toEqual(['B', 'C']);
+    for (let i = 0; i < 50; i++) expect(S.isValidSalve(S.pickSalveZones())).toBe(true);
+  });
+
+  it('isValidSalve : A→B, A→C, B→C seulement', () => {
+    expect(S.isValidSalve(['A', 'B'])).toBe(true);
+    expect(S.isValidSalve(['A', 'C'])).toBe(true);
+    expect(S.isValidSalve(['B', 'C'])).toBe(true);
+    expect(S.isValidSalve(['C', 'A'])).toBe(false);
+    expect(S.isValidSalve(['B', 'A'])).toBe(false);
+    expect(S.isValidSalve(['A', 'A'])).toBe(false);
+    expect(S.isValidSalve(['A'])).toBe(false);
+    expect(S.isValidSalve(undefined)).toBe(false);
   });
 
   it('salveSide : côté du tireur qui salve selon la position de A', () => {
@@ -62,7 +68,7 @@ describe('salveAnimation.js', () => {
     const o = S.play(document, {
       side: 'right',
       color: 'green',
-      zones: ['C', 'A'],
+      zones: ['A', 'C'],
       label: 'Salve',
       setTimeout: (f: () => void) => timers.push(f),
     });
@@ -70,11 +76,11 @@ describe('salveAnimation.js', () => {
     expect(o.dataset.color).toBe('green');
     expect(o.classList.contains('salve-right')).toBe(true);
     const hits = o.querySelectorAll('.salve-hit');
-    expect([...hits].map((h: Element) => h.getAttribute('data-zone'))).toEqual(['C', 'A']);
+    expect([...hits].map((h: Element) => h.getAttribute('data-zone'))).toEqual(['A', 'C']);
     expect(hits[0].classList.contains('salve-hit-1')).toBe(true);
     const chips = o.querySelectorAll('.salve-chip');
-    expect([...chips].map((c: Element) => c.textContent)).toEqual(['C', 'A']);
-    expect(o.querySelector('.salve-caption').textContent).toBe('SalveC→A');
+    expect([...chips].map((c: Element) => c.textContent)).toEqual(['A', 'C']);
+    expect(o.querySelector('.salve-caption').textContent).toBe('SalveA→C');
     expect(o.querySelector('.salve-blade:not(.salve-trail) line').style.stroke).toBe(
       'var(--green-500)'
     );
@@ -87,6 +93,16 @@ describe('salveAnimation.js', () => {
     expect(document.querySelectorAll('style[data-bp="salve-anim"]').length).toBe(1);
     timers[0]();
     expect(document.getElementById(S.OVERLAY_ID)).not.toBeNull(); // la nouvelle reste
+  });
+
+  it('play : salve non valable (C→A) remplacée par une salve valable', () => {
+    const o = S.play(document, {
+      side: 'left',
+      zones: ['C', 'A'],
+      rand: seq(0.99),
+      setTimeout: () => undefined,
+    });
+    expect(o.dataset.zones).toBe('BC');
   });
 
   it('play : tireur de gauche, rouge par défaut', () => {
