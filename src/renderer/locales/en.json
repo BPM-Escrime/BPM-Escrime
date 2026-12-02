@@ -2490,6 +2490,8 @@
     "network": "Network interface",
     "zones": "Allowed zones",
     "zones_hint": "(empty = all)",
+    "body_zones": "Body zones",
+    "body_zones_hint": "(the tablet counts arm, leg, hand…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
@@ -3533,7 +3535,19 @@
     "lobby_hint": "Scan this QR code with a tablet to pick a strip and referee.",
     "remote_cards_hint": "On the tablet, fencer A's card then fencer B's card are requested (identification optional): with both cards, the bout is recorded in the session."
   },
+  "bodyZone": {
+    "B": "Arm",
+    "A": "Forearm",
+    "M": "Hand",
+    "J": "Leg",
+    "C": "Thigh",
+    "P": "Foot",
+    "T": "Head",
+    "R": "Trunk"
+  },
   "clubStats": {
+    "body_zones_title": "Body zones hit",
+    "body_zone_most": "Most hit: {{zone}} ({{count}})",
     "period": "Period",
     "scope_season": "Season {{key}}",
     "scope_quarter": "Quarter {{key}}",

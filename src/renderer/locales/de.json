@@ -2490,6 +2490,8 @@
     "network": "Netzwerkschnittstelle",
     "zones": "Erlaubte Zonen",
     "zones_hint": "(leer = alle)",
+    "body_zones": "Körperzonen",
+    "body_zones_hint": "(das Tablet zählt Arm, Bein, Hand…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} Pkt.",
     "pts_other": "{{count}} Pkt.",
@@ -3533,7 +3535,19 @@
     "lobby_hint": "Scannen Sie diesen QR-Code mit einem Tablet, um eine Bahn zu wählen und zu leiten.",
     "remote_cards_hint": "Auf dem Tablet werden die Karte von Fechter A und dann von Fechter B abgefragt (Identifizierung optional): mit beiden Karten wird das Gefecht in der Einheit gespeichert."
   },
+  "bodyZone": {
+    "B": "Arm",
+    "A": "Unterarm",
+    "M": "Hand",
+    "J": "Bein",
+    "C": "Oberschenkel",
+    "P": "Fuß",
+    "T": "Kopf",
+    "R": "Rumpf"
+  },
   "clubStats": {
+    "body_zones_title": "Getroffene Körperzonen",
+    "body_zone_most": "Am häufigsten: {{zone}} ({{count}})",
     "period": "Zeitraum",
     "scope_season": "Saison {{key}}",
     "scope_quarter": "Quartal {{key}}",
