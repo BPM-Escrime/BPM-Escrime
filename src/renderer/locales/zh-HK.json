@@ -2490,6 +2490,8 @@
     "network": "網絡介面",
     "zones": "允許區域",
     "zones_hint": "（留空＝全部）",
+    "body_zones": "身體部位",
+    "body_zones_hint": "（平板記錄手臂、腿、手等）",
     "zone_n": "區域 {{z}}",
     "pts_one": "{{count}} 分",
     "pts_other": "{{count}} 分",
@@ -3539,7 +3541,19 @@
     "archive": "封存",
     "unarchive": "取消封存"
   },
+  "bodyZone": {
+    "B": "手臂",
+    "A": "前臂",
+    "M": "手",
+    "J": "腿",
+    "C": "大腿",
+    "P": "腳",
+    "T": "頭",
+    "R": "軀幹"
+  },
   "clubStats": {
+    "body_zones_title": "被擊中的身體部位",
+    "body_zone_most": "最常被擊中：{{zone}}（{{count}}）",
     "period": "期間",
     "scope_season": "{{key}} 賽季",
     "scope_quarter": "{{key}} 季度",

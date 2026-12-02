@@ -76,7 +76,7 @@ describe('buildMemberTimeline', () => {
     expect(tl.sessions[1]).toMatchObject({ draws: 1 });
   });
 
-  it('séance archivée (docs/adr/0056) : tenue gardée, jamais tenue écartée', () => {
+  it('séance archivée (docs/adr/0057) : tenue gardée, jamais tenue écartée', () => {
     const sessions = [
       session('a1', '2026-11-05', { status: 'archived', closedAt: '2026-11-05T20:00:00Z' }),
       session('a2', '2026-11-12', { status: 'archived' }),

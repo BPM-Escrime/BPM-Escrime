@@ -106,7 +106,7 @@ describe.skipIf(!DatabaseSync)('ClubBackupRepo (sauvegarde / chargement d’un c
     expect(b.club.listClubs()).toHaveLength(1);
   });
 
-  it('séance archivée : statut conservé par le fichier .bpclub (docs/adr/0056)', async () => {
+  it('séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)', async () => {
     const [s] = a.club.listSessions(cid);
     a.club.closeSession(s.id);
     expect(a.club.archiveSession(s.id)?.status).toBe('archived');

@@ -163,6 +163,9 @@ export interface ArenaMatch {
   /** Salves comptées par la tablette arbitre (Sabre Laser, entraînement et Mode Club) */
   salvesA?: number;
   salvesB?: number;
+  /** Zones du corps des touches portées par A / B (entraînement et Mode Club, docs/adr/0055) */
+  corpsA?: string[];
+  corpsB?: string[];
   /**
    * Carton noir donné par la tablette à la fin du match : score et retrait écrits ensemble par
    * recordScore (specialStatus exclusion, blackCard) ; l'écran relit sur journal:appended.
@@ -193,6 +196,9 @@ export interface ArenaUpdate {
   source?: 'device';
   cardsA?: string[];
   cardsB?: string[];
+  /** Zones du corps des touches portées par A / B (docs/adr/0055) */
+  corpsA?: string[];
+  corpsB?: string[];
   suddenDeath?: boolean;
   overtimeType?: string | null;
   waitingOvertime?: boolean;
@@ -338,4 +344,12 @@ export type RemoteActivity = RemoteActivityBase &
 export interface RemoteClientsEvent<C = unknown> {
   competitionId: string | null;
   clients: C[];
+}
+
+/** Zones des touches par côté : A/B/C (ADR-0031) et zones du corps (ADR-0055) */
+export interface ArenaTouchLists {
+  touchesA: string[];
+  touchesB: string[];
+  corpsA?: string[];
+  corpsB?: string[];
 }

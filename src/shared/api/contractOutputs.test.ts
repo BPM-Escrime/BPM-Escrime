@@ -20,7 +20,7 @@ describe('sorties z.custom (ADR-0008 amendée)', () => {
     expect(outside).toEqual([]);
   });
 
-  it('archiveClubSession / unarchiveClubSession : commandes club:write (docs/adr/0056)', () => {
+  it('archiveClubSession / unarchiveClubSession : commandes club:write (docs/adr/0057)', () => {
     for (const n of ['archiveClubSession', 'unarchiveClubSession'] as const) {
       expect(contract[n]).toMatchObject({ kind: 'command', permission: 'club:write' });
       expect(STATION_PERMISSIONS.has(contract[n].permission)).toBe(true);

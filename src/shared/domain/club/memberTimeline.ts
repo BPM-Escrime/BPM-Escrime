@@ -80,7 +80,7 @@ export function buildMemberTimeline(
   const concerns = opts.concerns ?? (() => true);
   const rows: ClubTimelineSession[] = [];
   for (const s of sessions) {
-    // Séance jamais tenue (préparée, ou archivée sans fermeture) : hors chronologie (ADR-0056)
+    // Séance jamais tenue (préparée, ou archivée sans fermeture) : hors chronologie (ADR-0057)
     if (s.status === 'planned' || (s.status === 'archived' && !s.closedAt)) continue;
     const played = bySession.get(s.id) ?? [];
     const present = s.attendeeIds.includes(memberId) || played.length > 0;

@@ -235,7 +235,7 @@ d('outils MCP — séances du club', () => {
     const all = await ok('list_club_sessions', { clubId });
     expect(all).toHaveLength(2);
     expect(await ok('list_club_sessions', { clubId, status: 'planned' })).toHaveLength(1);
-    // Filtre `archived` (docs/adr/0056)
+    // Filtre `archived` (docs/adr/0057)
     db.club.archiveSession(a.id);
     const archived = await ok('list_club_sessions', { clubId, status: 'archived' });
     expect(archived.map((s: { id: string }) => s.id)).toEqual([a.id]);

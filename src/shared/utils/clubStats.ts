@@ -3,6 +3,7 @@
  * saison sportive septembre → août) et statistiques des membres. Fonctions pures.
  * Licensed under GPL-3.0
  */
+import { addBodyZones, emptyBodyZoneCounts } from '../domain/club/bodyZones';
 import type {
   ClubBout,
   ClubHeadToHead,
@@ -18,7 +19,7 @@ export const SEASON_START_MONTH = 9;
 const pad = (n: number): string => String(n).padStart(2, '0');
 const lastDay = (y: number, m: number): number => new Date(Date.UTC(y, m, 0)).getUTCDate();
 
-/** Date AAAA-MM-JJ du jour local de `d` (fuseau du poste, pas UTC) — docs/adr/0056 */
+/** Date AAAA-MM-JJ du jour local de `d` (fuseau du poste, pas UTC) — docs/adr/0057 */
 export function localIsoDate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -90,6 +91,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     sessions: 0,
     zonesScored: { A: 0, B: 0, C: 0 },
     zonesReceived: { A: 0, B: 0, C: 0 },
+    corpsScored: emptyBodyZoneCounts(),
+    corpsReceived: emptyBodyZoneCounts(),
   };
   const sessions = new Set<string>();
   for (const b of bouts) {
@@ -101,6 +104,8 @@ export function computeMemberStats(memberId: string, bouts: readonly ClubBout[])
     s.touchesReceived += isA ? b.scoreB : b.scoreA;
     addZones(s.zonesScored, isA ? b.zonesA : b.zonesB);
     addZones(s.zonesReceived, isA ? b.zonesB : b.zonesA);
+    addBodyZones(s.corpsScored, isA ? b.corpsA : b.corpsB);
+    addBodyZones(s.corpsReceived, isA ? b.corpsB : b.corpsA);
     if (b.winnerId === memberId) s.victories++;
     else if (b.winnerId) s.defeats++;
     else s.draws++;

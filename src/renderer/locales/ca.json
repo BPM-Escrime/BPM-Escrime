@@ -2490,6 +2490,8 @@
     "network": "Interfície de xarxa",
     "zones": "Zones permeses",
     "zones_hint": "(buit = totes)",
+    "body_zones": "Zones del cos",
+    "body_zones_hint": "(la tauleta compta braç, cama, mà…)",
     "zone_n": "Zona {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
@@ -3539,7 +3541,19 @@
     "archive": "Arxivar",
     "unarchive": "Desarxivar"
   },
+  "bodyZone": {
+    "B": "Braç",
+    "A": "Avantbraç",
+    "M": "Mà",
+    "J": "Cama",
+    "C": "Cuixa",
+    "P": "Peu",
+    "T": "Cap",
+    "R": "Tronc"
+  },
   "clubStats": {
+    "body_zones_title": "Zones del cos tocades",
+    "body_zone_most": "La més tocada: {{zone}} ({{count}})",
     "period": "Període",
     "scope_season": "Temporada {{key}}",
     "scope_quarter": "Trimestre {{key}}",

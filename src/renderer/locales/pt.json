@@ -2490,6 +2490,8 @@
     "network": "Interface de rede",
     "zones": "Zonas permitidas",
     "zones_hint": "(vazio = todas)",
+    "body_zones": "Zonas do corpo",
+    "body_zones_hint": "(o tablet conta braço, perna, mão…)",
     "zone_n": "Zona {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
@@ -3539,7 +3541,19 @@
     "archive": "Arquivar",
     "unarchive": "Desarquivar"
   },
+  "bodyZone": {
+    "B": "Braço",
+    "A": "Antebraço",
+    "M": "Mão",
+    "J": "Perna",
+    "C": "Coxa",
+    "P": "Pé",
+    "T": "Cabeça",
+    "R": "Tronco"
+  },
   "clubStats": {
+    "body_zones_title": "Zonas do corpo atingidas",
+    "body_zone_most": "Mais atingida: {{zone}} ({{count}})",
     "period": "Período",
     "scope_season": "Época {{key}}",
     "scope_quarter": "Trimestre {{key}}",

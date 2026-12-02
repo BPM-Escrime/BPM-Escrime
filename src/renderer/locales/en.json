@@ -2490,6 +2490,8 @@
     "network": "Network interface",
     "zones": "Allowed zones",
     "zones_hint": "(empty = all)",
+    "body_zones": "Body zones",
+    "body_zones_hint": "(the tablet counts arm, leg, hand…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} pt",
     "pts_other": "{{count}} pts",
@@ -3539,7 +3541,19 @@
     "archive": "Archive",
     "unarchive": "Unarchive"
   },
+  "bodyZone": {
+    "B": "Arm",
+    "A": "Forearm",
+    "M": "Hand",
+    "J": "Leg",
+    "C": "Thigh",
+    "P": "Foot",
+    "T": "Head",
+    "R": "Trunk"
+  },
   "clubStats": {
+    "body_zones_title": "Body zones hit",
+    "body_zone_most": "Most hit: {{zone}} ({{count}})",
     "period": "Period",
     "scope_season": "Season {{key}}",
     "scope_quarter": "Quarter {{key}}",

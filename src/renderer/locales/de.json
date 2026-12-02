@@ -2490,6 +2490,8 @@
     "network": "Netzwerkschnittstelle",
     "zones": "Erlaubte Zonen",
     "zones_hint": "(leer = alle)",
+    "body_zones": "Körperzonen",
+    "body_zones_hint": "(das Tablet zählt Arm, Bein, Hand…)",
     "zone_n": "Zone {{z}}",
     "pts_one": "{{count}} Pkt.",
     "pts_other": "{{count}} Pkt.",
@@ -3539,7 +3541,19 @@
     "archive": "Archivieren",
     "unarchive": "Wiederherstellen"
   },
+  "bodyZone": {
+    "B": "Arm",
+    "A": "Unterarm",
+    "M": "Hand",
+    "J": "Bein",
+    "C": "Oberschenkel",
+    "P": "Fuß",
+    "T": "Kopf",
+    "R": "Rumpf"
+  },
   "clubStats": {
+    "body_zones_title": "Getroffene Körperzonen",
+    "body_zone_most": "Am häufigsten: {{zone}} ({{count}})",
     "period": "Zeitraum",
     "scope_season": "Saison {{key}}",
     "scope_quarter": "Quartal {{key}}",

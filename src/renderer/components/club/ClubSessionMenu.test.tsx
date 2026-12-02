@@ -104,7 +104,7 @@ describe('ClubSessionMenu', () => {
     expect(api.closeSession).not.toHaveBeenCalled();
   });
 
-  it('séance archivée : absente des listes du menu (docs/adr/0056)', async () => {
+  it('séance archivée : absente des listes du menu (docs/adr/0057)', async () => {
     setup([
       s('o', '2026-11-17', 'open'),
       s('c', '2026-11-10', 'closed'),

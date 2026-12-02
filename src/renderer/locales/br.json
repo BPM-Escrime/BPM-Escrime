@@ -2490,6 +2490,8 @@
     "network": "Etrefas rouedad",
     "zones": "Takadoù aotreet",
     "zones_hint": "(goullo = an holl)",
+    "body_zones": "Takadoù ar c'horf",
+    "body_zones_hint": "(ar tablez a gont breac'h, gar, dorn…)",
     "zone_n": "Takad {{z}}",
     "pts_one": "{{count}} poent",
     "pts_other": "{{count}} poent",
@@ -3539,7 +3541,19 @@
     "archive": "Diellañ",
     "unarchive": "Dizdiellañ"
   },
+  "bodyZone": {
+    "B": "Breac'h",
+    "A": "Gourvrec'h",
+    "M": "Dorn",
+    "J": "Gar",
+    "C": "Morzhed",
+    "P": "Troad",
+    "T": "Penn",
+    "R": "Kont"
+  },
   "clubStats": {
+    "body_zones_title": "Takadoù ar c'horf tizhet",
+    "body_zone_most": "Ar pezh a veer tizhet ennañ : {{zone}} ({{count}})",
     "period": "Prantad",
     "scope_season": "Koulzad {{key}}",
     "scope_quarter": "Trimiziad {{key}}",

@@ -19,6 +19,7 @@ import {
   CustomTheme,
   ThemeTargetType,
   MatchSignatureRequest,
+  ArenaTouchLists,
 } from '../shared/types/remote';
 import {
   Competition,
@@ -317,7 +318,7 @@ export class RemoteScoreServer {
     scoreB: number;
     durationSec: number;
     finishedAt: string;
-    touches?: { touchesA: string[]; touchesB: string[] }; // zones A/B/C, Mode Club (ADR-0031)
+    touches?: ArenaTouchLists; // zones A/B/C (ADR-0031), zones du corps (ADR-0055)
     salvesA?: number; // salves comptées par la tablette (Sabre Laser, entraînement et Mode Club)
     salvesB?: number;
   }> = [];
@@ -757,7 +758,7 @@ export class RemoteScoreServer {
   // Stockage des cartons par arène
   readonly arenaCards: Map<string, { cardsA: string[]; cardsB: string[] }> = new Map();
   // Stockage des touches par zone par arène (zones : 'A' | 'B' | 'C')
-  private arenaTouches: Map<string, { touchesA: string[]; touchesB: string[] }> = new Map();
+  private arenaTouches: Map<string, ArenaTouchLists> = new Map();
   // Stockage des sorties d'arène par arène
   private arenaExits: Map<string, Array<{ fencer: 'A' | 'B'; isVoluntary: boolean }>> = new Map();
   // Horodatage réel de chaque touche / carton / sortie, aligné sur les listes ci-dessus (replay #1074)

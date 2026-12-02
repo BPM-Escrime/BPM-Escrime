@@ -93,6 +93,7 @@ class RefereeAppBase {
     this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
     this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
     this.salvesB = 0;
+    this.bodyZoneMode = false; // zones du corps (refereeBodyZones.js, docs/adr/0055)
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
     this._ttsAnnouncedSeconds = new Set();
@@ -144,8 +145,10 @@ class RefereeAppBase {
           // Verrou des cartons chrono en marche : dépend des règles (#2254)
           if (typeof this.updateCardButtons === 'function') this.updateCardButtons();
           if (s.trainingCustomRules) this.trainingCustomRules = s.trainingCustomRules;
+          window.BPRefereeBodyZones.preset(this, s.trainingCustomRules);
           this.isTrainingMode = s.isTrainingMode === true;
           this.applySalveButtons();
+          window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
           if (this.isModernFencing) {

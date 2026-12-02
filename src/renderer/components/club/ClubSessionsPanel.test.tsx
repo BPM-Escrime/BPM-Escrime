@@ -369,7 +369,7 @@ describe('ClubSessionsPanel', () => {
     );
   });
 
-  it('sections futures / passées / archivées, archivage et pliage (docs/adr/0056)', async () => {
+  it('sections futures / passées / archivées, archivage et pliage (docs/adr/0057)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 2, 10));
     try {
@@ -412,7 +412,7 @@ describe('ClubSessionsPanel', () => {
     }
   });
 
-  it('séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0056)', async () => {
+  it('séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0057)', async () => {
     const closed = { ...session, id: 'c2', status: 'closed', date: '2026-11-10', closedAt: 'x' };
     const arch = { ...session, id: 'a2', status: 'archived', date: '2026-11-03', closedAt: 'x' };
     api.listSessions.mockResolvedValue([session, closed, arch]);

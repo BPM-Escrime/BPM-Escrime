@@ -1,4 +1,4 @@
-# ADR-0056 — Archivage des séances du Mode Club : statut `archived`, sans migration
+# ADR-0057 — Archivage des séances du Mode Club : statut `archived`, sans migration
 
 - **Statut** : Proposée
 - **Date** : 2026-12-02
@@ -53,7 +53,7 @@ Faits dans le code :
 
 ## Alternatives écartées
 
-- **Colonne `archived_at`** (migration 57) : garde l'état antérieur, mais exige une migration et
+- **Colonne `archived_at`** (nouvelle migration) : garde l'état antérieur, mais exige une migration et
   une ADR acceptée avant merge pour un simple rangement d'affichage.
 - **Liste des séances archivées dans les réglages du club** : donnée hors de la séance, perdue à
   la suppression ou à la synchronisation de la séance.

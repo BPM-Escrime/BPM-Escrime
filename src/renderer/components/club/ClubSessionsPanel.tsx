@@ -343,7 +343,7 @@ export const ClubSessionsPanel: React.FC<ClubSessionsPanelProps> = ({
   };
 
   // Futures : préparées à partir d'aujourd'hui ; passées : fermées, et préparées jamais tenues
-  // dont la date est dépassée ; archivées à part (docs/adr/0056)
+  // dont la date est dépassée ; archivées à part (docs/adr/0057)
   const day = today();
   const listed = sessions.filter(s => forCategory(s, listCategory));
   const future = listed
