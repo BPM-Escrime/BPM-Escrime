@@ -158,6 +158,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
+      "include": "build/installer.nsh",
       "artifactName": "BPM-Escrime-${version}-win-${arch}-setup.${ext}"
     },
     "portable": {
