@@ -82,7 +82,7 @@
     });
   }
 
-  /** Bascule points ↔ zones du corps (pendant le combat, aucun effet sur le score) */
+  /** Bascule points / zones du corps (pendant le combat, aucun effet sur le score) */
   function toggle(app) {
     app.bodyZoneMode = !app.bodyZoneMode;
     render(app);

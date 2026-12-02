@@ -107,7 +107,18 @@
     return { overtimeType, isSuddenDeath: overtimeType === null ? false : s.isSuddenDeath };
   }
 
+  /** Remet à vide les listes du combat : cartons, touches par zone, zones du corps, fautes */
+  function resetBoutLists(app) {
+    for (const side of ['A', 'B']) {
+      app[`cards${side}`] = [];
+      app[`touches${side}`] = [];
+      app[`corps${side}`] = [];
+      app[`faultHistory${side}`] = { 1: 0, 2: 0, 3: 0 };
+    }
+  }
+
   const api = {
+    resetBoutLists,
     activeCustomZones,
     slotPoints,
     zoneLetter,

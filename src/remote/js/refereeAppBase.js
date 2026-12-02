@@ -55,12 +55,8 @@ class RefereeAppBase {
     this.currentMatch = null;
     this.scoreA = 0;
     this.scoreB = 0;
-    this.cardsA = [];
-    this.cardsB = [];
-    this.touchesA = []; // zones touchées par A : 'A' | 'B' | 'C'
-    this.touchesB = []; // zones touchées par B : 'A' | 'B' | 'C'
-    this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
-    this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
+    // cardsA/B, touchesA/B (zones 'A' | 'B' | 'C'), corpsA/B (ADR-0055), faultHistoryA/B
+    BPRefereeScoring.resetBoutLists(this);
     this.matchStatus = 'not_started';
     this.defaultTimerSeconds = 180; // durée par défaut, mise à jour depuis les settings
     this.timerSeconds = 180; // 3 minutes
@@ -93,8 +89,6 @@ class RefereeAppBase {
     this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
     this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
     this.salvesB = 0;
-    this.corpsA = []; // zones du corps (docs/adr/0055), recopiées du serveur
-    this.corpsB = [];
     this.bodyZoneMode = false; // mode « zones du corps » de la tablette (refereeBodyZones.js)
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
@@ -730,14 +724,7 @@ class RefereeAppBase {
     this.currentMatch = match;
     this.scoreA = match.scoreA?.value || 0;
     this.scoreB = match.scoreB?.value || 0;
-    this.cardsA = [];
-    this.cardsB = [];
-    this.touchesA = [];
-    this.touchesB = [];
-    this.corpsA = [];
-    this.corpsB = [];
-    this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
-    this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
+    BPRefereeScoring.resetBoutLists(this);
     this.timerSeconds = this.defaultTimerSeconds;
     this.isSuddenDeath = false;
     this.waitingOvertimeStart = false;
