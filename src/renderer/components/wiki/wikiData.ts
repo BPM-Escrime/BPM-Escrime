@@ -278,7 +278,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Formules' },
         {
           type: 'p',
-          text: "La formule se définit à la création (ou dans Propriétés) avec le Constructeur de formule : enchaînement de phases (poules → tableau → classement) et règles d'avancement. Une formule peut être enregistrée comme modèle et réutilisée.",
+          text: "La formule se définit à la création (puis dans Organisation ▸ Formule) avec le Constructeur de formule : enchaînement de phases (poules → tableau → classement) et règles d'avancement. Une formule peut être enregistrée comme modèle et réutilisée.",
         },
         {
           type: 'tip',
@@ -313,7 +313,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Formulas' },
         {
           type: 'p',
-          text: 'The formula is defined at creation (or in Properties) with the Formula Builder: a chain of phases (pools → bracket → ranking) with advancement rules. A formula can be saved as a template and reused.',
+          text: 'The formula is defined at creation (then in Organisation ▸ Formula) with the Formula Builder: a chain of phases (pools → bracket → ranking) with advancement rules. A formula can be saved as a template and reused.',
         },
         {
           type: 'tip',
@@ -348,7 +348,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Formeln' },
         {
           type: 'p',
-          text: 'Die Formel wird beim Erstellen (oder in den Eigenschaften) mit dem Formel-Editor festgelegt: Abfolge von Phasen (Pools → Tableau → Rangliste) mit Aufstiegsregeln. Eine Formel kann als Vorlage gespeichert und wiederverwendet werden.',
+          text: 'Die Formel wird beim Erstellen (danach unter Organisation ▸ Formel) mit dem Formel-Editor festgelegt: Abfolge von Phasen (Pools → Tableau → Rangliste) mit Aufstiegsregeln. Eine Formel kann als Vorlage gespeichert und wiederverwendet werden.',
         },
         {
           type: 'tip',
@@ -383,7 +383,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Fórmulas' },
         {
           type: 'p',
-          text: 'La fórmula se define al crear la competición (o en Propiedades) con el Constructor de fórmulas: secuencia de fases (poules → cuadro → clasificación) con reglas de avance. Una fórmula puede guardarse como plantilla y reutilizarse.',
+          text: 'La fórmula se define al crear la competición (después en Organización ▸ Fórmula) con el Constructor de fórmulas: secuencia de fases (poules → cuadro → clasificación) con reglas de avance. Una fórmula puede guardarse como plantilla y reutilizarse.',
         },
         {
           type: 'tip',
@@ -411,7 +411,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: '賽制' },
         {
           type: 'p',
-          text: '賽制於建立比賽時（或在「屬性」中）以賽制編輯器設定：階段順序（分組 → 淘汰賽 → 排名）及晉級規則。賽制可儲存為範本重複使用。',
+          text: '賽制於建立比賽時（之後於「籌備 ▸ 賽制」）以賽制編輯器設定：階段順序（分組 → 淘汰賽 → 排名）及晉級規則。賽制可儲存為範本重複使用。',
         },
         { type: 'tip', text: '比賽顏色有助於在多個比賽同時開啟時區分分頁。' },
       ],
@@ -443,7 +443,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Formulaoù' },
         {
           type: 'p',
-          text: 'Termenet e vez ar formulenn pa vez krouet ar genstrivadeg (pe en Perzhioù) gant Saver ar formulennoù : heuliad prantadoù (poulloù → taolenn → renkadur) ha reolennoù araokaat. Gallout a reer enrollañ ur formulenn evel patrom hag adimplijout anezhi.',
+          text: 'Termenet e vez ar formulenn pa vez krouet ar genstrivadeg (goude en Aozadur ▸ Formulenn) gant Saver ar formulennoù : heuliad prantadoù (poulloù → taolenn → renkadur) ha reolennoù araokaat. Gallout a reer enrollañ ur formulenn evel patrom hag adimplijout anezhi.',
         },
         {
           type: 'tip',
@@ -478,7 +478,7 @@ export const ARTICLES: WikiArticle[] = [
         { type: 'h2', text: 'Fórmules' },
         {
           type: 'p',
-          text: "La fórmula es defineix en crear la competició (o a Propietats) amb el Constructor de fórmules: seqüència de fases (poules → quadre → classificació) amb regles d'avançament. Una fórmula es pot desar com a plantilla i reutilitzar.",
+          text: "La fórmula es defineix en crear la competició (després a Organització ▸ Fórmula) amb el Constructor de fórmules: seqüència de fases (poules → quadre → classificació) amb regles d'avançament. Una fórmula es pot desar com a plantilla i reutilitzar.",
         },
         {
           type: 'tip',
@@ -514,6 +514,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'Ajouter des tireurs manuellement ou par import (CSV, XML, FFE)',
             'Pointer chaque tireur présent (coche verte)',
+            "Le bouton d'un tireur pointé devient « Absent » : un clic retire son pointage",
             '"Tout pointer" pour marquer tous les inscrits comme présents',
             'Définir le statut : Présent, Forfait, Médical (✚ rouge)',
           ],
@@ -554,6 +555,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'Add fencers manually or via import (CSV, XML, FFE)',
             'Check in each present fencer (green checkmark)',
+            'The button of a checked-in fencer becomes "Absent": one click removes the check-in',
             '"Check in all" to mark all registered fencers as present',
             'Set status: Present, Forfeit, Medical',
           ],
@@ -594,6 +596,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'Fechter manuell oder per Import hinzufügen (CSV, XML, FFE)',
             'Jeden anwesenden Fechter einchecken (grüner Haken)',
+            'Der Button eines eingecheckten Fechters heißt „Abwesend“: Ein Klick nimmt den Check-in zurück',
             '„Alle einchecken" um alle Angemeldeten als anwesend zu markieren',
             'Status festlegen: Anwesend, Aufgabe, Medizinisch',
           ],
@@ -634,6 +637,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'Añadir tiradores manualmente o por importación (CSV, XML, FFE)',
             'Marcar como presente cada tirador (marca verde)',
+            'El botón de un tirador marcado pasa a «Ausente»: un clic quita la marca',
             '"Marcar todos" para registrar a todos los inscritos como presentes',
             'Definir estado: Presente, Retirado, Médico',
           ],
@@ -671,6 +675,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             '手動新增選手或透過匯入（CSV、XML、FFE）',
             '為每位出席選手辦理報到（綠色勾選）',
+            '已報到選手的按鈕會變成「缺席」，點擊即可取消報到',
             '「全部報到」可將所有已登記選手標記為出席',
             '設定狀態：出席、棄權、傷病',
           ],
@@ -711,6 +716,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'Ouzhpennañ klañvourien gant dorn pe dre ezporzhadur (CSV, XML, FFE)',
             "Notenañ pep klañvouer a zo (marc'h glas)",
+            "Bouton ur c'hlañvouer notet a zeu da vezañ « Ezvezant » : ur c'hlik a zilam e notadur",
             '„Notenañ an holl" evit merañ an holl skrivet evel c\'hourennant',
             "Termeniñ ar stad: C'hourennant, Enkredek, Lezel",
           ],
@@ -751,6 +757,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'Afegir tiradors manualment o per importació (CSV, XML, FFE)',
             'Marcar com a present cada tirador (marca verda)',
+            "El botó d'un tirador marcat passa a «Absent»: un clic en treu la marca",
             '„Marcar tots" per registrar tots els inscrits com a presents',
             'Definir estat: Present, Retirat, Mèdic',
           ],
@@ -808,6 +815,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'BPM - Escrime répartit automatiquement les tireurs en poules de taille optimale selon le nombre de participants. La répartition peut être ajustée manuellement dans la phase de Préparation.',
         },
+        {
+          type: 'p',
+          text: "Si la gestion des arbitres est activée, chaque poule a un menu « Arbitre » : l'arbitre se prévoit dès la préparation. Le bouton « Proposer les arbitres » remplit ces menus en respectant la neutralité (club, région, nation) et en écartant les arbitres déjà occupés sur une autre épreuve de la journée. Un conflit de neutralité est signalé sur la poule, sans bloquer le lancement.",
+        },
         { type: 'h2', text: 'Saisie des scores' },
         {
           type: 'ul',
@@ -816,6 +827,8 @@ export const ARTICLES: WikiArticle[] = [
             'Format : score du tireur en ligne vs tireur en colonne',
             'V = Victoire, score max configurable (défaut : 5)',
             'Le vainqueur est noté V, le perdant son score réel',
+            "Au clavier dans une case : V = victoire au score maximum ; W suivi d'un chiffre = victoire à ce score (W4 face à 2 donne 4-2 ; W suivi du score maximum vaut V)",
+            "W4 face à 4 départage une égalité. W est refusé si l'adversaire a un score plus élevé. En Sabre Laser, W reste réservé au départage d'une égalité",
           ],
         },
         { type: 'h2', text: 'Critères de classement' },
@@ -849,6 +862,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'BPM - Escrime automatically distributes fencers into optimally-sized pools based on participant count. Distribution can be manually adjusted in the Preparation phase.',
         },
+        {
+          type: 'p',
+          text: 'If referee management is enabled, each pool has a "Referee" menu: the referee is planned during preparation. The "Suggest referees" button fills these menus while respecting neutrality (club, region, nation) and leaving out referees already busy in another event of the day. A neutrality conflict is flagged on the pool without blocking the launch.',
+        },
         { type: 'h2', text: 'Score Entry' },
         {
           type: 'ul',
@@ -857,6 +874,8 @@ export const ARTICLES: WikiArticle[] = [
             "Format: row fencer's score vs column fencer",
             'V = Victory, configurable max score (default: 5)',
             'The winner is marked V, the loser gets their actual score',
+            'With the keyboard in a cell: V = win at the maximum score; W followed by a digit = win with that score (W4 against 2 gives 4-2; W followed by the maximum score equals V)',
+            'W4 against 4 breaks a tie. W is refused if the opponent has a higher score. In Laser Sabre, W stays reserved for breaking a tie',
           ],
         },
         { type: 'h2', text: 'Ranking Criteria' },
@@ -890,6 +909,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'BPM - Escrime verteilt Fechter automatisch in Pools optimaler Größe basierend auf der Teilnehmerzahl. Die Verteilung kann in der Vorbereitungsphase manuell angepasst werden.',
         },
+        {
+          type: 'p',
+          text: 'Ist die Kampfrichterverwaltung aktiviert, hat jeder Pool ein Menü „Kampfrichter“: Der Kampfrichter wird schon in der Vorbereitung eingeplant. Die Schaltfläche „Kampfrichter vorschlagen“ füllt diese Menüs unter Beachtung der Neutralität (Verein, Region, Nation) und lässt Kampfrichter weg, die in einem anderen Wettkampf des Tages schon eingesetzt sind. Ein Neutralitätskonflikt wird am Pool angezeigt, ohne den Start zu blockieren.',
+        },
         { type: 'h2', text: 'Ergebniseingabe' },
         {
           type: 'ul',
@@ -898,6 +921,8 @@ export const ARTICLES: WikiArticle[] = [
             'Format: Treffer Zeilenfechter vs. Spaltenfechter',
             'V = Sieg, konfigurierbares Höchstergebnis (Standard: 5)',
             'Der Sieger wird mit V markiert, der Verlierer mit seinem Ergebnis',
+            'Per Tastatur in einer Zelle: V = Sieg mit dem Höchstergebnis; W und eine Ziffer = Sieg mit diesem Ergebnis (W4 gegen 2 ergibt 4-2; W mit dem Höchstergebnis entspricht V)',
+            'W4 gegen 4 entscheidet einen Gleichstand. W wird abgelehnt, wenn der Gegner ein höheres Ergebnis hat. Beim Lasersäbel bleibt W dem Entscheid bei Gleichstand vorbehalten',
           ],
         },
         { type: 'h2', text: 'Ranglistenkriterien' },
@@ -931,6 +956,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'BPM - Escrime distribuye automáticamente los tiradores en grupos de tamaño óptimo según el número de participantes. La distribución puede ajustarse manualmente en la fase de Preparación.',
         },
+        {
+          type: 'p',
+          text: 'Si la gestión de árbitros está activada, cada poule tiene un menú «Árbitro»: el árbitro se prevé desde la preparación. El botón «Proponer árbitros» rellena estos menús respetando la neutralidad (club, región, nación) y descartando a los árbitros ya ocupados en otra prueba del día. Un conflicto de neutralidad se señala en la poule, sin impedir el lanzamiento.',
+        },
         { type: 'h2', text: 'Introducción de puntuaciones' },
         {
           type: 'ul',
@@ -939,6 +968,8 @@ export const ARTICLES: WikiArticle[] = [
             'Formato: puntuación del tirador en fila vs tirador en columna',
             'V = Victoria, puntuación máx. configurable (defecto: 5)',
             'El ganador se marca con V, el perdedor con su puntuación real',
+            'Con el teclado en una celda: V = victoria con la puntuación máxima; W seguida de una cifra = victoria con esa puntuación (W4 frente a 2 da 4-2; W con la puntuación máxima equivale a V)',
+            'W4 frente a 4 desempata una igualdad. Se rechaza W si el rival tiene una puntuación mayor. En Sable Láser, W queda reservada al desempate de una igualdad',
           ],
         },
         { type: 'h2', text: 'Criterios de clasificación' },
@@ -972,6 +1003,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'BPM - Escrime 根據參賽人數自動將選手分配到最佳規模的分組中，也可在準備階段手動調整。',
         },
+        {
+          type: 'p',
+          text: '若已啟用裁判管理，每個分組都有「裁判」選單：可在準備階段就預定裁判。按「建議裁判」會自動填入這些選單，並顧及中立性（劍會、地區、國家），略過當天已在其他賽事忙碌的裁判。中立衝突會標示在該分組上，但不會阻止開始。',
+        },
         { type: 'h2', text: '輸入成績' },
         {
           type: 'ul',
@@ -980,6 +1015,8 @@ export const ARTICLES: WikiArticle[] = [
             '格式：橫排選手成績 vs 縱排選手',
             'V = 勝利，最高分可配置（預設：5）',
             '勝者標記 V，敗者填入實際得分',
+            '在格子內用鍵盤輸入：V = 以最高分獲勝；W 加數字 = 以該分數獲勝（W4 對 2 即 4-2；W 加最高分等同 V）',
+            'W4 對 4 用於分出平手的勝負。若對手得分較高，W 會被拒絕。光劍中，W 只用於平手時決出勝者',
           ],
         },
         { type: 'h2', text: '排名標準' },
@@ -1007,6 +1044,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: "BPM - Escrime a rann ar c'hlañvourien ent emgefreek e poulloù eus ment reizh hervez an niver a c'hourennourien.",
         },
+        {
+          type: 'p',
+          text: "Ma'z eo gweredekaet ar merañ barnerien, e vez ur lañser « Barner » e pep poull : ar barner a c'haller en em brientiñ da vare ar prientiñ. Ar bouton « Kinnig barnerien » a leuniañ al lañserioù-se en ur doujañ d'an neptuegezh (klub, rannvro, broad) ha dilezel ar varnerien dalc'het dija en un abadenn all eus an devezh. Un tabut neptuegezh a vez diskouezet war ar poull, hep stankañ al loc'hañ.",
+        },
         { type: 'h2', text: 'Pourvezañ notadoù' },
         {
           type: 'ul',
@@ -1015,6 +1056,8 @@ export const ARTICLES: WikiArticle[] = [
             'Furmad: notenn an tirant en linenn vs tirant en kolonnenn',
             'V = Gounid, notenn uhelañ kustomizabl (dre ziouer: 5)',
             'An treuzour a zo notet V, an trestet e notenn wir',
+            "Gant ar c'hlavier en ur c'hasig : V = gounid gant ar skor uhelañ ; W heuliet gant un niverenn = gounid gant ar skor-se (W4 e-keñver 2 a ro 4-2 ; W gant ar skor uhelañ a zo evel V)",
+            "W4 e-keñver 4 a zibab ar gounider ma vez kevatalder. Nac'het eo W ma'z eus ur skor uheloc'h gant an enebour. E Gouriz Laser e chom W miret evit ar c'hevatalderioù hepken",
           ],
         },
         { type: 'h2', text: 'Arvesterioù renk' },
@@ -1048,6 +1091,10 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'BPM - Escrime distribueix automàticament els tiradors en grups de mida òptima segons el nombre de participants. La distribució es pot ajustar manualment a la fase de Preparació.',
         },
+        {
+          type: 'p',
+          text: "Si la gestió d'àrbitres està activada, cada poule té un menú «Àrbitre»: l'àrbitre es preveu des de la preparació. El botó «Proposar àrbitres» omple aquests menús respectant la neutralitat (club, regió, nació) i descartant els àrbitres ja ocupats en una altra prova del dia. Un conflicte de neutralitat se senyala a la poule, sense bloquejar el llançament.",
+        },
         { type: 'h2', text: 'Introducció de puntuacions' },
         {
           type: 'ul',
@@ -1056,6 +1103,8 @@ export const ARTICLES: WikiArticle[] = [
             'Format: puntuació del tirador en fila vs tirador en columna',
             'V = Victòria, puntuació màx. configurable (defecte: 5)',
             'El guanyador es marca amb V, el perdedor amb la seva puntuació real',
+            "Amb el teclat en una casella: V = victòria amb la puntuació màxima; W seguida d'una xifra = victòria amb aquesta puntuació (W4 davant de 2 dona 4-2; W amb la puntuació màxima equival a V)",
+            "W4 davant de 4 desempata una igualtat. W es rebutja si l'adversari té una puntuació més alta. Al Sabre Làser, W continua reservada al desempat d'una igualtat",
           ],
         },
         { type: 'h2', text: 'Criteris de classificació' },
@@ -1126,6 +1175,17 @@ export const ARTICLES: WikiArticle[] = [
             "Cartons : jaune (+1 pt à l'adversaire), rouge (+1 pt), noir (exclusion)",
           ],
         },
+        { type: 'h2', text: 'Codes des matchs' },
+        {
+          type: 'ul',
+          items: [
+            'Chaque carte porte un code court : F (finale), D1-D2 (demi-finales), Q1-Q4 (quarts), H (tableau de 16), S (de 32), T (de 64), puis 128M1… à partir du tableau de 128',
+            'Les tableaux de classement sont préfixés par leur lettre',
+            "Tapez un code dans le champ « Code (Q3…) » de la barre d'outils (raccourci /) puis Entrée : un match prêt ouvre sa saisie, un match en attente est mis en évidence",
+            'En vue Pyramide, un clic sur un match ouvre la saisie',
+            "L'en-tête de chaque tour affiche l'avancement (saisis / à disputer), en vert quand le tour est complet",
+          ],
+        },
         {
           type: 'warning',
           text: "Le tableau ne devient accessible qu'une fois toutes les poules terminées et le classement validé.",
@@ -1162,6 +1222,17 @@ export const ARTICLES: WikiArticle[] = [
             'Configurable max score (default: 15 for epee)',
             'Sudden death: in case of tie at time, coin toss then 1-touch score',
             'Cards: yellow (+1 pt to opponent), red (+1 pt), black (exclusion)',
+          ],
+        },
+        { type: 'h2', text: 'Match Codes' },
+        {
+          type: 'ul',
+          items: [
+            'Each card carries a short code: F (final), D1-D2 (semi-finals), Q1-Q4 (quarter-finals), H (table of 16), S (of 32), T (of 64), then 128M1… from the table of 128',
+            'Classification brackets are prefixed with their letter',
+            'Type a code in the "Code (Q3…)" field of the toolbar (shortcut /) then press Enter: a ready match opens for score entry, a waiting match is highlighted',
+            'In Pyramid view, a click on a match opens score entry',
+            'Each round header shows progress (entered / to play), green when the round is complete',
           ],
         },
         {
@@ -1202,6 +1273,17 @@ export const ARTICLES: WikiArticle[] = [
             'Karten: Gelb (+1 Pt. für Gegner), Rot (+1 Pt.), Schwarz (Ausschluss)',
           ],
         },
+        { type: 'h2', text: 'Gefechtscodes' },
+        {
+          type: 'ul',
+          items: [
+            'Jede Karte trägt einen Kurzcode: F (Finale), D1-D2 (Halbfinale), Q1-Q4 (Viertelfinale), H (Tableau 16), S (32), T (64), danach 128M1… ab dem Tableau 128',
+            'Platzierungstableaus beginnen mit ihrem Buchstaben',
+            'Code im Feld „Code (Q3…)“ der Werkzeugleiste eingeben (Kürzel /) und Enter drücken: Ein spielbereites Gefecht öffnet die Eingabe, ein wartendes wird hervorgehoben',
+            'In der Ansicht Pyramide öffnet ein Klick auf ein Gefecht die Eingabe',
+            'Die Kopfzeile jeder Runde zeigt den Fortschritt (eingegeben / zu fechten), grün, wenn die Runde vollständig ist',
+          ],
+        },
         {
           type: 'warning',
           text: 'Das Tableau ist erst zugänglich, wenn alle Pools abgeschlossen und die Rangliste bestätigt wurde.',
@@ -1240,6 +1322,17 @@ export const ARTICLES: WikiArticle[] = [
             'Tarjetas: amarilla (+1 pt al rival), roja (+1 pt), negra (exclusión)',
           ],
         },
+        { type: 'h2', text: 'Códigos de combate' },
+        {
+          type: 'ul',
+          items: [
+            'Cada tarjeta lleva un código corto: F (final), D1-D2 (semifinales), Q1-Q4 (cuartos), H (cuadro de 16), S (de 32), T (de 64), luego 128M1… desde el cuadro de 128',
+            'Los cuadros de clasificación llevan su letra como prefijo',
+            'Escribe un código en el campo «Código (Q3…)» de la barra de herramientas (atajo /) y pulsa Intro: un combate listo abre la introducción, uno en espera se resalta',
+            'En la vista Pirámide, un clic en un combate abre la introducción',
+            'El encabezado de cada ronda muestra el avance (introducidos / por disputar), en verde cuando la ronda está completa',
+          ],
+        },
         {
           type: 'warning',
           text: 'El cuadro solo es accesible una vez que todas las poules han terminado y la clasificación ha sido validada.',
@@ -1275,6 +1368,17 @@ export const ARTICLES: WikiArticle[] = [
             '牌：黃牌（對手+1分）、紅牌（對手+1分）、黑牌（取消資格）',
           ],
         },
+        { type: 'h2', text: '對賽編號' },
+        {
+          type: 'ul',
+          items: [
+            '每張卡片都有短編號：F（決賽）、D1-D2（準決賽）、Q1-Q4（八強）、H（16 強）、S（32 強）、T（64 強），128 強起為 128M1…',
+            '排名賽表的編號以其字母作前綴',
+            '在工具列的「編號 (Q3…)」欄位輸入編號（快捷鍵 /）後按 Enter：可開賽的對賽會開啟輸入視窗，等待中的對賽會被標示',
+            '在「金字塔」檢視中，點擊對賽即可開啟輸入',
+            '每一輪的標題列顯示進度（已輸入 / 待比賽），該輪完成後轉為綠色',
+          ],
+        },
         { type: 'warning', text: '所有分組賽完成且排名確認後，才能進入淘汰賽。' },
         {
           type: 'tip',
@@ -1308,6 +1412,17 @@ export const ARTICLES: WikiArticle[] = [
             'Notenn uhelañ kustomizabl (dre ziouer: 15 evit klezeeg)',
             "Marv soudañ: ma vez kenderc'hadennezh ec'h eus tinadurezh, kraouenn ha 1 pouez",
             "Kartelloù: melen (+1 pt d'an enebour), ruz (+1 pt), du (diviñs)",
+          ],
+        },
+        { type: 'h2', text: 'Kodoù an emgannoù' },
+        {
+          type: 'ul',
+          items: [
+            "Pep kartenn he deus ur c'hod berr : F (diwezh), D1-D2 (hanter-diwezh), Q1-Q4 (kard-diwezh), H (taolenn 16), S (32), T (64), neuze 128M1… adalek taolenn 128",
+            'Taolennoù ar renkadur a grog gant o lizherenn',
+            "Skrivit ur c'hod er maez « Kod (Q3…) » eus ar varrenn-ostilhoù (berradenn /) ha pouezit war Enter : un emgann prest a zigor an enrollañ, un emgann o c'hortoz a vez lakaet war wel",
+            "En neuz « Piramidenn », ur c'hlik war un emgann a zigor an enrollañ",
+            "Talbenn pep tro a ziskouez ar araokadur (enrollet / da c'hoari), gwer pa 'z eo klok an tro",
           ],
         },
         {
@@ -1346,6 +1461,17 @@ export const ARTICLES: WikiArticle[] = [
             'Puntuació màx. configurable (defecte: 15 per a espasa)',
             "Mort sobtada: en cas d'empat al final del temps, sorteig i un toc",
             'Targetes: groga (+1 pt al rival), vermella (+1 pt), negra (exclusió)',
+          ],
+        },
+        { type: 'h2', text: 'Codis dels combats' },
+        {
+          type: 'ul',
+          items: [
+            'Cada targeta porta un codi curt: F (final), D1-D2 (semifinals), Q1-Q4 (quarts), H (quadre de 16), S (de 32), T (de 64), després 128M1… a partir del quadre de 128',
+            'Els quadres de classificació porten la seva lletra com a prefix',
+            "Escriviu un codi al camp «Codi (Q3…)» de la barra d'eines (drecera /) i premeu Retorn: un combat llest obre la introducció, un en espera es ressalta",
+            'A la vista Piràmide, un clic en un combat obre la introducció',
+            "La capçalera de cada ronda mostra l'avanç (introduïts / per disputar), en verd quan la ronda és completa",
           ],
         },
         {
@@ -1409,6 +1535,21 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: "Les tablettes arbitres disposent d'un service worker qui met en cache l'interface. En cas de perte de connexion Wi-Fi, les actions sont mises en file d'attente et synchronisées automatiquement à la reconnexion.",
         },
+        { type: 'h2', text: 'Mode Client-Serveur' },
+        {
+          type: 'p',
+          text: 'Un second ordinateur avec BPM - Escrime peut pointer et saisir les scores en même temps que le poste organisateur (le poste serveur). Ce mode est désactivé par défaut.',
+        },
+        {
+          type: 'ul',
+          items: [
+            "Sur le poste serveur : Paramètres ▸ Mode Client-Serveur, puis « Activer le mode serveur ». Un serveur unique, port 8065 (ou le suivant s'il est occupé), pour toutes les épreuves ; HTTPS recommandé",
+            'Créez un compte par poste client (« Comptes des postes clients » : identifiant, mot de passe de 8 caractères minimum). Un compte est créé une seule fois et vaut pour toutes les épreuves',
+            "Sur le poste client : bouton « Serveur » de l'en-tête, puis « Rechercher sur le réseau » ou saisie de l'adresse, puis « Vérifier le serveur »",
+            "À la première connexion, comparez l'empreinte du certificat affichée avec celle du poste serveur (infobulle de l'adresse), puis confirmez-la",
+            'Le poste client pointe et saisit les scores. Il ne tire pas les poules, ne clôt pas de tour et ne génère pas le tableau : le poste serveur garde la main',
+          ],
+        },
         {
           type: 'warning',
           text: "L'ordinateur principal et les tablettes doivent être sur le même réseau Wi-Fi local. Le port affiché (8066 par défaut) ne doit pas être bloqué par le pare-feu.",
@@ -1447,6 +1588,21 @@ export const ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: 'Referee tablets have a service worker that caches the interface. If Wi-Fi is lost, actions are queued and automatically synchronized upon reconnection.',
+        },
+        { type: 'h2', text: 'Client-Server Mode' },
+        {
+          type: 'p',
+          text: 'A second computer running BPM - Escrime can check in fencers and enter scores at the same time as the organiser station (the server station). This mode is off by default.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'On the server station: Settings ▸ Client-Server mode, then "Enable server mode". One single server, port 8065 (or the next free one), for all competitions; HTTPS recommended',
+            'Create one account per client station ("Client station accounts": login, password of 8 characters minimum). An account is created once and is valid for all competitions',
+            'On the client station: "Server" button in the header, then "Search the network" or enter the address, then "Check the server"',
+            'On first connection, compare the certificate fingerprint shown with the one on the server station (tooltip of the address), then confirm it',
+            'The client station checks in fencers and enters scores. It does not draw the pools, close rounds or generate the bracket: the server station stays in charge',
+          ],
         },
         {
           type: 'warning',
@@ -1487,6 +1643,21 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: 'Schiedsrichter-Tablets haben einen Service Worker, der die Oberfläche zwischenspeichert. Bei WLAN-Verlust werden Aktionen in die Warteschlange gestellt und bei Wiederverbindung synchronisiert.',
         },
+        { type: 'h2', text: 'Client-Server-Modus' },
+        {
+          type: 'p',
+          text: 'Ein zweiter Computer mit BPM - Escrime kann gleichzeitig mit dem Organisator-Arbeitsplatz (dem Server-Arbeitsplatz) einchecken und Ergebnisse eingeben. Dieser Modus ist standardmäßig ausgeschaltet.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Am Server-Arbeitsplatz: Einstellungen ▸ Client-Server-Modus, dann „Servermodus aktivieren“. Ein einziger Server, Port 8065 (oder der nächste freie), für alle Wettkämpfe; HTTPS empfohlen',
+            'Pro Client-Arbeitsplatz ein Konto anlegen („Client-Arbeitsplätze (Assistenzkonten)“: Benutzername, Passwort mit mindestens 8 Zeichen). Ein Konto wird einmal angelegt und gilt für alle Wettkämpfe',
+            'Am Client-Arbeitsplatz: Schaltfläche „Server“ in der Kopfzeile, dann „Im Netzwerk suchen“ oder Adresse eingeben, dann „Server prüfen“',
+            'Beim ersten Verbinden den angezeigten Fingerabdruck des Zertifikats mit dem am Server-Arbeitsplatz vergleichen (Tooltip der Adresse) und bestätigen',
+            'Der Client-Arbeitsplatz checkt ein und gibt Ergebnisse ein. Er lost keine Pools aus, schließt keine Runden ab und erzeugt kein Tableau: Der Server-Arbeitsplatz behält die Steuerung',
+          ],
+        },
         {
           type: 'warning',
           text: 'Hauptrechner und Tablets müssen im selben lokalen WLAN sein. Der angezeigte Port (standardmäßig 8066) darf nicht von der Firewall blockiert werden.',
@@ -1525,6 +1696,21 @@ export const ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: 'Las tablets árbitro tienen un service worker que almacena la interfaz en caché. Si se pierde el Wi-Fi, las acciones se encolan y se sincronizan automáticamente al reconectarse.',
+        },
+        { type: 'h2', text: 'Modo Cliente-Servidor' },
+        {
+          type: 'p',
+          text: 'Un segundo ordenador con BPM - Escrime puede marcar la asistencia e introducir puntuaciones a la vez que el puesto organizador (el puesto servidor). Este modo está desactivado por defecto.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'En el puesto servidor: Ajustes ▸ Modo Cliente-Servidor, y luego «Activar el modo servidor». Un único servidor, puerto 8065 (o el siguiente libre), para todas las pruebas; se recomienda HTTPS',
+            'Crea una cuenta por puesto cliente («Puestos cliente (cuentas de asistente)»: usuario y contraseña de 8 caracteres como mínimo). Una cuenta se crea una sola vez y vale para todas las pruebas',
+            'En el puesto cliente: botón «Servidor» de la cabecera, luego «Buscar en la red» o introducir la dirección, y «Comprobar el servidor»',
+            'En la primera conexión, compara la huella del certificado mostrada con la del puesto servidor (información emergente de la dirección) y confírmala',
+            'El puesto cliente marca la asistencia e introduce puntuaciones. No sortea las poules, no cierra rondas ni genera el cuadro: el puesto servidor mantiene el control',
+          ],
         },
         {
           type: 'warning',
@@ -1565,6 +1751,21 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: '裁判平板有快取介面的 Service Worker。Wi-Fi 中斷時，操作會排入佇列，重新連線後自動同步。',
         },
+        { type: 'h2', text: '客戶端－伺服器模式' },
+        {
+          type: 'p',
+          text: '第二部裝有 BPM - Escrime 的電腦可與主辦工作站（伺服器工作站）同時報到及輸入成績。此模式預設為關閉。',
+        },
+        {
+          type: 'ul',
+          items: [
+            '在伺服器工作站：設定 ▸ 客戶端－伺服器模式，然後按「啟用伺服器模式」。只有一個伺服器，端口 8065（被佔用時用下一個空閒端口），適用於所有比賽；建議使用 HTTPS',
+            '為每部用戶端工作站建立一個帳戶（「用戶端工作站（助理帳戶）」：登入名稱及最少 8 個字元的密碼）。帳戶只需建立一次，適用於所有比賽',
+            '在用戶端工作站：按標題列的「伺服器」，然後「在網絡上搜尋」或輸入地址，再按「檢查伺服器」',
+            '首次連接時，將顯示的證書指紋與伺服器工作站上的指紋（地址的提示文字）比對，然後確認',
+            '用戶端工作站可報到及輸入成績，但不能抽籤分組、結束輪次或生成淘汰表：由伺服器工作站掌控',
+          ],
+        },
         {
           type: 'warning',
           text: '主電腦與平板必須連接同一個本地 Wi-Fi 網絡。顯示的連接埠（預設 8066）不可被防火牆封鎖。',
@@ -1603,6 +1804,21 @@ export const ARTICLES: WikiArticle[] = [
         {
           type: 'p',
           text: 'Tablettennoù arbitr a zo gant ur service worker a ro ar etrewezhenn en tamm-tamm. Ma vez kollet ar Wi-Fi, an oberiadoù a zo lakaet e rummad-gortozadeg hag asanvet en emgefreek pa vez adkevreaet.',
+        },
+        { type: 'h2', text: 'Mod Kliant-Servijer' },
+        {
+          type: 'p',
+          text: "Un eil urzhiater gant BPM - Escrime a c'hall notañ ha pourvezañ skorioù war un dro gant ar post aozer (ar post servijer). Dizaotreet eo ar mod-mañ dre ziouer.",
+        },
+        {
+          type: 'ul',
+          items: [
+            "War ar post servijer : Arventennoù ▸ Mod Kliant-Servijer, da c'hortoz « Gweredekaat ar mod servijer ». Ur servijer nemetken, porzh 8065 (pe an hini da heul ma'z eo implijet), evit an holl abadennoù ; HTTPS argymellet",
+            "Krouit ur gont evit pep post kliant (« Postoù kliant (kontoù skoazeller) » : anv-implijer, ger-tremen 8 arouezenn d'an nebeutañ). Ur gont a vez krouet ur wech hepken ha mat eo evit an holl abadennoù",
+            "War ar post kliant : bouton « Servijer » an talbenn, da c'hortoz « Klask war ar rouedad » pe skrivañ ar chomlec'h, ha « Gwiriañ ar servijer »",
+            "Da gentañ kevreadur, keñveriit roudoù-biz an testeni diskouezet gant hini ar post servijer (alc'hwez-skoazell ar chomlec'h), ha kadarnait anezhañ",
+            'Ar post kliant a gemer perzh er notañ hag er pourvezañ skorioù. Ne dennañ ket ar poulloù, ne serr tro ebet ha ne sav ket an taolenn : ar post servijer a chom e penn',
+          ],
         },
         {
           type: 'warning',
@@ -1643,301 +1859,24 @@ export const ARTICLES: WikiArticle[] = [
           type: 'p',
           text: "Les tauletes àrbitre tenen un service worker que emmagatzema la interfície en memòria cau. Si es perd el Wi-Fi, les accions s'encuen i es sincronitzen automàticament en reconnectar-se.",
         },
+        { type: 'h2', text: 'Mode Client-Servidor' },
+        {
+          type: 'p',
+          text: 'Un segon ordinador amb BPM - Escrime pot marcar la presència i introduir puntuacions alhora que el lloc organitzador (el lloc servidor). Aquest mode està desactivat per defecte.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Al lloc servidor: Configuració ▸ Mode Client-Servidor, i després «Activar el mode servidor». Un únic servidor, port 8065 (o el següent lliure), per a totes les proves; es recomana HTTPS',
+            "Creeu un compte per lloc client («Llocs client (comptes d'assistent)»: usuari i contrasenya de 8 caràcters com a mínim). Un compte es crea una sola vegada i val per a totes les proves",
+            "Al lloc client: botó «Servidor» de la capçalera, després «Cercar a la xarxa» o introduir l'adreça, i «Comprovar el servidor»",
+            "A la primera connexió, compareu l'empremta del certificat mostrada amb la del lloc servidor (informació emergent de l'adreça) i confirmeu-la",
+            'El lloc client marca la presència i introdueix puntuacions. No sorteja les poules, no tanca rondes ni genera el quadre: el lloc servidor en manté el control',
+          ],
+        },
         {
           type: 'warning',
           text: "L'ordinador principal i les tauletes han d'estar a la mateixa xarxa Wi-Fi local. El port mostrat (8066 per defecte) no ha d'estar bloquejat pel tallafoc.",
-        },
-      ],
-    },
-  },
-
-  // ─── FORMULA ────────────────────────────────────────────────────────────────
-  {
-    id: 'formula',
-    icon: '🔧',
-    category: 'advanced',
-    title: {
-      fr: 'Formule personnalisée',
-      en: 'Custom Formula',
-      de: 'Benutzerdefinierte Formel',
-      es: 'Fórmula personalizada',
-      'zh-HK': '自訂賽制',
-      br: 'Formula personalizet',
-      ca: 'Fórmula personalitzada',
-    },
-    content: {
-      fr: [
-        {
-          type: 'p',
-          text: 'Le Constructeur de formule permet de créer des enchaînements de phases sur mesure pour des formats de tournoi non standards.',
-        },
-        { type: 'h2', text: 'Types de phases' },
-        {
-          type: 'ul',
-          items: [
-            "Tour de poules — round-robin avec règles d'avancement",
-            'Élimination directe — tableau simple (taille automatique ou forcée, matchs pour la 3e / 5e place)',
-            'Classement — phase finale de classement sans élimination',
-          ],
-        },
-        { type: 'h2', text: "Règles d'avancement" },
-        {
-          type: 'ul',
-          items: [
-            "Tous avancent — pas d'élimination à cette phase",
-            'Top % — ex. 80% des tireurs avancent',
-            'Nombre fixe — ex. les 32 premiers',
-            'Tableau suivant — nombre de places du tableau suivant',
-            'Vainqueur de poule — seuls les premiers de poule avancent',
-          ],
-        },
-        { type: 'h2', text: 'Critères de classement personnalisés' },
-        {
-          type: 'p',
-          text: "Pour chaque phase de poules, vous pouvez choisir l'ordre des critères de classement : V/M, Indice, TD, TR, Confrontation directe, Classement initial, Points personnalisés.",
-        },
-        { type: 'h2', text: 'Modèles de formule' },
-        {
-          type: 'p',
-          text: "Enregistrez vos formules comme modèles réutilisables. Les modèles s'exportent et s'importent en JSON pour les partager entre ordinateurs.",
-        },
-        {
-          type: 'tip',
-          text: 'La simulation dans le Constructeur permet de visualiser comment les tireurs seraient répartis avec la formule actuelle, avant de la valider.',
-        },
-      ],
-      en: [
-        {
-          type: 'p',
-          text: 'The Formula Builder allows you to create custom phase sequences for non-standard tournament formats.',
-        },
-        { type: 'h2', text: 'Phase Types' },
-        {
-          type: 'ul',
-          items: [
-            'Pool round — round-robin with advancement rules',
-            'Direct elimination — single bracket (automatic or forced size, 3rd / 5th place matches)',
-            'Classification — final ranking phase without elimination',
-          ],
-        },
-        { type: 'h2', text: 'Advancement Rules' },
-        {
-          type: 'ul',
-          items: [
-            'All advance — no elimination at this phase',
-            'Top % — e.g. 80% of fencers advance',
-            'Fixed number — e.g. the top 32',
-            'Next bracket — number of places in the next bracket',
-            'Pool winner — only pool winners advance',
-          ],
-        },
-        { type: 'h2', text: 'Custom Ranking Criteria' },
-        {
-          type: 'p',
-          text: 'For each pool phase, you can choose the order of ranking criteria: W/M, Index, TS, TR, Head-to-head, Initial ranking, Custom points.',
-        },
-        { type: 'h2', text: 'Formula Templates' },
-        {
-          type: 'p',
-          text: 'Save your formulas as reusable templates. Templates can be exported and imported as JSON to share them between computers.',
-        },
-        {
-          type: 'tip',
-          text: 'The simulation in the Formula Builder lets you visualize how fencers would be distributed with the current formula before committing.',
-        },
-      ],
-      de: [
-        {
-          type: 'p',
-          text: 'Der Formel-Builder ermöglicht die Erstellung benutzerdefinierter Phasenabfolgen für nicht-standardmäßige Turnierformate.',
-        },
-        { type: 'h2', text: 'Phasentypen' },
-        {
-          type: 'ul',
-          items: [
-            'Pool-Runde — Round-Robin mit Aufstiegsregeln',
-            'Direktausscheidung — einfaches Tableau (automatische oder feste Größe, Gefechte um Platz 3 / 5)',
-            'Klassifizierung — abschließende Ranglistenphase ohne Ausscheidung',
-          ],
-        },
-        { type: 'h2', text: 'Aufstiegsregeln' },
-        {
-          type: 'ul',
-          items: [
-            'Alle steigen auf — keine Ausscheidung in dieser Phase',
-            'Top % — z. B. 80 % der Fechter steigen auf',
-            'Feste Anzahl — z. B. die besten 32',
-            'Nächstes Tableau — Anzahl der Plätze im nächsten Tableau',
-            'Poolsieger — nur die Poolsieger steigen auf',
-          ],
-        },
-        { type: 'h2', text: 'Benutzerdefinierte Ranglistenkriterien' },
-        {
-          type: 'p',
-          text: 'Für jede Poolphase lässt sich die Reihenfolge der Ranglistenkriterien wählen: S/G, Index, GT, ET, Direktvergleich, Ausgangsrangliste, Eigene Punkte.',
-        },
-        { type: 'h2', text: 'Formelvorlagen' },
-        {
-          type: 'p',
-          text: 'Speichern Sie Ihre Formeln als wiederverwendbare Vorlagen. Vorlagen lassen sich als JSON exportieren und importieren, um sie zwischen Rechnern zu teilen.',
-        },
-        {
-          type: 'tip',
-          text: 'Die Simulation im Formel-Builder zeigt, wie Fechter mit der aktuellen Formel verteilt würden, bevor Sie bestätigen.',
-        },
-      ],
-      es: [
-        {
-          type: 'p',
-          text: 'El Constructor de fórmulas permite crear secuencias de fases personalizadas para formatos de torneo no estándar.',
-        },
-        { type: 'h2', text: 'Tipos de fases' },
-        {
-          type: 'ul',
-          items: [
-            'Ronda de poules — todos contra todos con reglas de avance',
-            'Eliminación directa — cuadro simple (tamaño automático o forzado, combates por el 3.er / 5.º puesto)',
-            'Clasificación — fase de clasificación final sin eliminación',
-          ],
-        },
-        { type: 'h2', text: 'Reglas de avance' },
-        {
-          type: 'ul',
-          items: [
-            'Todos avanzan — sin eliminación en esta fase',
-            'Top % — p. ej. avanza el 80% de los tiradores',
-            'Número fijo — p. ej. los 32 primeros',
-            'Cuadro siguiente — número de plazas del cuadro siguiente',
-            'Ganador de poule — solo avanzan los primeros de poule',
-          ],
-        },
-        { type: 'h2', text: 'Criterios de clasificación personalizados' },
-        {
-          type: 'p',
-          text: 'Para cada fase de poules puede elegir el orden de los criterios de clasificación: V/C, Índice, TD, TR, Enfrentamiento directo, Clasificación inicial, Puntos personalizados.',
-        },
-        { type: 'h2', text: 'Plantillas de fórmula' },
-        {
-          type: 'p',
-          text: 'Guarde sus fórmulas como plantillas reutilizables. Las plantillas se exportan e importan en JSON para compartirlas entre ordenadores.',
-        },
-        {
-          type: 'tip',
-          text: 'La simulación en el Constructor de fórmulas te permite visualizar cómo se distribuirían los tiradores con la fórmula actual antes de confirmar.',
-        },
-      ],
-      'zh-HK': [
-        { type: 'p', text: '賽制生成器可為非標準賽事格式建立自訂賽段序列。' },
-        { type: 'h2', text: '賽段類型' },
-        {
-          type: 'ul',
-          items: [
-            '分組輪次 — 循環賽加晉級規則',
-            '直接淘汰 — 單敗淘汰表（自動或指定大小，第 3 / 5 名賽）',
-            '排名賽 — 無淘汰的最終排名賽段',
-          ],
-        },
-        { type: 'h2', text: '晉級規則' },
-        {
-          type: 'ul',
-          items: [
-            '全部晉級 — 此階段不淘汰',
-            '前 % — 例如 80% 選手晉級',
-            '固定人數 — 例如前 32 名',
-            '下一淘汰表 — 下一淘汰表的名額',
-            '分組首名 — 只有各組首名晉級',
-          ],
-        },
-        { type: 'h2', text: '自訂排名標準' },
-        {
-          type: 'p',
-          text: '每個分組階段可自訂排名準則次序：勝率、淨得分、得分、失分、直接對賽、初始排名、自訂積分。',
-        },
-        { type: 'h2', text: '賽制模板' },
-        {
-          type: 'p',
-          text: '可將賽制儲存為範本重複使用。範本可匯出及匯入為 JSON，方便在不同電腦間共用。',
-        },
-        { type: 'tip', text: '賽制生成器中的模擬功能可在確認前預覽選手如何依當前賽制分配。' },
-      ],
-      br: [
-        {
-          type: 'p',
-          text: "Ar Savour Formula a ro krouiñ rummadoù fazioù personalizet evit furmadoù torneoù n'int ket reizh.",
-        },
-        { type: 'h2', text: 'Seurtadoù fazioù' },
-        {
-          type: 'ul',
-          items: [
-            'Taol poulloù — round-robin gant reolioù ironed',
-            'Eliminerezh war-eeun — taolenn eeun (ment emgefreek pe rediet, emgannoù evit an 3de / 5vet plas)',
-            'Renk — faz renk dibenn hep eliminadur',
-          ],
-        },
-        { type: 'h2', text: 'Reolioù ironed' },
-        {
-          type: 'ul',
-          items: [
-            'An holl a ya war-raok — eliminerezh ebet er prantad-mañ',
-            'Top % — sk. 80% eus ar glezeourien a ya war-raok',
-            'Niver start — sk. an 32 kentañ',
-            'Taolenn da heul — niver a blasoù en daolenn da heul',
-            'Gounezer ar poull — ar re gentañ hepken a ya war-raok',
-          ],
-        },
-        { type: 'h2', text: 'Arvesterioù renk personalizet' },
-        {
-          type: 'p',
-          text: "Evit pep prantad poulloù e c'hallit dibab urzh an dezverkoù renkañ : T/E, Meneg, TR, TB, Emgann war-eeun, Renkadur kentañ, Poentoù personelaet.",
-        },
-        { type: 'h2', text: 'Patromoù formula' },
-        {
-          type: 'p',
-          text: 'Enrollit ho formulennoù evel patromoù adimplijadus. Ar patromoù a vez ezporzhiet hag enporzhiet e JSON evit o rannañ etre urzhiataerioù.',
-        },
-        {
-          type: 'tip',
-          text: "Ar simulerezh er Savour a ro gwelout penaos e vefe ranneet ar c'hlañvourien gant ar formula a-vremañ, a-raok kadarnaat.",
-        },
-      ],
-      ca: [
-        {
-          type: 'p',
-          text: 'El Constructor de fórmules permet crear seqüències de fases personalitzades per a formats de torneig no estàndard.',
-        },
-        { type: 'h2', text: 'Tipus de fases' },
-        {
-          type: 'ul',
-          items: [
-            "Ronda de poules — tots contra tots amb regles d'avanç",
-            'Eliminació directa — quadre simple (mida automàtica o forçada, combats pel 3r / 5è lloc)',
-            'Classificació — fase de classificació final sense eliminació',
-          ],
-        },
-        { type: 'h2', text: "Regles d'avanç" },
-        {
-          type: 'ul',
-          items: [
-            'Tots avancen — sense eliminació en aquesta fase',
-            'Top % — p. ex. avança el 80% dels tiradors',
-            'Nombre fix — p. ex. els 32 primers',
-            'Quadre següent — nombre de places del quadre següent',
-            'Guanyador de poule — només avancen els primers de poule',
-          ],
-        },
-        { type: 'h2', text: 'Criteris de classificació personalitzats' },
-        {
-          type: 'p',
-          text: "Per a cada fase de poules podeu triar l'ordre dels criteris de classificació: V/C, Índex, TD, TR, Enfrontament directe, Classificació inicial, Punts personalitzats.",
-        },
-        { type: 'h2', text: 'Plantilles de fórmula' },
-        {
-          type: 'p',
-          text: "Deseu les vostres fórmules com a plantilles reutilitzables. Les plantilles s'exporten i s'importen en JSON per compartir-les entre ordinadors.",
-        },
-        {
-          type: 'tip',
-          text: 'La simulació al Constructor de fórmules us permet visualitzar com es distribuirien els tiradors amb la fórmula actual abans de confirmar.',
         },
       ],
     },

@@ -49,7 +49,7 @@ Premier lancement : étapes clés, **Nouvelle compétition** ou **Ouvrir…** un
 
 ## Nouvelle compétition
 
-Titre, date, arme, genre, catégorie, lieu ; case **Compétition par équipes**.
+Départ depuis les fichiers de la fédération, titre, date, horaires (appel, scratch, début), arme, genre, catégorie, lieu, formule ; case **Compétition par équipes**.
 
 ![Nouvelle compétition](screenshots/02-nouvelle-competition.png)
 
@@ -67,7 +67,7 @@ Phase **Appel** : liste des tireurs, pointage individuel ou **Tout pointer**, im
 
 ## Préparation des poules
 
-Phase **Préparation** : nombre de poules, taille, critères de séparation (club, région, nation), glisser-déposer entre poules.
+Phase **Préparation** : nombre de poules, taille, critères de séparation (club, région, nation), glisser-déposer entre poules, arbitre prévu par poule et **Proposer les arbitres**.
 
 ![Préparation des poules](screenshots/05-preparation.png)
 
@@ -85,7 +85,7 @@ Phase **Classement** : V, M, V/M, TD, TR, indice ; export CSV / PDF ; **Passer a
 
 ## Tableau
 
-Phase **Tableau** : élimination directe, petite finale, vues tableau / pyramide, menu **Options**.
+Phase **Tableau** : élimination directe, petite finale, code court de chaque match et recherche par code, avancement de chaque tour, vues tableau / pyramide, menu **Options**.
 
 ![Tableau](screenshots/08-tableau.png)
 
@@ -109,7 +109,7 @@ Phase **Historique** : journal horodaté de chaque modification de score, filtre
 
 ## Menu Actions de la compétition
 
-Bouton **⋯** de l'en-tête : comparaisons, analytics, partage, kiosque public, export, propriétés.
+Bouton **Actions ▾** de l'en-tête, en groupes : **Épreuve** (informations générales, formule, arbitrage : fenêtre des propriétés), **Écrans** (présentation, kiosque, kiosque public), **Partage et export** (partager, exporter, publication GREG automatique), **Analyse** (comparaisons, tableau de bord analytique).
 
 ![Menu Actions](screenshots/12-menu-actions.png)
 
@@ -145,7 +145,7 @@ Saisie distante, bloc **Pistes**, dès qu'un pilote tourne : salle de l'épreuve
 
 ## Tableau de bord analytique
 
-Menu **⋯** → **Analytics** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi. Le bouton **Planning** des onglets Poules et Tableau ouvre directement ce tableau de bord sur l'onglet **Organisation** (fin estimée, pause entre poules et tableau, écart au planning).
+Menu **Actions ▾** → **Analyse** : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; **Rapport PDF** post-tournoi. Le bouton **Planning** des onglets Poules et Tableau ouvre directement ce tableau de bord sur l'onglet **Organisation** (fin estimée, pause entre poules et tableau, écart au planning).
 
 ![Tableau de bord analytique](screenshots/18-analytics.png)
 
@@ -223,7 +223,7 @@ Page `/lobby` : une TV non encore affectée attend sa piste, puis l'organisateur
 
 ## Résultats publics (téléphone)
 
-Page `/competition/:id/results`, atteinte par le QR code de **⋯**, **Partager** : classement final, tableau, poules, fiche d'un tireur. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#5-les-résultats-sur-les-téléphones-des-spectateurs).
+Page `/competition/:id/results`, atteinte par le QR code de **Actions ▾**, **Partager** : classement final, tableau, poules, fiche d'un tireur. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#5-les-résultats-sur-les-téléphones-des-spectateurs).
 
 ![Résultats publics](screenshots/31-resultats-publics.png)
 
@@ -235,7 +235,7 @@ Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau 
 
 ## Centre d'export
 
-**⋯** (Actions) → **Exporter** : sauvegarde `.bpm`, listes de tireurs, poules, classement (CSV, JSON, **Envoyer à la FFE**), résultats finaux, publication GREG et serveur FTP. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#depuis-le-centre-dexport).
+**Actions ▾** → **Exporter** : sauvegarde `.bpm`, listes de tireurs, poules, classement (CSV, JSON, **Envoyer à la FFE**), résultats finaux, publication GREG et serveur FTP. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#depuis-le-centre-dexport).
 
 ![Centre d'export](screenshots/33-centre-export.png)
 
