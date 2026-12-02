@@ -37,6 +37,10 @@ Faits dans le code :
   - « Séances futures » : `planned` dont la date ≥ aujourd'hui (date locale du poste).
   - « Séances passées » : `closed`, et `planned` dont la date < aujourd'hui, marquées « non tenue ».
   - « Séances archivées » : `archived`, avec Désarchiver et Supprimer.
+- **Sortie** : `z.custom<ClubSession | null>()`, comme les autres opérations de
+  `contractClub.ts`. Écart hérité à la règle « toute sortie est stricte » d'ADR-0008, accepté par
+  le mainteneur pour rester homogène ; la mise en conformité de tout `contractClub.ts` est un
+  travail à part.
 - Pas d'outil MCP dans cette ADR : `list_club_sessions` accepte le filtre `archived`.
 - Sauvegardes `.bpclub` et synchronisation : copie générique des colonnes, rien à changer.
 
