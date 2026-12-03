@@ -89,6 +89,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     pendingOrder,
     expandedRounds,
     stripStart,
+    remoteServerUrl,
     playAllPositions,
     openScoreModal,
     setSelectedMatchForArena,
@@ -188,10 +189,13 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         loadDESignatures(filteredMatches),
         loadDECards(filteredMatches, competitionId),
       ]);
+      const { printTableauHTML, exportTableauToPDF, buildTableauStripQrs } =
+        await import('../../shared/utils/pdfExport');
+      // QR de saisie de la piste de chaque match, colonne `qr` du modèle (#2537)
+      const stripQrDataUrls = await buildTableauStripQrs(filteredMatches, remoteServerUrl);
       // Touches 1 … N à cocher si la colonne est choisie dans le modèle (#2475)
-      const sheetOptions = { ...(cards ? { cards } : {}), maxScore };
+      const sheetOptions = { ...(cards ? { cards } : {}), maxScore, stripQrDataUrls };
 
-      const { printTableauHTML, exportTableauToPDF } = await import('../../shared/utils/pdfExport');
       if (pdfMode === 'print') {
         await printTableauHTML(
           filteredMatches,

@@ -551,6 +551,7 @@
       "region": "Region",
       "touches": "Touches to tick (1 … max)",
       "signature": "Signature",
+      "qr": "Remote entry QR",
       "letter": "Letter (A / B)",
       "name": "Fencer",
       "score": "Score",

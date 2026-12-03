@@ -203,6 +203,7 @@
       "region": "Region",
       "touches": "Treffer zum Abhaken (1 … max)",
       "signature": "Unterschrift",
+      "qr": "QR für die Fernerfassung",
       "letter": "Buchstabe (A / B)",
       "name": "Fechter",
       "score": "Ergebnis",

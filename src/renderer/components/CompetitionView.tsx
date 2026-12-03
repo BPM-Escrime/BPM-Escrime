@@ -841,6 +841,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             remoteArenaCount={remoteArenaCount}
             remoteStripStart={remoteStripStart}
             isRemoteActive={isRemoteActive}
+            remoteServerUrl={remoteServerUrl}
             maxRefereesPerMatch={maxRefereesPerMatch}
             autoFillReferees={autoFillReferees}
             tieBreakByVictory={tieBreakByVictory}

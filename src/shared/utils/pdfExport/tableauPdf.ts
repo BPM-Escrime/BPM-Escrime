@@ -56,10 +56,45 @@ export interface TableauSheetOptions {
   cards?: Record<string, { A?: string[]; B?: string[] }>;
   /** Score maximum des matchs : touches 1 … N à cocher (colonne `touches` du modèle, #2475) */
   maxScore?: number;
+  /** QR de saisie distante par match (id du match → data URL), colonne `qr` du modèle (#2537) */
+  stripQrDataUrls?: Record<string, string>;
 }
 
 /** Colonnes de la feuille de match sans modèle : feuille historique (#2475). */
 const TABLEAU_DEFAULT_COLUMNS = ['letter', 'name', 'score', 'cards', 'signature'];
+
+/**
+ * QR de saisie distante de chaque match (#2537) : l'arbitre de la piste affectée au match
+ * (`/arene{N}/arbitre`), une image par piste. Vide sans serveur distant ; un match sans piste
+ * n'a pas de QR (jamais de QR factice).
+ */
+export async function buildTableauStripQrs(
+  matches: TableauMatchForPDF[],
+  serverUrl: string | null | undefined
+): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (!serverUrl) return out;
+  try {
+    const QRCode = (await import('qrcode')).default;
+    const byArena = new Map<number, string>();
+    for (const m of matches) {
+      if (m.arena == null || m.arena <= 0) continue;
+      let dataUrl = byArena.get(m.arena);
+      if (dataUrl === undefined) {
+        dataUrl = await QRCode.toDataURL(`${serverUrl}/arene${m.arena}/arbitre`, {
+          width: 140,
+          margin: 1,
+          color: { dark: '#000', light: '#fff' },
+        });
+        byArena.set(m.arena, dataUrl);
+      }
+      out[m.id] = dataUrl;
+    }
+  } catch {
+    // QR omis si qrcode indisponible : cellules vides, pas d'erreur d'export
+  }
+  return out;
+}
 
 /**
  * Cartons d'un tireur sur la feuille de match (#1829) : mêmes libellés et même décompte que la
@@ -116,6 +151,7 @@ export function generateTableauHTML(
     touches: 'col-touches',
     cards: 'col-cards',
     signature: 'col-sig',
+    qr: 'col-qr',
   };
   const columnHeader = (id: string): string => {
     switch (id) {
@@ -133,6 +169,8 @@ export function generateTableauHTML(
         return `<th>${pdfT('cards_title', 'Cartons')}</th>`;
       case 'signature':
         return `<th>${pdfT('signature', 'Signature')}</th>`;
+      case 'qr':
+        return '<th></th>';
       default:
         return '';
     }
@@ -170,13 +208,17 @@ export function generateTableauHTML(
     const matchCards = options?.cards?.[match.id];
     const cardsCellA = matchCardsCellHTML(matchCards?.A);
     const cardsCellB = matchCardsCellHTML(matchCards?.B);
+    // QR de saisie de la piste du match (#2537) : vide sans piste ou sans serveur distant
+    const qrSrc = match.arena ? options?.stripQrDataUrls?.[match.id] : undefined;
+    const qrCell = qrSrc ? `<img src="${qrSrc}" alt="QR" />` : '';
     const row = (
       letter: string,
       name: string,
       club: string,
       score: string,
       cardsCell: string,
-      sigCell: string
+      sigCell: string,
+      qrCell: string
     ): string =>
       columns
         .map(id => {
@@ -195,6 +237,9 @@ export function generateTableauHTML(
               return `<td class="cards-box">${cardsCell}</td>`;
             case 'signature':
               return `<td class="sig-box">${sigCell}</td>`;
+            case 'qr':
+              // Un seul QR par match : cellule fusionnée sur les deux lignes de tireurs
+              return letter === 'A' ? `<td class="qr-cell" rowspan="2">${qrCell}</td>` : '';
             default:
               return '';
           }
@@ -217,10 +262,10 @@ export function generateTableauHTML(
     </thead>
     <tbody>
       <tr class="row-a">
-        ${row('A', nameA, clubA, scoreCellA, cardsCellA, sigCellA)}
+        ${row('A', nameA, clubA, scoreCellA, cardsCellA, sigCellA, qrCell)}
       </tr>
       <tr class="row-b">
-        ${row('B', nameB, clubB, scoreCellB, cardsCellB, sigCellB)}
+        ${row('B', nameB, clubB, scoreCellB, cardsCellB, sigCellB, qrCell)}
       </tr>
     </tbody>
   </table>
@@ -428,6 +473,9 @@ export function generateTableauHTML(
     col.col-cards { width: 34mm; }
     col.col-sig   { width: 38mm; }
     col.col-club  { width: 30mm; }
+    col.col-qr    { width: 20mm; }
+    .qr-cell { text-align: center; padding: 1mm; }
+    .qr-cell img { width: 17mm; height: 17mm; display: block; margin: auto; }
     .fencer-club-cell { font-size: 8pt; color: var(--gray, #6b7280); }
     ${TOUCH_MARKS_CSS}
     .match-table thead th {
