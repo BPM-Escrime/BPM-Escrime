@@ -76,17 +76,6 @@
     return !!s.isLaserSabre && s.laserCounterAttack === true;
   }
 
-  /**
-   * Ajustement manuel du score (crayon) : nouveau score borné à 0, sans règle de saisie.
-   * @returns {number}
-   */
-  function adjustedScore(score, delta) {
-    return Math.max(0, (Number(score) || 0) + (Number(delta) || 0));
-  }
-
-  /** Paliers de l'ajustement manuel : 1, 3 ou 5 points, dans les deux sens */
-  const ADJUST_STEPS = [1, 3, 5];
-
   /** Une salve peut-elle être comptée ? Le combat doit être commencé et non terminé */
   function validateSalve(s) {
     if (!s.hasMatch) return { ok: false };
@@ -134,8 +123,6 @@
     vibrationMs,
     salveButtonVisible,
     counterAttackVisible,
-    adjustedScore,
-    ADJUST_STEPS,
     validateSalve,
     shouldTriggerChallenger,
     challengerExit,

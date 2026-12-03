@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Module /js/refereeScoreInput.js (#2563) : crayon (correction du score par paliers 1/3/5),
- * bouton « CA » (contre-attaque) et tap olympique. La modale est construite par le module.
+ * Module /js/refereeScoreInput.js (#2563) : bouton « CA » (contre-attaque) et tap olympique.
+ * Crayon de correction du score retiré (#2563).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'module';
@@ -52,72 +52,20 @@ beforeEach(() => {
 });
 
 describe('setup : contrôles construits', () => {
-  it('crée le crayon après « Retour », un bouton CA par tireur et une modale dialogue', () => {
+  it('crée un bouton CA par tireur, sans crayon ni modale de correction', () => {
     I.setup(fakeApp());
-    expect(document.getElementById('btn-score-adjust')).not.toBeNull();
-    expect(document.querySelector('#btn-back-to-list + #btn-score-adjust')).not.toBeNull();
     expect(document.querySelector('#fencer-a-box .score-buttons #btn-ca-a')).not.toBeNull();
     expect(document.querySelector('#fencer-b-box .score-buttons #btn-ca-b')).not.toBeNull();
-    const modal = document.getElementById('score-adjust-modal')!;
-    expect(modal.getAttribute('role')).toBe('dialog');
-    expect(modal.querySelectorAll('[data-adjust-fencer]')).toHaveLength(12);
+    expect(document.getElementById('btn-score-adjust')).toBeNull();
+    expect(document.getElementById('score-adjust-modal')).toBeNull();
+    expect(I.adjust).toBeUndefined();
   });
 
   it('est idempotent : un second setup ne duplique rien', () => {
     const app = fakeApp();
     I.setup(app);
     I.setup(app);
-    expect(document.querySelectorAll('#btn-score-adjust')).toHaveLength(1);
-    expect(document.querySelectorAll('#score-adjust-modal .modal-content')).toHaveLength(1);
-  });
-});
-
-describe('crayon : correction du score', () => {
-  it('ajoute et retire par paliers, sans descendre sous 0', () => {
-    const app = fakeApp({ scoreA: 2 });
-    I.setup(app);
-    I.adjust(app, 'A', 5);
-    expect(app.scoreA).toBe(7);
-    I.adjust(app, 'A', -3);
-    expect(app.scoreA).toBe(4);
-    I.adjust(app, 'A', -5);
-    expect(app.scoreA).toBe(0);
-    expect(app.broadcastUpdate).toHaveBeenCalled();
-    expect(app.saveScore).toHaveBeenCalled();
-  });
-
-  it('fonctionne en mort subite : sort du mode si un score repasse sous 10', () => {
-    const app = fakeApp({
-      scoreA: 10,
-      scoreB: 10,
-      isSuddenDeath: true,
-      overtimeType: 'challenger',
-    });
-    I.setup(app);
-    I.adjust(app, 'B', -1);
-    expect(app.scoreB).toBe(9);
-    expect(app.isSuddenDeath).toBe(false);
-    expect(app.overtimeType).toBeNull();
-    expect(app.updateSuddenDeathUI).toHaveBeenCalled();
-  });
-
-  it('refusé avant le départ et après la fin du combat', () => {
-    const notStarted = fakeApp({ matchStatus: 'not_started' });
-    I.setup(notStarted);
-    expect(I.adjust(notStarted, 'A', 1)).toBe(false);
-    const finished = fakeApp({ matchStatus: 'finished' });
-    expect(I.adjust(finished, 'A', 1)).toBe(false);
-    expect(finished.scoreA).toBe(0);
-  });
-
-  it('le clic sur le crayon ouvre la modale, « Fermer » la referme', () => {
-    const app = fakeApp();
-    I.setup(app);
-    (document.getElementById('btn-score-adjust') as HTMLButtonElement).click();
-    const modal = document.getElementById('score-adjust-modal')!;
-    expect(modal.classList.contains('active')).toBe(true);
-    (document.getElementById('score-adjust-close') as HTMLButtonElement).click();
-    expect(modal.classList.contains('active')).toBe(false);
+    expect(document.querySelectorAll('#btn-ca-a')).toHaveLength(1);
   });
 });
 

@@ -55,10 +55,6 @@
   'referee.salve_title': 'Count a salvo for this fencer',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Counter-attack: +1 point (long press: remove 1 point)',
-  'referee.score_adjust_title': 'Correct the score',
-  'referee.score_adjust_hint':
-    'Adjust by steps of 1, 3 or 5 points at any time (sudden death included). Scoring rules do not apply.',
-  'referee.score_adjust_close': 'Close',
   'referee.card_yellow': 'Yellow card (+3 opp)',
   'referee.card_red': 'Red card (+5 opp)',
   'referee.sudden_death': 'SUDDEN DEATH',

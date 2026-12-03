@@ -57,10 +57,6 @@
   'referee.salve_title': 'Contar una salva para este tirador',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Contraataque: +1 punto (pulsación larga: quitar 1 punto)',
-  'referee.score_adjust_title': 'Corregir el marcador',
-  'referee.score_adjust_hint':
-    'Ajuste en pasos de 1, 3 o 5 puntos en cualquier momento (muerte súbita incluida). No se aplican las reglas de puntuación.',
-  'referee.score_adjust_close': 'Cerrar',
   'referee.card_yellow': 'Tarjeta amarilla (+3 adv.)',
   'referee.card_red': 'Tarjeta roja (+5 adv.)',
   'referee.sudden_death': 'MUERTE SÚBITA',

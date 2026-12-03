@@ -57,10 +57,6 @@
   'referee.salve_title': 'Salve für diesen Fechter zählen',
   'referee.counter_attack': 'KA',
   'referee.counter_attack_title': 'Konter: +1 Punkt (langer Druck: 1 Punkt entfernen)',
-  'referee.score_adjust_title': 'Ergebnis korrigieren',
-  'referee.score_adjust_hint':
-    'Korrektur in Schritten von 1, 3 oder 5 Punkten jederzeit (auch im Sudden Death). Die Eingaberegeln gelten nicht.',
-  'referee.score_adjust_close': 'Schließen',
   'referee.card_yellow': 'Gelbe Karte (+3 Gegner)',
   'referee.card_red': 'Rote Karte (+5 Gegner)',
   'referee.sudden_death': 'SUDDEN DEATH',
