@@ -39,8 +39,8 @@ function fakeApp(overrides: Record<string, unknown> = {}) {
 function mountDom() {
   document.body.innerHTML = `
     <div class="inl-3aee51"><button id="btn-back-to-list">← Retour</button></div>
-    <div id="fencer-a-box"><div id="fencer-a-name">Rouge</div><div class="score-buttons"></div></div>
-    <div id="fencer-b-box"><div id="fencer-b-name">Bleu</div><div class="score-buttons"></div></div>
+    <div id="fencer-a-box"><div id="fencer-a-name">Rouge</div><div class="score-buttons"></div><div class="card-buttons"></div></div>
+    <div id="fencer-b-box"><div id="fencer-b-name">Bleu</div><div class="score-buttons"></div><div class="card-buttons"></div></div>
   `;
 }
 
@@ -56,8 +56,8 @@ describe('setup : contrôles construits', () => {
     I.setup(fakeApp());
     expect(document.getElementById('btn-score-adjust')).not.toBeNull();
     expect(document.querySelector('#btn-back-to-list + #btn-score-adjust')).not.toBeNull();
-    expect(document.querySelector('#fencer-a-box .score-buttons #btn-ca-a')).not.toBeNull();
-    expect(document.querySelector('#fencer-b-box .score-buttons #btn-ca-b')).not.toBeNull();
+    expect(document.querySelector('#fencer-a-box .card-buttons #btn-ca-a')).not.toBeNull();
+    expect(document.querySelector('#fencer-b-box .card-buttons #btn-ca-b')).not.toBeNull();
     const modal = document.getElementById('score-adjust-modal')!;
     expect(modal.getAttribute('role')).toBe('dialog');
     expect(modal.querySelectorAll('[data-adjust-fencer]')).toHaveLength(12);

@@ -27,7 +27,8 @@
       btn.type = 'button';
       btn.className = 'card-btn card-btn-salve';
       btn.dataset.salveSide = side.toUpperCase();
-      row.appendChild(btn);
+      // Salve puis CA : insérée avant « CA » s'il existe déjà (refereeScoreInput.js)
+      row.insertBefore(btn, document.getElementById(`btn-ca-${side}`));
     });
   }
 
