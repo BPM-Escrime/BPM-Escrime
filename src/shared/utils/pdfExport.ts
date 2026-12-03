@@ -20,7 +20,12 @@ export {
 // ─── Tableau Élimination Directe ─────────────────────────────────────────────
 export type { TableauMatchForPDF } from './pdfExport/tableauPdf';
 export { MAX_MATCHES_PER_PAGE_TABLEAU } from './pdfConstants';
-export { generateTableauHTML, exportTableauToPDF, printTableauHTML } from './pdfExport/tableauPdf';
+export {
+  generateTableauHTML,
+  exportTableauToPDF,
+  printTableauHTML,
+  buildTableauStripQrs,
+} from './pdfExport/tableauPdf';
 
 // ─── Arbre (Bracket Tree) ─────────────────────────────────────────────────────
 export {

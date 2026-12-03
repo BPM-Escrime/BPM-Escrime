@@ -543,6 +543,7 @@
       "region": "Región",
       "touches": "Tocados para marcar (1 … máx.)",
       "signature": "Firma",
+      "qr": "QR de entrada remota",
       "letter": "Letra (A / B)",
       "name": "Tirador",
       "score": "Resultado",

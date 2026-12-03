@@ -39,6 +39,8 @@ export interface TableauViewProps {
   arenaCount?: number;
   /** Première piste de l'intervalle (1 par défaut) */
   stripStart?: number;
+  /** URL du serveur distant si la saisie distante est active : QR de piste sur la feuille (#2537) */
+  remoteServerUrl?: string | null;
   onMatchArenaChange?: (
     matchId: string,
     oldArena: number | null,

@@ -60,6 +60,8 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['touches', false],
     ['cards', true],
     ['signature', true],
+    // QR de saisie distante de la piste du match (#2537) ; position = ordre de la colonne
+    ['qr', false],
   ],
 };
 

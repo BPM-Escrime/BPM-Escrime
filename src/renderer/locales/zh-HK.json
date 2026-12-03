@@ -543,6 +543,7 @@
       "region": "地區",
       "touches": "供勾選的擊中數（1 … 最高）",
       "signature": "簽名",
+      "qr": "遠端輸入 QR",
       "letter": "字母 (A / B)",
       "name": "劍手",
       "score": "分數",

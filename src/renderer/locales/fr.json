@@ -543,6 +543,7 @@
       "region": "Région",
       "touches": "Touches à cocher (1 … max)",
       "signature": "Signature",
+      "qr": "QR de saisie distante",
       "letter": "Lettre (A / B)",
       "name": "Tireur",
       "score": "Score",
