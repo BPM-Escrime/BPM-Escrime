@@ -124,6 +124,7 @@ class RefereeAppBase {
     document.getElementById('next-arena-number').textContent = arenaLabel;
     this.setupSocketListeners();
     this.setupTimerInteractions();
+    window.BPRefereeScoreInput.setup(this); // boutons « CA » et crayon, avant l'appui long
     this.setupLongPressInteractions();
     this.setupBatteryMonitor();
     this.applyBlackCardSetting();
@@ -148,6 +149,7 @@ class RefereeAppBase {
           window.BPRefereeBodyZones.preset(this, s.trainingCustomRules);
           this.isTrainingMode = s.isTrainingMode === true;
           this.applySalveButtons(s); // animation de la salve : réglage du poste
+          window.BPRefereeScoreInput.applySession(this, s); // contre-attaque « CA » (#2563)
           window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
@@ -161,7 +163,7 @@ class RefereeAppBase {
               document
                 .querySelectorAll('.btn-plus-1, .btn-plus-3, .btn-plus-5')
                 .forEach(b => (b.style.display = 'none'));
-              this.setupOlympicScoreTap();
+              window.BPRefereeScoreInput.olympicTap(this);
             }
             this.updateRestButton();
             // Carton blanc remplacé par le carton de passivité (#1026)
@@ -277,20 +279,6 @@ class RefereeAppBase {
     if (result.synced > 0) this.showNotification(window.T('referee.synced', { n: result.synced }));
   }
 
-  // Olympique (#1713) : un clic sur la case score du tireur ajoute 1 point
-  setupOlympicScoreTap() {
-    ['A', 'B'].forEach(fencer => {
-      const el = document.getElementById(`score-${fencer.toLowerCase()}`);
-      if (!el || el.dataset.tapBound) return;
-      el.dataset.tapBound = '1';
-      el.style.cursor = 'pointer';
-      el.addEventListener('click', () => {
-        if (!this.isModernFencing || this.customScoring) return;
-        this.addScore(fencer, this.slotPoints(1));
-      });
-    });
-  }
-
   setupLongPressInteractions() {
     const LONG_PRESS_DURATION = 800;
 
@@ -302,6 +290,8 @@ class RefereeAppBase {
       { id: 'btn-plus-1-b', fencer: 'B', points: 1 },
       { id: 'btn-plus-3-b', fencer: 'B', points: 3 },
       { id: 'btn-plus-5-b', fencer: 'B', points: 5 },
+      { id: 'btn-ca-a', fencer: 'A', points: 1 },
+      { id: 'btn-ca-b', fencer: 'B', points: 1 },
     ];
 
     scoreButtonConfigs.forEach(config => {

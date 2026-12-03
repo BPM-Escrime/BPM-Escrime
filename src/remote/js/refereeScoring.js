@@ -63,10 +63,29 @@
     return { ok: true };
   }
 
-  /** Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) */
+  /**
+   * Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) et réglage `laserSalve`
+   * du poste allumé (absent : allumé, comme le défaut du poste)
+   */
   function salveButtonVisible(s) {
-    return !!s.isLaserSabre && !!s.isTrainingMode;
+    return !!s.isLaserSabre && !!s.isTrainingMode && s.laserSalve !== false;
   }
+
+  /** Bouton « CA » (contre-attaque) visible : Sabre Laser et réglage `laserCounterAttack` allumé */
+  function counterAttackVisible(s) {
+    return !!s.isLaserSabre && s.laserCounterAttack === true;
+  }
+
+  /**
+   * Ajustement manuel du score (crayon) : nouveau score borné à 0, sans règle de saisie.
+   * @returns {number}
+   */
+  function adjustedScore(score, delta) {
+    return Math.max(0, (Number(score) || 0) + (Number(delta) || 0));
+  }
+
+  /** Paliers de l'ajustement manuel : 1, 3 ou 5 points, dans les deux sens */
+  const ADJUST_STEPS = [1, 3, 5];
 
   /** Une salve peut-elle être comptée ? Le combat doit être commencé et non terminé */
   function validateSalve(s) {
@@ -114,6 +133,9 @@
     validateAddScore,
     vibrationMs,
     salveButtonVisible,
+    counterAttackVisible,
+    adjustedScore,
+    ADJUST_STEPS,
     validateSalve,
     shouldTriggerChallenger,
     challengerExit,

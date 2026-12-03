@@ -62,10 +62,13 @@
   function apply(app, session) {
     // Réglage du poste lu dans /api/session : animation de la salve (Paramètres → Club / Entraînement)
     if (session) app.salveAnimation = session.salveAnimation !== false;
+    // Réglage du poste « Sabre Laser » : bouton Salve allumé ou non
+    if (session) app.laserSalve = session.laserSalve !== false;
     ensureButtons();
     const visible = window.BPRefereeScoring.salveButtonVisible({
       isLaserSabre: app.isLaserSabre,
       isTrainingMode: app.isTrainingMode,
+      laserSalve: app.laserSalve,
     });
     if (!visible) app.salveRecording = null;
     SIDES.forEach(side => {
