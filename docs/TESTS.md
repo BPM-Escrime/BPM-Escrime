@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 30 | 311 |
-| `src/main/` | 199 | 1826 |
+| `src/main/` | 199 | 1827 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 177 | 1091 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 99 | 1261 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **797** | **6645** |
+| **Total** | **797** | **6646** |
 
-Unitaires : 772 fichiers, 6582 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 772 fichiers, 6583 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4375,7 +4375,7 @@ Unitaires : 772 fichiers, 6582 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/training.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/training.test.ts</code> — 16 tests</summary>
 
 - **serveur d’entraînement**
   - démarre, rend l’adresse, puis arrête
@@ -4385,6 +4385,7 @@ Unitaires : 772 fichiers, 6582 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - hors du poste Electron (pas de port) : unavailable
 - **session**
   - démarre la session avec les règles libres, puis l’arrête
+  - accepte la clé bodyZones (#2559) et la transmet au serveur
   - refus du serveur (session déjà active) : remote\_refused, message gardé
   - entrées bornées : pistes, arme et règles inconnues refusées
   - session, arènes et historique du serveur démarré
