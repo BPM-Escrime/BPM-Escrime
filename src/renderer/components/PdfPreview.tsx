@@ -65,7 +65,6 @@ const PdfPreview: React.FC<Props> = ({ template, docType }) => {
             weapon: 'Épée',
             category: 'Senior',
             logoBase64: logo,
-            maxScore: 5,
           },
           template
         );
