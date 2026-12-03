@@ -50,6 +50,12 @@
   'referee.body_zone_hilt': 'Impugnatura della sciabola',
   'referee.salve_aria': 'Conta una salva per questo tiratore',
   'referee.salve_title': 'Conta una salva per questo tiratore',
+  'referee.counter_attack': 'CA',
+  'referee.counter_attack_title': 'Contrattacco: +1 punto (pressione lunga: togliere 1 punto)',
+  'referee.score_adjust_title': 'Correggi il punteggio',
+  'referee.score_adjust_hint':
+    'Correzione a passi di 1, 3 o 5 punti in ogni momento (morte improvvisa inclusa). Le regole di punteggio non si applicano.',
+  'referee.score_adjust_close': 'Chiudi',
   'referee.card_yellow': 'Cartellino giallo (+3 avv.)',
   'referee.card_red': 'Cartellino rosso (+5 avv.)',
   'referee.sudden_death': 'MORTE IMPROVVISA',

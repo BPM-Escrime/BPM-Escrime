@@ -53,6 +53,12 @@
   'referee.body_zone_hilt': 'Manche du sabre',
   'referee.salve_aria': 'Compter une salve pour ce tireur',
   'referee.salve_title': 'Compter une salve pour ce tireur',
+  'referee.counter_attack': 'CA',
+  'referee.counter_attack_title': 'Contre-attaque : +1 point (appui long : retirer 1 point)',
+  'referee.score_adjust_title': 'Corriger le score',
+  'referee.score_adjust_hint':
+    "Ajustement par paliers de 1, 3 ou 5 points, à tout moment (mort subite comprise). Les règles de saisie ne s'appliquent pas.",
+  'referee.score_adjust_close': 'Fermer',
   'referee.card_yellow': 'Carton jaune (+3 adv)',
   'referee.card_red': 'Carton rouge (+5 adv)',
   'referee.sudden_death': 'MORT SUBITE',

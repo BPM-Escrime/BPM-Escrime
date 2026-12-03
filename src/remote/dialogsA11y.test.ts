@@ -23,8 +23,8 @@ describe('dialogues des pages distantes (#1537)', () => {
     });
   }
 
-  it('referee.html : 5 dialogues (fin de match, carton noir, raison, poule, signature)', () => {
+  it('referee.html : 6 dialogues (fin de match, correction du score, carton noir, raison, poule, signature)', () => {
     const html = fs.readFileSync(path.join(__dirname, 'referee.html'), 'utf8');
-    expect((html.match(/role="dialog"/g) ?? []).length).toBe(5);
+    expect((html.match(/role="dialog"/g) ?? []).length).toBe(6);
   });
 });

@@ -125,6 +125,7 @@ class RefereeAppBase {
     this.setupSocketListeners();
     this.setupTimerInteractions();
     this.setupLongPressInteractions();
+    this.setupScoreAdjust();
     this.setupBatteryMonitor();
     this.applyBlackCardSetting();
     this.showNextMatchesScreen();
@@ -148,6 +149,9 @@ class RefereeAppBase {
           window.BPRefereeBodyZones.preset(this, s.trainingCustomRules);
           this.isTrainingMode = s.isTrainingMode === true;
           this.applySalveButtons(s); // animation de la salve : réglage du poste
+          // Réglage du poste « Sabre Laser » : bouton contre-attaque « CA » (#2563)
+          this.laserCounterAttack = s.laserCounterAttack === true;
+          this.updateCounterAttackButtons();
           window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
@@ -302,6 +306,9 @@ class RefereeAppBase {
       { id: 'btn-plus-1-b', fencer: 'B', points: 1 },
       { id: 'btn-plus-3-b', fencer: 'B', points: 3 },
       { id: 'btn-plus-5-b', fencer: 'B', points: 5 },
+      // Contre-attaque (Sabre Laser) : +1 point, appui long = retrait d'1 point (#2563)
+      { id: 'btn-ca-a', fencer: 'A', points: 1 },
+      { id: 'btn-ca-b', fencer: 'B', points: 1 },
     ];
 
     scoreButtonConfigs.forEach(config => {
@@ -846,6 +853,93 @@ class RefereeAppBase {
         btn.title = z && z.label ? z.label : '';
       });
     });
+  }
+
+  // Bouton « CA » (contre-attaque, Sabre Laser) : visible selon le réglage du poste (#2563)
+  updateCounterAttackButtons() {
+    const visible = window.BPRefereeScoring.counterAttackVisible({
+      isLaserSabre: this.isLaserSabre,
+      laserCounterAttack: this.laserCounterAttack,
+    });
+    ['a', 'b'].forEach(side => {
+      const btn = document.getElementById(`btn-ca-${side}`);
+      if (btn) btn.classList.toggle('ca-on', visible);
+    });
+  }
+
+  // Crayon : ouvre la correction manuelle du score (#2563)
+  setupScoreAdjust() {
+    const open = document.getElementById('btn-score-adjust');
+    if (open && !open.dataset.bound) {
+      open.dataset.bound = '1';
+      open.addEventListener('click', () => this.openScoreAdjust());
+    }
+    const close = document.getElementById('score-adjust-close');
+    if (close && !close.dataset.bound) {
+      close.dataset.bound = '1';
+      close.addEventListener('click', () => this.closeScoreAdjust());
+    }
+    document.querySelectorAll('[data-adjust-fencer][data-adjust-delta]').forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () =>
+        this.adjustScore(btn.dataset.adjustFencer, Number(btn.dataset.adjustDelta))
+      );
+    });
+  }
+
+  openScoreAdjust() {
+    if (!this.currentMatch) return;
+    if (this.matchStatus === 'not_started') {
+      this.showNotification(window.T('referee.start_first'));
+      return;
+    }
+    if (this.matchStatus === 'finished') return;
+    this.renderScoreAdjust();
+    document.getElementById('score-adjust-modal')?.classList.add('active');
+  }
+
+  closeScoreAdjust() {
+    document.getElementById('score-adjust-modal')?.classList.remove('active');
+  }
+
+  renderScoreAdjust() {
+    const set = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    set('score-adjust-name-a', document.getElementById('fencer-a-name')?.textContent || 'A');
+    set('score-adjust-name-b', document.getElementById('fencer-b-name')?.textContent || 'B');
+    set('score-adjust-value-a', String(this.scoreA));
+    set('score-adjust-value-b', String(this.scoreB));
+  }
+
+  // Correction manuelle (crayon) : sans règle de saisie (zones, mort subite zone C), score ≥ 0.
+  // Recalcule la mort subite comme addScore / removeScore. Vrai si le score a été modifié.
+  adjustScore(fencer, delta) {
+    if (!this.currentMatch) return false;
+    if (this.matchStatus === 'not_started' || this.matchStatus === 'finished') return false;
+    if (delta > 0 && this.cyranoMasterLock) {
+      this.showNotification(window.T('referee.cyrano_master_lock'));
+      return false;
+    }
+    if (navigator.vibrate) navigator.vibrate(30);
+    const ef = this._effectiveFencer(fencer);
+    if (ef === 'A') this.scoreA = BPRefereeScoring.adjustedScore(this.scoreA, delta);
+    else this.scoreB = BPRefereeScoring.adjustedScore(this.scoreB, delta);
+
+    const exit = BPRefereeScoring.challengerExit(this);
+    if (exit) {
+      this.overtimeType = exit.overtimeType;
+      this.isSuddenDeath = exit.isSuddenDeath;
+      this.updateSuddenDeathUI();
+    }
+    this.updateScores();
+    if (BPRefereeScoring.shouldTriggerChallenger(this)) this.triggerSuddenDeathChallenger();
+    this.broadcastUpdate();
+    this.saveScore();
+    this.renderScoreAdjust();
+    return true;
   }
 
   addScore(fencer, points) {

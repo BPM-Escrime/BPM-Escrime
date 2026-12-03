@@ -41,6 +41,16 @@ export interface AppSettings {
    */
   salveAnimation: boolean;
   /**
+   * Contre-attaque (Sabre Laser) : bouton « CA » sur chaque tireur de la tablette arbitre, +1 point
+   * et retrait par appui long. Éteinte par défaut ; lue par la tablette via /api/session.
+   */
+  laserCounterAttack: boolean;
+  /**
+   * Salve (Sabre Laser d'entraînement et Mode Club) : bouton Salve sur la tablette arbitre.
+   * Activée par défaut ; éteinte, le bouton disparaît (le compte des salves déjà saisies reste).
+   */
+  laserSalve: boolean;
+  /**
    * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : lu par l'écran seulement,
    * jamais par le moteur ni le MCP. Activé par défaut depuis le 2026-11-29 (#2397, ADR-0032
    * amendée) ; le désactiver rend l'ancienne interface. Retiré à la sortie de la 3.0.
@@ -74,6 +84,8 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   agentFolders: [],
   inkSaving: false,
   salveAnimation: true,
+  laserCounterAttack: false,
+  laserSalve: true,
   formulaPreview: true,
   formulaExpert: false,
   matchDurations: DEFAULT_DURATION_CONFIG,
@@ -131,6 +143,8 @@ export function validateAppSetting<K extends AppSettingKey>(
       return value as AppSettings[K];
     case 'inkSaving':
     case 'salveAnimation':
+    case 'laserCounterAttack':
+    case 'laserSalve':
     case 'formulaPreview':
     case 'formulaExpert':
       if (typeof value !== 'boolean') fail('booléen');

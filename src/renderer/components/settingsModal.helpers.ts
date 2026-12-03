@@ -12,6 +12,7 @@ import {
   PenLine,
   Settings as SettingsIcon,
   ShieldCheck,
+  Swords,
   Volume2,
   type LucideIcon,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ export type SettingsSectionId =
   | 'notifications'
   | 'privacy'
   | 'club'
+  | 'laser'
   | 'venues'
   | 'client_server'
   | 'system';
@@ -60,6 +62,8 @@ export type SettingsItemId =
   | 'venues'
   | 'match_durations'
   | 'salve_animation'
+  | 'laser_counter_attack'
+  | 'laser_salve'
   | 'station_server'
   | 'station_accounts';
 
@@ -155,6 +159,29 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
           'settings.salve_animation_title',
           'settings.salve_animation_hint',
           'settings.salve_animation_disable',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'laser',
+    icon: Swords,
+    labelKey: 'settings.section_laser',
+    items: [
+      {
+        id: 'laser_counter_attack',
+        keys: [
+          'settings.laser_counter_attack_title',
+          'settings.laser_counter_attack_hint',
+          'settings.laser_counter_attack_enable',
+        ],
+      },
+      {
+        id: 'laser_salve',
+        keys: [
+          'settings.laser_salve_title',
+          'settings.laser_salve_hint',
+          'settings.laser_salve_enable',
         ],
       },
     ],
