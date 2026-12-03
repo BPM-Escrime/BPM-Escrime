@@ -117,7 +117,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 177 | 1091 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 65 | 489 |
+| `src/remote/` | 67 | 502 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 99 | 1261 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **797** | **6646** |
+| **Total** | **799** | **6659** |
 
-Unitaires : 772 fichiers, 6583 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 774 fichiers, 6596 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9694,7 +9694,7 @@ Unitaires : 772 fichiers, 6583 tests. E2E : 25 fichiers, 63 tests (comptage stat
 
 - **dialogues des pages distantes (#1537)**
   - ${page} : chaque role=dialog est modal et nommé
-  - referee.html : 5 dialogues (fin de match, carton noir, raison, poule, signature)
+  - referee.html : 5 dialogues statiques (fin de match, carton noir, raison, poule, signature) ; la modale de correction est créée par refereeScoreInput.js
 
 </details>
 
@@ -10254,6 +10254,21 @@ Unitaires : 772 fichiers, 6583 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/js/refereeLaserSettings.test.ts</code> — 6 tests</summary>
+
+- **contre-attaque (bouton CA)**
+  - visible seulement en Sabre Laser avec le réglage allumé
+- **bouton salve : réglage du poste**
+  - reste visible par défaut (absent) et disparaît quand le réglage est éteint
+- **correction manuelle du score (crayon)**
+  - ajoute ou retire 1, 3 ou 5 points
+  - ne descend jamais sous 0
+  - ignore les valeurs non numériques
+  - sort de la mort subite challenger si un score repasse sous 10
+
+</details>
+
+<details>
 <summary><code>src/remote/js/refereeLists.test.ts</code> — 9 tests</summary>
 
 - **refereeLists.js données**
@@ -10341,6 +10356,22 @@ Unitaires : 772 fichiers, 6583 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - combat changé ou terminé : la salve ouverte est abandonnée
   - combat non commencé : ni salve, ni animation
   - animation désactivée (réglage du poste) : salve comptée et envoyée, sans animation
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 7 tests</summary>
+
+- **setup : contrôles construits**
+  - crée le crayon après « Retour », un bouton CA par tireur et une modale dialogue
+  - est idempotent : un second setup ne duplique rien
+- **crayon : correction du score**
+  - ajoute et retire par paliers, sans descendre sous 0
+  - fonctionne en mort subite : sort du mode si un score repasse sous 10
+  - refusé avant le départ et après la fin du combat
+  - le clic sur le crayon ouvre la modale, « Fermer » la referme
+- **contre-attaque « CA »**
+  - visible seulement si le réglage du poste est allumé (applySession)
 
 </details>
 
