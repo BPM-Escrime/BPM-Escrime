@@ -124,7 +124,7 @@ class RefereeAppBase {
     document.getElementById('next-arena-number').textContent = arenaLabel;
     this.setupSocketListeners();
     this.setupTimerInteractions();
-    window.BPRefereeScoreInput.setup(this); // boutons « CA » et crayon, avant l'appui long
+    window.BPRefereeScoreInput.setup(this); // boutons « CA », avant l'appui long
     this.setupLongPressInteractions();
     this.setupBatteryMonitor();
     this.applyBlackCardSetting();

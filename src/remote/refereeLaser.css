@@ -1,4 +1,4 @@
-/* BPM - Escrime - Arbitre : contre-attaque « CA » et correction du score (#2563) */
+/* BPM - Escrime - Arbitre : contre-attaque « CA » (#2563) */
 /* Contre-attaque « CA » : visible seulement si le réglage du poste est allumé (#2563) */
 .score-btn.btn-ca {
   display: none;
@@ -12,49 +12,4 @@
   padding: 0.6rem 0.8rem;
   font-size: 0.9rem;
   border-radius: 0.35rem;
-}
-
-/* Correction manuelle du score (crayon, #2563) */
-.score-adjust-hint {
-  margin: 0 0 0.75rem;
-  font-size: 0.85rem;
-  opacity: 0.85;
-}
-.score-adjust-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0.6rem 0;
-  flex-wrap: wrap;
-}
-.score-adjust-name {
-  flex: 1 1 6rem;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 700;
-}
-.score-adjust-value {
-  min-width: 2.5ch;
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.score-adjust-steps {
-  display: flex;
-  gap: 0.3rem;
-  flex-wrap: wrap;
-}
-.score-adjust-steps button {
-  min-width: 2.6rem;
-  min-height: 2.6rem;
-  padding: 0 0.4rem;
-  font-weight: 700;
-  border-radius: 0.5rem;
-  border: 1.5px solid currentColor;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }

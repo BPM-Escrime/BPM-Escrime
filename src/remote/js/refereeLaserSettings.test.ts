@@ -1,6 +1,6 @@
 /**
  * Réglages du poste « Sabre Laser » sur la tablette arbitre (#2563) : contre-attaque (« CA »),
- * salve, correction manuelle du score (crayon). Règles pures de refereeScoring.js.
+ * salve. Règles pures de refereeScoring.js (crayon de correction retiré).
  */
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'module';
@@ -26,24 +26,14 @@ describe('bouton salve : réglage du poste', () => {
   });
 });
 
-describe('correction manuelle du score (crayon)', () => {
-  it('ajoute ou retire 1, 3 ou 5 points', () => {
-    expect(S.ADJUST_STEPS).toEqual([1, 3, 5]);
-    expect(S.adjustedScore(4, 5)).toBe(9);
-    expect(S.adjustedScore(9, -3)).toBe(6);
-    expect(S.adjustedScore(10, -1)).toBe(9);
+describe('crayon de correction retiré', () => {
+  it("n'expose plus l'ajustement manuel", () => {
+    expect(S.adjustedScore).toBeUndefined();
+    expect(S.ADJUST_STEPS).toBeUndefined();
   });
+});
 
-  it('ne descend jamais sous 0', () => {
-    expect(S.adjustedScore(2, -5)).toBe(0);
-    expect(S.adjustedScore(0, -1)).toBe(0);
-  });
-
-  it('ignore les valeurs non numériques', () => {
-    expect(S.adjustedScore(undefined, 3)).toBe(3);
-    expect(S.adjustedScore(4, NaN)).toBe(4);
-  });
-
+describe('mort subite challenger', () => {
   it('sort de la mort subite challenger si un score repasse sous 10', () => {
     const exit = S.challengerExit({
       isSuddenDeath: true,
