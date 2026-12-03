@@ -57,7 +57,7 @@
     anchor.parentNode.insertBefore(btn, anchor);
   }
 
-  /** Crée les six boutons de zone de chaque tireur (une fois), masqués par défaut */
+  /** Crée les six boutons de zone de chaque tireur (une fois), masqués par défaut, à la place des points */
   function ensureZoneRows(app) {
     SIDES.forEach(side => {
       if (document.getElementById(`body-zones-${side}`)) return;
@@ -75,7 +75,10 @@
         b.addEventListener('click', () => add(app, b.dataset.side, b.dataset.zone));
         row.appendChild(b);
       });
-      box.appendChild(row);
+      // À la place des boutons de points (+1 +3 +5), au-dessus des cartons
+      const scoreRow = box.querySelector('.score-buttons');
+      if (scoreRow) scoreRow.parentNode.insertBefore(row, scoreRow);
+      else box.appendChild(row);
     });
   }
 

@@ -39,8 +39,8 @@ function fakeApp(overrides: Record<string, unknown> = {}) {
 function mountDom() {
   document.body.innerHTML = `
     <div class="inl-3aee51"><button id="btn-back-to-list">← Retour</button></div>
-    <div id="fencer-a-box"><div id="fencer-a-name">Rouge</div><div class="score-buttons"></div></div>
-    <div id="fencer-b-box"><div id="fencer-b-name">Bleu</div><div class="score-buttons"></div></div>
+    <div id="fencer-a-box"><div id="fencer-a-name">Rouge</div><div class="score-buttons"></div><div class="card-buttons"></div></div>
+    <div id="fencer-b-box"><div id="fencer-b-name">Bleu</div><div class="score-buttons"></div><div class="card-buttons"></div></div>
   `;
 }
 
@@ -54,8 +54,8 @@ beforeEach(() => {
 describe('setup : contrôles construits', () => {
   it('crée un bouton CA par tireur, sans crayon ni modale de correction', () => {
     I.setup(fakeApp());
-    expect(document.querySelector('#fencer-a-box .score-buttons #btn-ca-a')).not.toBeNull();
-    expect(document.querySelector('#fencer-b-box .score-buttons #btn-ca-b')).not.toBeNull();
+    expect(document.querySelector('#fencer-a-box .card-buttons #btn-ca-a')).not.toBeNull();
+    expect(document.querySelector('#fencer-b-box .card-buttons #btn-ca-b')).not.toBeNull();
     expect(document.getElementById('btn-score-adjust')).toBeNull();
     expect(document.getElementById('score-adjust-modal')).toBeNull();
     expect(I.adjust).toBeUndefined();

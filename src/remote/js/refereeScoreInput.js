@@ -36,7 +36,8 @@
   /** Crée les boutons « CA » (crayon de correction retiré, #2563) */
   function buildControls() {
     ['a', 'b'].forEach(side => {
-      const row = document.querySelector(`#fencer-${side}-box .score-buttons`);
+      // Rangée des cartons, à côté du bouton Salve (plus de ligne pleine sous +1 / +3 / +5)
+      const row = document.querySelector(`#fencer-${side}-box .card-buttons`);
       if (!row || document.getElementById(`btn-ca-${side}`)) return;
       const ca = el('button', 'score-btn btn-ca', window.T('referee.counter_attack'));
       ca.type = 'button';

@@ -53,6 +53,13 @@ beforeEach(() => {
 });
 
 describe('refereeSalve.js', () => {
+  it('Salve se place juste avant le bouton « CA » de la rangée des cartons', () => {
+    const row = document.querySelector('#fencer-a-box .card-buttons')!;
+    row.innerHTML = '<button id="btn-card-red-a"></button><button id="btn-ca-a"></button>';
+    R.apply(makeApp());
+    expect([...row.children].map(b => b.id)).toEqual(['btn-card-red-a', 'btn-salve-a', 'btn-ca-a']);
+  });
+
   it('Salve ouvre la salve : « Fin de salve » clignote, rien n’est compté ni envoyé', () => {
     const app = makeApp();
     R.apply(app);
