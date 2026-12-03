@@ -300,6 +300,10 @@
     "ink_saving_hint": "Rimuove gli sfondi colorati e stampa testi e linee in nero su stampe e PDF. Le immagini diventano in scala di grigi.",
     "ink_saving_enable": "Attiva il risparmio di inchiostro",
     "ink_saving_error": "Impossibile salvare l'impostazione.",
+    "print_pending_title": "Assalti già registrati",
+    "print_pending_hint": "Fogli d'assalto del tabellone (stampa e PDF): vengono proposti solo gli assalti senza risultato convalidato. Un punteggio in corso non è un risultato convalidato.",
+    "print_pending_enable": "Escludi gli assalti il cui risultato è già registrato",
+    "print_pending_error": "Impossibile salvare l'impostazione.",
     "salve_animation_title": "Animazione della salva",
     "salve_animation_hint": "Sciabola Laser, allenamento e Modalità Club: la salva è contata sul tablet arbitro e sullo schermo dell'arena. Applicato al ricaricamento degli schermi.",
     "salve_animation_disable": "Disattiva l'animazione della salva",
@@ -2648,7 +2652,9 @@
     "sheets_one": "{{count}} foglio",
     "sheets_other": "{{count}} fogli",
     "do_print": "Stampa",
-    "do_generate": "Genera PDF"
+    "do_generate": "Genera PDF",
+    "pending_only": "Gli assalti il cui risultato è già registrato non vengono proposti (Impostazioni ▸ Esportazioni PDF).",
+    "none_pending": "Nessun assalto da stampare: tutti i risultati sono già registrati."
   },
   "matchOrder": {
     "title": "Ordine ufficiale degli incontri",

@@ -403,6 +403,10 @@
     "ink_saving_hint": "Entfernt farbige Hintergründe und druckt Text und Linien schwarz auf Ausdrucken und PDFs. Bilder werden in Graustufen gedruckt.",
     "ink_saving_enable": "Tintensparmodus aktivieren",
     "ink_saving_error": "Die Einstellung konnte nicht gespeichert werden.",
+    "print_pending_title": "Bereits erfasste Gefechte",
+    "print_pending_hint": "Gefechtsblätter des Tableaus (Druck und PDF): Es werden nur Gefechte ohne bestätigtes Ergebnis angeboten. Ein laufend eingegebener Stand ist kein bestätigtes Ergebnis.",
+    "print_pending_enable": "Gefechte mit bereits erfasstem Ergebnis ausschließen",
+    "print_pending_error": "Einstellung konnte nicht gespeichert werden.",
     "salve_animation_title": "Salven-Animation",
     "salve_animation_hint": "Laserschwert, Training und Vereinsmodus: Die Salve wird auf dem Schiedsrichter-Tablet und dem Arena-Bildschirm gezählt. Wirksam nach Neuladen der Bildschirme.",
     "salve_animation_disable": "Salven-Animation deaktivieren",
@@ -2648,7 +2652,9 @@
     "sheets_one": "{{count}} Blatt",
     "sheets_other": "{{count}} Blätter",
     "do_print": "Drucken",
-    "do_generate": "PDF erstellen"
+    "do_generate": "PDF erstellen",
+    "pending_only": "Gefechte mit bereits erfasstem Ergebnis werden nicht angeboten (Einstellungen ▸ PDF-Exporte).",
+    "none_pending": "Kein Gefecht zu drucken: Alle Ergebnisse sind bereits erfasst."
   },
   "matchOrder": {
     "title": "Offizielle Gefechtsreihenfolge",

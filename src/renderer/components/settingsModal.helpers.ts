@@ -104,7 +104,15 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
     labelKey: 'settings.section_documents',
     items: [
       { id: 'logo', keys: ['settings.logo_title', 'settings.logo_hint'] },
-      { id: 'pdf', keys: ['settings.pdf_title', 'settings.pdf_hint'] },
+      {
+        id: 'pdf',
+        keys: [
+          'settings.pdf_title',
+          'settings.pdf_hint',
+          'settings.print_pending_title',
+          'settings.print_pending_enable',
+        ],
+      },
       {
         id: 'ink_saving',
         keys: [

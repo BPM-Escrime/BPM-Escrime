@@ -15,7 +15,10 @@ import { Modal } from '../common/Modal';
 
 interface TableauPdfModalProps {
   pdfMode: 'print' | 'pdf';
+  /** Matchs proposés : déjà filtrés par printableTableauMatches (#2493) */
   matches: TableauMatch[];
+  /** Réglage du poste : matchs au résultat validé retirés (message si aucun reste) */
+  pendingOnly?: boolean;
   pdfMatchesPerPage: number;
   setPdfMatchesPerPage: (n: number) => void;
   selectedRounds: Set<number>;
@@ -56,6 +59,7 @@ const PDF_STYLES = {
 const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
   pdfMode,
   matches,
+  pendingOnly = false,
   pdfMatchesPerPage,
   setPdfMatchesPerPage,
   selectedRounds,
@@ -64,13 +68,16 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const selectedCount = matches.filter(
+    m => selectedRounds.has(m.round) && !m.isBye && m.fencerA && m.fencerB
+  ).length;
   // Portail sur body : échappe aux ancêtres transformés (animations de phase)
   return createPortal(
     <Modal
       footer={
         <>
           <Button onClick={onClose}>{t('actions.cancel')}</Button>
-          <Button variant="primary" onClick={onExport} disabled={selectedRounds.size === 0}>
+          <Button variant="primary" onClick={onExport} disabled={selectedCount === 0}>
             {pdfMode === 'print' ? t('tableauPdf.do_print') : t('tableauPdf.do_generate')}
           </Button>
         </>
@@ -85,6 +92,11 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
       className="is-2c8110"
     >
       <p style={PDF_STYLES.pdfModalHint}>{t('tableauPdf.hint')}</p>
+      {pendingOnly && (
+        <p style={PDF_STYLES.pdfModalHint} data-testid="tableau-pdf-pending-only">
+          {matches.length === 0 ? t('tableauPdf.none_pending') : t('tableauPdf.pending_only')}
+        </p>
+      )}
       <label style={PDF_STYLES.pdfModalLabel}>
         {t('tableauPdf.per_a4')}{' '}
         <span style={PDF_STYLES.pdfModalMaxHint}>
@@ -143,17 +155,10 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
             </label>
           ))}
       </div>
-      {(() => {
-        const count = matches.filter(
-          m => selectedRounds.has(m.round) && !m.isBye && m.fencerA && m.fencerB
-        ).length;
-        return (
-          <p style={PDF_STYLES.pdfModalCountHint}>
-            {t('tableauPdf.matches', { count })} →{' '}
-            {t('tableauPdf.sheets', { count: Math.ceil(count / pdfMatchesPerPage) })}
-          </p>
-        );
-      })()}
+      <p style={PDF_STYLES.pdfModalCountHint}>
+        {t('tableauPdf.matches', { count: selectedCount })} →{' '}
+        {t('tableauPdf.sheets', { count: Math.ceil(selectedCount / pdfMatchesPerPage) })}
+      </p>
     </Modal>,
     document.body
   );

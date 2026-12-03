@@ -300,6 +300,10 @@
     "ink_saving_hint": "Quita los fondos de color y imprime el texto y las líneas en negro en impresiones y PDF. Las imágenes pasan a escala de grises.",
     "ink_saving_enable": "Activar el ahorro de tinta",
     "ink_saving_error": "No se pudo guardar el ajuste.",
+    "print_pending_title": "Asaltos ya registrados",
+    "print_pending_hint": "Hojas de asalto del cuadro (impresión y PDF): solo se proponen los asaltos sin resultado validado. Un marcador en curso no es un resultado validado.",
+    "print_pending_enable": "Excluir los asaltos cuyo resultado ya está registrado",
+    "print_pending_error": "No se pudo guardar el ajuste.",
     "salve_animation_title": "Animación de la salva",
     "salve_animation_hint": "Sable Láser, entrenamiento y Modo Club: la salva se cuenta en la tableta del árbitro y en la pantalla de la arena. Se aplica al recargar las pantallas.",
     "salve_animation_disable": "Desactivar la animación de la salva",
@@ -2648,7 +2652,9 @@
     "sheets_one": "{{count}} hoja",
     "sheets_other": "{{count}} hojas",
     "do_print": "Imprimir",
-    "do_generate": "Generar PDF"
+    "do_generate": "Generar PDF",
+    "pending_only": "Los asaltos cuyo resultado ya está registrado no se proponen (Ajustes ▸ Exportaciones PDF).",
+    "none_pending": "Ningún asalto que imprimir: todos los resultados ya están registrados."
   },
   "matchOrder": {
     "title": "Orden oficial de los combates",

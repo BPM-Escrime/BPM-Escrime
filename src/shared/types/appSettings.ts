@@ -36,6 +36,11 @@ export interface AppSettings {
   /** Économie d'encre à l'impression : fonds retirés, texte et traits en noir (PDF compris) */
   inkSaving: boolean;
   /**
+   * Feuilles de match du tableau (#2493) : seuls les matchs sans résultat validé sont proposés à
+   * l'impression et à l'export PDF. Activé par défaut ; éteint, tous les matchs disputables.
+   */
+  printPendingMatchesOnly: boolean;
+  /**
    * Animation de la salve (Sabre Laser, entraînement et Mode Club) sur la tablette arbitre et
    * l'écran d'arène. Activée par défaut ; éteinte, la salve est comptée sans animation.
    */
@@ -83,6 +88,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   remoteInterface: '0.0.0.0',
   agentFolders: [],
   inkSaving: false,
+  printPendingMatchesOnly: true,
   salveAnimation: true,
   laserCounterAttack: false,
   laserSalve: true,
@@ -142,6 +148,7 @@ export function validateAppSetting<K extends AppSettingKey>(
       if (typeof value !== 'string' || !IPV4.test(value)) fail('adresse IPv4');
       return value as AppSettings[K];
     case 'inkSaving':
+    case 'printPendingMatchesOnly':
     case 'salveAnimation':
     case 'laserCounterAttack':
     case 'laserSalve':
