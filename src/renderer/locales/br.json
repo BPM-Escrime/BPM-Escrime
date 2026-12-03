@@ -2643,6 +2643,8 @@
     "per_a4": "Emgannoù dre follenn A4",
     "max": "(d'ar muiañ {{n}})",
     "phases": "Prantadoù da lakaat",
+    "placement_phases": "Emgannoù renkañ",
+    "placement_label": "Plasoù {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} emgann",
     "matches_other": "{{count}} emgann",
     "sheets_one": "{{count}} follenn",

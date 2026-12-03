@@ -2643,6 +2643,8 @@
     "per_a4": "Combates por folha A4",
     "max": "(máx. {{n}})",
     "phases": "Fases a incluir",
+    "placement_phases": "Combates de classificação",
+    "placement_label": "Lugares {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} combate",
     "matches_other": "{{count}} combates",
     "sheets_one": "{{count}} folha",

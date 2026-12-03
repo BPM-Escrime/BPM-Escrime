@@ -2643,6 +2643,8 @@
     "per_a4": "每張 A4 的比賽數",
     "max": "（最多 {{n}}）",
     "phases": "要包含的階段",
+    "placement_phases": "排名賽",
+    "placement_label": "第 {{from}}–{{to}} 名 — {{round}}",
     "matches_one": "{{count}} 場",
     "matches_other": "{{count}} 場",
     "sheets_one": "{{count}} 頁",

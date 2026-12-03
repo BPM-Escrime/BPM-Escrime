@@ -2643,6 +2643,8 @@
     "per_a4": "Incontri per foglio A4",
     "max": "(max {{n}})",
     "phases": "Fasi da includere",
+    "placement_phases": "Assalti di piazzamento",
+    "placement_label": "Posti {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} incontro",
     "matches_other": "{{count}} incontri",
     "sheets_one": "{{count}} foglio",

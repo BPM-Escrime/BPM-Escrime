@@ -2643,6 +2643,8 @@
     "per_a4": "Gefechte pro A4-Blatt",
     "max": "(max. {{n}})",
     "phases": "Einzuschließende Phasen",
+    "placement_phases": "Platzierungsgefechte",
+    "placement_label": "Plätze {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} Gefecht",
     "matches_other": "{{count}} Gefechte",
     "sheets_one": "{{count}} Blatt",

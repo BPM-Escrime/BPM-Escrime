@@ -31,6 +31,8 @@ export const PDF_DIALOG_INIT = {
   pdfMode: 'pdf' as 'print' | 'pdf',
   pdfMatchesPerPage: MAX_MATCHES_PER_PAGE_TABLEAU,
   selectedRounds: new Set<number>(),
+  /** Tours des tableaux de classement à imprimer (clés `bracketId:tour`, #2492) */
+  selectedPlacementRounds: new Set<string>(),
 };
 
 export type DESignatures = Record<string, { A?: string; B?: string }>;
