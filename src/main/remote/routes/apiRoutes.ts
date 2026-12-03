@@ -34,6 +34,8 @@ export interface ApiRouteContext extends MatchRouteContext {
     disableSuddenDeath: boolean;
     /** Démo autonome (arbitre virtuel + poules simulées) */
     demo?: boolean;
+    /** Zones du corps dès le départ (ADR-0055) */
+    bodyZones?: boolean;
   } | null;
   readonly ttsConfig: { voiceName: string | null; rate: number; announce: Record<string, boolean> };
   readonly stripPlan: { start: number; unavailable: number[] };

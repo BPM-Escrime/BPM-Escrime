@@ -154,6 +154,17 @@ describe('session', () => {
     expect(calls).toEqual([['startTrainingSession', 2, 'E', rules], ['stopTrainingSession']]);
   });
 
+  it('accepte la clé bodyZones (#2559) et la transmet au serveur', async () => {
+    const rules = {
+      matchDurationSeconds: 180,
+      allowedZones: [],
+      disableSuddenDeath: false,
+      bodyZones: true,
+    };
+    await invoke(ctx, 'startTrainingSession', { strips: 1, weapon: 'S', customRules: rules });
+    expect(calls).toEqual([['startTrainingSession', 1, 'S', rules]]);
+  });
+
   it('refus du serveur (session déjà active) : remote_refused, message gardé', async () => {
     sessionFails = true;
     await expect(

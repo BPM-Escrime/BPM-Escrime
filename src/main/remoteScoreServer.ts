@@ -327,6 +327,7 @@ export class RemoteScoreServer {
     allowedZones: string[];
     disableSuddenDeath: boolean;
     demo?: boolean; // démo autonome (arbitre virtuel)
+    bodyZones?: boolean; // zones du corps dès le départ (ADR-0055)
   } | null = null;
   private sessionLogo: string | null = null; // Logo organisateur (base64) pour kiosk et affichages publics
   private sessionWallpaper: string | null = null; // Fond d'écran (base64) affiché sur les arènes en attente
