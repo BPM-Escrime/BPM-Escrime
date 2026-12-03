@@ -54,6 +54,12 @@
   'referee.body_zone_hilt': 'Empunyadura del sabre',
   'referee.salve_aria': 'Comptar una salva per a aquest tirador',
   'referee.salve_title': 'Comptar una salva per a aquest tirador',
+  'referee.counter_attack': 'CA',
+  'referee.counter_attack_title': 'Contraatac: +1 punt (premuda llarga: treure 1 punt)',
+  'referee.score_adjust_title': 'Corregeix el marcador',
+  'referee.score_adjust_hint':
+    "Ajust per passos d'1, 3 o 5 punts en qualsevol moment (mort sobtada inclosa). No s'apliquen les regles de puntuació.",
+  'referee.score_adjust_close': 'Tanca',
   'referee.card_yellow': 'Targeta groga (+3 adv.)',
   'referee.card_red': 'Targeta vermella (+5 adv.)',
   'referee.sudden_death': 'MORT SOBTADA',

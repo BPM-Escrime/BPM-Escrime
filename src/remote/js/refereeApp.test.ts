@@ -195,7 +195,10 @@ describe('armes olympiques : point au clic sur la case score (#1713)', () => {
     app.isModernFencing = true;
     app.customScoring = null;
     // Même chemin que l'init olympique (le +1 est masqué, les tap sont branchés)
-    (app as unknown as { setupOlympicScoreTap: () => void }).setupOlympicScoreTap();
+    // Tap olympique déplacé dans refereeScoreInput.js (découpage de refereeAppBase.js, plafond 1500)
+    (
+      dom.window as unknown as { BPRefereeScoreInput: { olympicTap: (a: unknown) => void } }
+    ).BPRefereeScoreInput.olympicTap(app);
     doc.getElementById('btn-plus-1-a')!.style.display = 'none';
     expect(doc.getElementById('btn-plus-1-a')!.style.display).toBe('none');
     app.currentMatch = { id: 'm1' };

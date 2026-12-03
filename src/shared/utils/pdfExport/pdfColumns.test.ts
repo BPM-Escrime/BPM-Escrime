@@ -88,20 +88,23 @@ describe('Colonnes du modèle PDF (#2475)', () => {
     ]);
   });
 
-  it('poule : touches de 1 au score maximum en face de chaque tireur', () => {
-    const t = withColumns('pool', ['touches', 'signature']);
-    const html = generatePoolHTML(makePool(10), {}, t);
-    expect(headers(html, 'score-grid')).toContain('Touches');
-    const marks = [...html.matchAll(/<span class="touch-mark">(\d+)<\/span>/g)].map(m => m[1]);
-    // deux tireurs × 10 touches
-    expect(marks).toHaveLength(20);
-    expect(marks.slice(0, 10)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  it('poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)', () => {
+    const legacy: PdfTemplate = {
+      ...buildDefaultTemplate('pool'),
+      columns: [
+        { id: 'touches', visible: true, order: 0 },
+        { id: 'signature', visible: true, order: 10 },
+      ],
+    };
+    const html = generatePoolHTML(makePool(10), {}, legacy);
+    expect(headers(html, 'score-grid')).toEqual(['#', 'Tireur', '1', '2', 'Signature']);
+    expect(html).not.toContain('touch-mark');
+    expect(templateColumns(legacy, 'pool')).toEqual(['signature']);
   });
 
-  it('poule : touches absentes si le score maximum est inconnu ou illimité', () => {
-    const t = withColumns('pool', ['touches']);
-    expect(generatePoolHTML(makePool(999), {}, t)).not.toContain('touch-mark"');
-    expect(generatePoolHTML(makePool(0), {}, t)).not.toContain('touch-mark"');
+  it('poule : éditeur sans colonne touches', () => {
+    expect(buildDefaultColumns('pool').map(c => c.id)).not.toContain('touches');
+    expect(buildDefaultColumns('tableau').map(c => c.id)).toContain('touches');
   });
 
   it('tableau : ordre choisi, club en colonne, touches 1 … 15', () => {
