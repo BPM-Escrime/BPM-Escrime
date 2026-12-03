@@ -1176,8 +1176,8 @@ Unitaires : 772 fichiers, 6583 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **Colonnes du modèle PDF (#2475)**
   - sans choix de colonnes : poule et tableau inchangés
   - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
-  - poule : touches de 1 au score maximum en face de chaque tireur
-  - poule : touches absentes si le score maximum est inconnu ou illimité
+  - poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)
+  - poule : éditeur sans colonne touches
   - tableau : ordre choisi, club en colonne, touches 1 … 15
   - tableau : le nom reste imprimé même décoché, à sa place
   - modèle antérieur : colonne nouvelle ajoutée masquée ; autre type ignoré
