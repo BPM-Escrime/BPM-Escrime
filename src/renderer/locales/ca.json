@@ -2647,6 +2647,8 @@
     "per_a4": "Combats per full A4",
     "max": "(màx. {{n}})",
     "phases": "Fases que cal incloure",
+    "placement_phases": "Combats de classificació",
+    "placement_label": "Llocs {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} combat",
     "matches_other": "{{count}} combats",
     "sheets_one": "{{count}} full",

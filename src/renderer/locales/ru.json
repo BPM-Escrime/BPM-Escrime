@@ -2647,6 +2647,8 @@
     "per_a4": "Боёв на лист A4",
     "max": "(макс. {{n}})",
     "phases": "Включаемые этапы",
+    "placement_phases": "Бои за места",
+    "placement_label": "Места {{from}}–{{to}} — {{round}}",
     "matches_one": "Боёв: {{count}}",
     "matches_other": "Боёв: {{count}}",
     "sheets_one": "Листов: {{count}}",

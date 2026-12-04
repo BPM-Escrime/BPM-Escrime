@@ -2647,6 +2647,8 @@
     "per_a4": "Matchs par feuille A4",
     "max": "(max {{n}})",
     "phases": "Phases à inclure",
+    "placement_phases": "Matchs de classement",
+    "placement_label": "Places {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} match",
     "matches_other": "{{count}} matchs",
     "sheets_one": "{{count}} feuille",
