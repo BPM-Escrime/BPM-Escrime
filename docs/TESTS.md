@@ -112,10 +112,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 30 | 311 |
-| `src/main/` | 199 | 1827 |
+| `src/main/` | 199 | 1828 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 177 | 1091 |
+| `src/renderer/components/` | 178 | 1093 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 497 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 24 |
-| `src/shared/domain/` | 99 | 1261 |
+| `src/shared/domain/` | 100 | 1269 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **800** | **6660** |
+| **Total** | **802** | **6671** |
 
-Unitaires : 775 fichiers, 6597 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4076,9 +4076,10 @@ Unitaires : 775 fichiers, 6597 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 40 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 41 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
+- feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
 - mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
 - animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
 - refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
@@ -9270,6 +9271,15 @@ Unitaires : 775 fichiers, 6597 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 2 tests</summary>
+
+- **TableauPdfModal (#2493)**
+  - deux demi-finales dont une terminée : une seule proposée
+  - aucun match éligible : message explicite, impression impossible
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 15 tests</summary>
 
 - **TableauScoreModal**
@@ -12633,6 +12643,21 @@ Unitaires : 775 fichiers, 6597 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - normalisée : casse, espaces, points, tirets
   - bien formé
   - recherche : trouvé, inconnu, mal formé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/printableMatches.test.ts</code> — 8 tests</summary>
+
+- **printableTableauMatches (#2493)**
+  - deux demi-finales dont une terminée : seule celle à jouer est proposée
+  - une saisie partielle (score sans vainqueur) reste imprimable
+  - un résultat annulé (vainqueur effacé) rétablit l’éligibilité
+  - forfait ou abandon : résultat validé, exclu
+  - aucun match éligible : liste vide
+  - option éteinte : comportement d’avant, matchs saisis compris
+  - exempts et matchs sans deux tireurs jamais proposés
+  - matchs de placement : même règle
 
 </details>
 
