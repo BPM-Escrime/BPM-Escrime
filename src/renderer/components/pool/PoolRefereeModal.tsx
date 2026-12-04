@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import React from 'react';
-import { Gavel, Square, SquareCheck } from 'lucide-react';
+import { Gavel, Square, SquareCheck, TriangleAlert } from 'lucide-react';
 import type { Referee } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
@@ -24,6 +24,8 @@ interface PoolRefereeModalProps {
   onAssign: (referee: Referee | null) => void;
   onToggle: (refereeId: string) => void;
   onConfirm: () => void;
+  /** Avertissement d'un arbitre (neutralité, occupé ailleurs) : affiché, jamais bloquant */
+  refereeWarning?: (referee: Referee) => string | undefined;
 }
 
 export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
@@ -38,8 +40,17 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
   onAssign,
   onToggle,
   onConfirm,
+  refereeWarning,
 }) => {
   const { t } = useTranslation();
+  const warning = (ref: Referee) => {
+    const text = refereeWarning?.(ref);
+    return text ? (
+      <span className="pv-ref-warning" title={text}>
+        <Icon icon={TriangleAlert} /> {text}
+      </span>
+    ) : null;
+  };
   return (
     <Modal
       title={isMultiReferee ? t('poolView.assign_referees') : t('poolView.assign_referee')}
@@ -81,6 +92,7 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
                 <Icon icon={selected ? SquareCheck : Square} /> {selected && `${order + 1}.`}{' '}
                 <Icon icon={Gavel} /> {ref.lastName} {ref.firstName}
                 {ref.club && <span className="pv-ref-club">({ref.club})</span>}
+                {warning(ref)}
               </Button>
             );
           })}
@@ -103,6 +115,7 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
             >
               <Icon icon={Gavel} /> {ref.lastName} {ref.firstName}
               {ref.club && <span className="pv-ref-club">({ref.club})</span>}
+              {warning(ref)}
             </Button>
           ))}
       </div>
