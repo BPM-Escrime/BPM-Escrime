@@ -8,11 +8,7 @@ import {
   buildTableauMatches,
 } from '../../../shared/domain/tableau/tableauCalculations';
 import type { ConsolationBracket } from '../../../shared/domain/tableau/tableauTypes';
-import {
-  placementPrintGroups,
-  placementRoundPlaces,
-  selectPrintMatches,
-} from './tableauPrintSelection';
+import { placementPrintGroups, selectPrintMatches } from './tableauPrintSelection';
 
 const fencer = (n: number): Fencer => ({ id: `f${n}`, lastName: `T${n}` }) as unknown as Fencer;
 const ranking = (from: number, count: number): PoolRanking[] =>
@@ -28,16 +24,6 @@ describe('tableauPrintSelection (#2492)', () => {
     const picked = selectPrintMatches(main, [], new Set([8]), new Set());
     expect(picked.map(p => p.match.id)).toEqual(main.filter(m => m.round === 8).map(m => m.id));
     expect(picked.every(p => p.group === undefined)).toBe(true);
-  });
-
-  it('places disputées par tour du tableau de classement', () => {
-    const b = buildConsolationBracket(ranking(5, 4), 5, 8, 'main');
-    expect(placementRoundPlaces(b, 4)).toEqual({ fromPlace: 5, toPlace: 8 });
-    expect(placementRoundPlaces(b, 2)).toEqual({ fromPlace: 5, toPlace: 6 });
-    expect(placementRoundPlaces(b, 3)).toEqual({ fromPlace: 7, toPlace: 8 });
-    // Trois perdants : bornée à la 7e place réelle
-    const b3 = buildConsolationBracket(ranking(5, 3), 5, 8, 'main');
-    expect(placementRoundPlaces(b3, 4)).toEqual({ fromPlace: 5, toPlace: 7 });
   });
 
   it('seuls les tours générés et jouables donnent un groupe (pas de feuille inutile)', () => {

@@ -1,11 +1,13 @@
 /**
- * BPM - Escrime - Sélection des feuilles de match du tableau à imprimer (#2492)
+ * BPM - Escrime - Sélection des feuilles de match du tableau à imprimer (#2492) : état
+ * d'écran seulement ; places disputées par le domaine (`consolationRoundPlaces`)
  * Tours du tableau principal et tours des tableaux de classement (« toutes les places »)
  * effectivement générés. Lecture seule de la structure réelle (`ConsolationBracket`,
  * identifiants `cons-…`, ADR-0046) : aucun sous-tableau fictif, même moteur d'impression.
  * Licensed under GPL-3.0
  */
 import type { ConsolationBracket, TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import { consolationRoundPlaces } from '../../../shared/domain/tableau/tableauCalculations';
 import {
   printableTableauMatches,
   type PrintableMatchesOptions,
@@ -30,32 +32,6 @@ const ALL_PLAYABLE: PrintableMatchesOptions = { excludeRecorded: false };
 export const placementGroupKey = (bracketId: string, round: number): string =>
   `${bracketId}:${round}`;
 
-/** Dernière place du tableau de classement : nombre de tireurs entrés au premier tour. */
-function bracketLastPlace(bracket: ConsolationBracket): number {
-  const entrants = new Set<string>();
-  for (const m of bracket.matches) {
-    if (m.round !== bracket.size) continue;
-    if (m.fencerA) entrants.add(m.fencerA.id);
-    if (m.fencerB) entrants.add(m.fencerB.id);
-  }
-  return bracket.firstPlace + (entrants.size > 0 ? entrants.size : bracket.size) - 1;
-}
-
-/**
- * Places disputées par un tour d'un tableau de classement : le tour de N décide les N places
- * à partir de la première ; le match pour la 3ᵉ place du sous-tableau (tour 3) les places
- * première + 2 et première + 3. Bornées à la dernière place réelle du sous-tableau.
- */
-export function placementRoundPlaces(
-  bracket: ConsolationBracket,
-  round: number
-): { fromPlace: number; toPlace: number } {
-  const last = bracketLastPlace(bracket);
-  const fromPlace = round === 3 ? bracket.firstPlace + 2 : bracket.firstPlace;
-  const toPlace = round === 3 ? bracket.firstPlace + 3 : bracket.firstPlace + round - 1;
-  return { fromPlace, toPlace: Math.min(toPlace, last) };
-}
-
 /**
  * Tours des tableaux de classement qui ont au moins un match à imprimer (filtre du domaine
  * `printableTableauMatches`, #2493), par place puis tour.
@@ -73,7 +49,7 @@ export function placementPrintGroups(
         key: placementGroupKey(bracket.id, round),
         bracketId: bracket.id,
         round,
-        ...placementRoundPlaces(bracket, round),
+        ...consolationRoundPlaces(bracket, round),
         count: printable.filter(m => m.round === round).length,
       });
     }
