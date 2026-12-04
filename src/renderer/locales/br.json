@@ -741,7 +741,11 @@
     "substituteFinalShort": "Erlec'hiadur difin (abeg mezegel)",
     "substituteFinal": "Erlec'hiadur difin (abeg mezegel) ({{team}})",
     "substituteFinalHint": "Erlec'hiadur difin : an tenner erlec'hiet ne zistro ket (o.99.6.b). A-hend-all, e c'hall distreiñ ur wech e-lec'h e eilour (o.99.5.a) : dibab an eilour evel tenner o vont kuit.",
-    "classificationPlaces": "Plasoù {{first}} da {{last}}"
+    "classificationPlaces": "Plasoù {{first}} da {{last}}",
+    "matchList": "Roll an emgannoù",
+    "relayProgress": "Erlec'h {{current}}/{{total}}",
+    "mainTable": "Taolenn bennañ",
+    "jumpTo": "Mont d'an daolenn"
   },
   "kiosk": {
     "tbd": "Da benn-diviz",

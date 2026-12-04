@@ -741,7 +741,11 @@
     "substituteFinalShort": "Sostituzione definitiva (motivo medico)",
     "substituteFinal": "Sostituzione definitiva (motivo medico) ({{team}})",
     "substituteFinalHint": "Sostituzione definitiva: lo schermidore sostituito non rientra (o.99.6.b). Altrimenti può rientrare una volta al posto della sua riserva (o.99.5.a): scegliere la riserva come schermidore uscente.",
-    "classificationPlaces": "Posti dal {{first}} al {{last}}"
+    "classificationPlaces": "Posti dal {{first}} al {{last}}",
+    "matchList": "Elenco degli incontri",
+    "relayProgress": "Staffetta {{current}}/{{total}}",
+    "mainTable": "Tabellone principale",
+    "jumpTo": "Vai al tabellone"
   },
   "kiosk": {
     "tbd": "Da definire",

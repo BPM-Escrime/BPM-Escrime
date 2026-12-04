@@ -741,7 +741,11 @@
     "substituteFinalShort": "Substitució definitiva (motiu mèdic)",
     "substituteFinal": "Substitució definitiva (motiu mèdic) ({{team}})",
     "substituteFinalHint": "Substitució definitiva: el tirador substituït no torna (o.99.6.b). Altrament, pot tornar una vegada en lloc del seu suplent (o.99.5.a): trieu el suplent com a tirador que surt.",
-    "classificationPlaces": "Llocs {{first}} a {{last}}"
+    "classificationPlaces": "Llocs {{first}} a {{last}}",
+    "matchList": "Llista de trobades",
+    "relayProgress": "Relleu {{current}}/{{total}}",
+    "mainTable": "Quadre principal",
+    "jumpTo": "Anar al quadre"
   },
   "kiosk": {
     "tbd": "Per determinar",
