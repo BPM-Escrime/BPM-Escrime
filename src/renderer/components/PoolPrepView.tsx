@@ -18,6 +18,7 @@ import {
   optimizePoolConflicts,
 } from '../../shared/utils/poolOptimizer';
 import PoolMatchOrderModal from './pool/PoolMatchOrderModal';
+import { PrepRefereeModal } from './pool/PrepRefereeModal';
 import { poolsLayoutKey } from './poolLaunchState';
 import {
   planPoolBouts,
@@ -37,7 +38,7 @@ import { formatAssignment } from './eventDayFormat';
 import { resolveRefereeing } from '../../shared/domain/referees/refereeingSettings';
 import { stripNumbers } from '../../shared/utils/stripRange';
 import { Button } from './common/Button';
-import { SkipForward, TriangleAlert, UserRound, X } from 'lucide-react';
+import { Gavel, SkipForward, TriangleAlert, UserRound } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { drawPools, type PoolDistributionMode } from '../../shared/domain/pools/poolDraw';
 
@@ -73,8 +74,6 @@ function keepRefereesByNumber(previous: Pool[], next: Pool[]): Pool[] {
     return referees ? { ...p, referees } : p;
   });
 }
-
-const refereeName = (r: Referee) => `${r.firstName} ${r.lastName}`;
 
 interface PoolPrepViewProps {
   fencers: Fencer[];
@@ -584,6 +583,27 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       neutrality
     );
   };
+
+  /** Avertissements d'un arbitre sur la poule : neutralité et occupé ailleurs (jamais bloquant) */
+  const refereeWarning = (pool: Pool, referee: Referee): string | undefined => {
+    const parts: string[] = [];
+    const reasons = refereeConflictReasons(pool, referee)
+      .map(r => t(`refereeManager.reason_${r}`))
+      .join(', ');
+    if (reasons) parts.push(t('pools.prep_referee_conflict', { reasons }));
+    if (busyElsewhere[referee.id]) {
+      parts.push(
+        t('eventDay.busy_elsewhere', {
+          where: busyElsewhere[referee.id].map(a => formatAssignment(a, t)).join(', '),
+        })
+      );
+    }
+    return parts.length ? parts.join(' · ') : undefined;
+  };
+
+  // Modale de choix des arbitres : celle de la poule lancée (PoolRefereeModal, #2487)
+  const [refereeModalIndex, setRefereeModalIndex] = useState<number | null>(null);
+  const refereeModalPool = refereeModalIndex != null ? pools[refereeModalIndex] : undefined;
 
   // Proposition du moteur sur les poules du brouillon (aperçu, rien n'est écrit : ADR-0053)
   const handleProposeReferees = async () => {
@@ -1148,82 +1168,41 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
                 {(competitionId || (pool.referees?.length ?? 0) > 0) && (
                   <div className="pool-prep-referees">
-                    {competitionId && (pool.referees?.length ?? 0) < maxRefereesPerPool ? (
-                      <label className="pool-prep-referee-add">
-                        <span>{t('pools.prep_referee')}</span>
-                        <select
-                          value=""
-                          onChange={e => {
-                            const chosen = competitionReferees.find(r => r.id === e.target.value);
-                            if (chosen)
-                              setPoolReferees(poolIndex, [...(pool.referees ?? []), chosen]);
-                          }}
-                        >
-                          <option value="">{t('pools.prep_referee_choose')}</option>
-                          {competitionReferees
-                            .filter(
-                              r =>
-                                r.status !== 'unavailable' &&
-                                !(pool.referees ?? []).some(x => x.id === r.id)
-                            )
-                            .map(r => (
-                              <option key={r.id} value={r.id}>
-                                {refereeName(r)}
-                                {r.club ? ` (${r.club})` : ''}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                    ) : (
-                      <span className="pool-prep-referees-label">{t('pools.prep_referee')}</span>
-                    )}
+                    {/* Même pastille et même modale que la poule lancée (PoolView, #2487) */}
+                    <button
+                      type="button"
+                      onClick={() => setRefereeModalIndex(poolIndex)}
+                      disabled={!competitionId}
+                      title={
+                        (pool.referees?.length ?? 0) > 0
+                          ? t('poolView.referees_title', {
+                              count: pool.referees!.length,
+                              list: pool
+                                .referees!.map(r => `${r.lastName} ${r.firstName}`)
+                                .join(', '),
+                            })
+                          : maxRefereesPerPool > 1
+                            ? t('poolView.assign_referees')
+                            : t('poolView.assign_referee')
+                      }
+                      className={`pv-pill${pool.referees?.length ? ' is-assigned' : ''}`}
+                    >
+                      <Icon icon={Gavel} />{' '}
+                      {(pool.referees?.length ?? 0) > 0
+                        ? pool.referees!.map(r => r.lastName).join(' / ')
+                        : t('poolView.add_referee')}
+                    </button>
                     {(pool.referees ?? []).map(referee => {
-                      const reasons = refereeConflictReasons(pool, referee)
-                        .map(r => t(`refereeManager.reason_${r}`))
-                        .join(', ');
-                      return (
-                        <span key={referee.id} className="pool-prep-referee-chip">
-                          <span>{refereeName(referee)}</span>
-                          {reasons && (
-                            <span
-                              className="pool-prep-referee-conflict"
-                              title={t('pools.prep_referee_conflict', { reasons })}
-                            >
-                              <Icon icon={TriangleAlert} />{' '}
-                              {t('pools.prep_referee_conflict', { reasons })}
-                            </span>
-                          )}
-                          {busyElsewhere[referee.id] && (
-                            <span
-                              className="pool-prep-referee-conflict"
-                              title={t('eventDay.busy_elsewhere_title')}
-                            >
-                              <Icon icon={TriangleAlert} />{' '}
-                              {t('eventDay.busy_elsewhere', {
-                                where: busyElsewhere[referee.id]
-                                  .map(a => formatAssignment(a, t))
-                                  .join(', '),
-                              })}
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            className="pool-prep-referee-remove"
-                            aria-label={t('pools.prep_referee_remove', {
-                              name: refereeName(referee),
-                            })}
-                            title={t('pools.prep_referee_remove', { name: refereeName(referee) })}
-                            onClick={() =>
-                              setPoolReferees(
-                                poolIndex,
-                                (pool.referees ?? []).filter(r => r.id !== referee.id)
-                              )
-                            }
-                          >
-                            <Icon icon={X} />
-                          </button>
+                      const warning = refereeWarning(pool, referee);
+                      return warning ? (
+                        <span
+                          key={referee.id}
+                          className="pool-prep-referee-conflict"
+                          title={warning}
+                        >
+                          <Icon icon={TriangleAlert} /> {referee.lastName} : {warning}
                         </span>
-                      );
+                      ) : null;
                     })}
                   </div>
                 )}
@@ -1389,6 +1368,19 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         </div>
       </div>
       {showMatchOrderModal && <PoolMatchOrderModal onClose={() => setShowMatchOrderModal(false)} />}
+      {refereeModalPool && refereeModalIndex != null && (
+        <PrepRefereeModal
+          pool={refereeModalPool}
+          competitionReferees={competitionReferees}
+          maxRefereesPerPool={maxRefereesPerPool}
+          refereeWarning={referee => refereeWarning(refereeModalPool, referee)}
+          onApply={referees => {
+            setPoolReferees(refereeModalIndex, referees);
+            setRefereeModalIndex(null);
+          }}
+          onClose={() => setRefereeModalIndex(null)}
+        />
+      )}
     </>
   );
 };

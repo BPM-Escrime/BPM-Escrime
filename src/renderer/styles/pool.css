@@ -681,6 +681,16 @@ button.pv-pill {
   opacity: 0.6;
   font-size: 0.8rem;
 }
+/* Avertissement d'un arbitre dans la modale (neutralité, occupé ailleurs : #2487) */
+.pv-ref-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.5rem;
+  color: var(--color-warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
 
 /* Bouton « Colonnes » des classements (#1279) */
 .ranking-col-wrap {
@@ -802,46 +812,12 @@ button.pv-pill {
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
 }
-.pool-prep-referees-label,
-.pool-prep-referee-add > span {
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-.pool-prep-referee-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.pool-prep-referee-add select {
-  max-width: 11rem;
-  font-size: 0.75rem;
-}
-.pool-prep-referee-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.1rem 0.25rem 0.1rem 0.5rem;
-  border-radius: var(--radius-full);
-  background: var(--pool-accent-bg, var(--color-primary-glow));
-  color: var(--color-text);
-  font-weight: 600;
-}
 .pool-prep-referee-conflict {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
   color: var(--color-warning);
   font-weight: 600;
-}
-.pool-prep-referee-remove {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 
 /* Classement après poules : icône carton noir à côté du nom (#1440) */
