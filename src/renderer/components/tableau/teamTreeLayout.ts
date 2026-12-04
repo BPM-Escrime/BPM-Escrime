@@ -2,7 +2,8 @@
  * BPM - Escrime - Mise en page de l'arbre du tableau d'équipes (vue, #2381)
  * Pixels seulement : colonnes de largeur fixe (pas de mesure du DOM), cartes centrées sur
  * leurs créneaux comme l'arbre individuel (tableauLayout.ts), connecteurs en coude.
- * Les règles du tableau (qui occupe une case) restent dans src/shared/domain/teams.
+ * Qui occupe une case (exempt, vainqueur, case en attente) : src/shared/domain/teams
+ * (resolveTeamTableauSlot, resolveTeamTableauOccupants).
  * Licensed under GPL-3.0
  */
 

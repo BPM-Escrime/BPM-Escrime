@@ -12,9 +12,12 @@
 import React, { useMemo } from 'react';
 import type { TeamMatchRow, TeamRow } from '../../../shared/domain/teams/team.types';
 import {
+  resolveTeamTableauOccupants,
   resolveTeamTableauSlot,
+  teamTableauSlotWinner,
   type ResolvedTeamSlot,
 } from '../../../shared/domain/teams/teamCalculations';
+import { isRefusedMeeting } from '../../../shared/domain/teams/teamWithdrawal';
 import type { TeamWithdrawalDTO } from '../../hooks/useTeamCompetition';
 import { useTranslation } from '../../contexts/TranslationContext';
 import {
@@ -81,7 +84,7 @@ const TeamTreeCard: React.FC<CardProps> = ({
   const statusKey: StatusKey = finished ? 'done' : teamA && teamB ? 'ready' : 'waiting';
   const statusLabel = t(`matchCard.status_${statusKey}`);
   // Équipe retirée : rencontre non jouée refusée (o.99.8), comme la liste
-  const refused = !!match && !finished && !!(withdrawn[match.teamAId] || withdrawn[match.teamBId]);
+  const refused = !!match && isRefusedMeeting(match, new Set(Object.keys(withdrawn)));
   const canOpen = !!match && !refused;
   const total = match?.bouts.length ?? 0;
   const current =
@@ -206,41 +209,27 @@ const TeamTableauTree: React.FC<Props> = ({
   const { t } = useTranslation();
   const rounds = treeRounds(size);
 
-  // Cases résolues par le domaine, une fois par rendu des données
+  // Cases et équipes résolues par le domaine, une fois par rendu des données
   const slots = useMemo(() => {
-    const map = new Map<string, ResolvedTeamSlot>();
-    for (const round of rounds)
+    const map = new Map<
+      string,
+      { slot: ResolvedTeamSlot; occupants: [TeamRow | null, TeamRow | null] }
+    >();
+    for (const round of treeRounds(size))
       for (let p = 0; p < round; p++)
-        map.set(
-          `${round}-${p}`,
-          resolveTeamTableauSlot(round, p, size, slotTeams, byKey, teamById)
-        );
+        map.set(`${round}-${p}`, {
+          slot: resolveTeamTableauSlot(round, p, size, slotTeams, byKey, teamById),
+          occupants: resolveTeamTableauOccupants(round, p, size, slotTeams, byKey, teamById),
+        });
     return map;
-  }, [rounds, size, slotTeams, byKey, teamById]);
-  const slotAt = (round: number, p: number) => slots.get(`${round}-${p}`)!;
-
-  /** Équipe sortie d'une case : exempt, ou vainqueur d'une rencontre terminée */
-  const advancing = (round: number, p: number): TeamRow | null => {
-    const s = slotAt(round, p);
-    if (s.isBye) return s.team;
-    if (s.match?.status === 'finished' && s.match.winnerId)
-      return teamById.get(s.match.winnerId) ?? null;
-    return null;
-  };
-  /** Équipes d'une case : rencontre tirée, sinon celles déjà qualifiées (case en attente) */
-  const occupants = (round: number, p: number): [TeamRow | null, TeamRow | null] => {
-    const s = slotAt(round, p);
-    if (s.match)
-      return [teamById.get(s.match.teamAId) ?? null, teamById.get(s.match.teamBId) ?? null];
-    if (s.teamA || s.teamB) return [s.teamA, s.teamB];
-    if (round === size / 2) return [slotTeams[p * 2] ?? null, slotTeams[p * 2 + 1] ?? null];
-    return [advancing(round * 2, p * 2), advancing(round * 2, p * 2 + 1)];
-  };
+  }, [size, slotTeams, byKey, teamById]);
+  const slotAt = (round: number, p: number) => slots.get(`${round}-${p}`)!.slot;
+  const occupants = (round: number, p: number) => slots.get(`${round}-${p}`)!.occupants;
 
   const box = treeBox(size, !!thirdPlace);
   const connectors = treeConnectors(
     size,
-    (r, p) => advancing(r, p) !== null,
+    (r, p) => teamTableauSlotWinner(slotAt(r, p), teamById) !== null,
     (r, p) => {
       const s = slotAt(r, p);
       return !(s.isBye && !s.team);
