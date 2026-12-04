@@ -4151,7 +4151,14 @@
     "protocol_none": "Senza apparecchio",
     "strip_version": "Versione del protocollo della pedana {{number}}",
     "strip_opp2_id": "Identificativo OPP2 dell'apparecchio della pedana {{number}}",
-    "strip_opp2_placeholder": "Identificativo OPP2 (predefinito {{number}})"
+    "strip_opp2_placeholder": "Identificativo OPP2 (predefinito {{number}})",
+    "col_strip": "Pedana",
+    "col_label": "Etichetta",
+    "col_protocol": "Protocollo",
+    "col_address": "Indirizzo / identificativo",
+    "col_port": "Porta",
+    "col_version": "Versione",
+    "col_mode": "Modalità"
   },
   "clubSessionMenu": {
     "button": "Sessioni previste: {{count}}",
@@ -4494,7 +4501,13 @@
     "import_done": "Pedane importate: {{count}}",
     "import_errors": "Importazione rifiutata, non è stato scritto nulla:",
     "import_line": "Riga {{line}}: {{message}}",
-    "import_failed": "File degli apparecchi illeggibile"
+    "import_failed": "File degli apparecchi illeggibile",
+    "edit_strip": "Modifica la pedana {{number}}",
+    "remove": "Rimuovi",
+    "remove_strip": "Rimuovi l'apparecchio della pedana {{number}}",
+    "remove_confirm": "Rimuovere l'apparecchio della pedana {{number}}? La pedana torna all'inserimento da tablet.",
+    "removed": "Apparecchio della pedana {{number}} rimosso.",
+    "row_saved": "Pedana {{number}} salvata."
   },
   "roadmap": {
     "title": "Scheda informativa dell'evento",

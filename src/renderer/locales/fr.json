@@ -4151,7 +4151,14 @@
     "protocol_none": "Sans appareil",
     "strip_version": "Version du protocole de la piste {{number}}",
     "strip_opp2_id": "Identifiant OPP2 de l'appareil de la piste {{number}}",
-    "strip_opp2_placeholder": "Identifiant OPP2 ({{number}} par défaut)"
+    "strip_opp2_placeholder": "Identifiant OPP2 ({{number}} par défaut)",
+    "col_strip": "Piste",
+    "col_label": "Libellé",
+    "col_protocol": "Protocole",
+    "col_address": "Adresse / identifiant",
+    "col_port": "Port",
+    "col_version": "Version",
+    "col_mode": "Mode"
   },
   "clubSessionMenu": {
     "button": "Séances prévues : {{count}}",
@@ -4494,7 +4501,13 @@
     "import_done": "Pistes importées : {{count}}",
     "import_errors": "Import refusé, rien n’a été écrit :",
     "import_line": "Ligne {{line}} : {{message}}",
-    "import_failed": "Fichier d’appareils illisible"
+    "import_failed": "Fichier d’appareils illisible",
+    "edit_strip": "Modifier la piste {{number}}",
+    "remove": "Retirer",
+    "remove_strip": "Retirer l'appareil de la piste {{number}}",
+    "remove_confirm": "Retirer l'appareil de la piste {{number}} ? La piste repasse en saisie sur tablette.",
+    "removed": "Appareil de la piste {{number}} retiré.",
+    "row_saved": "Piste {{number}} enregistrée."
   },
   "roadmap": {
     "title": "Feuille de route",
