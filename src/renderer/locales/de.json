@@ -741,7 +741,11 @@
     "substituteFinalShort": "Endgültige Auswechslung (medizinischer Grund)",
     "substituteFinal": "Endgültige Auswechslung (medizinischer Grund) ({{team}})",
     "substituteFinalHint": "Endgültige Auswechslung: Der ausgewechselte Fechter kehrt nicht zurück (o.99.6.b). Sonst kann er einmal anstelle seines Ersatzfechters zurückkehren (o.99.5.a): den Ersatzfechter als ausscheidenden Fechter wählen.",
-    "classificationPlaces": "Plätze {{first}} bis {{last}}"
+    "classificationPlaces": "Plätze {{first}} bis {{last}}",
+    "matchList": "Begegnungsliste",
+    "relayProgress": "Staffel {{current}}/{{total}}",
+    "mainTable": "Haupttableau",
+    "jumpTo": "Zum Tableau"
   },
   "kiosk": {
     "ranking": "Rangliste",

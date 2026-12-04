@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 vi.mock('../contexts/TranslationContext', async () => {
   const m = await import('../testUtils/i18nMock');
@@ -67,6 +67,9 @@ const props = {
   onGenerate: noop,
 };
 
+/** Passe à la vue « Liste des rencontres » (vue d'origine, #2381) */
+const showList = () => fireEvent.click(screen.getByTestId('team-tableau-view-toggle'));
+
 describe('TeamTableauView : petite finale et tableaux de classement (ADR-0046)', () => {
   it('petite finale, puis tableaux de classement titrés par leurs places', () => {
     render(
@@ -85,6 +88,7 @@ describe('TeamTableauView : petite finale et tableaux de classement (ADR-0046)',
         ]}
       />
     );
+    showList();
     expect(
       within(screen.getByTestId('team-third-place')).getByTestId('team-match')
     ).toHaveTextContent('E-t1-1');
@@ -99,6 +103,8 @@ describe('TeamTableauView : petite finale et tableaux de classement (ADR-0046)',
 
   it('sans « toutes les places » : aucun tableau de classement', () => {
     render(<TeamTableauView {...props} tableauMatches={[match('E-t4-0', 4, 0, 'A', 'H')]} />);
+    expect(screen.queryByTestId('team-classification-table')).toBeNull();
+    showList();
     expect(screen.queryByTestId('team-classification-table')).toBeNull();
   });
 });

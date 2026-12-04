@@ -103,8 +103,14 @@ const scoreFor = (side: 0 | 1, alpha: number, other: number) =>
  * Relais de la rencontre affichée : premier au palier (Alpha), les suivants terminés à la main.
  * `side` : côté d'Alpha (0 : gauche, 1 : droite), bouton « Ajouter » du relais en cours.
  */
-async function playMatch(win: Page, side: 0 | 1, lastTouchAlpha = false): Promise<void> {
-  await win.getByRole('button', { name: 'Scorer' }).first().click();
+async function playMatch(
+  win: Page,
+  side: 0 | 1,
+  lastTouchAlpha = false,
+  /** Saisie déjà ouverte (carte de l'arbre du tableau, #2381) */
+  opened = false
+): Promise<void> {
+  if (!opened) await win.getByRole('button', { name: 'Scorer' }).first().click();
   const end = win.getByRole('button', { name: /Terminer le relais/ });
   // Relais en cours : seuls ses deux boutons « Ajouter » sont actifs (gauche, droite)
   const touchAlpha = () =>
@@ -171,24 +177,26 @@ test('équipes : poule et tableau joués à l’écran par le moteur, retrouvés
   await expect(draw).toBeVisible();
   expect((await read()).state.teams.tableauMatches).toEqual([]);
   await draw.click();
-  await expect(win.getByRole('button', { name: 'Scorer' }).first()).toBeVisible();
+  // Arbre du tableau (#2381) : clic sur la carte de la finale, saisie des relais en modale
+  const card = win.locator('.team-tree-card .match-card-hit').first();
+  await expect(card).toBeVisible();
   const tableauSide = sideOf((await read()).state.teams.tableauMatches[0], alphaId);
-  await playMatch(win, tableauSide, true);
-  await expect(win.getByText('Alpha gagne')).toBeVisible();
+  await card.click();
+  await expect(win.getByRole('dialog')).toBeVisible();
+  await playMatch(win, tableauSide, true, true);
+  await expect(win.getByRole('dialog').getByText('Alpha gagne')).toBeVisible();
+  await win.getByRole('dialog').getByRole('button', { name: 'Fermer' }).first().click();
+  const won = win.locator('.team-tree-card .match-fencer-winner', { hasText: 'Alpha' });
+  await expect(won).toBeVisible();
 
   // Rechargement : rencontres et scores retrouvés ; journal rejoué sans écart
   await win.reload();
   await win.waitForLoadState('domcontentloaded');
-  if (
-    !(await win
-      .getByText('Alpha gagne')
-      .isVisible({ timeout: 5000 })
-      .catch(() => false))
-  ) {
+  if (!(await won.isVisible({ timeout: 5000 }).catch(() => false))) {
     await win.locator('.competition-card', { hasText: TITLE }).click();
     await win.locator('.phase-step', { hasText: 'Tableau équipes' }).click();
   }
-  await expect(win.getByText('Alpha gagne')).toBeVisible();
+  await expect(won).toBeVisible();
   const after = await read();
   expect(after.state.teams.poolMatches[0]).toMatchObject(scoreFor(poolSide, 5, 0));
   expect(after.state.teams.poolMatches[0].bouts?.[8].cards).toMatchObject([

@@ -741,7 +741,11 @@
     "substituteFinalShort": "Sustitución definitiva (motivo médico)",
     "substituteFinal": "Sustitución definitiva (motivo médico) ({{team}})",
     "substituteFinalHint": "Sustitución definitiva: el tirador sustituido no vuelve (o.99.6.b). Si no, puede volver una vez en lugar de su suplente (o.99.5.a): elegir al suplente como tirador saliente.",
-    "classificationPlaces": "Puestos {{first}} a {{last}}"
+    "classificationPlaces": "Puestos {{first}} a {{last}}",
+    "matchList": "Lista de encuentros",
+    "relayProgress": "Relevo {{current}}/{{total}}",
+    "mainTable": "Cuadro principal",
+    "jumpTo": "Ir al cuadro"
   },
   "kiosk": {
     "tbd": "Por determinar",
