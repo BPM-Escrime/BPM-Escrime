@@ -383,10 +383,16 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
 
   it('mode expert : plusieurs arbitres, plafond par poule, validation', async () => {
     const onDraft = vi.fn();
+    const call = vi.fn();
     render(
       <TranslationProvider>
         <BpmClientProvider
-          client={{ query: vi.fn(async () => referees), call: vi.fn() } as unknown as BpmClient}
+          client={
+            {
+              query: vi.fn(async () => [...referees, refDto('rd', 'Club9')]),
+              call,
+            } as unknown as BpmClient
+          }
         >
           <PoolPrepView
             fencers={base}
@@ -403,12 +409,18 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     fireEvent.click(pill());
     fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
     fireEvent.click(screen.getByRole('button', { name: /Arbra Prenomra/ }));
+    // Plafond atteint : le troisième arbitre ne se choisit plus
+    const third = screen.getByRole('button', { name: /Arbrd Prenomrd/ });
+    expect(third).toBeDisabled();
+    fireEvent.click(third);
     fireEvent.click(screen.getByRole('button', { name: /Valider \(2\/2\)/ }));
     const ids = (onDraft.mock.lastCall?.[0].pools[0].referees as Array<{ id: string }>).map(
       r => r.id
     );
     expect(ids).toEqual(['rb', 'ra']);
     expect(pill()).toHaveTextContent('Arbrb / Arbra');
+    // Brouillon seulement : rien n'est écrit (ADR-0053)
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)', async () => {
@@ -437,12 +449,14 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
   });
 
   it('retrait de l’arbitre', async () => {
-    const { lastReferees } = setup();
+    const { lastReferees, call } = setup();
     await pick('rb');
     fireEvent.click(pill());
     fireEvent.click(await screen.findByRole('button', { name: /Aucun arbitre/ }));
     expect(lastReferees()).toEqual([]);
     expect(pill()).toHaveTextContent('+Arbitre');
+    // Choix et retrait à la main : brouillon seulement, aucune commande (ADR-0053)
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication', async () => {
