@@ -2644,6 +2644,8 @@
     "per_a4": "Bouts per A4 sheet",
     "max": "(max {{n}})",
     "phases": "Phases to include",
+    "placement_phases": "Placement bouts",
+    "placement_label": "Places {{from}}–{{to}} — {{round}}",
     "matches_one": "{{count}} bout",
     "matches_other": "{{count}} bouts",
     "sheets_one": "{{count}} sheet",

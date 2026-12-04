@@ -12,6 +12,8 @@ import { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
 import { getRoundName } from '../../../shared/domain/tableau/tableauCalculations';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
+import type { PlacementPrintGroup } from './tableauPrintSelection';
+import { isTableauMatchPlayable } from '../../../shared/domain/tableau/printableMatches';
 
 interface TableauPdfModalProps {
   pdfMode: 'print' | 'pdf';
@@ -23,6 +25,10 @@ interface TableauPdfModalProps {
   setPdfMatchesPerPage: (n: number) => void;
   selectedRounds: Set<number>;
   setSelectedRounds: (rounds: Set<number>) => void;
+  /** Tours des tableaux de classement générés (« toutes les places », #2492) */
+  placementGroups?: PlacementPrintGroup[];
+  selectedPlacementRounds?: Set<string>;
+  setSelectedPlacementRounds?: (keys: Set<string>) => void;
   onExport: () => void;
   onClose: () => void;
 }
@@ -39,6 +45,12 @@ const PDF_STYLES = {
     display: 'block',
     fontWeight: '600',
     marginBottom: '0.5rem',
+  } satisfies React.CSSProperties,
+  pdfModalSectionLabel: {
+    display: 'block',
+    fontWeight: '600',
+    marginBottom: '0.5rem',
+    marginTop: '1rem',
   } satisfies React.CSSProperties,
   pdfModalMaxHint: {
     fontWeight: '400',
@@ -64,13 +76,19 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
   setPdfMatchesPerPage,
   selectedRounds,
   setSelectedRounds,
+  placementGroups = [],
+  selectedPlacementRounds = new Set<string>(),
+  setSelectedPlacementRounds,
   onExport,
   onClose,
 }) => {
   const { t } = useTranslation();
-  const selectedCount = matches.filter(
-    m => selectedRounds.has(m.round) && !m.isBye && m.fencerA && m.fencerB
-  ).length;
+  const placementCount = placementGroups
+    .filter(g => selectedPlacementRounds.has(g.key))
+    .reduce((n, g) => n + g.count, 0);
+  const selectedCount =
+    matches.filter(m => selectedRounds.has(m.round) && isTableauMatchPlayable(m)).length +
+    placementCount;
   // Portail sur body : échappe aux ancêtres transformés (animations de phase)
   return createPortal(
     <Modal
@@ -94,7 +112,9 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
       <p style={PDF_STYLES.pdfModalHint}>{t('tableauPdf.hint')}</p>
       {pendingOnly && (
         <p style={PDF_STYLES.pdfModalHint} data-testid="tableau-pdf-pending-only">
-          {matches.length === 0 ? t('tableauPdf.none_pending') : t('tableauPdf.pending_only')}
+          {matches.length === 0 && placementGroups.length === 0
+            ? t('tableauPdf.none_pending')
+            : t('tableauPdf.pending_only')}
         </p>
       )}
       <label style={PDF_STYLES.pdfModalLabel}>
@@ -124,11 +144,9 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
           </button>
         ))}
       </div>
-      <label style={{ ...PDF_STYLES.pdfModalLabel, marginTop: '1rem' }}>
-        {t('tableauPdf.phases')}
-      </label>
+      <label style={PDF_STYLES.pdfModalSectionLabel}>{t('tableauPdf.phases')}</label>
       <div className="is-682752">
-        {[...new Set(matches.filter(m => m.fencerA && m.fencerB && !m.isBye).map(m => m.round))]
+        {[...new Set(matches.filter(isTableauMatchPlayable).map(m => m.round))]
           .sort((a, b) => b - a)
           .map(round => (
             <label key={round} className="is-fcbedc">
@@ -146,15 +164,40 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
               <span className="is-99ac94">
                 (
                 {t('tableauPdf.matches', {
-                  count: matches.filter(
-                    m => m.round === round && m.fencerA && m.fencerB && !m.isBye
-                  ).length,
+                  count: matches.filter(m => m.round === round && isTableauMatchPlayable(m)).length,
                 })}
                 )
               </span>
             </label>
           ))}
       </div>
+      {placementGroups.length > 0 && (
+        <>
+          <label style={PDF_STYLES.pdfModalSectionLabel}>{t('tableauPdf.placement_phases')}</label>
+          <div className="is-682752">
+            {placementGroups.map(g => (
+              <label key={g.key} className="is-fcbedc">
+                <input
+                  type="checkbox"
+                  checked={selectedPlacementRounds.has(g.key)}
+                  onChange={e => {
+                    const next = new Set(selectedPlacementRounds);
+                    if (e.target.checked) next.add(g.key);
+                    else next.delete(g.key);
+                    setSelectedPlacementRounds?.(next);
+                  }}
+                />
+                {t('tableauPdf.placement_label', {
+                  from: g.fromPlace,
+                  to: g.toPlace,
+                  round: getRoundName(g.round, t),
+                })}
+                <span className="is-99ac94">({t('tableauPdf.matches', { count: g.count })})</span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
       <p style={PDF_STYLES.pdfModalCountHint}>
         {t('tableauPdf.matches', { count: selectedCount })} →{' '}
         {t('tableauPdf.sheets', { count: Math.ceil(selectedCount / pdfMatchesPerPage) })}
