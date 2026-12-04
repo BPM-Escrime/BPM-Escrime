@@ -151,7 +151,7 @@ Menu **Actions ▾** → **Analyse** : performances, statistiques, graphiques, o
 
 ## Salles et pistes
 
-Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle. Voir [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
+Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle. Les pistes se saisissent dans une grille à colonnes (piste, libellé, protocole, adresse, port, version, mode). Voir [Brancher un appareil de piste](APPAREILS_DE_PISTE.md).
 
 ![Salles et pistes](screenshots/19-salles-pistes.png)
 
@@ -196,6 +196,12 @@ Salles et pistes → bouton **Appareils** d'une salle → **Déclaration en mass
 Même panneau, **Pilotage de la salle**, sans compétition ouverte : grille des pistes (protocole, liaison, épreuve qui occupe la piste, dernier envoi et accusé), sélection de plusieurs pistes, envoi en une fois de l'arme, des noms et des nations, remise à blanc. Résultat par piste : envoyé puis **Reçu** quand l'appareil renvoie l'affichage, refusé si la piste est occupée par une épreuve en cours, hors ligne. Voir [CYRANO.md](CYRANO.md#pilotage-de-la-salle-hors-compétition-2117).
 
 ![Pilotage de la salle](screenshots/26-pilotage-salle.png)
+
+## Modifier ou retirer l'appareil d'une piste
+
+Même grille, boutons de fin de ligne : **Modifier la piste** (crayon) déplie sous la ligne le libellé, le protocole, l'adresse IP, le port et la version (Cyrano) ou l'identifiant OPP2, et le mode ; **Enregistrer** ne change que cette piste. **Retirer** (corbeille), après confirmation, rend la piste à la saisie sur tablette.
+
+![Modifier l'appareil d'une piste](screenshots/35-salle-piste-modifier.png)
 
 ## Tablette d'arbitre : match
 

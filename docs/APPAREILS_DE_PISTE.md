@@ -110,6 +110,15 @@ Une piste occupée par une épreuve en cours est refusée, sauf si l'épreuve l'
 
 ![Pilotage de la salle](screenshots/26-pilotage-salle.png)
 
+### Modifier ou retirer l'appareil d'une piste
+
+Chaque ligne du panneau **Appareils** se termine par deux boutons :
+
+- **Modifier la piste** (crayon) : libellé, protocole, adresse IP, port et version (Cyrano) ou identifiant OPP2, et mode s'affichent sous la ligne. Corrigez, puis **Enregistrer** : seule cette piste change. Une piste sans appareil se déclare de la même façon.
+- **Retirer** (corbeille) : après confirmation, l'appareil est retiré et la piste repasse en saisie sur tablette.
+
+![Modifier l'appareil d'une piste](screenshots/35-salle-piste-modifier.png)
+
 ## Ce que fait l'appareil pendant le match
 
 Pour que les scores de l'appareil soient enregistrés, la **saisie distante** de l'épreuve doit être démarrée (**Démarrer la saisie distante**). Sans cela, l'état des appareils s'affiche mais aucun score n'est pris en compte.
