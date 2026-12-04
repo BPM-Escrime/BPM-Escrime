@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 85 | 929 |
+| `src/shared/utils/` | 86 | 936 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 199 | 1828 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 179 | 1101 |
+| `src/renderer/components/` | 179 | 1103 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 497 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 101 | 1272 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **804** | **6682** |
+| **Total** | **805** | **6691** |
 
-Unitaires : 779 fichiers, 6619 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 780 fichiers, 6628 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1298,6 +1298,20 @@ Unitaires : 779 fichiers, 6619 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **buildTableauStripQrs (#2537)**
   - sans serveur distant : aucun QR
   - un QR par match assigné à une piste, rien pour les matchs sans piste
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.strips.test.ts</code> — 7 tests</summary>
+
+- **generateTableauHTML – saut de page au changement de piste (#2494)**
+  - par défaut : une page par piste (comportement historique)
+  - option cochée explicitement : identique au défaut
+  - option décochée : la piste 6 suit la piste 5 sur la même page
+  - option décochée : pas de page vide quand la frontière tombe sur un changement de piste
+  - option décochée : ordre par piste conservé, non assignés à la fin
+  - sans piste (mono-flux) : option sans effet
+  - feuille jamais coupée, en-tête de piste lié à sa première feuille
 
 </details>
 
@@ -9271,7 +9285,7 @@ Unitaires : 779 fichiers, 6619 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 7 tests</summary>
 
 - **TableauPdfModal (#2493)**
   - deux demi-finales dont une terminée : une seule proposée
@@ -9280,6 +9294,9 @@ Unitaires : 779 fichiers, 6619 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - sans tableau de classement : pas de section, bouton désactivé sans tour coché
   - tours de classement cochables ; un tour coché suffit à imprimer
   - principal entièrement saisi, classement restant : pas de message « aucun match »
+- **TableauPdfModal — saut de page au changement de piste (#2494)**
+  - coché par défaut ; décocher le transmet
+  - valeur décochée reflétée
 
 </details>
 
