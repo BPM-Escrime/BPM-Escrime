@@ -31,6 +31,7 @@ describe('tableauDialogState', () => {
     expect(SCORE_EDIT_INIT.showScoreModal).toBe(false);
     expect(PDF_DIALOG_INIT.pdfMode).toBe('pdf');
     expect(PDF_DIALOG_INIT.selectedRounds.size).toBe(0);
+    expect(PDF_DIALOG_INIT.pdfStripPageBreak).toBe(true);
   });
 
   it('loadDESignatures associe signature au bon côté (getTableauSignatures)', async () => {
