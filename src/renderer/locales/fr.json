@@ -300,6 +300,10 @@
     "ink_saving_hint": "Retire les fonds colorés et passe textes et traits en noir sur les impressions et les PDF. Les images passent en niveaux de gris.",
     "ink_saving_enable": "Activer l'économie d'encre",
     "ink_saving_error": "Impossible d'enregistrer le réglage.",
+    "print_pending_title": "Matchs déjà saisis",
+    "print_pending_hint": "Feuilles de match du tableau (impression et PDF) : seuls les matchs sans résultat validé sont proposés. Un score en cours de saisie n'est pas un résultat validé.",
+    "print_pending_enable": "Exclure les matchs dont le résultat est déjà saisi",
+    "print_pending_error": "Impossible d'enregistrer le réglage.",
     "salve_animation_title": "Animation de la salve",
     "salve_animation_hint": "Sabre Laser, entraînement et Mode Club : la salve est comptée sur la tablette arbitre et l'écran d'arène. Pris en compte au rechargement des écrans.",
     "salve_animation_disable": "Désactiver l'animation de la salve",
@@ -2648,7 +2652,9 @@
     "sheets_one": "{{count}} feuille",
     "sheets_other": "{{count}} feuilles",
     "do_print": "Imprimer",
-    "do_generate": "Générer PDF"
+    "do_generate": "Générer PDF",
+    "pending_only": "Les matchs dont le résultat est déjà saisi ne sont pas proposés (Paramètres ▸ Exports PDF).",
+    "none_pending": "Aucun match à imprimer : tous les résultats sont déjà saisis."
   },
   "matchOrder": {
     "title": "Ordre officiel des matchs",

@@ -38,6 +38,8 @@ import {
   tableauSeedRanks,
 } from '../../shared/domain/tableau/tableauCalculations';
 import { countRoundProgress } from '../../shared/domain/tableau/tableauBouts';
+import { printableTableauMatches } from '../../shared/domain/tableau/printableMatches';
+import { usePrintPendingMatchesOnly } from '../hooks/usePrintPendingMatchesOnly';
 import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 import {
   BASE_MATCH_HEIGHT,
@@ -172,9 +174,16 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     [matches, consolationBrackets, playAllPositions, props.placesUpTo]
   );
 
+  // Feuilles de match : sans les matchs au résultat validé si le réglage du poste le demande (#2493)
+  const printPendingOnly = usePrintPendingMatchesOnly();
+  const printableMatches = useMemo(
+    () => printableTableauMatches(matches, { excludeRecorded: printPendingOnly }),
+    [matches, printPendingOnly]
+  );
+
   const handleExportPDF = async () => {
     const perPage = Math.max(1, Math.min(pdfMatchesPerPage, MAX_MATCHES_PER_PAGE_TABLEAU));
-    const filteredMatches = matches
+    const filteredMatches = printableMatches
       .filter(m => selectedRounds.has(m.round))
       .map(m => ({ ...m, code: matchCodes.get(m.id) }));
     const roundLabel = [...selectedRounds]
@@ -241,12 +250,10 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
 
   const handlePrintClick = useCallback(() => {
     setPdfMode('print');
-    const rounds = [
-      ...new Set(matches.filter(m => m.fencerA && m.fencerB && !m.isBye).map(m => m.round)),
-    ].sort((a, b) => b - a);
+    const rounds = [...new Set(printableMatches.map(m => m.round))].sort((a, b) => b - a);
     setSelectedRounds(new Set(rounds));
     setShowPdfModal(true);
-  }, [matches]);
+  }, [printableMatches]);
 
   // Ctrl+P / Cmd+P → imprimer les feuilles de match du tableau
   useEffect(() => {
@@ -608,9 +615,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         onPrintClick={handlePrintClick}
         onExportPdfClick={() => {
           setPdfMode('pdf');
-          const rounds = [
-            ...new Set(matches.filter(m => m.fencerA && m.fencerB && !m.isBye).map(m => m.round)),
-          ].sort((a, b) => b - a);
+          const rounds = [...new Set(printableMatches.map(m => m.round))].sort((a, b) => b - a);
           setSelectedRounds(new Set(rounds));
           setShowPdfModal(true);
         }}
@@ -825,7 +830,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       {showPdfModal && (
         <TableauPdfModal
           pdfMode={pdfMode}
-          matches={matches}
+          matches={printableMatches}
+          pendingOnly={printPendingOnly}
           pdfMatchesPerPage={pdfMatchesPerPage}
           setPdfMatchesPerPage={setPdfMatchesPerPage}
           selectedRounds={selectedRounds}

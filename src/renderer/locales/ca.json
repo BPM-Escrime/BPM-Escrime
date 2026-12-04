@@ -300,6 +300,10 @@
     "ink_saving_hint": "Elimina els fons de color i imprimeix el text i les línies en negre en impressions i PDF. Les imatges passen a escala de grisos.",
     "ink_saving_enable": "Activa l'estalvi de tinta",
     "ink_saving_error": "No s'ha pogut desar la configuració.",
+    "print_pending_title": "Assalts ja registrats",
+    "print_pending_hint": "Fulls d'assalt del quadre (impressió i PDF): només es proposen els assalts sense resultat validat. Un marcador en curs no és un resultat validat.",
+    "print_pending_enable": "Excloure els assalts amb el resultat ja registrat",
+    "print_pending_error": "No s'ha pogut desar el paràmetre.",
     "salve_animation_title": "Animació de la salva",
     "salve_animation_hint": "Sabre Làser, entrenament i Mode Club: la salva es compta a la tauleta de l'àrbitre i a la pantalla de l'arena. S'aplica en recarregar les pantalles.",
     "salve_animation_disable": "Desactivar l'animació de la salva",
@@ -2648,7 +2652,9 @@
     "sheets_one": "{{count}} full",
     "sheets_other": "{{count}} fulls",
     "do_print": "Imprimir",
-    "do_generate": "Generar PDF"
+    "do_generate": "Generar PDF",
+    "pending_only": "Els assalts amb el resultat ja registrat no es proposen (Paràmetres ▸ Exportacions PDF).",
+    "none_pending": "Cap assalt per imprimir: tots els resultats ja estan registrats."
   },
   "matchOrder": {
     "title": "Ordre oficial dels combats",
