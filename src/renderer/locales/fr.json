@@ -2645,6 +2645,7 @@
     "sheets": "– Feuilles de match",
     "hint": "Chaque fiche contient le nom complet des combattants, une case score et une case signature.",
     "per_a4": "Matchs par feuille A4",
+    "strip_page_break": "Forcer le saut de page au changement de piste",
     "max": "(max {{n}})",
     "phases": "Phases à inclure",
     "placement_phases": "Matchs de classement",

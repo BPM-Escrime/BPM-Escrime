@@ -58,6 +58,11 @@ export interface TableauSheetOptions {
   maxScore?: number;
   /** QR de saisie distante par match (id du match → data URL), colonne `qr` du modèle (#2537) */
   stripQrDataUrls?: Record<string, string>;
+  /**
+   * Saut de page au changement de piste (#2494, défaut : oui). Non : les pistes s'enchaînent
+   * sur la même page, chaque groupe garde son en-tête de piste et chaque feuille son numéro.
+   */
+  stripPageBreak?: boolean;
 }
 
 /** Colonnes de la feuille de match sans modèle : feuille historique (#2475). */
@@ -279,8 +284,9 @@ export function generateTableauHTML(
 
   const hasArenas = real.some(m => m.arena != null);
 
-  type PageDef = { matches: TableauMatchForPDF[]; label?: string };
-  const pages: PageDef[] = [];
+  /** Groupe d'une page : matchs d'une même piste sous un même en-tête (ou sans en-tête) */
+  type PageGroup = { matches: TableauMatchForPDF[]; label?: string };
+  const pages: PageGroup[][] = [];
 
   if (hasArenas) {
     // Sort by arena (asc), then round (desc), then position (asc)
@@ -306,21 +312,41 @@ export function generateTableauHTML(
       if (b === 0) return -1;
       return a - b;
     });
+    const arenaLabel = (key: number): string =>
+      key > 0 ? `${pdfT('strip', 'Piste')} ${key}` : pdfT('unassigned', 'Non assignés');
+    const continued = (label: string): string => `${label} (${pdfT('continued', 'suite')})`;
 
-    for (const key of keys) {
-      const group = arenaMap.get(key)!;
-      const label =
-        key > 0 ? `${pdfT('strip', 'Piste')} ${key}` : pdfT('unassigned', 'Non assignés');
-      for (let i = 0; i < group.length; i += matchesPerPage) {
-        const chunk = group.slice(i, i + matchesPerPage);
-        const chunkLabel = i === 0 ? label : `${label} (${pdfT('continued', 'suite')})`;
-        pages.push({ matches: chunk, label: chunkLabel });
+    if (options?.stripPageBreak === false) {
+      // Pistes à la suite (#2494) : N matchs par page, nouvel en-tête à chaque changement de piste
+      const ordered = keys.flatMap(key => arenaMap.get(key)!.map(m => ({ key, m })));
+      for (let i = 0; i < ordered.length; i += matchesPerPage) {
+        const page: PageGroup[] = [];
+        for (const [idx, { key, m }] of ordered.slice(i, i + matchesPerPage).entries()) {
+          const last = page[page.length - 1];
+          if (idx > 0 && ordered[i + idx - 1].key === key) {
+            last.matches.push(m);
+            continue;
+          }
+          const label = arenaLabel(key);
+          const isContinued = idx === 0 && i > 0 && ordered[i - 1].key === key;
+          page.push({ matches: [m], label: isContinued ? continued(label) : label });
+        }
+        pages.push(page);
+      }
+    } else {
+      for (const key of keys) {
+        const group = arenaMap.get(key)!;
+        const label = arenaLabel(key);
+        for (let i = 0; i < group.length; i += matchesPerPage) {
+          const chunk = group.slice(i, i + matchesPerPage);
+          pages.push([{ matches: chunk, label: i === 0 ? label : continued(label) }]);
+        }
       }
     }
   } else {
     const sorted = [...real].sort((a, b) => b.round - a.round || a.position - b.position);
     for (let i = 0; i < sorted.length; i += matchesPerPage) {
-      pages.push({ matches: sorted.slice(i, i + matchesPerPage) });
+      pages.push([{ matches: sorted.slice(i, i + matchesPerPage) }]);
     }
   }
 
@@ -343,25 +369,29 @@ export function generateTableauHTML(
   let globalMatchNum = 0;
   const pagesHTML = pages
     .map((page, pageIdx) => {
-      let lastRound: string | null = null;
-      const cards = page.matches
-        .map(match => {
-          globalMatchNum++;
-          const roundName = match.label ?? getTableauRoundName(match.round);
-          const roundHeader =
-            roundName !== lastRound ? `<div class="round-sub-header">${roundName}</div>` : '';
-          lastRound = roundName;
-          return roundHeader + renderMatchCard(match, globalMatchNum);
+      const groupsHTML = page
+        .map(group => {
+          let lastRound: string | null = null;
+          const cards = group.matches
+            .map(match => {
+              globalMatchNum++;
+              const roundName = match.label ?? getTableauRoundName(match.round);
+              const roundHeader =
+                roundName !== lastRound ? `<div class="round-sub-header">${roundName}</div>` : '';
+              lastRound = roundName;
+              return roundHeader + renderMatchCard(match, globalMatchNum);
+            })
+            .join('');
+          const sectionHeader = group.label
+            ? `<div class="piste-section-header">${group.label} — ${pdfT('bouts_count', group.matches.length !== 1 ? '{{count}} combats' : '{{count}} combat', { count: group.matches.length })}</div>`
+            : '';
+          return sectionHeader + cards;
         })
         .join('');
 
-      const sectionHeader = page.label
-        ? `<div class="piste-section-header">${page.label} — ${pdfT('bouts_count', page.matches.length !== 1 ? '{{count}} combats' : '{{count}} combat', { count: page.matches.length })}</div>`
-        : '';
-
       const isLast = pageIdx === pages.length - 1;
       const breakAfter = !isLast && !options?.continuous;
-      return `<div class="page${breakAfter ? ' page-break' : ''}">${pageHeaderHTML}${sectionHeader}${cards}</div>`;
+      return `<div class="page${breakAfter ? ' page-break' : ''}">${pageHeaderHTML}${groupsHTML}</div>`;
     })
     .join('');
 
@@ -419,6 +449,9 @@ export function generateTableauHTML(
       padding: 2mm 4mm;
       border-radius: 4px;
       margin-bottom: 4mm;
+      /* En-tête jamais seul en bas de page : il suit sa première feuille (#2494) */
+      break-after: avoid;
+      page-break-after: avoid;
     }
 
     .round-sub-header {

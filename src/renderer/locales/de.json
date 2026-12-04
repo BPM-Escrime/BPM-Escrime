@@ -2645,6 +2645,7 @@
     "sheets": "– Gefechtsbögen",
     "hint": "Jeder Bogen enthält die vollständigen Namen der Fechter, ein Ergebnis- und ein Unterschriftsfeld.",
     "per_a4": "Gefechte pro A4-Blatt",
+    "strip_page_break": "Seitenumbruch bei Bahnwechsel erzwingen",
     "max": "(max. {{n}})",
     "phases": "Einzuschließende Phasen",
     "placement_phases": "Platzierungsgefechte",

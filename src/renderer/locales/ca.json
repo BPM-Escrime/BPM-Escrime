@@ -2645,6 +2645,7 @@
     "sheets": "– Fulls de combat",
     "hint": "Cada fitxa conté el nom complet dels tiradors, una casella de resultat i una de signatura.",
     "per_a4": "Combats per full A4",
+    "strip_page_break": "Forçar el salt de pàgina en canviar de pista",
     "max": "(màx. {{n}})",
     "phases": "Fases que cal incloure",
     "placement_phases": "Combats de classificació",

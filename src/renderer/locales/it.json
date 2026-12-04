@@ -2645,6 +2645,7 @@
     "sheets": "– Fogli d'incontro",
     "hint": "Ogni scheda contiene il nome completo degli schermidori, una casella per il punteggio e una per la firma.",
     "per_a4": "Incontri per foglio A4",
+    "strip_page_break": "Forza l'interruzione di pagina al cambio di pedana",
     "max": "(max {{n}})",
     "phases": "Fasi da includere",
     "placement_phases": "Assalti di piazzamento",
