@@ -2642,6 +2642,7 @@
     "sheets": "– Bout sheets",
     "hint": "Each sheet contains the fencers' full names, a score box and a signature box.",
     "per_a4": "Bouts per A4 sheet",
+    "strip_page_break": "Force a page break when the strip changes",
     "max": "(max {{n}})",
     "phases": "Phases to include",
     "placement_phases": "Placement bouts",

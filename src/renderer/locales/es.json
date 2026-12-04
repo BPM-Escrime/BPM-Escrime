@@ -2642,6 +2642,7 @@
     "sheets": "– Hojas de combate",
     "hint": "Cada ficha contiene el nombre completo de los tiradores, una casilla de resultado y una de firma.",
     "per_a4": "Combates por hoja A4",
+    "strip_page_break": "Forzar el salto de página al cambiar de pista",
     "max": "(máx. {{n}})",
     "phases": "Fases que incluir",
     "placement_phases": "Combates de clasificación",

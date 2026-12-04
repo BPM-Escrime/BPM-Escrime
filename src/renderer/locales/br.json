@@ -2642,6 +2642,7 @@
     "sheets": "– Follennoù emgann",
     "hint": "Pep follenn he deus anv klok ar c'hleizeidi, ur boestig skor hag ur boestig sinadur.",
     "per_a4": "Emgannoù dre follenn A4",
+    "strip_page_break": "Rediañ un troc'h pajenn pa cheñch al leurenn",
     "max": "(d'ar muiañ {{n}})",
     "phases": "Prantadoù da lakaat",
     "placement_phases": "Emgannoù renkañ",

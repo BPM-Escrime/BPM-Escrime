@@ -2642,6 +2642,7 @@
     "sheets": "– Folhas de combate",
     "hint": "Cada folha contém os nomes completos dos esgrimistas, uma caixa de resultado e uma caixa de assinatura.",
     "per_a4": "Combates por folha A4",
+    "strip_page_break": "Forçar quebra de página ao mudar de pista",
     "max": "(máx. {{n}})",
     "phases": "Fases a incluir",
     "placement_phases": "Combates de classificação",
