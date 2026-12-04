@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 199 | 1828 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 179 | 1103 |
+| `src/renderer/components/` | 179 | 1104 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 497 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 101 | 1272 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **805** | **6691** |
+| **Total** | **805** | **6692** |
 
-Unitaires : 780 fichiers, 6628 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7502,7 +7502,7 @@ Unitaires : 780 fichiers, 6628 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 24 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 25 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -7523,7 +7523,8 @@ Unitaires : 780 fichiers, 6628 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - pastille d’ordre sur sa propre ligne, après le titre « Poule N » (#2300)
   - ordre libre : pas de placement, pastille « Ordre libre »
 - **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
-  - choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule
+  - choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké
+  - mode expert : plusieurs arbitres, plafond par poule, validation
   - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
   - retrait de l’arbitre
   - ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication
