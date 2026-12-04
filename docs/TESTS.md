@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 199 | 1828 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 178 | 1093 |
+| `src/renderer/components/` | 179 | 1101 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 497 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 24 |
-| `src/shared/domain/` | 100 | 1269 |
+| `src/shared/domain/` | 101 | 1272 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **802** | **6671** |
+| **Total** | **804** | **6682** |
 
-Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 779 fichiers, 6619 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9271,11 +9271,15 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 5 tests</summary>
 
 - **TableauPdfModal (#2493)**
   - deux demi-finales dont une terminée : une seule proposée
   - aucun match éligible : message explicite, impression impossible
+- **TableauPdfModal — classement (#2492)**
+  - sans tableau de classement : pas de section, bouton désactivé sans tour coché
+  - tours de classement cochables ; un tour coché suffit à imprimer
+  - principal entièrement saisi, classement restant : pas de message « aucun match »
 
 </details>
 
@@ -9346,6 +9350,18 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - loadDECards : match saisi à distance, lignes sous l’id simple ignorées (pas de doublon)
   - loadDECards : undefined sans carton ou en cas d erreur
   - retourne undefined sans lignes ou en cas d erreur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/tableauPrintSelection.test.ts</code> — 5 tests</summary>
+
+- **tableauPrintSelection (#2492)**
+  - aucun tableau de classement : aucun groupe, sélection principale inchangée
+  - seuls les tours générés et jouables donnent un groupe (pas de feuille inutile)
+  - lot : principal + classement, sans doublon, groupe porté par les matchs de classement
+  - classement avec un match déjà saisi : exclu de la liste et du décompte (#2493)
+  - tour de classement décoché : pas de feuille
 
 </details>
 
@@ -12623,6 +12639,16 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - export puis lecture : lignes numérotées
   - ancien export Cyrano repris ; tableau nu accepté ; erreurs de format
   - doublons ; déclarations d’une salle triées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/consolationRoundPlaces.test.ts</code> — 3 tests</summary>
+
+- **consolationRoundPlaces (#2492)**
+  - tableau de classement 5–8 : tour de 4, finale, match pour la 3e place
+  - tableau de classement 9–16 : tour de 8
+  - borné à la dernière place réelle, même calcul que le nom du tableau
 
 </details>
 
