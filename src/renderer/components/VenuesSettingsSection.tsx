@@ -274,6 +274,7 @@ const VenuesSettingsSection: React.FC = () => {
           <VenueStripControlPanel
             key={`${controlled.id}-${controlled.revision}`}
             venueId={controlled.id}
+            onChanged={() => void reload()}
           />
         </div>
       )}

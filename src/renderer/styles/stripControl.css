@@ -97,3 +97,35 @@
   cursor: pointer;
   margin: var(--space-1, 4px) 0;
 }
+
+/* Ajout en lot : libellé au-dessus du champ, champs alignés par le bas (#2570) */
+.strip-bulk .cyrano-option {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: var(--fs-xs);
+}
+
+.strip-bulk > .u-row {
+  margin-bottom: var(--space-2, 8px);
+}
+
+/* Actions d'une ligne : secours, modifier, retirer, alignés à droite (#2570) */
+.strip-control-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-1, 4px);
+}
+
+/* Modification d'une ligne : sous la ligne, sur toute la largeur */
+.strip-control-edit > td {
+  background: var(--bg-secondary);
+  padding: var(--space-2, 8px);
+}
+
+.strip-control-edit-actions {
+  margin-top: var(--space-2, 8px);
+  justify-content: flex-end;
+}

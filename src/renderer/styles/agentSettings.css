@@ -74,6 +74,11 @@
 
 .venue-form {
   margin-top: var(--space-2, 8px);
+  max-width: 56rem;
+}
+
+/* Nom de la salle : largeur d'un nom, pas de la grille des pistes */
+#venue-name {
   max-width: 24rem;
 }
 
@@ -81,7 +86,7 @@
   width: 6rem;
 }
 
-/* Pistes d'une salle : libellé et appareil Cyrano (VenueStripsEditor.tsx) */
+/* Pistes d'une salle : libellé et appareil Cyrano ou OPP2 (VenueStripsEditor, StripDeviceFields, #2570) */
 .venue-strips-editor {
   margin-bottom: var(--space-2, 8px);
 }
@@ -91,16 +96,42 @@
   margin-bottom: var(--space-1, 4px);
 }
 
+/* Colonnes fixes : n°, libellé, protocole, adresse, port, version, mode */
+.venue-strips-grid {
+  display: grid;
+  gap: var(--space-1, 4px);
+  overflow-x: auto;
+}
+
 .venue-strip-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 2rem minmax(8rem, 1fr) 8rem 9.5rem 5rem 6.5rem 9rem;
   align-items: center;
   gap: var(--space-1, 4px);
-  margin-bottom: var(--space-1, 4px);
+}
+
+.venue-strip-row > input,
+.venue-strip-row > select {
+  width: 100%;
+  min-width: 0;
+}
+
+.venue-strip-head {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* OPP2 : identifiant sur adresse, port et version ; sans appareil : colonnes vides */
+.venue-strip-span3 {
+  grid-column: span 3;
+}
+
+.venue-strip-span4 {
+  grid-column: span 4;
 }
 
 .venue-strip-number {
-  min-width: 1.5rem;
   text-align: right;
 }
 
