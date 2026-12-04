@@ -300,6 +300,10 @@
     "ink_saving_hint": "移除彩色背景，列印及 PDF 中的文字與線條改為黑色。圖片改為灰階。",
     "ink_saving_enable": "啟用節省墨水",
     "ink_saving_error": "無法儲存此設定。",
+    "print_pending_title": "已輸入的比賽",
+    "print_pending_hint": "淘汰賽比賽記錄表（列印及 PDF）：只列出未確認結果的比賽。輸入中的比分不算已確認結果。",
+    "print_pending_enable": "排除已輸入結果的比賽",
+    "print_pending_error": "無法儲存設定。",
     "salve_animation_title": "連擊動畫",
     "salve_animation_hint": "光劍、訓練及劍會模式：連擊會在裁判平板及場地螢幕上計算。重新載入螢幕後生效。",
     "salve_animation_disable": "停用連擊動畫",
@@ -2650,7 +2654,9 @@
     "sheets_one": "{{count}} 頁",
     "sheets_other": "{{count}} 頁",
     "do_print": "列印",
-    "do_generate": "產生 PDF"
+    "do_generate": "產生 PDF",
+    "pending_only": "已輸入結果的比賽不會列出（設定 ▸ PDF 匯出）。",
+    "none_pending": "沒有比賽需要列印：所有結果均已輸入。"
   },
   "matchOrder": {
     "title": "官方比賽次序",

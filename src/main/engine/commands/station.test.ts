@@ -180,6 +180,18 @@ d('Poste : réglages', () => {
     expect(await op('getStationSettings')).toMatchObject({ language: 'en', inkSaving: true });
   });
 
+  it('feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)', async () => {
+    expect((await op('getStationSettings')).printPendingMatchesOnly).toBe(true);
+    expect(await op('getResolvedSetting', { key: 'printPendingMatchesOnly' })).toBe(true);
+    expect(await op('updateStationSettings', { printPendingMatchesOnly: false })).toMatchObject({
+      printPendingMatchesOnly: false,
+    });
+    expect((await op('getStationSettings')).printPendingMatchesOnly).toBe(false);
+    expect(
+      (await refusal(op('updateStationSettings', { printPendingMatchesOnly: 'oui' }))).code
+    ).toBe('invalid_input');
+  });
+
   it('mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)', async () => {
     expect((await op('getStationSettings')).formulaExpert).toBe(false);
     expect(await op('getResolvedSetting', { key: 'formulaExpert' })).toBe(false);

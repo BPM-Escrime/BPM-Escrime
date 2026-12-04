@@ -14,6 +14,7 @@ import VenuesSettingsSection from './VenuesSettingsSection';
 import { Bell, Hourglass } from 'lucide-react';
 // Chargé à la demande : embarque jsPDF, lourd pour le bundle initial
 import { InkSavingSettingsSection } from './InkSavingSettingsSection';
+import { PrintPendingMatchesSettingsSection } from './PrintPendingMatchesSettingsSection';
 import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
 import { LaserSettingsSection } from './LaserSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
@@ -352,6 +353,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 {t('pdfTemplate.openButton')}
               </Button>
             </div>
+            <PrintPendingMatchesSettingsSection />
           </>
         );
       case 'ink_saving':

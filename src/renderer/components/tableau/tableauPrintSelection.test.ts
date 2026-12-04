@@ -67,6 +67,26 @@ describe('tableauPrintSelection (#2492)', () => {
     expect(placement.every(p => p.group!.fromPlace === 5 && p.group!.toPlace === 8)).toBe(true);
   });
 
+  it('classement avec un match déjà saisi : exclu de la liste et du décompte (#2493)', () => {
+    const b58 = buildConsolationBracket(ranking(5, 4), 5, 8, 'main');
+    const done = b58.matches.find(m => m.id === 'cons-8-4-0')!;
+    done.scoreA = 15;
+    done.scoreB = 10;
+    done.winner = done.fencerA;
+    const pending = { excludeRecorded: true };
+    expect(placementPrintGroups([b58], pending)).toEqual([
+      expect.objectContaining({ key: 'cons-8:4', count: 1 }),
+    ]);
+    const picked = selectPrintMatches([], [b58], new Set(), new Set(['cons-8:4']), pending);
+    expect(picked.map(p => p.match.id)).toEqual(['cons-8-4-1']);
+    // Option éteinte : le match saisi reste proposé
+    expect(placementPrintGroups([b58])[0].count).toBe(2);
+    // Les deux saisis : le tour n'est plus proposé
+    const other = b58.matches.find(m => m.id === 'cons-8-4-1')!;
+    other.winner = other.fencerB;
+    expect(placementPrintGroups([b58], pending)).toEqual([]);
+  });
+
   it('tour de classement décoché : pas de feuille', () => {
     const b58 = buildConsolationBracket(ranking(5, 4), 5, 8, 'main');
     const picked = selectPrintMatches([], [b58], new Set(), new Set());

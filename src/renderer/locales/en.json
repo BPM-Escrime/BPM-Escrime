@@ -300,6 +300,10 @@
     "ink_saving_hint": "Removes coloured backgrounds and prints text and lines in black on printouts and PDFs. Images become greyscale.",
     "ink_saving_enable": "Enable ink saving",
     "ink_saving_error": "Could not save the setting.",
+    "print_pending_title": "Matches already recorded",
+    "print_pending_hint": "Tableau match sheets (print and PDF): only matches without a validated result are offered. A score being entered is not a validated result.",
+    "print_pending_enable": "Exclude matches whose result is already recorded",
+    "print_pending_error": "Unable to save the setting.",
     "salve_animation_title": "Salvo animation",
     "salve_animation_hint": "Laser Sabre, training and Club Mode: the salvo is counted on the referee tablet and the arena screen. Applied when the screens reload.",
     "salve_animation_disable": "Disable the salvo animation",
@@ -2650,7 +2654,9 @@
     "sheets_one": "{{count}} sheet",
     "sheets_other": "{{count}} sheets",
     "do_print": "Print",
-    "do_generate": "Generate PDF"
+    "do_generate": "Generate PDF",
+    "pending_only": "Matches whose result is already recorded are not offered (Settings ▸ PDF exports).",
+    "none_pending": "No match to print: all results are already recorded."
   },
   "matchOrder": {
     "title": "Official bout order",

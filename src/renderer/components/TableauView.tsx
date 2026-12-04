@@ -39,6 +39,8 @@ import {
   tableauSeedRanks,
 } from '../../shared/domain/tableau/tableauCalculations';
 import { countRoundProgress } from '../../shared/domain/tableau/tableauBouts';
+import { printableTableauMatches } from '../../shared/domain/tableau/printableMatches';
+import { usePrintPendingMatchesOnly } from '../hooks/usePrintPendingMatchesOnly';
 import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 import {
   BASE_MATCH_HEIGHT,
@@ -175,10 +177,16 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     [matches, consolationBrackets, playAllPositions, props.placesUpTo]
   );
 
-  // Tours des tableaux de classement générés (« toutes les places », #2492)
+  // Feuilles de match : sans les matchs au résultat validé si le réglage du poste le demande (#2493)
+  const printPendingOnly = usePrintPendingMatchesOnly();
+  const printableMatches = useMemo(
+    () => printableTableauMatches(matches, { excludeRecorded: printPendingOnly }),
+    [matches, printPendingOnly]
+  );
+  // Tours des tableaux de classement générés (« toutes les places », #2492), même filtre
   const placementGroups = useMemo(
-    () => placementPrintGroups(consolationBrackets),
-    [consolationBrackets]
+    () => placementPrintGroups(consolationBrackets, { excludeRecorded: printPendingOnly }),
+    [consolationBrackets, printPendingOnly]
   );
 
   const handleExportPDF = async () => {
@@ -188,7 +196,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       matches,
       consolationBrackets,
       selectedRounds,
-      selectedPlacementRounds
+      selectedPlacementRounds,
+      { excludeRecorded: printPendingOnly }
     ).map(({ match, group }) => ({
       ...match,
       code: matchCodes.get(match.id),
@@ -264,18 +273,16 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     }
   };
 
-  // Ouvre la modale avec tous les tours jouables cochés, classement compris (#2492)
+  // Ouvre la modale avec tous les tours à imprimer cochés, classement compris (#2492, #2493)
   const openPdfModal = useCallback(
     (mode: 'print' | 'pdf') => {
       setPdfMode(mode);
-      const rounds = [
-        ...new Set(matches.filter(m => m.fencerA && m.fencerB && !m.isBye).map(m => m.round)),
-      ].sort((a, b) => b - a);
+      const rounds = [...new Set(printableMatches.map(m => m.round))].sort((a, b) => b - a);
       setSelectedRounds(new Set(rounds));
       setSelectedPlacementRounds(new Set(placementGroups.map(g => g.key)));
       setShowPdfModal(true);
     },
-    [matches, placementGroups]
+    [printableMatches, placementGroups]
   );
 
   const handlePrintClick = useCallback(() => openPdfModal('print'), [openPdfModal]);
@@ -850,7 +857,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       {showPdfModal && (
         <TableauPdfModal
           pdfMode={pdfMode}
-          matches={matches}
+          matches={printableMatches}
+          pendingOnly={printPendingOnly}
           pdfMatchesPerPage={pdfMatchesPerPage}
           setPdfMatchesPerPage={setPdfMatchesPerPage}
           selectedRounds={selectedRounds}

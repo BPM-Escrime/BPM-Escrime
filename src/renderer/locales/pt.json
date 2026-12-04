@@ -300,6 +300,10 @@
     "ink_saving_hint": "Remove os fundos coloridos e imprime o texto e as linhas a preto em impressões e PDF. As imagens passam a escala de cinzentos.",
     "ink_saving_enable": "Ativar a poupança de tinta",
     "ink_saving_error": "Não foi possível guardar a definição.",
+    "print_pending_title": "Assaltos já registados",
+    "print_pending_hint": "Folhas de assalto do quadro (impressão e PDF): só são propostos os assaltos sem resultado validado. Um marcador em curso não é um resultado validado.",
+    "print_pending_enable": "Excluir os assaltos cujo resultado já está registado",
+    "print_pending_error": "Não foi possível guardar a definição.",
     "salve_animation_title": "Animação da salva",
     "salve_animation_hint": "Sabre Laser, treino e Modo Clube: a salva é contada no tablet do árbitro e no ecrã da arena. Aplicado ao recarregar os ecrãs.",
     "salve_animation_disable": "Desativar a animação da salva",
@@ -2650,7 +2654,9 @@
     "sheets_one": "{{count}} folha",
     "sheets_other": "{{count}} folhas",
     "do_print": "Imprimir",
-    "do_generate": "Gerar PDF"
+    "do_generate": "Gerar PDF",
+    "pending_only": "Os assaltos cujo resultado já está registado não são propostos (Definições ▸ Exportações PDF).",
+    "none_pending": "Nenhum assalto para imprimir: todos os resultados já estão registados."
   },
   "matchOrder": {
     "title": "Ordem oficial dos combates",

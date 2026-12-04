@@ -6,6 +6,10 @@
  * Licensed under GPL-3.0
  */
 import type { ConsolationBracket, TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
+import {
+  printableTableauMatches,
+  type PrintableMatchesOptions,
+} from '../../../shared/domain/tableau/printableMatches';
 
 /** Un tour d'un tableau de classement, sélectionnable à l'impression. */
 export interface PlacementPrintGroup {
@@ -16,13 +20,12 @@ export interface PlacementPrintGroup {
   /** Places disputées par les matchs de ce tour */
   fromPlace: number;
   toPlace: number;
-  /** Matchs jouables (deux tireurs, pas d'exemption) */
+  /** Matchs à imprimer : jouables, sans résultat validé si le réglage le demande (#2493) */
   count: number;
 }
 
-/** Match jouable : ni exemption ni confrontation incomplète (pas de feuille inutile). */
-export const isPrintableMatch = (m: TableauMatch): boolean =>
-  !m.isBye && !!m.fencerA && !!m.fencerB;
+/** Option éteinte par défaut : tous les matchs jouables (comportement d'avant #2493). */
+const ALL_PLAYABLE: PrintableMatchesOptions = { excludeRecorded: false };
 
 export const placementGroupKey = (bracketId: string, round: number): string =>
   `${bracketId}:${round}`;
@@ -53,22 +56,25 @@ export function placementRoundPlaces(
   return { fromPlace, toPlace: Math.min(toPlace, last) };
 }
 
-/** Tours des tableaux de classement qui ont au moins un match jouable, par place puis tour. */
+/**
+ * Tours des tableaux de classement qui ont au moins un match à imprimer (filtre du domaine
+ * `printableTableauMatches`, #2493), par place puis tour.
+ */
 export function placementPrintGroups(
-  brackets: readonly ConsolationBracket[]
+  brackets: readonly ConsolationBracket[],
+  options: PrintableMatchesOptions = ALL_PLAYABLE
 ): PlacementPrintGroup[] {
   const groups: PlacementPrintGroup[] = [];
   for (const bracket of [...brackets].sort((a, b) => a.firstPlace - b.firstPlace)) {
-    const rounds = [...new Set(bracket.matches.filter(isPrintableMatch).map(m => m.round))].sort(
-      (a, b) => b - a
-    );
+    const printable = printableTableauMatches(bracket.matches, options);
+    const rounds = [...new Set(printable.map(m => m.round))].sort((a, b) => b - a);
     for (const round of rounds) {
       groups.push({
         key: placementGroupKey(bracket.id, round),
         bracketId: bracket.id,
         round,
         ...placementRoundPlaces(bracket, round),
-        count: bracket.matches.filter(m => m.round === round && isPrintableMatch(m)).length,
+        count: printable.filter(m => m.round === round).length,
       });
     }
   }
@@ -76,28 +82,30 @@ export function placementPrintGroups(
 }
 
 /**
- * Matchs jouables à imprimer : tours choisis du tableau principal puis tours choisis des
- * tableaux de classement, sans doublon (un identifiant, une feuille). Chaque match de
- * classement porte son tour de classement (`group`) pour son libellé.
+ * Matchs à imprimer : tours choisis du tableau principal puis tours choisis des tableaux de
+ * classement, sans doublon (un identifiant, une feuille). Même filtre des deux côtés
+ * (`printableTableauMatches`, #2493). Chaque match de classement porte son tour de
+ * classement (`group`) pour son libellé.
  */
 export function selectPrintMatches(
   main: readonly TableauMatch[],
   brackets: readonly ConsolationBracket[],
   selectedRounds: ReadonlySet<number>,
-  selectedPlacement: ReadonlySet<string>
+  selectedPlacement: ReadonlySet<string>,
+  options: PrintableMatchesOptions = ALL_PLAYABLE
 ): Array<{ match: TableauMatch; group?: PlacementPrintGroup }> {
   const seen = new Set<string>();
   const out: Array<{ match: TableauMatch; group?: PlacementPrintGroup }> = [];
-  for (const m of main) {
+  for (const m of printableTableauMatches(main, options)) {
     if (!selectedRounds.has(m.round) || seen.has(m.id)) continue;
     seen.add(m.id);
     out.push({ match: m });
   }
-  const groups = new Map(placementPrintGroups(brackets).map(g => [g.key, g]));
+  const groups = new Map(placementPrintGroups(brackets, options).map(g => [g.key, g]));
   for (const bracket of [...brackets].sort((a, b) => a.firstPlace - b.firstPlace)) {
-    for (const m of bracket.matches) {
+    for (const m of printableTableauMatches(bracket.matches, options)) {
       const group = groups.get(placementGroupKey(bracket.id, m.round));
-      if (!group || !selectedPlacement.has(group.key) || !isPrintableMatch(m)) continue;
+      if (!group || !selectedPlacement.has(group.key)) continue;
       if (seen.has(m.id)) continue;
       seen.add(m.id);
       out.push({ match: m, group });
