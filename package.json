@@ -1,7 +1,7 @@
 {
   "name": "bpm-escrime",
   "productName": "BPM - Escrime",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "BPM - Escrime (Base de Poules et Management): modern fencing tournament management software",
   "main": "dist/main/main.js",
   "scripts": {
