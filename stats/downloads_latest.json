@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-04T14:34:45Z",
+  "date": "2026-12-05T15:25:50Z",
   "releases": [
     {
       "tag": "v3.1.0-dev.2265",
       "name": "🧪 BPM - Escrime 3.1.0-dev.2265 (Build #2265)",
       "published_at": "2026-12-04T08:01:53Z",
-      "total_downloads": 24,
+      "total_downloads": 77,
       "assets": [
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-linux-amd64.deb",
@@ -21,7 +21,7 @@
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-linux-x86_64.AppImage",
-          "downloads": 14
+          "downloads": 66
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-linux-x86_64.rpm",
@@ -45,7 +45,7 @@
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-win-x64-portable.exe",
-          "downloads": 1
+          "downloads": 2
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-win-x64-setup.exe",
@@ -265,7 +265,7 @@
       "tag": "v3.0.0",
       "name": "🚀 BPM - Escrime 3.0.0 (Build #2254)",
       "published_at": "2026-12-02T20:42:41Z",
-      "total_downloads": 62,
+      "total_downloads": 68,
       "assets": [
         {
           "name": "BPM-Escrime-3.0.0-linux-amd64.deb",
@@ -289,7 +289,7 @@
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-arm64.dmg",
-          "downloads": 3
+          "downloads": 5
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-arm64.zip",
@@ -297,7 +297,7 @@
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-x64.dmg",
-          "downloads": 3
+          "downloads": 4
         },
         {
           "name": "BPM-Escrime-3.0.0-mac-x64.zip",
@@ -305,11 +305,11 @@
         },
         {
           "name": "BPM-Escrime-3.0.0-win-x64-portable.exe",
-          "downloads": 3
+          "downloads": 4
         },
         {
           "name": "BPM-Escrime-3.0.0-win-x64-setup.exe",
-          "downloads": 6
+          "downloads": 8
         }
       ]
     },
@@ -413,7 +413,7 @@
       "tag": "v2.0.0",
       "name": "🚀 BellePoule Modern 2.0.0 (Build #1964)",
       "published_at": "2026-11-20T07:01:22Z",
-      "total_downloads": 145,
+      "total_downloads": 146,
       "assets": [
         {
           "name": "BellePoule-Modern-2.0.0-linux-amd64.deb",
@@ -433,7 +433,7 @@
         },
         {
           "name": "BellePoule-Modern-2.0.0-linux-x86_64.rpm",
-          "downloads": 17
+          "downloads": 18
         },
         {
           "name": "BellePoule-Modern-2.0.0-mac-arm64.dmg",
