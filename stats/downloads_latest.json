@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-05T15:25:50Z",
+  "date": "2026-12-06T15:28:02Z",
   "releases": [
     {
       "tag": "v3.1.0-dev.2265",
       "name": "🧪 BPM - Escrime 3.1.0-dev.2265 (Build #2265)",
       "published_at": "2026-12-04T08:01:53Z",
-      "total_downloads": 77,
+      "total_downloads": 127,
       "assets": [
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-linux-amd64.deb",
@@ -21,7 +21,7 @@
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-linux-x86_64.AppImage",
-          "downloads": 66
+          "downloads": 115
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-linux-x86_64.rpm",
@@ -49,7 +49,7 @@
         },
         {
           "name": "BPM-Escrime-3.1.0-dev.2265-win-x64-setup.exe",
-          "downloads": 1
+          "downloads": 2
         }
       ]
     },
@@ -265,11 +265,11 @@
       "tag": "v3.0.0",
       "name": "🚀 BPM - Escrime 3.0.0 (Build #2254)",
       "published_at": "2026-12-02T20:42:41Z",
-      "total_downloads": 68,
+      "total_downloads": 79,
       "assets": [
         {
           "name": "BPM-Escrime-3.0.0-linux-amd64.deb",
-          "downloads": 7
+          "downloads": 10
         },
         {
           "name": "BPM-Escrime-3.0.0-linux-arm64.AppImage",
@@ -305,11 +305,11 @@
         },
         {
           "name": "BPM-Escrime-3.0.0-win-x64-portable.exe",
-          "downloads": 4
+          "downloads": 8
         },
         {
           "name": "BPM-Escrime-3.0.0-win-x64-setup.exe",
-          "downloads": 8
+          "downloads": 12
         }
       ]
     },
@@ -413,47 +413,47 @@
       "tag": "v2.0.0",
       "name": "🚀 BellePoule Modern 2.0.0 (Build #1964)",
       "published_at": "2026-11-20T07:01:22Z",
-      "total_downloads": 146,
+      "total_downloads": 159,
       "assets": [
         {
           "name": "BellePoule-Modern-2.0.0-linux-amd64.deb",
-          "downloads": 17
-        },
-        {
-          "name": "BellePoule-Modern-2.0.0-linux-arm64.AppImage",
-          "downloads": 7
-        },
-        {
-          "name": "BellePoule-Modern-2.0.0-linux-arm64.deb",
-          "downloads": 15
-        },
-        {
-          "name": "BellePoule-Modern-2.0.0-linux-x86_64.AppImage",
-          "downloads": 9
-        },
-        {
-          "name": "BellePoule-Modern-2.0.0-linux-x86_64.rpm",
           "downloads": 18
         },
         {
-          "name": "BellePoule-Modern-2.0.0-mac-arm64.dmg",
+          "name": "BellePoule-Modern-2.0.0-linux-arm64.AppImage",
+          "downloads": 8
+        },
+        {
+          "name": "BellePoule-Modern-2.0.0-linux-arm64.deb",
+          "downloads": 17
+        },
+        {
+          "name": "BellePoule-Modern-2.0.0-linux-x86_64.AppImage",
+          "downloads": 11
+        },
+        {
+          "name": "BellePoule-Modern-2.0.0-linux-x86_64.rpm",
           "downloads": 19
         },
         {
+          "name": "BellePoule-Modern-2.0.0-mac-arm64.dmg",
+          "downloads": 20
+        },
+        {
           "name": "BellePoule-Modern-2.0.0-mac-arm64.zip",
-          "downloads": 6
+          "downloads": 7
         },
         {
           "name": "BellePoule-Modern-2.0.0-mac-x64.dmg",
-          "downloads": 16
+          "downloads": 17
         },
         {
           "name": "BellePoule-Modern-2.0.0-mac-x64.zip",
-          "downloads": 6
+          "downloads": 7
         },
         {
           "name": "BellePoule-Modern-2.0.0-win-x64-portable.exe",
-          "downloads": 33
+          "downloads": 35
         }
       ]
     },
