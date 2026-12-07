@@ -1,6 +1,6 @@
 # ADR-0054 — Amendement de l'ADR-0029 : permissions granulaires, rôles personnalisés et portées
 
-- **Statut** : Proposée (amendement de l'[ADR-0029](0029-multi-poste-roles-bail.md) ; en attente de la validation du mainteneur avant tout code)
+- **Statut** : Acceptée (2026-12-07, par le mainteneur ; réponses aux questions ouvertes ci-dessous). Amendement de l'[ADR-0029](0029-multi-poste-roles-bail.md), réécrite sur place le même jour
 - **Date** : 2026-12-01
 - **Tickets** : #2526 (RBAC granulaire), #1982, épique #1978
 - **Amende** : ADR-0029, sections « Droits », « Rôles », « Comptes » et « Opérations du contrat ». Les autres sections (bail, poste client, mode Client-Serveur, journal, annonce mDNS) ne changent pas.
@@ -29,18 +29,18 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - On remplace l'énumération fermée `AccessRight` par un **catalogue** dans `src/shared/domain/stations/permissions.ts`. Une permission a un identifiant `domaine:action` stable, une catégorie de risque (`read`, `write`, `destructive`, `admin`) et la liste des types de portée qu'elle accepte.
 - Le catalogue initial découpe les 12 droits actuels. Le tableau de correspondance est écrit ici, et fixe ce qui est accordé aux rôles système :
 
-| Droit actuel (ADR-0029) | Permissions du catalogue |
-|---|---|
-| `competition:read` | `competition:read` |
-| `cards:read` | `cards:read` |
-| `competition:write` | `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `pools:draw`, `pools:edit_order`, `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round` |
-| `structure:write` | `pools:*`, `tableau:*`, `ranking:adjust` (les commandes listées à l'ADR-0029 gardent leur classement) |
-| `fencers:write` | `fencers:create`, `fencers:update`, `fencers:delete`, `fencers:withdraw`, `fencers:reinstate` |
-| `checkin:write` | `checkin:write` |
-| `score:write` | `score:write_pool`, `score:write_tableau`, `score:write_team`, `score:write_sabre_laser`, `score:dry_run` |
-| `score:correct_finished` | nouvelle permission, absente de tout rôle système sauf `admin` et `dayDirector` |
-| `referees:write` | `referees:write`, `referees:assign` |
-| `club:read`, `club:write`, `station:admin`, `remote:admin` | inchangés ; restent des fonctions du poste (ADR-0022), jamais accordables à un compte |
+| Droit actuel (ADR-0029)                                    | Permissions du catalogue                                                                                                                                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `competition:read`                                         | `competition:read`                                                                                                                                                                                   |
+| `cards:read`                                               | `cards:read`                                                                                                                                                                                         |
+| `competition:write`                                        | `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `pools:draw`, `pools:edit_order`, `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round` |
+| `structure:write`                                          | `pools:*`, `tableau:*`, `ranking:adjust` (les commandes listées à l'ADR-0029 gardent leur classement)                                                                                                |
+| `fencers:write`                                            | `fencers:create`, `fencers:update`, `fencers:delete`, `fencers:withdraw`, `fencers:reinstate`                                                                                                        |
+| `checkin:write`                                            | `checkin:write`                                                                                                                                                                                      |
+| `score:write`                                              | `score:write_pool`, `score:write_tableau`, `score:write_team`, `score:write_sabre_laser`, `score:dry_run`                                                                                            |
+| `score:correct_finished`                                   | nouvelle permission, absente de tout rôle système sauf `admin` et `dayDirector`                                                                                                                      |
+| `referees:write`                                           | `referees:write`, `referees:assign`                                                                                                                                                                  |
+| `club:read`, `club:write`, `station:admin`, `remote:admin` | inchangés ; restent des fonctions du poste (ADR-0022), jamais accordables à un compte                                                                                                                |
 
 - Les noms exposés au contrat suivent l'[ADR-0008](0008-nommage-contrat.md) ; la correspondance entre l'ancien nom et le nouveau est écrite dans le contrat, pas dans l'écran.
 
@@ -91,6 +91,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - Les refus (`permission_denied`, `scope_denied`, `lease_required`) et les changements de comptes, rôles et attributions sont écrits dans **un journal de sécurité du poste**, `<userData>/station-audit.log`, en JSON ligne à ligne. Il n'est pas le journal de l'épreuve : on n'y ajoute ni colonne ni événement (ADR-0007 inchangée).
 - Chaque ligne porte : horodatage, identifiant du compte (ou `anonymous`), session, commande, permission demandée, portée demandée, code de décision. Aucune donnée de tireur, aucun nom (RGPD, `docs/RGPD_TECHNIQUE.md`).
 - Rotation : taille bornée (défaut 5 Mo, deux fichiers). Consultable par `listStationAudit` (`station:admin`).
+- Conservation : **12 mois**. Une ligne plus ancienne est supprimée à la rotation et au démarrage du poste (heure injectée, ADR-0002). Pas de réglage dans cette livraison.
 - Le journal de l'épreuve continue d'enregistrer, pour chaque fait, son auteur (`author`) ; il n'enregistre pas la permission utilisée. Cette information est dans le journal de sécurité, rattachée au même instant.
 
 ### 9. Périmètre de cet amendement
@@ -106,7 +107,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 
 Ordre de livraison (PR séparées, en draft, revue du mainteneur, pas d'auto-merge : PR rattachée à #1978 et #2526) :
 
-1. Cette ADR acceptée, puis l'amendement sur place de l'ADR-0029 (voir la liste ci-dessous).
+1. Cette ADR acceptée, puis l'amendement sur place de l'ADR-0029 (voir la liste ci-dessous) : fait le 2026-12-07.
 2. `permissions.ts` et `roles.ts` : catalogue, rôles système, `decideAccess` à portées, tests de non-régression et de matrice générée. Pas encore de changement de contrat.
 3. Contrat : `permission` → liste de permissions, test de nommage (`contractNaming.test.ts`), code `scope_denied`, `npm run docs:mcp`.
 4. Comptes version 2 : rôles personnalisés, attributions, migration de `station-accounts.json`, journal de sécurité, `listStationAudit`.
@@ -126,9 +127,9 @@ Interdit par cet amendement :
 - Écrire les attributions ou les rôles en base SQL : ils restent dans le fichier du poste, comme les comptes (ADR-0029).
 - Journaliser un refus dans le journal de l'épreuve.
 
-## Phrases de l'ADR-0029 à réécrire à l'acceptation
+## Phrases de l'ADR-0029 réécrites à l'acceptation
 
-Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place dans l'ADR-0029, suivie de _(Amendé le AAAA-MM-JJ : remplace « … »)_. Liste, à la validation :
+Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place dans l'ADR-0029, suivie de _(Amendé le 2026-12-07 : remplace « … »)_. Liste :
 
 1. « Le type `Permission` du contrat devient le type `AccessRight` de `src/shared/domain/stations/roles.ts` » → réécrite : permissions du catalogue (`permissions.ts`), liste de permissions par opération.
 2. La puce « `score:write` ne garde que la saisie de la piste » → inchangée sur le fond ; les noms deviennent `score:write_*`.
@@ -140,13 +141,13 @@ Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place d
 8. « Opérations du contrat » : ajout de `listRoles`, `createRole`, `updateRole`, `deleteRole`, `listPermissions`, `grantStationAccount`, `revokeStationAccount`, `listStationAudit` ; code `scope_denied` ajouté au catalogue.
 9. « Journal » : inchangé ; un renvoi vers le journal de sécurité est ajouté.
 
-## Questions ouvertes pour le mainteneur (avant acceptation)
+## Réponses du mainteneur (2026-12-07)
 
-1. Un compte porte-t-il plusieurs rôles (cette ADR : oui, union) ou un seul ?
-2. La correspondance du § 1 pour `competition:write` est-elle acceptable, en particulier le classement de `competition:create` et `competition:delete` dans `competition:write` ?
-3. Le contrat déclare une **liste ET** de permissions par opération (cette ADR) ; alternative : un couple (permission, type de portée). Validez-vous la liste ET ?
-4. Le journal de sécurité est-il un fichier du poste (cette ADR) ou une table SQL ? Le fichier évite une migration ; la table permet une requête.
-5. Faut-il une durée de conservation pour `station-audit.log` (RGPD), et laquelle ?
+1. Un compte porte **plusieurs rôles** ; ses permissions sont leur union (§ 2).
+2. La correspondance du § 1 est acceptée telle quelle, `competition:create` et `competition:delete` compris.
+3. Le contrat déclare une **liste ET** de permissions par opération (§ 5).
+4. Le journal de sécurité est un **fichier du poste** (`station-audit.log`, § 8), pas une table SQL.
+5. Durée de conservation de `station-audit.log` : **12 mois** (§ 8).
 
 ## Alternatives écartées
 

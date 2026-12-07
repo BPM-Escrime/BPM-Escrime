@@ -1,6 +1,6 @@
 # ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
 
-- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30)
+- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07)
 - **Date** : 2026-11-24
 - **Tickets** : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'[ADR-0020](0020-transport-websocket-contrat.md)
@@ -54,14 +54,19 @@ Faits :
     `clearTableau`, `closeTableauStage`, `adjustRanking`, `rebuildCompetitionState`,
     `launchPoolWave`, `endPoolWaves` (vagues de rapières), `generateTeamPools`,
     `generateTeamTableau`.
-- `score:write` ne garde que la saisie de la piste : `recordScore`, `clearScore`, les cartons
-  ([ADR-0028](0028-cartons-equipe-moteur.md), `withdrawTeam` compris : abandon constaté sur la
-  piste), les relais (`recordRelayScore`, `reopenRelay`, `substituteTeamFencer`), les signatures
-  (`signPoolSheet`, `signMatchSheet`) et les événements de combat (`recordMatchEvents`,
-  `replaceSimulatedMatchEvents`).
-- Le type `Permission` du contrat devient le type `AccessRight` de
-  `src/shared/domain/stations/roles.ts`, et `STATION_PERMISSIONS` la liste des droits du poste de
-  ce module. Une seule liste, pas de copie.
+- Les permissions `score:write_*` (`score:write_pool`, `score:write_tableau`, `score:write_team`,
+  `score:write_sabre_laser`, `score:dry_run`) ne couvrent que la saisie de la piste : `recordScore`,
+  `clearScore`, les cartons ([ADR-0028](0028-cartons-equipe-moteur.md), `withdrawTeam` compris :
+  abandon constaté sur la piste), les relais (`recordRelayScore`, `reopenRelay`,
+  `substituteTeamFencer`), les signatures (`signPoolSheet`, `signMatchSheet`) et les événements de
+  combat (`recordMatchEvents`, `replaceSimulatedMatchEvents`). _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « `score:write` ne garde
+  que la saisie de la piste : … » ; même périmètre, découpé.)_
+- Les permissions du contrat sont celles du catalogue `src/shared/domain/stations/permissions.ts`
+  (identifiant `domaine:action`, catégorie de risque, types de portée acceptés), et chaque
+  opération déclare une **liste de permissions requises**, combinées par ET. Une seule liste,
+  pas de copie. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « Le type `Permission` du contrat devient le type `AccessRight`
+  de `src/shared/domain/stations/roles.ts`, et `STATION_PERMISSIONS` la liste des droits du poste
+  de ce module. Une seule liste, pas de copie. »)_
 - `contractNaming.test.ts` vérifie :
   - que chaque commande en `score:write`, `checkin:write` ou `structure:write` porte
     `competitionId` ;
@@ -77,6 +82,14 @@ Faits :
 ### Rôles : une matrice pure, dans le domaine
 
 - La matrice rôle → droits est une règle pure : `src/shared/domain/stations/roles.ts`.
+- Les 7 rôles ci-dessous sont des **rôles système**, non modifiables. Chaque droit du tableau
+  vaut les permissions du catalogue que lui fait correspondre l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md)
+  (§ 1) ; `score:correct_finished` n'est accordée qu'à `admin` et `dayDirector`. Un compte porte
+  une liste de rôles, système ou personnalisés ; ses permissions sont leur union, plus ses
+  attributions directes, moins ses retraits explicites. La portée d'un compte est une liste de
+  portées (`station`, `competition`, `phase`, `pool`, `tableau_round`, `piste`, `arena`, `match`).
+  _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : le tableau exprimait des droits `AccessRight` ; il exprime désormais des rôles système, en
+  permissions du catalogue.)_
 
 | Rôle                  | Droits                                                                                                             | Portée                                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -101,8 +114,9 @@ Faits :
 - Le poste serveur crée les comptes : identifiant libre et unique (« assistant-1 », « Marc »), mot
   de passe, rôle, épreuves désignées. Un compte par personne ou par fonction, au choix du DT
   (question 1 de #1982).
-- Première livraison : le seul rôle proposé à la création est `assistant`. Les autres rôles de la
-  matrice restent dans le domaine et viendront avec le bail (lot 5).
+- Tous les rôles système sont proposés à la création. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « Première livraison : le
+  seul rôle proposé à la création est `assistant`. Les autres rôles de la matrice restent dans le
+  domaine et viendront avec le bail (lot 5). » ; le bail est livré, #2456.)_
 - Mot de passe haché (scrypt, comme `auth.ts`), même exigence de robustesse que les espaces du
   serveur distant (`assertPasswordStrength`), mêmes limites de tentatives. Jamais stocké en clair,
   ni sur le serveur ni sur le client.
@@ -223,12 +237,17 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - `takeCompetitionLease`, `renewCompetitionLease`, `releaseCompetitionLease`,
   `transferCompetitionLease` (`competitionId`, `stationId`) ;
 - `listStations` (appareil, compte, rôle, baux, dernier contact) et `onStations` ;
-- `createStationAccount` (`login`, `password`, `role`, `competitionIds`), `updateStationAccount`,
+- `createStationAccount` (`login`, `password`, rôles, portées), `updateStationAccount`,
   `deleteStationAccount`, `listStationAccounts` — en `station:admin`. `createStationInvite` (QR)
   est reporté avec le PIN.
+- `listRoles`, `createRole`, `updateRole`, `deleteRole`, `grantStationAccount`,
+  `revokeStationAccount` en `station:manage_accounts` ; `listPermissions` (catalogue) et
+  `listStationAudit` (journal de sécurité) en `station:admin`. Jamais servies sur le réseau.
+  _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de ces opérations ; `createStationAccount` prenait `role` et `competitionIds`.)_
 - Codes d'erreur ajoutés au catalogue ([ADR-0009](0009-codes-erreur.md)) : `lease_required`
-  (catégorie `conflict`), `invalid_credentials` (catégorie `permission`) ; `lease_held`
-  (`conflict`) entre avec la prise du bail (#2456).
+  (catégorie `conflict`), `invalid_credentials` (catégorie `permission`), `scope_denied`
+  (catégorie `permission` : droit accordé sur une autre portée) ; `lease_held` (`conflict`) entre
+  avec la prise du bail (#2456). _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de `scope_denied`.)_
 
 ### Journal
 
@@ -238,6 +257,9 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   ([ADR-0007](0007-format-evenement.md)). L'appareil est l'identifiant de session du poste,
   ajouté à `author` (`<id du compte>@<session>`). **Pas de nouvelle colonne.** La source `station`
   entre à l'[ADR-0007](0007-format-evenement.md) (amendée le 2026-11-30).
+- Les refus d'accès et les changements de comptes, rôles et attributions ne sont pas des faits de
+  l'épreuve : ils vont au journal de sécurité du poste (`<userData>/station-audit.log`, conservé
+  12 mois), décrit à l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 8. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout du renvoi.)_
 
 ### Serveur headless
 
