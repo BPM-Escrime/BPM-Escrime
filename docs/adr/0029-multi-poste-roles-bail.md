@@ -250,8 +250,13 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   parallèle. Chaque poste relit l'état sur les signaux du moteur.
 - Une saisie n'envoie pas `expectedRevision` : la révision attendue est celle du journal de
   l'épreuve ([ADR-0006](0006-expected-revision.md)), et deux saisies de matchs différents se
-  refuseraient l'une l'autre. Deux saisies du même match : la dernière l'emporte, comme
-  aujourd'hui entre l'écran et une tablette ; le journal garde les deux, avec leur auteur.
+  refuseraient l'une l'autre. Deux saisies d'un même match en cours : la dernière l'emporte, comme aujourd'hui entre l'écran et
+  une tablette ; le journal garde les deux, avec leur auteur. Une saisie sur un match déjà terminé
+  est une correction : à partir du lot 2 de l'ADR-0054, elle exige `score:correct_finished`, quel
+  que soit le chemin (`/api`, écran, tablette ou appareil de piste, rôle `referee`), et le moteur
+  la refuse sinon ; la première fin de match fait foi. Jusque-là, la dernière saisie l'emporte
+  aussi sur un match terminé. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « Deux saisies du même match : la dernière
+  l'emporte » ; réponse 7 du mainteneur.)_
 - Pour un poste qui n'a pas le bail d'une épreuve, « lecture seule » ne désigne que
   l'orchestration de cette épreuve, jamais la saisie que ses permissions effectives permettent.
   _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « la saisie que son rôle permet ».)_
@@ -259,8 +264,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   poste orchestre une épreuve à un instant donné.
 - Le bail vit en mémoire du moteur, jamais en base : un redémarrage du moteur rend toutes les
   épreuves libres. Le journal et `expectedRevision` ([ADR-0006](0006-expected-revision.md))
-  protègent déjà les commandes d'orchestration contre deux écritures croisées ; les saisies, qui
-  n'envoient pas de révision, suivent la règle de la dernière saisie ci-dessus.
+  protègent déjà les commandes d'orchestration contre deux écritures croisées ; les saisies, qui n'envoient pas de révision, suivent la règle de la dernière saisie ci-dessus,
+  limitée aux matchs en cours à partir du lot 2. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de la limite.)_
 - En mode poste seul, le poste local tient implicitement le bail de toutes les épreuves.
 
 ### Opérations du contrat (nommage [ADR-0008](0008-nommage-contrat.md))

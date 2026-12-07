@@ -147,6 +147,7 @@ Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place d
 13. « Poste client » : la gestion des comptes est relayée au serveur ; `/api` accepte ce que permettent les permissions effectives du compte ; refus `permission_denied`, `scope_denied` ou `lease_required`.
 14. « Bail » : noms des permissions d'orchestration et de saisie.
 15. « Conséquences » : « droit `score:write` » des tablettes → `score:write_*`.
+16. « Bail » : « Deux saisies du même match : la dernière l'emporte » → limitée aux matchs en cours ; une saisie sur un match terminé exige `score:correct_finished` (réponse 7).
 
 Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les anciens noms et règles. Le Statut de l'ADR-0029 donne, une fois, la correspondance entre phrases amendées et lots ; les phrases dont la transition se voit dans le comportement (rôles à la création, comptes en `station:admin`, codes de refus) le répètent à leur place.
 
@@ -158,6 +159,7 @@ Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les a
 4. Le journal de sécurité est un **fichier du poste** (`station-audit.log`, § 8), pas une table SQL.
 5. Durée de conservation de `station-audit.log` : **12 mois** (§ 8).
 6. `station:manage_accounts` est **accordable à un compte** : la gestion des comptes, rôles et attributions est servie sur `/api` au compte qui la détient, sous la règle anti-escalade (§ 1, § 2, § 7).
+7. Une seconde saisie sur un match **déjà terminé** est une correction : elle exige `score:correct_finished`, quel que soit le chemin (compte `/api`, écran, tablette ou appareil de piste) ; sinon le moteur la refuse et la première fin de match fait foi. « La dernière saisie l'emporte » (ADR-0029, Bail) ne vaut plus que pour un match en cours.
 
 ## Alternatives écartées
 
