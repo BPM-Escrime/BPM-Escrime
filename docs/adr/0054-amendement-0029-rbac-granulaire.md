@@ -41,6 +41,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 | `score:correct_finished`                                   | nouvelle permission, absente de tout rôle système sauf `admin` et `dayDirector`                                                                                                                      |
 | `referees:write`                                           | `referees:write`, `referees:assign`                                                                                                                                                                  |
 | `club:read`, `club:write`, `station:admin`, `remote:admin` | inchangés ; restent des fonctions du poste (ADR-0022), jamais accordables à un compte                                                                                                                |
+| (aucun)                                                    | `station:manage_accounts` : nouvelle permission, seule permission `station:*` accordable à un compte ; dans les rôles système, accordée au seul `admin` (pas d'élargissement des autres rôles)       |
 
 - Les noms exposés au contrat suivent l'[ADR-0008](0008-nommage-contrat.md) ; la correspondance entre l'ancien nom et le nouveau est écrite dans le contrat, pas dans l'écran.
 
@@ -48,7 +49,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 
 - Les 7 rôles de l'ADR-0029 restent des **rôles système**, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que `decideAccess` rend les mêmes décisions qu'avec `ROLE_RIGHTS` avant l'amendement.
 - Un **rôle personnalisé** a un nom, une description et un ensemble de permissions. Il est créé, modifié et supprimé par un compte qui détient `station:manage_accounts`. Il est stocké dans `station-accounts.json` avec les comptes ; pas de table SQL.
-- **Règle anti-escalade** : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.
+- **Règle anti-escalade** : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Il ne peut ni modifier, ni supprimer, ni changer le mot de passe d'un compte dont les permissions ne sont pas incluses dans les siennes. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.
 - Un compte porte **une liste de rôles** (système ou personnalisés). Ses permissions effectives sont l'union de ses rôles, plus ses attributions directes (§ 4).
 
 ### 3. Portée
@@ -83,7 +84,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - `listRoles`, `createRole`, `updateRole`, `deleteRole` ; `listPermissions` (catalogue, lecture seule) ;
 - `grantStationAccount`, `revokeStationAccount` (attributions directes, sur une portée) ;
 - les opérations existantes `createStationAccount`, `updateStationAccount`, `deleteStationAccount`, `listStationAccounts` gardent leur nom et prennent les nouveaux champs ;
-- toutes en `station:manage_accounts` (rôles et attributions), `station:admin` pour le reste ; jamais servies sur le réseau.
+- rôles, attributions et comptes en `station:manage_accounts` : servies sur `/api` à un compte qui la détient, sous la règle anti-escalade (§ 2) ; le poste serveur la détient toujours, en local. `listPermissions` et `listStationAudit` en `station:admin`, jamais servies sur le réseau.
 - Événements du journal : aucun. Une configuration de comptes n'est pas un fait de l'épreuve (ADR-0005) ; elle est tracée au § 8.
 
 ### 8. Traces des refus et des changements de droits
@@ -135,8 +136,8 @@ Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place d
 2. La puce « `score:write` ne garde que la saisie de la piste » → inchangée sur le fond ; les noms deviennent `score:write_*`.
 3. Le tableau « Rôles » (matrice) → remplacé par les rôles système exprimés en permissions du catalogue.
 4. « Le rôle `referee` reste le mot de passe par arène existant » → inchangé ; la portée `arena` est la forme écrite de « son arène ».
-5. « Première livraison : le seul rôle proposé à la création est `assistant` » → remplacée par « Tous les rôles système sont proposés à la création. »
-6. « Les autres rôles de la matrice restent dans le domaine et viendront avec le bail (lot 5) » → supprimée ; le bail est livré (#2456).
+5. « Première livraison : le seul rôle proposé à la création est `assistant` » → remplacée par « Tous les rôles système sont proposés à la création », à partir des comptes version 2 (lot 4).
+6. « Les autres rôles de la matrice restent dans le domaine et viendront avec le bail (lot 5) » → remplacée par la phrase 5 ; la levée de la restriction prend effet avec les comptes version 2 (lot 4), sans attendre le bail (#2456, non livré).
 7. « Sans compte, rien ne change » → inchangée.
 8. « Opérations du contrat » : ajout de `listRoles`, `createRole`, `updateRole`, `deleteRole`, `listPermissions`, `grantStationAccount`, `revokeStationAccount`, `listStationAudit` ; code `scope_denied` ajouté au catalogue.
 9. « Journal » : inchangé ; un renvoi vers le journal de sécurité est ajouté.
@@ -148,6 +149,7 @@ Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place d
 3. Le contrat déclare une **liste ET** de permissions par opération (§ 5).
 4. Le journal de sécurité est un **fichier du poste** (`station-audit.log`, § 8), pas une table SQL.
 5. Durée de conservation de `station-audit.log` : **12 mois** (§ 8).
+6. `station:manage_accounts` est **accordable à un compte** : la gestion des comptes, rôles et attributions est servie sur `/api` au compte qui la détient, sous la règle anti-escalade (§ 1, § 2, § 7).
 
 ## Alternatives écartées
 
