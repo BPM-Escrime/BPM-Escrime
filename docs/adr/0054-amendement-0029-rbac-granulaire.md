@@ -47,7 +47,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 
 ### 2. Rôles système et rôles personnalisés
 
-- Les 7 rôles de l'ADR-0029 restent des **rôles système**, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que `decideAccess` rend les mêmes décisions qu'avec `ROLE_RIGHTS` avant l'amendement.
+- Les 7 rôles de l'ADR-0029 restent des **rôles système**, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que `decideAccess` rend les mêmes décisions qu'avec `ROLE_RIGHTS` avant l'amendement, à une seule exception, écrite au § 1 : la correction d'un match terminé (`score:correct_finished`) n'est plus accordée qu'à `admin` et `dayDirector`. Le test liste cette exception ; il ne vérifie pas le contraire.
 - Un **rôle personnalisé** a un nom, une description et un ensemble de permissions. Il est créé, modifié et supprimé par un compte qui détient `station:manage_accounts`. Il est stocké dans `station-accounts.json` avec les comptes ; pas de table SQL.
 - **Règle anti-escalade** : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Il ne peut ni modifier, ni supprimer, ni changer le mot de passe d'un compte dont les permissions ne sont pas incluses dans les siennes. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.
 - Un compte porte **une liste de rôles** (système ou personnalisés). Ses permissions effectives sont l'union de ses rôles, plus ses attributions directes (§ 4).
@@ -148,7 +148,7 @@ Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place d
 14. « Bail » : noms des permissions d'orchestration et de saisie.
 15. « Conséquences » : « droit `score:write` » des tablettes → `score:write_*`.
 
-Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les anciens noms et règles ; chaque phrase réécrite le précise.
+Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les anciens noms et règles. Le Statut de l'ADR-0029 donne, une fois, la correspondance entre phrases amendées et lots ; les phrases dont la transition se voit dans le comportement (rôles à la création, comptes en `station:admin`, codes de refus) le répètent à leur place.
 
 ## Réponses du mainteneur (2026-12-07)
 

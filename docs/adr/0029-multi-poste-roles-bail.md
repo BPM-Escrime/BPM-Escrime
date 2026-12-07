@@ -1,6 +1,6 @@
 # ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
 
-- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07)
+- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07). **Mise en œuvre par lots** : chaque phrase marquée « Amendé le 2026-12-07 » décrit la cible et prend effet avec le lot de l'ADR-0054 qui la livre : lot 2, catalogue `permissions.ts`, rôles système, portées et `decideAccess` ; lot 3, contrat en listes de permissions, nouveaux noms (`score:write_*`, `pools:*`, `tableau:*`…), `scope_denied` ; lot 4, comptes version 2 (plusieurs rôles, portées, attributions, tous les rôles à la création), gestion des comptes sur `/api`, journal de sécurité. Jusqu'au lot qui la livre, le code garde la phrase remplacée : droits `AccessRight`, un rôle et `competitionIds` par compte, comptes en `station:admin`, refus `permission_denied`
 - **Date** : 2026-11-24
 - **Tickets** : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'[ADR-0020](0020-transport-websocket-contrat.md)
@@ -53,7 +53,9 @@ Faits :
     `addPoolFencer`, `closePoolRound`, `skipPools`, `generateBarrage`, `generateTableau`,
     `clearTableau`, `closeTableauStage`, `adjustRanking`, `rebuildCompetitionState`,
     `launchPoolWave`, `endPoolWaves` (vagues de rapières), `generateTeamPools`,
-    `generateTeamTableau`.
+    `generateTeamTableau`. Au lot 3 de l'ADR-0054, ce droit est découpé en `pools:*` (poules et
+    vagues), `tableau:*` (tableaux, barrage) et `ranking:adjust` (`adjustRanking`,
+    `rebuildCompetitionState`), sans changer la liste des commandes. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout du découpage.)_
 - Les permissions `score:write_*` (`score:write_pool`, `score:write_tableau`, `score:write_team`,
   `score:write_sabre_laser`, `score:dry_run`) ne couvrent que la saisie de la piste : `recordScore`,
   `clearScore`, les cartons ([ADR-0028](0028-cartons-equipe-moteur.md), `withdrawTeam` compris :
@@ -77,7 +79,8 @@ Faits :
   - qu'une opération d'un droit d'épreuve sans `competitionId` est une lecture, ou une commande
     de la journée (`createCompetition`, `resetSeason`), réservée au DT général par
     `decideAccess` ;
-  - la liste des commandes `checkin:write`, `pools:*`, `tableau:*` et `ranking:adjust` ci-dessus :
+  - la liste des commandes `checkin:write` et de structure ci-dessus (`structure:write`, puis
+    `pools:*`, `tableau:*` et `ranking:adjust`) :
     une nouvelle commande de structure se classe consciemment. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « la liste des
     commandes `checkin:write` et `structure:write` ci-dessus » ; anciens noms jusqu'au lot 3.)_
 - Les fonctions du poste ([ADR-0022](0022-fonctions-du-poste-contrat.md)) gardent leurs droits
