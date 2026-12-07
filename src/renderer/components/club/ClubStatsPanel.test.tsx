@@ -109,8 +109,8 @@ describe('ClubStatsPanel', () => {
     expect(screen.getByRole('heading', { name: 'Face-à-face' })).toBeInTheDocument();
     expect(await screen.findByText('Bonne parade')).toBeInTheDocument();
     expect(screen.getByText('BRAVO X')).toBeInTheDocument();
-    // Pas de zones connues : pas de mannequins
-    expect(screen.queryByRole('heading', { name: 'Répartition des touches' })).toBeNull();
+    // Quatre mannequins toujours montrés dès qu'il y a des combats (zones connues ou non)
+    expect(screen.getByRole('heading', { name: 'Répartition des touches' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Regrouper par'), { target: { value: 'quarter' } });
     await waitFor(() =>
       expect(api.getMemberReport).toHaveBeenLastCalledWith('a', expect.any(Object), 'quarter')
