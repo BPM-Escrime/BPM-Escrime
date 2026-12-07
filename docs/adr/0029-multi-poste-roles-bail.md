@@ -61,9 +61,11 @@ Faits :
   `clearScore`, les cartons ([ADR-0028](0028-cartons-equipe-moteur.md), `withdrawTeam` compris :
   abandon constaté sur la piste), les relais (`recordRelayScore`, `reopenRelay`,
   `substituteTeamFencer`), les signatures (`signPoolSheet`, `signMatchSheet`) et les événements de
-  combat (`recordMatchEvents`, `replaceSimulatedMatchEvents`). _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « `score:write` ne garde
-  que la saisie de la piste : `recordScore`, `clearScore`, les cartons, les relais, les signatures et
-  les événements de combat » ; même périmètre, découpé.)_
+  combat (`recordMatchEvents`, `replaceSimulatedMatchEvents`). _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « `score:write` ne garde que la saisie de la piste : `recordScore`, `clearScore`, les
+  cartons ([ADR-0028](0028-cartons-equipe-moteur.md), `withdrawTeam` compris : abandon constaté sur
+  la piste), les relais (`recordRelayScore`, `reopenRelay`, `substituteTeamFencer`), les signatures
+  (`signPoolSheet`, `signMatchSheet`) et les événements de combat (`recordMatchEvents`,
+  `replaceSimulatedMatchEvents`). » ; même périmètre, découpé.)_
 - Les permissions du contrat sont celles du catalogue `src/shared/domain/stations/permissions.ts`
   (identifiant `domaine:action`, catégorie de risque, types de portée acceptés), et chaque
   opération déclare une **liste de permissions requises**, combinées par ET. Une seule liste,

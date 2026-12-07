@@ -103,6 +103,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
   - identité des tablettes et écrans (jeton par appareil au lieu du mot de passe d'arène), qui touche `src/main/remote/auth.ts` et le serveur distant ;
   - durée de session configurable par rôle.
 - Tant que ces ADR ne sont pas acceptées, les mots de passe d'arène, d'appel et de la Vue DT restent en place, sans changement, comme le prévoit l'ADR-0029 (« pas de migration des tablettes »).
+- Exception, réponse 7 : la correction d'un match terminé (`score:correct_finished`) est une règle de l'épreuve, vérifiée par le moteur sur tous les chemins dès le lot 2, sans attendre ces ADR. Les identités existantes suffisent : une tablette ou un appareil de piste vaut le rôle `referee` (ADR-0029), qui ne la porte pas ; l'écran du poste serveur et l'agent MCP du poste valent le poste local (`admin`), qui la porte, jusqu'à l'ADR des jetons MCP.
 
 ## Conséquences
 

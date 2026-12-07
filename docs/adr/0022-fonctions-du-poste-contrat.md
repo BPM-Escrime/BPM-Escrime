@@ -1,6 +1,9 @@
 # ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-07 ; déjà acceptée selon l'index `docs/adr/README.md`, le fichier disait « Proposée ») ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (la gestion des comptes, `station:manage_accounts`, est servie sur `/api` au compte qui la détient ; titre amendé, il disait « … sans journal et jamais sur le réseau » ; validé par le mainteneur le 2026-12-07)
+_(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau ».)_
+
+
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-07 ; déjà acceptée selon l'index `docs/adr/README.md`, le fichier disait « Proposée ») ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (la gestion des comptes, `station:manage_accounts`, est servie sur `/api` au compte qui la détient ; titre amendé ; validé par le mainteneur le 2026-12-07)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 2, suite), épique #1978
 
