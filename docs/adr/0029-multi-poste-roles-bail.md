@@ -72,15 +72,20 @@ Faits :
 - `contractNaming.test.ts` vérifie :
   - que chaque commande en `score:write_*`, `checkin:write`, `pools:*`, `tableau:*` ou
     `ranking:adjust` porte `competitionId` ; _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « chaque commande en `score:write`,
-    `checkin:write` ou `structure:write` ».)_
+    `checkin:write` ou `structure:write` » ; jusqu'au lot 3 de l'ADR-0054, le test garde ces anciens
+    noms.)_
   - qu'une opération d'un droit d'épreuve sans `competitionId` est une lecture, ou une commande
     de la journée (`createCompetition`, `resetSeason`), réservée au DT général par
     `decideAccess` ;
-  - la liste des commandes `checkin:write` et `structure:write` ci-dessus : une nouvelle commande
-    de structure se classe consciemment.
+    - la liste des commandes `checkin:write`, `pools:*`, `tableau:*` et `ranking:adjust` ci-dessus :
+      une nouvelle commande de structure se classe consciemment. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « la liste des
+      commandes `checkin:write` et `structure:write` ci-dessus » ; anciens noms jusqu'au lot 3.)_
 - Les fonctions du poste ([ADR-0022](0022-fonctions-du-poste-contrat.md)) gardent leurs droits
   (`station:admin`, `remote:admin`), même quand elles portent `competitionId` (serveur distant
-  d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau.
+  d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau, sauf la
+  gestion des comptes, rôles et attributions (`station:manage_accounts`), servie sur `/api` au
+  compte qui la détient à partir du lot 4 de l'ADR-0054. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de l'exception ; remplace
+  « elles ne sont jamais servies sur le réseau ».)_
 
 ### Rôles : une matrice pure, dans le domaine
 
@@ -102,14 +107,16 @@ Faits :
 | `referee`             | lecture, `score:write_*`, `score:dry_run`                                                                                                                                               | `arena` (son arène)                                                                                              |
 | `public`              | `competition:read`, `cards:read`                                                                                                                                                        | `station`, filtré par `publicDto`                                                                                |
 
-_(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le tableau en droits `AccessRight` (`competition:write`, `fencers:write`, `referees:write`, `structure:write`, `score:write`, `checkin:write`) et en « épreuves désignées ».)_
+_(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le tableau « Rôle | Droits | Portée » : « `admin` | tous | tout » ; « `dayDirector` | tous sauf `station:admin`, `remote:admin` ; gère les baux | la journée » ; « `competitionDirector` | lecture, `competition:write`, `fencers:write`, `referees:write`, `structure:write`, `score:write`, `checkin:write` | orchestration : épreuves désignées dont le poste tient le bail ; saisie : épreuves désignées ; lecture : toutes » ; « `assistant` | lecture, `score:write`, `checkin:write` | écriture : épreuves désignées ; lecture : toutes » ; « `checkIn` | lecture, `checkin:write` | écriture : épreuves désignées ; lecture : toutes » ; « `referee` | lecture, `score:write` | son arène » ; « `public` | `competition:read`, `cards:read` | tout, filtré par `publicDto` ». Jusqu'au lot 2, le code garde ce tableau, `ROLE_RIGHTS`.)_
 
 - « Portées du compte » : liste de portées. Liste vide = `station`, toutes les épreuves du poste
   serveur (sa base, journée ou non : précision du mainteneur, 2026-11-30). La liste d'épreuves
   d'un compte existant devient des portées `competition`. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « « Épreuves désignées » :
   liste d'épreuves du compte. Liste vide = toutes les épreuves du poste serveur ».)_
 - Le moteur vérifie le droit dans l'adaptateur, avant la validation de l'entrée, comme
-  `wsRefusal` aujourd'hui. Un refus rend `permission_denied`. L'écran ne vérifie rien.
+  `wsRefusal` aujourd'hui. Un refus rend `permission_denied` (permission absente ou retirée) ou
+  `scope_denied` (permission accordée sur une autre portée, à partir du lot 3 de l'ADR-0054).
+  L'écran ne vérifie rien. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « Un refus rend `permission_denied`. »)_
 - Le rôle `referee` reste le mot de passe par arène existant (question 3 de #1982) : un jeton
   `bp_token_arena{N}` vaut un compte `referee` limité à l'arène `N`. Pas de migration des
   tablettes.
@@ -178,7 +185,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - En mode client, l'écran garde `IpcClient` : mêmes écrans, toute l'épreuve. Le processus
   principal relaie au `/api` du serveur ([ADR-0020](0020-transport-websocket-contrat.md)) chaque
   opération d'épreuve, et exécute en local les fonctions du poste (réglages, thèmes, connexion
-  elle-même) ; la gestion des comptes (`station:manage_accounts`) est relayée au serveur. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
+  elle-même) ; la gestion des comptes (`station:manage_accounts`) est relayée au serveur, à partir
+  du lot 4 de l'ADR-0054 (d'ici là, locale). _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
   « les fonctions du poste (`STATION_PERMISSIONS` : réglages, thèmes, comptes, connexion
   elle-même) ».)_ Règle unique, testée : `relayed()` de
   `ipcAdapter.ts`. Les services du poste restent locaux : impression, PDF, dialogues
@@ -189,9 +197,11 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   `getServerCertificate`, `connectServer`, `disconnectServer`, `getClientConnection`,
   `onClientConnection`. Connexion ou déconnexion : l'écran se recharge sur sa nouvelle source.
 - `/api` sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
-  la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (`decideAccess`), jamais par
-  l'écran : l'écran ne connaît pas le rôle, le serveur refuse ce qu'il ne permet pas
-  (`permission_denied` ou `lease_required`).
+  la portée du compte, les opérations que ses permissions effectives permettent (union de ses
+  rôles et de ses attributions, moins ses retraits). Le droit est contrôlé par le moteur du serveur
+  (`decideAccess`), jamais par l'écran : l'écran ne connaît pas les rôles, le serveur refuse ce
+  qu'il ne permet pas (`permission_denied`, `scope_denied` ou `lease_required`). _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
+  « les opérations que son rôle permet » et « (`permission_denied` ou `lease_required`) ».)_
 - Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
   `--banner-client`, clair et sombre) et affiche « Client · `<identifiant>` @ `<serveur>` ». Une coupure s'y affiche aussi, avec la reconnexion automatique du socket ; ses abonnements
   sont rouverts. Session fermée par le serveur : retour au poste seul, annoncé.
@@ -225,9 +235,12 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - Transférer : `dayDirector` ou `admin` seulement, quel que soit l'état. L'ancien poste perd
   l'orchestration à son prochain appel ; il garde la saisie que son rôle permet.
 - Rendre : le poste qui tient le bail seulement.
-- Les commandes d'orchestration exigent le bail du poste appelant : droits `structure:write`,
-  `competition:write`, `fencers:write`, `referees:write` sur une épreuve. Sinon `lease_required`.
-- Les saisies (`score:write`, `checkin:write`) ne demandent pas de bail. Plusieurs postes
+- Les commandes d'orchestration exigent le bail du poste appelant : permissions `pools:*`,
+  `tableau:*`, `ranking:adjust`, `competition:*`, `formula:edit`, `fencers:*`, `referees:*` sur une
+  épreuve. Sinon `lease_required`. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « droits `structure:write`,
+  `competition:write`, `fencers:write`, `referees:write` » ; anciens noms jusqu'au lot 3.)_
+- Les saisies (`score:write_*`, `score:dry_run`, `checkin:write`) ne demandent pas de bail. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
+  « (`score:write`, `checkin:write`) ».)_ Plusieurs postes
   saisissent en même temps sur la même épreuve : un poste tient le bail et orchestre, les autres
   (`assistant`, ou `competitionDirector` sans le bail) saisissent les feuilles de poule en
   parallèle. Chaque poste relit l'état sur les signaux du moteur.

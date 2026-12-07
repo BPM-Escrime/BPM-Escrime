@@ -3,7 +3,7 @@
 - **Statut** : Acceptée (2026-12-07, par le mainteneur ; réponses aux questions ouvertes ci-dessous). Amendement de l'[ADR-0029](0029-multi-poste-roles-bail.md), réécrite sur place le même jour
 - **Date** : 2026-12-01
 - **Tickets** : #2526 (RBAC granulaire), #1982, épique #1978
-- **Amende** : ADR-0029, sections « Droits », « Rôles », « Comptes » et « Opérations du contrat ». Les autres sections (bail, poste client, mode Client-Serveur, journal, annonce mDNS) ne changent pas.
+- **Amende** : ADR-0029, sections « Droits », « Rôles », « Comptes », « Opérations du contrat » ; dans les sections « Poste client », « Bail » et « Journal », les seuls noms de droits, les codes de refus, le relais de la gestion des comptes et le renvoi au journal de sécurité ; « Conséquences » (noms des droits). Le fond du bail, du mode Client-Serveur, du journal de l'épreuve et de l'annonce mDNS ne change pas. ADR-0022 : exception pour `station:manage_accounts`, servie sur le réseau.
 
 ## Contexte
 
@@ -141,6 +141,14 @@ Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place d
 7. « Sans compte, rien ne change » → inchangée.
 8. « Opérations du contrat » : ajout de `listRoles`, `createRole`, `updateRole`, `deleteRole`, `listPermissions`, `grantStationAccount`, `revokeStationAccount`, `listStationAudit` ; code `scope_denied` ajouté au catalogue.
 9. « Journal » : inchangé ; un renvoi vers le journal de sécurité est ajouté.
+10. « Droits » : « Les fonctions du poste … ne sont jamais servies sur le réseau » → exception pour la gestion des comptes (`station:manage_accounts`), à partir du lot 4 ; la liste des commandes de `contractNaming.test.ts` prend les nouveaux noms.
+11. « Rôles » : « Un refus rend `permission_denied` » → `permission_denied` ou `scope_denied`.
+12. « Comptes » : les commandes de comptes passent de `station:admin` (jamais servies sur le réseau) à `station:manage_accounts` (servies sur `/api`), à partir du lot 4.
+13. « Poste client » : la gestion des comptes est relayée au serveur ; `/api` accepte ce que permettent les permissions effectives du compte ; refus `permission_denied`, `scope_denied` ou `lease_required`.
+14. « Bail » : noms des permissions d'orchestration et de saisie.
+15. « Conséquences » : « droit `score:write` » des tablettes → `score:write_*`.
+
+Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les anciens noms et règles ; chaque phrase réécrite le précise.
 
 ## Réponses du mainteneur (2026-12-07)
 

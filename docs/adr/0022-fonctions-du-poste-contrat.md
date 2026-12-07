@@ -1,6 +1,7 @@
 # ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau
 
-- **Statut** : Proposée
+- **Statut** : Proposée ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (la gestion des comptes, `station:manage_accounts`, est servie sur `/api` au compte qui la détient ; validé par le mainteneur le 2026-12-07)
+
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 2, suite), épique #1978
 
@@ -42,7 +43,10 @@ validation et leurs propres formes d'erreur. Le CLAUDE.md interdit déjà d'en a
   - `club:read` et `club:write` : Mode Club ;
   - `station:admin` : réglages du poste, thèmes, RGPD, agent, entraînement.
 - Aucun de ces droits n'entre dans `WS_READ_PERMISSIONS` : ces opérations ne sont **jamais**
-  servies sur le réseau, ni à la vue DT. Un test le vérifie pour chaque opération.
+  servies sur le réseau, ni à la vue DT. Un test le vérifie pour chaque opération. Seule
+  exception : `station:manage_accounts` (comptes, rôles et attributions du mode Client-Serveur),
+  servie sur `/api` au seul compte qui la détient, jamais à la vue DT, à partir du lot 4 de
+  l'ADR-0054. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de l'exception.)_
 - Exposition MCP au cas par cas (`mcp:` sur l'opération), jamais pour un mot de passe ou un
   secret. Les outils MCP d'administration existants passent par la même opération.
 
