@@ -70,6 +70,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0056](0056-salves-combats-club.md)                   | Salves des combats du Mode Club : colonnes `club_bouts.salves_a` / `salves_b` (migration, ADR à accepter), écrites par le combat ; simulation de club qui en génère ; agrégat par tireur                | Proposée            |
 | [0057](0057-archivage-seances-club.md)                | Archivage des séances du Mode Club : statut `archived` (sans migration), `archiveClubSession` / `unarchiveClubSession`, sections futures / passées / archivées                                          | Proposée            |
 | [0058](0058-bareme-zones-du-corps.md)                 | Barème des zones du corps : un clic sur une zone marque une touche A / B / C (main, manche → A ; bras, jambe → B ; tronc, tête → C) ; six boutons de saisie                                             | Acceptée            |
+| [0059](0059-appels-dt-multi-poste.md)                 | Appels du DT : registre en mémoire du moteur, `listDtCalls` / `onDtCalls`, `acknowledgeDtCall` en `score:write`, relayés aux postes clients                                                             | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
