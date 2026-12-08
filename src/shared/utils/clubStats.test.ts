@@ -5,6 +5,7 @@ import {
   computeLeaderboard,
   computeMemberStats,
   isIsoDate,
+  localIsoDate,
   periodOf,
   statsByPeriod,
   winnerFromScore,
@@ -99,8 +100,8 @@ describe('Mode Club : statistiques (#1872)', () => {
       sessions: 3,
       zonesScored: { A: 0, B: 0, C: 0 },
       zonesReceived: { A: 0, B: 0, C: 0 },
-      corpsScored: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
-      corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0 },
+      corpsScored: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 },
+      corpsReceived: { B: 0, A: 0, M: 0, J: 0, C: 0, P: 0, T: 0, R: 0, H: 0 },
       salves: 0,
       salveBouts: 0,
     });
@@ -218,5 +219,13 @@ describe('Mode Club : salves sans effet sur le bilan (docs/adr/0056)', () => {
     for (const id of ['alice', 'bob']) {
       expect(pick(computeMemberStats(id, withSalves))).toEqual(pick(computeMemberStats(id, plain)));
     }
+  });
+});
+
+describe('localIsoDate (docs/adr/0057)', () => {
+  it('jour local, quel que soit le fuseau du poste', () => {
+    expect(localIsoDate(new Date(2026, 11, 2, 0, 30))).toBe('2026-12-02');
+    expect(localIsoDate(new Date(2026, 11, 2, 23, 59))).toBe('2026-12-02');
+    expect(localIsoDate(new Date(2026, 0, 5, 12))).toBe('2026-01-05');
   });
 });

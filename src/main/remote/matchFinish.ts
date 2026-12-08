@@ -17,7 +17,7 @@ import {
   type LastFinishedSnapshot,
   type PrevRefusal,
 } from './prevMatch';
-import type { ArenaMatch } from '../../shared/types/remote';
+import type { ArenaMatch, ArenaTouchLists } from '../../shared/types/remote';
 import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
 import { finishedSalves } from '../../shared/domain/arena/salves';
 import { notifyScreen, notifyTraining } from './remoteActivity';
@@ -59,29 +59,22 @@ export interface MatchFinishContext {
 /** Fin d'un match d'entraînement : écouteurs du process principal (Mode Club #1872) */
 export type TrainingFinishRecord = S['trainingHistory'][number];
 
-/** Zones de touche de la tablette (copie), seulement si au moins une touche a une zone */
-function trainingZones(
-  touches:
-    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] } | undefined
-): {
-  touchesA?: string[];
-  touchesB?: string[];
-  corpsA?: string[];
-  corpsB?: string[];
-} {
+/**
+ * Zones de la tablette (copie) sous `touches`, seulement si une touche a une zone ou si des zones
+ * du corps sont saisies. Le Mode Club lit `touches` (clubPort.ts) : ne pas les mettre à plat.
+ */
+export function trainingZones(touches: ArenaTouchLists | undefined): { touches?: ArenaTouchLists } {
   if (!touches) return {};
-  const out: { touchesA?: string[]; touchesB?: string[]; corpsA?: string[]; corpsB?: string[] } =
-    {};
-  if (touches.touchesA.length + touches.touchesB.length > 0) {
-    out.touchesA = [...touches.touchesA];
-    out.touchesB = [...touches.touchesB];
-  }
+  const hasZones = touches.touchesA.length + touches.touchesB.length > 0;
   // Zones du corps (ADR-0055), toute arme : copiées seulement si saisies
-  if ((touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0) {
+  const hasBody = (touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0;
+  if (!hasZones && !hasBody) return {};
+  const out: ArenaTouchLists = { touchesA: [...touches.touchesA], touchesB: [...touches.touchesB] };
+  if (hasBody) {
     out.corpsA = [...(touches.corpsA ?? [])];
     out.corpsB = [...(touches.corpsB ?? [])];
   }
-  return out;
+  return { touches: out };
 }
 export const trainingFinishListeners = new Set<(record: TrainingFinishRecord) => void>();
 

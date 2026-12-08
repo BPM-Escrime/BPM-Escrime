@@ -60,6 +60,8 @@ export async function startTrainingSession(
     disableSuddenDeath?: boolean;
     /** Mode démo : matchs aléatoires joués automatiquement (voir demoMode.ts). */
     demo?: boolean;
+    /** Zones du corps dès le départ (ADR-0055) */
+    bodyZones?: boolean;
   }
 ): Promise<RemoteSession> {
   if (ctx.session) throw new Error('Session déjà active');
@@ -89,6 +91,7 @@ export async function startTrainingSession(
     allowedZones: customRules?.allowedZones ?? [],
     disableSuddenDeath: customRules?.disableSuddenDeath ?? false,
     ...(customRules?.demo ? { demo: true } : {}),
+    ...(customRules?.bodyZones ? { bodyZones: true } : {}),
   };
   ctx.sessionShowPhotos = false;
   ctx.sessionCardAnnounce = false;

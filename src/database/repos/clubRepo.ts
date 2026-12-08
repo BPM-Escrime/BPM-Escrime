@@ -31,8 +31,8 @@ import { normalizeCardCode } from '../../shared/utils/clubQr';
 import { bodyZonesString } from '../../shared/domain/club/bodyZones';
 import { salveCount } from '../../shared/domain/arena/salves';
 
-/** Zones du corps (docs/adr/0055) : re-export pour les autres dépôts du club */
-export { bodyZonesString };
+/** Zones du corps (docs/adr/0055) et salves (docs/adr/0056) : re-export pour les autres dépôts du club */
+export { bodyZonesString, salveCount };
 import {
   birthYearOfDate,
   normalizeAgeCategories,
@@ -923,7 +923,9 @@ export class ClubRepo {
       label: opt(r.label),
       weapon: opt(oneWeapon(r.weapon)),
       stripCount: r.strip_count ?? 1,
-      status: (['planned', 'closed'].includes(r.status) ? r.status : 'open') as ClubSessionStatus,
+      status: (['planned', 'closed', 'archived'].includes(r.status)
+        ? r.status
+        : 'open') as ClubSessionStatus,
       openedAt: r.opened_at,
       closedAt: opt(r.closed_at),
       attendeeIds: this.attendees(r.id),
@@ -1246,6 +1248,31 @@ export class ClubRepo {
     return this.getSession(id);
   }
 
+  /** Séance fermée ou préparée → archivée ; une séance ouverte reste ouverte (docs/adr/0057) */
+  public archiveSession(id: string): ClubSession | null {
+    this.ensureOpen();
+    const s = this.getSession(id);
+    if (!s || (s.status !== 'closed' && s.status !== 'planned')) return s;
+    this.sql.run(`UPDATE club_sessions SET status = 'archived', updated_at = ? WHERE id = ?`, [
+      new Date().toISOString(),
+      id,
+    ]);
+    return this.getSession(id);
+  }
+
+  /** Séance archivée → fermée si elle a été tenue (closed_at), sinon préparée (docs/adr/0057) */
+  public unarchiveSession(id: string): ClubSession | null {
+    this.ensureOpen();
+    const s = this.getSession(id);
+    if (!s || s.status !== 'archived') return s;
+    this.sql.run(`UPDATE club_sessions SET status = ?, updated_at = ? WHERE id = ?`, [
+      s.closedAt ? 'closed' : 'planned',
+      new Date().toISOString(),
+      id,
+    ]);
+    return this.getSession(id);
+  }
+
   public deleteSession(id: string): void {
     this.ensureOpen();
     this.sql.transaction(() => {
@@ -1416,7 +1443,7 @@ export class ClubRepo {
     // Zones de la tablette (docs/adr/0031) ; saisie sans zones : celles déjà enregistrées
     const zones = (list: readonly string[] | undefined, old: string | undefined) =>
       list ? boutZones(list) : (old ?? null);
-    // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R
+    // Zones du corps (docs/adr/0055) : même règle, alphabet B A M J C P T R H
     const corps = (list: readonly string[] | undefined, old: string | undefined) =>
       list ? bodyZonesString(list) : (old ?? null);
     // Salves de la tablette (docs/adr/0056) : compte normalisé ; saisie sans salves : celles déjà enregistrées

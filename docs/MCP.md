@@ -338,7 +338,7 @@ Aucun argument.
 | `clubId` | string | oui | Identifiant du club (list_clubs) |
 | `from` | string |  | Date minimale AAAA-MM-JJ |
 | `to` | string |  | Date maximale AAAA-MM-JJ |
-| `status` | `planned`, `open`, `closed` |  |  |
+| `status` | `planned`, `open`, `closed`, `archived` |  |  |
 
 ### `get_club_session` — Détail d’une séance
 

@@ -416,6 +416,19 @@ export const clubOperations = {
     output: z.custom<ClubSession | null>(),
     permission: 'club:write',
   }),
+  archiveClubSession: command({
+    description:
+      'Archive une séance fermée ou préparée (rangée à part, toujours comptée dans les statistiques). Une séance ouverte est renvoyée inchangée.',
+    input: z.object({ sessionId: SessionId }),
+    output: z.custom<ClubSession | null>(),
+    permission: 'club:write',
+  }),
+  unarchiveClubSession: command({
+    description: 'Désarchive une séance : fermée si elle a été tenue, sinon préparée.',
+    input: z.object({ sessionId: SessionId }),
+    output: z.custom<ClubSession | null>(),
+    permission: 'club:write',
+  }),
   deleteClubSession: command({
     description: 'Supprime une séance avec ses présences et ses combats.',
     input: z.object({ sessionId: SessionId }),

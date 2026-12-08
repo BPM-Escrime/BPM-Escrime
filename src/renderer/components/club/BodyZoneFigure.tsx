@@ -1,13 +1,14 @@
 /**
  * BPM - Escrime - Mannequin des zones du corps touchées (Mode Club, docs/adr/0055).
- * Huit zones (bras, avant-bras, main, jambe, cuisse, pied, tête, tronc) ; intensité proportionnelle
- * au nombre de touches. `variant` : « given » (touches portées, rouge) ou « received » (reçues, bleu).
+ * Zones saisies (bras, jambe, main, manche du sabre, tête, tronc) ; avant-bras, cuisse et pied
+ * (retirés de la saisie, ADR-0058) seulement si l'historique en contient. Intensité
+ * proportionnelle au nombre de touches. `variant` : « given » (touches portées, rouge) ou « received » (reçues, bleu).
  * Licensed under GPL-3.0
  */
 
 import React from 'react';
 import { translateStatic } from '../../contexts/TranslationContext';
-import { BODY_ZONE_CODES } from '../../../shared/domain/club/bodyZones';
+import { BODY_ZONE_CODES, BODY_ZONE_LEGACY_CODES } from '../../../shared/domain/club/bodyZones';
 import type { BodyZoneCode, BodyZoneCounts } from '../../../shared/types/club';
 
 export type BodyFigureVariant = 'given' | 'received';
@@ -38,7 +39,13 @@ const SHAPES: ReadonlyArray<{
   { zone: 'J', tag: 'rect', attrs: { x: 52, y: 110, width: 12, height: 32, rx: 5 } },
   { zone: 'P', tag: 'rect', attrs: { x: 33, y: 144, width: 16, height: 8, rx: 3 } },
   { zone: 'P', tag: 'rect', attrs: { x: 51, y: 144, width: 16, height: 8, rx: 3 } },
+  { zone: 'H', tag: 'rect', attrs: { x: 84, y: 86, width: 10, height: 5, rx: 2 } },
 ];
+
+/** Zones montrées : toutes, sauf une zone retirée de la saisie jamais touchée */
+export function shownBodyZones(counts: BodyZoneCounts): BodyZoneCode[] {
+  return BODY_ZONE_CODES.filter(z => counts[z] > 0 || !BODY_ZONE_LEGACY_CODES.includes(z));
+}
 
 const BASE_FILL = '#e5e7eb';
 const RGB: Record<BodyFigureVariant, string> = { given: '220,38,38', received: '37,99,235' };
@@ -63,6 +70,7 @@ export const BodyZoneFigure: React.FC<Props> = ({ counts, label, variant = 'give
   const max = Math.max(0, ...BODY_ZONE_CODES.map(z => counts[z]));
   const total = BODY_ZONE_CODES.reduce((n, z) => n + counts[z], 0);
   const most = mostTouchedZone(counts);
+  const shown = shownBodyZones(counts);
 
   return (
     <div className={`touch-zones touch-zones--${variant}`}>
@@ -73,9 +81,9 @@ export const BodyZoneFigure: React.FC<Props> = ({ counts, label, variant = 'give
         height="155"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label={`${label ? label + ' — ' : ''}${BODY_ZONE_CODES.map(z => `${z}=${counts[z]}`).join(' ')}`}
+        aria-label={`${label ? label + ' — ' : ''}${shown.map(z => `${z}=${counts[z]}`).join(' ')}`}
       >
-        {SHAPES.map((sh, i) =>
+        {SHAPES.filter(sh => shown.includes(sh.zone)).map((sh, i) =>
           React.createElement(sh.tag, {
             key: i,
             ...sh.attrs,
@@ -87,7 +95,7 @@ export const BodyZoneFigure: React.FC<Props> = ({ counts, label, variant = 'give
       </svg>
 
       <div className="touch-zones__legend">
-        {BODY_ZONE_CODES.map(z => (
+        {shown.map(z => (
           <div key={z} className="zone-legend">
             <div className="zone-legend__count">{counts[z]}</div>
             <div className="zone-legend__name">{translateStatic(`bodyZone.${z}`)}</div>

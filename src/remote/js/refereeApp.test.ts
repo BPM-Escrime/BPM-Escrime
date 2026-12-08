@@ -195,7 +195,10 @@ describe('armes olympiques : point au clic sur la case score (#1713)', () => {
     app.isModernFencing = true;
     app.customScoring = null;
     // Même chemin que l'init olympique (le +1 est masqué, les tap sont branchés)
-    (app as unknown as { setupOlympicScoreTap: () => void }).setupOlympicScoreTap();
+    // Tap olympique déplacé dans refereeScoreInput.js (découpage de refereeAppBase.js, plafond 1500)
+    (
+      dom.window as unknown as { BPRefereeScoreInput: { olympicTap: (a: unknown) => void } }
+    ).BPRefereeScoreInput.olympicTap(app);
     doc.getElementById('btn-plus-1-a')!.style.display = 'none';
     expect(doc.getElementById('btn-plus-1-a')!.style.display).toBe('none');
     app.currentMatch = { id: 'm1' };
@@ -587,5 +590,121 @@ describe('cartons avant le départ du chrono (#2300)', () => {
     expect(app.matchStatus).toBe('in_progress');
     expect(app.timerRunning).toBe(false);
     expect(errors).toEqual([]);
+  });
+});
+
+describe('zones du corps (ADR-0055, ADR-0058) : le clic passe par le vrai addScore', () => {
+  type BodyApp = {
+    isLaserSabre: boolean;
+    isModernFencing: boolean;
+    customScoring: unknown;
+    currentMatch: { id: string } | null;
+    matchStatus: string;
+    scoreA: number;
+    scoreB: number;
+    bodyZoneMode: boolean;
+    cyranoMasterLock: boolean;
+    addScore: (f: string, p: number) => boolean;
+  };
+
+  async function bodyApp() {
+    const ctx = await loadReferee();
+    const w = ctx.dom.window as unknown as {
+      refereeApp: BodyApp;
+      BPRefereeBodyZones: { render: (a: BodyApp) => void; sync: (a: BodyApp, m: null) => void };
+    };
+    const app = w.refereeApp;
+    Object.assign(app, {
+      isLaserSabre: true,
+      isModernFencing: false,
+      customScoring: null,
+      currentMatch: { id: 'm1' },
+      matchStatus: 'in_progress',
+      scoreA: 0,
+      scoreB: 0,
+      bodyZoneMode: true,
+      cyranoMasterLock: false,
+    });
+    w.BPRefereeBodyZones.sync(app, null);
+    const click = (side: string, zone: string) =>
+      (
+        ctx.dom.window.document.querySelector(
+          `#body-zones-${side} [data-zone="${zone}"]`
+        ) as HTMLElement
+      ).click();
+    const corps = () =>
+      ctx.emittedData.filter(
+        (d): d is { corpsA: string[]; corpsB: string[] } =>
+          !!d && typeof d === 'object' && 'corpsA' in d
+      );
+    return { ...ctx, app, click, corps };
+  }
+
+  it('addScore rend vrai si la touche est prise, faux si elle est refusée', async () => {
+    const { app } = await bodyApp();
+    expect(app.addScore('A', 1)).toBe(true);
+    app.matchStatus = 'not_started';
+    expect(app.addScore('A', 1)).toBe(false);
+    app.matchStatus = 'in_progress';
+    app.cyranoMasterLock = true;
+    expect(app.addScore('A', 1)).toBe(false);
+  });
+
+  it('tête → +5, bras → +3, manche → +1 ; la zone part avec la touche', async () => {
+    const { app, click, corps, errors } = await bodyApp();
+    // Case de gauche = tireur effectif selon la position de l'arbitre (_effectiveFencer)
+    const left = (app as unknown as { _effectiveFencer: (f: string) => string })._effectiveFencer(
+      'A'
+    );
+    const score = (f: string) => (f === 'A' ? app.scoreA : app.scoreB);
+    const right = left === 'A' ? 'B' : 'A';
+    click('a', 'T');
+    click('b', 'B');
+    click('a', 'H');
+    expect(score(left)).toBe(6);
+    expect(score(right)).toBe(3);
+    const last = corps().at(-1)! as Record<string, string[]>;
+    expect(last[`corps${left}`]).toEqual(['T', 'H']);
+    expect(last[`corps${right}`]).toEqual(['B']);
+    expect(errors).toEqual([]);
+  });
+
+  it('barème du combat : le palier de la zone donne les points du barème', async () => {
+    const { app, click } = await bodyApp();
+    app.customScoring = {
+      pool: {
+        type: 'zones',
+        zones: [
+          { label: 'A', points: 2 },
+          { label: 'B', points: 4 },
+          { label: 'C', points: 7 },
+        ],
+      },
+    };
+    click('a', 'H');
+    click('a', 'J');
+    click('a', 'T');
+    expect(app.scoreA + app.scoreB).toBe(2 + 4 + 7);
+  });
+
+  it('six boutons par tireur, dans l’ordre bras, jambe, main, manche, tronc, tête', async () => {
+    const { dom } = await bodyApp();
+    for (const side of ['a', 'b']) {
+      const zones = Array.from(
+        dom.window.document.querySelectorAll(`#body-zones-${side} .body-zone-btn`)
+      ).map(b => (b as HTMLElement).dataset.zone);
+      expect(zones).toEqual(['B', 'J', 'M', 'H', 'R', 'T']);
+    }
+  });
+
+  it('touche refusée (combat non commencé, appareil maître) : ni point ni zone', async () => {
+    const { app, click, corps } = await bodyApp();
+    app.matchStatus = 'not_started';
+    click('a', 'T');
+    app.matchStatus = 'in_progress';
+    app.cyranoMasterLock = true;
+    click('a', 'R');
+    expect(app.scoreA + app.scoreB).toBe(0);
+    expect(corps()).toEqual([]);
   });
 });

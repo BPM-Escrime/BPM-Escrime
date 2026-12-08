@@ -51,6 +51,8 @@ class ArenaDisplay {
     fetch('/api/session')
       .then(r => (r.ok ? r.json() : null))
       .then(s => {
+        // Animation de la salve : réglage du poste (Paramètres → Club / Entraînement)
+        this.salveAnimation = !(s && s.salveAnimation === false);
         if (ArenaClient.isOlympicSession(s)) {
           document
             .querySelectorAll('.arena-word-label')
@@ -296,6 +298,7 @@ class ArenaDisplay {
         showPhotos: this.showPhotos,
         inversionEnabled: this.inversionEnabled,
         leftHanded: this.leftHanded,
+        currentMatch: this.currentMatch,
       },
       data
     );
@@ -328,6 +331,9 @@ class ArenaDisplay {
         case 'updateTimerDisplay':
           this.updateTimerDisplay(o.timerStatus);
           break;
+        case 'salve':
+          this.playSalve(o.fencer, o.zones);
+          break;
         default:
           this[o.op]();
       }
@@ -336,6 +342,23 @@ class ArenaDisplay {
 
   updateStatusBadge() {
     BPArenaRender.updateStatusBadge(document, window.T, this.matchStatus);
+  }
+
+  /**
+   * Animation de la salve du tireur `fencer`, de son côté et à sa couleur (salveAnimation.js) ;
+   * `zones` : touches saisies par l'arbitre, sinon salve au hasard
+   */
+  playSalve(fencer, zones) {
+    const anim = window.BPSalveAnimation;
+    if (!anim || this.salveAnimation === false) return;
+    const side = anim.salveSide(fencer, this.aOnLeft());
+    const el = document.getElementById(side === 'left' ? 'fencer-a-display' : 'fencer-b-display');
+    anim.play(document, {
+      side,
+      color: anim.sideColor(el, side),
+      zones: zones || undefined,
+      label: window.T('referee.salve'),
+    });
   }
 
   /** Tireur A à gauche : inversion de vue XOR gaucher (#1439) */

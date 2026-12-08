@@ -1,0 +1,15 @@
+/* BPM - Escrime - Arbitre : contre-attaque « CA » (#2563) */
+/* Contre-attaque « CA » : visible seulement si le réglage du poste est allumé (#2563) */
+.score-btn.btn-ca {
+  display: none;
+}
+.score-btn.btn-ca.ca-on {
+  /* Petit bouton dans la rangée des cartons, à côté de Salve */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  border-radius: 0.35rem;
+}

@@ -117,6 +117,8 @@ type DbOps =
   | 'startClubSession'
   | 'closeClubSession'
   | 'reopenClubSession'
+  | 'archiveClubSession'
+  | 'unarchiveClubSession'
   | 'deleteClubSession'
   | 'setClubAttendance'
   | 'setClubMemberFeedback'
@@ -209,6 +211,8 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
       return repo(ctx).closeSession(sessionId);
     }),
   reopenClubSession: (ctx, { sessionId }) => refuse(() => repo(ctx).reopenSession(sessionId)),
+  archiveClubSession: (ctx, { sessionId }) => refuse(() => repo(ctx).archiveSession(sessionId)),
+  unarchiveClubSession: (ctx, { sessionId }) => refuse(() => repo(ctx).unarchiveSession(sessionId)),
   deleteClubSession: (ctx, { sessionId }) => refuse(() => repo(ctx).deleteSession(sessionId)),
   setClubAttendance: (ctx, { sessionId, memberId, present }) =>
     refuse(() => repo(ctx).setAttendance(sessionId, memberId, present)),

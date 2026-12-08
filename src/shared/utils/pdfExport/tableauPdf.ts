@@ -56,10 +56,53 @@ export interface TableauSheetOptions {
   cards?: Record<string, { A?: string[]; B?: string[] }>;
   /** Score maximum des matchs : touches 1 … N à cocher (colonne `touches` du modèle, #2475) */
   maxScore?: number;
+  /**
+   * QR de saisie distante par match (id du match → data URL) : colonne `qr` du modèle (#2537) ;
+   * sans cette colonne, QR de la piste dans l'en-tête de chaque groupe de piste (#2495).
+   */
+  stripQrDataUrls?: Record<string, string>;
+  /**
+   * Saut de page au changement de piste (#2494, défaut : oui). Non : les pistes s'enchaînent
+   * sur la même page, chaque groupe garde son en-tête de piste et chaque feuille son numéro.
+   */
+  stripPageBreak?: boolean;
 }
 
 /** Colonnes de la feuille de match sans modèle : feuille historique (#2475). */
 const TABLEAU_DEFAULT_COLUMNS = ['letter', 'name', 'score', 'cards', 'signature'];
+
+/**
+ * QR de saisie distante de chaque match (#2537) : l'arbitre de la piste affectée au match
+ * (`/arene{N}/arbitre`), une image par piste. Vide sans serveur distant ; un match sans piste
+ * n'a pas de QR (jamais de QR factice).
+ */
+export async function buildTableauStripQrs(
+  matches: TableauMatchForPDF[],
+  serverUrl: string | null | undefined
+): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (!serverUrl) return out;
+  try {
+    const QRCode = (await import('qrcode')).default;
+    const byArena = new Map<number, string>();
+    for (const m of matches) {
+      if (m.arena == null || m.arena <= 0) continue;
+      let dataUrl = byArena.get(m.arena);
+      if (dataUrl === undefined) {
+        dataUrl = await QRCode.toDataURL(`${serverUrl}/arene${m.arena}/arbitre`, {
+          width: 140,
+          margin: 1,
+          color: { dark: '#000', light: '#fff' },
+        });
+        byArena.set(m.arena, dataUrl);
+      }
+      out[m.id] = dataUrl;
+    }
+  } catch {
+    // QR omis si qrcode indisponible : cellules vides, pas d'erreur d'export
+  }
+  return out;
+}
 
 /**
  * Cartons d'un tireur sur la feuille de match (#1829) : mêmes libellés et même décompte que la
@@ -116,6 +159,7 @@ export function generateTableauHTML(
     touches: 'col-touches',
     cards: 'col-cards',
     signature: 'col-sig',
+    qr: 'col-qr',
   };
   const columnHeader = (id: string): string => {
     switch (id) {
@@ -133,6 +177,8 @@ export function generateTableauHTML(
         return `<th>${pdfT('cards_title', 'Cartons')}</th>`;
       case 'signature':
         return `<th>${pdfT('signature', 'Signature')}</th>`;
+      case 'qr':
+        return '<th></th>';
       default:
         return '';
     }
@@ -170,13 +216,17 @@ export function generateTableauHTML(
     const matchCards = options?.cards?.[match.id];
     const cardsCellA = matchCardsCellHTML(matchCards?.A);
     const cardsCellB = matchCardsCellHTML(matchCards?.B);
+    // QR de saisie de la piste du match (#2537) : vide sans piste ou sans serveur distant
+    const qrSrc = match.arena ? options?.stripQrDataUrls?.[match.id] : undefined;
+    const qrCell = qrSrc ? `<img src="${qrSrc}" alt="QR" />` : '';
     const row = (
       letter: string,
       name: string,
       club: string,
       score: string,
       cardsCell: string,
-      sigCell: string
+      sigCell: string,
+      qrCell: string
     ): string =>
       columns
         .map(id => {
@@ -195,6 +245,9 @@ export function generateTableauHTML(
               return `<td class="cards-box">${cardsCell}</td>`;
             case 'signature':
               return `<td class="sig-box">${sigCell}</td>`;
+            case 'qr':
+              // Un seul QR par match : cellule fusionnée sur les deux lignes de tireurs
+              return letter === 'A' ? `<td class="qr-cell" rowspan="2">${qrCell}</td>` : '';
             default:
               return '';
           }
@@ -217,10 +270,10 @@ export function generateTableauHTML(
     </thead>
     <tbody>
       <tr class="row-a">
-        ${row('A', nameA, clubA, scoreCellA, cardsCellA, sigCellA)}
+        ${row('A', nameA, clubA, scoreCellA, cardsCellA, sigCellA, qrCell)}
       </tr>
       <tr class="row-b">
-        ${row('B', nameB, clubB, scoreCellB, cardsCellB, sigCellB)}
+        ${row('B', nameB, clubB, scoreCellB, cardsCellB, sigCellB, qrCell)}
       </tr>
     </tbody>
   </table>
@@ -234,8 +287,9 @@ export function generateTableauHTML(
 
   const hasArenas = real.some(m => m.arena != null);
 
-  type PageDef = { matches: TableauMatchForPDF[]; label?: string };
-  const pages: PageDef[] = [];
+  /** Groupe d'une page : matchs d'une même piste sous un même en-tête (ou sans en-tête) */
+  type PageGroup = { matches: TableauMatchForPDF[]; label?: string; arena?: number };
+  const pages: PageGroup[][] = [];
 
   if (hasArenas) {
     // Sort by arena (asc), then round (desc), then position (asc)
@@ -261,21 +315,51 @@ export function generateTableauHTML(
       if (b === 0) return -1;
       return a - b;
     });
+    const arenaLabel = (key: number): string =>
+      key > 0 ? `${pdfT('strip', 'Piste')} ${key}` : pdfT('unassigned', 'Non assignés');
+    const continued = (label: string): string => `${label} (${pdfT('continued', 'suite')})`;
 
-    for (const key of keys) {
-      const group = arenaMap.get(key)!;
-      const label =
-        key > 0 ? `${pdfT('strip', 'Piste')} ${key}` : pdfT('unassigned', 'Non assignés');
-      for (let i = 0; i < group.length; i += matchesPerPage) {
-        const chunk = group.slice(i, i + matchesPerPage);
-        const chunkLabel = i === 0 ? label : `${label} (${pdfT('continued', 'suite')})`;
-        pages.push({ matches: chunk, label: chunkLabel });
+    if (options?.stripPageBreak === false) {
+      // Pistes à la suite (#2494) : N matchs par page, nouvel en-tête à chaque changement de piste
+      const ordered = keys.flatMap(key => arenaMap.get(key)!.map(m => ({ key, m })));
+      for (let i = 0; i < ordered.length; i += matchesPerPage) {
+        const page: PageGroup[] = [];
+        for (const [idx, { key, m }] of ordered.slice(i, i + matchesPerPage).entries()) {
+          const last = page[page.length - 1];
+          if (idx > 0 && ordered[i + idx - 1].key === key) {
+            last.matches.push(m);
+            continue;
+          }
+          const label = arenaLabel(key);
+          const isContinued = idx === 0 && i > 0 && ordered[i - 1].key === key;
+          page.push({
+            matches: [m],
+            label: isContinued ? continued(label) : label,
+            ...(key > 0 ? { arena: key } : {}),
+          });
+        }
+        pages.push(page);
+      }
+    } else {
+      for (const key of keys) {
+        const group = arenaMap.get(key)!;
+        const label = arenaLabel(key);
+        for (let i = 0; i < group.length; i += matchesPerPage) {
+          const chunk = group.slice(i, i + matchesPerPage);
+          pages.push([
+            {
+              matches: chunk,
+              label: i === 0 ? label : continued(label),
+              ...(key > 0 ? { arena: key } : {}),
+            },
+          ]);
+        }
       }
     }
   } else {
     const sorted = [...real].sort((a, b) => b.round - a.round || a.position - b.position);
     for (let i = 0; i < sorted.length; i += matchesPerPage) {
-      pages.push({ matches: sorted.slice(i, i + matchesPerPage) });
+      pages.push([{ matches: sorted.slice(i, i + matchesPerPage) }]);
     }
   }
 
@@ -295,28 +379,45 @@ export function generateTableauHTML(
   </div>
   <div class="gold-bar"></div>`;
 
+  /**
+   * QR d'arbitrage de la piste dans l'en-tête du groupe (#2495) : saisie distante active
+   * (QR fourni) et piste affectée ; pas de doublon si la colonne `qr` (#2537) est imprimée.
+   */
+  const pisteHeaderQr = (group: PageGroup): string => {
+    if (group.arena == null || columns.includes('qr')) return '';
+    const src = group.matches
+      .map(m => options?.stripQrDataUrls?.[m.id])
+      .find((u): u is string => !!u);
+    return src ? `<img class="piste-section-qr" src="${src}" alt="QR" />` : '';
+  };
+
   let globalMatchNum = 0;
   const pagesHTML = pages
     .map((page, pageIdx) => {
-      let lastRound: string | null = null;
-      const cards = page.matches
-        .map(match => {
-          globalMatchNum++;
-          const roundName = match.label ?? getTableauRoundName(match.round);
-          const roundHeader =
-            roundName !== lastRound ? `<div class="round-sub-header">${roundName}</div>` : '';
-          lastRound = roundName;
-          return roundHeader + renderMatchCard(match, globalMatchNum);
+      const groupsHTML = page
+        .map(group => {
+          let lastRound: string | null = null;
+          const cards = group.matches
+            .map(match => {
+              globalMatchNum++;
+              const roundName = match.label ?? getTableauRoundName(match.round);
+              const roundHeader =
+                roundName !== lastRound ? `<div class="round-sub-header">${roundName}</div>` : '';
+              lastRound = roundName;
+              return roundHeader + renderMatchCard(match, globalMatchNum);
+            })
+            .join('');
+          const headerQr = pisteHeaderQr(group);
+          const sectionHeader = group.label
+            ? `<div class="piste-section-header${headerQr ? ' piste-section-header--qr' : ''}"><span>${group.label} — ${pdfT('bouts_count', group.matches.length !== 1 ? '{{count}} combats' : '{{count}} combat', { count: group.matches.length })}</span>${headerQr}</div>`
+            : '';
+          return sectionHeader + cards;
         })
         .join('');
 
-      const sectionHeader = page.label
-        ? `<div class="piste-section-header">${page.label} — ${pdfT('bouts_count', page.matches.length !== 1 ? '{{count}} combats' : '{{count}} combat', { count: page.matches.length })}</div>`
-        : '';
-
       const isLast = pageIdx === pages.length - 1;
       const breakAfter = !isLast && !options?.continuous;
-      return `<div class="page${breakAfter ? ' page-break' : ''}">${pageHeaderHTML}${sectionHeader}${cards}</div>`;
+      return `<div class="page${breakAfter ? ' page-break' : ''}">${pageHeaderHTML}${groupsHTML}</div>`;
     })
     .join('');
 
@@ -374,6 +475,23 @@ export function generateTableauHTML(
       padding: 2mm 4mm;
       border-radius: 4px;
       margin-bottom: 4mm;
+      /* En-tête jamais seul en bas de page : il suit sa première feuille (#2494) */
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* QR d'arbitrage de la piste (#2495) : fond blanc pour la lecture au téléphone */
+    .piste-section-header--qr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .piste-section-qr {
+      width: 20mm;
+      height: 20mm;
+      background: #fff;
+      padding: 1mm;
+      border-radius: 2px;
     }
 
     .round-sub-header {
@@ -428,6 +546,9 @@ export function generateTableauHTML(
     col.col-cards { width: 34mm; }
     col.col-sig   { width: 38mm; }
     col.col-club  { width: 30mm; }
+    col.col-qr    { width: 20mm; }
+    .qr-cell { text-align: center; padding: 1mm; }
+    .qr-cell img { width: 17mm; height: 17mm; display: block; margin: auto; }
     .fencer-club-cell { font-size: 8pt; color: var(--gray, #6b7280); }
     ${TOUCH_MARKS_CSS}
     .match-table thead th {

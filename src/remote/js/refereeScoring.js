@@ -63,9 +63,17 @@
     return { ok: true };
   }
 
-  /** Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) */
+  /**
+   * Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) et réglage `laserSalve`
+   * du poste allumé (absent : allumé, comme le défaut du poste)
+   */
   function salveButtonVisible(s) {
-    return !!s.isLaserSabre && !!s.isTrainingMode;
+    return !!s.isLaserSabre && !!s.isTrainingMode && s.laserSalve !== false;
+  }
+
+  /** Bouton « CA » (contre-attaque) visible : Sabre Laser et réglage `laserCounterAttack` allumé */
+  function counterAttackVisible(s) {
+    return !!s.isLaserSabre && s.laserCounterAttack === true;
   }
 
   /** Une salve peut-elle être comptée ? Le combat doit être commencé et non terminé */
@@ -114,6 +122,7 @@
     validateAddScore,
     vibrationMs,
     salveButtonVisible,
+    counterAttackVisible,
     validateSalve,
     shouldTriggerChallenger,
     challengerExit,

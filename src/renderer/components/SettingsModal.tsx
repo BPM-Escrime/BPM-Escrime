@@ -14,6 +14,9 @@ import VenuesSettingsSection from './VenuesSettingsSection';
 import { Bell, Hourglass } from 'lucide-react';
 // Chargé à la demande : embarque jsPDF, lourd pour le bundle initial
 import { InkSavingSettingsSection } from './InkSavingSettingsSection';
+import { PrintPendingMatchesSettingsSection } from './PrintPendingMatchesSettingsSection';
+import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
+import { LaserSettingsSection } from './LaserSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
 import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
@@ -350,6 +353,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 {t('pdfTemplate.openButton')}
               </Button>
             </div>
+            <PrintPendingMatchesSettingsSection />
           </>
         );
       case 'ink_saving':
@@ -539,6 +543,11 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <VenuesSettingsSection />;
       case 'match_durations':
         return <MatchDurationsSettingsSection />;
+      case 'salve_animation':
+        return <SalveAnimationSettingsSection />;
+      case 'laser_counter_attack':
+      case 'laser_salve':
+        return <LaserSettingsSection item={id} />;
       case 'station_server':
         return <StationServerSettings />;
       case 'station_accounts':

@@ -17,7 +17,7 @@ import { optBool, optInt, optPick, optStr, reqStr, runContractCommand } from './
 
 type Args = Record<string, unknown>;
 
-const STATUSES = ['planned', 'open', 'closed'] as const;
+const STATUSES = ['planned', 'open', 'closed', 'archived'] as const;
 const WEAPONS = [Weapon.EPEE, Weapon.FOIL, Weapon.SABRE, Weapon.LASER] as const;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MEMBERS_PER_CALL = 200;

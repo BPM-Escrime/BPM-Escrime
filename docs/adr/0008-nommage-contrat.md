@@ -1,6 +1,6 @@
 # ADR-0008 — Nommage et forme des opérations du contrat
 
-- **Statut** : Acceptée (arbitrage du 2026-11-20)
+- **Statut** : Acceptée (arbitrage du 2026-11-20) ; amendée le 2026-12-02 (sorties des fonctions du poste en `z.custom<T>()`, [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0057](0057-archivage-seances-club.md), validé par le mainteneur)
 - **Date** : 2026-11-20
 - **Tickets** : #1981, #2020
 
@@ -22,13 +22,13 @@ nommées comme des intentions (`checkIn`, `recordScore`). Les risques viennent d
 
 ### Noms
 
-| Sorte | Forme | Exemples |
-|---|---|---|
-| Commande | Verbe à l'impératif + objet, camelCase | `checkIn`, `recordScore`, `generatePools`, `generateTableau`, `assignReferee` |
-| Requête | `get…` pour un objet, `list…` pour une collection | `getMatchCards`, `listMatches`, `getCompetitionEvents` |
-| Abonnement | `on…` + ce qui change | `onCompetitionChanges`, `onJournalAppended` |
-| Outil MCP | Même nom en snake_case | `check_in`, `record_score` |
-| Événement | Fait au passé, PascalCase ([ADR-0007](0007-format-evenement.md)) | `FencerCheckedIn` |
+| Sorte      | Forme                                                            | Exemples                                                                      |
+| ---------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Commande   | Verbe à l'impératif + objet, camelCase                           | `checkIn`, `recordScore`, `generatePools`, `generateTableau`, `assignReferee` |
+| Requête    | `get…` pour un objet, `list…` pour une collection                | `getMatchCards`, `listMatches`, `getCompetitionEvents`                        |
+| Abonnement | `on…` + ce qui change                                            | `onCompetitionChanges`, `onJournalAppended`                                   |
+| Outil MCP  | Même nom en snake_case                                           | `check_in`, `record_score`                                                    |
+| Événement  | Fait au passé, PascalCase ([ADR-0007](0007-format-evenement.md)) | `FencerCheckedIn`                                                             |
 
 ### Forme
 
@@ -41,7 +41,10 @@ nommées comme des intentions (`checkIn`, `recordScore`). Les risques viennent d
 - Toute commande qui porte sur une épreuve prend `competitionId`, `dryRun` (si l'effet est
   simulable) et `expectedRevision`.
 - Toute sortie est **stricte** : `z.object`, jamais `z.looseObject` ni `z.unknown`. `recordScore`
-  est corrigée (rattrapage #2020).
+  est corrigée (rattrapage #2020). Exception : une opération des fonctions du poste
+  (ADR-0022, jamais servie sur le réseau) peut rendre `z.custom<T>()`, `T` étant un type nommé de
+  `src/shared/types`. _(Amendé le 2026-12-02 : remplace « Toute sortie est **stricte** : `z.object`,
+  jamais `z.looseObject` ni `z.unknown`. `recordScore` est corrigée (rattrapage #2020). »)_
 - Les requêtes ne renvoient que des identifiants et des valeurs du domaine. Une ligne SQL brute
   n'est pas une sortie.
 - Une opération n'existe que si un client en a besoin aujourd'hui (écran, MCP ou tablette).

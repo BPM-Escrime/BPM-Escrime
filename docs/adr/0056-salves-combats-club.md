@@ -1,6 +1,6 @@
 # ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (accord du mainteneur sur #2522 le 2026-12-08)
 - **Date** : 2026-12-02
 - **Tickets** : #2522 (bouton Salve, Sabre Laser) ; complète [ADR-0031](0031-zones-de-touche-combats-club.md) et [ADR-0055](0055-zones-du-corps-par-touche.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -19,6 +19,8 @@ Faits dans le code :
 - La règle « une salve se compte en Sabre Laser d'entraînement, combat commencé et non terminé »
   est écrite deux fois : dans la tablette (`src/remote/js/refereeScoring.js`) et dans
   `arenaControl.ts`. Aucune n'est dans `src/shared/domain`.
+- La simulation de club (#2512, `clubSimulation.ts`) tire déjà des salves pour les combats Sabre
+  Laser (`salvesFor`), gardées en mémoire faute de colonne.
 - La dernière migration est la 56 (ADR-0055) ; la prochaine est la 57.
 
 ## Décision
@@ -37,6 +39,8 @@ Faits dans le code :
   optionnel `salvesA` / `salvesB`. Une saisie sans ce champ conserve les salves déjà enregistrées.
   Même chemin que les zones (ADR-0031, ADR-0055) : pas de nouvelle opération du contrat,
   `finishClubBout` (saisie manuelle) ne les écrit pas.
+- **Simulation** : les combats simulés Sabre Laser écrivent leurs salves dans `salves_a` /
+  `salves_b` (`clubSimulationRepo`), normalisées par `salveCount` ; autres armes : `NULL`.
 - `ClubBout` expose `salvesA` / `salvesB` ; `computeMemberStats` (fonction pure) calcule
   `salves` (salves du membre) et `salveBouts` (combats où elles sont connues), pour la période
   choisie, séance comprise.

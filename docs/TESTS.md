@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 84 | 922 |
+| `src/shared/utils/` | 87 | 943 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -111,13 +111,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 30 | 310 |
-| `src/main/` | 198 | 1820 |
+| `src/database/` | 30 | 311 |
+| `src/main/` | 200 | 1831 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 177 | 1086 |
+| `src/renderer/components/` | 179 | 1104 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 62 | 456 |
+| `src/remote/` | 67 | 497 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -125,13 +125,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 4 | 21 |
-| `src/shared/domain/` | 99 | 1254 |
+| `src/shared/api/` | 5 | 24 |
+| `src/shared/domain/` | 101 | 1275 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **792** | **6589** |
+| **Total** | **807** | **6705** |
 
-Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 782 fichiers, 6642 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -415,7 +415,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 15 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -435,6 +435,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - portées et reçues par zone, côté A ou B, zones inconnues et autres lettres ignorées
 - **Mode Club : zones du corps (docs/adr/0055)**
   - touches portées / reçues par zone du corps, côté A ou B, indépendantes du score
+- **localIsoDate (docs/adr/0057)**
+  - jour local, quel que soit le fuseau du poste
 
 </details>
 
@@ -1174,8 +1176,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **Colonnes du modèle PDF (#2475)**
   - sans choix de colonnes : poule et tableau inchangés
   - poule : colonnes choisies dans l’ordre du modèle, colonnes de l’écran ignorées
-  - poule : touches de 1 au score maximum en face de chaque tireur
-  - poule : touches absentes si le score maximum est inconnu ou illimité
+  - poule : pas de colonne touches, même dans un ancien modèle qui la cochait (#2536)
+  - poule : éditeur sans colonne touches
   - tableau : ordre choisi, club en colonne, touches 1 … 15
   - tableau : le nom reste imprimé même décoché, à sa place
   - modèle antérieur : colonne nouvelle ajoutée masquée ; autre type ignoré
@@ -1282,6 +1284,48 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **feuille de poule et feuille de match : mêmes libellés (#1829)**
   - une seule section « Cartons » sur la feuille de poule
   - le décompte d’un tireur se lit de la même façon sur les deux feuilles
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.pisteQr.test.ts</code> — 7 tests</summary>
+
+- **feuilles de match : QR d’arbitrage de la piste (#2495)**
+  - saisie distante active : QR de chaque piste dans son en-tête, sans réglage du modèle
+  - serveur arrêté : aucun QR
+  - matchs non assignés : pas de QR, même avec d’autres pistes
+  - piste sur plusieurs pages : QR répété sur l’en-tête « suite »
+  - matchs de placement : QR de leur piste
+  - colonne \`qr\` du modèle imprimée (#2537) : pas de QR en double dans l’en-tête
+  - URL du QR : accès arbitre de la piste sur l’adresse configurée, sans secret
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.qr.test.ts</code> — 6 tests</summary>
+
+- **feuille de match de tableau : colonne « QR de saisie » (#2537)**
+  - absente par défaut : aucune cellule QR
+  - visible : un QR par match, fusionné sur les deux lignes de tireurs
+  - match sans piste : cellule vide, jamais de QR factice
+  - la position suit l’ordre de la colonne (avant le nom)
+- **buildTableauStripQrs (#2537)**
+  - sans serveur distant : aucun QR
+  - un QR par match assigné à une piste, rien pour les matchs sans piste
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.strips.test.ts</code> — 7 tests</summary>
+
+- **generateTableauHTML – saut de page au changement de piste (#2494)**
+  - par défaut : une page par piste (comportement historique)
+  - option cochée explicitement : identique au défaut
+  - option décochée : la piste 6 suit la piste 5 sur la même page
+  - option décochée : pas de page vide quand la frontière tombe sur un changement de piste
+  - option décochée : ordre par piste conservé, non assignés à la fin
+  - sans piste (mono-flux) : option sans effet
+  - feuille jamais coupée, en-tête de piste lié à sa première feuille
 
 </details>
 
@@ -2448,10 +2492,11 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 3 tests</summary>
+<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 4 tests</summary>
 
 - **ClubBackupRepo (sauvegarde / chargement d’un club)**
   - recharge tout le club sur un autre poste (via le fichier .bpclub)
+  - séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)
   - club déjà présent : refus sans remplacement, remplacement sans doublon
   - refuse un fichier qui n’est pas une sauvegarde de club
 
@@ -3404,7 +3449,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/club.test.ts</code> — 21 tests</summary>
+<summary><code>src/main/engine/commands/club.test.ts</code> — 23 tests</summary>
 
 - crée, relit, modifie et supprime un club
 - inscrit, modifie, archive et efface un membre
@@ -3413,6 +3458,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - entrée hors bornes : invalid\_input ; refus du dépôt : club\_refused avec son message
 - maîtres d’armes : ajout, archivage, suppression
 - séance : préparée, ouverte, pointage, remarque, fermée
+- archivage d’une séance préparée : désarchivée, elle redevient préparée
+- archivage : rien au journal (ADR-0022, docs/adr/0057)
 - séries, jours d’ouverture et fermeture du club
 - séance fermée : un combat y est refusé (club\_refused)
 - combat : création, score, fin, classement et fiche du membre
@@ -4057,10 +4104,12 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 39 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 41 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
+- feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
 - mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
+- animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
 - refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
 - résout le nombre de pistes : journée, sinon salle par défaut
 - reprise des réglages localStorage : « missing » ne remplace pas, « write » écrit
@@ -4369,7 +4418,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/training.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/training.test.ts</code> — 16 tests</summary>
 
 - **serveur d’entraînement**
   - démarre, rend l’adresse, puis arrête
@@ -4379,6 +4428,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - hors du poste Electron (pas de port) : unavailable
 - **session**
   - démarre la session avec les règles libres, puis l’arrête
+  - accepte la clé bodyZones (#2559) et la transmet au serveur
   - refus du serveur (session déjà active) : remote\_refused, message gardé
   - entrées bornées : pistes, arme et règles inconnues refusées
   - session, arènes et historique du serveur démarré
@@ -5072,10 +5122,11 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 5 tests</summary>
 
 - **arena\_control salve**
   - compte une salve pour le tireur A et la renvoie aux tablettes
+  - garde les zones saisies (A/B/C seulement) pour l’écran d’arène
   - ne change pas le score
   - refusé hors entraînement
   - refusé après la fin du match et pour un tireur inconnu
@@ -5389,6 +5440,16 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/matchFinish.trainingZones.test.ts</code> — 3 tests</summary>
+
+- **trainingZones**
+  - range les zones du corps sous touches
+  - range les zones de touche sous touches
+  - rien sans zones
+
+</details>
+
+<details>
 <summary><code>src/main/remote/pageStore.test.ts</code> — 9 tests</summary>
 
 - **negotiateEncoding (#1151)**
@@ -5494,6 +5555,15 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - resolvePoolReferee : joint les arbitres de la poule, repli sur les champs du payload
   - resolveTableauMatchReferees : seulement à partir de 2 arbitres, consolantes incluses
   - resolveDeMatchReferee : referees, puis referee, puis refereeId
+
+</details>
+
+<details>
+<summary><code>src/main/remote/routes/apiRoutesSalve.test.ts</code> — 2 tests</summary>
+
+- **salveAnimationEnabled**
+  - suit le réglage du poste
+  - réglage illisible : animation gardée
 
 </details>
 
@@ -7456,7 +7526,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 24 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 25 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -7477,7 +7547,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - pastille d’ordre sur sa propre ligne, après le titre « Poule N » (#2300)
   - ordre libre : pas de placement, pastille « Ordre libre »
 - **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
-  - choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule
+  - choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké
+  - mode expert : plusieurs arbitres, plafond par poule, validation
   - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
   - retrait de l’arbitre
   - ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication
@@ -8018,11 +8089,13 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/club/BodyZoneFigure.test.tsx</code> — 4 tests</summary>
 
 - **mannequin des zones du corps (docs/adr/0055)**
   - zone la plus touchée : premier maximum, null sans touche
   - intensité : gris sans touche, teinte rouge (portées) ou bleue (reçues) selon le total
+  - zones montrées : saisies toujours, retirées (avant-bras, cuisse, pied) si touchées
+  - rendu : zones retirées jamais touchées absentes de la légende et de l’aria-label
 
 </details>
 
@@ -8109,19 +8182,20 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionMenu.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionMenu.test.tsx</code> — 6 tests</summary>
 
 - **ClubSessionMenu**
   - ouvre une séance prévue sans fermer la séance ouverte, puis l’affiche
   - plusieurs séances ouvertes : affichage et fermeture de l’une d’elles
   - rouvre une séance passée sans fermer la séance ouverte
+  - séance archivée : absente des listes du menu (docs/adr/0057)
   - refus de confirmation : rien ne change
   - Préparer renvoie vers l’onglet Séances
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/club/ClubSessionsPanel.test.tsx</code> — 21 tests</summary>
 
 - **ClubSessionsPanel**
   - sans séance ouverte : ouvre la séance du jour avec les pistes et l’arme du club
@@ -8139,6 +8213,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - séance en cours : exercice coché, notes enregistrées
   - fermeture : bilan proposé, note et remarque par tireur
   - préparer une séance à l’avance puis la démarrer
+  - sections futures / passées / archivées, archivage et pliage (docs/adr/0057)
+  - séance ouverte : une séance archivée n’est pas proposée à la bascule (docs/adr/0057)
   - séance ouverte : bascule vers une séance prévue sans fermer la séance en cours
   - plusieurs séances ouvertes : affiche la séance choisie, liste des ouvertes
   - ouverture : date choisie dans le mini-calendrier
@@ -9234,6 +9310,22 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 7 tests</summary>
+
+- **TableauPdfModal (#2493)**
+  - deux demi-finales dont une terminée : une seule proposée
+  - aucun match éligible : message explicite, impression impossible
+- **TableauPdfModal — classement (#2492)**
+  - sans tableau de classement : pas de section, bouton désactivé sans tour coché
+  - tours de classement cochables ; un tour coché suffit à imprimer
+  - principal entièrement saisi, classement restant : pas de message « aucun match »
+- **TableauPdfModal — saut de page au changement de piste (#2494)**
+  - coché par défaut ; décocher le transmet
+  - valeur décochée reflétée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 15 tests</summary>
 
 - **TableauScoreModal**
@@ -9300,6 +9392,18 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - loadDECards : match saisi à distance, lignes sous l’id simple ignorées (pas de doublon)
   - loadDECards : undefined sans carton ou en cas d erreur
   - retourne undefined sans lignes ou en cas d erreur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/tableauPrintSelection.test.ts</code> — 5 tests</summary>
+
+- **tableauPrintSelection (#2492)**
+  - aucun tableau de classement : aucun groupe, sélection principale inchangée
+  - seuls les tours générés et jouables donnent un groupe (pas de feuille inutile)
+  - lot : principal + classement, sans doublon, groupe porté par les matchs de classement
+  - classement avec un match déjà saisi : exclu de la liste et du décompte (#2493)
+  - tour de classement décoché : pas de feuille
 
 </details>
 
@@ -9672,7 +9776,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 
 - **dialogues des pages distantes (#1537)**
   - ${page} : chaque role=dialog est modal et nommé
-  - referee.html : 5 dialogues (fin de match, carton noir, raison, poule, signature)
+  - referee.html : 5 dialogues statiques (fin de match, carton noir, raison, poule, signature)
 
 </details>
 
@@ -9756,12 +9860,13 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 7 tests</summary>
+<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 8 tests</summary>
 
 - **arenaDisplay.js ArenaDisplay**
   - déduit la piste de l URL et affiche son numéro
   - rejoint l arène et s enregistre à la connexion
   - applique les opérations du plan de mise à jour
+  - salve : animée par défaut, pas quand le poste l’a désactivée (/api/session)
   - signale la déconnexion
   - bandeau Repos (#2000) : masqué hors repos, visible en état P
   - bandeau Repos (#2000) : les règles CSS sont dans arena.html (pas styles.css, non chargée)
@@ -9842,10 +9947,11 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaUpdate.test.ts</code> — 10 tests</summary>
+<summary><code>src/remote/js/arenaUpdate.test.ts</code> — 11 tests</summary>
 
 - **arenaUpdate.js planArenaUpdate**
   - gaucher (#1439) : A rouge à gauche, scores placés en conséquence
+  - salve : animation si le compteur du même combat monte, pour le bon tireur
   - message vide : bannières et visibilité seulement
   - thème : appliqué si changé, ou personnalisé modifié
   - tireur prioritaire : cadre effacé si le nouveau match ne le contient pas
@@ -10061,7 +10167,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 26 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 31 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -10096,6 +10202,26 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - épée : carton rouge avant le chrono, touche adverse comptée, chrono arrêté
   - « Démarrer » lance ensuite le chrono sans effacer la touche de pénalité
   - Sabre Laser : carton jaune avant le chrono, +3 adverse
+- **zones du corps (ADR-0055, ADR-0058) : le clic passe par le vrai addScore**
+  - addScore rend vrai si la touche est prise, faux si elle est refusée
+  - tête → +5, bras → +3, manche → +1 ; la zone part avec la touche
+  - barème du combat : le palier de la zone donne les points du barème
+  - six boutons par tireur, dans l’ordre bras, jambe, main, manche, tronc, tête
+  - touche refusée (combat non commencé, appareil maître) : ni point ni zone
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeBodyZones.test.ts</code> — 7 tests</summary>
+
+- **refereeBodyZones.js**
+  - boutons de la tablette = zones saisies du domaine, même zone de touche
+  - points = bodyZoneSlot du domaine, pour chaque code et chaque mode
+  - main et manche → +1, bras et jambe → +3, tronc et tête → +5
+  - la zone est comptée et envoyée à l’arène avec la touche
+  - touche refusée par addScore : ni zone ni envoi
+  - olympique sans barème : toute zone vaut 1
+  - code inconnu ou retiré (avant-bras) : rien
 
 </details>
 
@@ -10210,6 +10336,20 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/remote/js/refereeLaserSettings.test.ts</code> — 4 tests</summary>
+
+- **contre-attaque (bouton CA)**
+  - visible seulement en Sabre Laser avec le réglage allumé
+- **bouton salve : réglage du poste**
+  - reste visible par défaut (absent) et disparaît quand le réglage est éteint
+- **crayon de correction retiré**
+  - n'expose plus l'ajustement manuel
+- **mort subite challenger**
+  - sort de la mort subite challenger si un score repasse sous 10
+
+</details>
+
+<details>
 <summary><code>src/remote/js/refereeLists.test.ts</code> — 9 tests</summary>
 
 - **refereeLists.js données**
@@ -10282,6 +10422,33 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - un repos classique (sans pause sabre) garde son comportement
 - **câblage de la page**
   - bouton, script, écouteurs et cache hors-ligne
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeSalve.test.ts</code> — 9 tests</summary>
+
+- **refereeSalve.js**
+  - Salve se place juste avant le bouton « CA » de la rangée des cartons
+  - Salve ouvre la salve : « Fin de salve » clignote, rien n’est compté ni envoyé
+  - B, A, C, A puis Fin de salve : marque C seulement, compte la salve, anime les 4 zones
+  - A puis B puis C : marque C ; les touches de l’adversaire restent normales
+  - salve vide : annulée, rien n’est compté
+  - inversion : le bouton de droite compte pour A et anime à droite
+  - combat changé ou terminé : la salve ouverte est abandonnée
+  - combat non commencé : ni salve, ni animation
+  - animation désactivée (réglage du poste) : salve comptée et envoyée, sans animation
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 3 tests</summary>
+
+- **setup : contrôles construits**
+  - crée un bouton CA par tireur, sans crayon ni modale de correction
+  - est idempotent : un second setup ne duplique rien
+- **contre-attaque « CA »**
+  - visible seulement si le réglage du poste est allumé (applySession)
 
 </details>
 
@@ -10363,6 +10530,24 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - gaucher A contre droitier B, arme olympique : inversion
   - B gaucher, deux gauchers, Laser, sans match : pas d’inversion
   - planDeviceMirror : seulement les mises à jour de l’appareil pour le match ouvert (#1720)
+
+</details>
+
+<details>
+<summary><code>src/remote/js/salveAnimation.test.ts</code> — 11 tests</summary>
+
+- **salveAnimation.js**
+  - pickSalveZones : zone inférieure vers zone supérieure, jamais l’inverse
+  - isValidSalve : A→B, A→C, B→C seulement
+  - salveSide : côté du tireur qui salve selon la position de A
+  - sideColor : couleur de la boîte du tireur, sinon rouge à gauche
+  - bladeTo : la lame atteint chaque zone
+  - play : overlay du côté et à la couleur du tireur, deux touches dans l’ordre, retiré
+  - play : zones saisies jouées telles quelles, zone la plus haute retenue
+  - play : salve A puis B puis C, et salve d’une seule touche
+  - play : zones inconnues ignorées ; aucune → salve au hasard valable
+  - bestZone et cleanZones
+  - play : tireur de gauche, rouge par défaut
 
 </details>
 
@@ -10881,6 +11066,16 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/api/contractOutputs.test.ts</code> — 3 tests</summary>
+
+- **sorties z.custom (ADR-0008 amendée)**
+  - seules les fonctions du poste rendent z.custom\<T\>()
+  - archiveClubSession / unarchiveClubSession : commandes club:write (docs/adr/0057)
+  - archiveClubSession / unarchiveClubSession : T est un type nommé de src/shared/types
+
+</details>
+
+<details>
 <summary><code>src/shared/api/errors.test.ts</code> — 6 tests</summary>
 
 - **catalogue des codes d’erreur (ADR-0009)**
@@ -11037,20 +11232,28 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 9 tests</summary>
 
 - **zones du corps (docs/adr/0055)**
-  - alphabet fermé : seules les huit lettres sont reconnues
+  - alphabet fermé : neuf lettres reconnues, anciennes zones comprises
+  - saisie : bras, jambe, main, manche du sabre, tronc, tête
+  - palier (ADR-0058) : A → 1, B → 3, C → 5 ; olympique sans barème → 1
+  - zone de touche (ADR-0058) : main, manche → A ; bras, jambe → B ; tronc, tête → C
   - bodyZonesString garde les lettres valides, dans l’ordre, et plafonne
-  - addBodyZones compte chaque zone sans lien avec un barème de points
+  - combats antérieurs : avant-bras, cuisse, pied restent comptés (ADR-0058)
+  - addBodyZones compte chaque zone
+- **touchZonesFromBody**
+  - déduit A/B/C des zones du corps (ADR-0058)
+  - zéro si aucune touche
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/domain/club/memberTimeline.test.ts</code> — 5 tests</summary>
 
 - **buildMemberTimeline**
   - séances : présent (pointé ou combat), absent, planifiée ignorée, remarque, bilan
+  - séance archivée (docs/adr/0057) : tenue gardée, jamais tenue écartée
   - séance hors catégorie : masquée si absent, gardée si présent
   - forme : ordre chronologique, fenêtre glissante, combats des autres ignorés
   - fenêtre invalide → 1 au minimum ; défaut 5
@@ -11058,7 +11261,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/clubSimulation/clubSimulation.test.ts</code> — 12 tests</summary>
 
 - **simulation du Mode Club**
   - même graine, même club ; autre graine, autre club
@@ -11068,6 +11271,8 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - combats entre deux présents distincts, score valide, piste du club
   - bilans de séance : note, points forts / à améliorer, remarques aux présents
   - Sabre Laser : zones A/B/C cohérentes avec le score
+  - Sabre Laser : salves générées, entre 0 et le nombre de touches du tireur
+  - Fleuret / épée : pas de salves
   - zones du corps (docs/adr/0055) : une lettre valide par touche, tous armes, bras et jambes en tête
   - les meilleurs gagnent plus souvent
   - inventaire et prêts : jamais plus prêté que possédé, retours après le prêt
@@ -12400,7 +12605,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/stations.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 15 tests</summary>
 
 - **bail par épreuve**
   - libre, tenu, orphelin après 60 s sans battement
@@ -12410,6 +12615,7 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - transfert : le nouveau poste tient, l’ancien perd l’orchestration
 - **rôles et droits**
   - seul admin a les fonctions du poste
+  - matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
   - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
@@ -12483,6 +12689,16 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/tableau/consolationRoundPlaces.test.ts</code> — 3 tests</summary>
+
+- **consolationRoundPlaces (#2492)**
+  - tableau de classement 5–8 : tour de 4, finale, match pour la 3e place
+  - tableau de classement 9–16 : tour de 8
+  - borné à la dernière place réelle, même calcul que le nom du tableau
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/tableau/matchCode.test.ts</code> — 10 tests</summary>
 
 - **code du tour et du match**
@@ -12499,6 +12715,21 @@ Unitaires : 767 fichiers, 6526 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - normalisée : casse, espaces, points, tirets
   - bien formé
   - recherche : trouvé, inconnu, mal formé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/printableMatches.test.ts</code> — 8 tests</summary>
+
+- **printableTableauMatches (#2493)**
+  - deux demi-finales dont une terminée : seule celle à jouer est proposée
+  - une saisie partielle (score sans vainqueur) reste imprimable
+  - un résultat annulé (vainqueur effacé) rétablit l’éligibilité
+  - forfait ou abandon : résultat validé, exclu
+  - aucun match éligible : liste vide
+  - option éteinte : comportement d’avant, matchs saisis compris
+  - exempts et matchs sans deux tireurs jamais proposés
+  - matchs de placement : même règle
 
 </details>
 

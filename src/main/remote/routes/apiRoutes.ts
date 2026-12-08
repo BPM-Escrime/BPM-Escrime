@@ -34,6 +34,8 @@ export interface ApiRouteContext extends MatchRouteContext {
     disableSuddenDeath: boolean;
     /** Démo autonome (arbitre virtuel + poules simulées) */
     demo?: boolean;
+    /** Zones du corps dès le départ (ADR-0055) */
+    bodyZones?: boolean;
   } | null;
   readonly ttsConfig: { voiceName: string | null; rate: number; announce: Record<string, boolean> };
   readonly stripPlan: { start: number; unavailable: number[] };
@@ -137,11 +139,16 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
       kioskViews: ctx.sessionKioskViews,
       orgNote: ctx.orgNote,
       blackCardEnabled: ctx.sessionBlackCardEnabled,
+      // Réglages du poste « Sabre Laser » : contre-attaque (toutes épreuves) et salve
+      laserCounterAttack: laserCounterAttackEnabled(ctx),
+      laserSalve: laserSalveEnabled(ctx),
       ...(ctx.isTrainingMode
         ? {
             competitionName: 'Entraînement',
             isTrainingMode: true,
             trainingCustomRules: ctx.trainingCustomRules,
+            // Réglage du poste : animation de la salve sur la tablette et l'écran d'arène
+            salveAnimation: salveAnimationEnabled(ctx),
           }
         : {}),
     });
@@ -400,6 +407,33 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
       res.status(500).json({ error: 'journee_status_failed' });
     }
   });
+}
+
+/** Animation de la salve (réglage du poste `salveAnimation`) ; activée si illisible */
+export function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('salveAnimation') !== false;
+  } catch {
+    return true;
+  }
+}
+
+/** Contre-attaque Sabre Laser (réglage du poste `laserCounterAttack`) ; éteinte si illisible */
+export function laserCounterAttackEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('laserCounterAttack') === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Salve Sabre Laser (réglage du poste `laserSalve`) ; activée si illisible */
+export function laserSalveEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('laserSalve') !== false;
+  } catch {
+    return true;
+  }
 }
 
 /** Champs et méthodes du serveur exposés à ce contexte via liveContext (#1896) */

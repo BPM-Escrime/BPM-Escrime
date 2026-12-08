@@ -93,9 +93,7 @@ class RefereeAppBase {
     this.isTrainingMode = false; // serveur d'entraînement (Mode Club compris) : bouton Salve
     this.salvesA = 0; // salves du combat, recopiées du serveur (match.salvesA / salvesB)
     this.salvesB = 0;
-    this.corpsA = []; // zones du corps (docs/adr/0055), recopiées du serveur
-    this.corpsB = [];
-    this.bodyZoneMode = false; // mode « zones du corps » de la tablette (refereeBodyZones.js)
+    this.bodyZoneMode = false; // zones du corps (refereeBodyZones.js, docs/adr/0055)
     this.offlineQueue = new OfflineQueueInline();
     this.ttsEnabled = false;
     this._ttsAnnouncedSeconds = new Set();
@@ -126,6 +124,7 @@ class RefereeAppBase {
     document.getElementById('next-arena-number').textContent = arenaLabel;
     this.setupSocketListeners();
     this.setupTimerInteractions();
+    window.BPRefereeScoreInput.setup(this); // boutons « CA », avant l'appui long
     this.setupLongPressInteractions();
     this.setupBatteryMonitor();
     this.applyBlackCardSetting();
@@ -147,14 +146,11 @@ class RefereeAppBase {
           // Verrou des cartons chrono en marche : dépend des règles (#2254)
           if (typeof this.updateCardButtons === 'function') this.updateCardButtons();
           if (s.trainingCustomRules) this.trainingCustomRules = s.trainingCustomRules;
-          // Zones du corps demandées au lancement (#2530) : mode activé une fois, bascule ensuite libre
-          if (s.trainingCustomRules?.bodyZones === true && !this.bodyZonesPresetApplied) {
-            this.bodyZonesPresetApplied = true;
-            this.bodyZoneMode = true;
-          }
+          window.BPRefereeBodyZones.preset(this, s.trainingCustomRules);
           this.isTrainingMode = s.isTrainingMode === true;
-          this.applySalveButtons();
-          this.applyBodyZones();
+          this.applySalveButtons(s); // animation de la salve : réglage du poste
+          window.BPRefereeScoreInput.applySession(this, s); // contre-attaque « CA » (#2563)
+          window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();
           if (this.isModernFencing) {
@@ -167,7 +163,7 @@ class RefereeAppBase {
               document
                 .querySelectorAll('.btn-plus-1, .btn-plus-3, .btn-plus-5')
                 .forEach(b => (b.style.display = 'none'));
-              this.setupOlympicScoreTap();
+              window.BPRefereeScoreInput.olympicTap(this);
             }
             this.updateRestButton();
             // Carton blanc remplacé par le carton de passivité (#1026)
@@ -283,20 +279,6 @@ class RefereeAppBase {
     if (result.synced > 0) this.showNotification(window.T('referee.synced', { n: result.synced }));
   }
 
-  // Olympique (#1713) : un clic sur la case score du tireur ajoute 1 point
-  setupOlympicScoreTap() {
-    ['A', 'B'].forEach(fencer => {
-      const el = document.getElementById(`score-${fencer.toLowerCase()}`);
-      if (!el || el.dataset.tapBound) return;
-      el.dataset.tapBound = '1';
-      el.style.cursor = 'pointer';
-      el.addEventListener('click', () => {
-        if (!this.isModernFencing || this.customScoring) return;
-        this.addScore(fencer, this.slotPoints(1));
-      });
-    });
-  }
-
   setupLongPressInteractions() {
     const LONG_PRESS_DURATION = 800;
 
@@ -308,6 +290,8 @@ class RefereeAppBase {
       { id: 'btn-plus-1-b', fencer: 'B', points: 1 },
       { id: 'btn-plus-3-b', fencer: 'B', points: 3 },
       { id: 'btn-plus-5-b', fencer: 'B', points: 5 },
+      { id: 'btn-ca-a', fencer: 'A', points: 1 },
+      { id: 'btn-ca-b', fencer: 'B', points: 1 },
     ];
 
     scoreButtonConfigs.forEach(config => {
@@ -734,8 +718,6 @@ class RefereeAppBase {
     this.cardsB = [];
     this.touchesA = [];
     this.touchesB = [];
-    this.corpsA = [];
-    this.corpsB = [];
     this.faultHistoryA = { 1: 0, 2: 0, 3: 0 };
     this.faultHistoryB = { 1: 0, 2: 0, 3: 0 };
     this.timerSeconds = this.defaultTimerSeconds;
@@ -860,7 +842,7 @@ class RefereeAppBase {
     // Appareil de piste en maître et en ligne : la tablette ne fait que corriger (retrait), pas saisir (#1829)
     if (points > 0 && this.cyranoMasterLock) {
       this.showNotification(window.T('referee.cyrano_master_lock'));
-      return;
+      return false;
     }
     const check = BPRefereeScoring.validateAddScore({
       hasMatch: !!this.currentMatch,
@@ -873,15 +855,17 @@ class RefereeAppBase {
     });
     if (!check.ok) {
       if (check.notify) this.showNotification(window.T(check.notify, check.params));
-      return;
+      return false;
     }
 
+    const zone = this.zoneLetter(points);
+    // Salve ouverte : zone saisie, pas marquée (refereeSalve.js) ; vrai = touche prise
+    if (points > 0 && window.BPRefereeSalve?.record(this, fencer, zone)) return true;
     this.pushHistory('score');
     BPRefereeFeedback.afterScore(this, points);
     if (navigator.vibrate) navigator.vibrate(BPRefereeScoring.vibrationMs(points));
 
     const ef = this._effectiveFencer(fencer);
-    const zone = this.zoneLetter(points);
     if (ef === 'A') {
       this.scoreA = Math.max(0, this.scoreA + points);
       this.touchesA.push(zone);
@@ -901,6 +885,7 @@ class RefereeAppBase {
 
     this.broadcastUpdate();
     this.saveScore();
+    return true;
   }
 
   // Appareil de piste en maître et en ligne : les cartons viennent de l'appareil ; la tablette ne
@@ -922,17 +907,12 @@ class RefereeAppBase {
   }
 
   // Salve (Sabre Laser d'entraînement) : logique dans refereeSalve.js
-  applySalveButtons() {
-    window.BPRefereeSalve.apply(this);
+  applySalveButtons(session) {
+    window.BPRefereeSalve.apply(this, session);
   }
 
   addSalve(fencer) {
     window.BPRefereeSalve.add(this, fencer);
-  }
-
-  // Zones du corps (#2530, docs/adr/0055) : logique dans refereeBodyZones.js
-  applyBodyZones() {
-    window.BPRefereeBodyZones.render(this);
   }
 
   addCard(fencer, cardType) {

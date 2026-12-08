@@ -3,7 +3,7 @@
   "jsxAttr": 0,
   "any": 0,
   "console": 4,
-  "inlineStyle": 277,
+  "inlineStyle": 276,
   "fontSizePx": 0,
   "hardLocale": 0,
   "serverMessage": 0,
@@ -29,7 +29,7 @@
   "lineExceptions": {
     "src/renderer/styles/design.css": 1957,
     "src/renderer/styles/main.css": 2994,
-    "src/renderer/components/wiki/wikiData.ts": 2035,
+    "src/renderer/components/wiki/wikiData.ts": 1974,
     "src/remote/kiosk.html": 1673,
     "src/remote/referee.html": 1673
   },

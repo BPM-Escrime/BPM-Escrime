@@ -25,6 +25,8 @@ const CustomRulesSchema = z.strictObject({
   allowedZones: z.array(z.string().trim().min(1).max(30)).max(20),
   disableSuddenDeath: z.boolean(),
   demo: z.boolean().optional(),
+  /** Tablette en mode « zones du corps » dès le départ (ADR-0055) */
+  bodyZones: z.boolean().optional(),
 });
 
 /** Thème intégré uniquement : le moteur le contrôle (isTrainingTheme) et refuse par invalid_theme */

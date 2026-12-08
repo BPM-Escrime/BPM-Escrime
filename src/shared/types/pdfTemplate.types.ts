@@ -35,7 +35,8 @@ export const isPdfColumnDocType = (d: PdfDocType): d is PdfColumnDocType =>
 
 /**
  * Colonnes proposées, dans l'ordre et avec la visibilité par défaut de l'éditeur.
- * `touches` : touches de 1 au score maximum en face de chaque tireur (individuel seulement).
+ * `touches` : touches de 1 au score maximum en face de chaque tireur, feuille de match de
+ * tableau uniquement (#2536) ; une colonne `touches` d'un ancien modèle de poule est ignorée.
  */
 export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string, boolean]>> = {
   pool: [
@@ -49,7 +50,6 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['club', false],
     ['nation', false],
     ['region', false],
-    ['touches', false],
     ['signature', true],
   ],
   tableau: [
@@ -60,6 +60,8 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['touches', false],
     ['cards', true],
     ['signature', true],
+    // QR de saisie distante de la piste du match (#2537) ; position = ordre de la colonne
+    ['qr', false],
   ],
 };
 

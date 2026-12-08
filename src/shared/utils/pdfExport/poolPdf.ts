@@ -7,7 +7,7 @@
 import { Pool, Match, MatchStatus, Fencer } from '../../types';
 import { calculateFencerQuestStats } from '../../domain/pools/questPoints';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { templateColumns, touchMarksCount } from '../../types/pdfTemplate.types';
+import { templateColumns } from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -17,8 +17,6 @@ import {
   BASE_CSS,
   pdfLang,
   pdfT,
-  touchMarksHTML,
-  TOUCH_MARKS_CSS,
 } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { extractBodyContent, extractStyleContent } from './bookPdf';
@@ -44,8 +42,6 @@ export interface PoolExportOptions {
   stripNumber?: number;
   /** Coins OCR (position fixe) ; false dans les dossiers multi-sections, sinon répétés sur chaque page (#1712) */
   ocrMarks?: boolean;
-  /** Score maximum des matchs : touches 1 … N à cocher (colonne `touches` du modèle, #2475) */
-  maxScore?: number;
 }
 
 /** Colonnes calculées masquées par l'option `hideStatColumns`. */
@@ -116,8 +112,8 @@ type RankData = {
 };
 
 type StatCol = { id: string; header: string; cls: string; render: (d: RankData) => string };
-type ColCtx = { touches: number; signatures?: Record<string, string> };
-const statCols = (ctx: ColCtx = { touches: 0 }): StatCol[] => [
+type ColCtx = { signatures?: Record<string, string> };
+const statCols = (ctx: ColCtx = {}): StatCol[] => [
   { id: 'victories', header: pdfT('col_v', 'V'), cls: 'stat-cell', render: d => `${d.stats.v}` },
   {
     id: 'ratio',
@@ -154,12 +150,6 @@ const statCols = (ctx: ColCtx = { touches: 0 }): StatCol[] => [
     render: d => d.fencer.region ?? '',
   },
   {
-    id: 'touches',
-    header: pdfT('col_touches', 'Touches'),
-    cls: 'touches-cell',
-    render: () => touchMarksHTML(ctx.touches),
-  },
-  {
     id: 'signature',
     header: pdfT('signature', 'Signature'),
     cls: 'sig-cell',
@@ -173,7 +163,7 @@ const statCols = (ctx: ColCtx = { touches: 0 }): StatCol[] => [
 ];
 
 /** Colonnes hors statistiques : jamais tirées des colonnes de l'écran. */
-const POOL_EXTRA_COLUMN_IDS = ['touches', 'signature'];
+const POOL_EXTRA_COLUMN_IDS = ['signature'];
 
 const headerClass = (c: StatCol): string =>
   c.cls === 'rank-cell' ? 'rank-header' : c.id === 'signature' ? 'sig-header' : 'stat-header';
@@ -258,14 +248,9 @@ export function generatePoolHTML(
   });
 
   const isLaserSabre = options.weapon === 'L';
-  // Score maximum : réglage de l'appelant, sinon celui figé sur les matchs de la poule
-  const touches = touchMarksCount(
-    options.maxScore ?? (pool.matches ?? []).find(m => m.maxScore > 0)?.maxScore
-  );
-  const allCols = statCols({ touches, signatures: options.signatures });
+  const allCols = statCols({ signatures: options.signatures });
   const byId = new Map(allCols.map(c => [c.id, c]));
-  const available = (c: StatCol) =>
-    (c.id !== 'quest' || isLaserSabre) && (c.id !== 'touches' || touches > 0);
+  const available = (c: StatCol) => c.id !== 'quest' || isLaserSabre;
   // Colonnes du modèle (#2475) : ordre et choix ; sinon colonnes de l'écran puis signature
   const chosen = templateColumns(template, 'pool');
   const baseCols = chosen
@@ -450,7 +435,6 @@ export function generatePoolHTML(
   <style>
     ${BASE_CSS}
     ${cssOverrides}
-    ${TOUCH_MARKS_CSS}
     ${options.landscape ? '@page { size: A4 landscape; margin: 10mm 12mm; }' : ''}
 
     /* Grille scores */

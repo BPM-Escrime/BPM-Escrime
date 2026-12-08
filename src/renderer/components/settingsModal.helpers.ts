@@ -4,6 +4,7 @@
  */
 import {
   Bell,
+  Dumbbell,
   FileText,
   MapPin,
   Network,
@@ -11,6 +12,7 @@ import {
   PenLine,
   Settings as SettingsIcon,
   ShieldCheck,
+  Swords,
   Volume2,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,6 +27,8 @@ export type SettingsSectionId =
   | 'referee'
   | 'notifications'
   | 'privacy'
+  | 'club'
+  | 'laser'
   | 'venues'
   | 'client_server'
   | 'system';
@@ -57,6 +61,9 @@ export type SettingsItemId =
   | 'privacy_bpm'
   | 'venues'
   | 'match_durations'
+  | 'salve_animation'
+  | 'laser_counter_attack'
+  | 'laser_salve'
   | 'station_server'
   | 'station_accounts';
 
@@ -97,7 +104,15 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
     labelKey: 'settings.section_documents',
     items: [
       { id: 'logo', keys: ['settings.logo_title', 'settings.logo_hint'] },
-      { id: 'pdf', keys: ['settings.pdf_title', 'settings.pdf_hint'] },
+      {
+        id: 'pdf',
+        keys: [
+          'settings.pdf_title',
+          'settings.pdf_hint',
+          'settings.print_pending_title',
+          'settings.print_pending_enable',
+        ],
+      },
       {
         id: 'ink_saving',
         keys: [
@@ -139,6 +154,44 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       { id: 'privacy_network', keys: ['privacy.network_title', 'privacy.network_hint'] },
       { id: 'privacy_retention', keys: ['privacy.retention_title', 'privacy.retention_hint'] },
       { id: 'privacy_bpm', keys: ['privacy.bpm_title', 'privacy.bpm_hint'] },
+    ],
+  },
+  {
+    id: 'club',
+    icon: Dumbbell,
+    labelKey: 'settings.section_club',
+    items: [
+      {
+        id: 'salve_animation',
+        keys: [
+          'settings.salve_animation_title',
+          'settings.salve_animation_hint',
+          'settings.salve_animation_disable',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'laser',
+    icon: Swords,
+    labelKey: 'settings.section_laser',
+    items: [
+      {
+        id: 'laser_counter_attack',
+        keys: [
+          'settings.laser_counter_attack_title',
+          'settings.laser_counter_attack_hint',
+          'settings.laser_counter_attack_enable',
+        ],
+      },
+      {
+        id: 'laser_salve',
+        keys: [
+          'settings.laser_salve_title',
+          'settings.laser_salve_hint',
+          'settings.laser_salve_enable',
+        ],
+      },
     ],
   },
   {

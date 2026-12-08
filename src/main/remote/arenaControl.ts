@@ -80,6 +80,8 @@ export function handleArenaControl(
     resting?: boolean;
     fencer?: 'A' | 'B';
     cardType?: 'white' | 'yellow' | 'red';
+    /** Zones d'une salve, dans l'ordre de saisie (action `salve`) */
+    zones?: string[];
     cardsA?: string[];
     cardsB?: string[];
     touchesA?: string[];
@@ -465,6 +467,11 @@ export function handleArenaControl(
       if (data.fencer !== 'A' && data.fencer !== 'B') break;
       if (data.fencer === 'A') match.salvesA = nextSalveCount(match.salvesA);
       else match.salvesB = nextSalveCount(match.salvesB);
+      // Zones saisies (A/B/C, 8 au plus) : l'écran d'arène rejoue la même salve
+      const zones = Array.isArray(data.zones)
+        ? data.zones.filter((z): z is 'A' | 'B' | 'C' => z === 'A' || z === 'B' || z === 'C')
+        : [];
+      match.lastSalve = { fencer: data.fencer, zones: zones.slice(-8) };
       ctx.persistArenaState(data.arenaId);
       const cards = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
       ctx.broadcastArenaUpdate(data.arenaId, {

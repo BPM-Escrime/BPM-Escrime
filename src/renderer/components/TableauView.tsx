@@ -29,6 +29,7 @@ import TableauRefereeModal from './tableau/TableauRefereeModal';
 import TableauSignaturesModal from './tableau/TableauSignaturesModal';
 import ConsolationBracketsSection from './tableau/ConsolationBracketsSection';
 import MatchCodeSearch from './tableau/MatchCodeSearch';
+import { placementPrintGroups, selectPrintMatches } from './tableau/tableauPrintSelection';
 import { findByMatchCode, individualMatchCodes } from '../../shared/domain/tableau/matchCode';
 import {
   getRoundName,
@@ -38,6 +39,8 @@ import {
   tableauSeedRanks,
 } from '../../shared/domain/tableau/tableauCalculations';
 import { countRoundProgress } from '../../shared/domain/tableau/tableauBouts';
+import { printableTableauMatches } from '../../shared/domain/tableau/printableMatches';
+import { usePrintPendingMatchesOnly } from '../hooks/usePrintPendingMatchesOnly';
 import { isTableauEligible } from '../../shared/domain/fencers/fencerStatus';
 import {
   BASE_MATCH_HEIGHT,
@@ -73,6 +76,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     setPdfMode,
     matches,
     setSelectedRounds,
+    selectedPlacementRounds,
+    setSelectedPlacementRounds,
     setShowPdfModal,
     isPanningRef,
     zoom,
@@ -89,6 +94,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     pendingOrder,
     expandedRounds,
     stripStart,
+    remoteServerUrl,
     playAllPositions,
     openScoreModal,
     setSelectedMatchForArena,
@@ -121,6 +127,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     pdfMode,
     pdfMatchesPerPage,
     setPdfMatchesPerPage,
+    pdfStripPageBreak,
+    setPdfStripPageBreak,
     selectedRounds,
     showArenaModal,
     selectedMatchForArena,
@@ -171,15 +179,44 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     [matches, consolationBrackets, playAllPositions, props.placesUpTo]
   );
 
+  // Feuilles de match : sans les matchs au résultat validé si le réglage du poste le demande (#2493)
+  const printPendingOnly = usePrintPendingMatchesOnly();
+  const printableMatches = useMemo(
+    () => printableTableauMatches(matches, { excludeRecorded: printPendingOnly }),
+    [matches, printPendingOnly]
+  );
+  // Tours des tableaux de classement générés (« toutes les places », #2492), même filtre
+  const placementGroups = useMemo(
+    () => placementPrintGroups(consolationBrackets, { excludeRecorded: printPendingOnly }),
+    [consolationBrackets, printPendingOnly]
+  );
+
   const handleExportPDF = async () => {
     const perPage = Math.max(1, Math.min(pdfMatchesPerPage, MAX_MATCHES_PER_PAGE_TABLEAU));
-    const filteredMatches = matches
-      .filter(m => selectedRounds.has(m.round))
-      .map(m => ({ ...m, code: matchCodes.get(m.id) }));
-    const roundLabel = [...selectedRounds]
-      .sort((a, b) => b - a)
-      .map(r => getRoundName(r))
-      .join(', ');
+    // Tableau principal puis classement, sans doublon ; places disputées et tour en libellé
+    const filteredMatches = selectPrintMatches(
+      matches,
+      consolationBrackets,
+      selectedRounds,
+      selectedPlacementRounds,
+      { excludeRecorded: printPendingOnly }
+    ).map(({ match, group }) => ({
+      ...match,
+      code: matchCodes.get(match.id),
+      ...(group
+        ? {
+            label: t('tableauPdf.placement_label', {
+              from: group.fromPlace,
+              to: group.toPlace,
+              round: getRoundName(group.round, t),
+            }),
+          }
+        : {}),
+    }));
+    const roundLabel = [
+      ...[...selectedRounds].sort((a, b) => b - a).map(r => getRoundName(r)),
+      ...(selectedPlacementRounds.size > 0 ? [t('tableauPdf.placement_phases')] : []),
+    ].join(', ');
     const title = `Tableau de ${tableauSize}${roundLabel ? ` — ${roundLabel}` : ''}`;
     const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
     try {
@@ -188,10 +225,19 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         loadDESignatures(filteredMatches),
         loadDECards(filteredMatches, competitionId),
       ]);
+      const { printTableauHTML, exportTableauToPDF, buildTableauStripQrs } =
+        await import('../../shared/utils/pdfExport');
+      // QR de saisie de la piste : en-tête de piste (#2495) ou colonne `qr` du modèle (#2537)
+      const stripQrDataUrls = await buildTableauStripQrs(filteredMatches, remoteServerUrl);
       // Touches 1 … N à cocher si la colonne est choisie dans le modèle (#2475)
-      const sheetOptions = { ...(cards ? { cards } : {}), maxScore };
+      // Saut de page au changement de piste réglable (#2494)
+      const sheetOptions = {
+        ...(cards ? { cards } : {}),
+        maxScore,
+        stripQrDataUrls,
+        stripPageBreak: pdfStripPageBreak,
+      };
 
-      const { printTableauHTML, exportTableauToPDF } = await import('../../shared/utils/pdfExport');
       if (pdfMode === 'print') {
         await printTableauHTML(
           filteredMatches,
@@ -235,14 +281,19 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     }
   };
 
-  const handlePrintClick = useCallback(() => {
-    setPdfMode('print');
-    const rounds = [
-      ...new Set(matches.filter(m => m.fencerA && m.fencerB && !m.isBye).map(m => m.round)),
-    ].sort((a, b) => b - a);
-    setSelectedRounds(new Set(rounds));
-    setShowPdfModal(true);
-  }, [matches]);
+  // Ouvre la modale avec tous les tours à imprimer cochés, classement compris (#2492, #2493)
+  const openPdfModal = useCallback(
+    (mode: 'print' | 'pdf') => {
+      setPdfMode(mode);
+      const rounds = [...new Set(printableMatches.map(m => m.round))].sort((a, b) => b - a);
+      setSelectedRounds(new Set(rounds));
+      setSelectedPlacementRounds(new Set(placementGroups.map(g => g.key)));
+      setShowPdfModal(true);
+    },
+    [printableMatches, placementGroups]
+  );
+
+  const handlePrintClick = useCallback(() => openPdfModal('print'), [openPdfModal]);
 
   // Ctrl+P / Cmd+P → imprimer les feuilles de match du tableau
   useEffect(() => {
@@ -602,14 +653,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         pyramidViewMode={pyramidViewMode}
         onPyramidViewModeToggle={() => setPyramidViewMode(!pyramidViewMode)}
         onPrintClick={handlePrintClick}
-        onExportPdfClick={() => {
-          setPdfMode('pdf');
-          const rounds = [
-            ...new Set(matches.filter(m => m.fencerA && m.fencerB && !m.isBye).map(m => m.round)),
-          ].sort((a, b) => b - a);
-          setSelectedRounds(new Set(rounds));
-          setShowPdfModal(true);
-        }}
+        onExportPdfClick={() => openPdfModal('pdf')}
         onExportTreeClick={handleExportTree}
         champion={champion}
         codeSearch={
@@ -821,11 +865,17 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       {showPdfModal && (
         <TableauPdfModal
           pdfMode={pdfMode}
-          matches={matches}
+          matches={printableMatches}
+          pendingOnly={printPendingOnly}
           pdfMatchesPerPage={pdfMatchesPerPage}
           setPdfMatchesPerPage={setPdfMatchesPerPage}
+          stripPageBreak={pdfStripPageBreak}
+          setStripPageBreak={setPdfStripPageBreak}
           selectedRounds={selectedRounds}
           setSelectedRounds={setSelectedRounds}
+          placementGroups={placementGroups}
+          selectedPlacementRounds={selectedPlacementRounds}
+          setSelectedPlacementRounds={setSelectedPlacementRounds}
           onExport={handleExportPDF}
           onClose={() => setShowPdfModal(false)}
         />

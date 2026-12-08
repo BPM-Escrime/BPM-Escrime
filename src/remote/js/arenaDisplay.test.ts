@@ -101,6 +101,27 @@ describe('arenaDisplay.js ArenaDisplay', () => {
     expect(document.getElementById('score-a')?.textContent).toBe('4');
   });
 
+  it('salve : animée par défaut, pas quand le poste l’a désactivée (/api/session)', async () => {
+    const g = globalThis as Record<string, unknown>;
+    const play = vi.fn();
+    g.BPSalveAnimation = { play, salveSide: () => 'left', sideColor: () => 'red' };
+    planArenaUpdate.mockReturnValue([{ op: 'salve', fencer: 'A', zones: ['A', 'B'] }]);
+    const flush = () => new Promise(r => setTimeout(r, 0));
+
+    const on = new ArenaDisplay();
+    await flush();
+    on.handleArenaUpdate({});
+    expect(play).toHaveBeenCalledTimes(1);
+
+    g.fetch = () =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({ salveAnimation: false }) });
+    const off = new ArenaDisplay();
+    await flush();
+    off.handleArenaUpdate({});
+    expect(play).toHaveBeenCalledTimes(1);
+    delete g.BPSalveAnimation;
+  });
+
   it('signale la déconnexion', () => {
     const d = new ArenaDisplay();
     d.updateConnectionStatus(false);
