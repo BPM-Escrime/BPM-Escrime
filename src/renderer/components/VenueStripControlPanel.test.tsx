@@ -2,7 +2,8 @@
 /**
  * Pilotage de la salle (#2117) : grille (liaison, occupation, accusé), sélection et envoi en
  * masse par le contrat (sendStripDisplay), résultats par piste, remise à blanc ; déclaration en
- * masse (setStripDevices), export par contenu. Pilotes : StripDriversPanel.test.tsx.
+ * masse (setStripDevices), export par contenu ; modifier ou retirer l'appareil d'une ligne
+ * (#2570). Pilotes : StripDriversPanel.test.tsx.
  */
 import '@testing-library/jest-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,7 @@ import VenueStripControlPanel, { buildRequest } from './VenueStripControlPanel';
 import VenueStripBulkTools from './VenueStripBulkTools';
 import { fakeApiBridge } from '../testUtils/apiBridge';
 import { PlatformProvider } from '../platform/PlatformContext';
+import { ConfirmProvider } from './ConfirmDialog';
 import type { PlatformServices } from '../../shared/platform/PlatformServices';
 
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
@@ -66,6 +68,22 @@ function install(extra: Record<string, (i: Record<string, unknown>) => unknown> 
       startOpp2Broker: record('startOpp2Broker', () => ({ port: 1883 })),
       runStripDeviceAction: record('runStripDeviceAction', () => ({ done: true })),
       setStripDevices: record('setStripDevices', () => ({})),
+      setStripDevice: record('setStripDevice', () => ({})),
+      listStripDevices: record('listStripDevices', () => [
+        {
+          strip: 1,
+          label: 'Podium',
+          device: {
+            protocol: 'cyrano',
+            ip: '10.0.0.1',
+            port: 50100,
+            version: '1.1',
+            mode: 'master',
+            arena: 7,
+          },
+        },
+        { strip: 4, device: null },
+      ]),
       getStripDevicesFile: record('getStripDevicesFile', () => ({
         content: '{"strips":[]}',
         fileName: 'appareils-halle.json',
@@ -156,6 +174,82 @@ describe('VenueStripControlPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer à la sélection (1)' }));
     await new Promise(r => setTimeout(r, 0));
     expect(calls.sendStripDisplay).toBeUndefined();
+  });
+});
+
+describe('VenueStripControlPanel : modifier ou retirer une ligne (#2570)', () => {
+  beforeEach(() => install());
+
+  it('modifier : champs repris de la déclaration, enregistrement de la seule piste (arène gardée)', async () => {
+    const onChanged = vi.fn();
+    render(<VenueStripControlPanel venueId="v1" onChanged={onChanged} />);
+    await screen.findByText('Occupée : Open Sabre');
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier la piste 1' }));
+    const ip = await screen.findByLabelText("Adresse IP de l'appareil de la piste 1");
+    expect(ip).toHaveValue('10.0.0.1');
+    expect(screen.getByLabelText('Libellé de la piste 1')).toHaveValue('Podium');
+    fireEvent.change(ip, { target: { value: '10.0.0.42' } });
+    fireEvent.change(screen.getByLabelText('Libellé de la piste 1'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(calls.setStripDevices).toHaveLength(1));
+    expect(calls.setStripDevices[0]).toEqual({
+      venueId: 'v1',
+      devices: [
+        {
+          strip: 1,
+          label: '',
+          device: {
+            protocol: 'cyrano',
+            ip: '10.0.0.42',
+            port: 50100,
+            version: '1.1',
+            mode: 'master',
+            arena: 7,
+          },
+        },
+      ],
+    });
+    expect(onChanged).toHaveBeenCalled();
+    expect(screen.queryByLabelText("Adresse IP de l'appareil de la piste 1")).toBeNull();
+  });
+
+  it('modifier : piste sans appareil déclarée en OPP2 ; IP invalide refusée', async () => {
+    render(<VenueStripControlPanel venueId="v1" />);
+    await screen.findByText('Occupée : Open Sabre');
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier la piste 4' }));
+    const proto = await screen.findByLabelText("Protocole de l'appareil de la piste 4");
+    fireEvent.change(screen.getByLabelText("Adresse IP de l'appareil de la piste 4"), {
+      target: { value: '300.1.1.1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls.setStripDevices).toBeUndefined();
+    fireEvent.change(proto, { target: { value: 'opp2' } });
+    fireEvent.change(screen.getByLabelText("Identifiant OPP2 de l'appareil de la piste 4"), {
+      target: { value: 'piste-d' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(calls.setStripDevices).toHaveLength(1));
+    expect(calls.setStripDevices[0].devices).toEqual([
+      { strip: 4, label: '', device: { protocol: 'opp2', opp2Id: 'piste-d', mode: 'master' } },
+    ]);
+  });
+
+  it('retirer : après confirmation, appareil de la piste à null ; piste sans appareil : bouton inactif', async () => {
+    const onChanged = vi.fn();
+    render(
+      <ConfirmProvider>
+        <VenueStripControlPanel venueId="v1" onChanged={onChanged} />
+      </ConfirmProvider>
+    );
+    await screen.findByText('Occupée : Open Sabre');
+    expect(screen.getByRole('button', { name: "Retirer l'appareil de la piste 4" })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: "Retirer l'appareil de la piste 3" }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Retirer' }));
+    await waitFor(() => expect(calls.setStripDevice).toHaveLength(1));
+    expect(calls.setStripDevice[0]).toEqual({ venueId: 'v1', strip: 3, device: null });
+    expect(onChanged).toHaveBeenCalled();
   });
 });
 

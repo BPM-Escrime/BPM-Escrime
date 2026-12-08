@@ -462,6 +462,12 @@ async function main() {
     await win.locator('.strip-control-table >> text=Reçu').nth(1).waitFor({ timeout: 15000 });
     await win.locator('.strip-control-table').evaluate(el => el.scrollIntoView({ block: 'start' }));
     await shot('26-pilotage-salle');
+    // Modifier une ligne (#2570) : champs de la piste dépliés sous la ligne, non enregistrés
+    await click('[aria-label="Modifier la piste 2"]');
+    await win.locator('.strip-control-edit').waitFor({ timeout: 10000 });
+    await win.locator('.strip-control-edit').evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await shot('35-salle-piste-modifier');
+    await click('.strip-control-edit button:has-text("Annuler")');
     await click('button:has-text("Fermer")');
 
     // Mode Client-Serveur (docs/adr/0029) : mode serveur activé, un compte assistant,

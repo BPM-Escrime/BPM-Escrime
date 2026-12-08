@@ -4158,7 +4158,14 @@
     "protocol_none": "Hep ardivink",
     "strip_version": "Stumm ar c'homenad evit ar bistenn {{number}}",
     "strip_opp2_id": "Anaouder OPP2 ardivink al leurenn {{number}}",
-    "strip_opp2_placeholder": "Anaouder OPP2 ({{number}} dre ziouer)"
+    "strip_opp2_placeholder": "Anaouder OPP2 ({{number}} dre ziouer)",
+    "col_strip": "Pistenn",
+    "col_label": "Skritellig",
+    "col_protocol": "Protokol",
+    "col_address": "Chomlec'h / anaouder",
+    "col_port": "Porzh",
+    "col_version": "Stumm",
+    "col_mode": "Mod"
   },
   "clubSessionMenu": {
     "button": "Emgavioù raktreset : {{count}}",
@@ -4501,7 +4508,13 @@
     "import_done": "Pistoù enporzhiet : {{count}}",
     "import_errors": "Enporzh nac'het, netra n'eo bet skrivet :",
     "import_line": "Linenn {{line}} : {{message}}",
-    "import_failed": "Restr trevnadoù dilennus"
+    "import_failed": "Restr trevnadoù dilennus",
+    "edit_strip": "Kemmañ ar bistenn {{number}}",
+    "remove": "Lemel",
+    "remove_strip": "Lemel ardivink ar bistenn {{number}}",
+    "remove_confirm": "Lemel ardivink ar bistenn {{number}} ? Distreiñ a ra ar bistenn d'an enankañ war dablezenn.",
+    "removed": "Ardivink ar bistenn {{number}} lamet.",
+    "row_saved": "Pistenn {{number}} enrollet."
   },
   "roadmap": {
     "title": "Paper titouroù an abadenn",

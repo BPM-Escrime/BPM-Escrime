@@ -4158,7 +4158,14 @@
     "protocol_none": "Sin aparato",
     "strip_version": "Versión del protocolo de la pista {{number}}",
     "strip_opp2_id": "Identificador OPP2 del aparato de la pista {{number}}",
-    "strip_opp2_placeholder": "Identificador OPP2 ({{number}} por defecto)"
+    "strip_opp2_placeholder": "Identificador OPP2 ({{number}} por defecto)",
+    "col_strip": "Pista",
+    "col_label": "Etiqueta",
+    "col_protocol": "Protocolo",
+    "col_address": "Dirección / identificador",
+    "col_port": "Puerto",
+    "col_version": "Versión",
+    "col_mode": "Modo"
   },
   "clubSessionMenu": {
     "button": "Sesiones previstas: {{count}}",
@@ -4501,7 +4508,13 @@
     "import_done": "Pistas importadas: {{count}}",
     "import_errors": "Importación rechazada, no se ha escrito nada:",
     "import_line": "Línea {{line}}: {{message}}",
-    "import_failed": "Archivo de aparatos ilegible"
+    "import_failed": "Archivo de aparatos ilegible",
+    "edit_strip": "Modificar la pista {{number}}",
+    "remove": "Quitar",
+    "remove_strip": "Quitar el aparato de la pista {{number}}",
+    "remove_confirm": "¿Quitar el aparato de la pista {{number}}? La pista vuelve a la entrada por tableta.",
+    "removed": "Aparato de la pista {{number}} quitado.",
+    "row_saved": "Pista {{number}} guardada."
   },
   "roadmap": {
     "title": "Hoja informativa del evento",

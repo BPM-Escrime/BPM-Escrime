@@ -4158,7 +4158,14 @@
     "protocol_none": "Sense aparell",
     "strip_version": "Versió del protocol de la pista {{number}}",
     "strip_opp2_id": "Identificador OPP2 de l'aparell de la pista {{number}}",
-    "strip_opp2_placeholder": "Identificador OPP2 ({{number}} per defecte)"
+    "strip_opp2_placeholder": "Identificador OPP2 ({{number}} per defecte)",
+    "col_strip": "Pista",
+    "col_label": "Etiqueta",
+    "col_protocol": "Protocol",
+    "col_address": "Adreça / identificador",
+    "col_port": "Port",
+    "col_version": "Versió",
+    "col_mode": "Mode"
   },
   "clubSessionMenu": {
     "button": "Sessions previstes: {{count}}",
@@ -4501,7 +4508,13 @@
     "import_done": "Pistes importades: {{count}}",
     "import_errors": "Importació refusada, no s’ha escrit res:",
     "import_line": "Línia {{line}}: {{message}}",
-    "import_failed": "Fitxer d’aparells il·legible"
+    "import_failed": "Fitxer d’aparells il·legible",
+    "edit_strip": "Modifica la pista {{number}}",
+    "remove": "Treu",
+    "remove_strip": "Treu l'aparell de la pista {{number}}",
+    "remove_confirm": "Treure l'aparell de la pista {{number}}? La pista torna a l'entrada per tauleta.",
+    "removed": "Aparell de la pista {{number}} tret.",
+    "row_saved": "Pista {{number}} desada."
   },
   "roadmap": {
     "title": "Fitxa informativa de l'esdeveniment",
