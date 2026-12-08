@@ -79,7 +79,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - Le changement réussi retire la marque. On ne recrée jamais le compte initial tant qu'un compte
   existe, même si `admin` a été supprimé.
 - Un poste de bureau (sans `--server`) ne crée jamais ce compte : « Sans compte, rien ne change »
-  (ADR-0029) reste vrai.
+  (ADR-0029) reste vrai hors `--server`, et s'y restreint.
 
 ### Fonctions du poste au compte `admin`, en mode serveur seulement
 
@@ -88,7 +88,8 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - Restent refusées sur le réseau, même à `admin` en mode serveur, avec `permission_denied` :
   - les opérations de dossier du poste serveur (`setBackupDir`, `resetBackupDir`,
     `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `addAgentFolder`,
-    `removeAgentFolder`) : un chemin n'a de sens que sur le poste qui l'a choisi (ADR-0030) ;
+    `removeAgentFolder`) et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`) : un
+    chemin n'a de sens que sur le poste qui l'a choisi (ADR-0030) ;
   - `updateStationServerSettings` : en `--server`, le serveur du poste suit la ligne de commande,
     pas `station-server.json` ; le compte ne coupe pas le serveur qui le sert ;
   - ces refus forment une liste constante de l'adaptateur, testée ;
@@ -162,13 +163,16 @@ opérations refusées ci-dessus :
 - ADR-0023 : « Contrat », opérations `remote:admin` « jamais servies sur le réseau » ;
 - ADR-0029 : « Droits », fonctions du poste « jamais servies sur le réseau » ; table des rôles,
   ligne `admin` (« jamais à un compte du réseau ») ; « Comptes » (compte initial, exception à
-  `assertPasswordStrength`) ; « Mode Client-Serveur », « rien d'autre » (application web en
-  `--server`) et `getStationServerStatus` / `updateStationServerSettings` « jamais servies sur le
+  `assertPasswordStrength` ; « Sans compte, rien ne change » restreint aux postes hors
+  `--server`) ; « Mode Client-Serveur », « rien d'autre » (application web en
+  `--server`), « Il s'active dans **Paramètres → Mode Client-Serveur** » et « appliqués au
+  démarrage de l'application » (ou par `--server`, sans écrire le fichier), et `getStationServerStatus` / `updateStationServerSettings` « jamais servies sur le
   réseau » ; « Opérations du contrat », `listPermissions` et `listStationAudit` ; « Serveur
   headless » (`--server`) ;
-- ADR-0030 : `setBackupDir`, `setCompetitionBackupDir`, `addAgentFolder` et
-  `resetCompetitionBackupDir` restent hors réseau, sans exception : phrase inchangée, renvoi à
-  l'ADR-0060 ;
+- ADR-0030 : les opérations de dossier (`setBackupDir`, `resetBackupDir`,
+  `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `getBackupDir`,
+  `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`) restent hors réseau, sans
+  exception : phrases inchangées, renvoi à l'ADR-0060 ;
 - ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
   restent non accordables à un rôle personnalisé ou par attribution) ; « Opérations »,
