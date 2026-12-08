@@ -1,6 +1,6 @@
 # ADR-0021 — Les fonctions propres à Electron passent par `PlatformServices`
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 4), épique #1978
 
@@ -89,7 +89,8 @@ interface PlatformServices {
   `src/shared/platform/binary.ts` ; enregistrement et choix : `saveDataFile` / `openDataFile`
   (`src/renderer/api/filesApi.ts`).
 - Ce sont des fonctions du poste : droits `station:admin`, `club:read`, `club:write`, jamais
-  servies sur le réseau, sans journal, sans outil MCP. Les copies en clair d'une base passent par
+  servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` (contenu base64, jamais de
+  chemin), sans journal, sans outil MCP. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servies sur le réseau ».)_ Les copies en clair d'une base passent par
   un fichier temporaire du dossier de la base, supprimé aussitôt.
 - Un import qui écrit dans une épreuve (`importFencersArchive`, `importFencerPhotos`) décode
   d'abord l'archive (asynchrone, hors transaction), puis écrit par `runCommand`

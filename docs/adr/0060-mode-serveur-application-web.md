@@ -2,11 +2,11 @@
 
 - **Statut** : Proposée ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
   #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
-  mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0022, 0023, 0026, 0029,
-  0030, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre
+  mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0021, 0022, 0023, 0026,
+  0029, 0030, 0035, 0051, 0054 et 0059 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
-- **Amende** : ADR-0008, 0020, 0022, 0023, 0026, 0029, 0030, 0051, 0054 et 0059 ; liste des phrases dans
+- **Amende** : ADR-0008, 0020, 0021, 0022, 0023, 0026, 0029, 0030, 0035, 0051, 0054 et 0059 ; liste des phrases dans
   « Conséquences ».
 
 ## Contexte
@@ -183,6 +183,9 @@ opérations refusées ci-dessus :
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
   restent non accordables à un rôle personnalisé ou par attribution) ; « Opérations »,
   `listPermissions` et `listStationAudit` ;
+- ADR-0021 : fichiers de données « jamais servies sur le réseau » (en `--server`, servis au rôle
+  `admin`, en contenu, jamais en chemin) ;
+- ADR-0035 : `getMatchDurations` « Toujours refusé sur le WebSocket » ;
 - ADR-0026 : `listPlaceSuggestions` « jamais sur le réseau » ;
 - ADR-0051 : « Les opérations du Mode Club ne sont jamais servies sur le réseau », « aucune
   opération du Mode Club n'est servie sur le réseau (ADR-0022 inchangée) » et le test
