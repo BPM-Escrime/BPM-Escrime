@@ -50,6 +50,30 @@ describe('clubPort (#1872, docs/adr/0022)', () => {
     expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('zonesA');
   });
 
+  it('salves de la tablette gardées en Sabre Laser, si comptées (docs/adr/0056)', () => {
+    const bouts: Record<string, { id: string; status: string; weapon?: string }> = {
+      laser: { id: 'laser', status: 'in_progress', weapon: 'L' },
+      zero: { id: 'zero', status: 'in_progress', weapon: 'L' },
+      epee: { id: 'epee', status: 'in_progress', weapon: 'E' },
+    };
+    const club = { getBout: vi.fn((id: string) => bouts[id] ?? null), finishBout: vi.fn() };
+    const db = { club } as unknown as DatabaseManager;
+    const rec = { arenaId: 'arena1', arenaNumber: 1, weapon: '', finishedAt: '', durationSec: 60 };
+    onClubRemoteFinish(db, { ...rec, id: 'club:laser', scoreA: 6, scoreB: 3, salvesA: 2 });
+    onClubRemoteFinish(db, {
+      ...rec,
+      id: 'club:zero',
+      scoreA: 6,
+      scoreB: 3,
+      salvesA: 0,
+      salvesB: 0,
+    });
+    onClubRemoteFinish(db, { ...rec, id: 'club:epee', scoreA: 2, scoreB: 1, salvesA: 4 });
+    expect(club.finishBout.mock.calls[0][1]).toMatchObject({ scoreA: 6, salvesA: 2, salvesB: 0 });
+    expect(club.finishBout.mock.calls[1][1]).not.toHaveProperty('salvesA');
+    expect(club.finishBout.mock.calls[2][1]).not.toHaveProperty('salvesA');
+  });
+
   it('combat annulé : score ignoré', () => {
     const club = {
       getBout: vi.fn(() => ({ id: 'b2', status: 'cancelled' })),

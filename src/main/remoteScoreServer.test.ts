@@ -1461,3 +1461,31 @@ describe('mode démo (session d’entraînement)', () => {
     srv.stopSession();
   });
 });
+
+describe('salves dans l’historique d’entraînement (docs/adr/0056)', () => {
+  it('combat fini : salves de la tablette gardées dans l’historique, seulement si comptées', async () => {
+    const srv = new RemoteScoreServer(mockDb as any, 8070);
+    await srv.startTrainingSession(2, 'L', {
+      matchDurationSeconds: 180,
+      allowedZones: [],
+      disableSuddenDeath: false,
+    });
+    const finishWith = (arenaId: string, salves: { salvesA?: number; salvesB?: number }) => {
+      const arena = srv.getArena(arenaId)!;
+      arena.currentMatch = { ...(srv as any).createTrainingMatch(), ...salves, scoreA: 5 };
+      (srv as any).finishArenaMatch(arenaId);
+      const history = srv.getTrainingHistory();
+      return history[history.length - 1];
+    };
+    expect(finishWith('arena1', { salvesA: 3 })).toMatchObject({
+      arenaId: 'arena1',
+      salvesA: 3,
+      salvesB: 0,
+      scoreA: 5,
+    });
+    const plain = finishWith('arena2', {});
+    expect(plain).toMatchObject({ arenaId: 'arena2' });
+    expect(plain).not.toHaveProperty('salvesA');
+    srv.stopSession();
+  });
+});
