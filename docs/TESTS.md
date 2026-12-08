@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 31 | 315 |
-| `src/main/` | 200 | 1835 |
+| `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 179 | 1105 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 102 | 1280 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **809** | **6722** |
+| **Total** | **810** | **6723** |
 
-Unitaires : 784 fichiers, 6659 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 785 fichiers, 6660 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5107,6 +5107,14 @@ Unitaires : 784 fichiers, 6659 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - gaucher A contre droitier B : A rouge
   - droitier A ou deux gauchers : placement de l’appel (A vert)
   - arme non olympique ou pas de match : rien
+
+</details>
+
+<details>
+<summary><code>src/main/remote/arenaControl.bodyZones.test.ts</code> — 1 test</summary>
+
+- **arena\_control update\_score : zones du corps**
+  - garde les zones envoyées juste après le score (même milliseconde)
 
 </details>
 
