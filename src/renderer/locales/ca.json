@@ -623,6 +623,7 @@
     "redo": "Refer un marcador de poule",
     "new_competition": "Nova competició",
     "validate": "Validar / Obrir",
+    "tableau_code_search": "Quadre: anar al camp d'entrada ràpida del codi de l'assalt (Q1, D2…) i prémer Retorn per introduir el resultat",
     "simplified_tab": "Entrada simplificada de poule: validar i anar a la cel·la següent / anterior (resultat existent seleccionat, modificable). Un resultat sense ambigüitat avança sol",
     "simplified_v": "Entrada simplificada de poule: V = victòria amb la puntuació màxima; W + xifra (p. ex. W4) = victòria amb aquesta puntuació, per sota del màxim o en empat",
     "print_sheets": "Imprimir els fulls de poule / de combat",

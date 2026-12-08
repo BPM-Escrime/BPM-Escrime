@@ -623,6 +623,7 @@
     "redo": "Rétablir une saisie de poule",
     "new_competition": "Nouvelle compétition",
     "validate": "Valider / Ouvrir",
+    "tableau_code_search": "Tableau : aller au champ de saisie rapide du code de match (Q1, D2…), puis Entrée pour saisir le score",
     "simplified_tab": "Saisie simplifiée de poule : valider et aller à la case suivante / précédente (score déjà saisi sélectionné, modifiable). Un score sans ambiguïté passe seul à la case suivante",
     "simplified_v": "Saisie simplifiée de poule : V = victoire au score max ; W + chiffre (ex. W4) = victoire à ce score, sous le score max ou à égalité",
     "print_sheets": "Imprimer les feuilles de poule / de match",

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Recherche d'un match par code court (#2476) : Entrée ou loupe, message, Échap, champ vidé et
- * focus rendu à la fermeture de la saisie, raccourci « / »
+ * focus rendu à la fermeture de la saisie, raccourcis Ctrl+F et « / »
  */
 import '@testing-library/jest-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,8 @@ vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
 
-const input = () => screen.getByRole('textbox') as HTMLInputElement;
+const input = () =>
+  screen.getByRole('textbox', { name: 'tableauToolbar.code_search_label' }) as HTMLInputElement;
 
 describe('MatchCodeSearch', () => {
   it('Entrée : recherche ; message affiché sous le champ, effacé à la frappe', () => {
@@ -58,5 +59,57 @@ describe('MatchCodeSearch', () => {
     render(<MatchCodeSearch onSearch={() => null} />);
     fireEvent.keyDown(document.body, { key: '/' });
     expect(input()).toHaveFocus();
+  });
+
+  it('Ctrl+F / Cmd+F, même depuis un autre champ : focus et code précédent sélectionné', () => {
+    render(
+      <>
+        <input aria-label="autre" />
+        <MatchCodeSearch onSearch={() => null} />
+      </>
+    );
+    fireEvent.change(input(), { target: { value: 'Q3' } });
+    const other = screen.getByLabelText('autre');
+    other.focus();
+    const ev = new KeyboardEvent('keydown', {
+      key: 'f',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    other.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+    expect(input()).toHaveFocus();
+    expect(input().selectionStart).toBe(0);
+    expect(input().selectionEnd).toBe(2);
+    other.focus();
+    fireEvent.keyDown(other, { key: 'F', metaKey: true });
+    expect(input()).toHaveFocus();
+  });
+
+  it('« / » dans un champ, Ctrl+Maj+F : pas de saut', () => {
+    render(
+      <>
+        <input aria-label="autre" />
+        <MatchCodeSearch onSearch={() => null} />
+      </>
+    );
+    const other = screen.getByLabelText('autre');
+    other.focus();
+    fireEvent.keyDown(other, { key: '/' });
+    fireEvent.keyDown(other, { key: 'F', ctrlKey: true, shiftKey: true });
+    expect(other).toHaveFocus();
+  });
+
+  it('boîte de dialogue ouverte : raccourcis inactifs', () => {
+    render(
+      <>
+        <div role="dialog" />
+        <MatchCodeSearch onSearch={() => null} />
+      </>
+    );
+    fireEvent.keyDown(document.body, { key: 'f', ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: '/' });
+    expect(input()).not.toHaveFocus();
   });
 });

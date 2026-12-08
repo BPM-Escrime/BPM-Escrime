@@ -623,6 +623,7 @@
     "redo": "Ripristina un inserimento del girone",
     "new_competition": "Nuova competizione",
     "validate": "Convalida / Apri",
+    "tableau_code_search": "Tabellone: vai al campo di inserimento rapido del codice dell'assalto (Q1, D2…), poi Invio per inserire il punteggio",
     "simplified_tab": "Inserimento semplificato del girone: conferma e vai alla cella successiva / precedente (punteggio esistente selezionato, modificabile). Un punteggio univoco avanza da solo",
     "simplified_v": "Inserimento semplificato del girone: V = vittoria al punteggio massimo; W + cifra (es. W4) = vittoria con quel punteggio, sotto il massimo o in parità",
     "print_sheets": "Stampa i fogli di girone / di incontro",

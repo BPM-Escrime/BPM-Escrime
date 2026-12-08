@@ -2,7 +2,8 @@
  * BPM - Escrime - Recherche d'un match du tableau par son code court (#2476)
  * Validation par Entrée ou la loupe ; `onSearch` rend un message (code inconnu, match en attente)
  * ou null quand la saisie du score s'ouvre. `resetToken` qui change : champ vidé et focus rendu
- * (fermeture de la saisie). Raccourci « / » hors d'un champ de saisie.
+ * (fermeture de la saisie). Raccourcis : Ctrl+F (Cmd+F), même depuis un autre champ, et « / »
+ * hors d'un champ de saisie ; aucun quand une boîte de dialogue est ouverte.
  * Licensed under GPL-3.0
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -35,10 +36,14 @@ const MatchCodeSearch: React.FC<MatchCodeSearchProps> = ({ onSearch, resetToken 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      const find =
+        (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f';
+      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target);
+      if (!find && !slash) return;
       if (document.querySelector('[role="dialog"]')) return;
       e.preventDefault();
       inputRef.current?.focus();
+      inputRef.current?.select();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -74,6 +79,8 @@ const MatchCodeSearch: React.FC<MatchCodeSearchProps> = ({ onSearch, resetToken 
         }}
         placeholder={t('tableauToolbar.code_search_placeholder')}
         aria-label={t('tableauToolbar.code_search_label')}
+        aria-keyshortcuts="Control+F Meta+F /"
+        title={`${t('tableauToolbar.code_search_label')} (Ctrl+F)`}
         aria-describedby={message ? msgId : undefined}
         aria-invalid={message ? true : undefined}
         autoComplete="off"

@@ -108,3 +108,41 @@ describe('TeamTableauView : petite finale et tableaux de classement (ADR-0046)',
     expect(screen.queryByTestId('team-classification-table')).toBeNull();
   });
 });
+
+describe('TeamTableauView : raccourci vers la recherche par code (#2476)', () => {
+  it('Ctrl+F depuis un autre champ : focus sur le code ; Q1 + Entrée ouvre la saisie', () => {
+    const onToggleScoring = vi.fn();
+    const pending = (id: string, position: number, a: string, b: string): TeamMatchRow => ({
+      ...match(id, 4, position, a, b),
+      scoreBoutsA: 0,
+      scoreBoutsB: 0,
+      status: 'not_started',
+      winnerId: null,
+      currentBoutIndex: 0,
+    });
+    render(
+      <>
+        <input aria-label="autre" />
+        <TeamTableauView
+          {...props}
+          competitionId="E"
+          onToggleScoring={onToggleScoring}
+          tableauMatches={[
+            pending('E-t4-0', 0, 'A', 'H'),
+            pending('E-t4-1', 1, 'D', 'E'),
+            pending('E-t4-2', 2, 'C', 'F'),
+            pending('E-t4-3', 3, 'B', 'G'),
+          ]}
+        />
+      </>
+    );
+    const other = screen.getByLabelText('autre');
+    other.focus();
+    fireEvent.keyDown(other, { key: 'f', ctrlKey: true });
+    const field = screen.getByRole('textbox', { name: 'Rechercher un match par son code' });
+    expect(field).toHaveFocus();
+    fireEvent.change(field, { target: { value: 'q1' } });
+    fireEvent.submit(field.closest('form')!);
+    expect(onToggleScoring).toHaveBeenCalledWith('E-t4-0');
+  });
+});

@@ -41,6 +41,12 @@ const SHORTCUTS: Shortcut[] = [
   // Competition
   { key: 'N', descriptionKey: 'shortcuts.next_match', category: 'competition' },
   { key: 'Enter', descriptionKey: 'shortcuts.validate', category: 'competition' },
+  // Tableau : champ de recherche par code court (#2476)
+  {
+    key: 'Ctrl + F  ·  /',
+    descriptionKey: 'shortcuts.tableau_code_search',
+    category: 'competition',
+  },
   // Saisie simplifiée de la matrice de poule (#1990)
   {
     key: 'Tab / Shift + Tab',
