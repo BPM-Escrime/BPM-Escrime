@@ -468,7 +468,12 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
     const draw = await screen.findByRole('button', { name: 'Générer le tableau (2 équipes)' });
     expect(db.getTeamTableauMatches(comp.id, comp.id)).toEqual([]);
     fireEvent.click(draw);
-    expect(await screen.findByRole('button', { name: 'Scorer' })).toBeInTheDocument();
+    // Arbre du tableau (#2381) : carte de la finale, saisie ouverte au clic dans une modale
+    const card = await waitFor(() => {
+      const hit = document.querySelector<HTMLElement>('.team-tree-card .match-card-hit');
+      expect(hit).not.toBeNull();
+      return hit!;
+    });
     const final = db.getTeamTableauMatches(comp.id, comp.id);
     expect(final).toHaveLength(1);
     expect(final[0].id).toBe(`${comp.id}-t1-0`);
@@ -483,7 +488,8 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
         scoreB: 0,
       });
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Scorer' }));
+    fireEvent.click(card);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
     // Relais joués ailleurs relus (signal du moteur) : le neuvième est en cours
     await waitFor(() =>
       expect(screen.getByText(/· A9$/).parentElement).toHaveTextContent(/Terminer/)

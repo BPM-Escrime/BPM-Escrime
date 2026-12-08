@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 179 | 1105 |
+| `src/renderer/components/` | 181 | 1116 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 498 |
 | `src/renderer/api/` | 10 | 46 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 24 |
-| `src/shared/domain/` | 102 | 1280 |
+| `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **810** | **6723** |
+| **Total** | **813** | **6738** |
 
-Unitaires : 785 fichiers, 6660 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 788 fichiers, 6675 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7815,6 +7815,20 @@ Unitaires : 785 fichiers, 6660 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/TeamTableauTree.test.tsx</code> — 7 tests</summary>
+
+- **TeamTableauView : vue en arbre (#2381)**
+  - arbre par défaut : tours titrés, avancement, score cumulé et relais en cours
+  - case en attente : l’équipe qualifiée est déjà affichée en finale
+  - exempts : carte « Exempt », branche vide non dessinée
+  - clic sur une carte : saisie des relais dans une modale, fermée proprement
+  - équipe retirée : rencontre non jouée non saisissable, mention sur l’équipe
+  - petite finale sous la finale, tableaux de classement repliables, ancres
+  - bascule « Liste des rencontres » ⇄ « Tableau »
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/TeamTableauView.test.tsx</code> — 2 tests</summary>
 
 - **TeamTableauView : petite finale et tableaux de classement (ADR-0046)**
@@ -9444,6 +9458,17 @@ Unitaires : 785 fichiers, 6660 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - deux gauchers : le second appelé à gauche
   - gaucher contre droitier : le gaucher à gauche
   - tireur absent : second appelé à gauche
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/teamTreeLayout.test.ts</code> — 4 tests</summary>
+
+- **teamTreeLayout**
+  - tours du premier à la finale
+  - une carte est centrée entre ses deux cases d’origine
+  - petite finale sous la finale, encombrement agrandi au besoin
+  - connecteurs : un par case visible hors finale, état décidé
 
 </details>
 
@@ -13354,6 +13379,18 @@ Unitaires : 785 fichiers, 6660 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - Sabre Laser en points : dernière touche jusqu’à 5 points au-delà du palier − 1 (#2188)
   - vainqueur : meneur au cumul en relais FIE, score de l’assaut en arène
   - issue : égalité tranchée par le vainqueur donné
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/teams/teamTableauOccupants.test.ts</code> — 4 tests</summary>
+
+- **resolveTeamTableauOccupants**
+  - case en attente : l’équipe qualifiée est connue avant son adversaire
+  - premier tour non tiré : équipes du placement ; rencontre tirée : ses équipes
+  - teamTableauSlotWinner : exempt ou vainqueur, rien tant que la rencontre court
+- **isRefusedMeeting**
+  - équipe retirée : refusée tant que la rencontre n’est pas finie
 
 </details>
 
