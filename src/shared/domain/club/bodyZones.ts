@@ -80,6 +80,16 @@ export function bodyZoneSlot(code: unknown, olympicWithoutScale: boolean): 1 | 3
   return olympicWithoutScale ? 1 : TOUCH_SLOT[touch];
 }
 
+/**
+ * Touches par zone de touche (A / B / C) déduites des zones du corps (ADR-0058) : sert aux
+ * mannequins A/B/C quand la tablette n'a pas compté de zones de touche (saisie au corps).
+ */
+export function touchZonesFromBody(counts: BodyZoneCounts): { A: number; B: number; C: number } {
+  const out = { A: 0, B: 0, C: 0 };
+  for (const z of BODY_ZONE_CODES) out[BODY_ZONE_TOUCH[z]] += counts[z] ?? 0;
+  return out;
+}
+
 /** Ajoute les zones d'un combat (« BJB ») aux compteurs ; lettres inconnues ignorées */
 export function addBodyZones(counts: BodyZoneCounts, zones: string | null | undefined): void {
   for (const z of zones ?? '') if (isBodyZoneCode(z)) counts[z]++;

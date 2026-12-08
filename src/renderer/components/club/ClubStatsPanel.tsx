@@ -29,7 +29,7 @@ import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { TouchZoneHeatmap } from '../analytics/TouchZoneHeatmap';
 import { BodyZoneFigure } from './BodyZoneFigure';
-import { emptyBodyZoneCounts } from '../../../shared/domain/club/bodyZones';
+import { emptyBodyZoneCounts, touchZonesFromBody } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
 
@@ -41,8 +41,18 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 /** Comptes par zone ; absents (ancien poste) → zéro */
 const NO_ZONES = { A: 0, B: 0, C: 0 };
 const zoneTotal = (z: { A: number; B: number; C: number } = NO_ZONES) => z.A + z.B + z.C;
-const bodyTotal = (z: Record<string, number> | undefined) =>
-  Object.values(z ?? emptyBodyZoneCounts()).reduce((n, v) => n + v, 0);
+/**
+ * Zones de touche A/B/C d'un mannequin : celles de la tablette (Sabre Laser) si comptées, sinon
+ * déduites des zones du corps (ADR-0058)
+ */
+const touchSplit = (
+  zones: { A: number; B: number; C: number } | undefined,
+  corps: Parameters<typeof touchZonesFromBody>[0] | undefined
+) => {
+  const z =
+    zoneTotal(zones) > 0 ? (zones ?? NO_ZONES) : touchZonesFromBody(corps ?? emptyBodyZoneCounts());
+  return { zoneA: z.A, zoneB: z.B, zoneC: z.C };
+};
 
 /** Filtre des combats pour la portée choisie */
 export function scopeFilter(scope: Scope, sessionId: string, date = today()): ClubBoutFilter {
@@ -240,9 +250,13 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
           </section>
         )}
 
-        {/* Sabre Laser : mannequins des touches portées / reçues (zones de la tablette, ADR-0031) */}
-        {report &&
-          zoneTotal(report.stats.zonesScored) + zoneTotal(report.stats.zonesReceived) > 0 && (
+        {/*
+          Quatre mannequins, toujours montrés dès qu'il y a des combats : zones de touche A/B/C
+          (tablette Sabre Laser, sinon déduites des zones du corps, ADR-0058) et zones du corps
+          (docs/adr/0055), portées / reçues.
+        */}
+        {report && report.stats.bouts > 0 && (
+          <>
             <section className="club-card" aria-labelledby="club-zones-title">
               <h2 id="club-zones-title" className="club-card-title">
                 {t('fencerDetail.touch_split')}
@@ -250,24 +264,16 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
               <div className="flex justify-center gap-8">
                 <TouchZoneHeatmap
                   label={t('fencerDetail.touches_given')}
-                  zoneA={report.stats.zonesScored?.A ?? 0}
-                  zoneB={report.stats.zonesScored?.B ?? 0}
-                  zoneC={report.stats.zonesScored?.C ?? 0}
+                  {...touchSplit(report.stats.zonesScored, report.stats.corpsScored)}
                 />
                 <TouchZoneHeatmap
                   label={t('fencerDetail.touches_received')}
                   variant="received"
-                  zoneA={report.stats.zonesReceived?.A ?? 0}
-                  zoneB={report.stats.zonesReceived?.B ?? 0}
-                  zoneC={report.stats.zonesReceived?.C ?? 0}
+                  {...touchSplit(report.stats.zonesReceived, report.stats.corpsReceived)}
                 />
               </div>
             </section>
-          )}
 
-        {/* Zones du corps touchées : mannequins portées / reçues (docs/adr/0055) */}
-        {report &&
-          bodyTotal(report.stats.corpsScored) + bodyTotal(report.stats.corpsReceived) > 0 && (
             <section className="club-card" aria-labelledby="club-body-zones-title">
               <h2 id="club-body-zones-title" className="club-card-title">
                 {t('clubStats.body_zones_title')}
@@ -284,7 +290,8 @@ export const ClubStatsPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
                 />
               </div>
             </section>
-          )}
+          </>
+        )}
 
         <section className="club-card" aria-labelledby="club-progress-title">
           <div className="club-row club-row--between">
