@@ -1,0 +1,176 @@
+# ADR-0060 — Mode serveur : l'application entière dans un navigateur, servie par le serveur du poste, compte `admin` initial
+
+- **Statut** : Proposée
+- **Date** : 2026-12-08
+- **Tickets** : #2578, #2457 (empaquetage), épique #1978
+- **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md), sections « Comptes » (compte initial),
+  « Mode Client-Serveur » (le serveur sert aussi l'application web), « Poste client » (jeton en
+  cookie pour le navigateur) et « Serveur headless » (`--server`) ;
+  [ADR-0022](0022-fonctions-du-poste-contrat.md) et la table des rôles de l'ADR-0029 (fonctions du
+  poste servies au compte `admin` en mode serveur) ; [ADR-0020](0020-transport-websocket-contrat.md),
+  dernière phrase de « Client et page » (l'application entière passe par `WsClient`).
+
+## Contexte
+
+#2578 demande un mode serveur : BPM lancé sans fenêtre, et le logiciel entier utilisable depuis
+un navigateur, avec un compte par défaut.
+
+Faits, à la date de l'ADR :
+
+- `--headless` (`src/main/cliArgs.ts`) lance le moteur, l'autosave et les serveurs sans fenêtre.
+  Rien ne s'y règle sans écran : le mode Client-Serveur est désactivé par défaut
+  (`<userData>/station-server.json`) et ne s'active que depuis **Paramètres**.
+- Le serveur du mode Client-Serveur (`src/main/station/stationServer.ts`, port 8065, HTTPS par
+  défaut) sert la route de connexion des comptes et `/api`, rien d'autre. Il n'a pas le filtre
+  `publicDto.ts` : un compte reçoit les données complètes.
+- L'interface n'appelle plus `window.electronAPI` hors `src/shared/platform` et
+  `src/renderer/api` (garde-fou `lint:errors`, ADR-0030). `BrowserPlatform`
+  (`src/shared/platform/platforms.ts`) existe : enregistrement par lien Blob, ouverture par
+  `<input type="file">`, impression par `window.print`, pas de fonctions de bureau.
+- `WsClient` implémente `BpmClient` sur `/api`. La vue DT (entrée Webpack `dt`, cible `web`) en
+  est le seul usage dans un navigateur.
+- Sans compte, `/api` n'accepte aucune commande (ADR-0020). Avec un compte, `wsAccountRefusal`
+  (`wsAdapter.ts`) refuse toute opération des fonctions du poste (`STATION_PERMISSIONS` :
+  `station:admin`, `remote:admin`, `club:*`), même au rôle `admin` (ADR-0029, table des rôles).
+- Le jeton d'un poste client reste dans le processus principal, jamais dans l'écran (ADR-0029).
+  Un navigateur n'a pas de processus principal.
+
+Réponses du mainteneur (2026-12-08, questions de #2578) :
+
+1. Compte par défaut : identifiant `admin`, mot de passe `admin`, changement obligatoire à la
+   première connexion.
+2. Fonctions du poste dans le navigateur : au compte `admin` seulement, et seulement quand le poste
+   tourne en mode serveur (`--server`).
+3. L'application web est servie par le serveur du poste (8065), pas par le serveur distant (8066).
+4. Livraison : cette ADR d'abord, le code en lots après revue.
+
+## Décision
+
+### `--server` : moteur sans fenêtre, serveur du poste allumé
+
+- On ajoute l'option `--server` à `cliArgs.ts`. Elle implique `--headless`.
+- Elle allume le serveur du poste pour cette exécution, sans écrire `station-server.json`, comme
+  `--mcp` pour le MCP. Options de cette exécution : `--server-port=N` (1024 à 65535),
+  `--server-http` (HTTP au lieu de HTTPS). Variable équivalente : `BPM_ESCRIME_SERVER=1`.
+- Port pris : le port libre suivant, comme aujourd'hui (`portProbe.ts`). L'adresse retenue et
+  l'empreinte SHA-256 du certificat s'écrivent sur la sortie standard au démarrage.
+- Le binaire reste Electron (base `better-sqlite3-multiple-ciphers` reconstruite pour Electron,
+  fenêtre cachée du rendu PDF). Sans écran sous Linux : `xvfb-run`, comme l'image Docker de #2457.
+- Sans `--server`, rien ne change : poste de bureau, `--headless` et mode Client-Serveur restent
+  ceux de l'ADR-0029.
+
+### Compte `admin` initial
+
+- Au démarrage en `--server`, si le poste n'a aucun compte (fichier absent ou vide), le moteur crée
+  le compte `admin` : mot de passe `admin`, rôle `admin`, portée `station`, marqué
+  `mustChangePassword`.
+- Ce compte est la seule exception à `assertPasswordStrength`. Le mot de passe est haché (scrypt)
+  comme les autres ; jamais stocké en clair.
+- Tant que `mustChangePassword` est posé :
+  - la route de connexion refuse de rendre un jeton de session et répond
+    `password_change_required` (nouveau code du catalogue, catégorie `permission`) ;
+  - seule la route de changement de mot de passe du serveur du poste est servie : identifiant,
+    mot de passe actuel, nouveau mot de passe. Le nouveau passe `assertPasswordStrength` et ne
+    peut pas valoir `admin`. Mêmes limites de tentatives (`LoginGuard`) ;
+  - à chaque démarrage, un avertissement sur la sortie standard et dans le journal : « compte
+    admin avec le mot de passe par défaut ». Le mot de passe n'est jamais écrit dans un journal.
+- Le changement réussi retire la marque. On ne recrée jamais le compte initial tant qu'un compte
+  existe, même si `admin` a été supprimé.
+- Un poste de bureau (sans `--server`) ne crée jamais ce compte : « Sans compte, rien ne change »
+  (ADR-0029) reste vrai.
+
+### Fonctions du poste au compte `admin`, en mode serveur seulement
+
+- En `--server`, `wsAccountRefusal` laisse passer les opérations de `STATION_PERMISSIONS` pour un
+  compte qui porte le rôle `admin`. `decideAccess` décide ensuite, comme pour toute opération.
+- Restent refusées sur le réseau, même à `admin` en mode serveur, avec `permission_denied` :
+  - les opérations dont l'entrée est un chemin du poste serveur (`setBackupDir`,
+    `setCompetitionBackupDir`, `addAgentFolder`) ; liste constante de l'adaptateur, testée ;
+  - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client.
+- Hors `--server`, la règle de l'ADR-0029 ne change pas : aucune fonction du poste pour un compte
+  du réseau, quel que soit son rôle. Un poste avec écran garde la main sur ses réglages.
+- Les fonctions de bureau (menu natif, choix de dossier, mise à jour, taille de fenêtre) restent
+  absentes dans le navigateur (`desktop` absent, ADR-0030). L'interface les masque déjà.
+
+### Application web : entrée `web`, servie par le serveur du poste
+
+- On ajoute une entrée Webpack `web` (cible `web`) : l'application React entière (`App`),
+  avec `WsClient` comme `BpmClient` et `BrowserPlatform` comme `PlatformServices`. Le bundle du
+  poste de bureau (cible `electron-renderer`) ne change pas.
+- Le serveur du poste sert ses fichiers statiques sous `/`, et une page de connexion sous
+  `/login` (identifiant, mot de passe, puis changement obligatoire si `password_change_required`).
+  Même CSP que le serveur distant (`csp.ts`) : aucun script en ligne.
+- Il ne sert l'application web qu'en `--server`. Un poste de bureau en mode Client-Serveur garde
+  la route de connexion et `/api`, rien d'autre.
+- Le bundle `web` entre dans `check:bundle-size`, avec un plafond à part.
+
+### Jeton du navigateur : cookie `HttpOnly`
+
+- Connexion réussie depuis un navigateur : le jeton de session (8 h, ADR-0029) part dans un cookie
+  `bp_station_token`, `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` en HTTPS. Le script de la
+  page ne le lit jamais.
+- Le handshake de `/api` accepte ce cookie ou, comme aujourd'hui, le jeton présenté par le
+  processus principal d'un poste client. Même révocation : compte supprimé, mot de passe changé,
+  déconnexion.
+- Le contrôle d'origine du handshake (`isAllowedOrigin`) s'applique au cookie : un socket ouvert
+  depuis une autre origine est refusé.
+- Le jeton d'un poste client Electron reste dans le processus principal (ADR-0029, inchangé).
+
+### Données
+
+- Le navigateur connecté est un compte : données complètes, sans `publicDto`, comme un poste
+  client (ADR-0029). Les espaces publics du serveur distant (Vue DT, écrans, kiosque) restent
+  filtrés.
+- Le journal de l'épreuve note l'auteur comme pour un poste client (`source: 'station'`,
+  identifiant du compte).
+
+## Conséquences
+
+Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
+
+1. `--server` (`cliArgs.ts`, `main.ts`), serveur du poste allumé pour l'exécution, adresse et
+   empreinte sur la sortie standard. Tests de `parseCliArgs`.
+2. Compte `admin` initial, marque `mustChangePassword`, route de changement de mot de passe, code
+   `password_change_required` (`errors.ts`, `npm run docs:mcp`). Tests : création seulement sans
+   compte et en `--server`, jeton refusé tant que la marque est posée, `admin` refusé comme
+   nouveau mot de passe, marque retirée après changement.
+3. `wsAccountRefusal` en mode serveur : fonctions du poste au rôle `admin`, liste des opérations à
+   chemin refusées. Tests : refus hors `--server`, refus des autres rôles, refus des chemins.
+4. Cookie `bp_station_token`, handshake par cookie, origine. Tests du handshake.
+5. Entrée `web`, page `/login`, fichiers statiques, CSP, plafond de `check:bundle-size`.
+6. E2E Playwright : parcours complet dans le navigateur contre `--server` (connexion `admin` /
+   `admin`, changement forcé, création d'épreuve, poules, tableau, résultats). Doc :
+   `docs/MODE_SERVEUR.md`, `docs/SECURITE_SAISIE_DISTANTE.md`, `CLAUDE.md` (commandes).
+7. Empaquetage Docker et systemd : #2457, sur `--server`.
+
+À l'acceptation, l'ADR-0029, l'ADR-0022 et l'ADR-0020 s'amendent sur place (statut daté, phrases
+« remplace « … » »).
+
+Points de vigilance :
+
+- Le mot de passe par défaut est connu de tous. Entre le premier démarrage et le premier
+  changement, quiconque joint le port peut le changer à la place de l'organisateur et prendre le
+  poste. La doc demande de faire ce changement avant de brancher le serveur sur le réseau de la
+  salle, ou depuis la boucle locale.
+- Un compte `admin` du réseau, en mode serveur, règle le serveur distant, le Mode Club et les
+  appareils : la fuite de son mot de passe donne le poste entier. Le journal de sécurité de
+  l'ADR-0054 trace ses actions.
+- Interdit : créer le compte initial hors `--server` ; rendre un jeton tant que la marque est
+  posée ; écrire le mot de passe dans un journal ; servir une opération à chemin sur le réseau ;
+  exposer le jeton du navigateur au script de la page ; servir l'application web sur le serveur
+  distant d'une épreuve.
+
+## Alternatives écartées
+
+- **Mot de passe aléatoire affiché une fois, ou `BPM_ADMIN_PASSWORD`** : plus sûr, mais le
+  mainteneur veut un compte par défaut connu (`admin` / `admin`), avec changement forcé.
+- **Application web sur le serveur distant (8066)** : ce serveur est lancé par épreuve et filtre
+  tous ses paquets par `publicDto` ; il faudrait une exception au filtre RGPD.
+- **Application web sans fonctions du poste** : la saisie distante, les salles et le Mode Club ne
+  se régleraient plus sur un serveur sans écran ; le logiciel ne serait pas entier.
+- **Fonctions du poste au compte `admin` du réseau, même avec un écran local** : deux personnes
+  régleraient le même poste ; l'ADR-0029 garde la main au poste qui a l'écran.
+- **Jeton dans `localStorage`** : lisible par tout script de la page (XSS) ; le cookie `HttpOnly`
+  ne l'est pas.
+- **Serveur Node sans Electron** : base reconstruite pour Node, rendu PDF à refaire ; coût sans
+  rapport avec le besoin. Reste possible plus tard.
