@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 181 | 1116 |
+| `src/renderer/components/` | 181 | 1119 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 498 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **813** | **6738** |
+| **Total** | **813** | **6741** |
 
-Unitaires : 788 fichiers, 6675 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7873,7 +7873,7 @@ Unitaires : 788 fichiers, 6675 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/VenueStripControlPanel.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/VenueStripControlPanel.test.tsx</code> — 10 tests</summary>
 
 - **buildRequest**
   - seuls les champs saisis partent
@@ -7882,6 +7882,10 @@ Unitaires : 788 fichiers, 6675 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - BAD MATCH signalé ; secours ACK et Resynchroniser sur les pistes chargées
   - envoi en masse : arme, noms, nations ; résultat par piste ; toutes ; remise à blanc
   - sans sélection ni champ : rien n’est envoyé
+- **VenueStripControlPanel : modifier ou retirer une ligne (#2570)**
+  - modifier : champs repris de la déclaration, enregistrement de la seule piste (arène gardée)
+  - modifier : piste sans appareil déclarée en OPP2 ; IP invalide refusée
+  - retirer : après confirmation, appareil de la piste à null ; piste sans appareil : bouton inactif
 - **VenueStripBulkTools**
   - ajout en lot (IP incrémentée) puis export par contenu
   - import : erreurs du contrôle affichées ligne par ligne, rien d’écrit
