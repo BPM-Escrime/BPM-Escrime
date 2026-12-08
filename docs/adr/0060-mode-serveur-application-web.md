@@ -97,7 +97,8 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   - ces refus forment une liste constante de l'adaptateur, testée ;
   - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client.
 - Hors `--server`, la règle de l'ADR-0029 ne change pas : aucune fonction du poste pour un compte
-  du réseau, quel que soit son rôle. Un poste avec écran garde la main sur ses réglages.
+  du réseau, quel que soit son rôle, sauf la gestion des comptes (`station:manage_accounts`,
+  ADR-0054). Un poste avec écran garde la main sur ses réglages.
 - Les fonctions de bureau (menu natif, choix de dossier, mise à jour, taille de fenêtre) restent
   absentes dans le navigateur (`desktop` absent, ADR-0030). L'interface les masque déjà.
 
