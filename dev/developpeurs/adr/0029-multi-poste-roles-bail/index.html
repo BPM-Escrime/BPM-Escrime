@@ -3046,7 +3046,7 @@
 
 <h1 id="adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve">ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve<a class="headerlink" href="#adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, <code>--headless</code> restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, <code>--headless</code> restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07). <strong>Mise en œuvre par lots</strong> : chaque phrase marquée « Amendé le 2026-12-07 » décrit la cible et prend effet avec le lot de l'ADR-0054 qui la livre : lot 2, catalogue <code>permissions.ts</code>, rôles système, portées et <code>decideAccess</code> ; lot 3, contrat en listes de permissions, nouveaux noms (<code>score:write_*</code>, <code>pools:*</code>, <code>tableau:*</code>…), <code>scope_denied</code> ; lot 4, comptes version 2 (plusieurs rôles, portées, attributions, tous les rôles à la création), gestion des comptes sur <code>/api</code>, journal de sécurité. Jusqu'au lot qui la livre, le code garde la phrase remplacée : droits <code>AccessRight</code>, un rôle et <code>competitionIds</code> par compte, comptes en <code>station:admin</code>, refus <code>permission_denied</code></li>
 <li><strong>Date</strong> : 2026-11-24</li>
 <li><strong>Tickets</strong> : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'<a href="../0020-transport-websocket-contrat/">ADR-0020</a></li>
@@ -3095,82 +3095,111 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
     <code>addPoolFencer</code>, <code>closePoolRound</code>, <code>skipPools</code>, <code>generateBarrage</code>, <code>generateTableau</code>,
     <code>clearTableau</code>, <code>closeTableauStage</code>, <code>adjustRanking</code>, <code>rebuildCompetitionState</code>,
     <code>launchPoolWave</code>, <code>endPoolWaves</code> (vagues de rapières), <code>generateTeamPools</code>,
-    <code>generateTeamTableau</code>.</li>
-<li><code>score:write</code> ne garde que la saisie de la piste : <code>recordScore</code>, <code>clearScore</code>, les cartons
-  (<a href="../0028-cartons-equipe-moteur/">ADR-0028</a>, <code>withdrawTeam</code> compris : abandon constaté sur la
-  piste), les relais (<code>recordRelayScore</code>, <code>reopenRelay</code>, <code>substituteTeamFencer</code>), les signatures
+    <code>generateTeamTableau</code>. Au lot 3 de l'ADR-0054, ce droit est découpé en <code>pools:*</code> (poules et
+    vagues), <code>tableau:*</code> (tableaux, barrage) et <code>ranking:adjust</code> (<code>adjustRanking</code>,
+    <code>rebuildCompetitionState</code>), sans changer la liste des commandes. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout du découpage.)</em></li>
+<li>Les permissions <code>score:write_*</code> (<code>score:write_pool</code>, <code>score:write_tableau</code>, <code>score:write_team</code>,
+  <code>score:write_sabre_laser</code>, <code>score:dry_run</code>) ne couvrent que la saisie de la piste : <code>recordScore</code>,
+  <code>clearScore</code>, les cartons (<a href="../0028-cartons-equipe-moteur/">ADR-0028</a>, <code>withdrawTeam</code> compris :
+  abandon constaté sur la piste), les relais (<code>recordRelayScore</code>, <code>reopenRelay</code>,
+  <code>substituteTeamFencer</code>), les signatures (<code>signPoolSheet</code>, <code>signMatchSheet</code>) et les événements de
+  combat (<code>recordMatchEvents</code>, <code>replaceSimulatedMatchEvents</code>). <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « <code>score:write</code> ne garde que la saisie de la piste : <code>recordScore</code>, <code>clearScore</code>, les
+  cartons (<a href="../0028-cartons-equipe-moteur/">ADR-0028</a>, <code>withdrawTeam</code> compris : abandon constaté sur
+  la piste), les relais (<code>recordRelayScore</code>, <code>reopenRelay</code>, <code>substituteTeamFencer</code>), les signatures
   (<code>signPoolSheet</code>, <code>signMatchSheet</code>) et les événements de combat (<code>recordMatchEvents</code>,
-  <code>replaceSimulatedMatchEvents</code>).</li>
-<li>Le type <code>Permission</code> du contrat devient le type <code>AccessRight</code> de
-  <code>src/shared/domain/stations/roles.ts</code>, et <code>STATION_PERMISSIONS</code> la liste des droits du poste de
-  ce module. Une seule liste, pas de copie.</li>
+  <code>replaceSimulatedMatchEvents</code>). » ; même périmètre, découpé.)</em></li>
+<li>Les permissions du contrat sont celles du catalogue <code>src/shared/domain/stations/permissions.ts</code>
+  (identifiant <code>domaine:action</code>, catégorie de risque, types de portée acceptés), et chaque
+  opération déclare une <strong>liste de permissions requises</strong>, combinées par ET. Une seule liste,
+  pas de copie. Jusqu'au lot 3 de l'ADR-0054 (contrat), <code>Permission = AccessRight</code> et
+  <code>STATION_PERMISSIONS</code> restent en place. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « Le type <code>Permission</code> du contrat devient le type <code>AccessRight</code>
+  de <code>src/shared/domain/stations/roles.ts</code>, et <code>STATION_PERMISSIONS</code> la liste des droits du poste
+  de ce module. Une seule liste, pas de copie. »)</em></li>
 <li><code>contractNaming.test.ts</code> vérifie :</li>
-<li>que chaque commande en <code>score:write</code>, <code>checkin:write</code> ou <code>structure:write</code> porte
-    <code>competitionId</code> ;</li>
+<li>que chaque commande en <code>score:write_*</code>, <code>checkin:write</code>, <code>pools:*</code>, <code>tableau:*</code> ou
+    <code>ranking:adjust</code> porte <code>competitionId</code> ; <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « chaque commande en <code>score:write</code>,
+    <code>checkin:write</code> ou <code>structure:write</code> » ; jusqu'au lot 3 de l'ADR-0054, le test garde ces anciens
+    noms.)</em></li>
 <li>qu'une opération d'un droit d'épreuve sans <code>competitionId</code> est une lecture, ou une commande
     de la journée (<code>createCompetition</code>, <code>resetSeason</code>), réservée au DT général par
     <code>decideAccess</code> ;</li>
-<li>la liste des commandes <code>checkin:write</code> et <code>structure:write</code> ci-dessus : une nouvelle commande
-    de structure se classe consciemment.</li>
+<li>la liste des commandes <code>checkin:write</code> et de structure ci-dessus (<code>structure:write</code>, puis
+    <code>pools:*</code>, <code>tableau:*</code> et <code>ranking:adjust</code>) :
+    une nouvelle commande de structure se classe consciemment. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « la liste des
+    commandes <code>checkin:write</code> et <code>structure:write</code> ci-dessus » ; anciens noms jusqu'au lot 3.)</em></li>
 <li>Les fonctions du poste (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) gardent leurs droits
   (<code>station:admin</code>, <code>remote:admin</code>), même quand elles portent <code>competitionId</code> (serveur distant
-  d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau.</li>
+  d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau, sauf la
+  gestion des comptes, rôles et attributions (<code>station:manage_accounts</code>), servie sur <code>/api</code> au
+  compte qui la détient à partir du lot 4 de l'ADR-0054. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout de l'exception ; remplace
+  « elles ne sont jamais servies sur le réseau ».)</em></li>
 </ul>
 <h3 id="rôles--une-matrice-pure-dans-le-domaine">Rôles : une matrice pure, dans le domaine<a class="headerlink" href="#rôles--une-matrice-pure-dans-le-domaine" title="Permanent link">&para;</a></h3>
 <ul>
 <li>La matrice rôle → droits est une règle pure : <code>src/shared/domain/stations/roles.ts</code>.</li>
+<li>Les 7 rôles ci-dessous sont des <strong>rôles système</strong>, non modifiables, exprimés en permissions du
+  catalogue ; parmi les rôles système, seuls <code>admin</code> et <code>dayDirector</code> portent <code>score:correct_finished</code>. Un compte porte
+  une liste de rôles, système ou personnalisés ; ses permissions sont leur union, plus ses
+  attributions directes, moins ses retraits explicites. La portée d'un compte est une liste de
+  portées (<code>station</code>, <code>competition</code>, <code>phase</code>, <code>pool</code>, <code>tableau_round</code>, <code>piste</code>, <code>arena</code>, <code>match</code>).
+  <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout ; la matrice était un rôle par compte.)</em></li>
 </ul>
 <table>
 <thead>
 <tr>
-<th>Rôle</th>
-<th>Droits</th>
+<th>Rôle système</th>
+<th>Permissions du catalogue (<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> § 1)</th>
 <th>Portée</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>admin</code></td>
-<td>tous</td>
-<td>tout</td>
+<td>toutes, dont <code>score:correct_finished</code> et <code>station:manage_accounts</code> ; les fonctions du poste (<code>club:*</code>, <code>station:admin</code>, <code>remote:admin</code>) au seul poste local, jamais à un compte du réseau (refus de l'adaptateur <code>/api</code> avant <code>decideAccess</code>, <code>wsAccountRefusal</code> de <code>wsAdapter.ts</code> ; décisions de <code>decideAccess</code> inchangées)</td>
+<td><code>station</code></td>
 </tr>
 <tr>
 <td><code>dayDirector</code></td>
-<td>tous sauf <code>station:admin</code>, <code>remote:admin</code> ; gère les baux</td>
-<td>la journée</td>
+<td>toutes sauf les fonctions du poste (<code>club:*</code>, <code>station:admin</code>, <code>remote:admin</code>) et <code>station:manage_accounts</code> ; <code>score:correct_finished</code> comprise ; gère les baux</td>
+<td><code>station</code></td>
 </tr>
 <tr>
 <td><code>competitionDirector</code></td>
-<td>lecture, <code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code>, <code>structure:write</code>, <code>score:write</code>, <code>checkin:write</code></td>
-<td>orchestration : épreuves désignées dont le poste tient le bail ; saisie : épreuves désignées ; lecture : toutes</td>
+<td>lecture, <code>competition:create</code>, <code>competition:rename</code>, <code>competition:delete</code>, <code>formula:edit</code>, <code>fencers:*</code>, <code>referees:write</code>, <code>referees:assign</code>, <code>pools:*</code>, <code>tableau:*</code>, <code>ranking:adjust</code>, <code>score:write_*</code>, <code>score:dry_run</code>, <code>checkin:write</code></td>
+<td>orchestration : portées du compte dont le poste tient le bail ; saisie : portées du compte ; lecture : <code>station</code></td>
 </tr>
 <tr>
 <td><code>assistant</code></td>
-<td>lecture, <code>score:write</code>, <code>checkin:write</code></td>
-<td>écriture : épreuves désignées ; lecture : toutes</td>
+<td>lecture, <code>score:write_*</code>, <code>score:dry_run</code>, <code>checkin:write</code></td>
+<td>écriture : portées du compte ; lecture : <code>station</code></td>
 </tr>
 <tr>
 <td><code>checkIn</code></td>
 <td>lecture, <code>checkin:write</code></td>
-<td>écriture : épreuves désignées ; lecture : toutes</td>
+<td>écriture : portées du compte ; lecture : <code>station</code></td>
 </tr>
 <tr>
 <td><code>referee</code></td>
-<td>lecture, <code>score:write</code></td>
-<td>son arène</td>
+<td>lecture, <code>score:write_*</code>, <code>score:dry_run</code></td>
+<td><code>arena</code> (son arène)</td>
 </tr>
 <tr>
 <td><code>public</code></td>
 <td><code>competition:read</code>, <code>cards:read</code></td>
-<td>tout, filtré par <code>publicDto</code></td>
+<td><code>station</code>, filtré par <code>publicDto</code></td>
 </tr>
 </tbody>
 </table>
+<p><em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace le tableau « Rôle | Droits | Portée » : « <code>admin</code> | tous | tout » ; « <code>dayDirector</code> | tous sauf <code>station:admin</code>, <code>remote:admin</code> ; gère les baux | la journée » ; « <code>competitionDirector</code> | lecture, <code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code>, <code>structure:write</code>, <code>score:write</code>, <code>checkin:write</code> | orchestration : épreuves désignées dont le poste tient le bail ; saisie : épreuves désignées ; lecture : toutes » ; « <code>assistant</code> | lecture, <code>score:write</code>, <code>checkin:write</code> | écriture : épreuves désignées ; lecture : toutes » ; « <code>checkIn</code> | lecture, <code>checkin:write</code> | écriture : épreuves désignées ; lecture : toutes » ; « <code>referee</code> | lecture, <code>score:write</code> | son arène » ; « <code>public</code> | <code>competition:read</code>, <code>cards:read</code> | tout, filtré par <code>publicDto</code> ». Jusqu'au lot 2, le code garde <code>ROLE_RIGHTS</code> (<code>roles.ts</code>), qui exprime ce tableau en droits <code>AccessRight</code>, sans <code>score:correct_finished</code> (lot 2) ; <code>dayDirector</code> n'y a pas <code>club:*</code> (fonctions du poste). Test : <code>stations.test.ts</code>, « matrice figée jusqu'au lot 2 ».)</em></p>
 <ul>
-<li>« Épreuves désignées » : liste d'épreuves du compte. Liste vide = toutes les épreuves du poste
-  serveur (sa base, journée ou non : précision du mainteneur, 2026-11-30).</li>
+<li>« Portées du compte » : liste de portées. Liste vide = <code>station</code>, toutes les épreuves du poste
+  serveur (sa base, journée ou non : précision du mainteneur, 2026-11-30). La liste d'épreuves
+  d'un compte existant devient des portées <code>competition</code>. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « « Épreuves désignées » :
+  liste d'épreuves du compte. Liste vide = toutes les épreuves du poste serveur ».)</em></li>
 <li>Le moteur vérifie le droit dans l'adaptateur, avant la validation de l'entrée, comme
-  <code>wsRefusal</code> aujourd'hui. Un refus rend <code>permission_denied</code>. L'écran ne vérifie rien.</li>
+  <code>wsRefusal</code> aujourd'hui. Un refus rend <code>permission_denied</code> (permission absente ou retirée) ou
+  <code>scope_denied</code> (permission accordée sur une autre portée, à partir du lot 3 de l'ADR-0054).
+  L'écran ne vérifie rien. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « Un refus rend <code>permission_denied</code>. »)</em></li>
 <li>Le rôle <code>referee</code> reste le mot de passe par arène existant (question 3 de #1982) : un jeton
   <code>bp_token_arena{N}</code> vaut un compte <code>referee</code> limité à l'arène <code>N</code>. Pas de migration des
   tablettes.</li>
@@ -3178,10 +3207,12 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <h3 id="comptes--identifiant-et-mot-de-passe-hors-de-la-base">Comptes : identifiant et mot de passe, hors de la base<a class="headerlink" href="#comptes--identifiant-et-mot-de-passe-hors-de-la-base" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Le poste serveur crée les comptes : identifiant libre et unique (« assistant-1 », « Marc »), mot
-  de passe, rôle, épreuves désignées. Un compte par personne ou par fonction, au choix du DT
+  de passe, rôles, portées. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « rôle, épreuves désignées ».)</em> Un compte par personne ou par fonction, au choix du DT
   (question 1 de #1982).</li>
-<li>Première livraison : le seul rôle proposé à la création est <code>assistant</code>. Les autres rôles de la
-  matrice restent dans le domaine et viendront avec le bail (lot 5).</li>
+<li>Tous les rôles système sont proposés à la création, à partir des comptes version 2 (lot 4 de
+  l'ADR-0054) ; d'ici là, <code>assistant</code> seul. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « Première livraison : le
+  seul rôle proposé à la création est <code>assistant</code>. Les autres rôles de la matrice restent dans le
+  domaine et viendront avec le bail (lot 5). »)</em></li>
 <li>Mot de passe haché (scrypt, comme <code>auth.ts</code>), même exigence de robustesse que les espaces du
   serveur distant (<code>assertPasswordStrength</code>), mêmes limites de tentatives. Jamais stocké en clair,
   ni sur le serveur ni sur le client.</li>
@@ -3192,12 +3223,17 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li>Le PIN et le QR à usage unique sont reportés : à décider avec les rôles de salle (pointage).</li>
 <li>Les comptes sont une fonction du poste qui héberge le moteur
   (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) : fichier <code>&lt;userData&gt;/station-accounts.json</code>,
-  commandes du contrat en <code>station:admin</code>, jamais servies sur le réseau. <strong>Aucune migration SQL.</strong></li>
+  commandes du contrat en <code>station:manage_accounts</code>, servies sur <code>/api</code> au seul compte qui la
+  détient, sous la règle anti-escalade de l'ADR-0054 (§ 2) ; le poste serveur la détient en local.
+  <strong>Aucune migration SQL.</strong> <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « commandes du contrat en <code>station:admin</code>, jamais
+  servies sur le réseau », à partir du lot 4.)</em></li>
 <li><strong>Sans compte, rien ne change</strong> : pas de fichier ou fichier vide → le poste local est <code>admin</code>,
   <code>/api</code> n'accepte aucune commande (ADR-0020).</li>
 <li>Les comptes sont déclarés une seule fois, dans les paramètres de l'application, et valent pour
-  toutes les épreuves du poste : l'écran crée un compte sans épreuves désignées. Un compte qui en
-  porte (créé avant cet amendement) les garde. <em>(Amendé le 2026-11-30 : remplace « Le mode
+  toutes les épreuves du poste : l'écran crée un compte de portée <code>station</code>. Un compte qui porte
+  des épreuves (créé avant cet amendement) les garde, en portées <code>competition</code>. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace
+  « l'écran crée un compte sans épreuves désignées. Un compte qui en porte (créé avant cet
+  amendement) les garde. »)</em> <em>(Amendé le 2026-11-30 : remplace « Le mode
   multi-poste s'active à la création du premier compte. » ; le mode s'active désormais par le
   mode serveur, ci-dessous.)</em></li>
 </ul>
@@ -3230,8 +3266,11 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   passe. Sans connexion, elle reste un poste seul, comme aujourd'hui.</li>
 <li>En mode client, l'écran garde <code>IpcClient</code> : mêmes écrans, toute l'épreuve. Le processus
   principal relaie au <code>/api</code> du serveur (<a href="../0020-transport-websocket-contrat/">ADR-0020</a>) chaque
-  opération d'épreuve, et exécute en local les fonctions du poste (<code>STATION_PERMISSIONS</code> :
-  réglages, thèmes, comptes, connexion elle-même). Règle unique, testée : <code>relayed()</code> de
+  opération d'épreuve, et exécute en local les fonctions du poste (réglages, thèmes, connexion
+  elle-même) ; la gestion des comptes (<code>station:manage_accounts</code>) est relayée au serveur, à partir
+  du lot 4 de l'ADR-0054 (d'ici là, locale). <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace
+  « les fonctions du poste (<code>STATION_PERMISSIONS</code> : réglages, thèmes, comptes, connexion
+  elle-même) ».)</em> Règle unique, testée : <code>relayed()</code> de
   <code>ipcAdapter.ts</code>. Les services du poste restent locaux : impression, PDF, dialogues
   (<a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0030-services-de-bureau/">ADR-0030</a>). Choix du
   mainteneur, 2026-11-30 : le socket (<code>socket.io-client</code>), le jeton et la vérification du
@@ -3240,9 +3279,11 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   <code>getServerCertificate</code>, <code>connectServer</code>, <code>disconnectServer</code>, <code>getClientConnection</code>,
   <code>onClientConnection</code>. Connexion ou déconnexion : l'écran se recharge sur sa nouvelle source.</li>
 <li><code>/api</code> sert alors toutes les épreuves du poste serveur en lecture, et accepte, sur les épreuves de
-  la portée du compte, les opérations que son rôle permet. Le droit est contrôlé par le moteur du serveur (<code>decideAccess</code>), jamais par
-  l'écran : l'écran ne connaît pas le rôle, le serveur refuse ce qu'il ne permet pas
-  (<code>permission_denied</code> ou <code>lease_required</code>).</li>
+  la portée du compte, les opérations que ses permissions effectives permettent (union de ses
+  rôles et de ses attributions, moins ses retraits). Le droit est contrôlé par le moteur du serveur
+  (<code>decideAccess</code>), jamais par l'écran : l'écran ne connaît pas les rôles, le serveur refuse ce
+  qu'il ne permet pas (<code>permission_denied</code>, <code>scope_denied</code> ou <code>lease_required</code>). <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace
+  « les opérations que son rôle permet », « l'écran ne connaît pas le rôle » et « (<code>permission_denied</code> ou <code>lease_required</code>) ».)</em></li>
 <li>Bandeau : en mode client, le bandeau de l'application prend une couleur propre (jeton de thème
   <code>--banner-client</code>, clair et sombre) et affiche « Client · <code>&lt;identifiant&gt;</code> @ <code>&lt;serveur&gt;</code> ». Une coupure s'y affiche aussi, avec la reconnexion automatique du socket ; ses abonnements
   sont rouverts. Session fermée par le serveur : retour au poste seul, annoncé.</li>
@@ -3274,39 +3315,58 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li>Prendre : permis si l'épreuve est libre, ou si le bail (même orphelin) est déjà au même poste.
   Une épreuve <code>held</code> ou <code>orphaned</code> chez un autre poste est refusée (<code>lease_held</code>).</li>
 <li>Transférer : <code>dayDirector</code> ou <code>admin</code> seulement, quel que soit l'état. L'ancien poste perd
-  l'orchestration à son prochain appel ; il garde la saisie que son rôle permet.</li>
+  l'orchestration à son prochain appel ; il garde la saisie que ses permissions effectives
+  permettent. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « la saisie que son rôle permet ».)</em></li>
 <li>Rendre : le poste qui tient le bail seulement.</li>
-<li>Les commandes d'orchestration exigent le bail du poste appelant : droits <code>structure:write</code>,
-  <code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code> sur une épreuve. Sinon <code>lease_required</code>.</li>
-<li>Les saisies (<code>score:write</code>, <code>checkin:write</code>) ne demandent pas de bail. Plusieurs postes
+<li>Les commandes d'orchestration exigent le bail du poste appelant : permissions <code>pools:*</code>,
+  <code>tableau:*</code>, <code>ranking:adjust</code>, <code>competition:create</code>, <code>competition:rename</code>, <code>competition:delete</code>, <code>formula:edit</code>, <code>fencers:*</code>, <code>referees:*</code> sur une
+  épreuve. Sinon <code>lease_required</code>. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « droits <code>structure:write</code>,
+  <code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code> » ; anciens noms jusqu'au lot 3.)</em></li>
+<li>Les saisies (<code>score:write_*</code>, <code>score:dry_run</code>, <code>checkin:write</code>) ne demandent pas de bail. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace
+  « (<code>score:write</code>, <code>checkin:write</code>) ».)</em> Plusieurs postes
   saisissent en même temps sur la même épreuve : un poste tient le bail et orchestre, les autres
   (<code>assistant</code>, ou <code>competitionDirector</code> sans le bail) saisissent les feuilles de poule en
   parallèle. Chaque poste relit l'état sur les signaux du moteur.</li>
 <li>Une saisie n'envoie pas <code>expectedRevision</code> : la révision attendue est celle du journal de
   l'épreuve (<a href="../0006-expected-revision/">ADR-0006</a>), et deux saisies de matchs différents se
-  refuseraient l'une l'autre. Deux saisies du même match : la dernière l'emporte, comme
-  aujourd'hui entre l'écran et une tablette ; le journal garde les deux, avec leur auteur.</li>
+  refuseraient l'une l'autre. Deux saisies d'un même match en cours : la dernière l'emporte, comme aujourd'hui entre l'écran et
+  une tablette ; le journal garde les deux, avec leur auteur. Une saisie sur un match déjà terminé
+  est une correction : à partir du lot 2 de l'ADR-0054, elle exige <code>score:correct_finished</code>, quel
+  que soit le chemin (<code>/api</code>, écran, tablette ou appareil de piste, rôle <code>referee</code>), et le moteur
+  la refuse sinon ; la première fin de match fait foi. Jusque-là, la dernière saisie l'emporte
+  aussi sur un match terminé. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « Deux saisies du même match : la dernière
+  l'emporte » ; réponse 7 du mainteneur.)</em></li>
 <li>Pour un poste qui n'a pas le bail d'une épreuve, « lecture seule » ne désigne que
-  l'orchestration de cette épreuve, jamais la saisie que son rôle permet.</li>
+  l'orchestration de cette épreuve, jamais la saisie que ses permissions effectives permettent.
+  <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « la saisie que son rôle permet ».)</em></li>
 <li><code>admin</code> et <code>dayDirector</code> ne passent pas outre le bail : ils le transfèrent d'abord. Un seul
   poste orchestre une épreuve à un instant donné.</li>
 <li>Le bail vit en mémoire du moteur, jamais en base : un redémarrage du moteur rend toutes les
   épreuves libres. Le journal et <code>expectedRevision</code> (<a href="../0006-expected-revision/">ADR-0006</a>)
-  protègent déjà les commandes d'orchestration contre deux écritures croisées ; les saisies, qui
-  n'envoient pas de révision, suivent la règle de la dernière saisie ci-dessus.</li>
+  protègent déjà les commandes d'orchestration contre deux écritures croisées ; les saisies, qui n'envoient pas de révision, suivent la règle de la dernière saisie ci-dessus,
+  limitée aux matchs en cours à partir du lot 2. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout de la limite.)</em></li>
 <li>En mode poste seul, le poste local tient implicitement le bail de toutes les épreuves.</li>
 </ul>
 <h3 id="opérations-du-contrat-nommage-adr-0008">Opérations du contrat (nommage <a href="../0008-nommage-contrat/">ADR-0008</a>)<a class="headerlink" href="#opérations-du-contrat-nommage-adr-0008" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>takeCompetitionLease</code>, <code>renewCompetitionLease</code>, <code>releaseCompetitionLease</code>,
   <code>transferCompetitionLease</code> (<code>competitionId</code>, <code>stationId</code>) ;</li>
-<li><code>listStations</code> (appareil, compte, rôle, baux, dernier contact) et <code>onStations</code> ;</li>
-<li><code>createStationAccount</code> (<code>login</code>, <code>password</code>, <code>role</code>, <code>competitionIds</code>), <code>updateStationAccount</code>,
-  <code>deleteStationAccount</code>, <code>listStationAccounts</code> — en <code>station:admin</code>. <code>createStationInvite</code> (QR)
-  est reporté avec le PIN.</li>
+<li><code>listStations</code> (appareil, compte, rôles, baux, dernier contact) et <code>onStations</code> ; <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace
+  « compte, rôle, baux » ; un seul rôle jusqu'au lot 4.)</em></li>
+<li><code>createStationAccount</code> (<code>login</code>, <code>password</code>, rôles, portées), <code>updateStationAccount</code>,
+  <code>deleteStationAccount</code>, <code>listStationAccounts</code> — en <code>station:manage_accounts</code> (en <code>station:admin</code>, local, jusqu'au lot 4 de l'ADR-0054).
+  <code>createStationInvite</code> (QR) est reporté avec le PIN.</li>
+<li><code>listRoles</code>, <code>createRole</code>, <code>updateRole</code>, <code>deleteRole</code>, <code>grantStationAccount</code>,
+  <code>revokeStationAccount</code> en <code>station:manage_accounts</code>, servies sur <code>/api</code> comme les comptes ;
+  <code>listPermissions</code> (catalogue) et <code>listStationAudit</code> (journal de sécurité) en <code>station:admin</code>,
+  jamais servies sur le réseau.
+  <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « <code>createStationAccount</code> (<code>login</code>, <code>password</code>, <code>role</code>, <code>competitionIds</code>),
+  <code>updateStationAccount</code>, <code>deleteStationAccount</code>, <code>listStationAccounts</code> — en <code>station:admin</code>. » ;
+  ajout des opérations de rôles et d'attributions.)</em></li>
 <li>Codes d'erreur ajoutés au catalogue (<a href="../0009-codes-erreur/">ADR-0009</a>) : <code>lease_required</code>
-  (catégorie <code>conflict</code>), <code>invalid_credentials</code> (catégorie <code>permission</code>) ; <code>lease_held</code>
-  (<code>conflict</code>) entre avec la prise du bail (#2456).</li>
+  (catégorie <code>conflict</code>), <code>invalid_credentials</code> (catégorie <code>permission</code>), <code>scope_denied</code>
+  (catégorie <code>permission</code> : droit accordé sur une autre portée) ; <code>lease_held</code> (<code>conflict</code>) entre
+  avec la prise du bail (#2456). <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout de <code>scope_denied</code>.)</em></li>
 </ul>
 <h3 id="journal">Journal<a class="headerlink" href="#journal" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3316,6 +3376,9 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   (<a href="../0007-format-evenement/">ADR-0007</a>). L'appareil est l'identifiant de session du poste,
   ajouté à <code>author</code> (<code>&lt;id du compte&gt;@&lt;session&gt;</code>). <strong>Pas de nouvelle colonne.</strong> La source <code>station</code>
   entre à l'<a href="../0007-format-evenement/">ADR-0007</a> (amendée le 2026-11-30).</li>
+<li>Les refus d'accès et les changements de comptes, rôles et attributions ne sont pas des faits de
+  l'épreuve : ils vont au journal de sécurité du poste (<code>&lt;userData&gt;/station-audit.log</code>, conservé
+  12 mois), décrit à l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> § 8. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout du renvoi.)</em></li>
 </ul>
 <h3 id="serveur-headless">Serveur headless<a class="headerlink" href="#serveur-headless" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3375,7 +3438,8 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li>Ouvrir l'écriture sur <code>/api</code> multiplie la surface d'attaque : chaque commande refusée sans
   rôle doit l'être avant la validation de l'entrée, et testée.</li>
 <li>Les tablettes et appareils de piste gardent leurs chemins actuels (<code>recordScore</code> par
-  <code>scoreCommand.ts</code>) : pas de bail, droit <code>score:write</code>.</li>
+  <code>scoreCommand.ts</code>) : pas de bail, permissions <code>score:write_*</code>. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « droit
+  <code>score:write</code> ».)</em></li>
 <li>Le poste client n'a pas d'autre chemin de données que le contrat : le cliquet <code>ipcChannels</code>
   et <code>lint:errors</code> (ADR-0030) le garantissent déjà ; un écran qui contournerait <code>BpmClient</code>
   écrirait dans la base locale.</li>

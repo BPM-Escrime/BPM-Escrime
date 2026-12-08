@@ -24,7 +24,7 @@
     
     
       
-        <title>ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau - BPM - Escrime</title>
+        <title>ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes) - BPM - Escrime</title>
       
     
     
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau
+              ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes)
             
           </span>
         </div>
@@ -3116,9 +3116,10 @@
   
 
 
-<h1 id="adr-0022--les-fonctions-du-poste-entrent-dans-le-contrat-sans-journal-et-jamais-sur-le-réseau">ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau<a class="headerlink" href="#adr-0022--les-fonctions-du-poste-entrent-dans-le-contrat-sans-journal-et-jamais-sur-le-réseau" title="Permanent link">&para;</a></h1>
+<h1 id="adr-0022--les-fonctions-du-poste-entrent-dans-le-contrat-sans-journal-et-hors-réseau-sauf-la-gestion-des-comptes">ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes)<a class="headerlink" href="#adr-0022--les-fonctions-du-poste-entrent-dans-le-contrat-sans-journal-et-hors-réseau-sauf-la-gestion-des-comptes" title="Permanent link">&para;</a></h1>
+<p><em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau ».)</em></p>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-07 ; déjà acceptée selon l'index <code>docs/adr/README.md</code>, le fichier disait « Proposée ») ; amendée le 2026-12-07 par l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> (la gestion des comptes, <code>station:manage_accounts</code>, est servie sur <code>/api</code> au compte qui la détient ; titre amendé ; validé par le mainteneur le 2026-12-07)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #1981 (lot 2, suite), épique #1978</li>
 </ul>
@@ -3196,6 +3197,11 @@ validation et leurs propres formes d'erreur. Le CLAUDE.md interdit déjà d'en a
 <li><code>station:admin</code> : réglages du poste, thèmes, RGPD, agent, entraînement.</li>
 <li>Aucun de ces droits n'entre dans <code>WS_READ_PERMISSIONS</code> : ces opérations ne sont <strong>jamais</strong>
   servies sur le réseau, ni à la vue DT. Un test le vérifie pour chaque opération.</li>
+<li>Une permission du poste s'y ajoute, <code>station:manage_accounts</code> (comptes, rôles et attributions
+  du mode Client-Serveur) : hors <code>WS_READ_PERMISSIONS</code>, jamais servie à la vue DT, mais servie
+  sur <code>/api</code> au seul compte qui la détient, à partir du lot 4 de l'ADR-0054 ; d'ici là, les
+  comptes restent en <code>station:admin</code>. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout ; les droits ci-dessus restent jamais servis sur
+  le réseau.)</em></li>
 <li>Exposition MCP au cas par cas (<code>mcp:</code> sur l'opération), jamais pour un mot de passe ou un
   secret. Les outils MCP d'administration existants passent par la même opération.</li>
 </ul>

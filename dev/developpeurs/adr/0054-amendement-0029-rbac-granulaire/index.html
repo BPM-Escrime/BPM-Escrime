@@ -3152,10 +3152,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phrases-de-ladr-0029-à-réécrire-à-lacceptation" class="md-nav__link">
+  <a href="#phrases-de-ladr-0029-réécrites-à-lacceptation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Phrases de l'ADR-0029 à réécrire à l'acceptation
+        Phrases de l'ADR-0029 réécrites à l'acceptation
       </span>
     </span>
   </a>
@@ -3163,10 +3163,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" class="md-nav__link">
+  <a href="#réponses-du-mainteneur-2026-12-07" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Questions ouvertes pour le mainteneur (avant acceptation)
+        Réponses du mainteneur (2026-12-07)
       </span>
     </span>
   </a>
@@ -3206,10 +3206,10 @@
 
 <h1 id="adr-0054--amendement-de-ladr-0029--permissions-granulaires-rôles-personnalisés-et-portées">ADR-0054 — Amendement de l'ADR-0029 : permissions granulaires, rôles personnalisés et portées<a class="headerlink" href="#adr-0054--amendement-de-ladr-0029--permissions-granulaires-rôles-personnalisés-et-portées" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (amendement de l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> ; en attente de la validation du mainteneur avant tout code)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-07, par le mainteneur ; réponses aux questions ouvertes ci-dessous). Amendement de l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, réécrite sur place le même jour</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2526 (RBAC granulaire), #1982, épique #1978</li>
-<li><strong>Amende</strong> : ADR-0029, sections « Droits », « Rôles », « Comptes » et « Opérations du contrat ». Les autres sections (bail, poste client, mode Client-Serveur, journal, annonce mDNS) ne changent pas.</li>
+<li><strong>Amende</strong> : ADR-0029, sections « Droits », « Rôles », « Comptes », « Opérations du contrat » ; dans les sections « Poste client », « Bail » et « Journal », les seuls noms de droits, les codes de refus, le relais de la gestion des comptes et le renvoi au journal de sécurité ; « Conséquences » (noms des droits). Le fond du bail, du mode Client-Serveur, du journal de l'épreuve et de l'annonce mDNS ne change pas. ADR-0022 : exception pour <code>station:manage_accounts</code>, servie sur le réseau.</li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <p>L'ADR-0029 a livré un contrôle d'accès en trois niveaux : 12 droits (<code>AccessRight</code>, <code>src/shared/domain/stations/roles.ts</code>), 7 rôles fixes (<code>ROLE_RIGHTS</code>), une portée limitée à une liste d'épreuves et, pour <code>referee</code>, à une arène. Le rôle <code>assistant</code> est le seul proposé à la création de compte.</p>
@@ -3276,7 +3276,11 @@
 </tr>
 <tr>
 <td><code>club:read</code>, <code>club:write</code>, <code>station:admin</code>, <code>remote:admin</code></td>
-<td>inchangés ; restent des fonctions du poste (ADR-0022), jamais accordables à un compte</td>
+<td>inchangés ; restent des fonctions du poste (ADR-0022), détenues par le seul poste local (rôle <code>admin</code> du poste), jamais accordables à un compte du réseau</td>
+</tr>
+<tr>
+<td>(aucun)</td>
+<td><code>station:manage_accounts</code> : nouvelle permission, seule permission <code>station:*</code> accordable à un compte ; dans les rôles système, accordée au seul <code>admin</code> (pas d'élargissement des autres rôles)</td>
 </tr>
 </tbody>
 </table>
@@ -3285,9 +3289,9 @@
 </ul>
 <h3 id="2-rôles-système-et-rôles-personnalisés">2. Rôles système et rôles personnalisés<a class="headerlink" href="#2-rôles-système-et-rôles-personnalisés" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Les 7 rôles de l'ADR-0029 restent des <strong>rôles système</strong>, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que <code>decideAccess</code> rend les mêmes décisions qu'avec <code>ROLE_RIGHTS</code> avant l'amendement.</li>
+<li>Les 7 rôles de l'ADR-0029 restent des <strong>rôles système</strong>, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que <code>decideAccess</code> rend les mêmes décisions qu'avec <code>ROLE_RIGHTS</code> avant l'amendement, à une seule exception, écrite au § 1 : la correction d'un match terminé (<code>score:correct_finished</code>) n'est plus accordée qu'à <code>admin</code> et <code>dayDirector</code>. Le test liste cette exception ; il ne vérifie pas le contraire.</li>
 <li>Un <strong>rôle personnalisé</strong> a un nom, une description et un ensemble de permissions. Il est créé, modifié et supprimé par un compte qui détient <code>station:manage_accounts</code>. Il est stocké dans <code>station-accounts.json</code> avec les comptes ; pas de table SQL.</li>
-<li><strong>Règle anti-escalade</strong> : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.</li>
+<li><strong>Règle anti-escalade</strong> : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Il ne peut ni modifier, ni supprimer, ni changer le mot de passe d'un compte dont les permissions ne sont pas incluses dans les siennes. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.</li>
 <li>Un compte porte <strong>une liste de rôles</strong> (système ou personnalisés). Ses permissions effectives sont l'union de ses rôles, plus ses attributions directes (§ 4).</li>
 </ul>
 <h3 id="3-portée">3. Portée<a class="headerlink" href="#3-portée" title="Permanent link">&para;</a></h3>
@@ -3322,7 +3326,7 @@
 <li><code>listRoles</code>, <code>createRole</code>, <code>updateRole</code>, <code>deleteRole</code> ; <code>listPermissions</code> (catalogue, lecture seule) ;</li>
 <li><code>grantStationAccount</code>, <code>revokeStationAccount</code> (attributions directes, sur une portée) ;</li>
 <li>les opérations existantes <code>createStationAccount</code>, <code>updateStationAccount</code>, <code>deleteStationAccount</code>, <code>listStationAccounts</code> gardent leur nom et prennent les nouveaux champs ;</li>
-<li>toutes en <code>station:manage_accounts</code> (rôles et attributions), <code>station:admin</code> pour le reste ; jamais servies sur le réseau.</li>
+<li>rôles, attributions et comptes en <code>station:manage_accounts</code> : servies sur <code>/api</code> à un compte qui la détient, sous la règle anti-escalade (§ 2) ; le poste serveur la détient toujours, en local. <code>listPermissions</code> et <code>listStationAudit</code> en <code>station:admin</code>, jamais servies sur le réseau.</li>
 <li>Événements du journal : aucun. Une configuration de comptes n'est pas un fait de l'épreuve (ADR-0005) ; elle est tracée au § 8.</li>
 </ul>
 <h3 id="8-traces-des-refus-et-des-changements-de-droits">8. Traces des refus et des changements de droits<a class="headerlink" href="#8-traces-des-refus-et-des-changements-de-droits" title="Permanent link">&para;</a></h3>
@@ -3330,6 +3334,7 @@
 <li>Les refus (<code>permission_denied</code>, <code>scope_denied</code>, <code>lease_required</code>) et les changements de comptes, rôles et attributions sont écrits dans <strong>un journal de sécurité du poste</strong>, <code>&lt;userData&gt;/station-audit.log</code>, en JSON ligne à ligne. Il n'est pas le journal de l'épreuve : on n'y ajoute ni colonne ni événement (ADR-0007 inchangée).</li>
 <li>Chaque ligne porte : horodatage, identifiant du compte (ou <code>anonymous</code>), session, commande, permission demandée, portée demandée, code de décision. Aucune donnée de tireur, aucun nom (RGPD, <code>docs/RGPD_TECHNIQUE.md</code>).</li>
 <li>Rotation : taille bornée (défaut 5 Mo, deux fichiers). Consultable par <code>listStationAudit</code> (<code>station:admin</code>).</li>
+<li>Conservation : <strong>12 mois</strong>. Une ligne plus ancienne est supprimée à la rotation et au démarrage du poste (heure injectée, ADR-0002). Pas de réglage dans cette livraison.</li>
 <li>Le journal de l'épreuve continue d'enregistrer, pour chaque fait, son auteur (<code>author</code>) ; il n'enregistre pas la permission utilisée. Cette information est dans le journal de sécurité, rattachée au même instant.</li>
 </ul>
 <h3 id="9-périmètre-de-cet-amendement">9. Périmètre de cet amendement<a class="headerlink" href="#9-périmètre-de-cet-amendement" title="Permanent link">&para;</a></h3>
@@ -3340,11 +3345,12 @@
 <li>identité des tablettes et écrans (jeton par appareil au lieu du mot de passe d'arène), qui touche <code>src/main/remote/auth.ts</code> et le serveur distant ;</li>
 <li>durée de session configurable par rôle.</li>
 <li>Tant que ces ADR ne sont pas acceptées, les mots de passe d'arène, d'appel et de la Vue DT restent en place, sans changement, comme le prévoit l'ADR-0029 (« pas de migration des tablettes »).</li>
+<li>Exception, réponse 7 : la correction d'un match terminé (<code>score:correct_finished</code>) est une règle de l'épreuve, vérifiée par le moteur sur tous les chemins dès le lot 2, sans attendre ces ADR. Les identités existantes suffisent : une tablette ou un appareil de piste vaut le rôle <code>referee</code> (ADR-0029), qui ne la porte pas ; l'écran du poste serveur et l'agent MCP du poste valent le poste local (<code>admin</code>), qui la porte, jusqu'à l'ADR des jetons MCP.</li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <p>Ordre de livraison (PR séparées, en draft, revue du mainteneur, pas d'auto-merge : PR rattachée à #1978 et #2526) :</p>
 <ol>
-<li>Cette ADR acceptée, puis l'amendement sur place de l'ADR-0029 (voir la liste ci-dessous).</li>
+<li>Cette ADR acceptée, puis l'amendement sur place de l'ADR-0029 (voir la liste ci-dessous) : fait le 2026-12-07.</li>
 <li><code>permissions.ts</code> et <code>roles.ts</code> : catalogue, rôles système, <code>decideAccess</code> à portées, tests de non-régression et de matrice générée. Pas encore de changement de contrat.</li>
 <li>Contrat : <code>permission</code> → liste de permissions, test de nommage (<code>contractNaming.test.ts</code>), code <code>scope_denied</code>, <code>npm run docs:mcp</code>.</li>
 <li>Comptes version 2 : rôles personnalisés, attributions, migration de <code>station-accounts.json</code>, journal de sécurité, <code>listStationAudit</code>.</li>
@@ -3364,26 +3370,36 @@
 <li>Écrire les attributions ou les rôles en base SQL : ils restent dans le fichier du poste, comme les comptes (ADR-0029).</li>
 <li>Journaliser un refus dans le journal de l'épreuve.</li>
 </ul>
-<h2 id="phrases-de-ladr-0029-à-réécrire-à-lacceptation">Phrases de l'ADR-0029 à réécrire à l'acceptation<a class="headerlink" href="#phrases-de-ladr-0029-à-réécrire-à-lacceptation" title="Permanent link">&para;</a></h2>
-<p>Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place dans l'ADR-0029, suivie de <em>(Amendé le AAAA-MM-JJ : remplace « … »)</em>. Liste, à la validation :</p>
+<h2 id="phrases-de-ladr-0029-réécrites-à-lacceptation">Phrases de l'ADR-0029 réécrites à l'acceptation<a class="headerlink" href="#phrases-de-ladr-0029-réécrites-à-lacceptation" title="Permanent link">&para;</a></h2>
+<p>Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place dans l'ADR-0029, suivie de <em>(Amendé le 2026-12-07 : remplace « … »)</em>. Liste :</p>
 <ol>
 <li>« Le type <code>Permission</code> du contrat devient le type <code>AccessRight</code> de <code>src/shared/domain/stations/roles.ts</code> » → réécrite : permissions du catalogue (<code>permissions.ts</code>), liste de permissions par opération.</li>
 <li>La puce « <code>score:write</code> ne garde que la saisie de la piste » → inchangée sur le fond ; les noms deviennent <code>score:write_*</code>.</li>
 <li>Le tableau « Rôles » (matrice) → remplacé par les rôles système exprimés en permissions du catalogue.</li>
 <li>« Le rôle <code>referee</code> reste le mot de passe par arène existant » → inchangé ; la portée <code>arena</code> est la forme écrite de « son arène ».</li>
-<li>« Première livraison : le seul rôle proposé à la création est <code>assistant</code> » → remplacée par « Tous les rôles système sont proposés à la création. »</li>
-<li>« Les autres rôles de la matrice restent dans le domaine et viendront avec le bail (lot 5) » → supprimée ; le bail est livré (#2456).</li>
+<li>« Première livraison : le seul rôle proposé à la création est <code>assistant</code> » → remplacée par « Tous les rôles système sont proposés à la création », à partir des comptes version 2 (lot 4).</li>
+<li>« Les autres rôles de la matrice restent dans le domaine et viendront avec le bail (lot 5) » → remplacée par la phrase 5 ; la levée de la restriction prend effet avec les comptes version 2 (lot 4), sans attendre le bail (#2456, non livré).</li>
 <li>« Sans compte, rien ne change » → inchangée.</li>
 <li>« Opérations du contrat » : ajout de <code>listRoles</code>, <code>createRole</code>, <code>updateRole</code>, <code>deleteRole</code>, <code>listPermissions</code>, <code>grantStationAccount</code>, <code>revokeStationAccount</code>, <code>listStationAudit</code> ; code <code>scope_denied</code> ajouté au catalogue.</li>
 <li>« Journal » : inchangé ; un renvoi vers le journal de sécurité est ajouté.</li>
+<li>« Droits » : « Les fonctions du poste … ne sont jamais servies sur le réseau » → exception pour la gestion des comptes (<code>station:manage_accounts</code>), à partir du lot 4 ; la liste des commandes de <code>contractNaming.test.ts</code> prend les nouveaux noms.</li>
+<li>« Rôles » : « Un refus rend <code>permission_denied</code> » → <code>permission_denied</code> ou <code>scope_denied</code>.</li>
+<li>« Comptes » : les commandes de comptes passent de <code>station:admin</code> (jamais servies sur le réseau) à <code>station:manage_accounts</code> (servies sur <code>/api</code>), à partir du lot 4.</li>
+<li>« Poste client » : la gestion des comptes est relayée au serveur ; <code>/api</code> accepte ce que permettent les permissions effectives du compte ; refus <code>permission_denied</code>, <code>scope_denied</code> ou <code>lease_required</code>.</li>
+<li>« Bail » : noms des permissions d'orchestration et de saisie.</li>
+<li>« Conséquences » : « droit <code>score:write</code> » des tablettes → <code>score:write_*</code>.</li>
+<li>« Bail » : « Deux saisies du même match : la dernière l'emporte » → limitée aux matchs en cours ; une saisie sur un match terminé exige <code>score:correct_finished</code> (réponse 7).</li>
 </ol>
-<h2 id="questions-ouvertes-pour-le-mainteneur-avant-acceptation">Questions ouvertes pour le mainteneur (avant acceptation)<a class="headerlink" href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" title="Permanent link">&para;</a></h2>
+<p>Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les anciens noms et règles. Le Statut de l'ADR-0029 donne, une fois, la correspondance entre phrases amendées et lots ; les phrases dont la transition se voit dans le comportement (rôles à la création, comptes en <code>station:admin</code>, codes de refus) le répètent à leur place.</p>
+<h2 id="réponses-du-mainteneur-2026-12-07">Réponses du mainteneur (2026-12-07)<a class="headerlink" href="#réponses-du-mainteneur-2026-12-07" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Un compte porte-t-il plusieurs rôles (cette ADR : oui, union) ou un seul ?</li>
-<li>La correspondance du § 1 pour <code>competition:write</code> est-elle acceptable, en particulier le classement de <code>competition:create</code> et <code>competition:delete</code> dans <code>competition:write</code> ?</li>
-<li>Le contrat déclare une <strong>liste ET</strong> de permissions par opération (cette ADR) ; alternative : un couple (permission, type de portée). Validez-vous la liste ET ?</li>
-<li>Le journal de sécurité est-il un fichier du poste (cette ADR) ou une table SQL ? Le fichier évite une migration ; la table permet une requête.</li>
-<li>Faut-il une durée de conservation pour <code>station-audit.log</code> (RGPD), et laquelle ?</li>
+<li>Un compte porte <strong>plusieurs rôles</strong> ; ses permissions sont leur union (§ 2).</li>
+<li>La correspondance du § 1 est acceptée telle quelle, <code>competition:create</code> et <code>competition:delete</code> compris.</li>
+<li>Le contrat déclare une <strong>liste ET</strong> de permissions par opération (§ 5).</li>
+<li>Le journal de sécurité est un <strong>fichier du poste</strong> (<code>station-audit.log</code>, § 8), pas une table SQL.</li>
+<li>Durée de conservation de <code>station-audit.log</code> : <strong>12 mois</strong> (§ 8).</li>
+<li><code>station:manage_accounts</code> est <strong>accordable à un compte</strong> : la gestion des comptes, rôles et attributions est servie sur <code>/api</code> au compte qui la détient, sous la règle anti-escalade (§ 1, § 2, § 7).</li>
+<li>Une seconde saisie sur un match <strong>déjà terminé</strong> est une correction : elle exige <code>score:correct_finished</code>, quel que soit le chemin (compte <code>/api</code>, écran, tablette ou appareil de piste) ; sinon le moteur la refuse et la première fin de match fait foi. « La dernière saisie l'emporte » (ADR-0029, Bail) ne vaut plus que pour un match en cours.</li>
 </ol>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
