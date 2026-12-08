@@ -22,6 +22,7 @@ import {
   UserCheck,
   Pencil,
   Play,
+  Shuffle,
   Printer,
   Share2,
   Download,
@@ -191,6 +192,15 @@ const FreeStrip: React.FC<{
   // Aucun présent pointé : le menu le dit au lieu de rester vide
   const none = candidates.length === 0;
   const placeholder = t(none ? 'clubSession.no_attendee' : 'clubSession.choose_fencer');
+  // Tirage au sort : deux pointés distincts remplissent les menus (lancement manuel ensuite)
+  const draw = () => {
+    if (candidates.length < 2) return;
+    const i = Math.floor(Math.random() * candidates.length);
+    let j = Math.floor(Math.random() * (candidates.length - 1));
+    if (j >= i) j += 1;
+    setA(candidates[i].id);
+    setB(candidates[j].id);
+  };
   return (
     <div className="club-bout-free">
       <select
@@ -214,6 +224,15 @@ const FreeStrip: React.FC<{
         <option value="">{placeholder}</option>
         {options(a)}
       </select>
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={<Shuffle size={14} aria-hidden="true" />}
+        disabled={candidates.length < 2}
+        onClick={draw}
+      >
+        {t('clubSession.random_draw')}
+      </Button>
       <Button
         variant="primary"
         size="sm"

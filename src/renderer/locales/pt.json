@@ -3524,6 +3524,7 @@
     "cancel_bout": "Anular o assalto",
     "fencer_n": "Atirador {{n}} — pista {{strip}}",
     "choose_fencer": "Escolher um atirador",
+    "random_draw": "Sorteio aleatório",
     "no_attendee": "Nenhum atirador registado na sessão",
     "launch": "Iniciar",
     "open_title": "Nova sessão",

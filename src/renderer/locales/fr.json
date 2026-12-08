@@ -3524,6 +3524,7 @@
     "cancel_bout": "Annuler le combat",
     "fencer_n": "Tireur {{n}} — piste {{strip}}",
     "choose_fencer": "Choisir un tireur",
+    "random_draw": "Tirage au sort",
     "no_attendee": "Aucun combattant pointé sur la séance",
     "launch": "Lancer",
     "open_title": "Nouvelle séance",
