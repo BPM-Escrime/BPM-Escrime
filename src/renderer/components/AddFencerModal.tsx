@@ -18,6 +18,7 @@ import {
   teamEntryUpdates,
   type TeamEntryDraft,
 } from './teamEntryDraft';
+import { birthDateOf } from '../../shared/utils/birthDate';
 
 // Fiche d'équipe (ADR-0043), à la demande
 const TeamEntryFields = React.lazy(() => import('./TeamEntryFields'));
@@ -46,6 +47,7 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
   const [region, setRegion] = useState('');
   const [department, setDepartment] = useState('');
   const [license, setLicense] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [ranking, setRanking] = useState('');
   const lockedGender =
     competitionGender === Gender.MALE || competitionGender === Gender.FEMALE
@@ -65,6 +67,7 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
     region: region.trim() || undefined,
     department: department || undefined,
     license: license.trim() || undefined,
+    birthDate: birthDateOf(birthDate),
     ranking: ranking ? parseInt(ranking, 10) : undefined,
     gender,
     nationality,
@@ -92,6 +95,7 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
     setRegion('');
     setDepartment('');
     setLicense('');
+    setBirthDate('');
     setRanking('');
     setGender(lockedGender ?? Gender.MALE);
     setNationality('FRA');
@@ -307,6 +311,22 @@ const AddFencerModalComponent: React.FC<AddFencerModalProps> = ({
                 />
               </div>
             </div>
+
+            {/* Date de naissance (fichiers FFF) ; équipe : celles des membres */}
+            {!teamLevels && (
+              <div className="form-group">
+                <label className="form-label" htmlFor={`${uid}-birth-date`}>
+                  {t('fencer.birth_date')}
+                </label>
+                <input
+                  id={`${uid}-birth-date`}
+                  type="date"
+                  className="form-input"
+                  value={birthDate}
+                  onChange={e => setBirthDate(e.target.value)}
+                />
+              </div>
+            )}
 
             <div className="form-group">
               <label className="form-label" id="add-fencer-handedness">

@@ -15,3 +15,19 @@ describe('tireur saisi ou importé → commandes d’inscription : catégorie (d
     });
   });
 });
+
+describe('date de naissance → jour du contrat', () => {
+  it('minuit local (fichiers FFF, saisie) : même jour, quel que soit le fuseau', () => {
+    expect(detailsInput({ birthDate: new Date(2001, 3, 5) })).toEqual({ birthDate: '2001-04-05' });
+  });
+
+  it('minuit UTC (base) : même jour', () => {
+    expect(detailsInput({ birthDate: new Date('2001-04-05T00:00:00.000Z') })).toEqual({
+      birthDate: '2001-04-05',
+    });
+  });
+
+  it('absente : effacée', () => {
+    expect(detailsInput({ birthDate: undefined })).toEqual({ birthDate: null });
+  });
+});

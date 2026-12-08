@@ -7,6 +7,7 @@
 import type { Input } from './contract';
 import type { Fencer, FencerMember } from '../types';
 import { normalizeFencerCategory } from '../domain/fencers/fencerCategory';
+import { isoDay } from '../utils/birthDate';
 
 type RegisterFencer = Input<'registerFencers'>['fencers'][number];
 type RegisterReferee = Input<'registerReferees'>['referees'][number];
@@ -31,11 +32,6 @@ export const FENCER_DETAIL_KEYS = [
   'handicap',
 ] as const;
 
-const isoDay = (v: unknown): string | null => {
-  if (!v) return null;
-  const date = v instanceof Date ? v : new Date(String(v));
-  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
-};
 /** Texte vide ou absent : effacé */
 const text = (v: unknown): string | null => {
   const s = typeof v === 'string' ? v.trim() : '';

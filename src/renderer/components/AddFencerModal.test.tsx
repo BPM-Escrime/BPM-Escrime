@@ -44,6 +44,26 @@ describe('AddFencerModal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('saisit la date de naissance et la licence (fichiers FFF)', () => {
+    const { onAdd, container } = setup();
+    fireEvent.change(screen.getByPlaceholderText('addFencer.last_name_ph'), {
+      target: { value: 'dupont' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('addFencer.first_name_ph'), {
+      target: { value: 'Jean' },
+    });
+    fireEvent.change(screen.getByLabelText('fencer.birth_date'), {
+      target: { value: '2010-03-01' },
+    });
+    fireEvent.change(screen.getByLabelText('fencer.license'), { target: { value: '987654' } });
+    fireEvent.submit(container.querySelector('form')!);
+    const added = onAdd.mock.calls[0][0];
+    expect(added.license).toBe('987654');
+    expect(added.birthDate.getFullYear()).toBe(2010);
+    expect(added.birthDate.getMonth()).toBe(2);
+    expect(added.birthDate.getDate()).toBe(1);
+  });
+
   it('ne soumet pas sans nom/prénom', () => {
     const { onAdd, container } = setup();
     fireEvent.submit(container.querySelector('form')!);
