@@ -174,7 +174,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - Les postes clients ne passent plus par les serveurs distants des épreuves, mais par un serveur
   unique du poste (`src/main/station/stationServer.ts`) : route de connexion des comptes et
   `/api` (`stationApi.ts`, même adaptateur `wsAdapter.ts`), et, en `--server` seulement,
-  l'application web et sa page `/login` ([ADR-0060](0060-mode-serveur-application-web.md)). Les tablettes, écrans et la Vue DT gardent le
+  l'application web, sa page `/login` et la route de changement du mot de passe du compte
+  initial ([ADR-0060](0060-mode-serveur-application-web.md)). Les tablettes, écrans et la Vue DT gardent le
   serveur distant de chaque épreuve. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « rien d'autre ».)_
 - Désactivé par défaut. Il s'active dans **Paramètres → Mode Client-Serveur**, section placée
   entre « Salles et pistes » et « Système », avec les comptes des postes clients, ou pour une

@@ -113,7 +113,8 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   `/login` (identifiant, mot de passe, puis changement obligatoire si `password_change_required`).
   Même CSP que le serveur distant (`csp.ts`) : aucun script en ligne.
 - Il ne sert l'application web qu'en `--server`. Un poste de bureau en mode Client-Serveur garde
-  la route de connexion et `/api`, rien d'autre.
+  la route de connexion et `/api`, rien d'autre. La route de changement du mot de passe du
+  compte initial n'existe aussi qu'en `--server`.
 - Le bundle `web` entre dans `check:bundle-size`, avec un plafond à part.
 
 ### Jeton du navigateur : le cookie `HttpOnly` existant
