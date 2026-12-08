@@ -24,7 +24,7 @@
     
     
       
-        <title>ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat (club_bouts.salves_a / salves_b, migration), et la simulation de club en génère - BPM - Escrime</title>
+        <title>ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat - BPM - Escrime</title>
       
     
     
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat (club_bouts.salves_a / salves_b, migration), et la simulation de club en génère
+              ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat
             
           </span>
         </div>
@@ -3025,10 +3025,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#décision-proposée" class="md-nav__link">
+  <a href="#décision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Décision proposée
+        Décision
       </span>
     </span>
   </a>
@@ -3036,10 +3036,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ce-que-cela-coûte" class="md-nav__link">
+  <a href="#conséquences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Ce que cela coûte
+        Conséquences
       </span>
     </span>
   </a>
@@ -3047,10 +3047,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#preuves-à-compléter-à-lacceptation" class="md-nav__link">
+  <a href="#alternatives-écartées" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Preuves (à compléter à l'acceptation)
+        Alternatives écartées
       </span>
     </span>
   </a>
@@ -3077,36 +3077,73 @@
   
 
 
-<h1 id="adr-0056--les-salves-des-combats-du-mode-club-sont-enregistrées-sur-le-combat-club_boutssalves_a--salves_b-migration-et-la-simulation-de-club-en-génère">ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat (<code>club_bouts.salves_a</code> / <code>salves_b</code>, migration), et la simulation de club en génère<a class="headerlink" href="#adr-0056--les-salves-des-combats-du-mode-club-sont-enregistrées-sur-le-combat-club_boutssalves_a--salves_b-migration-et-la-simulation-de-club-en-génère" title="Permanent link">&para;</a></h1>
+<h1 id="adr-0056--les-salves-des-combats-du-mode-club-sont-enregistrées-sur-le-combat">ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat<a class="headerlink" href="#adr-0056--les-salves-des-combats-du-mode-club-sont-enregistrées-sur-le-combat" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Acceptée (accord de klinnex, mainteneur, sur #2522 le 2026-12-08)</li>
 <li><strong>Date</strong> : 2026-12-02</li>
-<li><strong>Tickets</strong> : #2522</li>
+<li><strong>Tickets</strong> : #2522 (bouton Salve, Sabre Laser) ; complète <a href="../0031-zones-de-touche-combats-club/">ADR-0031</a> et <a href="../0055-zones-du-corps-par-touche/">ADR-0055</a>, soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
+<p>En Sabre Laser, la tablette arbitre du serveur d'entraînement (Mode Club compris) compte les
+salves de chaque tireur : action <code>arena_control</code> <code>salve</code>, compteurs <code>salvesA</code> / <code>salvesB</code> sur le
+combat de l'arène, score inchangé. Le compte est gardé avec l'arène et reporté dans l'historique
+de la séance d'entraînement.</p>
+<p>Faits dans le code :</p>
 <ul>
-<li>La tablette arbitre compte les salves d'un tireur (Sabre Laser, entraînement et Mode Club) : <code>arena_control</code> <code>salve</code>, compteur <code>salvesA</code> / <code>salvesB</code> sur le combat de l'arène (PR #2523).</li>
-<li>Les combats d'entraînement gardent ce compte dans l'historique de session (<code>TrainingMatchRecord.salvesA</code> / <code>salvesB</code>, <code>matchFinish.ts</code>), sans persistance d'épreuve.</li>
-<li>Les combats du Mode Club sont persistés dans <code>club_bouts</code> (migration 51 pour <code>zones_a</code> / <code>zones_b</code>, ADR-0031). Aucune colonne ne porte le compte de salves : il est perdu à la fin du combat.</li>
-<li>La simulation de club (#2512, <code>clubSimulation.ts</code>) produit des combats Sabre Laser avec zones de touche ; elle génère désormais aussi un nombre de salves par tireur.</li>
+<li><code>onClubRemoteFinish</code> (<code>src/main/clubPort.ts</code>) recopie score, zones de cible (ADR-0031) et zones
+  du corps (ADR-0055) dans <code>club_bouts</code>, mais pas les salves : elles sont perdues à la fin d'un
+  combat du Mode Club.</li>
+<li>La règle « une salve se compte en Sabre Laser d'entraînement, combat commencé et non terminé »
+  est écrite deux fois : dans la tablette (<code>src/remote/js/refereeScoring.js</code>) et dans
+  <code>arenaControl.ts</code>. Aucune n'est dans <code>src/shared/domain</code>.</li>
+<li>La simulation de club (#2512, <code>clubSimulation.ts</code>) tire déjà des salves pour les combats Sabre
+  Laser (<code>salvesFor</code>), gardées en mémoire faute de colonne.</li>
+<li>La dernière migration est la 56 (ADR-0055) ; la prochaine est la 57.</li>
 </ul>
-<h2 id="décision-proposée">Décision proposée<a class="headerlink" href="#décision-proposée" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Schéma</strong> : deux colonnes <code>salves_a</code> et <code>salves_b</code> (<code>INTEGER</code>, nullables, absentes = non comptées) ajoutées à <code>club_bouts</code> par une migration suivante. Une migration mergée ne se modifie plus (ADR-0011).</li>
-<li><strong>Écriture</strong> : le combat club terminé reçoit le compte de la tablette, seulement si comptée (comme <code>zones_a</code> / <code>zones_b</code>), par la même commande que le score (<code>clubRepo</code>, ADR-0005).</li>
-<li><strong>Simulation</strong> : les combats simulés Sabre Laser portent <code>salvesA</code> / <code>salvesB</code> (domaine pur, tirés avec les touches) et les écrivent dans <code>club_bouts</code> avec la migration.</li>
-<li><strong>Statistiques</strong> : agrégat par tireur du Mode Club (<code>shared/utils/clubStats.ts</code>) : nombre de salves donné et reçu, et moyenne par combat. Comme pour les touches par zone, l'agrégat ignore les combats sans compte.</li>
-</ol>
-<h2 id="ce-que-cela-coûte">Ce que cela coûte<a class="headerlink" href="#ce-que-cela-coûte" title="Permanent link">&para;</a></h2>
+<h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Une migration de plus (schéma du Mode Club) : test <code>migrationsAdr</code> exige cette ADR acceptée, citée dans la description de la migration.</li>
-<li>Les combats antérieurs n'ont pas de salves : ils restent « non comptés », pas zéro.</li>
-<li>La simulation n'enregistre les salves qu'après la migration : tant qu'elle n'est pas acceptée, les salves simulées restent dans le plan en mémoire (aperçu).</li>
+<li><strong>Migration 57</strong> : deux colonnes nullables sur <code>club_bouts</code>, <code>salves_a INTEGER</code> et
+  <code>salves_b INTEGER</code> : nombre de salves du membre A (resp. B) sur le combat. <code>NULL</code> : non
+  comptées (saisie manuelle, combat antérieur, arme autre que le Sabre Laser).</li>
+<li>Un compte est un entier de 0 à 999 ; toute autre valeur est écartée.</li>
+<li>Les salves <strong>ne modifient ni le score, ni le vainqueur, ni l'indice</strong> : ce sont des compteurs.</li>
+<li>On place la règle dans <code>src/shared/domain/arena/salves.ts</code>, pure : salve permise
+  (<code>salveAllowed</code>), compte suivant (<code>nextSalveCount</code>), compte normalisé (<code>salveCount</code>), salves
+  d'un combat terminé (<code>finishedSalves</code>). Le serveur
+  (<code>arenaControl.ts</code>) et le dépôt l'appellent ; la tablette, en JavaScript servi tel quel, garde
+  sa copie, tenue égale par un test.</li>
+<li>Les salves de la tablette sont passées à <code>finishBout</code> par <code>onClubRemoteFinish</code> dans un champ
+  optionnel <code>salvesA</code> / <code>salvesB</code>. Une saisie sans ce champ conserve les salves déjà enregistrées.
+  Même chemin que les zones (ADR-0031, ADR-0055) : pas de nouvelle opération du contrat,
+  <code>finishClubBout</code> (saisie manuelle) ne les écrit pas.</li>
+<li><strong>Simulation</strong> : les combats simulés Sabre Laser écrivent leurs salves dans <code>salves_a</code> /
+  <code>salves_b</code> (<code>clubSimulationRepo</code>), normalisées par <code>salveCount</code> ; autres armes : <code>NULL</code>.</li>
+<li><code>ClubBout</code> expose <code>salvesA</code> / <code>salvesB</code> ; <code>computeMemberStats</code> (fonction pure) calcule
+  <code>salves</code> (salves du membre) et <code>salveBouts</code> (combats où elles sont connues), pour la période
+  choisie, séance comprise.</li>
+<li><strong>Entraînement</strong> : pas de dépôt en base. Les salves restent dans l'historique de la séance
+  (<code>TrainingMatchRecord.salvesA</code> / <code>salvesB</code>), par combat, avec le total de la séance
+  (<code>sessionSalvesTotal</code>, même fichier du domaine).</li>
+<li>Sauvegardes <code>.bpclub</code> et synchronisation : copie générique des colonnes, rien à changer.
+  Purge RGPD : la ligne part avec le membre, comme aujourd'hui.</li>
 </ul>
-<h2 id="preuves-à-compléter-à-lacceptation">Preuves (à compléter à l'acceptation)<a class="headerlink" href="#preuves-à-compléter-à-lacceptation" title="Permanent link">&para;</a></h2>
+<h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Domaine : <code>src/shared/domain/clubSimulation/clubSimulation.ts</code> (<code>salvesFor</code>), test <code>clubSimulation.test.ts</code> (« salves générées »).</li>
-<li>Tablette : <code>arena_control</code> <code>salve</code> (<code>src/main/remote/arenaControl.ts</code>), test <code>arenaControl.salve.test.ts</code>.</li>
+<li>La fiche d'un membre affiche ses salves sur la période (nombre et moyenne par combat compté),
+  dès qu'un combat en a.</li>
+<li>Les combats antérieurs restent sans salves : pas de rétro-remplissage.</li>
+<li>Coupure réseau : la salve part sur le socket, comme les touches ; Socket.IO la garde et la
+  renvoie à la reconnexion. Un rechargement de la tablette pendant la coupure la perd, comme une
+  touche. La file hors-ligne (<code>score_save</code>) n'est pas étendue.</li>
+</ul>
+<h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Salves dans <code>zones_a</code> / <code>corps_a</code></strong> (une lettre par salve) : mélange un compteur et des
+  zones ; casse les statistiques par zone.</li>
+<li><strong>Événement du journal <code>SalveCounted</code></strong> : le journal sert les épreuves ; les combats du club
+  n'y passent pas (ADR-0022).</li>
+<li><strong>Table <code>club_bout_salves</code></strong> (une ligne par salve, horodatée) : plus lourde (purges,
+  sauvegardes, synchro) pour un besoin de comptage. Même raison que dans ADR-0031.</li>
 </ul>
 
 

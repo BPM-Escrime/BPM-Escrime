@@ -3466,6 +3466,11 @@ conservées d'une saison à l'autre.</p>
 <li>Sabre Laser : zones relevées par la tablette arbitre seulement (<code>club_bouts.zones_a</code> /
   <code>zones_b</code>, <a href="../../developpeurs/adr/0031-zones-de-touche-combats-club/">ADR-0031</a>) ; saisie manuelle et combats
   antérieurs : pas de zones.</li>
+<li>Salves du Sabre Laser : comptées par la tablette arbitre (<code>arena_control</code> <code>salve</code>), gardées sur
+  le combat (<code>club_bouts.salves_a</code> / <code>salves_b</code>, migration 57,
+  <a href="../../developpeurs/adr/0056-salves-combats-club/">ADR-0056</a>) ; règle dans <code>src/shared/domain/arena/salves.ts</code>.
+  Fiche du membre : total et moyenne par combat compté sur la période. Saisie manuelle et combats
+  antérieurs : pas de salves.</li>
 </ul>
 <h2 id="6-bibliothèque-dexercices">6. Bibliothèque d'exercices<a class="headerlink" href="#6-bibliothèque-dexercices" title="Permanent link">&para;</a></h2>
 <h3 id="format-du-fichier-dimport">Format du fichier d'import<a class="headerlink" href="#format-du-fichier-dimport" title="Permanent link">&para;</a></h3>
