@@ -72,7 +72,7 @@ Origine : `docs/REMOTE_SCORE_GUIDE.md` § 4. Le guide en donne la version en lan
 | `defaultPoolTimerSeconds` / `defaultTableTimerSeconds` | Durée du chrono (180 s par défaut) |
 | `blackCardEnabled` | Affiche les boutons **N** (exclusion). Défaut : désactivé |
 | `refereeFeatureEnabled` | Barre arbitre + changement d'arbitre sur tablette |
-| `signTableauMatches` | Signature des tireurs après chaque match de tableau |
+| `signTableauMatches` | Signature des tireurs après chaque match de tableau (défaut : activée) |
 | `trainerCommentsEnabled` | Ouvre l'espace `/formateur` |
 
 Options de session (panneau Saisie distante) : `cardAnnounce` (annonce des cartons : motifs

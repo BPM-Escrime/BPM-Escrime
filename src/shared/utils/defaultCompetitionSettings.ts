@@ -107,7 +107,7 @@ export function getFallbackCompetitionSettings(
     defaultPoolMaxScore: scores.pool,
     defaultTableMaxScore: scores.table,
     thirdPlaceMatch: false,
-    signTableauMatches: false,
+    signTableauMatches: true,
     blackCardEnabled: false,
     minTeamSize: 3,
   };
