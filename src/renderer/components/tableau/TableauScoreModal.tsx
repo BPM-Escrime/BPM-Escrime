@@ -91,6 +91,8 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
   const left = sideOf(leftKey);
   const right = sideOf(leftKey === 'A' ? 'B' : 'A');
   const limit = isUnlimitedScore ? 999 : maxScore;
+  // « V » tapé dans une case = score maximum (Sabre Laser : match au temps, pas de score max)
+  const victoryFillsMax = !isUnlimitedScore && maxScore > 0;
 
   const renderVictory = (side: ReturnType<typeof sideOf>) => (
     <button
@@ -130,6 +132,14 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
           if (e.key === 'Enter') {
             e.preventDefault();
             onSubmit();
+          } else if (e.key === 'v' || e.key === 'V') {
+            // « V » de la feuille de match : victoire au score maximum (15 en élimination
+            // directe) ; sans score maximum, désigne le vainqueur d'une égalité
+            e.preventDefault();
+            if (victoryFillsMax) side.setScore(String(maxScore));
+            else if (tieBreakByVictory && side.fencer) {
+              onVictoryChange?.(side.victory ? null : side.key);
+            }
           } else if (e.key === 'Tab' && e.shiftKey !== isLeft) {
             e.preventDefault();
             const inputs = e.currentTarget
@@ -209,7 +219,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
           {/* Info score max */}
           {!isUnlimitedScore && maxScore > 0 && (
             <p className="text-sm text-muted is-89a4cc">
-              {t('tableauScore.max_score', { n: maxScore })}
+              {t('tableauScore.max_score', { n: maxScore })} · V = {maxScore}
             </p>
           )}
 
