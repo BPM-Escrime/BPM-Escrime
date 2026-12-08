@@ -333,7 +333,15 @@ export function handleArenaControl(
       const lastUpdate = ctx.scoreUpdateDebounce.get(debounceKey) ?? 0;
       // Anti-rebond des tablettes (filtre temporel par socket+arène, distinct de shared debounce, #1898) ;
       // l'appareil n'envoie que des changements (PisteHub)
-      if (!('source' in source) && Date.now() - lastUpdate < ctx.SCORE_UPDATE_DEBOUNCE_MS) break;
+      // Zones du corps (ADR-0055) : jamais jetées par le filtre. La tablette envoie le score
+      // (addScore) puis les zones dans la même milliseconde : le second message porte la zone.
+      const carriesBody = data.corpsA !== undefined || data.corpsB !== undefined;
+      if (
+        !('source' in source) &&
+        !carriesBody &&
+        Date.now() - lastUpdate < ctx.SCORE_UPDATE_DEBOUNCE_MS
+      )
+        break;
       ctx.scoreUpdateDebounce.set(debounceKey, Date.now());
       // Supprimer la mort subite si désactivée en entraînement
       const effectiveSuddenDeath =
