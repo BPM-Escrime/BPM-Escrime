@@ -56,7 +56,10 @@ export interface TableauSheetOptions {
   cards?: Record<string, { A?: string[]; B?: string[] }>;
   /** Score maximum des matchs : touches 1 … N à cocher (colonne `touches` du modèle, #2475) */
   maxScore?: number;
-  /** QR de saisie distante par match (id du match → data URL), colonne `qr` du modèle (#2537) */
+  /**
+   * QR de saisie distante par match (id du match → data URL) : colonne `qr` du modèle (#2537) ;
+   * sans cette colonne, QR de la piste dans l'en-tête de chaque groupe de piste (#2495).
+   */
   stripQrDataUrls?: Record<string, string>;
   /**
    * Saut de page au changement de piste (#2494, défaut : oui). Non : les pistes s'enchaînent
@@ -285,7 +288,7 @@ export function generateTableauHTML(
   const hasArenas = real.some(m => m.arena != null);
 
   /** Groupe d'une page : matchs d'une même piste sous un même en-tête (ou sans en-tête) */
-  type PageGroup = { matches: TableauMatchForPDF[]; label?: string };
+  type PageGroup = { matches: TableauMatchForPDF[]; label?: string; arena?: number };
   const pages: PageGroup[][] = [];
 
   if (hasArenas) {
@@ -329,7 +332,11 @@ export function generateTableauHTML(
           }
           const label = arenaLabel(key);
           const isContinued = idx === 0 && i > 0 && ordered[i - 1].key === key;
-          page.push({ matches: [m], label: isContinued ? continued(label) : label });
+          page.push({
+            matches: [m],
+            label: isContinued ? continued(label) : label,
+            ...(key > 0 ? { arena: key } : {}),
+          });
         }
         pages.push(page);
       }
@@ -339,7 +346,13 @@ export function generateTableauHTML(
         const label = arenaLabel(key);
         for (let i = 0; i < group.length; i += matchesPerPage) {
           const chunk = group.slice(i, i + matchesPerPage);
-          pages.push([{ matches: chunk, label: i === 0 ? label : continued(label) }]);
+          pages.push([
+            {
+              matches: chunk,
+              label: i === 0 ? label : continued(label),
+              ...(key > 0 ? { arena: key } : {}),
+            },
+          ]);
         }
       }
     }
@@ -366,6 +379,18 @@ export function generateTableauHTML(
   </div>
   <div class="gold-bar"></div>`;
 
+  /**
+   * QR d'arbitrage de la piste dans l'en-tête du groupe (#2495) : saisie distante active
+   * (QR fourni) et piste affectée ; pas de doublon si la colonne `qr` (#2537) est imprimée.
+   */
+  const pisteHeaderQr = (group: PageGroup): string => {
+    if (group.arena == null || columns.includes('qr')) return '';
+    const src = group.matches
+      .map(m => options?.stripQrDataUrls?.[m.id])
+      .find((u): u is string => !!u);
+    return src ? `<img class="piste-section-qr" src="${src}" alt="QR" />` : '';
+  };
+
   let globalMatchNum = 0;
   const pagesHTML = pages
     .map((page, pageIdx) => {
@@ -382,8 +407,9 @@ export function generateTableauHTML(
               return roundHeader + renderMatchCard(match, globalMatchNum);
             })
             .join('');
+          const headerQr = pisteHeaderQr(group);
           const sectionHeader = group.label
-            ? `<div class="piste-section-header">${group.label} — ${pdfT('bouts_count', group.matches.length !== 1 ? '{{count}} combats' : '{{count}} combat', { count: group.matches.length })}</div>`
+            ? `<div class="piste-section-header${headerQr ? ' piste-section-header--qr' : ''}"><span>${group.label} — ${pdfT('bouts_count', group.matches.length !== 1 ? '{{count}} combats' : '{{count}} combat', { count: group.matches.length })}</span>${headerQr}</div>`
             : '';
           return sectionHeader + cards;
         })
@@ -452,6 +478,20 @@ export function generateTableauHTML(
       /* En-tête jamais seul en bas de page : il suit sa première feuille (#2494) */
       break-after: avoid;
       page-break-after: avoid;
+    }
+
+    /* QR d'arbitrage de la piste (#2495) : fond blanc pour la lecture au téléphone */
+    .piste-section-header--qr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .piste-section-qr {
+      width: 20mm;
+      height: 20mm;
+      background: #fff;
+      padding: 1mm;
+      border-radius: 2px;
     }
 
     .round-sub-header {
