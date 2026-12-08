@@ -167,4 +167,48 @@ describe('TableauScoreModal', () => {
       }
     });
   });
+  describe('saisie du V (victoire au score maximum)', () => {
+    const inputsOf = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll<HTMLInputElement>('input[type="number"]'));
+
+    it('V dans une case : score maximum (15 touches)', () => {
+      const { props, utils } = setup();
+      const [left, right] = inputsOf(utils.baseElement);
+      fireEvent.keyDown(right, { key: 'V' });
+      expect(props.setEditScoreA).toHaveBeenCalledWith('15');
+      fireEvent.keyDown(left, { key: 'v' });
+      expect(props.setEditScoreB).toHaveBeenCalledWith('15');
+    });
+
+    it('V suit le score maximum de la formule', () => {
+      const { props, utils } = setup({ maxScore: 10 });
+      fireEvent.keyDown(inputsOf(utils.baseElement)[1], { key: 'V' });
+      expect(props.setEditScoreA).toHaveBeenCalledWith('10');
+    });
+
+    it('rappel « V = 15 » sous les cases', () => {
+      setup();
+      expect(screen.getByText(/V = 15/)).toBeInTheDocument();
+    });
+
+    it('sans score maximum (Sabre Laser) : V désigne le vainqueur, jamais un score', () => {
+      const onVictoryChange = vi.fn();
+      const { props, utils } = setup({
+        isUnlimitedScore: true,
+        maxScore: 0,
+        tieBreakByVictory: true,
+        onVictoryChange,
+      });
+      fireEvent.keyDown(inputsOf(utils.baseElement)[1], { key: 'V' });
+      expect(props.setEditScoreA).not.toHaveBeenCalled();
+      expect(onVictoryChange).toHaveBeenCalledWith('A');
+    });
+
+    it('sans score maximum ni départage par V : V ignoré', () => {
+      const { props, utils } = setup({ isUnlimitedScore: true, maxScore: 0 });
+      fireEvent.keyDown(inputsOf(utils.baseElement)[0], { key: 'V' });
+      expect(props.setEditScoreA).not.toHaveBeenCalled();
+      expect(props.setEditScoreB).not.toHaveBeenCalled();
+    });
+  });
 });
