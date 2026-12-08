@@ -623,6 +623,7 @@
     "redo": "Redo a pool score",
     "new_competition": "New competition",
     "validate": "Validate / Open",
+    "tableau_code_search": "Bracket: jump to the quick match code field (Q1, D2…), then Enter to record the score",
     "simplified_tab": "Simplified pool entry: confirm and go to the next / previous cell (existing score selected, editable). An unambiguous score moves on by itself",
     "simplified_v": "Simplified pool entry: V = win at max score; W + digit (e.g. W4) = win at that score, below the max score or on a tie",
     "print_sheets": "Print pool / match sheets",

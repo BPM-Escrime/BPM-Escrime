@@ -582,6 +582,7 @@
     "title": "Tastaturkürzel",
     "undo": "Pool-Eingabe rückgängig",
     "validate": "Bestätigen / Öffnen",
+    "tableau_code_search": "Tableau: zum Schnelleingabefeld für den Gefechtscode springen (Q1, D2…), dann Enter zur Ergebniseingabe",
     "simplified_tab": "Vereinfachte Pool-Eingabe: bestätigen und zur nächsten / vorherigen Zelle (vorhandenes Ergebnis markiert, änderbar). Ein eindeutiges Ergebnis springt automatisch weiter",
     "simplified_v": "Vereinfachte Pool-Eingabe: V = Sieg mit Höchstpunktzahl; W + Ziffer (z. B. W4) = Sieg mit dieser Punktzahl, unter der Höchstpunktzahl oder bei Gleichstand",
     "next_phase": "Nächste Phase",
