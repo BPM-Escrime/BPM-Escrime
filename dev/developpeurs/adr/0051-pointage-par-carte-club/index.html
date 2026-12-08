@@ -3140,7 +3140,7 @@
 
 <h1 id="adr-0051--on-pointe-un-tireur-en-compétition-par-sa-carte-de-membre-du-mode-club-checkinbymembercard-lien-par-la-licence-sans-migration">ADR-0051 — On pointe un tireur en compétition par sa carte de membre du Mode Club (<code>checkInByMemberCard</code>), lien par la licence, sans migration<a class="headerlink" href="#adr-0051--on-pointe-un-tireur-en-compétition-par-sa-carte-de-membre-du-mode-club-checkinbymembercard-lien-par-la-licence-sans-migration" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Proposée ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : exception <code>--server</code> au rôle <code>admin</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)</li>
 <li><strong>Date</strong> : 2026-11-30</li>
 <li><strong>Tickets</strong> : #2383 ; suite du Mode Club #1872. Complète <a href="../0018-commandes-inscription/">ADR-0018</a> et
   <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>, nommage <a href="../0008-nommage-contrat/">ADR-0008</a>,
@@ -3160,7 +3160,8 @@
 <li>Le membre du club (<code>club_members</code>) et le tireur d'une épreuve (<code>fencers</code>) ne sont liés par rien.
   Les deux ont un champ <code>license</code> libre, facultatif. <code>identityKey</code> (<code>src/shared/utils/personIdentity.ts</code>)
   regroupe déjà par licence sans espaces.</li>
-<li>Les opérations du Mode Club ne sont jamais servies sur le réseau (ADR-0022).</li>
+<li>Les opérations du Mode Club ne sont jamais servies sur le réseau, sauf au rôle <code>admin</code> d'un
+  poste en <code>--server</code> (ADR-0022). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « ne sont jamais servies sur le réseau (ADR-0022) ».)</em></li>
 </ul>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <h3 id="lien-carte--tireur">Lien carte → tireur<a class="headerlink" href="#lien-carte--tireur" title="Permanent link">&para;</a></h3>
@@ -3202,7 +3203,8 @@
 <li>Tablette ou téléphone : page d'appel distante (<code>checkin.html</code>), caméra, route
   <code>POST /api/checkin/card</code> derrière <code>checkinGuard</code>, qui appelle la même commande par
   <code>runRemoteCommand</code>. Seul le code de la carte circule ; aucune opération du Mode Club n'est
-  servie sur le réseau (ADR-0022 inchangée).</li>
+  servie sur le réseau hors <code>--server</code> (ADR-0022). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « servie sur le réseau (ADR-0022
+  inchangée). »)</em></li>
 </ul>
 <h3 id="licence-du-membre">Licence du membre<a class="headerlink" href="#licence-du-membre" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3226,7 +3228,8 @@
 <li>Un tireur sans licence dans l'épreuve, ou dont la licence diffère de celle du club (saisie,
   espaces internes autres que blancs), ne se pointe que par le nom.</li>
 <li>La commande lit <code>club_members</code> depuis le moteur d'épreuve : premier lien épreuve → Mode Club.
-  Le test « jamais sur le réseau » d'ADR-0022 reste vrai pour <code>contractClub.ts</code>.</li>
+  Le test « jamais sur le réseau » d'ADR-0022 reste vrai pour <code>contractClub.ts</code>, hors <code>--server</code>.
+  <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « reste vrai pour <code>contractClub.ts</code>. »)</em></li>
 <li>Lot 1 (#2383) : domaine (<code>src/shared/domain/fencers/memberCheckIn.ts</code>), commande et requête
   (<code>src/main/engine/commands/memberCardCheckIn.ts</code>), codes d'erreur, outil MCP, bouton « Scanner
   une carte » de l'appel et sa fenêtre (<code>CardCheckInModal</code>, repli par nom).</li>

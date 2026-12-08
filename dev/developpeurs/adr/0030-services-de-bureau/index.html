@@ -3206,7 +3206,7 @@
 
 <h1 id="adr-0030--les-fonctions-de-lapplication-de-bureau-passent-par-platformservicesdesktop">ADR-0030 — Les fonctions de l'application de bureau passent par <code>PlatformServices.desktop</code><a class="headerlink" href="#adr-0030--les-fonctions-de-lapplication-de-bureau-passent-par-platformservicesdesktop" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (opérations de dossier : jamais servies sur le réseau, même en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
 <li><strong>Date</strong> : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)</li>
 <li><strong>Tickets</strong> : #1981 (lot 4, suite), épique #1978 ; complète <a href="../0021-services-plateforme/">ADR-0021</a></li>
 </ul>
@@ -3421,7 +3421,12 @@ de <code>src/shared/platform</code> n'est pas compté.</p>
   écrire.</li>
 <li><code>setBackupDir</code>, <code>setCompetitionBackupDir</code> et <code>addAgentFolder</code> sont des fonctions du poste
   (ADR-0022) : jamais servies sur le réseau ni à la vue DT, sans journal, <strong>sans outil MCP</strong>. Un
-  agent ne peut pas élargir lui-même la liste des dossiers qu'il a le droit de lire.</li>
+  agent ne peut pas élargir lui-même la liste des dossiers qu'il a le droit de lire. Même en
+  <code>--server</code>, les opérations de dossier (<code>setBackupDir</code>, <code>resetBackupDir</code>,
+  <code>setCompetitionBackupDir</code>, <code>resetCompetitionBackupDir</code>, <code>addAgentFolder</code>, <code>removeAgentFolder</code>)
+  et leurs lectures (<code>getBackupDir</code>, <code>getCompetitionBackupDir</code>, <code>listAgentFolders</code>, <code>getResolvedSetting</code> sur <code>agentFolders</code>, champ <code>agentFolders</code> de
+  <code>getStationSettings</code>) restent hors
+  réseau. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : ajout.)</em></li>
 <li>Côté main, un seul canal générique <code>dialog:pickDirectory</code> remplace <code>backup:chooseDir</code>,
   <code>backup:pickCompetitionDir</code> et <code>settings:addAgentFolder</code> : trois canaux en moins, un en plus.</li>
 <li>Exception : <code>updater.chooseDownloadDir</code> garde choix et écriture dans le main. La mise à jour

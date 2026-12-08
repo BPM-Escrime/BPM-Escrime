@@ -3140,7 +3140,7 @@
 
 <h1 id="adr-0059--appels-du-dt-relayés-aux-postes-clients-et-acquittés-depuis-tout-poste">ADR-0059 — Appels du DT relayés aux postes clients et acquittés depuis tout poste<a class="headerlink" href="#adr-0059--appels-du-dt-relayés-aux-postes-clients-et-acquittés-depuis-tout-poste" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (en attente de la validation du mainteneur avant tout code)</li>
+<li><strong>Statut</strong> : Proposée (en attente de la validation du mainteneur avant tout code) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : exception <code>--server</code> au rôle <code>admin</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)</li>
 <li><strong>Date</strong> : 2026-12-07</li>
 <li><strong>Tickets</strong> : #2534 ; liens #2456, #2526, #2533, #2535. Amende l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a> (droits) et précise l'<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a> (fonctions du poste)</li>
 </ul>
@@ -3153,7 +3153,7 @@
   <code>arenaControl.ts</code>, <code>matchFinish.ts</code>, <code>routes/matchRoutes.ts</code>. Acquittement :
   <code>RemoteScoreServer.acknowledgeDTCall</code> émet <code>arena:{id}:dt_call_ack</code> à la tablette.</li>
 <li>Ces deux opérations sont en <code>remote:admin</code> : fonction du poste, jamais servie sur le réseau
-  (ADR-0022) et jamais relayée par le poste client (<code>relayed()</code>, <code>ipcAdapter.ts</code>, ADR-0029). Un
+  hors <code>--server</code> (ADR-0022) <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « jamais servie sur le réseau (ADR-0022) ».)</em> et jamais relayée par le poste client (<code>relayed()</code>, <code>ipcAdapter.ts</code>, ADR-0029). Un
   poste client ne voit donc aucun appel et ne peut pas l'acquitter.</li>
 <li>L'état « appels en cours » n'existe que dans l'écran du poste serveur (<code>DTCallNotification</code>,
   <code>useState</code>). Un écran ouvert après l'appel, ou rechargé, le perd.</li>

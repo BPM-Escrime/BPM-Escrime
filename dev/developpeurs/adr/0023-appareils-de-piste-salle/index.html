@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0023--les-appareils-de-piste-se-déclarent-sur-la-salle--lépreuve-peut-seulement-passer-une-piste-en-manuel">ADR-0023 — Les appareils de piste se déclarent sur la salle ; l'épreuve peut seulement passer une piste en manuel<a class="headerlink" href="#adr-0023--les-appareils-de-piste-se-déclarent-sur-la-salle--lépreuve-peut-seulement-passer-une-piste-en-manuel" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-22)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (opérations <code>remote:admin</code> servies au rôle <code>admin</code> d'un poste en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #2117, #1981 (ADR-0022, groupe appareils), #1829, #1960, #1878, #2033, #2075 ; s'appuie sur
   l'<a href="../0019-plan-arene-salle/">ADR-0019</a></li>
@@ -3163,7 +3163,8 @@ l'appareil.</p>
 </ul>
 <p><strong>Contrat</strong></p>
 <p>Les opérations entrent dans le contrat selon l'<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>,
-avec le droit <code>remote:admin</code>, jamais servies sur le réseau :</p>
+avec le droit <code>remote:admin</code>, jamais servies sur le réseau, sauf au rôle <code>admin</code> d'un poste en
+<code>--server</code> (<a href="../0060-mode-serveur-application-web/">ADR-0060</a>) <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « jamais servies sur le réseau ».)</em> :</p>
 <ul>
 <li><code>setStripDevice({ venueId, strip, device | null })</code> ;</li>
 <li><code>listStripDevices({ venueId })</code> ;</li>

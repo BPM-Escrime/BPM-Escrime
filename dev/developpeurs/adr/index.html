@@ -3190,13 +3190,13 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 </tr>
 <tr>
 <td><a href="0022-fonctions-du-poste-contrat/">0022</a></td>
-<td>Fonctions du poste (serveur distant, Mode Club, appareils, réglages, publication GREG / FTP) dans le contrat, sans journal et hors réseau, sauf la gestion des comptes (ADR-0054)</td>
+<td>Fonctions du poste (serveur distant, Mode Club, appareils, réglages, publication GREG / FTP) dans le contrat, sans journal et hors réseau, sauf la gestion des comptes (ADR-0054) et le rôle <code>admin</code> en <code>--server</code> (ADR-0060)</td>
 <td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0023-appareils-de-piste-salle/">0023</a></td>
 <td>Appareils de piste déclarés sur les pistes de la salle ; l'épreuve ne fait que passer une piste en manuel</td>
-<td>Acceptée</td>
+<td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0024-tableaux-separes-equipes-moteur/">0024</a></td>
@@ -3211,7 +3211,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0026-recherche-de-lieu/">0026</a></td>
 <td>La recherche de lieu passe par le poste (<code>listPlaceSuggestions</code>), sur Photon puis la Géoplateforme IGN, gratuits sans clé</td>
-<td>Acceptée</td>
+<td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0027-choregraphies-document-bibliotheque/">0027</a></td>
@@ -3231,7 +3231,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0030-services-de-bureau/">0030</a></td>
 <td>Fonctions de l'application de bureau (menu, mise à jour, fenêtre, langue, impression native, choix de dossier) derrière <code>PlatformServices.desktop</code>, absent dans le navigateur</td>
-<td>Acceptée</td>
+<td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0031-zones-de-touche-combats-club/">0031</a></td>
@@ -3351,7 +3351,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0054-amendement-0029-rbac-granulaire/">0054</a></td>
 <td>Amendement de l'ADR-0029 : permissions granulaires du catalogue, rôles personnalisés, portées et attributions directes des comptes du poste serveur ; MCP et tablettes hors périmètre</td>
-<td>Acceptée</td>
+<td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0055-zones-du-corps-par-touche/">0055</a></td>
@@ -3376,6 +3376,11 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0059-appels-dt-multi-poste/">0059</a></td>
 <td>Appels du DT : registre en mémoire du moteur, <code>listDtCalls</code> / <code>onDtCalls</code>, <code>acknowledgeDtCall</code> en <code>score:write</code>, relayés aux postes clients</td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="0060-mode-serveur-application-web/">0060</a></td>
+<td>Mode serveur (<code>--server</code>) : application entière dans un navigateur, servie par le serveur du poste (8065), jeton en cookie <code>HttpOnly</code>, compte <code>admin</code> / <code>admin</code> initial à changer, fonctions du poste au seul <code>admin</code> en mode serveur</td>
 <td>Proposée</td>
 </tr>
 </tbody>

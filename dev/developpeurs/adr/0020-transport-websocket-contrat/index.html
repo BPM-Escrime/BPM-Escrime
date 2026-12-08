@@ -3140,7 +3140,7 @@
 
 <h1 id="adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord">ADR-0020 — Le contrat passe aussi par Socket.IO : <code>WsClient</code>, en lecture seule d'abord<a class="headerlink" href="#adr-0020--le-contrat-passe-aussi-par-socketio--wsclient-en-lecture-seule-dabord" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par <code>decideAccess</code>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur : l'application entière dans un navigateur, entrée <code>web</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #1981 (lot 3), #1982, épique #1978</li>
 </ul>
@@ -3225,7 +3225,9 @@ sans compte.)</em></p>
 <li>un jeton en cookie <code>bp_dt_token</code>, valide 8 h, invalidé quand le mot de passe change ;</li>
 <li>les mêmes limites de tentatives de connexion.</li>
 <li>Le handshake de <code>/api</code> refuse un socket sans jeton valide.</li>
-<li>L'espace s'active et se règle par des commandes du contrat, depuis l'écran du poste serveur.
+<li>L'espace s'active et se règle par des commandes du contrat, depuis l'écran du poste serveur,
+  ou, en <code>--server</code>, depuis l'application web au rôle <code>admin</code>. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « depuis l'écran du
+  poste serveur. »)</em>
   Il n'y a pas de nouveau canal <code>ipcMain.handle</code>.</li>
 </ul>
 <h3 id="données">Données<a class="headerlink" href="#données" title="Permanent link">&para;</a></h3>
@@ -3264,8 +3266,10 @@ sans compte.)</em></p>
 <li>La page se met à jour par <code>onCompetitionEvents</code>, puis par les abonnements de
   l'<a href="../0010-bus-evenements/">ADR-0010</a> quand ils remplaceront celui-ci : signal reçu, puis
   relecture.</li>
-<li>L'application React entière dans un navigateur attend le cliquet <code>electronApiCalls</code> à 0 et
-  <code>PlatformServices</code> (lot 4). Ce n'est pas l'objet de cette ADR.</li>
+<li>L'application React entière dans un navigateur passe par <code>WsClient</code>, entrée <code>web</code> servie par le
+  serveur du poste en <code>--server</code> (<a href="../0060-mode-serveur-application-web/">ADR-0060</a>). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « L'application React entière dans un
+  navigateur attend le cliquet <code>electronApiCalls</code> à 0 et <code>PlatformServices</code> (lot 4). Ce n'est pas
+  l'objet de cette ADR. ».)</em></li>
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <p>Ordre de livraison, en plusieurs PR :</p>

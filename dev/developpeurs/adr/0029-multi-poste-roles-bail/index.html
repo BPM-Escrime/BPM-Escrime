@@ -3046,7 +3046,7 @@
 
 <h1 id="adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve">ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve<a class="headerlink" href="#adr-0029--multi-poste--poste-client-comptes-à-mot-de-passe-droits-fins-bail-par-épreuve" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, <code>--headless</code> restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07). <strong>Mise en œuvre par lots</strong> : chaque phrase marquée « Amendé le 2026-12-07 » décrit la cible et prend effet avec le lot de l'ADR-0054 qui la livre : lot 2, catalogue <code>permissions.ts</code>, rôles système, portées et <code>decideAccess</code> ; lot 3, contrat en listes de permissions, nouveaux noms (<code>score:write_*</code>, <code>pools:*</code>, <code>tableau:*</code>…), <code>scope_denied</code> ; lot 4, comptes version 2 (plusieurs rôles, portées, attributions, tous les rôles à la création), gestion des comptes sur <code>/api</code>, journal de sécurité. Jusqu'au lot qui la livre, le code garde la phrase remplacée : droits <code>AccessRight</code>, un rôle et <code>competitionIds</code> par compte, comptes en <code>station:admin</code>, refus <code>permission_denied</code></li>
+<li><strong>Statut</strong> : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, <code>--headless</code> restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07). <strong>Mise en œuvre par lots</strong> : chaque phrase marquée « Amendé le 2026-12-07 » décrit la cible et prend effet avec le lot de l'ADR-0054 qui la livre : lot 2, catalogue <code>permissions.ts</code>, rôles système, portées et <code>decideAccess</code> ; lot 3, contrat en listes de permissions, nouveaux noms (<code>score:write_*</code>, <code>pools:*</code>, <code>tableau:*</code>…), <code>scope_denied</code> ; lot 4, comptes version 2 (plusieurs rôles, portées, attributions, tous les rôles à la création), gestion des comptes sur <code>/api</code>, journal de sécurité. Jusqu'au lot qui la livre, le code garde la phrase remplacée : droits <code>AccessRight</code>, un rôle et <code>competitionIds</code> par compte, comptes en <code>station:admin</code>, refus <code>permission_denied</code> ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (mode serveur <code>--server</code> : compte <code>admin</code> / <code>admin</code> initial à changer, application web servie par le serveur du poste, fonctions du poste au rôle <code>admin</code> du réseau en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
 <li><strong>Date</strong> : 2026-11-24</li>
 <li><strong>Tickets</strong> : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'<a href="../0020-transport-websocket-contrat/">ADR-0020</a></li>
@@ -3131,7 +3131,9 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   (<code>station:admin</code>, <code>remote:admin</code>), même quand elles portent <code>competitionId</code> (serveur distant
   d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau, sauf la
   gestion des comptes, rôles et attributions (<code>station:manage_accounts</code>), servie sur <code>/api</code> au
-  compte qui la détient à partir du lot 4 de l'ADR-0054. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout de l'exception ; remplace
+  compte qui la détient à partir du lot 4 de l'ADR-0054, et sauf au rôle <code>admin</code> d'un poste en
+  <code>--server</code>, hors opérations refusées par l'ADR-0060 (dossiers, réglage du serveur du poste, poste client) (<a href="../0060-mode-serveur-application-web/">ADR-0060</a>). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace
+  « à partir du lot 4 de l'ADR-0054. »)</em> <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : ajout de l'exception ; remplace
   « elles ne sont jamais servies sur le réseau ».)</em></li>
 </ul>
 <h3 id="rôles--une-matrice-pure-dans-le-domaine">Rôles : une matrice pure, dans le domaine<a class="headerlink" href="#rôles--une-matrice-pure-dans-le-domaine" title="Permanent link">&para;</a></h3>
@@ -3155,7 +3157,7 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <tbody>
 <tr>
 <td><code>admin</code></td>
-<td>toutes, dont <code>score:correct_finished</code> et <code>station:manage_accounts</code> ; les fonctions du poste (<code>club:*</code>, <code>station:admin</code>, <code>remote:admin</code>) au seul poste local, jamais à un compte du réseau (refus de l'adaptateur <code>/api</code> avant <code>decideAccess</code>, <code>wsAccountRefusal</code> de <code>wsAdapter.ts</code> ; décisions de <code>decideAccess</code> inchangées)</td>
+<td>toutes, dont <code>score:correct_finished</code> et <code>station:manage_accounts</code> ; les fonctions du poste (<code>club:*</code>, <code>station:admin</code>, <code>remote:admin</code>) au seul poste local, jamais à un compte du réseau, sauf en <code>--server</code> hors opérations refusées par l'ADR-0060 (dossiers, réglage du serveur du poste, poste client) (refus de l'adaptateur <code>/api</code> avant <code>decideAccess</code>, <code>wsAccountRefusal</code> de <code>wsAdapter.ts</code> ; décisions de <code>decideAccess</code> inchangées) <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « au seul poste local, jamais à un compte du réseau (refus »)</em></td>
 <td><code>station</code></td>
 </tr>
 <tr>
@@ -3214,10 +3216,12 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   seul rôle proposé à la création est <code>assistant</code>. Les autres rôles de la matrice restent dans le
   domaine et viendront avec le bail (lot 5). »)</em></li>
 <li>Mot de passe haché (scrypt, comme <code>auth.ts</code>), même exigence de robustesse que les espaces du
-  serveur distant (<code>assertPasswordStrength</code>), mêmes limites de tentatives. Jamais stocké en clair,
+  serveur distant (<code>assertPasswordStrength</code>), sauf le compte <code>admin</code> initial d'un poste en
+  <code>--server</code>, mêmes limites de tentatives. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « (<code>assertPasswordStrength</code>), mêmes limites de tentatives. »)</em> Jamais stocké en clair,
   ni sur le serveur ni sur le client.</li>
 <li>La connexion passe par une route du serveur du mode Client-Serveur (ci-dessous). Elle rend un
-  jeton de session (8 h), présenté au handshake de <code>/api</code>. <em>(Amendé le 2026-11-30 : remplace « La
+  jeton de session (8 h), présenté au handshake de <code>/api</code>, sauf au compte marqué
+  <code>mustChangePassword</code> (<code>password_change_required</code>). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « présenté au handshake de <code>/api</code>. »)</em> <em>(Amendé le 2026-11-30 : remplace « La
   connexion passe par une route du serveur distant, comme celle des arènes. »)</em> Le jeton est révoqué quand le compte est
   supprimé ou son mot de passe changé ; le client est alors déconnecté.</li>
 <li>Le PIN et le QR à usage unique sont reportés : à décider avec les rôles de salle (pointage).</li>
@@ -3227,10 +3231,14 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   détient, sous la règle anti-escalade de l'ADR-0054 (§ 2) ; le poste serveur la détient en local.
   <strong>Aucune migration SQL.</strong> <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « commandes du contrat en <code>station:admin</code>, jamais
   servies sur le réseau », à partir du lot 4.)</em></li>
-<li><strong>Sans compte, rien ne change</strong> : pas de fichier ou fichier vide → le poste local est <code>admin</code>,
-  <code>/api</code> n'accepte aucune commande (ADR-0020).</li>
+<li><strong>Sans compte, rien ne change</strong> hors <code>--server</code> : pas de fichier ou fichier vide → le poste
+  local est <code>admin</code>, <code>/api</code> n'accepte aucune commande (ADR-0020). En <code>--server</code>, le moteur crée le
+  compte <code>admin</code> / <code>admin</code> marqué <code>mustChangePassword</code>, seule exception à
+  <code>assertPasswordStrength</code> ; pas de jeton avant le changement (<a href="../0060-mode-serveur-application-web/">ADR-0060</a>). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « <strong>Sans compte,
+  rien ne change</strong> : pas de fichier ou fichier vide → le poste local est <code>admin</code>, <code>/api</code> n'accepte
+  aucune commande (ADR-0020). ».)</em></li>
 <li>Les comptes sont déclarés une seule fois, dans les paramètres de l'application, et valent pour
-  toutes les épreuves du poste : l'écran crée un compte de portée <code>station</code>. Un compte qui porte
+  toutes les épreuves du poste : l'écran crée un compte de portée <code>station</code>. En <code>--server</code>, le moteur crée aussi le compte <code>admin</code> initial (ci-dessus). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : ajout.)</em> Un compte qui porte
   des épreuves (créé avant cet amendement) les garde, en portées <code>competition</code>. <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace
   « l'écran crée un compte sans épreuves désignées. Un compte qui en porte (créé avant cet
   amendement) les garde. »)</em> <em>(Amendé le 2026-11-30 : remplace « Le mode
@@ -3242,18 +3250,26 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <ul>
 <li>Les postes clients ne passent plus par les serveurs distants des épreuves, mais par un serveur
   unique du poste (<code>src/main/station/stationServer.ts</code>) : route de connexion des comptes et
-  <code>/api</code> (<code>stationApi.ts</code>, même adaptateur <code>wsAdapter.ts</code>), rien d'autre. Les tablettes, écrans
-  et la Vue DT gardent le serveur distant de chaque épreuve.</li>
+  <code>/api</code> (<code>stationApi.ts</code>, même adaptateur <code>wsAdapter.ts</code>), et, en <code>--server</code> seulement,
+  l'application web, sa page <code>/login</code> et la route de changement du mot de passe du compte
+  initial (<a href="../0060-mode-serveur-application-web/">ADR-0060</a>). Les tablettes, écrans et la Vue DT gardent le
+  serveur distant de chaque épreuve. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « rien d'autre ».)</em></li>
 <li>Désactivé par défaut. Il s'active dans <strong>Paramètres → Mode Client-Serveur</strong>, section placée
-  entre « Salles et pistes » et « Système », avec les comptes des postes clients. Le volet
-  « Postes clients » de la saisie distante (mode expert) disparaît.</li>
+  entre « Salles et pistes » et « Système », avec les comptes des postes clients, ou pour une
+  exécution par <code>--server</code>. Le volet
+  « Postes clients » de la saisie distante (mode expert) disparaît. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « avec les comptes des
+  postes clients. Le volet ».)</em></li>
 <li>Un seul port pour toutes les épreuves : 8065 par défaut, ou le premier port libre suivant
   s'il est pris (sondage de <code>portProbe.ts</code>, ports des serveurs distants réservés). HTTPS par
   défaut, avec le certificat du poste (<code>certManager.ts</code>) ; HTTP reste permis avec l'avertissement
   du poste client.</li>
 <li>Réglages du poste (<code>&lt;userData&gt;/station-server.json</code> : activé, port, HTTPS), appliqués au
-  démarrage de l'application. Opérations du contrat en <code>station:admin</code>, jamais servies sur le
-  réseau : <code>getStationServerStatus</code>, <code>updateStationServerSettings</code>.</li>
+  démarrage de l'application, sauf en <code>--server</code>, qui suit la ligne de commande sans écrire le
+  fichier. Opérations du contrat en <code>station:admin</code> : <code>getStationServerStatus</code>, servie au rôle
+  <code>admin</code> en <code>--server</code> seulement ; <code>updateStationServerSettings</code>, jamais servie sur le réseau
+  (<a href="../0060-mode-serveur-application-web/">ADR-0060</a>). <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « appliqués au démarrage de l'application. Opérations du contrat en
+  <code>station:admin</code>, jamais servies sur le réseau : <code>getStationServerStatus</code>,
+  <code>updateStationServerSettings</code>. ».)</em></li>
 <li>L'adresse du serveur s'affiche dans les paramètres ; l'empreinte SHA-256 du certificat s'affiche
   en infobulle de cette adresse.</li>
 <li>Ce serveur n'a pas le filtre <code>publicDto.ts</code> : il ne sert que des comptes, qui reçoivent les
@@ -3359,7 +3375,8 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
 <li><code>listRoles</code>, <code>createRole</code>, <code>updateRole</code>, <code>deleteRole</code>, <code>grantStationAccount</code>,
   <code>revokeStationAccount</code> en <code>station:manage_accounts</code>, servies sur <code>/api</code> comme les comptes ;
   <code>listPermissions</code> (catalogue) et <code>listStationAudit</code> (journal de sécurité) en <code>station:admin</code>,
-  jamais servies sur le réseau.
+  jamais servies sur le réseau, sauf au rôle <code>admin</code> d'un poste en <code>--server</code>. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace
+  « jamais servies sur le réseau ».)</em>
   <em>(Amendé le 2026-12-07, <a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> : remplace « <code>createStationAccount</code> (<code>login</code>, <code>password</code>, <code>role</code>, <code>competitionIds</code>),
   <code>updateStationAccount</code>, <code>deleteStationAccount</code>, <code>listStationAccounts</code> — en <code>station:admin</code>. » ;
   ajout des opérations de rôles et d'attributions.)</em></li>
@@ -3386,6 +3403,8 @@ que l'orchestration de l'épreuve, jamais la saisie.</p>
   mode Client-Serveur (ci-dessus) s'active aussi sur un poste avec fenêtre. <em>(Amendé le
   2026-11-30 : remplace « <code>--headless</code> reste le seul mode serveur. Le même binaire sert de poste
   et de serveur. »)</em></li>
+<li><code>--server</code> implique <code>--headless</code> et allume le serveur du poste pour l'exécution, avec
+  l'application web. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : ajout.)</em></li>
 <li>Image Docker <code>bellepoule-modern-server</code> : Electron sous <code>xvfb-run</code>, base dans un volume monté
   sur <code>&lt;userData&gt;</code>. Paquet <code>deb</code> arm64 avec un service systemd pour le Raspberry Pi (#2457).</li>
 </ul>

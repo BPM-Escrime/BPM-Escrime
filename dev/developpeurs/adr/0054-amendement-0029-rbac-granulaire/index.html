@@ -3206,7 +3206,7 @@
 
 <h1 id="adr-0054--amendement-de-ladr-0029--permissions-granulaires-rôles-personnalisés-et-portées">ADR-0054 — Amendement de l'ADR-0029 : permissions granulaires, rôles personnalisés et portées<a class="headerlink" href="#adr-0054--amendement-de-ladr-0029--permissions-granulaires-rôles-personnalisés-et-portées" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-07, par le mainteneur ; réponses aux questions ouvertes ci-dessous). Amendement de l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, réécrite sur place le même jour</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-07, par le mainteneur ; réponses aux questions ouvertes ci-dessous). Amendement de l'<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, réécrite sur place le même jour ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (le rôle système <code>admin</code> porte les fonctions du poste sur le réseau en <code>--server</code> ; jamais accordables à un rôle personnalisé ni par attribution ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2526 (RBAC granulaire), #1982, épique #1978</li>
 <li><strong>Amende</strong> : ADR-0029, sections « Droits », « Rôles », « Comptes », « Opérations du contrat » ; dans les sections « Poste client », « Bail » et « Journal », les seuls noms de droits, les codes de refus, le relais de la gestion des comptes et le renvoi au journal de sécurité ; « Conséquences » (noms des droits). Le fond du bail, du mode Client-Serveur, du journal de l'épreuve et de l'annonce mDNS ne change pas. ADR-0022 : exception pour <code>station:manage_accounts</code>, servie sur le réseau.</li>
@@ -3276,11 +3276,11 @@
 </tr>
 <tr>
 <td><code>club:read</code>, <code>club:write</code>, <code>station:admin</code>, <code>remote:admin</code></td>
-<td>inchangés ; restent des fonctions du poste (ADR-0022), détenues par le seul poste local (rôle <code>admin</code> du poste), jamais accordables à un compte du réseau</td>
+<td>inchangés ; restent des fonctions du poste (ADR-0022), détenues par le poste local (rôle <code>admin</code> du poste) et, en <code>--server</code>, par le rôle système <code>admin</code> d'un compte du réseau, hors opérations refusées par l'ADR-0060 (dossiers, réglage du serveur du poste, poste client) ; jamais accordables par un rôle personnalisé ou une attribution <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « détenues par le seul poste local (rôle <code>admin</code> du poste), jamais accordables à un compte du réseau ».)</em></td>
 </tr>
 <tr>
 <td>(aucun)</td>
-<td><code>station:manage_accounts</code> : nouvelle permission, seule permission <code>station:*</code> accordable à un compte ; dans les rôles système, accordée au seul <code>admin</code> (pas d'élargissement des autres rôles)</td>
+<td><code>station:manage_accounts</code> : nouvelle permission, seule permission <code>station:*</code> accordable à un compte par un rôle personnalisé ou une attribution <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « seule permission <code>station:*</code> accordable à un compte ».)</em> ; dans les rôles système, accordée au seul <code>admin</code> (pas d'élargissement des autres rôles)</td>
 </tr>
 </tbody>
 </table>
@@ -3326,7 +3326,7 @@
 <li><code>listRoles</code>, <code>createRole</code>, <code>updateRole</code>, <code>deleteRole</code> ; <code>listPermissions</code> (catalogue, lecture seule) ;</li>
 <li><code>grantStationAccount</code>, <code>revokeStationAccount</code> (attributions directes, sur une portée) ;</li>
 <li>les opérations existantes <code>createStationAccount</code>, <code>updateStationAccount</code>, <code>deleteStationAccount</code>, <code>listStationAccounts</code> gardent leur nom et prennent les nouveaux champs ;</li>
-<li>rôles, attributions et comptes en <code>station:manage_accounts</code> : servies sur <code>/api</code> à un compte qui la détient, sous la règle anti-escalade (§ 2) ; le poste serveur la détient toujours, en local. <code>listPermissions</code> et <code>listStationAudit</code> en <code>station:admin</code>, jamais servies sur le réseau.</li>
+<li>rôles, attributions et comptes en <code>station:manage_accounts</code> : servies sur <code>/api</code> à un compte qui la détient, sous la règle anti-escalade (§ 2) ; le poste serveur la détient toujours, en local. <code>listPermissions</code> et <code>listStationAudit</code> en <code>station:admin</code>, jamais servies sur le réseau, sauf au rôle <code>admin</code> d'un poste en <code>--server</code>. <em>(Amendé le 2026-12-08, <a href="../0060-mode-serveur-application-web/">ADR-0060</a> : remplace « jamais servies sur le réseau ».)</em></li>
 <li>Événements du journal : aucun. Une configuration de comptes n'est pas un fait de l'épreuve (ADR-0005) ; elle est tracée au § 8.</li>
 </ul>
 <h3 id="8-traces-des-refus-et-des-changements-de-droits">8. Traces des refus et des changements de droits<a class="headerlink" href="#8-traces-des-refus-et-des-changements-de-droits" title="Permanent link">&para;</a></h3>
