@@ -738,7 +738,11 @@
     "substituteFinalShort": "永久替換（醫療原因）",
     "substituteFinal": "永久替換（醫療原因）（{{team}}）",
     "substituteFinalHint": "永久替換：被替換的劍手不會回場（o.99.6.b）。否則可回場一次，取代其後備（o.99.5.a）：選擇後備為離場劍手。",
-    "classificationPlaces": "第 {{first}} 至 {{last}} 名"
+    "classificationPlaces": "第 {{first}} 至 {{last}} 名",
+    "matchList": "對賽列表",
+    "relayProgress": "接力 {{current}}/{{total}}",
+    "mainTable": "主表",
+    "jumpTo": "前往賽表"
   },
   "kiosk": {
     "tbd": "待定",

@@ -420,3 +420,139 @@
   font-size: 0.875rem;
   vertical-align: middle;
 }
+
+/* Arbre du tableau d'équipes (#2381) : colonnes fixes, cartes aux classes de MatchCard */
+.team-tree-scroll {
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+.team-tree-heads {
+  position: relative;
+  height: 1.75rem;
+  margin-bottom: var(--space-2);
+}
+.team-tree-head {
+  position: absolute;
+  top: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.team-tree-progress {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.team-tree-progress.is-complete {
+  color: #047857;
+}
+.team-tree-body {
+  position: relative;
+}
+.team-tree-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.team-tree-line {
+  fill: none;
+  stroke: #868e96;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+.team-tree-line.is-decided {
+  stroke: #059669;
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.team-tree-slot {
+  position: absolute;
+}
+.team-tree-card {
+  height: 100%;
+  min-width: 0;
+}
+.team-tree-relay {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #b45309;
+}
+.team-tree-withdrawn {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.team-tree-bye-slot {
+  display: flex;
+  align-items: center;
+}
+.team-tree-bye {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+.team-tree-bye-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+.team-tree-bye-label {
+  font-style: italic;
+}
+.team-tree-third-title {
+  position: absolute;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+/* Navigation vers les tableaux de classement (ancres, comme les pages de résultats FIE) */
+.team-tree-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.team-tree-nav a {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.team-tree-nav a:hover,
+.team-tree-nav a:focus-visible {
+  border-color: var(--color-primary);
+}
+.team-tree-section {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+.team-tree-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.team-tree-section-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.team-tree-section-body {
+  margin-top: var(--space-3);
+}

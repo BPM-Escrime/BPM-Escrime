@@ -454,12 +454,7 @@ export function resolveTeamTableauSlot(
     teamById
   );
 
-  const resolveWinner = (child: ResolvedTeamSlot): TeamRow | null => {
-    if (child.isBye) return child.team;
-    if (child.match?.status === 'finished' && child.match.winnerId)
-      return teamById.get(child.match.winnerId) ?? null;
-    return null;
-  };
+  const resolveWinner = (child: ResolvedTeamSlot) => teamTableauSlotWinner(child, teamById);
 
   const teamA = resolveWinner(childA);
   const teamB = resolveWinner(childB);
@@ -487,4 +482,52 @@ export function resolveTeamTableauSlot(
     return { team: null, isBye: true, teamA: null, teamB: null, match: null };
   }
   return { team: null, isBye: false, teamA: null, teamB: null, match: null }; // Pas encore déterminé
+}
+
+/**
+ * Équipe sortie d'une case : l'exempt, ou le vainqueur d'une rencontre terminée ; null tant
+ * que la rencontre n'est pas finie (ou branche vide)
+ */
+export function teamTableauSlotWinner(
+  slot: ResolvedTeamSlot,
+  teamById: Map<string, TeamRow>
+): TeamRow | null {
+  if (slot.isBye) return slot.team;
+  if (slot.match?.status === 'finished' && slot.match.winnerId)
+    return teamById.get(slot.match.winnerId) ?? null;
+  return null;
+}
+
+/**
+ * Équipes d'une case, même partielles (#2381) : celles de la rencontre tirée, sinon celles du
+ * placement au premier tour, sinon celles déjà sorties des deux cases d'origine (case en
+ * attente : l'équipe qualifiée est connue avant son adversaire)
+ */
+export function resolveTeamTableauOccupants(
+  round: number,
+  position: number,
+  tableSize: number,
+  placements: (TeamRow | null)[],
+  matchesByKey: Map<string, TeamMatchRow>,
+  teamById: Map<string, TeamRow>
+): [TeamRow | null, TeamRow | null] {
+  const slot = resolveTeamTableauSlot(
+    round,
+    position,
+    tableSize,
+    placements,
+    matchesByKey,
+    teamById
+  );
+  if (slot.match)
+    return [teamById.get(slot.match.teamAId) ?? null, teamById.get(slot.match.teamBId) ?? null];
+  if (slot.teamA || slot.teamB) return [slot.teamA, slot.teamB];
+  if (round === tableSize / 2)
+    return [placements[position * 2] ?? null, placements[position * 2 + 1] ?? null];
+  const child = (p: number) =>
+    teamTableauSlotWinner(
+      resolveTeamTableauSlot(round * 2, p, tableSize, placements, matchesByKey, teamById),
+      teamById
+    );
+  return [child(position * 2), child(position * 2 + 1)];
 }

@@ -738,7 +738,11 @@
     "substituteFinalShort": "Remplacement définitif (raison médicale)",
     "substituteFinal": "Remplacement définitif (raison médicale) ({{team}})",
     "substituteFinalHint": "Remplacement définitif : le tireur remplacé ne revient pas (o.99.6.b). Sinon, il peut revenir une fois à la place de son remplaçant (o.99.5.a) : choisir le remplaçant comme tireur sortant.",
-    "classificationPlaces": "Places {{first}} à {{last}}"
+    "classificationPlaces": "Places {{first}} à {{last}}",
+    "matchList": "Liste des rencontres",
+    "relayProgress": "Relais {{current}}/{{total}}",
+    "mainTable": "Tableau principal",
+    "jumpTo": "Aller au tableau"
   },
   "kiosk": {
     "tbd": "À déterminer",
