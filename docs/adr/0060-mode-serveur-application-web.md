@@ -1,8 +1,8 @@
 # ADR-0060 — Mode serveur : l'application entière dans un navigateur, servie par le serveur du poste, compte `admin` initial
 
-- **Statut** : Proposée. Amendements sur place des ADR 0008, 0020, 0022, 0023, 0029, 0030 et 0054
-  écrits dans la même PR, validés par le mainteneur le 2026-12-08 (amendement, pas remplacement de
-  l'ADR-0022)
+- **Statut** : Acceptée (2026-12-08, par le mainteneur : réponses aux questions de #2578, amendement
+  et non remplacement de l'ADR-0022). Amendements sur place des ADR 0008, 0020, 0022, 0023, 0029,
+  0030 et 0054 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
 - **Amende** : ADR-0020, 0022, 0023, 0029, 0030, 0054 et 0008 ; liste des phrases dans
@@ -89,7 +89,7 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - Restent refusées sur le réseau, même à `admin` en mode serveur, avec `permission_denied` :
   - les opérations de dossier du poste serveur (`setBackupDir`, `resetBackupDir`,
     `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `addAgentFolder`,
-    `removeAgentFolder`) et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`) : un
+    `removeAgentFolder`) et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`, `listAgentFolders`) : un
     chemin n'a de sens que sur le poste qui l'a choisi (ADR-0030) ;
   - `updateStationServerSettings` : en `--server`, le serveur du poste suit la ligne de commande,
     pas `station-server.json` ; le compte ne coupe pas le serveur qui le sert ;
@@ -172,7 +172,7 @@ opérations refusées ci-dessus :
   headless » (`--server`) ;
 - ADR-0030 : les opérations de dossier (`setBackupDir`, `resetBackupDir`,
   `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `getBackupDir`,
-  `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`) restent hors réseau, sans
+  `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`, `listAgentFolders`) restent hors réseau, sans
   exception : phrases inchangées, une phrase datée ajoutée qui le dit ;
 - ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
