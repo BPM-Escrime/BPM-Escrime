@@ -160,7 +160,7 @@ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : r
   rien ne change** : pas de fichier ou fichier vide → le poste local est `admin`, `/api` n'accepte
   aucune commande (ADR-0020). ».)_
 - Les comptes sont déclarés une seule fois, dans les paramètres de l'application, et valent pour
-  toutes les épreuves du poste : l'écran crée un compte de portée `station`. Un compte qui porte
+  toutes les épreuves du poste : l'écran crée un compte de portée `station`. En `--server`, le moteur crée aussi le compte `admin` initial (ci-dessus). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout.)_ Un compte qui porte
   des épreuves (créé avant cet amendement) les garde, en portées `competition`. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
   « l'écran crée un compte sans épreuves désignées. Un compte qui en porte (créé avant cet
   amendement) les garde. »)_ _(Amendé le 2026-11-30 : remplace « Le mode

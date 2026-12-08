@@ -1,6 +1,6 @@
 # ADR-0059 — Appels du DT relayés aux postes clients et acquittés depuis tout poste
 
-- **Statut** : Proposée (en attente de la validation du mainteneur avant tout code)
+- **Statut** : Proposée (en attente de la validation du mainteneur avant tout code) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-12-07
 - **Tickets** : #2534 ; liens #2456, #2526, #2533, #2535. Amende l'[ADR-0029](0029-multi-poste-roles-bail.md) (droits) et précise l'[ADR-0022](0022-fonctions-du-poste-contrat.md) (fonctions du poste)
 
@@ -14,7 +14,7 @@ Faits, à la date de l'ADR :
   `arenaControl.ts`, `matchFinish.ts`, `routes/matchRoutes.ts`. Acquittement :
   `RemoteScoreServer.acknowledgeDTCall` émet `arena:{id}:dt_call_ack` à la tablette.
 - Ces deux opérations sont en `remote:admin` : fonction du poste, jamais servie sur le réseau
-  (ADR-0022) et jamais relayée par le poste client (`relayed()`, `ipcAdapter.ts`, ADR-0029). Un
+  hors `--server` (ADR-0022) _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servie sur le réseau (ADR-0022) ».)_ et jamais relayée par le poste client (`relayed()`, `ipcAdapter.ts`, ADR-0029). Un
   poste client ne voit donc aucun appel et ne peut pas l'acquitter.
 - L'état « appels en cours » n'existe que dans l'écran du poste serveur (`DTCallNotification`,
   `useState`). Un écran ouvert après l'appel, ou rechargé, le perd.
