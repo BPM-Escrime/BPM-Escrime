@@ -1,6 +1,6 @@
 # ADR-0008 — Nommage et forme des opérations du contrat
 
-- **Statut** : Acceptée (arbitrage du 2026-11-20) ; amendée le 2026-12-02 (sorties des fonctions du poste en `z.custom<T>()`, [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0057](0057-archivage-seances-club.md), validé par le mainteneur)
+- **Statut** : Acceptée (arbitrage du 2026-11-20) ; amendée le 2026-12-02 (sorties des fonctions du poste en `z.custom<T>()`, [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0057](0057-archivage-seances-club.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (justification de l'exception `z.custom<T>()` en mode serveur ; validé par le mainteneur le 2026-12-08 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-20
 - **Tickets** : #1981, #2020
 
@@ -42,7 +42,8 @@ nommées comme des intentions (`checkIn`, `recordScore`). Les risques viennent d
   simulable) et `expectedRevision`.
 - Toute sortie est **stricte** : `z.object`, jamais `z.looseObject` ni `z.unknown`. `recordScore`
   est corrigée (rattrapage #2020). Exception : une opération des fonctions du poste
-  (ADR-0022, jamais servie sur le réseau) peut rendre `z.custom<T>()`, `T` étant un type nommé de
+  (ADR-0022, jamais servie sur le réseau, sauf au rôle `admin` d'un poste en `--server`, qui voit
+  déjà toutes les données du poste, [ADR-0060](0060-mode-serveur-application-web.md)) peut rendre `z.custom<T>()`, `T` étant un type nommé de
   `src/shared/types`. _(Amendé le 2026-12-02 : remplace « Toute sortie est **stricte** : `z.object`,
   jamais `z.looseObject` ni `z.unknown`. `recordScore` est corrigée (rattrapage #2020). »)_
 - Les requêtes ne renvoient que des identifiants et des valeurs du domaine. Une ligne SQL brute

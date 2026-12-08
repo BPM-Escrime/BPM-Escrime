@@ -1,6 +1,6 @@
 # ADR-0029 — Multi-poste : poste client, comptes à mot de passe, droits fins, bail par épreuve
 
-- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07). **Mise en œuvre par lots** : chaque phrase marquée « Amendé le 2026-12-07 » décrit la cible et prend effet avec le lot de l'ADR-0054 qui la livre : lot 2, catalogue `permissions.ts`, rôles système, portées et `decideAccess` ; lot 3, contrat en listes de permissions, nouveaux noms (`score:write_*`, `pools:*`, `tableau:*`…), `scope_denied` ; lot 4, comptes version 2 (plusieurs rôles, portées, attributions, tous les rôles à la création), gestion des comptes sur `/api`, journal de sécurité. Jusqu'au lot qui la livre, le code garde la phrase remplacée : droits `AccessRight`, un rôle et `competitionIds` par compte, comptes en `station:admin`, refus `permission_denied`
+- **Statut** : Acceptée (2026-11-30, par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : un serveur et un port par poste, réglés dans les paramètres de l'application, aussi sur un poste avec fenêtre, `--headless` restant le seul mode sans fenêtre ; validé par le mainteneur le 2026-11-30) ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (permissions granulaires du catalogue, rôles système et personnalisés, portées, attributions directes, journal de sécurité du poste ; validé par le mainteneur le 2026-12-07). **Mise en œuvre par lots** : chaque phrase marquée « Amendé le 2026-12-07 » décrit la cible et prend effet avec le lot de l'ADR-0054 qui la livre : lot 2, catalogue `permissions.ts`, rôles système, portées et `decideAccess` ; lot 3, contrat en listes de permissions, nouveaux noms (`score:write_*`, `pools:*`, `tableau:*`…), `scope_denied` ; lot 4, comptes version 2 (plusieurs rôles, portées, attributions, tous les rôles à la création), gestion des comptes sur `/api`, journal de sécurité. Jusqu'au lot qui la livre, le code garde la phrase remplacée : droits `AccessRight`, un rôle et `competitionIds` par compte, comptes en `station:admin`, refus `permission_denied` ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur `--server` : compte `admin` / `admin` initial à changer, application web servie par le serveur du poste, fonctions du poste au rôle `admin` du réseau en `--server` ; validé par le mainteneur le 2026-12-08 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-24
 - **Tickets** : #1982, épique #1978. Remplace la section « Lecture seule tant que #1982 n'est pas
   livré » de l'[ADR-0020](0020-transport-websocket-contrat.md)
@@ -89,7 +89,9 @@ Faits :
   (`station:admin`, `remote:admin`), même quand elles portent `competitionId` (serveur distant
   d'une épreuve, sauvegarde, publication) : elles ne sont jamais servies sur le réseau, sauf la
   gestion des comptes, rôles et attributions (`station:manage_accounts`), servie sur `/api` au
-  compte qui la détient à partir du lot 4 de l'ADR-0054. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de l'exception ; remplace
+  compte qui la détient à partir du lot 4 de l'ADR-0054, et sauf au rôle `admin` d'un poste en
+  `--server`, hors opérations de dossier et réglage du serveur du poste ([ADR-0060](0060-mode-serveur-application-web.md)). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout de la
+  seconde exception.)_ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout de l'exception ; remplace
   « elles ne sont jamais servies sur le réseau ».)_
 
 ### Rôles : une matrice pure, dans le domaine
@@ -102,15 +104,15 @@ Faits :
   portées (`station`, `competition`, `phase`, `pool`, `tableau_round`, `piste`, `arena`, `match`).
   _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout ; la matrice était un rôle par compte.)_
 
-| Rôle système          | Permissions du catalogue ([ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 1)                                                                                                                                                                                                                                           | Portée                                                                                                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `admin`               | toutes, dont `score:correct_finished` et `station:manage_accounts` ; les fonctions du poste (`club:*`, `station:admin`, `remote:admin`) au seul poste local, jamais à un compte du réseau (refus de l'adaptateur `/api` avant `decideAccess`, `wsAccountRefusal` de `wsAdapter.ts` ; décisions de `decideAccess` inchangées) | `station`                                                                                                        |
-| `dayDirector`         | toutes sauf les fonctions du poste (`club:*`, `station:admin`, `remote:admin`) et `station:manage_accounts` ; `score:correct_finished` comprise ; gère les baux                                                                                                                                                              | `station`                                                                                                        |
-| `competitionDirector` | lecture, `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `fencers:*`, `referees:write`, `referees:assign`, `pools:*`, `tableau:*`, `ranking:adjust`, `score:write_*`, `score:dry_run`, `checkin:write`                                                                                     | orchestration : portées du compte dont le poste tient le bail ; saisie : portées du compte ; lecture : `station` |
-| `assistant`           | lecture, `score:write_*`, `score:dry_run`, `checkin:write`                                                                                                                                                                                                                                                                   | écriture : portées du compte ; lecture : `station`                                                               |
-| `checkIn`             | lecture, `checkin:write`                                                                                                                                                                                                                                                                                                     | écriture : portées du compte ; lecture : `station`                                                               |
-| `referee`             | lecture, `score:write_*`, `score:dry_run`                                                                                                                                                                                                                                                                                    | `arena` (son arène)                                                                                              |
-| `public`              | `competition:read`, `cards:read`                                                                                                                                                                                                                                                                                             | `station`, filtré par `publicDto`                                                                                |
+| Rôle système          | Permissions du catalogue ([ADR-0054](0054-amendement-0029-rbac-granulaire.md) § 1)                                                                                                                                                                                                                                                                                                                                                                                                                                         | Portée                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `admin`               | toutes, dont `score:correct_finished` et `station:manage_accounts` ; les fonctions du poste (`club:*`, `station:admin`, `remote:admin`) au seul poste local, jamais à un compte du réseau, sauf en `--server` hors opérations de dossier et réglage du serveur du poste (refus de l'adaptateur `/api` avant `decideAccess`, `wsAccountRefusal` de `wsAdapter.ts` ; décisions de `decideAccess` inchangées) _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout de « sauf en `--server` … ».)_ | `station`                                                                                                        |
+| `dayDirector`         | toutes sauf les fonctions du poste (`club:*`, `station:admin`, `remote:admin`) et `station:manage_accounts` ; `score:correct_finished` comprise ; gère les baux                                                                                                                                                                                                                                                                                                                                                            | `station`                                                                                                        |
+| `competitionDirector` | lecture, `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `fencers:*`, `referees:write`, `referees:assign`, `pools:*`, `tableau:*`, `ranking:adjust`, `score:write_*`, `score:dry_run`, `checkin:write`                                                                                                                                                                                                                                                                                   | orchestration : portées du compte dont le poste tient le bail ; saisie : portées du compte ; lecture : `station` |
+| `assistant`           | lecture, `score:write_*`, `score:dry_run`, `checkin:write`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | écriture : portées du compte ; lecture : `station`                                                               |
+| `checkIn`             | lecture, `checkin:write`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | écriture : portées du compte ; lecture : `station`                                                               |
+| `referee`             | lecture, `score:write_*`, `score:dry_run`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `arena` (son arène)                                                                                              |
+| `public`              | `competition:read`, `cards:read`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `station`, filtré par `publicDto`                                                                                |
 
 _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le tableau « Rôle | Droits | Portée » : « `admin` | tous | tout » ; « `dayDirector` | tous sauf `station:admin`, `remote:admin` ; gère les baux | la journée » ; « `competitionDirector` | lecture, `competition:write`, `fencers:write`, `referees:write`, `structure:write`, `score:write`, `checkin:write` | orchestration : épreuves désignées dont le poste tient le bail ; saisie : épreuves désignées ; lecture : toutes » ; « `assistant` | lecture, `score:write`, `checkin:write` | écriture : épreuves désignées ; lecture : toutes » ; « `checkIn` | lecture, `checkin:write` | écriture : épreuves désignées ; lecture : toutes » ; « `referee` | lecture, `score:write` | son arène » ; « `public` | `competition:read`, `cards:read` | tout, filtré par `publicDto` ». Jusqu'au lot 2, le code garde `ROLE_RIGHTS` (`roles.ts`), qui exprime ce tableau en droits `AccessRight`, sans `score:correct_finished` (lot 2) ; `dayDirector` n'y a pas `club:*` (fonctions du poste). Test : `stations.test.ts`, « matrice figée jusqu'au lot 2 ».)_
 
@@ -149,8 +151,12 @@ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : r
   détient, sous la règle anti-escalade de l'ADR-0054 (§ 2) ; le poste serveur la détient en local.
   **Aucune migration SQL.** _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « commandes du contrat en `station:admin`, jamais
   servies sur le réseau », à partir du lot 4.)_
-- **Sans compte, rien ne change** : pas de fichier ou fichier vide → le poste local est `admin`,
-  `/api` n'accepte aucune commande (ADR-0020).
+- **Sans compte, rien ne change** hors `--server` : pas de fichier ou fichier vide → le poste
+  local est `admin`, `/api` n'accepte aucune commande (ADR-0020). En `--server`, le moteur crée le
+  compte `admin` / `admin` marqué `mustChangePassword`, seule exception à
+  `assertPasswordStrength` ; pas de jeton avant le changement ([ADR-0060](0060-mode-serveur-application-web.md)). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « **Sans compte,
+  rien ne change** : pas de fichier ou fichier vide → le poste local est `admin`, `/api` n'accepte
+  aucune commande (ADR-0020). ».)_
 - Les comptes sont déclarés une seule fois, dans les paramètres de l'application, et valent pour
   toutes les épreuves du poste : l'écran crée un compte de portée `station`. Un compte qui porte
   des épreuves (créé avant cet amendement) les garde, en portées `competition`. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace
@@ -165,9 +171,11 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 
 - Les postes clients ne passent plus par les serveurs distants des épreuves, mais par un serveur
   unique du poste (`src/main/station/stationServer.ts`) : route de connexion des comptes et
-  `/api` (`stationApi.ts`, même adaptateur `wsAdapter.ts`), rien d'autre. Les tablettes, écrans
-  et la Vue DT gardent le serveur distant de chaque épreuve.
-- Désactivé par défaut. Il s'active dans **Paramètres → Mode Client-Serveur**, section placée
+  `/api` (`stationApi.ts`, même adaptateur `wsAdapter.ts`), et, en `--server` seulement,
+  l'application web et sa page `/login` ([ADR-0060](0060-mode-serveur-application-web.md)). Les tablettes, écrans et la Vue DT gardent le
+  serveur distant de chaque épreuve. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « rien d'autre ».)_
+- Désactivé par défaut. Il s'active dans **Paramètres → Mode Client-Serveur**, ou pour une
+  exécution par `--server` ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout), section placée
   entre « Salles et pistes » et « Système », avec les comptes des postes clients. Le volet
   « Postes clients » de la saisie distante (mode expert) disparaît.
 - Un seul port pour toutes les épreuves : 8065 par défaut, ou le premier port libre suivant
@@ -175,8 +183,12 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   défaut, avec le certificat du poste (`certManager.ts`) ; HTTP reste permis avec l'avertissement
   du poste client.
 - Réglages du poste (`<userData>/station-server.json` : activé, port, HTTPS), appliqués au
-  démarrage de l'application. Opérations du contrat en `station:admin`, jamais servies sur le
-  réseau : `getStationServerStatus`, `updateStationServerSettings`.
+  démarrage de l'application, sauf en `--server`, qui suit la ligne de commande sans écrire le
+  fichier. Opérations du contrat en `station:admin` : `getStationServerStatus`, servie au rôle
+  `admin` en `--server` seulement ; `updateStationServerSettings`, jamais servie sur le réseau
+  ([ADR-0060](0060-mode-serveur-application-web.md)). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « appliqués au démarrage de l'application. Opérations du contrat en
+  `station:admin`, jamais servies sur le réseau : `getStationServerStatus`,
+  `updateStationServerSettings`. ».)_
 - L'adresse du serveur s'affiche dans les paramètres ; l'empreinte SHA-256 du certificat s'affiche
   en infobulle de cette adresse.
 - Ce serveur n'a pas le filtre `publicDto.ts` : il ne sert que des comptes, qui reçoivent les
@@ -282,7 +294,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - `listRoles`, `createRole`, `updateRole`, `deleteRole`, `grantStationAccount`,
   `revokeStationAccount` en `station:manage_accounts`, servies sur `/api` comme les comptes ;
   `listPermissions` (catalogue) et `listStationAudit` (journal de sécurité) en `station:admin`,
-  jamais servies sur le réseau.
+  jamais servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout).
   _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « `createStationAccount` (`login`, `password`, `role`, `competitionIds`),
   `updateStationAccount`, `deleteStationAccount`, `listStationAccounts` — en `station:admin`. » ;
   ajout des opérations de rôles et d'attributions.)_
@@ -309,6 +321,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   mode Client-Serveur (ci-dessus) s'active aussi sur un poste avec fenêtre. _(Amendé le
   2026-11-30 : remplace « `--headless` reste le seul mode serveur. Le même binaire sert de poste
   et de serveur. »)_
+- `--server` implique `--headless` et allume le serveur du poste pour l'exécution, avec
+  l'application web ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout).
 - Image Docker `bellepoule-modern-server` : Electron sous `xvfb-run`, base dans un volume monté
   sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi (#2457).
 

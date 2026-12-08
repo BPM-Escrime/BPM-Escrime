@@ -1,6 +1,6 @@
 # ADR-0030 — Les fonctions de l'application de bureau passent par `PlatformServices.desktop`
 
-- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262)
+- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; validé par le mainteneur le 2026-12-08 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)
 - **Tickets** : #1981 (lot 4, suite), épique #1978 ; complète [ADR-0021](0021-services-plateforme.md)
 
@@ -161,7 +161,8 @@ interface DesktopServices {
   écrire.
 - `setBackupDir`, `setCompetitionBackupDir` et `addAgentFolder` sont des fonctions du poste
   (ADR-0022) : jamais servies sur le réseau ni à la vue DT, sans journal, **sans outil MCP**. Un
-  agent ne peut pas élargir lui-même la liste des dossiers qu'il a le droit de lire.
+  agent ne peut pas élargir lui-même la liste des dossiers qu'il a le droit de lire. Même en
+  `--server`, ces opérations et leurs lectures restent hors réseau ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout).
 - Côté main, un seul canal générique `dialog:pickDirectory` remplace `backup:chooseDir`,
   `backup:pickCompetitionDir` et `settings:addAgentFolder` : trois canaux en moins, un en plus.
 - Exception : `updater.chooseDownloadDir` garde choix et écriture dans le main. La mise à jour

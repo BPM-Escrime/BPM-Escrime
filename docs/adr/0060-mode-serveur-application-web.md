@@ -1,7 +1,8 @@
 # ADR-0060 — Mode serveur : l'application entière dans un navigateur, servie par le serveur du poste, compte `admin` initial
 
-- **Statut** : Proposée. Ne se merge pas avant les amendements sur place des ADR listées en
-  « Conséquences », écrits dans cette même PR après la réponse du mainteneur à la question ouverte.
+- **Statut** : Proposée. Amendements sur place des ADR 0008, 0020, 0022, 0023, 0029, 0030 et 0054
+  écrits dans la même PR, validés par le mainteneur le 2026-12-08 (amendement, pas remplacement de
+  l'ADR-0022)
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
 - **Amende** : ADR-0020, 0022, 0023, 0029, 0030, 0054 et 0008 ; liste des phrases dans
@@ -150,7 +151,7 @@ Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
    `docs/MODE_SERVEUR.md`, `docs/SECURITE_SAISIE_DISTANTE.md`, `CLAUDE.md` (commandes).
 7. Empaquetage Docker et systemd : #2457, sur `--server`.
 
-Amendements sur place (statut daté, phrases « remplace « … » »), dans cette PR, avant son merge,
+Amendements sur place (statut daté, phrases « remplace « … » »), écrits dans cette PR,
 comme l'ADR-0054 l'a fait pour la gestion des comptes. Chaque phrase « jamais servie(s) sur le
 réseau » reçoit l'exception « sauf au rôle `admin` d'un poste en `--server` (ADR-0060) », hors
 opérations refusées ci-dessus :
@@ -181,9 +182,8 @@ opérations refusées ci-dessus :
   « jamais servie sur le réseau ». En `--server`, ces sorties partent vers un compte `admin` qui
   voit déjà toutes les données du poste ; l'exception reste, avec cette justification.
 
-Question ouverte au mainteneur : si l'exception est jugée un renversement de la décision
-principale de l'ADR-0022 plutôt qu'une précision, cette ADR la remplace (statut « Remplacée par
-ADR-0060 ») au lieu de l'amender.
+Réponse du mainteneur (2026-12-08) : l'exception est un amendement de l'ADR-0022, pas un
+remplacement.
 
 Points de vigilance :
 
