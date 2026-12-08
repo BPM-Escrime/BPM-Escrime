@@ -1,6 +1,7 @@
 /**
  * Salve (Sabre Laser, entraînement et Mode Club) : compteur par tireur sur le combat, persisté
- * et renvoyé aux tablettes ; refusé hors entraînement, sans combat ou après la fin du match.
+ * et renvoyé aux tablettes ; refusé hors entraînement, sans combat, avant le départ ou après la fin
+ * du match (règle : shared/domain/arena/salves, docs/adr/0056).
  */
 import { describe, it, expect, vi } from 'vitest';
 import type { Socket } from 'socket.io';
@@ -68,6 +69,16 @@ describe('arena_control salve', () => {
 
   it('refusé hors entraînement', () => {
     const { match, persistArenaState, send } = setup({ isTrainingMode: false });
+    send('A');
+    expect(match.salvesA).toBeUndefined();
+    expect(persistArenaState).not.toHaveBeenCalled();
+  });
+
+  it('refusé avant le départ du match (docs/adr/0056)', () => {
+    const { match, persistArenaState, send } = setup({
+      isTrainingMode: true,
+      status: 'not_started',
+    });
     send('A');
     expect(match.salvesA).toBeUndefined();
     expect(persistArenaState).not.toHaveBeenCalled();

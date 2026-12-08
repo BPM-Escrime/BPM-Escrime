@@ -1441,4 +1441,19 @@ export const ALL_MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    version: 57,
+    description:
+      'Mode Club : salves du Sabre Laser, club_bouts.salves_a et salves_b (docs/adr/0056)',
+    up(db) {
+      // Nombre de salves de chaque membre sur le combat (0 à 999) ; NULL = non comptées
+      for (const col of ['salves_a', 'salves_b']) {
+        try {
+          db.run(`ALTER TABLE club_bouts ADD COLUMN ${col} INTEGER`);
+        } catch {
+          /* colonne déjà présente */
+        }
+      }
+    },
+  },
 ];

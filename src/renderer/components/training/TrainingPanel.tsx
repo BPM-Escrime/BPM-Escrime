@@ -1,5 +1,6 @@
 import { Tooltip } from '../Tooltip';
 import React, { useEffect, useState, useCallback } from 'react';
+import { sessionSalvesTotal } from '../../../shared/domain/arena/salves';
 import { useTranslation } from '../../hooks/useTranslation';
 import {
   Swords,
@@ -242,6 +243,7 @@ const TrainingPanel: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [history, setHistory] = useState<TrainingMatchRecord[]>([]);
+  const salvesTotal = sessionSalvesTotal(history);
   const [printOpen, setPrintOpen] = useState(false);
   const [theme, setTheme] = useState<TrainingTheme>('dark');
   const training = useTrainingApi();
@@ -346,6 +348,12 @@ const TrainingPanel: React.FC<Props> = ({
               <Trophy size={13} style={{ verticalAlign: 'middle', marginRight: '0.25rem' }} />
               {t('trainingPanel.history', { count: history.length })}
             </div>
+            {/* Total des salves de la séance (docs/adr/0056), dès qu'un combat en a */}
+            {salvesTotal > 0 && (
+              <div className="training-panel-24">
+                {t('trainingPanel.salves_total', { n: salvesTotal })}
+              </div>
+            )}
             {history.length === 0 ? (
               <div className="training-panel-24">{t('trainingPanel.no_bout')}</div>
             ) : (

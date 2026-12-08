@@ -29,15 +29,15 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 
 ## 1. Onglets
 
-| Onglet              | Contenu                                                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Onglet              | Contenu                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Identité**        | Nom, logo, armes du club (cartes : F, E, S, L, A = escrime artistique ; la 1re arme de compétition sert d'arme par défaut), nombre de pistes, QR des pistes. |
-| **Membres**         | Annuaire, cartes de membre.                                                                                                          |
-| **Maîtres d'armes** | Encadrement du club : fonction / diplôme, contact, armes enseignées, notes, archivage.                                               |
-| **Séances**         | Ouverture du jour, séances préparées (plan de cours, récurrence), séance en cours (pistes, pointage, saisie distante, notes, bilan). |
-| **Statistiques**    | Classement du club et fiche membre par période et par catégories d'âge.                                                              |
-| **Exercices**       | Bibliothèque d'exercices partagée entre clubs, exportable / importable.                                                              |
-| **Inventaire**      | Matériel du club (masques, armes, vestes…), achats, garanties, états, prêts aux tireurs.                                             |
+| **Membres**         | Annuaire, cartes de membre.                                                                                                                                  |
+| **Maîtres d'armes** | Encadrement du club : fonction / diplôme, contact, armes enseignées, notes, archivage.                                                                       |
+| **Séances**         | Ouverture du jour, séances préparées (plan de cours, récurrence), séance en cours (pistes, pointage, saisie distante, notes, bilan).                         |
+| **Statistiques**    | Classement du club et fiche membre par période et par catégories d'âge.                                                                                      |
+| **Exercices**       | Bibliothèque d'exercices partagée entre clubs, exportable / importable.                                                                                      |
+| **Inventaire**      | Matériel du club (masques, armes, vestes…), achats, garanties, états, prêts aux tireurs.                                                                     |
 
 ## 2. Membres
 
@@ -80,11 +80,11 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 
 ## 3. Séances
 
-| Statut     | Sens                                                           |
-| ---------- | -------------------------------------------------------------- |
-| Prévue     | Préparée à l'avance, démarrée plus tard (**Démarrer**).        |
-| Ouverte    | En cours ; plusieurs possibles, fermée sur décision explicite. |
-| Passée     | Terminée ; combats non terminés annulés. Réouverture possible. |
+| Statut  | Sens                                                           |
+| ------- | -------------------------------------------------------------- |
+| Prévue  | Préparée à l'avance, démarrée plus tard (**Démarrer**).        |
+| Ouverte | En cours ; plusieurs possibles, fermée sur décision explicite. |
+| Passée  | Terminée ; combats non terminés annulés. Réouverture possible. |
 
 - Ouverture : date (mini-calendrier), intitulé, arme (règles de la saisie distante),
   **catégories d'âge du cours** (de … à …, bornes incluses), **maîtres d'armes** de la séance
@@ -173,7 +173,9 @@ cours (plage début → fin modifiable, retenue pour la séance), recherche, car
   (ex. B, A, C, A) sans marquer. 2e clic : seule la zone la plus haute est marquée (ici C), la
   salve est comptée (sur le bouton) et l'animation rejoue les zones saisies, sur la tablette et
   l'écran d'arène (`arena_control` `salve` + `zones`, `match.lastSalve`). Salve vide : annulée.
-  Le panneau d'entraînement relève les salves de chaque combat.
+  Le panneau d'entraînement relève les salves de chaque combat et le total de la séance ; la fiche
+  statistique du membre affiche ses salves sur la période choisie (séance comprise) et la moyenne
+  par combat.
 
 ## 6. Bibliothèque d'exercices
 

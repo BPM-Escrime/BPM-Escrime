@@ -21,6 +21,7 @@ import { notifyScreen } from './remoteActivity';
 import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
+import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
 
 type S = RemoteScoreServer;
 
@@ -455,11 +456,17 @@ export function handleArenaControl(
       break;
     case 'salve': {
       // Salve (Sabre Laser, entraînement et Mode Club) : compteur du combat, persisté avec le match
+      // Règle : shared/domain/arena/salves (docs/adr/0056) ; l'arme est vérifiée par la tablette
       const match = arena.currentMatch;
-      if (!ctx.isTrainingMode || !match || match.status === 'finished') break;
+      const allowed = salveAllowed({
+        trainingMode: ctx.isTrainingMode,
+        hasMatch: !!match,
+        matchStatus: match?.status,
+      });
+      if (!match || !allowed.ok) break;
       if (data.fencer !== 'A' && data.fencer !== 'B') break;
-      if (data.fencer === 'A') match.salvesA = (match.salvesA ?? 0) + 1;
-      else match.salvesB = (match.salvesB ?? 0) + 1;
+      if (data.fencer === 'A') match.salvesA = nextSalveCount(match.salvesA);
+      else match.salvesB = nextSalveCount(match.salvesB);
       // Zones saisies (A/B/C, 8 au plus) : l'écran d'arène rejoue la même salve
       const zones = Array.isArray(data.zones)
         ? data.zones.filter((z): z is 'A' | 'B' | 'C' => z === 'A' || z === 'B' || z === 'C')
