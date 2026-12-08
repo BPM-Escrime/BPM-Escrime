@@ -34,6 +34,11 @@ Faits, à la date de l'ADR :
   `station:admin`, `remote:admin`, `club:*`), même au rôle `admin` (ADR-0029, table des rôles).
 - Le jeton d'un poste client reste dans le processus principal, jamais dans l'écran (ADR-0029).
   Un navigateur n'a pas de processus principal.
+- La route de connexion (`/api/station/login`, `stationApi.ts`) pose déjà le jeton dans un cookie
+  `bp_station_token` (`HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` en HTTPS), et le
+  handshake de `/api` le lit quand aucun jeton n'est présenté (`authenticate`). Le handshake du
+  serveur du poste contrôle l'origine (`isAllowedOrigin`, `stationServer.ts`). Aucun test ne
+  couvre ce contrôle d'origine.
 
 Réponses du mainteneur (2026-12-08, questions de #2578) :
 
@@ -104,16 +109,15 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
   la route de connexion et `/api`, rien d'autre.
 - Le bundle `web` entre dans `check:bundle-size`, avec un plafond à part.
 
-### Jeton du navigateur : cookie `HttpOnly`
+### Jeton du navigateur : le cookie `HttpOnly` existant
 
-- Connexion réussie depuis un navigateur : le jeton de session (8 h, ADR-0029) part dans un cookie
-  `bp_station_token`, `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` en HTTPS. Le script de la
-  page ne le lit jamais.
-- Le handshake de `/api` accepte ce cookie ou, comme aujourd'hui, le jeton présenté par le
-  processus principal d'un poste client. Même révocation : compte supprimé, mot de passe changé,
-  déconnexion.
-- Le contrôle d'origine du handshake (`isAllowedOrigin`) s'applique au cookie : un socket ouvert
-  depuis une autre origine est refusé.
+- Le navigateur s'authentifie par le cookie `bp_station_token` que la route de connexion pose
+  déjà. On ne change ni son nom, ni ses attributs, ni sa durée (8 h, ADR-0029).
+- Le script de la page ne lit jamais le jeton : la page `/login` ignore le `token` de la réponse,
+  et `WsClient` ouvre `/api` sans jeton, sur la même origine, cookie compris.
+- Révocation inchangée : compte supprimé, mot de passe changé, déconnexion.
+- Le contrôle d'origine du handshake (`isAllowedOrigin`) reste la protection contre l'ouverture
+  d'un socket depuis une autre origine avec le cookie. On ajoute le test qui le prouve.
 - Le jeton d'un poste client Electron reste dans le processus principal (ADR-0029, inchangé).
 
 ### Données
@@ -136,7 +140,8 @@ Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
    nouveau mot de passe, marque retirée après changement.
 3. `wsAccountRefusal` en mode serveur : fonctions du poste au rôle `admin`, liste des opérations à
    chemin refusées. Tests : refus hors `--server`, refus des autres rôles, refus des chemins.
-4. Cookie `bp_station_token`, handshake par cookie, origine. Tests du handshake.
+4. Test du contrôle d'origine du handshake (cookie valide, autre origine : refusé). Le cookie et
+   sa lecture existent déjà.
 5. Entrée `web`, page `/login`, fichiers statiques, CSP, plafond de `check:bundle-size`.
 6. E2E Playwright : parcours complet dans le navigateur contre `--server` (connexion `admin` /
    `admin`, changement forcé, création d'épreuve, poules, tableau, résultats). Doc :
@@ -144,7 +149,17 @@ Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
 7. Empaquetage Docker et systemd : #2457, sur `--server`.
 
 À l'acceptation, l'ADR-0029, l'ADR-0022 et l'ADR-0020 s'amendent sur place (statut daté, phrases
-« remplace « … » »).
+« remplace « … » »), comme l'ADR-0054 l'a fait pour la gestion des comptes :
+
+- ADR-0022 : titre (« hors réseau (sauf la gestion des comptes) ») et phrase « ces opérations ne
+  sont **jamais** servies sur le réseau […] Un test le vérifie pour chaque opération » ; le test
+  devient : jamais servies, sauf au rôle `admin` en `--server`, et jamais les opérations à chemin ;
+- ADR-0029 : table des rôles, ligne `admin` (« jamais à un compte du réseau ») ; « Comptes »,
+  « Mode Client-Serveur » (« rien d'autre ») et « Serveur headless ».
+
+Question ouverte au mainteneur : si l'exception est jugée un renversement de la décision
+principale de l'ADR-0022 plutôt qu'une précision, cette ADR la remplace (statut « Remplacée par
+ADR-0060 ») au lieu de l'amender.
 
 Points de vigilance :
 
