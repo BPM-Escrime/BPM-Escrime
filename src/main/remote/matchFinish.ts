@@ -17,8 +17,10 @@ import {
   type LastFinishedSnapshot,
   type PrevRefusal,
 } from './prevMatch';
-import type { ArenaMatch } from '../../shared/types/remote';
+import type { ArenaMatch, ArenaTouchLists } from '../../shared/types/remote';
+import { MatchStatus } from '../../shared/types';
 import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
+import { finishedSalves } from '../../shared/domain/arena/salves';
 import { notifyScreen, notifyTraining } from './remoteActivity';
 
 type S = RemoteScoreServer;
@@ -58,29 +60,22 @@ export interface MatchFinishContext {
 /** Fin d'un match d'entraînement : écouteurs du process principal (Mode Club #1872) */
 export type TrainingFinishRecord = S['trainingHistory'][number];
 
-/** Zones de touche de la tablette (copie), seulement si au moins une touche a une zone */
-function trainingZones(
-  touches:
-    { touchesA: string[]; touchesB: string[]; corpsA?: string[]; corpsB?: string[] } | undefined
-): {
-  touchesA?: string[];
-  touchesB?: string[];
-  corpsA?: string[];
-  corpsB?: string[];
-} {
+/**
+ * Zones de la tablette (copie) sous `touches`, seulement si une touche a une zone ou si des zones
+ * du corps sont saisies. Le Mode Club lit `touches` (clubPort.ts) : ne pas les mettre à plat.
+ */
+export function trainingZones(touches: ArenaTouchLists | undefined): { touches?: ArenaTouchLists } {
   if (!touches) return {};
-  const out: { touchesA?: string[]; touchesB?: string[]; corpsA?: string[]; corpsB?: string[] } =
-    {};
-  if (touches.touchesA.length + touches.touchesB.length > 0) {
-    out.touchesA = [...touches.touchesA];
-    out.touchesB = [...touches.touchesB];
-  }
+  const hasZones = touches.touchesA.length + touches.touchesB.length > 0;
   // Zones du corps (ADR-0055), toute arme : copiées seulement si saisies
-  if ((touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0) {
+  const hasBody = (touches.corpsA?.length ?? 0) + (touches.corpsB?.length ?? 0) > 0;
+  if (!hasZones && !hasBody) return {};
+  const out: ArenaTouchLists = { touchesA: [...touches.touchesA], touchesB: [...touches.touchesB] };
+  if (hasBody) {
     out.corpsA = [...(touches.corpsA ?? [])];
     out.corpsB = [...(touches.corpsB ?? [])];
   }
-  return out;
+  return { touches: out };
 }
 export const trainingFinishListeners = new Set<(record: TrainingFinishRecord) => void>();
 
@@ -267,6 +262,18 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
   }
   const recorded = outcome?.kind === 'accepted';
 
+  // Match de poule terminé : marqué FINISHED en mémoire aussi. Sinon, une fois la poule
+  // finie, le chargement du suivant (loadNextMatch) reprend ce match (0-0, chrono arrêté)
+  // sur l'arène et l'afficheur de piste (scores saisis par l'appareil, statut resté « en cours »).
+  if (recorded && finishedMatch.poolId) {
+    const prev = ctx.sessionMatchScores.get(finishedMatch.id);
+    ctx.sessionMatchScores.set(finishedMatch.id, {
+      scoreA: prev?.scoreA ?? finishedMatch.scoreA,
+      scoreB: prev?.scoreB ?? finishedMatch.scoreB,
+      status: MatchStatus.FINISHED,
+    });
+  }
+
   // Réinitialiser le flag de sélection arbitre (match terminé)
   ctx.arenaRefereeSelected.set(arenaId, false);
 
@@ -410,10 +417,8 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
       durationSec: finishedMatch.duration ?? 0,
       finishedAt: new Date().toISOString(),
       ...trainingZones(ctx.arenaTouches.get(arenaId)),
-      // Salves du combat (compteur de la tablette, Sabre Laser) : seulement si comptées
-      ...(finishedMatch.salvesA || finishedMatch.salvesB
-        ? { salvesA: finishedMatch.salvesA ?? 0, salvesB: finishedMatch.salvesB ?? 0 }
-        : {}),
+      // Salves du combat (compteur de la tablette, Sabre Laser, docs/adr/0056) : seulement si comptées
+      ...(finishedSalves(finishedMatch.salvesA, finishedMatch.salvesB) ?? {}),
     });
     const record = ctx.trainingHistory[ctx.trainingHistory.length - 1];
     for (const listener of trainingFinishListeners) {

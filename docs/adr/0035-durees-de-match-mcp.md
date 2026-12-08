@@ -1,6 +1,6 @@
 # ADR-0035 — Les durées de match de référence sont lisibles par l'agent MCP
 
-- **Statut** : Proposée
+- **Statut** : Proposée ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (exception `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-11-25
 - **Tickets** : #1965 (lot 4), #1958 ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md) et [ADR-0033](0033-modeles-de-formule.md)
 
@@ -24,7 +24,9 @@
 - **`server_status`** (outil d'état de la salle, déjà en lecture) ajoute `phaseEta` par serveur
   actif : la fin estimée de la phase en cours, **même calcul que le dashboard**
   (`computePhaseEta`), `null` sans séance ouverte.
-- Toujours refusé sur le WebSocket (ADR-0022) : rien ne change pour le réseau.
+- Toujours refusé sur le WebSocket hors `--server` (ADR-0022) : rien ne change pour le réseau ;
+  en `--server`, servi au rôle `admin`. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « Toujours refusé sur le WebSocket (ADR-0022) :
+  rien ne change pour le réseau. »)_
 - Garde-fou : `wsLocalRefusal.test.ts` liste `getMatchDurations` parmi les exceptions d'ADR.
 
 ## Conséquences

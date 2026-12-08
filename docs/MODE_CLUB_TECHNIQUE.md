@@ -71,6 +71,11 @@ Statuts d'une séance (`club_sessions`) :
 - Sabre Laser : zones relevées par la tablette arbitre seulement (`club_bouts.zones_a` /
   `zones_b`, [ADR-0031](adr/0031-zones-de-touche-combats-club.md)) ; saisie manuelle et combats
   antérieurs : pas de zones.
+- Salves du Sabre Laser : comptées par la tablette arbitre (`arena_control` `salve`), gardées sur
+  le combat (`club_bouts.salves_a` / `salves_b`, migration 57,
+  [ADR-0056](adr/0056-salves-combats-club.md)) ; règle dans `src/shared/domain/arena/salves.ts`.
+  Fiche du membre : total et moyenne par combat compté sur la période. Saisie manuelle et combats
+  antérieurs : pas de salves.
 
 ## 6. Bibliothèque d'exercices
 

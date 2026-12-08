@@ -1,6 +1,6 @@
 # ADR-0051 — On pointe un tireur en compétition par sa carte de membre du Mode Club (`checkInByMemberCard`), lien par la licence, sans migration
 
-- **Statut** : Proposée
+- **Statut** : Proposée ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-11-30
 - **Tickets** : #2383 ; suite du Mode Club #1872. Complète [ADR-0018](0018-commandes-inscription.md) et
   [ADR-0022](0022-fonctions-du-poste-contrat.md), nommage [ADR-0008](0008-nommage-contrat.md),
@@ -20,7 +20,8 @@
 - Le membre du club (`club_members`) et le tireur d'une épreuve (`fencers`) ne sont liés par rien.
   Les deux ont un champ `license` libre, facultatif. `identityKey` (`src/shared/utils/personIdentity.ts`)
   regroupe déjà par licence sans espaces.
-- Les opérations du Mode Club ne sont jamais servies sur le réseau (ADR-0022).
+- Les opérations du Mode Club ne sont jamais servies sur le réseau, sauf au rôle `admin` d'un
+  poste en `--server` (ADR-0022). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « ne sont jamais servies sur le réseau (ADR-0022) ».)_
 
 ## Décision
 
@@ -63,7 +64,8 @@
 - Tablette ou téléphone : page d'appel distante (`checkin.html`), caméra, route
   `POST /api/checkin/card` derrière `checkinGuard`, qui appelle la même commande par
   `runRemoteCommand`. Seul le code de la carte circule ; aucune opération du Mode Club n'est
-  servie sur le réseau (ADR-0022 inchangée).
+  servie sur le réseau hors `--server` (ADR-0022). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « servie sur le réseau (ADR-0022
+  inchangée). »)_
 
 ### Licence du membre
 
@@ -87,7 +89,8 @@
 - Un tireur sans licence dans l'épreuve, ou dont la licence diffère de celle du club (saisie,
   espaces internes autres que blancs), ne se pointe que par le nom.
 - La commande lit `club_members` depuis le moteur d'épreuve : premier lien épreuve → Mode Club.
-  Le test « jamais sur le réseau » d'ADR-0022 reste vrai pour `contractClub.ts`.
+  Le test « jamais sur le réseau » d'ADR-0022 reste vrai pour `contractClub.ts`, hors `--server`.
+  _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « reste vrai pour `contractClub.ts`. »)_
 - Lot 1 (#2383) : domaine (`src/shared/domain/fencers/memberCheckIn.ts`), commande et requête
   (`src/main/engine/commands/memberCardCheckIn.ts`), codes d'erreur, outil MCP, bouton « Scanner
   une carte » de l'appel et sa fenêtre (`CardCheckInModal`, repli par nom).

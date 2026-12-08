@@ -21,6 +21,7 @@ import { notifyScreen } from './remoteActivity';
 import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
+import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
 
 type S = RemoteScoreServer;
 
@@ -332,7 +333,15 @@ export function handleArenaControl(
       const lastUpdate = ctx.scoreUpdateDebounce.get(debounceKey) ?? 0;
       // Anti-rebond des tablettes (filtre temporel par socket+arène, distinct de shared debounce, #1898) ;
       // l'appareil n'envoie que des changements (PisteHub)
-      if (!('source' in source) && Date.now() - lastUpdate < ctx.SCORE_UPDATE_DEBOUNCE_MS) break;
+      // Zones du corps (ADR-0055) : jamais jetées par le filtre. La tablette envoie le score
+      // (addScore) puis les zones dans la même milliseconde : le second message porte la zone.
+      const carriesBody = data.corpsA !== undefined || data.corpsB !== undefined;
+      if (
+        !('source' in source) &&
+        !carriesBody &&
+        Date.now() - lastUpdate < ctx.SCORE_UPDATE_DEBOUNCE_MS
+      )
+        break;
       ctx.scoreUpdateDebounce.set(debounceKey, Date.now());
       // Supprimer la mort subite si désactivée en entraînement
       const effectiveSuddenDeath =
@@ -455,11 +464,17 @@ export function handleArenaControl(
       break;
     case 'salve': {
       // Salve (Sabre Laser, entraînement et Mode Club) : compteur du combat, persisté avec le match
+      // Règle : shared/domain/arena/salves (docs/adr/0056) ; l'arme est vérifiée par la tablette
       const match = arena.currentMatch;
-      if (!ctx.isTrainingMode || !match || match.status === 'finished') break;
+      const allowed = salveAllowed({
+        trainingMode: ctx.isTrainingMode,
+        hasMatch: !!match,
+        matchStatus: match?.status,
+      });
+      if (!match || !allowed.ok) break;
       if (data.fencer !== 'A' && data.fencer !== 'B') break;
-      if (data.fencer === 'A') match.salvesA = (match.salvesA ?? 0) + 1;
-      else match.salvesB = (match.salvesB ?? 0) + 1;
+      if (data.fencer === 'A') match.salvesA = nextSalveCount(match.salvesA);
+      else match.salvesB = nextSalveCount(match.salvesB);
       // Zones saisies (A/B/C, 8 au plus) : l'écran d'arène rejoue la même salve
       const zones = Array.isArray(data.zones)
         ? data.zones.filter((z): z is 'A' | 'B' | 'C' => z === 'A' || z === 'B' || z === 'C')

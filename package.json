@@ -1,7 +1,7 @@
 {
   "name": "bpm-escrime",
   "productName": "BPM - Escrime",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "BPM - Escrime (Base de Poules et Management): modern fencing tournament management software",
   "main": "dist/main/main.js",
   "scripts": {
@@ -168,31 +168,31 @@
   },
   "dependencies": {
     "better-sqlite3-multiple-ciphers": "^13.2.0",
-    "lucide-react": "^1.84.0",
+    "lucide-react": "^1.89.0",
     "selfsigned": "^5.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@electron/rebuild": "^4.2.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.13",
+    "@testing-library/user-event": "^14.6.14",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.74.0",
-    "@typescript-eslint/parser": "^8.72.2",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "@vitest/coverage-v8": "^5.1.2",
     "basic-ftp": "^6.2.6",
     "bonjour-service": "^1.4.4",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",
-    "electron": "^45.5.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
@@ -201,10 +201,10 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "express": "^5.3.0",
     "express-rate-limit": "8.7.5",
-    "fake-indexeddb": "^6.2.8",
-    "globals": "^17.14.0",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
-    "immer": "^11.2.13",
+    "immer": "^11.2.14",
     "jsdom": "^31.0.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
@@ -213,7 +213,7 @@
     "mini-css-extract-plugin": "^2.10.2",
     "pdfjs-dist": "6.5.438",
     "postcss": "^8.5.34",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -229,18 +229,24 @@
     "wait-on": "^9.5.1",
     "webpack": "^5.113.0",
     "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.1",
-    "webpack-dev-server": "^6.1.0",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.2.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "overrides": {
+    "app-builder-lib": {
+      "tar": "^8.1.5",
+      "@electron/rebuild": {
+        "tar": "^7.5.23"
+      }
+    },
     "eslint-plugin-react": {
       "eslint": "$eslint"
     },
     "cross-spawn": "^7.1.0",
     "engine.io": "^6.6.13",
-    "minimatch@>=7 <11.0.1": "^11.0.1",
+    "minimatch@>=7 <11.0.11": "^11.0.11",
     "ws": "^8.23.1"
   }
 }

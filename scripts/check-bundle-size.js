@@ -32,7 +32,9 @@ const BUDGETS = {
   // Relevé de 9.75 à 9.80 MiB (2 déc. 2026, accord du mainteneur) : croissance de dev (≈ 9.76 MiB).
   // Relevé de 9.80 à 9.85 MiB (2 déc. 2026, accord du mainteneur) : bandeau d'épreuve #2541,
   // audit RGAA #2471.
-  total: 9.85 * MiB,
+  // Relevé de 9.85 à 9.95 MiB (4 déc. 2026, accord du mainteneur) : impression du tableau,
+  // matchs déjà saisis exclus #2493 et feuilles des matchs de classement #2492 (≈ 9.85 MiB).
+  total: 9.95 * MiB,
 };
 
 function walkJsFiles(dir) {

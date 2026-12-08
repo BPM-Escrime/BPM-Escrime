@@ -1,6 +1,10 @@
-# ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau
+# ADR-0022 — Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes et le mode serveur)
 
-- **Statut** : Proposée
+_(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et hors réseau (sauf la gestion des comptes) ».)_
+
+_(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace le titre « Les fonctions du poste entrent dans le contrat, sans journal et jamais sur le réseau ».)_
+
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-07 ; déjà acceptée selon l'index `docs/adr/README.md`, le fichier disait « Proposée ») ; amendée le 2026-12-07 par l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) (la gestion des comptes, `station:manage_accounts`, est servie sur `/api` au compte qui la détient ; titre amendé ; validé par le mainteneur le 2026-12-07) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fonctions du poste servies au rôle `admin` d'un poste en `--server`, sauf les opérations de dossier ; titre amendé ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 2, suite), épique #1978
 
@@ -41,8 +45,18 @@ validation et leurs propres formes d'erreur. Le CLAUDE.md interdit déjà d'en a
   - `remote:admin` : pilotage du serveur distant et des appareils de piste ;
   - `club:read` et `club:write` : Mode Club ;
   - `station:admin` : réglages du poste, thèmes, RGPD, agent, entraînement.
-- Aucun de ces droits n'entre dans `WS_READ_PERMISSIONS` : ces opérations ne sont **jamais**
-  servies sur le réseau, ni à la vue DT. Un test le vérifie pour chaque opération.
+- Aucun de ces droits n'entre dans `WS_READ_PERMISSIONS` : ces opérations ne sont jamais
+  servies à la vue DT, ni sur le réseau, sauf au rôle `admin` d'un poste en `--server`, hors opérations refusées par l'ADR-0060 (dossiers, réglage du serveur du poste, poste client) ([ADR-0060](0060-mode-serveur-application-web.md)). Un test le vérifie pour chaque
+  opération. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « ces opérations ne sont **jamais** servies sur le réseau, ni à la vue
+  DT. Un test le vérifie pour chaque opération. ».)_
+- Une permission du poste s'y ajoute, `station:manage_accounts` (comptes, rôles et attributions
+  du mode Client-Serveur) : hors `WS_READ_PERMISSIONS`, jamais servie à la vue DT, mais servie
+  sur `/api` au seul compte qui la détient, à partir du lot 4 de l'ADR-0054 ; d'ici là, les
+  comptes restent en `station:admin`. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout.)_
+- Hors `--server`, les droits ci-dessus ne sont jamais servis sur le réseau ; en `--server`, ils
+  le sont au seul rôle `admin`, hors opérations refusées par l'ADR-0060 (dossiers, réglage du
+  serveur du poste, poste client). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « les droits ci-dessus restent jamais servis sur le
+  réseau », phrase de la marque du 2026-12-07 (ADR-0054).)_
 - Exposition MCP au cas par cas (`mcp:` sur l'opération), jamais pour un mot de passe ou un
   secret. Les outils MCP d'administration existants passent par la même opération.
 
@@ -123,8 +137,9 @@ Décisions du mainteneur à la mise en œuvre du lot 4 de #1981.
   part toujours vers GREG.
 - L'envoi passe par le port `ctx.station.publication`, branché par `main.ts` ; absent (tests,
   MCP), la commande répond `unavailable`.
-- Droit `station:admin` : jamais servie sur le réseau ni à la vue DT, **pas d'outil MCP**, pas
-  de journal (effet externe, pas un fait de l'épreuve).
+- Droit `station:admin` : jamais servie à la vue DT, ni sur le réseau sauf au rôle `admin` d'un
+  poste en `--server` ([ADR-0060](0060-mode-serveur-application-web.md)), **pas d'outil MCP**, pas de journal (effet externe, pas un fait de
+  l'épreuve). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servie sur le réseau ni à la vue DT ».)_
 - Le mot de passe du dépôt n'est jamais journalisé, logué ni renvoyé : il est masqué dans tout
   message d'échec.
 - Refus : `invalid_url` (adresse de dépôt), `not_publishable` (arme, catégorie ou lieu refusés

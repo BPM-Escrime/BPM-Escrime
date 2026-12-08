@@ -26,6 +26,15 @@ export const involvesWithdrawn = (m: MeetingTeams, withdrawn: ReadonlySet<string
   withdrawn.has(m.teamAId) || withdrawn.has(m.teamBId);
 
 /**
+ * Rencontre refusée (o.99.8) : une équipe retirée ou exclue, rencontre pas encore finie ;
+ * elle ne se saisit plus
+ */
+export const isRefusedMeeting = (
+  m: MeetingTeams & { status: string },
+  withdrawn: ReadonlySet<string>
+): boolean => involvesWithdrawn(m, withdrawn) && m.status !== 'finished';
+
+/**
  * Classement de poule sans les équipes retirées ni leurs rencontres (o.99.8, o.74.3 : résultats
  * annulés, y compris ceux déjà acquis par leurs adversaires)
  */

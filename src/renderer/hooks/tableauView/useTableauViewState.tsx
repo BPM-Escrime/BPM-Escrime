@@ -162,6 +162,10 @@ export function useTableauViewState(ctx: Ctx) {
     setPdfMatchesPerPage,
     selectedRounds,
     setSelectedRounds,
+    selectedPlacementRounds,
+    setSelectedPlacementRounds,
+    pdfStripPageBreak,
+    setPdfStripPageBreak,
   } = useStateGroup(PDF_DIALOG_INIT);
   const bracketContentRef = useRef<HTMLDivElement | null>(null);
   // Zoom et déplacement de la vue bracket (#1241)
@@ -454,6 +458,10 @@ export function useTableauViewState(ctx: Ctx) {
     setPdfMatchesPerPage,
     selectedRounds,
     setSelectedRounds,
+    selectedPlacementRounds,
+    setSelectedPlacementRounds,
+    pdfStripPageBreak,
+    setPdfStripPageBreak,
     bracketContentRef,
     zoom,
     setZoom,

@@ -109,8 +109,8 @@ describe('ClubStatsPanel', () => {
     expect(screen.getByRole('heading', { name: 'Face-à-face' })).toBeInTheDocument();
     expect(await screen.findByText('Bonne parade')).toBeInTheDocument();
     expect(screen.getByText('BRAVO X')).toBeInTheDocument();
-    // Pas de zones connues : pas de mannequins
-    expect(screen.queryByRole('heading', { name: 'Répartition des touches' })).toBeNull();
+    // Quatre mannequins toujours montrés dès qu'il y a des combats (zones connues ou non)
+    expect(screen.getByRole('heading', { name: 'Répartition des touches' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Regrouper par'), { target: { value: 'quarter' } });
     await waitFor(() =>
       expect(api.getMemberReport).toHaveBeenLastCalledWith('a', expect.any(Object), 'quarter')
@@ -136,5 +136,28 @@ describe('ClubStatsPanel', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Touches données — A=4 B=2 C=1/ })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Touches reçues — A=1 B=0 C=2/ })).toBeInTheDocument();
+  });
+
+  it('fiche membre : salves et moyenne par combat compté, absentes sans salves (docs/adr/0056)', async () => {
+    api.getMemberReport.mockResolvedValue({
+      stats: { ...stats('a', 3, 1), salves: 7, salveBouts: 2 },
+      headToHead: [],
+      progression: [],
+    });
+    const { unmount } = render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    expect(await screen.findByText('Salves')).toBeInTheDocument();
+    expect(screen.getByText('3.5 par combat compté')).toBeInTheDocument();
+    unmount();
+
+    api.getMemberReport.mockResolvedValue({
+      stats: { ...stats('a', 3, 1), salves: 0, salveBouts: 0 },
+      headToHead: [],
+      progression: [],
+    });
+    render(<ClubStatsPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('ALPHA'));
+    await screen.findByText('Séances');
+    expect(screen.queryByText('Salves')).not.toBeInTheDocument();
   });
 });

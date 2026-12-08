@@ -1,6 +1,6 @@
 # ADR-0020 — Le contrat passe aussi par Socket.IO : `WsClient`, en lecture seule d'abord
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : l'application entière dans un navigateur, entrée `web` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 3), #1982, épique #1978
 
@@ -89,7 +89,9 @@ sans compte.)_
   - un jeton en cookie `bp_dt_token`, valide 8 h, invalidé quand le mot de passe change ;
   - les mêmes limites de tentatives de connexion.
 - Le handshake de `/api` refuse un socket sans jeton valide.
-- L'espace s'active et se règle par des commandes du contrat, depuis l'écran du poste serveur.
+- L'espace s'active et se règle par des commandes du contrat, depuis l'écran du poste serveur,
+  ou, en `--server`, depuis l'application web au rôle `admin`. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « depuis l'écran du
+  poste serveur. »)_
   Il n'y a pas de nouveau canal `ipcMain.handle`.
 
 ### Données
@@ -128,8 +130,10 @@ sans compte.)_
 - La page se met à jour par `onCompetitionEvents`, puis par les abonnements de
   l'[ADR-0010](0010-bus-evenements.md) quand ils remplaceront celui-ci : signal reçu, puis
   relecture.
-- L'application React entière dans un navigateur attend le cliquet `electronApiCalls` à 0 et
-  `PlatformServices` (lot 4). Ce n'est pas l'objet de cette ADR.
+- L'application React entière dans un navigateur passe par `WsClient`, entrée `web` servie par le
+  serveur du poste en `--server` ([ADR-0060](0060-mode-serveur-application-web.md)). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « L'application React entière dans un
+  navigateur attend le cliquet `electronApiCalls` à 0 et `PlatformServices` (lot 4). Ce n'est pas
+  l'objet de cette ADR. ».)_
 
 ## Conséquences
 

@@ -155,7 +155,7 @@ export const buildConsolationBracket = (
   const sorted = [...losers].sort((a, b) => a.rank - b.rank);
   const bracketSize = getTableauSize(sorted.length);
   const idPrefix = consolationBracketId(parentBracketId, sourceRound);
-  const lastPlace = firstPlace + sorted.length - 1;
+  const lastPlace = consolationLastPlace(firstPlace, sorted.length);
   const bracketMatches = generateBracketMatches(sorted, bracketSize, true, idPrefix);
   return {
     id: idPrefix,
@@ -175,6 +175,41 @@ export const buildConsolationBracket = (
 // Exemple (S=16, FP=1) : round 16 → 9, round 8 → 5
 export const consolationFirstPlace = (parentFirstPlace: number, round: number): number => {
   return parentFirstPlace + round / 2;
+};
+
+/** Dernière place d'un tableau de classement : première place + nombre de tireurs entrés − 1. */
+export const consolationLastPlace = (firstPlace: number, entrants: number): number =>
+  firstPlace + entrants - 1;
+
+/**
+ * Places disputées par un tour d'un tableau de classement (#2492). Le tour de N décide les N
+ * places à partir de la première : ses perdants partent au tableau de classement
+ * `consolationFirstPlace(première, N)`, qui en couvre N / 2. Le match pour la 3ᵉ place du
+ * sous-tableau (tour 3) décide les places du tableau des perdants du tour 4. Bornées à la
+ * dernière place réelle (`consolationLastPlace`, tireurs entrés au premier tour).
+ */
+export const consolationRoundPlaces = (
+  bracket: Pick<ConsolationBracket, 'firstPlace' | 'size' | 'matches'>,
+  round: number
+): { fromPlace: number; toPlace: number } => {
+  const entrants = new Set<string>();
+  for (const m of bracket.matches) {
+    if (m.round !== bracket.size) continue;
+    if (m.fencerA) entrants.add(m.fencerA.id);
+    if (m.fencerB) entrants.add(m.fencerB.id);
+  }
+  const last = consolationLastPlace(
+    bracket.firstPlace,
+    entrants.size > 0 ? entrants.size : bracket.size
+  );
+  const losersRound = round === 3 ? 4 : round;
+  const fromPlace =
+    round === 3 ? consolationFirstPlace(bracket.firstPlace, losersRound) : bracket.firstPlace;
+  const toPlace = consolationLastPlace(
+    consolationFirstPlace(bracket.firstPlace, losersRound),
+    losersRound / 2
+  );
+  return { fromPlace, toPlace: Math.min(toPlace, last) };
 };
 
 // Vérifie si un round d'un bracket est complet (tous les matchs ont un gagnant)
