@@ -18,6 +18,7 @@ import {
   type PrevRefusal,
 } from './prevMatch';
 import type { ArenaMatch, ArenaTouchLists } from '../../shared/types/remote';
+import { MatchStatus } from '../../shared/types';
 import { winnerByScore } from '../../shared/domain/match/matchEndValidation';
 import { finishedSalves } from '../../shared/domain/arena/salves';
 import { notifyScreen, notifyTraining } from './remoteActivity';
@@ -260,6 +261,18 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
     return outcome;
   }
   const recorded = outcome?.kind === 'accepted';
+
+  // Match de poule terminé : marqué FINISHED en mémoire aussi. Sinon, une fois la poule
+  // finie, le chargement du suivant (loadNextMatch) reprend ce match (0-0, chrono arrêté)
+  // sur l'arène et l'afficheur de piste (scores saisis par l'appareil, statut resté « en cours »).
+  if (recorded && finishedMatch.poolId) {
+    const prev = ctx.sessionMatchScores.get(finishedMatch.id);
+    ctx.sessionMatchScores.set(finishedMatch.id, {
+      scoreA: prev?.scoreA ?? finishedMatch.scoreA,
+      scoreB: prev?.scoreB ?? finishedMatch.scoreB,
+      status: MatchStatus.FINISHED,
+    });
+  }
 
   // Réinitialiser le flag de sélection arbitre (match terminé)
   ctx.arenaRefereeSelected.set(arenaId, false);
