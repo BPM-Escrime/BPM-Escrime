@@ -1,14 +1,11 @@
 # ADR-0060 — Mode serveur : l'application entière dans un navigateur, servie par le serveur du poste, compte `admin` initial
 
-- **Statut** : Proposée
+- **Statut** : Proposée. Ne se merge pas avant les amendements sur place des ADR listées en
+  « Conséquences », écrits dans cette même PR après la réponse du mainteneur à la question ouverte.
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
-- **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md), sections « Comptes » (compte initial),
-  « Mode Client-Serveur » (le serveur sert aussi l'application web), « Poste client » (jeton en
-  cookie pour le navigateur) et « Serveur headless » (`--server`) ;
-  [ADR-0022](0022-fonctions-du-poste-contrat.md) et la table des rôles de l'ADR-0029 (fonctions du
-  poste servies au compte `admin` en mode serveur) ; [ADR-0020](0020-transport-websocket-contrat.md),
-  dernière phrase de « Client et page » (l'application entière passe par `WsClient`).
+- **Amende** : ADR-0020, 0022, 0023, 0029, 0030, 0054 et 0008 ; liste des phrases dans
+  « Conséquences ».
 
 ## Contexte
 
@@ -89,8 +86,12 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - En `--server`, `wsAccountRefusal` laisse passer les opérations de `STATION_PERMISSIONS` pour un
   compte qui porte le rôle `admin`. `decideAccess` décide ensuite, comme pour toute opération.
 - Restent refusées sur le réseau, même à `admin` en mode serveur, avec `permission_denied` :
-  - les opérations dont l'entrée est un chemin du poste serveur (`setBackupDir`,
-    `setCompetitionBackupDir`, `addAgentFolder`) ; liste constante de l'adaptateur, testée ;
+  - les opérations de dossier du poste serveur (`setBackupDir`, `resetBackupDir`,
+    `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `addAgentFolder`,
+    `removeAgentFolder`) : un chemin n'a de sens que sur le poste qui l'a choisi (ADR-0030) ;
+  - `updateStationServerSettings` : en `--server`, le serveur du poste suit la ligne de commande,
+    pas `station-server.json` ; le compte ne coupe pas le serveur qui le sert ;
+  - ces refus forment une liste constante de l'adaptateur, testée ;
   - les opérations du poste client (`contractClient.ts`) : un navigateur n'est pas un poste client.
 - Hors `--server`, la règle de l'ADR-0029 ne change pas : aucune fonction du poste pour un compte
   du réseau, quel que soit son rôle. Un poste avec écran garde la main sur ses réglages.
@@ -148,14 +149,33 @@ Lots, une PR chacun, en draft sans auto-merge (épique #1978) :
    `docs/MODE_SERVEUR.md`, `docs/SECURITE_SAISIE_DISTANTE.md`, `CLAUDE.md` (commandes).
 7. Empaquetage Docker et systemd : #2457, sur `--server`.
 
-À l'acceptation, l'ADR-0029, l'ADR-0022 et l'ADR-0020 s'amendent sur place (statut daté, phrases
-« remplace « … » »), comme l'ADR-0054 l'a fait pour la gestion des comptes :
+Amendements sur place (statut daté, phrases « remplace « … » »), dans cette PR, avant son merge,
+comme l'ADR-0054 l'a fait pour la gestion des comptes. Chaque phrase « jamais servie(s) sur le
+réseau » reçoit l'exception « sauf au rôle `admin` d'un poste en `--server` (ADR-0060) », hors
+opérations refusées ci-dessus :
 
-- ADR-0022 : titre (« hors réseau (sauf la gestion des comptes) ») et phrase « ces opérations ne
-  sont **jamais** servies sur le réseau […] Un test le vérifie pour chaque opération » ; le test
-  devient : jamais servies, sauf au rôle `admin` en `--server`, et jamais les opérations à chemin ;
-- ADR-0029 : table des rôles, ligne `admin` (« jamais à un compte du réseau ») ; « Comptes »,
-  « Mode Client-Serveur » (« rien d'autre ») et « Serveur headless ».
+- ADR-0020 : « Client et page », « L'application React entière dans un navigateur attend […] Ce
+  n'est pas l'objet de cette ADR » (l'entrée `web` de l'ADR-0060 la livre) ;
+- ADR-0022 : titre ; « Droits », « ces opérations ne sont **jamais** servies sur le réseau […] Un
+  test le vérifie pour chaque opération » (le test vérifie l'exception) ; « Publication »,
+  `publishResults` « jamais servie sur le réseau » ;
+- ADR-0023 : « Contrat », opérations `remote:admin` « jamais servies sur le réseau » ;
+- ADR-0029 : « Droits », fonctions du poste « jamais servies sur le réseau » ; table des rôles,
+  ligne `admin` (« jamais à un compte du réseau ») ; « Comptes » (compte initial, exception à
+  `assertPasswordStrength`) ; « Mode Client-Serveur », « rien d'autre » (application web en
+  `--server`) et `getStationServerStatus` / `updateStationServerSettings` « jamais servies sur le
+  réseau » ; « Opérations du contrat », `listPermissions` et `listStationAudit` ; « Serveur
+  headless » (`--server`) ;
+- ADR-0030 : `setBackupDir`, `setCompetitionBackupDir`, `addAgentFolder` et
+  `resetCompetitionBackupDir` restent hors réseau, sans exception : phrase inchangée, renvoi à
+  l'ADR-0060 ;
+- ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
+  accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
+  restent non accordables à un rôle personnalisé ou par attribution) ; « Opérations »,
+  `listPermissions` et `listStationAudit` ;
+- ADR-0008 : l'exception `z.custom<T>()` des sorties des fonctions du poste était justifiée par
+  « jamais servie sur le réseau ». En `--server`, ces sorties partent vers un compte `admin` qui
+  voit déjà toutes les données du poste ; l'exception reste, avec cette justification.
 
 Question ouverte au mainteneur : si l'exception est jugée un renversement de la décision
 principale de l'ADR-0022 plutôt qu'une précision, cette ADR la remplace (statut « Remplacée par
