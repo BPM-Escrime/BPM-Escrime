@@ -624,6 +624,7 @@
     "new_competition": "New competition",
     "validate": "Validate / Open",
     "tableau_code_search": "Bracket: jump to the quick match code field (Q1, D2…), then Enter to record the score",
+    "pool_search": "Pools: jump to the Pool (P3…) field, then number + Enter to record the pool's next bout",
     "simplified_tab": "Simplified pool entry: confirm and go to the next / previous cell (existing score selected, editable). An unambiguous score moves on by itself",
     "simplified_v": "Simplified pool entry: V = win at max score; W + digit (e.g. W4) = win at that score, below the max score or on a tie",
     "print_sheets": "Print pool / match sheets",
@@ -2238,7 +2239,12 @@
     "edit_confirm": "Editing the bracket will erase the final results. Continue?",
     "edit_tableau": "Edit the bracket",
     "numbering": "Numbering",
-    "numbering_title": "Bubbles: position number in the pool instead of initials"
+    "numbering_title": "Bubbles: position number in the pool instead of initials",
+    "pool_search_placeholder": "Pool (P3…)",
+    "pool_search_label": "Go to a pool and enter its next bout",
+    "pool_code_malformed": "Invalid pool number: {{code}} (e.g. P3)",
+    "pool_code_unknown": "No pool {{n}}",
+    "pool_code_complete": "Pool {{n}}: all bouts are entered"
   },
   "trainingPanel": {
     "copy_url": "Copy URL",

@@ -47,6 +47,8 @@ const SHORTCUTS: Shortcut[] = [
     descriptionKey: 'shortcuts.tableau_code_search',
     category: 'competition',
   },
+  // Poules : champ « Poule (P3…) », saisie du prochain match de la poule
+  { key: 'Ctrl + F  ·  /', descriptionKey: 'shortcuts.pool_search', category: 'competition' },
   // Saisie simplifiée de la matrice de poule (#1990)
   {
     key: 'Tab / Shift + Tab',
