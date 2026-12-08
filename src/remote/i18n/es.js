@@ -57,6 +57,7 @@
   'referee.salve_title': 'Contar una salva para este tirador',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Contraataque: +1 punto (pulsación larga: quitar 1 punto)',
+  'referee.victory_title': 'Victoria: marcador llevado al límite de tocados (V)',
   'referee.card_yellow': 'Tarjeta amarilla (+3 adv.)',
   'referee.card_red': 'Tarjeta roja (+5 adv.)',
   'referee.sudden_death': 'MUERTE SÚBITA',

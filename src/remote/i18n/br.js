@@ -55,6 +55,7 @@
   'referee.salve_title': 'Kontañ un salv evit an ergel-mañ',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Kontr-atak: +1 poent (pouezh hir: lemel 1 poent)',
+  'referee.victory_title': 'Trec’h: skor kaset betek ar vevenn (V)',
   'referee.card_yellow': 'Kartenn velen (+3 enebour)',
   'referee.card_red': 'Kartenn ruz (+5 enebour)',
   'referee.sudden_death': 'MARV PRIM',

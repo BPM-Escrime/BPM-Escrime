@@ -55,6 +55,7 @@
   'referee.salve_title': 'Count a salvo for this fencer',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Counter-attack: +1 point (long press: remove 1 point)',
+  'referee.victory_title': 'Victory: score set to the score limit (V)',
   'referee.card_yellow': 'Yellow card (+3 opp)',
   'referee.card_red': 'Red card (+5 opp)',
   'referee.sudden_death': 'SUDDEN DEATH',

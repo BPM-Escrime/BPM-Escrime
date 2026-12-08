@@ -115,6 +115,21 @@
     return { overtimeType, isSuddenDeath: overtimeType === null ? false : s.isSuddenDeath };
   }
 
+  /**
+   * Bouton « V » (victoire au score limite, comme sur la feuille de match) : escrime olympique
+   * sans barème personnalisé et score limite connu (15 en élimination directe, 5 en poule)
+   */
+  function victoryButtonVisible(s) {
+    return !!s.isModernFencing && !s.customScoring && !s.isLaserSabre && s.scoreLimit > 0;
+  }
+
+  /** Points à ajouter pour porter le tireur au score limite ; 0 si l'un des deux l'a déjà atteint */
+  function victoryPoints(s) {
+    if (!(s.scoreLimit > 0)) return 0;
+    if (s.own >= s.scoreLimit || s.opponent >= s.scoreLimit) return 0;
+    return s.scoreLimit - s.own;
+  }
+
   const api = {
     activeCustomZones,
     slotPoints,
@@ -123,6 +138,8 @@
     vibrationMs,
     salveButtonVisible,
     counterAttackVisible,
+    victoryButtonVisible,
+    victoryPoints,
     validateSalve,
     shouldTriggerChallenger,
     challengerExit,
