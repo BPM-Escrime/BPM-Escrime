@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 86 | 936 |
+| `src/shared/utils/` | 87 | 943 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 30 | 311 |
-| `src/main/` | 199 | 1828 |
+| `src/main/` | 200 | 1831 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
 | `src/renderer/components/` | 179 | 1104 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 24 |
-| `src/shared/domain/` | 101 | 1272 |
+| `src/shared/domain/` | 101 | 1275 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **805** | **6692** |
+| **Total** | **807** | **6705** |
 
-Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 782 fichiers, 6642 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1284,6 +1284,20 @@ Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **feuille de poule et feuille de match : mêmes libellés (#1829)**
   - une seule section « Cartons » sur la feuille de poule
   - le décompte d’un tireur se lit de la même façon sur les deux feuilles
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.pisteQr.test.ts</code> — 7 tests</summary>
+
+- **feuilles de match : QR d’arbitrage de la piste (#2495)**
+  - saisie distante active : QR de chaque piste dans son en-tête, sans réglage du modèle
+  - serveur arrêté : aucun QR
+  - matchs non assignés : pas de QR, même avec d’autres pistes
+  - piste sur plusieurs pages : QR répété sur l’en-tête « suite »
+  - matchs de placement : QR de leur piste
+  - colonne \`qr\` du modèle imprimée (#2537) : pas de QR en double dans l’en-tête
+  - URL du QR : accès arbitre de la piste sur l’adresse configurée, sans secret
 
 </details>
 
@@ -5422,6 +5436,16 @@ Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **restartServer (rechargement à chaud)**
   - bascule sur le nouveau port et libère l’ancien
   - port occupé : rejette et rétablit l’ancienne écoute
+
+</details>
+
+<details>
+<summary><code>src/main/remote/matchFinish.trainingZones.test.ts</code> — 3 tests</summary>
+
+- **trainingZones**
+  - range les zones du corps sous touches
+  - range les zones de touche sous touches
+  - rien sans zones
 
 </details>
 
@@ -11208,7 +11232,7 @@ Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 9 tests</summary>
 
 - **zones du corps (docs/adr/0055)**
   - alphabet fermé : neuf lettres reconnues, anciennes zones comprises
@@ -11218,6 +11242,9 @@ Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - bodyZonesString garde les lettres valides, dans l’ordre, et plafonne
   - combats antérieurs : avant-bras, cuisse, pied restent comptés (ADR-0058)
   - addBodyZones compte chaque zone
+- **touchZonesFromBody**
+  - déduit A/B/C des zones du corps (ADR-0058)
+  - zéro si aucune touche
 
 </details>
 
@@ -12578,7 +12605,7 @@ Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/stations.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 15 tests</summary>
 
 - **bail par épreuve**
   - libre, tenu, orphelin après 60 s sans battement
@@ -12588,6 +12615,7 @@ Unitaires : 780 fichiers, 6629 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - transfert : le nouveau poste tient, l’ancien perd l’orchestration
 - **rôles et droits**
   - seul admin a les fonctions du poste
+  - matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
   - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
