@@ -43,7 +43,7 @@ nommées comme des intentions (`checkIn`, `recordScore`). Les risques viennent d
 - Toute sortie est **stricte** : `z.object`, jamais `z.looseObject` ni `z.unknown`. `recordScore`
   est corrigée (rattrapage #2020). Exception : une opération des fonctions du poste
   (ADR-0022, jamais servie sur le réseau, sauf au rôle `admin` d'un poste en `--server`, qui voit
-  déjà toutes les données du poste, [ADR-0060](0060-mode-serveur-application-web.md)) peut rendre `z.custom<T>()`, `T` étant un type nommé de
+  déjà toutes les données du poste) _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « (ADR-0022, jamais servie sur le réseau) ».)_ peut rendre `z.custom<T>()`, `T` étant un type nommé de
   `src/shared/types`. _(Amendé le 2026-12-02 : remplace « Toute sortie est **stricte** : `z.object`,
   jamais `z.looseObject` ni `z.unknown`. `recordScore` est corrigée (rattrapage #2020). »)_
 - Les requêtes ne renvoient que des identifiants et des valeurs du domaine. Une ligne SQL brute

@@ -54,7 +54,7 @@ validation et leurs propres formes d'erreur. Le CLAUDE.md interdit déjà d'en a
   du mode Client-Serveur) : hors `WS_READ_PERMISSIONS`, jamais servie à la vue DT, mais servie
   sur `/api` au seul compte qui la détient, à partir du lot 4 de l'ADR-0054 ; d'ici là, les
   comptes restent en `station:admin`. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : ajout ; les droits ci-dessus restent jamais servis sur
-  le réseau.)_
+  le réseau.)_ _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : les droits ci-dessus sont servis au seul rôle `admin` d'un poste en `--server`, hors opérations de dossier ; remplace, dans la marque précédente, « les droits ci-dessus restent jamais servis sur le réseau ».)_
 - Exposition MCP au cas par cas (`mcp:` sur l'opération), jamais pour un mot de passe ou un
   secret. Les outils MCP d'administration existants passent par la même opération.
 

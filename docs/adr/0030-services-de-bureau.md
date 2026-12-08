@@ -162,7 +162,7 @@ interface DesktopServices {
 - `setBackupDir`, `setCompetitionBackupDir` et `addAgentFolder` sont des fonctions du poste
   (ADR-0022) : jamais servies sur le réseau ni à la vue DT, sans journal, **sans outil MCP**. Un
   agent ne peut pas élargir lui-même la liste des dossiers qu'il a le droit de lire. Même en
-  `--server`, ces opérations et leurs lectures restent hors réseau ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout).
+  `--server`, ces opérations et leurs lectures restent hors réseau. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout.)_
 - Côté main, un seul canal générique `dialog:pickDirectory` remplace `backup:chooseDir`,
   `backup:pickCompetitionDir` et `settings:addAgentFolder` : trois canaux en moins, un en plus.
 - Exception : `updater.chooseDownloadDir` garde choix et écriture dans le main. La mise à jour

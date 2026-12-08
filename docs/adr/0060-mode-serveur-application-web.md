@@ -173,7 +173,7 @@ opérations refusées ci-dessus :
 - ADR-0030 : les opérations de dossier (`setBackupDir`, `resetBackupDir`,
   `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `getBackupDir`,
   `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`) restent hors réseau, sans
-  exception : phrases inchangées, renvoi à l'ADR-0060 ;
+  exception : phrases inchangées, une phrase datée ajoutée qui le dit ;
 - ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles
   restent non accordables à un rôle personnalisé ou par attribution) ; « Opérations »,

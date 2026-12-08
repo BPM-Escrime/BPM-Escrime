@@ -138,10 +138,12 @@ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : r
   seul rôle proposé à la création est `assistant`. Les autres rôles de la matrice restent dans le
   domaine et viendront avec le bail (lot 5). »)_
 - Mot de passe haché (scrypt, comme `auth.ts`), même exigence de robustesse que les espaces du
-  serveur distant (`assertPasswordStrength`), mêmes limites de tentatives. Jamais stocké en clair,
+  serveur distant (`assertPasswordStrength`), sauf le compte `admin` initial d'un poste en
+  `--server`, mêmes limites de tentatives. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout de l'exception du compte initial.)_ Jamais stocké en clair,
   ni sur le serveur ni sur le client.
 - La connexion passe par une route du serveur du mode Client-Serveur (ci-dessous). Elle rend un
-  jeton de session (8 h), présenté au handshake de `/api`. _(Amendé le 2026-11-30 : remplace « La
+  jeton de session (8 h), présenté au handshake de `/api`, sauf au compte marqué
+  `mustChangePassword` (`password_change_required`). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout de l'exception.)_ _(Amendé le 2026-11-30 : remplace « La
   connexion passe par une route du serveur distant, comme celle des arènes. »)_ Le jeton est révoqué quand le compte est
   supprimé ou son mot de passe changé ; le client est alors déconnecté.
 - Le PIN et le QR à usage unique sont reportés : à décider avec les rôles de salle (pointage).
@@ -175,7 +177,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   l'application web et sa page `/login` ([ADR-0060](0060-mode-serveur-application-web.md)). Les tablettes, écrans et la Vue DT gardent le
   serveur distant de chaque épreuve. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « rien d'autre ».)_
 - Désactivé par défaut. Il s'active dans **Paramètres → Mode Client-Serveur**, ou pour une
-  exécution par `--server` ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout), section placée
+  exécution par `--server` _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout de « ou pour une exécution par `--server` ».)_, section placée
   entre « Salles et pistes » et « Système », avec les comptes des postes clients. Le volet
   « Postes clients » de la saisie distante (mode expert) disparaît.
 - Un seul port pour toutes les épreuves : 8065 par défaut, ou le premier port libre suivant
@@ -294,7 +296,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - `listRoles`, `createRole`, `updateRole`, `deleteRole`, `grantStationAccount`,
   `revokeStationAccount` en `station:manage_accounts`, servies sur `/api` comme les comptes ;
   `listPermissions` (catalogue) et `listStationAudit` (journal de sécurité) en `station:admin`,
-  jamais servies sur le réseau, sauf au rôle `admin` d'un poste en `--server` ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout).
+  jamais servies sur le réseau, sauf au rôle `admin` d'un poste en `--server`. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace
+  « jamais servies sur le réseau ».)_
   _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « `createStationAccount` (`login`, `password`, `role`, `competitionIds`),
   `updateStationAccount`, `deleteStationAccount`, `listStationAccounts` — en `station:admin`. » ;
   ajout des opérations de rôles et d'attributions.)_
@@ -322,7 +325,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
   2026-11-30 : remplace « `--headless` reste le seul mode serveur. Le même binaire sert de poste
   et de serveur. »)_
 - `--server` implique `--headless` et allume le serveur du poste pour l'exécution, avec
-  l'application web ([ADR-0060](0060-mode-serveur-application-web.md) ; ajout).
+  l'application web. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout.)_
 - Image Docker `bellepoule-modern-server` : Electron sous `xvfb-run`, base dans un volume monté
   sur `<userData>`. Paquet `deb` arm64 avec un service systemd pour le Raspberry Pi (#2457).
 
