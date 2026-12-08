@@ -4159,7 +4159,14 @@
     "protocol_none": "無計分器",
     "strip_version": "劍道 {{number}} 的協定版本",
     "strip_opp2_id": "劍道 {{number}} 計分器 OPP2 識別碼",
-    "strip_opp2_placeholder": "OPP2 識別碼（預設 {{number}}）"
+    "strip_opp2_placeholder": "OPP2 識別碼（預設 {{number}}）",
+    "col_strip": "劍道",
+    "col_label": "名稱",
+    "col_protocol": "協定",
+    "col_address": "地址／識別碼",
+    "col_port": "連接埠",
+    "col_version": "版本",
+    "col_mode": "模式"
   },
   "clubSessionMenu": {
     "button": "已計劃課堂：{{count}}",
@@ -4502,7 +4509,13 @@
     "import_done": "已匯入場道：{{count}}",
     "import_errors": "匯入被拒，未寫入任何內容：",
     "import_line": "第 {{line}} 行：{{message}}",
-    "import_failed": "裝置檔案無法讀取"
+    "import_failed": "裝置檔案無法讀取",
+    "edit_strip": "修改劍道 {{number}}",
+    "remove": "移除",
+    "remove_strip": "移除劍道 {{number}} 的計分器",
+    "remove_confirm": "移除劍道 {{number}} 的計分器？該劍道將改回平板輸入。",
+    "removed": "已移除劍道 {{number}} 的計分器。",
+    "row_saved": "已儲存劍道 {{number}}。"
   },
   "roadmap": {
     "title": "活動資訊表",

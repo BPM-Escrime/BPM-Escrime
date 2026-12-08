@@ -4159,7 +4159,14 @@
     "protocol_none": "Ohne Trefferanzeige",
     "strip_version": "Protokollversion der Planche {{number}}",
     "strip_opp2_id": "OPP2-Kennung der Trefferanzeige auf Bahn {{number}}",
-    "strip_opp2_placeholder": "OPP2-Kennung (Standard {{number}})"
+    "strip_opp2_placeholder": "OPP2-Kennung (Standard {{number}})",
+    "col_strip": "Planche",
+    "col_label": "Bezeichnung",
+    "col_protocol": "Protokoll",
+    "col_address": "Adresse / Kennung",
+    "col_port": "Port",
+    "col_version": "Version",
+    "col_mode": "Modus"
   },
   "clubSessionMenu": {
     "button": "Geplante Trainings: {{count}}",
@@ -4502,7 +4509,13 @@
     "import_done": "Importierte Bahnen: {{count}}",
     "import_errors": "Import abgelehnt, nichts wurde geschrieben:",
     "import_line": "Zeile {{line}}: {{message}}",
-    "import_failed": "Gerätedatei nicht lesbar"
+    "import_failed": "Gerätedatei nicht lesbar",
+    "edit_strip": "Planche {{number}} bearbeiten",
+    "remove": "Entfernen",
+    "remove_strip": "Trefferanzeige der Planche {{number}} entfernen",
+    "remove_confirm": "Trefferanzeige der Planche {{number}} entfernen? Die Planche wird wieder per Tablet erfasst.",
+    "removed": "Trefferanzeige der Planche {{number}} entfernt.",
+    "row_saved": "Planche {{number}} gespeichert."
   },
   "roadmap": {
     "title": "Informationsblatt zur Veranstaltung",

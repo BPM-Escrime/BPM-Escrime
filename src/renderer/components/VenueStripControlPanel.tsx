@@ -3,15 +3,31 @@
  * Grille des pistes de la salle (protocole, liaison, épreuve en cours, dernier envoi et son
  * accusé), sélection de plusieurs pistes ou de toutes, envoi en une fois de l'arme, des noms
  * et des nationalités (ou clubs), remise à blanc ; alerte BAD MATCH et secours ACK / Resynchroniser
- * par piste. Pilotes Cyrano / OPP2 : StripDriversPanel.
+ * par piste. Modifier ou retirer l'appareil d'une ligne (#2570). Pilotes Cyrano / OPP2 :
+ * StripDriversPanel.
  * Tout passe par le contrat (useDevicesApi) : ordres d'affichage, aucun fait d'épreuve.
  * Licensed under GPL-3.0
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, AlertTriangle, Circle, Eraser, Send, Wifi, WifiOff } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  Circle,
+  Eraser,
+  Pencil,
+  Send,
+  Trash2,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
+import { useConfirm } from './ConfirmDialog';
+import StripDeviceFields, { StripDeviceFieldsHeader } from './StripDeviceFields';
+import { editToDevice, stripEditError, stripToEdit, type StripEdit } from './venueStripsEdit';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { useDevicesApi, type StripDisplayRequest } from '../api/devicesApi';
@@ -19,6 +35,7 @@ import { formatTime } from '../../shared/utils/localeFormat';
 import {
   STRIP_PANEL_WEAPONS,
   type StripControlRow,
+  type StripDevice,
   type StripDeviceLink,
   type StripPanelWeapon,
   type StripSendOutcome,
@@ -56,7 +73,18 @@ const POLL_MS = 4000;
 
 interface Props {
   venueId: string;
+  /** Appareil d'une piste modifié ou retiré : la liste des salles est relue */
+  onChanged?: () => void;
 }
+
+/** Piste en cours de modification : saisie et appareil déclaré (arène, HELLO gardés) */
+interface RowEdit {
+  strip: number;
+  edit: StripEdit;
+  previous: StripDevice | null;
+}
+
+const COLUMNS = 8;
 
 /** Demande d'envoi : seuls les champs saisis partent (champ vide = inchangé) */
 export function buildRequest(form: {
@@ -82,9 +110,11 @@ export function buildRequest(form: {
   };
 }
 
-const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
+const VenueStripControlPanel: React.FC<Props> = ({ venueId, onChanged }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const { confirm } = useConfirm();
+  const [editing, setEditing] = useState<RowEdit | null>(null);
   const api = useDevicesApi();
   const [grid, setGrid] = useState<VenueStripControl | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -132,6 +162,66 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
     try {
       const done = await api.action(piste, action);
       if (!done) showToast(t('stripControl.failed'), 'error');
+      await reload();
+    } catch {
+      showToast(t('stripControl.failed'), 'error');
+    }
+  };
+
+  /** Modifier une ligne : appareil déclaré relu (champs non affichés dans la grille) */
+  const startEdit = async (strip: number) => {
+    try {
+      const entry = (await api.listStripDevices(venueId)).find(e => e.strip === strip);
+      const previous = entry?.device ?? null;
+      setEditing({
+        strip,
+        previous,
+        edit: stripToEdit({ number: strip, label: entry?.label, deviceConfig: previous }),
+      });
+    } catch {
+      showToast(t('stripControl.failed'), 'error');
+    }
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    if (stripEditError(editing.edit)) {
+      showToast(t('venues.strip_invalid', { number: editing.strip }), 'error');
+      return;
+    }
+    try {
+      await api.setStripDevices(venueId, [
+        {
+          strip: editing.strip,
+          label: editing.edit.label.trim(),
+          device: editToDevice(editing.edit, editing.previous),
+        },
+      ]);
+      showToast(t('stripControl.row_saved', { number: editing.strip }), 'success');
+      setEditing(null);
+      onChanged?.();
+      await reload();
+    } catch {
+      showToast(t('stripControl.failed'), 'error');
+    }
+  };
+
+  const removeDevice = async (strip: number) => {
+    const ok = await confirm({
+      message: t('stripControl.remove_confirm', { number: strip }),
+      confirmLabel: t('stripControl.remove'),
+    });
+    if (!ok) return;
+    try {
+      await api.setStripDevice(venueId, strip, null);
+      showToast(t('stripControl.removed', { number: strip }), 'success');
+      if (editing?.strip === strip) setEditing(null);
+      setSelected(prev => {
+        const next = new Set(prev);
+        next.delete(strip);
+        return next;
+      });
+      onChanged?.();
       await reload();
     } catch {
       showToast(t('stripControl.failed'), 'error');
@@ -189,38 +279,37 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
       <h4 className="strip-control-title">{t('stripControl.title')}</h4>
       <p className="cyrano-muted cyrano-small">{t('stripControl.hint')}</p>
 
-      {declared.length === 0 ? (
-        <p className="cyrano-muted">{t('stripControl.no_devices')}</p>
-      ) : (
-        <>
-          <div className="cyrano-table-wrap">
-            <table className="cyrano-table strip-control-table">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      aria-label={t('stripControl.select_all')}
-                      onChange={() =>
-                        setSelected(allSelected ? new Set() : new Set(declared.map(s => s.strip)))
-                      }
-                    />
-                  </th>
-                  <th scope="col">{t('stripControl.col_strip')}</th>
-                  <th scope="col">{t('stripControl.col_protocol')}</th>
-                  <th scope="col">{t('stripControl.col_link')}</th>
-                  <th scope="col">{t('stripControl.col_use')}</th>
-                  <th scope="col">{t('stripControl.col_last')}</th>
-                  <th scope="col">{t('stripControl.col_result')}</th>
-                  <th scope="col">{t('rsm.cyrano_actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {grid.strips.map(row => {
-                  const outcome = results.get(row.strip);
-                  return (
-                    <tr key={row.strip} className={row.busy ? 'strip-control-busy' : undefined}>
+      {declared.length === 0 && <p className="cyrano-muted">{t('stripControl.no_devices')}</p>}
+      {grid.strips.length > 0 && (
+        <div className="cyrano-table-wrap">
+          <table className="cyrano-table strip-control-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    aria-label={t('stripControl.select_all')}
+                    onChange={() =>
+                      setSelected(allSelected ? new Set() : new Set(declared.map(s => s.strip)))
+                    }
+                  />
+                </th>
+                <th scope="col">{t('stripControl.col_strip')}</th>
+                <th scope="col">{t('stripControl.col_protocol')}</th>
+                <th scope="col">{t('stripControl.col_link')}</th>
+                <th scope="col">{t('stripControl.col_use')}</th>
+                <th scope="col">{t('stripControl.col_last')}</th>
+                <th scope="col">{t('stripControl.col_result')}</th>
+                <th scope="col">{t('rsm.cyrano_actions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {grid.strips.map(row => {
+                const outcome = results.get(row.strip);
+                return (
+                  <React.Fragment key={row.strip}>
+                    <tr className={row.busy ? 'strip-control-busy' : undefined}>
                       <td>
                         <input
                           type="checkbox"
@@ -274,10 +363,11 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                         )}
                       </td>
                       <td>
-                        {/* Secours : piste chargée dans un pilote démarré */}
-                        {row.piste && row.link && (
-                          <span className="cyrano-inline">
-                            {RESCUE_ACTIONS.map(action => (
+                        <span className="strip-control-row-actions">
+                          {/* Secours : piste chargée dans un pilote démarré */}
+                          {row.piste &&
+                            row.link &&
+                            RESCUE_ACTIONS.map(action => (
                               <Button
                                 key={action}
                                 size="sm"
@@ -288,16 +378,77 @@ const VenueStripControlPanel: React.FC<Props> = ({ venueId }) => {
                                 {t(`rsm.cyrano_action_${action}`)}
                               </Button>
                             ))}
-                          </span>
-                        )}
+                          <Button
+                            size="sm"
+                            icon={<Icon icon={Pencil} />}
+                            title={t('stripControl.edit_strip', { number: row.strip })}
+                            aria-label={t('stripControl.edit_strip', { number: row.strip })}
+                            aria-expanded={editing?.strip === row.strip}
+                            onClick={() =>
+                              editing?.strip === row.strip
+                                ? setEditing(null)
+                                : void startEdit(row.strip)
+                            }
+                          />
+                          <Button
+                            size="sm"
+                            icon={<Icon icon={Trash2} />}
+                            title={t('stripControl.remove_strip', { number: row.strip })}
+                            aria-label={t('stripControl.remove_strip', { number: row.strip })}
+                            disabled={!row.protocol}
+                            onClick={() => void removeDevice(row.strip)}
+                          />
+                        </span>
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
+                    {editing?.strip === row.strip && (
+                      <tr className="strip-control-edit">
+                        <td colSpan={COLUMNS}>
+                          <form
+                            onSubmit={e => {
+                              e.preventDefault();
+                              void saveEdit();
+                            }}
+                          >
+                            <div className="venue-strips-grid">
+                              <StripDeviceFieldsHeader />
+                              <StripDeviceFields
+                                number={row.strip}
+                                edit={editing.edit}
+                                onChange={edit => setEditing({ ...editing, edit })}
+                              />
+                            </div>
+                            <div className="u-row strip-control-edit-actions">
+                              <Button
+                                type="submit"
+                                variant="primary"
+                                size="sm"
+                                icon={<Icon icon={Check} />}
+                              >
+                                {t('venues.save')}
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                icon={<Icon icon={X} />}
+                                onClick={() => setEditing(null)}
+                              >
+                                {t('venues.cancel')}
+                              </Button>
+                            </div>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {declared.length > 0 && (
+        <>
           <div className="strip-control-form strip-control-send">
             {/* Arme seule sur sa ligne, puis gauche et droite côte à côte */}
             <label className="cyrano-option strip-control-weapon">

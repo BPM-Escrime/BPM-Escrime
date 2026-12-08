@@ -4159,7 +4159,14 @@
     "protocol_none": "No machine",
     "strip_version": "Protocol version for strip {{number}}",
     "strip_opp2_id": "OPP2 identifier of strip {{number}}'s machine",
-    "strip_opp2_placeholder": "OPP2 id (default {{number}})"
+    "strip_opp2_placeholder": "OPP2 id (default {{number}})",
+    "col_strip": "Strip",
+    "col_label": "Label",
+    "col_protocol": "Protocol",
+    "col_address": "Address / ID",
+    "col_port": "Port",
+    "col_version": "Version",
+    "col_mode": "Mode"
   },
   "clubSessionMenu": {
     "button": "Planned sessions: {{count}}",
@@ -4502,7 +4509,13 @@
     "import_done": "Strips imported: {{count}}",
     "import_errors": "Import refused, nothing was written:",
     "import_line": "Line {{line}}: {{message}}",
-    "import_failed": "Unreadable device file"
+    "import_failed": "Unreadable device file",
+    "edit_strip": "Edit strip {{number}}",
+    "remove": "Remove",
+    "remove_strip": "Remove the machine of strip {{number}}",
+    "remove_confirm": "Remove the machine of strip {{number}}? The strip goes back to tablet scoring.",
+    "removed": "Machine of strip {{number}} removed.",
+    "row_saved": "Strip {{number}} saved."
   },
   "roadmap": {
     "title": "Event information sheet",

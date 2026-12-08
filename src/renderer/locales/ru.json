@@ -4159,7 +4159,14 @@
     "protocol_none": "Без аппарата",
     "strip_version": "Версия протокола дорожки {{number}}",
     "strip_opp2_id": "Идентификатор OPP2 аппарата дорожки {{number}}",
-    "strip_opp2_placeholder": "ID OPP2 (по умолчанию {{number}})"
+    "strip_opp2_placeholder": "ID OPP2 (по умолчанию {{number}})",
+    "col_strip": "Дорожка",
+    "col_label": "Название",
+    "col_protocol": "Протокол",
+    "col_address": "Адрес / идентификатор",
+    "col_port": "Порт",
+    "col_version": "Версия",
+    "col_mode": "Режим"
   },
   "clubSessionMenu": {
     "button": "Запланировано занятий: {{count}}",
@@ -4502,7 +4509,13 @@
     "import_done": "Импортировано дорожек: {{count}}",
     "import_errors": "Импорт отклонён, ничего не записано:",
     "import_line": "Строка {{line}}: {{message}}",
-    "import_failed": "Файл устройств не читается"
+    "import_failed": "Файл устройств не читается",
+    "edit_strip": "Изменить дорожку {{number}}",
+    "remove": "Убрать",
+    "remove_strip": "Убрать аппарат дорожки {{number}}",
+    "remove_confirm": "Убрать аппарат дорожки {{number}}? Дорожка вернётся к вводу с планшета.",
+    "removed": "Аппарат дорожки {{number}} убран.",
+    "row_saved": "Дорожка {{number}} сохранена."
   },
   "roadmap": {
     "title": "Информационный лист мероприятия",
