@@ -84,6 +84,33 @@ describe('rôles et droits', () => {
     expect(ROLE_RIGHTS.admin.size).toBe(ALL_ACCESS_RIGHTS.length);
   });
 
+  it("matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)", () => {
+    const rights = Object.fromEntries(
+      Object.entries(ROLE_RIGHTS).map(([role, set]) => [role, [...set].sort()])
+    );
+    const read = ['cards:read', 'competition:read'];
+    const day = [
+      'cards:read',
+      'checkin:write',
+      'competition:read',
+      'competition:write',
+      'fencers:write',
+      'referees:write',
+      'score:write',
+      'structure:write',
+    ];
+    expect(rights).toEqual({
+      admin: [...ALL_ACCESS_RIGHTS].sort(),
+      // dayDirector : ni club:*, ni station:admin, ni remote:admin (fonctions du poste)
+      dayDirector: day,
+      competitionDirector: day,
+      assistant: ['cards:read', 'checkin:write', 'competition:read', 'score:write'],
+      checkIn: ['cards:read', 'checkin:write', 'competition:read'],
+      referee: ['cards:read', 'competition:read', 'score:write'],
+      public: read,
+    });
+  });
+
   it('pointage : pointe sans bail, ne saisit pas de score', () => {
     const pointage = account('checkIn');
     const base = { competitionId: 'm15', stationId: 'tel', lease: heldBy() };

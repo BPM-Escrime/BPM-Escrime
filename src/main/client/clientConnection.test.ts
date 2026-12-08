@@ -308,7 +308,15 @@ describe('poste client : adresses et routage (docs/adr/0029, lot 4)', () => {
     expect(relayed('recordScore')).toBe(true);
     expect(relayed('listCompetitions')).toBe(true);
     expect(relayed('onCompetitionEvents')).toBe(true);
-    for (const op of ['getStationSettings', 'connectServer', 'getClientConnection', 'listVenues']) {
+    // comptes du poste : locaux jusqu'au lot 4 de l'ADR-0054 (docs/adr/0029, Poste client)
+    for (const op of [
+      'getStationSettings',
+      'connectServer',
+      'getClientConnection',
+      'listVenues',
+      'listStationAccounts',
+      'createStationAccount',
+    ]) {
       expect(relayed(op)).toBe(false);
     }
     expect(relayed('inconnue')).toBe(false);
