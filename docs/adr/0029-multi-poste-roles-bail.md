@@ -179,8 +179,8 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - Désactivé par défaut. Il s'active dans **Paramètres → Mode Client-Serveur**, section placée
   entre « Salles et pistes » et « Système », avec les comptes des postes clients, ou pour une
   exécution par `--server`. Le volet
-  « Postes clients » de la saisie distante (mode expert) disparaît. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « Il s'active dans
-  **Paramètres → Mode Client-Serveur**, section placée ».)_
+  « Postes clients » de la saisie distante (mode expert) disparaît. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « avec les comptes des
+  postes clients. Le volet ».)_
 - Un seul port pour toutes les épreuves : 8065 par défaut, ou le premier port libre suivant
   s'il est pris (sondage de `portProbe.ts`, ports des serveurs distants réservés). HTTPS par
   défaut, avec le certificat du poste (`certManager.ts`) ; HTTP reste permis avec l'avertissement

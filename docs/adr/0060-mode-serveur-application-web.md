@@ -90,8 +90,10 @@ Réponses du mainteneur (2026-12-08, questions de #2578) :
 - Restent refusées sur le réseau, même à `admin` en mode serveur, avec `permission_denied` :
   - les opérations de dossier du poste serveur (`setBackupDir`, `resetBackupDir`,
     `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `addAgentFolder`,
-    `removeAgentFolder`) et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`, `listAgentFolders`) : un
+    `removeAgentFolder`) et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`, `listAgentFolders`, `getResolvedSetting` sur `agentFolders`) : un
     chemin n'a de sens que sur le poste qui l'a choisi (ADR-0030) ;
+  - les champs de chemin des sorties servies (`agentFolders` de `getStationSettings`) : retirés de
+    la réponse sur le réseau, pas seulement masqués à l'écran ;
   - `updateStationServerSettings` : en `--server`, le serveur du poste suit la ligne de commande,
     pas `station-server.json` ; le compte ne coupe pas le serveur qui le sert ;
   - ces refus forment une liste constante de l'adaptateur, testée ;
@@ -174,7 +176,7 @@ opérations refusées ci-dessus :
   headless » (`--server`) ;
 - ADR-0030 : les opérations de dossier (`setBackupDir`, `resetBackupDir`,
   `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `getBackupDir`,
-  `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`, `listAgentFolders`) restent hors réseau, sans
+  `getCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`, `listAgentFolders`, `getResolvedSetting` sur `agentFolders`, champ `agentFolders` de `getStationSettings`) restent hors réseau, sans
   exception : phrases inchangées, une phrase datée ajoutée qui le dit ;
 - ADR-0054 : table des permissions, `club:*`, `station:admin`, `remote:admin` « jamais
   accordables à un compte du réseau » (le rôle système `admin` les porte en `--server`, elles

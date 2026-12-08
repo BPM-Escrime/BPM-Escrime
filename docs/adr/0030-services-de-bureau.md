@@ -164,7 +164,8 @@ interface DesktopServices {
   agent ne peut pas élargir lui-même la liste des dossiers qu'il a le droit de lire. Même en
   `--server`, les opérations de dossier (`setBackupDir`, `resetBackupDir`,
   `setCompetitionBackupDir`, `resetCompetitionBackupDir`, `addAgentFolder`, `removeAgentFolder`)
-  et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`, `listAgentFolders`) restent hors
+  et leurs lectures (`getBackupDir`, `getCompetitionBackupDir`, `listAgentFolders`, `getResolvedSetting` sur `agentFolders`, champ `agentFolders` de
+  `getStationSettings`) restent hors
   réseau. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : ajout.)_
 - Côté main, un seul canal générique `dialog:pickDirectory` remplace `backup:chooseDir`,
   `backup:pickCompetitionDir` et `settings:addAgentFolder` : trois canaux en moins, un en plus.
