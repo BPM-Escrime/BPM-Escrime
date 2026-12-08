@@ -1076,6 +1076,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#modifier-ou-retirer-lappareil-dune-piste" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Modifier ou retirer l'appareil d'une piste
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tablette-darbitre--match" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3754,6 +3765,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#modifier-ou-retirer-lappareil-dune-piste" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Modifier ou retirer l'appareil d'une piste
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tablette-darbitre--match" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3958,7 +3980,7 @@
 <p>Menu <strong>Actions ▾</strong> → <strong>Analyse</strong> : performances, statistiques, graphiques, organisation (retards), arbitres, journal ; <strong>Rapport PDF</strong> post-tournoi. Le bouton <strong>Planning</strong> des onglets Poules et Tableau ouvre directement ce tableau de bord sur l'onglet <strong>Organisation</strong> (fin estimée, pause entre poules et tableau, écart au planning).</p>
 <p><img alt="Tableau de bord analytique" src="../../assets/captures/18-analytics.png" /></p>
 <h2 id="salles-et-pistes">Salles et pistes<a class="headerlink" href="#salles-et-pistes" title="Permanent link">&para;</a></h2>
-<p>Paramètres → <strong>Salles et pistes</strong> : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle. Voir <a href="../../guides/appareils-de-piste/">Brancher un appareil de piste</a>.</p>
+<p>Paramètres → <strong>Salles et pistes</strong> : salles du poste et leurs pistes, réutilisées par les journées, les arènes et les appareils de piste. Chaque piste déclare son appareil une fois (Cyrano : adresse, port, version ; OPP2 : identifiant MQTT ; mode), repris par toutes les épreuves de la salle. Les pistes se saisissent dans une grille à colonnes (piste, libellé, protocole, adresse, port, version, mode). Voir <a href="../../guides/appareils-de-piste/">Brancher un appareil de piste</a>.</p>
 <p><img alt="Salles et pistes" src="../../assets/captures/19-salles-pistes.png" /></p>
 <h2 id="paramètres-système-agent-ia-sauvegardes">Paramètres Système (agent IA, sauvegardes)<a class="headerlink" href="#paramètres-système-agent-ia-sauvegardes" title="Permanent link">&para;</a></h2>
 <p>Paramètres → <strong>Système</strong> : canal de mise à jour, proxy, <strong>Agent IA (MCP)</strong> local et désactivé par défaut (<a href="../../reference/agent-ia-outils/">Agent IA — serveur MCP intégré</a>), dossier des sauvegardes, export / import des paramètres.</p>
@@ -3981,6 +4003,9 @@
 <h2 id="pilotage-de-la-salle">Pilotage de la salle<a class="headerlink" href="#pilotage-de-la-salle" title="Permanent link">&para;</a></h2>
 <p>Même panneau, <strong>Pilotage de la salle</strong>, sans compétition ouverte : grille des pistes (protocole, liaison, épreuve qui occupe la piste, dernier envoi et accusé), sélection de plusieurs pistes, envoi en une fois de l'arme, des noms et des nations, remise à blanc. Résultat par piste : envoyé puis <strong>Reçu</strong> quand l'appareil renvoie l'affichage, refusé si la piste est occupée par une épreuve en cours, hors ligne. Voir <a href="../../reference/cyrano/#pilotage-de-la-salle-hors-compétition-2117">Appareils de piste — protocole Cyrano (EFP1 / EFP1.1)</a>.</p>
 <p><img alt="Pilotage de la salle" src="../../assets/captures/26-pilotage-salle.png" /></p>
+<h2 id="modifier-ou-retirer-lappareil-dune-piste">Modifier ou retirer l'appareil d'une piste<a class="headerlink" href="#modifier-ou-retirer-lappareil-dune-piste" title="Permanent link">&para;</a></h2>
+<p>Même grille, boutons de fin de ligne : <strong>Modifier la piste</strong> (crayon) déplie sous la ligne le libellé, le protocole, l'adresse IP, le port et la version (Cyrano) ou l'identifiant OPP2, et le mode ; <strong>Enregistrer</strong> ne change que cette piste. <strong>Retirer</strong> (corbeille), après confirmation, rend la piste à la saisie sur tablette.</p>
+<p><img alt="Modifier l'appareil d'une piste" src="../../assets/captures/35-salle-piste-modifier.png" /></p>
 <h2 id="tablette-darbitre--match">Tablette d'arbitre : match<a class="headerlink" href="#tablette-darbitre--match" title="Permanent link">&para;</a></h2>
 <p>Page web servie par la saisie distante (<code>/arene{N}/arbitre</code>), ici en épée sur une tablette : tireurs rouge et vert, score (le point s'ajoute au toucher de la case score), cartons P, J et R, chrono, <strong>Reprendre</strong> et <strong>Terminer</strong>, sorties, <strong>Annuler</strong>. Piste en saisie manuelle : la tablette saisit. Voir <a href="../../guides/arbitrage/">Interface d'arbitrage (tablette)</a>.</p>
 <p><img alt="Tablette d'arbitre : match" src="../../assets/captures/27-tablette-arbitre.png" /></p>
