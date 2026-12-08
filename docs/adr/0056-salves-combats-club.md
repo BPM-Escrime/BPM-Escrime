@@ -1,6 +1,6 @@
 # ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat
 
-- **Statut** : Acceptée (accord du mainteneur sur #2522 le 2026-12-08)
+- **Statut** : Acceptée (accord de klinnex, mainteneur, sur #2522 le 2026-12-08)
 - **Date** : 2026-12-02
 - **Tickets** : #2522 (bouton Salve, Sabre Laser) ; complète [ADR-0031](0031-zones-de-touche-combats-club.md) et [ADR-0055](0055-zones-du-corps-par-touche.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
