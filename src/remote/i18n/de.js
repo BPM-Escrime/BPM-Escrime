@@ -57,6 +57,7 @@
   'referee.salve_title': 'Salve für diesen Fechter zählen',
   'referee.counter_attack': 'KA',
   'referee.counter_attack_title': 'Konter: +1 Punkt (langer Druck: 1 Punkt entfernen)',
+  'referee.victory_title': 'Sieg: Punktestand auf das Trefferlimit gesetzt (V)',
   'referee.card_yellow': 'Gelbe Karte (+3 Gegner)',
   'referee.card_red': 'Rote Karte (+5 Gegner)',
   'referee.sudden_death': 'SUDDEN DEATH',

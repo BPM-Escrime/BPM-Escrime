@@ -56,6 +56,7 @@
   'referee.salve_title': 'Contar uma salva para este atirador',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Contra-ataque: +1 ponto (toque longo: retirar 1 ponto)',
+  'referee.victory_title': 'Vitória: placar levado ao limite de toques (V)',
   'referee.card_yellow': 'Cartão amarelo (+3 adv.)',
   'referee.card_red': 'Cartão vermelho (+5 adv.)',
   'referee.sudden_death': 'MORTE SÚBITA',

@@ -52,6 +52,7 @@
   'referee.salve_title': 'Conta una salva per questo tiratore',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Contrattacco: +1 punto (pressione lunga: togliere 1 punto)',
+  'referee.victory_title': 'Vittoria: punteggio portato al limite di stoccate (V)',
   'referee.card_yellow': 'Cartellino giallo (+3 avv.)',
   'referee.card_red': 'Cartellino rosso (+5 avv.)',
   'referee.sudden_death': 'MORTE IMPROVVISA',
