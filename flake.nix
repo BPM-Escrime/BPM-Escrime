@@ -64,7 +64,7 @@
           npmDeps = pkgs.fetchNpmDeps {
             name = "bellepoule-npm-deps";
             inherit src;
-            hash = "sha256-w+HQfB/7WaaVPaMzvO/0Ci24WPYe7P5h0F/0mRE/H4s=";
+            hash = "sha256-1Q0iuMOy8SOjCHKXE01sML8ynkQuEGn5LPksxZmv4v8=";
           };
 
           # Pas de scripts d'installation : le postinstall d'Electron télécharge un
