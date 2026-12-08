@@ -160,7 +160,7 @@ comme l'ADR-0054 l'a fait pour la gestion des comptes. Chaque phrase « jamais s
 réseau » reçoit l'exception « sauf au rôle `admin` d'un poste en `--server` (ADR-0060) », hors
 opérations refusées ci-dessus :
 
-- ADR-0020 : « Client et page », « L'application React entière dans un navigateur attend […] Ce
+- ADR-0020 : « Accès », l'espace « se règle […] depuis l'écran du poste serveur » ; « Client et page », « L'application React entière dans un navigateur attend […] Ce
   n'est pas l'objet de cette ADR » (l'entrée `web` de l'ADR-0060 la livre) ;
 - ADR-0022 : titre ; « Droits », « ces opérations ne sont **jamais** servies sur le réseau […] Un
   test le vérifie pour chaque opération » (le test vérifie l'exception) ; « Publication »,
@@ -183,7 +183,8 @@ opérations refusées ci-dessus :
   restent non accordables à un rôle personnalisé ou par attribution) ; « Opérations »,
   `listPermissions` et `listStationAudit` ;
 - ADR-0026 : `listPlaceSuggestions` « jamais sur le réseau » ;
-- ADR-0051 : « Les opérations du Mode Club ne sont jamais servies sur le réseau » et le test
+- ADR-0051 : « Les opérations du Mode Club ne sont jamais servies sur le réseau », « aucune
+  opération du Mode Club n'est servie sur le réseau (ADR-0022 inchangée) » et le test
   « jamais sur le réseau » de `contractClub.ts` (hors `--server`) ;
 - ADR-0059 : opérations `remote:admin` « jamais servie sur le réseau » (hors `--server`) ;
 - ADR-0008 : l'exception `z.custom<T>()` des sorties des fonctions du poste était justifiée par

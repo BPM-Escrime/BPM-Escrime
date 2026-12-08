@@ -64,7 +64,8 @@
 - Tablette ou téléphone : page d'appel distante (`checkin.html`), caméra, route
   `POST /api/checkin/card` derrière `checkinGuard`, qui appelle la même commande par
   `runRemoteCommand`. Seul le code de la carte circule ; aucune opération du Mode Club n'est
-  servie sur le réseau (ADR-0022 inchangée).
+  servie sur le réseau hors `--server` (ADR-0022). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « servie sur le réseau (ADR-0022
+  inchangée). »)_
 
 ### Licence du membre
 

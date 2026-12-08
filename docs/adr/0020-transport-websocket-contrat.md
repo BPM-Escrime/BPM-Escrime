@@ -89,7 +89,9 @@ sans compte.)_
   - un jeton en cookie `bp_dt_token`, valide 8 h, invalidé quand le mot de passe change ;
   - les mêmes limites de tentatives de connexion.
 - Le handshake de `/api` refuse un socket sans jeton valide.
-- L'espace s'active et se règle par des commandes du contrat, depuis l'écran du poste serveur.
+- L'espace s'active et se règle par des commandes du contrat, depuis l'écran du poste serveur,
+  ou, en `--server`, depuis l'application web au rôle `admin`. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « depuis l'écran du
+  poste serveur. »)_
   Il n'y a pas de nouveau canal `ipcMain.handle`.
 
 ### Données
