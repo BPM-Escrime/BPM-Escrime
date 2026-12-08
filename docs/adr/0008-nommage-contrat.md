@@ -1,6 +1,6 @@
 # ADR-0008 — Nommage et forme des opérations du contrat
 
-- **Statut** : Acceptée (arbitrage du 2026-11-20) ; amendée le 2026-12-02 (sorties des fonctions du poste en `z.custom<T>()`, [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0057](0057-archivage-seances-club.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (justification de l'exception `z.custom<T>()` en mode serveur ; validé par le mainteneur le 2026-12-08 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée (arbitrage du 2026-11-20) ; amendée le 2026-12-02 (sorties des fonctions du poste en `z.custom<T>()`, [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0057](0057-archivage-seances-club.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (justification de l'exception `z.custom<T>()` en mode serveur ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-20
 - **Tickets** : #1981, #2020
 

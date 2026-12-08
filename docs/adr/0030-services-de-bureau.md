@@ -1,6 +1,6 @@
 # ADR-0030 — Les fonctions de l'application de bureau passent par `PlatformServices.desktop`
 
-- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; validé par le mainteneur le 2026-12-08 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée (2026-11-24, lots 3a–3c et 4 de #1981 livrés : #2257, #2258, #2259, #2261 ; amendement #2262) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations de dossier : jamais servies sur le réseau, même en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-24 ; questions tranchées par le mainteneur le 2026-11-24 (PR #2251)
 - **Tickets** : #1981 (lot 4, suite), épique #1978 ; complète [ADR-0021](0021-services-plateforme.md)
 

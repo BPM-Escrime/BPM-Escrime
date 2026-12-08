@@ -1,6 +1,6 @@
 # ADR-0023 — Les appareils de piste se déclarent sur la salle ; l'épreuve peut seulement passer une piste en manuel
 
-- **Statut** : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations `remote:admin` servies au rôle `admin` d'un poste en `--server` ; validé par le mainteneur le 2026-12-08 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations `remote:admin` servies au rôle `admin` d'un poste en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-11-22
 - **Tickets** : #2117, #1981 (ADR-0022, groupe appareils), #1829, #1960, #1878, #2033, #2075 ; s'appuie sur
   l'[ADR-0019](0019-plan-arene-salle.md)

@@ -1,7 +1,8 @@
 # ADR-0060 — Mode serveur : l'application entière dans un navigateur, servie par le serveur du poste, compte `admin` initial
 
-- **Statut** : Acceptée (2026-12-08, par le mainteneur : réponses aux questions de #2578, amendement
-  et non remplacement de l'ADR-0022). Amendements sur place des ADR 0008, 0020, 0022, 0023, 0029,
+- **Statut** : Proposée ; principe validé par le mainteneur le 2026-12-08 (réponses aux questions de
+  #2578, amendement et non remplacement de l'ADR-0022) ; acceptée au merge de sa PR (revue du
+  mainteneur, sans auto-merge). Amendements sur place des ADR 0008, 0020, 0022, 0023, 0029,
   0030 et 0054 écrits dans la même PR ; chacun prend effet avec le lot de cette ADR qui le livre
 - **Date** : 2026-12-08
 - **Tickets** : #2578, #2457 (empaquetage), épique #1978
