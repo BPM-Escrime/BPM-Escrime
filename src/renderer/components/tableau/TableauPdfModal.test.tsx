@@ -128,3 +128,19 @@ describe('TableauPdfModal — classement (#2492)', () => {
     expect(screen.getByRole('button', { name: 'tableauPdf.do_print' })).toBeEnabled();
   });
 });
+
+describe('TableauPdfModal — saut de page au changement de piste (#2494)', () => {
+  it('coché par défaut ; décocher le transmet', () => {
+    const set = vi.fn();
+    render(<TableauPdfModal {...base} setStripPageBreak={set} />);
+    const box = screen.getByTestId('tableau-pdf-strip-page-break');
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    expect(set).toHaveBeenCalledWith(false);
+  });
+
+  it('valeur décochée reflétée', () => {
+    render(<TableauPdfModal {...base} stripPageBreak={false} setStripPageBreak={() => {}} />);
+    expect(screen.getByTestId('tableau-pdf-strip-page-break')).not.toBeChecked();
+  });
+});

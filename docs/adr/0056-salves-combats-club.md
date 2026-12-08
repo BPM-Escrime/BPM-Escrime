@@ -1,30 +1,69 @@
-# ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat (`club_bouts.salves_a` / `salves_b`, migration), et la simulation de club en génère
+# ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (accord de klinnex, mainteneur, sur #2522 le 2026-12-08)
 - **Date** : 2026-12-02
-- **Tickets** : #2522
+- **Tickets** : #2522 (bouton Salve, Sabre Laser) ; complète [ADR-0031](0031-zones-de-touche-combats-club.md) et [ADR-0055](0055-zones-du-corps-par-touche.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
 ## Contexte
 
-- La tablette arbitre compte les salves d'un tireur (Sabre Laser, entraînement et Mode Club) : `arena_control` `salve`, compteur `salvesA` / `salvesB` sur le combat de l'arène (PR #2523).
-- Les combats d'entraînement gardent ce compte dans l'historique de session (`TrainingMatchRecord.salvesA` / `salvesB`, `matchFinish.ts`), sans persistance d'épreuve.
-- Les combats du Mode Club sont persistés dans `club_bouts` (migration 51 pour `zones_a` / `zones_b`, ADR-0031). Aucune colonne ne porte le compte de salves : il est perdu à la fin du combat.
-- La simulation de club (#2512, `clubSimulation.ts`) produit des combats Sabre Laser avec zones de touche ; elle génère désormais aussi un nombre de salves par tireur.
+En Sabre Laser, la tablette arbitre du serveur d'entraînement (Mode Club compris) compte les
+salves de chaque tireur : action `arena_control` `salve`, compteurs `salvesA` / `salvesB` sur le
+combat de l'arène, score inchangé. Le compte est gardé avec l'arène et reporté dans l'historique
+de la séance d'entraînement.
 
-## Décision proposée
+Faits dans le code :
 
-1. **Schéma** : deux colonnes `salves_a` et `salves_b` (`INTEGER`, nullables, absentes = non comptées) ajoutées à `club_bouts` par une migration suivante. Une migration mergée ne se modifie plus (ADR-0011).
-2. **Écriture** : le combat club terminé reçoit le compte de la tablette, seulement si comptée (comme `zones_a` / `zones_b`), par la même commande que le score (`clubRepo`, ADR-0005).
-3. **Simulation** : les combats simulés Sabre Laser portent `salvesA` / `salvesB` (domaine pur, tirés avec les touches) et les écrivent dans `club_bouts` avec la migration.
-4. **Statistiques** : agrégat par tireur du Mode Club (`shared/utils/clubStats.ts`) : nombre de salves donné et reçu, et moyenne par combat. Comme pour les touches par zone, l'agrégat ignore les combats sans compte.
+- `onClubRemoteFinish` (`src/main/clubPort.ts`) recopie score, zones de cible (ADR-0031) et zones
+  du corps (ADR-0055) dans `club_bouts`, mais pas les salves : elles sont perdues à la fin d'un
+  combat du Mode Club.
+- La règle « une salve se compte en Sabre Laser d'entraînement, combat commencé et non terminé »
+  est écrite deux fois : dans la tablette (`src/remote/js/refereeScoring.js`) et dans
+  `arenaControl.ts`. Aucune n'est dans `src/shared/domain`.
+- La simulation de club (#2512, `clubSimulation.ts`) tire déjà des salves pour les combats Sabre
+  Laser (`salvesFor`), gardées en mémoire faute de colonne.
+- La dernière migration est la 56 (ADR-0055) ; la prochaine est la 57.
 
-## Ce que cela coûte
+## Décision
 
-- Une migration de plus (schéma du Mode Club) : test `migrationsAdr` exige cette ADR acceptée, citée dans la description de la migration.
-- Les combats antérieurs n'ont pas de salves : ils restent « non comptés », pas zéro.
-- La simulation n'enregistre les salves qu'après la migration : tant qu'elle n'est pas acceptée, les salves simulées restent dans le plan en mémoire (aperçu).
+- **Migration 57** : deux colonnes nullables sur `club_bouts`, `salves_a INTEGER` et
+  `salves_b INTEGER` : nombre de salves du membre A (resp. B) sur le combat. `NULL` : non
+  comptées (saisie manuelle, combat antérieur, arme autre que le Sabre Laser).
+- Un compte est un entier de 0 à 999 ; toute autre valeur est écartée.
+- Les salves **ne modifient ni le score, ni le vainqueur, ni l'indice** : ce sont des compteurs.
+- On place la règle dans `src/shared/domain/arena/salves.ts`, pure : salve permise
+  (`salveAllowed`), compte suivant (`nextSalveCount`), compte normalisé (`salveCount`), salves
+  d'un combat terminé (`finishedSalves`). Le serveur
+  (`arenaControl.ts`) et le dépôt l'appellent ; la tablette, en JavaScript servi tel quel, garde
+  sa copie, tenue égale par un test.
+- Les salves de la tablette sont passées à `finishBout` par `onClubRemoteFinish` dans un champ
+  optionnel `salvesA` / `salvesB`. Une saisie sans ce champ conserve les salves déjà enregistrées.
+  Même chemin que les zones (ADR-0031, ADR-0055) : pas de nouvelle opération du contrat,
+  `finishClubBout` (saisie manuelle) ne les écrit pas.
+- **Simulation** : les combats simulés Sabre Laser écrivent leurs salves dans `salves_a` /
+  `salves_b` (`clubSimulationRepo`), normalisées par `salveCount` ; autres armes : `NULL`.
+- `ClubBout` expose `salvesA` / `salvesB` ; `computeMemberStats` (fonction pure) calcule
+  `salves` (salves du membre) et `salveBouts` (combats où elles sont connues), pour la période
+  choisie, séance comprise.
+- **Entraînement** : pas de dépôt en base. Les salves restent dans l'historique de la séance
+  (`TrainingMatchRecord.salvesA` / `salvesB`), par combat, avec le total de la séance
+  (`sessionSalvesTotal`, même fichier du domaine).
+- Sauvegardes `.bpclub` et synchronisation : copie générique des colonnes, rien à changer.
+  Purge RGPD : la ligne part avec le membre, comme aujourd'hui.
 
-## Preuves (à compléter à l'acceptation)
+## Conséquences
 
-- Domaine : `src/shared/domain/clubSimulation/clubSimulation.ts` (`salvesFor`), test `clubSimulation.test.ts` (« salves générées »).
-- Tablette : `arena_control` `salve` (`src/main/remote/arenaControl.ts`), test `arenaControl.salve.test.ts`.
+- La fiche d'un membre affiche ses salves sur la période (nombre et moyenne par combat compté),
+  dès qu'un combat en a.
+- Les combats antérieurs restent sans salves : pas de rétro-remplissage.
+- Coupure réseau : la salve part sur le socket, comme les touches ; Socket.IO la garde et la
+  renvoie à la reconnexion. Un rechargement de la tablette pendant la coupure la perd, comme une
+  touche. La file hors-ligne (`score_save`) n'est pas étendue.
+
+## Alternatives écartées
+
+- **Salves dans `zones_a` / `corps_a`** (une lettre par salve) : mélange un compteur et des
+  zones ; casse les statistiques par zone.
+- **Événement du journal `SalveCounted`** : le journal sert les épreuves ; les combats du club
+  n'y passent pas (ADR-0022).
+- **Table `club_bout_salves`** (une ligne par salve, horodatée) : plus lourde (purges,
+  sauvegardes, synchro) pour un besoin de comptage. Même raison que dans ADR-0031.

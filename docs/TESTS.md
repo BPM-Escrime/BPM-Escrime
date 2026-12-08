@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 85 | 929 |
+| `src/shared/utils/` | 87 | 945 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -111,13 +111,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 30 | 311 |
-| `src/main/` | 199 | 1828 |
+| `src/database/` | 31 | 315 |
+| `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 178 | 1093 |
+| `src/renderer/components/` | 179 | 1105 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 67 | 497 |
+| `src/remote/` | 67 | 498 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 24 |
-| `src/shared/domain/` | 100 | 1269 |
+| `src/shared/domain/` | 102 | 1280 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **802** | **6671** |
+| **Total** | **810** | **6723** |
 
-Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 785 fichiers, 6660 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -415,7 +415,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubStats.test.ts</code> — 15 tests</summary>
+<summary><code>src/shared/utils/clubStats.test.ts</code> — 17 tests</summary>
 
 - **Mode Club : périodes (#1872)**
   - valide les dates ISO
@@ -435,6 +435,10 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - portées et reçues par zone, côté A ou B, zones inconnues et autres lettres ignorées
 - **Mode Club : zones du corps (docs/adr/0055)**
   - touches portées / reçues par zone du corps, côté A ou B, indépendantes du score
+- **Mode Club : salves (docs/adr/0056)**
+  - salves du membre côté A ou B, combats comptés seulement, score inchangé
+- **Mode Club : salves sans effet sur le bilan (docs/adr/0056)**
+  - victoires, défaites, indice et touches identiques avec ou sans salves
 - **localIsoDate (docs/adr/0057)**
   - jour local, quel que soit le fuseau du poste
 
@@ -1288,6 +1292,20 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.pisteQr.test.ts</code> — 7 tests</summary>
+
+- **feuilles de match : QR d’arbitrage de la piste (#2495)**
+  - saisie distante active : QR de chaque piste dans son en-tête, sans réglage du modèle
+  - serveur arrêté : aucun QR
+  - matchs non assignés : pas de QR, même avec d’autres pistes
+  - piste sur plusieurs pages : QR répété sur l’en-tête « suite »
+  - matchs de placement : QR de leur piste
+  - colonne \`qr\` du modèle imprimée (#2537) : pas de QR en double dans l’en-tête
+  - URL du QR : accès arbitre de la piste sur l’adresse configurée, sans secret
+
+</details>
+
+<details>
 <summary><code>src/shared/utils/pdfExport/tableauPdf.qr.test.ts</code> — 6 tests</summary>
 
 - **feuille de match de tableau : colonne « QR de saisie » (#2537)**
@@ -1298,6 +1316,20 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **buildTableauStripQrs (#2537)**
   - sans serveur distant : aucun QR
   - un QR par match assigné à une piste, rien pour les matchs sans piste
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.strips.test.ts</code> — 7 tests</summary>
+
+- **generateTableauHTML – saut de page au changement de piste (#2494)**
+  - par défaut : une page par piste (comportement historique)
+  - option cochée explicitement : identique au défaut
+  - option décochée : la piste 6 suit la piste 5 sur la même page
+  - option décochée : pas de page vide quand la frontière tombe sur un changement de piste
+  - option décochée : ordre par piste conservé, non assignés à la fin
+  - sans piste (mono-flux) : option sans effet
+  - feuille jamais coupée, en-tête de piste lié à sa première feuille
 
 </details>
 
@@ -2395,6 +2427,15 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/migrations/clubSalves.test.ts</code> — 2 tests</summary>
+
+- **migration 57 : salves des combats du club**
+  - base 56 : combat existant gardé, salves nulles, puis écrites
+  - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/fencerCategory.test.ts</code> — 2 tests</summary>
 
 - **migration 53 : catégorie du tireur**
@@ -2464,10 +2505,11 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 4 tests</summary>
+<summary><code>src/database/repos/clubBackupRepo.test.ts</code> — 5 tests</summary>
 
 - **ClubBackupRepo (sauvegarde / chargement d’un club)**
   - recharge tout le club sur un autre poste (via le fichier .bpclub)
+  - salves des combats gardées au rechargement (docs/adr/0056)
   - séance archivée : statut conservé par le fichier .bpclub (docs/adr/0057)
   - club déjà présent : refus sans remplacement, remplacement sans doublon
   - refuse un fichier qui n’est pas une sauvegarde de club
@@ -2511,7 +2553,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 49 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 50 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
@@ -2557,6 +2599,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
     - cycle : départ, score en cours, fin
     - zones de touche (docs/adr/0031) : lettres A/B/C gardées, conservées sans nouvelles zones
     - zones du corps (docs/adr/0055) : lettres B A M J C P T R gardées, indépendantes du score
+    - salves (docs/adr/0056) : comptes gardés, saisie sans salves conservée, score inchangé
     - correction après coup + vainqueur explicite
     - piste occupée : second combat refusé, libérée une fois terminé
     - annulé : non terminable
@@ -2953,11 +2996,12 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/clubPort.test.ts</code> — 3 tests</summary>
+<summary><code>src/main/clubPort.test.ts</code> — 4 tests</summary>
 
 - **clubPort (#1872, docs/adr/0022)**
   - score de la tablette → combat club terminé (saisie arbitre), autres matchs ignorés
   - zones de la tablette gardées en Sabre Laser seulement (docs/adr/0031)
+  - salves de la tablette gardées en Sabre Laser, si comptées (docs/adr/0056)
   - combat annulé : score ignoré
 
 </details>
@@ -3452,8 +3496,9 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/clubSimulation.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/engine/commands/clubSimulation.test.ts</code> — 6 tests</summary>
 
+- Sabre Laser : salves simulées écrites sur les combats, lues par les statistiques (docs/adr/0056)
 - écrit un club complet lisible par les statistiques
 - même graine, mêmes volumes
 - refuse une période sans jour d’ouverture
@@ -5066,6 +5111,14 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/remote/arenaControl.bodyZones.test.ts</code> — 1 test</summary>
+
+- **arena\_control update\_score : zones du corps**
+  - garde les zones envoyées juste après le score (même milliseconde)
+
+</details>
+
+<details>
 <summary><code>src/main/remote/arenaControl.changeReferee.test.ts</code> — 3 tests</summary>
 
 - **arena\_control change\_referee (#2151)**
@@ -5094,13 +5147,14 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 5 tests</summary>
+<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 6 tests</summary>
 
 - **arena\_control salve**
   - compte une salve pour le tireur A et la renvoie aux tablettes
   - garde les zones saisies (A/B/C seulement) pour l’écran d’arène
   - ne change pas le score
   - refusé hors entraînement
+  - refusé avant le départ du match (docs/adr/0056)
   - refusé après la fin du match et pour un tireur inconnu
 
 </details>
@@ -5408,6 +5462,16 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **restartServer (rechargement à chaud)**
   - bascule sur le nouveau port et libère l’ancien
   - port occupé : rejette et rétablit l’ancienne écoute
+
+</details>
+
+<details>
+<summary><code>src/main/remote/matchFinish.trainingZones.test.ts</code> — 3 tests</summary>
+
+- **trainingZones**
+  - range les zones du corps sous touches
+  - range les zones de touche sous touches
+  - rien sans zones
 
 </details>
 
@@ -5798,7 +5862,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 73 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 74 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -5895,6 +5959,8 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **mode démo (session d’entraînement)**
   - joue seule les matchs de chaque arène jusqu’à la fin et alimente l’historique
   - simule l’arme choisie : Laser restreint à la zone C → scores par tranches de 5
+- **salves dans l’historique d’entraînement (docs/adr/0056)**
+  - combat fini : salves de la tablette gardées dans l’historique, seulement si comptées
 
 </details>
 
@@ -7488,7 +7554,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 24 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 25 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
@@ -7509,7 +7575,8 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - pastille d’ordre sur sa propre ligne, après le titre « Poule N » (#2300)
   - ordre libre : pas de placement, pastille « Ordre libre »
 - **PoolPrepView — arbitres de la préparation (docs/adr/0053)**
-  - choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule
+  - choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké
+  - mode expert : plusieurs arbitres, plafond par poule, validation
   - arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)
   - retrait de l’arbitre
   - ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication
@@ -8184,7 +8251,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/club/ClubStatsPanel.test.tsx</code> — 5 tests</summary>
 
 - **scopeFilter**
   - saison, trimestre, mois, séance, tout
@@ -8192,6 +8259,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - classement de la saison, changement de période
   - fiche membre : progression par trimestre et face-à-face
   - fiche membre Sabre Laser : mannequins des touches portées et reçues (docs/adr/0031)
+  - fiche membre : salves et moyenne par combat compté, absentes sans salves (docs/adr/0056)
 
 </details>
 
@@ -9271,11 +9339,18 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 7 tests</summary>
 
 - **TableauPdfModal (#2493)**
   - deux demi-finales dont une terminée : une seule proposée
   - aucun match éligible : message explicite, impression impossible
+- **TableauPdfModal — classement (#2492)**
+  - sans tableau de classement : pas de section, bouton désactivé sans tour coché
+  - tours de classement cochables ; un tour coché suffit à imprimer
+  - principal entièrement saisi, classement restant : pas de message « aucun match »
+- **TableauPdfModal — saut de page au changement de piste (#2494)**
+  - coché par défaut ; décocher le transmet
+  - valeur décochée reflétée
 
 </details>
 
@@ -9346,6 +9421,18 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - loadDECards : match saisi à distance, lignes sous l’id simple ignorées (pas de doublon)
   - loadDECards : undefined sans carton ou en cas d erreur
   - retourne undefined sans lignes ou en cas d erreur
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/tableauPrintSelection.test.ts</code> — 5 tests</summary>
+
+- **tableauPrintSelection (#2492)**
+  - aucun tableau de classement : aucun groupe, sélection principale inchangée
+  - seuls les tours générés et jouables donnent un groupe (pas de feuille inutile)
+  - lot : principal + classement, sans doublon, groupe porté par les matchs de classement
+  - classement avec un match déjà saisi : exclu de la liste et du décompte (#2493)
+  - tour de classement décoché : pas de feuille
 
 </details>
 
@@ -10395,7 +10482,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoring.test.ts</code> — 11 tests</summary>
+<summary><code>src/remote/js/refereeScoring.test.ts</code> — 12 tests</summary>
 
 - **refereeScoring.js zones**
   - activeCustomZones : standard, pool/tableau, zones tronquées à 3
@@ -10412,6 +10499,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 - **salve (Sabre Laser, entraînement)**
   - bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)
   - salve refusée sans combat, avant départ et après fin
+  - même règle que le domaine (docs/adr/0056, shared/domain/arena/salves)
 
 </details>
 
@@ -11174,7 +11262,19 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/arena/salves.test.ts</code> — 5 tests</summary>
+
+- **salves (docs/adr/0056)**
+  - permise en entraînement, Sabre Laser, combat en cours
+  - refusée hors entraînement, hors Sabre Laser, sans combat, avant départ, après fin
+  - compte normalisé et plafonné
+  - combat terminé : salves gardées seulement si comptées
+  - total de la séance : les deux côtés de chaque combat, valeurs invalides ignorées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/bodyZones.test.ts</code> — 9 tests</summary>
 
 - **zones du corps (docs/adr/0055)**
   - alphabet fermé : neuf lettres reconnues, anciennes zones comprises
@@ -11184,6 +11284,9 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - bodyZonesString garde les lettres valides, dans l’ordre, et plafonne
   - combats antérieurs : avant-bras, cuisse, pied restent comptés (ADR-0058)
   - addBodyZones compte chaque zone
+- **touchZonesFromBody**
+  - déduit A/B/C des zones du corps (ADR-0058)
+  - zéro si aucune touche
 
 </details>
 
@@ -12544,7 +12647,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/stations/stations.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/stations/stations.test.ts</code> — 15 tests</summary>
 
 - **bail par épreuve**
   - libre, tenu, orphelin après 60 s sans battement
@@ -12554,6 +12657,7 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - transfert : le nouveau poste tient, l’ancien perd l’orchestration
 - **rôles et droits**
   - seul admin a les fonctions du poste
+  - matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
   - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
@@ -12623,6 +12727,16 @@ Unitaires : 777 fichiers, 6608 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - export puis lecture : lignes numérotées
   - ancien export Cyrano repris ; tableau nu accepté ; erreurs de format
   - doublons ; déclarations d’une salle triées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/consolationRoundPlaces.test.ts</code> — 3 tests</summary>
+
+- **consolationRoundPlaces (#2492)**
+  - tableau de classement 5–8 : tour de 4, finale, match pour la 3e place
+  - tableau de classement 9–16 : tour de 8
+  - borné à la dernière place réelle, même calcul que le nom du tableau
 
 </details>
 

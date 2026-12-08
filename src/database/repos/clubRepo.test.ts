@@ -604,6 +604,27 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
       });
     });
 
+    it('salves (docs/adr/0056) : comptes gardés, saisie sans salves conservée, score inchangé', () => {
+      const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
+      expect(repo.finishBout(bt.id, { scoreA: 2, scoreB: 1 })!.salvesA).toBeUndefined();
+      expect(
+        repo.finishBout(bt.id, { scoreA: 2, scoreB: 1, salvesA: 4, salvesB: 0 })
+      ).toMatchObject({ salvesA: 4, salvesB: 0, scoreA: 2, scoreB: 1 });
+      // Saisie sans salves : celles déjà enregistrées
+      expect(repo.finishBout(bt.id, { scoreA: 3, scoreB: 1 })).toMatchObject({
+        salvesA: 4,
+        salvesB: 0,
+      });
+      // Valeur hors bornes écartée : ancienne valeur gardée
+      expect(
+        repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, salvesA: -2, salvesB: 1000 })
+      ).toMatchObject({ salvesA: 4, salvesB: 0 });
+      // Vainqueur fixé par le score seul : B a plus de salves et perd quand même
+      expect(
+        repo.finishBout(bt.id, { scoreA: 3, scoreB: 1, salvesA: 0, salvesB: 12 })
+      ).toMatchObject({ winnerId: a, salvesB: 12 });
+    });
+
     it('correction après coup + vainqueur explicite', () => {
       const bt = repo.createBout({ sessionId: sid, memberAId: a, memberBId: b });
       repo.finishBout(bt.id, { scoreA: 5, scoreB: 2 });

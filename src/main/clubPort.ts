@@ -14,6 +14,7 @@ import { ClubSyncService } from './clubSync';
 import { createClubBackup, listClubBackups, restoreClubBackup } from './clubBackups';
 import { remoteServers } from './remoteRegistry';
 import { TRAINING_ID } from './trainingServer';
+import { finishedSalves } from '../shared/domain/arena/salves';
 import { trainingFinishListeners, type TrainingFinishRecord } from './remote/matchFinish';
 import {
   clubBoutIdOf,
@@ -43,6 +44,8 @@ export function onClubRemoteFinish(db: DatabaseManager, record: TrainingFinishRe
     ...(record.touches?.corpsA || record.touches?.corpsB
       ? { corpsA: record.touches.corpsA ?? [], corpsB: record.touches.corpsB ?? [] }
       : {}),
+    // Salves de la tablette (docs/adr/0056) : Sabre Laser, seulement si comptées
+    ...((isLaser && finishedSalves(record.salvesA, record.salvesB)) || {}),
   });
 }
 

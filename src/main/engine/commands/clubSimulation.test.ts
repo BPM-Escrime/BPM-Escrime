@@ -44,6 +44,30 @@ const INPUT = {
 };
 
 d('simulateClubSeason', () => {
+  it('Sabre Laser : salves simulées écrites sur les combats, lues par les statistiques (docs/adr/0056)', async () => {
+    const r = await op('simulateClubSeason', {
+      ...INPUT,
+      weapon: 'L',
+      memberCount: 6,
+      to: '2025-10-31',
+      inventory: false,
+    });
+    const bouts = await op('listClubBouts', { clubId: r.club.id });
+    expect(bouts.length).toBeGreaterThan(0);
+    expect(bouts.every((b: { salvesA?: number }) => typeof b.salvesA === 'number')).toBe(true);
+    const board = await op('getClubLeaderboard', { clubId: r.club.id });
+    expect(board.some((m: { salveBouts: number }) => m.salveBouts > 0)).toBe(true);
+    // Fleuret : pas de salves (non comptées)
+    const foil = await op('simulateClubSeason', {
+      ...INPUT,
+      memberCount: 4,
+      to: '2025-10-31',
+      inventory: false,
+    });
+    const foilBouts = await op('listClubBouts', { clubId: foil.club.id });
+    expect(foilBouts.every((b: { salvesA?: number }) => b.salvesA === undefined)).toBe(true);
+  });
+
   it('écrit un club complet lisible par les statistiques', async () => {
     const real = await op('createClub', { name: 'Vrai club' });
     await op('registerClubMember', { clubId: real.id, details: { firstName: 'A', lastName: 'B' } });

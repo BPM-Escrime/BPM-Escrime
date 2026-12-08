@@ -23,6 +23,9 @@ interface TableauPdfModalProps {
   pendingOnly?: boolean;
   pdfMatchesPerPage: number;
   setPdfMatchesPerPage: (n: number) => void;
+  /** Saut de page au changement de piste (#2494, défaut : coché) */
+  stripPageBreak?: boolean;
+  setStripPageBreak?: (value: boolean) => void;
   selectedRounds: Set<number>;
   setSelectedRounds: (rounds: Set<number>) => void;
   /** Tours des tableaux de classement générés (« toutes les places », #2492) */
@@ -74,6 +77,8 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
   pendingOnly = false,
   pdfMatchesPerPage,
   setPdfMatchesPerPage,
+  stripPageBreak = true,
+  setStripPageBreak,
   selectedRounds,
   setSelectedRounds,
   placementGroups = [],
@@ -144,6 +149,19 @@ const TableauPdfModal: React.FC<TableauPdfModalProps> = ({
           </button>
         ))}
       </div>
+      {setStripPageBreak && (
+        <div className="is-682752">
+          <label className="is-fcbedc">
+            <input
+              type="checkbox"
+              data-testid="tableau-pdf-strip-page-break"
+              checked={stripPageBreak}
+              onChange={e => setStripPageBreak(e.target.checked)}
+            />
+            {t('tableauPdf.strip_page_break')}
+          </label>
+        </div>
+      )}
       <label style={PDF_STYLES.pdfModalSectionLabel}>{t('tableauPdf.phases')}</label>
       <div className="is-682752">
         {[...new Set(matches.filter(isTableauMatchPlayable).map(m => m.round))]

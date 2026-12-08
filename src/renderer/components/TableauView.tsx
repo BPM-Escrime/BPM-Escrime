@@ -127,6 +127,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     pdfMode,
     pdfMatchesPerPage,
     setPdfMatchesPerPage,
+    pdfStripPageBreak,
+    setPdfStripPageBreak,
     selectedRounds,
     showArenaModal,
     selectedMatchForArena,
@@ -225,10 +227,16 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       ]);
       const { printTableauHTML, exportTableauToPDF, buildTableauStripQrs } =
         await import('../../shared/utils/pdfExport');
-      // QR de saisie de la piste de chaque match, colonne `qr` du modèle (#2537)
+      // QR de saisie de la piste : en-tête de piste (#2495) ou colonne `qr` du modèle (#2537)
       const stripQrDataUrls = await buildTableauStripQrs(filteredMatches, remoteServerUrl);
       // Touches 1 … N à cocher si la colonne est choisie dans le modèle (#2475)
-      const sheetOptions = { ...(cards ? { cards } : {}), maxScore, stripQrDataUrls };
+      // Saut de page au changement de piste réglable (#2494)
+      const sheetOptions = {
+        ...(cards ? { cards } : {}),
+        maxScore,
+        stripQrDataUrls,
+        stripPageBreak: pdfStripPageBreak,
+      };
 
       if (pdfMode === 'print') {
         await printTableauHTML(
@@ -861,6 +869,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           pendingOnly={printPendingOnly}
           pdfMatchesPerPage={pdfMatchesPerPage}
           setPdfMatchesPerPage={setPdfMatchesPerPage}
+          stripPageBreak={pdfStripPageBreak}
+          setStripPageBreak={setPdfStripPageBreak}
           selectedRounds={selectedRounds}
           setSelectedRounds={setSelectedRounds}
           placementGroups={placementGroups}

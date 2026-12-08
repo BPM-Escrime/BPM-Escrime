@@ -1,9 +1,9 @@
 # ADR-0054 — Amendement de l'ADR-0029 : permissions granulaires, rôles personnalisés et portées
 
-- **Statut** : Proposée (amendement de l'[ADR-0029](0029-multi-poste-roles-bail.md) ; en attente de la validation du mainteneur avant tout code)
+- **Statut** : Acceptée (2026-12-07, par le mainteneur ; réponses aux questions ouvertes ci-dessous). Amendement de l'[ADR-0029](0029-multi-poste-roles-bail.md), réécrite sur place le même jour ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (le rôle système `admin` porte les fonctions du poste sur le réseau en `--server` ; jamais accordables à un rôle personnalisé ni par attribution ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
 - **Date** : 2026-12-01
 - **Tickets** : #2526 (RBAC granulaire), #1982, épique #1978
-- **Amende** : ADR-0029, sections « Droits », « Rôles », « Comptes » et « Opérations du contrat ». Les autres sections (bail, poste client, mode Client-Serveur, journal, annonce mDNS) ne changent pas.
+- **Amende** : ADR-0029, sections « Droits », « Rôles », « Comptes », « Opérations du contrat » ; dans les sections « Poste client », « Bail » et « Journal », les seuls noms de droits, les codes de refus, le relais de la gestion des comptes et le renvoi au journal de sécurité ; « Conséquences » (noms des droits). Le fond du bail, du mode Client-Serveur, du journal de l'épreuve et de l'annonce mDNS ne change pas. ADR-0022 : exception pour `station:manage_accounts`, servie sur le réseau.
 
 ## Contexte
 
@@ -29,26 +29,27 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - On remplace l'énumération fermée `AccessRight` par un **catalogue** dans `src/shared/domain/stations/permissions.ts`. Une permission a un identifiant `domaine:action` stable, une catégorie de risque (`read`, `write`, `destructive`, `admin`) et la liste des types de portée qu'elle accepte.
 - Le catalogue initial découpe les 12 droits actuels. Le tableau de correspondance est écrit ici, et fixe ce qui est accordé aux rôles système :
 
-| Droit actuel (ADR-0029) | Permissions du catalogue |
-|---|---|
-| `competition:read` | `competition:read` |
-| `cards:read` | `cards:read` |
-| `competition:write` | `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `pools:draw`, `pools:edit_order`, `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round` |
-| `structure:write` | `pools:*`, `tableau:*`, `ranking:adjust` (les commandes listées à l'ADR-0029 gardent leur classement) |
-| `fencers:write` | `fencers:create`, `fencers:update`, `fencers:delete`, `fencers:withdraw`, `fencers:reinstate` |
-| `checkin:write` | `checkin:write` |
-| `score:write` | `score:write_pool`, `score:write_tableau`, `score:write_team`, `score:write_sabre_laser`, `score:dry_run` |
-| `score:correct_finished` | nouvelle permission, absente de tout rôle système sauf `admin` et `dayDirector` |
-| `referees:write` | `referees:write`, `referees:assign` |
-| `club:read`, `club:write`, `station:admin`, `remote:admin` | inchangés ; restent des fonctions du poste (ADR-0022), jamais accordables à un compte |
+| Droit actuel (ADR-0029)                                    | Permissions du catalogue                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `competition:read`                                         | `competition:read`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `cards:read`                                               | `cards:read`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `competition:write`                                        | `competition:create`, `competition:rename`, `competition:delete`, `formula:edit`, `pools:draw`, `pools:edit_order`, `pools:close`, `tableau:generate`, `tableau:edit_seeding`, `tableau:close_round`                                                                                                                                                                                                                                                                                                                                          |
+| `structure:write`                                          | `pools:*`, `tableau:*`, `ranking:adjust` (les commandes listées à l'ADR-0029 gardent leur classement)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `fencers:write`                                            | `fencers:create`, `fencers:update`, `fencers:delete`, `fencers:withdraw`, `fencers:reinstate`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `checkin:write`                                            | `checkin:write`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `score:write`                                              | `score:write_pool`, `score:write_tableau`, `score:write_team`, `score:write_sabre_laser`, `score:dry_run`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `score:correct_finished`                                   | nouvelle permission, absente de tout rôle système sauf `admin` et `dayDirector`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `referees:write`                                           | `referees:write`, `referees:assign`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `club:read`, `club:write`, `station:admin`, `remote:admin` | inchangés ; restent des fonctions du poste (ADR-0022), détenues par le poste local (rôle `admin` du poste) et, en `--server`, par le rôle système `admin` d'un compte du réseau, hors opérations refusées par l'ADR-0060 (dossiers, réglage du serveur du poste, poste client) ; jamais accordables par un rôle personnalisé ou une attribution _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « détenues par le seul poste local (rôle `admin` du poste), jamais accordables à un compte du réseau ».)_ |
+| (aucun)                                                    | `station:manage_accounts` : nouvelle permission, seule permission `station:*` accordable à un compte par un rôle personnalisé ou une attribution _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « seule permission `station:*` accordable à un compte ».)_ ; dans les rôles système, accordée au seul `admin` (pas d'élargissement des autres rôles)                                                                                                                                                     |
 
 - Les noms exposés au contrat suivent l'[ADR-0008](0008-nommage-contrat.md) ; la correspondance entre l'ancien nom et le nouveau est écrite dans le contrat, pas dans l'écran.
 
 ### 2. Rôles système et rôles personnalisés
 
-- Les 7 rôles de l'ADR-0029 restent des **rôles système**, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que `decideAccess` rend les mêmes décisions qu'avec `ROLE_RIGHTS` avant l'amendement.
+- Les 7 rôles de l'ADR-0029 restent des **rôles système**, non modifiables. Leur contenu, en permissions du catalogue, est fixé par la table du § 1. Un test de non-régression vérifie, pour chaque rôle, que `decideAccess` rend les mêmes décisions qu'avec `ROLE_RIGHTS` avant l'amendement, à une seule exception, écrite au § 1 : la correction d'un match terminé (`score:correct_finished`) n'est plus accordée qu'à `admin` et `dayDirector`. Le test liste cette exception ; il ne vérifie pas le contraire.
 - Un **rôle personnalisé** a un nom, une description et un ensemble de permissions. Il est créé, modifié et supprimé par un compte qui détient `station:manage_accounts`. Il est stocké dans `station-accounts.json` avec les comptes ; pas de table SQL.
-- **Règle anti-escalade** : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.
+- **Règle anti-escalade** : un compte ne peut créer, modifier ou attribuer qu'un ensemble de permissions inclus dans le sien, portées comprises. Il ne peut ni modifier, ni supprimer, ni changer le mot de passe d'un compte dont les permissions ne sont pas incluses dans les siennes. Le moteur le vérifie à l'écriture ; l'écran ne fait qu'afficher les cases disponibles.
 - Un compte porte **une liste de rôles** (système ou personnalisés). Ses permissions effectives sont l'union de ses rôles, plus ses attributions directes (§ 4).
 
 ### 3. Portée
@@ -83,7 +84,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - `listRoles`, `createRole`, `updateRole`, `deleteRole` ; `listPermissions` (catalogue, lecture seule) ;
 - `grantStationAccount`, `revokeStationAccount` (attributions directes, sur une portée) ;
 - les opérations existantes `createStationAccount`, `updateStationAccount`, `deleteStationAccount`, `listStationAccounts` gardent leur nom et prennent les nouveaux champs ;
-- toutes en `station:manage_accounts` (rôles et attributions), `station:admin` pour le reste ; jamais servies sur le réseau.
+- rôles, attributions et comptes en `station:manage_accounts` : servies sur `/api` à un compte qui la détient, sous la règle anti-escalade (§ 2) ; le poste serveur la détient toujours, en local. `listPermissions` et `listStationAudit` en `station:admin`, jamais servies sur le réseau, sauf au rôle `admin` d'un poste en `--server`. _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « jamais servies sur le réseau ».)_
 - Événements du journal : aucun. Une configuration de comptes n'est pas un fait de l'épreuve (ADR-0005) ; elle est tracée au § 8.
 
 ### 8. Traces des refus et des changements de droits
@@ -91,6 +92,7 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
 - Les refus (`permission_denied`, `scope_denied`, `lease_required`) et les changements de comptes, rôles et attributions sont écrits dans **un journal de sécurité du poste**, `<userData>/station-audit.log`, en JSON ligne à ligne. Il n'est pas le journal de l'épreuve : on n'y ajoute ni colonne ni événement (ADR-0007 inchangée).
 - Chaque ligne porte : horodatage, identifiant du compte (ou `anonymous`), session, commande, permission demandée, portée demandée, code de décision. Aucune donnée de tireur, aucun nom (RGPD, `docs/RGPD_TECHNIQUE.md`).
 - Rotation : taille bornée (défaut 5 Mo, deux fichiers). Consultable par `listStationAudit` (`station:admin`).
+- Conservation : **12 mois**. Une ligne plus ancienne est supprimée à la rotation et au démarrage du poste (heure injectée, ADR-0002). Pas de réglage dans cette livraison.
 - Le journal de l'épreuve continue d'enregistrer, pour chaque fait, son auteur (`author`) ; il n'enregistre pas la permission utilisée. Cette information est dans le journal de sécurité, rattachée au même instant.
 
 ### 9. Périmètre de cet amendement
@@ -101,12 +103,13 @@ La décision principale de l'ADR-0029 tient : la règle est pure, dans `src/shar
   - identité des tablettes et écrans (jeton par appareil au lieu du mot de passe d'arène), qui touche `src/main/remote/auth.ts` et le serveur distant ;
   - durée de session configurable par rôle.
 - Tant que ces ADR ne sont pas acceptées, les mots de passe d'arène, d'appel et de la Vue DT restent en place, sans changement, comme le prévoit l'ADR-0029 (« pas de migration des tablettes »).
+- Exception, réponse 7 : la correction d'un match terminé (`score:correct_finished`) est une règle de l'épreuve, vérifiée par le moteur sur tous les chemins dès le lot 2, sans attendre ces ADR. Les identités existantes suffisent : une tablette ou un appareil de piste vaut le rôle `referee` (ADR-0029), qui ne la porte pas ; l'écran du poste serveur et l'agent MCP du poste valent le poste local (`admin`), qui la porte, jusqu'à l'ADR des jetons MCP.
 
 ## Conséquences
 
 Ordre de livraison (PR séparées, en draft, revue du mainteneur, pas d'auto-merge : PR rattachée à #1978 et #2526) :
 
-1. Cette ADR acceptée, puis l'amendement sur place de l'ADR-0029 (voir la liste ci-dessous).
+1. Cette ADR acceptée, puis l'amendement sur place de l'ADR-0029 (voir la liste ci-dessous) : fait le 2026-12-07.
 2. `permissions.ts` et `roles.ts` : catalogue, rôles système, `decideAccess` à portées, tests de non-régression et de matrice générée. Pas encore de changement de contrat.
 3. Contrat : `permission` → liste de permissions, test de nommage (`contractNaming.test.ts`), code `scope_denied`, `npm run docs:mcp`.
 4. Comptes version 2 : rôles personnalisés, attributions, migration de `station-accounts.json`, journal de sécurité, `listStationAudit`.
@@ -126,27 +129,38 @@ Interdit par cet amendement :
 - Écrire les attributions ou les rôles en base SQL : ils restent dans le fichier du poste, comme les comptes (ADR-0029).
 - Journaliser un refus dans le journal de l'épreuve.
 
-## Phrases de l'ADR-0029 à réécrire à l'acceptation
+## Phrases de l'ADR-0029 réécrites à l'acceptation
 
-Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place dans l'ADR-0029, suivie de _(Amendé le AAAA-MM-JJ : remplace « … »)_. Liste, à la validation :
+Conformément à l'ADR-0001, chaque phrase changée est réécrite à sa place dans l'ADR-0029, suivie de _(Amendé le 2026-12-07 : remplace « … »)_. Liste :
 
 1. « Le type `Permission` du contrat devient le type `AccessRight` de `src/shared/domain/stations/roles.ts` » → réécrite : permissions du catalogue (`permissions.ts`), liste de permissions par opération.
 2. La puce « `score:write` ne garde que la saisie de la piste » → inchangée sur le fond ; les noms deviennent `score:write_*`.
 3. Le tableau « Rôles » (matrice) → remplacé par les rôles système exprimés en permissions du catalogue.
 4. « Le rôle `referee` reste le mot de passe par arène existant » → inchangé ; la portée `arena` est la forme écrite de « son arène ».
-5. « Première livraison : le seul rôle proposé à la création est `assistant` » → remplacée par « Tous les rôles système sont proposés à la création. »
-6. « Les autres rôles de la matrice restent dans le domaine et viendront avec le bail (lot 5) » → supprimée ; le bail est livré (#2456).
+5. « Première livraison : le seul rôle proposé à la création est `assistant` » → remplacée par « Tous les rôles système sont proposés à la création », à partir des comptes version 2 (lot 4).
+6. « Les autres rôles de la matrice restent dans le domaine et viendront avec le bail (lot 5) » → remplacée par la phrase 5 ; la levée de la restriction prend effet avec les comptes version 2 (lot 4), sans attendre le bail (#2456, non livré).
 7. « Sans compte, rien ne change » → inchangée.
 8. « Opérations du contrat » : ajout de `listRoles`, `createRole`, `updateRole`, `deleteRole`, `listPermissions`, `grantStationAccount`, `revokeStationAccount`, `listStationAudit` ; code `scope_denied` ajouté au catalogue.
 9. « Journal » : inchangé ; un renvoi vers le journal de sécurité est ajouté.
+10. « Droits » : « Les fonctions du poste … ne sont jamais servies sur le réseau » → exception pour la gestion des comptes (`station:manage_accounts`), à partir du lot 4 ; la liste des commandes de `contractNaming.test.ts` prend les nouveaux noms.
+11. « Rôles » : « Un refus rend `permission_denied` » → `permission_denied` ou `scope_denied`.
+12. « Comptes » : les commandes de comptes passent de `station:admin` (jamais servies sur le réseau) à `station:manage_accounts` (servies sur `/api`), à partir du lot 4.
+13. « Poste client » : la gestion des comptes est relayée au serveur ; `/api` accepte ce que permettent les permissions effectives du compte ; refus `permission_denied`, `scope_denied` ou `lease_required`.
+14. « Bail » : noms des permissions d'orchestration et de saisie.
+15. « Conséquences » : « droit `score:write` » des tablettes → `score:write_*`.
+16. « Bail » : « Deux saisies du même match : la dernière l'emporte » → limitée aux matchs en cours ; une saisie sur un match terminé exige `score:correct_finished` (réponse 7).
 
-## Questions ouvertes pour le mainteneur (avant acceptation)
+Jusqu'à la livraison du lot qui les met en œuvre (2 à 4), le code garde les anciens noms et règles. Le Statut de l'ADR-0029 donne, une fois, la correspondance entre phrases amendées et lots ; les phrases dont la transition se voit dans le comportement (rôles à la création, comptes en `station:admin`, codes de refus) le répètent à leur place.
 
-1. Un compte porte-t-il plusieurs rôles (cette ADR : oui, union) ou un seul ?
-2. La correspondance du § 1 pour `competition:write` est-elle acceptable, en particulier le classement de `competition:create` et `competition:delete` dans `competition:write` ?
-3. Le contrat déclare une **liste ET** de permissions par opération (cette ADR) ; alternative : un couple (permission, type de portée). Validez-vous la liste ET ?
-4. Le journal de sécurité est-il un fichier du poste (cette ADR) ou une table SQL ? Le fichier évite une migration ; la table permet une requête.
-5. Faut-il une durée de conservation pour `station-audit.log` (RGPD), et laquelle ?
+## Réponses du mainteneur (2026-12-07)
+
+1. Un compte porte **plusieurs rôles** ; ses permissions sont leur union (§ 2).
+2. La correspondance du § 1 est acceptée telle quelle, `competition:create` et `competition:delete` compris.
+3. Le contrat déclare une **liste ET** de permissions par opération (§ 5).
+4. Le journal de sécurité est un **fichier du poste** (`station-audit.log`, § 8), pas une table SQL.
+5. Durée de conservation de `station-audit.log` : **12 mois** (§ 8).
+6. `station:manage_accounts` est **accordable à un compte** : la gestion des comptes, rôles et attributions est servie sur `/api` au compte qui la détient, sous la règle anti-escalade (§ 1, § 2, § 7).
+7. Une seconde saisie sur un match **déjà terminé** est une correction : elle exige `score:correct_finished`, quel que soit le chemin (compte `/api`, écran, tablette ou appareil de piste) ; sinon le moteur la refuse et la première fin de match fait foi. « La dernière saisie l'emporte » (ADR-0029, Bail) ne vaut plus que pour un match en cours.
 
 ## Alternatives écartées
 

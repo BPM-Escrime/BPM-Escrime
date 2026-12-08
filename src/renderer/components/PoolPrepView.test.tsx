@@ -352,17 +352,75 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     return { query, call, lastReferees };
   };
 
-  it('choix à la main : arbitres non pointés masqués, arbitre stocké sur la poule', async () => {
+  /** Pastille arbitre de la poule (même interface que la poule lancée, #2487) */
+  const pill = (i = 0) =>
+    document.querySelectorAll<HTMLButtonElement>('.pool-prep-referees .pv-pill')[i];
+  /** Ouvre la modale de la poule et choisit l'arbitre (liste chargée) */
+  const pick = async (id: string, i = 0) => {
+    fireEvent.click(pill(i));
+    fireEvent.click(
+      await screen.findByRole('button', { name: new RegExp(`Arb${id} Prenom${id}`) })
+    );
+  };
+
+  it('choix à la main par la modale de la poule lancée : non pointés masqués, arbitre stocké', async () => {
     const { lastReferees } = setup();
-    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBe(3));
-    expect([...select.options].map(o => o.textContent).join('|')).not.toContain('Arbrc');
-    fireEvent.change(select, { target: { value: 'rb' } });
+    expect(pill()).toHaveTextContent('+Arbitre');
+    fireEvent.click(pill());
+    await screen.findByRole('button', { name: /Arbrb Prenomrb/ });
+    expect(screen.getByRole('button', { name: /Aucun arbitre/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Arbrc/ })).toBeNull();
+    // Conflit de neutralité visible dans la modale, sans refus
+    expect(screen.getByRole('button', { name: /Arbra Prenomra/ })).toHaveTextContent(
+      /Conflit de neutralité : club/
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Arbrb Prenomrb/ }));
     expect(lastReferees()).toEqual(['rb']);
-    expect(screen.getByText('Prenomrb Arbrb')).toBeInTheDocument();
-    // Un seul arbitre par poule par défaut : plus de liste de choix
-    expect(screen.queryByLabelText('Arbitre')).toBeNull();
+    expect(pill()).toHaveTextContent('Arbrb');
+    expect(pill()).toHaveClass('is-assigned');
     expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
+  });
+
+  it('mode expert : plusieurs arbitres, plafond par poule, validation', async () => {
+    const onDraft = vi.fn();
+    const call = vi.fn();
+    render(
+      <TranslationProvider>
+        <BpmClientProvider
+          client={
+            {
+              query: vi.fn(async () => [...referees, refDto('rd', 'Club9')]),
+              call,
+            } as unknown as BpmClient
+          }
+        >
+          <PoolPrepView
+            fencers={base}
+            competitionId="c1"
+            maxRefereesPerPool={2}
+            initialPools={[pool(base)]}
+            maxScore={5}
+            onPoolsConfirm={vi.fn()}
+            onDraftChange={onDraft}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    fireEvent.click(pill());
+    fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Arbra Prenomra/ }));
+    // Plafond atteint : le troisième arbitre ne se choisit plus
+    const third = screen.getByRole('button', { name: /Arbrd Prenomrd/ });
+    expect(third).toBeDisabled();
+    fireEvent.click(third);
+    fireEvent.click(screen.getByRole('button', { name: /Valider \(2\/2\)/ }));
+    const ids = (onDraft.mock.lastCall?.[0].pools[0].referees as Array<{ id: string }>).map(
+      r => r.id
+    );
+    expect(ids).toEqual(['rb', 'ra']);
+    expect(pill()).toHaveTextContent('Arbrb / Arbra');
+    // Brouillon seulement : rien n'est écrit (ADR-0053)
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)', async () => {
@@ -381,9 +439,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     };
     try {
       const { lastReferees } = setup();
-      const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
-      await waitFor(() => expect(select.options.length).toBe(3));
-      fireEvent.change(select, { target: { value: 'rb' } });
+      await pick('rb');
       expect(lastReferees()).toEqual(['rb']);
       expect(screen.getByText(/Occupé ailleurs : .*Sabre U15/)).toBeInTheDocument();
       expect(screen.queryByText(/Conflit de neutralité/)).toBeNull();
@@ -393,13 +449,14 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
   });
 
   it('retrait de l’arbitre', async () => {
-    const { lastReferees } = setup();
-    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBe(3));
-    fireEvent.change(select, { target: { value: 'rb' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer l’arbitre Prenomrb Arbrb' }));
+    const { lastReferees, call } = setup();
+    await pick('rb');
+    fireEvent.click(pill());
+    fireEvent.click(await screen.findByRole('button', { name: /Aucun arbitre/ }));
     expect(lastReferees()).toEqual([]);
-    expect(screen.getByLabelText('Arbitre')).toBeInTheDocument();
+    expect(pill()).toHaveTextContent('+Arbitre');
+    // Choix et retrait à la main : brouillon seulement, aucune commande (ADR-0053)
+    expect(call).not.toHaveBeenCalled();
   });
 
   it('ordre d’entrée provisoire (moteur qui tire) : ni choix ni proposition, indication', async () => {
@@ -421,7 +478,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(
       await screen.findByText(/les arbitres s'affectent après le lancement/)
     ).toBeInTheDocument();
-    expect(screen.queryByLabelText('Arbitre')).toBeNull();
+    expect(pill()).toBeUndefined();
     expect(screen.queryByRole('button', { name: /Proposer les arbitres/ })).toBeNull();
     expect(query).not.toHaveBeenCalled();
   });
@@ -445,11 +502,8 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
         </BpmClientProvider>
       </TranslationProvider>
     );
-    await waitFor(() =>
-      expect((screen.getAllByLabelText('Arbitre')[1] as HTMLSelectElement).options.length).toBe(3)
-    );
     // Arbitre du Club1 sur la poule 2 : neutre tant qu'aucun tireur du Club1 n'y est
-    fireEvent.change(screen.getAllByLabelText('Arbitre')[1], { target: { value: 'ra' } });
+    await pick('ra', 1);
     expect(screen.queryByText(/Conflit de neutralité : club/)).toBeNull();
     // Nom1 (Club1) glissé de la poule 1 vers la poule 2 : conflit affiché
     const cards = document.querySelectorAll('.pool-prep-card');
@@ -460,9 +514,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
 
   it('conflit de neutralité (club d’un tireur) : texte et icône', async () => {
     setup();
-    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBe(3));
-    fireEvent.change(select, { target: { value: 'ra' } });
+    await pick('ra');
     expect(screen.getByText(/Conflit de neutralité : club/)).toBeInTheDocument();
   });
 
@@ -473,9 +525,8 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
       unassigned: [],
       warnings: [],
     }));
-    const { lastReferees } = setup({ call });
-    const select = (await screen.findByLabelText('Arbitre')) as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBe(3));
+    const { lastReferees, query } = setup({ call });
+    await waitFor(() => expect(query).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: 'Proposer les arbitres' }));
     await waitFor(() => expect(lastReferees()).toEqual(['rb']));
     expect(call).toHaveBeenCalledWith(
@@ -512,6 +563,6 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
   it('sans épreuve (hors moteur) : ni proposition ni choix', () => {
     setup({ competitionId: null });
     expect(screen.queryByRole('button', { name: 'Proposer les arbitres' })).toBeNull();
-    expect(screen.queryByLabelText('Arbitre')).toBeNull();
+    expect(pill()).toBeUndefined();
   });
 });

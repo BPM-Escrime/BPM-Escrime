@@ -6,6 +6,7 @@ import {
   bodyZoneSlot,
   bodyZoneTouch,
   bodyZonesString,
+  touchZonesFromBody,
   emptyBodyZoneCounts,
   isBodyZoneCode,
 } from './bodyZones';
@@ -52,5 +53,22 @@ describe('zones du corps (docs/adr/0055)', () => {
     addBodyZones(c, undefined);
     addBodyZones(c, null);
     expect(c).toEqual({ B: 3, A: 0, M: 1, J: 1, C: 0, P: 0, T: 0, R: 0, H: 0 });
+  });
+});
+
+describe('touchZonesFromBody', () => {
+  it('déduit A/B/C des zones du corps (ADR-0058)', () => {
+    const c = emptyBodyZoneCounts();
+    c.M = 2; // main → A
+    c.H = 1; // manche → A
+    c.B = 3; // bras → B
+    c.J = 1; // jambe → B
+    c.T = 4; // tête → C
+    c.R = 1; // tronc → C
+    expect(touchZonesFromBody(c)).toEqual({ A: 3, B: 4, C: 5 });
+  });
+
+  it('zéro si aucune touche', () => {
+    expect(touchZonesFromBody(emptyBodyZoneCounts())).toEqual({ A: 0, B: 0, C: 0 });
   });
 });
