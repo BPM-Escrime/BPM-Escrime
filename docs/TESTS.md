@@ -115,7 +115,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 181 | 1119 |
+| `src/renderer/components/` | 181 | 1124 |
 | E2E Playwright (`e2e/`) | 25 | 63 |
 | `src/remote/` | 67 | 498 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **813** | **6741** |
+| **Total** | **813** | **6746** |
 
-Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -9373,7 +9373,7 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 20 tests</summary>
 
 - **TableauScoreModal**
   - affiche le nom du tour et les tireurs
@@ -9392,6 +9392,12 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
     - égalité : V manuel pour chaque tireur
     - V déjà actif : un second clic le retire
     - tirage au sort : le résultat désigne le vainqueur
+  - **saisie du V (victoire au score maximum)**
+    - V dans une case : score maximum (15 touches)
+    - V suit le score maximum de la formule
+    - rappel « V = 15 » sous les cases
+    - sans score maximum (Sabre Laser) : V désigne le vainqueur, jamais un score
+    - sans score maximum ni départage par V : V ignoré
 
 </details>
 
