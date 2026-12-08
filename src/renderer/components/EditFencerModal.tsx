@@ -17,6 +17,7 @@ import DepartmentPicker from './common/DepartmentPicker';
 import { Button } from './common/Button';
 import { useToast } from './Toast';
 import { teamEntryComplete, teamEntryDraftOf, teamEntryUpdates } from './teamEntryDraft';
+import { birthDateOf, isoDay } from '../../shared/utils/birthDate';
 
 // Fiche d'équipe (ADR-0043), à la demande
 const TeamEntryFields = React.lazy(() => import('./TeamEntryFields'));
@@ -51,6 +52,7 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
   const [department, setDepartment] = useState(fencer.department || '');
   const [nationality, setNationality] = useState(fencer.nationality || 'FRA');
   const [license, setLicense] = useState(fencer.license || '');
+  const [birthDate, setBirthDate] = useState(() => isoDay(fencer.birthDate) ?? '');
   const [ranking, setRanking] = useState(fencer.ranking?.toString() || '');
   const [status, setStatus] = useState<FencerStatus>(fencer.status);
   const [handedness, setHandedness] = useState<'R' | 'L'>(fencer.handedness ?? 'R');
@@ -72,6 +74,7 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
       department: department || undefined,
       nationality,
       license: license || undefined,
+      ...(teamLevels ? {} : { birthDate: birthDateOf(birthDate) }),
       ranking: ranking ? parseInt(ranking) : undefined,
       status,
       photo,
@@ -298,6 +301,22 @@ const EditFencerModal: React.FC<EditFencerModalProps> = ({
               />
             </div>
           </div>
+
+          {/* Date de naissance (fichiers FFF) ; équipe : celles des membres */}
+          {!teamLevels && (
+            <div className="form-group">
+              <label className="form-label" htmlFor={`${uid}-birth-date`}>
+                {t('fencer.birth_date')}
+              </label>
+              <input
+                id={`${uid}-birth-date`}
+                type="date"
+                className="form-input"
+                value={birthDate}
+                onChange={e => setBirthDate(e.target.value)}
+              />
+            </div>
+          )}
 
           {/* Latéralité modifiable (#1504) */}
           <div className="form-group">
