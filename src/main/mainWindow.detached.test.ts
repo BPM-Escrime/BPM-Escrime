@@ -45,8 +45,10 @@ class FakeWindow {
   normalBounds = { x: 2000, y: 40, width: 1100, height: 800 };
   getBounds = () => ({ x: 0, y: 0, width: 1400, height: 900 });
   getNormalBounds = () => this.normalBounds;
-  isMaximized = () => true;
-  isFullScreen = () => false;
+  maximized = true;
+  fullScreen = false;
+  isMaximized = () => this.maximized;
+  isFullScreen = () => this.fullScreen;
   loadFile = vi.fn();
   loadURL = vi.fn();
   constructor(public options?: unknown) {}
@@ -260,6 +262,18 @@ describe('createMainWindow : fenêtres de compétition détachées (ADR-0061)', 
     createChild('c1');
     const opts = openFromMain(appUrl('#detached=c2')).overrideBrowserWindowOptions!;
     expect(opts).toMatchObject({ x: 2032, y: 72 });
+  });
+
+  it('plein écran : mémorisé à la fermeture, rendu au détachement suivant', () => {
+    const child = createChild('c3');
+    child.maximized = false;
+    child.fullScreen = true;
+    child.emit('close');
+    expect(saved.get('c3')).toMatchObject({ maximized: false, fullScreen: true });
+    openFromMain(appUrl('#detached=c3'));
+    const again = createChild('c3');
+    expect(again.setFullScreen).toHaveBeenCalledWith(true);
+    expect(again.maximize).not.toHaveBeenCalled();
   });
 
   it('places mémorisées : aucune fenêtre détachée rouverte au démarrage', async () => {
