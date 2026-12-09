@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
@@ -122,11 +122,19 @@ reprendront par une ADR à part.
     rencontre ;
   - t.41.1 : un relais peut finir au-delà de 5, 10, 15… quand une dernière touche valable et une
     touche de pénalisation arrivent ensemble ; les deux comptent ;
-  - t.124 (non-combativité) : en équipes, cartons P donnés **aux deux équipes** (jaune P, puis
-    rouge P) ; au troisième constat, carton noir P à l'équipe au score inférieur, ou à égalité à
-    celle au moins bon classement initial ; l'autre gagne la rencontre. Les cartons P valent pour
-    la rencontre (9 relais), ne se transfèrent pas ; l'équipe battue par un noir P est classée
-    comme ayant perdu la rencontre ;
+  - t.124 (non-combativité), **version d'août 2026** du Règlement technique FIE : en équipes, à
+    la première minute de non-combativité, carton rouge P aux **deux équipes** ; à la deuxième,
+    carton noir P à l'équipe au score inférieur, ou à égalité à celle au moins bon classement
+    initial ; l'autre gagne la rencontre. Le jaune P n'existe plus (t.124 et tableau t.170). Les
+    cartons P valent pour la rencontre (9 relais), ne se transfèrent pas ; aucun carton P à 44:44
+    (t.124.3.a) ; l'équipe battue par un noir P est classée comme ayant perdu la rencontre. Le
+    Règlement de l'arbitrage FFE 2026-2027 (§ 4.1) renvoie à la FIE sur ce point et n'ajoute que
+    la règle d'égalité à partir de M15 (§ 4.3.2) _(Amendé le 2026-12-09 : remplace « t.124
+    (non-combativité) : en équipes, cartons P donnés **aux deux équipes** (jaune P, puis rouge P) ;
+    au troisième constat, carton noir P à l'équipe au score inférieur, ou à égalité à celle au
+    moins bon classement initial ; l'autre gagne la rencontre. Les cartons P valent pour la
+    rencontre (9 relais), ne se transfèrent pas ; l'équipe battue par un noir P est classée comme
+    ayant perdu la rencontre »)_ ;
   - t.164 : toute sanction relève de l'arbitre, l'intervention d'office du Directoire technique
     étant toujours possible (t.139.1 à 3) ; t.172 à t.174 : une réclamation contre une application
     contraire au règlement est recevable, faite à l'arbitre ; s'il maintient sa décision, le
@@ -256,14 +264,17 @@ Hors des deux tables actuelles, mais à traiter dans la même ADR : l'appareil l
 vainqueur imposé par un noir P.
 
 - `givePassivityCard { competitionId, matchId, dryRun?, expectedRevision?, commandId? }` : carton
-  P donné **aux deux équipes** ; l'escalade (jaune P, rouge P, noir P) est celle de t.124, valable
-  pour la rencontre. Le rouge P suit la règle du § 3 (touche dans le score saisi).
+  P donné **aux deux équipes** ; l'escalade (rouge P, puis noir P) est celle de t.124 (août 2026),
+  valable pour la rencontre. Le rouge P suit la règle du § 3 (touche dans le score saisi).
+  _(Amendé le 2026-12-09 : remplace « l'escalade (jaune P, rouge P, noir P) est celle de t.124,
+  valable pour la rencontre ».)_
 - Au noir P, le domaine désigne le vainqueur (score, puis classement initial) et la commande
   décide la rencontre (`TeamMatchDecided`). L'appareil qui envoie un noir P avec la fin de relais
   est accepté (ACK) au lieu d'un NAK.
 - Événement `PassivityCardGiven { matchId, cardId, type }`. Stockage : `team_match_cards`, une
   ligne par carton P, `team_id` **NULL** (carton donné aux deux équipes) et `type` préfixé `p_`
-  (`p_yellow`, `p_red`, `p_black`), motif `passivity`. La migration 49 rend `team_id` nullable
+  (`p_red`, `p_black`), motif `passivity`. _(Amendé le 2026-12-09 : remplace « (`p_yellow`,
+  `p_red`, `p_black`) ».)_ La migration 49 rend `team_id` nullable
   (§ 9, amendement du 2026-11-24). Un carton E a toujours une équipe ; un lecteur des cartons E
   écarte les lignes à `team_id` nul ou à `type` en `p_`.
 - Amendement du 2026-11-25 (#2214) : aucun carton P à une touche de la cible finale des deux
@@ -271,6 +282,19 @@ vainqueur imposé par un noir P.
   enregistrés : `givePassivityCard` accepte un `liveScore?: { scoreA, scoreB }` facultatif, score
   cumulé affiché relais en cours compris (arène équipe, appareil) ; sans lui, cumul des relais
   enregistrés. Le carton reste un fait du moteur ; `liveScore` n'est pas journalisé.
+- Amendement du 2026-12-09 (t.124 d'août 2026, plus de jaune P) :
+  - le moteur ne donne plus de jaune P : premier carton P de la rencontre = rouge P, deuxième =
+    noir P ;
+  - cartons déjà enregistrés : un `p_yellow` (ligne de table ou `PassivityCardGiven` de type
+    `yellow`) reste lisible, au dossier et sur la feuille (t.163), et se rejoue sans écart ; il
+    ne compte pas dans la suite : le carton suivant de la rencontre est un rouge P. Pas de
+    migration ;
+  - appareils : un jaune P montré (Cyrano champ 12 = 1, OPP2 `p_card` = 1) n'est plus un carton :
+    il est tracé dans le journal du pilote, sans `givePassivityCard`. Rouge P montré = premier cran,
+    noir P = deuxième. Vers l'appareil, le DISP n'écrit plus que 2 (rouge P) et 4 (noir P) ;
+  - la tablette d'arbitre et les appareils, en match individuel, lisent la même suite du domaine
+    (t.124.1 la fixe aussi pour l'élimination directe individuelle) ; les cartons individuels
+    restent hors journal (question 7).
 
 ### 6. Journal
 
