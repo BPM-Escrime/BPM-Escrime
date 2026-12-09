@@ -277,7 +277,7 @@ vainqueur imposé par un noir P.
 Événements ([ADR-0007](0007-format-evenement.md) : passé, PascalCase, identifiants et codes
 seulement, aucun nom) :
 
-- `TeamCardGiven { matchId, teamId, cardId, type, reason: 'late_designation' | null }` _(Amendé le 2026-12-09, #2184 : remplace « `TeamCardGiven { matchId, teamId, cardId, type }` ». Champ facultatif en `schemaVersion` 1, précédent de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) ; toujours écrit par le nouveau code, `null` explicite compris ; un événement antérieur sans `reason` se lit `late_designation`, motif écrit à l'époque ; sortie stricte `z.literal('late_designation').nullable()`)_ ;
+- `TeamCardGiven { matchId, teamId, cardId, type, reason: 'late_designation' | null }` _(Amendé le 2026-12-09, #2184 : remplace « `TeamCardGiven { matchId, teamId, cardId, type }` ». Champ facultatif en `schemaVersion` 1, précédent de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) ; toujours écrit par le nouveau code, `null` explicite compris ; un événement antérieur sans `reason` se lit `late_designation`, motif écrit à l'époque ; charge de l'événement `z.literal('late_designation').nullable().optional()`)_ ;
 - `RelayCardGiven { matchId, relayId, fencerId, cardId, type, reason | null }` ;
 - `PassivityCardGiven { matchId, cardId, type }` ;
 - `TeamWithdrawn { teamId, matchId, reason: 'exclusion' | 'abandon' }` ;
@@ -302,14 +302,14 @@ reprendra cette forme (`MatchCardGiven`).
 
 ### 7. État et rejeu
 
-- `getCompetitionState.teams` : chaque rencontre gagne `teamCards: [{ id, teamId, type, reason, at }]` (`reason` : `late_designation` ou `null`) _(Amendé le 2026-12-09, #2184 : remplace « `teamCards: [{ id, teamId, type, at }]` »)_
+- `getCompetitionState.teams` : chaque rencontre gagne `teamCards: [{ id, teamId, type, reason, at }]` (`reason` : `late_designation` ou `null`, champ toujours présent, sortie stricte `z.literal('late_designation').nullable()`) _(Amendé le 2026-12-09, #2184 : remplace « `teamCards: [{ id, teamId, type, at }]` »)_
   et chaque relais `cards: [{ id, fencerId, type, reason, group, pointsAwarded, excludes, at }]`,
   en sortie stricte. `getTeamBoutCards` et `getTeamMatchCards` sortent du préload ; aucune
   requête séparée n'est créée.
 - `projectTeams.ts` range `TeamCardGiven` et `RelayCardGiven` sous la rencontre et le relais ;
   `dropMatches` les retire avec la rencontre, comme les relais.
 - `compareWithState` compare, par rencontre, les cartons (identifiant, type, motif, équipe ou
-  tireur, relais) à `teamStateView` _(Amendé le 2026-12-09, #2184 : motif ajouté)_, qui les lit dans les tables.
+  tireur, relais) à `teamStateView`, qui les lit dans les tables. _(Amendé le 2026-12-09, #2184 : remplace « `compareWithState` compare, par rencontre, les cartons (identifiant, type, équipe ou tireur, relais) à `teamStateView`, qui les lit dans les tables. »)_
 
 ### 8. Tablette, appareils, MCP : les mêmes commandes
 
@@ -326,6 +326,8 @@ Après chaque commande, l'arène relit la rencontre et diffuse `team_arena_state
 `recordRelayScore`. Pas de changement de protocole des pages `/equipe{N}` ni de `teamRelayPiste`.
 
 ### 9. Schéma : `team_id` nullable (migration 49), `reason` nullable (#2184)
+
+_(Titre amendé le 2026-12-09, #2184 : remplace « Schéma : une migration, `team_id` nullable »)_
 
 Les deux tables suffisent en colonnes ([ADR-0011](0011-migrations-schema-3-0.md)). Le moteur écrit
 `team_bout_cards.card_json` au format `Card` actuel ; `id` et `created_at` viennent de
