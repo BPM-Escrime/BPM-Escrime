@@ -39,7 +39,6 @@ interface ExportCenterModalProps {
   exportDetailedStats: (pools: Pool[], ranking: PoolRanking[]) => void;
   onGoToTableau: () => void;
   onGoToResults: () => void;
-  onExportFFE: () => void;
   /** Sauvegarde .bpm de la compétition dans son état actuel (#1117) */
   onExportCompetition?: () => void;
 }
@@ -71,7 +70,6 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
   exportDetailedStats,
   onGoToTableau,
   onGoToResults,
-  onExportFFE,
   onExportCompetition,
 }) => {
   const { t } = useTranslation();
@@ -134,7 +132,6 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
             {t('exportCenter.csv_excel')}
           </Button>
           <Button onClick={() => exportRanking(overallRanking, 'json', isLaserSabre)}>JSON</Button>
-          <Button onClick={onExportFFE}>{t('exportCenter.send_ffe')}</Button>
         </Section>
       )}
 

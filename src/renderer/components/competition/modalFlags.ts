@@ -11,8 +11,6 @@ export const MODAL_FLAGS = [
   'showFencerComparison',
   'showAnalytics',
   'showSeasonRanking',
-  'showFFEConnect',
-  'showFFEExport',
   'showQRCode',
   'showKiosk',
   'showPresentation',

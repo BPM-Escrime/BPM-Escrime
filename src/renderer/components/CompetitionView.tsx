@@ -573,7 +573,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             onCardCheckedIn={() => void loadFencers()}
             onComputeCategories={isTeamEntry ? undefined : competitionCore.computeCategories}
             onImport={isTeamEntry ? undefined : type => handleOpenImportDialog(type)}
-            onImportFFEConnect={isTeamEntry ? undefined : () => modals.setShowFFEConnect(true)}
             onFencersImported={loadFencers}
             onAppelStateChange={handleAppelStateChange}
             onSetFencerStatus={handleSetFencerStatus}
@@ -1048,7 +1047,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         poolMaxScore={poolMaxScore}
         allPoolsComplete={areAllPoolsComplete()}
         updateScore={updateScore}
-        onImportFencers={handleImportFencers}
         onKioskFinish={() => {
           modals.setShowKiosk(false);
           handleGoToRanking();

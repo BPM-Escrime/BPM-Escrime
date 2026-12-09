@@ -1646,7 +1646,6 @@
     "import_fff": "匯入 FFE 名單（.fff）",
     "import_ranking": "匯入排名（FFF／CSV）",
     "import_template": "下載匯入範本（CSV／Excel）",
-    "import_ffe_connect": "從 FFE Connect 匯入",
     "import_bpf": "匯入劍手＋相片（.bpf）",
     "import_photos": "匯入相片（.zip）",
     "columns_title": "顯示／隱藏欄位",
@@ -2137,7 +2136,6 @@
     "go_tableau": "前往淘汰賽表匯出 PDF →",
     "ranking": "排名",
     "csv_excel": "Excel CSV",
-    "send_ffe": "傳送至 FFE",
     "greg_auto_title": "Automatic GREG publishing",
     "publish_greg": "發布至 GREG",
     "ftp_section": "FTP 伺服器",
@@ -2360,16 +2358,6 @@
     "branches_hint": "進入分支的劍手於該子比賽排名。",
     "branch_fencers": "劍手：{{n}}",
     "open_branch": "開啟"
-  },
-  "ffeConnect": {
-    "title": "從 FFE Connect 匯入",
-    "code": "賽事代碼 *",
-    "code_ph": "例如：2024-IDF-001",
-    "api_key": "API 金鑰（選填）",
-    "api_key_ph": "你的 FFE API 金鑰",
-    "league": "聯會",
-    "sex": "性別",
-    "add_selected": "加入已選取（{{n}}）"
   },
   "tableauToolbar": {
     "undo": "復原",
@@ -2890,18 +2878,6 @@
     "r64": "六十四強",
     "r128": "一百二十八強",
     "round_n": "第 {{n}} 輪"
-  },
-  "ffeExport": {
-    "code_required": "必須填寫比賽代碼",
-    "failed": "匯出失敗",
-    "title": "匯出至 FFE Connect",
-    "code": "比賽代碼 *",
-    "code_ph": "例如：2024-IDF-001",
-    "api_key": "API 金鑰（選填）",
-    "api_key_ph": "您的 FFE API 金鑰",
-    "missing_license": " — {{n}} 名沒有會員編號（已略過）",
-    "success": "結果已成功傳送至 FFE。",
-    "sending": "傳送中…"
   },
   "photoBooth": {
     "no_media": "此環境無法使用網絡攝影機（缺少 mediaDevices）。",

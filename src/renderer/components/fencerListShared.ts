@@ -53,7 +53,6 @@ export interface FencerListProps {
   /** Rend l'issue de la commande (docs/adr/0016) : « refused » n'affiche pas « Statut modifié » */
   onSetFencerStatus?: (id: string, status: FencerStatus) => void | Promise<unknown>;
   onImport?: (type: 'xml' | 'fff' | 'ranking') => void;
-  onImportFFEConnect?: () => void;
   /** Import spécifique remplaçant le menu d'import (ex : équipes du tournoi des rapières) */
   customImport?: { label: string; onClick: () => void };
   /** Bouton « modèle » à côté de customImport (gabarit du fichier attendu) */

@@ -25,7 +25,6 @@ const AnalyticsDashboard = React.lazy(() =>
 const SeasonRankingView = React.lazy(() =>
   import('../SeasonRankingView').then(m => ({ default: m.SeasonRankingView }))
 );
-const FFEConnectModal = React.lazy(() => import('../FFEConnectModal'));
 const PresentationMode = React.lazy(() =>
   import('../PresentationMode').then(m => ({ default: m.PresentationMode }))
 );
@@ -44,7 +43,6 @@ interface CompetitionSecondaryModalsProps {
   poolMaxScore: number;
   allPoolsComplete: boolean;
   updateScore: ReturnType<typeof usePoolManagement>['updateScore'];
-  onImportFencers: (fencers: Partial<Fencer>[]) => Promise<void>;
   onKioskFinish: () => void;
 }
 
@@ -61,7 +59,6 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
   poolMaxScore,
   allPoolsComplete,
   updateScore,
-  onImportFencers,
   onKioskFinish,
 }) => {
   return (
@@ -105,18 +102,6 @@ const CompetitionSecondaryModals: React.FC<CompetitionSecondaryModalsProps> = ({
             onClose={() => modals.setShowSeasonRanking(false)}
             availableCompetitions={[competition]}
             availablePoolsByComp={{ [competition.id]: pools }}
-          />
-        </Suspense>
-      )}
-
-      {modals.showFFEConnect && (
-        <Suspense fallback={null}>
-          <FFEConnectModal
-            onImport={async imported => {
-              await onImportFencers(imported);
-              modals.setShowFFEConnect(false);
-            }}
-            onClose={() => modals.setShowFFEConnect(false)}
           />
         </Suspense>
       )}

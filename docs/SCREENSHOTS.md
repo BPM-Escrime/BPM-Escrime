@@ -241,7 +241,7 @@ Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau 
 
 ## Centre d'export
 
-**Actions ▾** → **Exporter** : sauvegarde `.bpm`, listes de tireurs, poules, classement (CSV, JSON, **Envoyer à la FFE**), résultats finaux, publication GREG et serveur FTP. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#depuis-le-centre-dexport).
+**Actions ▾** → **Exporter** : sauvegarde `.bpm`, listes de tireurs, poules, classement (CSV, JSON), résultats finaux, publication GREG et serveur FTP. Voir [APRES_LA_COMPETITION.md](APRES_LA_COMPETITION.md#depuis-le-centre-dexport).
 
 ![Centre d'export](screenshots/33-centre-export.png)
 

@@ -1646,7 +1646,6 @@
     "import_fff": "Importa llista FFE (.fff)",
     "import_ranking": "Importa classificació (FFF / CSV)",
     "import_template": "Descarrega la plantilla d'importació (CSV / Excel)",
-    "import_ffe_connect": "Importa des de FFE Connect",
     "import_bpf": "Importa tiradors + fotos (.bpf)",
     "import_photos": "Importa fotos (.zip)",
     "columns_title": "Mostra/amaga columnes",
@@ -2137,7 +2136,6 @@
     "go_tableau": "Aneu al Quadre per a l'exportació PDF →",
     "ranking": "Classificació",
     "csv_excel": "CSV Excel",
-    "send_ffe": "Envia a la FFE",
     "greg_auto_title": "Automatic GREG publishing",
     "publish_greg": "Publica a GREG",
     "ftp_section": "Servidor FTP",
@@ -2360,16 +2358,6 @@
     "branches_hint": "Els tiradors que han passat a una branca es classifiquen a la seva competició filla.",
     "branch_fencers": "Tiradors: {{n}}",
     "open_branch": "Obrir"
-  },
-  "ffeConnect": {
-    "title": "Importa des de FFE Connect",
-    "code": "Codi de competició *",
-    "code_ph": "p. ex.: 2024-IDF-001",
-    "api_key": "Clau API (opcional)",
-    "api_key_ph": "La vostra clau API de la FFE",
-    "league": "Lliga",
-    "sex": "Sexe",
-    "add_selected": "Afegeix els seleccionats ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Desfés",
@@ -2890,18 +2878,6 @@
     "r64": "Trenta-dosens",
     "r128": "Ronda de 128",
     "round_n": "Ronda {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "El codi de competició és obligatori",
-    "failed": "L'exportació ha fallat",
-    "title": "Exporta a FFE Connect",
-    "code": "Codi de competició *",
-    "code_ph": "ex.: 2024-IDF-001",
-    "api_key": "Clau API (opcional)",
-    "api_key_ph": "La vostra clau API de la FFE",
-    "missing_license": " — {{n}} sense número de llicència (ignorats)",
-    "success": "Resultats enviats a la FFE correctament.",
-    "sending": "Enviant…"
   },
   "photoBooth": {
     "no_media": "L'accés a la webcam no està disponible en aquest context (falta mediaDevices).",

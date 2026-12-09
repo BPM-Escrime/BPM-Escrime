@@ -1646,7 +1646,6 @@
     "import_fff": "Enporzhiañ roll FFE (.fff)",
     "import_ranking": "Enporzhiañ renkadur (FFF / CSV)",
     "import_template": "Pellgargañ patrom enporzhiañ (CSV / Excel)",
-    "import_ffe_connect": "Enporzhiañ eus FFE Connect",
     "import_bpf": "Enporzhiañ kleizeidi + luc'hskeudennoù (.bpf)",
     "import_photos": "Enporzhiañ luc'hskeudennoù (.zip)",
     "columns_title": "Diskouez/kuzhat bannoù",
@@ -2137,7 +2136,6 @@
     "go_tableau": "Mont d'an Daolenn evit an ezporzhiañ PDF →",
     "ranking": "Renkadur",
     "csv_excel": "CSV Excel",
-    "send_ffe": "Kas d'an FFE",
     "greg_auto_title": "Automatic GREG publishing",
     "publish_greg": "Embann war GREG",
     "ftp_section": "Servijer FTP",
@@ -2360,16 +2358,6 @@
     "branches_hint": "Ar c'hleze-c'hoarierien tremenet en ur skourr a vez renket en e genstrivadeg merc'h.",
     "branch_fencers": "Kleze-c'hoarierien: {{n}}",
     "open_branch": "Digeriñ"
-  },
-  "ffeConnect": {
-    "title": "Enporzhiañ eus FFE Connect",
-    "code": "Kod ar gevezadeg *",
-    "code_ph": "sk. : 2024-IDF-001",
-    "api_key": "Alc'hwez API (diret)",
-    "api_key_ph": "Hoc'h alc'hwez API FFE",
-    "league": "Kevre",
-    "sex": "Reizh",
-    "add_selected": "Ouzhpennañ ar re diuzet ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Dizober",
@@ -2890,18 +2878,6 @@
     "r64": "64vet",
     "r128": "128vet",
     "round_n": "Tro {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "Ret eo kod ar genstrivadeg",
-    "failed": "C'hwitet eo an ezporzhiañ",
-    "title": "Ezporzhiañ da FFE Connect",
-    "code": "Kod ar genstrivadeg *",
-    "code_ph": "sk. : 2024-IDF-001",
-    "api_key": "Alc'hwez API (diret)",
-    "api_key_ph": "Hoc'h alc'hwez API FFE",
-    "missing_license": " — {{n}} hep niverenn lañvaz (lezet a-gostez)",
-    "success": "Disoc'hoù kaset d'ar FFE gant berzh.",
-    "sending": "O kas…"
   },
   "photoBooth": {
     "no_media": "N'eus ket tu da dizhout ar webcam amañ (mediaDevices o vankout).",

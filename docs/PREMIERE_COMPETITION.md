@@ -244,7 +244,7 @@ Sous le classement final :
   - **PDF complet avec signatures** : vous choisissez les sections et leur ordre (appel, poules, classement provisoire, tableaux, classement final) ;
   - **PDF complet sans signature** : poules et tableaux, sans les signatures des tireurs.
 
-Le **Centre d'export** regroupe tous les exports de la compétition : bouton **Actions ▾** de l'en-tête, puis **Exporter**. On y trouve aussi **Envoyer à la FFE** et la publication des résultats (**Publier sur GREG**, **Publier sur le serveur FTP**). Pour les documents PDF et leurs modèles, voir [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md).
+Le **Centre d'export** regroupe tous les exports de la compétition : bouton **Actions ▾** de l'en-tête, puis **Exporter**. On y trouve aussi la publication des résultats (**Publier sur GREG**, **Publier sur le serveur FTP**). Pour les documents PDF et leurs modèles, voir [USER_GUIDE_PDF_EXPORT.md](USER_GUIDE_PDF_EXPORT.md).
 
 ### Sauvegarder la compétition dans un fichier .bpm
 

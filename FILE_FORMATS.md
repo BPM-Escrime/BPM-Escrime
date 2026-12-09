@@ -78,7 +78,7 @@ Le bouton **Synchronisation** de l'en-tête du club tient un fichier `.bpclub` �
 
 **Quand l'utiliser.** Pour importer les inscrits fournis par la fédération ou par un club, ou pour sortir la liste des tireurs.
 
-**Importer.** Dans l'onglet **Appel** : **Importer ▾ ▸ Importer liste FFE (.fff)**. Ou : **Fichier ▸ Importer ▸ Importer liste FFE (.fff)**. Ce menu accepte aussi les fichiers `.csv`, `.txt` et `.xlsx`. Une fenêtre affiche les tireurs trouvés : décochez ceux que vous ne voulez pas, puis validez. Sans fichier, **Importer depuis FFE Connect** récupère les inscrits avec le code de la compétition.
+**Importer.** Dans l'onglet **Appel** : **Importer ▾ ▸ Importer liste FFE (.fff)**. Ou : **Fichier ▸ Importer ▸ Importer liste FFE (.fff)**. Ce menu accepte aussi les fichiers `.csv`, `.txt` et `.xlsx`. Une fenêtre affiche les tireurs trouvés : décochez ceux que vous ne voulez pas, puis validez.
 
 **Exporter.** Dans l'onglet **Appel** : **Exporter ▾ ▸ Exporter FFF** ou **Exporter TXT**. Le **Centre d'export** (menu Actions, puis Exporter) propose aussi **Liste FFE (.fff)** et **Liste (.txt)**.
 
@@ -149,8 +149,6 @@ Voir le [guide d'export PDF](docs/USER_GUIDE_PDF_EXPORT.md).
 ## Résultats pour la fédération
 
 **XML et FFF.** En fin d'épreuve, l'écran **Résultats** propose **XML (FFE)** et **Résultats FFF (.fff)**. Ces fichiers reprennent les données de l'extranet de la fédération (identifiant de l'épreuve, saison, licences telles que reçues). Pour une épreuve par équipes, les mêmes boutons sont dans la vue des équipes. Le **Centre d'export** propose aussi **XML FFE**, **Publier sur GREG** et l'envoi sur un serveur FTP.
-
-**FFE Connect.** Dans le **Centre d'export**, section **Classement**, **Envoyer à la FFE** ouvre **Exporter vers FFE Connect** : code de la compétition, clé API facultative.
 
 ## Quelques questions
 

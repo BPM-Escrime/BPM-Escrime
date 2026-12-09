@@ -76,7 +76,7 @@ Le Centre d'export regroupe tous les exports au même endroit.
 | **Compétition** | **Sauvegarder l'état d'avancement (.bpm)** |
 | **Tireurs** | **Liste (.txt)**, **Liste FFE (.fff)** |
 | **Poules** | **Export PDF**, **Imprimer** |
-| **Classement** (après poules) | **CSV**, **CSV Excel**, **JSON**, **Envoyer à la FFE** |
+| **Classement** (après poules) | **CSV**, **CSV Excel**, **JSON** |
 | **Résultats finaux** | **CSV**, **JSON**, **HTML**, **XML FFE**, **Publier sur GREG** |
 | **Serveur FTP** | Adresse, identifiant, mot de passe, **Publier sur le serveur FTP** |
 | **Statistiques** | **Stats détaillées (CSV)** |
@@ -85,25 +85,13 @@ Un rappel s'affiche en haut de la fenêtre : les exports contiennent des donnée
 
 ## 3. Envoyer les résultats à la fédération
 
-L'application propose deux façons de préparer les résultats pour la fédération.
-
-**Le fichier XML (ou `.fff`).** Dans **Résultats**, **Exporter ▾**, choisissez **XML (FFE)** ou **Résultats FFF (.fff)**. Ces fichiers reprennent les données de l'extranet de la fédération : identifiant de l'épreuve, saison, licences telles que reçues. Pour que la fédération les accepte, créez de préférence l'épreuve à partir des fichiers fournis par la fédération (voir « Partir des fichiers de la fédération » dans [Ma première compétition](PREMIERE_COMPETITION.md)) et ne modifiez pas l'arme, le genre ni la catégorie en cours de route.
+Dans **Résultats**, **Exporter ▾**, choisissez **XML (FFE)** ou **Résultats FFF (.fff)**. Ces fichiers reprennent les données de l'extranet de la fédération : identifiant de l'épreuve, saison, licences telles que reçues. Pour que la fédération les accepte, créez de préférence l'épreuve à partir des fichiers fournis par la fédération (voir « Partir des fichiers de la fédération » dans [Ma première compétition](PREMIERE_COMPETITION.md)) et ne modifiez pas l'arme, le genre ni la catégorie en cours de route.
 
 Le dépôt du fichier sur le site de la fédération se fait selon la procédure que votre ligue vous a donnée. Ce guide ne la décrit pas.
-
-**Envoyer à la FFE.** Dans le Centre d'export, section **Classement**, **Envoyer à la FFE** ouvre la fenêtre **Exporter vers FFE Connect**.
-
-1. Saisissez le **Code de compétition** (obligatoire, par exemple 2024-IDF-001).
-2. Saisissez la **Clé API** si on vous en a donné une (facultatif).
-3. Lisez le décompte sous les champs : il indique combien de tireurs sont prêts à partir. Les tireurs sans numéro de licence sont ignorés et comptés à part.
-4. Cliquez sur **Exporter**. Le message « Résultats envoyés à la FFE avec succès. » confirme l'envoi.
-
-Ce bouton envoie le classement après poules, avec les numéros de licence, pas le classement final du tableau. Vérifiez avec votre ligue qu'il convient à votre épreuve avant de vous y fier, et conservez le fichier XML.
 
 **À demander à la ligue ou au club organisateur :**
 
 - la procédure de dépôt des résultats de votre épreuve et la date limite ;
-- le code de compétition et, s'il en existe une, la clé API pour **Envoyer à la FFE** ;
 - si le fichier XML ou le `.fff` est attendu, et sous quel nom.
 
 ## 4. Publier sur GREG ou sur un serveur

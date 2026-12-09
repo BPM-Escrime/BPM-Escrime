@@ -1646,7 +1646,6 @@
     "import_fff": "Importar lista FFE (.fff)",
     "import_ranking": "Importar classificação (FFF / CSV)",
     "import_template": "Baixar modelo de importação (CSV / Excel)",
-    "import_ffe_connect": "Importar do FFE Connect",
     "import_bpf": "Importar esgrimistas + fotos (.bpf)",
     "import_photos": "Importar fotos (.zip)",
     "columns_title": "Mostrar/ocultar colunas",
@@ -2137,7 +2136,6 @@
     "go_tableau": "Ir para o Quadro para a exportação PDF →",
     "ranking": "Classificação",
     "csv_excel": "CSV para Excel",
-    "send_ffe": "Enviar para a FFE",
     "greg_auto_title": "Publicação automática no GREG",
     "publish_greg": "Publicar no GREG",
     "ftp_section": "Servidor FTP",
@@ -2360,16 +2358,6 @@
     "branches_hint": "Os atiradores que passaram para um ramo são classificados na sua competição filha.",
     "branch_fencers": "Atiradores: {{n}}",
     "open_branch": "Abrir"
-  },
-  "ffeConnect": {
-    "title": "Importar do FFE Connect",
-    "code": "Código da competição *",
-    "code_ph": "ex.: 2024-IDF-001",
-    "api_key": "Chave API (opcional)",
-    "api_key_ph": "A sua chave API da FFE",
-    "league": "Liga",
-    "sex": "Sexo",
-    "add_selected": "Adicionar selecionados ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Anular",
@@ -2890,18 +2878,6 @@
     "r64": "Trinta e dois avos",
     "r128": "Sessenta e quatro avos",
     "round_n": "Ronda {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "O código da competição é obrigatório",
-    "failed": "Falha na exportação",
-    "title": "Exportar para o FFE Connect",
-    "code": "Código da competição *",
-    "code_ph": "ex.: 2024-IDF-001",
-    "api_key": "Chave API (opcional)",
-    "api_key_ph": "A sua chave API da FFE",
-    "missing_license": " — {{n}} sem número de licença (ignorados)",
-    "success": "Resultados enviados para a FFE com sucesso.",
-    "sending": "A enviar…"
   },
   "photoBooth": {
     "no_media": "O acesso à webcam não está disponível neste contexto (mediaDevices em falta).",

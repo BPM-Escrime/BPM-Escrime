@@ -15,7 +15,6 @@ import { usePlatform } from '../../platform/PlatformContext';
 import type { CompetitionModalFlags } from './modalFlags';
 
 const ExportCenterModal = React.lazy(() => import('./ExportCenterModal'));
-const FFEExportModal = React.lazy(() => import('../FFEExportModal'));
 
 interface CompetitionExportModalsProps {
   modals: CompetitionModalFlags;
@@ -99,17 +98,7 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
                 .then(saved => saved && showToast('Compétition exportée', 'success'))
                 .catch(err => showActionableError('messages.export_competition_failed', err));
             }}
-            onExportFFE={() => {
-              modals.setShowFFEExport(true);
-              modals.setShowExportCenter(false);
-            }}
           />
-        </Suspense>
-      )}
-
-      {modals.showFFEExport && (
-        <Suspense fallback={null}>
-          <FFEExportModal ranking={overallRanking} onClose={() => modals.setShowFFEExport(false)} />
         </Suspense>
       )}
     </>

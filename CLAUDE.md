@@ -203,7 +203,6 @@ Shared (src/shared/)
 ├── api/                      # contract.ts (opérations zod : commandes, requêtes, abonnements), client.ts (BpmClient, ApiError) — #1981
 ├── services/
 │   ├── errorService.ts
-│   ├── ffeConnectService.ts   # FFE (Fédération Française d'Escrime) integration
 │   ├── logger.ts              # Logging service
 │   ├── notificationService.ts # Browser + Discord/Slack webhooks
 │   ├── performanceService.ts  # Monitoring, caching, virtual lists

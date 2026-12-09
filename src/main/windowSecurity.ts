@@ -71,7 +71,7 @@ export function buildSessionCsp(allowInlineStyles: boolean): string {
     "font-src 'self'; " +
     "img-src 'self' data: blob:; " +
     "media-src 'self' blob:; " +
-    "connect-src 'self' http://localhost:* https://api.github.com https://api.ffe.fr; " +
+    "connect-src 'self' http://localhost:* https://api.github.com; " +
     "frame-ancestors 'none';"
   );
 }

@@ -41,7 +41,6 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
     importMenuOpen,
     handleImportFencers,
     handleDownloadImportTemplate,
-    onImportFFEConnect,
     competitionId,
     handleImportFencersArchive,
     handleImportPhotos,
@@ -241,18 +240,6 @@ const FencerListComponent: React.FC<FencerListProps> = (props: FencerListProps) 
                   >
                     {t('fencerList.import_template')}
                   </Button>
-                  {onImportFFEConnect && (
-                    <Button
-                      variant="ghost"
-                      style={MENU_ITEM}
-                      onClick={() => {
-                        onImportFFEConnect();
-                        setImportMenuOpen(false);
-                      }}
-                    >
-                      {t('fencerList.import_ffe_connect')}
-                    </Button>
-                  )}
                   {competitionId && (
                     <>
                       <Button

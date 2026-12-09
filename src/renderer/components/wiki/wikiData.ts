@@ -525,7 +525,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) et liste FFE (.fff, .csv, .txt)',
             'Classement (FFF, CSV ou XLSX : NOM, PRÉNOM, CLASSEMENT) et archive de tireurs .bpf (photos comprises)',
-            'FFE Connect — import direct depuis la fédération ; Tournoi des rapières : import des équipes (CSV / XLSX)',
+            'Tournoi des rapières : import des équipes (CSV / XLSX)',
           ],
         },
         {
@@ -566,7 +566,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'BPM - Escrime XML (.xml, .cotcot) and FFE list (.fff, .csv, .txt)',
             'Ranking (FFF, CSV or XLSX: LAST NAME, FIRST NAME, RANKING) and .bpf fencer archive (photos included)',
-            'FFE Connect — direct import from the federation; Rapier tournament: team import (CSV / XLSX)',
+            'Rapier tournament: team import (CSV / XLSX)',
           ],
         },
         {
@@ -607,7 +607,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'BPM-Escrime-XML (.xml, .cotcot) und FFE-Liste (.fff, .csv, .txt)',
             'Rangliste (FFF, CSV oder XLSX: NAME, VORNAME, RANG) und .bpf-Fechterarchiv (inkl. Fotos)',
-            'FFE Connect — Direktimport vom Verband; Rapier-Turnier: Teamimport (CSV / XLSX)',
+            'Rapier-Turnier: Teamimport (CSV / XLSX)',
           ],
         },
         {
@@ -648,7 +648,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) y lista FFE (.fff, .csv, .txt)',
             'Clasificación (FFF, CSV o XLSX: APELLIDO, NOMBRE, CLASIFICACIÓN) y archivo de tiradores .bpf (fotos incluidas)',
-            'FFE Connect — importación directa desde la federación; Torneo de las roperas: importación de equipos (CSV / XLSX)',
+            'Torneo de las roperas: importación de equipos (CSV / XLSX)',
           ],
         },
         {
@@ -686,7 +686,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'BPM - Escrime XML（.xml、.cotcot）及 FFE 名單（.fff、.csv、.txt）',
             '排名（FFF、CSV 或 XLSX：姓、名、排名）及 .bpf 選手封存檔（含相片）',
-            'FFE Connect — 直接從總會匯入；細劍錦標賽：匯入隊伍（CSV / XLSX）',
+            '細劍錦標賽：匯入隊伍（CSV / XLSX）',
           ],
         },
         {
@@ -727,7 +727,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) ha roll FFE (.fff, .csv, .txt)',
             'Renkadur (FFF, CSV pe XLSX : ANV, ANV-BIHAN, RENK) hag diell klezeourien .bpf (gant ar poltredoù)',
-            "FFE Connect — enporzhiañ war-eeun eus ar c'hevredad ; Tournamant ar rapierennoù : enporzhiañ ar skipailhoù (CSV / XLSX)",
+            'Tournamant ar rapierennoù : enporzhiañ ar skipailhoù (CSV / XLSX)',
           ],
         },
         {
@@ -768,7 +768,7 @@ export const ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) i llista FFE (.fff, .csv, .txt)',
             'Classificació (FFF, CSV o XLSX: COGNOM, NOM, CLASSIFICACIÓ) i arxiu de tiradors .bpf (fotos incloses)',
-            "FFE Connect — importació directa des de la federació; Torneig de les roperes: importació d'equips (CSV / XLSX)",
+            "Torneig de les roperes: importació d'equips (CSV / XLSX)",
           ],
         },
         {
