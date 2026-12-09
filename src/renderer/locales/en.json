@@ -478,7 +478,6 @@
     "validate": "Validate",
     "reset": "Reset",
     "search": "Search",
-    "sort": "Sort",
     "check_in_all": "Check in all",
     "uncheck_all": "Uncheck all",
     "optional": "Optional",
@@ -764,7 +763,6 @@
     "general_ranking": "General ranking",
     "tbd": "TBD",
     "resume_at": "Resuming at {{time}}",
-    "round_semi": "Semi-final",
     "bye": "Bye",
     "pools": "Pools",
     "navigate_hint": "← → navigate",
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} match played",
-    "matches_played_count_other": "{{count}} matches played",
-    "title": "Change pool",
-    "drag": "Fencer (drag to a pool)",
-    "current": "Currently in Pool {{n}}",
-    "warning": "Warning:",
-    "warning_text": "This fencer has already fenced bouts in this pool. Moving them will delete their results.",
-    "move_to": "Move to:",
-    "none": "No other pool available",
-    "pool_n": "Pool {{n}}",
-    "fencers_n": "({{n}} fencers)",
-    "played_one": "{{count}} bout fenced",
-    "played_other": "{{count}} bouts fenced",
-    "recalc": "✓ Bouts in both pools will be recalculated",
-    "move": "Move the fencer"
+    "matches_played_count_other": "{{count}} matches played"
   },
   "competitionHeader": {
     "kiosk_mode": "Kiosk mode",
@@ -2056,29 +2041,6 @@
     "match_log": "Bout log",
     "matches_log": "Bouts log"
   },
-  "liveDashboard": {
-    "live": "● LIVE",
-    "progress": "Progress: {{rate}}%",
-    "finished": "{{done}} / {{total}} bouts finished",
-    "in_progress": "Bouts in progress ({{n}})",
-    "pool_results": "Pool results",
-    "elimination": "Elimination phase",
-    "final_ranking": "Final ranking",
-    "footer": "BPM - Escrime • Follow the competition in real time",
-    "auto_refresh": "Automatic refresh every {{n}} seconds",
-    "live_badge": "LIVE • {{t}}",
-    "strip": "Strip {{n}}",
-    "pool": "Pool {{n}}",
-    "rank": "Rank",
-    "fencer": "Fencer",
-    "club": "Club",
-    "quest": "Quest",
-    "ind": "Ind",
-    "no_results": "No results yet",
-    "tableau_not_started": "The bracket has not started yet",
-    "not_finished": "The competition is not finished yet",
-    "phase": "Phase"
-  },
   "importModal": {
     "title_ranking": "Import a ranking",
     "title_fencers": "Import fencers",
@@ -2433,21 +2395,6 @@
     "generate": "Generate QR Code",
     "generating": "Generating…"
   },
-  "touchReferee": {
-    "strip": "Strip {{n}}",
-    "sudden_death": "SUDDEN DEATH",
-    "extra_30": "30s EXTRA TIME",
-    "swipe_left": "Swipe left or tap +1 to add a point",
-    "swipe_right": "Swipe right or tap +1 to add a point",
-    "first_to": "First to {{n}} points",
-    "log": "Bout log",
-    "refresh": "Refresh",
-    "no_event": "No events recorded",
-    "reset": "Reset score",
-    "end": "End bout",
-    "listening": "Listening…",
-    "commands": "Commands (in French): “Point rouge/vert”, “Pause”, “Reprendre”, “Terminer”"
-  },
   "newCompetition": {
     "title_ph": "E.g. Regional Championship",
     "custom": "Custom (personalised formula)",
@@ -2568,28 +2515,6 @@
     "open": "Open in browser",
     "json": "JSON endpoint (third-party integrations)",
     "hint": "In OBS: Sources → + → Browser → paste the URL · Width {{w}} · Height {{h}}"
-  },
-  "multiStrip": {
-    "title": "Multi-strip management ({{n}} strips)",
-    "finished": "bouts finished",
-    "pending": "bouts pending",
-    "strip_n": "Strip {{n}}",
-    "pool_n": "Pool {{n}}",
-    "vs": "vs",
-    "free": "Free the strip",
-    "next": "Next: Pool {{n}} —",
-    "assign_next": "Assign next bout",
-    "none": "No bouts pending"
-  },
-  "liveInterPool": {
-    "title": "Overall ranking — Live",
-    "finished": "Bouts finished: {{done}}/{{total}}",
-    "updated": "Updated {{time}}",
-    "pool": "Pool",
-    "defeats": "L",
-    "ind": "Ind.",
-    "qm": "Q/M",
-    "none": "No results available"
   },
   "fencerDetail": {
     "total": "Total: {{t}}",
@@ -3065,25 +2990,6 @@
     "none_checked": "No referee checked in for this competition",
     "validate": "✓ Confirm ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs last month",
-    "you": "(You)",
-    "pts": "pts"
-  },
-  "matchTimer": {
-    "resume": "Resume",
-    "pause": "Pause (Incident)",
-    "paused": "PAUSED - Incident in progress"
-  },
-  "voice": {
-    "title": "Voice control",
-    "listening": "Listening…",
-    "press": "Press to activate",
-    "stop": "Stop listening",
-    "start": "Enable voice",
-    "last": "Last command:",
-    "available": "Available commands:"
-  },
   "fencerPhoto": {
     "invalid_select": "Please select a valid image",
     "invalid_drop": "Please drop a valid image",
@@ -3122,10 +3028,6 @@
   },
   "confirmDialog": {
     "title": "Confirmation"
-  },
-  "poolGrid": {
-    "not_played": "Bout not fenced (medical/forfeit)",
-    "fencer": "Fencer"
   },
   "pdfModal": {
     "preview": "Preview",
@@ -3185,11 +3087,6 @@
     "club_ph": "LONDON FC",
     "region_ph": "Greater London",
     "department_choose": "— None —"
-  },
-  "keypad": {
-    "aria": "Numeric keypad",
-    "clear": "Clear",
-    "backspace": "Backspace"
   },
   "rankingCriteria": {
     "drag": "Drag to reorder",

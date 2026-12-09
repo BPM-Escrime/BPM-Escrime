@@ -40,7 +40,6 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | [SECURITE_SAISIE_DISTANTE.md](SECURITE_SAISIE_DISTANTE.md) | Sécurité côté organisateur (HTTPS, certificat, mots de passe) |
 | [SAISIE_DISTANTE_TECHNIQUE.md](SAISIE_DISTANTE_TECHNIQUE.md) | Référence technique : API REST et Socket.IO, protocole d'arbitrage, sécurité côté développeur |
 | [TELECOMMANDE_TV.md](TELECOMMANDE_TV.md) | Pilotage des écrans connectés |
-| [../wiki/TABLET_INTERFACE.md](../wiki/TABLET_INTERFACE.md) | Interface tactile intégrée à l'application |
 
 ## Développer
 
@@ -59,7 +58,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | [../CLAUDE.md](../CLAUDE.md), [../AGENTS.md](../AGENTS.md) | Instructions pour agents IA |
 | [../wiki/PDF_EXPORT_ARCHITECTURE.md](../wiki/PDF_EXPORT_ARCHITECTURE.md), [PDF_EXPORT_OPTIMIZATION.md](PDF_EXPORT_OPTIMIZATION.md) | Export PDF |
 | [../wiki/PERFORMANCE_OPTIMIZATIONS.md](../wiki/PERFORMANCE_OPTIMIZATIONS.md) | Performance |
-| [../wiki/ANALYTICS_DASHBOARD.md](../wiki/ANALYTICS_DASHBOARD.md), [../wiki/TOURNAMENT_FLOW.md](../wiki/TOURNAMENT_FLOW.md) | Analytics, flux de tournoi |
+| [../wiki/ANALYTICS_DASHBOARD.md](../wiki/ANALYTICS_DASHBOARD.md) | Analytics |
 | `npm run docs:api` | Documentation API générée (TypeDoc) |
 
 ## Projet

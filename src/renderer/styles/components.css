@@ -30,39 +30,6 @@
   -ms-overflow-style: none;
 }
 
-/* TouchOptimizedReferee */
-@keyframes swipe-left {
-  0% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(-20px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-@keyframes swipe-right {
-  0% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(20px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-.animate-swipe-left {
-  animation: swipe-left 0.3s ease-out;
-}
-
-.animate-swipe-right {
-  animation: swipe-right 0.3s ease-out;
-}
-
 /* ResultsView */
 @keyframes rv-spin {
   to {
@@ -258,38 +225,6 @@
   .pool-ranking-view th,
   .pool-ranking-view td {
     padding: 4px !important;
-  }
-}
-
-/* ModernVisualComponents */
-@keyframes ripple {
-  to {
-    width: 200px;
-    height: 200px;
-    opacity: 0;
-  }
-}
-
-/* ModernVisualComponents */
-@keyframes mv-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-/* ModernVisualComponents */
-@keyframes confetti-fall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) rotate(720deg);
-    opacity: 0;
   }
 }
 

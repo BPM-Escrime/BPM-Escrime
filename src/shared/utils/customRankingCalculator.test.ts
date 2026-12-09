@@ -1,19 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import {
-  buildRankingComparator,
-  calculatePoolRankingCustom,
-  calculateOverallRankingCustom,
-  resolveAdvancement,
-  simulateFormula,
-} from './customRankingCalculator';
+import { resolveAdvancement, simulateFormula } from './customRankingCalculator';
 import {
   CustomFormulaConfig,
   Fencer,
   FencerStatus,
   Gender,
-  Match,
-  MatchStatus,
-  Pool,
   PoolRanking,
   RankingCriterion,
 } from '../types';
@@ -35,52 +26,6 @@ const makeFencer = (id: string, ref: number, overrides: Partial<Fencer> = {}): F
   ...overrides,
 });
 
-const makeMatch = (
-  id: string,
-  fencerA: Fencer,
-  fencerB: Fencer,
-  scoreA: number,
-  scoreB: number,
-  status: MatchStatus = MatchStatus.FINISHED
-): Match => ({
-  id,
-  number: 1,
-  fencerA,
-  fencerB,
-  scoreA: {
-    value: scoreA,
-    isVictory: scoreA > scoreB,
-    isAbstention: false,
-    isExclusion: false,
-    isForfait: false,
-  },
-  scoreB: {
-    value: scoreB,
-    isVictory: scoreB > scoreA,
-    isAbstention: false,
-    isExclusion: false,
-    isForfait: false,
-  },
-  maxScore: 5,
-  status,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
-
-const makePool = (id: string, fencers: Fencer[], matches: Match[]): Pool => ({
-  id,
-  number: 1,
-  phaseId: 'phase-1',
-  fencers,
-  matches,
-  referees: [],
-  isComplete: false,
-  hasError: false,
-  ranking: [],
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
-
 const makeRanking = (fencer: Fencer, overrides: Partial<PoolRanking> = {}): PoolRanking => ({
   fencer,
   rank: 0,
@@ -93,183 +38,6 @@ const makeRanking = (fencer: Fencer, overrides: Partial<PoolRanking> = {}): Pool
   ratio: 0,
   ...overrides,
 });
-
-// Note: direction='asc' for value-based criteria (vm_ratio, index, touches_scored)
-// puts higher values first due to the * sign * -1 formula in the comparator.
-const defaultCriteria: RankingCriterion[] = [
-  { id: 'vm_ratio', direction: 'asc', enabled: true },
-  { id: 'index', direction: 'asc', enabled: true },
-  { id: 'touches_scored', direction: 'asc', enabled: true },
-];
-
-// ============================================================================
-// buildRankingComparator
-// ============================================================================
-
-describe('buildRankingComparator', () => {
-  it('sorts by vm_ratio — higher ratio ranks first', () => {
-    const a = makeRanking(makeFencer('a', 1), { ratio: 0.8 });
-    const b = makeRanking(makeFencer('b', 2), { ratio: 0.5 });
-    // direction='asc' with * sign * -1 formula → higher value first
-    const cmp = buildRankingComparator(
-      [{ id: 'vm_ratio', direction: 'asc', enabled: true }],
-      new Map()
-    );
-    expect(cmp(a, b)).toBeLessThan(0);
-    expect(cmp(b, a)).toBeGreaterThan(0);
-  });
-
-  it('returns 0 when tied on all criteria', () => {
-    const a = makeRanking(makeFencer('a', 1), { ratio: 0.6, index: 2, touchesScored: 10 });
-    const b = makeRanking(makeFencer('b', 2), { ratio: 0.6, index: 2, touchesScored: 10 });
-    const cmp = buildRankingComparator(defaultCriteria, new Map());
-    expect(cmp(a, b)).toBe(0);
-  });
-
-  it('falls through to secondary criterion when primary is tied', () => {
-    const a = makeRanking(makeFencer('a', 1), { ratio: 0.6, index: 5 });
-    const b = makeRanking(makeFencer('b', 2), { ratio: 0.6, index: 2 });
-    const cmp = buildRankingComparator(defaultCriteria, new Map());
-    expect(cmp(a, b)).toBeLessThan(0);
-  });
-
-  it('ignores disabled criteria', () => {
-    const a = makeRanking(makeFencer('a', 1), { ratio: 0.9, index: 1 });
-    const b = makeRanking(makeFencer('b', 2), { ratio: 0.5, index: 10 });
-    const cmp = buildRankingComparator(
-      [
-        { id: 'vm_ratio', direction: 'asc', enabled: false },
-        { id: 'index', direction: 'asc', enabled: true },
-      ],
-      new Map()
-    );
-    // vm_ratio ignored → sorted by index; b (index=10) ranks before a (index=1)
-    expect(cmp(b, a)).toBeLessThan(0);
-  });
-
-  it('resolves direct_bout via match map', () => {
-    const fA = makeFencer('fa', 1);
-    const fB = makeFencer('fb', 2);
-    const match = makeMatch('m1', fA, fB, 5, 3);
-    const map = new Map<string, Match>([
-      [`${fA.id}:${fB.id}`, match],
-      [`${fB.id}:${fA.id}`, match],
-    ]);
-    const rA = makeRanking(fA);
-    const rB = makeRanking(fB);
-    const cmp = buildRankingComparator(
-      [{ id: 'direct_bout', direction: 'desc', enabled: true }],
-      map
-    );
-    expect(cmp(rA, rB)).toBeLessThan(0); // A won direct bout
-  });
-
-  it('sorts by touches_received ascending (less is better)', () => {
-    const a = makeRanking(makeFencer('a', 1), { touchesReceived: 3 });
-    const b = makeRanking(makeFencer('b', 2), { touchesReceived: 8 });
-    const cmp = buildRankingComparator(
-      [{ id: 'touches_received', direction: 'asc', enabled: true }],
-      new Map()
-    );
-    expect(cmp(a, b)).toBeLessThan(0);
-  });
-
-  it('sorts by initial_ranking ascending', () => {
-    const fA = makeFencer('a', 1, { ranking: 5 });
-    const fB = makeFencer('b', 2, { ranking: 12 });
-    const rA = makeRanking(fA);
-    const rB = makeRanking(fB);
-    const cmp = buildRankingComparator(
-      [{ id: 'initial_ranking', direction: 'asc', enabled: true }],
-      new Map()
-    );
-    expect(cmp(rA, rB)).toBeLessThan(0);
-  });
-});
-
-// ============================================================================
-// calculatePoolRankingCustom
-// ============================================================================
-
-describe('calculatePoolRankingCustom', () => {
-  it('ranks 3 fencers by vm_ratio', () => {
-    const [f1, f2, f3] = [makeFencer('1', 1), makeFencer('2', 2), makeFencer('3', 3)];
-    const matches = [
-      makeMatch('m1', f1, f2, 5, 3),
-      makeMatch('m2', f1, f3, 5, 1),
-      makeMatch('m3', f2, f3, 5, 4),
-    ];
-    const pool = makePool('p1', [f1, f2, f3], matches);
-    const result = calculatePoolRankingCustom(pool, defaultCriteria);
-
-    expect(result).toHaveLength(3);
-    expect(result[0].fencer.id).toBe('1'); // 2V
-    expect(result[1].fencer.id).toBe('2'); // 1V
-    expect(result[2].fencer.id).toBe('3'); // 0V
-  });
-
-  it('assigns ranks starting at 1', () => {
-    const [f1, f2] = [makeFencer('1', 1), makeFencer('2', 2)];
-    const pool = makePool('p1', [f1, f2], [makeMatch('m1', f1, f2, 5, 0)]);
-    const result = calculatePoolRankingCustom(pool, defaultCriteria);
-    expect(result[0].rank).toBe(1);
-    expect(result[1].rank).toBe(2);
-  });
-
-  it('pushes forfeit fencers to end', () => {
-    const f1 = makeFencer('1', 1);
-    const fForfait = makeFencer('2', 2, { status: FencerStatus.FORFAIT });
-    const pool = makePool('p1', [f1, fForfait], [makeMatch('m1', f1, fForfait, 5, 0)]);
-    const result = calculatePoolRankingCustom(pool, defaultCriteria);
-    expect(result[result.length - 1].fencer.status).toBe(FencerStatus.FORFAIT);
-  });
-
-  it('pushes excluded fencers to end', () => {
-    const f1 = makeFencer('1', 1);
-    const fExcluded = makeFencer('2', 2, { status: FencerStatus.EXCLUDED });
-    const pool = makePool('p1', [f1, fExcluded], []);
-    const result = calculatePoolRankingCustom(pool, defaultCriteria);
-    const last = result[result.length - 1];
-    expect(last.fencer.status).toBe(FencerStatus.EXCLUDED);
-  });
-
-  it('handles pool with no completed matches', () => {
-    const [f1, f2] = [makeFencer('1', 1), makeFencer('2', 2)];
-    const match = makeMatch('m1', f1, f2, 0, 0, MatchStatus.NOT_STARTED);
-    const pool = makePool('p1', [f1, f2], [match]);
-    const result = calculatePoolRankingCustom(pool, defaultCriteria);
-    expect(result).toHaveLength(2);
-  });
-});
-
-// ============================================================================
-// calculateOverallRankingCustom
-// ============================================================================
-
-describe('calculateOverallRankingCustom', () => {
-  it('combines rankings from multiple pools', () => {
-    const [f1, f2] = [makeFencer('1', 1), makeFencer('2', 2)];
-    const [f3, f4] = [makeFencer('3', 3), makeFencer('4', 4)];
-    const pool1 = makePool('p1', [f1, f2], [makeMatch('m1', f1, f2, 5, 0)]);
-    const pool2 = makePool('p2', [f3, f4], [makeMatch('m2', f3, f4, 5, 0)]);
-    const result = calculateOverallRankingCustom([pool1, pool2], defaultCriteria);
-    expect(result).toHaveLength(4);
-  });
-
-  it('assigns overallRank to all entries', () => {
-    const [f1, f2] = [makeFencer('1', 1), makeFencer('2', 2)];
-    const pool = makePool('p1', [f1, f2], [makeMatch('m1', f1, f2, 5, 0)]);
-    const result = calculateOverallRankingCustom([pool], defaultCriteria) as (PoolRanking & {
-      overallRank: number;
-    })[];
-    expect(result[0].overallRank).toBe(1);
-    expect(result[1].overallRank).toBe(2);
-  });
-});
-
-// ============================================================================
-// resolveAdvancement
-// ============================================================================
 
 describe('resolveAdvancement', () => {
   const makeRankings = (count: number): PoolRanking[] =>
@@ -330,6 +98,12 @@ describe('resolveAdvancement', () => {
 // ============================================================================
 // simulateFormula
 // ============================================================================
+
+const defaultCriteria: RankingCriterion[] = [
+  { id: 'vm_ratio', direction: 'asc', enabled: true },
+  { id: 'index', direction: 'asc', enabled: true },
+  { id: 'touches_scored', direction: 'asc', enabled: true },
+];
 
 describe('simulateFormula', () => {
   const makePoolRoundPhase = (overrides = {}): CustomFormulaConfig['phases'][0] => ({

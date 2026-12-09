@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Notification Service
- * Browser notifications, mobile push, and webhook alerts
+ * Browser notifications and webhook alerts
  * Licensed under GPL-3.0
  */
 
@@ -12,10 +12,6 @@ export interface NotificationConfig {
   webhook?: {
     url: string;
     headers?: Record<string, string>;
-  };
-  email?: {
-    enabled: boolean;
-    recipients: string[];
   };
   events: {
     matchStarting: boolean;
@@ -62,7 +58,6 @@ export interface NotificationPayload {
 
 export class NotificationService {
   private config: NotificationConfig;
-  private swRegistration?: ServiceWorkerRegistration;
 
   constructor(config: Partial<NotificationConfig> = {}) {
     this.config = {
@@ -76,26 +71,6 @@ export class NotificationService {
       },
       ...config,
     };
-  }
-
-  /**
-   * Initialize the notification service
-   */
-  async initialize(): Promise<boolean> {
-    if (!('Notification' in window)) {
-      logger.warn(LogCategory.SYSTEM, 'Notifications not supported');
-      return false;
-    }
-
-    if (this.config.browser) {
-      const permission = await this.requestPermission();
-      if (permission === 'granted') {
-        await this.registerServiceWorker();
-        return true;
-      }
-    }
-
-    return false;
   }
 
   /**
@@ -119,20 +94,6 @@ export class NotificationService {
   }
 
   /**
-   * Register service worker for background notifications
-   */
-  private async registerServiceWorker(): Promise<void> {
-    if ('serviceWorker' in navigator) {
-      try {
-        this.swRegistration = await navigator.serviceWorker.register('/notification-sw.js');
-        logger.info(LogCategory.SYSTEM, 'Notification service worker registered');
-      } catch (error) {
-        logger.error(LogCategory.SYSTEM, 'Service worker registration failed', error as Error);
-      }
-    }
-  }
-
-  /**
    * Send a notification
    */
   async notify(payload: NotificationPayload): Promise<void> {
@@ -145,33 +106,16 @@ export class NotificationService {
     if (this.config.webhook) {
       await this.sendWebhook(payload);
     }
-
-    // Email notification
-    if (this.config.email?.enabled) {
-      await this.sendEmail(payload);
-    }
   }
 
   /**
    * Show browser notification
    */
   private async showBrowserNotification(payload: NotificationPayload): Promise<void> {
-    if (this.swRegistration) {
-      const options: NotificationOptions = {
-        body: payload.body,
-        icon: payload.icon || '/icon-192x192.png',
-        badge: '/icon-72x72.png',
-        data: payload.data,
-        requireInteraction: false,
-        silent: false,
-      };
-      await this.swRegistration.showNotification(payload.title, options);
-    } else {
-      new Notification(payload.title, {
-        body: payload.body,
-        icon: payload.icon,
-      });
-    }
+    new Notification(payload.title, {
+      body: payload.body,
+      icon: payload.icon,
+    });
   }
 
   /**
@@ -203,14 +147,6 @@ export class NotificationService {
     } catch (error) {
       logger.error(LogCategory.NETWORK, 'Webhook notification failed', error as Error);
     }
-  }
-
-  /**
-   * Send email notification (via server)
-   */
-  private async sendEmail(payload: NotificationPayload): Promise<void> {
-    // This would require a server endpoint
-    logger.debug(LogCategory.NETWORK, 'Email notification would be sent', { payload });
   }
 
   /**
@@ -309,47 +245,6 @@ export class NotificationService {
       this.notify(payload);
     }, delayMs);
   }
-}
-
-// Hook for using notifications in React
-import { useState, useEffect, useCallback } from 'react';
-
-export function useNotifications(config?: Partial<NotificationConfig>) {
-  const [service] = useState(() => new NotificationService(config));
-  const [permission, setPermission] = useState<NotificationPermission>('default');
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  useEffect(() => {
-    service.requestPermission().then(setPermission);
-  }, [service]);
-
-  const initialize = useCallback(async () => {
-    const success = await service.initialize();
-    setIsInitialized(success);
-    return success;
-  }, [service]);
-
-  const notify = useCallback(
-    (payload: NotificationPayload) => {
-      service.notify(payload);
-    },
-    [service]
-  );
-
-  const requestPermission = useCallback(async () => {
-    const newPermission = await service.requestPermission();
-    setPermission(newPermission);
-    return newPermission;
-  }, [service]);
-
-  return {
-    permission,
-    isInitialized,
-    initialize,
-    notify,
-    requestPermission,
-    service,
-  };
 }
 
 export default NotificationService;

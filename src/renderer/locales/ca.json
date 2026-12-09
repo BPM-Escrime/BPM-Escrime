@@ -478,7 +478,6 @@
     "validate": "Validar",
     "reset": "Restablir",
     "search": "Cercar",
-    "sort": "Ordenar",
     "check_in_all": "Registrar Tots",
     "uncheck_all": "Cancel·lar Tots",
     "optional": "Opcional",
@@ -768,7 +767,6 @@
     "provisional_ranking": "Classificació provisional",
     "ranking": "Classificació",
     "ranking_label": "Classificació",
-    "round_semi": "Semifinal",
     "tableau": "Quadre",
     "tableau_done": "Quadre acabat",
     "victory_short": "V"
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} combat disputat",
-    "matches_played_count_other": "{{count}} combats disputats",
-    "title": "Canvia de poule",
-    "drag": "Tirador (arrossegueu a una poule)",
-    "current": "Actualment a la poule {{n}}",
-    "warning": "Atenció:",
-    "warning_text": "Aquest tirador ja ha disputat combats en aquesta poule. El trasllat esborrarà els seus resultats.",
-    "move_to": "Mou a:",
-    "none": "Cap altra poule disponible",
-    "pool_n": "Poule {{n}}",
-    "fencers_n": "({{n}} tiradors)",
-    "played_one": "{{count}} combat disputat",
-    "played_other": "{{count}} combats disputats",
-    "recalc": "✓ Es recalcularan els combats de les dues poules",
-    "move": "Mou el tirador"
+    "matches_played_count_other": "{{count}} combats disputats"
   },
   "competitionHeader": {
     "kiosk_mode": "Mode quiosc",
@@ -2056,29 +2041,6 @@
     "match_log": "Registre del combat",
     "matches_log": "Registre de combats"
   },
-  "liveDashboard": {
-    "live": "● EN DIRECTE",
-    "progress": "Progrés: {{rate}} %",
-    "finished": "{{done}} / {{total}} combats acabats",
-    "in_progress": "Combats en curs ({{n}})",
-    "pool_results": "Resultats de les poules",
-    "elimination": "Fase eliminatòria",
-    "final_ranking": "Classificació final",
-    "footer": "BPM - Escrime • Seguiu la competició en temps real",
-    "auto_refresh": "Actualització automàtica cada {{n}} segons",
-    "live_badge": "EN DIRECTE • {{t}}",
-    "strip": "Pista {{n}}",
-    "pool": "Poule {{n}}",
-    "rank": "Posició",
-    "fencer": "Tirador",
-    "club": "Club",
-    "quest": "Quest",
-    "ind": "Ind",
-    "no_results": "Encara no hi ha resultats",
-    "tableau_not_started": "El quadre encara no ha començat",
-    "not_finished": "La competició encara no ha acabat",
-    "phase": "Fase"
-  },
   "importModal": {
     "title_ranking": "Importa una classificació",
     "title_fencers": "Importa tiradors",
@@ -2433,21 +2395,6 @@
     "generate": "Genera el codi QR",
     "generating": "Generant…"
   },
-  "touchReferee": {
-    "strip": "Pista {{n}}",
-    "sudden_death": "MORT SOBTADA",
-    "extra_30": "30 s ADDICIONALS",
-    "swipe_left": "Llisqueu a l'esquerra o toqueu +1 per afegir un punt",
-    "swipe_right": "Llisqueu a la dreta o toqueu +1 per afegir un punt",
-    "first_to": "El primer a {{n}} punts",
-    "log": "Registre del combat",
-    "refresh": "Actualitza",
-    "no_event": "Cap esdeveniment registrat",
-    "reset": "Reinicia el resultat",
-    "end": "Acaba el combat",
-    "listening": "Escoltant…",
-    "commands": "Ordres (en francès): «Point rouge/vert», «Pause», «Reprendre», «Terminer»"
-  },
   "newCompetition": {
     "title_ph": "P. ex.: Campionat Regional",
     "custom": "A la carta (fórmula personalitzada)",
@@ -2568,28 +2515,6 @@
     "open": "Obre al navegador",
     "json": "Endpoint JSON (integracions de tercers)",
     "hint": "A OBS: Fonts → + → Navegador → enganxeu l'URL · Amplada {{w}} · Alçada {{h}}"
-  },
-  "multiStrip": {
-    "title": "Gestió multipista ({{n}} pistes)",
-    "finished": "combats acabats",
-    "pending": "combats pendents",
-    "strip_n": "Pista {{n}}",
-    "pool_n": "Poule {{n}}",
-    "vs": "vs",
-    "free": "Allibera la pista",
-    "next": "Següent: Poule {{n}} —",
-    "assign_next": "Assigna el combat següent",
-    "none": "Cap combat pendent"
-  },
-  "liveInterPool": {
-    "title": "Classificació general — En directe",
-    "finished": "Combats acabats: {{done}}/{{total}}",
-    "updated": "Actualitzat {{time}}",
-    "pool": "Poule",
-    "defeats": "D",
-    "ind": "Ind.",
-    "qm": "Q/C",
-    "none": "Cap resultat disponible"
   },
   "fencerDetail": {
     "total": "Total: {{t}}",
@@ -3065,25 +2990,6 @@
     "none_checked": "Cap àrbitre registrat per a aquesta competició",
     "validate": "✓ Valida ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs. mes anterior",
-    "you": "(Vós)",
-    "pts": "pts"
-  },
-  "matchTimer": {
-    "resume": "Reprèn",
-    "pause": "Pausa (Incident)",
-    "paused": "PAUSA - Incident en curs"
-  },
-  "voice": {
-    "title": "Control per veu",
-    "listening": "Escoltant…",
-    "press": "Premeu per activar",
-    "stop": "Deixa d'escoltar",
-    "start": "Activa la veu",
-    "last": "Última ordre:",
-    "available": "Ordres disponibles:"
-  },
   "fencerPhoto": {
     "invalid_select": "Seleccioneu una imatge vàlida",
     "invalid_drop": "Deixeu anar una imatge vàlida",
@@ -3122,10 +3028,6 @@
   },
   "confirmDialog": {
     "title": "Confirmació"
-  },
-  "poolGrid": {
-    "not_played": "Combat no disputat (mèdic/forfet)",
-    "fencer": "Tirador"
   },
   "pdfModal": {
     "preview": "Previsualització",
@@ -3185,11 +3087,6 @@
     "club_ph": "CE BARCELONA",
     "region_ph": "Catalunya",
     "department_choose": "— Cap —"
-  },
-  "keypad": {
-    "aria": "Teclat numèric",
-    "clear": "Esborra",
-    "backspace": "Retrocés"
   },
   "rankingCriteria": {
     "drag": "Arrossegueu per reordenar",
