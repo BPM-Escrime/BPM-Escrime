@@ -122,7 +122,8 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
     printState,
   });
 
-  const [html, setHtml] = useState<string | null>(null);
+  // HTML affiché et feuilles dont il est fait : la sortie enregistre ce qui sort (docs/adr/0064)
+  const [built, setBuilt] = useState<{ html: string; sheets: TableauMatch[] } | null>(null);
   const perPage = Math.max(1, Math.min(matchesPerPage, MAX_MATCHES_PER_PAGE_TABLEAU));
   useEffect(() => {
     if (selected.length === 0) return;
@@ -160,7 +161,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
             stripPageBreak,
           }
         );
-        if (!stale) setHtml(next);
+        if (!stale) setBuilt({ html: next, sheets: selected });
       } catch (e) {
         logger.error(LogCategory.UI, 'Feuilles de match : HTML', e as Error);
       }
@@ -187,7 +188,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
   return (
     <DocumentPrintDialog
       title={t('printTracking.sheets_title')}
-      html={html}
+      html={built?.html ?? null}
       empty={count === 0 || selected.length === 0}
       pdfFileName={fileName(selectedRounds, selectedPlacementRounds.size > 0)}
       options={
@@ -207,7 +208,7 @@ export const TableauSheetsPrintDialog: React.FC<TableauSheetsPrintDialogProps> =
         />
       }
       onClose={output => {
-        if (output) onPrinted(output, selected);
+        if (output && built) onPrinted(output, built.sheets);
         onClose();
       }}
     />

@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Pool } from '../../../shared/types';
 import { MatchStatus } from '../../../shared/types';
 import {
@@ -142,6 +142,7 @@ describe('PoolsPrintDialog — enregistrement (docs/adr/0064)', () => {
     ] as const) {
       const { printTracking, onClose } = setup(ps);
       fireEvent.change(field(), { target: { value: '2' } });
+      await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent(/^P2$/));
       fireEvent.click(screen.getByText(button));
       expect(printTracking.record).toHaveBeenCalledWith(output, [poolSheetDocument(ps[1])]);
       expect(onClose).toHaveBeenCalled();
@@ -149,21 +150,52 @@ describe('PoolsPrintDialog — enregistrement (docs/adr/0064)', () => {
     }
   });
 
-  it('piste imprimée (saisie distante) : empreinte de la feuille telle qu’elle sort', () => {
-    const ps = [pool(1), pool(2)];
+  it('sélection changée pendant la reconstruction : seules les feuilles affichées sont marquées', async () => {
+    const ps = [pool(1), pool(2), pool(3)];
     const printTracking = tracking();
-    const sheetDocument = (p: Pool) => poolSheetDocument(p, p.number + 10);
+    let release: (h: string) => void = () => {};
+    const buildHtml = vi.fn((sel: Pool[]) =>
+      sel.length === 3
+        ? Promise.resolve('P1|P2|P3')
+        : new Promise<string>(resolve => (release = resolve))
+    );
     render(
       <PoolsPrintDialog
         pools={ps}
         printTracking={printTracking}
-        buildHtml={async () => ''}
+        buildHtml={buildHtml}
+        fileName={() => 'x.pdf'}
+        onClose={vi.fn()}
+      />
+    );
+    await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('P1|P2|P3'));
+    fireEvent.change(field(), { target: { value: '2' } });
+    fireEvent.click(screen.getByText('out-print'));
+    expect(printTracking.record).toHaveBeenCalledWith(
+      'print',
+      ps.map(p => poolSheetDocument(p))
+    );
+    release('P2');
+  });
+
+  it('piste imprimée (saisie distante) : empreinte de la feuille telle qu’elle sort', async () => {
+    const ps = [pool(1), pool(2)];
+    const printTracking = tracking();
+    const sheetDocument = (p: Pool) => poolSheetDocument(p, p.number + 10);
+    const buildHtml = vi.fn(async (sel: Pool[]) => sel.map(p => `P${p.number}`).join('|'));
+    render(
+      <PoolsPrintDialog
+        pools={ps}
+        printTracking={printTracking}
+        buildHtml={buildHtml}
         fileName={() => 'x.pdf'}
         sheetDocument={sheetDocument}
         onClose={vi.fn()}
       />
     );
     fireEvent.change(field(), { target: { value: '2' } });
+    await waitFor(() => expect(buildHtml).toHaveBeenLastCalledWith([ps[1]]));
+    await act(async () => {});
     fireEvent.click(screen.getByText('out-print'));
     expect(printTracking.record).toHaveBeenCalledWith('print', [poolSheetDocument(ps[1], 12)]);
     expect(poolSheetDocument(ps[1], 12)).not.toEqual(poolSheetDocument(ps[1]));

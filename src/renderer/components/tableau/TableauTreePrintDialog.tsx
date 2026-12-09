@@ -6,7 +6,10 @@
  */
 import React, { useEffect, useState } from 'react';
 import type { BracketTreePaper } from '../../../shared/utils/pdfExport/bracketTreePdf';
-import type { PrintOutput } from '../../../shared/domain/printing/printFingerprint';
+import type {
+  PrintOutput,
+  PrintedDocumentRef,
+} from '../../../shared/domain/printing/printFingerprint';
 import { useTranslation } from '../../hooks/useTranslation';
 import DocumentPrintDialog from '../print/DocumentPrintDialog';
 import { logger, LogCategory } from '../../../shared/services/logger';
@@ -16,7 +19,9 @@ interface TableauTreePrintDialogProps {
   onPaperChange: (paper: BracketTreePaper) => void;
   buildHtml: (paper: BracketTreePaper) => Promise<string>;
   fileName: string;
-  onPrinted: (output: PrintOutput) => void;
+  /** Arbre courant (empreinte) : celui de l'aperçu construit est enregistré à la sortie */
+  document?: PrintedDocumentRef;
+  onPrinted: (output: PrintOutput, printed?: PrintedDocumentRef) => void;
   onClose: () => void;
 }
 
@@ -25,27 +30,31 @@ export const TableauTreePrintDialog: React.FC<TableauTreePrintDialogProps> = ({
   onPaperChange,
   buildHtml,
   fileName,
+  document,
   onPrinted,
   onClose,
 }) => {
   const { t } = useTranslation();
-  const [html, setHtml] = useState<string | null>(null);
+  // HTML affiché et arbre dont il est fait : un score arrivé pendant la boîte ouverte ne marque
+  // pas imprimé un arbre qui n'est pas sorti (docs/adr/0064)
+  const [built, setBuilt] = useState<{ html: string; doc?: PrintedDocumentRef } | null>(null);
   useEffect(() => {
     let stale = false;
+    const doc = document;
     buildHtml(paper)
       .then(h => {
-        if (!stale) setHtml(h);
+        if (!stale) setBuilt({ html: h, doc });
       })
       .catch(e => logger.error(LogCategory.UI, 'Arbre entier : HTML', e as Error));
     return () => {
       stale = true;
     };
-  }, [buildHtml, paper]);
+  }, [buildHtml, paper, document]);
 
   return (
     <DocumentPrintDialog
       title={t('printTracking.tree_title')}
-      html={html}
+      html={built?.html ?? null}
       pdfFileName={fileName}
       options={
         <fieldset className="print-doc-field">
@@ -67,7 +76,7 @@ export const TableauTreePrintDialog: React.FC<TableauTreePrintDialogProps> = ({
         </fieldset>
       }
       onClose={output => {
-        if (output) onPrinted(output);
+        if (output && built) onPrinted(output, built.doc);
         onClose();
       }}
     />

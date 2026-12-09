@@ -820,7 +820,8 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
           onPaperChange={printing.setPaper}
           buildHtml={printing.buildTreeHTML}
           fileName={printing.treeFileName}
-          onPrinted={output => void printing.recordTree(output)}
+          document={printing.treeDoc}
+          onPrinted={(output, printed) => void printing.recordTree(output, printed)}
           onClose={() => setShowTreePrint(false)}
         />
       )}

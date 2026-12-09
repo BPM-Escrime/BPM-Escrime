@@ -218,7 +218,8 @@ export function useTableauPrinting({
 
   /** Arbre sorti : enregistré avec son empreinte (docs/adr/0064) */
   const recordTree = useCallback(
-    (output: PrintOutput) => printTracking?.record(output, [treeDoc]),
+    (output: PrintOutput, printed: PrintedDocumentRef = treeDoc) =>
+      printTracking?.record(output, [printed]),
     [printTracking, treeDoc]
   );
 
@@ -267,6 +268,7 @@ export function useTableauPrinting({
     treeFileName,
     buildTreeHTML,
     recordTree,
+    treeDoc,
     defaultSheetsSelection,
   };
 }

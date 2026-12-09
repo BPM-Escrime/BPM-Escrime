@@ -85,14 +85,17 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
   );
   const unprinted = index ? pools.filter(p => statusOf(p)?.state !== 'printed') : [];
 
-  const [html, setHtml] = useState<string | null>(null);
+  // HTML affiché et poules dont il est fait : la sortie enregistre ce qui sort, même si la
+  // sélection a changé pendant la reconstruction (docs/adr/0064)
+  const [built, setBuilt] = useState<{ html: string; pools: Pool[] } | null>(null);
   const selectionKey = selected.map(p => p.id).join(',');
   useEffect(() => {
     if (selected.length === 0) return;
     let stale = false;
-    buildHtml(selected)
+    const source = selected;
+    buildHtml(source)
       .then(h => {
-        if (!stale) setHtml(h);
+        if (!stale) setBuilt({ html: h, pools: source });
       })
       .catch(e => logger.error(LogCategory.UI, 'Feuilles de poule : HTML', e as Error));
     return () => {
@@ -103,8 +106,8 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
 
   const close = (output?: PrintOutput) => {
     // Feuilles sorties : enregistrées avec leur empreinte (docs/adr/0064)
-    if (output && selected.length > 0)
-      void printTracking?.record(output, selected.map(sheetDocument));
+    if (output && built && built.pools.length > 0)
+      void printTracking?.record(output, built.pools.map(sheetDocument));
     onClose();
   };
 
@@ -167,7 +170,7 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
   return (
     <DocumentPrintDialog
       title={t('printTracking.pools_title')}
-      html={html}
+      html={built?.html ?? null}
       options={options}
       pdfFileName={fileName(selected.length > 0 ? selected : pools)}
       empty={selected.length === 0}

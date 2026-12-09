@@ -103,16 +103,42 @@ describe('TableauTreePrintDialog', () => {
     expect(screen.getByTestId('doc')).toHaveAttribute('data-file', 'Arbre_Tableau-de-8_Open.pdf');
   });
 
-  it('sortie : rendue ; fermée sans sortie : rien', () => {
+  it('sortie : rendue ; fermée sans sortie : rien', async () => {
     const a = setup();
+    await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('arbre a4'));
     fireEvent.click(screen.getByText('out-pdf'));
-    expect(a.onPrinted).toHaveBeenCalledWith('pdf');
+    expect(a.onPrinted).toHaveBeenCalledWith('pdf', undefined);
     expect(a.onClose).toHaveBeenCalled();
     a.unmount();
     const b = setup();
     fireEvent.click(screen.getByText('cancel'));
     expect(b.onPrinted).not.toHaveBeenCalled();
     expect(b.onClose).toHaveBeenCalled();
+  });
+});
+
+describe('TableauTreePrintDialog — arbre changé pendant la boîte ouverte', () => {
+  it('enregistre l’arbre de l’aperçu affiché, pas le plus récent', async () => {
+    const onPrinted = vi.fn();
+    const docA = { kind: 'tableauTree' as const, key: 'main', fingerprint: 'a' };
+    const docB = { kind: 'tableauTree' as const, key: 'main', fingerprint: 'b' };
+    const props = {
+      paper: 'a4' as const,
+      onPaperChange: vi.fn(),
+      fileName: 'Arbre.pdf',
+      onPrinted,
+      onClose: vi.fn(),
+    };
+    const { rerender } = render(
+      <TableauTreePrintDialog {...props} document={docA} buildHtml={async () => 'arbre A'} />
+    );
+    await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('arbre A'));
+    // Score arrivé : nouvel arbre en cours de construction, l'aperçu montre encore l'ancien
+    rerender(
+      <TableauTreePrintDialog {...props} document={docB} buildHtml={() => new Promise(() => {})} />
+    );
+    fireEvent.click(screen.getByText('out-print'));
+    expect(onPrinted).toHaveBeenCalledWith('print', docA);
   });
 });
 
@@ -167,6 +193,18 @@ describe('TableauSheetsPrintDialog', () => {
     await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('q2 /2'));
     fireEvent.click(screen.getByText('out-print'));
     expect(p.onPrinted).toHaveBeenCalledWith('print', [expect.objectContaining({ id: 'q2' })]);
+  });
+
+  it('tour changé, aperçu pas encore refait : les feuilles affichées sont rendues', async () => {
+    const p = props();
+    const { rerender } = render(<TableauSheetsPrintDialog {...p} />);
+    await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('q1|q2 /2'));
+    rerender(<TableauSheetsPrintDialog {...p} selectedRounds={new Set([4])} />);
+    fireEvent.click(screen.getByText('out-print'));
+    expect(p.onPrinted).toHaveBeenCalledWith('print', [
+      expect.objectContaining({ id: 'q1' }),
+      expect.objectContaining({ id: 'q2' }),
+    ]);
   });
 
   it('fermée sans sortie : rien rendu', () => {
