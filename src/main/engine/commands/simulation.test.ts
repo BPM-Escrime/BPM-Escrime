@@ -175,21 +175,25 @@ d('recordMatchEvents (#2175)', () => {
     expect(db.getCards(matchId)).toHaveLength(0);
   });
 
-  it('cartons P individuels (rouge P, noir P) : enregistrés au match, hors journal (ADR-0028 § 5 bis, question 7)', async () => {
-    const { a, b, matchId } = poolWithMatch();
+  it('cartons P individuels d’un match de tableau (rouge P, noir P) : enregistrés au match, hors journal (ADR-0028 § 5 bis, question 7)', async () => {
+    const { a, b } = poolWithMatch();
+    // Match de tableau (sans poule) : seul cas où un carton P individuel existe (t.124.1)
+    const de = db.createMatch({ number: 1, fencerA: a, fencerB: b, maxScore: 15 });
     const revision = db.eventLog.getRevision(competitionId);
     const p = (id: string, fencerId: string, cardType: string) => ({
       ...card(id, fencerId),
       cardType,
     });
-    await q('recordMatchEvents', {
-      competitionId,
-      matchId,
-      touches: [],
-      exits: [],
-      cards: [p('p1', a.id, 'p-red'), p('p2', b.id, 'p-red'), p('p3', a.id, 'p-black')],
-    });
-    expect(db.getCards(matchId).map(c => c.id)).toEqual(['p1', 'p2', 'p3']);
+    expect(
+      await q('recordMatchEvents', {
+        competitionId,
+        matchId: de.id,
+        touches: [],
+        exits: [],
+        cards: [p('p1', a.id, 'p-red'), p('p2', b.id, 'p-red'), p('p3', a.id, 'p-black')],
+      })
+    ).toEqual({ found: true });
+    expect(db.getCards(de.id).map(c => c.id)).toEqual(['p1', 'p2', 'p3']);
     expect(db.eventLog.getRevision(competitionId)).toBe(revision);
   });
 
