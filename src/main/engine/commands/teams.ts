@@ -46,6 +46,7 @@ import {
 import { calculateOptimalPoolCount } from '../../../shared/domain/pools/poolDistribution';
 import { calculateLaserArenaPoolRanking } from '../../../shared/domain/teams/laserArenaCalculations';
 import {
+  excludedTeamIds,
   withoutWithdrawnTeams,
   type TeamWithdrawal,
 } from '../../../shared/domain/teams/teamWithdrawal';
@@ -530,8 +531,9 @@ export function teamsState(ctx: CommandContext, comp: Competition): TeamsStateDT
   const classification = classificationOf(ctx, comp);
   const format = teamFormatOf(comp.settings);
   const withdrawn = withdrawnTeams(ctx, comp.id);
-  // o.99.8 : rencontres de poule d'une équipe retirée annulées, équipe hors classement
-  const ranked = withoutWithdrawnTeams(teams, pools, new Set(withdrawn.keys()));
+  // o.99.8 : rencontres de poule d'une équipe exclue annulées, équipe hors classement ;
+  // l'équipe qui abandonne garde sa place (o.99.7.a)
+  const ranked = withoutWithdrawnTeams(teams, pools, excludedTeamIds(withdrawn));
   const wins = relayWins(ranked.matches);
   const ranking =
     format === 'laser-arena'

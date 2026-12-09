@@ -3,7 +3,7 @@
  * BPM - Escrime
  */
 import { describe, it, expect } from 'vitest';
-import { nextTeamMatchStarted, withoutWithdrawnTeams } from './teamWithdrawal';
+import { excludedTeamIds, nextTeamMatchStarted, withoutWithdrawnTeams } from './teamWithdrawal';
 import { relayPenaltyTouches } from './teamCards';
 
 const meeting = (
@@ -31,6 +31,21 @@ describe('withoutWithdrawnTeams (o.99.8)', () => {
     const out = withoutWithdrawnTeams(teams, matches, new Set(['A']));
     expect(out.teams.map(t => t.id)).toEqual(['B', 'C']);
     expect(out.matches.map(m => m.id)).toEqual(['2']);
+  });
+});
+
+describe('excludedTeamIds (o.99.7.a, o.99.7.b)', () => {
+  it('une équipe qui abandonne garde sa place : seule l’exclue sort du classement', () => {
+    const withdrawn = new Map([
+      ['A', { teamId: 'A', matchId: 'm1', reason: 'abandon' as const }],
+      ['B', { teamId: 'B', matchId: 'm2', reason: 'exclusion' as const }],
+    ]);
+    expect([...excludedTeamIds(withdrawn)]).toEqual(['B']);
+    const teams = [{ id: 'A' }, { id: 'B' }, { id: 'C' }];
+    const matches = [meeting('1', 'A', 'C', 'finished'), meeting('2', 'B', 'C')];
+    const out = withoutWithdrawnTeams(teams, matches, excludedTeamIds(withdrawn));
+    expect(out.teams.map(t => t.id)).toEqual(['A', 'C']);
+    expect(out.matches.map(m => m.id)).toEqual(['1']);
   });
 });
 

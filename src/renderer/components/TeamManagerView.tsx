@@ -1389,18 +1389,20 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           </table>
         </section>
       )}
-      {/* Équipes retirées (o.99.7.a, « N'a pas terminé ») ou exclues (o.99.7.b, sans rang) */}
-      {view === 'ranking' && Object.keys(withdrawn).length > 0 && (
+      {/* Équipes exclues (o.99.7.b, sans rang). L'équipe qui abandonne garde sa place (o.99.7.a) */}
+      {view === 'ranking' && Object.values(withdrawn).some(w => w.reason === 'exclusion') && (
         <ul className="mt-3 text-sm space-y-1" aria-label={t('teams.withdrawnTitle')}>
-          {Object.values(withdrawn).map(w => (
-            <li key={w.teamId} className="flex gap-2 px-3">
-              <span className="font-bold text-gray-400 w-8 text-center">—</span>
-              <span className="font-semibold text-gray-900">{teamName(w.teamId)}</span>
-              <span className="text-red-600 font-medium">
-                {t(w.reason === 'exclusion' ? 'teams.statusExcluded' : 'teams.statusAbandoned')}
-              </span>
-            </li>
-          ))}
+          {Object.values(withdrawn)
+            .filter(w => w.reason === 'exclusion')
+            .map(w => (
+              <li key={w.teamId} className="flex gap-2 px-3">
+                <span className="font-bold text-gray-400 w-8 text-center">—</span>
+                <span className="font-semibold text-gray-900">{teamName(w.teamId)}</span>
+                <span className="text-red-600 font-medium">
+                  {t(w.reason === 'exclusion' ? 'teams.statusExcluded' : 'teams.statusAbandoned')}
+                </span>
+              </li>
+            ))}
         </ul>
       )}
     </>
