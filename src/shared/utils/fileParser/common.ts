@@ -69,11 +69,18 @@ export function attrReader(tag: string): (attr: string) => string {
   };
 }
 
-/** Date jj.mm.aaaa (ou jj/mm/aaaa) → Date locale à minuit ; undefined si invalide */
+/**
+ * Date jj.mm.aaaa (ou jj/mm/aaaa), ou ISO aaaa-mm-jj → Date locale à minuit ;
+ * undefined si invalide
+ */
 export function parseFrenchDate(raw: string): Date | undefined {
-  const m = raw.trim().match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
-  if (!m) return undefined;
-  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const s = raw.trim();
+  const fr = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  const iso = fr ? null : s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!fr && !iso) return undefined;
+  const [day, month, year] = fr
+    ? [Number(fr[1]), Number(fr[2]), Number(fr[3])]
+    : [Number(iso![3]), Number(iso![2]), Number(iso![1])];
   const d = new Date(year, month - 1, day);
   return d.getMonth() === month - 1 && d.getDate() === day ? d : undefined;
 }

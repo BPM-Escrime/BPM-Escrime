@@ -30,3 +30,6 @@ export const birthDateOf = (day: string): Date | undefined => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day.trim());
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined;
 };
+
+/** Année de naissance « AAAA » à afficher, même jour que isoDay (sans décalage de fuseau). */
+export const birthYearOf = (v: unknown): string | null => isoDay(v)?.slice(0, 4) ?? null;

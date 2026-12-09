@@ -31,6 +31,10 @@
   "app": {
     "back_to_list": "Zurück zur Wettbewerbliste",
     "close_tab": "Tab schließen",
+    "detach_tab": "In ein Fenster lösen",
+    "attach_window": "An das Hauptfenster anhängen",
+    "detach_failed": "Das Fenster konnte nicht geöffnet werden",
+    "attach_unavailable": "Hauptfenster nicht gefunden: Wettkampf über die Startseite erneut öffnen",
     "home": "Allgemein",
     "load_error_message": "Beim Laden der Wettbewerbliste ist ein Fehler aufgetreten.",
     "load_error_title": "Ladefehler",

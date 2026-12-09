@@ -72,4 +72,25 @@ describe('generateTableauHTML – feuilles d’arbitrage', () => {
     expect(html).not.toContain('<div class="doc-footer">');
     expect(html).toContain('Vague 1 — Poule 1');
   });
+
+  it('#2491 : catégorie et sexe de l’épreuve dans l’en-tête de chaque page', () => {
+    const html = generateTableauHTML(
+      [match('m1', 8)],
+      1,
+      'Test',
+      undefined,
+      undefined,
+      false,
+      undefined,
+      {
+        epreuveTag: 'M11 F',
+      }
+    );
+    expect(html).toContain('<div class="doc-header-epreuve">M11 F</div>');
+  });
+
+  it('#2491 : sans étiquette, pas d’élément d’épreuve', () => {
+    const html = generateTableauHTML([match('m1', 8)], 1, 'Test');
+    expect(html).not.toContain('doc-header-epreuve">');
+  });
 });

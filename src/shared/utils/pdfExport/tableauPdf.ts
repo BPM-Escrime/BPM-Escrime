@@ -46,6 +46,8 @@ export interface TableauSheetOptions {
   subtitle?: string;
   /** Pastille de l'en-tête (défaut : « ED ») */
   badge?: string;
+  /** Catégorie et sexe de l'épreuve dans l'en-tête, ex. « M11 F » (#2491) ; absent = rien */
+  epreuveTag?: string;
   /** Nom du fichier PDF (défaut : tableau-elimination.pdf) */
   fileName?: string;
   /** Flux continu : pas de saut de page entre feuilles, une feuille qui ne tient pas bascule (#1441) */
@@ -375,6 +377,7 @@ export function generateTableauHTML(
       <h1>${effectiveTitle}</h1>
       <div class="subtitle">${options?.subtitle ?? pdfT('tableau_sheets_subtitle', "Feuilles d'arbitrage — Élimination directe")}</div>
     </div>
+    ${options?.epreuveTag ? `<div class="doc-header-epreuve">${options.epreuveTag}</div>` : ''}
     <div class="doc-header-badge">${options?.badge ?? pdfT('de_badge', 'ED')}</div>
   </div>
   <div class="gold-bar"></div>`;
@@ -457,6 +460,23 @@ export function generateTableauHTML(
       font-size: 9pt;
       min-width: 10mm;
       height: 10mm;
+    }
+    .doc-header-epreuve {
+      flex-shrink: 0;
+      white-space: nowrap;
+      max-width: 40mm;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0 4mm;
+      padding: 1mm 3mm;
+      border: 0.4mm solid var(--gold);
+      border-radius: 2mm;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 11pt;
+    }
+    .doc-header--compact .doc-header-epreuve {
+      font-size: 9pt;
     }
     .doc-header--compact .doc-header-logo {
       max-height: 7mm;

@@ -2,6 +2,7 @@
  * BPM - Escrime - Phase « Tableau » de la compétition (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
+import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
 import {
   tableauAssignmentsDiff,
   tableauScoreOps,
@@ -92,7 +93,14 @@ interface TableauPhaseProps {
   /** Tableau au rang d'entrée (sans poule) : mentions du PV de tirage */
   byEntryRank?: boolean;
   /** Épreuve : en-tête du PV de tirage */
-  competitionInfo?: { title: string; date?: string | null; weapon?: string };
+  competitionInfo?: {
+    title: string;
+    date?: string | null;
+    weapon?: string;
+    /** Catégorie et sexe de l'épreuve : en-tête des feuilles (#2491) */
+    category?: string;
+    gender?: string;
+  };
 }
 
 const TableauPhase: React.FC<TableauPhaseProps> = ({
@@ -255,33 +263,6 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           />
         </div>
       )}
-      {competitionInfo && tableauMatches.length > 0 && (
-        <div className="tableau-draw-area">
-          <TableauDrawPanel
-            competitionId={competitionId}
-            competition={competitionInfo}
-            group={postPoolSplitCriteria ? activeSplitGroup : null}
-            size={deriveFirstRound(tableauMatches)}
-            entrants={ranking.map(r => ({
-              id: r.fencer.id,
-              name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
-              affiliation: r.fencer.club || r.fencer.nationality || null,
-              entryRank: r.fencer.ranking ?? null,
-            }))}
-            emplacements={tableauEmplacements(tableauMatches)}
-            byEntryRank={byEntryRank}
-            refreshKey={tableauMatches}
-            played={tableauMatches.some(m => !!m.winner && !m.isBye)}
-            onReplay={
-              onGenerateTableau && !closedStage
-                ? async (seed, replace) => {
-                    await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
-                  }
-                : undefined
-            }
-          />
-        </div>
-      )}
       <TableauView
         engineDraw={engineDraw}
         byEntryRank={byEntryRank}
@@ -297,6 +278,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         arenaCount={remoteArenaCount}
         stripStart={remoteStripStart}
         remoteServerUrl={isRemoteActive ? remoteServerUrl : null}
+        epreuveTag={epreuveTagOf(competitionInfo?.category, competitionInfo?.gender)}
         readOnly={closedStage || (finalResults.length > 0 && !tableauEditUnlocked)}
         competitionId={competitionId}
         weapon={weapon}
@@ -327,6 +309,34 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           }
         }}
       />
+      {/* Mode de tirage sous le tableau (#2600) : l'arbre et les matchs d'abord */}
+      {competitionInfo && tableauMatches.length > 0 && (
+        <div className="tableau-draw-area tableau-draw-area--bottom">
+          <TableauDrawPanel
+            competitionId={competitionId}
+            competition={competitionInfo}
+            group={postPoolSplitCriteria ? activeSplitGroup : null}
+            size={deriveFirstRound(tableauMatches)}
+            entrants={ranking.map(r => ({
+              id: r.fencer.id,
+              name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
+              affiliation: r.fencer.club || r.fencer.nationality || null,
+              entryRank: r.fencer.ranking ?? null,
+            }))}
+            emplacements={tableauEmplacements(tableauMatches)}
+            byEntryRank={byEntryRank}
+            refreshKey={tableauMatches}
+            played={tableauMatches.some(m => !!m.winner && !m.isBye)}
+            onReplay={
+              onGenerateTableau && !closedStage
+                ? async (seed, replace) => {
+                    await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )}
     </Suspense>
   );
 };

@@ -1,6 +1,6 @@
 # ADR-0026 — La recherche de lieu passe par le poste, sur deux services gratuits sans clé
 
-- **Statut** : Proposée ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
+- **Statut** : Acceptée (2026-11-23) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : exception `--server` au rôle `admin` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
 - **Date** : 2026-11-23
 - **Tickets** : —
 

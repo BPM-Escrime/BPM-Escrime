@@ -5,6 +5,7 @@
  */
 
 import { Category, Competition, CompetitionSettings, Gender, Weapon } from '../types';
+import { isoDay } from './birthDate';
 
 export const GREG_UPLOAD_URL = 'https://www.escrime-info.com/gregxml/Greg/envoyer.php';
 
@@ -99,8 +100,6 @@ const CATEGORY_GREG: Partial<Record<Category, string>> = {
   [Category.V4]: 'V4',
 };
 
-const pad2 = (n: number): string => String(n).padStart(2, '0');
-
 const GREG_HOST = 'escrime-info.com';
 
 /**
@@ -138,11 +137,12 @@ export function buildGregFields(competition: GregCompetition): GregFormFields {
   const location = competition.location?.trim();
   if (!location) throw new Error('Le lieu de la compétition est requis pour GREG');
 
-  const d = competition.date;
+  // Jour de l'épreuve, pas l'heure locale (minuit UTC : la veille à l'ouest de Greenwich)
+  const day = isoDay(competition.date) ?? '';
   return {
     type_competition: competition.isTeamEvent ? 'CompetitionParEquipes' : 'CompetitionIndividuelle',
     indivouequipe: competition.isTeamEvent ? 'equipe' : 'indiv',
-    'dp-normal-1': `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`,
+    'dp-normal-1': `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(0, 4)}`,
     lieu: location,
     niveau: competition.settings?.gregLevel ?? GREG_DEFAULT_LEVEL,
     Division: '',

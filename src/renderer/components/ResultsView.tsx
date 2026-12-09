@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 
+import { epreuveTagOf } from '../../shared/utils/epreuveTag';
 import React from 'react';
 import { Fencer, PoolRanking, Competition, FencerStatus } from '../../shared/types';
 import type { Pool } from '../../shared/types';
@@ -568,6 +569,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
         })),
         finalResults: fullResults as FinalResultForPDF[],
         competitionTitle: competition.title,
+        epreuveTag: epreuveTagOf(competition.category, competition.gender),
         isLaserSabre,
         template: rankingTemplate,
         poolSignatures,
@@ -603,6 +605,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
           matches: b.matches as TableauMatchForPDF[],
         })),
         competitionTitle: competition.title,
+        epreuveTag: epreuveTagOf(competition.category, competition.gender),
         poolTemplate,
         tableauTemplate,
       });

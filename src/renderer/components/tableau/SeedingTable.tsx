@@ -2,6 +2,7 @@ import React from 'react';
 import { PoolRanking } from '../../../shared/types';
 import { CollapseToggle, useCollapsed } from '../common/CollapseToggle';
 import { translateStatic } from '../../contexts/TranslationContext';
+import { birthYearOf } from '../../../shared/utils/birthDate';
 
 interface SeedingTableProps {
   ranking: PoolRanking[];
@@ -45,7 +46,7 @@ const SeedingTable: React.FC<SeedingTableProps> = ({
                 </span>
                 <span className="is-c2ff1b">
                   {r.fencer.club}
-                  {r.fencer.birthDate && ` • ${new Date(r.fencer.birthDate).getFullYear()}`}
+                  {birthYearOf(r.fencer.birthDate) && ` • ${birthYearOf(r.fencer.birthDate)}`}
                   {r.fencer.ranking && ` • #${r.fencer.ranking}`}
                 </span>
               </div>

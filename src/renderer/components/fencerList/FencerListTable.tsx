@@ -15,6 +15,7 @@ import { FencerStatus } from '../../../shared/types';
 import { MedicalCrossIcon } from '../common/MedicalCrossIcon';
 import { isDns } from '../../../shared/utils/forfeit';
 import { departmentLabel } from '../../../shared/utils/departments';
+import { birthYearOf } from '../../../shared/utils/birthDate';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import CoachMark from '../CoachMark';
 import Flag from '../common/Flag';
@@ -238,9 +239,7 @@ export function FencerListTable({ ctx }: { ctx: FencerListCtx }) {
                             <td key="birthDate" className="text-sm text-muted">
                               {cellValues?.birthDate
                                 ? cellValues.birthDate(fencer) || '-'
-                                : fencer.birthDate
-                                  ? new Date(fencer.birthDate).getFullYear()
-                                  : '-'}
+                                : (birthYearOf(fencer.birthDate) ?? '-')}
                             </td>
                           );
                         case 'category':

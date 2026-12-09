@@ -30,6 +30,7 @@ Tous les écrans : [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 - **Saisie des scores sur tablette** : chrono, touches et cartons depuis un navigateur, avec affichage sur les pistes. Voir [REMOTE_SCORE_GUIDE.md](docs/REMOTE_SCORE_GUIDE.md).
 - **Arbitrage** : interface de l'arbitre, scénarios de match, affectation des arbitres. Voir [docs/ARBITRAGE.md](docs/ARBITRAGE.md).
 - **Appareils de piste** : appareils Cyrano et OPP2 raccordés aux pistes. Voir [docs/APPAREILS_DE_PISTE.md](docs/APPAREILS_DE_PISTE.md).
+- **Plusieurs écrans** : une compétition se détache dans sa propre fenêtre, posée sur un autre écran, puis se rattache. Voir [docs/PREMIERE_COMPETITION.md](docs/PREMIERE_COMPETITION.md#une-compétition-dans-sa-propre-fenêtre-plusieurs-écrans).
 - **Journée multi-épreuves** : salles, pistes et arbitres partagés entre plusieurs épreuves. Voir [docs/JOURNEE_MULTI_EPREUVES.md](docs/JOURNEE_MULTI_EPREUVES.md).
 - **Mode Club** : membres, séances, statistiques et inventaire. Voir [docs/MODE_CLUB.md](docs/MODE_CLUB.md).
 - **Données personnelles** : base chiffrée, export, anonymisation et effacement. Voir [docs/RGPD.md](docs/RGPD.md).

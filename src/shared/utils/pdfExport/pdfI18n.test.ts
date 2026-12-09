@@ -98,6 +98,16 @@ describe('pdfT', () => {
     }
   });
 
+  it('liste d’appel : année de naissance sans décalage de fuseau (né un 1er janvier)', () => {
+    const html = generateAppelHTML(
+      [fencer({ birthDate: new Date('2001-01-01T00:00:00.000Z') })],
+      ['lastName', 'birthDate'],
+      'Appel'
+    );
+    expect(html).toContain('>2001<');
+    expect(html).not.toContain('2000');
+  });
+
   it('liste d’appel : colonne nationalité avec drapeau', () => {
     setPdfTranslator(translatorFor('en'), 'en');
     const html = generateAppelHTML([fencer()], ['lastName', 'nationality'], 'Roll call');

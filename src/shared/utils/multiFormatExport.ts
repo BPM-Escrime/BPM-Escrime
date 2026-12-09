@@ -14,6 +14,7 @@ import {
   Referee,
 } from '../types';
 import { getActiveLocale } from './localeFormat';
+import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
 import type { TeamResultForFFF } from './fencerExport';
@@ -342,6 +343,15 @@ function formatDateFR(date?: Date | string): string {
   return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
+/**
+ * Jour calendaire jj.mm.aaaa (naissance, date de l'épreuve) : jour enregistré (isoDay), jamais
+ * celui de l'heure locale (base : minuit UTC, la veille à l'ouest de Greenwich)
+ */
+function formatDayFR(date?: Date | string): string {
+  const day = isoDay(date);
+  return day ? `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(0, 4)}` : '';
+}
+
 function formatTimeFR(date?: Date | string): string {
   const d = date instanceof Date ? date : date ? new Date(date) : undefined;
   if (!d || isNaN(d.getTime())) return '';
@@ -350,9 +360,11 @@ function formatTimeFR(date?: Date | string): string {
 
 /** Saison sportive (septembre → août) au format fédéral : « 2026 - 2027 » */
 export function sportSeason(date?: Date | string): string {
-  const d = date instanceof Date ? date : date ? new Date(date) : undefined;
-  if (!d || isNaN(d.getTime())) return '';
-  const start = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
+  // Jour de l'épreuve, pas l'heure locale (minuit UTC : la veille à l'ouest de Greenwich)
+  const day = isoDay(date);
+  if (!day) return '';
+  const [year, month] = [Number(day.slice(0, 4)), Number(day.slice(5, 7))];
+  const start = month >= 9 ? year : year - 1;
   return `${start} - ${start + 1}`;
 }
 
@@ -378,7 +390,7 @@ export function federalHeaderAttributes(competition: Competition): string {
       'Categorie',
       fed?.category ?? (CATEGORY_LABELS[competition.category] || competition.category)
     ) +
-    attr('Date', fed?.date ?? formatDateFR(competition.date)) +
+    attr('Date', fed?.date ?? formatDayFR(competition.date)) +
     attr('Appel', schedule?.checkIn ?? formatTimeFR(competition.checkInTime)) +
     attr('Scratch', schedule?.scratch ?? formatTimeFR(competition.scratchTime)) +
     attr('Debut', schedule?.start ?? formatTimeFR(competition.startTime))
@@ -485,7 +497,7 @@ export function exportResultsXMLFFE(
         ` Classement="${finalRank}"` +
         ` Nom="${escapeXml(f.lastName)}"` +
         ` Prenom="${escapeXml(f.firstName)}"` +
-        ` DateNaissance="${formatDateFR(f.birthDate)}"` +
+        ` DateNaissance="${formatDayFR(f.birthDate)}"` +
         ` Sexe="${escapeXml(f.gender)}"` +
         ` Nation="${escapeXml(f.nationality || '')}"` +
         ` Region="${escapeXml(f.region || '')}"` +
@@ -514,7 +526,7 @@ export function exportResultsXMLFFE(
         ` ID="${a.ref}"` +
         ` Nom="${escapeXml(a.lastName)}"` +
         ` Prenom="${escapeXml(a.firstName)}"` +
-        ` DateNaissance="${formatDateFR(a.birthDate)}"` +
+        ` DateNaissance="${formatDayFR(a.birthDate)}"` +
         ` Sexe="${escapeXml(a.gender)}"` +
         ` Arme="${escapeXml(competition.weapon)}"` +
         ` Nation="${escapeXml(a.nationality || '')}"` +
@@ -688,7 +700,7 @@ export function exportTeamResultsXMLFFE(
           ` ID="${f.ref}"` +
           ` Nom="${escapeXml(f.lastName)}"` +
           ` Prenom="${escapeXml(f.firstName)}"` +
-          ` DateNaissance="${formatDateFR(f.birthDate)}"` +
+          ` DateNaissance="${formatDayFR(f.birthDate)}"` +
           ` Sexe="${escapeXml(f.gender)}"` +
           ` Nation="${escapeXml(f.nationality || '')}"` +
           ` Ligue="${escapeXml(f.region || '')}"` +

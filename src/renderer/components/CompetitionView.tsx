@@ -871,6 +871,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               title: competition.title,
               date: competition.date ? new Date(competition.date).toLocaleDateString() : null,
               weapon: competition.weapon,
+              category: competition.category,
+              gender: competition.gender,
             }}
           />
         )}

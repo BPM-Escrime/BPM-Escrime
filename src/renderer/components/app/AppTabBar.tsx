@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { Home, X } from 'lucide-react';
+import { Home, SquareArrowOutUpRight, X } from 'lucide-react';
 import { PhaseType } from '../../../shared/types';
 import { Button } from '../common/Button';
 import { Tooltip } from '../Tooltip';
@@ -33,6 +33,8 @@ interface AppTabBarProps {
   onCloseClub: () => void;
   onSwitchTab: (competitionId: string) => void;
   onCloseTab: (competitionId: string, e?: React.MouseEvent) => void;
+  /** Détache l'épreuve dans sa propre fenêtre (multi-écrans) ; absent : pas de bouton */
+  onDetachTab?: (competitionId: string) => void;
 }
 
 export const AppTabBar: React.FC<AppTabBarProps> = ({
@@ -48,6 +50,7 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
   onCloseClub,
   onSwitchTab,
   onCloseTab,
+  onDetachTab,
 }) => {
   const { t } = useTranslation();
   const [draggedTabId, setDraggedTabId] = useState<string | null>(null);
@@ -228,6 +231,21 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
               })()}
             </span>
           </button>
+          {onDetachTab && (
+            <Tooltip content={t('app.detach_tab')}>
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  onDetachTab(openComp.competition.id);
+                }}
+                className="app-tab-detach"
+                aria-label={t('app.detach_tab')}
+              >
+                <SquareArrowOutUpRight size={12} aria-hidden="true" />
+              </button>
+            </Tooltip>
+          )}
           <Tooltip content={t('app.close_tab')}>
             <button
               onClick={e => onCloseTab(openComp.competition.id, e)}

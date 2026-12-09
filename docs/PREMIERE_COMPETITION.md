@@ -62,6 +62,27 @@ Une fois créée, la compétition s'ouvre dans un onglet, sur l'étape **Appel**
 
 ![Liste des compétitions](screenshots/03-competitions.png)
 
+### Une compétition dans sa propre fenêtre (plusieurs écrans)
+
+Avec deux écrans ou plus, une compétition peut sortir de la fenêtre principale pour occuper un autre écran. L'application reste unique : toutes les fenêtres partagent la même base et se tiennent à jour.
+
+1. Sur l'onglet de la compétition, cliquez sur l'icône **Détacher dans une fenêtre**, à gauche de la croix.
+2. Une fenêtre s'ouvre avec cette compétition seule ; l'onglet disparaît de la fenêtre principale. La compétition n'est pas fermée : la saisie distante continue.
+3. Déplacez la fenêtre sur l'écran voulu, agrandissez-la ou passez-la en plein écran.
+
+![Bouton Détacher sur l'onglet](screenshots/36-onglet-detacher.png)
+
+La fenêtre détachée n'affiche que sa compétition : ni accueil, ni onglets, ni palette de commandes. Un bandeau en haut rappelle son titre.
+
+![Compétition dans sa propre fenêtre](screenshots/37-fenetre-detachee.png)
+
+- **Rattacher à la fenêtre principale**, à droite du bandeau : la fenêtre se ferme, la compétition revient en onglet.
+- **Fermer la fenêtre** (croix de la fenêtre) revient à fermer l'onglet : la compétition est fermée et sa saisie distante arrêtée. Si elle a des modifications, la même confirmation que pour l'onglet s'affiche ; **Annuler** garde la fenêtre ouverte.
+- Ouvrir depuis l'accueil une compétition déjà détachée met sa fenêtre au premier plan.
+- Fermer la fenêtre principale ferme aussi les fenêtres détachées, sans confirmation.
+
+**Place des fenêtres.** L'application retient, pour chaque compétition, l'écran, la position et la taille de sa fenêtre, et si elle était agrandie ou en plein écran. Détachée de nouveau, la fenêtre reprend sa place. Une compétition jamais détachée s'ouvre à la place de la dernière fenêtre détachée, légèrement décalée si une fenêtre détachée l'occupe déjà. Si l'écran n'est plus là (écran débranché, résolution changée), la fenêtre est ramenée entière sur l'écran qui la recouvre le plus ; si aucun ne la recouvre, elle s'ouvre au centre de l'écran de la fenêtre principale. Les fenêtres détachées ne sont pas rouvertes au démarrage de l'application : un clic sur **Détacher** les remet à leur place.
+
 ## 2. Inscrire les tireurs
 
 Vous êtes sur l'onglet **Appel**. Trois façons d'inscrire les tireurs, qui se combinent.
@@ -217,6 +238,8 @@ Au-dessus du tableau :
 - Champ **Code (Q3…)** (raccourcis **Ctrl+F**, même depuis un autre champ, et **/**) : tapez le code court d'un match puis **Entrée**. Un match prêt à jouer ouvre sa saisie ; un match en attente est mis en évidence. À la fermeture de la saisie du score, le curseur revient dans le champ : tout le tableau se saisit au clavier, tableau par équipes compris.
 - L'icône d'imprimante imprime le tableau.
 - **Options** : attribue les pistes (**Assignation auto**, **Désaffecter tout**) et exporte le tableau (**Export PDF**, **Arbre PDF**).
+
+Le **mode de tirage** (placement, graine, PV de tirage) est affiché sous le tableau.
 
 Les cartes du tableau portent aussi des boutons **Piste** et **Arbitre** pour organiser les matchs.
 

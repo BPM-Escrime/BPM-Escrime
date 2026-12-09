@@ -40,6 +40,7 @@ Aperçu des principaux écrans et menus de BPM - Escrime, sur une compétition d
 32. [QR code Wi-Fi](#qr-code-wi-fi)
 33. [Centre d'export](#centre-dexport)
 34. [Mode Client-Serveur](#mode-client-serveur)
+35. [Compétition dans sa propre fenêtre (plusieurs écrans)](#compétition-dans-sa-propre-fenêtre-plusieurs-écrans)
 
 ## Accueil
 
@@ -250,3 +251,11 @@ Outils → **QR Code WiFi** : nom du réseau, sécurité, mot de passe, réseau 
 Paramètres → **Mode Client-Serveur** : mode serveur (désactivé par défaut, port 8065, HTTPS), adresse à saisir sur le poste client avec l'empreinte du certificat en infobulle, comptes des postes clients valables pour toutes les épreuves. Voir [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md#poste-client-second-ordinateur).
 
 ![Mode Client-Serveur](screenshots/34-mode-client-serveur.png)
+
+## Compétition dans sa propre fenêtre (plusieurs écrans)
+
+Icône **Détacher dans une fenêtre** de l'onglet, à gauche de la croix : la compétition s'ouvre seule dans une fenêtre, à poser sur un autre écran. Bandeau du titre et **Rattacher à la fenêtre principale**. Voir [PREMIERE_COMPETITION.md](PREMIERE_COMPETITION.md#une-compétition-dans-sa-propre-fenêtre-plusieurs-écrans).
+
+![Bouton Détacher sur l'onglet](screenshots/36-onglet-detacher.png)
+
+![Compétition dans sa propre fenêtre](screenshots/37-fenetre-detachee.png)

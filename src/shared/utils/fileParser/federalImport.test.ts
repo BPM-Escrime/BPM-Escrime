@@ -73,6 +73,18 @@ describe('parseXMLFile (#1938)', () => {
     expect(r.teams).toBeUndefined();
   });
 
+  it('date de naissance : jj.mm.aaaa, jj/mm/aaaa ou ISO ; date impossible ignorée', () => {
+    const birth = (v: string) =>
+      parseXMLFile(`<Tireurs><Tireur Nom="A" Prenom="b" Sexe="M" DateNaissance="${v}"/></Tireurs>`)
+        .fencers[0].birthDate;
+    expect(birth('05.04.2001')).toEqual(new Date(2001, 3, 5));
+    expect(birth('5/4/2001')).toEqual(new Date(2001, 3, 5));
+    expect(birth('2001-04-05')).toEqual(new Date(2001, 3, 5));
+    expect(birth('2001-02-31')).toBeUndefined();
+    expect(birth('31.02.2001')).toBeUndefined();
+    expect(birth('')).toBeUndefined();
+  });
+
   it("reconstitue les équipes depuis l'attribut Equipe (section <Equipes/> vide)", () => {
     const r = parseXMLFile(TEAM_XML);
     expect(r.teams?.map(t => [t.name, t.club, t.members.length])).toEqual([

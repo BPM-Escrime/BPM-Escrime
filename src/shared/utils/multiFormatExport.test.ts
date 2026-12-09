@@ -195,6 +195,15 @@ describe('exportResultsXMLFFE', () => {
     expect(xml).toContain('Prenom="Pierre"');
   });
 
+  it('date de naissance : jour enregistré, quel que soit le fuseau', () => {
+    // Base : minuit UTC ; saisie ou import : minuit local
+    const base = makeFencer('f1', 1, { birthDate: new Date('2001-04-05T00:00:00.000Z') });
+    const saisi = makeFencer('f2', 2, { birthDate: new Date(2001, 0, 1) });
+    const xml = exportResultsXMLFFE(makeCompetition(), [makeRanking(base), makeRanking(saisi)], []);
+    expect(xml).toContain('DateNaissance="05.04.2001"');
+    expect(xml).toContain('DateNaissance="01.01.2001"');
+  });
+
   it('escapes XML special chars in title', () => {
     const comp = makeCompetition({ title: 'Test & "Comp" <2026>' });
     const xml = exportResultsXMLFFE(comp, [], []);
@@ -695,6 +704,22 @@ describe('export pour la fédération (#1949)', () => {
     expect(sportSeason(new Date('2026-09-01'))).toBe('2026 - 2027');
     expect(sportSeason(new Date('2027-06-20'))).toBe('2026 - 2027');
     expect(sportSeason(undefined)).toBe('');
+  });
+
+  it('saison et date de l’épreuve : jour enregistré, quel que soit le fuseau', () => {
+    // Base : minuit UTC (la veille en heure locale à l'ouest de Greenwich)
+    expect(sportSeason(new Date('2026-09-01T00:00:00.000Z'))).toBe('2026 - 2027');
+    expect(sportSeason('2026-08-31')).toBe('2025 - 2026');
+    // Saisie : minuit local
+    expect(sportSeason(new Date(2026, 8, 1))).toBe('2026 - 2027');
+    expect(sportSeason(new Date(2026, 7, 31))).toBe('2025 - 2026');
+    const xml = exportResultsXMLFFE(
+      makeCompetition({ date: new Date('2026-09-01T00:00:00.000Z') }),
+      [],
+      []
+    );
+    expect(xml).toContain(' Date="01.09.2026"');
+    expect(xml).toContain('Annee="2026 - 2027"');
   });
 
   it('sans données fédérales : ID vide (jamais l’identifiant interne), saison calculée', () => {
