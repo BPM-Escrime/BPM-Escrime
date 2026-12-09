@@ -28,7 +28,7 @@ import Confetti from '../Confetti';
 import CoachMark from '../CoachMark';
 import { Phase } from '../../hooks/useCompetitionSession';
 import { categoryLabel, weaponLabel, genderLabel } from '../../../shared/utils/categoryLabel';
-import { toBcp47 } from '../../../shared/utils/localeFormat';
+import { formatDay, toBcp47 } from '../../../shared/utils/localeFormat';
 import type { PropertiesTab } from '../CompetitionPropertiesModal';
 
 interface MatchProgress {
@@ -199,12 +199,16 @@ const CompetitionHeaderComponent: React.FC<CompetitionHeaderProps> = ({
             <div className="comp-header-meta-row">
               {expanded && (
                 <p className="comp-header-meta">
-                  {new Date(competition.date).toLocaleDateString(toBcp47(language), {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {formatDay(
+                    competition.date,
+                    {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    },
+                    toBcp47(language)
+                  )}
                   {competition.location && ` · ${competition.location}`}
                 </p>
               )}

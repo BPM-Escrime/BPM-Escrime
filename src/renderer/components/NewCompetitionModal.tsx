@@ -9,7 +9,7 @@ import { Competition, CustomFormulaConfig, Weapon, Gender, Category } from '../.
 import { useTranslation } from '../hooks/useTranslation';
 import { createDefaultCustomFormula } from '../../shared/utils/tournamentTemplates';
 import { FormulaBuilder } from './formula/FormulaBuilder';
-import { getActiveLocale } from '../../shared/utils/localeFormat';
+import { formatDay } from '../../shared/utils/localeFormat';
 import { Button } from './common/Button';
 import { buildDefaultCompetitionSettings } from '../../shared/utils/defaultCompetitionSettings';
 import CompetitionPropertiesModal from './CompetitionPropertiesModal';
@@ -318,7 +318,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
     onCreate(
       {
-        title: title || `Compétition du ${new Date(date).toLocaleDateString(getActiveLocale())}`,
+        title: title || `Compétition du ${formatDay(date)}`,
         date: new Date(date),
         weapon,
         gender,

@@ -57,6 +57,7 @@ import { rankingNextRoundAction, rankingTableauNavAction } from './competition/c
 import { useBpmClient } from '../api/BpmClientContext';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { writePoolDraft } from '../hooks/posteUiState';
+import { formatDay } from '../../shared/utils/localeFormat';
 
 // Modales ouvertes à la demande : hors du chunk CompetitionView (budget check:bundle-size)
 const ImportModal = React.lazy(() => import('./ImportModal'));
@@ -869,7 +870,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             byEntryRank={skipPoolPhase}
             competitionInfo={{
               title: competition.title,
-              date: competition.date ? new Date(competition.date).toLocaleDateString() : null,
+              date: formatDay(competition.date) || null,
               weapon: competition.weapon,
               category: competition.category,
               gender: competition.gender,

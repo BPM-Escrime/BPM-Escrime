@@ -23,6 +23,7 @@ import type {
   RetentionCandidates,
 } from '../../shared/types/privacy';
 import { personalDataHtml, type PersonalDataLabels } from '../../shared/utils/personalDataPdf';
+import { formatDay } from '../../shared/utils/localeFormat';
 
 export type PrivacyItemId =
   'privacy_network' | 'privacy_retention' | 'privacy_person' | 'privacy_bpm';
@@ -214,7 +215,7 @@ const RetentionItem: React.FC<{
               <ul>
                 {candidates.competitions.map(c => (
                   <li key={c.id}>
-                    {c.title} — {new Date(c.date).toLocaleDateString()}
+                    {c.title} — {formatDay(c.date)}
                   </li>
                 ))}
                 {candidates.members.map(m => (

@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import {
   formatDate,
   formatDateTime,
+  formatDay,
   formatNumber,
   formatTime,
   getActiveLocale,
@@ -76,5 +77,36 @@ describe('pluriels (Intl.PluralRules, #1160)', () => {
       'pools.fencers_other',
       'pools.fencers',
     ]);
+  });
+});
+
+describe('formatDay : jour enregistré, sans décalage de fuseau', () => {
+  const initialTz = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = initialTz;
+  });
+  const opts = { day: '2-digit', month: '2-digit', year: 'numeric' } as const;
+
+  it.each(['America/New_York', 'America/Los_Angeles', 'Europe/Paris', 'Pacific/Auckland', 'UTC'])(
+    '%s : épreuve du 1er septembre, naissance du 1er janvier',
+    tz => {
+      process.env.TZ = tz;
+      // Minuit UTC (base), minuit local (saisie, import), texte AAAA-MM-JJ, texte ISO
+      expect(formatDay(new Date('2026-09-01T00:00:00.000Z'), opts)).toBe('01/09/2026');
+      expect(formatDay(new Date(2026, 8, 1), opts)).toBe('01/09/2026');
+      expect(formatDay('2026-09-01', opts)).toBe('01/09/2026');
+      expect(formatDay('2010-01-01T00:00:00.000Z', opts)).toBe('01/01/2010');
+    }
+  );
+
+  it('langue active ou imposée ; vide si absente ou invalide', () => {
+    process.env.TZ = 'America/New_York';
+    setActiveLanguage('en');
+    expect(formatDay('2026-09-01', { day: 'numeric', month: 'long', year: 'numeric' })).toBe(
+      '1 September 2026'
+    );
+    expect(formatDay('2026-09-01', { day: 'numeric', month: 'long' }, 'fr-FR')).toBe('1 septembre');
+    expect(formatDay(undefined)).toBe('');
+    expect(formatDay('pas une date')).toBe('');
   });
 });

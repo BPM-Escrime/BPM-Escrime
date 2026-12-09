@@ -63,6 +63,7 @@ import { TriangleAlert, Users } from 'lucide-react';
 import EmptyState from './common/EmptyState';
 import { Icon } from './common/Icon';
 import { useRemoteApi } from '../api/remoteApi';
+import { formatDay } from '../../shared/utils/localeFormat';
 
 // ── Composant ─────────────────────────────────────────────────────────────────
 
@@ -1037,7 +1038,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           competitionId={competitionId}
           competition={{
             title: competition.title,
-            date: competition.date ? new Date(competition.date).toLocaleDateString() : null,
+            date: formatDay(competition.date) || null,
             weapon: competition.weapon,
           }}
           group={null}

@@ -14,6 +14,7 @@ import {
   zoneFiguresHtml,
   type FencerResult,
 } from './pdfExport/statsCharts';
+import { formatDay } from './localeFormat';
 
 function fmt(seconds: number): string {
   if (!seconds) return '—';
@@ -357,9 +358,7 @@ function wrapHtml(body: string): string {
 }
 
 function competitionDateStr(competition: Competition): string {
-  return competition.date instanceof Date
-    ? competition.date.toLocaleDateString()
-    : String(competition.date ?? '');
+  return formatDay(competition.date) || String(competition.date ?? '');
 }
 
 export async function exportFencerDetailPDF(

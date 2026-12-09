@@ -50,7 +50,7 @@ import {
 } from './competitionListFilters';
 import { CompetitionCardSkeleton } from './Skeleton';
 import { useConfirm } from './ConfirmDialog';
-import { getActiveLocale } from '../../shared/utils/localeFormat';
+import { formatDay } from '../../shared/utils/localeFormat';
 import { restartGuidedTour } from './guidedTourFlags';
 import EmptyState from './common/EmptyState';
 import { BrandLogo } from './common/BrandLogo';
@@ -314,7 +314,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
   }
 
   const formatDate = (date: Date): string => {
-    return new Date(date).toLocaleDateString(getActiveLocale(), {
+    return formatDay(date, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

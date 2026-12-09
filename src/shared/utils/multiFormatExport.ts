@@ -13,7 +13,7 @@ import {
   MatchEventEntry,
   Referee,
 } from '../types';
-import { getActiveLocale } from './localeFormat';
+import { formatDay, getActiveLocale } from './localeFormat';
 import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
@@ -126,7 +126,7 @@ export function exportResultsHTML(
   <div class="header">
     <h1>🏆 ${competition.title}</h1>
     <div class="meta">
-      📅 ${new Date(competition.date).toLocaleDateString(getActiveLocale())} | 
+      📅 ${formatDay(competition.date)} | 
       📍 ${competition.location || 'Lieu non défini'} |
       ⚔️ ${competition.weapon}
     </div>
@@ -873,7 +873,7 @@ export function exportDetailedStatsCSV(
   ];
 
   let csv = `Compétition: ${competition.title}\n`;
-  csv += `Date: ${new Date(competition.date).toLocaleDateString(getActiveLocale())}\n\n`;
+  csv += `Date: ${formatDay(competition.date)}\n\n`;
   csv += headers.join(';') + '\n';
 
   poolRanking.forEach((ranking, index) => {

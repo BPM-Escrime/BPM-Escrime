@@ -18,6 +18,7 @@ import { useToast } from '../Toast';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { TiesAtBarSelect, tiesNotice, type TiesChoice } from '../ties/TiesAtBar';
+import { formatDay } from '../../../shared/utils/localeFormat';
 
 type SplitResult = Output<'splitCompetition'>;
 type Entrant = SplitResult['entrants'][number];
@@ -294,7 +295,7 @@ export const SplitLaunchDialog: React.FC<SplitLaunchDialogProps> = ({
                       </td>
                       <td>{e.gender ?? ''}</td>
                       <td>{e.club ?? ''}</td>
-                      <td>{e.birthDate ? new Date(e.birthDate).toLocaleDateString() : ''}</td>
+                      <td>{formatDay(e.birthDate)}</td>
                       <td>
                         <select
                           className="form-input form-select"
