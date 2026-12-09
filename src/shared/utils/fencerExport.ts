@@ -14,7 +14,8 @@ function fffField(value?: string): string {
 }
 
 /**
- * Convertit le genre interne vers le format FFF (M/F)
+ * Convertit le genre interne vers le format FFF (M/F ; X pour une épreuve mixte, comme
+ * `gender_xml_image` de BellePoule)
  */
 function genderToFFF(gender: Gender): string {
   switch (gender) {
@@ -22,6 +23,8 @@ function genderToFFF(gender: Gender): string {
       return 'M';
     case Gender.FEMALE:
       return 'F';
+    case Gender.MIXED:
+      return 'X';
     default:
       return '';
   }
@@ -79,7 +82,9 @@ function fencerNationalPart(fencer: Fencer): string {
 }
 
 /**
- * Exporte la liste des tireurs au format FFF (spécification FFF, 3 août 2000).
+ * Exporte la liste des tireurs au format FFF (forme des exports Engarde et de BellePoule,
+ * `Checkin::ImportFFF`). Le texte est à encoder en Windows-1252 avec `encodeFFFWin1252` : le
+ * mot-clé `WIN` de l'en-tête fait relire le fichier en ISO-8859-1 par BellePoule.
  *   ligne 1 : FFF;WIN;COMPETITION;<organisateur>
  *   ligne 2 : date;arme;sexe;catégorie;nom;nom réduit
  *   lignes  : NOM,Prénom,date,sexe,nation;;<national>;<position>,
@@ -202,8 +207,9 @@ function padRight(str: string, len: number): string {
 }
 
 /**
- * Date FFF sans zéro de tête (ex. 7/6/2000), comme dans la spécification. Jour enregistré
- * (isoDay), jamais celui de l'heure locale (minuit UTC : la veille à l'ouest de Greenwich)
+ * Date FFF sans zéro de tête (ex. 7/6/2000) ; les exports Engarde réels écrivent les deux formes,
+ * l'import lit les deux. Jour enregistré (isoDay), jamais celui de l'heure locale (minuit UTC :
+ * la veille à l'ouest de Greenwich)
  */
 function formatDateFFFShort(date?: Date | string): string {
   const day = isoDay(date);
@@ -226,36 +232,53 @@ function weaponToFFF(weapon: Weapon): string {
   }
 }
 
-/** Catégorie d'âge au vocabulaire FFF (approximation : à valider avec la FFE) */
+/**
+ * Catégorie d'âge au vocabulaire FFF : le code FFE du XML de l'extranet en minuscules, comme
+ * l'export Engarde réel (`Categorie="M17"` dans le XML, `m17` en ligne 2 du .fff ; M9, M11, M13,
+ * M15, M17, M20, senior, V1 à V4). BellePoule écrit le libellé affiché de l'interface
+ * (`Category::GetDisplayImage`, traduit) : pas de forme stable à imiter.
+ * U23 → `senior` et V35 → `veteran` sont fixés par l'ADR-0050 (pas de code FFE confirmé).
+ */
 function categoryToFFF(category: Category): string {
   switch (category) {
     case Category.U9:
-      return 'poussin';
+      return 'm9';
     case Category.U11:
-      return 'benjamin';
+      return 'm11';
     case Category.U13:
-      return 'minime';
+      return 'm13';
     case Category.U15:
+      return 'm15';
     case Category.U17:
-      return 'cadet';
+      return 'm17';
     case Category.U20:
-      return 'junior';
+      return 'm20';
     case Category.U23:
     case Category.SENIOR:
       return 'senior';
+    case Category.V1:
+      return 'v1';
+    case Category.V2:
+      return 'v2';
+    case Category.V3:
+      return 'v3';
+    case Category.V4:
+      return 'v4';
     default:
       return 'veteran';
   }
 }
 
 /**
- * Exporte les résultats finaux au format FFF « résultat de compétition »
- * (spécification FFF, 3 août 2000) :
+ * Exporte les résultats finaux au format FFF « résultat de compétition », comme l'export
+ * Engarde réel accepté par l'extranet (et `Classification::DumpToFFF` de BellePoule) :
  *   ligne 1 : FFF;WIN;competition;<organisateur>;individuel
  *   ligne 2 : date;arme;sexe;catégorie;nom;nom réduit
- *   lignes  : NOM,Prénom,date,sexe,nation;<FIE vide>;<national>;<rang>,<T|P>
- * Les tireurs exclus sont omis. Les tireurs sans rang (carton noir) ont un rang vide.
- * T = participation au tableau, P = éliminé dans les poules.
+ *   lignes  : NOM,Prénom,date,sexe,nation,<dossard vide>;,,;<national>;<rang>,
+ * Section 2 (FIE) : `,,`. Fin de ligne `rang,` sans statut : Engarde n'écrit ni T ni P
+ * (BellePoule écrit `t` / `p` en minuscules, forme plus ancienne). Les tireurs exclus sont
+ * omis. Les tireurs sans rang (carton noir) ont un rang vide. Texte à encoder avec
+ * `encodeFFFWin1252`.
  */
 export function exportResultsToFFF(
   competition: Competition,
@@ -267,12 +290,10 @@ export function exportResultsToFFF(
     .filter(r => r.fencer.status !== FencerStatus.EXCLUDED)
     .sort((a, b) => (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER));
 
-  for (const { rank, fencer, eliminatedAt } of sorted) {
-    // Partie 2 (FIE) : non fournie par BPM - Escrime, vide
-    // Partie 4 : rang final et statut (T = tableau, P = poules)
-    const status = eliminatedAt?.startsWith('Poules') ? 'P' : 'T';
+  for (const { rank, fencer } of sorted) {
+    // Section 1 : 6e champ (dossard) vide, BPM - Escrime n'en gère pas ; section 2 (FIE) : `,,`
     lines.push(
-      `${fencerGeneralPart(fencer)};;${fencerNationalPart(fencer)};${rank != null ? rank : ''},${status}`
+      `${fencerGeneralPart(fencer)},;,,;${fencerNationalPart(fencer)};${rank != null ? rank : ''},`
     );
   }
 

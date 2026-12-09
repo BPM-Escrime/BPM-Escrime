@@ -502,7 +502,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     showToast('Export XML réussi !', 'success');
   };
 
-  // Export FFF des résultats finaux (fin de compétition, spécification FFF)
+  // Export FFF des résultats finaux (fin de compétition, forme de l'export Engarde)
   const exportFFF = () => {
     const content = exportResultsToFFF(
       competition,

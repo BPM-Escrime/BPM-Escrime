@@ -8,7 +8,11 @@ import { useCallback } from 'react';
 import { Competition, Fencer, Pool, PoolRanking, FencerStatus, Referee } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
 import { FinalResult } from '../../shared/domain/tableau/tableauTypes';
-import { exportFencersToTXT, exportFencersToFFF } from '../../shared/utils/fencerExport';
+import {
+  encodeFFFWin1252,
+  exportFencersToTXT,
+  exportFencersToFFF,
+} from '../../shared/utils/fencerExport';
 import type { XmlConsolationBracket } from '../../shared/utils/xmlTableauSuites';
 import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 import { useToast } from '../components/Toast';
@@ -123,7 +127,7 @@ export const useExport = ({
         const filterName = isFFF ? 'Fichier FFE' : 'Fichier texte';
 
         const content = isFFF
-          ? exportFencersToFFF(competition, fencers)
+          ? encodeFFFWin1252(exportFencersToFFF(competition, fencers))
           : exportFencersToTXT(fencers, competition.title);
         const saved = await platform.saveFile({
           title: `Exporter les tireurs (.${extension})`,
