@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 86 | 906 |
+| `src/shared/utils/` | 86 | 908 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1296 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **809** | **6706** |
+| **Total** | **809** | **6708** |
 
-Unitaires : 782 fichiers, 6639 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1560,14 +1560,16 @@ Unitaires : 782 fichiers, 6639 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/questScheduler.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/utils/questScheduler.test.ts</code> — 15 tests</summary>
 
 - **calculateFightsPerFencer**
-  - calcule correctement avec la formule officielle
+  - calcule l’estimation de BPM (pas une règle officielle)
   - retourne 0 si les paramètres sont invalides
 - **generateQuestSchedule**
   - génère un planning sans paires dupliquées
   - chaque tireur effectue exactement K combats (ou K±1)
+  - hasard fixé : planning reproductible
+  - hasards extrêmes (0 et proche de 1) : planning valide
   - retourne \[\] si moins de 2 tireurs
   - retourne \[\] si fightsPerFencer = 0
   - respecte la contrainte de club
