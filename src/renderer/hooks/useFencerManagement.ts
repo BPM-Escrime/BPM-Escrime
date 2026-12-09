@@ -14,6 +14,7 @@ import { useCompetitionEvent } from './useCompetitionEvent';
 import { useBpmClient } from '../api/BpmClientContext';
 import { canToggleCheckIn } from '../../shared/domain/fencers/fencerStatus';
 import { computeMissingCategories } from '../../shared/domain/fencers/fencerCategory';
+import { localDayDate } from '../../shared/utils/birthDate';
 import { detailsInput, fencerFromDTO, registerInput } from '../api/fencerMapping';
 
 interface UseFencerManagementProps {
@@ -168,8 +169,12 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
    * d'après la date de naissance et la saison de l'épreuve ; écrite par updateFencerDetails
    */
   const computeCategories = useCallback(async () => {
-    const date = competition.date ? new Date(competition.date) : new Date();
-    const { updates, withoutBirthDate } = computeMissingCategories(fencers, date);
+    // Jours à minuit local (localDayDate) : minuit UTC en base, sinon la veille à l'ouest de Greenwich
+    const date = localDayDate(competition.date) ?? new Date();
+    const { updates, withoutBirthDate } = computeMissingCategories(
+      fencers.map(f => ({ ...f, birthDate: localDayDate(f.birthDate) })),
+      date
+    );
     try {
       for (const u of updates) {
         await client.call('updateFencerDetails', {
