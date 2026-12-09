@@ -240,7 +240,8 @@ function weaponToFFF(weapon: Weapon): string {
  * l'export Engarde réel (`Categorie="M17"` dans le XML, `m17` en ligne 2 du .fff ; M9, M11, M13,
  * M15, M17, M20, senior, V1 à V4). BellePoule écrit le libellé affiché de l'interface
  * (`Category::GetDisplayImage`, traduit) : pas de forme stable à imiter.
- * U23 → `senior` et V35 → `veteran` sont fixés par l'ADR-0050 (pas de code FFE confirmé).
+ * U23 → `m23` (code FFE `M23` du RS et de BellePoule) et V35 → `veteran` (pas de code FFE
+ * confirmé) sont fixés par l'ADR-0050.
  */
 function categoryToFFF(category: Category): string {
   switch (category) {
@@ -257,6 +258,7 @@ function categoryToFFF(category: Category): string {
     case Category.U20:
       return 'm20';
     case Category.U23:
+      return 'm23';
     case Category.SENIOR:
       return 'senior';
     case Category.V1:
