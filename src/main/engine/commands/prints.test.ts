@@ -167,9 +167,21 @@ d('recordPrint / listPrints (docs/adr/0064)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
-  it('sorties strictes (ADR-0008)', () => {
-    expect(contract.recordPrint.output).toBeInstanceOf(z.ZodObject);
-    expect(contract.listPrints.output).toBeInstanceOf(z.ZodObject);
+  it('sorties strictes (ADR-0008) : une clé inconnue ne traverse pas la sortie', () => {
+    // z.looseObject garderait la clé ; z.object la retire
+    const recorded = contract.recordPrint.output.parse({
+      dryRun: false,
+      recorded: 1,
+      revision: 3,
+      intrus: 'x',
+    });
+    expect(recorded).not.toHaveProperty('intrus');
+    const listed = contract.listPrints.output.parse({ prints: [], intrus: 'x' });
+    expect(listed).not.toHaveProperty('intrus');
+    // témoin : la même forme en looseObject laisserait passer la clé
+    expect(
+      z.looseObject({ prints: z.array(z.unknown()) }).parse({ prints: [], intrus: 'x' })
+    ).toHaveProperty('intrus');
   });
 
   it('droits : recordPrint en competition:write, listPrints en lecture, seul listPrints exposé au MCP', () => {
