@@ -4278,6 +4278,64 @@ match, ne bloque rien. Le profil <code>Saint-George</code> déclare donc <code>h
 le pilote n'envoie jamais de <code>HELLO</code> à ces pistes, la supervision repose sur les <code>INFO</code> spontanés.
 Une salle déclarée avant ce correctif : la redéclarer avec le profil (ajout en lot), puis
 redémarrer les appareils.</p>
+<p><strong>Mode connecté (HELLO « Toujours ») : hypothèse à confirmer en salle.</strong> Le blocage serait le
+comportement prévu par la spécification (§ 4), pas une panne :</p>
+<ul>
+<li>Le <code>HELLO</code> met l'appareil en mode connecté : voyant <strong>jaune</strong> allumé (« it turns on when it
+  receives an HELLO message - it turns off after 40s without receiving an HELLO message »).
+  Le chrono ne tourne qu'en état actif, atteint par <strong>BEGIN</strong> depuis <code>W</code> ; un GO seul bipe sans
+  effet. Le battement de 15 s entretient le mode : d'où le « bloqué jusqu'au redémarrage ».</li>
+<li>Les touches Cyrano sont des <strong>fonctions vertes</strong> du bloc « PC », en bas de la télécommande
+  WSG (photo du manuel WSG31, p. 14) : appuyer <strong>en même temps</strong> sur le carré <strong>vert</strong> du haut
+  (« the same applies to the green function of any button », l'<code>ALT</code> du § 4).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Fonction verte</th>
+<th>Bouton du bloc PC</th>
+<th>Effet attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PREVIOUS</td>
+<td>en haut à gauche</td>
+<td><code>PREV</code> → rappel du match précédent</td>
+</tr>
+<tr>
+<td>BEGIN</td>
+<td>en haut au milieu</td>
+<td><code>W</code> → <code>H</code> : GO lance ensuite le chrono</td>
+</tr>
+<tr>
+<td>NEXT</td>
+<td>en haut à droite</td>
+<td><code>NEXT</code> → DISP du match suivant</td>
+</tr>
+<tr>
+<td>VALIDATE</td>
+<td>en bas au milieu</td>
+<td>END : <code>E</code>, puis <code>W</code> sur ACK</td>
+</tr>
+</tbody>
+</table>
+<p>Fonctions jaunes du même bloc : RESERVE (gauche / droite), ABANDON ; rouges : EXPULSION,
+  ASSISTANCE. Photo prise sur une télécommande WSG31 : vérifier que celle du SG32 porte le même
+  bloc.</p>
+<ul>
+<li>Un END (VALIDATE) sans <code>ACK</code> laisse l'appareil actif (<code>E</code>) : GO et BEGIN restent sans effet
+  jusqu'à l'<code>ACK</code> (§ 5), autre cause possible de blocage.</li>
+<li>Aucune trame Cyrano ne lance un match depuis le logiciel (<code>HELLO</code>, <code>DISP</code>, <code>ACK</code>, <code>NAK</code>
+  seulement) : le départ vient toujours de l'appareil.</li>
+<li>Choix : sans <code>HELLO</code> (profil actuel), GO direct, scores lus, mais pas de VALIDATE → ACK ni de
+  NEXT ; avec <code>HELLO</code>, déroulé complet à la télécommande (vert + BEGIN, vert + VALIDATE).
+  Recette : § 3 bis, « Mode connecté ».</li>
+</ul>
+<p>Sources : spécification Cyrano 1.1 § 4 et § 5 ; manuel WSG31 (<a href="http://emfencing.com/wp-content/uploads/2023/10/WSG31.pdf">http://emfencing.com/wp-content/uploads/2023/10/WSG31.pdf</a>,
+télécommande p. 14, fonctions des boutons p. 16-17) ; manuel Fencing Fox (« yellow light for
+instance on the SG or Absolute Fencing machines ») ; guide Fencing Time (HELLO toutes les 5 à 10 s
+aux WSG-31).</p>
 <h3 id="pare-feu">Pare-feu<a class="headerlink" href="#pare-feu" title="Permanent link">&para;</a></h3>
 <p>Le port UDP 50100 doit être ouvert <strong>en entrée</strong> sur le poste BPM - Escrime :</p>
 <ul>
@@ -4547,6 +4605,22 @@ Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et
       valeurs 1 à 5 reprises dans le journal, cartons enregistrés (<code>p-yellow</code> / <code>p-red</code> /
       <code>p-black</code>) et visibles sur la feuille ; DISP suivant renvoie le niveau (t.124 : 0, 1, 2 ou 4).</li>
 </ul>
+<p><strong>Mode connecté (HELLO « Toujours », § Saint-George SG31 / SG32)</strong></p>
+<p>Pilote démarré avec HELLO « Toujours » (Paramètres → Salles et pistes), une seule piste, match
+affecté. Redémarrer l'appareil avant et après.</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Voyant jaune</strong> : allumé après le premier <code>HELLO</code> (journal : <code>OUT … HELLO</code>, puis <code>INFO</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Vert + BEGIN</strong> : <code>INFO</code> en <code>H</code>, arène en combat ; voyant rouge « actif » allumé.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>STOP/GO</strong> : chrono lancé (<code>F</code>), arrêté (<code>H</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Vert + VALIDATE</strong> : <code>INFO</code> en <code>E</code>, <code>ACK</code>, appareil en <code>W</code> ; GO de nouveau sans effet
+      avant le BEGIN suivant.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Vert + NEXT</strong> / <strong>vert + PREVIOUS</strong> : <code>NEXT</code> / <code>PREV</code> reçus, DISP en réponse.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Sans vert</strong> : BEGIN seul sans effet (confirme l'<code>ALT</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>40 s sans HELLO</strong> : pilote arrêté, attendre 45 s : voyant jaune éteint ? GO lance-t-il de
+      nouveau le chrono sans redémarrage ? (spéc. § 4 ; ADR-0038 : « jusqu'au redémarrage »).</li>
+</ul>
+<p>Résultat : garder le profil Saint-George en <code>hello: false</code>, ou proposer un amendement
+d'ADR-0038 (pilote en HELLO « Toujours », consigne vert + BEGIN / vert + VALIDATE).</p>
 <p><strong>Affichage seul</strong></p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Sabre laser</strong> et <strong>arme personnalisée</strong> : DISP noms + score, champ arme vide, aucune
