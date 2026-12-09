@@ -1,6 +1,6 @@
 # ADR-0040 — Ex aequo à la barre de qualification : réglage du tour, proposé à l'exécution
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (nom du champ de `TableauGenerated` : `matches` ; tableau composé par l'écran, choix appliqué par `tableauCut` ; validé par le mainteneur) ; amendée le 2026-11-26 (tirage au sort `'draw'` d'après FIE o.73.2.f ; barrage F1b reporté, FIE o.73.3 ; validé par le mainteneur) ; amendée le 2026-11-29 (`'barrage'` accepté : poule de barrage en 5 touches, déroulé et journal de l'ADR-0049 ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (nom du champ de `TableauGenerated` : `matches` ; tableau composé par l'écran, choix appliqué par `tableauCut` ; validé par le mainteneur) ; amendée le 2026-11-26 (tirage au sort `'draw'` d'après FIE o.73.2.f ; barrage F1b reporté, FIE o.73.3 ; validé par le mainteneur) ; amendée le 2026-11-29 (`'barrage'` accepté : poule de barrage en 5 touches, déroulé et journal de l'ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-09 (o.73.2.f appliqué par analogie au tirage `'draw'` ; décision inchangée ; validé par le mainteneur)
 - **Date** : 2026-11-26
 - **Tickets** : #2013 (étape F, lot F1 ; question Q8), #1948 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (`AdvancementRule`), [ADR-0039](0039-scission-competitions-filles.md) (scission par rang)
 
@@ -31,8 +31,9 @@
 - `'initial_ranking'` : les ex aequo à la barre sont départagés par le rang d'entrée du tour
   (classement initial au premier tour, place au tour précédent ensuite) ; le quota est tenu.
   Rang d'entrée égal ou absent : ordre du classement, puis nom.
-- `'draw'` : les ex aequo à la barre sont départagés par tirage au sort (FIE o.73.2.f) ; le
-  quota est tenu. Le hasard est injecté dans la coupe (ADR-0002 : `random` en paramètre de
+- `'draw'` : les ex aequo à la barre sont départagés par tirage au sort, par analogie avec FIE
+  o.73.2.f, qui départage un rang et non la barre (à la barre, la règle FIE est o.73.3 : tous
+  qualifiés) _(amendé le 2026-12-09 : remplace « (FIE o.73.2.f) »)_ ; le quota est tenu. Le hasard est injecté dans la coupe (ADR-0002 : `random` en paramètre de
   `cutAtBar`), tiré au moment de la coupe ; le résultat est figé par les événements de la coupe
   (ci-dessous) et n'est jamais retiré au rejeu. _(Ajout du 2026-11-26.)_
 - `'barrage'` : les ex aequo à la barre sont départagés par une poule de barrage en 5 touches,

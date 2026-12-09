@@ -106,7 +106,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `competition_open` | conflict | Épreuve ouverte ou servie aux tablettes : à fermer avant l’anonymisation ou l’effacement |
 | `score_invalid` | rule | Score non entier ou négatif |
 | `score_above_max` | rule | Score au-delà du score maximal |
-| `tie_at_max` | rule | Égalité au score maximal (o.17) |
+| `tie_at_max` | rule | Égalité au score maximal (t.38.1, t.40) |
 | `fencer_matches_pending` | rule | Matchs du tireur pas tous terminés : signature refusée |
 | `signature_tableau_only` | rule | Signature de match réservée au tableau |
 | `draw_needs_winner` | rule | Égalité : vainqueur ou priorité requis |

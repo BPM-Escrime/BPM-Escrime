@@ -1097,7 +1097,7 @@
     "bout_order_waves": "Onades (tots contra tots)",
     "bout_order_waves_classic": "Onades clàssiques (taules fins a 15)",
     "bout_order_waves_hint": "Onades: cada poule juga tots els seus combats per onades, llançades una a una pel director tècnic; poules de 2 a 10. Clàssiques: taules fixes fins a 15 tiradors, poules de 2 a 15, si no, onades.",
-    "bout_order_hint": "FIE: taules o.69 i o.70, els tiradors de la mateixa pertinença es troben primer. Lliure: rondes regulars, sense col·locació (club, entrenament).",
+    "bout_order_hint": "FIE: taules o.69 (poules de 6 i 7) i o.70, les altres mides segueixen un ordre propi del programari; els tiradors de la mateixa pertinença es troben primer. Lliure: rondes regulars, sense col·locació (club, entrenament).",
     "group_essential": "Essencial",
     "expert_settings": "Configuració avançada",
     "frieze_label": "Fases de la fórmula",

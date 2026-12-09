@@ -107,7 +107,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.83-o.88 (p. 20-26). Exemptés : les 16 premiers du rang d’entrée (classement FIE, o.85.2) ; éliminés après les poules (o.86.1) : 30 % par défaut, à régler par le DT (20 à 30 %, 30 % pour un Grand Prix) ; barrage en 5 touches pour la 16e place après les poules (o.86.2, ADR-0049)`,
+    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.83-o.88 (p. 23-28). Exemptés : les 16 premiers du rang d’entrée (classement FIE, o.85.2) ; éliminés après les poules (o.86.1) : 30 % par défaut, à régler par le DT (20 à 30 %, 30 % pour un Grand Prix) ; barrage en 5 touches pour la 16e place après les poules (o.86.2, ADR-0049)`,
     body: { kind: 'formula', formula: mixteA() },
   },
   {
@@ -123,7 +123,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.76, o.89-o.94 (p. 20-27). Éliminés après les poules (o.72) : 20 % par défaut, à régler par le DT`,
+    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.76, o.89-o.94 (p. 23-29). Éliminés après les poules (o.72) : 20 % par défaut, à régler par le DT`,
     body: { kind: 'formula', formula: mixteB() },
   },
   {
@@ -140,7 +140,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.76, o.89-o.94 (p. 20-27). Éliminés après les poules (o.72) : 20 % par défaut, à régler par le DT ; ordre de force des zones cadets fixé par la confédération (o.89)`,
+    reference: `${SOURCE} : o.67, o.68, o.72, o.73, o.76, o.89-o.94 (p. 23-29). Éliminés après les poules (o.72) : 20 % par défaut, à régler par le DT ; ordre de force des zones cadets fixé par la confédération (o.89)`,
     body: { kind: 'formula', formula: mixteB() },
   },
   {
@@ -157,7 +157,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     validation: TO_VALIDATE,
     season: SEASON,
     // o.118.4 : moins de 10 concurrents, poule unique (la répartition 6-7 n'en fait qu'une)
-    reference: `${SOURCE} : o.67, o.118 (p. 37-39). Aucun éliminé après les poules (o.118.7) ; moins de 10 concurrents : poule unique (o.118.4)`,
+    reference: `${SOURCE} : o.67, o.118 (p. 23, 40-41). Aucun éliminé après les poules (o.118.7) ; moins de 10 concurrents : poule unique (o.118.4)`,
     body: {
       kind: 'formula',
       formula: formulaV2([fiePools(5, { mode: 'all' }), tableau({ maxScore: 10 })]),
@@ -176,7 +176,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.97-o.99, annexe B (p. 27-28, 41). Tirage strict au classement FIE par équipes, non classées tirées au sort (o.98.2) ; toutes les places jusqu’à la 16e (o.98.3)`,
+    reference: `${SOURCE} : o.97-o.99, annexe B (p. 30-31, 44). Tirage strict au classement FIE par équipes, non classées tirées au sort (o.98.2) ; toutes les places jusqu’à la 16e (o.98.3)`,
     body: { kind: 'formula', formula: worldsTeams() },
   },
   {
@@ -192,7 +192,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.97-o.102.1, annexe B (p. 27-29, 41). 4 premières équipes placées, les autres classées tirées au sort par groupes de 2 (o.102.1) ; règles des Championnats du monde pour le reste (o.100)`,
+    reference: `${SOURCE} : o.97-o.102.1, annexe B (p. 30-32, 44). 4 premières équipes placées, les autres classées tirées au sort par groupes de 2 (o.102.1) ; règles des Championnats du monde pour le reste (o.100)`,
     body: { kind: 'formula', formula: worldsTeams({ draw: 'pairs', drawHeads: 4 }) },
   },
   {
@@ -208,7 +208,7 @@ export const FIE_2026_2027: readonly FormulaTemplate[] = [
     },
     validation: TO_VALIDATE,
     season: SEASON,
-    reference: `${SOURCE} : o.119.2 (p. 39), annexe B (p. 41). 3 tireurs et jusqu’à 2 remplaçants, relais à 45 touches, tableaux B et C pour les places 9-16 et 5-8, 3e place ; placement au rang saisi (deux meilleurs tireurs de l’épreuve individuelle, o.119.2.b)`,
+    reference: `${SOURCE} : o.119.2 (p. 41), annexe B (p. 44). 3 tireurs et jusqu’à 2 remplaçants, relais à 45 touches, tableaux B et C pour les places 9-16 et 5-8, 3e place ; placement au rang saisi (deux meilleurs tireurs de l’épreuve individuelle, o.119.2.b)`,
     body: {
       kind: 'formula',
       formula: formulaV2(

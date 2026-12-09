@@ -32,7 +32,7 @@ describe('parseInlineScoreInput', () => {
   });
 });
 
-describe('resolveInlineSubmit : règlement o.17', () => {
+describe('resolveInlineSubmit : règlement t.38.1', () => {
   const base = (over: Partial<Parameters<typeof resolveInlineSubmit>[0]>) => ({
     raw: '5',
     maxScore: 5,

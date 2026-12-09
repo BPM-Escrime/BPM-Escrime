@@ -1097,7 +1097,7 @@
     "bout_order_waves": "輪次（全循環）",
     "bout_order_waves_classic": "經典輪次（固定表最多 15 人）",
     "bout_order_waves_hint": "輪次：每個小組分輪次進行所有比賽，由技術總監逐輪啟動；小組 2 至 10 人。經典：固定表最多 15 人，小組 2 至 15 人，否則用輪次。",
-    "bout_order_hint": "FIE：表 o.69 和 o.70，同會或同國家的劍手優先對賽。自由：均勻循環，不作排列（會內、訓練）。",
+    "bout_order_hint": "FIE：表 o.69（6 人及 7 人小組）和 o.70，其他人數依軟件自訂次序；同會或同國家的劍手優先對賽。自由：均勻循環，不作排列（會內、訓練）。",
     "group_essential": "基本設定",
     "expert_settings": "進階設定",
     "frieze_label": "賽制階段",

@@ -5,7 +5,7 @@
  * - « W3 » : victoire au score 3 (équivaut à « V3 » de la feuille) : match arrêté au temps sous
  *   le score max (4-2 en poule de 5), ou victoire à égalité (W4 face à 4). « W5 » au score max
  *   équivaut à « V ». Refusé si l'adversaire a un score plus élevé (#2484).
- * Règlement (o.17) : pas d'égalité au score max (5-5) hors Sabre Laser ; au Sabre Laser
+ * Règlement (t.38.1 en poule, t.40 au tableau) : pas d'égalité au score max (5-5) hors Sabre Laser ; au Sabre Laser
  * (match au temps), pas de « V », « W » réservé à l'égalité et un vainqueur obligatoire en cas d'égalité.
  */
 import { validatePoolScore } from './poolOrchestration';

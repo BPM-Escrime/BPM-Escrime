@@ -2,7 +2,7 @@
  * BPM - Escrime - Barrage des ex aequo à une barre (docs/adr/0049)
  * Poule de barrage en 5 touches : deux ex aequo, un match ; trois ou plus, tous contre tous,
  * dans l'ordre FIE des matchs de poule. Classement V/M, TD-TR, TD (calculatePoolRanking) sans
- * départage par le classement initial ; une égalité absolue est tirée au sort (FIE o.73.2.f),
+ * départage par le classement initial ; une égalité absolue est tirée au sort (par analogie avec FIE o.73.2.f),
  * hasard injecté (ADR-0002). Le barrage ne décide que de l'ordre des ex aequo entre eux.
  * Domaine pur : identifiants et hasard injectés.
  * Licensed under GPL-3.0
