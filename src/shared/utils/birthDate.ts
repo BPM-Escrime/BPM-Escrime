@@ -33,3 +33,12 @@ export const birthDateOf = (day: string): Date | undefined => {
 
 /** Année de naissance « AAAA » à afficher, même jour que isoDay (sans décalage de fuseau). */
 export const birthYearOf = (v: unknown): string | null => isoDay(v)?.slice(0, 4) ?? null;
+
+/**
+ * Même jour (isoDay) à minuit local : entrée des règles du domaine qui lisent le jour en heure
+ * locale (catégorie d'âge, saison). Minuit UTC en base : sinon la veille à l'ouest de Greenwich.
+ */
+export const localDayDate = (v: unknown): Date | undefined => {
+  const day = isoDay(v);
+  return day ? birthDateOf(day) : undefined;
+};
