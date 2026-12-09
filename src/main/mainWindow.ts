@@ -111,6 +111,10 @@ export function createMainWindow({
       },
     };
   });
+  // Fenêtres détachées : elles dépendent de la page principale (rattachement, onglets)
+  const closeDetachedWindows = () => {
+    for (const child of detachedWindows) if (!child.isDestroyed()) child.close();
+  };
   wc.on('did-create-window', child => {
     const childContents = child.webContents;
     const childId = childContents.id;
@@ -167,8 +171,7 @@ export function createMainWindow({
   mainWindow.on('closed', () => {
     mainWindow = null;
     setMainWindow(null);
-    // Fenêtres détachées : elles dépendent de la fenêtre principale (rattachement, onglets)
-    for (const child of detachedWindows) if (!child.isDestroyed()) child.close();
+    closeDetachedWindows();
   });
 
   // Reload renderer when it crashes (blank screen symptom)
@@ -179,6 +182,8 @@ export function createMainWindow({
       details.exitCode,
     ]);
     if (details.reason !== 'clean-exit') {
+      // Page principale rechargée : les fenêtres détachées n'auraient plus de principale
+      closeDetachedWindows();
       setTimeout(() => {
         if (mainWindow && !mainWindow.isDestroyed()) {
           if (process.env.NODE_ENV === 'development') {

@@ -168,4 +168,10 @@ describe('createMainWindow : fenêtres de compétition détachées (ADR-0061)', 
     main.emit('closed');
     expect(child.close).toHaveBeenCalled();
   });
+
+  it('plantage de la page principale (rechargée) : fenêtres détachées fermées', () => {
+    const child = createChild();
+    main.webContents.emit('render-process-gone', {}, { reason: 'crashed', exitCode: 1 });
+    expect(child.close).toHaveBeenCalled();
+  });
 });
