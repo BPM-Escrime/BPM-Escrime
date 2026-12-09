@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Командный рейтинг",
     "export_pdf_full_unsigned": "Полный PDF без подписей",
     "export_black_card_report": "Отчёт FFE (чёрная карточка)",
-    "export_black_card_report_title": "Предзаполненный отчёт об исключении — дополнить и отправить в FFE в течение 48 ч (Дисциплинарный регламент FFE, ст. 18 bis)",
+    "export_black_card_report_title": "Предзаполненный отчёт об исключении — дополнить и отправить в FFE в течение 48 ч (приложение 14)",
     "export_pdf_full_unsigned_title": "Пулы и таблицы прямого выбывания без подписей фехтовальщиков"
   },
   "remote": {
@@ -3025,7 +3025,7 @@
     "abandon_note": "(подтверждает DT)",
     "confirm_abandon": "Записать снятие",
     "black_card_report": "Отчёт о чёрной карточке (PDF)",
-    "black_card_report_title": "Предзаполненный отчёт об исключении для FFE в течение 48 ч (Дисциплинарный регламент FFE, ст. 18 bis)"
+    "black_card_report_title": "Предзаполненный отчёт об исключении для FFE в течение 48 ч (приложение 14)"
   },
   "qrShare": {
     "generating": "Создание QR-кода…",

@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Rapport de carton noir demandé depuis l'appel DT (#2190) : l'épreuve affichée
- * produit le PDF pré-rempli (Règlement disciplinaire FFE, art. 18 bis) du tireur exclu, ou de tous les exclus.
+ * produit le PDF pré-rempli (annexe 14 FFE) du tireur exclu, ou de tous les exclus.
  * Licensed under GPL-3.0
  */
 

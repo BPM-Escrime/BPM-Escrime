@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Classement équipes",
     "export_pdf_full_unsigned": "PDF complet sans signature",
     "export_black_card_report": "Rapport FFE (carton noir)",
-    "export_black_card_report_title": "Rapport d'exclusion pré-rempli, à compléter et envoyer sous 48 h à la FFE (Règlement disciplinaire FFE, art. 18 bis)",
+    "export_black_card_report_title": "Rapport d'exclusion pré-rempli, à compléter et envoyer sous 48 h à la FFE (annexe 14)",
     "export_pdf_full_unsigned_title": "Poules et tableaux d'élimination directe, sans les signatures des combattants"
   },
   "remote": {
@@ -3025,7 +3025,7 @@
     "abandon_note": "(à confirmer par le DT)",
     "confirm_abandon": "Enregistrer l'abandon",
     "black_card_report": "Rapport carton noir (PDF)",
-    "black_card_report_title": "Rapport d'exclusion pré-rempli à adresser à la FFE sous 48 h (Règlement disciplinaire FFE, art. 18 bis)"
+    "black_card_report_title": "Rapport d'exclusion pré-rempli à adresser à la FFE sous 48 h (annexe 14)"
   },
   "qrShare": {
     "generating": "Génération du QR code…",

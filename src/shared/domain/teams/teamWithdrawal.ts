@@ -4,9 +4,7 @@
  * - o.99.7.b : tireur exclu (noir individuel, armes olympiques), rencontre perdue, équipe exclue
  *   sans classement final ;
  * - o.99.8 : une équipe qui ne termine pas l'épreuve suit les règles individuelles, l'équipe étant un
- *   seul concurrent : abandon → o.74.2 (poule) et o.79.1 (tableau) ; exclusion → o.74.3 (poule) et
- *   o.79.2 (tableau, résultats annulés). Le logiciel annule les résultats de poule de l'équipe
- *   retirée dans les deux cas (comportement du logiciel : o.74.3 ne l'impose qu'à l'exclusion).
+ *   seul concurrent (exclusion : o.74.3 en poule, résultats annulés ; o.79.2 au tableau).
  * Licensed under GPL-3.0
  */
 
@@ -38,9 +36,8 @@ export const isRefusedMeeting = (
 ): boolean => involvesWithdrawn(m, withdrawn) && m.status !== 'finished';
 
 /**
- * Classement de poule sans les équipes retirées ni leurs rencontres (o.99.8 ; résultats annulés,
- * y compris ceux déjà acquis par leurs adversaires : o.74.3 pour l'exclusion, étendu à l'abandon
- * par le logiciel)
+ * Classement de poule sans les équipes retirées ni leurs rencontres (o.99.8, o.74.3 : résultats
+ * annulés, y compris ceux déjà acquis par leurs adversaires)
  */
 export function withoutWithdrawnTeams<T extends { id: string }, M extends MeetingTeams>(
   teams: readonly T[],

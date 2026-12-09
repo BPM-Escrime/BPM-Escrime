@@ -23,7 +23,7 @@ export function requestConfirmAbandon(fencerId: string, competitionId: string | 
   return detail.handled;
 }
 
-/** Rapport de carton noir (Règlement disciplinaire FFE, art. 18 bis) demandé depuis l'appel DT de la tablette (#2190) */
+/** Rapport de carton noir (annexe 14) demandé depuis l'appel DT de la tablette (#2190) */
 export const DT_BLACK_CARD_REPORT_EVENT = 'bp:dt-black-card-report';
 
 export interface DtBlackCardReportDetail {

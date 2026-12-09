@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Classificação de equipas",
     "export_pdf_full_unsigned": "PDF completo sem assinaturas",
     "export_black_card_report": "Relatório FFE (cartão preto)",
-    "export_black_card_report_title": "Relatório de exclusão pré-preenchido, a completar e enviar à FFE em 48 h (Regulamento disciplinar da FFE, art. 18 bis)",
+    "export_black_card_report_title": "Relatório de exclusão pré-preenchido, a completar e enviar à FFE em 48 h (anexo 14)",
     "export_pdf_full_unsigned_title": "Poules e quadros de eliminação direta, sem assinaturas dos esgrimistas"
   },
   "remote": {
@@ -3025,7 +3025,7 @@
     "abandon_note": "(a confirmar pelo DT)",
     "confirm_abandon": "Registar a desistência",
     "black_card_report": "Relatório de cartão preto (PDF)",
-    "black_card_report_title": "Relatório de exclusão pré-preenchido a enviar à FFE em 48 h (Regulamento disciplinar da FFE, art. 18 bis)"
+    "black_card_report_title": "Relatório de exclusão pré-preenchido a enviar à FFE em 48 h (anexo 14)"
   },
   "qrShare": {
     "generating": "A gerar o código QR…",
