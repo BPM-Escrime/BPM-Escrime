@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 89 | 962 |
+| `src/shared/utils/` | 90 | 979 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -114,7 +114,7 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 31 | 315 |
 | `src/main/` | 203 | 1862 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 53 | 306 |
+| `src/renderer/hooks/` | 53 | 307 |
 | `src/renderer/components/` | 181 | 1137 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 505 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1295 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **824** | **6860** |
+| **Total** | **825** | **6878** |
 
-Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -145,6 +145,16 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - chaque cause a une clé i18n errors.hint\_\*
 - **actionableMessage**
   - compose base et conseil
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/birthDate.test.ts</code> — 3 tests</summary>
+
+- **birthYearOf**
+  - né un 1er janvier : même année en minuit UTC (base) et en minuit local (saisie)
+  - né un 31 décembre : pas d’année suivante à l’est de Greenwich
+  - absente ou invalide → null
 
 </details>
 
@@ -652,7 +662,7 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fencerExport.test.ts</code> — 20 tests</summary>
+<summary><code>src/shared/utils/fencerExport.test.ts</code> — 28 tests</summary>
 
 - **exportFencersToFFF**
   - commence par l’en-tête FFF;WIN;COMPETITION puis la ligne de compétition
@@ -660,6 +670,9 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - formate la date de naissance en D/M/AAAA comme la spécification
   - numérote la position dans la liste pour chaque tireur
   - laisse la date vide si absente
+- **exportFencersToFFF — Windows-1252 (en-tête WIN)**
+  - encodé en octets cp1252 : é = 0xE9 (jamais la paire UTF-8 C3 A9)
+  - aller-retour : l’import BPM relit les accents du fichier encodé
 - **exportFencersToTXT**
   - inclut le titre souligné quand fourni
   - indique le nombre de tireurs
@@ -669,10 +682,16 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - clôt la liste par une ligne de fin
 - **exportFencersToFFF — département (#1504)**
   - écrit le département après le classement
-- **exportResultsToFFF (spécification FFF)**
+- **exportResultsToFFF (forme de l’export Engarde)**
   - écrit l’en-tête FFF;WIN;competition;organisateur;individuel puis la ligne de compétition
-  - écrit général;FIE;national;rang,T pour un tireur ayant participé au tableau
-  - marque P pour un tireur éliminé dans les poules
+  - écrit section 1 à 6 champs (dossard vide), FIE « ,, », national, rang sans statut
+  - ne met aucun statut T / P en fin de ligne, tableau ou poules
+  - fins de ligne CRLF, comme les exports Engarde (liste, résultats, équipes)
+  - section 2 (FIE) : « ,, » et non vide
+  - épreuve mixte : sexe X (comme BellePoule)
+  - catégorie de la ligne 2 : code FFE en minuscules (m17, senior, v2…)
+  - U15 et U17 ne sont plus confondues sous « cadet »
+  - relu par l’import BPM : nom, naissance, licence, club conservés
   - trie par rang, met les rangs vides en dernier et omet les exclus
 - **exportTeamResultsToFFF (#1949)**
   - suit la forme Engarde : en-tête par\_equipes, tireurs, puis ligne d’équipe sans tireur
@@ -722,7 +741,7 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fileParser.test.ts</code> — 52 tests</summary>
+<summary><code>src/shared/utils/fileParser.test.ts</code> — 57 tests</summary>
 
 - **parseSimpleTXTFile**
   - fichier vide → success=false, erreur
@@ -782,6 +801,12 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - lit la latéralité
   - lit les arbitres du bloc \<Arbitres\> (références de poule ignorées)
   - pas de bloc \<Arbitres\> → referees absent
+- **parseXMLFile — classement d'entrée : Ranking (.cotcot BellePoule 4) et Classement**
+  - .cotcot BellePoule 4 : Ranking seul est lu
+  - XML extranet : Classement seul est lu
+  - Engarde : Classement et Ranking identiques, même valeur
+  - .cotcot après compétition : Classement est la place finale, Ranking le classement d'entrée
+  - Ranking à 0 (sans classement d'entrée) : la place finale n'est pas prise pour un classement
 
 </details>
 
@@ -971,7 +996,7 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - V sans score max = invalide
   - W+chiffre = victoire au score indiqué (#2484)
   - formats invalides
-- **resolveInlineSubmit : règlement o.17**
+- **resolveInlineSubmit : règlement t.38.1**
   - W5 contre 5 : égalité au score max refusée
   - V contre 5 : refusé, sans fenêtre de départage
   - W4 contre 4 : victoire à égalité sous le max acceptée
@@ -1219,12 +1244,13 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/pdfI18n.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/utils/pdfExport/pdfI18n.test.ts</code> — 6 tests</summary>
 
 - **pdfT**
   - sans traducteur : texte français, paramètres interpolés, lang fr
   - avec traducteur : langue active ; clé absente → repli français
   - chaque appel du code a sa clé dans fr.json, avec le même texte
+  - liste d’appel : année de naissance sans décalage de fuseau (né un 1er janvier)
   - liste d’appel : colonne nationalité avec drapeau
   - PDF en anglais : aucun libellé français dans la liste d’appel et le classement
 
@@ -6885,10 +6911,11 @@ Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 12 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
+  - FFF : octets Windows-1252 transmis à l’écriture, accents compris (en-tête WIN)
   - écrit un contenu TXT incluant le titre de la compétition
   - n’écrit rien si la boîte de dialogue est annulée
   - notifie une erreur si l’écriture échoue
