@@ -3221,7 +3221,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0028-cartons-equipe-moteur/">0028</a></td>
 <td>Les cartons des épreuves par équipes (carton E, cartons des relais) passent par le moteur : <code>giveTeamCard</code>, <code>giveRelayCard</code>, journalisés</td>
-<td>Acceptée</td>
+<td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0029-multi-poste-roles-bail/">0029</a></td>
@@ -3387,6 +3387,16 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <td><a href="0061-fenetres-competition-detachees/">0061</a></td>
 <td>Une compétition se détache dans sa propre fenêtre (multi-écrans) par <code>window.open</code>, rattachée par <code>postMessage</code> ; une instance, aucun canal IPC</td>
 <td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="0062-avancement-epreuves-accueil/">0062</a></td>
+<td>Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse <code>listCompetitionProgress</code>, règle dans <code>shared/domain/progress</code></td>
+<td>Proposée</td>
+</tr>
+<tr>
+<td><a href="0063-appel-medical/">0063</a></td>
+<td>Appel médical : appel tablette, relais aux postes, chrono de pause blessure, journal (dépend de ADR-0059)</td>
+<td>Proposée</td>
 </tr>
 </tbody>
 </table>

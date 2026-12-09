@@ -3068,7 +3068,7 @@
 
 <h1 id="adr-0049--barrage-des-ex-aequo-à-une-barre--poule-de-barrage-en-5-touches-à-la-coupe-de-qualification-et-à-la-borne-dune-entrée-directe">ADR-0049 — Barrage des ex aequo à une barre : poule de barrage en 5 touches, à la coupe de qualification et à la borne d'une entrée directe<a class="headerlink" href="#adr-0049--barrage-des-ex-aequo-à-une-barre--poule-de-barrage-en-5-touches-à-la-coupe-de-qualification-et-à-la-borne-dune-entrée-directe" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie <code>rule</code> de <code>barrage_pending</code> ; <code>'draw'</code> retiré de <code>entries[].ties</code> ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, <code>barrages</code> ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par <code>replace</code> ; validé par le mainteneur) ; amendée le 2026-11-30 (barrage ouvert effacé par la coupe ou le tirage qui passe sans lui ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (catégorie <code>rule</code> de <code>barrage_pending</code> ; <code>'draw'</code> retiré de <code>entries[].ties</code> ; barrage d'une borne d'entrée gardé dans l'état ; statut spécial refusé en barrage ; validé par le mainteneur) ; amendée le 2026-11-29 (un barrage par coupe dans l'état, <code>barrages</code> ; un seul en cours ; validé par le mainteneur) ; amendée le 2026-11-29 (barrage d'entrée figé dès le premier tirage qui suit sa clôture ; relance d'un barrage ouvert par <code>replace</code> ; validé par le mainteneur) ; amendée le 2026-11-30 (barrage ouvert effacé par la coupe ou le tirage qui passe sans lui ; validé par le mainteneur) ; amendée le 2026-12-09 (o.73.2.f appliqué par analogie ; décision inchangée ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-29</li>
 <li><strong>Tickets</strong> : #1948 (barrage, après G5), #2356, #2357 ; précise <a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a> (réglage <code>ties</code>, valeur <code>'barrage'</code>) et <a href="../0048-entrees-directes-tableau-preliminaire/">ADR-0048</a> (plage d'une entrée directe) ; s'appuie sur <a href="../0002-couches-et-dependances/">ADR-0002</a>, <a href="../0005-journal-un-fait-un-chemin/">ADR-0005</a>, <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0008-nommage-contrat/">ADR-0008</a>, <a href="../0009-codes-erreur/">ADR-0009</a>, <a href="../0017-projections-etat-epreuve/">ADR-0017</a></li>
 </ul>
@@ -3118,8 +3118,9 @@
   trois ou plus, tous contre tous, dans l'ordre FIE des matchs de poule.</li>
 <li>Durée : celle des matchs du tour de poules d'où vient le classement.</li>
 <li>Classement du barrage par <code>calculatePoolRanking</code> (V/M, TD-TR, TD), sans le départage par le
-  classement initial : une égalité absolue qui reste est tranchée par tirage au sort (FIE
-  o.73.2.f), hasard injecté (ADR-0002) au moment où le barrage est clos.</li>
+  classement initial : une égalité absolue qui reste est tranchée par tirage au sort, par
+  analogie avec FIE o.73.2.f <em>(amendé le 2026-12-09 : remplace « (FIE o.73.2.f) »)</em>, hasard
+  injecté (ADR-0002) au moment où le barrage est clos.</li>
 <li>Le barrage décide seulement de l'ordre des ex aequo entre eux. Ses matchs ne comptent ni
   dans les poules, ni dans l'indice, ni dans le classement général (o.86.2).</li>
 </ul>

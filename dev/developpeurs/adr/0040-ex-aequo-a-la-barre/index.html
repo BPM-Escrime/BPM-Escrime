@@ -3079,7 +3079,7 @@
 
 <h1 id="adr-0040--ex-aequo-à-la-barre-de-qualification--réglage-du-tour-proposé-à-lexécution">ADR-0040 — Ex aequo à la barre de qualification : réglage du tour, proposé à l'exécution<a class="headerlink" href="#adr-0040--ex-aequo-à-la-barre-de-qualification--réglage-du-tour-proposé-à-lexécution" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (nom du champ de <code>TableauGenerated</code> : <code>matches</code> ; tableau composé par l'écran, choix appliqué par <code>tableauCut</code> ; validé par le mainteneur) ; amendée le 2026-11-26 (tirage au sort <code>'draw'</code> d'après FIE o.73.2.f ; barrage F1b reporté, FIE o.73.3 ; validé par le mainteneur) ; amendée le 2026-11-29 (<code>'barrage'</code> accepté : poule de barrage en 5 touches, déroulé et journal de l'ADR-0049 ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-26 (nom du champ de <code>TableauGenerated</code> : <code>matches</code> ; tableau composé par l'écran, choix appliqué par <code>tableauCut</code> ; validé par le mainteneur) ; amendée le 2026-11-26 (tirage au sort <code>'draw'</code> d'après FIE o.73.2.f ; barrage F1b reporté, FIE o.73.3 ; validé par le mainteneur) ; amendée le 2026-11-29 (<code>'barrage'</code> accepté : poule de barrage en 5 touches, déroulé et journal de l'ADR-0049 ; validé par le mainteneur) ; amendée le 2026-12-09 (o.73.2.f appliqué par analogie au tirage <code>'draw'</code> ; décision inchangée ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-26</li>
 <li><strong>Tickets</strong> : #2013 (étape F, lot F1 ; question Q8), #1948 ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (<code>AdvancementRule</code>), <a href="../0039-scission-competitions-filles/">ADR-0039</a> (scission par rang)</li>
 </ul>
@@ -3109,8 +3109,9 @@
 <li><code>'initial_ranking'</code> : les ex aequo à la barre sont départagés par le rang d'entrée du tour
   (classement initial au premier tour, place au tour précédent ensuite) ; le quota est tenu.
   Rang d'entrée égal ou absent : ordre du classement, puis nom.</li>
-<li><code>'draw'</code> : les ex aequo à la barre sont départagés par tirage au sort (FIE o.73.2.f) ; le
-  quota est tenu. Le hasard est injecté dans la coupe (ADR-0002 : <code>random</code> en paramètre de
+<li><code>'draw'</code> : les ex aequo à la barre sont départagés par tirage au sort, par analogie avec FIE
+  o.73.2.f, qui départage un rang et non la barre (à la barre, la règle FIE est o.73.3 : tous
+  qualifiés) <em>(amendé le 2026-12-09 : remplace « (FIE o.73.2.f) »)</em> ; le quota est tenu. Le hasard est injecté dans la coupe (ADR-0002 : <code>random</code> en paramètre de
   <code>cutAtBar</code>), tiré au moment de la coupe ; le résultat est figé par les événements de la coupe
   (ci-dessous) et n'est jamais retiré au rejeu. <em>(Ajout du 2026-11-26.)</em></li>
 <li><code>'barrage'</code> : les ex aequo à la barre sont départagés par une poule de barrage en 5 touches,
