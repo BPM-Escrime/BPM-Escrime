@@ -1344,6 +1344,11 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                     <td className="px-3 py-2 font-semibold text-gray-900">
                       {r.team.name}
                       <span className="text-xs text-gray-400 font-normal ml-2">{r.team.club}</span>
+                      {withdrawn[r.team.id]?.reason === 'abandon' && (
+                        <span className="ml-2 text-xs text-red-600 font-semibold">
+                          {t('teams.statusAbandoned')}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-center text-green-700 font-bold">
                       {r.victories}

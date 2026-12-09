@@ -656,6 +656,32 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
     expect(divergences(comp.id)).toEqual([]);
   });
 
+  it('classement : l’équipe qui abandonne garde son rang, « N’a pas terminé » ; hors liste des retirées', async () => {
+    const comp = teamCompetition();
+    await teamsByContract(comp.id, ['Alpha', 'Bravo', 'Charlie']);
+    await call('generateTeamPools', { competitionId: comp.id });
+    const [first] = db.getTeamMatchesByCompetition(comp.id);
+    const name = db.getTeamsByCompetition(comp.id).find(t => t.id === first.teamAId)!.name;
+    await call('withdrawTeam', {
+      competitionId: comp.id,
+      matchId: first.id,
+      teamId: first.teamAId,
+      reason: 'abandon',
+    });
+    openAt(comp.id, 'teamranking');
+    renderView(comp);
+    // Ligne classée (rang conservé) avec la mention d’abandon
+    await screen.findAllByText(name);
+    const rows = screen
+      .getAllByText(name)
+      .map(el => el.closest('tr'))
+      .filter((tr): tr is HTMLTableRowElement => tr !== null);
+    expect(rows.some(tr => within(tr).queryByText("N'a pas terminé") !== null)).toBe(true);
+    // Liste des équipes exclues : vide pour un abandon
+    expect(screen.queryByRole('list', { name: /retirées ou exclues/ })).toBeNull();
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
   it('carton E (arène Sabre Laser) : escalade du moteur, annulation', async () => {
     const comp = teamCompetition(Weapon.LASER, { teamFormat: 'laser-arena' });
     await teamsByContract(comp.id, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
