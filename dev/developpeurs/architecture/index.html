@@ -415,8 +415,6 @@
       
         
       
-        
-      
     
     
     
@@ -1289,8 +1287,6 @@
       
         
       
-        
-      
     
     
     
@@ -1377,33 +1373,6 @@
     
   
   Scénarios de match
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guides/interface-tablette/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Interface tablette
 
     
   </span>
@@ -2448,8 +2417,6 @@
       
         
       
-        
-      
     
     
     
@@ -2713,17 +2680,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#95-code-sans-importeur" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        9.5 Code sans importeur
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -2917,33 +2873,6 @@
     
   
   Primitives d'interface
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flux-de-tournoi/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Flux de tournoi
 
     
   </span>
@@ -3375,17 +3304,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#95-code-sans-importeur" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        9.5 Code sans importeur
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -3466,7 +3384,7 @@ Décisions d'architecture : <a href="../adr/">adr/</a> ; couches et inventaire d
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>│   │   ├── index.tsx, index.html, App.tsx
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>│   │   ├── components/           # ~90 composants (+ tests)
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│   │   │   ├── analytics/        # AnalyticsCharts, TouchZoneHeatmap
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│   │   │   ├── common/           # CollapseToggle, NumericKeypad
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│   │   │   ├── common/           # CollapseToggle, ...
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>│   │   │   ├── competition/      # CompetitionHeader, CompetitionNav, ExportCenterModal,
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>│   │   │   │                     # KioskScoreEntry
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>│   │   │   ├── formula/          # FormulaBuilder, FormulaPhaseCard, AdvancementRuleEditor,
@@ -3478,63 +3396,59 @@ Décisions d'architecture : <a href="../adr/">adr/</a> ; couches et inventaire d
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>│   │   │   └── wiki/             # Aide intégrée (WikiArticleRenderer, wikiData)
 <a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>│   │   ├── hooks/                # 19 hooks (useAppState, usePoolManagement, useHistory, ...)
 <a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>│   │   ├── contexts/             # TranslationContext
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>│   │   ├── services/             # offlineStorage, offlineSync
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>│   │   ├── locales/              # fr, en, br, ca, de, es, pt, it, ru, zh-HK
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>│   │   ├── styles/, assets/
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>│   │   └── sw.js                 # Service worker
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>│   │
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>│   ├── features/                 # Couche d'interface : stores Zustand + services (ADR-0004)
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>│   │   ├── analytics/            # analyticsService, useAnalyticsStore, FencerDetailModal (KPI : shared/domain/analytics)
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>│   │   ├── bracket/              # bracketGenerator, bracketService
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>│   │   ├── competition/          # competitionService, useCompetitionStore (immer)
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>│   │   ├── doubleelimination/    # useDEBracketStore
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>│   │   ├── latefencers/          # useLateFencerStore
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>│   │   ├── matchAuditLog/        # useMatchAuditStore
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>│   │   ├── pdfTemplates/         # usePdfTemplateStore
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>│   │   ├── penalties/            # penaltyUtils, usePenaltyStore (types : shared/domain/penalties)
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>│   │   ├── pools/                # poolCalculator, poolService, usePoolStore
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>│   │   └── teams/                # useTeamStore (règles : shared/domain/teams, #1979)
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>│   │
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>│   ├── shared/                   # Code commun main/renderer
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>│   │   ├── types/                # index.ts (domaine), remote.ts, preload.ts, pdfTemplate.types.ts
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>│   │   ├── services/             # errorService, ffeConnect, logger,
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>│   │   │                         # notification, performance, refereeManager
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>│   │   └── utils/
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>│   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>│   │       │                     # rankingParser, common
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>│   │       ├── pdfExport/        # core, poolPdf, tableauPdf, bracketTreePdf, rankingPdf,
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>│   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>│   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>│   │       ├── cardSystem, touchSystem, customTouchSystem, customRankingCalculator
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>│   │       ├── questScheduler, splitCompetition, tournamentTemplates
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>│   │       ├── fencerStatsCalculator, refereeStats, postTournamentReport
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>│   │       └── bulkImport, fencerExport, multiFormatExport, ...
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>│   │
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>│   ├── database/
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>│   │   ├── index.ts              # DatabaseManager
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>│   │   ├── validation.ts         # Validation des entrées IPC
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>│   │   └── migrations/           # Runner + migrations versionnées (migrations.ts)
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>│   │
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>│   ├── remote/                   # Pages web servies aux appareils du réseau
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>│   │   ├── referee.html          # Tablette d'arbitrage individuelle
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>│   │   ├── arena.html            # Écran d'arène
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>│   │   ├── teamReferee.html, teamArena.html   # Sabre Laser équipe
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>│   │   ├── pool.html, pool-ocr.html           # Feuille de poule, saisie par photo
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>│   │   ├── public.html, overlay.html, overlay-config.html, matchs.html
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>│   │   ├── kiosk.html, dashboard.html, lobby.html
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>│   │   ├── login.html, checkin.html, register.html, trainer.html
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>│   │   ├── app.js, common.js, i18n.js, styles.css, sw.js
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>│   │   └── unicorn-bg.png
-<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>│   │
-<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>│   └── examples/
-<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>├── e2e/                          # Playwright : app, competition(-full), pools, tableau,
-<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>│                                 # import-export, remote-scoring, accessibility
-<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>├── scripts/                      # version, check-i18n-completeness, check-bundle-size
-<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>├── resources/                    # Icônes, ressources packagées
-<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>├── docs/, wiki/                  # Documentation
-<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>├── webpack.main.config.js, webpack.renderer.config.js
-<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>├── vitest.config.ts, playwright.config.ts, eslint.config.js, tsconfig.json, typedoc.json
-<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>└── version.json                  # { version, build, date }
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>│   │   ├── locales/              # fr, en, br, ca, de, es, pt, it, ru, zh-HK
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>│   │   └── styles/, assets/
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>│   │
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>│   ├── features/                 # Couche d'interface : stores Zustand + services (ADR-0004)
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>│   │   ├── analytics/            # analyticsService, useAnalyticsStore, FencerDetailModal (KPI : shared/domain/analytics)
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>│   │   ├── bracket/              # bracketGenerator, bracketService
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>│   │   ├── competition/          # competitionService, useCompetitionStore (immer)
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>│   │   ├── matchAuditLog/        # useMatchAuditStore
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>│   │   ├── pdfTemplates/         # usePdfTemplateStore
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>│   │   ├── penalties/            # penaltyUtils, usePenaltyStore (types : shared/domain/penalties)
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>│   │   ├── pools/                # poolCalculator, poolService, usePoolStore
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>│   │   └── teams/                # useTeamStore (règles : shared/domain/teams, #1979)
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>│   │
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>│   ├── shared/                   # Code commun main/renderer
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>│   │   ├── types/                # index.ts (domaine), remote.ts, preload.ts, pdfTemplate.types.ts
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>│   │   ├── services/             # ffeConnect, logger,
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>│   │   │                         # notification, performance, refereeManager
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>│   │   └── utils/
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>│   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>│   │       │                     # rankingParser, common
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>│   │       ├── pdfExport/        # core, poolPdf, tableauPdf, bracketTreePdf, rankingPdf,
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>│   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>│   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>│   │       ├── cardSystem, customRankingCalculator
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>│   │       ├── questScheduler, splitCompetition, tournamentTemplates
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>│   │       ├── fencerStatsCalculator, refereeStats, postTournamentReport
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>│   │       └── fencerExport, multiFormatExport, ...
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>│   │
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>│   ├── database/
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>│   │   ├── index.ts              # DatabaseManager
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>│   │   ├── validation.ts         # Validation des entrées IPC
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>│   │   └── migrations/           # Runner + migrations versionnées (migrations.ts)
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>│   │
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>│   ├── remote/                   # Pages web servies aux appareils du réseau
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>│   │   ├── referee.html          # Tablette d'arbitrage individuelle
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>│   │   ├── arena.html            # Écran d'arène
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>│   │   ├── teamReferee.html, teamArena.html   # Sabre Laser équipe
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>│   │   ├── pool.html, pool-ocr.html           # Feuille de poule, saisie par photo
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>│   │   ├── public.html, overlay.html, overlay-config.html, matchs.html
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>│   │   ├── kiosk.html, dashboard.html, lobby.html
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>│   │   ├── login.html, checkin.html, register.html, trainer.html
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>│   │   ├── app.js, common.js, i18n.js, styles.css, sw.js
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>│   │   └── unicorn-bg.png
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>│   │
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>│   └── examples/
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>├── e2e/                          # Playwright : app, competition(-full), pools, tableau,
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>│                                 # import-export, remote-scoring, accessibility
+<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>├── scripts/                      # version, check-i18n-completeness, check-bundle-size
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>├── resources/                    # Icônes, ressources packagées
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>├── docs/, wiki/                  # Documentation
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>├── webpack.main.config.js, webpack.renderer.config.js
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>├── vitest.config.ts, playwright.config.ts, eslint.config.js, tsconfig.json, typedoc.json
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>└── version.json                  # { version, build, date }
 </code></pre></div>
 <h2 id="3-processus-principal">3. Processus principal<a class="headerlink" href="#3-processus-principal" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4238,14 +4152,6 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 </tr>
 </tbody>
 </table>
-<h3 id="95-code-sans-importeur">9.5 Code sans importeur<a class="headerlink" href="#95-code-sans-importeur" title="Permanent link">&para;</a></h3>
-<p>À supprimer dans une PR dédiée (hors refactor, aucun changement visible) :
-<code>components/TouchOptimizedReferee.tsx</code>, <code>components/LiveDashboard.tsx</code>,
-<code>hooks/usePoolOptimizations.ts</code>, <code>hooks/useElectronDB.ts</code>, <code>hooks/useEventManager.ts</code>,
-<code>hooks/useKeyboardShortcuts.ts</code>, <code>hooks/useTheme.ts</code>, <code>services/offlineSync.ts</code>, et six composants :
-<code>CardModal</code>, <code>ChangePoolModal</code>,
-<code>MultiStripManager</code>, <code>OptimizedPoolGrid</code>, <code>VoiceScoreController</code>, <code>VirtualList</code>.
-<code>features/bracket/services/bracketService.ts</code> n'est appelé nulle part hors de son module.</p>
 
 
 
