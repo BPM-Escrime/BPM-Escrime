@@ -101,21 +101,19 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 90 | 979 |
-| `src/shared/services/` | 7 | 59 |
+| `src/shared/utils/` | 85 | 886 |
+| `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
-| Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
-| Feature `latefencers` (`src/features/latefencers/`) | 1 | 14 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
 | Feature `pdfTemplates` (`src/features/pdfTemplates/`) | 1 | 6 |
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 31 | 315 |
-| `src/main/` | 203 | 1862 |
-| `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 53 | 307 |
-| `src/renderer/components/` | 181 | 1137 |
+| `src/main/` | 203 | 1863 |
+| `src/renderer/services/` | 12 | 55 |
+| `src/renderer/hooks/` | 50 | 279 |
+| `src/renderer/components/` | 178 | 1128 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 505 |
 | `src/renderer/api/` | 10 | 46 |
@@ -129,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1295 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **825** | **6878** |
+| **Total** | **808** | **6681** |
 
-Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 781 fichiers, 6614 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -174,51 +172,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - idempotent
   - prédicat : tout exclu au bas sans rang (classement final générique, ADR-0043, F4d)
   - exclu simple (sans carton noir) : rang conservé
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/bulkImport.test.ts</code> — 32 tests</summary>
-
-- **parseCSV**
-  - parse une ligne simple
-  - parse plusieurs lignes
-  - gère les champs entre guillemets
-  - gère les guillemets doubles à l'intérieur des champs
-  - trim les espaces
-  - retourne un tableau vide pour une chaîne vide
-- **parseExcel**
-  - parse du contenu TSV
-  - trim les cellules
-- **autoDetectMapping**
-  - détecte les colonnes Club, Licence, Nation, Classement, Sexe
-  - détecte les colonnes ranking et gender anglais
-  - utilise 0/1 comme fallback si non détecté
-  - retourne un objet avec toutes les clés requises
-- **importFencers**
-  - importe des tireurs valides
-  - mappe correctement les champs
-  - gère les genres français (H/F)
-  - ignore les lignes vides
-  - renvoie une erreur pour données vides
-  - signale les erreurs de validation (lastName manquant)
-  - signale les erreurs de validation (firstName manquant)
-  - signale une erreur pour un classement invalide
-  - utilise FRA comme nationalité par défaut
-  - fonctionne sans en-tête (hasHeader=false) avec mapping numérique
-  - importe plusieurs tireurs en reportant les erreurs ligne par ligne
-- **generateImportTemplate**
-  - retourne un template CSV non vide
-  - contient les colonnes standard
-- **detectFileType**
-  - détecte le CSV
-  - détecte l'Excel (TSV)
-  - retourne unknown si non reconnu
-  - TSV prime sur CSV si les deux sont présents
-- **bulkImportFencers**
-  - importe depuis un CSV valide
-  - importe depuis du TSV
-  - détecte automatiquement le type si non fourni
 
 </details>
 
@@ -493,25 +446,8 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/customRankingCalculator.test.ts</code> — 33 tests</summary>
+<summary><code>src/shared/utils/customRankingCalculator.test.ts</code> — 19 tests</summary>
 
-- **buildRankingComparator**
-  - sorts by vm\_ratio — higher ratio ranks first
-  - returns 0 when tied on all criteria
-  - falls through to secondary criterion when primary is tied
-  - ignores disabled criteria
-  - resolves direct\_bout via match map
-  - sorts by touches\_received ascending (less is better)
-  - sorts by initial\_ranking ascending
-- **calculatePoolRankingCustom**
-  - ranks 3 fencers by vm\_ratio
-  - assigns ranks starting at 1
-  - pushes forfeit fencers to end
-  - pushes excluded fencers to end
-  - handles pool with no completed matches
-- **calculateOverallRankingCustom**
-  - combines rankings from multiple pools
-  - assigns overallRank to all entries
 - **resolveAdvancement**
   - mode all — advances everyone
   - mode fixed\_count — advances exact count
@@ -533,23 +469,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - tableau sans petite finale : tireurs − 1 (exempts non comptés)
   - petite finale : tableau de 8 → 8 matchs, durée comprise
   - toutes les places : tableau de 16 → 32 matchs ; borne 8 → 20 (15, 3e place, places 5-8)
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/customTouchSystem.test.ts</code> — 8 tests</summary>
-
-- **calculateMatchScoreCustom**
-  - retourne 0-0 sans touche
-  - additionne les points par zone et par tireur
-  - attribue 1 point par défaut pour une zone inconnue
-  - traite tout fencerId non-A comme B
-- **isMatchCompleteCustom**
-  - est complet quand A atteint le maxScore
-  - est complet quand B atteint le maxScore
-  - n’est pas complet en dessous du maxScore
-- **getDefaultZones**
-  - retourne 3 zones avec des points décroissants
 
 </details>
 
@@ -615,15 +534,13 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/errorLogger.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/utils/errorLogger.test.ts</code> — 6 tests</summary>
 
 - **logError / getErrorLogs**
   - persiste une erreur avec message et stack
   - accepte une chaîne en entrée (sans stack)
 - **logWarning / logInfo**
   - enregistre les niveaux warn et info
-- **getErrorStats**
-  - compte par niveau et liste les récents
 - **clearErrorLogs**
   - supprime tous les logs
 - **exportLogs**
@@ -1425,20 +1342,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfTemplates.test.ts</code> — 6 tests</summary>
-
-- **TEMPLATES**
-  - contient au moins un modèle
-  - chaque clé correspond à l’id du modèle
-  - chaque modèle a un nom, une description et une organisation
-  - toutes les couleurs sont des valeurs hexadécimales valides
-  - chaque modèle définit des tailles de police positives
-- **getAvailableTemplates**
-  - retourne toutes les valeurs de TEMPLATES
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/personIdentity.test.ts</code> — 3 tests</summary>
 
 - **personIdentity (#1880)**
@@ -1827,42 +1730,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/touchSystem.test.ts</code> — 23 tests</summary>
-
-- **ZONE\_POINTS - Points par zone FFE**
-  - Zone A (Main/Arme) = 1 point
-  - Zone B (Bras/Jambes) = 3 points
-  - Zone C (Tête/Tronc) = 5 points
-- **createTouch**
-  - **Mode Normal - Toutes zones valides**
-    - Zone A crée une touche de 1 point
-    - Zone B crée une touche de 3 points
-    - Zone C crée une touche de 5 points
-    - assigne correctement matchId et fencerId
-    - génère un ID unique
-    - ajoute un timestamp
-  - **Mode Mort Subite - Seule Zone C compte**
-    - Zone C donne 5 points normalement
-    - Zone A donne 0 points (reversed)
-    - Zone B donne 0 points (reversed)
-- **undoLastTouch**
-  - supprime la dernière touche du tireur
-  - ne supprime que les touches du tireur spécifié
-  - retourne le tableau intact si pas de touches pour ce tireur
-  - retourne tableau vide si tableau vide
-- **getTouchSummary**
-  - calcule le total des points
-  - compte les touches par zone
-  - ignore les touches reversed
-  - filtre par tireur
-  - retourne 0 si pas de touches
-- **Constantes de style**
-  - ZONE\_COLORS définit les couleurs hex
-  - ZONE\_BG\_CLASSES définit les classes Tailwind
-
-</details>
-
-<details>
 <summary><code>src/shared/utils/tournamentSimulator.test.ts</code> — 5 tests</summary>
 
 - **createRng**
@@ -1872,24 +1739,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - est reproductible : même graine → même vainqueur
   - tient pour %i tireurs _(each)_
   - refuse moins de 4 tireurs
-
-</details>
-
-<details>
-<summary><code>src/shared/utils/tournamentTemplates.test.ts</code> — 9 tests</summary>
-
-- **OFFICIAL\_TEMPLATES**
-  - contient au moins un modèle officiel
-  - a des ids uniques
-  - expose une catégorie valide pour chaque modèle
-  - getOfficialTemplates retourne la même liste
-- **getTemplateById**
-  - retrouve un modèle officiel existant
-  - retourne null pour un id inconnu
-- **applyTemplate**
-  - reporte arme, genre, catégorie, couleur et settings
-  - utilise le nom du modèle comme titre par défaut
-  - utilise le titre fourni s’il est présent
 
 </details>
 
@@ -1927,35 +1776,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 ### `src/shared/services/`
-
-<details>
-<summary><code>src/shared/services/errorService.test.ts</code> — 6 tests</summary>
-
-- **ErrorService.handle**
-  - utilise logWarning pour une sévérité low
-  - utilise logError pour les sévérités \>= medium
-  - utilise medium par défaut
-  - enveloppe une valeur non-Error dans une Error
-  - émet un évènement bp:critical-error en sévérité critical
-  - n’émet pas d’évènement pour une sévérité non critical
-
-</details>
-
-<details>
-<summary><code>src/shared/services/ffeConnectService.test.ts</code> — 8 tests</summary>
-
-- **constructor**
-  - accepte l’URL par défaut (https)
-  - refuse une base non https
-  - refuse une URL invalide
-- **toFencer**
-  - mappe les champs de base + statut par défaut
-  - mappe le sexe F vers FEMALE
-  - reporte le classement sur ranking et initialRanking
-  - parse une date de naissance valide
-  - ignore une date de naissance invalide
-
-</details>
 
 <details>
 <summary><code>src/shared/services/keyValueStore.test.ts</code> — 2 tests</summary>
@@ -2001,21 +1821,8 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/services/performanceService.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/services/performanceService.test.ts</code> — 7 tests</summary>
 
-- **CacheService**
-  - stocke et relit une valeur
-  - retourne undefined pour une clé absente
-  - supprime et vide le cache
-  - calcule le hitRate et la taille
-  - a un hitRate de 0 sans accès
-  - **expiration TTL**
-    - expire une entrée après son TTL
-    - respecte un TTL par entrée
-- **memoize**
-  - ne calcule qu’une fois pour les mêmes arguments
-  - recalcule pour des arguments différents
-  - utilise le générateur de clé fourni
 - **calculateVirtualListState**
   - démarre à 0 en haut de liste
   - décale start/offset selon le scroll et l’overscan
@@ -2025,8 +1832,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - transmet les arguments du dernier appel
   - cancel() abandonne l’appel en attente
   - flush() exécute immédiatement, une seule fois
-- **throttle**
-  - exécute immédiatement puis limite les appels
 
 </details>
 
@@ -2087,65 +1892,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - écart final mémorisé puis effacé
   - JSON corrompu : valeurs vides
   - fin de compétition projetée conservée après génération du tableau (#1817)
-
-</details>
-
-### Feature `doubleelimination` (`src/features/doubleelimination/`)
-
-<details>
-<summary><code>src/features/doubleelimination/hooks/useDEBracketStore.test.tsx</code> — 13 tests</summary>
-
-- **generateBracket**
-  - crée un tableau winners + finale pour 8 tireurs
-  - arrondit la taille à la puissance de 2 supérieure
-- **updateMatchResult**
-  - enregistre le score, le vainqueur et marque le match terminé
-- **advanceWinner**
-  - place le vainqueur dans le prochain match qui l'attend
-  - ne fait rien si le match source est incomplet
-- **advanceLoser**
-  - envoie le perdant dans le tableau des repêchés et marque son round d’élimination
-- **resetGrandFinal**
-  - ajoute une deuxième manche de finale et pose resetRequired
-- **getFencerPath / getNextMatch / isInLosersBracket**
-  - retrouve le parcours, le prochain match et la présence en repêchage
-- **canWinChampionship**
-  - retourne false pour un tireur éliminé
-  - retourne true pour un tireur toujours en lice
-- **finalizeBracket / getFinalRanking**
-  - désigne le champion et classe les tireurs par round d’élimination
-  - renvoie un classement vide si le tableau n'est pas terminé
-- **clearBracket**
-  - réinitialise le tableau et les tireurs
-
-</details>
-
-### Feature `latefencers` (`src/features/latefencers/`)
-
-<details>
-<summary><code>src/features/latefencers/hooks/useLateFencerStore.test.tsx</code> — 14 tests</summary>
-
-- **registerFencer / markAsPresent**
-  - enregistre un tireur en attente
-  - remplace l’entrée existante (pas de doublon)
-  - markAsPresent retire le tireur
-- **updateDelays - statuts selon les seuils**
-  - passe en "warned" au-delà du seuil d’avertissement
-  - passe en "critical" sans auto-forfait
-  - passe en "forfeit" avec auto-forfait au-delà du seuil
-- **sélecteurs**
-  - getLateFencers / getCriticalFencers filtrent par délai
-- **sendWarning / getForfeitCandidates / getFencerStatus**
-  - sendWarning incrémente le compteur d’avertissements
-  - getForfeitCandidates filtre les tireurs au-delà du seuil de forfait
-  - getFencerStatus renvoie undefined pour un tireur inconnu
-- **updateConfig**
-  - fusionne la config partielle sans écraser le reste
-- **startMonitoring / stopMonitoring**
-  - active isMonitoring et rafraîchit les délais périodiquement
-- **markAsForfeit / getLateStats**
-  - markAsForfeit force le statut forfeit
-  - getLateStats agrège les compteurs
 
 </details>
 
@@ -6291,7 +6037,7 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/windowSecurity.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/windowSecurity.test.ts</code> — 16 tests</summary>
 
 - **isAppUrl (#1148)**
   - prod : file:// du bundle uniquement
@@ -6313,6 +6059,7 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - **CSP de session (#1343)**
   - fenêtre principale : style-src strict
   - impression / PDF : unsafe-inline pour les styles seulement
+  - connect-src : self, localhost et GitHub seulement (ADR-0026 : la CSP de l'écran ne change pas)
   - seules les fenêtres de l’application (principale, détachées) sont strictes
 
 </details>
@@ -6380,42 +6127,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - renameLogo ignore un nom vide
   - removeLogo bascule le logo actif
   - logoNameFromFile retire l’extension
-
-</details>
-
-<details>
-<summary><code>src/renderer/services/offlineStorage.test.ts</code> — 6 tests</summary>
-
-- **cache compétition**
-  - met en cache et relit une compétition
-  - retourne null/undefined pour une compétition absente
-- **pending actions**
-  - ajoute, liste (triées par timestamp) et supprime
-  - incrémente le compteur de tentatives
-- **conflits**
-  - ajoute, liste (non résolus) et résout
-- **getSyncStatus**
-  - agrège les compteurs en attente et conflits
-
-</details>
-
-<details>
-<summary><code>src/renderer/services/offlineSync.test.ts</code> — 10 tests</summary>
-
-- **triggerSync - gardes**
-  - échoue si hors ligne
-  - échoue si une synchro est déjà en cours
-- **triggerSync - succès**
-  - synchronise une file vide et notifie les callbacks
-- **helpers / état**
-  - isCurrentlyOnline reflète le drapeau interne
-  - getEntityTypeFromAction déduit le type
-  - getEntityIdFromAction extrait l’identifiant
-- **conflits - deux tablettes hors ligne modifient le même match**
-  - un 409 serveur transforme l’action en conflit stocké, sans bloquer les autres actions
-  - resolveConflict("local") écrase le serveur avec la version locale
-  - resolveConflict("remote") accepte la version serveur et met en cache
-  - resolveConflict échoue si le conflit est introuvable
 
 </details>
 
@@ -6895,22 +6606,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useEventManager.test.tsx</code> — 8 tests</summary>
-
-- **useEventManager - listeners**
-  - ajoute et déclenche un listener
-  - removeEventListener stoppe la réception
-  - cleanup retire tous les listeners
-  - retire les listeners au démontage
-- **useEventManager - timers**
-  - managedSetTimeout exécute après le délai
-  - managedClearTimeout annule le timer
-  - cleanup annule les intervals en cours
-  - annule les timers au démontage
-
-</details>
-
-<details>
 <summary><code>src/renderer/hooks/useExport.test.tsx</code> — 12 tests</summary>
 
 - **exportFencersList**
@@ -6992,6 +6687,15 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useFormulaTemplates.test.tsx</code> — 2 tests</summary>
+
+- **useFormulaTemplates : reprise des modèles locaux (ADR-0033)**
+  - enregistre chaque modèle local sur le poste, puis efface la clé locale
+  - modèle refusé par le poste : il reste dans la clé locale
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useGregAutoPublish.test.ts</code> — 2 tests</summary>
 
 - **useGregAutoPublish**
@@ -7011,20 +6715,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - getHistoryInfo reflète les compteurs undo/redo
   - clear réinitialise tout
   - appelle les callbacks onUndo / onRedo
-
-</details>
-
-<details>
-<summary><code>src/renderer/hooks/useKeyboardShortcuts.test.tsx</code> — 7 tests</summary>
-
-- **useKeyboardShortcuts**
-  - déclenche l’action sur la bonne touche + modificateur
-  - ne déclenche pas si les modificateurs ne correspondent pas
-  - respecte enabled=false
-  - ignore les raccourcis dans un input (sauf Escape)
-  - appelle preventDefault par défaut
-  - respecte preventDefault=false
-  - capture les erreurs de l’action sans planter
 
 </details>
 
@@ -7074,25 +6764,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - vrai si tous les matchs sont terminés
 - **computePoolRanking**
   - retourne un classement (tableau)
-
-</details>
-
-<details>
-<summary><code>src/renderer/hooks/usePoolOptimizations.test.tsx</code> — 8 tests</summary>
-
-- **usePoolCalculations - fencerStats**
-  - agrège victoires, touches et matchs joués
-  - ignore les matchs non terminés
-- **useOrderedMatches**
-  - réordonne tous les matchs (permutation) en limitant les enchaînements
-  - sépare terminés et en attente
-- **useScoreEditing**
-  - startEditing initialise les champs depuis le match
-  - cancelEditing réinitialise tout
-- **useFencerDisplay**
-  - formate l’affichage long et court
-- **usePoolGridData**
-  - remplit la grille avec scores et vainqueur
 
 </details>
 
@@ -7190,20 +6861,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - isole l’instantané des mutations en place
   - refuse l’annulation après transmission d’une piste
   - refuse l’annulation après les résultats finaux
-
-</details>
-
-<details>
-<summary><code>src/renderer/hooks/useTheme.test.tsx</code> — 7 tests</summary>
-
-- **useTheme**
-  - par défaut "default" sans classe de thème
-  - setTheme applique la classe et persiste
-  - passer à "default" retire les classes de thème
-  - toggleTheme bascule dark/light
-  - charge le thème sauvegardé au montage
-  - isLight vrai en mode clair
-  - expose 3 thèmes disponibles
 
 </details>
 
@@ -7333,16 +6990,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - **moveItem**
   - déplace vers le haut et le bas
   - borne aux extrémités
-
-</details>
-
-<details>
-<summary><code>src/renderer/components/ChangePoolModal.test.tsx</code> — 3 tests</summary>
-
-- **ChangePoolModal**
-  - liste les autres poules (pas la poule courante)
-  - le bouton déplacer est désactivé tant qu’aucune poule n’est choisie
-  - sélectionner une poule puis déplacer appelle onMove + onClose
 
 </details>
 
@@ -7660,14 +7307,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/LiveInterPoolRanking.test.tsx</code> — 1 test</summary>
-
-- **LiveInterPoolRanking**
-  - ne lance aucun timer et ne recalcule que lorsque les poules changent
-
-</details>
-
-<details>
 <summary><code>src/renderer/components/McpSettingsSection.test.tsx</code> — 9 tests</summary>
 
 - **McpSettingsSection**
@@ -7680,16 +7319,6 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - refus %s (#2260) : toast d’erreur, liste inchangée _(each)_
   - succès : pas de toast d’erreur
   - sans bureau (navigateur, vue DT) : bouton d’ajout absent, liste affichée
-
-</details>
-
-<details>
-<summary><code>src/renderer/components/MultiStripManager.test.tsx</code> — 3 tests</summary>
-
-- **MultiStripManager**
-  - affiche le titre avec le nombre de pistes
-  - rend une carte par piste
-  - le bouton fermer déclenche onClose
 
 </details>
 
@@ -9047,12 +8676,10 @@ Unitaires : 798 fichiers, 6811 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/liveViewsRenderGuard.test.tsx</code> — 3 tests</summary>
+<summary><code>src/renderer/components/liveViewsRenderGuard.test.tsx</code> — 1 test</summary>
 
-- **garde-fou de rendus — vues live (#1302)**
-  - LiveInterPoolRanking : 0 rendu en 10 s
+- **garde-fou de rendus — préparation des poules (#1302)**
   - PoolPrepView : 0 rendu en 10 s
-  - LiveDashboard : seule l'horloge (1 Hz) rend, soit au plus 10 rendus en 10 s
 
 </details>
 
