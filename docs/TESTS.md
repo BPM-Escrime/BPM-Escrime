@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 88 | 953 |
+| `src/shared/utils/` | 88 | 955 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **822** | **6840** |
+| **Total** | **822** | **6842** |
 
-Unitaires : 795 fichiers, 6773 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 795 fichiers, 6775 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -775,12 +775,13 @@ Unitaires : 795 fichiers, 6773 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/fileParser/federalImport.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/utils/fileParser/federalImport.test.ts</code> — 19 tests</summary>
 
 - **decodeXmlEntities**
   - décode les entités nommées et numériques en un seul passage
 - **parseXMLFile (#1938)**
   - décode les entités, lit la date de naissance
+  - date de naissance : jj.mm.aaaa, jj/mm/aaaa ou ISO ; date impossible ignorée
   - reconstitue les équipes depuis l'attribut Equipe (section \<Equipes/\> vide)
   - utilise le nom de la section \<Equipes\> quand Equipe référence un ID
   - lit le rang d’entrée de l’équipe (Classement) quand le fichier le porte (docs/adr/0044)
@@ -1032,7 +1033,7 @@ Unitaires : 795 fichiers, 6773 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 64 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 65 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1049,6 +1050,7 @@ Unitaires : 795 fichiers, 6773 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - produces valid XML declaration
   - includes competition title
   - includes fencer data
+  - date de naissance : jour enregistré, quel que soit le fuseau
   - escapes XML special chars in title
   - uses final rank from finalResults when available
   - uses CompetitionIndividuelle root tag
