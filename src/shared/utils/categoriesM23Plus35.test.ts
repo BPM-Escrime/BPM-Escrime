@@ -136,10 +136,10 @@ describe('catégories M23 et +35 (docs/adr/0050)', () => {
     expect(getDefaultMaxScores(Weapon.FOIL, Category.V35)).toEqual({ pool: 5, table: 10 });
   });
 
-  it('export FFF : M23 → senior, +35 → veteran', () => {
+  it('export FFF : M23 → m23, +35 → veteran', () => {
     const line = (category: Category) =>
-      exportResultsToFFF(competition(category), []).split('\n')[1];
-    expect(line(Category.U23).split(';')[3]).toBe('senior');
+      exportResultsToFFF(competition(category), []).split('\r\n')[1];
+    expect(line(Category.U23).split(';')[3]).toBe('m23');
     expect(line(Category.V35).split(';')[3]).toBe('veteran');
   });
 

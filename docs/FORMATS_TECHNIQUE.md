@@ -270,7 +270,7 @@ FFF;WIN;COMPETITION;<organisateur>
 NOM,Prénom,naissance,sexe,nation;;licence,région,club,classement,,département;<position>,
 ```
 
-Arme : `fleuret`, `epee`, `sabre` (le sabre laser s'écrit `sabre`). Sexe : `M`, `F`, `X` (mixte). Catégorie : le code FFE de l'extranet en minuscules, comme l'export Engarde (`m9`, `m11`, `m13`, `m15`, `m17`, `m20`, `senior`, `v1` à `v4`) ; M23 s'écrit `senior` et +35 `veteran` (ADR-0050). Les virgules et points-virgules des champs libres sont remplacés par une espace.
+Arme : `fleuret`, `epee`, `sabre` (le sabre laser s'écrit `sabre`). Sexe : `M`, `F`, `X` (mixte). Catégorie : le code FFE de l'extranet en minuscules, comme l'export Engarde (`m9`, `m11`, `m13`, `m15`, `m17`, `m20`, `m23`, `senior`, `v1` à `v4`) ; +35 s'écrit `veteran` (ADR-0050). Les virgules et points-virgules des champs libres sont remplacés par une espace.
 
 - `.txt` : tableau lisible aux colonnes alignées (N°, Nom, Prénom, Sexe, Né(e) avec l'année seule, Nation, Club, Licence, Classement), pour l'impression ou la lecture. Il n'est pas fait pour être réimporté.
 

@@ -1,6 +1,6 @@
 # ADR-0050 — Les catégories d'épreuve M23 et +35 entrent dans `Category` (`U23`, `V35`), sans migration
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-30)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-30) ; amendée le 2026-12-09 (export FFF `U23` → `m23`, code FFE `M23` du règlement sportif et de BellePoule ; validé par le mainteneur)
 - **Date** : 2026-11-29
 - **Tickets** : #2371, #1948 ; complète [ADR-0039](0039-scission-competitions-filles.md) et [ADR-0047](0047-modeles-federaux-selection.md)
 
@@ -52,7 +52,9 @@
 - Libellé court (PDF, liste des tireurs) : `M23`, `+35`. Libellés traduits : clés
   `categories.U23` et `categories.V35` des 10 langues.
 - Scores par défaut : `U23` comme les seniors (5 / 15), `V35` comme les vétérans (5 / 10).
-- Export FFF : `U23` → `senior`, `V35` → `veteran`. Publication GREG : non publiable (code GREG
+- Export FFF : `U23` → `m23` (code FFE `M23` en minuscules, comme `m17`), `V35` → `veteran`.
+  _(Amendé le 2026-12-09 : remplace « Export FFF : `U23` → `senior`, `V35` → `veteran`. »)_
+  Publication GREG : non publiable (code GREG
   inconnu), refus explicite comme pour une catégorie absente de la table.
 - Durées de match (`shared/domain/durations`) : la clé porte le code (`U23`, `V35`) ; sans
   historique pour ce code, repli sur la clé sans catégorie, comme aujourd'hui.
