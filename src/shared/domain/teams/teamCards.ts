@@ -22,7 +22,7 @@ import {
 import { CardType } from '../penalties/penalty.types';
 import type { RelaySlot } from './relay';
 import type { TeamMatchCardRow } from './team.types';
-import { determineTeamCardEscalation, TEAM_CARD_REASON } from './teamCardEscalation';
+import { determineTeamCardEscalation } from './teamCardEscalation';
 
 // ─── Carton d'équipe « E » (arène Sabre Laser) ──────────────────────────────
 
@@ -30,11 +30,16 @@ import { determineTeamCardEscalation, TEAM_CARD_REASON } from './teamCardEscalat
 // (TeamPoolView n'embarque pas les règles du relais, budget du bundle)
 export {
   TEAM_CARD_DESIGNATION_DELAY_SEC,
-  TEAM_CARD_REASON,
   determineTeamCardEscalation,
   countTeamYellowCards,
   type TeamCardEscalationType,
 } from './teamCardEscalation';
+
+/**
+ * Seul motif connu du carton E : désignation tardive, posé quand le type vient de l'escalade
+ * (ADR-0028 § 9, amendement #2184) ; type choisi : motif absent (`null`)
+ */
+export const TEAM_CARD_REASON = 'late_designation' as const;
 
 export type TeamCardType = TeamMatchCardRow['type'];
 

@@ -52,7 +52,7 @@ import {
 } from '../../../shared/domain/teams/teamWithdrawal';
 import type { Card } from '../../../shared/types';
 import { PASSIVITY_TYPE_PREFIX } from '../../../shared/domain/teams/passivityCardTypes';
-import { TEAM_CARD_REASON } from '../../../shared/domain/teams/teamCardEscalation';
+import { TEAM_CARD_REASON } from '../../../shared/domain/teams/teamCards';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, readJournal, recordEvents } from './eventLog';

@@ -10,7 +10,7 @@ import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import type { TableauDrawFact, TeamsFact } from './projectCompetition';
 import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { PASSIVITY_TYPE_PREFIX } from '../teams/passivityCardTypes';
-import { TEAM_CARD_REASON } from '../teams/teamCardEscalation';
+import { TEAM_CARD_REASON } from '../teams/teamCards';
 import { dependentTeamMatches, tableOfMatch } from '../teams/teamClassification';
 
 /** Tirage rejoué depuis la charge d'un événement (graine, ou tirage manuel) */
