@@ -216,7 +216,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
             <div id={tooltipId} ref={tipRef} role="tooltip" style={tipStyle}>
               {content}
             </div>
-            {arrowStyle && <div style={arrowStyle} />}
+            {/* Flèche décorative, hors de la bulle (position fixe) : à masquer avec elle */}
+            {arrowStyle && <div className="tooltip-arrow" aria-hidden="true" style={arrowStyle} />}
           </>,
           document.body
         )}

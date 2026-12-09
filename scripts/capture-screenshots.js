@@ -179,7 +179,7 @@ async function main() {
       // Masque toasts et confettis ; remplace le dossier personnel par ~
       await page.evaluate(home => {
         document
-          .querySelectorAll('[role="status"][aria-live], canvas, [role="tooltip"]')
+          .querySelectorAll('[role="status"][aria-live], canvas, [role="tooltip"], .tooltip-arrow')
           .forEach(el => (el.style.display = 'none'));
         // Bulles d'aide ponctuelles (coach marks)
         document

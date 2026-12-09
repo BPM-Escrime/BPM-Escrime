@@ -88,6 +88,12 @@ export interface TableauViewProps {
   competitionId?: string;
   /** Étiquette catégorie + sexe de l'épreuve pour l'en-tête des feuilles, ex. « M11 F » (#2491) */
   epreuveTag?: string;
+  /** Titre de l'épreuve : noms des PDF (#2601) et en-tête de l'arbre (#2602) */
+  competitionTitle?: string;
+  /** Groupe d'un tableau séparé (ADR-0024) : clé de l'arbre imprimé, nom des PDF */
+  printGroup?: string | null;
+  /** Suivi des impressions de l'épreuve (docs/adr/0064) */
+  printTracking?: import('../../hooks/usePrintTracking').PrintTracking;
   /** Arme : zones de touches simulées (Sabre Laser) au remplissage automatique */
   weapon?: Weapon;
   consolationBrackets?: ConsolationBracket[];

@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 
+import { pdfFileName } from './fileNames';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { templateColumns, touchMarksCount } from '../../types/pdfTemplate.types';
 import {
@@ -48,7 +49,7 @@ export interface TableauSheetOptions {
   badge?: string;
   /** Catégorie et sexe de l'épreuve dans l'en-tête, ex. « M11 F » (#2491) ; absent = rien */
   epreuveTag?: string;
-  /** Nom du fichier PDF (défaut : tableau-elimination.pdf) */
+  /** Nom du fichier PDF (défaut : tiré du titre, #2601) */
   fileName?: string;
   /** Flux continu : pas de saut de page entre feuilles, une feuille qui ne tient pas bascule (#1441) */
   continuous?: boolean;
@@ -121,7 +122,10 @@ export function matchCardsCellHTML(types: readonly string[] | undefined): string
 }
 
 /** Matchs réels (non-exempts, deux tireurs assignés). */
-function realMatches(matches: TableauMatchForPDF[]): TableauMatchForPDF[] {
+/** Matchs réellement imprimés : ni exempt, ni tireur manquant (suivi des impressions, #2603) */
+export function realMatches<M extends Pick<TableauMatchForPDF, 'isBye' | 'fencerA' | 'fencerB'>>(
+  matches: M[]
+): M[] {
   return matches.filter(m => !m.isBye && m.fencerA && m.fencerB);
 }
 
@@ -652,7 +656,7 @@ export async function exportTableauToPDF(
   template?: PdfTemplate,
   signatures?: Record<string, { A?: string; B?: string }>,
   options?: TableauSheetOptions
-): Promise<void> {
+): Promise<boolean> {
   const real = realMatches(matches);
   if (real.length === 0) {
     throw new Error(
@@ -673,7 +677,7 @@ export async function exportTableauToPDF(
     signatures,
     options
   );
-  await savePDF(html, options?.fileName ?? 'tableau-elimination.pdf');
+  return savePDF(html, options?.fileName ?? pdfFileName([title]));
 }
 
 export async function printTableauHTML(
@@ -704,5 +708,5 @@ export async function printTableauHTML(
     signatures,
     options
   );
-  await printHTML(html);
+  return printHTML(html);
 }

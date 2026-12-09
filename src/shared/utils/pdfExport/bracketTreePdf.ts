@@ -8,6 +8,8 @@ import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { savePDF, printHTML, buildCssOverrides, pdfLang, pdfT } from './core';
 import { TableauMatchForPDF, getTableauRoundName } from './tableauPdf';
 import { getActiveLocale } from '../localeFormat';
+import { extractBodyContent, extractStyleContent } from './bookPdf';
+import { pdfFileName } from './fileNames';
 
 // ─── Export Arbre (Bracket Tree) ─────────────────────────────────────────────
 
@@ -595,12 +597,93 @@ ${pagesHtml}
 </html>`;
 }
 
+/** Partie de l'arbre entier : tableau principal, ou un tableau de classement (« toutes les places ») */
+export interface BracketTreePart {
+  /** Titre de la partie, déjà échappé (en-tête SVG) */
+  title: string;
+  matches: TableauMatchForPDF[];
+}
+
+/** Format du papier de l'arbre entier (#2602) */
+export type BracketTreePaper = 'a4' | 'a3';
+
+const PAPER_MM: Record<BracketTreePaper, { w: number; h: number; css: string }> = {
+  a4: { w: 297, h: 210, css: 'A4' },
+  a3: { w: 420, h: 297, css: 'A3' },
+};
+
+/** Taille du tableau d'une partie (petite finale exclue) ; 0 : aucun match à dessiner */
+const partSize = (matches: TableauMatchForPDF[]): number =>
+  Math.max(0, ...matches.filter(m => m.round !== 3 && m.round >= 2).map(m => m.round));
+
+/**
+ * Arbre entier en un seul document (#2602) : tableau principal (petite finale comprise) puis
+ * chaque tableau de classement, en paysage. Une page par tableau ; un grand tableau est découpé
+ * en tuiles (A4 : dès 32 tireurs, A3 : dès 64).
+ */
+export function generateFullBracketTreeHTML(
+  parts: readonly BracketTreePart[],
+  docTitle: string,
+  logoBase64?: string,
+  template?: PdfTemplate,
+  paper: BracketTreePaper = 'a4'
+): string {
+  const { w, h, css } = PAPER_MM[paper];
+  const pages: string[] = [];
+  const styles = new Set<string>();
+  for (const part of parts) {
+    const size = partSize(part.matches);
+    if (size === 0) continue;
+    const tiled = size >= (paper === 'a3' ? 64 : 32);
+    if (tiled) {
+      const html = generateBracketTreeMultiPageHTML(part.matches, part.title, logoBase64, template);
+      styles.add(extractStyleContent(html));
+      pages.push(extractBodyContent(html));
+    } else {
+      const html = generateBracketTreeHTML(part.matches, part.title, logoBase64, template);
+      pages.push(`<div class="page tree-single">${extractBodyContent(html)}</div>`);
+    }
+  }
+  if (pages.length === 0) {
+    throw new Error(pdfT('bracket_no_match', 'Aucun match dans le tableau principal'));
+  }
+  return `<!DOCTYPE html>
+<html lang="${pdfLang()}">
+<head>
+  <meta charset="UTF-8">
+  <title>${docTitle}</title>
+  <style>
+    ${template ? buildCssOverrides(template) : ''}
+    ${[...styles].join('\n')}
+    @page { size: ${css} landscape; margin: 0; }
+    @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: white; }
+    .page {
+      width: ${w}mm;
+      height: ${h}mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .tree-single svg { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+${pages.join('\n')}
+</body>
+</html>`;
+}
+
 export async function exportBracketTreeToPDF(
   matches: TableauMatchForPDF[],
   title: string = pdfT('bracket_title', 'Arbre — Élimination Directe'),
   logoBase64?: string,
   template?: PdfTemplate
-): Promise<void> {
+): Promise<boolean> {
   const tableauSize = Math.max(
     ...matches.filter(m => m.round !== 3 && m.round >= 2).map(m => m.round)
   );
@@ -608,7 +691,7 @@ export async function exportBracketTreeToPDF(
     tableauSize >= 32
       ? generateBracketTreeMultiPageHTML(matches, title, logoBase64, template)
       : generateBracketTreeHTML(matches, title, logoBase64, template);
-  await savePDF(html, 'arbre-elimination.pdf');
+  return savePDF(html, pdfFileName([pdfT('tree_file', 'Arbre'), title]));
 }
 
 export async function printBracketTreeHTML(
@@ -624,5 +707,5 @@ export async function printBracketTreeHTML(
     tableauSize >= 32
       ? generateBracketTreeMultiPageHTML(matches, title, logoBase64, template)
       : generateBracketTreeHTML(matches, title, logoBase64, template);
-  await printHTML(html);
+  return printHTML(html);
 }

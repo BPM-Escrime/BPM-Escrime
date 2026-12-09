@@ -27,6 +27,7 @@ import './styles/theme.css';
 import './styles/pool.css';
 import './styles/ranking-criteria.css';
 import './styles/tableau.css';
+import './styles/print-button.css';
 import './styles/strips.css';
 import './styles/training.css';
 import './styles/remote-mode.css';

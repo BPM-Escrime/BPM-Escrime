@@ -17,15 +17,14 @@ import { Button } from '../common/Button';
 interface ExportCenterModalProps {
   fencers: Fencer[];
   pools: Pool[];
-  currentPoolRound: number;
   overallRanking: PoolRanking[];
   finalResults: FinalResult[];
   tableauMatchesCount: number;
   isLaserSabre: boolean;
   onClose: () => void;
   exportFencersList: (fencers: Fencer[], format: 'txt' | 'fff') => void | Promise<void>;
-  exportPoolsPDF: (pools: Pool[], round: number) => void | Promise<void>;
-  printPoolsPDF: (pools: Pool[], round: number) => void | Promise<void>;
+  /** Ouvre la boîte d'impression des feuilles de poule (#2603) */
+  printPoolsPDF: () => void;
   exportRanking: (ranking: PoolRanking[], format: 'csv' | 'json', isLaserSabre: boolean) => void;
   exportRankingExcelCSV: (ranking: PoolRanking[]) => void;
   exportResults: (results: FinalResult[], format: 'csv' | 'json') => void;
@@ -53,14 +52,12 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
   fencers,
   pools,
-  currentPoolRound,
   overallRanking,
   finalResults,
   tableauMatchesCount,
   isLaserSabre,
   onClose,
   exportFencersList,
-  exportPoolsPDF,
   printPoolsPDF,
   exportRanking,
   exportRankingExcelCSV,
@@ -110,12 +107,7 @@ const ExportCenterModal: React.FC<ExportCenterModalProps> = ({
 
       {pools.length > 0 && (
         <Section title={t('exportCenter.pools')}>
-          <Button onClick={() => exportPoolsPDF(pools, currentPoolRound)}>
-            {t('exportCenter.export_pdf')}
-          </Button>
-          <Button onClick={() => printPoolsPDF(pools, currentPoolRound)}>
-            {t('exportCenter.print')}
-          </Button>
+          <Button onClick={printPoolsPDF}>{t('exportCenter.print')}</Button>
         </Section>
       )}
 

@@ -185,7 +185,7 @@ Les arbitres peuvent saisir les scores sur une tablette, qui renvoie le résulta
 
 ### Imprimer les feuilles de poule
 
-Cliquez sur **Imprimer toutes les feuilles de poules** pour les feuilles papier, ou sur **Exporter toutes les poules en PDF**. Chaque poule a aussi son propre bouton d'impression.
+Cliquez sur **Imprimer** (ou **Ctrl+P**) : la fenêtre d'impression montre l'aperçu. Le champ **Poules** est vide pour toutes les poules, ou en désigne certaines (`1-2;4-5`). **Imprimer** pour le papier, **Enregistrer en PDF** pour un fichier. Chaque poule a aussi son propre bouton d'impression. Une pastille indique ce qui a déjà été imprimé ([suivi des impressions](USER_GUIDE_PDF_EXPORT.md#suivi-des-impressions)).
 
 ## 6. Le classement après poules
 
@@ -236,8 +236,8 @@ Au-dessus du tableau :
 - **Liste des matchs** : bascule vers une liste des matchs plutôt que l'arbre.
 - **Pyramide** : présente le tableau en arbre ; un clic sur un match ouvre aussi la saisie du score.
 - Champ **Code (Q3…)** (raccourcis **Ctrl+F**, même depuis un autre champ, et **/**) : tapez le code court d'un match puis **Entrée**. Un match prêt à jouer ouvre sa saisie ; un match en attente est mis en évidence. À la fermeture de la saisie du score, le curseur revient dans le champ : tout le tableau se saisit au clavier, tableau par équipes compris.
-- L'icône d'imprimante imprime le tableau.
-- **Options** : attribue les pistes (**Assignation auto**, **Désaffecter tout**) et exporte le tableau (**Export PDF**, **Arbre PDF**).
+- **Imprimer les feuilles de match** (**Ctrl+P**) et **Imprimer l'arbre entier** (A4 ou A3) : fenêtre d'impression avec aperçu et **Enregistrer en PDF** ; la pastille indique ce qui a déjà été imprimé.
+- **Options** : attribue les pistes (**Assignation auto**, **Désaffecter tout**).
 
 Le **mode de tirage** (placement, graine, PV de tirage) est affiché sous le tableau.
 
@@ -297,7 +297,7 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 | **Ctrl+→** | Phase suivante |
 | **Ctrl+K** | Palette de commandes |
 | **Ctrl+Z** / **Ctrl+Y** | Annuler / rétablir une saisie de poule |
-| **Ctrl+P** | Imprimer les feuilles de poule |
+| **Ctrl+P** | Imprimer les feuilles de poule (écran des poules) ou de match (tableau) |
 | **Ctrl+F** ou **/** | Poules : champ **Poule (P3…)** ; tableau : champ **Code (Q3…)** |
 | **Ctrl+,** | Paramètres |
 | **?** | Aide des raccourcis |

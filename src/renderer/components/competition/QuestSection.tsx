@@ -13,6 +13,7 @@ import type {
   Weapon,
 } from '../../../shared/types';
 import type { Phase } from '../../hooks/useCompetitionSession';
+import type { PrintTracking } from '../../hooks/usePrintTracking';
 import { CV_STYLES } from './competitionViewStyles';
 
 const QuestPhaseView = React.lazy(() => import('../QuestPhaseView'));
@@ -33,6 +34,8 @@ interface QuestSectionProps {
   setRankingValidated: Dispatch<SetStateAction<boolean>>;
   setCurrentPhase: Dispatch<SetStateAction<Phase>>;
   handleQuestConfigUpdate: (updates: Partial<QuestPhaseConfig>) => void | Promise<void>;
+  /** Suivi des impressions de l'épreuve (docs/adr/0064) */
+  printTracking?: PrintTracking;
 }
 
 const QuestSection: React.FC<QuestSectionProps> = ({
@@ -48,6 +51,7 @@ const QuestSection: React.FC<QuestSectionProps> = ({
   setRankingValidated,
   setCurrentPhase,
   handleQuestConfigUpdate,
+  printTracking,
 }) => {
   return (
     <div style={isActive ? undefined : CV_STYLES.questWrapper}>
@@ -64,6 +68,7 @@ const QuestSection: React.FC<QuestSectionProps> = ({
             return checked;
           })()}
           questConfig={questConfig}
+          printTracking={printTracking}
           competitionWeapon={weapon}
           maxScore={poolMaxScore}
           excludedKeepsPoints={!!competitionSettings?.questExcludedKeepsPoints}

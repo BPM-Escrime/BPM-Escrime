@@ -12,10 +12,7 @@ export {
   propagateWinners,
 } from '../../shared/domain/tableau/tableauTypes';
 import { TableauMatch, propagateWinners } from '../../shared/domain/tableau/tableauTypes';
-import { loadDECards, loadDESignatures } from './tableau/tableauDialogState';
 import Bracket from './Bracket';
-// pdfExport (jsPDF) chargé à la demande ; seule la constante reste en import statique léger
-import { MAX_MATCHES_PER_PAGE_TABLEAU } from '../../shared/utils/pdfConstants';
 import MatchCard from './tableau/MatchCard';
 import BracketMinimap from './tableau/BracketMinimap';
 import BracketZoomControls from './tableau/BracketZoomControls';
@@ -23,13 +20,15 @@ import SeedingTable from './tableau/SeedingTable';
 import TableauScoreModal from './tableau/TableauScoreModal';
 import TableauPendingSection from './tableau/TableauPendingSection';
 import TableauToolbar from './tableau/TableauToolbar';
-import TableauPdfModal from './tableau/TableauPdfModal';
+import TableauSheetsPrintDialog from './tableau/TableauSheetsPrintDialog';
+import TableauTreePrintDialog from './tableau/TableauTreePrintDialog';
+import { usePrintShortcut } from '../hooks/usePrintShortcut';
 import TableauArenaModal from './tableau/TableauArenaModal';
 import TableauRefereeModal from './tableau/TableauRefereeModal';
 import TableauSignaturesModal from './tableau/TableauSignaturesModal';
 import ConsolationBracketsSection from './tableau/ConsolationBracketsSection';
 import MatchCodeSearch from './tableau/MatchCodeSearch';
-import { placementPrintGroups, selectPrintMatches } from './tableau/tableauPrintSelection';
+import { placementPrintGroups } from './tableau/tableauPrintSelection';
 import { findByMatchCode, individualMatchCodes } from '../../shared/domain/tableau/matchCode';
 import {
   getRoundName,
@@ -53,6 +52,7 @@ import { Icon } from './common/Icon';
 import { BracketMatch, TableauViewProps, TV_STYLES } from './tableau/tableauViewShared';
 import { useTableauViewScoring } from '../hooks/tableauView/useTableauViewScoring';
 import { useTableauViewState } from '../hooks/tableauView/useTableauViewState';
+import { useTableauPrinting } from './tableau/useTableauPrinting';
 
 // ─── Static style constants ───────────────────────────────────────────────────
 
@@ -73,7 +73,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     setViewMode,
     pyramidViewMode,
     setPyramidViewMode,
-    setPdfMode,
     matches,
     setSelectedRounds,
     selectedPlacementRounds,
@@ -124,7 +123,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     setVictoryA,
     setVictoryB,
     showPdfModal,
-    pdfMode,
     pdfMatchesPerPage,
     setPdfMatchesPerPage,
     pdfStripPageBreak,
@@ -148,7 +146,6 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     competitionId,
     epreuveTag,
     tableauTemplate,
-    showToast,
     onBlackCard,
     onWithdraw,
     updateConsolationMatch,
@@ -191,123 +188,33 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     () => placementPrintGroups(consolationBrackets, { excludeRecorded: printPendingOnly }),
     [consolationBrackets, printPendingOnly]
   );
+  // Arbre entier, noms des PDF, état des impressions (#2601, #2602, #2603)
+  const printing = useTableauPrinting({
+    matches,
+    consolationBrackets,
+    matchCodes,
+    printPendingOnly,
+    tableauSize,
+    printTracking: props.printTracking,
+    group: props.printGroup,
+    competitionTitle: props.competitionTitle,
+    template: tableauTemplate,
+    t: t as (key: string, params?: Record<string, unknown>) => string,
+  });
 
-  const handleExportPDF = async () => {
-    const perPage = Math.max(1, Math.min(pdfMatchesPerPage, MAX_MATCHES_PER_PAGE_TABLEAU));
-    // Tableau principal puis classement, sans doublon ; places disputées et tour en libellé
-    const filteredMatches = selectPrintMatches(
-      matches,
-      consolationBrackets,
-      selectedRounds,
-      selectedPlacementRounds,
-      { excludeRecorded: printPendingOnly }
-    ).map(({ match, group }) => ({
-      ...match,
-      code: matchCodes.get(match.id),
-      ...(group
-        ? {
-            label: t('tableauPdf.placement_label', {
-              from: group.fromPlace,
-              to: group.toPlace,
-              round: getRoundName(group.round, t),
-            }),
-          }
-        : {}),
-    }));
-    const roundLabel = [
-      ...[...selectedRounds].sort((a, b) => b - a).map(r => getRoundName(r)),
-      ...(selectedPlacementRounds.size > 0 ? [t('tableauPdf.placement_phases')] : []),
-    ].join(', ');
-    const title = `Tableau de ${tableauSize}${roundLabel ? ` — ${roundLabel}` : ''}`;
-    const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
-    try {
-      // Signatures et cartons reçus par tireur, imprimés sur la feuille du match (#1829)
-      const [signatures, cards] = await Promise.all([
-        loadDESignatures(filteredMatches),
-        loadDECards(filteredMatches, competitionId),
-      ]);
-      const { printTableauHTML, exportTableauToPDF, buildTableauStripQrs } =
-        await import('../../shared/utils/pdfExport');
-      // QR de saisie de la piste : en-tête de piste (#2495) ou colonne `qr` du modèle (#2537)
-      const stripQrDataUrls = await buildTableauStripQrs(filteredMatches, remoteServerUrl);
-      // Touches 1 … N à cocher si la colonne est choisie dans le modèle (#2475)
-      // Saut de page au changement de piste réglable (#2494)
-      const sheetOptions = {
-        ...(cards ? { cards } : {}),
-        ...(epreuveTag ? { epreuveTag } : {}),
-        maxScore,
-        stripQrDataUrls,
-        stripPageBreak: pdfStripPageBreak,
-      };
+  // Feuilles de match : tours cochés selon l'avancement, seulement les nouvelles si une partie
+  // est imprimée (#2603) ; la boîte propose aperçu, impression et PDF
+  const handlePrintClick = useCallback(() => {
+    const defaults = printing.defaultSheetsSelection();
+    setSelectedRounds(defaults.rounds);
+    setSelectedPlacementRounds(defaults.placementRounds);
+    printing.setOnlyUnprinted(defaults.onlyUnprinted);
+    setShowPdfModal(true);
+  }, [printing, setSelectedRounds, setSelectedPlacementRounds, setShowPdfModal]);
+  const [showTreePrint, setShowTreePrint] = useState(false);
 
-      if (pdfMode === 'print') {
-        await printTableauHTML(
-          filteredMatches,
-          perPage,
-          title,
-          logo,
-          tableauTemplate,
-          signatures,
-          sheetOptions
-        );
-      } else {
-        await exportTableauToPDF(
-          filteredMatches,
-          perPage,
-          title,
-          logo,
-          tableauTemplate,
-          signatures,
-          sheetOptions
-        );
-      }
-      setShowPdfModal(false);
-    } catch (e) {
-      showToast((e as Error).message, 'error');
-    }
-  };
-
-  const handleExportTree = async () => {
-    const title = `Arbre — Tableau de ${tableauSize}`;
-    const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
-    try {
-      const { exportBracketTreeToPDF } = await import('../../shared/utils/pdfExport');
-      await exportBracketTreeToPDF(
-        matches.map(m => ({ ...m, code: matchCodes.get(m.id) })),
-        title,
-        logo,
-        tableauTemplate
-      );
-    } catch (e) {
-      showToast((e as Error).message, 'error');
-    }
-  };
-
-  // Ouvre la modale avec tous les tours à imprimer cochés, classement compris (#2492, #2493)
-  const openPdfModal = useCallback(
-    (mode: 'print' | 'pdf') => {
-      setPdfMode(mode);
-      const rounds = [...new Set(printableMatches.map(m => m.round))].sort((a, b) => b - a);
-      setSelectedRounds(new Set(rounds));
-      setSelectedPlacementRounds(new Set(placementGroups.map(g => g.key)));
-      setShowPdfModal(true);
-    },
-    [printableMatches, placementGroups]
-  );
-
-  const handlePrintClick = useCallback(() => openPdfModal('print'), [openPdfModal]);
-
-  // Ctrl+P / Cmd+P → imprimer les feuilles de match du tableau
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
-        e.preventDefault();
-        handlePrintClick();
-      }
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [handlePrintClick]);
+  // Ctrl+P / Cmd+P → feuilles de match du tableau (une seule boîte à la fois)
+  usePrintShortcut(!showPdfModal && !showTreePrint && matches.length > 0, handlePrintClick);
 
   const handleSpecialStatus = (
     status: 'abandon' | 'forfait' | 'exclusion',
@@ -654,9 +561,12 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         onViewModeToggle={() => setViewMode(viewMode === 'full' ? 'pending' : 'full')}
         pyramidViewMode={pyramidViewMode}
         onPyramidViewModeToggle={() => setPyramidViewMode(!pyramidViewMode)}
-        onPrintClick={handlePrintClick}
-        onExportPdfClick={() => openPdfModal('pdf')}
-        onExportTreeClick={handleExportTree}
+        printMenu={{
+          sheets: printing.sheetsSummary,
+          tree: printing.treeStatus,
+          onPrintSheets: handlePrintClick,
+          onPrintTree: () => setShowTreePrint(true),
+        }}
         champion={champion}
         codeSearch={
           matches.length > 0 ? (
@@ -865,21 +775,54 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
         })()}
 
       {showPdfModal && (
-        <TableauPdfModal
-          pdfMode={pdfMode}
-          matches={printableMatches}
-          pendingOnly={printPendingOnly}
-          pdfMatchesPerPage={pdfMatchesPerPage}
-          setPdfMatchesPerPage={setPdfMatchesPerPage}
+        <TableauSheetsPrintDialog
+          matches={matches}
+          consolationBrackets={consolationBrackets}
+          printableMatches={printableMatches}
+          placementGroups={placementGroups}
+          printPendingOnly={printPendingOnly}
+          matchCodes={matchCodes}
+          tableauSize={tableauSize}
+          maxScore={maxScore}
+          epreuveTag={epreuveTag}
+          remoteServerUrl={remoteServerUrl}
+          competitionId={competitionId}
+          template={tableauTemplate}
+          matchesPerPage={pdfMatchesPerPage}
+          setMatchesPerPage={setPdfMatchesPerPage}
           stripPageBreak={pdfStripPageBreak}
           setStripPageBreak={setPdfStripPageBreak}
           selectedRounds={selectedRounds}
           setSelectedRounds={setSelectedRounds}
-          placementGroups={placementGroups}
           selectedPlacementRounds={selectedPlacementRounds}
           setSelectedPlacementRounds={setSelectedPlacementRounds}
-          onExport={handleExportPDF}
+          fileName={printing.sheetsFileName}
+          onPrinted={(output, printed) => void printing.recordSheets(output, printed)}
           onClose={() => setShowPdfModal(false)}
+          printState={
+            printing.hasTracking
+              ? {
+                  onlyUnprinted: printing.onlyUnprinted,
+                  setOnlyUnprinted: printing.setOnlyUnprinted,
+                  isPrinted: printing.isSheetPrinted,
+                  roundStatus: printing.roundStatus,
+                  placementStatus: printing.placementStatus,
+                  placementPrintedCount: printing.placementPrintedCount,
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {showTreePrint && (
+        <TableauTreePrintDialog
+          paper={printing.paper}
+          onPaperChange={printing.setPaper}
+          buildHtml={printing.buildTreeHTML}
+          fileName={printing.treeFileName}
+          document={printing.treeDoc}
+          onPrinted={(output, printed) => void printing.recordTree(output, printed)}
+          onClose={() => setShowTreePrint(false)}
         />
       )}
 

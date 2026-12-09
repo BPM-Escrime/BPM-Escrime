@@ -64,8 +64,7 @@ const props = (over: Record<string, unknown> = {}) =>
     onPoolsViewModeChange: vi.fn(),
     singlePoolIndex: 0,
     setSinglePoolIndex: vi.fn(),
-    onPrintAll: vi.fn(),
-    onExportAll: vi.fn(),
+    onPrint: vi.fn(),
     ...over,
   }) as React.ComponentProps<typeof PoolsPhase>;
 
@@ -171,5 +170,23 @@ describe('champ « Poule (P3…) »', () => {
     search('Q1');
     expect(screen.getByRole('status')).toHaveTextContent('competitionView.pool_code_malformed:Q1');
     expect(renderPoolCard.mock.calls.every(c => (c as unknown[])[2] === undefined)).toBe(true);
+  });
+});
+
+describe('impression des feuilles de poule (docs/adr/0064)', () => {
+  it('une seule boîte : barre sans argument, bouton de la carte avec sa poule ; pas d’entrée PDF', () => {
+    const onPrint = vi.fn();
+    const renderPoolCard = (p: Pool, _i: number, _o?: PoolOpenNext, onPrintPool?: () => void) => (
+      <button key={p.id} data-testid={`card-print-${p.number}`} onClick={onPrintPool} />
+    );
+    const pool2 = { ...pool, id: 'p2', number: 2 } as Pool;
+    render(
+      <PoolsPhase {...props({ isWaves: false, pools: [pool, pool2], renderPoolCard, onPrint })} />
+    );
+    fireEvent.click(screen.getByTestId('pools-print'));
+    expect(onPrint).toHaveBeenLastCalledWith();
+    fireEvent.click(screen.getByTestId('card-print-2'));
+    expect(onPrint).toHaveBeenLastCalledWith([2]);
+    expect(screen.queryByRole('button', { name: /pdf/i })).toBeNull();
   });
 });

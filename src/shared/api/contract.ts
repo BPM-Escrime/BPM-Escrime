@@ -47,6 +47,7 @@ import { poolRoundOperations } from './contractPoolRound';
 import { poolWavesOperations } from './contractPoolWaves';
 import { teamOperations, TeamsStateSchema } from './contractTeams';
 import { stripOperations } from './contractStrips';
+import { printOperations } from './contractPrints';
 import { JournalEventSchema } from './events';
 import { CompetitionSchema, CompetitionSettingsPatchSchema } from './competitionSchema';
 import { ArenaPlanSchema } from './arenaPlanSchema';
@@ -1471,6 +1472,7 @@ export const contract = {
   ...poolWavesOperations, // Tour en vagues : lancer, arrêter (docs/adr/0043)
   ...splitOperations, // Tableaux séparés : groupe extrait en épreuve séparée (docs/adr/0024)
   ...stripOperations, // Plan des pistes : départ, pistes indisponibles (docs/adr/0015)
+  ...printOperations, // Suivi des impressions : recordPrint, listPrints (docs/adr/0064)
   ...teamOperations, // Épreuves par équipes : inscription, poules, relais, tableau (docs/adr/0024)
 } satisfies ApiContract;
 

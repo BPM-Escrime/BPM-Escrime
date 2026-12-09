@@ -12,8 +12,21 @@ import PoolView from './PoolView';
 import { Pool, Fencer, Match, MatchStatus, Gender, FencerStatus } from '../../shared/types';
 import { fakeApiBridge } from '../testUtils/apiBridge';
 import { APP_SETTINGS_DEFAULTS } from '../../shared/types/appSettings';
+import { poolSheetDocument } from '../../shared/domain/printing/printFingerprint';
 
 vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+// Feuille de poule (docs/adr/0064) : HTML simulé, boîte réduite à ses sorties
+vi.mock('../../shared/utils/pdfExport/poolPdf', () => ({
+  buildPoolExportHTML: async () => '<p>feuille</p>',
+}));
+vi.mock('./print/DocumentPrintDialog', () => ({
+  default: (props: { onClose: (o?: 'print' | 'pdf') => void }) => (
+    <div data-testid="pool-print-dialog">
+      <button onClick={() => props.onClose('pdf')}>out-pdf</button>
+      <button onClick={() => props.onClose()}>cancel</button>
+    </div>
+  ),
+}));
 
 const fencer = (id: string, last: string): Fencer => ({
   id,
@@ -537,5 +550,60 @@ describe('PoolView - remplissage automatique des scores : mode développeur (#23
     bridge(async () => ({ ...APP_SETTINGS_DEFAULTS, developerMode: true }));
     render(<PoolView pool={testPool} onScoreUpdate={vi.fn()} />);
     expect(await screen.findByRole('button', { name: 'poolView.autofill' })).toBeInTheDocument();
+  });
+});
+
+describe('PoolView - impression de la feuille (docs/adr/0064)', () => {
+  beforeEach(() => {
+    (window as any).electronAPI = {
+      api: fakeApiBridge({ getPoolSignatures: vi.fn().mockResolvedValue([]) }),
+    };
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const printButton = () => screen.getByLabelText('poolView.print_aria');
+
+  it('carte de l’épreuve : le bouton ouvre la boîte commune des poules', () => {
+    const onPrintPool = vi.fn();
+    render(<PoolView pool={testPool} onScoreUpdate={vi.fn()} onPrintPool={onPrintPool} />);
+    fireEvent.click(printButton());
+    expect(onPrintPool).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('pool-print-dialog')).not.toBeInTheDocument();
+  });
+
+  it('poule seule : sa boîte ; sortie enregistrée avec la piste imprimée, annulation : rien', async () => {
+    const record = vi.fn(async () => undefined);
+    const printTracking = { index: new Map(), record };
+    render(
+      <PoolView
+        pool={testPool}
+        onScoreUpdate={vi.fn()}
+        printTracking={printTracking}
+        stripQr={{ strip: 4 }}
+      />
+    );
+    fireEvent.click(printButton());
+    await waitFor(() => expect(screen.getByTestId('pool-print-dialog')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('cancel'));
+    expect(record).not.toHaveBeenCalled();
+    fireEvent.click(printButton());
+    await waitFor(() => expect(screen.getByTestId('pool-print-dialog')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('out-pdf'));
+    expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool, 4)]);
+  });
+
+  it('arbitre changé pendant la boîte ouverte : la feuille de l’aperçu est enregistrée', async () => {
+    const record = vi.fn(async () => undefined);
+    const printTracking = { index: new Map(), record };
+    const { rerender } = render(
+      <PoolView pool={testPool} onScoreUpdate={vi.fn()} printTracking={printTracking} />
+    );
+    fireEvent.click(printButton());
+    await waitFor(() => expect(screen.getByTestId('pool-print-dialog')).toBeInTheDocument());
+    const changed = { ...testPool, referees: [fencer('9', 'Arbitre') as never] };
+    rerender(<PoolView pool={changed} onScoreUpdate={vi.fn()} printTracking={printTracking} />);
+    fireEvent.click(screen.getByText('out-pdf'));
+    expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool)]);
+    expect(poolSheetDocument(changed)).not.toEqual(poolSheetDocument(testPool));
   });
 });

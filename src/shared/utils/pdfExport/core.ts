@@ -39,14 +39,14 @@ export function pdfT(key: string, fr: string, params?: PdfParams): string {
 const failure = (e: unknown, key: string, fr: string): Error =>
   new Error(e instanceof PlatformError && e.detail ? e.detail : pdfT(key, fr));
 
-/** Enregistre le HTML en PDF (dialogue du poste, ADR-0021) ; rien si annulé. */
-export async function savePDF(html: string, defaultName: string): Promise<void> {
+/** Enregistre le HTML en PDF (dialogue du poste, ADR-0021) ; false si annulé (#2603). */
+export async function savePDF(html: string, defaultName: string): Promise<boolean> {
   const platform = defaultPlatform;
   if (!platform.capabilities.printToPdf || !platform.exportPdf) {
     throw new Error(pdfT('api_unavailable', 'API Electron non disponible'));
   }
   try {
-    await platform.exportPdf(html, {
+    return await platform.exportPdf(html, {
       title: pdfT('save_title', 'Enregistrer le PDF'),
       suggestedName: defaultName,
     });

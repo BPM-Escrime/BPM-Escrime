@@ -33,7 +33,11 @@ export {
   generateBracketTreeMultiPageHTML,
   exportBracketTreeToPDF,
   printBracketTreeHTML,
+  generateFullBracketTreeHTML,
 } from './pdfExport/bracketTreePdf';
+export type { BracketTreePart, BracketTreePaper } from './pdfExport/bracketTreePdf';
+export { pdfFileName, roundsPart } from './pdfExport/fileNames';
+export { realMatches } from './pdfExport/tableauPdf';
 
 // ─── Classement Général ───────────────────────────────────────────────────────
 export { generateRankingHTML, exportRankingToPDF, printRankingHTML } from './pdfExport/rankingPdf';

@@ -98,10 +98,17 @@ describe('exportMultiplePoolsToPDF – un seul PDF (#1413)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('nom par défaut « <compétition>-poules.pdf », caractères interdits remplacés', () => {
-    expect(allPoolsFileName('Open de Paris')).toBe('Open de Paris-poules.pdf');
-    expect(allPoolsFileName('A/B:C')).toBe('A_B_C-poules.pdf');
-    expect(allPoolsFileName()).toBe('competition-poules.pdf');
+  it('nom explicite « Poules_Tour-N_<épreuve>.pdf », caractères interdits retirés (#2601)', () => {
+    expect(allPoolsFileName('Open de Paris')).toBe('Poules_Open-de-Paris.pdf');
+    expect(allPoolsFileName('A/B:C', 2)).toBe('Poules_Tour-2_A-B-C.pdf');
+    expect(allPoolsFileName(undefined, 1, [{ number: 3 }])).toBe('Poule-3_Tour-1_Épreuve.pdf');
+    // Une partie des poules du tour : numéros dans le nom (#2603)
+    expect(allPoolsFileName('Open', 1, [{ number: 4 }, { number: 1 }, { number: 2 }], 6)).toBe(
+      'Poules-1-2-4_Tour-1_Open.pdf'
+    );
+    expect(allPoolsFileName('Open', 1, [{ number: 1 }, { number: 2 }], 2)).toBe(
+      'Poules_Tour-1_Open.pdf'
+    );
   });
 
   it('toutes les poules dans un seul fichier, une seule boîte de dialogue', async () => {
@@ -112,7 +119,7 @@ describe('exportMultiplePoolsToPDF – un seul PDF (#1413)', () => {
     const p2 = { ...makePool(), id: 'p2', number: 2 } as Pool;
     await exportMultiplePoolsToPDF([p1, p2], 'T', undefined, undefined, 'Open');
     expect(saveFile).toHaveBeenCalledTimes(1);
-    expect(saveFile.mock.calls[0][0].defaultPath).toBe('Open-poules.pdf');
+    expect(saveFile.mock.calls[0][0].defaultPath).toBe('Poules_Open.pdf');
     expect(printHtmlToPDF).toHaveBeenCalledTimes(1);
     const html = printHtmlToPDF.mock.calls[0][0] as string;
     expect(html).toContain('pools-export-break');

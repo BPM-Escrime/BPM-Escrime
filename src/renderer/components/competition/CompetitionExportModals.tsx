@@ -13,8 +13,11 @@ import { useToast } from '../Toast';
 import { saveCompetitionFile, useFilesApi } from '../../api/filesApi';
 import { usePlatform } from '../../platform/PlatformContext';
 import type { CompetitionModalFlags } from './modalFlags';
+import type { PrintedDocumentRef } from '../../../shared/domain/printing/printFingerprint';
+import type { PrintTracking } from '../../hooks/usePrintTracking';
 
 const ExportCenterModal = React.lazy(() => import('./ExportCenterModal'));
+const PoolsPrintDialog = React.lazy(() => import('./PoolsPrintDialog'));
 
 interface CompetitionExportModalsProps {
   modals: CompetitionModalFlags;
@@ -22,13 +25,22 @@ interface CompetitionExportModalsProps {
   setCurrentPhase: (phase: Phase) => void;
   fencers: Fencer[];
   pools: Pool[];
-  currentPoolRound: number;
   overallRanking: PoolRanking[];
   finalResults: FinalResult[];
   tableauMatches: TableauMatch[];
   isLaserSabre: boolean;
   exports: ReturnType<typeof useExport>;
-  poolsRemoteInfo: Parameters<ReturnType<typeof useExport>['exportPoolsPDF']>[2];
+  /** Boîte d'impression des feuilles de poule : choix des poules, aperçu, PDF (#2603) */
+  poolsPrint: {
+    request: { numbers?: number[] } | null;
+    open: () => void;
+    close: () => void;
+    buildHtml: (pools: Pool[]) => Promise<string>;
+    fileName: (pools: Pool[]) => string;
+    /** Référence de la feuille telle qu'elle sort (piste imprimée, docs/adr/0064) */
+    sheetDocument?: (pool: Pool) => PrintedDocumentRef;
+    printTracking?: PrintTracking;
+  };
 }
 
 const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
@@ -37,13 +49,12 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
   setCurrentPhase,
   fencers,
   pools,
-  currentPoolRound,
   overallRanking,
   finalResults,
   tableauMatches,
   isLaserSabre,
   exports,
-  poolsRemoteInfo,
+  poolsPrint,
 }) => {
   const { showToast, showActionableError } = useToast();
   const { runOperation } = useOperation();
@@ -51,8 +62,6 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
   const platform = usePlatform();
   const {
     exportFencersList,
-    exportPoolsPDF,
-    printPoolsPDF,
     exportRanking,
     exportRankingExcelCSV,
     exportResults,
@@ -62,20 +71,34 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
   } = exports;
   return (
     <>
+      {poolsPrint.request && pools.length > 0 && (
+        <Suspense fallback={null}>
+          <PoolsPrintDialog
+            pools={pools}
+            printTracking={poolsPrint.printTracking}
+            initialNumbers={poolsPrint.request.numbers}
+            buildHtml={poolsPrint.buildHtml}
+            fileName={poolsPrint.fileName}
+            sheetDocument={poolsPrint.sheetDocument}
+            onClose={poolsPrint.close}
+          />
+        </Suspense>
+      )}
       {modals.showExportCenter && (
         <Suspense fallback={null}>
           <ExportCenterModal
             fencers={fencers}
             pools={pools}
-            currentPoolRound={currentPoolRound}
             overallRanking={overallRanking}
             finalResults={finalResults}
             tableauMatchesCount={tableauMatches.length}
             isLaserSabre={isLaserSabre}
             onClose={() => modals.setShowExportCenter(false)}
             exportFencersList={exportFencersList}
-            exportPoolsPDF={(p, round) => exportPoolsPDF(p, round, poolsRemoteInfo)}
-            printPoolsPDF={(p, round) => printPoolsPDF(p, round, poolsRemoteInfo)}
+            printPoolsPDF={() => {
+              modals.setShowExportCenter(false);
+              poolsPrint.open();
+            }}
             exportRanking={exportRanking}
             exportRankingExcelCSV={exportRankingExcelCSV}
             exportResults={exportResults}

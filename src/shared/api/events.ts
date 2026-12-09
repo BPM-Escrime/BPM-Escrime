@@ -29,6 +29,11 @@ export const TableauDrawPayload = z.object({
   order: z.array(Id),
 });
 
+/** Documents dont l'impression est suivie (docs/adr/0064) */
+export const PrintedDocumentKindSchema = z.enum(['poolSheet', 'tableauMatchSheet', 'tableauTree']);
+/** Sortie d'une impression : papier ou export PDF */
+export const PrintOutputSchema = z.enum(['print', 'pdf']);
+
 /** Types d'événements écrits par le moteur */
 export const JOURNAL_EVENT = {
   fencerCheckedIn: 'FencerCheckedIn',
@@ -74,6 +79,8 @@ export const JOURNAL_EVENT = {
   // Barrage des ex aequo à une barre (docs/adr/0049)
   barrageGenerated: 'BarrageGenerated',
   barrageCompleted: 'BarrageCompleted',
+  // Impression ou export PDF de documents de l'épreuve (docs/adr/0064) : sans effet sur l'état
+  documentPrinted: 'DocumentPrinted',
 } as const;
 
 const member = <T extends string, P extends z.ZodType>(type: T, payload: P) =>
@@ -367,6 +374,16 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   member(
     JOURNAL_EVENT.stripAvailabilityChanged,
     z.object({ strip: z.number().int(), available: z.boolean() })
+  ),
+  // Impression (docs/adr/0064) : clés (poule, match, tableau) et empreintes opaques seulement
+  member(
+    JOURNAL_EVENT.documentPrinted,
+    z.object({
+      output: PrintOutputSchema,
+      documents: z.array(
+        z.object({ kind: PrintedDocumentKindSchema, key: Id, fingerprint: z.string() })
+      ),
+    })
   ),
 ]);
 export type JournalEventBody = z.infer<typeof JournalEventBodySchema>;

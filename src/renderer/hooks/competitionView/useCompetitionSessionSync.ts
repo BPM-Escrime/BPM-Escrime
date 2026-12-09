@@ -4,6 +4,9 @@
  */
 
 import { usePrintShortcut } from '../usePrintShortcut';
+import { buildStripQrs } from '../useExport';
+import { useStripAvailability } from '../useStripAvailability';
+import { poolSheetDocument } from '../../../shared/domain/printing/printFingerprint';
 import { useState, useCallback, useMemo } from 'react';
 import { questStateOf } from './questState';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
@@ -118,8 +121,8 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     getSeededCheckedInFencers,
     bulkAddFencers,
     remoteServerUrl,
-    exportPoolsPDF,
-    printPoolsPDF,
+    buildPoolsPrintHTML,
+    poolsPdfFileName,
     onUpdate,
     updateFencers,
     getCheckedInFencers,
@@ -493,21 +496,68 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     });
 
   // Saisie distante active : QR de la piste sur chaque feuille de poule (#1037)
-  const poolsRemoteInfo =
-    isRemoteActive && remoteServerUrl
-      ? { serverUrl: remoteServerUrl, arenaCount: remoteArenaCount, stripStart: remoteStripStart }
-      : undefined;
+  const poolsRemoteInfo = useMemo(
+    () =>
+      isRemoteActive && remoteServerUrl
+        ? { serverUrl: remoteServerUrl, arenaCount: remoteArenaCount, stripStart: remoteStripStart }
+        : undefined,
+    [isRemoteActive, remoteServerUrl, remoteArenaCount, remoteStripStart]
+  );
 
-  const handleExportAllPoolsPDF = () => {
-    exportPoolsPDF(pools, currentPoolRound, poolsRemoteInfo);
-  };
+  // Boîte d'impression des feuilles de poule : choix des poules, aperçu, impression, PDF (#2603)
+  const [poolsPrintRequest, setPoolsPrint] = useState<{ numbers?: number[] } | null>(null);
+  const openPoolsPrint = useCallback(
+    (numbers?: number[]) => setPoolsPrint(numbers ? { numbers } : {}),
+    []
+  );
+  const closePoolsPrint = useCallback(() => setPoolsPrint(null), []);
+  // Piste imprimée de chaque poule (saisie distante : départ, pistes indisponibles) : empreinte
+  // de la feuille telle qu'elle sort (docs/adr/0064)
+  const unavailableStrips = useStripAvailability(s => s.unavailable);
+  const printedStrips = useMemo(() => {
+    void unavailableStrips; // buildStripQrs lit les pistes indisponibles du magasin
+    const qrs = buildStripQrs(pools, poolsRemoteInfo) ?? {};
+    return new Map(Object.entries(qrs).map(([id, qr]) => [id, qr.strip]));
+  }, [pools, poolsRemoteInfo, unavailableStrips]);
+  const poolSheetDoc = useCallback(
+    (pool: Pool) => poolSheetDocument(pool, printedStrips.get(pool.id)),
+    [printedStrips]
+  );
+  // Aperçu refait quand les pistes imprimées changent (pistes indisponibles comprises)
+  const buildPoolsSheetsHTML = useCallback(
+    (selected: Pool[]) => {
+      void printedStrips; // buildStripQrs relit les pistes indisponibles du magasin
+      return buildPoolsPrintHTML(selected, currentPoolRound, poolsRemoteInfo, pools);
+    },
+    [buildPoolsPrintHTML, currentPoolRound, poolsRemoteInfo, pools, printedStrips]
+  );
+  const poolsSheetsFileName = useCallback(
+    (selected: Pool[]) => poolsPdfFileName(selected, currentPoolRound, pools.length),
+    [poolsPdfFileName, currentPoolRound, pools.length]
+  );
 
-  const handlePrintAllPoolsPDF = () => {
-    printPoolsPDF(pools, currentPoolRound, poolsRemoteInfo);
-  };
-
-  // Ctrl+P / Cmd+P → imprimer les feuilles de poule (le tableau gère son propre raccourci)
-  usePrintShortcut(currentPhase === 'pools' && pools.length > 0, handlePrintAllPoolsPDF);
+  // Ctrl+P / Cmd+P → boîte d'impression des feuilles de poule (le tableau gère son propre raccourci)
+  usePrintShortcut(currentPhase === 'pools' && pools.length > 0 && !poolsPrintRequest, () =>
+    openPoolsPrint()
+  );
+  const poolsPrint = useMemo(
+    () => ({
+      request: poolsPrintRequest,
+      open: openPoolsPrint,
+      close: closePoolsPrint,
+      buildHtml: buildPoolsSheetsHTML,
+      fileName: poolsSheetsFileName,
+      sheetDocument: poolSheetDoc,
+    }),
+    [
+      poolsPrintRequest,
+      openPoolsPrint,
+      closePoolsPrint,
+      buildPoolsSheetsHTML,
+      poolsSheetsFileName,
+      poolSheetDoc,
+    ]
+  );
 
   const {
     handleQuestConfigUpdate,
@@ -614,8 +664,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     printWaves,
     handlePrintWaveSheets,
     poolsRemoteInfo,
-    handleExportAllPoolsPDF,
-    handlePrintAllPoolsPDF,
+    poolsPrint,
     handleQuestConfigUpdate,
     handleGoToRanking,
     handleSkipToRanking,
