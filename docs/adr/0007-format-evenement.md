@@ -1,8 +1,8 @@
 # ADR-0007 — Format d'événement du journal et migration 46
 
-- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur)
+- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; texte à valider)
 - **Date** : 2026-11-20
-- **Tickets** : #1980, #1981, #1982, #2023
+- **Tickets** : #1980, #1981, #1982, #2023, #2184
 
 ## Contexte
 
@@ -94,8 +94,21 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
   déjà ce `commandId`, le moteur rend la révision existante sans réécrire.
   - Le champ s'ajoute au contrat **dans la PR de la migration 46**.
   - Sans `commandId` fourni, le moteur en génère un.
-- **Évolution d'une charge** : on incrémente `schema_version` et on ajoute un membre à l'union.
-  Un lecteur sait lire toutes les versions d'un type. On ne réécrit jamais un événement stocké.
+- **Évolution d'une charge** : on incrémente `schema_version` et on ajoute un membre à l'union,
+  sauf pour un champ facultatif rétrocompatible. Un lecteur sait lire toutes les versions d'un
+  type. On ne réécrit jamais un événement stocké. _(Amendé le 2026-12-10, #2184 : remplace « on
+  incrémente `schema_version` et on ajoute un membre à l'union. » ; ajoute l'exception du champ
+  facultatif.)_
+  - **Champ facultatif rétrocompatible** : un champ ajouté reste en `schemaVersion` 1
+    (`.optional()` dans le membre existant) à trois conditions : l'ADR qui l'introduit fixe le
+    sens de son absence ; un événement antérieur sans ce champ se rejoue sans écart sous ce sens ;
+    aucun champ existant ne change de type ni de sens. Précédents : `group` des événements de
+    tableau, `draw` de `TeamTableauGenerated`, `table` de `TeamMatchScheduled`, `final` de
+    `TeamFencerSubstituted` ([ADR-0024](0024-tableaux-separes-equipes-moteur.md)) ; `reason` de
+    `TeamCardGiven` ([ADR-0028](0028-cartons-equipe-moteur.md) § 6, absence lue
+    `late_designation`).
+  - Tout autre changement (champ retiré, renommé, devenu obligatoire, type ou sens modifié)
+    incrémente `schema_version`.
 - `source` gagne `opp2` (#1960).
 - _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ `source` gagne
   `station` : poste distant connecté par un compte du multi-poste ; `author` = `<id du
