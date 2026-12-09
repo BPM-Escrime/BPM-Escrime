@@ -64,8 +64,7 @@ const props = (over: Record<string, unknown> = {}) =>
     onPoolsViewModeChange: vi.fn(),
     singlePoolIndex: 0,
     setSinglePoolIndex: vi.fn(),
-    onPrintAll: vi.fn(),
-    onExportAll: vi.fn(),
+    onPrint: vi.fn(),
     ...over,
   }) as React.ComponentProps<typeof PoolsPhase>;
 

@@ -33,6 +33,8 @@ export interface PoolViewProps {
   tieBreakByVictory?: boolean;
   competitionName?: string;
   competitionId?: string;
+  /** Suivi des impressions (docs/adr/0064) : pastille du bouton et feuille enregistrée */
+  printTracking?: import('../../hooks/usePrintTracking').PrintTracking;
   onScoreUpdate: (
     matchIndex: number,
     scoreA: number,

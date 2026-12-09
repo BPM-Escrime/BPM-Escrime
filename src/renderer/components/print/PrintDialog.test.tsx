@@ -98,7 +98,7 @@ describe('PrintDialog (#1214)', () => {
       expect.objectContaining({ printer: 'HP', copies: 3, pages: '', scale: 100 })
     );
     expect(api.execute.mock.calls[0][0].match(/<img /g)).toHaveLength(2);
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ success: true }));
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ success: true, output: 'print' }));
     expect(JSON.parse(localStorage.getItem(PRINT_SETTINGS_KEY)!)).toMatchObject({
       copies: 3,
       pages: '',
@@ -155,7 +155,7 @@ describe('PrintDialog (#1214)', () => {
       fireEvent.click(screen.getByText('print.save_pdf'));
     });
     expect(api.savePdf).toHaveBeenCalledWith(expect.any(String), expect.any(Object), 'Poule 1');
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ success: true }));
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ success: true, output: 'pdf' }));
   });
 
   it('enregistrement annulé dans le dialogue : la boîte reste ouverte', async () => {
@@ -174,7 +174,7 @@ describe('PrintDialog (#1214)', () => {
       fireEvent.click(screen.getByText('print.system_dialog'));
     });
     expect(api.systemDialog).toHaveBeenCalledWith('<html><title>Poule 1</title></html>');
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ success: true }));
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith({ success: true, output: 'print' }));
   });
 
   it('Annuler : fermeture sans erreur (pas de toast d’échec chez l’appelant)', async () => {
@@ -182,6 +182,42 @@ describe('PrintDialog (#1214)', () => {
     fireEvent.click(screen.getByText('actions.cancel'));
     expect(onDone).toHaveBeenCalledWith({ success: true, canceled: true });
     expect(api.execute).not.toHaveBeenCalled();
+  });
+
+  it('choix du document en tête, titre et nom du PDF fournis ; rien à sortir : boutons désactivés (#2603)', async () => {
+    const onDone = vi.fn();
+    const { rerender } = render(
+      <PrintDialog
+        html="<html><title>Poule 1</title></html>"
+        printDialog={api}
+        onDone={onDone}
+        title="Imprimer les feuilles de poule"
+        pdfTitle="Poules_Tour-1_Open"
+        documentOptions={<input aria-label="Poules" />}
+      />
+    );
+    expect(screen.getByText('Imprimer les feuilles de poule')).toBeInTheDocument();
+    expect(screen.getByLabelText('Poules')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('print.print')).toBeEnabled());
+    await act(async () => {
+      fireEvent.click(screen.getByText('print.save_pdf'));
+    });
+    expect(api.savePdf).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(Object),
+      'Poules_Tour-1_Open'
+    );
+    rerender(
+      <PrintDialog
+        html="<html><title>Poule 1</title></html>"
+        printDialog={api}
+        onDone={onDone}
+        outputDisabled
+      />
+    );
+    expect(screen.getByText('print.print').closest('button')).toBeDisabled();
+    expect(screen.getByText('print.save_pdf').closest('button')).toBeDisabled();
+    expect(screen.getByText('print.system_dialog').closest('button')).toBeDisabled();
   });
 
   it('fermeture après aperçu : libère pdf.js sans planter (croix ou Annuler)', async () => {

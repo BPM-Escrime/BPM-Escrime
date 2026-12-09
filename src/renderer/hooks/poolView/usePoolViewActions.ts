@@ -3,7 +3,11 @@
  * Licensed under GPL-3.0
  */
 
-import { useMemo } from 'react';
+import {
+  poolSheetDocument,
+  type PrintOutput,
+} from '../../../shared/domain/printing/printFingerprint';
+import { useMemo, useState } from 'react';
 import { resolveInlineSubmit } from '../../../shared/utils/inlineScoreInput';
 import { validatePoolScore } from '../../../shared/utils/poolOrchestration';
 import { MatchStatus, Weapon } from '../../../shared/types';
@@ -74,6 +78,7 @@ export function usePoolViewActions(ctx: Ctx) {
     autoFillReferees,
     onAutoFillReferees,
     onMatchReset,
+    printTracking,
   } = ctx;
 
   /**
@@ -290,18 +295,24 @@ export function usePoolViewActions(ctx: Ctx) {
 
   const errorText = (e: unknown) => (e instanceof Error ? e.message : t('poolView.unknown_error'));
 
-  // Impression directe de la feuille de poule (Ctrl+P / bouton 🖨️)
+  // Feuille de poule : boîte d'impression (aperçu, impression, PDF), bouton 🖨️ de la carte
+  const [poolPrintHtml, setPoolPrintHtml] = useState<string | null>(null);
   const handlePrintPool = async () => {
     try {
       const options = await buildPoolPrintOptions();
-      const { printPoolHTML } = await import('../../../shared/utils/pdfExport');
+      const { buildPoolExportHTML } = await import('../../../shared/utils/pdfExport/poolPdf');
       // Cartons de la base sur la feuille, cartons P à part (#1829)
       const [withCards] = await withMatchCards([pool]);
-      await printPoolHTML(withCards, options, poolTemplate);
+      setPoolPrintHtml(await buildPoolExportHTML(withCards, options, poolTemplate));
     } catch (error) {
       logger.error(LogCategory.UI, "Erreur lors de l'impression de la poule", error as Error);
       showToast(t('poolView.print_error', { error: errorText(error) }), 'error');
     }
+  };
+  /** Boîte fermée : feuille sortie marquée avec son empreinte (docs/adr/0064) */
+  const closePoolPrint = (output?: PrintOutput) => {
+    if (output) void printTracking?.record(output, [poolSheetDocument(pool)]);
+    setPoolPrintHtml(null);
   };
 
   // Fonction pour remplir automatiquement tous les scores de la poule (pour les tests)
@@ -420,6 +431,8 @@ export function usePoolViewActions(ctx: Ctx) {
     finishedCount,
     totalMatches,
     handlePrintPool,
+    poolPrintHtml,
+    closePoolPrint,
     handleAutoFillScores,
   };
 }

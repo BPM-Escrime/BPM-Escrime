@@ -8,16 +8,25 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Fencer } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useDeveloperMode } from '../../hooks/useDeveloperMode';
-import {
-  ChartColumn,
-  ClipboardList,
-  LayoutGrid,
-  Printer,
-  Triangle,
-  Trophy,
-  Undo2,
-} from 'lucide-react';
+import { ChartColumn, ClipboardList, LayoutGrid, Triangle, Trophy, Undo2 } from 'lucide-react';
 import { Icon } from '../common/Icon';
+import PrintButton from '../print/PrintButton';
+import type {
+  DocumentPrintStatus,
+  PrintSummary,
+} from '../../../shared/domain/printing/printStatus';
+
+/** Impressions du tableau (#2602) et état des documents (#2603) */
+export interface TableauPrintMenu {
+  /** État des feuilles de match imprimables */
+  sheets?: PrintSummary | null;
+  /** État de l'arbre entier */
+  tree?: DocumentPrintStatus | null;
+  /** Boîte d'impression des feuilles de match (tours, aperçu, PDF) */
+  onPrintSheets: () => void;
+  /** Boîte d'impression de l'arbre entier (format, aperçu, PDF) */
+  onPrintTree: () => void;
+}
 
 interface TableauToolbarProps {
   tableauSize: number;
@@ -33,9 +42,7 @@ interface TableauToolbarProps {
   onViewModeToggle: () => void;
   pyramidViewMode: boolean;
   onPyramidViewModeToggle: () => void;
-  onPrintClick: () => void;
-  onExportPdfClick: () => void;
-  onExportTreeClick: () => void;
+  printMenu: TableauPrintMenu;
   champion: Fencer | null | undefined;
   /** Recherche d'un match par code court (#2476), en tête des boutons de droite */
   codeSearch?: React.ReactNode;
@@ -54,9 +61,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   onViewModeToggle,
   pyramidViewMode,
   onPyramidViewModeToggle,
-  onPrintClick,
-  onExportPdfClick,
-  onExportTreeClick,
+  printMenu,
   champion,
   codeSearch,
 }) => {
@@ -142,14 +147,22 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
           )}
         </button>
 
-        <button
-          onClick={onPrintClick}
-          className="tt-toggle"
-          title={t('tableauToolbar.print')}
-          aria-label={t('tableauToolbar.print')}
-        >
-          <Icon icon={Printer} />
-        </button>
+        {/* Deux boutons : la boîte d'impression propose les choix, l'aperçu et le PDF (#2602) ;
+            pastille d'état des documents (#2603) */}
+        <PrintButton
+          label={t('printTracking.sheets_title')}
+          title={`${t('printTracking.sheets_title')} (Ctrl+P)`}
+          shortcut="Control+P"
+          status={printMenu.sheets}
+          onClick={printMenu.onPrintSheets}
+          data-testid="tableau-print-sheets"
+        />
+        <PrintButton
+          label={t('printTracking.tree_title')}
+          status={printMenu.tree}
+          onClick={printMenu.onPrintTree}
+          data-testid="tableau-print-tree"
+        />
 
         {/* FAB */}
         <div className="tableau-fab-wrapper" ref={fabRef}>
@@ -180,7 +193,7 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
                   >
                     {t('tableauToolbar.unassign')}
                   </button>
-                  <div className="tableau-fab-divider" />
+                  {developerMode && <div className="tableau-fab-divider" />}
                 </>
               )}
 
@@ -193,17 +206,8 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
                   >
                     {t('tableauToolbar.autofill')}
                   </button>
-
-                  <div className="tableau-fab-divider" />
                 </>
               )}
-              <span className="tableau-fab-section-label">{t('tableauToolbar.export')}</span>
-              <button className="tableau-fab-item" onClick={() => closeAndRun(onExportPdfClick)}>
-                {t('tableauToolbar.export_pdf')}
-              </button>
-              <button className="tableau-fab-item" onClick={() => closeAndRun(onExportTreeClick)}>
-                {t('tableauToolbar.tree_pdf')}
-              </button>
             </div>
           )}
         </div>

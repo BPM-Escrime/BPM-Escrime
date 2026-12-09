@@ -33,9 +33,7 @@ const renderToolbar = (onAutoFillScores = vi.fn()) => {
       onViewModeToggle={vi.fn()}
       pyramidViewMode={false}
       onPyramidViewModeToggle={vi.fn()}
-      onPrintClick={vi.fn()}
-      onExportPdfClick={vi.fn()}
-      onExportTreeClick={vi.fn()}
+      printMenu={{ onPrintSheets: vi.fn(), onPrintTree: vi.fn() }}
       champion={null}
     />
   );

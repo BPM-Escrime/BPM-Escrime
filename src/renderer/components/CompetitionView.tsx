@@ -196,8 +196,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     setPoolsViewMode,
     singlePoolIndex,
     setSinglePoolIndex,
-    handlePrintAllPoolsPDF,
-    handleExportAllPoolsPDF,
+    poolsPrint,
     viewedRoundPools,
     overallRanking,
     hasDirectElimination,
@@ -247,7 +246,6 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     refereeAssignableMatches,
     applyPoolRefereeAssignments,
     exports,
-    poolsRemoteInfo,
     addFencer,
     pendingSplitOffGroup,
     createSplitOffCompetition,
@@ -721,8 +719,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             onPoolsViewModeChange={setPoolsViewMode}
             singlePoolIndex={singlePoolIndex}
             setSinglePoolIndex={setSinglePoolIndex}
-            onPrintAll={handlePrintAllPoolsPDF}
-            onExportAll={handleExportAllPoolsPDF}
+            onPrint={poolsPrint.open}
+            printTracking={competitionCore.printTracking}
           />
         )}
 
@@ -875,6 +873,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               category: competition.category,
               gender: competition.gender,
             }}
+            printTracking={competitionCore.printTracking}
           />
         )}
 
@@ -968,13 +967,12 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         setCurrentPhase={setCurrentPhase}
         fencers={fencers}
         pools={pools}
-        currentPoolRound={currentPoolRound}
         overallRanking={overallRanking}
         finalResults={finalResults}
         tableauMatches={tableauMatches}
         isLaserSabre={isLaserSabre}
         exports={exports}
-        poolsRemoteInfo={poolsRemoteInfo}
+        poolsPrint={{ ...poolsPrint, printTracking: competitionCore.printTracking }}
       />
 
       {teamImport.teamImportModal && <TeamImportModal {...teamImport.teamImportModal} />}

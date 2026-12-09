@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 
+import { usePrintTracking } from '../usePrintTracking';
 import { useStateGroup } from '../useStateGroup';
 import {
   CV_REMOTE_INIT,
@@ -398,6 +399,12 @@ export function useCompetitionCore(ctx: Ctx) {
     isLaserSabre,
   });
 
+  // Suivi des impressions de l'épreuve (docs/adr/0064) : poules, feuilles de match, arbre
+  const onPrintNotRecorded = useCallback(
+    () => showToast(t('printTracking.record_failed'), 'warning'),
+    [showToast, t]
+  );
+  const printTracking = usePrintTracking(competition.id, onPrintNotRecorded);
   const exports = useExport({
     competition,
     showToast,
@@ -407,7 +414,7 @@ export function useCompetitionCore(ctx: Ctx) {
     fencers,
     referees,
   });
-  const { exportPoolsPDF, printPoolsPDF, exportResultsXML } = exports;
+  const { buildPoolsPrintHTML, poolsPdfFileName, exportResultsXML } = exports;
 
   return {
     confirm,
@@ -550,8 +557,9 @@ export function useCompetitionCore(ctx: Ctx) {
     poolsRef,
     handleFencerForfeitRef,
     exports,
-    exportPoolsPDF,
-    printPoolsPDF,
+    buildPoolsPrintHTML,
+    poolsPdfFileName,
     exportResultsXML,
+    printTracking,
   };
 }

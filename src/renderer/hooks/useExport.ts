@@ -34,6 +34,7 @@ import type { PoolStripQr } from '../../shared/utils/pdfExport';
 import { withMatchCards } from '../services/poolCards';
 import { exportFileName } from '../../shared/utils/fileNames';
 import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
+import { allPoolsFileName } from '../../shared/utils/pdfExport/fileNames';
 
 /** Saisie distante active : URL du serveur et nombre de pistes (QR sur les feuilles) */
 export interface PoolsRemoteInfo {
@@ -287,55 +288,28 @@ export const useExport = ({
     [competition.title, competition.date, downloadFile, showToast]
   );
 
-  // Export PDF de toutes les poules — jsPDF chargé à la demande
-  const exportPoolsPDF = useCallback(
+  // Feuilles des poules choisies, pour la boîte d'impression (aperçu, impression, PDF, #2603)
+  const buildPoolsPrintHTML = useCallback(
     async (pools: Pool[], currentPoolRound: number, remote?: PoolsRemoteInfo) => {
-      try {
-        const { exportMultiplePoolsToPDF } = await import('../../shared/utils/pdfExport');
-        const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
-        await exportMultiplePoolsToPDF(
-          await withMatchCards(pools),
-          `${competition.title} - Tour ${currentPoolRound}`,
-          logo,
-          poolTemplate,
-          competition.title,
-          buildStripQrs(pools, remote)
-        );
-        showToast(`Export PDF de ${pools.length} poules généré avec succès`, 'success');
-      } catch (error) {
-        logger.error(LogCategory.UI, "Erreur lors de l'export PDF des poules", error as Error);
-        showToast(
-          `Erreur lors de la génération du PDF: ${error instanceof Error ? error.message : 'Erreur inconnue'}`,
-          'error'
-        );
-      }
+      const { buildCombinedPoolsHTML } = await import('../../shared/utils/pdfExport/poolPdf');
+      const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
+      return buildCombinedPoolsHTML(
+        await withMatchCards(pools),
+        `${competition.title} - Tour ${currentPoolRound}`,
+        logo,
+        poolTemplate,
+        competition.title,
+        buildStripQrs(pools, remote)
+      );
     },
-    [competition.title, showToast, poolTemplate]
+    [competition.title, poolTemplate]
   );
 
-  // Impression PDF de toutes les poules — dialogue d'impression natif
-  const printPoolsPDF = useCallback(
-    async (pools: Pool[], currentPoolRound: number, remote?: PoolsRemoteInfo) => {
-      try {
-        const { printMultiplePoolsHTML } = await import('../../shared/utils/pdfExport');
-        const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
-        await printMultiplePoolsHTML(
-          await withMatchCards(pools),
-          `${competition.title} - Tour ${currentPoolRound}`,
-          logo,
-          poolTemplate,
-          competition.title,
-          buildStripQrs(pools, remote)
-        );
-      } catch (error) {
-        logger.error(LogCategory.UI, "Erreur lors de l'impression des poules", error as Error);
-        showToast(
-          `Erreur lors de l'impression: ${error instanceof Error ? error.message : 'Erreur inconnue'}`,
-          'error'
-        );
-      }
-    },
-    [competition.title, showToast, poolTemplate]
+  // Nom du PDF des poules choisies (#2601)
+  const poolsPdfFileName = useCallback(
+    (pools: Pool[], currentPoolRound: number, total?: number) =>
+      allPoolsFileName(competition.title, currentPoolRound, pools, total),
+    [competition.title]
   );
 
   // Export HTML des résultats
@@ -457,8 +431,8 @@ export const useExport = ({
     exportFencersList,
     exportRanking,
     exportResults,
-    exportPoolsPDF,
-    printPoolsPDF,
+    buildPoolsPrintHTML,
+    poolsPdfFileName,
     downloadFile,
     exportResultsHTML: exportResultsHTMLFormat,
     exportRankingExcelCSV,

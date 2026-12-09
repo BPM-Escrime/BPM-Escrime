@@ -235,12 +235,16 @@ const FACT_EVENTS: ReadonlySet<string> = new Set([
   JOURNAL_EVENT.teamPoolsGenerated,
   JOURNAL_EVENT.teamTableauGenerated,
 ]);
-/** Événements qui précèdent le premier fait sans rendre le journal incomplet : appel, pistes */
+/**
+ * Événements qui précèdent le premier fait sans rendre le journal incomplet : appel, pistes,
+ * impressions (sans effet sur l'état, docs/adr/0064)
+ */
 const PRELUDE_EVENTS: ReadonlySet<string> = new Set([
   JOURNAL_EVENT.fencerCheckedIn,
   JOURNAL_EVENT.fencerCheckedOut,
   JOURNAL_EVENT.stripStartChanged,
   JOURNAL_EVENT.stripAvailabilityChanged,
+  JOURNAL_EVENT.documentPrinted,
 ]);
 
 /** Rejoue les événements dans l'ordre du journal */

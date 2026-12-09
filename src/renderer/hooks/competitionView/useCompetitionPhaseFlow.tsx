@@ -352,6 +352,7 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
       categoryOf={poolCategoryOf}
       tableauFreeze={freezeFor(pool.id)}
       requestScore={requestScore}
+      printTracking={ctx.printTracking}
     />
   );
 
