@@ -73,4 +73,50 @@ describe('AppTabBar', () => {
     ) => OpenCompetition[];
     expect(update(list).map(o => o.competition.id)).toEqual(['b', 'a']);
   });
+
+  it('bouton Détacher à gauche de la croix, sans changer d’onglet', () => {
+    const onDetachTab = vi.fn();
+    const onSwitchTab = vi.fn();
+    render(
+      <AppTabBar
+        view="competition"
+        activeTabId="a"
+        openCompetitions={[comp('a', 'Open A')]}
+        setOpenCompetitions={vi.fn()}
+        clubTabOpen={false}
+        clubIcon={() => <span />}
+        onHome={vi.fn()}
+        onOpenClub={vi.fn()}
+        onCloseClub={vi.fn()}
+        onSwitchTab={onSwitchTab}
+        onCloseTab={vi.fn()}
+        onDetachTab={onDetachTab}
+      />
+    );
+    const detach = screen.getByLabelText('app.detach_tab');
+    const close = screen.getByLabelText('app.close_tab');
+    expect(detach.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(detach);
+    expect(onDetachTab).toHaveBeenCalledWith('a');
+    expect(onSwitchTab).not.toHaveBeenCalled();
+  });
+
+  it('sans onDetachTab : pas de bouton Détacher', () => {
+    render(
+      <AppTabBar
+        view="competition"
+        activeTabId="a"
+        openCompetitions={[comp('a', 'Open A')]}
+        setOpenCompetitions={vi.fn()}
+        clubTabOpen={false}
+        clubIcon={() => <span />}
+        onHome={vi.fn()}
+        onOpenClub={vi.fn()}
+        onCloseClub={vi.fn()}
+        onSwitchTab={vi.fn()}
+        onCloseTab={vi.fn()}
+      />
+    );
+    expect(screen.queryByLabelText('app.detach_tab')).toBeNull();
+  });
 });

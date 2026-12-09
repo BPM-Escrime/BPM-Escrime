@@ -113,6 +113,12 @@ const createWindow = (initialLang?: string): void =>
       });
     },
     buildMenu: lang => buildMenu(lang),
+    onDetachedWindow: win => {
+      const contents = win.webContents;
+      contents.on('did-finish-load', () => {
+        if (dbReady) contents.send('db:ready');
+      });
+    },
   });
 
 // RGPD (#1882) : archive .bpm chiffrée choisie par Fichier → Ouvrir, ouverte par le contrat

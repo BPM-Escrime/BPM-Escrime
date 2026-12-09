@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useCallback, useState, Suspense } from 'react';
+import React, { useEffect, useCallback, useRef, useState, Suspense } from 'react';
 import { Shield } from 'lucide-react';
 import CompetitionList from './components/CompetitionList';
 
@@ -61,8 +61,25 @@ import { useAppGlobalEffects } from './hooks/useAppGlobalEffects';
 import { AppTabBar } from './components/app/AppTabBar';
 import { AppHeader } from './components/app/AppHeader';
 import { trainingAvailable } from './api/trainingApi';
+import { DetachedBar } from './components/app/DetachedBar';
+import { useDetachedCompetitions } from './hooks/useDetachedCompetitions';
+import {
+  detachedCompetitionId,
+  postMessageTarget,
+  type DetachedMessage,
+} from '@shared/utils/detachedCompetition';
+import type { Competition } from '../shared/types';
 
-const AppContent: React.FC = () => {
+/** Fenêtre de compétition détachée (multi-écrans) : épreuve affichée ; null pour la principale */
+const DETACHED_ID = detachedCompetitionId(window.location.href);
+
+interface AppContentProps {
+  /** Fenêtre détachée : n'affiche que cette épreuve, sans accueil ni onglets */
+  detachedId: string | null;
+}
+
+const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
+  const isDetachedWindow = detachedId !== null;
   const { t, changeTheme, changeLanguage } = useTranslation();
   const { showToast, showActionableError } = useToast();
   const { runOperation } = useOperation();
@@ -189,6 +206,8 @@ const AppContent: React.FC = () => {
     openImportedCompetitionRef,
     handleExportCompetition,
     handleTabClose,
+    removeTab,
+    releaseCompetition,
     handleDeleteCompetition,
   } = useCompetitionTabs({
     openCompetitions,
@@ -206,6 +225,78 @@ const AppContent: React.FC = () => {
     confirm,
   });
 
+  // Multi-écrans : épreuves détachées dans leur fenêtre (fenêtre principale seulement)
+  const detachedWindows = useDetachedCompetitions({
+    onAttach: id => void handleOpenCompetitionById(id),
+    onClosed: releaseCompetition,
+    onOpen: id => void handleOpenCompetitionById(id),
+  });
+  const handleTabDetach = useCallback(
+    (competitionId: string) => {
+      if (!detachedWindows.detach(competitionId)) {
+        showToast(t('app.detach_failed'), 'error');
+        return;
+      }
+      // Onglet retiré sans fermer l'épreuve : la saisie distante continue
+      removeTab(competitionId);
+    },
+    [detachedWindows, removeTab, showToast, t]
+  );
+  /** Message à la fenêtre principale ; false si elle n'est plus là */
+  const postToMain = useCallback((message: DetachedMessage) => {
+    const opener = window.opener as Window | null;
+    if (!opener || opener.closed) return false;
+    opener.postMessage(message, postMessageTarget(window.location.origin));
+    return true;
+  }, []);
+  // Épreuve déjà détachée : sa fenêtre passe au premier plan au lieu d'un second onglet
+  const selectCompetition = useCallback(
+    (competition: Competition) => {
+      if (!detachedWindows.focus(competition.id)) void handleSelectCompetition(competition);
+    },
+    [detachedWindows, handleSelectCompetition]
+  );
+  const openCompetitionById = useCallback(
+    async (competitionId: string) => {
+      if (detachedWindows.focus(competitionId)) return;
+      // Fenêtre détachée : l'autre épreuve (compétition fille…) s'ouvre dans la principale
+      if (isDetachedWindow && postToMain({ type: 'bpm:open-competition', competitionId })) return;
+      await handleOpenCompetitionById(competitionId);
+    },
+    [detachedWindows, isDetachedWindow, postToMain, handleOpenCompetitionById]
+  );
+  const deleteCompetition = useCallback(
+    async (competitionId: string) => {
+      detachedWindows.close(competitionId);
+      await handleDeleteCompetition(competitionId);
+    },
+    [detachedWindows, handleDeleteCompetition]
+  );
+
+  // Fenêtre détachée : son épreuve ouverte au démarrage, fenêtre fermée si l'épreuve disparaît
+  const detachedLoaded = useRef(false);
+  useEffect(() => {
+    if (!detachedId) return;
+    void handleOpenCompetitionById(detachedId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule ouverture, au montage
+  }, []);
+  useEffect(() => {
+    if (!detachedId) return;
+    if (openCompetitions.some(o => o.competition.id === detachedId)) detachedLoaded.current = true;
+    else if (detachedLoaded.current) window.close();
+  }, [detachedId, openCompetitions]);
+  useEffect(() => {
+    if (detachedId && currentCompetition) {
+      document.title = `${currentCompetition.title} — BPM - Escrime`;
+    }
+  }, [detachedId, currentCompetition]);
+  const attachToMain = useCallback(() => {
+    if (!detachedId) return;
+    if (!postToMain({ type: 'bpm:attach-competition', competitionId: detachedId })) {
+      showToast(t('app.attach_unavailable'), 'error');
+    }
+  }, [detachedId, postToMain, showToast, t]);
+
   // Commandes « / » de la palette (docs/COMMANDES.md)
   const handleRunCommand = useCallback(
     (text: string) => {
@@ -215,7 +306,7 @@ const AppContent: React.FC = () => {
         t,
         competitions,
         activeCompetitionId: competitionId ?? null,
-        openCompetition: id => void handleOpenCompetitionById(id),
+        openCompetition: id => void openCompetitionById(id),
         goToPhase: phase => setRequestedPhase(phase),
         newCompetition: () => setShowNewCompetitionModal(true),
         openSettings: () => setShowSettingsModal(true),
@@ -232,15 +323,20 @@ const AppContent: React.FC = () => {
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- commandes du menu : setters et fonctions de thème / langue stables
-    [view, activeTabId, competitions, t, trainingActive, handleOpenCompetitionById]
+    [view, activeTabId, competitions, t, trainingActive, openCompetitionById]
   );
 
   // Compétition affichée → main (« Enregistrer sous » l'exporte seule, #1117)
   const desktop = usePlatform().desktop;
+  // Plusieurs fenêtres : la dernière mise au premier plan donne l'épreuve affichée
   useEffect(() => {
-    desktop?.setCurrentCompetition(
-      view === 'competition' && currentCompetition ? currentCompetition.id : null
-    );
+    const announce = () =>
+      desktop?.setCurrentCompetition(
+        view === 'competition' && currentCompetition ? currentCompetition.id : null
+      );
+    announce();
+    window.addEventListener('focus', announce);
+    return () => window.removeEventListener('focus', announce);
   }, [desktop, view, currentCompetition]);
 
   const openClub = useCallback(() => {
@@ -279,36 +375,41 @@ const AppContent: React.FC = () => {
         </Suspense>
       )}
       <div className="app">
-        <AppHeader
-          isEmptyHome={isEmptyHome}
-          showHomeButton={(openCompetitions.length > 0 || clubTabOpen) && view !== 'home'}
-          clubActive={view === 'club'}
-          showTools={view === 'competition' && !!currentCompetition}
-          clubIcon={clubIcon}
-          trainingActive={trainingActive}
-          showTrainingPanel={showTrainingPanel}
-          onSearch={() => setShowCommandPalette(true)}
-          onHome={() => {
-            setView('home');
-            setActiveTabId(null);
-          }}
-          onNewCompetition={() => setShowNewCompetitionModal(true)}
-          onOpenClub={openClub}
-          onTraining={() => {
-            if (!trainingActive) setShowTrainingModal(true);
-            else setShowTrainingPanel(v => !v);
-          }}
-          onWiki={openWiki}
-          onWifiQR={() => setShowWifiQR(true)}
-          onTVRemote={() => setShowTVRemote(true)}
-          onArenaPlanner={() => setShowArenaPlanner(true)}
-          onRoadmap={() => setShowRoadmap(true)}
-          onStartDemo={handleStartDemo}
-          onSettings={() => setShowSettingsModal(true)}
-        />
+        {isDetachedWindow && (
+          <DetachedBar competition={currentCompetition} onAttach={attachToMain} />
+        )}
+        {!isDetachedWindow && (
+          <AppHeader
+            isEmptyHome={isEmptyHome}
+            showHomeButton={(openCompetitions.length > 0 || clubTabOpen) && view !== 'home'}
+            clubActive={view === 'club'}
+            showTools={view === 'competition' && !!currentCompetition}
+            clubIcon={clubIcon}
+            trainingActive={trainingActive}
+            showTrainingPanel={showTrainingPanel}
+            onSearch={() => setShowCommandPalette(true)}
+            onHome={() => {
+              setView('home');
+              setActiveTabId(null);
+            }}
+            onNewCompetition={() => setShowNewCompetitionModal(true)}
+            onOpenClub={openClub}
+            onTraining={() => {
+              if (!trainingActive) setShowTrainingModal(true);
+              else setShowTrainingPanel(v => !v);
+            }}
+            onWiki={openWiki}
+            onWifiQR={() => setShowWifiQR(true)}
+            onTVRemote={() => setShowTVRemote(true)}
+            onArenaPlanner={() => setShowArenaPlanner(true)}
+            onRoadmap={() => setShowRoadmap(true)}
+            onStartDemo={handleStartDemo}
+            onSettings={() => setShowSettingsModal(true)}
+          />
+        )}
 
         {/* Onglets des compétitions ouvertes (+ onglet Club permanent) — #1897 */}
-        {(openCompetitions.length > 0 || clubTabOpen) && (
+        {!isDetachedWindow && (openCompetitions.length > 0 || clubTabOpen) && (
           <AppTabBar
             view={view}
             activeTabId={activeTabId}
@@ -328,11 +429,12 @@ const AppContent: React.FC = () => {
             }}
             onSwitchTab={handleTabSwitch}
             onCloseTab={handleTabClose}
+            onDetachTab={handleTabDetach}
           />
         )}
 
         <main className="main">
-          {view === 'home' && (
+          {view === 'home' && !isDetachedWindow && (
             <ErrorBoundary
               fallback={
                 <div className="app-1">
@@ -347,8 +449,8 @@ const AppContent: React.FC = () => {
                 <CompetitionList
                   competitions={competitions}
                   isLoading={isLoading}
-                  onSelect={handleSelectCompetition}
-                  onDelete={handleDeleteCompetition}
+                  onSelect={selectCompetition}
+                  onDelete={deleteCompetition}
                   onExport={handleExportCompetition}
                   onNewCompetition={dayId => {
                     // Création depuis une Journée : épreuve rattachée à la journée (#2369)
@@ -395,7 +497,7 @@ const AppContent: React.FC = () => {
                     setRemoteServerUrl(url);
                     setRemoteArenaCount(count);
                   }}
-                  onOpenCompetition={handleOpenCompetitionById}
+                  onOpenCompetition={openCompetitionById}
                   onOpenArenaPlanner={() => setShowArenaPlanner(true)}
                   onOpenRoadmap={() => setShowRoadmap(true)}
                 />
@@ -490,7 +592,7 @@ const AppContent: React.FC = () => {
               onClose={() => setShowCommandPalette(false)}
               onSelectCompetition={id => {
                 setShowCommandPalette(false);
-                void handleOpenCompetitionById(id);
+                void openCompetitionById(id);
               }}
               onNewCompetition={() => {
                 setShowCommandPalette(false);
@@ -559,7 +661,7 @@ const App: React.FC = () => {
         <ToastProvider>
           <ConfirmProvider>
             <OperationProvider>
-              <AppContent />
+              <AppContent detachedId={DETACHED_ID} />
             </OperationProvider>
           </ConfirmProvider>
         </ToastProvider>

@@ -123,8 +123,10 @@ describe('CSP de session (#1343)', () => {
     expect(csp).toContain("script-src 'self';");
   });
   it('seule la fenêtre principale est stricte', () => {
-    expect(allowsInlineStyles(1, 1)).toBe(false);
-    expect(allowsInlineStyles(2, 1)).toBe(true);
-    expect(allowsInlineStyles(undefined, 1)).toBe(true);
+    expect(allowsInlineStyles(1, new Set([1]))).toBe(false);
+    expect(allowsInlineStyles(2, new Set([1]))).toBe(true);
+    expect(allowsInlineStyles(undefined, new Set([1]))).toBe(true);
+    // Fenêtre de compétition détachée : CSP stricte comme la principale
+    expect(allowsInlineStyles(3, new Set([1, 3]))).toBe(false);
   });
 });

@@ -255,27 +255,20 @@ export function useCompetitionTabs({
     [showToast, showActionableError, runOperation, files, platform]
   );
 
-  const handleTabClose = useCallback(
-    async (competitionId: string, e?: React.MouseEvent) => {
-      if (e) {
-        e.stopPropagation();
-      }
-
-      const openComp = openCompetitions.find(open => open.competition.id === competitionId);
-      if (openComp && openComp.isDirty) {
-        const ok = await confirm(
-          'Des modifications ne sont pas sauvegardées. Voulez-vous vraiment fermer cette compétition ?'
-        );
-        if (!ok) {
-          return;
-        }
-      }
-
+  /** Épreuve fermée (onglet ou fenêtre détachée) : saisie distante arrêtée (#1009) */
+  const releaseCompetition = useCallback(
+    (competitionId: string) => {
       localStorage.removeItem(`bellepoule-remote-launched-${competitionId}`);
       localStorage.removeItem(`bellepoule-remote-port-${competitionId}`);
-      // Fermer la saisie distante restée active (#1009) ; erreur ignorée si non démarrée
+      // Erreur ignorée si la saisie distante n'est pas démarrée
       void remote.stopServer(competitionId);
+    },
+    [remote]
+  );
 
+  /** Retire l'onglet ; l'onglet actif passe au dernier ouvert, sinon à l'accueil */
+  const removeTab = useCallback(
+    (competitionId: string) => {
       const newOpenCompetitions = openCompetitions.filter(
         open => open.competition.id !== competitionId
       );
@@ -296,13 +289,33 @@ export function useCompetitionTabs({
     [
       openCompetitions,
       activeTabId,
-      confirm,
       setActiveTabId,
       setCurrentCompetition,
       setOpenCompetitions,
       setView,
-      remote,
     ]
+  );
+
+  const handleTabClose = useCallback(
+    async (competitionId: string, e?: React.MouseEvent) => {
+      if (e) {
+        e.stopPropagation();
+      }
+
+      const openComp = openCompetitions.find(open => open.competition.id === competitionId);
+      if (openComp && openComp.isDirty) {
+        const ok = await confirm(
+          'Des modifications ne sont pas sauvegardées. Voulez-vous vraiment fermer cette compétition ?'
+        );
+        if (!ok) {
+          return;
+        }
+      }
+
+      releaseCompetition(competitionId);
+      removeTab(competitionId);
+    },
+    [openCompetitions, confirm, releaseCompetition, removeTab]
   );
 
   const handleDeleteCompetition = useCallback(
@@ -358,6 +371,8 @@ export function useCompetitionTabs({
     openImportedCompetitionRef,
     handleExportCompetition,
     handleTabClose,
+    removeTab,
+    releaseCompetition,
     handleDeleteCompetition,
   };
 }
