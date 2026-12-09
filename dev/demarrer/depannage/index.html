@@ -925,6 +925,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#la-source-obs-overlay-reste-vide-en-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La source OBS (overlay) reste vide en HTTPS
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mot-de-passe-refusé-sur-une-tablette" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3416,6 +3427,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#la-source-obs-overlay-reste-vide-en-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La source OBS (overlay) reste vide en HTTPS
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mot-de-passe-refusé-sur-une-tablette" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3783,6 +3805,15 @@
 <p>L'avertissement ne revient pas tant que le certificat du poste reste le même. Il revient si le certificat est recréé (autre compte, données supprimées).</p>
 <p>Vous pouvez décocher <strong>Activer HTTPS</strong> avant de démarrer, mais les mots de passe et les sessions circulent alors en clair sur le Wi-Fi : l'application l'indique par un avertissement. Certaines fonctions des tablettes, comme la caméra, ne marchent qu'en HTTPS.</p>
 <p>Détails : <a href="../../guides/securite-saisie-distante/">Sécurité de la saisie distante</a>.</p>
+<h2 id="la-source-obs-overlay-reste-vide-en-https">La source OBS (overlay) reste vide en HTTPS<a class="headerlink" href="#la-source-obs-overlay-reste-vide-en-https" title="Permanent link">&para;</a></h2>
+<p>OBS affiche la source navigateur avec son propre moteur (Chromium). Ce moteur refuse le certificat auto-signé du poste sans proposer d'exception : l'URL <code>https://&lt;IP&gt;:&lt;port&gt;/arene{N}/overlay</code> reste vide, sans message d'erreur. Un navigateur classique, lui, propose l'exception.</p>
+<p>Solutions possibles, par ordre de préférence :</p>
+<ol>
+<li><strong>Importer le certificat du poste</strong> (<code>certs/server.pem</code>) dans le magasin de certificats de confiance du PC qui fait tourner OBS, puis redémarrer OBS. Le certificat reste HTTPS de bout en bout.</li>
+<li><strong>Passer par <code>localhost</code></strong> sur le PC qui fait tourner OBS, si l'overlay est sur le même poste.</li>
+<li><strong>Désactiver HTTPS</strong> : OBS fonctionne en <code>http://…</code>, mais tout le serveur passe en clair (mots de passe des arbitres, sessions). À réserver à un réseau de confiance.</li>
+</ol>
+<p>Le certificat est lié à l'adresse IP du poste au moment de sa création. Si l'IP change, ou si OBS tourne sur un autre poste, la solution 1 doit être refaite avec un certificat régénéré.</p>
 <h2 id="mot-de-passe-refusé-sur-une-tablette">Mot de passe refusé sur une tablette<a class="headerlink" href="#mot-de-passe-refusé-sur-une-tablette" title="Permanent link">&para;</a></h2>
 <p>Chaque arène peut avoir un mot de passe (8 caractères minimum). Il n'existe pas de code individuel par arbitre. Un <strong>MDP Pistes</strong> commun peut aussi s'appliquer à toutes les pistes.</p>
 <ul>
