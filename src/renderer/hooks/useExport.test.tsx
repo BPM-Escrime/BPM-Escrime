@@ -53,8 +53,18 @@ describe('exportFencersList', () => {
     await setup().exportFencersList([fencer('1')], 'fff');
     expect(writeContent).toHaveBeenCalledTimes(1);
     const [, content] = writeContent.mock.calls[0];
-    expect(content.split('\n')[0]).toBe('FFF;WIN;COMPETITION;Open Test');
+    expect(content).toBeInstanceOf(Uint8Array);
+    expect(new TextDecoder('iso-8859-1').decode(content).split('\r\n')[0]).toBe(
+      'FFF;WIN;COMPETITION;Open Test'
+    );
     expect(showToast).toHaveBeenCalledWith(expect.stringContaining('FFF'), 'success');
+  });
+
+  it('FFF : octets Windows-1252 transmis à l’écriture, accents compris (en-tête WIN)', async () => {
+    await setup().exportFencersList([{ ...fencer('1'), firstName: 'Zoé' }], 'fff');
+    const [, content] = writeContent.mock.calls[0];
+    expect(Array.from(content as Uint8Array)).toContain(0xe9);
+    expect(Array.from(content as Uint8Array)).not.toContain(0xc3);
   });
 
   it('écrit un contenu TXT incluant le titre de la compétition', async () => {

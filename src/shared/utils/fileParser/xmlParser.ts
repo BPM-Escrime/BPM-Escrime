@@ -101,6 +101,18 @@ function collectTeams(
 }
 
 /**
+ * Classement d'entrée d'un `<Tireur>`. `Ranking` (BellePoule 4 `.cotcot`, export BPM - Escrime,
+ * Engarde) est toujours le classement d'entrée ; `Classement` l'est dans l'XML de l'extranet et
+ * d'Engarde (valeur identique à `Ranking` quand les deux existent), mais c'est la place finale
+ * dans un `.cotcot` BellePoule et dans l'XML de résultats de BPM - Escrime. `Ranking` prime donc
+ * quand il est présent (même à 0) ; sans lui, `Classement`.
+ */
+function entryRanking(getName: (attr: string) => string): number | undefined {
+  const ranking = getName('Ranking');
+  return parseInt(ranking !== '' ? ranking : getName('Classement')) || undefined;
+}
+
+/**
  * Parse un fichier XML BPM - Escrime / FFE / FIE
  */
 export function parseXMLFile(content: string): ImportResult {
@@ -131,7 +143,7 @@ export function parseXMLFile(content: string): ImportResult {
           department: parseDepartment(getName('Departement')),
           club: getName('Club') || undefined,
           license: getName('Licence') || undefined,
-          ranking: parseInt(getName('Classement')) || undefined,
+          ranking: entryRanking(getName),
           birthDate: parseFrenchDate(getName('DateNaissance')),
           // Catégorie du tireur quand le fichier la porte (docs/adr/0039)
           category: normalizeFencerCategory(getName('Categorie')),

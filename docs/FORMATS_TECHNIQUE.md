@@ -65,7 +65,7 @@ NOM,Prénom,naissance,sexe,nation;;licence,ligue,club,classement,points,départe
 | Section | Champs lus | Remarque |
 |---|---|---|
 | 1 | NOM, Prénom, naissance, sexe, nation | Nation vide : `FRA` |
-| 2 | (non lue) | Vide dans les fichiers produits par BPM - Escrime |
+| 2 | (non lue) | `,,` dans les résultats produits par BPM - Escrime (comme Engarde), vide dans la liste |
 | 3 | licence, ligue, club, classement, (points), département | Classement : entier supérieur à 0 ; `?` ignoré. Le département est le premier code valide parmi les deux champs suivants (01 à 95, 2A, 2B, 971 et suivants) |
 | 4 | position, statut | Non lus : la position n'est jamais prise pour un classement |
 
@@ -158,7 +158,7 @@ Un tireur est retenu si `Nom` et `Prenom` sont renseignés.
 | `Ligue` | Ligue (région) |
 | `Departement` | Code normalisé (`095` devient `95`) ; valeur brute si non reconnue |
 | `Club`, `Licence` | Tels quels |
-| `Classement` | Entier ; absent ou 0 : pas de classement |
+| `Ranking`, `Classement` | Classement d'entrée, entier ; absent ou 0 : pas de classement. `Ranking` (`.cotcot` BellePoule 4, XML BPM - Escrime, Engarde) prime quand il est présent, même à 0 ; sinon `Classement`. Dans l'XML de l'extranet, `Classement` est le classement d'entrée (identique à `Ranking` dans les XML Engarde qui portent les deux) ; dans un `.cotcot` BellePoule et dans l'XML de résultats de BPM - Escrime, c'est la place finale, qui n'est jamais prise pour un classement |
 | `DateNaissance` | `jj.mm.aaaa` ou `jj/mm/aaaa` |
 | `Categorie` | Catégorie d'âge du tireur quand le fichier la porte |
 | `Lateralite` | `G` ou `L` : gaucher ; `D` ou `R` : droitier |
@@ -262,7 +262,7 @@ Les noms proposés reprennent le titre de la compétition, caractères spéciaux
 
 ### Liste de tireurs : FFF et TXT
 
-- `.fff` : encodage UTF-8, bien que l'en-tête annonce `WIN`. Le lecteur essaie l'UTF-8 d'abord, il relit donc le fichier sans perte.
+- `.fff` : encodage Windows-1252 (caractères hors de cette page de codes remplacés par `?`), comme l'annonce l'en-tête `WIN` : BellePoule relit tout fichier `FFF;WIN;` en ISO-8859-1. Fins de ligne CRLF, comme les exports Engarde. L'import de l'application essaie l'UTF-8 d'abord, puis Windows-1252 : il relit le fichier sans perte.
 
 ```
 FFF;WIN;COMPETITION;<organisateur>
@@ -270,21 +270,21 @@ FFF;WIN;COMPETITION;<organisateur>
 NOM,Prénom,naissance,sexe,nation;;licence,région,club,classement,,département;<position>,
 ```
 
-Arme : `fleuret`, `epee`, `sabre` (le sabre laser s'écrit `sabre`). Catégorie : `poussin`, `benjamin`, `minime`, `cadet` (U15 et U17), `junior`, `senior`, `veteran`. Les virgules et points-virgules des champs libres sont remplacés par une espace.
+Arme : `fleuret`, `epee`, `sabre` (le sabre laser s'écrit `sabre`). Sexe : `M`, `F`, `X` (mixte). Catégorie : le code FFE de l'extranet en minuscules, comme l'export Engarde (`m9`, `m11`, `m13`, `m15`, `m17`, `m20`, `senior`, `v1` à `v4`) ; M23 s'écrit `senior` et +35 `veteran` (ADR-0050). Les virgules et points-virgules des champs libres sont remplacés par une espace.
 
 - `.txt` : tableau lisible aux colonnes alignées (N°, Nom, Prénom, Sexe, Né(e) avec l'année seule, Nation, Club, Licence, Classement), pour l'impression ou la lecture. Il n'est pas fait pour être réimporté.
 
 ### Résultats : FFF
 
-Écrit en Windows-1252 (caractères hors de cette page de codes remplacés par `?`). Deux formes, selon l'épreuve :
+Écrit en Windows-1252 (caractères hors de cette page de codes remplacés par `?`), selon la forme des exports Engarde de l'extranet (fichiers réels anonymisés) et `Classification::DumpToFFF` de BellePoule. Fins de ligne CRLF. Deux formes, selon l'épreuve :
 
 ```
 FFF;WIN;competition;<organisateur>;individuel
 7/6/2027;fleuret;M;senior;<titre>;<titre court>
-NOM,Prénom,naissance,sexe,nation;;licence,ligue,club,classement,,département;<rang>,<T|P>
+NOM,Prénom,naissance,sexe,nation,;,,;licence,ligue,club,classement,,département;<rang>,
 ```
 
-- Individuel : une ligne par tireur, triée par rang. `T` : a disputé le tableau ; `P` : éliminé dans les poules. Les tireurs exclus sont omis. Un tireur sans rang (carton noir) a un rang vide.
+- Individuel : une ligne par tireur, triée par rang. Section 1 : six champs, le dernier (dossard) vide ; section 2 (FIE) : `,,` ; fin de ligne `<rang>,` sans statut, comme Engarde (BellePoule écrit `t` ou `p` en minuscules ; l'application n'écrit plus `T` / `P`, qu'aucun export réel ne porte). Les tireurs exclus sont omis. Un tireur sans rang (carton noir) a un rang vide.
 - Par équipes (`par_equipes`) : pour chaque équipe, une ligne par tireur (`NOM,Prénom,naissance,sexe,nation,<dossard>,<équipe>;,,;<national>;<rang équipe>,`), puis une ligne d'équipe sans tireur (`,,,,FRA,,<équipe>;,,;,<ligue>,<club>,,;<rang équipe>,`). Le nom d'équipe est celui de la fédération quand l'épreuve a été créée depuis ses fichiers.
 
 ### Résultats : XML
