@@ -171,6 +171,15 @@ d('giveRelayCard : relais FIE (docs/adr/0028, lot C1)', () => {
     ]);
     expect(teams.withdrawn).toEqual([]);
     expect(divergences(comp.id)).toEqual([]);
+
+    // Le motif d'un carton de relais est comparé (ADR-0028 § 7, #2184) : table et journal en
+    // désaccord, écart
+    const raw = db as unknown as { run(sql: string, params?: unknown[]): unknown };
+    raw.run(
+      `UPDATE team_bout_cards SET card_json = json_set(card_json, '$.reason', ?) WHERE id = ?`,
+      [CardReason.FIE_LEAVING_PISTE, yellow.card.id]
+    );
+    expect(divergences(comp.id).map(x => x.kind)).toEqual(['team_cards']);
   });
 
   it('entrée : exactement un de reason/type ; motif hors arme, relais inconnu, type d’appareil', async () => {
