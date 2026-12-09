@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 85 | 886 |
+| `src/shared/utils/` | 85 | 887 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1295 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **808** | **6681** |
+| **Total** | **808** | **6682** |
 
-Unitaires : 781 fichiers, 6614 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 781 fichiers, 6615 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -508,7 +508,7 @@ Unitaires : 781 fichiers, 6614 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/detachedCompetition.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/detachedCompetition.test.ts</code> — 9 tests</summary>
 
 - **detachedCompetition**
   - construit puis relit l’adresse de la fenêtre détachée
@@ -518,6 +518,7 @@ Unitaires : 781 fichiers, 6614 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - reconnaît les messages de la fenêtre détachée
   - épreuve modifiée : portée par l’adresse de la fenêtre détachée
   - messages : état « modifiée » au rattachement, fermeture demandée par la principale
+  - option de window.open : une fenêtre (popup), sans taille ni position imposées
   - origine file:// opaque : cible « \* »
 
 </details>
