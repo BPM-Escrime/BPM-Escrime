@@ -146,6 +146,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
     competitionReferees,
     signaturesMatch,
     competitionId,
+    epreuveTag,
     tableauTemplate,
     showToast,
     onBlackCard,
@@ -233,6 +234,7 @@ const TableauViewComponent: React.FC<TableauViewProps> = (props: TableauViewProp
       // Saut de page au changement de piste réglable (#2494)
       const sheetOptions = {
         ...(cards ? { cards } : {}),
+        ...(epreuveTag ? { epreuveTag } : {}),
         maxScore,
         stripQrDataUrls,
         stripPageBreak: pdfStripPageBreak,

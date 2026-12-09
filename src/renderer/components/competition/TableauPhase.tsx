@@ -2,6 +2,7 @@
  * BPM - Escrime - Phase « Tableau » de la compétition (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
+import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
 import {
   tableauAssignmentsDiff,
   tableauScoreOps,
@@ -92,7 +93,14 @@ interface TableauPhaseProps {
   /** Tableau au rang d'entrée (sans poule) : mentions du PV de tirage */
   byEntryRank?: boolean;
   /** Épreuve : en-tête du PV de tirage */
-  competitionInfo?: { title: string; date?: string | null; weapon?: string };
+  competitionInfo?: {
+    title: string;
+    date?: string | null;
+    weapon?: string;
+    /** Catégorie et sexe de l'épreuve : en-tête des feuilles (#2491) */
+    category?: string;
+    gender?: string;
+  };
 }
 
 const TableauPhase: React.FC<TableauPhaseProps> = ({
@@ -270,6 +278,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         arenaCount={remoteArenaCount}
         stripStart={remoteStripStart}
         remoteServerUrl={isRemoteActive ? remoteServerUrl : null}
+        epreuveTag={epreuveTagOf(competitionInfo?.category, competitionInfo?.gender)}
         readOnly={closedStage || (finalResults.length > 0 && !tableauEditUnlocked)}
         competitionId={competitionId}
         weapon={weapon}

@@ -86,6 +86,8 @@ export interface TableauViewProps {
     matchId?: string;
   }) => Promise<RecordScoreOutcome>;
   competitionId?: string;
+  /** Étiquette catégorie + sexe de l'épreuve pour l'en-tête des feuilles, ex. « M11 F » (#2491) */
+  epreuveTag?: string;
   /** Arme : zones de touches simulées (Sabre Laser) au remplissage automatique */
   weapon?: Weapon;
   consolationBrackets?: ConsolationBracket[];

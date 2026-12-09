@@ -30,6 +30,8 @@ export interface FullCompetitionExportData {
   consolationBrackets: { id: string; name: string; matches: TableauMatchForPDF[] }[];
   finalResults: FinalResultForPDF[];
   competitionTitle: string;
+  /** Catégorie et sexe de l'épreuve, en-tête des feuilles de tableau (#2491) */
+  epreuveTag?: string;
   isLaserSabre?: boolean;
   template?: PdfTemplate;
   /** Signatures des poules : poolId → (fencerId → data URL PNG) */
@@ -52,6 +54,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     consolationBrackets,
     finalResults,
     competitionTitle,
+    epreuveTag,
     isLaserSabre = false,
     template,
     poolSignatures,
@@ -178,7 +181,8 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
         logo,
         undefined,
         true,
-        tableauSignatures
+        tableauSignatures,
+        { epreuveTag }
       )
     );
   }
@@ -198,7 +202,8 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
           logo,
           undefined,
           true,
-          tableauSignatures
+          tableauSignatures,
+          { epreuveTag }
         )
       );
     }
@@ -234,6 +239,8 @@ export interface NoSignatureExportData {
   tableauMatches: TableauMatchForPDF[];
   consolationBrackets: { id: string; name: string; matches: TableauMatchForPDF[] }[];
   competitionTitle: string;
+  /** Catégorie et sexe de l'épreuve, en-tête des feuilles de tableau (#2491) */
+  epreuveTag?: string;
   /** Modèle des feuilles de poule (docType `pool`) — jamais le modèle classement (#1712) */
   poolTemplate?: PdfTemplate;
   /** Modèle des tableaux (docType `tableau`) — jamais le modèle classement (#1712) */
@@ -253,6 +260,7 @@ export async function exportPoolsAndTableauxNoSignaturePDF(
     tableauMatches,
     consolationBrackets,
     competitionTitle,
+    epreuveTag,
     poolTemplate,
     tableauTemplate,
   } = data;
@@ -285,7 +293,9 @@ export async function exportPoolsAndTableauxNoSignaturePDF(
         `${getTableauRoundName(round)} — ${competitionTitle}`,
         logo,
         tableauTemplate,
-        true
+        true,
+        undefined,
+        { epreuveTag }
       )
     );
   }
@@ -302,7 +312,9 @@ export async function exportPoolsAndTableauxNoSignaturePDF(
           `${bracket.name} — ${getTableauRoundName(round)} — ${competitionTitle}`,
           logo,
           tableauTemplate,
-          true
+          true,
+          undefined,
+          { epreuveTag }
         )
       );
     }

@@ -77,7 +77,7 @@ const PdfPreview: React.FC<Props> = ({ template, docType }) => {
           template,
           false,
           undefined,
-          { maxScore: 15 }
+          { maxScore: 15, epreuveTag: 'M11 F' }
         );
       case 'ranking':
         return generateRankingHTML(
