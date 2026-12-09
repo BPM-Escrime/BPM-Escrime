@@ -8,18 +8,16 @@ import { ApiError } from '../../../shared/api/client';
 import { defaultPlatform } from '../../platform/PlatformContext';
 import { filesApi, openDataFile, saveDataFile } from '../../api/filesApi';
 import { localToday } from '../../../shared/utils/birthDate';
+import { fileNamePart } from '../../../shared/utils/fileNames';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
 
 /** Nom de fichier proposé : <club>-AAAA-MM-JJ.bpclub */
 export function backupFileName(clubName: string, date = new Date()): string {
   const base =
-    clubName
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^A-Za-z0-9_-]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 60) || 'club';
+    fileNamePart(clubName, { ascii: true })
+      .slice(0, 60)
+      .replace(/[._-]+$/, '') || 'club';
   return `${base}-${localToday(date)}.bpclub`;
 }
 

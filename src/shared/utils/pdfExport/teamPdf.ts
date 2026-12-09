@@ -19,6 +19,8 @@ import {
   teamFinalRanking,
   type TeamFinalRankingRow as DomainTeamFinalRankingRow,
 } from '../../domain/teams/teamFinalRanking';
+import { exportFileName } from '../fileNames';
+import { fileLabel } from './fileLabels';
 import { savePDF, BASE_CSS, pdfLang, pdfT } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { exportBookPDF, type BookItem } from './bookPdf';
@@ -382,7 +384,10 @@ export async function exportTeamPoolsToPDF(
 ): Promise<void> {
   if (matches.length === 0)
     throw new Error(pdfT('team_no_pool_match', 'Aucune rencontre de poule'));
-  await savePDF(generateTeamPoolsHTML(opts, matches), 'poules-equipes.pdf');
+  await savePDF(
+    generateTeamPoolsHTML(opts, matches),
+    exportFileName([fileLabel.teamPools(), opts.title], 'pdf')
+  );
 }
 
 export async function exportTeamTableauToPDF(
@@ -394,7 +399,7 @@ export async function exportTeamTableauToPDF(
   if (rankedTeams.length < 2) throw new Error(pdfT('team_min_two', 'Au moins 2 équipes requises'));
   await savePDF(
     generateTeamTableauHTML(opts, rankedTeams, tableauMatches, classification),
-    'tableau-equipes.pdf'
+    exportFileName([fileLabel.teamTableau(), opts.title], 'pdf')
   );
 }
 
@@ -403,7 +408,10 @@ export async function exportTeamRankingToPDF(
   ranking: TeamFinalRankingView
 ): Promise<void> {
   if (ranking.rows.length === 0) throw new Error(pdfT('team_none', 'Aucune équipe'));
-  await savePDF(generateTeamRankingHTML(opts, ranking), 'classement-equipes.pdf');
+  await savePDF(
+    generateTeamRankingHTML(opts, ranking),
+    exportFileName([fileLabel.teamRanking(), opts.title], 'pdf')
+  );
 }
 
 /**
@@ -445,7 +453,7 @@ export async function exportTeamBookToPDF(
     sectionOrder,
     competitionTitle: opts.title,
     bookTitle: `${pdfT('full_export', 'Export complet')} — ${opts.title}`,
-    filename: 'dossier-equipes.pdf',
+    filename: exportFileName([fileLabel.teamBook(), opts.title], 'pdf'),
     logo: localStorage.getItem('bellepoule-logo') ?? undefined,
   });
 }

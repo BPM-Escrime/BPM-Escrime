@@ -10,6 +10,7 @@ import type { DatabaseManager } from '../database';
 import { getL } from './menuLabels';
 import { readImportText } from './xlsxToCsv';
 import { isEncryptedBpm } from './bpmCrypto';
+import { exportFileName, fileDate } from '../shared/utils/fileNames';
 
 export interface MenuActionsContext {
   db: DatabaseManager;
@@ -90,17 +91,6 @@ export function createMenuActions({
     currentCompetitionId = id;
   };
 
-  /** Nom de fichier sûr tiré du titre de la compétition */
-  function competitionFileName(title: string | undefined): string {
-    const base = (title ?? '')
-      // eslint-disable-next-line no-control-regex
-      .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 120);
-    return `${base || 'competition'}.bpm`;
-  }
-
   async function exportCompetitionDialog(
     competitionId: string
   ): Promise<{ success: boolean; canceled?: boolean; path?: string; error?: string }> {
@@ -110,7 +100,7 @@ export function createMenuActions({
     const result = await dialog.showSaveDialog(getMainWindow()!, {
       title: L.saveTitle,
       defaultPath: defaultSavePath(
-        competitionFileName(competition.title),
+        exportFileName([competition.title], 'bpm', { fallback: 'Épreuve' }),
         getCompetitionBackupDir?.(competitionId)
       ),
       filters: [{ name: L.filterBpm, extensions: ['bpm'] }],
@@ -145,7 +135,8 @@ export function createMenuActions({
     const L = getL();
     const result = await dialog.showSaveDialog(getMainWindow()!, {
       title: L.saveTitle,
-      defaultPath: sessionBackupPath ?? defaultSavePath('competition.bpm'),
+      defaultPath:
+        sessionBackupPath ?? defaultSavePath(exportFileName(['BPM-Escrime', fileDate()], 'bpm')),
       filters: [{ name: L.filterBpm, extensions: ['bpm'] }],
     });
     if (result.canceled || !result.filePath) return;

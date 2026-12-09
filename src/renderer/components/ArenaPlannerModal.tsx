@@ -57,6 +57,7 @@ import {
   useLegendOptions,
 } from './arenaPlanner/planLegend';
 import { maxIdSuffix, useArenaPlanPersistence } from './arenaPlanner/useArenaPlanPersistence';
+import { exportFileName } from '../../shared/utils/fileNames';
 
 interface ArenaPlannerModalProps {
   onClose: () => void;
@@ -413,23 +414,14 @@ export const ArenaPlannerModal: React.FC<ArenaPlannerModalProps> = ({ onClose, c
     const text = exportText();
     if (!svgRef.current || !text) return;
     setExportError('');
-    // Nom de fichier : salle active, caractères sûrs seulement
-    const slug = plan.name
-      .normalize('NFD')
-      .replace(/[^A-Za-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .toLowerCase();
-    const base = overview
-      ? 'plan-salles'
-      : rooms.length > 1 && slug
-        ? `plan-arenes-${slug}`
-        : 'plan-arenes';
+    // Nom de fichier : salle active, assaini (#2635)
+    const parts = overview ? ['plan-salles'] : ['plan-arenes', rooms.length > 1 ? plan.name : null];
     try {
       const exporter = await import('./arenaPlanner/arenaPlanExport');
       if (kind === 'pdf') {
-        await exporter.exportArenaPlanPdf(svgRef.current, text, `${base}.pdf`);
+        await exporter.exportArenaPlanPdf(svgRef.current, text, exportFileName(parts, 'pdf'));
       } else {
-        await exporter.exportArenaPlanPng(svgRef.current, `${base}.png`);
+        await exporter.exportArenaPlanPng(svgRef.current, exportFileName(parts, 'png'));
       }
     } catch (error) {
       logger.error(LogCategory.BUSINESS, "Export du plan d'arène impossible", error as Error);

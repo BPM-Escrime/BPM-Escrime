@@ -47,6 +47,8 @@ import {
 } from '../../shared/domain/ranking/rankingFilters';
 import RankingFilterBar from './results/RankingFilterBar';
 import { rankingFilterLabels, rankingFilterOptions } from './results/rankingFilterOptions';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 // Bloc « Branches » chargé à la demande (épreuve scindée seulement, budget du bundle)
 const SplitBranchesPanel = React.lazy(() =>
@@ -433,7 +435,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.csv`;
+    link.download = exportFileName([fileLabel.results(), competition.title], 'csv');
     link.click();
     showToast('Export CSV réussi !', 'success');
   };
@@ -456,7 +458,13 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     try {
       const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
       const { exportResultsToPDF } = await import('../../shared/utils/pdfExport');
-      await exportResultsToPDF(resultsToDisplay, pdfTitle, logo, rankingTemplate);
+      await exportResultsToPDF(
+        resultsToDisplay,
+        pdfTitle,
+        logo,
+        rankingTemplate,
+        competition.title
+      );
     } catch (e) {
       showToast((e as Error).message, 'error');
     }
@@ -497,7 +505,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     const blob = new Blob([xmlContent], { type: 'application/xml' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`;
+    link.download = exportFileName([fileLabel.results(), competition.title], 'xml');
     link.click();
     showToast('Export XML réussi !', 'success');
   };
@@ -513,7 +521,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.fff`;
+    link.download = exportFileName([fileLabel.results(), competition.title], 'fff');
     link.click();
     showToast('Export FFF réussi !', 'success');
   };

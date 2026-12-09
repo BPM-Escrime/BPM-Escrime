@@ -5,6 +5,8 @@
  */
 
 import type { Referee, RefereeComment } from '../../types';
+import { exportFileName } from '../fileNames';
+import { fileLabel } from './fileLabels';
 import { savePDF, BASE_CSS, pdfLang, pdfT } from './core';
 import { getActiveLocale } from '../localeFormat';
 
@@ -114,6 +116,5 @@ export async function exportRefereeCommentsToPDF(
   logoBase64?: string
 ): Promise<void> {
   const html = generateRefereeCommentsHTML(referees, comments, competitionName, logoBase64);
-  const safeName = (competitionName ?? 'competition').replace(/[^\w-]+/g, '_');
-  await savePDF(html, `commentaires_arbitres_${safeName}.pdf`);
+  await savePDF(html, exportFileName([fileLabel.refereeComments(), competitionName], 'pdf'));
 }

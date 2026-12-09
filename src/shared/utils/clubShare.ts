@@ -7,6 +7,7 @@ import type { ClubExercise, ClubExerciseInput, ClubSession, ClubSessionInput } f
 import { oneWeaponCode } from './clubWeapon';
 import { normalizeAgeCategory } from './clubAge';
 import { cleanLongText, normalizeExerciseInput, normalizePlan } from './clubPlan';
+import { fileNamePart } from './fileNames';
 
 export const EXERCISES_FORMAT = 'bellepoule-club-exercises';
 export const PLAN_FORMAT = 'bellepoule-club-plan';
@@ -108,13 +109,10 @@ export function parsePlanFile(text: string): Omit<ClubSessionInput, 'date'> {
 
 /** Nom de fichier proposé à l'export */
 export function shareFileName(kind: 'exercises' | 'plan', label?: string): string {
-  const slug = (label ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/gi, '-')
-    .replace(/^-|-$/g, '')
+  const slug = fileNamePart(label, { ascii: true })
     .toLowerCase()
-    .slice(0, 40);
+    .slice(0, 40)
+    .replace(/[._-]+$/, '');
   const base = kind === 'exercises' ? 'exercices-club' : 'plan-seance';
   return `${base}${slug ? `-${slug}` : ''}.${SHARE_EXTENSION}`;
 }

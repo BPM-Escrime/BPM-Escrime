@@ -113,7 +113,7 @@ describe('PrivacySettingsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Exporter (JSON)' }));
     await waitFor(() => expect(writeContent).toHaveBeenCalled());
     expect(privacy.getPersonData).toHaveBeenCalledWith({ fencerIds: ['f1'], memberIds: ['m1'] });
-    expect(saveFile.mock.calls[0][0]).toMatchObject({ defaultPath: 'LEFEVRE_Zoé.json' });
+    expect(saveFile.mock.calls[0][0]).toMatchObject({ defaultPath: 'LEFEVRE-Zoé.json' });
     expect(JSON.parse(writeContent.mock.calls[0][1])).toEqual({
       competitions: [{ id: 'c1' }],
       club: [],

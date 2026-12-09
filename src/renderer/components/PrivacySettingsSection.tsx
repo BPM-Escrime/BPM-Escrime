@@ -24,6 +24,7 @@ import type {
 } from '../../shared/types/privacy';
 import { personalDataHtml, type PersonalDataLabels } from '../../shared/utils/personalDataPdf';
 import { formatDay } from '../../shared/utils/localeFormat';
+import { exportFileName } from '../../shared/utils/fileNames';
 
 export type PrivacyItemId =
   'privacy_network' | 'privacy_retention' | 'privacy_person' | 'privacy_bpm';
@@ -268,7 +269,7 @@ const PersonItem: React.FC = () => {
       const data = await api.getPersonData(refOf(p));
       if (data.competitions.length === 0 && data.club.length === 0) return;
       const saved = await platform.saveFile({
-        suggestedName: `${nameOf(p).replace(/[^\p{L}\p{N}]+/gu, '_') || 'donnees-personnelles'}.json`,
+        suggestedName: exportFileName([nameOf(p)], 'json', { fallback: 'donnees-personnelles' }),
         filters: [{ name: 'JSON', extensions: ['json'] }],
         content: JSON.stringify(data, null, 2),
         mimeType: 'application/json',
@@ -293,7 +294,7 @@ const PersonItem: React.FC = () => {
       const html = personalDataHtml(data, labels);
       if (!platform.exportPdf) return;
       const saved = await platform.exportPdf(html, {
-        suggestedName: `${nameOf(p).replace(/[^\p{L}\p{N}]+/gu, '_') || 'donnees'}.pdf`,
+        suggestedName: exportFileName([nameOf(p)], 'pdf', { fallback: 'donnees' }),
       });
       if (saved) showToast(t('privacy.exported'), 'success');
     });

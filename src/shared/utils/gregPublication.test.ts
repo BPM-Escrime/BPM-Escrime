@@ -72,7 +72,7 @@ describe('buildGregFields (#1328)', () => {
 
 describe('gregFileName (#1328)', () => {
   it('produit un nom sûr avec extension .xml', () => {
-    expect(gregFileName('Challenge Béta / 2026')).toBe('resultats_Challenge_B_ta___2026.xml');
+    expect(gregFileName('Challenge Béta / 2026')).toBe('resultats_Challenge-Beta-2026.xml');
   });
 });
 

@@ -44,7 +44,7 @@ describe('createMenuActions (#1341)', () => {
     actions.setCurrentCompetitionId('c1');
     showSaveDialog.mockResolvedValue({ canceled: false, filePath: '/tmp/x.bpm' });
     await actions.handleSaveAs();
-    expect(showSaveDialog.mock.calls[0][1].defaultPath).toBe('Open Paris2026.bpm');
+    expect(showSaveDialog.mock.calls[0][1].defaultPath).toBe('Open-Paris-2026.bpm');
     expect(db.exportCompetitionToFile).toHaveBeenCalledWith('c1', '/tmp/x.bpm');
     // Plus d'avis file:saved : le chemin ne va pas au renderer (ADR-0030)
     expect(send).not.toHaveBeenCalled();

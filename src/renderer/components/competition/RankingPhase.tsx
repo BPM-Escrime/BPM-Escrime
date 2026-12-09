@@ -83,6 +83,7 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
     {viewedRoundPools && (
       <PoolRankingView
         key={`round-${viewedPoolRound}`}
+        competitionTitle={competitionTitle}
         pools={viewedRoundPools}
         ranking={computeOverallRanking(viewedRoundPools)}
         weapon={weapon}
@@ -92,6 +93,7 @@ const RankingPhase: React.FC<RankingPhaseProps> = ({
     )}
     {!viewedRoundPools && (
       <PoolRankingView
+        competitionTitle={competitionTitle}
         pools={pools}
         ranking={overallRanking}
         weapon={weapon}

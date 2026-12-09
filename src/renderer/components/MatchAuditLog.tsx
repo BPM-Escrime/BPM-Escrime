@@ -15,6 +15,8 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import MatchReplay from './MatchReplay';
 import { describeMatchEvent, exportMatchTimelineJSON } from '../../shared/utils/multiFormatExport';
 import { getActiveLocale } from '../../shared/utils/localeFormat';
+import { exportFileName, fileTimestamp } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 /** Match sélectionnable dans le journal (vue compétition) */
 export interface MatchAuditOption {
@@ -265,7 +267,10 @@ const MatchAuditLogComponent: React.FC<MatchAuditLogProps> = ({
             ? matchLabelOf(selectedMatchId)
             : `competition_${competitionId}`);
       const json = exportMatchTimelineJSON(scopedEntries, title, competitionName);
-      const filename = `journal_${title.replace(/\s+/g, '_')}_${Date.now()}.json`;
+      const filename = exportFileName(
+        [fileLabel.matchLog(), title, competitionName, fileTimestamp()],
+        'json'
+      );
       const saved = await platform.saveFile({
         suggestedName: filename,
         filters: [{ name: 'JSON', extensions: ['json'] }],

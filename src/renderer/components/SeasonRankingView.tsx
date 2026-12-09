@@ -14,6 +14,7 @@ import { Download, Trophy } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { CardIcon } from './common/CardIcon';
 import { localToday } from '../../shared/utils/birthDate';
+import { exportFileName } from '../../shared/utils/fileNames';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -96,7 +97,7 @@ function exportCSV(entries: SeasonEntry[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `classement-saison-quest-${localToday()}.csv`;
+  a.download = exportFileName(['classement-saison-quest', localToday()], 'csv');
   a.click();
   URL.revokeObjectURL(url);
 }

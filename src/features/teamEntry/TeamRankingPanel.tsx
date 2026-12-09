@@ -27,6 +27,7 @@ import {
 } from '../../renderer/components/results/rankingFilterOptions';
 import { exportTeamRankingToPDF, printTeamRanking, TeamRankingColumnKind } from './teamRankingPdf';
 import { Button } from '../../renderer/components/common/Button';
+import { exportFileName } from '../../shared/utils/fileNames';
 
 const HIDDEN_KEY = 'bpm_escrime_team_ranking_hidden_columns';
 
@@ -172,10 +173,7 @@ const TeamRankingPanel: React.FC<TeamRankingPanelProps> = ({
 
   const exportPdf = async () => {
     try {
-      await exportTeamRankingToPDF(
-        pdfTable(),
-        `classement-${title.replace(/\W+/g, '-').toLowerCase()}.pdf`
-      );
+      await exportTeamRankingToPDF(pdfTable(), exportFileName([title, competitionTitle], 'pdf'));
     } catch {
       showToast(t('teamEntry.pdf_error'), 'error');
     }

@@ -32,6 +32,8 @@ import { useStripAvailability } from './useStripAvailability';
 import { useBpmClient } from '../api/BpmClientContext';
 import type { PoolStripQr } from '../../shared/utils/pdfExport';
 import { withMatchCards } from '../services/poolCards';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 /** Saisie distante active : URL du serveur et nombre de pistes (QR sur les feuilles) */
 export interface PoolsRemoteInfo {
@@ -131,7 +133,7 @@ export const useExport = ({
           : exportFencersToTXT(fencers, competition.title);
         const saved = await platform.saveFile({
           title: `Exporter les tireurs (.${extension})`,
-          suggestedName: `tireurs_${competition.title.replace(/[^a-z0-9]/gi, '_')}.${extension}`,
+          suggestedName: exportFileName([fileLabel.fencers(), competition.title], extension),
           filters: [
             { name: filterName, extensions: [extension] },
             { name: 'Tous les fichiers', extensions: ['*'] },
@@ -201,7 +203,7 @@ export const useExport = ({
             ]);
 
             content = [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
-            filename = `classement_${competition.title.replace(/[^a-z0-9]/gi, '_')}.csv`;
+            filename = exportFileName([fileLabel.ranking(), competition.title], 'csv');
             mimeType = 'text/csv';
             break;
           }
@@ -215,7 +217,7 @@ export const useExport = ({
               null,
               2
             );
-            filename = `classement_${competition.title.replace(/[^a-z0-9]/gi, '_')}.json`;
+            filename = exportFileName([fileLabel.ranking(), competition.title], 'json');
             mimeType = 'application/json';
             break;
           default:
@@ -253,7 +255,7 @@ export const useExport = ({
             ]);
 
             content = [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
-            filename = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.csv`;
+            filename = exportFileName([fileLabel.results(), competition.title], 'csv');
             mimeType = 'text/csv';
             break;
           }
@@ -267,7 +269,7 @@ export const useExport = ({
               null,
               2
             );
-            filename = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.json`;
+            filename = exportFileName([fileLabel.results(), competition.title], 'json');
             mimeType = 'application/json';
             break;
           default:
@@ -341,7 +343,7 @@ export const useExport = ({
     (poolRanking: PoolRanking[], finalResults: FinalResult[]) => {
       try {
         const content = exportResultsHTML(competition, poolRanking, finalResults);
-        const filename = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.html`;
+        const filename = exportFileName([fileLabel.results(), competition.title], 'html');
         downloadFile(content, filename, 'text/html');
         showToast('Export HTML des résultats réussi', 'success');
       } catch (error) {
@@ -357,7 +359,7 @@ export const useExport = ({
     (poolRanking: PoolRanking[]) => {
       try {
         const content = exportRankingCSV(poolRanking, true);
-        const filename = `classement_${competition.title.replace(/[^a-z0-9]/gi, '_')}_excel.csv`;
+        const filename = exportFileName([fileLabel.ranking(), 'Excel', competition.title], 'csv');
         downloadFile(content, filename, 'text/csv');
         showToast('Export CSV Excel réussi', 'success');
       } catch (error) {
@@ -408,7 +410,7 @@ export const useExport = ({
         // Enregistrement par la plateforme : contenu, jamais chemin (ADR-0021)
         const saved = await platform.saveFile({
           title: 'Exporter les résultats (.xml)',
-          suggestedName: `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.xml`,
+          suggestedName: exportFileName([fileLabel.results(), competition.title], 'xml'),
           filters: [
             { name: 'Fichier XML', extensions: ['xml'] },
             { name: 'Tous les fichiers', extensions: ['*'] },
@@ -440,7 +442,7 @@ export const useExport = ({
     (pools: Pool[], poolRanking: PoolRanking[]) => {
       try {
         const content = exportDetailedStatsCSV(competition, pools, poolRanking);
-        const filename = `stats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.csv`;
+        const filename = exportFileName([fileLabel.stats(), competition.title], 'csv');
         downloadFile(content, filename, 'text/csv');
         showToast('Export statistiques détaillées réussi', 'success');
       } catch (error) {

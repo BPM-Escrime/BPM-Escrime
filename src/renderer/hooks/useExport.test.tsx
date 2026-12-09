@@ -155,7 +155,7 @@ describe('exportResultsXML (#2394, ADR-0021)', () => {
     await result.current.exportResultsXML([], [], undefined, 'file');
     expect(platform.saveFile).toHaveBeenCalledTimes(1);
     const request = (platform.saveFile as ReturnType<typeof vi.fn>).mock.calls[0][0];
-    expect(request.suggestedName).toBe('resultats_Open_Test.xml');
+    expect(request.suggestedName).toBe('Résultats_Open-Test.xml');
     expect(request.content).toContain('<?xml');
     expect(showToast).toHaveBeenCalledWith(expect.stringContaining('XML'), 'success');
   });

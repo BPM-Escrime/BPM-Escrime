@@ -6,6 +6,7 @@
 
 import { Category, Competition, CompetitionSettings, Gender, Weapon } from '../types';
 import { isoDay } from './birthDate';
+import { exportFileName } from './fileNames';
 
 export const GREG_UPLOAD_URL = 'https://www.escrime-info.com/gregxml/Greg/envoyer.php';
 
@@ -118,9 +119,9 @@ export function isGregUrl(url: string): boolean {
   }
 }
 
-/** Nom du fichier envoyé (GREG et FTP) : sans caractères spéciaux, extension .xml */
+/** Nom du fichier envoyé (GREG et FTP) : ASCII seulement, extension .xml (#2635) */
 export function gregFileName(title: string): string {
-  return `resultats_${title.replace(/[^a-z0-9]/gi, '_')}.xml`;
+  return exportFileName(['resultats', title], 'xml', { ascii: true });
 }
 
 /**

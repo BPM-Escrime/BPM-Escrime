@@ -17,6 +17,7 @@ import {
   VIRTUAL_W,
   themeTargetConfig,
 } from './themeEditorDefaults';
+import { exportFileName } from '../../../shared/utils/fileNames';
 
 export interface ThemeEditorOptions {
   targetArenaId: string;
@@ -212,9 +213,8 @@ export function useThemeEditor({
       variables: vars,
     };
     const json = JSON.stringify(theme, null, 2);
-    const safeName = theme.name.replace(/[^a-z0-9_-]/gi, '-');
     await platform.saveFile({
-      suggestedName: `theme-${safeName}.json`,
+      suggestedName: exportFileName(['theme', theme.name], 'json'),
       filters: [{ name: 'Thème JSON', extensions: ['json'] }],
       content: json,
       mimeType: 'application/json',

@@ -313,7 +313,7 @@ d('déclaration en masse, export et import', () => {
   it('export puis import dans une autre salle ; essai à blanc ; erreurs ligne par ligne', async () => {
     const venue = await hall();
     const file = await op('getStripDevicesFile', { venueId: venue.id });
-    expect(file.fileName).toBe('appareils-halle-nord.json');
+    expect(file.fileName).toBe('Appareils_Halle-Nord.json');
     const parsed = JSON.parse(file.content);
     expect(parsed).toMatchObject({ format: 'bellepoule-strip-devices', version: 1 });
     expect(parsed.strips).toHaveLength(4);

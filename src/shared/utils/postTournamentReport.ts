@@ -13,6 +13,8 @@ import {
   PoolRanking,
 } from '../types';
 import { getActiveLocale } from './localeFormat';
+import { exportFileName } from './fileNames';
+import { fileLabel } from './pdfExport/fileLabels';
 import { defaultPlatform } from '../platform/platforms';
 import type { BpmClient } from '../api/client';
 import { escHtml } from './pdfExport/bookToc';
@@ -483,8 +485,7 @@ export async function exportPostTournamentPDF(
     buildReportExtras(source)
   );
 
-  const title = competition.title ?? (competition as { name?: string }).name ?? 'competition';
   await defaultPlatform.exportPdf!(html, {
-    suggestedName: `rapport-${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
+    suggestedName: exportFileName([fileLabel.report(), competition.title], 'pdf'),
   });
 }

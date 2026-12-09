@@ -64,6 +64,8 @@ import EmptyState from './common/EmptyState';
 import { Icon } from './common/Icon';
 import { useRemoteApi } from '../api/remoteApi';
 import { formatDay } from '../../shared/utils/localeFormat';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 // ── Composant ─────────────────────────────────────────────────────────────────
 
@@ -606,7 +608,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `resultats_${competition.title.replace(/[^a-z0-9]/gi, '_')}.${kind}`;
+      a.download = exportFileName([fileLabel.results(), competition.title], kind);
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -1107,7 +1109,7 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = url;
-                  a.download = 'classement-equipes.csv';
+                  a.download = exportFileName([fileLabel.teamRanking(), competition.title], 'csv');
                   a.click();
                   URL.revokeObjectURL(url);
                 }}
@@ -1240,7 +1242,10 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = 'classement-equipes.csv';
+                    a.download = exportFileName(
+                      [fileLabel.teamRanking(), competition.title],
+                      'csv'
+                    );
                     a.click();
                     URL.revokeObjectURL(url);
                   }}

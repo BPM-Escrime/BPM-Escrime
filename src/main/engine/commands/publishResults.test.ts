@@ -88,7 +88,7 @@ d('publishResults : GREG', () => {
   it('construit le XML depuis la base et l’envoie avec les champs du formulaire', async () => {
     expect(await publish('greg')).toEqual({
       target: 'greg',
-      fileName: 'resultats_Open_de_Vitr_.xml',
+      fileName: 'resultats_Open-de-Vitre.xml',
     });
     expect(sent).toHaveLength(1);
     const { kind, request } = sent[0];

@@ -6,6 +6,8 @@
  * Licensed under GPL-3.0
  */
 
+import { exportFileName } from '../fileNames';
+import { fileLabel } from './fileLabels';
 import { savePDF, BASE_CSS } from './core';
 import { escHtml } from './bookToc';
 import { formatDay } from '../localeFormat';
@@ -160,9 +162,8 @@ export async function exportBlackCardReportToPDF(
   competition: BlackCardReportCompetition,
   entries: BlackCardReportEntry[]
 ): Promise<void> {
-  const safe = competition.title.replace(/[<>:"/\\|?*]/g, '').trim() || 'competition';
   await savePDF(
     generateBlackCardReportHTML(competition, entries),
-    `rapport-carton-noir-${safe}.pdf`
+    exportFileName([fileLabel.blackCardReport(), competition.title], 'pdf')
   );
 }

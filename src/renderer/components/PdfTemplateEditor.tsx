@@ -14,6 +14,7 @@ import {
   PDF_REQUIRED_COLUMNS,
 } from '../../shared/types/pdfTemplate.types';
 import { Button } from './common/Button';
+import { exportFileName } from '../../shared/utils/fileNames';
 
 const LOGO_KEY = 'bellepoule-logo';
 
@@ -195,7 +196,7 @@ const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pdf-template-${template.docType}.json`;
+    a.download = exportFileName(['pdf-template', template.docType], 'json');
     a.click();
     URL.revokeObjectURL(url);
   };

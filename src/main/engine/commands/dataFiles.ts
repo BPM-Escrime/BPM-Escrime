@@ -16,6 +16,7 @@ import type { z } from 'zod';
 import type { fileOperations } from '../../../shared/api/contractFiles';
 import { Gender, type Fencer, type FencerMember } from '../../../shared/types';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
+import { exportFileName, fileDate } from '../../../shared/utils/fileNames';
 import {
   decryptBpmBuffer,
   encryptBpmBuffer,
@@ -47,16 +48,9 @@ type FileHandler<N extends keyof Ops> = (
 
 const SQLITE_MAGIC = Buffer.from('SQLite format 3\0', 'ascii');
 
-/** Nom de fichier sûr tiré d'un titre */
-export function safeFileName(title: string | undefined | null, fallback: string): string {
-  const base = String(title ?? '')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 120);
-  return base || fallback;
-}
+/** Nom de fichier proposé, lié à l'épreuve (#2635) : `<Document>_<Épreuve>.<ext>` */
+const eventFileName = (document: string | null, title: string | undefined, ext: string): string =>
+  exportFileName([document, title], ext, { fallback: 'Épreuve' });
 
 const fromBase64 = (content: string) => Buffer.from(content, 'base64');
 
@@ -177,7 +171,7 @@ const getCompetitionFile: FileHandler<'getCompetitionFile'> = async (ctx, { comp
   const comp = getCompetitionOrThrow(ctx, competitionId);
   const content = await plainCopy(ctx, comp.id);
   return {
-    fileName: `${safeFileName(comp.title, 'competition')}.bpm`,
+    fileName: eventFileName(null, comp.title, 'bpm'),
     content: content.toString('base64'),
   };
 };
@@ -196,7 +190,9 @@ const getEncryptedCompetitionFile: FileHandler<'getEncryptedCompetitionFile'> = 
   const plain = await plainCopy(ctx, comp?.id ?? null);
   const encrypted = await encryptBpmBuffer(plain, password);
   return {
-    fileName: `${safeFileName(comp?.title, 'competition')}.bpm`,
+    fileName: comp
+      ? eventFileName(null, comp.title, 'bpm')
+      : exportFileName(['BPM-Escrime', fileDate()], 'bpm'),
     content: encrypted.toString('base64'),
   };
 };
@@ -245,7 +241,7 @@ const getFencersArchive: FileHandler<'getFencersArchive'> = async (ctx, { compet
   const fencers = ctx.db.getFencersByCompetition(comp.id);
   const content = await fencersToArchive(fencers, comp.title ?? '');
   return {
-    fileName: `tireurs-${safeFileName(comp.title, 'competition')}.bpf`,
+    fileName: eventFileName('Tireurs', comp.title, 'bpf'),
     content: content.toString('base64'),
     count: fencers.length,
   };
@@ -259,7 +255,7 @@ const getFencerPhotosArchive: FileHandler<'getFencerPhotosArchive'> = async (
   const photos = ctx.db.getFencerPhotos(comp.id);
   const content = await photosToZip(photos);
   return {
-    fileName: `photos-${safeFileName(comp.title, 'competition')}.zip`,
+    fileName: eventFileName('Photos', comp.title, 'zip'),
     content: content.toString('base64'),
     count: photos.length,
   };

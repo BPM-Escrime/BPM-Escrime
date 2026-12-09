@@ -73,6 +73,10 @@
  *   - depsUnjustified : `eslint-disable(-next)-line react-hooks/exhaustive-deps` sans raison
  *                  écrite après « -- » : corriger la dépendance, ou dire pourquoi elle est
  *                  omise (closure périmée, #2201)
+ *   - rawFileName : nom de fichier proposé écrit en dur (littéral ou gabarit) au lieu de
+ *                  `exportFileName` (src/shared/utils/fileNames) : `.download = …`,
+ *                  `suggestedName:` / `fileName:` / `filename:`, 2e argument de `savePDF`.
+ *                  Un nom lié à l'épreuve et sans caractère interdit (#2635)
  *
  * Plafond de longueur (#1155) : aucun fichier source de src/ (hors tests) ne dépasse
  * MAX_LINES lignes. Les fichiers déjà au-dessus sont listés dans `lineExceptions`
@@ -114,7 +118,11 @@ const COUNTERS = [
   'ipcChannels',
   'directDbWrites',
   'depsUnjustified',
+  'rawFileName',
 ];
+/** Propriétés qui portent un nom de fichier proposé à l'enregistrement (#2635) */
+const FILE_NAME_PROPS = new Set(['suggestedName', 'fileName', 'filename', 'download']);
+const isRawString = n => !!n && (ts.isStringLiteralLike(n) || ts.isTemplateExpression(n));
 /** Désactivation de react-hooks/exhaustive-deps sans raison écrite après « -- » (#2201) */
 const DEPS_DISABLE_RE =
   /eslint-disable(?:-next)?-line\s+react-hooks\/exhaustive-deps(?!\s+--\s*\S)/;
@@ -364,6 +372,23 @@ function analyze(file) {
       viaDb(node.expression.expression)
     ) {
       hits.directDbWrites.push(at(node));
+    }
+    // Nom de fichier proposé en dur, hors exportFileName (#2635)
+    if (
+      (ts.isPropertyAssignment(node) &&
+        FILE_NAME_PROPS.has(node.name.getText(sf)) &&
+        isRawString(node.initializer)) ||
+      (ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isPropertyAccessExpression(node.left) &&
+        node.left.name.text === 'download' &&
+        isRawString(node.right)) ||
+      (ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === 'savePDF' &&
+        isRawString(node.arguments[1]))
+    ) {
+      hits.rawFileName.push(at(node));
     }
     if (node.kind === ts.SyntaxKind.AnyKeyword) hits.any.push(at(node));
     if (

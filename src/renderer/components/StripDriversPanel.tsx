@@ -37,6 +37,7 @@ import {
 } from './remote/cyranoSettings';
 import { useRemoteApi } from '../api/remoteApi';
 import { useDevicesApi } from '../api/devicesApi';
+import { exportFileName, fileTimestamp } from '../../shared/utils/fileNames';
 
 const POLL_MS = 5000;
 const LOG_LINES = 200;
@@ -132,7 +133,7 @@ export const StripDriversPanel: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cyrano-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.log`;
+    a.download = exportFileName(['cyrano', fileTimestamp()], 'log');
     a.click();
     URL.revokeObjectURL(url);
   };

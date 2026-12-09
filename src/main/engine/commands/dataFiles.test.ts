@@ -70,7 +70,7 @@ d('sauvegarde .bpm', () => {
   it('getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile', async () => {
     addFencer('Dupont');
     const file = await run('getCompetitionFile', { competitionId });
-    expect(file.fileName).toBe('Open Rennes.bpm');
+    expect(file.fileName).toBe('Open-Rennes.bpm');
     const bytes = Buffer.from(file.content, 'base64');
     expect(bytes.subarray(0, 15).toString('ascii')).toBe('SQLite format 3');
     expect(leftovers()).toEqual([]);
@@ -114,7 +114,7 @@ d('sauvegarde .bpm', () => {
       competitionId: null,
       password: 'motdepasse',
     });
-    expect(all.fileName).toBe('competition.bpm');
+    expect(all.fileName).toMatch(/^BPM-Escrime_\d{4}-\d{2}-\d{2}\.bpm$/);
     const bad = await refusal(
       run('openCompetitionFile', { content: Buffer.from('pas une base').toString('base64') })
     );
@@ -134,7 +134,7 @@ d('archive de tireurs .bpf', () => {
     addFencer('Dupont', { license: '123', club: 'Rennes' } as never);
     const file = await run('getFencersArchive', { competitionId });
     expect(file.count).toBe(1);
-    expect(file.fileName).toBe('tireurs-Open Rennes.bpf');
+    expect(file.fileName).toBe('Tireurs_Open-Rennes.bpf');
 
     const target = db.createCompetition({ title: 'Autre' } as never).id;
     const first = await run('importFencersArchive', {
