@@ -8,6 +8,7 @@ import { UI_SCALES } from './uiScale';
 import { UI_DENSITIES } from './uiDensity';
 import { TIME_FORMATS } from './timeFormat';
 import { LOGO_STORAGE_KEY, LOGO_LIBRARY_KEY, sanitizeLogoLibrary } from './logoLibrary';
+import { localToday } from '../../shared/utils/birthDate';
 
 export const SETTINGS_EXPORT_FORMAT = 'bellepoule-settings';
 export const SETTINGS_EXPORT_VERSION = 1;
@@ -83,7 +84,7 @@ export function buildSettingsExport(
 }
 
 export function settingsExportFileName(now: Date = new Date()): string {
-  return `bpm-escrime-parametres-${now.toISOString().slice(0, 10)}.json`;
+  return `bpm-escrime-parametres-${localToday(now)}.json`;
 }
 
 function validValue(key: string, value: unknown): string | null {

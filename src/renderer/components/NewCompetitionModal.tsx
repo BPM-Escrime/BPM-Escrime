@@ -33,6 +33,7 @@ import {
 import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
 import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
 import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
+import { isoDay, localToday } from '../../shared/utils/birthDate';
 
 interface NewCompetitionModalProps {
   onClose: () => void;
@@ -46,7 +47,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   const modalRef = useFocusTrap<HTMLDivElement>(true);
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(localToday);
   const [weapon, setWeapon] = useState<Weapon>(Weapon.EPEE);
   const [gender, setGender] = useState<Gender>(Gender.MALE);
   const [category, setCategory] = useState<Category>(Category.SENIOR);
@@ -159,7 +160,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
     location: isLocked(header?.fields.location),
     team: isLocked(header),
   };
-  const today = new Date().toISOString().split('T')[0];
+  const today = localToday();
   const extraNotices: FederalNotice[] =
     federalImport.result && date < today ? [{ code: 'pastDate' }] : [];
 
@@ -286,7 +287,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   const handlePropertiesSave = (updates: Partial<Competition>) => {
     if (updates.title !== undefined) setTitle(updates.title);
-    if (updates.date) setDate(new Date(updates.date).toISOString().split('T')[0]);
+    if (updates.date) setDate(isoDay(updates.date) ?? date);
     if (updates.location !== undefined) setLocation(updates.location);
     if (updates.weapon) setWeapon(updates.weapon);
     if (updates.gender !== undefined) setGender(updates.gender);

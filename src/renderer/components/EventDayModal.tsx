@@ -26,11 +26,12 @@ import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { useConfirm } from './ConfirmDialog';
 import { ToggleChip } from './common/ToggleChip';
 import { stationAvailable, useStationApi } from '../api/stationApi';
+import { localToday } from '../../shared/utils/birthDate';
 
 const REFEREE_WEAPONS: Weapon[] = [Weapon.FOIL, Weapon.EPEE, Weapon.SABRE, Weapon.LASER];
 const POLL_MS = 10_000;
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 interface EventDayModalProps {
   competitions: Competition[];

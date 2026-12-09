@@ -1,5 +1,6 @@
 /**
- * BPM - Escrime - Date de naissance ↔ jour AAAA-MM-JJ (saisie, import, contrat)
+ * BPM - Escrime - Jour calendaire AAAA-MM-JJ : date de naissance, date de l'épreuve (saisie,
+ * import, contrat) et jour courant local
  * Licensed under GPL-3.0
  */
 
@@ -24,6 +25,13 @@ export const isoDay = (v: unknown): string | null => {
     ? `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
     : date.toISOString().slice(0, 10);
 };
+
+/**
+ * Jour AAAA-MM-JJ local de `date` (par défaut maintenant) : jamais toISOString, qui donne le jour
+ * UTC (la veille en France entre minuit et 1 h ou 2 h, le lendemain le soir en Amérique).
+ */
+export const localToday = (date: Date = new Date()): string =>
+  `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 
 /** Jour AAAA-MM-JJ saisi → date à minuit local (relu à l'identique par isoDay) */
 export const birthDateOf = (day: string): Date | undefined => {

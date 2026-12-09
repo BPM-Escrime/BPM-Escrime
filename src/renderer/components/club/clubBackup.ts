@@ -7,6 +7,7 @@
 import { ApiError } from '../../../shared/api/client';
 import { defaultPlatform } from '../../platform/PlatformContext';
 import { filesApi, openDataFile, saveDataFile } from '../../api/filesApi';
+import { localToday } from '../../../shared/utils/birthDate';
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
 
@@ -19,7 +20,7 @@ export function backupFileName(clubName: string, date = new Date()): string {
       .replace(/[^A-Za-z0-9_-]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 60) || 'club';
-  return `${base}-${date.toISOString().slice(0, 10)}.bpclub`;
+  return `${base}-${localToday(date)}.bpclub`;
 }
 
 const filters = (t: TFn) => [{ name: t('clubs.backup_file'), extensions: ['bpclub'] }];

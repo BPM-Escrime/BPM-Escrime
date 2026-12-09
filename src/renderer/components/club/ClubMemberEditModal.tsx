@@ -21,6 +21,7 @@ import { ToggleChip, ToggleChipGroup } from '../common/ToggleChip';
 import { FencerPhoto } from '../FencerPhoto';
 import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
 import { CLUB_WEAPON_CHOICES, clubWeaponLabel } from './ClubWeaponSelect';
+import { localToday } from '../../../shared/utils/birthDate';
 
 interface ClubMemberEditModalProps {
   /** Membre à corriger ; absent = création */
@@ -162,7 +163,7 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
             className="form-input"
             type="date"
             value={birthDate}
-            max={new Date().toISOString().slice(0, 10)}
+            max={localToday()}
             onChange={e => setBirthDate(e.target.value)}
           />
         </label>

@@ -19,6 +19,7 @@ import {
 } from './common/CollapseToggle';
 import { Button } from './common/Button';
 import { useRemoteApi } from '../api/remoteApi';
+import { localToday } from '../../shared/utils/birthDate';
 
 interface Props {
   competitionId: string;
@@ -209,7 +210,7 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
     try {
       const saved = await platform.saveFile({
         title: t('dialogs.exportScoreHistory'),
-        suggestedName: `historique_scores_${new Date().toISOString().slice(0, 10)}.csv`,
+        suggestedName: `historique_scores_${localToday()}.csv`,
         filters: [{ name: 'CSV / TXT', extensions: ['csv', 'txt'] }],
         content: csv,
         mimeType: 'text/csv;charset=utf-8',

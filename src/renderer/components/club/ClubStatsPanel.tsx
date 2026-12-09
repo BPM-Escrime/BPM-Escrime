@@ -32,10 +32,11 @@ import { BodyZoneFigure } from './BodyZoneFigure';
 import { emptyBodyZoneCounts, touchZonesFromBody } from '../../../shared/domain/club/bodyZones';
 import { EmptyState } from '../common/EmptyState';
 import { ClubMemberTimeline } from './ClubMemberTimeline';
+import { localToday } from '../../../shared/utils/birthDate';
 
 type Scope = 'season' | 'quarter' | 'month' | 'session' | 'all';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const pct = (r: number) => `${Math.round(r * 100)} %`;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 /** Comptes par zone ; absents (ancien poste) → zéro */
