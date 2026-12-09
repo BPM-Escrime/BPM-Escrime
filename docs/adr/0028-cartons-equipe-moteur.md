@@ -292,9 +292,13 @@ vainqueur imposé par un noir P.
   - appareils : un jaune P montré (Cyrano champ 12 = 1, OPP2 `p_card` = 1) n'est plus un carton :
     il est tracé dans le journal du pilote, sans `givePassivityCard`. Rouge P montré = premier cran,
     noir P = deuxième. Vers l'appareil, le DISP n'écrit plus que 2 (rouge P) et 4 (noir P) ;
-  - la tablette d'arbitre et les appareils, en match individuel, lisent la même suite du domaine
-    (t.124.1 la fixe aussi pour l'élimination directe individuelle) ; les cartons individuels
-    restent hors journal (question 7).
+  - matchs individuels (tablette d'arbitre, appareils de piste), traités dans le même temps :
+    t.124.1 donne la même suite (rouge P, puis noir P) et ne vise que l'**élimination directe** ;
+    le Règlement de l'arbitrage FFE (2025-2026 § 1.4.1.1, 2026-2027 § 4.3.2) ne vise lui aussi
+    que l'élimination directe et le tableau. En poule individuelle, aucun carton P : la tablette
+    ne le propose pas, et un carton P montré par un appareil est tracé sans être enregistré. Un
+    `p-yellow` déjà porté sur une feuille de match reste lisible (feuilles PDF, arène) et ne
+    compte pas dans la suite. Les cartons individuels restent hors journal (question 7).
 
 ### 6. Journal
 
