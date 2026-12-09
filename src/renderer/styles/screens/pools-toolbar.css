@@ -12,3 +12,8 @@
   width: auto;
   font-weight: 600;
 }
+
+/* Champ « Poule (P3…) » : libellé lisible en entier */
+.pools-code-search input {
+  width: 9rem;
+}

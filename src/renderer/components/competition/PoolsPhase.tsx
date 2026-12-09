@@ -156,6 +156,7 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
                 resetToken={searchReset}
                 placeholder={t('competitionView.pool_search_placeholder')}
                 label={t('competitionView.pool_search_label')}
+                className="pools-code-search"
               />
             }
           />

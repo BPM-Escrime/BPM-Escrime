@@ -17,6 +17,8 @@ interface MatchCodeSearchProps {
   /** Libellés du champ : par défaut ceux du tableau (code de match) */
   placeholder?: string;
   label?: string;
+  /** Classe ajoutée au formulaire (largeur propre à l'écran) */
+  className?: string;
 }
 
 const isTyping = (el: EventTarget | null) =>
@@ -28,6 +30,7 @@ const MatchCodeSearch: React.FC<MatchCodeSearchProps> = ({
   resetToken,
   placeholder,
   label,
+  className,
 }) => {
   const { t } = useTranslation();
   const fieldLabel = label ?? t('tableauToolbar.code_search_label');
@@ -65,7 +68,7 @@ const MatchCodeSearch: React.FC<MatchCodeSearchProps> = ({
 
   return (
     <form
-      className="tt-code-search"
+      className={className ? `tt-code-search ${className}` : 'tt-code-search'}
       role="search"
       onSubmit={e => {
         e.preventDefault();
