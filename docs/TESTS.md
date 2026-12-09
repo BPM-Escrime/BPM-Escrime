@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 88 | 956 |
+| `src/shared/utils/` | 89 | 962 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **822** | **6843** |
+| **Total** | **823** | **6849** |
 
-Unitaires : 795 fichiers, 6776 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 796 fichiers, 6782 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -590,6 +590,17 @@ Unitaires : 795 fichiers, 6776 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - épreuve modifiée : portée par l’adresse de la fenêtre détachée
   - messages : état « modifiée » au rattachement, fermeture demandée par la principale
   - origine file:// opaque : cible « \* »
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/epreuveTag.test.ts</code> — 4 tests</summary>
+
+- **epreuveTagOf**
+  - catégorie jeune et sexe : M11 F, M13 H
+  - seniors mixtes : Senior M
+  - vétérans et +35
+  - élément absent omis
 
 </details>
 
@@ -1352,13 +1363,15 @@ Unitaires : 795 fichiers, 6776 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/tableauPdf.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.test.ts</code> — 6 tests</summary>
 
 - **generateTableauHTML – feuilles d’arbitrage**
   - par défaut : sous-titre et pastille de l’élimination directe
   - options : sous-titre, pastille et libellé de tour personnalisés (feuilles de vague)
   - flux continu (feuilles de vague, #1441) : pas de saut de page forcé entre pages de feuilles
   - feuilles seules (vagues rapières, #1441) : ni bandeau titre ni pied de page
+  - #2491 : catégorie et sexe de l’épreuve dans l’en-tête de chaque page
+  - #2491 : sans étiquette, pas d’élément d’épreuve
 
 </details>
 
