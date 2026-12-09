@@ -94,7 +94,13 @@ export function useCompetitionWindows(p: CompetitionWindowsParams) {
   const openCompetitionById = useCallback(
     async (competitionId: string) => {
       if (windows.focus(competitionId)) return;
-      if (isDetachedWindow && postToMain({ type: 'bpm:open-competition', competitionId })) return;
+      if (isDetachedWindow) {
+        // Jamais une autre épreuve dans la fenêtre détachée, même sans principale
+        if (!postToMain({ type: 'bpm:open-competition', competitionId })) {
+          ref.current.onError('app.attach_unavailable');
+        }
+        return;
+      }
       await ref.current.openCompetitionById(competitionId);
     },
     [windows, isDetachedWindow]

@@ -162,6 +162,13 @@ describe('useCompetitionWindows', () => {
     expect(p.setCurrentCompetition).toHaveBeenCalledWith('c1');
   });
 
+  it('navigateur (ADR-0060) : sans fonctions de bureau, rien n’est annoncé au main', () => {
+    const { hook } = setup({ setCurrentCompetition: undefined });
+    act(() => void window.dispatchEvent(new Event('focus')));
+    act(() => hook.result.current.detachTab('c1'));
+    expect(window.open).toHaveBeenCalled();
+  });
+
   describe('fenêtre détachée', () => {
     const opener = () => {
       const main = fakeWindow();
@@ -266,6 +273,14 @@ describe('useCompetitionWindows', () => {
         expect.any(String)
       );
       expect(p.openCompetitionById).not.toHaveBeenCalled();
+    });
+
+    it('autre épreuve sans fenêtre principale : jamais ouverte dans la fenêtre détachée', async () => {
+      const { p, hook } = setup({ detachedId: 'c1' });
+      vi.mocked(p.openCompetitionById).mockClear();
+      await act(() => hook.result.current.openCompetitionById('c2'));
+      expect(p.openCompetitionById).not.toHaveBeenCalled();
+      expect(p.onError).toHaveBeenCalledWith('app.attach_unavailable');
     });
 
     it('épreuve fermée ou supprimée : la fenêtre se ferme', () => {

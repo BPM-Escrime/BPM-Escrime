@@ -262,6 +262,25 @@ describe('createMainWindow : fenêtres de compétition détachées (ADR-0061)', 
     expect(opts).toMatchObject({ x: 2032, y: 72 });
   });
 
+  it('places mémorisées : aucune fenêtre détachée rouverte au démarrage', async () => {
+    const { BrowserWindow } = await import('electron');
+    vi.mocked(BrowserWindow).mockClear();
+    saved.set('c1', {
+      bounds: { x: 2000, y: 40, width: 1100, height: 800 },
+      maximized: false,
+      fullScreen: false,
+    });
+    createMainWindow({
+      setMainWindow: vi.fn(),
+      buildMenu: vi.fn(),
+      onDetachedWindow,
+      detachedPlacements: { get: id => saved.get(id), set: vi.fn() },
+    });
+    state.main!.webContents.emit('did-finish-load');
+    expect(BrowserWindow).toHaveBeenCalledTimes(1);
+    expect(onDetachedWindow).not.toHaveBeenCalled();
+  });
+
   it('épreuve sans place mémorisée : taille par défaut', () => {
     const opts = openFromMain(appUrl('#detached=c1')).overrideBrowserWindowOptions!;
     expect(opts).toMatchObject({ width: 1400, height: 900 });

@@ -38,6 +38,12 @@ describe('fitPlacement', () => {
     expect(fitted.bounds).toEqual({ x: 410, y: 120, width: 1100, height: 800 });
   });
 
+  it('écran débranché, fenêtre plus grande que l’écran restant : taille bornée à cet écran', () => {
+    const big = { ...onSecond, bounds: { x: 2000, y: 0, width: 2560, height: 1400 } };
+    const fitted = fitPlacement(big, [primary], primary);
+    expect(fitted.bounds).toEqual({ x: 0, y: 0, width: 1920, height: 1040 });
+  });
+
   it('écran plus petit (résolution changée) : taille bornée, fenêtre entière', () => {
     const small: DisplayArea = { id: 2, workArea: { x: 1920, y: 0, width: 1024, height: 720 } };
     const fitted = fitPlacement(onSecond, [primary, small], primary);
