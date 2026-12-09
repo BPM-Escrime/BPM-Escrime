@@ -4044,7 +4044,7 @@
 <tr>
 <td>2</td>
 <td>(non lue)</td>
-<td>Vide dans les fichiers produits par BPM - Escrime</td>
+<td><code>,,</code> dans les résultats produits par BPM - Escrime (comme Engarde), vide dans la liste</td>
 </tr>
 <tr>
 <td>3</td>
@@ -4234,8 +4234,8 @@
 <td>Tels quels</td>
 </tr>
 <tr>
-<td><code>Classement</code></td>
-<td>Entier ; absent ou 0 : pas de classement</td>
+<td><code>Ranking</code>, <code>Classement</code></td>
+<td>Classement d'entrée, entier ; absent ou 0 : pas de classement. <code>Ranking</code> (<code>.cotcot</code> BellePoule 4, XML BPM - Escrime, Engarde) prime quand il est présent, même à 0 ; sinon <code>Classement</code>. Dans l'XML de l'extranet, <code>Classement</code> est le classement d'entrée (identique à <code>Ranking</code> dans les XML Engarde qui portent les deux) ; dans un <code>.cotcot</code> BellePoule et dans l'XML de résultats de BPM - Escrime, c'est la place finale, qui n'est jamais prise pour un classement</td>
 </tr>
 <tr>
 <td><code>DateNaissance</code></td>
@@ -4419,24 +4419,24 @@
 <p>Les noms proposés reprennent le titre de la compétition, caractères spéciaux remplacés par <code>_</code>.</p>
 <h3 id="liste-de-tireurs--fff-et-txt">Liste de tireurs : FFF et TXT<a class="headerlink" href="#liste-de-tireurs--fff-et-txt" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>.fff</code> : encodage UTF-8, bien que l'en-tête annonce <code>WIN</code>. Le lecteur essaie l'UTF-8 d'abord, il relit donc le fichier sans perte.</li>
+<li><code>.fff</code> : encodage Windows-1252 (caractères hors de cette page de codes remplacés par <code>?</code>), comme l'annonce l'en-tête <code>WIN</code> : BellePoule relit tout fichier <code>FFF;WIN;</code> en ISO-8859-1. Fins de ligne CRLF, comme les exports Engarde. L'import de l'application essaie l'UTF-8 d'abord, puis Windows-1252 : il relit le fichier sans perte.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>FFF;WIN;COMPETITION;&lt;organisateur&gt;
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>&lt;jj/mm/aaaa sans zéro de tête&gt;;&lt;arme&gt;;&lt;sexe&gt;;&lt;catégorie&gt;;&lt;titre&gt;;&lt;titre court&gt;
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>NOM,Prénom,naissance,sexe,nation;;licence,région,club,classement,,département;&lt;position&gt;,
 </code></pre></div>
-<p>Arme : <code>fleuret</code>, <code>epee</code>, <code>sabre</code> (le sabre laser s'écrit <code>sabre</code>). Catégorie : <code>poussin</code>, <code>benjamin</code>, <code>minime</code>, <code>cadet</code> (U15 et U17), <code>junior</code>, <code>senior</code>, <code>veteran</code>. Les virgules et points-virgules des champs libres sont remplacés par une espace.</p>
+<p>Arme : <code>fleuret</code>, <code>epee</code>, <code>sabre</code> (le sabre laser s'écrit <code>sabre</code>). Sexe : <code>M</code>, <code>F</code>, <code>X</code> (mixte). Catégorie : le code FFE de l'extranet en minuscules, comme l'export Engarde (<code>m9</code>, <code>m11</code>, <code>m13</code>, <code>m15</code>, <code>m17</code>, <code>m20</code>, <code>senior</code>, <code>v1</code> à <code>v4</code>) ; M23 s'écrit <code>senior</code> et +35 <code>veteran</code> (ADR-0050). Les virgules et points-virgules des champs libres sont remplacés par une espace.</p>
 <ul>
 <li><code>.txt</code> : tableau lisible aux colonnes alignées (N°, Nom, Prénom, Sexe, Né(e) avec l'année seule, Nation, Club, Licence, Classement), pour l'impression ou la lecture. Il n'est pas fait pour être réimporté.</li>
 </ul>
 <h3 id="résultats--fff">Résultats : FFF<a class="headerlink" href="#résultats--fff" title="Permanent link">&para;</a></h3>
-<p>Écrit en Windows-1252 (caractères hors de cette page de codes remplacés par <code>?</code>). Deux formes, selon l'épreuve :</p>
+<p>Écrit en Windows-1252 (caractères hors de cette page de codes remplacés par <code>?</code>), selon la forme des exports Engarde de l'extranet (fichiers réels anonymisés) et <code>Classification::DumpToFFF</code> de BellePoule. Fins de ligne CRLF. Deux formes, selon l'épreuve :</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>FFF;WIN;competition;&lt;organisateur&gt;;individuel
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>7/6/2027;fleuret;M;senior;&lt;titre&gt;;&lt;titre court&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>NOM,Prénom,naissance,sexe,nation;;licence,ligue,club,classement,,département;&lt;rang&gt;,&lt;T|P&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>NOM,Prénom,naissance,sexe,nation,;,,;licence,ligue,club,classement,,département;&lt;rang&gt;,
 </code></pre></div>
 <ul>
-<li>Individuel : une ligne par tireur, triée par rang. <code>T</code> : a disputé le tableau ; <code>P</code> : éliminé dans les poules. Les tireurs exclus sont omis. Un tireur sans rang (carton noir) a un rang vide.</li>
+<li>Individuel : une ligne par tireur, triée par rang. Section 1 : six champs, le dernier (dossard) vide ; section 2 (FIE) : <code>,,</code> ; fin de ligne <code>&lt;rang&gt;,</code> sans statut, comme Engarde (BellePoule écrit <code>t</code> ou <code>p</code> en minuscules ; l'application n'écrit plus <code>T</code> / <code>P</code>, qu'aucun export réel ne porte). Les tireurs exclus sont omis. Un tireur sans rang (carton noir) a un rang vide.</li>
 <li>Par équipes (<code>par_equipes</code>) : pour chaque équipe, une ligne par tireur (<code>NOM,Prénom,naissance,sexe,nation,&lt;dossard&gt;,&lt;équipe&gt;;,,;&lt;national&gt;;&lt;rang équipe&gt;,</code>), puis une ligne d'équipe sans tireur (<code>,,,,FRA,,&lt;équipe&gt;;,,;,&lt;ligue&gt;,&lt;club&gt;,,;&lt;rang équipe&gt;,</code>). Le nom d'équipe est celui de la fédération quand l'épreuve a été créée depuis ses fichiers.</li>
 </ul>
 <h3 id="résultats--xml">Résultats : XML<a class="headerlink" href="#résultats--xml" title="Permanent link">&para;</a></h3>
