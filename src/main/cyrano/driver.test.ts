@@ -21,6 +21,7 @@ import type {
   PisteLink,
 } from '../piste/types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
+import { logger } from '../../shared/services/logger';
 
 const INFO: CyranoMessage = {
   protocol: 'EFP1.1',
@@ -206,6 +207,23 @@ describe('CyranoPisteDriver', () => {
     expect(inputs[0][1]).toMatchObject({ piste: '1', arena: 2, mode: 'master', status: 'online' });
     const first = inputs[0][0];
     expect(first.kind === 'state' && first.state.right?.pRed).toBe(2);
+  });
+
+  it('jaune P montré (champ 12 = 1) : pas un carton, tracé une fois tant qu’il est montré (ADR-0028 § 5 bis)', () => {
+    const { server, inputs } = setup();
+    const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+    const yellowP = { ...INFO, right: { ...INFO.right, pCard: 1 }, left: { id: 'b', pCard: 0 } };
+    server.handle(buildCyrano(yellowP), IP, 50100);
+    server.handle(buildCyrano(yellowP), IP, 50100);
+    const traces = () => info.mock.calls.filter(([, m]) => String(m).includes('jaune P ignoré'));
+    expect(traces()).toHaveLength(1);
+    const state = inputs[0][0];
+    expect(state.kind === 'state' && state.state.right).not.toHaveProperty('pRed');
+    // Plus montré, puis de nouveau : tracé de nouveau
+    server.handle(buildCyrano({ ...yellowP, right: { ...yellowP.right, pCard: 0 } }), IP, 50100);
+    server.handle(buildCyrano(yellowP), IP, 50100);
+    expect(traces()).toHaveLength(2);
+    info.mockRestore();
   });
 
   it('commandes → DISP / DISP vide / ACK / NAK, épreuve transmise', () => {

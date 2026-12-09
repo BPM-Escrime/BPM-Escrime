@@ -76,6 +76,12 @@ describe('arenaRender.js', () => {
     expect(R.cardsHtml(['<x>'], esc)).toBe('');
   });
 
+  it('cardsHtml : jaune P d’avant le 2026-12-09 encore affiché (ADR-0028 § 5 bis)', () => {
+    expect(R.cardsHtml(['p-yellow', 'p-red'], (s: string) => s)).toBe(
+      '<div class="card card-p-yellow">P</div><div class="card card-p-red">P</div>'
+    );
+  });
+
   it('updateCardsDisplay : inversion échange les côtés', () => {
     R.updateCardsDisplay(document, esc, ['yellow'], ['red'], false);
     expect($('fencer-a-cards').textContent).toBe('R');

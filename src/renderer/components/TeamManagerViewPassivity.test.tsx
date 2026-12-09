@@ -177,7 +177,7 @@ describe('TeamManagerView — cartons P (#2227)', () => {
     ).toBeInTheDocument();
   });
 
-  it('cartons P listés ; jaune et rouge P annulables (cancelTeamCard), noir P non', async () => {
+  it('cartons P listés, jaune P d’avant le 2026-12-09 compris (ADR-0028 § 5 bis) ; jaune et rouge P annulables (cancelTeamCard), noir P non', async () => {
     run.mockResolvedValue({ dryRun: false, matchId: 'm1', cardId: 'p1' });
     passivityCards = {
       m1: [

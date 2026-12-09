@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { logger } from '../../shared/services/logger';
 import { MqttBroker } from './mqttBroker';
 import { Opp2PisteDriver } from './driver';
 import { MultiPisteDriver } from '../piste/multiDriver';
@@ -199,7 +200,7 @@ describe('pilote OPP2 (#1960)', () => {
     expect(driver.send('4', { kind: 'ack' })).toBe(false);
   });
 
-  it('cartons P repris : software/uw2f (ordinal 0 à 5, jamais 1 : jaune P), absent sans carton P', () => {
+  it('cartons P repris : software/uw2f (ordinal 0, 2 ou 4, comme le DISP Cyrano), absent sans carton P', () => {
     driver.start();
     const out = softwareMessages();
     driver.send('3', { kind: 'display', display: DISPLAY });
@@ -212,7 +213,7 @@ describe('pilote OPP2 (#1960)', () => {
         left: { ...DISPLAY.left, pBlack: 1 },
       },
     });
-    expect(out.uw2f).toMatchObject({ time_ms: 0, right: { p_card: 3 }, left: { p_card: 4 } });
+    expect(out.uw2f).toMatchObject({ time_ms: 0, right: { p_card: 2 }, left: { p_card: 4 } });
     // Rouge P seul : ordinal 2 (t.124 d'août 2026 : plus de jaune P, ADR-0028 § 5 bis)
     driver.send('3', {
       kind: 'display',
@@ -226,9 +227,12 @@ describe('pilote OPP2 (#1960)', () => {
     expect(broker.getRetained(T('uw2f', 'software'))).toBeUndefined();
   });
 
-  it('jaune P reçu (p_card 1, t.124 de décembre 2025) : pas un carton (ADR-0028 § 5 bis)', () => {
+  it('jaune P reçu (p_card 1, t.124 de décembre 2025) : pas un carton, tracé (ADR-0028 § 5 bis)', () => {
     driver.start();
+    const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
     pub(T('uw2f'), { ...H(1), time_ms: 0, right: { p_card: 1 }, left: { p_card: 2 } });
+    expect(info.mock.calls.filter(([, m]) => String(m).includes('jaune P ignoré'))).toHaveLength(1);
+    info.mockRestore();
     expect(lastState().right).not.toHaveProperty('pRed');
     expect(lastState().right).not.toHaveProperty('pBlack');
     expect(lastState().left).toMatchObject({ pRed: 1 });
