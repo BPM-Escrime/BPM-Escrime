@@ -331,7 +331,7 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(fx.divergences()).toEqual([]);
   });
 
-  it('carton P (relais FIE) : jaune P, rouge P, noir P confirmé puis rencontre décidée (#2227)', async () => {
+  it('carton P (relais FIE) : rouge P, noir P confirmé (t.124 d’août 2026) puis rencontre décidée (#2227)', async () => {
     const { handlers, socket, relay, errors } = await setup();
     relay(5, 3);
     const pub = () =>
@@ -341,20 +341,18 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
       };
     expect(pub().passivityEnabled).toBe(true);
     handlers.team_passivity_card({ arenaId: '1' });
-    handlers.team_passivity_card({ arenaId: '1' });
     expect(errors()).toEqual([]);
-    expect(pub().passivityCards.map(c => c.type)).toEqual(['yellow', 'red']);
+    expect(pub().passivityCards.map(c => c.type)).toEqual(['red']);
     // Noir P : essai à blanc, la tablette doit confirmer ; rien d'écrit
     handlers.team_passivity_card({ arenaId: '1' });
     expect(socket.emit).toHaveBeenCalledWith('team_passivity_black', {
       winnerTeamId: fx.teamAId,
     });
-    expect(journal('PassivityCardGiven')).toHaveLength(2);
+    expect(journal('PassivityCardGiven')).toHaveLength(1);
     handlers.team_passivity_card({ arenaId: '1', confirmBlack: true });
     expect(errors()).toEqual([]);
     const given = journal('PassivityCardGiven');
     expect(given.map(e => [e.source, (e.payload as { type: string }).type])).toEqual([
-      ['tablet', 'yellow'],
       ['tablet', 'red'],
       ['tablet', 'black'],
     ]);
@@ -362,7 +360,7 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
       status: 'finished',
       winnerId: fx.teamAId,
     });
-    expect(pub().passivityCards.map(c => c.type)).toEqual(['yellow', 'red', 'black']);
+    expect(pub().passivityCards.map(c => c.type)).toEqual(['red', 'black']);
     expect(fx.divergences()).toEqual([]);
   });
 

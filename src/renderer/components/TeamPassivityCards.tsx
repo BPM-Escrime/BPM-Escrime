@@ -1,9 +1,10 @@
 /**
  * BPM - Escrime - Cartons P d'une rencontre par équipes (non-combativité, t.124 ; #2227)
  * Relais FIE des armes olympiques seulement : le parent ne rend ce bloc ni en Sabre Laser ni
- * pour l'arme à la carte. Composant présentationnel : escalade (jaune P, rouge P, noir P) et
- * vainqueur du noir P décidés par le moteur (givePassivityCard) ; annulation du jaune ou du
- * rouge P par le Directoire technique (cancelTeamCard), le noir P ne s'annule pas ainsi.
+ * pour l'arme à la carte. Composant présentationnel : escalade (rouge P, puis noir P, t.124
+ * d'août 2026) et vainqueur du noir P décidés par le moteur (givePassivityCard) ; un jaune P
+ * d'avant le 2026-12-09 reste affiché. Annulation d'un carton P autre que le noir par le
+ * Directoire technique (cancelTeamCard), le noir P ne s'annule pas ainsi.
  * Licensed under GPL-3.0
  */
 
@@ -26,7 +27,7 @@ interface Props {
   cards: PassivityCardDTO[];
   /** Carton P suivant de l'escalade (le parent fait confirmer le noir P) */
   onGive: (matchId: string) => void;
-  /** Annulation du jaune ou du rouge P (Directoire technique) */
+  /** Annulation d'un carton P autre que le noir (Directoire technique) */
   onCancel?: (matchId: string, cardId: string, kind: 'team') => void;
 }
 

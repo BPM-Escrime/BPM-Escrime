@@ -239,7 +239,7 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 - Cartons P (non-combativité, t.124 ; ADR-0028, lot C4) : commande `givePassivityCard`
   (outil MCP `give_passivity_card`), relais FIE des armes olympiques seulement (le Sabre Laser
   n'a pas de carton P : `unsupported_format`). Le carton est donné **aux deux équipes** et
-  s'escalade sur la rencontre : jaune P, rouge P, noir P ; aucune touche écrite (la touche du
+  s'escalade sur la rencontre : rouge P, puis noir P (t.124 d'août 2026, ADR-0028 § 5 bis) ; aucune touche écrite (la touche du
   rouge P est dans le score saisi). Noir P : la rencontre est décidée (`TeamMatchDecided`, même
   commande) pour l'équipe au score supérieur des **relais terminés** (enregistrer d'abord le
   relais en cours), à égalité pour l'équipe au meilleur classement : rang du tableau (classement
@@ -247,10 +247,11 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
   d'entrée de l'équipe (rang saisi ou importé, sinon rang calculé selon la règle de la formule, ADR-0044). Rencontre déjà
   tirée jusqu'au bout : noir P accepté s'il confirme le résultat (ou s'il départage une égalité
   de poule), refusé sinon (`match_finished`). Stockage : `team_match_cards`, `team_id` NULL,
-  `type` `p_yellow` / `p_red` / `p_black` (migration 49) ; bloc `teams` : `passivityCards`.
-  Annulation d'un jaune ou rouge P par `cancelTeamCard` (Directoire technique) ; le noir P ne
-  s'annule pas ainsi. Appareil (Cyrano P-card, OPP2 `p_card`) : jaune P et rouge P enregistrés à
-  l'état reçu (un rouge P montré d'emblée vaut jaune P puis rouge P) ; le noir P attend la fin
+  `type` `p_red` / `p_black` (migration 49 ; `p_yellow`, jaune P d'avant le 2026-12-09, lu
+  seulement, hors de la suite) ; bloc `teams` : `passivityCards`.
+  Annulation d'un carton P autre que le noir par `cancelTeamCard` (Directoire technique) ; le noir P ne
+  s'annule pas ainsi. Appareil (Cyrano P-card, OPP2 `p_card`) : rouge P enregistré à l'état
+  reçu (un noir P montré d'emblée vaut d'abord rouge P ; jaune P de l'appareil ignoré) ; le noir P attend la fin
   du relais : ACK, relais enregistré, puis noir P qui décide la rencontre (au lieu d'un NAK).
   Boutons (#2227), relais FIE des armes olympiques seulement, jamais en Sabre Laser : tablette
   `/equipe{N}/arbitre`, bouton « Carton P » (`team_passivity_card` → `givePassivityCard`,

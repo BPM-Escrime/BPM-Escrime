@@ -40,7 +40,7 @@ export interface CyranoFencer {
   whiteLight?: boolean;
   medical?: number;
   reserve?: boolean;
-  /** 0 aucun, 1 P-jaune, 2 un P-rouge, 3 deux P-rouges, 4 un P-noir, 5 deux P-noirs (EFP1.1) */
+  /** 0 aucun, 1 P-jaune (ignoré depuis t.124 d'août 2026), 2 un P-rouge, 3 deux P-rouges, 4 un P-noir, 5 deux P-noirs (EFP1.1) */
   pCard?: number;
 }
 

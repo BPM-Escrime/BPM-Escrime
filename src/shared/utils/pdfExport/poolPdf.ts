@@ -175,6 +175,7 @@ const CARD_LABELS: Record<string, [string, string]> = {
   yellow: ['card_yellow', 'Jaune'],
   red: ['card_red', 'Rouge'],
   black: ['card_black', 'Noir'],
+  // Jaune P d'avant le 2026-12-09 (t.124 de décembre 2025) : feuilles déjà tirées (t.163)
   'p-yellow': ['card_p_yellow', 'Jaune P'],
   'p-red': ['card_p_red', 'Rouge P'],
   'p-black': ['card_p_black', 'Noir P'],

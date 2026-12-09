@@ -199,7 +199,7 @@ describe('pilote OPP2 (#1960)', () => {
     expect(driver.send('4', { kind: 'ack' })).toBe(false);
   });
 
-  it('cartons P repris : software/uw2f (ordinal 0 à 5, jaune P = 1), absent sans carton P', () => {
+  it('cartons P repris : software/uw2f (ordinal 0 à 5, jamais 1 : jaune P), absent sans carton P', () => {
     driver.start();
     const out = softwareMessages();
     driver.send('3', { kind: 'display', display: DISPLAY });
@@ -213,17 +213,25 @@ describe('pilote OPP2 (#1960)', () => {
       },
     });
     expect(out.uw2f).toMatchObject({ time_ms: 0, right: { p_card: 3 }, left: { p_card: 4 } });
-    // Jaune P seul (#2214) : ordinal 1
+    // Rouge P seul : ordinal 2 (t.124 d'août 2026 : plus de jaune P, ADR-0028 § 5 bis)
     driver.send('3', {
       kind: 'display',
       display: {
         ...DISPLAY,
-        right: { ...DISPLAY.right, pYellow: 1 },
-        left: { ...DISPLAY.left, pYellow: 1 },
+        right: { ...DISPLAY.right, pRed: 1 },
+        left: { ...DISPLAY.left, pRed: 1 },
       },
     });
-    expect(out.uw2f).toMatchObject({ right: { p_card: 1 }, left: { p_card: 1 } });
+    expect(out.uw2f).toMatchObject({ right: { p_card: 2 }, left: { p_card: 2 } });
     expect(broker.getRetained(T('uw2f', 'software'))).toBeUndefined();
+  });
+
+  it('jaune P reçu (p_card 1, t.124 de décembre 2025) : pas un carton (ADR-0028 § 5 bis)', () => {
+    driver.start();
+    pub(T('uw2f'), { ...H(1), time_ms: 0, right: { p_card: 1 }, left: { p_card: 2 } });
+    expect(lastState().right).not.toHaveProperty('pRed');
+    expect(lastState().right).not.toHaveProperty('pBlack');
+    expect(lastState().left).toMatchObject({ pRed: 1 });
   });
 
   it('créneau : software/record retenu, épreuve du dernier affichage ; wantsRecord', () => {

@@ -734,7 +734,7 @@
     "withdrawnTitle": "Équipes retirées ou exclues",
     "passivityTitle": "Cartons P (non-combativité, t.124)",
     "givePassivityCard": "Carton P",
-    "givePassivityCardTooltip": "Carton P aux deux équipes : jaune P, puis rouge P, puis noir P (il décide la rencontre)",
+    "givePassivityCardTooltip": "Carton P aux deux équipes : rouge P, puis noir P (il décide la rencontre)",
     "passivityNone": "Aucun carton P",
     "passivityYellow": "Jaune P",
     "passivityRed": "Rouge P",

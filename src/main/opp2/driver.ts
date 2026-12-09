@@ -39,7 +39,8 @@ import {
   SOFTWARE_PUBLISH,
   type Opp2Topic,
 } from './codec';
-import { cyranoPCardCounts } from '../cyrano/deviceState';
+import { cyranoPCardCounts, isObsoletePYellow } from '../cyrano/deviceState';
+import { logger, LogCategory } from '../../shared/services/logger';
 import type {
   PisteCommand,
   PisteDriver,
@@ -433,10 +434,16 @@ export class Opp2PisteDriver extends EventEmitter<PisteDriverEvents> implements 
           const o = asObject(msg[side]);
           if (!o) continue;
           const s: PisteSideState = { ...st[side] };
-          delete s.pYellow;
           delete s.pRed;
           delete s.pBlack;
-          st[side] = { ...s, ...cyranoPCardCounts(asInt(o.p_card)) };
+          const pCard = asInt(o.p_card);
+          // Jaune P (t.124 de décembre 2025) : plus un carton, tracé (docs/adr/0028 § 5 bis)
+          if (isObsoletePYellow(pCard))
+            logger.info(
+              LogCategory.NETWORK,
+              `OPP2: piste ${rt.status.piste}, côté ${side} — jaune P ignoré (t.124 d'août 2026)`
+            );
+          st[side] = { ...s, ...cyranoPCardCounts(pCard) };
         }
         return true;
       }

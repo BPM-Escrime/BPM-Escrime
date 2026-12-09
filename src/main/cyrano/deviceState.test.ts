@@ -37,10 +37,10 @@ describe('deviceState (#1720)', () => {
 });
 
 describe('cartons P EFP1.1 (#1829)', () => {
-  it('champ 12 → compteurs jaune / rouge / noir P', () => {
+  it('champ 12 → compteurs rouge / noir P ; jaune P (1) ignoré, t.124 d’août 2026 (ADR-0028 § 5 bis)', () => {
     expect([0, 1, 2, 3, 4, 5, undefined].map(cyranoPCardCounts)).toEqual([
       {},
-      { pYellow: 1 },
+      {},
       { pRed: 1 },
       { pRed: 2 },
       { pBlack: 1 },
@@ -49,10 +49,9 @@ describe('cartons P EFP1.1 (#1829)', () => {
     ]);
   });
 
-  it('compteurs → champ 12 du DISP (0, 1, 2 ou 4, niveau le plus haut, #2214)', () => {
+  it('compteurs → champ 12 du DISP (0, 2 ou 4, niveau le plus haut ; jamais 1, jaune P, #2214)', () => {
     expect(cyranoPCardField({})).toBe(0);
-    expect(cyranoPCardField({ pYellow: 1 })).toBe(1);
-    expect(cyranoPCardField({ pYellow: 1, pRed: 1 })).toBe(2);
+    expect(cyranoPCardField({ pRed: 1 })).toBe(2);
     expect(cyranoPCardField({ pRed: 2 })).toBe(2);
     expect(cyranoPCardField({ pRed: 1, pBlack: 1 })).toBe(4);
   });

@@ -734,7 +734,7 @@
     "withdrawnTitle": "Zurückgezogene oder ausgeschlossene Mannschaften",
     "passivityTitle": "P-Karten (Nicht-Kampfbereitschaft, t.124)",
     "givePassivityCard": "P-Karte",
-    "givePassivityCardTooltip": "P-Karte an beide Mannschaften: Gelb P, dann Rot P, dann Schwarz P (entscheidet die Begegnung)",
+    "givePassivityCardTooltip": "P-Karte an beide Mannschaften: Rot P, dann Schwarz P (entscheidet die Begegnung)",
     "passivityNone": "Keine P-Karte",
     "passivityYellow": "Gelb P",
     "passivityRed": "Rot P",

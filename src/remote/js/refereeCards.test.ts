@@ -86,15 +86,16 @@ describe('refereeCards.js cartons', () => {
 });
 
 describe('refereeCards.js passivité', () => {
-  it('nextPassivityCard : jaune, rouge, noir, puis plus rien (FIE t.124, #2214)', () => {
-    expect(C.nextPassivityCard(0)).toBe('p-yellow');
-    expect(C.nextPassivityCard(1)).toBe('p-red');
-    expect(C.nextPassivityCard(2)).toBe('p-black');
-    expect(C.nextPassivityCard(3)).toBeNull();
+  it('nextPassivityCard : rouge, noir, puis plus rien (FIE t.124 d’août 2026, ADR-0028 § 5 bis)', () => {
+    expect(C.nextPassivityCard([])).toBe('p-red');
+    expect(C.nextPassivityCard(['yellow', 'p-red'])).toBe('p-black');
+    expect(C.nextPassivityCard(['p-red', 'p-black'])).toBeNull();
+    // Jaune P d'avant le 2026-12-09 : hors de la suite
+    expect(C.nextPassivityCard(['p-yellow'])).toBe('p-red');
   });
 
   it('nextPassivityCard : même suite que les relais par équipes du domaine', () => {
-    const seq = [0, 1, 2].map(n => C.nextPassivityCard(n));
+    const seq = [[], ['p-red']].map(cards => C.nextPassivityCard(cards));
     expect(seq).toEqual(PASSIVITY_STEPS.map(t => `p-${t}`));
   });
 

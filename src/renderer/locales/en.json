@@ -734,7 +734,7 @@
     "withdrawnTitle": "Withdrawn or excluded teams",
     "passivityTitle": "P cards (non-combativity, t.124)",
     "givePassivityCard": "P card",
-    "givePassivityCardTooltip": "P card to both teams: yellow P, then red P, then black P (decides the match)",
+    "givePassivityCardTooltip": "P card to both teams: red P, then black P (decides the match)",
     "passivityNone": "No P card",
     "passivityYellow": "Yellow P",
     "passivityRed": "Red P",

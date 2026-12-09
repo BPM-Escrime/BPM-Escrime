@@ -31,8 +31,7 @@ export interface PisteSideState {
   status?: PisteFencerStatus;
   yellowCards?: number;
   redCards?: number;
-  /** Cartons P (non-combativité) : jaune, rouges, noirs */
-  pYellow?: number;
+  /** Cartons P (non-combativité, t.124 d'août 2026) : rouges, noirs ; le jaune P n'existe plus */
   pRed?: number;
   pBlack?: number;
   light?: boolean;
@@ -86,8 +85,7 @@ export interface PisteDisplaySide {
   /** Cartons déjà donnés (match repris, appareil redémarré) */
   yellowCards?: number;
   redCards?: number;
-  /** Cartons P déjà donnés : jaune P (0-1), rouges P, noirs P */
-  pYellow?: number;
+  /** Cartons P déjà donnés : rouges P, noirs P */
   pRed?: number;
   pBlack?: number;
   /** Statut repris d'un match rappelé qui s'était terminé par un abandon ou une exclusion */

@@ -258,8 +258,7 @@ d('Rang d’entrée d’une équipe (docs/adr/0044, G0b)', () => {
       scoreA: 3,
       scoreB: 3,
     });
-    for (let k = 0; k < 2; k++)
-      await call('givePassivityCard', { competitionId: comp.id, matchId: id });
+    await call('givePassivityCard', { competitionId: comp.id, matchId: id });
     const black = await call('givePassivityCard', { competitionId: comp.id, matchId: id });
     expect(black.winnerTeamId).toBe(b);
     expect(divergences(comp.id)).toEqual([]);
@@ -281,7 +280,7 @@ d('Rang d’entrée d’une équipe (docs/adr/0044, G0b)', () => {
       scoreA: 2,
       scoreB: 2,
     });
-    for (let k = 0; k < 3; k++)
+    for (let k = 0; k < 2; k++)
       await call('givePassivityCard', { competitionId: comp.id, matchId: id });
     expect(match(id)).toMatchObject({ status: 'finished', winnerId: b });
   });
@@ -1318,7 +1317,7 @@ d(
         scoreA: 2,
         scoreB: 2,
       });
-      for (let k = 0; k < 3; k++)
+      for (let k = 0; k < 2; k++)
         await call('givePassivityCard', { competitionId: comp.id, matchId: m.id });
       expect(match(m.id)).toMatchObject({ status: 'finished', winnerId: delta });
       expect(divergences(comp.id)).toEqual([]);

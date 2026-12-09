@@ -1008,8 +1008,9 @@ class RefereeAppBase {
     );
   }
 
-  // Carton de passivité : décerné aux deux tireurs, hors cumul des cartons classiques (FIE t.124).
-  // P-jaune : avertissement ; P-rouge : un point à chaque tireur ; P-noir : fin du combat (#2214)
+  // Carton de passivité : décerné aux deux tireurs, hors cumul des cartons classiques (FIE t.124,
+  // août 2026). P-rouge : un point à chaque tireur ; P-noir : fin du combat (#2214). Élimination
+  // directe seulement (t.124.1) : le bouton est masqué en poule (updateCardButtons)
   addPassivityCard() {
     if (!this.currentMatch) return;
     if (this.cyranoCardLocked()) return;
@@ -1028,31 +1029,33 @@ class RefereeAppBase {
       this.showNotification(window.T('referee.passivity_last_touch'));
       return;
     }
-    const given = this.cardsA.filter(c => PASSIVITY_CARDS.includes(c)).length;
-    const card = BPRefereeCards.nextPassivityCard(given);
+    if (!(this.currentMatch && this.currentMatch.isTableau)) return;
+    const card = BPRefereeCards.nextPassivityCard(this.cardsA);
     if (!card) return;
     this.pushHistory('card');
     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
     this.cardsA.push(card);
     this.cardsB.push(card);
-    if (card !== 'p-black') {
-      if (card === 'p-red') {
-        this.scoreA += 1;
-        this.scoreB += 1;
-      }
+    if (card === 'p-red') {
+      this.scoreA += 1;
+      this.scoreB += 1;
       this.updateScores();
       this.updateCardsDisplay();
       this.broadcastUpdate();
       this.saveScore();
-      this.showNotification(
-        window.T(card === 'p-red' ? 'referee.passivity_red' : 'referee.passivity_yellow')
-      );
+      this.showNotification(window.T('referee.passivity_red'));
       return;
     }
     this.updateCardsDisplay();
     this.broadcastUpdate();
     this.saveScore();
     this.finishByPassivity();
+  }
+
+  // Carton P : élimination directe seulement en individuel (FIE t.124.1), masqué en poule
+  updatePassivityButtons() {
+    const noPassivity = !(this.currentMatch && this.currentMatch.isTableau);
+    document.querySelectorAll('.card-btn-passivity').forEach(btn => (btn.hidden = noPassivity));
   }
 
   // Retrait du dernier carton de passivité (appui long sur P)

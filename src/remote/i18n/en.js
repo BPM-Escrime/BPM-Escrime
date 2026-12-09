@@ -211,7 +211,6 @@
   'referee.opp_plus1': '+1 point for the opponent',
   'referee.opp_plus3': '+3 points for the opponent',
   'referee.opp_plus5': '+5 points for the opponent',
-  'referee.passivity_yellow': 'Passivity: yellow P, warning to both fencers',
   'referee.passivity_red': 'Passivity: red P, +1 point to each fencer',
   'referee.passivity_last_touch': 'No P card when both fencers are one touch from the end (14:14)',
   'referee.no_card_to_remove': 'No card to remove',
@@ -459,8 +458,7 @@
   'team.team_excluded': '{{team}} excluded (black card): match lost',
   'team.team_abandoned': '{{team}} withdrawn (abandonment): match lost',
   'team.passivity_card': 'P card',
-  'team.passivity_title':
-    'P card (non-combativity, t.124) to both teams: yellow P, red P, then black P',
+  'team.passivity_title': 'P card (non-combativity, t.124) to both teams: red P, then black P',
   'team.passivity_cards_label': 'P cards of the match (both teams)',
   'team.passivity_cancel': 'Cancel',
   'team.passivity_black_confirm':

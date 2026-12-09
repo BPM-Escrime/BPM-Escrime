@@ -67,11 +67,15 @@
     return cardType === 'red' ? [100, 50, 100] : cardType === 'yellow' ? 80 : 40;
   }
 
-  /** Suite des cartons de non-combativité (FIE t.124.1 et t.124.2) : jaune P, rouge P, noir P */
-  const PASSIVITY_SEQUENCE = ['p-yellow', 'p-red', 'p-black'];
+  /**
+   * Suite des cartons de non-combativité (FIE t.124.1 et t.124.2, août 2026) : rouge P, noir P.
+   * Un `p-yellow` d'avant le 2026-12-09 n'y compte pas (docs/adr/0028 § 5 bis).
+   */
+  const PASSIVITY_SEQUENCE = ['p-red', 'p-black'];
 
-  /** Prochain carton de passivité selon le nombre déjà décerné, ou rien (>= 3) */
-  function nextPassivityCard(given) {
+  /** Prochain carton de passivité selon les cartons du tireur, ou rien (noir P déjà donné) */
+  function nextPassivityCard(cards) {
+    const given = cards.filter(c => PASSIVITY_SEQUENCE.includes(c)).length;
     return PASSIVITY_SEQUENCE[given] ?? null;
   }
 

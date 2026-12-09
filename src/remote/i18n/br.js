@@ -211,7 +211,6 @@
   'referee.opp_plus1': "+1 poent d'an enebour",
   'referee.opp_plus3': "+3 foent d'an enebour",
   'referee.opp_plus5': "+5 poent d'an enebour",
-  'referee.passivity_yellow': "Didalvoudegezh: P-melen, kemenn d'an daou emganner",
   'referee.passivity_red': 'Didalvoudegezh: P-ruz, +1 poent da bep emganner',
   'referee.passivity_last_touch':
     'Karten P ebet pa vez an daou emganner un taol diouzh an dibenn (14:14)',
@@ -461,7 +460,7 @@
   'team.team_excluded': '{{team}} skarzhet (karten du) : emgav kollet',
   'team.team_abandoned': '{{team}} tennet kuit (dilezel) : emgav kollet',
   'team.passivity_card': 'Karten P',
-  'team.passivity_title': 'Karten P (diemgann, t.124) d’an div skipailh : melen P, ruz P, ha du P',
+  'team.passivity_title': 'Karten P (diemgann, t.124) d’an div skipailh : ruz P, ha du P',
   'team.passivity_cards_label': 'Kartennoù P an emgav (d’an div skipailh)',
   'team.passivity_cancel': 'Nullañ',
   'team.passivity_black_confirm':
