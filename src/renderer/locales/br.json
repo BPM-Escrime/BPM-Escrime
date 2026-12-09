@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Renkadur ekipoù",
     "export_pdf_full_unsigned": "PDF klok hep sinadur",
     "export_black_card_report": "Danevell FFE (karten du)",
-    "export_black_card_report_title": "Danevell skarzhañ leuniet en a-raok, da glokaat ha da gas d'ar FFE a-benn 48 eur (stagadenn 14)",
+    "export_black_card_report_title": "Danevell skarzhañ leuniet en a-raok, da glokaat ha da gas d'ar FFE a-benn 48 eur (Reolenn ziscipline ar FFE, mellad 18 bis)",
     "export_pdf_full_unsigned_title": "Poulloù ha taolennoù dilezel war-eeun, hep sinadur ar gleizeidi"
   },
   "remote": {
@@ -1097,7 +1097,7 @@
     "bout_order_waves": "Gwagennoù (rondoù klok)",
     "bout_order_waves_classic": "Gwagennoù klasel (taolennoù betek 15)",
     "bout_order_waves_hint": "Gwagennoù : pep boulenn a c'hoari he holl emgannoù e gwagennoù, loc'het unan-hag-unan gant ar renerez teknikel ; boulennoù eus 2 da 10. Klasel : taolennoù stag betek 15 kleizeier, boulennoù eus 2 da 15, ar re all e gwagennoù.",
-    "bout_order_hint": "FIE : taolennoù o.69 ha o.70, ar c'hleizeien eus an hevelep klub pe bro a gav kentoc'h ac'hanted. Dieub : rondoù reizh, hep lakaat (klub, dresadeg).",
+    "bout_order_hint": "FIE : taolennoù o.69 (poulennoù 6 ha 7) ha o.70, ar meentoù all a heul un urzh dezhañ e-unan er meziant ; ar c'hleizeien eus an hevelep klub pe bro a gav kentoc'h ac'hanted. Dieub : rondoù reizh, hep lakaat (klub, dresadeg).",
     "group_essential": "Ar pezh a zo ret",
     "expert_settings": "Arventennoù araokaet",
     "frieze_label": "Derezioù ar formulenn",
@@ -3025,7 +3025,7 @@
     "abandon_note": "(da gadarnaat gant an DT)",
     "confirm_abandon": "Enrollañ an dilezel",
     "black_card_report": "Danevell kartenn zu (PDF)",
-    "black_card_report_title": "Danevell skarzhañ leuniet en a-raok, da gas d'ar FFE a-benn 48 e (stagadenn 14)"
+    "black_card_report_title": "Danevell skarzhañ leuniet en a-raok, da gas d'ar FFE a-benn 48 e (Reolenn ziscipline ar FFE, mellad 18 bis)"
   },
   "qrShare": {
     "generating": "O c'henel ar c'hod QR…",

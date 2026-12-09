@@ -463,7 +463,7 @@ describe('PoolView - fenêtre de saisie du score (validatePoolScore, #1979 lot 4
 
   it.each([
     ['au-delà du score max', '6', '2'],
-    ['égalité au score max (o.17)', '5', '5'],
+    ['égalité au score max (t.38.1)', '5', '5'],
     ['score négatif', '-1', '3'],
     ['égalité sans départage par victoire', '3', '3'],
   ])('refusé : %s', (_label, left, right) => {

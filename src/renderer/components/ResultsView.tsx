@@ -438,7 +438,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({
     showToast('Export CSV réussi !', 'success');
   };
 
-  // Rapport d'exclusion pré-rempli pour la FFE (carton noir, annexe 14, #1829)
+  // Rapport d'exclusion pré-rempli pour la FFE (carton noir, Règlement disciplinaire FFE art. 18 bis, #1829)
   const hasBlackCard = (fencers ?? []).some(isBlackCardExclusion);
   const exportBlackCardReportPdf = async () => {
     try {

@@ -94,7 +94,8 @@ export function cutAtBar<T extends CutRow>(
   const places = count - start;
   const tiedAtBar = { rank: barRank, fencerIds: tied.map(r => r.fencer.id), places };
   if (ties === 'draw' && random) {
-    // Tirage au sort (FIE o.73.2.f) : mélange de Fisher-Yates des ex aequo, hasard injecté
+    // Tirage au sort (par analogie avec FIE o.73.2.f, départage de rang ; la règle FIE de la barre
+    // est o.73.3, tous qualifiés) : mélange de Fisher-Yates des ex aequo, hasard injecté
     const drawn = [...tied];
     for (let i = drawn.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));

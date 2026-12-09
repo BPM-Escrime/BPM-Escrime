@@ -2,7 +2,7 @@
  * BPM - Escrime - Rapport d'exclusion (carton noir) pré-rempli pour la FFE (#1829)
  * Une page par tireur exclu : compétition, tireur, circonstances du match (heure et source du
  * journal, docs/adr/0028) ; motif à cocher par le DT (#2190), faits, témoins et signatures à la main. Document fédéral : rédigé en français.
- * À adresser sous 48 h à competitions@ffescrime.fr (règlement FFE, annexe 14).
+ * À adresser sous 48 h à competitions@ffescrime.fr (Règlement disciplinaire FFE, art. 18 bis).
  * Licensed under GPL-3.0
  */
 
@@ -73,7 +73,7 @@ export function generateBlackCardReportHTML(
     <div class="doc-header">
       <div class="doc-header-left">
         <h1>Rapport d'exclusion — carton noir</h1>
-        <div class="subtitle">Pré-rempli par BPM - Escrime · à compléter, signer et adresser sous 48 h à competitions@ffescrime.fr (FFE, annexe 14)</div>
+        <div class="subtitle">Pré-rempli par BPM - Escrime · à compléter, signer et adresser sous 48 h à competitions@ffescrime.fr (Règlement disciplinaire FFE, art. 18 bis)</div>
       </div>
       <div class="doc-header-badge">N</div>
     </div>

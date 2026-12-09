@@ -85,7 +85,7 @@ export const ERRORS = {
   // ── rule ──
   score_invalid: e('rule', 'Score non entier ou négatif'),
   score_above_max: e('rule', 'Score au-delà du score maximal'),
-  tie_at_max: e('rule', 'Égalité au score maximal (o.17)'),
+  tie_at_max: e('rule', 'Égalité au score maximal (t.38.1, t.40)'),
   fencer_matches_pending: e('rule', 'Matchs du tireur pas tous terminés : signature refusée'),
   signature_tableau_only: e('rule', 'Signature de match réservée au tableau'),
   draw_needs_winner: e('rule', 'Égalité : vainqueur ou priorité requis'),

@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Clasificación por equipos",
     "export_pdf_full_unsigned": "PDF completo sin firmas",
     "export_black_card_report": "Informe FFE (tarjeta negra)",
-    "export_black_card_report_title": "Informe de exclusión prerrellenado, a completar y enviar a la FFE en 48 h (anexo 14)",
+    "export_black_card_report_title": "Informe de exclusión prerrellenado, a completar y enviar a la FFE en 48 h (Reglamento disciplinario de la FFE, art. 18 bis)",
     "export_pdf_full_unsigned_title": "Poules y cuadros de eliminación directa, sin las firmas de los tiradores"
   },
   "remote": {
@@ -1097,7 +1097,7 @@
     "bout_order_waves": "Oleadas (todos contra todos)",
     "bout_order_waves_classic": "Oleadas clásicas (tablas hasta 15)",
     "bout_order_waves_hint": "Oleadas: cada poule juega todos sus combates por oleadas, lanzadas una a una por el director técnico; poules de 2 a 10. Clásicas: tablas fijas hasta 15 tiradores, poules de 2 a 15, si no, oleadas.",
-    "bout_order_hint": "FIE: tablas o.69 y o.70, los tiradores de un mismo club o país se enfrentan primero. Libre: rondas regulares, sin colocación (club, entrenamiento).",
+    "bout_order_hint": "FIE: tablas o.69 (poules de 6 y 7) y o.70, los demás tamaños siguen un orden propio del software; los tiradores de un mismo club o país se enfrentan primero. Libre: rondas regulares, sin colocación (club, entrenamiento).",
     "group_essential": "Esencial",
     "expert_settings": "Ajustes avanzados",
     "frieze_label": "Fases de la fórmula",
@@ -3025,7 +3025,7 @@
     "abandon_note": "(por confirmar por el DT)",
     "confirm_abandon": "Registrar el abandono",
     "black_card_report": "Informe de tarjeta negra (PDF)",
-    "black_card_report_title": "Informe de exclusión prerrellenado para enviar a la FFE en 48 h (anexo 14)"
+    "black_card_report_title": "Informe de exclusión prerrellenado para enviar a la FFE en 48 h (Reglamento disciplinario de la FFE, art. 18 bis)"
   },
   "qrShare": {
     "generating": "Generando el código QR…",

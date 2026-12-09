@@ -64,7 +64,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       'Tous avancent, Top %, Nombre fixe, Tableau suivant, Vainqueur de poule.',
       "Têtes de poule (expert) : les premiers de chaque poule, puis les deuxièmes, jusqu'au nombre demandé.",
-      "Ex aequo à la barre (expert) : tous qualifiés, départagés au classement d'entrée, tirage au sort (FIE o.73.2.f), ou barrage en 5 touches avant la coupe.",
+      "Ex aequo à la barre (expert) : tous qualifiés, départagés au classement d'entrée, tirage au sort (par analogie avec FIE o.73.2.f), ou barrage en 5 touches avant la coupe.",
     ],
     tip: "Guide complet de l'organisateur : docs/FORMULES.md (exemples A à G, Tournoi des rapières).",
   },
@@ -110,7 +110,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       'All advance, Top %, Fixed number, Next bracket, Pool winner.',
       'Pool heads (expert): the first of each pool, then the second, up to the requested number.',
-      'Ties at the cut (expert): all qualify, split by entry ranking, draw (FIE o.73.2.f), or a barrage to 5 touches before the cut.',
+      'Ties at the cut (expert): all qualify, split by entry ranking, draw (by analogy with FIE o.73.2.f), or a barrage to 5 touches before the cut.',
     ],
     tip: "Full organiser's guide: docs/FORMULES.md (examples A to G, Rapier tournament).",
   },
@@ -156,7 +156,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       'Alle kommen weiter, Top %, Feste Anzahl, Nächstes Tableau, Pool-Sieger.',
       'Pool-Spitzen (Experte): die Ersten jedes Pools, dann die Zweiten, bis zur gewünschten Anzahl.',
-      'Gleichstand an der Grenze (Experte): alle qualifiziert, nach Eingangsrangliste getrennt Los (FIE o.73.2.f) oder Stichkampf auf 5 Treffer vor dem Schnitt.',
+      'Gleichstand an der Grenze (Experte): alle qualifiziert, nach Eingangsrangliste getrennt Los (in Anlehnung an FIE o.73.2.f) oder Stichkampf auf 5 Treffer vor dem Schnitt.',
     ],
     tip: 'Vollständiger Leitfaden für Organisatoren: docs/FORMULES.md (Beispiele A bis G, Rapier-Turnier).',
   },
@@ -202,7 +202,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       'Todos avanzan, Top %, Número fijo, Cuadro siguiente, Ganador de poule.',
       'Cabezas de poule (experto): los primeros de cada poule, luego los segundos, hasta el número pedido.',
-      'Empates en el corte (experto): todos clasificados, desempate por la clasificación de entrada sorteo (FIE o.73.2.f) o desempate a 5 tocados antes del corte.',
+      'Empates en el corte (experto): todos clasificados, desempate por la clasificación de entrada sorteo (por analogía con FIE o.73.2.f) o desempate a 5 tocados antes del corte.',
     ],
     tip: 'Guía completa del organizador: docs/FORMULES.md (ejemplos A a G, Torneo de rapieras).',
   },
@@ -247,7 +247,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       '全部晉級、前 %、固定人數、下一個淘汰賽表、小組勝者。',
       '小組頭名（專家）：每組第一名，然後第二名，直至所需人數。',
-      '臨界同分（專家）：全部晉級、按入場排名分出高下，抽籤（FIE o.73.2.f），或於篩選前以 5 劍加賽。',
+      '臨界同分（專家）：全部晉級、按入場排名分出高下，抽籤（類推 FIE o.73.2.f），或於篩選前以 5 劍加賽。',
     ],
     tip: '完整的主辦者指南：docs/FORMULES.md（示例 A 至 G、細劍錦標賽）。',
   },
@@ -293,7 +293,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       "An holl a ya war-raok, Top %, Niver stag, Taolenn war-lerc'h, Gounezer poull.",
       'Pennoù poull (arbennigour) : an dud kentañ eus pep poull, da c’hortoz an eil, betek an niver goulennet.',
-      "Par d'ar bevenn (arbennigour) : an holl kalifiet, dispartiet dre ar renkadur kregiñ, dre denn-dre-zoare (FIE o.73.2.f), pe dre ur genstrivadeg da 5 taol a-raok an droc'h.",
+      "Par d'ar bevenn (arbennigour) : an holl kalifiet, dispartiet dre ar renkadur kregiñ, dre denn-dre-zoare (heñvel ouzh FIE o.73.2.f), pe dre ur genstrivadeg da 5 taol a-raok an droc'h.",
     ],
     tip: 'Hent klok an aozer : docs/FORMULES.md (skouerioù A da G, Kevezadeg ar rapierennoù).',
   },
@@ -339,7 +339,7 @@ const COPY: Record<WikiLang, Copy> = {
     qualification: [
       'Tots avancen, Top %, Nombre fix, Quadre següent, Guanyador de poule.',
       'Caps de poule (expert): els primers de cada poule, després els segons, fins al nombre demanat.',
-      'Empats al tall (expert): tots classificats, desempat per la classificació d’entrada sorteig (FIE o.73.2.f) o desempat a 5 tocats abans del tall.',
+      'Empats al tall (expert): tots classificats, desempat per la classificació d’entrada sorteig (per analogia amb FIE o.73.2.f) o desempat a 5 tocats abans del tall.',
     ],
     tip: 'Guia completa de l’organitzador: docs/FORMULES.md (exemples A a G, Torneig de rapieres).',
   },

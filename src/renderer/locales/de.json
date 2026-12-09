@@ -366,7 +366,7 @@
     "book_kind_teamRanking": "Mannschaftsrangliste",
     "export_pdf_full_unsigned": "Vollständiges PDF ohne Unterschriften",
     "export_black_card_report": "FFE-Bericht (schwarze Karte)",
-    "export_black_card_report_title": "Vorausgefüllter Ausschlussbericht, binnen 48 Std. an die FFE zu senden (Anhang 14)",
+    "export_black_card_report_title": "Vorausgefüllter Ausschlussbericht, binnen 48 Std. an die FFE zu senden (Disziplinarordnung der FFE, Art. 18 bis)",
     "export_pdf_full_unsigned_title": "Pools und K.-o.-Tableaus, ohne Unterschriften der Fechter"
   },
   "settings": {
@@ -1097,7 +1097,7 @@
     "bout_order_waves": "Wellen (Jeder gegen jeden)",
     "bout_order_waves_classic": "Klassische Wellen (Tabellen bis 15)",
     "bout_order_waves_hint": "Wellen: Jede Gruppe trägt alle Gefechte in Wellen aus, die der Turnierleiter nacheinander startet; Gruppen von 2 bis 10. Klassisch: feste Tabellen bis 15 Fechter, Gruppen von 2 bis 15, sonst Wellen.",
-    "bout_order_hint": "FIE: Tabellen o.69 und o.70, Fechter desselben Vereins oder Landes treffen zuerst aufeinander. Frei: gleichmäßige Runden, ohne Platzierung (Verein, Training).",
+    "bout_order_hint": "FIE: Tabellen o.69 (Gruppen mit 6 und 7) und o.70, andere Größen folgen einer eigenen Reihenfolge der Software; Fechter desselben Vereins oder Landes treffen zuerst aufeinander. Frei: gleichmäßige Runden, ohne Platzierung (Verein, Training).",
     "group_essential": "Wesentlich",
     "expert_settings": "Erweiterte Einstellungen",
     "frieze_label": "Phasen der Formel",
@@ -3025,7 +3025,7 @@
     "abandon_note": "(vom DT zu bestätigen)",
     "confirm_abandon": "Aufgabe erfassen",
     "black_card_report": "Bericht Schwarze Karte (PDF)",
-    "black_card_report_title": "Vorausgefüllter Ausschlussbericht, innerhalb von 48 h an die FFE zu senden (Anhang 14)"
+    "black_card_report_title": "Vorausgefüllter Ausschlussbericht, innerhalb von 48 h an die FFE zu senden (Disziplinarordnung der FFE, Art. 18 bis)"
   },
   "qrShare": {
     "generating": "QR-Code wird erstellt…",

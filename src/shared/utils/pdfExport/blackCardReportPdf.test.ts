@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateBlackCardReportHTML } from './blackCardReportPdf';
 
-describe('generateBlackCardReportHTML (#1829, annexe 14 FFE)', () => {
+describe('generateBlackCardReportHTML (#1829, Règlement disciplinaire FFE art. 18 bis)', () => {
   it('une page par tireur exclu, champs pré-remplis et échappés', () => {
     const html = generateBlackCardReportHTML(
       { title: 'Open <Gratien>', date: new Date('2026-11-15T09:00:00Z'), weapon: 'E', gender: 'M' },

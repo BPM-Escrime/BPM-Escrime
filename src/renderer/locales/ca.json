@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Classificació per equips",
     "export_pdf_full_unsigned": "PDF complet sense signatures",
     "export_black_card_report": "Informe FFE (targeta negra)",
-    "export_black_card_report_title": "Informe d'exclusió preomplert, per completar i enviar a la FFE en 48 h (annex 14)",
+    "export_black_card_report_title": "Informe d'exclusió preomplert, per completar i enviar a la FFE en 48 h (Reglament disciplinari de la FFE, art. 18 bis)",
     "export_pdf_full_unsigned_title": "Poules i quadres d'eliminació directa, sense les signatures dels tiradors"
   },
   "remote": {
@@ -1097,7 +1097,7 @@
     "bout_order_waves": "Onades (tots contra tots)",
     "bout_order_waves_classic": "Onades clàssiques (taules fins a 15)",
     "bout_order_waves_hint": "Onades: cada poule juga tots els seus combats per onades, llançades una a una pel director tècnic; poules de 2 a 10. Clàssiques: taules fixes fins a 15 tiradors, poules de 2 a 15, si no, onades.",
-    "bout_order_hint": "FIE: taules o.69 i o.70, els tiradors de la mateixa pertinença es troben primer. Lliure: rondes regulars, sense col·locació (club, entrenament).",
+    "bout_order_hint": "FIE: taules o.69 (poules de 6 i 7) i o.70, les altres mides segueixen un ordre propi del programari; els tiradors de la mateixa pertinença es troben primer. Lliure: rondes regulars, sense col·locació (club, entrenament).",
     "group_essential": "Essencial",
     "expert_settings": "Configuració avançada",
     "frieze_label": "Fases de la fórmula",
@@ -3025,7 +3025,7 @@
     "abandon_note": "(a confirmar pel DT)",
     "confirm_abandon": "Registrar l'abandonament",
     "black_card_report": "Informe de targeta negra (PDF)",
-    "black_card_report_title": "Informe d'exclusió preomplert per enviar a la FFE en 48 h (annex 14)"
+    "black_card_report_title": "Informe d'exclusió preomplert per enviar a la FFE en 48 h (Reglament disciplinari de la FFE, art. 18 bis)"
   },
   "qrShare": {
     "generating": "Generant el codi QR…",

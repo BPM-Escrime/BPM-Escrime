@@ -255,7 +255,7 @@
     "book_kind_teamRanking": "Classifica a squadre",
     "export_pdf_full_unsigned": "PDF completo senza firme",
     "export_black_card_report": "Rapporto FFE (cartellino nero)",
-    "export_black_card_report_title": "Rapporto di esclusione precompilato, da completare e inviare alla FFE entro 48 h (allegato 14)",
+    "export_black_card_report_title": "Rapporto di esclusione precompilato, da completare e inviare alla FFE entro 48 h (Regolamento disciplinare FFE, art. 18 bis)",
     "export_pdf_full_unsigned_title": "Gironi e tabelloni a eliminazione diretta, senza le firme degli schermidori"
   },
   "remote": {
@@ -1097,7 +1097,7 @@
     "bout_order_waves": "Ondate (tutti contro tutti)",
     "bout_order_waves_classic": "Ondate classiche (tabelle fino a 15)",
     "bout_order_waves_hint": "Ondate: ogni girone disputa tutti i suoi incontri a ondate, lanciate una alla volta dal direttore tecnico; gironi da 2 a 10. Classiche: tabelle fisse fino a 15 schermidori, gironi da 2 a 15, altrimenti ondate.",
-    "bout_order_hint": "FIE: tabelle o.69 e o.70, gli schermidori dello stesso club o paese si incontrano per primi. Libero: turni regolari, senza collocazione (club, allenamento).",
+    "bout_order_hint": "FIE: tabelle o.69 (gironi da 6 e 7) e o.70, le altre dimensioni seguono un ordine proprio del software; gli schermidori dello stesso club o paese si incontrano per primi. Libero: turni regolari, senza collocazione (club, allenamento).",
     "group_essential": "Essenziale",
     "expert_settings": "Impostazioni avanzate",
     "frieze_label": "Fasi della formula",
@@ -3025,7 +3025,7 @@
     "abandon_note": "(da confermare dal DT)",
     "confirm_abandon": "Registra l'abbandono",
     "black_card_report": "Rapporto cartellino nero (PDF)",
-    "black_card_report_title": "Rapporto di esclusione precompilato da inviare alla FFE entro 48 h (allegato 14)"
+    "black_card_report_title": "Rapporto di esclusione precompilato da inviare alla FFE entro 48 h (Regolamento disciplinare FFE, art. 18 bis)"
   },
   "qrShare": {
     "generating": "Generazione del QR code…",
