@@ -137,9 +137,9 @@ button,
   color: var(--color-white);
 }
 
-/* Liste des matchs : rappel du match précédent (#2001) */
+/* Liste des matchs : rappel du match précédent (#2001), masqué sauf « Mode développeur » (#2378) */
 .prev-match-btn {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -153,4 +153,7 @@ button,
   font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
+}
+.prev-match-btn.dev-on {
+  display: flex;
 }

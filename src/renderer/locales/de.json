@@ -562,7 +562,11 @@
     "formula_preview_title": "Neue Formel-Oberfläche (Vorschau)",
     "formula_preview_hint": "Standardmäßig aktiviert. Eine einzige Formel-Oberfläche für alle Waffen: Formel beim Erstellen eingeklappt, danach bearbeitbar unter Organisation ▸ Formel. Deaktivieren, um an diesem Arbeitsplatz zur bisherigen Oberfläche beim Erstellen zurückzukehren; die Formel wird dann unter Eigenschaften ▸ Wettbewerbsformel mit demselben Editor bearbeitet. Wettbewerbe bleiben mit beiden kompatibel.",
     "formula_preview_enable": "Neue Oberfläche aktivieren",
-    "formula_preview_error": "Einstellung konnte nicht gespeichert werden."
+    "formula_preview_error": "Einstellung konnte nicht gespeichert werden.",
+    "developer_mode_title": "Entwicklermodus",
+    "developer_mode_hint": "Werkzeuge für Demonstration, Tests und Schulung, im Wettkampf ausgeschaltet lassen: automatisches Ausfüllen der Ergebnisse (Gruppe und Turnierbaum) und die Schaltfläche „Vorheriges Gefecht“ auf dem Kampfrichter-Tablet. Keine Regel wird geändert.",
+    "developer_mode_enable": "Entwicklermodus aktivieren",
+    "developer_mode_error": "Einstellung konnte nicht gespeichert werden."
   },
   "shortcuts": {
     "category_actions": "Aktionen",

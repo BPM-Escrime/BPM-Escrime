@@ -460,7 +460,11 @@
     "formula_preview_title": "Nova interfície de fórmula (vista prèvia)",
     "formula_preview_hint": "Activada per defecte. Una sola interfície de fórmula per a totes les armes: fórmula plegada en crear-la, després editable a Organització ▸ Fórmula. Desmarqueu-la per tornar a la interfície de creació anterior en aquest punt; la fórmula es modifica llavors a Propietats ▸ Fórmula de competició, amb el mateix editor. Les competicions segueixen sent compatibles amb totes dues.",
     "formula_preview_enable": "Activa la nova interfície",
-    "formula_preview_error": "No s'ha pogut desar la configuració."
+    "formula_preview_error": "No s'ha pogut desar la configuració.",
+    "developer_mode_title": "Mode desenvolupador",
+    "developer_mode_hint": "Eines de demostració, de prova i de formació, que cal deixar desactivades en competició: emplenament automàtic dels resultats (pool i quadre) i botó « Combat anterior » de la tauleta de l'àrbitre. No es modifica cap regla.",
+    "developer_mode_enable": "Activa el mode desenvolupador",
+    "developer_mode_error": "No s'ha pogut desar la configuració."
   },
   "actions": {
     "undo": "Desfés",

@@ -1,6 +1,7 @@
 /**
  * BPM - Escrime - Arbitre : rappel du match précédent (PREV) et pause sabre à 8 touches (#2001)
- * - PREV : bouton « Match précédent » de la liste des matchs. Le serveur refuse si un combat est
+ * - PREV : bouton « Match précédent » de la liste des matchs, visible seulement si le « Mode
+ *   développeur » du poste est actif (#2378, lu dans /api/session). Le serveur refuse si un combat est
  *   en cours ou si la fenêtre de correction (3 min) est dépassée ; son verdict revient dans
  *   `arena:{id}:prev_result` et s'affiche en notification.
  * - Pause sabre (t.39.1) : le serveur émet `arena:{id}:sabre_break` quand un tireur atteint 8
@@ -24,6 +25,17 @@
     if (verdict && verdict.ok) return { key: 'referee.prev_ok', isError: false };
     const reason = verdict && verdict.reason;
     return { key: PREV_REASON_KEYS[reason] || PREV_REASON_KEYS.error, isError: true };
+  }
+
+  /** Bouton « Match précédent » visible : réglage du poste `developerMode` allumé (#2378) */
+  function prevButtonVisible(session) {
+    return !!session && session.developerMode === true;
+  }
+
+  /** Affiche ou masque le bouton selon /api/session (classe `dev-on`, CSS dans refereePhone.css) */
+  function applySession(session) {
+    const btn = typeof document !== 'undefined' && document.getElementById('btn-prev-match');
+    if (btn) btn.classList.toggle('dev-on', prevButtonVisible(session));
   }
 
   /**
@@ -88,7 +100,7 @@
     };
   }
 
-  const api = { prevFeedback, sabreBreakPlan, install };
+  const api = { prevFeedback, prevButtonVisible, applySession, sabreBreakPlan, install };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BPRefereePrevBreak = api;
 })(typeof window !== 'undefined' ? window : undefined);

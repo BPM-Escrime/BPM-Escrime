@@ -158,7 +158,7 @@ Paramètres → **Salles et pistes** : salles du poste et leurs pistes, réutili
 
 ## Paramètres Système (agent IA, sauvegardes)
 
-Paramètres → **Système** : canal de mise à jour, proxy, **Agent IA (MCP)** local et désactivé par défaut ([MCP.md](MCP.md)), dossier des sauvegardes, export / import des paramètres.
+Paramètres → **Système** : canal de mise à jour, proxy, **Agent IA (MCP)** local et désactivé par défaut ([MCP.md](MCP.md)), dossier des sauvegardes, export / import des paramètres, **Mode développeur** (décoché par défaut : remplissage automatique des scores en poule et au tableau, bouton **Match précédent** de la tablette d'arbitre ; démonstration, tests et formation).
 
 ![Paramètres Système](screenshots/20-parametres-systeme.png)
 
@@ -212,7 +212,7 @@ Page web servie par la saisie distante (`/arene{N}/arbitre`), ici en épée sur 
 
 ## Tablette d'arbitre : liste des matchs
 
-Premier écran de la tablette : matchs de la poule affectés à la piste, recherche par tireur, badge **À jouer** ou **En cours**, **Match précédent**. Toucher une carte ouvre l'écran de match. Voir [ARBITRAGE.md](ARBITRAGE.md#2-écran--liste-des-matchs-).
+Premier écran de la tablette : matchs de la poule affectés à la piste, recherche par tireur, badge **À jouer** ou **En cours**, **Match précédent** (seulement si le **Mode développeur** du poste est coché). Toucher une carte ouvre l'écran de match. Voir [ARBITRAGE.md](ARBITRAGE.md#2-écran--liste-des-matchs-).
 
 ![Tablette d'arbitre : liste des matchs](screenshots/28-tablette-matchs.png)
 

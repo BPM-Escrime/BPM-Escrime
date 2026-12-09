@@ -7,6 +7,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Fencer } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useDeveloperMode } from '../../hooks/useDeveloperMode';
 import {
   ChartColumn,
   ClipboardList,
@@ -60,6 +61,8 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
   codeSearch,
 }) => {
   const { t } = useTranslation();
+  // Remplissage automatique des scores : outil de démonstration, de test et de formation (#2378)
+  const developerMode = useDeveloperMode();
   const [fabOpen, setFabOpen] = useState(false);
   const fabRef = useRef<HTMLDivElement>(null);
 
@@ -181,12 +184,19 @@ const TableauToolbarComponent: React.FC<TableauToolbarProps> = ({
                 </>
               )}
 
-              <span className="tableau-fab-section-label">{t('tableauToolbar.actions')}</span>
-              <button className="tableau-fab-item" onClick={() => closeAndRun(onAutoFillScores)}>
-                {t('tableauToolbar.autofill')}
-              </button>
+              {developerMode && (
+                <>
+                  <span className="tableau-fab-section-label">{t('tableauToolbar.actions')}</span>
+                  <button
+                    className="tableau-fab-item"
+                    onClick={() => closeAndRun(onAutoFillScores)}
+                  >
+                    {t('tableauToolbar.autofill')}
+                  </button>
 
-              <div className="tableau-fab-divider" />
+                  <div className="tableau-fab-divider" />
+                </>
+              )}
               <span className="tableau-fab-section-label">{t('tableauToolbar.export')}</span>
               <button className="tableau-fab-item" onClick={() => closeAndRun(onExportPdfClick)}>
                 {t('tableauToolbar.export_pdf')}

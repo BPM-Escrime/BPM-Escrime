@@ -254,6 +254,18 @@ async function main() {
     await click('button:has-text("Préparer les poules")');
     await click('button:has-text("Lancer les poules")');
     await win.waitForTimeout(1500);
+    // Mode développeur (#2378) : le remplissage automatique des scores n'est proposé qu'avec ce
+    // réglage du poste ; rallumé ou éteint aussi sur l'écran ouvert (événement de fenêtre)
+    const setDeveloperMode = on =>
+      win.evaluate(async enabled => {
+        const r = await window.electronAPI.api.invoke('updateStationSettings', {
+          developerMode: enabled,
+        });
+        if (!r.ok) throw new Error(`updateStationSettings : ${r.error.message}`);
+        window.dispatchEvent(new CustomEvent('bpm:developer-mode', { detail: enabled }));
+      }, on);
+
+    await setDeveloperMode(true);
     const autofill = win.locator('[title="Remplir automatiquement les scores (test)"]');
     const pools = await autofill.count();
     for (let i = 0; i < pools; i++) {
@@ -269,6 +281,7 @@ async function main() {
     await click('.tableau-fab-trigger');
     await click('.tableau-fab-item:has-text("Remplir auto")');
     await confirm();
+    await setDeveloperMode(false);
     await win.waitForTimeout(1000);
 
     // ── Boucle des langues ──

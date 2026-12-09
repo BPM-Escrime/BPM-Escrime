@@ -460,7 +460,11 @@
     "formula_preview_title": "Etrefas formulenn nevez (prantad)",
     "formula_preview_hint": "Gweredekaet dre ziouer. An hevelep etrefas formulenn evit an holl armoù : formulenn kuzhet e-pad ar krouiñ, goude c'hallit kemmañ anezhi e Aozadur ▸ Formulenn. Diwiriekait evit distreiñ d'an etrefas krouiñ kozh war ar post-mañ ; neuze e vez kemmet ar formulenn e Perzhioù ▸ Formulenn ar genstrivadeg, gant an hevelep embanner. An dournadoù a chom en-ti gant an div.",
     "formula_preview_enable": "Gweredekaat an etrefas nevez",
-    "formula_preview_error": "Dibosupl eo enrollañ an arventenn."
+    "formula_preview_error": "Dibosupl eo enrollañ an arventenn.",
+    "developer_mode_title": "Mod diorroer",
+    "developer_mode_hint": "Binviji evit diskouez, esaeañ ha stummañ, da lezel diweredekaet e-pad ur c'hendalc'h : leuniañ emgefreek ar poentoù (poull ha taolenn) ha ar bouton « Emgann kent » war dablezenn ar breutaer. Reolenn ebet n'eo cheñchet.",
+    "developer_mode_enable": "Gweredekaat ar mod diorroer",
+    "developer_mode_error": "Dibosupl eo enrollañ an arventenn."
   },
   "actions": {
     "undo": "Dizober",

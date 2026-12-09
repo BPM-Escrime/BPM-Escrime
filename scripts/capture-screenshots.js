@@ -331,6 +331,18 @@ async function main() {
     await phase('Poules');
     await win.waitForTimeout(1500);
 
+    // Mode développeur (#2378) : le remplissage automatique des scores n'est proposé qu'avec ce
+    // réglage du poste ; rallumé ou éteint aussi sur l'écran ouvert (événement de fenêtre)
+    const setDeveloperMode = on =>
+      win.evaluate(async enabled => {
+        const r = await window.electronAPI.api.invoke('updateStationSettings', {
+          developerMode: enabled,
+        });
+        if (!r.ok) throw new Error(`updateStationSettings : ${r.error.message}`);
+        window.dispatchEvent(new CustomEvent('bpm:developer-mode', { detail: enabled }));
+      }, on);
+
+    await setDeveloperMode(true);
     const autofill = win.locator('button.pv-icon-btn.is-amber');
     await autofill.first().waitFor({ timeout: 15000 });
     await win.waitForTimeout(1000);
@@ -351,6 +363,7 @@ async function main() {
         .catch(() => false);
       if (done) break;
     }
+    await setDeveloperMode(false);
     await win.evaluate(() => window.scrollTo(0, 0));
     await win.locator('.phase-nav').scrollIntoViewIfNeeded();
     await shot('06-poules');
@@ -367,9 +380,11 @@ async function main() {
       .click({ timeout: 3000 })
       .catch(() => {});
     await win.waitForTimeout(1500);
+    await setDeveloperMode(true);
     await click('.tableau-fab-trigger');
     await click('.tableau-fab-item:has-text("Remplir auto")');
     await confirm();
+    await setDeveloperMode(false);
     await phase('Tableau');
     await shot('08-tableau');
 
