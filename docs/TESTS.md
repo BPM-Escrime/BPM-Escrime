@@ -113,7 +113,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 203 | 1864 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 50 | 280 |
-| `src/renderer/components/` | 178 | 1128 |
+| `src/renderer/components/` | 178 | 1129 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 505 |
 | `src/renderer/api/` | 10 | 46 |
@@ -124,12 +124,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 104 | 1295 |
+| `src/shared/domain/` | 104 | 1296 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **808** | **6687** |
+| **Total** | **808** | **6689** |
 
-Unitaires : 781 fichiers, 6620 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 781 fichiers, 6622 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7125,7 +7125,7 @@ Unitaires : 781 fichiers, 6620 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionViewTeams.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/CompetitionViewTeams.test.tsx</code> — 10 tests</summary>
 
 - épreuve neuve : état et bloc « teams » dès la création, sans écriture de l’écran
 - épreuve d’avant E1 (rencontres de l’écran) : reprise telle quelle, rien réécrit ni tiré
@@ -7135,6 +7135,7 @@ Unitaires : 781 fichiers, 6620 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - carton de relais : donné et annulé par le moteur, affiché après sa réponse, refus traduit
 - noir individuel en FIE : tireur et équipe exclus (o.99.7.b), « Exclue », rencontres refusées
 - abandon sans remplaçant : withdrawTeam (o.99.7.a), « N’a pas terminé »
+- classement : l’équipe qui abandonne garde son rang, « N’a pas terminé » ; hors liste des retirées
 - carton E (arène Sabre Laser) : escalade du moteur, annulation
 
 </details>
@@ -13268,10 +13269,12 @@ Unitaires : 781 fichiers, 6620 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/teams/teamWithdrawal.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/domain/teams/teamWithdrawal.test.ts</code> — 5 tests</summary>
 
 - **withoutWithdrawnTeams (o.99.8)**
   - retire l’équipe et toutes ses rencontres, y compris celles gagnées par ses adversaires
+- **excludedTeamIds (o.99.7.a, o.99.7.b)**
+  - une équipe qui abandonne garde sa place : seule l’exclue sort du classement
 - **nextTeamMatchStarted**
   - rencontre suivante de l’équipe pas commencée, puis commencée (relais en cours)
   - rencontre d’une autre équipe ou antérieure : sans effet ; rencontre inconnue : false
