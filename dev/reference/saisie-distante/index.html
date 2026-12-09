@@ -4299,7 +4299,9 @@ contrôle préalable : l'arène n'est pas avancée (score et état d'avant réta
 <code>POST /api/arenas/:id/finish</code> rend le même 409 ; l'action socket <code>finish</code> répond par <code>error</code>
 (<code>score_refused</code>, <code>code</code>, <code>message</code>). Un match validé par erreur se rappelle par PREV : bouton
 <strong>Match précédent</strong> de la liste des matchs (dans les 3 min suivant la fin, aucun combat en
-cours), le serveur répond par un succès ou par le motif du refus (notification).</p>
+cours), le serveur répond par un succès ou par le motif du refus (notification). Le bouton n'est
+affiché que si le réglage du poste <code>developerMode</code> (« Mode développeur », éteint par défaut, #2378)
+est allumé : la tablette le lit dans <code>GET /api/session</code> à son chargement (classe <code>dev-on</code>).</p>
 <p>Sabre, tableau à 15 : à 8 touches, le serveur envoie <code>sabre_break</code> ; la tablette arrête le
 chrono et lance la minute de repos (t.39.1), puis rétablit le chrono d'avant (CYRANO.md § 5).</p>
 <p>Option <code>signTableauMatches</code> : écran de signature avant le match suivant (signatures dans
