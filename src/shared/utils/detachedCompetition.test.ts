@@ -6,6 +6,7 @@ import {
   detachedCompetitionDirty,
   detachedCompetitionId,
   detachedCompetitionUrl,
+  detachedWindowFeatures,
   isDetachedMessage,
   postMessageTarget,
 } from './detachedCompetition';
@@ -57,6 +58,13 @@ describe('detachedCompetition', () => {
     expect(isDetachedMessage(attach)).toBe(true);
     expect(isDetachedMessage({ ...attach, dirty: 'oui' })).toBe(false);
     expect(isDetachedMessage({ type: 'bpm:close-window', competitionId: 'a' })).toBe(true);
+  });
+
+  it('options de window.open : fenêtre (popup), taille bornée à l’écran', () => {
+    expect(detachedWindowFeatures(1920, 1080)).toBe('popup,width=1400,height=900');
+    expect(detachedWindowFeatures(1280, 720)).toBe('popup,width=1280,height=720');
+    // Écran inconnu (0, NaN) : taille par défaut
+    expect(detachedWindowFeatures(0, Number.NaN)).toBe('popup,width=1400,height=900');
   });
 
   it('origine file:// opaque : cible « * »', () => {

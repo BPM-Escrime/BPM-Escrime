@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   detachedCompetitionUrl,
+  detachedWindowFeatures,
   detachedWindowName,
   isDetachedMessage,
   postMessageTarget,
@@ -79,7 +80,8 @@ export function useDetachedCompetitions(params: DetachedCompetitionsParams): Det
       if (focus(competitionId)) return true;
       const win = window.open(
         detachedCompetitionUrl(window.location.href, competitionId, dirty),
-        detachedWindowName(competitionId)
+        detachedWindowName(competitionId),
+        detachedWindowFeatures(window.screen.availWidth, window.screen.availHeight)
       );
       if (!win) return false;
       windows.current.set(competitionId, win);
