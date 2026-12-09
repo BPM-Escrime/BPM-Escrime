@@ -54,7 +54,7 @@ describe('exportFencersList', () => {
     expect(writeContent).toHaveBeenCalledTimes(1);
     const [, content] = writeContent.mock.calls[0];
     expect(content).toBeInstanceOf(Uint8Array);
-    expect(new TextDecoder('iso-8859-1').decode(content).split('\n')[0]).toBe(
+    expect(new TextDecoder('iso-8859-1').decode(content).split('\r\n')[0]).toBe(
       'FFF;WIN;COMPETITION;Open Test'
     );
     expect(showToast).toHaveBeenCalledWith(expect.stringContaining('FFF'), 'success');

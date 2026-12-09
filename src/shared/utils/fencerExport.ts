@@ -6,6 +6,9 @@
 import { Category, Competition, Fencer, FencerStatus, Gender, Weapon } from '../types';
 import { isoDay } from './birthDate';
 
+/** Fin de ligne des fichiers FFF : CRLF, comme les exports Engarde reçus par l'extranet FFE */
+export const FFF_EOL = '\r\n';
+
 /**
  * Neutralise les séparateurs FFF (, et ;) dans un champ libre
  */
@@ -98,7 +101,7 @@ export function exportFencersToFFF(competition: Competition, fencers: Fencer[]):
     lines.push(`${fencerGeneralPart(fencer)};;${fencerNationalPart(fencer)};${index + 1},`);
   });
 
-  return lines.join('\n');
+  return lines.join(FFF_EOL);
 }
 
 /** Membre du Mode Club exportable (sous-ensemble de ClubMember, #1872) */
@@ -136,7 +139,7 @@ export function exportClubMembersToFFF(
     const national = [fffField(m.license), '', club, '', '', ''];
     lines.push(`${general.join(',')};;${national.join(',')};${index + 1},`);
   });
-  return lines.join('\n');
+  return lines.join(FFF_EOL);
 }
 
 /**
@@ -297,7 +300,7 @@ export function exportResultsToFFF(
     );
   }
 
-  return lines.join('\n');
+  return lines.join(FFF_EOL);
 }
 
 /** Équipe classée pour l'export des résultats par équipes (#1949) */
@@ -338,7 +341,7 @@ export function exportTeamResultsToFFF(
     const club = fffField(team.club) || fffField(first?.club);
     lines.push(`,,,,${nation},,${name};,,;,${fffField(first?.region)},${club},,;${rank}`);
   }
-  return lines.join('\n');
+  return lines.join(FFF_EOL);
 }
 
 /**

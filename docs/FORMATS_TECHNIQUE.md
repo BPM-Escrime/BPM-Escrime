@@ -262,7 +262,7 @@ Les noms proposés reprennent le titre de la compétition, caractères spéciaux
 
 ### Liste de tireurs : FFF et TXT
 
-- `.fff` : encodage Windows-1252 (caractères hors de cette page de codes remplacés par `?`), comme l'annonce l'en-tête `WIN` : BellePoule relit tout fichier `FFF;WIN;` en ISO-8859-1. L'import de l'application essaie l'UTF-8 d'abord, puis Windows-1252 : il relit le fichier sans perte.
+- `.fff` : encodage Windows-1252 (caractères hors de cette page de codes remplacés par `?`), comme l'annonce l'en-tête `WIN` : BellePoule relit tout fichier `FFF;WIN;` en ISO-8859-1. Fins de ligne CRLF, comme les exports Engarde. L'import de l'application essaie l'UTF-8 d'abord, puis Windows-1252 : il relit le fichier sans perte.
 
 ```
 FFF;WIN;COMPETITION;<organisateur>
@@ -276,7 +276,7 @@ Arme : `fleuret`, `epee`, `sabre` (le sabre laser s'écrit `sabre`). Sexe : `M`,
 
 ### Résultats : FFF
 
-Écrit en Windows-1252 (caractères hors de cette page de codes remplacés par `?`), selon la forme des exports Engarde de l'extranet (fichiers réels anonymisés) et `Classification::DumpToFFF` de BellePoule. Deux formes, selon l'épreuve :
+Écrit en Windows-1252 (caractères hors de cette page de codes remplacés par `?`), selon la forme des exports Engarde de l'extranet (fichiers réels anonymisés) et `Classification::DumpToFFF` de BellePoule. Fins de ligne CRLF. Deux formes, selon l'épreuve :
 
 ```
 FFF;WIN;competition;<organisateur>;individuel
