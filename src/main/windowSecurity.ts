@@ -76,10 +76,10 @@ export function buildSessionCsp(allowInlineStyles: boolean): string {
   );
 }
 
-/** Seule la fenêtre principale est servie en CSP stricte. */
+/** Seules les fenêtres de l'application (principale, compétitions détachées) sont en CSP stricte. */
 export function allowsInlineStyles(
   webContentsId: number | undefined,
-  mainId: number | undefined
+  appIds: ReadonlySet<number>
 ): boolean {
-  return webContentsId === undefined || mainId === undefined || webContentsId !== mainId;
+  return webContentsId === undefined || !appIds.has(webContentsId);
 }

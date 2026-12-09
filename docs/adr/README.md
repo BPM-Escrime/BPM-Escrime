@@ -72,6 +72,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0058](0058-bareme-zones-du-corps.md)                 | Barème des zones du corps : un clic sur une zone marque une touche A / B / C (main, manche → A ; bras, jambe → B ; tronc, tête → C) ; six boutons de saisie                                                                           | Acceptée            |
 | [0059](0059-appels-dt-multi-poste.md)                 | Appels du DT : registre en mémoire du moteur, `listDtCalls` / `onDtCalls`, `acknowledgeDtCall` en `score:write`, relayés aux postes clients                                                                                           | Proposée            |
 | [0060](0060-mode-serveur-application-web.md)          | Mode serveur (`--server`) : application entière dans un navigateur, servie par le serveur du poste (8065), jeton en cookie `HttpOnly`, compte `admin` / `admin` initial à changer, fonctions du poste au seul `admin` en mode serveur | Proposée            |
+| [0061](0061-fenetres-competition-detachees.md)        | Une compétition se détache dans sa propre fenêtre (multi-écrans) par `window.open`, rattachée par `postMessage` ; une instance, aucun canal IPC                                                                                       | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.

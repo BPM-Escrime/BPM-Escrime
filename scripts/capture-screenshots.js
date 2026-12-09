@@ -173,11 +173,11 @@ async function main() {
     const click = sel => win.locator(sel).first().click({ timeout: 10000 });
     const confirm = () => click('.modal-footer .btn-primary');
     const phase = label => click(`.phase-step:has-text("${label}")`);
-    const shot = async name => {
-      await win.mouse.move(VIEWPORT.width - 5, VIEWPORT.height - 5);
-      await win.waitForTimeout(1200);
+    const shotPage = async (page, name) => {
+      await page.mouse.move(VIEWPORT.width - 5, VIEWPORT.height - 5);
+      await page.waitForTimeout(1200);
       // Masque toasts et confettis ; remplace le dossier personnel par ~
-      await win.evaluate(home => {
+      await page.evaluate(home => {
         document
           .querySelectorAll('[role="status"][aria-live], canvas, [role="tooltip"]')
           .forEach(el => (el.style.display = 'none'));
@@ -190,9 +190,10 @@ async function main() {
           if (n.nodeValue.includes(home)) n.nodeValue = n.nodeValue.split(home).join('~');
         }
       }, os.homedir());
-      await win.screenshot({ path: path.join(OUT, `${name}.png`) });
+      await page.screenshot({ path: path.join(OUT, `${name}.png`) });
       console.log(`✓ ${name}.png`);
     };
+    const shot = name => shotPage(win, name);
 
     await shot('01-accueil');
 
@@ -379,6 +380,29 @@ async function main() {
       return comp.id;
     });
     await captureResultsPages(web, baseUrl, competitionId);
+
+    // Multi-écrans (ADR-0061) : bouton « Détacher » de l'onglet, puis la compétition seule dans
+    // sa fenêtre ; rattachée ensuite pour la suite des captures
+    const detachButton = win.locator('.app-tab-detach').first();
+    await detachButton.hover();
+    await win.waitForTimeout(600);
+    await win
+      .locator('.tabs-container')
+      .screenshot({ path: path.join(OUT, '36-onglet-detacher.png') });
+    console.log('✓ 36-onglet-detacher.png');
+    const [detached] = await Promise.all([app.waitForEvent('window'), detachButton.click()]);
+    await detached.setViewportSize(VIEWPORT);
+    await detached.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await detached.locator('.detached-bar').waitFor();
+    await detached.locator('.phase-step:has-text("Résultats")').first().click();
+    await detached.waitForTimeout(1500);
+    await shotPage(detached, '37-fenetre-detachee');
+    await Promise.all([
+      detached.waitForEvent('close'),
+      detached.locator('button:has-text("Rattacher à la fenêtre principale")').click(),
+    ]);
+    await win.locator('.tabs-container .tab').first().waitFor();
+    await win.waitForTimeout(1000);
 
     // Saisie distante : bouton du bandeau (plus une phase), puis onglet Expert et appareils Cyrano
     await click('button:has-text("Saisie distante / Piste")');
