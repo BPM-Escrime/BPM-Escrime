@@ -49,8 +49,9 @@ import { EmptyState } from '../common/EmptyState';
 import { ToggleChip } from '../common/ToggleChip';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
+import { localToday } from '../../../shared/utils/birthDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 interface ClubMembersPanelProps {

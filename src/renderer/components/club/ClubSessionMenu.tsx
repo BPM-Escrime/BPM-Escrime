@@ -18,6 +18,7 @@ import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { ageRangeText } from './ClubAgeRange';
 import { openClubSession, openSessions } from './clubSessionSwitch';
+import { localToday } from '../../../shared/utils/birthDate';
 
 interface ClubSessionMenuProps {
   clubId: string;
@@ -31,7 +32,7 @@ interface ClubSessionMenuProps {
   onShow: (sessionId: string) => void;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export const ClubSessionMenu: React.FC<ClubSessionMenuProps> = ({

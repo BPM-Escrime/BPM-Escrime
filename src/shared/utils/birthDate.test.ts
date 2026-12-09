@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { Category } from '../types';
 import { categoryFromBirthDate, computeMissingCategories } from '../domain/fencers/fencerCategory';
-import { birthYearOf, localDayDate } from './birthDate';
+import { birthYearOf, localDayDate, localToday } from './birthDate';
 
 describe('birthYearOf', () => {
   it('né un 1er janvier : même année en minuit UTC (base) et en minuit local (saisie)', () => {
@@ -58,4 +58,25 @@ describe('localDayDate : catégorie sans décalage de fuseau (docs/adr/0039)', (
       );
     }
   );
+});
+
+describe('localToday : jour local, jamais le jour UTC', () => {
+  const initialTz = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = initialTz;
+  });
+
+  it('Paris, 1er septembre à 00:30 (31 août 22:30 UTC) : 1er septembre', () => {
+    process.env.TZ = 'Europe/Paris';
+    expect(localToday(new Date('2026-08-31T22:30:00.000Z'))).toBe('2026-09-01');
+  });
+
+  it('New York, 31 août à 23:30 (1er septembre 03:30 UTC) : 31 août', () => {
+    process.env.TZ = 'America/New_York';
+    expect(localToday(new Date('2026-09-01T03:30:00.000Z'))).toBe('2026-08-31');
+  });
+
+  it('sans argument : maintenant, format AAAA-MM-JJ', () => {
+    expect(localToday()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
 });

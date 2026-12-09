@@ -29,6 +29,7 @@ import { useBpmClient } from '../api/BpmClientContext';
 import { loadCompetition } from '../api/competitionMapping';
 import { useToast } from './Toast';
 import { ApiError } from '../../shared/api/client';
+import { isoDay, localToday } from '../../shared/utils/birthDate';
 
 /** Onglet de la fenêtre, ouvert directement depuis le menu Actions du bandeau (#2541) */
 export type PropertiesTab = 'general' | 'formula' | 'refereeing';
@@ -52,7 +53,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   // Nouvelle interface de formule (aperçu) : la formule passe dans Organisation (#2013 D11)
   const formulaPreview = useFormulaPreview();
   const [title, setTitle] = useState(competition.title);
-  const [date, setDate] = useState(new Date(competition.date).toISOString().split('T')[0]);
+  const [date, setDate] = useState(isoDay(competition.date) ?? localToday());
   const [location, setLocation] = useState(competition.location || '');
   const [organizer, setOrganizer] = useState(competition.organizer || '');
   const [weapon, setWeapon] = useState<Weapon>(competition.weapon);

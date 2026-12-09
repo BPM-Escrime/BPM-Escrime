@@ -13,6 +13,7 @@ import { formatDay } from '../../shared/utils/localeFormat';
 import { Download, Trophy } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { CardIcon } from './common/CardIcon';
+import { localToday } from '../../shared/utils/birthDate';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -95,7 +96,7 @@ function exportCSV(entries: SeasonEntry[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `classement-saison-quest-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `classement-saison-quest-${localToday()}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
