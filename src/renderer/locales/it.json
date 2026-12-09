@@ -1635,7 +1635,6 @@
     "import_fff": "Importa elenco FFE (.fff)",
     "import_ranking": "Importa classifica (FFF / CSV)",
     "import_template": "Scarica modello di importazione (CSV / Excel)",
-    "import_ffe_connect": "Importa da FFE Connect",
     "import_bpf": "Importa schermidori + foto (.bpf)",
     "import_photos": "Importa foto (.zip)",
     "columns_title": "Mostra/nascondi colonne",
@@ -2103,7 +2102,6 @@
     "go_tableau": "Vai al Tabellone per l'esportazione PDF →",
     "ranking": "Classifica",
     "csv_excel": "CSV Excel",
-    "send_ffe": "Invia alla FFE",
     "greg_auto_title": "Pubblicazione GREG automatica",
     "publish_greg": "Pubblica su GREG",
     "ftp_section": "Server FTP",
@@ -2326,16 +2324,6 @@
     "branches_hint": "Gli schermidori passati in un ramo sono classificati nella sua gara figlia.",
     "branch_fencers": "Schermidori: {{n}}",
     "open_branch": "Apri"
-  },
-  "ffeConnect": {
-    "title": "Importa da FFE Connect",
-    "code": "Codice della competizione *",
-    "code_ph": "es.: 2024-LAZ-001",
-    "api_key": "Chiave API (facoltativa)",
-    "api_key_ph": "La tua chiave API FFE",
-    "league": "Lega",
-    "sex": "Sesso",
-    "add_selected": "Aggiungi i selezionati ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Annulla",
@@ -2819,18 +2807,6 @@
     "r64": "Sessantaquattresimi",
     "r128": "Centoventottesimi",
     "round_n": "Turno {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "Il codice della competizione è obbligatorio",
-    "failed": "Esportazione non riuscita",
-    "title": "Esporta verso FFE Connect",
-    "code": "Codice della competizione *",
-    "code_ph": "es.: 2024-LAZ-001",
-    "api_key": "Chiave API (facoltativa)",
-    "api_key_ph": "La tua chiave API FFE",
-    "missing_license": " — {{n}} senza numero di licenza (ignorato/i)",
-    "success": "Risultati inviati alla FFE con successo.",
-    "sending": "Invio…"
   },
   "photoBooth": {
     "no_media": "L'accesso alla webcam non è disponibile in questo contesto (mediaDevices assente).",

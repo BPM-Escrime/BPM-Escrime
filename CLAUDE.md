@@ -198,7 +198,6 @@ Shared (src/shared/)
 │   └── remote.ts             # Remote server types
 ├── api/                      # contract.ts (opérations zod : commandes, requêtes, abonnements), client.ts (BpmClient, ApiError) — #1981
 ├── services/
-│   ├── ffeConnectService.ts   # FFE (Fédération Française d'Escrime) integration
 │   ├── logger.ts              # Logging service
 │   ├── notificationService.ts # Browser + Discord/Slack webhooks
 │   ├── performanceService.ts  # Liste virtuelle (useVirtualList), anti-rebond

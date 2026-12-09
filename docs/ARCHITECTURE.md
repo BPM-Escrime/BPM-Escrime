@@ -86,7 +86,7 @@ bpm-escrime/
 │   │
 │   ├── shared/                   # Code commun main/renderer
 │   │   ├── types/                # index.ts (domaine), remote.ts, preload.ts, pdfTemplate.types.ts
-│   │   ├── services/             # ffeConnect, logger,
+│   │   ├── services/             # logger,
 │   │   │                         # notification, performance, refereeManager
 │   │   └── utils/
 │   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,

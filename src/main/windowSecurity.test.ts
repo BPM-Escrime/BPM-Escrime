@@ -122,6 +122,17 @@ describe('CSP de session (#1343)', () => {
     expect(csp).toContain("style-src 'self' 'unsafe-inline';");
     expect(csp).toContain("script-src 'self';");
   });
+  it("connect-src : self, localhost et GitHub seulement (ADR-0026 : la CSP de l'écran ne change pas)", () => {
+    for (const inline of [false, true]) {
+      expect(buildSessionCsp(inline)).toContain(
+        "connect-src 'self' http://localhost:* https://api.github.com;"
+      );
+      // Recherche de lieu par le poste, jamais depuis l'écran (ADR-0026)
+      expect(buildSessionCsp(inline)).not.toMatch(/photon\.komoot\.io|data\.geopf\.fr/);
+      // API fictive « FFE Connect » retirée (#2612)
+      expect(buildSessionCsp(inline)).not.toContain('api.ffe.fr');
+    }
+  });
   it('seules les fenêtres de l’application (principale, détachées) sont strictes', () => {
     expect(allowsInlineStyles(1, new Set([1]))).toBe(false);
     expect(allowsInlineStyles(2, new Set([1]))).toBe(true);

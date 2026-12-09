@@ -1635,7 +1635,6 @@
     "import_fff": "FFE-Liste importieren (.fff)",
     "import_ranking": "Rangliste importieren (FFF / CSV)",
     "import_template": "Importvorlage herunterladen (CSV / Excel)",
-    "import_ffe_connect": "Aus FFE Connect importieren",
     "import_bpf": "Fechter + Fotos importieren (.bpf)",
     "import_photos": "Fotos importieren (.zip)",
     "columns_title": "Spalten ein-/ausblenden",
@@ -2103,7 +2102,6 @@
     "go_tableau": "Zum Tableau für den PDF-Export →",
     "ranking": "Rangliste",
     "csv_excel": "Excel-CSV",
-    "send_ffe": "An die FFE senden",
     "greg_auto_title": "Automatic GREG publishing",
     "publish_greg": "Auf GREG veröffentlichen",
     "ftp_section": "FTP-Server",
@@ -2326,16 +2324,6 @@
     "branches_hint": "Fechter, die in einen Zweig gewechselt sind, werden in dessen Unterwettbewerb gewertet.",
     "branch_fencers": "Fechter: {{n}}",
     "open_branch": "Öffnen"
-  },
-  "ffeConnect": {
-    "title": "Aus FFE Connect importieren",
-    "code": "Wettkampfcode *",
-    "code_ph": "z. B. 2024-IDF-001",
-    "api_key": "API-Schlüssel (optional)",
-    "api_key_ph": "Ihr FFE-API-Schlüssel",
-    "league": "Liga",
-    "sex": "Geschlecht",
-    "add_selected": "Ausgewählte hinzufügen ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Rückgängig",
@@ -2819,18 +2807,6 @@
     "r64": "Runde der 64",
     "r128": "Runde der 128",
     "round_n": "Runde {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "Der Wettkampfcode ist erforderlich",
-    "failed": "Export fehlgeschlagen",
-    "title": "Nach FFE Connect exportieren",
-    "code": "Wettkampfcode *",
-    "code_ph": "z. B.: 2024-IDF-001",
-    "api_key": "API-Schlüssel (optional)",
-    "api_key_ph": "Ihr FFE-API-Schlüssel",
-    "missing_license": " — {{n}} ohne Lizenznummer (übersprungen)",
-    "success": "Ergebnisse erfolgreich an die FFE gesendet.",
-    "sending": "Wird gesendet…"
   },
   "photoBooth": {
     "no_media": "Webcam-Zugriff ist in diesem Kontext nicht verfügbar (mediaDevices fehlt).",

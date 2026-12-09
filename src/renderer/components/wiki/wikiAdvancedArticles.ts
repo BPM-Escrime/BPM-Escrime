@@ -634,7 +634,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) et liste FFE (.fff, .csv, .txt)',
             'Classement (FFF, CSV ou XLSX) et archive de tireurs .bpf',
-            'FFE Connect — import direct depuis la fédération',
             ".BPM / .cotcot — ouverture d'une compétition (fusionnée dans la base)",
           ],
         },
@@ -675,7 +674,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'BPM - Escrime XML (.xml, .cotcot) and FFE list (.fff, .csv, .txt)',
             'Ranking (FFF, CSV or XLSX) and .bpf fencer archive',
-            'FFE Connect — direct import from the federation',
             '.BPM / .cotcot — open a competition (merged into the database)',
           ],
         },
@@ -716,7 +714,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'BPM-Escrime-XML (.xml, .cotcot) und FFE-Liste (.fff, .csv, .txt)',
             'Rangliste (FFF, CSV oder XLSX) und .bpf-Fechterarchiv',
-            'FFE Connect — Direktimport vom Verband',
             '.BPM / .cotcot — Wettkampf öffnen (in die Datenbank übernommen)',
           ],
         },
@@ -757,7 +754,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) y lista FFE (.fff, .csv, .txt)',
             'Clasificación (FFF, CSV o XLSX) y archivo de tiradores .bpf',
-            'FFE Connect — importación directa desde la federación',
             '.BPM / .cotcot — abrir una competición (fusionada en la base de datos)',
           ],
         },
@@ -798,7 +794,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'BPM - Escrime XML（.xml、.cotcot）及 FFE 名單（.fff、.csv、.txt）',
             '排名（FFF、CSV 或 XLSX）及 .bpf 選手封存檔',
-            'FFE Connect — 直接從總會匯入',
             '.BPM / .cotcot — 開啟比賽（合併至資料庫）',
           ],
         },
@@ -839,7 +834,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) ha roll FFE (.fff, .csv, .txt)',
             'Renkadur (FFF, CSV pe XLSX) hag diell klezeourien .bpf',
-            "FFE Connect — enporzhiañ war-eeun eus ar c'hevredad",
             '.BPM / .cotcot — digeriñ ur genstrivadeg (kendeuzet en diaz)',
           ],
         },
@@ -880,7 +874,6 @@ export const ADVANCED_ARTICLES: WikiArticle[] = [
           items: [
             'XML BPM - Escrime (.xml, .cotcot) i llista FFE (.fff, .csv, .txt)',
             'Classificació (FFF, CSV o XLSX) i arxiu de tiradors .bpf',
-            'FFE Connect — importació directa des de la federació',
             '.BPM / .cotcot — obrir una competició (fusionada a la base de dades)',
           ],
         },

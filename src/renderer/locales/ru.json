@@ -1635,7 +1635,6 @@
     "import_fff": "Импорт списка FFE (.fff)",
     "import_ranking": "Импорт рейтинга (FFF / CSV)",
     "import_template": "Скачать шаблон для импорта (CSV / Excel)",
-    "import_ffe_connect": "Импорт из FFE Connect",
     "import_bpf": "Импорт фехтовальщиков + фото (.bpf)",
     "import_photos": "Импорт фото (.zip)",
     "columns_title": "Показать/скрыть столбцы",
@@ -2103,7 +2102,6 @@
     "go_tableau": "Перейти к таблице для экспорта в PDF →",
     "ranking": "Рейтинг",
     "csv_excel": "CSV для Excel",
-    "send_ffe": "Отправить в FFE",
     "greg_auto_title": "Автоматическая публикация в GREG",
     "publish_greg": "Опубликовать в GREG",
     "ftp_section": "FTP-сервер",
@@ -2326,16 +2324,6 @@
     "branches_hint": "Спортсмены, перешедшие в ветвь, классифицируются в её дочернем соревновании.",
     "branch_fencers": "Спортсмены: {{n}}",
     "open_branch": "Открыть"
-  },
-  "ffeConnect": {
-    "title": "Импорт из FFE Connect",
-    "code": "Код соревнования *",
-    "code_ph": "например, 2024-IDF-001",
-    "api_key": "Ключ API (необязательно)",
-    "api_key_ph": "Ваш ключ API FFE",
-    "league": "Лига",
-    "sex": "Пол",
-    "add_selected": "Добавить выбранных ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Отменить",
@@ -2819,18 +2807,6 @@
     "r64": "1/32 финала",
     "r128": "1/64 финала",
     "round_n": "Раунд {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "Код соревнования обязателен",
-    "failed": "Не удалось выполнить экспорт",
-    "title": "Экспорт в FFE Connect",
-    "code": "Код соревнования *",
-    "code_ph": "например: 2024-IDF-001",
-    "api_key": "Ключ API (необязательно)",
-    "api_key_ph": "Ваш ключ API FFE",
-    "missing_license": " — {{n}} без номера лицензии (пропущены)",
-    "success": "Результаты успешно отправлены в FFE.",
-    "sending": "Отправка…"
   },
   "photoBooth": {
     "no_media": "Доступ к веб-камере в этом контексте недоступен (отсутствует mediaDevices).",

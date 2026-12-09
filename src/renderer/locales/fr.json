@@ -1635,7 +1635,6 @@
     "import_fff": "Importer liste FFE (.fff)",
     "import_ranking": "Importer classement (FFF / CSV)",
     "import_template": "Télécharger le modèle d'import (CSV / Excel)",
-    "import_ffe_connect": "Importer depuis FFE Connect",
     "import_bpf": "Importer tireurs + photos (.bpf)",
     "import_photos": "Importer photos (.zip)",
     "columns_title": "Afficher/masquer des colonnes",
@@ -2103,7 +2102,6 @@
     "go_tableau": "Aller à Tableau pour l'export PDF →",
     "ranking": "Classement",
     "csv_excel": "CSV Excel",
-    "send_ffe": "Envoyer à la FFE",
     "greg_auto_title": "Publication GREG automatique",
     "publish_greg": "Publier sur GREG",
     "ftp_section": "Serveur FTP",
@@ -2326,16 +2324,6 @@
     "branches_hint": "Les tireurs passés dans une branche sont classés dans sa compétition fille.",
     "branch_fencers": "Tireurs : {{n}}",
     "open_branch": "Ouvrir"
-  },
-  "ffeConnect": {
-    "title": "Importer depuis FFE Connect",
-    "code": "Code de compétition *",
-    "code_ph": "ex : 2024-IDF-001",
-    "api_key": "Clé API (optionnelle)",
-    "api_key_ph": "Votre clé API FFE",
-    "league": "Ligue",
-    "sex": "Sexe",
-    "add_selected": "Ajouter les sélectionnés ({{n}})"
   },
   "tableauToolbar": {
     "undo": "Annuler",
@@ -2819,18 +2807,6 @@
     "r64": "64èmes",
     "r128": "128èmes",
     "round_n": "Tour {{n}}"
-  },
-  "ffeExport": {
-    "code_required": "Le code de compétition est requis",
-    "failed": "Échec de l'export",
-    "title": "Exporter vers FFE Connect",
-    "code": "Code de compétition *",
-    "code_ph": "ex : 2024-IDF-001",
-    "api_key": "Clé API (optionnelle)",
-    "api_key_ph": "Votre clé API FFE",
-    "missing_license": " — {{n}} sans numéro de licence (ignoré(s))",
-    "success": "Résultats envoyés à la FFE avec succès.",
-    "sending": "Envoi…"
   },
   "photoBooth": {
     "no_media": "L'accès à la webcam n'est pas disponible dans ce contexte (mediaDevices absent).",
