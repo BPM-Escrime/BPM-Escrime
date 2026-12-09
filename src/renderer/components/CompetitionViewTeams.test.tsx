@@ -623,6 +623,13 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
     expect(
       screen.queryAllByRole('button', { name: 'Annuler ce carton (Directoire technique)' })
     ).toEqual([]);
+    // Vue classement : l’exclue figure dans la liste des retirées (o.99.7.b, sans rang)
+    cleanup();
+    openAt(comp.id, 'teamranking');
+    renderView(comp);
+    const list = await screen.findByRole('list', { name: /retirées ou exclues/ });
+    expect(within(list).getByText(excludedName)).toBeInTheDocument();
+    expect(within(list).getByText('Exclue')).toBeInTheDocument();
     noTeamWrite();
     expect(divergences(comp.id)).toEqual([]);
   });
@@ -647,12 +654,40 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
       matchId: first.id,
       reason: 'abandon',
     });
+    // Abandon : rencontres de poule gardées au classement, pas annulées (ADR-0028 § 4)
+    expect(screen.queryAllByText('Rencontre annulée : équipe retirée')).toHaveLength(0);
     expect((await screen.findAllByText("N'a pas terminé")).length).toBe(
       db
         .getTeamMatchesByCompetition(comp.id)
         .filter(m => m.teamAId === first.teamAId || m.teamBId === first.teamAId).length
     );
     noTeamWrite();
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('classement : l’équipe qui abandonne garde son rang, « N’a pas terminé » ; hors liste des retirées', async () => {
+    const comp = teamCompetition();
+    await teamsByContract(comp.id, ['Alpha', 'Bravo', 'Charlie']);
+    await call('generateTeamPools', { competitionId: comp.id });
+    const [first] = db.getTeamMatchesByCompetition(comp.id);
+    const name = db.getTeamsByCompetition(comp.id).find(t => t.id === first.teamAId)!.name;
+    await call('withdrawTeam', {
+      competitionId: comp.id,
+      matchId: first.id,
+      teamId: first.teamAId,
+      reason: 'abandon',
+    });
+    openAt(comp.id, 'teamranking');
+    renderView(comp);
+    // Ligne classée (rang conservé) avec la mention d’abandon
+    await screen.findAllByText(name);
+    const rows = screen
+      .getAllByText(name)
+      .map(el => el.closest('tr'))
+      .filter((tr): tr is HTMLTableRowElement => tr !== null);
+    expect(rows.some(tr => within(tr).queryByText("N'a pas terminé") !== null)).toBe(true);
+    // Liste des équipes exclues : vide pour un abandon
+    expect(screen.queryByRole('list', { name: /retirées ou exclues/ })).toBeNull();
     expect(divergences(comp.id)).toEqual([]);
   });
 

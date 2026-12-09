@@ -177,9 +177,13 @@ const TeamPoolView: React.FC<Props> = ({
       {matches.map(m => {
         const ta = teamById.get(m.teamAId);
         const tb = teamById.get(m.teamBId);
-        // Équipe retirée (o.99.8) : rencontres de poule annulées, rencontres à tirer refusées
+        // Équipe retirée (o.99.8) : rencontres à tirer refusées ; une équipe exclue annule aussi
+        // ses rencontres de poule, une équipe qui abandonne les garde (ADR-0028 § 4)
         const involvesWithdrawn = !!(withdrawn[m.teamAId] || withdrawn[m.teamBId]);
-        const cancelled = involvesWithdrawn && m.poolNumber != null;
+        const excludedInvolved = [m.teamAId, m.teamBId].some(
+          id => withdrawn[id]?.reason === 'exclusion'
+        );
+        const cancelled = excludedInvolved && m.poolNumber != null;
         const refused = involvesWithdrawn && m.status !== 'finished';
         const isScoring = scoringMatchId === m.id && !refused;
         // Relais en cours : le premier non terminé ; seul le dernier terminé se rouvre

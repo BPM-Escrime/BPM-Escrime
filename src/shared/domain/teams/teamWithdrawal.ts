@@ -50,6 +50,14 @@ export function withoutWithdrawnTeams<T extends { id: string }, M extends Meetin
   };
 }
 
+/**
+ * Équipes à sortir du classement de poule : les exclues seules (o.99.7.b). L'équipe qui abandonne
+ * garde sa place au classement final (o.99.7.a, ADR-0028 § 4)
+ */
+export function excludedTeamIds(withdrawn: ReadonlyMap<string, TeamWithdrawal>): Set<string> {
+  return new Set([...withdrawn.keys()].filter(id => withdrawn.get(id)?.reason === 'exclusion'));
+}
+
 interface OrderedMeeting extends MeetingTeams {
   id: string;
   status: string;
