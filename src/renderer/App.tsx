@@ -438,7 +438,8 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
           )}
         </main>
 
-        {showNewCompetitionModal && (
+        {/* Fenêtre détachée : sa seule épreuve, pas de création ni de palette (ADR-0061) */}
+        {showNewCompetitionModal && !isDetachedWindow && (
           <Suspense fallback={null}>
             <NewCompetitionModal
               onClose={() => {
@@ -517,7 +518,7 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
           </Suspense>
         )}
 
-        {showCommandPalette && (
+        {showCommandPalette && !isDetachedWindow && (
           <Suspense fallback={null}>
             <CommandPalette
               competitions={competitions}

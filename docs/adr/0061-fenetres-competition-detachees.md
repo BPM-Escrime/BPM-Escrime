@@ -23,6 +23,8 @@ code de synchronisation.
   l'onglet **sans fermer** l'épreuve (la saisie distante continue).
 - La fenêtre détachée n'affiche que cette épreuve : ni accueil, ni onglets, ni en-tête général.
   Un bandeau porte son titre et « Rattacher à la fenêtre principale ».
+  La palette de commandes et la création d'épreuve ne s'y ouvrent pas : la fenêtre ne montre
+  jamais une autre épreuve.
 - Le main n'autorise `window.open` que pour une page de l'application portant un identifiant
   d'épreuve valide, depuis la fenêtre principale seulement. La fenêtre a le même préload et la
   même sécurité (navigation bloquée, CSP stricte, pas de fenêtre ouverte à son tour).

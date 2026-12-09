@@ -23,6 +23,10 @@ test.describe('Fenêtre de compétition détachée (application Electron)', () =
     await expect(
       detached.getByRole('button', { name: /revenir à la liste des comp/i })
     ).toHaveCount(0);
+    // Ni palette (Ctrl+K) ni création d'épreuve : la fenêtre ne montre jamais une autre épreuve
+    await detached.keyboard.press('Control+k');
+    await detached.waitForTimeout(300);
+    await expect(detached.locator('.command-palette')).toHaveCount(0);
     await expect(tab(win, 'E2E Détachée')).toHaveCount(0);
 
     // Rattacher : la fenêtre se ferme, l'onglet revient
