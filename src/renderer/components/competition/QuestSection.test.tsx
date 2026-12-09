@@ -11,10 +11,14 @@ import { Weapon } from '../../../shared/types';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const { seen } = vi.hoisted(() => ({ seen: [] as Array<boolean | undefined> }));
+const { seen, tracked } = vi.hoisted(() => ({
+  seen: [] as Array<boolean | undefined>,
+  tracked: [] as unknown[],
+}));
 vi.mock('../QuestPhaseView', () => ({
-  default: (props: { excludedKeepsPoints?: boolean }) => {
+  default: (props: { excludedKeepsPoints?: boolean; printTracking?: unknown }) => {
     seen.push(props.excludedKeepsPoints);
+    tracked.push(props.printTracking);
     return <div data-testid="quest-view" />;
   },
 }));
@@ -54,5 +58,17 @@ describe('QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0052)',
       view.indexOf('/>', view.indexOf('<QuestSection'))
     );
     expect(block).toContain('competitionSettings={competition.settings}');
+  });
+});
+
+describe('QuestSection : suivi des impressions transmis au Tour Quest (docs/adr/0064)', () => {
+  it('printTracking passé tel quel', async () => {
+    const tracking = { index: new Map(), record: vi.fn() };
+    tracked.length = 0;
+    const { findByTestId } = render(
+      <QuestSection {...props()} printTracking={tracking as never} />
+    );
+    await findByTestId('quest-view');
+    await waitFor(() => expect(tracked[tracked.length - 1]).toBe(tracking));
   });
 });

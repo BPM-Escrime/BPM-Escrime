@@ -794,6 +794,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
           <QuestSection
             isActive={currentPhase === 'quest'}
             questConfig={questConfig}
+            printTracking={competitionCore.printTracking}
             weapon={competition.weapon}
             poolMaxScore={poolMaxScore}
             competitionSettings={competition.settings}

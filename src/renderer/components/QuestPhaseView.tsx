@@ -26,6 +26,7 @@ import {
 import { calculateQuestRoundRanking } from '../../shared/domain/pools/poolRanking';
 import { formatRatio } from '../../shared/utils/poolCalculations';
 import PoolView from './PoolView';
+import type { PrintTracking } from '../hooks/usePrintTracking';
 import {
   TH_CENTER,
   TH_LEFT,
@@ -48,6 +49,8 @@ interface QuestPhaseViewProps {
   excludedKeepsPoints?: boolean;
   onQuestComplete: (ranking: PoolRanking[]) => void;
   onConfigUpdate?: (updates: Partial<QuestPhaseConfig>) => void;
+  /** Suivi des impressions de l'épreuve : feuille du Tour Quest enregistrée à la sortie (docs/adr/0064) */
+  printTracking?: PrintTracking;
 }
 
 type QuestState = 'config' | 'running';
@@ -70,6 +73,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
   excludedKeepsPoints = false,
   onQuestComplete,
   onConfigUpdate,
+  printTracking,
 }) => {
   const { t } = useTranslation();
   const uid = useId();
@@ -255,6 +259,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
               updateScore(matchIndex, scoreA, scoreB, winner, specialStatus)
             }
             onFencerStatusChange={() => {}}
+            printTracking={printTracking}
           />
         ))}
 
