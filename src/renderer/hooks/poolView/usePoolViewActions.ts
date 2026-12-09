@@ -6,6 +6,7 @@
 import {
   poolSheetDocument,
   type PrintOutput,
+  type PrintedDocumentRef,
 } from '../../../shared/domain/printing/printFingerprint';
 import { useMemo, useState } from 'react';
 import { resolveInlineSubmit } from '../../../shared/utils/inlineScoreInput';
@@ -296,14 +297,20 @@ export function usePoolViewActions(ctx: Ctx) {
   const errorText = (e: unknown) => (e instanceof Error ? e.message : t('poolView.unknown_error'));
 
   // Feuille de poule : boîte d'impression (aperçu, impression, PDF), bouton 🖨️ de la carte
-  const [poolPrintHtml, setPoolPrintHtml] = useState<string | null>(null);
+  // Aperçu et feuille dont il est fait, figés à l'ouverture : la sortie enregistre ce qui sort
+  // (docs/adr/0064), même si arbitre ou piste changent pendant que la boîte est ouverte
+  const [poolPrint, setPoolPrint] = useState<{ html: string; doc: PrintedDocumentRef } | null>(
+    null
+  );
+  const poolPrintHtml = poolPrint?.html ?? null;
   const handlePrintPool = async () => {
     try {
       const options = await buildPoolPrintOptions();
       const { buildPoolExportHTML } = await import('../../../shared/utils/pdfExport/poolPdf');
       // Cartons de la base sur la feuille, cartons P à part (#1829)
       const [withCards] = await withMatchCards([pool]);
-      setPoolPrintHtml(await buildPoolExportHTML(withCards, options, poolTemplate));
+      const doc = poolSheetDocument(pool, stripQr?.strip);
+      setPoolPrint({ html: await buildPoolExportHTML(withCards, options, poolTemplate), doc });
     } catch (error) {
       logger.error(LogCategory.UI, "Erreur lors de l'impression de la poule", error as Error);
       showToast(t('poolView.print_error', { error: errorText(error) }), 'error');
@@ -311,8 +318,8 @@ export function usePoolViewActions(ctx: Ctx) {
   };
   /** Boîte fermée : feuille sortie marquée avec son empreinte (docs/adr/0064) */
   const closePoolPrint = (output?: PrintOutput) => {
-    if (output) void printTracking?.record(output, [poolSheetDocument(pool, stripQr?.strip)]);
-    setPoolPrintHtml(null);
+    if (output && poolPrint) void printTracking?.record(output, [poolPrint.doc]);
+    setPoolPrint(null);
   };
 
   // Fonction pour remplir automatiquement tous les scores de la poule (pour les tests)

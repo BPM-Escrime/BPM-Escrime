@@ -511,10 +511,6 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     []
   );
   const closePoolsPrint = useCallback(() => setPoolsPrint(null), []);
-  const buildPoolsSheetsHTML = useCallback(
-    (selected: Pool[]) => buildPoolsPrintHTML(selected, currentPoolRound, poolsRemoteInfo, pools),
-    [buildPoolsPrintHTML, currentPoolRound, poolsRemoteInfo, pools]
-  );
   // Piste imprimée de chaque poule (saisie distante : départ, pistes indisponibles) : empreinte
   // de la feuille telle qu'elle sort (docs/adr/0064)
   const unavailableStrips = useStripAvailability(s => s.unavailable);
@@ -526,6 +522,14 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   const poolSheetDoc = useCallback(
     (pool: Pool) => poolSheetDocument(pool, printedStrips.get(pool.id)),
     [printedStrips]
+  );
+  // Aperçu refait quand les pistes imprimées changent (pistes indisponibles comprises)
+  const buildPoolsSheetsHTML = useCallback(
+    (selected: Pool[]) => {
+      void printedStrips; // buildStripQrs relit les pistes indisponibles du magasin
+      return buildPoolsPrintHTML(selected, currentPoolRound, poolsRemoteInfo, pools);
+    },
+    [buildPoolsPrintHTML, currentPoolRound, poolsRemoteInfo, pools, printedStrips]
   );
   const poolsSheetsFileName = useCallback(
     (selected: Pool[]) => poolsPdfFileName(selected, currentPoolRound, pools.length),

@@ -29,10 +29,12 @@ export function recordPrint(
     seen.add(k);
     return true;
   });
+  // dryRun : nombre de documents qui seraient enregistrés, rien d'écrit (ADR-0008)
+  if (input.dryRun) return { dryRun: true, recorded: documents.length };
   recordEvents(ctx, id, [
     { type: EVENT.documentPrinted, payload: { output: input.output, documents } },
   ]);
-  return { recorded: documents.length };
+  return { dryRun: false, recorded: documents.length };
 }
 
 export function listPrints(ctx: CommandContext, input: In<'listPrints'>): Out<'listPrints'> {

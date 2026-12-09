@@ -6,6 +6,8 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { z } from 'zod';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
@@ -142,6 +144,18 @@ d('recordPrint / listPrints (docs/adr/0064)', () => {
     expect((await call('listPrints', { competitionId: id })).prints).toEqual([]);
   });
 
+  it('dryRun : nombre de documents rendu, rien écrit (ADR-0008)', async () => {
+    const id = competition();
+    const out = await call('recordPrint', {
+      competitionId: id,
+      output: 'print',
+      documents: [pool('p1', 'a'), pool('p1', 'a'), pool('p2', 'b')],
+      dryRun: true,
+    });
+    expect(out).toMatchObject({ dryRun: true, recorded: 2 });
+    expect((await call('listPrints', { competitionId: id })).prints).toEqual([]);
+  });
+
   it('borne : 500 documents acceptés, 501 refusés', async () => {
     const id = competition();
     const many = (n: number) => Array.from({ length: n }, (_, i) => pool(`p${i}`, 'a'));
@@ -165,5 +179,16 @@ d('recordPrint / listPrints (docs/adr/0064)', () => {
     const write = CONTRACT_MCP_TOOLS.write.map(t => t.name);
     expect(read).toContain('list_prints');
     expect([...read, ...write]).not.toContain('record_print');
+  });
+});
+
+describe('docs/API_CONTRACT.md (ADR-0008 : nouvelle opération documentée dans la même PR)', () => {
+  it('recordPrint, listPrints et DocumentPrinted y figurent', () => {
+    const doc = readFileSync(
+      join(__dirname, '..', '..', '..', '..', 'docs', 'API_CONTRACT.md'),
+      'utf8'
+    );
+    for (const name of ['`recordPrint`', '`listPrints`', '`DocumentPrinted`', '`list_prints`'])
+      expect(doc).toContain(name);
   });
 });

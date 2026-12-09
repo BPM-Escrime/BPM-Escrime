@@ -87,27 +87,27 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
 
   // HTML affiché et poules dont il est fait : la sortie enregistre ce qui sort, même si la
   // sélection a changé pendant la reconstruction (docs/adr/0064)
-  const [built, setBuilt] = useState<{ html: string; pools: Pool[] } | null>(null);
+  const [built, setBuilt] = useState<{ html: string; docs: PrintedDocumentRef[] } | null>(null);
   const selectionKey = selected.map(p => p.id).join(',');
   useEffect(() => {
     if (selected.length === 0) return;
     let stale = false;
-    const source = selected;
-    buildHtml(source)
+    // Références prises avec l'aperçu : piste imprimée comprise
+    const docs = selected.map(sheetDocument);
+    buildHtml(selected)
       .then(h => {
-        if (!stale) setBuilt({ html: h, pools: source });
+        if (!stale) setBuilt({ html: h, docs });
       })
       .catch(e => logger.error(LogCategory.UI, 'Feuilles de poule : HTML', e as Error));
     return () => {
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reconstruit quand la sélection change
-  }, [selectionKey, buildHtml]);
+  }, [selectionKey, buildHtml, sheetDocument]);
 
   const close = (output?: PrintOutput) => {
     // Feuilles sorties : enregistrées avec leur empreinte (docs/adr/0064)
-    if (output && built && built.pools.length > 0)
-      void printTracking?.record(output, built.pools.map(sheetDocument));
+    if (output && built && built.docs.length > 0) void printTracking?.record(output, built.docs);
     onClose();
   };
 

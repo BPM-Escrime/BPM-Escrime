@@ -591,4 +591,19 @@ describe('PoolView - impression de la feuille (docs/adr/0064)', () => {
     fireEvent.click(screen.getByText('out-pdf'));
     expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool, 4)]);
   });
+
+  it('arbitre changé pendant la boîte ouverte : la feuille de l’aperçu est enregistrée', async () => {
+    const record = vi.fn(async () => undefined);
+    const printTracking = { index: new Map(), record };
+    const { rerender } = render(
+      <PoolView pool={testPool} onScoreUpdate={vi.fn()} printTracking={printTracking} />
+    );
+    fireEvent.click(printButton());
+    await waitFor(() => expect(screen.getByTestId('pool-print-dialog')).toBeInTheDocument());
+    const changed = { ...testPool, referees: [fencer('9', 'Arbitre') as never] };
+    rerender(<PoolView pool={changed} onScoreUpdate={vi.fn()} printTracking={printTracking} />);
+    fireEvent.click(screen.getByText('out-pdf'));
+    expect(record).toHaveBeenCalledWith('pdf', [poolSheetDocument(testPool)]);
+    expect(poolSheetDocument(changed)).not.toEqual(poolSheetDocument(testPool));
+  });
 });

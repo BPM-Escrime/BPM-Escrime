@@ -178,6 +178,34 @@ describe('PoolsPrintDialog — enregistrement (docs/adr/0064)', () => {
     release('P2');
   });
 
+  it('piste changée pendant la boîte ouverte : l’empreinte de l’aperçu affiché est enregistrée', async () => {
+    const ps = [pool(1)];
+    const printTracking = tracking();
+    const common = {
+      pools: ps,
+      printTracking,
+      fileName: () => 'x.pdf',
+      onClose: vi.fn(),
+    };
+    const { rerender } = render(
+      <PoolsPrintDialog
+        {...common}
+        buildHtml={async () => 'P1 piste 3'}
+        sheetDocument={p => poolSheetDocument(p, 3)}
+      />
+    );
+    await waitFor(() => expect(screen.getByTestId('html')).toHaveTextContent('P1 piste 3'));
+    rerender(
+      <PoolsPrintDialog
+        {...common}
+        buildHtml={() => new Promise<string>(() => {})}
+        sheetDocument={p => poolSheetDocument(p, 5)}
+      />
+    );
+    fireEvent.click(screen.getByText('out-print'));
+    expect(printTracking.record).toHaveBeenCalledWith('print', [poolSheetDocument(ps[0], 3)]);
+  });
+
   it('piste imprimée (saisie distante) : empreinte de la feuille telle qu’elle sort', async () => {
     const ps = [pool(1), pool(2)];
     const printTracking = tracking();
