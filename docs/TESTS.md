@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 85 | 887 |
+| `src/shared/utils/` | 85 | 888 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 31 | 315 |
 | `src/main/` | 203 | 1863 |
 | `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 50 | 279 |
+| `src/renderer/hooks/` | 50 | 280 |
 | `src/renderer/components/` | 178 | 1128 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 505 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1295 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **808** | **6682** |
+| **Total** | **808** | **6684** |
 
-Unitaires : 781 fichiers, 6615 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 781 fichiers, 6617 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -147,12 +147,14 @@ Unitaires : 781 fichiers, 6615 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/birthDate.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/birthDate.test.ts</code> — 4 tests</summary>
 
 - **birthYearOf**
   - né un 1er janvier : même année en minuit UTC (base) et en minuit local (saisie)
   - né un 31 décembre : pas d’année suivante à l’est de Greenwich
   - absente ou invalide → null
+- **localDayDate : catégorie sans décalage de fuseau (docs/adr/0039)**
+  - %s : né un 1er janvier, épreuve un 1er septembre (minuit UTC en base) _(each)_
 
 </details>
 
@@ -185,7 +187,7 @@ Unitaires : 781 fichiers, 6615 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - aller-retour export XML → import : M23 et +35 relus à l’identique
   - libellés : court (PDF, liste des tireurs) et traduit, dans les 10 langues
   - scores par défaut : M23 comme les seniors, +35 comme les vétérans
-  - export FFF : M23 → senior, +35 → veteran
+  - export FFF : M23 → m23, +35 → veteran
   - publication GREG : M23 et +35 non publiables, refus explicite
   - durées de match : clé au code, repli sur la clé sans catégorie
   - filtre du classement : M23 entre M20 et Senior, +35 avant V1
@@ -6628,7 +6630,7 @@ Unitaires : 781 fichiers, 6615 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useFencerManagement.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/hooks/useFencerManagement.test.tsx</code> — 15 tests</summary>
 
 - **addFencer**
   - ajoute le tireur et notifie le parent
@@ -6652,6 +6654,8 @@ Unitaires : 781 fichiers, 6615 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - échec de la commande : pas de changement local, erreur affichée
   - tireur en abandon : pas de commande, invité à le restaurer
   - tout pointer : succès affiché seulement après la commande
+- **Calculer les catégories : sans décalage de fuseau (docs/adr/0039)**
+  - à l’ouest de Greenwich : né un 1er janvier, épreuve un 1er septembre (minuit UTC en base)
 
 </details>
 
