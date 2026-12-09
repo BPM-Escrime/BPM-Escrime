@@ -14,8 +14,10 @@ export interface QuestFight {
 export type OpponentConstraint = 'none' | 'club' | 'region' | 'nation';
 
 /**
- * Calcule le nombre de combats par tireur selon la formule officielle Quest.
- * Formule : (2 × temps × arènes) / (tireurs × 5 minutes)
+ * Estime le nombre de combats par tireur pour le temps et les arènes disponibles.
+ * Formule : (2 × temps × arènes) / (tireurs × 5 minutes).
+ * C'est une estimation de BPM, pas une règle officielle : le règlement 2026 (VIII.2.2) cite
+ * seulement le nombre de participants, d'arènes et le temps, sans donner de formule.
  */
 export function calculateFightsPerFencer(
   timeMinutes: number,
@@ -24,6 +26,18 @@ export function calculateFightsPerFencer(
 ): number {
   if (fencerCount <= 0 || timeMinutes <= 0 || arenas <= 0) return 0;
   return Math.floor((2 * timeMinutes * arenas) / (fencerCount * 5));
+}
+
+/**
+ * Mélange de Fisher-Yates (copie). Le hasard est injecté (`random` dans [0, 1[).
+ */
+function shuffled<T>(items: readonly T[], random: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /**
@@ -49,11 +63,15 @@ function canFight(a: Fencer, b: Fencer, constraint: OpponentConstraint): boolean
  * - Aucune paire dupliquée.
  * - Distribution K±1 quand les paires éligibles sont suffisantes.
  * - La contrainte d'opposition est respectée.
+ *
+ * Le hasard est injecté (`random` dans [0, 1[ ; `Math.random` côté écran) : avec un hasard
+ * fixé, le planning est reproductible.
  */
 export function generateQuestSchedule(
   fencers: Fencer[],
   fightsPerFencer: number,
-  constraint: OpponentConstraint
+  constraint: OpponentConstraint,
+  random: () => number
 ): QuestFight[] {
   if (fencers.length < 2 || fightsPerFencer <= 0) return [];
 
@@ -67,11 +85,11 @@ export function generateQuestSchedule(
   for (let round = 0; round < fightsPerFencer; round++) {
     const matchedThisRound = new Set<string>();
 
-    // Trier par nombre de combats croissant (avec brassage aléatoire en cas d'égalité)
-    const order = [...fencers].sort((a, b) => {
-      const diff = (fightCount.get(a.id) ?? 0) - (fightCount.get(b.id) ?? 0);
-      return diff !== 0 ? diff : Math.random() < 0.5 ? -1 : 1;
-    });
+    // Trier par nombre de combats croissant ; brassage préalable (Fisher-Yates) pour départager
+    // les égalités, le tri étant stable
+    const order = shuffled(fencers, random).sort(
+      (a, b) => (fightCount.get(a.id) ?? 0) - (fightCount.get(b.id) ?? 0)
+    );
 
     for (const a of order) {
       if (matchedThisRound.has(a.id)) continue;
@@ -107,7 +125,7 @@ export function generateQuestSchedule(
   }
 
   // Mélange final de l'ordre des combats
-  return selected.sort(() => Math.random() - 0.5);
+  return shuffled(selected, random);
 }
 
 export interface QuestScheduleValidation {

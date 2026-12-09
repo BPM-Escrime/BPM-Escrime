@@ -26,7 +26,7 @@ const makeFencer = (id: string, club?: string, region?: string, nationality = 'F
 });
 
 describe('calculateFightsPerFencer', () => {
-  it('calcule correctement avec la formule officielle', () => {
+  it('calcule l’estimation de BPM (pas une règle officielle)', () => {
     // (2 * 60 * 2) / (20 * 5) = 240 / 100 = 2.4 → 2
     expect(calculateFightsPerFencer(60, 2, 20)).toBe(2);
     // (2 * 120 * 3) / (20 * 5) = 720 / 100 = 7.2 → 7
@@ -42,18 +42,28 @@ describe('calculateFightsPerFencer', () => {
   });
 });
 
+/** Hasard déterministe (LCG), reproductible d'un appel à l'autre */
+const seededRandom = (seed: number) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+};
+
 describe('generateQuestSchedule', () => {
   const fencers = Array.from({ length: 10 }, (_, i) => makeFencer(String(i + 1)));
+  const rnd = seededRandom(42);
 
   it('génère un planning sans paires dupliquées', () => {
-    const schedule = generateQuestSchedule(fencers, 4, 'none');
+    const schedule = generateQuestSchedule(fencers, 4, 'none', rnd);
     const { isValid, errors } = validateQuestSchedule(schedule);
     expect(errors.filter(e => e.startsWith('Doublon'))).toHaveLength(0);
     expect(isValid).toBe(true);
   });
 
   it('chaque tireur effectue exactement K combats (ou K±1)', () => {
-    const schedule = generateQuestSchedule(fencers, 4, 'none');
+    const schedule = generateQuestSchedule(fencers, 4, 'none', rnd);
     const { fightsPerFencer } = validateQuestSchedule(schedule);
 
     for (const f of fencers) {
@@ -63,13 +73,30 @@ describe('generateQuestSchedule', () => {
     }
   });
 
+  it('hasard fixé : planning reproductible', () => {
+    const ids = (seed: number) =>
+      generateQuestSchedule(fencers, 4, 'none', seededRandom(seed)).map(
+        f => `${f.fencerA.id}-${f.fencerB.id}`
+      );
+    expect(ids(7)).toEqual(ids(7));
+    expect(ids(7)).not.toEqual(ids(8));
+  });
+
+  it('hasards extrêmes (0 et proche de 1) : planning valide', () => {
+    const low = generateQuestSchedule(fencers, 3, 'none', () => 0);
+    const high = generateQuestSchedule(fencers, 3, 'none', () => 0.999999);
+    expect(low).toHaveLength(high.length);
+    expect(validateQuestSchedule(low).isValid).toBe(true);
+    expect(validateQuestSchedule(high).isValid).toBe(true);
+  });
+
   it('retourne [] si moins de 2 tireurs', () => {
-    expect(generateQuestSchedule([fencers[0]], 3, 'none')).toHaveLength(0);
-    expect(generateQuestSchedule([], 3, 'none')).toHaveLength(0);
+    expect(generateQuestSchedule([fencers[0]], 3, 'none', rnd)).toHaveLength(0);
+    expect(generateQuestSchedule([], 3, 'none', rnd)).toHaveLength(0);
   });
 
   it('retourne [] si fightsPerFencer = 0', () => {
-    expect(generateQuestSchedule(fencers, 0, 'none')).toHaveLength(0);
+    expect(generateQuestSchedule(fencers, 0, 'none', rnd)).toHaveLength(0);
   });
 
   it('respecte la contrainte de club', () => {
@@ -81,7 +108,7 @@ describe('generateQuestSchedule', () => {
       makeFencer('5', 'ClubC'),
       makeFencer('6', 'ClubC'),
     ];
-    const schedule = generateQuestSchedule(clubFencers, 2, 'club');
+    const schedule = generateQuestSchedule(clubFencers, 2, 'club', rnd);
     for (const fight of schedule) {
       expect(fight.fencerA.club).not.toBe(fight.fencerB.club);
     }
@@ -96,7 +123,7 @@ describe('generateQuestSchedule', () => {
       makeFencer('5', undefined, 'Bretagne'),
       makeFencer('6', undefined, 'Bretagne'),
     ];
-    const schedule = generateQuestSchedule(regionFencers, 2, 'region');
+    const schedule = generateQuestSchedule(regionFencers, 2, 'region', rnd);
     for (const fight of schedule) {
       expect(fight.fencerA.region).not.toBe(fight.fencerB.region);
     }
@@ -111,7 +138,7 @@ describe('generateQuestSchedule', () => {
       makeFencer('5', undefined, undefined, 'ITA'),
       makeFencer('6', undefined, undefined, 'ITA'),
     ];
-    const schedule = generateQuestSchedule(nationFencers, 2, 'nation');
+    const schedule = generateQuestSchedule(nationFencers, 2, 'nation', rnd);
     for (const fight of schedule) {
       expect(fight.fencerA.nationality).not.toBe(fight.fencerB.nationality);
     }
