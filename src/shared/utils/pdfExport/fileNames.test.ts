@@ -3,7 +3,8 @@
  * Licensed under GPL-3.0
  */
 import { describe, expect, it } from 'vitest';
-import { fileNamePart, pdfFileName, roundsPart } from './fileNames';
+import { fileNamePart } from '../fileNames';
+import { pdfFileName, roundsPart } from './fileNames';
 
 describe('noms des PDF', () => {
   it('poule, tour et épreuve, accents conservés', () => {

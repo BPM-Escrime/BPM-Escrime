@@ -5,31 +5,15 @@
  * Licensed under GPL-3.0
  */
 import { pdfT } from './core';
-
-/** Morceau de nom : caractères interdits retirés, espaces en tirets, accents conservés */
-export function fileNamePart(part: string): string {
-  return part
-    .replace(/[\\/:*?"<>|]/g, ' ')
-    .split('')
-    .map(c => (c.charCodeAt(0) < 32 ? ' ' : c))
-    .join('')
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/-{2,}/g, '-');
-}
+import { exportFileName } from '../fileNames';
 
 /**
- * Nom de fichier PDF : morceaux non vides joints par « _ », 120 caractères au plus, `.pdf`.
+ * Nom de fichier PDF (#2601) : convention `<Document>_<Précision>_<Épreuve>.pdf` et assainisseur
+ * communs aux exports (shared/utils/fileNames, #2635).
  * Ex. `pdfFileName(['Poules', 'Tour 1', 'Épée Dames M20'])` → `Poules_Tour-1_Épée-Dames-M20.pdf`
  */
 export function pdfFileName(parts: ReadonlyArray<string | null | undefined>): string {
-  const base = parts
-    .map(p => fileNamePart(p ?? ''))
-    .filter(Boolean)
-    .join('_')
-    .slice(0, 120)
-    .replace(/[-_]+$/, '');
-  return `${base || 'BPM-Escrime'}.pdf`;
+  return exportFileName(parts, 'pdf', { fallback: 'BPM-Escrime' });
 }
 
 /** Tours du tableau en abrégé, du plus grand au plus petit : « T16-T8 » ; un seul : « T16 » */
