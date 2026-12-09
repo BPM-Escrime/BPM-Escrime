@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 87 | 945 |
+| `src/shared/utils/` | 88 | 953 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -112,11 +112,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 31 | 315 |
-| `src/main/` | 201 | 1836 |
+| `src/main/` | 203 | 1862 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 50 | 277 |
-| `src/renderer/components/` | 181 | 1135 |
-| E2E Playwright (`e2e/`) | 26 | 65 |
+| `src/renderer/hooks/` | 53 | 306 |
+| `src/renderer/components/` | 181 | 1137 |
+| E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 505 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **815** | **6773** |
+| **Total** | **822** | **6840** |
 
-Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 795 fichiers, 6773 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -575,6 +575,21 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
   - codes uniques, Corse et outre-mer inclus
   - normalise la saisie
   - nom et libellé
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/detachedCompetition.test.ts</code> — 8 tests</summary>
+
+- **detachedCompetition**
+  - construit puis relit l’adresse de la fenêtre détachée
+  - remplace le fragment et la requête de la fenêtre principale
+  - fenêtre principale : aucune épreuve
+  - refuse un identifiant hors format
+  - reconnaît les messages de la fenêtre détachée
+  - épreuve modifiée : portée par l’adresse de la fenêtre détachée
+  - messages : état « modifiée » au rattachement, fermeture demandée par la principale
+  - origine file:// opaque : cible « \* »
 
 </details>
 
@@ -3329,6 +3344,27 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/detachedWindowPlacement.test.ts</code> — 12 tests</summary>
+
+- **fitPlacement**
+  - écran toujours là : place rendue telle quelle
+  - second écran débranché : centrée sur l’écran de la fenêtre principale
+  - écran débranché, fenêtre plus grande que l’écran restant : taille bornée à cet écran
+  - écran plus petit (résolution changée) : taille bornée, fenêtre entière
+  - fenêtre à cheval : ramenée entière sur l’écran qui la recouvre le plus
+  - agrandie ou plein écran : sur l’écran retenu, même s’il a changé
+- **clampToArea / cascade**
+  - borne la taille puis la position
+  - décale une fenêtre qui tomberait sur une fenêtre détachée ouverte
+- **createPlacementStore**
+  - mémorise par épreuve, relu au démarrage suivant
+  - épreuve jamais détachée : place de la dernière fenêtre détachée
+  - ${MAX\_PLACEMENTS} épreuves au plus : les plus anciennes oubliées
+  - fichier illisible ou place invalide : place par défaut
+
+</details>
+
+<details>
 <summary><code>src/main/devicesPort.test.ts</code> — 5 tests</summary>
 
 - sans épreuve suivie : appareils de la salle par défaut, tables par protocole
@@ -4554,6 +4590,27 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
   - shell:openExternal : https uniquement
   - file:printHtmlToPDF : refuse un chemin non choisi par une boîte de dialogue (ADR-0021, #2432)
   - sans fenêtre : setSize et print sont sans effet
+
+</details>
+
+<details>
+<summary><code>src/main/mainWindow.detached.test.ts</code> — 14 tests</summary>
+
+- **createMainWindow : fenêtres de compétition détachées (ADR-0061)**
+  - autorise la page de l’application sur une épreuve, avec le même préload
+  - refuse toute autre fenêtre : page sans épreuve, identifiant invalide, autre origine
+  - la fenêtre détachée n’ouvre aucune fenêtre à son tour
+  - navigation hors de l’application bloquée dans la fenêtre détachée
+  - CSP stricte pour la fenêtre détachée, comme pour la principale
+  - fermer la fenêtre principale ferme les fenêtres détachées, sans confirmation
+  - plantage de la page principale (rechargée) : fenêtres détachées fermées
+  - fermeture : écran, position, taille et agrandissement mémorisés pour l’épreuve
+  - détacher de nouveau : la fenêtre reprend sa place, agrandie
+  - second écran débranché : fenêtre centrée sur l’écran de la fenêtre principale
+  - deuxième fenêtre au même endroit : décalée
+  - plein écran : mémorisé à la fermeture, rendu au détachement suivant
+  - places mémorisées : aucune fenêtre détachée rouverte au démarrage
+  - épreuve sans place mémorisée : taille par défaut
 
 </details>
 
@@ -6214,7 +6271,7 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
 - **CSP de session (#1343)**
   - fenêtre principale : style-src strict
   - impression / PDF : unsafe-inline pour les styles seulement
-  - seule la fenêtre principale est stricte
+  - seules les fenêtres de l’application (principale, détachées) sont strictes
 
 </details>
 
@@ -6723,6 +6780,15 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useCompetitionTabs.detach.test.ts</code> — 2 tests</summary>
+
+- **useCompetitionTabs : onglet détaché (ADR-0061)**
+  - removeTab retire l’onglet sans arrêter la saisie distante
+  - releaseCompetition (épreuve fermée) arrête la saisie distante
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 4 tests</summary>
 
 - **useCompetitionTabs : création depuis une Journée (#2369)**
@@ -6735,12 +6801,54 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useCompetitionWindows.test.ts</code> — 21 tests</summary>
+
+- **useCompetitionWindows**
+  - Détacher : onglet retiré, épreuve non fermée (saisie distante continue)
+  - fenêtre refusée : onglet gardé, erreur affichée
+  - croix de la fenêtre détachée = croix de l’onglet : épreuve fermée
+  - Rattacher : l’onglet est rouvert dans la principale, épreuve non fermée
+  - état « modifiée » transporté : détacher (adresse) puis rattacher (message)
+  - accueil et palette : épreuve détachée → sa fenêtre au premier plan
+  - suppression : la fenêtre de l’épreuve se ferme sans confirmation
+  - fenêtre principale rechargée ou fermée : fenêtres détachées fermées sans confirmation
+  - « Enregistrer sous » : la fenêtre mise au premier plan annonce son épreuve
+  - navigateur (ADR-0060) : sans fonctions de bureau, rien n’est annoncé au main
+  - **fenêtre détachée**
+    - ouvre son épreuve au démarrage
+    - Rattacher : demande envoyée à la fenêtre principale
+    - Rattacher une épreuve modifiée : état transmis, fermeture par la principale sans question
+    - croix de la fenêtre, épreuve modifiée : même confirmation que la croix de l’onglet
+    - croix de la fenêtre, épreuve non modifiée : fermée sans question
+    - fermeture demandée par la principale : sans confirmation ; autre émetteur ignoré
+    - détachée depuis un onglet modifié : épreuve marquée modifiée
+    - Rattacher sans fenêtre principale : erreur
+    - autre épreuve (compétition fille) : ouverte par la principale
+    - autre épreuve sans fenêtre principale : jamais ouverte dans la fenêtre détachée
+    - épreuve fermée ou supprimée : la fenêtre se ferme
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useDebounce.test.tsx</code> — 3 tests</summary>
 
 - **useDebounce**
   - retourne la valeur initiale immédiatement
   - ne met à jour la valeur qu’après le délai
   - réinitialise le minuteur à chaque changement rapide
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/useDetachedCompetitions.test.ts</code> — 6 tests</summary>
+
+- **useDetachedCompetitions**
+  - ouvre une fenêtre par épreuve, sur l’adresse détachée
+  - fenêtre bloquée : detach rend false
+  - croix de la fenêtre : épreuve fermée
+  - Rattacher : fenêtre fermée, épreuve rendue à la principale (pas de fermeture)
+  - ignore un message d’une fenêtre inconnue
+  - ouverture d’une autre épreuve demandée par une fenêtre détachée
 
 </details>
 
@@ -8116,11 +8224,13 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/app/AppTabBar.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/app/AppTabBar.test.tsx</code> — 4 tests</summary>
 
 - **AppTabBar**
   - affiche les onglets et relaie les actions
   - glisser-déposer : réordonne les onglets
+  - bouton Détacher à gauche de la croix, sans changer d’onglet
+  - sans onDetachTab : pas de bouton Détacher
 
 </details>
 
@@ -9657,6 +9767,15 @@ Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage stat
   - créer une compétition ouvre son onglet
   - la compétition créée figure sur l’accueil et se rouvre
   - supprimer une compétition la retire de l’accueil
+
+</details>
+
+<details>
+<summary><code>e2e/electron/detach-window.spec.ts</code> — 2 tests</summary>
+
+- **Fenêtre de compétition détachée (application Electron)**
+  - détacher, rattacher, puis fermer la fenêtre
+  - épreuve modifiée : confirmation à la croix, puis place de la fenêtre rendue
 
 </details>
 
