@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 85 | 888 |
+| `src/shared/utils/` | 85 | 890 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -110,7 +110,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 31 | 315 |
-| `src/main/` | 203 | 1863 |
+| `src/main/` | 203 | 1864 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 50 | 280 |
 | `src/renderer/components/` | 178 | 1128 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1295 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **808** | **6684** |
+| **Total** | **808** | **6687** |
 
-Unitaires : 781 fichiers, 6617 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 781 fichiers, 6620 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -944,7 +944,7 @@ Unitaires : 781 fichiers, 6617 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/localeFormat.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/localeFormat.test.ts</code> — 12 tests</summary>
 
 - **formats selon la langue active (#1160)**
   - français par défaut
@@ -958,6 +958,9 @@ Unitaires : 781 fichiers, 6617 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - 0 / 1 / 2 en français (0 est singulier) et en anglais
   - cantonais : une seule forme
   - clés candidates : catégorie, puis \_other, puis la clé nue
+- **formatDay : jour enregistré, sans décalage de fuseau**
+  - %s : épreuve du 1er septembre, naissance du 1er janvier _(each)_
+  - langue active ou imposée ; vide si absente ou invalide
 
 </details>
 
@@ -5485,11 +5488,13 @@ Unitaires : 781 fichiers, 6617 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/resultsRoutes.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/remote/routes/resultsRoutes.test.ts</code> — 3 tests</summary>
 
 - **publicTableauRounds (#1858)**
   - finale en premier, exempts exclus, score et vainqueur exposés
   - sans tableau : liste vide
+- **GET /api/competitions/:id/results-data : jour de l’épreuve**
+  - expose le jour AAAA-MM-JJ enregistré (minuit UTC en base), sans décalage de fuseau
 
 </details>
 
