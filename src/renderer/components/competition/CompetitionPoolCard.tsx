@@ -61,6 +61,8 @@ export interface CompetitionPoolCardProps {
   openNext?: PoolOpenNext;
   /** Suivi des impressions (docs/adr/0064) : pastille et enregistrement de la feuille */
   printTracking?: PrintTracking;
+  /** Bouton 🖨️ : boîte commune des feuilles de poule, cette poule choisie (docs/adr/0064) */
+  onPrintPool?: () => void;
 }
 
 const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
@@ -98,6 +100,7 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   requestScore,
   openNext,
   printTracking,
+  onPrintPool,
 }) => {
   const remote = useRemoteApi();
   // Tableau tiré : ni remise à zéro, ni abandon, ni ajout ou déplacement de tireur (#1996)
@@ -159,6 +162,7 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
         maxRefereesPerPool={maxRefereesPerPool}
         tableauFreeze={tableauFreeze}
         printTracking={printTracking}
+        onPrintPool={onPrintPool}
         onScoreUpdate={(matchIndex, scoreA, scoreB, winner, specialStatus, priority, blackCard) => {
           const apply = (correction?: string, rebuildTableau?: boolean) =>
             applyScore(

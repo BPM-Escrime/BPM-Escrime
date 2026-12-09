@@ -315,11 +315,13 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
   const renderPoolCard = (
     pool: (typeof pools)[number],
     poolIndex: number,
-    openNext?: PoolOpenNext
+    openNext?: PoolOpenNext,
+    onPrintPool?: () => void
   ) => (
     <CompetitionPoolCard
       key={pool.id}
       openNext={openNext}
+      onPrintPool={onPrintPool}
       pool={pool}
       poolIndex={poolIndex}
       weapon={competition.weapon}

@@ -128,6 +128,17 @@ d('recordPrint / listPrints (docs/adr/0064)', () => {
     ).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
+  it('borne : 500 documents acceptés, 501 refusés', async () => {
+    const id = competition();
+    const many = (n: number) => Array.from({ length: n }, (_, i) => pool(`p${i}`, 'a'));
+    await expect(
+      call('recordPrint', { competitionId: id, output: 'pdf', documents: many(500) })
+    ).resolves.toBeDefined();
+    await expect(
+      call('recordPrint', { competitionId: id, output: 'pdf', documents: many(501) })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+
   it('droits : recordPrint en competition:write, listPrints en lecture, seul listPrints exposé au MCP', () => {
     expect(contract.recordPrint.permission).toBe('competition:write');
     expect(contract.listPrints.permission).toBe('competition:read');

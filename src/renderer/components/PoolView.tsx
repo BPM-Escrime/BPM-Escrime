@@ -450,7 +450,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
               </TipButton>
             )}
             <TipButton
-              onClick={handlePrintPool}
+              onClick={props.onPrintPool ?? handlePrintPool}
               className="pv-icon-btn is-primary"
               tip={
                 printStatus

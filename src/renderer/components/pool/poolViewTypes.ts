@@ -35,6 +35,9 @@ export interface PoolViewProps {
   competitionId?: string;
   /** Suivi des impressions (docs/adr/0064) : pastille du bouton et feuille enregistrée */
   printTracking?: import('../../hooks/usePrintTracking').PrintTracking;
+  /** Bouton 🖨️ : boîte commune des feuilles de poule, cette poule choisie (docs/adr/0064) ;
+   *  absent = boîte de la seule poule */
+  onPrintPool?: () => void;
   onScoreUpdate: (
     matchIndex: number,
     scoreA: number,

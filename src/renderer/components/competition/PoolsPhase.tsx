@@ -36,7 +36,12 @@ interface PoolsPhaseProps {
   poolMaxScore: number;
   isLaserSabre: boolean;
   onBackToCheckin: () => void;
-  renderPoolCard: (pool: Pool, poolIndex: number, openNext?: PoolOpenNext) => React.ReactNode;
+  renderPoolCard: (
+    pool: Pool,
+    poolIndex: number,
+    openNext?: PoolOpenNext,
+    onPrintPool?: () => void
+  ) => React.ReactNode;
   /** Entrée en équipes : colonne « Cat. » des poules (#1864) */
   isTeamEntry: boolean;
   /** Tour en vagues (ordre « waves » de la formule) : barre des vagues */
@@ -56,7 +61,7 @@ interface PoolsPhaseProps {
   singlePoolIndex: number;
   setSinglePoolIndex: Dispatch<SetStateAction<number>>;
   /** Boîte d'impression des feuilles de poule : choix des poules, aperçu, PDF (#2603) */
-  onPrint: () => void;
+  onPrint: (numbers?: number[]) => void;
   /** Suivi des impressions de l'épreuve (docs/adr/0064) */
   printTracking?: PrintTracking;
 }
@@ -160,7 +165,7 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
             poolsViewMode={poolsViewMode}
             onPoolsViewModeChange={onPoolsViewModeChange}
             poolCount={pools.length}
-            onPrint={onPrint}
+            onPrint={() => onPrint()}
             printSummary={printSummary}
             codeSearch={
               <MatchCodeSearch
@@ -193,7 +198,8 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
                       renderPoolCard(
                         pools[singlePoolIndex],
                         singlePoolIndex,
-                        openNextFor(pools[singlePoolIndex].id)
+                        openNextFor(pools[singlePoolIndex].id),
+                        () => onPrint([pools[singlePoolIndex].number])
                       )}
                   </Suspense>
                 </div>
@@ -211,7 +217,9 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
             >
               <Suspense fallback={<PoolViewSkeleton />}>
                 {pools.map((pool, poolIndex) =>
-                  renderPoolCard(pool, poolIndex, openNextFor(pool.id))
+                  renderPoolCard(pool, poolIndex, openNextFor(pool.id), () =>
+                    onPrint([pool.number])
+                  )
                 )}
               </Suspense>
             </div>

@@ -62,6 +62,15 @@ describe('empreinte de la feuille de poule', () => {
     expect(poolSheetFingerprint(pool({ strip: 4 }))).not.toBe(base);
   });
 
+  it('ignore les scores saisis après coup : la feuille imprimée reste à jour', () => {
+    const p = pool();
+    const scored = {
+      ...p,
+      matches: p.matches.map(m => ({ ...m, scoreA: 5, scoreB: 3, status: 'finished' })),
+    } as PoolSheetSource;
+    expect(poolSheetFingerprint(scored)).toBe(poolSheetFingerprint(p));
+  });
+
   it('ordre des matchs de la feuille : un autre ordre change l’empreinte', () => {
     const p = pool();
     const swapped = p.matches.map(m =>
