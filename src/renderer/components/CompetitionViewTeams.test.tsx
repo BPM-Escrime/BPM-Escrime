@@ -623,6 +623,13 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
     expect(
       screen.queryAllByRole('button', { name: 'Annuler ce carton (Directoire technique)' })
     ).toEqual([]);
+    // Vue classement : l’exclue figure dans la liste des retirées (o.99.7.b, sans rang)
+    cleanup();
+    openAt(comp.id, 'teamranking');
+    renderView(comp);
+    const list = await screen.findByRole('list', { name: /retirées ou exclues/ });
+    expect(within(list).getByText(excludedName)).toBeInTheDocument();
+    expect(within(list).getByText('Exclue')).toBeInTheDocument();
     noTeamWrite();
     expect(divergences(comp.id)).toEqual([]);
   });
@@ -647,6 +654,8 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
       matchId: first.id,
       reason: 'abandon',
     });
+    // Abandon : rencontres de poule gardées au classement, pas annulées (ADR-0028 § 4)
+    expect(screen.queryAllByText('Rencontre annulée : équipe retirée')).toHaveLength(0);
     expect((await screen.findAllByText("N'a pas terminé")).length).toBe(
       db
         .getTeamMatchesByCompetition(comp.id)

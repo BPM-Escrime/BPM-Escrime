@@ -405,6 +405,12 @@ d('carton noir individuel et retrait d’équipe (docs/adr/0028 § 4)', () => {
     expect((await teamsOf(comp.id)).poolRanking.map((r: { teamId: string }) => r.teamId)).toContain(
       target.teamAId
     );
+    expect(
+      (await teamsOf(comp.id)).finalRanking.rows.some(
+        (r: { teamId: string; rank: number | null }) =>
+          r.teamId === target.teamAId && typeof r.rank === 'number'
+      )
+    ).toBe(true);
     await reject('withdrawTeam', input).toMatchObject({ code: 'team_withdrawn' });
     await reject('withdrawTeam', { ...input, teamId: 'x' }).toMatchObject({
       code: 'team_not_in_match',
