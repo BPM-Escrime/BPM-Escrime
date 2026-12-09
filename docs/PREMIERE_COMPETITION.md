@@ -239,6 +239,8 @@ Au-dessus du tableau :
 - L'icône d'imprimante imprime le tableau.
 - **Options** : attribue les pistes (**Assignation auto**, **Désaffecter tout**) et exporte le tableau (**Export PDF**, **Arbre PDF**).
 
+Le **mode de tirage** (placement, graine, PV de tirage) est affiché sous le tableau.
+
 Les cartes du tableau portent aussi des boutons **Piste** et **Arbitre** pour organiser les matchs.
 
 Chaque carte affiche en haut à gauche le **code court** du match : **F** (finale), **D1**, **D2** (demi-finales), **Q1** à **Q4** (quarts), **H** (tableau de 16), **S** (de 32), **T** (de 64), puis la taille du tour suivie de **M** à partir du tableau de 128 (**128M1**). Les tableaux de classement sont préfixés par leur lettre (**CD1**…). Ce code figure aussi sur les feuilles de match PDF, l'arbre imprimé, les tablettes et les écrans. L'en-tête de chaque tour indique son avancement (matchs saisis / à disputer), en vert quand le tour est complet.

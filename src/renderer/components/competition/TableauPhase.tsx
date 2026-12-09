@@ -255,33 +255,6 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           />
         </div>
       )}
-      {competitionInfo && tableauMatches.length > 0 && (
-        <div className="tableau-draw-area">
-          <TableauDrawPanel
-            competitionId={competitionId}
-            competition={competitionInfo}
-            group={postPoolSplitCriteria ? activeSplitGroup : null}
-            size={deriveFirstRound(tableauMatches)}
-            entrants={ranking.map(r => ({
-              id: r.fencer.id,
-              name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
-              affiliation: r.fencer.club || r.fencer.nationality || null,
-              entryRank: r.fencer.ranking ?? null,
-            }))}
-            emplacements={tableauEmplacements(tableauMatches)}
-            byEntryRank={byEntryRank}
-            refreshKey={tableauMatches}
-            played={tableauMatches.some(m => !!m.winner && !m.isBye)}
-            onReplay={
-              onGenerateTableau && !closedStage
-                ? async (seed, replace) => {
-                    await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
-                  }
-                : undefined
-            }
-          />
-        </div>
-      )}
       <TableauView
         engineDraw={engineDraw}
         byEntryRank={byEntryRank}
@@ -327,6 +300,34 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
           }
         }}
       />
+      {/* Mode de tirage sous le tableau (#2600) : l'arbre et les matchs d'abord */}
+      {competitionInfo && tableauMatches.length > 0 && (
+        <div className="tableau-draw-area tableau-draw-area--bottom">
+          <TableauDrawPanel
+            competitionId={competitionId}
+            competition={competitionInfo}
+            group={postPoolSplitCriteria ? activeSplitGroup : null}
+            size={deriveFirstRound(tableauMatches)}
+            entrants={ranking.map(r => ({
+              id: r.fencer.id,
+              name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
+              affiliation: r.fencer.club || r.fencer.nationality || null,
+              entryRank: r.fencer.ranking ?? null,
+            }))}
+            emplacements={tableauEmplacements(tableauMatches)}
+            byEntryRank={byEntryRank}
+            refreshKey={tableauMatches}
+            played={tableauMatches.some(m => !!m.winner && !m.isBye)}
+            onReplay={
+              onGenerateTableau && !closedStage
+                ? async (seed, replace) => {
+                    await onGenerateTableau(null, thirdPlaceMatch, { seed, replace });
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )}
     </Suspense>
   );
 };
