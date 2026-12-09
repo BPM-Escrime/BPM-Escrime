@@ -1009,10 +1009,10 @@ class RefereeAppBase {
   }
 
   // Carton de passivité : décerné aux deux tireurs, hors cumul des cartons classiques (FIE t.124,
-  // août 2026). P-rouge : un point à chaque tireur ; P-noir : fin du combat (#2214). Élimination
-  // directe seulement (t.124.1) : le bouton est masqué en poule (updateCardButtons)
+  // août 2026). P-rouge : un point à chaque tireur ; P-noir : fin du combat (#2214). Escrime
+  // olympique, élimination directe seulement (t.124.1) : bouton masqué sinon (updatePassivityButtons)
   addPassivityCard() {
-    if (!this.currentMatch) return;
+    if (!this.passivityAvailable()) return;
     if (this.cyranoCardLocked()) return;
     if (this.matchStatus === 'not_started') {
       this.showNotification(window.T('referee.start_first'));
@@ -1029,7 +1029,6 @@ class RefereeAppBase {
       this.showNotification(window.T('referee.passivity_last_touch'));
       return;
     }
-    if (!(this.currentMatch && this.currentMatch.isTableau)) return;
     const card = BPRefereeCards.nextPassivityCard(this.cardsA);
     if (!card) return;
     this.pushHistory('card');
@@ -1052,9 +1051,16 @@ class RefereeAppBase {
     this.finishByPassivity();
   }
 
-  // Carton P : élimination directe seulement en individuel (FIE t.124.1), masqué en poule
+  // Carton P individuel : escrime olympique, élimination directe seulement (FIE t.124.1)
+  passivityAvailable() {
+    return (
+      !!(this.currentMatch && this.currentMatch.isTableau) && ['E', 'F', 'S'].includes(this.weapon)
+    );
+  }
+
+  // Bouton P masqué en poule et hors escrime olympique (arme à la carte, Sabre Laser)
   updatePassivityButtons() {
-    const noPassivity = !(this.currentMatch && this.currentMatch.isTableau);
+    const noPassivity = !this.passivityAvailable();
     document.querySelectorAll('.card-btn-passivity').forEach(btn => (btn.hidden = noPassivity));
   }
 

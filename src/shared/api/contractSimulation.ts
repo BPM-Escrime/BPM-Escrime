@@ -44,7 +44,8 @@ export const simulationOperations = {
   recordMatchEvents: command({
     description:
       'Événements d’un combat relevés par l’arène (cartons, touches par zone, sorties de piste, chrono) : remplacent ceux du match d’un bloc ; listes vides : effacés (rappel du match précédent). ' +
-      '« found » faux : match pas en base. Détails du combat, rien au journal ; le score passe par recordScore.',
+      '« found » faux : match pas en base. Cartons P (p-red, p-black) écartés sur un match de poule et hors escrime olympique (t.124.1). ' +
+      'Détails du combat, rien au journal ; le score passe par recordScore.',
     input: z.object({
       competitionId: CompetitionId,
       matchId: Id.describe('Identifiant du match en base (composite pour le tableau)'),

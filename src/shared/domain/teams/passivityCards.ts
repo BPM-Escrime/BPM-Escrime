@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Cartons P (non-combativité) d'une rencontre par équipes : règles pures
- * (docs/adr/0028 § 5 bis, lot C4 ; FIE t.124).
+ * (docs/adr/0028 § 5 bis, lot C4 ; FIE t.124). Match individuel : `individualPassivityAllowed`.
  * - Relais FIE des armes olympiques seulement : le Sabre Laser n'a pas de carton P (Livrets
  *   2026-2027 : l'anti-jeu y est une faute du 1er groupe) ; l'arme à la carte non plus.
  * - Carton donné **aux deux équipes**, valable pour la rencontre (9 relais) : rouge P, puis
@@ -32,6 +32,20 @@ export {
 /** Arme avec cartons P : escrime olympique (règlement FIE) */
 export const hasPassivityCards = (weapon: Weapon): boolean =>
   getWeaponCardConfig(weapon).escalation === 'fie';
+
+/** Types des cartons P d'un match individuel (tablette, appareils de piste) ; `p-yellow` : d'avant le 2026-12-09 */
+const INDIVIDUAL_PASSIVITY_CARDS: readonly string[] = ['p-yellow', 'p-red', 'p-black'];
+
+/** Carton P d'un match individuel */
+export const isIndividualPassivityCard = (cardType: string): boolean =>
+  INDIVIDUAL_PASSIVITY_CARDS.includes(cardType);
+
+/**
+ * Carton P possible sur un match individuel : escrime olympique, élimination directe seulement
+ * (t.124.1) ; aucun en poule (docs/adr/0028 § 5 bis, amendement du 2026-12-09)
+ */
+export const individualPassivityAllowed = (weapon: Weapon, poolMatch: boolean): boolean =>
+  !poolMatch && hasPassivityCards(weapon);
 
 export interface PassivityMeeting {
   matchId: string;

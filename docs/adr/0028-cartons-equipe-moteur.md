@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
@@ -296,7 +296,10 @@ vainqueur imposé par un noir P.
     t.124.1 donne la même suite (rouge P, puis noir P) et ne vise que l'**élimination directe** ;
     le Règlement de l'arbitrage FFE (2025-2026 § 1.4.1.1, 2026-2027 § 4.3.2) ne vise lui aussi
     que l'élimination directe et le tableau. En poule individuelle, aucun carton P : la tablette
-    ne le propose pas, et un carton P montré par un appareil est tracé sans être enregistré. Un
+    ne le propose pas, et un carton P montré par un appareil est tracé sans être enregistré. Le
+    moteur écarte aussi tout carton P individuel reçu (`recordMatchEvents`) sur un match de
+    poule, ou hors escrime olympique (arme à la carte, Sabre Laser : pas de carton P, comme en
+    équipes) ; la tablette ne propose le carton P qu'à ces conditions. Un
     `p-yellow` déjà porté sur une feuille de match reste lisible (feuilles PDF, arène) et ne
     compte pas dans la suite. Les cartons individuels restent hors journal (question 7).
 

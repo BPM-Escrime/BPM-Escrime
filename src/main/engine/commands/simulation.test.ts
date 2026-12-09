@@ -197,6 +197,55 @@ d('recordMatchEvents (#2175)', () => {
     expect(db.eventLog.getRevision(competitionId)).toBe(revision);
   });
 
+  it('cartons P écartés sur un match de poule (t.124.1 : élimination directe seulement), autres cartons gardés (ADR-0028 § 5 bis)', async () => {
+    const { a, b, matchId } = poolWithMatch();
+    const p = (id: string, fencerId: string, cardType: string) => ({
+      ...card(id, fencerId),
+      cardType,
+    });
+    await q('recordMatchEvents', {
+      competitionId,
+      matchId,
+      touches: [],
+      exits: [],
+      cards: [
+        p('p1', a.id, 'p-red'),
+        p('p2', b.id, 'p-red'),
+        p('p3', a.id, 'p-black'),
+        p('p4', b.id, 'p-yellow'),
+        card('c1', a.id),
+      ],
+    });
+    expect(db.getCards(matchId).map(c => c.id)).toEqual(['c1']);
+  });
+
+  it('cartons P écartés hors escrime olympique, même au tableau (arme à la carte, Sabre Laser)', async () => {
+    for (const weapon of [Weapon.CUSTOM, Weapon.LASER]) {
+      const otherId = db.createCompetition({
+        title: `Hors olympique ${weapon}`,
+        date: new Date('2026-12-06'),
+        weapon,
+        gender: Gender.MALE,
+        category: Category.SENIOR,
+        settings: buildDefaultCompetitionSettings({ weapon, category: Category.SENIOR }) as never,
+      }).id;
+      const add = (lastName: string) =>
+        db.addFencer(otherId, { firstName: 'P', lastName } as never) as Fencer;
+      const de = db.createMatch({ number: 1, fencerA: add('A'), fencerB: add('B'), maxScore: 15 });
+      await q('recordMatchEvents', {
+        competitionId: otherId,
+        matchId: de.id,
+        touches: [],
+        exits: [],
+        cards: [
+          { ...card(`p-${weapon}`, de.fencerA!.id), cardType: 'p-red' },
+          card(`c-${weapon}`, de.fencerA!.id),
+        ],
+      });
+      expect(db.getCards(de.id).map(c => c.id)).toEqual([`c-${weapon}`]);
+    }
+  });
+
   it('match pas en base : found faux, rien d’écrit', async () => {
     expect(
       await q('recordMatchEvents', {
