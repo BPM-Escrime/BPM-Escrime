@@ -4,6 +4,8 @@
  * Licensed under GPL-3.0
  */
 
+import { isoDay } from './birthDate';
+
 /** Langue de l'interface → étiquette BCP 47 utilisée par Intl. */
 const BCP47: Record<string, string> = {
   fr: 'fr-FR',
@@ -42,6 +44,21 @@ type DateInput = Date | string | number;
 
 export function formatDate(value: DateInput, options?: Intl.DateTimeFormatOptions): string {
   return new Date(value).toLocaleDateString(getActiveLocale(), options);
+}
+
+/**
+ * Jour calendaire (date de l'épreuve, date de naissance) : jour enregistré (isoDay) affiché sans
+ * conversion de fuseau. Date à minuit UTC en base : sinon la veille à l'ouest de Greenwich.
+ * Vide si la date est absente ou invalide.
+ */
+export function formatDay(
+  value: unknown,
+  options?: Intl.DateTimeFormatOptions,
+  locale: string = getActiveLocale()
+): string {
+  const day = isoDay(value);
+  if (!day) return '';
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, { ...options, timeZone: 'UTC' });
 }
 
 export function formatTime(value: DateInput, options?: Intl.DateTimeFormatOptions): string {

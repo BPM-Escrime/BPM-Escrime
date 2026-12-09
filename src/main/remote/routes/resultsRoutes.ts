@@ -7,6 +7,7 @@ import { FencerStatus, MatchStatus } from '../../../shared/types';
 import type { Fencer, PoolRanking } from '../../../shared/types';
 import { finalRanking, type TableauResult } from '../../../shared/domain/ranking/finalRanking';
 import type { RouteContext } from './context';
+import { isoDay } from '../../../shared/utils/birthDate';
 import { matchCodeOf } from '../matchCodeLookup';
 import {
   scoreValue,
@@ -233,6 +234,8 @@ export function registerResultsRoutes(ctx: RouteContext): void {
             id: competition.id,
             title: competition.title,
             date: competition.date,
+            // Jour AAAA-MM-JJ enregistré : affiché sans décalage de fuseau par la page distante
+            day: isoDay(competition.date),
             weapon: competition.weapon,
           },
           pools: poolResults,
@@ -306,6 +309,7 @@ export function registerResultsRoutes(ctx: RouteContext): void {
           id: competition.id,
           title: competition.title,
           date: competition.date,
+          day: isoDay(competition.date),
           weapon: competition.weapon,
         },
         pools: poolResults,

@@ -489,13 +489,16 @@
 
         function render(data) {
           lastData = data;
-          const dateStr = data.competition.date
-            ? new Date(data.competition.date).toLocaleDateString(
+          // Jour enregistré (AAAA-MM-JJ) lu en UTC : pas de veille à l'ouest de Greenwich
+          const day = data.competition.day;
+          const dateStr = day
+            ? new Date(day + 'T00:00:00Z').toLocaleDateString(
                 document.documentElement.lang || undefined,
                 {
                   day: '2-digit',
                   month: 'long',
                   year: 'numeric',
+                  timeZone: 'UTC',
                 }
               )
             : '';

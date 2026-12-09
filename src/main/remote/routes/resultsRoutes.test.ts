@@ -1,8 +1,8 @@
 /**
  * Tests de la page publique des résultats : tours du tableau (#1858).
  */
-import { describe, it, expect } from 'vitest';
-import { publicTableauRounds } from './resultsRoutes';
+import { describe, it, expect, vi } from 'vitest';
+import { publicTableauRounds, registerResultsRoutes } from './resultsRoutes';
 
 const f = (id: string) => ({ id, lastName: id.toUpperCase(), firstName: 'X', club: 'C' });
 
@@ -41,5 +41,36 @@ describe('publicTableauRounds (#1858)', () => {
 
   it('sans tableau : liste vide', () => {
     expect(publicTableauRounds(undefined)).toEqual([]);
+  });
+});
+
+describe('GET /api/competitions/:id/results-data : jour de l’épreuve', () => {
+  it('expose le jour AAAA-MM-JJ enregistré (minuit UTC en base), sans décalage de fuseau', () => {
+    const handlers: Record<string, (req: any, res: any) => unknown> = {};
+    const ctx: any = {
+      app: {
+        get: (path: string, h: any) => {
+          handlers[path] = h;
+        },
+        post: vi.fn(),
+      },
+      db: {
+        getCompetition: () => ({
+          id: 'c1',
+          title: 'Open',
+          date: new Date('2026-09-01T00:00:00.000Z'),
+          weapon: 'E',
+        }),
+        getSessionState: () => null,
+        getCompetitionPools: () => [],
+      },
+    };
+    registerResultsRoutes(ctx);
+    const res: any = { status: () => res, json: (b: unknown) => (res.body = b) };
+    handlers['/api/competitions/:competitionId/results-data'](
+      { params: { competitionId: 'c1' } },
+      res
+    );
+    expect(res.body.competition.day).toBe('2026-09-01');
   });
 });

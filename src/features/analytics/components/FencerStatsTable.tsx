@@ -22,6 +22,7 @@ import {
   useColumnVisibility,
   type ColumnDef,
 } from '../../../renderer/components/analytics/ColumnsMenu';
+import { formatDay } from '../../../shared/utils/localeFormat';
 
 interface FencerStatsTableProps {
   competition: Competition;
@@ -192,7 +193,7 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
         tr:nth-child(even) td { background: #f9fafb; }
       </style></head><body>
       <h1>${t('stats.title')}</h1>
-      <h2>${competition.title} — ${competition.date instanceof Date ? competition.date.toLocaleDateString() : ''}</h2>
+      <h2>${competition.title} — ${formatDay(competition.date)}</h2>
       <table><thead><tr>
         <th>Nom / Prénom</th>
         <th>Club</th>

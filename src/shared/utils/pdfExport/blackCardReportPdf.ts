@@ -8,6 +8,7 @@
 
 import { savePDF, BASE_CSS } from './core';
 import { escHtml } from './bookToc';
+import { formatDay } from '../localeFormat';
 
 export interface BlackCardReportEntry {
   fencer: { lastName: string; firstName?: string; license?: string; club?: string };
@@ -50,10 +51,6 @@ const GENDERS: Record<string, string> = { M: 'Hommes', F: 'Dames', X: 'Mixte', M
 /** Document fédéral français : dates et heures au format français, quelle que soit l'interface */
 const REPORT_LOCALE = 'fr-FR';
 
-const fmtDate = (d?: Date): string =>
-  d && !Number.isNaN(d.getTime())
-    ? d.toLocaleDateString(REPORT_LOCALE, { day: '2-digit', month: 'long', year: 'numeric' })
-    : '';
 const fmtTime = (d?: Date): string =>
   d && !Number.isNaN(d.getTime())
     ? d.toLocaleTimeString(REPORT_LOCALE, { hour: '2-digit', minute: '2-digit' })
@@ -81,7 +78,7 @@ export function generateBlackCardReportHTML(
     <h2>Compétition</h2>
     <table class="kv">
       ${row('Intitulé', competition.title)}
-      ${row('Date', fmtDate(competition.date))}
+      ${row('Date', formatDay(competition.date, { day: '2-digit', month: 'long', year: 'numeric' }, REPORT_LOCALE))}
       ${row('Lieu', competition.location)}
       ${row('Organisateur', competition.organizer)}
       ${row('Arme', WEAPONS[competition.weapon ?? ''] ?? competition.weapon)}
