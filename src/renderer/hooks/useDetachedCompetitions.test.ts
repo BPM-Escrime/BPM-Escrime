@@ -37,8 +37,8 @@ describe('useDetachedCompetitions', () => {
     expect(window.open).toHaveBeenCalledWith(
       expect.stringContaining('#detached=c1'),
       'bpm-competition-c1',
-      // Navigateur (mode serveur) : une fenêtre, pas un onglet
-      expect.stringMatching(/^popup,width=\d+,height=\d+$/)
+      // Navigateur (mode serveur) : une fenêtre, pas un onglet ; taille et place : le navigateur
+      'popup'
     );
     expect(hook.result.current.isDetached('c1')).toBe(true);
     // Seconde demande : premier plan, pas de seconde fenêtre

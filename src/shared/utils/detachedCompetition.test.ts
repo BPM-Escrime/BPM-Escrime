@@ -3,10 +3,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  DETACHED_WINDOW_FEATURES,
   detachedCompetitionDirty,
   detachedCompetitionId,
   detachedCompetitionUrl,
-  detachedWindowFeatures,
   isDetachedMessage,
   postMessageTarget,
 } from './detachedCompetition';
@@ -60,11 +60,8 @@ describe('detachedCompetition', () => {
     expect(isDetachedMessage({ type: 'bpm:close-window', competitionId: 'a' })).toBe(true);
   });
 
-  it('options de window.open : fenêtre (popup), taille bornée à l’écran', () => {
-    expect(detachedWindowFeatures(1920, 1080)).toBe('popup,width=1400,height=900');
-    expect(detachedWindowFeatures(1280, 720)).toBe('popup,width=1280,height=720');
-    // Écran inconnu (0, NaN) : taille par défaut
-    expect(detachedWindowFeatures(0, Number.NaN)).toBe('popup,width=1400,height=900');
+  it('option de window.open : une fenêtre (popup), sans taille ni position imposées', () => {
+    expect(DETACHED_WINDOW_FEATURES).toBe('popup');
   });
 
   it('origine file:// opaque : cible « * »', () => {

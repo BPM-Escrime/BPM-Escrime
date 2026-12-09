@@ -50,19 +50,12 @@ export function detachedCompetitionUrl(
 export const detachedWindowName = (competitionId: string): string =>
   `bpm-competition-${competitionId}`;
 
-/** Taille par défaut d'une fenêtre détachée (celle de la fenêtre principale) */
-const DETACHED_SIZE = { width: 1400, height: 900 };
-
 /**
- * Options de window.open : sans elles, un navigateur (mode serveur, ADR-0060) ouvre un onglet,
- * pas une fenêtre à placer sur un autre écran. Taille bornée à l'écran disponible. Dans
- * Electron, la place mémorisée (main) l'emporte sur ces options.
+ * Option de window.open : sans elle, un navigateur (mode serveur, ADR-0060) ouvre un onglet, pas
+ * une fenêtre à placer sur un autre écran. Ni taille ni position : le navigateur les décide
+ * (ADR-0061) ; dans Electron, le main les impose (place mémorisée).
  */
-export function detachedWindowFeatures(availWidth: number, availHeight: number): string {
-  const fit = (avail: number, max: number) =>
-    Math.floor(avail) > 0 ? Math.min(max, Math.floor(avail)) : max;
-  return `popup,width=${fit(availWidth, DETACHED_SIZE.width)},height=${fit(availHeight, DETACHED_SIZE.height)}`;
-}
+export const DETACHED_WINDOW_FEATURES = 'popup';
 
 /**
  * Messages entre fenêtres (postMessage). Détachée → principale : rattacher (avec l'état
