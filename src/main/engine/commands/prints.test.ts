@@ -5,6 +5,7 @@
  * en lecture seule.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { z } from 'zod';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
@@ -150,6 +151,11 @@ d('recordPrint / listPrints (docs/adr/0064)', () => {
     await expect(
       call('recordPrint', { competitionId: id, output: 'pdf', documents: many(501) })
     ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
+
+  it('sorties strictes (ADR-0008)', () => {
+    expect(contract.recordPrint.output).toBeInstanceOf(z.ZodObject);
+    expect(contract.listPrints.output).toBeInstanceOf(z.ZodObject);
   });
 
   it('droits : recordPrint en competition:write, listPrints en lecture, seul listPrints exposé au MCP', () => {

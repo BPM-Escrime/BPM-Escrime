@@ -98,6 +98,27 @@ describe('DocumentPrintDialog — navigateur', () => {
     expect(onClose).toHaveBeenCalledWith('print');
   });
 
+  it('PDF absent sans la capacité, présent avec (ADR-0021)', async () => {
+    renderDialog(false);
+    expect(screen.queryByText('print.save_pdf')).not.toBeInTheDocument();
+    cleanup();
+    const exportPdf = vi.fn(async () => true);
+    const platform = fakePlatform({ over: { exportPdf } });
+    const onClose = vi.fn();
+    render(
+      <PlatformProvider
+        platform={{ ...platform, capabilities: { ...platform.capabilities, printToPdf: true } }}
+      >
+        <DocumentPrintDialog title="t" html="<p>doc</p>" pdfFileName="x.pdf" onClose={onClose} />
+      </PlatformProvider>
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText('print.save_pdf'));
+    });
+    expect(exportPdf).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledWith('pdf');
+  });
+
   it('Annuler : rien rendu, rien imprimé', () => {
     const { onClose, platform } = renderDialog(false);
     fireEvent.click(screen.getByText('actions.cancel'));
