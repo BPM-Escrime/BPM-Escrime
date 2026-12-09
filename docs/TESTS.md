@@ -115,9 +115,9 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
 | `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 181 | 1124 |
-| E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 67 | 498 |
+| `src/renderer/components/` | 181 | 1131 |
+| E2E Playwright (`e2e/`) | 26 | 64 |
+| `src/remote/` | 67 | 505 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -125,13 +125,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 5 | 24 |
+| `src/shared/api/` | 5 | 27 |
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **813** | **6746** |
+| **Total** | **814** | **6764** |
 
-Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 788 fichiers, 6700 tests. E2E : 26 fichiers, 64 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7084,11 +7084,12 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/AddFencerModal.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/AddFencerModal.test.tsx</code> — 11 tests</summary>
 
 - **AddFencerModal**
   - fenêtre de saisie : un clic à côté ne la ferme pas
   - ajoute un tireur avec nom en majuscules puis ferme
+  - saisit la date de naissance et la licence (fichiers FFF)
   - ne soumet pas sans nom/prénom
   - annuler efface les champs sans fermer la modale
   - droitier par défaut, gaucher transmis
@@ -7363,11 +7364,13 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 8 tests</summary>
 
 - **EditFencerModal**
   - préremplit les champs depuis le tireur
   - enregistre les modifications (nom en majuscules) puis ferme
+  - date de naissance préremplie (base : minuit UTC), modifiable et effaçable
+  - licence et champs des fichiers FFF modifiables
   - le bouton fermer ferme la modale
 - **EditFencerModal : entrée en équipes (docs/adr/0043, F4c)**
   - préremplit les membres et le niveau ; individuel : aucun champ d’équipe
@@ -7829,11 +7832,13 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/TeamTableauView.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/TeamTableauView.test.tsx</code> — 3 tests</summary>
 
 - **TeamTableauView : petite finale et tableaux de classement (ADR-0046)**
   - petite finale, puis tableaux de classement titrés par leurs places
   - sans « toutes les places » : aucun tableau de classement
+- **TeamTableauView : raccourci vers la recherche par code (#2476)**
+  - Ctrl+F depuis un autre champ : focus sur le code ; Q1 + Entrée ouvre la saisie
 
 </details>
 
@@ -9286,7 +9291,7 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/MatchCodeSearch.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/tableau/MatchCodeSearch.test.tsx</code> — 8 tests</summary>
 
 - **MatchCodeSearch**
   - Entrée : recherche ; message affiché sous le champ, effacé à la frappe
@@ -9294,6 +9299,9 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - Échap vide le champ
   - resetToken qui change : champ vidé et focus rendu
   - « / » hors d’un champ : focus sur la recherche
+  - Ctrl+F / Cmd+F, même depuis un autre champ : focus et code précédent sélectionné
+  - « / » dans un champ, Ctrl+Maj+F : pas de saut
+  - boîte de dialogue ouverte : raccourcis inactifs
 
 </details>
 
@@ -9640,6 +9648,13 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 <summary><code>e2e/electron/dt-view.spec.ts</code> — 1 test</summary>
 
 - vue DT : connexion par mot de passe, épreuve suivie en lecture seule
+
+</details>
+
+<details>
+<summary><code>e2e/electron/fencer-birthdate.spec.ts</code> — 1 test</summary>
+
+- date de naissance : préremplie, modifiée dans la fiche, relue au même jour
 
 </details>
 
@@ -10506,13 +10521,21 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 3 tests</summary>
+<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 10 tests</summary>
 
 - **setup : contrôles construits**
   - crée un bouton CA par tireur, sans crayon ni modale de correction
   - est idempotent : un second setup ne duplique rien
 - **contre-attaque « CA »**
   - visible seulement si le réglage du poste est allumé (applySession)
+- **victoire « V » (score limite, escrime olympique)**
+  - crée un bouton V par tireur dans la rangée des cartons
+  - visible en olympique avec score limite ; caché au Sabre Laser, en barème perso ou sans limite
+  - score limite reçu du serveur : mémorisé et bouton V affiché (setLimit)
+  - V porte le tireur à 15 et propose la fin du match
+  - suit le score limite du match (5 en poule)
+  - touche refusée (match non commencé, appareil maître) : pas de fin de match
+  - score limite déjà atteint par un tireur : V sans effet
 
 </details>
 
@@ -11154,11 +11177,15 @@ Unitaires : 788 fichiers, 6683 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/registration.test.ts</code> — 2 tests</summary>
+<summary><code>src/shared/api/registration.test.ts</code> — 5 tests</summary>
 
 - **tireur saisi ou importé → commandes d’inscription : catégorie (docs/adr/0039)**
   - catégorie reconnue transmise, vide ou inconnue effacée
   - inscription : catégorie importée gardée
+- **date de naissance → jour du contrat**
+  - minuit local (fichiers FFF, saisie) : même jour, quel que soit le fuseau
+  - minuit UTC (base) : même jour
+  - absente : effacée
 
 </details>
 
