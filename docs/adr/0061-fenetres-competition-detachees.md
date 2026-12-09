@@ -29,27 +29,29 @@ code de synchronisation.
 - Rattacher : la fenêtre détachée l'annonce à la principale par `postMessage`. La principale
   vérifie l'émetteur (`event.source`, une fenêtre qu'elle a ouverte), ferme la fenêtre et rouvre
   l'onglet.
+- Une autre épreuve demandée depuis la fenêtre détachée (compétition fille…) s'ouvre dans la
+  principale, par le même canal (`postMessage`, message `bpm:open-competition`).
 - Fermer la fenêtre détachée vaut la croix de l'onglet : l'épreuve est fermée (saisie distante
   arrêtée).
 - Fermer ou recharger la fenêtre principale ferme les fenêtres détachées.
 - Ouvrir une épreuve déjà détachée (accueil, palette) met sa fenêtre au premier plan.
 - Aucun nouveau canal IPC, aucune nouvelle opération du contrat : `window.open` et `postMessage`
-  sont des API web. Le même code marche dans le navigateur (mode serveur, ADR-0060).
+  sont des API web.
 
 ## Conséquences
 
 - La fenêtre détachée recharge l'épreuve par le contrat ; l'état local de l'onglet (phase
   affichée, filtres) n'est pas transporté.
-- Le menu natif agit sur la fenêtre principale. « Enregistrer sous » prend l'épreuve de la
-  dernière fenêtre mise au premier plan.
+- « Enregistrer sous » prend l'épreuve de la dernière fenêtre mise au premier plan.
 - La confirmation « modifications non sauvegardées » de la croix ne s'applique pas à la croix de
   la fenêtre détachée (les écritures passent par le contrat et sont enregistrées).
 - Reste à faire : mémoriser l'écran et la position de chaque fenêtre, rouvrir les fenêtres au
-  démarrage, glisser l'onglet hors de la barre pour le détacher.
+  démarrage, glisser l'onglet hors de la barre pour le détacher, vérifier le mode serveur dans
+  le navigateur (ADR-0060), où rien de ce mécanisme n'est propre à Electron.
 
 ## Alternatives écartées
 
 - Plusieurs instances de l'application — deux processus sur la même base SQLCipher, verrous.
-- Nouvelle méthode `DesktopServices.openCompetitionWindow` (canal IPC) — `window.open` suffit,
-  marche aussi dans le navigateur, et le main garde la main par `setWindowOpenHandler`.
+- Nouvelle méthode `DesktopServices.openCompetitionWindow` (canal IPC) — `window.open` suffit
+  et le main garde la main par `setWindowOpenHandler`.
 - Vues multiples dans une fenêtre (`WebContentsView`) — ne couvre pas le multi-écrans.

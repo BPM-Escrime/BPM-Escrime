@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useCallback, useRef, useState, Suspense } from 'react';
+import React, { useCallback, useState, Suspense } from 'react';
 import { Shield } from 'lucide-react';
 import CompetitionList from './components/CompetitionList';
 
@@ -62,13 +62,8 @@ import { AppTabBar } from './components/app/AppTabBar';
 import { AppHeader } from './components/app/AppHeader';
 import { trainingAvailable } from './api/trainingApi';
 import { DetachedBar } from './components/app/DetachedBar';
-import { useDetachedCompetitions } from './hooks/useDetachedCompetitions';
-import {
-  detachedCompetitionId,
-  postMessageTarget,
-  type DetachedMessage,
-} from '@shared/utils/detachedCompetition';
-import type { Competition } from '../shared/types';
+import { useCompetitionWindows } from './hooks/useCompetitionWindows';
+import { detachedCompetitionId } from '@shared/utils/detachedCompetition';
 
 /** Fenêtre de compétition détachée (multi-écrans) : épreuve affichée ; null pour la principale */
 const DETACHED_ID = detachedCompetitionId(window.location.href);
@@ -79,7 +74,6 @@ interface AppContentProps {
 }
 
 const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
-  const isDetachedWindow = detachedId !== null;
   const { t, changeTheme, changeLanguage } = useTranslation();
   const { showToast, showActionableError } = useToast();
   const { runOperation } = useOperation();
@@ -225,77 +219,28 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     confirm,
   });
 
-  // Multi-écrans : épreuves détachées dans leur fenêtre (fenêtre principale seulement)
-  const detachedWindows = useDetachedCompetitions({
-    onAttach: id => void handleOpenCompetitionById(id),
-    onClosed: releaseCompetition,
-    onOpen: id => void handleOpenCompetitionById(id),
+  // Multi-écrans (ADR-0061) : onglets détachés dans leur fenêtre, rattachement
+  const desktop = usePlatform().desktop;
+  const {
+    isDetachedWindow,
+    detachTab: handleTabDetach,
+    selectCompetition,
+    openCompetitionById,
+    deleteCompetition,
+    attachToMain,
+  } = useCompetitionWindows({
+    detachedId,
+    view,
+    openCompetitions,
+    currentCompetition,
+    removeTab,
+    releaseCompetition,
+    selectCompetition: handleSelectCompetition,
+    openCompetitionById: handleOpenCompetitionById,
+    deleteCompetition: handleDeleteCompetition,
+    setCurrentCompetition: desktop ? id => desktop.setCurrentCompetition(id) : undefined,
+    onError: key => showToast(t(key), 'error'),
   });
-  const handleTabDetach = useCallback(
-    (competitionId: string) => {
-      if (!detachedWindows.detach(competitionId)) {
-        showToast(t('app.detach_failed'), 'error');
-        return;
-      }
-      // Onglet retiré sans fermer l'épreuve : la saisie distante continue
-      removeTab(competitionId);
-    },
-    [detachedWindows, removeTab, showToast, t]
-  );
-  /** Message à la fenêtre principale ; false si elle n'est plus là */
-  const postToMain = useCallback((message: DetachedMessage) => {
-    const opener = window.opener as Window | null;
-    if (!opener || opener.closed) return false;
-    opener.postMessage(message, postMessageTarget(window.location.origin));
-    return true;
-  }, []);
-  // Épreuve déjà détachée : sa fenêtre passe au premier plan au lieu d'un second onglet
-  const selectCompetition = useCallback(
-    (competition: Competition) => {
-      if (!detachedWindows.focus(competition.id)) void handleSelectCompetition(competition);
-    },
-    [detachedWindows, handleSelectCompetition]
-  );
-  const openCompetitionById = useCallback(
-    async (competitionId: string) => {
-      if (detachedWindows.focus(competitionId)) return;
-      // Fenêtre détachée : l'autre épreuve (compétition fille…) s'ouvre dans la principale
-      if (isDetachedWindow && postToMain({ type: 'bpm:open-competition', competitionId })) return;
-      await handleOpenCompetitionById(competitionId);
-    },
-    [detachedWindows, isDetachedWindow, postToMain, handleOpenCompetitionById]
-  );
-  const deleteCompetition = useCallback(
-    async (competitionId: string) => {
-      detachedWindows.close(competitionId);
-      await handleDeleteCompetition(competitionId);
-    },
-    [detachedWindows, handleDeleteCompetition]
-  );
-
-  // Fenêtre détachée : son épreuve ouverte au démarrage, fenêtre fermée si l'épreuve disparaît
-  const detachedLoaded = useRef(false);
-  useEffect(() => {
-    if (!detachedId) return;
-    void handleOpenCompetitionById(detachedId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule ouverture, au montage
-  }, []);
-  useEffect(() => {
-    if (!detachedId) return;
-    if (openCompetitions.some(o => o.competition.id === detachedId)) detachedLoaded.current = true;
-    else if (detachedLoaded.current) window.close();
-  }, [detachedId, openCompetitions]);
-  useEffect(() => {
-    if (detachedId && currentCompetition) {
-      document.title = `${currentCompetition.title} — BPM - Escrime`;
-    }
-  }, [detachedId, currentCompetition]);
-  const attachToMain = useCallback(() => {
-    if (!detachedId) return;
-    if (!postToMain({ type: 'bpm:attach-competition', competitionId: detachedId })) {
-      showToast(t('app.attach_unavailable'), 'error');
-    }
-  }, [detachedId, postToMain, showToast, t]);
 
   // Commandes « / » de la palette (docs/COMMANDES.md)
   const handleRunCommand = useCallback(
@@ -325,19 +270,6 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- commandes du menu : setters et fonctions de thème / langue stables
     [view, activeTabId, competitions, t, trainingActive, openCompetitionById]
   );
-
-  // Compétition affichée → main (« Enregistrer sous » l'exporte seule, #1117)
-  const desktop = usePlatform().desktop;
-  // Plusieurs fenêtres : la dernière mise au premier plan donne l'épreuve affichée
-  useEffect(() => {
-    const announce = () =>
-      desktop?.setCurrentCompetition(
-        view === 'competition' && currentCompetition ? currentCompetition.id : null
-      );
-    announce();
-    window.addEventListener('focus', announce);
-    return () => window.removeEventListener('focus', announce);
-  }, [desktop, view, currentCompetition]);
 
   const openClub = useCallback(() => {
     setClubTabOpen(true);

@@ -122,7 +122,7 @@ describe('CSP de session (#1343)', () => {
     expect(csp).toContain("style-src 'self' 'unsafe-inline';");
     expect(csp).toContain("script-src 'self';");
   });
-  it('seule la fenêtre principale est stricte', () => {
+  it('seules les fenêtres de l’application (principale, détachées) sont strictes', () => {
     expect(allowsInlineStyles(1, new Set([1]))).toBe(false);
     expect(allowsInlineStyles(2, new Set([1]))).toBe(true);
     expect(allowsInlineStyles(undefined, new Set([1]))).toBe(true);

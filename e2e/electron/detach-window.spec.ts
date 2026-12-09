@@ -17,6 +17,12 @@ test.describe('Fenêtre de compétition détachée (application Electron)', () =
     await expect(detached.getByRole('heading', { name: 'Appel' })).toBeVisible();
     await expect(detached.locator('.detached-bar')).toContainText('E2E Détachée');
     await expect(detached.locator('.tabs-container')).toHaveCount(0);
+    // Ni accueil ni en-tête général : la compétition seule
+    await expect(detached.locator('.competition-card')).toHaveCount(0);
+    await expect(detached.getByRole('button', { name: /nouvelle comp[eé]tition/i })).toHaveCount(0);
+    await expect(
+      detached.getByRole('button', { name: /revenir à la liste des comp/i })
+    ).toHaveCount(0);
     await expect(tab(win, 'E2E Détachée')).toHaveCount(0);
 
     // Rattacher : la fenêtre se ferme, l'onglet revient
