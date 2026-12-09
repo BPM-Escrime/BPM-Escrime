@@ -114,9 +114,9 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 31 | 315 |
 | `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 181 | 1131 |
-| E2E Playwright (`e2e/`) | 26 | 64 |
+| `src/renderer/hooks/` | 50 | 277 |
+| `src/renderer/components/` | 181 | 1135 |
+| E2E Playwright (`e2e/`) | 26 | 65 |
 | `src/remote/` | 67 | 505 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **814** | **6764** |
+| **Total** | **815** | **6773** |
 
-Unitaires : 788 fichiers, 6700 tests. E2E : 26 fichiers, 64 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6477,6 +6477,17 @@ Unitaires : 788 fichiers, 6700 tests. E2E : 26 fichiers, 64 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/poolView/usePoolOpenNext.test.ts</code> — 4 tests</summary>
+
+- **usePoolOpenNext**
+  - demande : saisie du premier match en attente ouverte, une seule fois par jeton
+  - fermeture : fin signalée ; enchaînement d’un match à l’autre : pas encore
+  - poule verrouillée ou sans match en attente : rien d’ouvert, fin signalée
+  - sans demande : rien ; saisie ouverte autrement puis fermée : pas de fin signalée
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 5 tests</summary>
 
 - **posteUiState**
@@ -8491,13 +8502,18 @@ Unitaires : 788 fichiers, 6700 tests. E2E : 26 fichiers, 64 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 8 tests</summary>
 
 - **barre des vagues d’un tour en vagues (docs/adr/0043)**
   - tour en vagues hors mode rapières : barre affichée, vague lancée au clic
   - vague lancée : suivante bloquée tant que la vague n’est pas saisie ; arrêt proposé
   - vagues arrêtées : reprise proposée
   - tour ordinaire : pas de barre des vagues
+- **champ « Poule (P3…) »**
+  - numéro saisi : « 3 », « P3 », « p 3 », « poule 3 » ; autre chose : null
+  - Ctrl+F : focus ; grille : demande d’ouverture à la seule poule visée, puis champ rendu
+  - vue « une poule » : la poule visée est affichée
+  - poule inconnue, terminée ou saisie invalide : message sous le champ
 
 </details>
 
@@ -9693,12 +9709,13 @@ Unitaires : 788 fichiers, 6700 tests. E2E : 26 fichiers, 64 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/electron/pools.spec.ts</code> — 3 tests</summary>
+<summary><code>e2e/electron/pools.spec.ts</code> — 4 tests</summary>
 
 - **Poules (application Electron)**
   - six tireurs pointés : une poule de 15 matchs
   - lancement par le moteur : PoolsGenerated au journal, source écran (#1980)
   - saisir un score de poule l’inscrit dans la matrice
+  - clavier seul : Ctrl+F, « P1 » + Entrée, score, retour au champ Poule (P3…)
 
 </details>
 
