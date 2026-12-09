@@ -75,7 +75,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0061](0061-fenetres-competition-detachees.md)        | Une compétition se détache dans sa propre fenêtre (multi-écrans) par `window.open`, rattachée par `postMessage` ; une instance, aucun canal IPC                                                                                       | Acceptée            |
 | [0062](0062-avancement-epreuves-accueil.md)           | Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse `listCompetitionProgress`, règle dans `shared/domain/progress`                                                                                              | Proposée            |
 | [0063](0063-appel-medical.md)                         | Appel médical : appel tablette, relais aux postes, chrono de pause blessure, journal (dépend de ADR-0059)                                                                                                                             | Proposée            |
-| [0064](0064-acces-http-affichages-publics.md)          | Accès HTTP en lecture seule pour les affichages publics (overlay OBS, #2642) : port dédié, routes d'affichage seulement (amende le cadre HTTPS de ADR-0029 pour ce port) | Proposée            |
+| [0064](0064-acces-http-affichages-publics.md)          | Accès HTTP en lecture seule pour les affichages publics (overlay OBS, #2642) : port dédié, routes d'affichage seulement (amendement de ADR-0029 proposé séparément) | Proposée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
