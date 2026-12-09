@@ -15,7 +15,7 @@ vi.mock('electron', () => ({
 import { createMenuActions } from './menuActions';
 
 function setup(
-  competition: { title: string } | null,
+  competition: { title: string; settings?: { backupDir?: string } } | null,
   dirs: {
     getBackupDir?: () => string;
     getCompetitionBackupDir?: (id: string) => string | null;
@@ -59,7 +59,8 @@ describe('createMenuActions (#1341)', () => {
 
   it('« Enregistrer sous » propose le dossier de sauvegarde de l’épreuve, sinon celui du poste (ADR-0030)', async () => {
     const own = setup(
-      { title: 'Open Paris' },
+      // Ancien réglage de l'épreuve : ignoré, le dossier vient du poste (ADR-0030)
+      { title: 'Open Paris', settings: { backupDir: '/ancien' } },
       { getBackupDir: () => '/poste', getCompetitionBackupDir: () => '/epreuve' }
     );
     own.actions.setCurrentCompetitionId('c1');
@@ -70,7 +71,8 @@ describe('createMenuActions (#1341)', () => {
     );
 
     const station = setup(
-      { title: 'Open Paris' },
+      // Ancien réglage de l'épreuve : ignoré, le dossier vient du poste (ADR-0030)
+      { title: 'Open Paris', settings: { backupDir: '/ancien' } },
       { getBackupDir: () => '/poste', getCompetitionBackupDir: () => null }
     );
     station.actions.setCurrentCompetitionId('c1');
