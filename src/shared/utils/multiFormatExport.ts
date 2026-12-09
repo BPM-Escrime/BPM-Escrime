@@ -14,6 +14,7 @@ import {
   Referee,
 } from '../types';
 import { getActiveLocale } from './localeFormat';
+import { isoDay } from './birthDate';
 import { finalRanking, type TableauResult } from '../domain/ranking/finalRanking';
 import { GREG_DEFAULT_LEVEL } from './gregPublication';
 import type { TeamResultForFFF } from './fencerExport';
@@ -342,6 +343,15 @@ function formatDateFR(date?: Date | string): string {
   return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
+/**
+ * Date de naissance jj.mm.aaaa : jour enregistré (isoDay), jamais celui de l'heure locale
+ * (base : minuit UTC, la veille à l'ouest de Greenwich)
+ */
+function formatBirthDateFR(date?: Date | string): string {
+  const day = isoDay(date);
+  return day ? `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(0, 4)}` : '';
+}
+
 function formatTimeFR(date?: Date | string): string {
   const d = date instanceof Date ? date : date ? new Date(date) : undefined;
   if (!d || isNaN(d.getTime())) return '';
@@ -485,7 +495,7 @@ export function exportResultsXMLFFE(
         ` Classement="${finalRank}"` +
         ` Nom="${escapeXml(f.lastName)}"` +
         ` Prenom="${escapeXml(f.firstName)}"` +
-        ` DateNaissance="${formatDateFR(f.birthDate)}"` +
+        ` DateNaissance="${formatBirthDateFR(f.birthDate)}"` +
         ` Sexe="${escapeXml(f.gender)}"` +
         ` Nation="${escapeXml(f.nationality || '')}"` +
         ` Region="${escapeXml(f.region || '')}"` +
@@ -514,7 +524,7 @@ export function exportResultsXMLFFE(
         ` ID="${a.ref}"` +
         ` Nom="${escapeXml(a.lastName)}"` +
         ` Prenom="${escapeXml(a.firstName)}"` +
-        ` DateNaissance="${formatDateFR(a.birthDate)}"` +
+        ` DateNaissance="${formatBirthDateFR(a.birthDate)}"` +
         ` Sexe="${escapeXml(a.gender)}"` +
         ` Arme="${escapeXml(competition.weapon)}"` +
         ` Nation="${escapeXml(a.nationality || '')}"` +
@@ -688,7 +698,7 @@ export function exportTeamResultsXMLFFE(
           ` ID="${f.ref}"` +
           ` Nom="${escapeXml(f.lastName)}"` +
           ` Prenom="${escapeXml(f.firstName)}"` +
-          ` DateNaissance="${formatDateFR(f.birthDate)}"` +
+          ` DateNaissance="${formatBirthDateFR(f.birthDate)}"` +
           ` Sexe="${escapeXml(f.gender)}"` +
           ` Nation="${escapeXml(f.nationality || '')}"` +
           ` Ligue="${escapeXml(f.region || '')}"` +

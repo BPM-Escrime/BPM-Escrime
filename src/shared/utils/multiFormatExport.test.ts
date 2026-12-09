@@ -195,6 +195,15 @@ describe('exportResultsXMLFFE', () => {
     expect(xml).toContain('Prenom="Pierre"');
   });
 
+  it('date de naissance : jour enregistré, quel que soit le fuseau', () => {
+    // Base : minuit UTC ; saisie ou import : minuit local
+    const base = makeFencer('f1', 1, { birthDate: new Date('2001-04-05T00:00:00.000Z') });
+    const saisi = makeFencer('f2', 2, { birthDate: new Date(2001, 0, 1) });
+    const xml = exportResultsXMLFFE(makeCompetition(), [makeRanking(base), makeRanking(saisi)], []);
+    expect(xml).toContain('DateNaissance="05.04.2001"');
+    expect(xml).toContain('DateNaissance="01.01.2001"');
+  });
+
   it('escapes XML special chars in title', () => {
     const comp = makeCompetition({ title: 'Test & "Comp" <2026>' });
     const xml = exportResultsXMLFFE(comp, [], []);
