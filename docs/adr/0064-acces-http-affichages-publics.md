@@ -10,7 +10,7 @@
 - Les contournements actuels (import du certificat dans le PC OBS, `localhost`, désactivation de HTTPS) sont hors de portée de la plupart des organisateurs, ou font passer tout le serveur en clair (mots de passe des arbitres, sessions). Ils sont documentés dans `TROUBLESHOOTING.md` (section « La source OBS (overlay) reste vide en HTTPS »).
 - L'overlay ne fait que lire des données d'affichage : `GET /api/arenas/:arenaId`, `GET /api/arenas/:arenaId/obs-json`, et une connexion Socket.IO en rôle `overlay`. Il ne saisit rien et n'a besoin d'aucun compte.
 
-## Proposition
+## Décision
 
 Cette section décrit une proposition à valider. Elle ne fixe aucune règle avant la validation du mainteneur.
 
@@ -23,7 +23,7 @@ Cette section décrit une proposition à valider. Elle ne fixe aucune règle ava
 4. Ne transporter sur ce port ni mot de passe, ni cookie `bp_token_arena{N}`, ni donnée de saisie.
 5. Afficher dans le configurateur d'overlay les deux URL : HTTPS (principal) et HTTP (public, pour OBS), avec la mention que la version HTTP est en clair et réservée à l'affichage.
 
-## Points à vérifier avant le code
+## Conséquences
 
 - Le filtrage du serveur distant (ADR-0029, `publicDto`) resterait la référence : le port public ne ferait que restreindre les routes servies, sans ajouter de donnée.
 - ADR-0029 interdit de servir des données complètes à un socket sans compte. Il faudrait limiter le rôle `overlay` aux champs d'affichage (nom, score, statut du match, chrono), et le prouver par test.
