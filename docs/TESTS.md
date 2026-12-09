@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 88 | 955 |
+| `src/shared/utils/` | 88 | 956 |
 | `src/shared/services/` | 7 | 59 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `doubleelimination` (`src/features/doubleelimination/`) | 1 | 13 |
@@ -129,9 +129,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **822** | **6842** |
+| **Total** | **822** | **6843** |
 
-Unitaires : 795 fichiers, 6775 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 795 fichiers, 6776 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1033,7 +1033,7 @@ Unitaires : 795 fichiers, 6775 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 65 tests</summary>
+<summary><code>src/shared/utils/multiFormatExport.test.ts</code> — 66 tests</summary>
 
 - **exportRankingCSV**
   - includes header row
@@ -1094,6 +1094,7 @@ Unitaires : 795 fichiers, 6775 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - renders pool ranking row
 - **export pour la fédération (#1949)**
   - calcule la saison sportive septembre → août
+  - saison et date de l’épreuve : jour enregistré, quel que soit le fuseau
   - sans données fédérales : ID vide (jamais l’identifiant interne), saison calculée
   - aller-retour import → export : ID, saison, domaine et valeurs brutes restitués
   - équipes : racine CompetitionParEquipes, nom fédéral, tireurs imbriqués, classement
