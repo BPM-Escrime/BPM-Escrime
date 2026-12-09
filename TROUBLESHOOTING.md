@@ -119,6 +119,18 @@ Vous pouvez décocher **Activer HTTPS** avant de démarrer, mais les mots de pas
 
 Détails : [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md).
 
+## La source OBS (overlay) reste vide en HTTPS
+
+OBS affiche la source navigateur avec son propre moteur (Chromium). Ce moteur refuse le certificat auto-signé du poste sans proposer d'exception : l'URL `https://<IP>:<port>/arene{N}/overlay` reste vide, sans message d'erreur. Un navigateur classique, lui, propose l'exception.
+
+Solutions possibles, par ordre de préférence :
+
+1. **Importer le certificat du poste** (`certs/server.pem`) dans le magasin de certificats de confiance du PC qui fait tourner OBS, puis redémarrer OBS. Le certificat reste HTTPS de bout en bout.
+2. **Passer par `localhost`** sur le PC qui fait tourner OBS, si l'overlay est sur le même poste.
+3. **Désactiver HTTPS** : OBS fonctionne en `http://…`, mais tout le serveur passe en clair (mots de passe des arbitres, sessions). À réserver à un réseau de confiance.
+
+Le certificat est lié à l'adresse IP du poste au moment de sa création. Si l'IP change, ou si OBS tourne sur un autre poste, la solution 1 doit être refaite avec un certificat régénéré.
+
 ## Mot de passe refusé sur une tablette
 
 Chaque arène peut avoir un mot de passe (8 caractères minimum). Il n'existe pas de code individuel par arbitre. Un **MDP Pistes** commun peut aussi s'appliquer à toutes les pistes.
