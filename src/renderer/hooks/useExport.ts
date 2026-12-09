@@ -288,9 +288,15 @@ export const useExport = ({
     [competition.title, competition.date, downloadFile, showToast]
   );
 
-  // Feuilles des poules choisies, pour la boîte d'impression (aperçu, impression, PDF, #2603)
+  // Feuilles des poules choisies, pour la boîte d'impression (aperçu, impression, PDF, #2603) ;
+  // pistes calculées sur toutes les poules du tour : une poule garde sa piste, seule ou non
   const buildPoolsPrintHTML = useCallback(
-    async (pools: Pool[], currentPoolRound: number, remote?: PoolsRemoteInfo) => {
+    async (
+      pools: Pool[],
+      currentPoolRound: number,
+      remote?: PoolsRemoteInfo,
+      roundPools: Pool[] = pools
+    ) => {
       const { buildCombinedPoolsHTML } = await import('../../shared/utils/pdfExport/poolPdf');
       const logo = localStorage.getItem('bellepoule-logo') ?? undefined;
       return buildCombinedPoolsHTML(
@@ -299,7 +305,7 @@ export const useExport = ({
         logo,
         poolTemplate,
         competition.title,
-        buildStripQrs(pools, remote)
+        buildStripQrs(roundPools, remote)
       );
     },
     [competition.title, poolTemplate]

@@ -79,8 +79,11 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
   // État d'impression de la feuille de poule (empreinte courante, docs/adr/0064)
   const printIndex = props.printTracking?.index;
   const printStatus = useMemo(
-    () => (printIndex ? documentPrintStatus(poolSheetDocument(props.pool), printIndex) : null),
-    [printIndex, props.pool]
+    () =>
+      printIndex
+        ? documentPrintStatus(poolSheetDocument(props.pool, props.stripQr?.strip), printIndex)
+        : null,
+    [printIndex, props.pool, props.stripQr?.strip]
   );
   const {
     showPoolConfetti,

@@ -15,6 +15,7 @@ import type { PrintTracking } from '../../hooks/usePrintTracking';
 import {
   poolSheetDocument,
   type PrintOutput,
+  type PrintedDocumentRef,
 } from '../../../shared/domain/printing/printFingerprint';
 import { documentPrintStatus } from '../../../shared/domain/printing/printStatus';
 import {
@@ -35,8 +36,12 @@ export interface PoolsPrintDialogProps {
   buildHtml: (pools: Pool[]) => Promise<string>;
   /** Nom du PDF des poules choisies */
   fileName: (pools: Pool[]) => string;
+  /** Référence de la feuille telle qu'elle sort (piste imprimée) ; défaut : piste de la poule */
+  sheetDocument?: (pool: Pool) => PrintedDocumentRef;
   onClose: () => void;
 }
+
+const defaultSheetDocument = (pool: Pool) => poolSheetDocument(pool);
 
 export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
   pools,
@@ -44,14 +49,14 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
   initialNumbers,
   buildHtml,
   fileName,
+  sheetDocument = defaultSheetDocument,
   onClose,
 }) => {
   const { t } = useTranslation();
   const fieldId = useId();
   const index = printTracking?.index;
   const numbers = useMemo(() => pools.map(p => p.number), [pools]);
-  const statusOf = (pool: Pool) =>
-    index ? documentPrintStatus(poolSheetDocument(pool), index) : null;
+  const statusOf = (pool: Pool) => (index ? documentPrintStatus(sheetDocument(pool), index) : null);
 
   // Choix initial figé à l'ouverture : une impression enregistrée ne le change pas sous les yeux
   const [text, setText] = useState(() =>
@@ -61,7 +66,7 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
           pools.map(p => ({
             number: p.number,
             finished: isPoolComplete(p),
-            state: index ? documentPrintStatus(poolSheetDocument(p), index).state : null,
+            state: index ? documentPrintStatus(sheetDocument(p), index).state : null,
           }))
         )
     )
@@ -99,7 +104,7 @@ export const PoolsPrintDialog: React.FC<PoolsPrintDialogProps> = ({
   const close = (output?: PrintOutput) => {
     // Feuilles sorties : enregistrées avec leur empreinte (docs/adr/0064)
     if (output && selected.length > 0)
-      void printTracking?.record(output, selected.map(poolSheetDocument));
+      void printTracking?.record(output, selected.map(sheetDocument));
     onClose();
   };
 

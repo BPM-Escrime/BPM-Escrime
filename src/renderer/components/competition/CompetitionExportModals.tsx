@@ -13,6 +13,7 @@ import { useToast } from '../Toast';
 import { saveCompetitionFile, useFilesApi } from '../../api/filesApi';
 import { usePlatform } from '../../platform/PlatformContext';
 import type { CompetitionModalFlags } from './modalFlags';
+import type { PrintedDocumentRef } from '../../../shared/domain/printing/printFingerprint';
 import type { PrintTracking } from '../../hooks/usePrintTracking';
 
 const ExportCenterModal = React.lazy(() => import('./ExportCenterModal'));
@@ -36,6 +37,8 @@ interface CompetitionExportModalsProps {
     close: () => void;
     buildHtml: (pools: Pool[]) => Promise<string>;
     fileName: (pools: Pool[]) => string;
+    /** Référence de la feuille telle qu'elle sort (piste imprimée, docs/adr/0064) */
+    sheetDocument?: (pool: Pool) => PrintedDocumentRef;
     printTracking?: PrintTracking;
   };
 }
@@ -76,6 +79,7 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
             initialNumbers={poolsPrint.request.numbers}
             buildHtml={poolsPrint.buildHtml}
             fileName={poolsPrint.fileName}
+            sheetDocument={poolsPrint.sheetDocument}
             onClose={poolsPrint.close}
           />
         </Suspense>

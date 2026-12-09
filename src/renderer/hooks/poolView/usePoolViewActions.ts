@@ -311,7 +311,7 @@ export function usePoolViewActions(ctx: Ctx) {
   };
   /** Boîte fermée : feuille sortie marquée avec son empreinte (docs/adr/0064) */
   const closePoolPrint = (output?: PrintOutput) => {
-    if (output) void printTracking?.record(output, [poolSheetDocument(pool)]);
+    if (output) void printTracking?.record(output, [poolSheetDocument(pool, stripQr?.strip)]);
     setPoolPrintHtml(null);
   };
 

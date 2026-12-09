@@ -17,7 +17,10 @@ import MatchCodeSearch from '../tableau/MatchCodeSearch';
 import { usePoolCodeSearch } from './usePoolCodeSearch';
 import type { PoolOpenNext } from '../pool/poolViewTypes';
 import type { PrintTracking } from '../../hooks/usePrintTracking';
-import { poolSheetDocument } from '../../../shared/domain/printing/printFingerprint';
+import {
+  poolSheetDocument,
+  type PrintedDocumentRef,
+} from '../../../shared/domain/printing/printFingerprint';
 import { summarizePrints } from '../../../shared/domain/printing/printStatus';
 
 const PoolView = React.lazy(() => import('../PoolView'));
@@ -62,6 +65,8 @@ interface PoolsPhaseProps {
   setSinglePoolIndex: Dispatch<SetStateAction<number>>;
   /** Boîte d'impression des feuilles de poule : choix des poules, aperçu, PDF (#2603) */
   onPrint: (numbers?: number[]) => void;
+  /** Référence de la feuille telle qu'elle sort (piste imprimée, docs/adr/0064) */
+  sheetDocument?: (pool: Pool) => PrintedDocumentRef;
   /** Suivi des impressions de l'épreuve (docs/adr/0064) */
   printTracking?: PrintTracking;
 }
@@ -94,6 +99,7 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
   singlePoolIndex,
   setSinglePoolIndex,
   onPrint,
+  sheetDocument,
   printTracking,
 }) => {
   const { t } = useTranslation();
@@ -106,7 +112,10 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
   });
   // État d'impression des feuilles du tour (empreinte courante, docs/adr/0064)
   const printIndex = printTracking?.index;
-  const poolDocs = useMemo(() => pools.map(poolSheetDocument), [pools]);
+  const poolDocs = useMemo(
+    () => pools.map(p => (sheetDocument ? sheetDocument(p) : poolSheetDocument(p))),
+    [pools, sheetDocument]
+  );
   const printSummary = useMemo(
     () => (printIndex ? summarizePrints(poolDocs, printIndex) : null),
     [poolDocs, printIndex]

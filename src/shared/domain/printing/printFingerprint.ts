@@ -69,11 +69,18 @@ export function poolSheetFingerprint(pool: PoolSheetSource): string {
   ]);
 }
 
-/** Référence de la feuille de poule pour recordPrint / l'état d'impression */
-export const poolSheetDocument = (pool: PoolSheetSource): PrintedDocumentRef => ({
+/**
+ * Référence de la feuille de poule pour recordPrint / l'état d'impression. `printedStrip` : piste
+ * imprimée sur la feuille quand elle diffère de celle de la poule (saisie distante : départ et
+ * pistes indisponibles) ; absente, la piste de la poule.
+ */
+export const poolSheetDocument = (
+  pool: PoolSheetSource,
+  printedStrip?: number | null
+): PrintedDocumentRef => ({
   kind: 'poolSheet',
   key: pool.id,
-  fingerprint: poolSheetFingerprint(pool),
+  fingerprint: poolSheetFingerprint(printedStrip == null ? pool : { ...pool, strip: printedStrip }),
 });
 
 /** Match du tableau tel que sa feuille l'imprime (sous-ensemble de `TableauMatch`) */

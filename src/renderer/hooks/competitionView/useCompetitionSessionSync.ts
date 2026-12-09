@@ -4,6 +4,9 @@
  */
 
 import { usePrintShortcut } from '../usePrintShortcut';
+import { buildStripQrs } from '../useExport';
+import { useStripAvailability } from '../useStripAvailability';
+import { poolSheetDocument } from '../../../shared/domain/printing/printFingerprint';
 import { useState, useCallback, useMemo } from 'react';
 import { questStateOf } from './questState';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
@@ -509,8 +512,20 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   );
   const closePoolsPrint = useCallback(() => setPoolsPrint(null), []);
   const buildPoolsSheetsHTML = useCallback(
-    (selected: Pool[]) => buildPoolsPrintHTML(selected, currentPoolRound, poolsRemoteInfo),
-    [buildPoolsPrintHTML, currentPoolRound, poolsRemoteInfo]
+    (selected: Pool[]) => buildPoolsPrintHTML(selected, currentPoolRound, poolsRemoteInfo, pools),
+    [buildPoolsPrintHTML, currentPoolRound, poolsRemoteInfo, pools]
+  );
+  // Piste imprimée de chaque poule (saisie distante : départ, pistes indisponibles) : empreinte
+  // de la feuille telle qu'elle sort (docs/adr/0064)
+  const unavailableStrips = useStripAvailability(s => s.unavailable);
+  const printedStrips = useMemo(() => {
+    void unavailableStrips; // buildStripQrs lit les pistes indisponibles du magasin
+    const qrs = buildStripQrs(pools, poolsRemoteInfo) ?? {};
+    return new Map(Object.entries(qrs).map(([id, qr]) => [id, qr.strip]));
+  }, [pools, poolsRemoteInfo, unavailableStrips]);
+  const poolSheetDoc = useCallback(
+    (pool: Pool) => poolSheetDocument(pool, printedStrips.get(pool.id)),
+    [printedStrips]
   );
   const poolsSheetsFileName = useCallback(
     (selected: Pool[]) => poolsPdfFileName(selected, currentPoolRound, pools.length),
@@ -528,8 +543,16 @@ export function useCompetitionSessionSync(ctx: Ctx) {
       close: closePoolsPrint,
       buildHtml: buildPoolsSheetsHTML,
       fileName: poolsSheetsFileName,
+      sheetDocument: poolSheetDoc,
     }),
-    [poolsPrintRequest, openPoolsPrint, closePoolsPrint, buildPoolsSheetsHTML, poolsSheetsFileName]
+    [
+      poolsPrintRequest,
+      openPoolsPrint,
+      closePoolsPrint,
+      buildPoolsSheetsHTML,
+      poolsSheetsFileName,
+      poolSheetDoc,
+    ]
   );
 
   const {

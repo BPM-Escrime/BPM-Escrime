@@ -720,6 +720,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
             singlePoolIndex={singlePoolIndex}
             setSinglePoolIndex={setSinglePoolIndex}
             onPrint={poolsPrint.open}
+            sheetDocument={poolsPrint.sheetDocument}
             printTracking={competitionCore.printTracking}
           />
         )}

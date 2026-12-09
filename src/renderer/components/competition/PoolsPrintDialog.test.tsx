@@ -149,6 +149,26 @@ describe('PoolsPrintDialog — enregistrement (docs/adr/0064)', () => {
     }
   });
 
+  it('piste imprimée (saisie distante) : empreinte de la feuille telle qu’elle sort', () => {
+    const ps = [pool(1), pool(2)];
+    const printTracking = tracking();
+    const sheetDocument = (p: Pool) => poolSheetDocument(p, p.number + 10);
+    render(
+      <PoolsPrintDialog
+        pools={ps}
+        printTracking={printTracking}
+        buildHtml={async () => ''}
+        fileName={() => 'x.pdf'}
+        sheetDocument={sheetDocument}
+        onClose={vi.fn()}
+      />
+    );
+    fireEvent.change(field(), { target: { value: '2' } });
+    fireEvent.click(screen.getByText('out-print'));
+    expect(printTracking.record).toHaveBeenCalledWith('print', [poolSheetDocument(ps[1], 12)]);
+    expect(poolSheetDocument(ps[1], 12)).not.toEqual(poolSheetDocument(ps[1]));
+  });
+
   it('fermée sans sortie : rien enregistré', () => {
     const { printTracking, onClose } = setup([pool(1)]);
     fireEvent.click(screen.getByText('cancel'));
