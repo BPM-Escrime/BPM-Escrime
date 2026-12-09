@@ -110,12 +110,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 31 | 315 |
-| `src/main/` | 203 | 1865 |
+| `src/main/` | 204 | 1868 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 50 | 280 |
-| `src/renderer/components/` | 178 | 1129 |
+| `src/renderer/components/` | 180 | 1138 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
-| `src/remote/` | 67 | 505 |
+| `src/remote/` | 67 | 509 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1296 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **809** | **6708** |
+| **Total** | **812** | **6724** |
 
-Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3979,11 +3979,12 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/station.test.ts</code> — 41 tests</summary>
+<summary><code>src/main/engine/commands/station.test.ts</code> — 42 tests</summary>
 
 - lit les valeurs par défaut, modifie puis relit
 - feuilles de match : matchs déjà saisis exclus par défaut, réglage du poste (#2493)
 - mode expert de l’éditeur de formule : éteint par défaut, préférence du poste (ADR-0041)
+- mode développeur (#2378) : éteint par défaut, préférence du poste, valeur invalide refusée
 - animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée
 - refuse une clé inconnue ou les dossiers de l’agent (schéma), une valeur invalide (dépôt)
 - résout le nombre de pistes : journée, sinon salle par défaut
@@ -5461,6 +5462,15 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - resolvePoolReferee : joint les arbitres de la poule, repli sur les champs du payload
   - resolveTableauMatchReferees : seulement à partir de 2 arbitres, consolantes incluses
   - resolveDeMatchReferee : referees, puis referee, puis refereeId
+
+</details>
+
+<details>
+<summary><code>src/main/remote/routes/apiRoutesDeveloperMode.test.ts</code> — 2 tests</summary>
+
+- **developerModeEnabled**
+  - suit le réglage du poste
+  - éteint par défaut (réglage absent ou illisible)
 
 </details>
 
@@ -7213,6 +7223,15 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/DeveloperModeSettingsSection.test.tsx</code> — 2 tests</summary>
+
+- **DeveloperModeSettingsSection**
+  - décoché sur un profil vierge
+  - cocher enregistre developerMode: true et prévient les écrans ouverts
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 8 tests</summary>
 
 - **EditFencerModal**
@@ -7432,7 +7451,7 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 33 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 36 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -7472,6 +7491,10 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - égalité + V à gauche : vainqueur A
   - vue inversée, égalité + V à gauche : vainqueur B (tireur affiché à gauche)
   - égalité sans V, départage actif : choix du vainqueur proposé, rien enregistré
+- **PoolView - remplissage automatique des scores : mode développeur (#2378)**
+  - bouton masqué par défaut (profil vierge)
+  - bouton masqué sans poste (navigateur)
+  - bouton visible quand le mode développeur est actif
 
 </details>
 
@@ -9255,6 +9278,17 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 4 tests</summary>
+
+- **TableauToolbar : remplissage automatique des scores (#2378)**
+  - réglage éteint par défaut
+  - masqué hors mode développeur (réglage éteint)
+  - masqué sans poste (navigateur, tests sans pont)
+  - visible en mode développeur, et lance le remplissage
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/matchCardNav.test.ts</code> — 5 tests</summary>
 
 - **matchCardNav**
@@ -10330,7 +10364,7 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereePrevBreak.test.ts</code> — 11 tests</summary>
+<summary><code>src/remote/js/refereePrevBreak.test.ts</code> — 15 tests</summary>
 
 - **prevFeedback**
   - succès : notification normale
@@ -10345,6 +10379,11 @@ Unitaires : 782 fichiers, 6641 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - pause sabre : chrono arrêté, repos de 60 s lancé, chrono restauré à la fin du repos
   - pause sabre avec appareil maître : annonce seulement
   - un repos classique (sans pause sabre) garde son comportement
+- **bouton « Match précédent » : mode développeur (#2378)**
+  - masqué par défaut, visible seulement si developerMode est allumé
+  - applySession pose la classe dev-on sur le bouton selon /api/session
+  - la feuille de style le masque hors mode développeur
+  - le bouton reste dans la page, et le chargement de session applique le réglage
 - **câblage de la page**
   - bouton, script, écouteurs et cache hors-ligne
 
