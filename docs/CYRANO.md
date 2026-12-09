@@ -429,6 +429,41 @@ le pilote n'envoie jamais de `HELLO` à ces pistes, la supervision repose sur le
 Une salle déclarée avant ce correctif : la redéclarer avec le profil (ajout en lot), puis
 redémarrer les appareils.
 
+**Mode connecté (HELLO « Toujours ») : hypothèse à confirmer en salle.** Le blocage serait le
+comportement prévu par la spécification (§ 4), pas une panne :
+
+- Le `HELLO` met l'appareil en mode connecté : voyant **jaune** allumé (« it turns on when it
+  receives an HELLO message - it turns off after 40s without receiving an HELLO message »).
+  Le chrono ne tourne qu'en état actif, atteint par **BEGIN** depuis `W` ; un GO seul bipe sans
+  effet. Le battement de 15 s entretient le mode : d'où le « bloqué jusqu'au redémarrage ».
+- Les touches Cyrano sont des **fonctions vertes** du bloc « PC », en bas de la télécommande
+  WSG (photo du manuel WSG31, p. 14) : appuyer **en même temps** sur le carré **vert** du haut
+  (« the same applies to the green function of any button », l'`ALT` du § 4).
+
+  | Fonction verte | Bouton du bloc PC | Effet attendu                          |
+  | -------------- | ----------------- | -------------------------------------- |
+  | PREVIOUS       | en haut à gauche  | `PREV` → rappel du match précédent     |
+  | BEGIN          | en haut au milieu | `W` → `H` : GO lance ensuite le chrono |
+  | NEXT           | en haut à droite  | `NEXT` → DISP du match suivant         |
+  | VALIDATE       | en bas au milieu  | END : `E`, puis `W` sur ACK            |
+
+  Fonctions jaunes du même bloc : RESERVE (gauche / droite), ABANDON ; rouges : EXPULSION,
+  ASSISTANCE. Photo prise sur une télécommande WSG31 : vérifier que celle du SG32 porte le même
+  bloc.
+
+- Un END (VALIDATE) sans `ACK` laisse l'appareil actif (`E`) : GO et BEGIN restent sans effet
+  jusqu'à l'`ACK` (§ 5), autre cause possible de blocage.
+- Aucune trame Cyrano ne lance un match depuis le logiciel (`HELLO`, `DISP`, `ACK`, `NAK`
+  seulement) : le départ vient toujours de l'appareil.
+- Choix : sans `HELLO` (profil actuel), GO direct, scores lus, mais pas de VALIDATE → ACK ni de
+  NEXT ; avec `HELLO`, déroulé complet à la télécommande (vert + BEGIN, vert + VALIDATE).
+  Recette : § 3 bis, « Mode connecté ».
+
+Sources : spécification Cyrano 1.1 § 4 et § 5 ; manuel WSG31 (<http://emfencing.com/wp-content/uploads/2023/10/WSG31.pdf>,
+télécommande p. 14, fonctions des boutons p. 16-17) ; manuel Fencing Fox (« yellow light for
+instance on the SG or Absolute Fencing machines ») ; guide Fencing Time (HELLO toutes les 5 à 10 s
+aux WSG-31).
+
 ### Pare-feu
 
 Le port UDP 50100 doit être ouvert **en entrée** sur le poste BPM - Escrime :
@@ -610,6 +645,24 @@ Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et
 - [ ] **Cartons P** (EFP1.1, champ 12) : jaune P, rouge P (×1 puis ×2), noir P (×1 puis ×2) :
       valeurs 1 à 5 reprises dans le journal, cartons enregistrés (`p-yellow` / `p-red` /
       `p-black`) et visibles sur la feuille ; DISP suivant renvoie le niveau (t.124 : 0, 1, 2 ou 4).
+
+**Mode connecté (HELLO « Toujours », § Saint-George SG31 / SG32)**
+
+Pilote démarré avec HELLO « Toujours » (Paramètres → Salles et pistes), une seule piste, match
+affecté. Redémarrer l'appareil avant et après.
+
+- [ ] **Voyant jaune** : allumé après le premier `HELLO` (journal : `OUT … HELLO`, puis `INFO`).
+- [ ] **Vert + BEGIN** : `INFO` en `H`, arène en combat ; voyant rouge « actif » allumé.
+- [ ] **STOP/GO** : chrono lancé (`F`), arrêté (`H`).
+- [ ] **Vert + VALIDATE** : `INFO` en `E`, `ACK`, appareil en `W` ; GO de nouveau sans effet
+      avant le BEGIN suivant.
+- [ ] **Vert + NEXT** / **vert + PREVIOUS** : `NEXT` / `PREV` reçus, DISP en réponse.
+- [ ] **Sans vert** : BEGIN seul sans effet (confirme l'`ALT`).
+- [ ] **40 s sans HELLO** : pilote arrêté, attendre 45 s : voyant jaune éteint ? GO lance-t-il de
+      nouveau le chrono sans redémarrage ? (spéc. § 4 ; ADR-0038 : « jusqu'au redémarrage »).
+
+Résultat : garder le profil Saint-George en `hello: false`, ou proposer un amendement
+d'ADR-0038 (pilote en HELLO « Toujours », consigne vert + BEGIN / vert + VALIDATE).
 
 **Affichage seul**
 
