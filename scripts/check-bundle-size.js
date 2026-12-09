@@ -34,7 +34,9 @@ const BUDGETS = {
   // audit RGAA #2471.
   // Relevé de 9.85 à 9.95 MiB (4 déc. 2026, accord du mainteneur) : impression du tableau,
   // matchs déjà saisis exclus #2493 et feuilles des matchs de classement #2492 (≈ 9.85 MiB).
-  total: 9.95 * MiB,
+  // Relevé de 9.95 à 10.05 MiB (9 déc. 2026, accord du mainteneur) : fenêtres de compétition
+  // détachées, multi-écrans #2610, ADR-0061 (≈ 9.96 MiB).
+  total: 10.05 * MiB,
 };
 
 function walkJsFiles(dir) {
