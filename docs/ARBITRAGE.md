@@ -240,7 +240,8 @@ le score (rouge – vert).
   enregistré et le match reste en cours. Le DT corrige alors au poste organisateur.
 - **Match validé par erreur** : bouton **Match précédent** de la liste des matchs (dans les
   3 minutes suivant la fin, aucun combat en cours). L'application répond par un succès ou par
-  le motif du refus.
+  le motif du refus. Ce bouton n'apparaît que si le **Mode développeur** du poste est coché
+  (Paramètres → Système, décoché par défaut, #2378).
 - **Sabre, tableau à 15** : à 8 touches, la tablette arrête le chrono et lance la minute de
   repos (t.39.1), puis rétablit le chrono d'avant.
 - Retour automatique à la liste après 2 s.
