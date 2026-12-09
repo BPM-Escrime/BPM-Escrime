@@ -114,10 +114,10 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 31 | 315 |
 | `src/main/` | 201 | 1836 |
 | `src/renderer/services/` | 14 | 71 |
-| `src/renderer/hooks/` | 49 | 273 |
-| `src/renderer/components/` | 181 | 1119 |
-| E2E Playwright (`e2e/`) | 25 | 63 |
-| `src/remote/` | 67 | 498 |
+| `src/renderer/hooks/` | 50 | 277 |
+| `src/renderer/components/` | 181 | 1135 |
+| E2E Playwright (`e2e/`) | 26 | 65 |
+| `src/remote/` | 67 | 505 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -125,13 +125,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 5 | 24 |
+| `src/shared/api/` | 5 | 27 |
 | `src/shared/domain/` | 103 | 1284 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **813** | **6741** |
+| **Total** | **815** | **6773** |
 
-Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 789 fichiers, 6708 tests. E2E : 26 fichiers, 65 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6477,6 +6477,17 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/poolView/usePoolOpenNext.test.ts</code> — 4 tests</summary>
+
+- **usePoolOpenNext**
+  - demande : saisie du premier match en attente ouverte, une seule fois par jeton
+  - fermeture : fin signalée ; enchaînement d’un match à l’autre : pas encore
+  - poule verrouillée ou sans match en attente : rien d’ouvert, fin signalée
+  - sans demande : rien ; saisie ouverte autrement puis fermée : pas de fin signalée
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 5 tests</summary>
 
 - **posteUiState**
@@ -7084,11 +7095,12 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/AddFencerModal.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/AddFencerModal.test.tsx</code> — 11 tests</summary>
 
 - **AddFencerModal**
   - fenêtre de saisie : un clic à côté ne la ferme pas
   - ajoute un tireur avec nom en majuscules puis ferme
+  - saisit la date de naissance et la licence (fichiers FFF)
   - ne soumet pas sans nom/prénom
   - annuler efface les champs sans fermer la modale
   - droitier par défaut, gaucher transmis
@@ -7363,11 +7375,13 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/EditFencerModal.test.tsx</code> — 8 tests</summary>
 
 - **EditFencerModal**
   - préremplit les champs depuis le tireur
   - enregistre les modifications (nom en majuscules) puis ferme
+  - date de naissance préremplie (base : minuit UTC), modifiable et effaçable
+  - licence et champs des fichiers FFF modifiables
   - le bouton fermer ferme la modale
 - **EditFencerModal : entrée en équipes (docs/adr/0043, F4c)**
   - préremplit les membres et le niveau ; individuel : aucun champ d’équipe
@@ -7829,11 +7843,13 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/TeamTableauView.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/TeamTableauView.test.tsx</code> — 3 tests</summary>
 
 - **TeamTableauView : petite finale et tableaux de classement (ADR-0046)**
   - petite finale, puis tableaux de classement titrés par leurs places
   - sans « toutes les places » : aucun tableau de classement
+- **TeamTableauView : raccourci vers la recherche par code (#2476)**
+  - Ctrl+F depuis un autre champ : focus sur le code ; Q1 + Entrée ouvre la saisie
 
 </details>
 
@@ -8486,13 +8502,18 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 8 tests</summary>
 
 - **barre des vagues d’un tour en vagues (docs/adr/0043)**
   - tour en vagues hors mode rapières : barre affichée, vague lancée au clic
   - vague lancée : suivante bloquée tant que la vague n’est pas saisie ; arrêt proposé
   - vagues arrêtées : reprise proposée
   - tour ordinaire : pas de barre des vagues
+- **champ « Poule (P3…) »**
+  - numéro saisi : « 3 », « P3 », « p 3 », « poule 3 » ; autre chose : null
+  - Ctrl+F : focus ; grille : demande d’ouverture à la seule poule visée, puis champ rendu
+  - vue « une poule » : la poule visée est affichée
+  - poule inconnue, terminée ou saisie invalide : message sous le champ
 
 </details>
 
@@ -9286,7 +9307,7 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/MatchCodeSearch.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/tableau/MatchCodeSearch.test.tsx</code> — 8 tests</summary>
 
 - **MatchCodeSearch**
   - Entrée : recherche ; message affiché sous le champ, effacé à la frappe
@@ -9294,6 +9315,9 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
   - Échap vide le champ
   - resetToken qui change : champ vidé et focus rendu
   - « / » hors d’un champ : focus sur la recherche
+  - Ctrl+F / Cmd+F, même depuis un autre champ : focus et code précédent sélectionné
+  - « / » dans un champ, Ctrl+Maj+F : pas de saut
+  - boîte de dialogue ouverte : raccourcis inactifs
 
 </details>
 
@@ -9373,7 +9397,7 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 20 tests</summary>
 
 - **TableauScoreModal**
   - affiche le nom du tour et les tireurs
@@ -9392,6 +9416,12 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
     - égalité : V manuel pour chaque tireur
     - V déjà actif : un second clic le retire
     - tirage au sort : le résultat désigne le vainqueur
+  - **saisie du V (victoire au score maximum)**
+    - V dans une case : score maximum (15 touches)
+    - V suit le score maximum de la formule
+    - rappel « V = 15 » sous les cases
+    - sans score maximum (Sabre Laser) : V désigne le vainqueur, jamais un score
+    - sans score maximum ni départage par V : V ignoré
 
 </details>
 
@@ -9638,6 +9668,13 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
+<summary><code>e2e/electron/fencer-birthdate.spec.ts</code> — 1 test</summary>
+
+- date de naissance : préremplie, modifiée dans la fiche, relue au même jour
+
+</details>
+
+<details>
 <summary><code>e2e/electron/fencer-category.spec.ts</code> — 1 test</summary>
 
 - catégorie : importée, calculée, corrigée à la main
@@ -9672,12 +9709,13 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>e2e/electron/pools.spec.ts</code> — 3 tests</summary>
+<summary><code>e2e/electron/pools.spec.ts</code> — 4 tests</summary>
 
 - **Poules (application Electron)**
   - six tireurs pointés : une poule de 15 matchs
   - lancement par le moteur : PoolsGenerated au journal, source écran (#1980)
   - saisir un score de poule l’inscrit dans la matrice
+  - clavier seul : Ctrl+F, « P1 » + Entrée, score, retour au champ Poule (P3…)
 
 </details>
 
@@ -10500,13 +10538,21 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 3 tests</summary>
+<summary><code>src/remote/js/refereeScoreInput.test.ts</code> — 10 tests</summary>
 
 - **setup : contrôles construits**
   - crée un bouton CA par tireur, sans crayon ni modale de correction
   - est idempotent : un second setup ne duplique rien
 - **contre-attaque « CA »**
   - visible seulement si le réglage du poste est allumé (applySession)
+- **victoire « V » (score limite, escrime olympique)**
+  - crée un bouton V par tireur dans la rangée des cartons
+  - visible en olympique avec score limite ; caché au Sabre Laser, en barème perso ou sans limite
+  - score limite reçu du serveur : mémorisé et bouton V affiché (setLimit)
+  - V porte le tireur à 15 et propose la fin du match
+  - suit le score limite du match (5 en poule)
+  - touche refusée (match non commencé, appareil maître) : pas de fin de match
+  - score limite déjà atteint par un tireur : V sans effet
 
 </details>
 
@@ -11148,11 +11194,15 @@ Unitaires : 788 fichiers, 6678 tests. E2E : 25 fichiers, 63 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/api/registration.test.ts</code> — 2 tests</summary>
+<summary><code>src/shared/api/registration.test.ts</code> — 5 tests</summary>
 
 - **tireur saisi ou importé → commandes d’inscription : catégorie (docs/adr/0039)**
   - catégorie reconnue transmise, vide ou inconnue effacée
   - inscription : catégorie importée gardée
+- **date de naissance → jour du contrat**
+  - minuit local (fichiers FFF, saisie) : même jour, quel que soit le fuseau
+  - minuit UTC (base) : même jour
+  - absente : effacée
 
 </details>
 

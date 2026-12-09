@@ -627,6 +627,8 @@
     "redo": "重做分組比分",
     "new_competition": "新增比賽",
     "validate": "確認 / 開啟",
+    "tableau_code_search": "淘汰賽表：跳到比賽代碼快速輸入欄（Q1、D2…），再按 Enter 輸入比分",
+    "pool_search": "分組：跳到「分組（P3…）」欄，輸入編號後按 Enter 輸入該組下一場比賽",
     "simplified_tab": "簡易分組輸入：確認並移至下一格／上一格（已輸入的比分會被選取，可修改）。明確的比分會自動跳至下一格",
     "simplified_v": "簡易分組輸入：V = 以最高分勝出；W + 數字（例如 W4）= 以該分數勝出，低於最高分或平分時",
     "print_sheets": "列印小組賽 / 對戰表",
@@ -2241,7 +2243,12 @@
     "edit_confirm": "編輯淘汰賽表會清除最終結果，是否繼續？",
     "edit_tableau": "編輯淘汰賽表",
     "numbering": "編號",
-    "numbering_title": "圓圈：顯示小組內的位置編號而非姓名縮寫"
+    "numbering_title": "圓圈：顯示小組內的位置編號而非姓名縮寫",
+    "pool_search_placeholder": "分組（P3…）",
+    "pool_search_label": "跳到分組並輸入其下一場比賽",
+    "pool_code_malformed": "分組編號無效：{{code}}（例如 P3）",
+    "pool_code_unknown": "沒有第 {{n}} 組",
+    "pool_code_complete": "第 {{n}} 組：所有比賽已輸入"
   },
   "trainingPanel": {
     "copy_url": "複製網址",

@@ -55,6 +55,7 @@
   'referee.salve_title': '為此擊劍員計算一次齊射',
   'referee.counter_attack': '反擊',
   'referee.counter_attack_title': '反擊：+1 分（長按：扣 1 分）',
+  'referee.victory_title': '勝利：比分設為上限分數（V）',
   'referee.card_yellow': '黃牌 (+3 對手)',
   'referee.card_red': '紅牌 (+5 對手)',
   'referee.sudden_death': '突然死亡',

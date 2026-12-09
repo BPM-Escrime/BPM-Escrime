@@ -586,6 +586,8 @@
     "title": "Tastaturkürzel",
     "undo": "Pool-Eingabe rückgängig",
     "validate": "Bestätigen / Öffnen",
+    "tableau_code_search": "Tableau: zum Schnelleingabefeld für den Gefechtscode springen (Q1, D2…), dann Enter zur Ergebniseingabe",
+    "pool_search": "Pools: zum Feld Pool (P3…) springen, dann Nummer + Enter für das nächste Gefecht des Pools",
     "simplified_tab": "Vereinfachte Pool-Eingabe: bestätigen und zur nächsten / vorherigen Zelle (vorhandenes Ergebnis markiert, änderbar). Ein eindeutiges Ergebnis springt automatisch weiter",
     "simplified_v": "Vereinfachte Pool-Eingabe: V = Sieg mit Höchstpunktzahl; W + Ziffer (z. B. W4) = Sieg mit dieser Punktzahl, unter der Höchstpunktzahl oder bei Gleichstand",
     "next_phase": "Nächste Phase",
@@ -2241,7 +2243,12 @@
     "edit_confirm": "Das Bearbeiten des Tableaus löscht die Endergebnisse. Fortfahren?",
     "edit_tableau": "Tableau bearbeiten",
     "numbering": "Nummerierung",
-    "numbering_title": "Blasen: Platznummer im Pool statt Initialen"
+    "numbering_title": "Blasen: Platznummer im Pool statt Initialen",
+    "pool_search_placeholder": "Pool (P3…)",
+    "pool_search_label": "Zu einem Pool springen und das nächste Gefecht eingeben",
+    "pool_code_malformed": "Ungültige Poolnummer: {{code}} (z. B. P3)",
+    "pool_code_unknown": "Kein Pool {{n}}",
+    "pool_code_complete": "Pool {{n}}: alle Gefechte sind eingegeben"
   },
   "trainingPanel": {
     "copy_url": "URL kopieren",

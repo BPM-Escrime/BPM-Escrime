@@ -627,6 +627,8 @@
     "redo": "Rétablir une saisie de poule",
     "new_competition": "Nouvelle compétition",
     "validate": "Valider / Ouvrir",
+    "tableau_code_search": "Tableau : aller au champ de saisie rapide du code de match (Q1, D2…), puis Entrée pour saisir le score",
+    "pool_search": "Poules : aller au champ Poule (P3…), puis numéro + Entrée pour saisir le prochain match de la poule",
     "simplified_tab": "Saisie simplifiée de poule : valider et aller à la case suivante / précédente (score déjà saisi sélectionné, modifiable). Un score sans ambiguïté passe seul à la case suivante",
     "simplified_v": "Saisie simplifiée de poule : V = victoire au score max ; W + chiffre (ex. W4) = victoire à ce score, sous le score max ou à égalité",
     "print_sheets": "Imprimer les feuilles de poule / de match",
@@ -2241,7 +2243,12 @@
     "edit_confirm": "Modifier le tableau effacera les résultats finaux. Continuer ?",
     "edit_tableau": "Modifier le tableau",
     "numbering": "Numérotage",
-    "numbering_title": "Bulles : numéro de placement dans la poule au lieu des initiales"
+    "numbering_title": "Bulles : numéro de placement dans la poule au lieu des initiales",
+    "pool_search_placeholder": "Poule (P3…)",
+    "pool_search_label": "Aller à une poule et saisir son prochain match",
+    "pool_code_malformed": "Numéro de poule invalide : {{code}} (ex. P3)",
+    "pool_code_unknown": "Aucune poule {{n}}",
+    "pool_code_complete": "Poule {{n}} : tous les matchs sont saisis"
   },
   "trainingPanel": {
     "copy_url": "Copier l'URL",

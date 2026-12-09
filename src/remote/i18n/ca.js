@@ -56,6 +56,7 @@
   'referee.salve_title': 'Comptar una salva per a aquest tirador',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Contraatac: +1 punt (premuda llarga: treure 1 punt)',
+  'referee.victory_title': 'Victòria: marcador portat al límit de tocats (V)',
   'referee.card_yellow': 'Targeta groga (+3 adv.)',
   'referee.card_red': 'Targeta vermella (+5 adv.)',
   'referee.sudden_death': 'MORT SOBTADA',

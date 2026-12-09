@@ -14,6 +14,7 @@ import { useCompetitionPhases } from '../useCompetitionPhases';
 import { useRemoteCheckinSync } from '../useRemoteCheckinSync';
 import { buildMatchAuditOptions } from '../../components/competition/matchAuditOptions';
 import CompetitionPoolCard from '../../components/competition/CompetitionPoolCard';
+import type { PoolOpenNext } from '../../components/pool/poolViewTypes';
 import PoolRoundSelector from '../../components/competition/PoolRoundSelector';
 import { computeMatchProgress } from '../../../shared/domain/ranking/tableauRanking';
 import { useScreenTableauRanking } from './useScreenTableauRanking';
@@ -311,9 +312,14 @@ export function useCompetitionPhaseFlow(ctx: Ctx) {
     () => (isTeamEntry ? (f: Fencer) => teamCategoryAbbr(withTeams([f])[0] ?? f) : undefined),
     [isTeamEntry, withTeams]
   );
-  const renderPoolCard = (pool: (typeof pools)[number], poolIndex: number) => (
+  const renderPoolCard = (
+    pool: (typeof pools)[number],
+    poolIndex: number,
+    openNext?: PoolOpenNext
+  ) => (
     <CompetitionPoolCard
       key={pool.id}
+      openNext={openNext}
       pool={pool}
       poolIndex={poolIndex}
       weapon={competition.weapon}

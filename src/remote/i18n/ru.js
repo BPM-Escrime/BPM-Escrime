@@ -55,6 +55,7 @@
   'referee.salve_title': 'Засчитать залп этому фехтовальщику',
   'referee.counter_attack': 'КА',
   'referee.counter_attack_title': 'Контратака: +1 очко (долгое нажатие: убрать 1 очко)',
+  'referee.victory_title': 'Победа: счёт доведён до предела уколов (V)',
   'referee.card_yellow': 'Жёлтая карточка (+3 соп.)',
   'referee.card_red': 'Красная карточка (+5 соп.)',
   'referee.sudden_death': 'ЗОЛОТОЙ УКОЛ',

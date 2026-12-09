@@ -1,4 +1,4 @@
-/* BPM - Escrime - Arbitre : contre-attaque « CA » (#2563) */
+/* BPM - Escrime - Arbitre : contre-attaque « CA » (#2563) et victoire « V » */
 /* Contre-attaque « CA » : visible seulement si le réglage du poste est allumé (#2563) */
 .score-btn.btn-ca {
   display: none;
@@ -12,4 +12,17 @@
   padding: 0.6rem 0.8rem;
   font-size: 0.9rem;
   border-radius: 0.35rem;
+}
+
+/* « V » : victoire au score limite, escrime olympique (classe v-on, refereeScoreInput.js) */
+.card-btn.btn-victory {
+  display: none;
+}
+.card-btn.btn-victory.v-on {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tw-gray-100);
+  border-color: var(--tw-green-600);
+  color: var(--tw-green-700);
 }

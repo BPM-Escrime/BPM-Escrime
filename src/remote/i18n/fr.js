@@ -55,6 +55,7 @@
   'referee.salve_title': 'Compter une salve pour ce tireur',
   'referee.counter_attack': 'CA',
   'referee.counter_attack_title': 'Contre-attaque : +1 point (appui long : retirer 1 point)',
+  'referee.victory_title': 'Victoire : score porté au score limite (V)',
   'referee.card_yellow': 'Carton jaune (+3 adv)',
   'referee.card_red': 'Carton rouge (+5 adv)',
   'referee.sudden_death': 'MORT SUBITE',

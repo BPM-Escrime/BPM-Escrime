@@ -627,6 +627,8 @@
     "redo": "Adober ur skor poull",
     "new_competition": "Kenstrivadeg nevez",
     "validate": "Gwiriañ / Digeriñ",
+    "tableau_code_search": "Taolenn : mont d'ar maezienn enankañ prim kod an emgann (Q1, D2…), ha goude Enter evit enankañ ar skor",
+    "pool_search": "Poulloù : mont d'ar maezienn Poull (P3…), ha goude niverenn + Enter evit enankañ emgann da heul ar poull",
     "simplified_tab": "Enankañ eeunaet ar poull : kadarnaat ha mont d'ar gell war-lerc'h / a-raok (skor enrollet diuzet, cheñchus). Ur skor sklaer a ya war-raok e-unan",
     "simplified_v": "Enankañ eeunaet ar poull : V = trec'h gant ar skor uhelañ ; W + sifr (sk. W4) = trec'h gant ar skor-se, dindan ar skor uhelañ pe gant kevatalded",
     "print_sheets": "Moullañ follennoù ar poulennoù / mataboliezhioù",
@@ -2241,7 +2243,12 @@
     "edit_confirm": "Kemmañ an daolenn a ziverko an disoc'hoù diwezhañ. Kenderc'hel ?",
     "edit_tableau": "Kemmañ an daolenn",
     "numbering": "Niverenniñ",
-    "numbering_title": "Bouloù : niverenn al lec'h er poull e-lec'h al lizherennoù-penn"
+    "numbering_title": "Bouloù : niverenn al lec'h er poull e-lec'h al lizherennoù-penn",
+    "pool_search_placeholder": "Poull (P3…)",
+    "pool_search_label": "Mont d'ur poull hag enankañ e emgann da heul",
+    "pool_code_malformed": "Niverenn poull direizh : {{code}} (sk. P3)",
+    "pool_code_unknown": "Poull {{n}} ebet",
+    "pool_code_complete": "Poull {{n}} : enanket eo an holl emgannoù"
   },
   "trainingPanel": {
     "copy_url": "Eilañ an URL",

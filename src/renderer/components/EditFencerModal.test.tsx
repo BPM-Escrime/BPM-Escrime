@@ -61,6 +61,46 @@ describe('EditFencerModal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('date de naissance préremplie (base : minuit UTC), modifiable et effaçable', () => {
+    const onSave = vi.fn();
+    const { container } = render(
+      <EditFencerModal
+        fencer={{ ...fencer, birthDate: new Date('2001-04-05T00:00:00.000Z') }}
+        onSave={onSave}
+        onClose={vi.fn()}
+      />
+    );
+    const input = screen.getByLabelText('fencer.birth_date') as HTMLInputElement;
+    expect(input.value).toBe('2001-04-05');
+    fireEvent.change(input, { target: { value: '2002-12-31' } });
+    fireEvent.submit(container.querySelector('form')!);
+    const saved = onSave.mock.calls[0][1].birthDate as Date;
+    expect([saved.getFullYear(), saved.getMonth(), saved.getDate()]).toEqual([2002, 11, 31]);
+
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.submit(container.querySelector('form')!);
+    expect('birthDate' in onSave.mock.calls[1][1]).toBe(true);
+    expect(onSave.mock.calls[1][1].birthDate).toBeUndefined();
+  });
+
+  it('licence et champs des fichiers FFF modifiables', () => {
+    const { onSave, container } = setup();
+    fireEvent.change(screen.getByLabelText('editFencer.license_no'), {
+      target: { value: '123456' },
+    });
+    fireEvent.change(screen.getByLabelText('fencer.ranking'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('fencer.league'), { target: { value: 'IDF' } });
+    fireEvent.submit(container.querySelector('form')!);
+    expect(onSave.mock.calls[0][1]).toMatchObject({
+      license: '123456',
+      ranking: 12,
+      region: 'IDF',
+      club: 'CEP',
+      nationality: 'FRA',
+      gender: Gender.MALE,
+    });
+  });
+
   it('le bouton fermer ferme la modale', () => {
     const { onClose } = setup();
     fireEvent.click(screen.getByText('×'));

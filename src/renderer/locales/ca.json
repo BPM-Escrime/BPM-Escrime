@@ -627,6 +627,8 @@
     "redo": "Refer un marcador de poule",
     "new_competition": "Nova competició",
     "validate": "Validar / Obrir",
+    "tableau_code_search": "Quadre: anar al camp d'entrada ràpida del codi de l'assalt (Q1, D2…) i prémer Retorn per introduir el resultat",
+    "pool_search": "Poules: anar al camp Poule (P3…) i després número + Retorn per introduir el següent assalt de la poule",
     "simplified_tab": "Entrada simplificada de poule: validar i anar a la cel·la següent / anterior (resultat existent seleccionat, modificable). Un resultat sense ambigüitat avança sol",
     "simplified_v": "Entrada simplificada de poule: V = victòria amb la puntuació màxima; W + xifra (p. ex. W4) = victòria amb aquesta puntuació, per sota del màxim o en empat",
     "print_sheets": "Imprimir els fulls de poule / de combat",
@@ -2241,7 +2243,12 @@
     "edit_confirm": "Modificar el quadre esborrarà els resultats finals. Voleu continuar?",
     "edit_tableau": "Modifica el quadre",
     "numbering": "Numeració",
-    "numbering_title": "Bombolles: número de posició a la poule en lloc de les inicials"
+    "numbering_title": "Bombolles: número de posició a la poule en lloc de les inicials",
+    "pool_search_placeholder": "Poule (P3…)",
+    "pool_search_label": "Anar a una poule i introduir el següent assalt",
+    "pool_code_malformed": "Número de poule no vàlid: {{code}} (p. ex. P3)",
+    "pool_code_unknown": "No hi ha cap poule {{n}}",
+    "pool_code_complete": "Poule {{n}}: tots els assalts estan introduïts"
   },
   "trainingPanel": {
     "copy_url": "Copia l'URL",
