@@ -68,6 +68,32 @@ export function defaultPrintSelection(docs: readonly SelectableDocument[]): numb
   return chosen.length === docs.length ? [] : chosen.map(d => d.number);
 }
 
+/** Match du tableau, réduit à ce que la règle lit */
+export interface TableauSheetSource {
+  isBye?: boolean;
+  fencerA?: unknown;
+  fencerB?: unknown;
+  winner?: unknown;
+}
+
+/** Feuille réellement imprimée : ni exempt, ni tireur manquant (même filtre que le PDF) */
+export function isRealTableauSheet(m: TableauSheetSource): boolean {
+  return !m.isBye && !!m.fencerA && !!m.fencerB;
+}
+
+/** État d'un groupe de feuilles : match à tirer tant qu'il n'a pas de vainqueur */
+export function sheetGroupState<M extends TableauSheetSource>(
+  sheets: readonly M[],
+  isPrinted: (m: M) => boolean
+): SheetGroupState {
+  const printed = sheets.filter(isPrinted).length;
+  return {
+    open: sheets.filter(m => m.winner == null).length,
+    fresh: sheets.length - printed,
+    printed,
+  };
+}
+
 /** Groupe de feuilles (tour du tableau, tour d'un tableau de classement) */
 export interface SheetGroupState {
   /** Feuilles dont le match reste à tirer */

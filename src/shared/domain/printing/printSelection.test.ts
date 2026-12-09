@@ -8,7 +8,9 @@ import {
   defaultPrintSelection,
   defaultSheetGroups,
   formatNumberSelection,
+  isRealTableauSheet,
   parseNumberSelection,
+  sheetGroupState,
   type SelectableDocument,
 } from './printSelection';
 
@@ -110,5 +112,22 @@ describe('defaultSheetGroups : feuilles de match selon l’avancement', () => {
         ['T4', g(0, 2, 0)],
       ]).keys
     ).toEqual(['T8', 'T4']);
+  });
+});
+
+describe('feuilles de match du tableau', () => {
+  it('feuille réelle : ni exempt, ni tireur manquant', () => {
+    expect(isRealTableauSheet({ fencerA: 'a', fencerB: 'b' })).toBe(true);
+    expect(isRealTableauSheet({ fencerA: 'a', fencerB: 'b', isBye: true })).toBe(false);
+    expect(isRealTableauSheet({ fencerA: 'a', fencerB: null })).toBe(false);
+  });
+
+  it('état d’un groupe : à tirer sans vainqueur, nouvelles et imprimées', () => {
+    const sheets = [
+      { id: 1, winner: null },
+      { id: 2, winner: 'a' },
+      { id: 3, winner: undefined },
+    ];
+    expect(sheetGroupState(sheets, m => m.id === 2)).toEqual({ open: 2, fresh: 2, printed: 1 });
   });
 });

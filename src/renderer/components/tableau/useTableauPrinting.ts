@@ -27,6 +27,8 @@ import type { PrintTracking } from '../../hooks/usePrintTracking';
 import { placementGroupKey } from './tableauPrintSelection';
 import {
   defaultSheetGroups,
+  isRealTableauSheet,
+  sheetGroupState,
   type SheetGroupState,
 } from '../../../shared/domain/printing/printSelection';
 
@@ -41,8 +43,8 @@ const readPaper = (): BracketTreePaper => {
   }
 };
 
-/** Feuille réellement imprimée : ni exempt, ni tireur manquant (même filtre que le PDF) */
-const isRealSheet = (m: TableauMatch) => !m.isBye && !!m.fencerA && !!m.fencerB;
+/** Feuille réellement imprimée : règle du domaine (docs/adr/0064) */
+const isRealSheet: (m: TableauMatch) => boolean = isRealTableauSheet;
 
 interface Input {
   matches: TableauMatch[];
@@ -226,14 +228,7 @@ export function useTableauPrinting({
    * ou modifiées » coché quand une partie est déjà imprimée.
    */
   const defaultSheetsSelection = useCallback(() => {
-    const state = (ms: readonly TableauMatch[]): SheetGroupState => {
-      const printed = ms.filter(isSheetPrinted).length;
-      return {
-        open: ms.filter(m => m.winner == null).length,
-        fresh: ms.length - printed,
-        printed,
-      };
-    };
+    const state = (ms: readonly TableauMatch[]) => sheetGroupState(ms, isSheetPrinted);
     const byRound = new Map<number, TableauMatch[]>();
     for (const m of mainSheets) byRound.set(m.round, [...(byRound.get(m.round) ?? []), m]);
     type Key = { round: number } | { placement: string };

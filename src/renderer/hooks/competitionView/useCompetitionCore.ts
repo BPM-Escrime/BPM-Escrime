@@ -400,11 +400,7 @@ export function useCompetitionCore(ctx: Ctx) {
   });
 
   // Suivi des impressions de l'épreuve (docs/adr/0064) : poules, feuilles de match, arbre
-  const onPrintNotRecorded = useCallback(
-    () => showToast(t('printTracking.record_failed'), 'warning'),
-    [showToast, t]
-  );
-  const printTracking = usePrintTracking(competition.id, onPrintNotRecorded);
+  const printTracking = usePrintTracking(competition.id);
   const exports = useExport({
     competition,
     showToast,

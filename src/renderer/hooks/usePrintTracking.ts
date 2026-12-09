@@ -13,6 +13,8 @@ import type {
 } from '../../shared/domain/printing/printFingerprint';
 import { indexPrints, type PrintRecord } from '../../shared/domain/printing/printStatus';
 import { logger, LogCategory } from '../../shared/services/logger';
+import { useToast } from '../components/Toast';
+import { useTranslation } from './useTranslation';
 
 export interface PrintTracking {
   /** Impressions par document (indexPrints) */
@@ -25,12 +27,10 @@ const EMPTY: ReadonlyMap<string, readonly PrintRecord[]> = new Map();
 /** Borne de recordPrint (docs/adr/0064) : au-delà, une tranche de 500 par appel */
 const CHUNK = 500;
 
-export function usePrintTracking(
-  competitionId: string | undefined,
-  /** Impression refusée par le moteur (droit, bail) : avertissement, document non marqué */
-  onRecordFailed?: () => void
-): PrintTracking {
+export function usePrintTracking(competitionId: string | undefined): PrintTracking {
   const client = useBpmClient();
+  const { showToast } = useToast();
+  const { t } = useTranslation();
   const [records, setRecords] = useState<PrintRecord[]>([]);
   const alive = useRef(true);
 
@@ -80,11 +80,12 @@ export function usePrintTracking(
           undefined,
           e as Error
         );
-        onRecordFailed?.();
+        // Refus (droit, bail) : avertissement, document non marqué, état relu (docs/adr/0064)
+        showToast(t('printTracking.record_failed'), 'warning');
       }
       await refresh();
     },
-    [client, competitionId, refresh, onRecordFailed]
+    [client, competitionId, refresh, showToast, t]
   );
 
   const index = useMemo(() => (records.length ? indexPrints(records) : EMPTY), [records]);
