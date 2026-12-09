@@ -126,12 +126,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 103 | 1284 |
+| `src/shared/domain/` | 104 | 1295 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **823** | **6849** |
+| **Total** | **824** | **6860** |
 
-Unitaires : 796 fichiers, 6782 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 797 fichiers, 6793 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -13168,6 +13168,26 @@ Unitaires : 796 fichiers, 6782 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - 27 tireurs (barrages), places jusqu’à 16 : principal de 16 et barrages inchangés, perdants des barrages 17-27
   - places jusqu’à 4 : aucun tableau de classement, petite finale seule
   - syncConsolationBrackets : tour du principal fini, borne lue à la création
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauSkeleton.test.ts</code> — 11 tests</summary>
+
+- **estimateQualified**
+  - 34 pointés, 80 % qualifiés : 27 attendus, fourchette avec abandons et ex aequo
+  - sans règle : tous les pointés passent, les forfaits sont retirés
+  - effectif réel connu : fourchette réduite à un point
+  - bornes tenues : jamais négatives, jamais au-delà des pointés
+- **buildTableauSkeleton**
+  - taille sûre 32 pour 26 à 29 qualifiés, 16 slots sans noms
+  - 27 qualifiés : 5 exempts, 11 matchs réels, aucun exempt possible hors fourchette
+  - 26 qualifiés : le match rang 11 contre rang 27 devient exempt, signalé
+  - 33 qualifiés : taille 64 détectée, rien reconstruit
+  - 31 à 34 attendus : taille incertaine, on prépare 32
+- **fillTableauSkeleton**
+  - remplit avec les mêmes matchs que buildTableauMatches, identifiants du squelette
+  - refuse un effectif qui change la taille, sans rien construire
 
 </details>
 
