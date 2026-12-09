@@ -51,6 +51,13 @@ export const detachedWindowName = (competitionId: string): string =>
   `bpm-competition-${competitionId}`;
 
 /**
+ * Option de window.open : sans elle, un navigateur (mode serveur, ADR-0060) ouvre un onglet, pas
+ * une fenêtre à placer sur un autre écran. Ni taille ni position : le navigateur les décide
+ * (ADR-0061) ; dans Electron, le main les impose (place mémorisée).
+ */
+export const DETACHED_WINDOW_FEATURES = 'popup';
+
+/**
  * Messages entre fenêtres (postMessage). Détachée → principale : rattacher (avec l'état
  * « modifiée »), ouvrir une autre épreuve. Principale → détachée : fermer sans confirmation
  * (rattachement, suppression, principale fermée ou rechargée).

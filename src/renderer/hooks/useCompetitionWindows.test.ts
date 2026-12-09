@@ -64,6 +64,7 @@ describe('useCompetitionWindows', () => {
     act(() => hook.result.current.detachTab('c1'));
     expect(window.open).toHaveBeenCalledWith(
       expect.stringContaining('#detached=c1'),
+      expect.any(String),
       expect.any(String)
     );
     expect(p.removeTab).toHaveBeenCalledWith('c1');
@@ -108,6 +109,7 @@ describe('useCompetitionWindows', () => {
     act(() => hook.result.current.detachTab('c1'));
     expect(window.open).toHaveBeenCalledWith(
       expect.stringContaining('#detached=c1&dirty=1'),
+      expect.any(String),
       expect.any(String)
     );
     await act(async () => {

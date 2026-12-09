@@ -3,6 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  DETACHED_WINDOW_FEATURES,
   detachedCompetitionDirty,
   detachedCompetitionId,
   detachedCompetitionUrl,
@@ -57,6 +58,10 @@ describe('detachedCompetition', () => {
     expect(isDetachedMessage(attach)).toBe(true);
     expect(isDetachedMessage({ ...attach, dirty: 'oui' })).toBe(false);
     expect(isDetachedMessage({ type: 'bpm:close-window', competitionId: 'a' })).toBe(true);
+  });
+
+  it('option de window.open : une fenêtre (popup), sans taille ni position imposées', () => {
+    expect(DETACHED_WINDOW_FEATURES).toBe('popup');
   });
 
   it('origine file:// opaque : cible « * »', () => {
