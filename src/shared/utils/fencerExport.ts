@@ -4,7 +4,7 @@
  */
 
 import { Category, Competition, Fencer, FencerStatus, Gender, Weapon } from '../types';
-import { isoDay } from './birthDate';
+import { birthYearOf, isoDay } from './birthDate';
 
 /**
  * Neutralise les séparateurs FFF (, et ;) dans un champ libre
@@ -173,7 +173,7 @@ export function exportFencersToTXT(fencers: Fencer[], title?: string): string {
   lines.push('-'.repeat(header.length));
 
   for (const fencer of fencers) {
-    const birthYear = isoDay(fencer.birthDate)?.slice(0, 4) ?? '-';
+    const birthYear = birthYearOf(fencer.birthDate) ?? '-';
 
     const line = [
       padRight(String(fencer.ref), 5),
