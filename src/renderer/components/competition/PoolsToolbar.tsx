@@ -22,6 +22,8 @@ interface PoolsToolbarProps {
   poolCount: number;
   onPrintAll: () => void;
   onExportAll: () => void;
+  /** Champ « Poule (P3…) », en tête de barre */
+  codeSearch?: React.ReactNode;
 }
 
 const PoolsToolbar: React.FC<PoolsToolbarProps> = ({
@@ -34,11 +36,13 @@ const PoolsToolbar: React.FC<PoolsToolbarProps> = ({
   poolCount,
   onPrintAll,
   onExportAll,
+  codeSearch,
 }) => {
   const { t } = useTranslation();
   const { numbering, toggleNumbering } = usePoolNumbering();
   return (
     <div className="pools-toolbar-1">
+      {codeSearch}
       <GlobalPoolColumnsMenu isLaserSabre={isLaserSabre} hasCategory={isTeamEntry} />
       {/* Numérotage : bulles = placement dans la poule au lieu des initiales (#1864) */}
       <Button

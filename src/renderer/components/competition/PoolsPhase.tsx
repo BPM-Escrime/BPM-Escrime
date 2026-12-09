@@ -13,6 +13,9 @@ import { presetScale } from '../pool/WindowSizePresets';
 import { PhaseEmptyIcon } from './phaseIcons';
 import PoolsToolbar from './PoolsToolbar';
 import SinglePoolNav from './SinglePoolNav';
+import MatchCodeSearch from '../tableau/MatchCodeSearch';
+import { usePoolCodeSearch } from './usePoolCodeSearch';
+import type { PoolOpenNext } from '../pool/poolViewTypes';
 
 const PoolView = React.lazy(() => import('../PoolView'));
 
@@ -30,7 +33,7 @@ interface PoolsPhaseProps {
   poolMaxScore: number;
   isLaserSabre: boolean;
   onBackToCheckin: () => void;
-  renderPoolCard: (pool: Pool, poolIndex: number) => React.ReactNode;
+  renderPoolCard: (pool: Pool, poolIndex: number, openNext?: PoolOpenNext) => React.ReactNode;
   /** Entrée en équipes : colonne « Cat. » des poules (#1864) */
   isTeamEntry: boolean;
   /** Tour en vagues (ordre « waves » de la formule) : barre des vagues */
@@ -84,6 +87,13 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
   onExportAll,
 }) => {
   const { t } = useTranslation();
+  // Champ « Poule (P3…) » : Ctrl+F ou « / », numéro + Entrée → saisie du prochain match
+  const { handlePoolSearch, searchReset, openNextFor } = usePoolCodeSearch({
+    pools,
+    poolsViewMode,
+    setSinglePoolIndex,
+    t,
+  });
   return (
     <div className="content">
       {poolRoundSelector}
@@ -140,6 +150,15 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
             poolCount={pools.length}
             onPrintAll={onPrintAll}
             onExportAll={onExportAll}
+            codeSearch={
+              <MatchCodeSearch
+                onSearch={handlePoolSearch}
+                resetToken={searchReset}
+                placeholder={t('competitionView.pool_search_placeholder')}
+                label={t('competitionView.pool_search_label')}
+                className="pools-code-search"
+              />
+            }
           />
           {poolsViewMode === 'single' ? (
             <>
@@ -159,7 +178,11 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
                 >
                   <Suspense fallback={null}>
                     {pools[singlePoolIndex] &&
-                      renderPoolCard(pools[singlePoolIndex], singlePoolIndex)}
+                      renderPoolCard(
+                        pools[singlePoolIndex],
+                        singlePoolIndex,
+                        openNextFor(pools[singlePoolIndex].id)
+                      )}
                   </Suspense>
                 </div>
               </div>
@@ -175,7 +198,9 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
               }}
             >
               <Suspense fallback={<PoolViewSkeleton />}>
-                {pools.map((pool, poolIndex) => renderPoolCard(pool, poolIndex))}
+                {pools.map((pool, poolIndex) =>
+                  renderPoolCard(pool, poolIndex, openNextFor(pool.id))
+                )}
               </Suspense>
             </div>
           )}

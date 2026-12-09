@@ -13,7 +13,17 @@ export interface PoolTableauFreeze {
   onEndCorrection: () => void;
 }
 
+/** Demande d'ouverture de la saisie du prochain match (champ « Poule (P3…) ») */
+export interface PoolOpenNext {
+  /** Nouvelle demande à chaque valeur */
+  token: number;
+  /** Saisie refermée, ou impossible (poule verrouillée, aucun match en attente) */
+  onDone: () => void;
+}
+
 export interface PoolViewProps {
+  /** Champ « Poule (P3…) » : ouvrir la saisie du prochain match */
+  openNext?: PoolOpenNext;
   pool: Pool;
   /** Tableau tiré : poule figée, correction explicite seulement (#1996) */
   tableauFreeze?: PoolTableauFreeze;

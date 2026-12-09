@@ -624,6 +624,7 @@
     "new_competition": "Nova competição",
     "validate": "Validar / Abrir",
     "tableau_code_search": "Quadro: ir para o campo de entrada rápida do código do assalto (Q1, D2…) e premir Enter para registar o resultado",
+    "pool_search": "Poules: ir para o campo Poule (P3…) e depois número + Enter para registar o próximo assalto da poule",
     "simplified_tab": "Introdução simplificada da poule: validar e ir para a célula seguinte / anterior (resultado existente selecionado, editável). Um resultado sem ambiguidade avança sozinho",
     "simplified_v": "Introdução simplificada da poule: V = vitória com a pontuação máxima; W + algarismo (ex. W4) = vitória com essa pontuação, abaixo do máximo ou em empate",
     "print_sheets": "Imprimir folhas de poule / de combate",
@@ -2238,7 +2239,12 @@
     "edit_confirm": "Editar o quadro irá apagar os resultados finais. Continuar?",
     "edit_tableau": "Editar o quadro",
     "numbering": "Numeração",
-    "numbering_title": "Bolhas: número de posição na poule em vez das iniciais"
+    "numbering_title": "Bolhas: número de posição na poule em vez das iniciais",
+    "pool_search_placeholder": "Poule (P3…)",
+    "pool_search_label": "Ir para uma poule e registar o próximo assalto",
+    "pool_code_malformed": "Número de poule inválido: {{code}} (ex. P3)",
+    "pool_code_unknown": "Nenhuma poule {{n}}",
+    "pool_code_complete": "Poule {{n}}: todos os assaltos estão registados"
   },
   "trainingPanel": {
     "copy_url": "Copiar URL",

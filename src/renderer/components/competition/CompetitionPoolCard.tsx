@@ -10,7 +10,7 @@ import type { usePoolManagement } from '../../hooks/usePoolManagement';
 import type { usePoolStripChange } from '../../hooks/usePoolStripChange';
 import type { buildStripQrs } from '../../hooks/useExport';
 import { presetScale } from '../pool/WindowSizePresets';
-import type { PoolTableauFreeze } from '../pool/poolViewTypes';
+import type { PoolOpenNext, PoolTableauFreeze } from '../pool/poolViewTypes';
 import type { usePoolCorrection } from '../../hooks/competitionView/usePoolCorrection';
 import { useRemoteApi } from '../../api/remoteApi';
 
@@ -56,6 +56,8 @@ export interface CompetitionPoolCardProps {
   tableauFreeze?: PoolTableauFreeze;
   /** Score de poule : appliqué tel quel sans tableau, sinon mesure d'impact (#1996) */
   requestScore?: ReturnType<typeof usePoolCorrection>['requestScore'];
+  /** Champ « Poule (P3…) » : ouvrir la saisie du prochain match */
+  openNext?: PoolOpenNext;
 }
 
 const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
@@ -91,6 +93,7 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   categoryOf,
   tableauFreeze,
   requestScore,
+  openNext,
 }) => {
   const remote = useRemoteApi();
   // Tableau tiré : ni remise à zéro, ni abandon, ni ajout ou déplacement de tireur (#1996)
@@ -140,9 +143,10 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   };
 
   return (
-    <div className="competition-pool-card-1">
+    <div className="competition-pool-card-1" data-pool-id={pool.id}>
       <PoolView
         pool={pool}
+        openNext={openNext}
         weapon={weapon}
         tieBreakByVictory={tieBreakByVictory}
         competitionName={competitionTitle}

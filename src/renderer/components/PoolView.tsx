@@ -38,6 +38,7 @@ import { usePoolScoreModal } from '../hooks/poolView/usePoolScoreModal';
 import { usePoolViewActions } from '../hooks/poolView/usePoolViewActions';
 import { usePoolViewInput } from '../hooks/poolView/usePoolViewInput';
 import { usePoolViewState } from '../hooks/poolView/usePoolViewState';
+import { usePoolOpenNext } from '../hooks/poolView/usePoolOpenNext';
 import {
   ROW_BETWEEN,
   MATCH_LABEL,
@@ -151,6 +152,15 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     setShowFinishedLog,
     showFinishedLog,
   } = { ...props, ...poolViewState, ...poolViewInput, ...poolViewActions, ...poolScoreModal };
+  // Champ « Poule (P3…) » : saisie du prochain match ouverte à la demande
+  usePoolOpenNext({
+    openNext: props.openNext,
+    editingMatch: poolViewState.editingMatch,
+    isLocked,
+    firstPendingIndex: orderedMatches.pending[0]?.index,
+    openScoreModal,
+    focusFirstScore: () => poolViewState.setKeyboardFocusField('A'),
+  });
   // Consultation des signatures depuis la pastille x/x (#1826)
   const [showSignatures, setShowSignatures] = React.useState(false);
 

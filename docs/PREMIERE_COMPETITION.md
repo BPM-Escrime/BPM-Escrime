@@ -154,6 +154,8 @@ Dans cette même fenêtre, les boutons **Médical**, **Forfait**, **Exclusion** 
 
 Pour annuler ou rétablir une saisie, utilisez **Ctrl+Z** et **Ctrl+Y**. Le badge **Terminée** s'affiche sur une poule dont tous les matchs sont saisis.
 
+Sans souris : **Ctrl+F** (ou **/** hors d'un champ) place le curseur dans le champ **Poule (P3…)** de la barre des poules. Tapez le numéro de la poule (**3** ou **P3**) puis **Entrée** : la poule s'affiche (vue « une poule ») ou défile à l'écran (grille), et la saisie de son prochain match s'ouvre. À la fermeture de la saisie, le curseur revient dans le champ.
+
 Les réglages de saisie (saisie directe dans la case, saisie enchaînée, saisie à la souris) sont dans **Paramètres**, section **Saisie des scores**.
 
 ### Sur tablette
@@ -273,6 +275,7 @@ Sur Mac, **Cmd** remplace **Ctrl**.
 | **Ctrl+K** | Palette de commandes |
 | **Ctrl+Z** / **Ctrl+Y** | Annuler / rétablir une saisie de poule |
 | **Ctrl+P** | Imprimer les feuilles de poule |
+| **Ctrl+F** ou **/** | Poules : champ **Poule (P3…)** ; tableau : champ **Code (Q3…)** |
 | **Ctrl+,** | Paramètres |
 | **?** | Aide des raccourcis |
 | **F1** | À propos de BPM - Escrime |

@@ -45,4 +45,27 @@ test.describe('Poules (application Electron)', () => {
     await expect(win.getByLabel(`${match} : victoire 5`)).toBeVisible();
     await expect(win.getByLabel(/contre .*, saisir le score/)).toHaveCount(28);
   });
+
+  test('clavier seul : Ctrl+F, « P1 » + Entrée, score, retour au champ Poule (P3…)', async ({
+    win,
+  }) => {
+    await expect(win.getByLabel(/contre .*, saisir le score/)).toHaveCount(30);
+    await win.keyboard.press('Control+f');
+    const field = win.getByRole('textbox', { name: /aller à une poule/i });
+    await expect(field).toBeFocused();
+    await field.fill('P1');
+    await field.press('Enter');
+    const dialog = win.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const [a, b] = await dialog.getByRole('spinbutton').all();
+    await a.fill('5');
+    await b.fill('2');
+    await dialog.getByRole('button', { name: /^valider$/i }).click();
+    await expect(win.getByLabel(/contre .*, saisir le score/)).toHaveCount(28);
+    // Saisie enchaînée éventuelle : Échap la referme
+    if (await dialog.isVisible()) await win.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+  });
 });
