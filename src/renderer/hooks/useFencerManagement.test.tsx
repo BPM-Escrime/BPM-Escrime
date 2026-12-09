@@ -315,3 +315,44 @@ describe('pointage : un seul chemin, la commande checkIn (#1980, ADR-0005)', () 
     expect(r.current.fencers.every(f => f.status === FencerStatus.NOT_CHECKED_IN)).toBe(true);
   });
 });
+
+describe('Calculer les catégories : sans décalage de fuseau (docs/adr/0039)', () => {
+  const initialTz = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = initialTz;
+  });
+
+  it('à l’ouest de Greenwich : né un 1er janvier, épreuve un 1er septembre (minuit UTC en base)', async () => {
+    process.env.TZ = 'America/New_York';
+    const born = (id: string, iso: string): Fencer => ({
+      ...fencer(id),
+      birthDate: new Date(iso),
+    });
+    const comp = {
+      id: 'c1',
+      title: 'Open',
+      date: new Date('2026-09-01T00:00:00.000Z'),
+      fencers: [born('1', '2010-01-01T00:00:00.000Z'), born('2', '2009-05-02T00:00:00.000Z')],
+    } as unknown as Competition;
+    const r = renderHook(() =>
+      useFencerManagement({
+        competition: comp,
+        onUpdate: onUpdate as unknown as (c: Competition) => void,
+      })
+    ).result;
+    await act(async () => {
+      await r.current.computeCategories();
+    });
+    // Saison 2026-2027 (1er septembre, pas le 31 août) : M17 = nés en 2010-2011, M20 = 2007-2009
+    expect(api.updateFencerDetails).toHaveBeenCalledWith({
+      competitionId: 'c1',
+      fencerId: '1',
+      details: { category: 'U17' },
+    });
+    expect(api.updateFencerDetails).toHaveBeenCalledWith({
+      competitionId: 'c1',
+      fencerId: '2',
+      details: { category: 'U20' },
+    });
+  });
+});
