@@ -238,6 +238,11 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     selectCompetition: handleSelectCompetition,
     openCompetitionById: handleOpenCompetitionById,
     deleteCompetition: handleDeleteCompetition,
+    markDirty: id =>
+      setOpenCompetitions(prev =>
+        prev.map(o => (o.competition.id === id ? { ...o, isDirty: true } : o))
+      ),
+    confirm,
     setCurrentCompetition: desktop ? id => desktop.setCurrentCompetition(id) : undefined,
     onError: key => showToast(t(key), 'error'),
   });

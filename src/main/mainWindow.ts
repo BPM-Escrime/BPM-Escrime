@@ -17,6 +17,13 @@ import {
   permissionCheckUrl,
 } from './windowSecurity';
 import { detachedCompetitionId } from '../shared/utils/detachedCompetition';
+import {
+  cascade,
+  fitPlacement,
+  type DisplayArea,
+  type FittedPlacement,
+  type PlacementStore,
+} from './detachedWindowPlacement';
 import { logger, LogCategory } from '../shared/services/logger';
 
 export interface MainWindowContext {
@@ -26,6 +33,8 @@ export interface MainWindowContext {
   buildMenu(language?: string): void;
   /** Fenêtre de compétition détachée créée (db:ready à chaque chargement, comme la principale) */
   onDetachedWindow?(win: BrowserWindow): void;
+  /** Place des fenêtres détachées, par épreuve (ADR-0061) ; absente : place par défaut */
+  detachedPlacements?: PlacementStore;
 }
 
 export function createMainWindow({
@@ -33,6 +42,7 @@ export function createMainWindow({
   setMainWindow,
   buildMenu,
   onDetachedWindow,
+  detachedPlacements,
 }: MainWindowContext): void {
   const versionInfo = getVersionInfo();
   const workArea = screen.getPrimaryDisplay().workAreaSize; // Petits écrans (MacBook Neo 13" ~1204×720) : fenêtre bornée
@@ -93,17 +103,43 @@ export function createMainWindow({
   // Fenêtres de compétition détachées (multi-écrans) : la page de l'application, sur une épreuve,
   // ouverte par la fenêtre principale seulement ; même préload, même sécurité. Fermées avec elle.
   const appContentsIds = new Set<number>([wc.id]);
-  const detachedWindows = new Set<BrowserWindow>();
+  /** Fenêtre détachée → son épreuve */
+  const detachedWindows = new Map<BrowserWindow, string>();
+  // Place mémorisée de l'épreuve, ramenée sur un écran présent (écran débranché, ADR-0061)
+  const placementFor = (competitionId: string): FittedPlacement | null => {
+    const saved = detachedPlacements?.get(competitionId);
+    if (!saved || !mainWindow) return null;
+    const area = (d: Electron.Display): DisplayArea => ({ id: d.id, workArea: d.workArea });
+    const fitted = fitPlacement(
+      saved,
+      screen.getAllDisplays().map(area),
+      area(screen.getDisplayMatching(mainWindow.getBounds()))
+    );
+    const occupied = [...detachedWindows.keys()]
+      .filter(w => !w.isDestroyed())
+      .map(w => w.getNormalBounds());
+    return {
+      ...fitted,
+      bounds: cascade(fitted.bounds, fitted.display.workArea, occupied),
+    };
+  };
+  const pending = new Map<string, FittedPlacement>();
   wc.setWindowOpenHandler(details => {
-    if (!isApp(details.url) || !detachedCompetitionId(details.url))
-      return openExternalOnly(details);
+    const competitionId = isApp(details.url) ? detachedCompetitionId(details.url) : null;
+    if (!competitionId) return openExternalOnly(details);
+    const placed = placementFor(competitionId);
+    if (placed) pending.set(competitionId, placed);
+    else pending.delete(competitionId);
+    const area = placed?.display.workArea ?? workArea;
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
-        width: Math.min(1400, workArea.width),
-        height: Math.min(900, workArea.height),
-        minWidth: Math.min(1024, workArea.width),
-        minHeight: Math.min(768, workArea.height),
+        ...(placed?.bounds ?? {
+          width: Math.min(1400, workArea.width),
+          height: Math.min(900, workArea.height),
+        }),
+        minWidth: Math.min(1024, area.width),
+        minHeight: Math.min(768, area.height),
         backgroundColor: '#f3f4f6',
         autoHideMenuBar: true,
         icon,
@@ -111,17 +147,40 @@ export function createMainWindow({
       },
     };
   });
-  // Fenêtres détachées : elles dépendent de la page principale (rattachement, onglets)
-  const closeDetachedWindows = () => {
-    for (const child of detachedWindows) if (!child.isDestroyed()) child.close();
+  /** Place de la fenêtre mémorisée pour son épreuve (fermeture) */
+  const rememberPlacement = (child: BrowserWindow) => {
+    const competitionId = detachedWindows.get(child);
+    if (!detachedPlacements || !competitionId || child.isDestroyed()) return;
+    const bounds = child.getNormalBounds();
+    detachedPlacements.set(competitionId, {
+      bounds,
+      displayId: screen.getDisplayMatching(bounds).id,
+      maximized: child.isMaximized(),
+      fullScreen: child.isFullScreen(),
+    });
   };
-  wc.on('did-create-window', child => {
+  // Fenêtres détachées : elles dépendent de la page principale (rattachement, onglets). Détruites
+  // sans confirmation (beforeunload), comme l'arrêt de l'application avec des onglets modifiés
+  const closeDetachedWindows = () => {
+    for (const child of [...detachedWindows.keys()]) {
+      if (child.isDestroyed()) continue;
+      rememberPlacement(child);
+      child.destroy();
+    }
+  };
+  wc.on('did-create-window', (child, details) => {
     const childContents = child.webContents;
     const childId = childContents.id;
+    const competitionId = detachedCompetitionId(details.url) ?? '';
     appContentsIds.add(childId);
-    detachedWindows.add(child);
+    detachedWindows.set(child, competitionId);
     guardContents(childContents);
     childContents.setWindowOpenHandler(openExternalOnly);
+    const placed = pending.get(competitionId);
+    pending.delete(competitionId);
+    if (placed?.maximized) child.maximize();
+    if (placed?.fullScreen) child.setFullScreen(true);
+    child.on('close', () => rememberPlacement(child));
     child.on('closed', () => {
       appContentsIds.delete(childId);
       detachedWindows.delete(child);

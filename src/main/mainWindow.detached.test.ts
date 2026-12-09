@@ -39,6 +39,14 @@ class FakeWindow {
   webContents = new FakeContents();
   handlers: Record<string, Handler[]> = {};
   close = vi.fn();
+  destroy = vi.fn();
+  maximize = vi.fn();
+  setFullScreen = vi.fn();
+  normalBounds = { x: 2000, y: 40, width: 1100, height: 800 };
+  getBounds = () => ({ x: 0, y: 0, width: 1400, height: 900 });
+  getNormalBounds = () => this.normalBounds;
+  isMaximized = () => true;
+  isFullScreen = () => false;
   loadFile = vi.fn();
   loadURL = vi.fn();
   constructor(public options?: unknown) {}
@@ -61,7 +69,13 @@ class FakeWindow {
   show() {}
 }
 
-const state: { csp: Handler | null; main: FakeWindow | null } = { csp: null, main: null };
+const primary = { id: 1, workArea: { x: 0, y: 0, width: 1920, height: 1040 } };
+const second = { id: 2, workArea: { x: 1920, y: 0, width: 1280, height: 984 } };
+const state: {
+  csp: Handler | null;
+  main: FakeWindow | null;
+  displays: (typeof primary)[];
+} = { csp: null, main: null, displays: [primary, second] };
 const { openExternal } = vi.hoisted(() => ({ openExternal: vi.fn() }));
 
 vi.mock('electron', () => ({
@@ -71,13 +85,18 @@ vi.mock('electron', () => ({
     return win;
   }),
   shell: { openExternal },
-  screen: { getPrimaryDisplay: () => ({ workAreaSize: { width: 1920, height: 1080 } }) },
+  screen: {
+    getPrimaryDisplay: () => ({ workAreaSize: { width: 1920, height: 1080 } }),
+    getAllDisplays: () => state.displays,
+    getDisplayMatching: (r: { x: number }) => (r.x >= 1920 ? state.displays[1] : state.displays[0]),
+  },
 }));
 vi.mock('./splash', () => ({ closeSplash: vi.fn() }));
 vi.mock('./versionInfo', () => ({ getVersionInfo: () => ({ version: '0.0.0', build: 1 }) }));
 vi.mock('./menuLabels', () => ({ getUiLanguage: () => 'fr', setUiLanguage: vi.fn() }));
 
 import { createMainWindow } from './mainWindow';
+import type { PlacementStore, WindowPlacement } from './detachedWindowPlacement';
 
 const appUrl = (hash = '') =>
   pathToFileURL(path.join(__dirname, '../renderer/index.html')).href + hash;
@@ -85,22 +104,36 @@ const appUrl = (hash = '') =>
 describe('createMainWindow : fenêtres de compétition détachées (ADR-0061)', () => {
   let main: FakeWindow;
   const onDetachedWindow = vi.fn();
+  let saved: Map<string, WindowPlacement>;
   beforeEach(() => {
     openExternal.mockClear();
     onDetachedWindow.mockClear();
-    createMainWindow({ setMainWindow: vi.fn(), buildMenu: vi.fn(), onDetachedWindow });
+    state.displays = [primary, second];
+    saved = new Map();
+    const detachedPlacements: PlacementStore = {
+      get: id => saved.get(id),
+      set: (id, p) => void saved.set(id, p),
+    };
+    createMainWindow({
+      setMainWindow: vi.fn(),
+      buildMenu: vi.fn(),
+      onDetachedWindow,
+      detachedPlacements,
+    });
     main = state.main!;
   });
 
   const openFromMain = (url: string) =>
     main.webContents.openHandler!({ url }) as {
       action: string;
-      overrideBrowserWindowOptions?: { webPreferences?: Record<string, unknown> };
+      overrideBrowserWindowOptions?: Record<string, unknown> & {
+        webPreferences?: Record<string, unknown>;
+      };
     };
 
-  const createChild = () => {
+  const createChild = (id = 'c1') => {
     const child = new FakeWindow();
-    main.webContents.emit('did-create-window', child);
+    main.webContents.emit('did-create-window', child, { url: appUrl(`#detached=${id}`) });
     return child;
   };
 
@@ -163,15 +196,75 @@ describe('createMainWindow : fenêtres de compétition détachées (ADR-0061)', 
     expect(cspFor(9999)).toContain('unsafe-inline');
   });
 
-  it('fermer la fenêtre principale ferme les fenêtres détachées', () => {
+  it('fermer la fenêtre principale ferme les fenêtres détachées, sans confirmation', () => {
     const child = createChild();
     main.emit('closed');
-    expect(child.close).toHaveBeenCalled();
+    // destroy : pas de beforeunload, donc pas de question (comme l'arrêt avec des onglets modifiés)
+    expect(child.destroy).toHaveBeenCalled();
+    expect(child.close).not.toHaveBeenCalled();
+    expect(saved.get('c1')).toBeDefined();
   });
 
   it('plantage de la page principale (rechargée) : fenêtres détachées fermées', () => {
     const child = createChild();
     main.webContents.emit('render-process-gone', {}, { reason: 'crashed', exitCode: 1 });
-    expect(child.close).toHaveBeenCalled();
+    expect(child.destroy).toHaveBeenCalled();
+  });
+
+  it('fermeture : écran, position, taille et agrandissement mémorisés pour l’épreuve', () => {
+    const child = createChild('c7');
+    child.emit('close');
+    expect(saved.get('c7')).toEqual({
+      bounds: { x: 2000, y: 40, width: 1100, height: 800 },
+      displayId: 2,
+      maximized: true,
+      fullScreen: false,
+    });
+  });
+
+  it('détacher de nouveau : la fenêtre reprend sa place, agrandie', () => {
+    saved.set('c1', {
+      bounds: { x: 2000, y: 40, width: 1100, height: 800 },
+      displayId: 2,
+      maximized: true,
+      fullScreen: false,
+    });
+    const opts = openFromMain(appUrl('#detached=c1')).overrideBrowserWindowOptions!;
+    expect(opts).toMatchObject({ x: 2000, y: 40, width: 1100, height: 800, minWidth: 1024 });
+    const child = createChild('c1');
+    expect(child.maximize).toHaveBeenCalled();
+    expect(child.setFullScreen).not.toHaveBeenCalled();
+  });
+
+  it('second écran débranché : fenêtre centrée sur l’écran de la fenêtre principale', () => {
+    saved.set('c1', {
+      bounds: { x: 2000, y: 40, width: 1100, height: 800 },
+      displayId: 2,
+      maximized: false,
+      fullScreen: false,
+    });
+    state.displays = [primary];
+    const opts = openFromMain(appUrl('#detached=c1')).overrideBrowserWindowOptions!;
+    expect(opts).toMatchObject({ x: 410, y: 120, width: 1100, height: 800 });
+  });
+
+  it('deuxième fenêtre au même endroit : décalée', () => {
+    const placement = {
+      bounds: { x: 2000, y: 40, width: 1100, height: 800 },
+      displayId: 2,
+      maximized: false,
+      fullScreen: false,
+    };
+    saved.set('c1', placement);
+    saved.set('c2', placement);
+    createChild('c1');
+    const opts = openFromMain(appUrl('#detached=c2')).overrideBrowserWindowOptions!;
+    expect(opts).toMatchObject({ x: 2032, y: 72 });
+  });
+
+  it('épreuve sans place mémorisée : taille par défaut', () => {
+    const opts = openFromMain(appUrl('#detached=c1')).overrideBrowserWindowOptions!;
+    expect(opts).toMatchObject({ width: 1400, height: 900 });
+    expect(opts.x).toBeUndefined();
   });
 });

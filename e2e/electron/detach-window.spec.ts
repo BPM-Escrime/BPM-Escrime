@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { test, expect, createCompetition } from './app';
+import type { ElectronApplication, Page } from '@playwright/test';
+import { test, expect, createCompetition, addFencers } from './app';
 
 // Multi-écrans (ADR-0061) : une compétition se détache dans sa fenêtre, puis se rattache
 test.describe('Fenêtre de compétition détachée (application Electron)', () => {
@@ -47,5 +47,75 @@ test.describe('Fenêtre de compétition détachée (application Electron)', () =
     await win.waitForTimeout(1500);
     await expect(tab(win, 'E2E Détachée')).toHaveCount(0);
     await expect(app.windows().filter(w => w.url().includes('#detached='))).toHaveLength(0);
+  });
+
+  // Croix de la fenêtre = croix de l'onglet (confirmation si modifiée) ; place rendue (ADR-0061)
+  test('épreuve modifiée : confirmation à la croix, puis place de la fenêtre rendue', async ({
+    app,
+    win,
+  }) => {
+    await createCompetition(win, 'E2E Modifiée');
+    await addFencers(win, 1);
+    await expect(tab(win, 'E2E Modifiée').locator('.app-tab-bar-2')).toBeVisible();
+
+    const detach = async () => {
+      const [w] = await Promise.all([
+        app.waitForEvent('window'),
+        tab(win, 'E2E Modifiée').getByRole('button', { name: 'Détacher dans une fenêtre' }).click(),
+      ]);
+      await expect(w.getByRole('heading', { name: 'E2E Modifiée', level: 1 })).toBeVisible();
+      return w;
+    };
+    const detached = await detach();
+    expect(detached.url()).toContain('&dirty=1');
+
+    // Place choisie par l'utilisateur, dans la zone de travail de l'écran
+    const wanted = await app.evaluate(({ BrowserWindow, screen }) => {
+      const child = BrowserWindow.getAllWindows().find(w =>
+        w.webContents.getURL().includes('#detached=')
+      )!;
+      const wa = screen.getPrimaryDisplay().workArea;
+      const bounds = { x: wa.x + 7, y: wa.y + 11, width: wa.width - 20, height: wa.height - 30 };
+      child.setBounds(bounds);
+      return child.getBounds();
+    });
+
+    // Croix de la fenêtre (fermeture par le système) : même question que la croix de l'onglet
+    const closeChild = (a: ElectronApplication) =>
+      a.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()
+          .find(w => w.webContents.getURL().includes('#detached='))
+          ?.close()
+      );
+    const dialog = detached.getByRole('dialog');
+    await closeChild(app);
+    await expect(dialog).toContainText('Des modifications ne sont pas sauvegardées');
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
+    await detached.waitForTimeout(300);
+    expect(detached.isClosed()).toBe(false);
+
+    await closeChild(app);
+    await Promise.all([
+      detached.waitForEvent('close'),
+      dialog.getByRole('button', { name: 'OK' }).click(),
+    ]);
+    await win.waitForTimeout(1500);
+    await expect(tab(win, 'E2E Modifiée')).toHaveCount(0);
+
+    // Rouverte depuis l'accueil puis détachée : la fenêtre reprend sa place
+    await win.locator('.competition-card', { hasText: 'E2E Modifiée' }).first().click();
+    await expect(tab(win, 'E2E Modifiée')).toHaveCount(1);
+    const again = await detach();
+    const bounds = await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()
+        .find(w => w.webContents.getURL().includes('#detached='))!
+        .getBounds()
+    );
+    expect(bounds).toEqual(wanted);
+    await closeChild(app);
+    await Promise.all([
+      again.waitForEvent('close'),
+      again.getByRole('dialog').getByRole('button', { name: 'OK' }).click(),
+    ]);
   });
 });

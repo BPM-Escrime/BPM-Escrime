@@ -11,14 +11,25 @@ import {
   detachedCompetitionUrl,
   detachedWindowName,
   isDetachedMessage,
+  postMessageTarget,
 } from '@shared/utils/detachedCompetition';
 
 /** Intervalle de contrôle des fenêtres fermées (croix de la fenêtre) */
 const CLOSED_POLL_MS = 800;
+/** Fenêtre qui n'a pas répondu à la demande de fermeture (page pas encore chargée) : fermée */
+export const CLOSE_FALLBACK_MS = 2000;
+
+/** Fermeture sans confirmation : la fenêtre détachée se ferme elle-même (ADR-0061) */
+function requestClose(win: Window, competitionId: string): void {
+  win.postMessage(
+    { type: 'bpm:close-window', competitionId },
+    postMessageTarget(window.location.origin)
+  );
+}
 
 interface DetachedCompetitionsParams {
-  /** « Rattacher » : l'épreuve revient en onglet de la fenêtre principale */
-  onAttach: (competitionId: string) => void;
+  /** « Rattacher » : l'épreuve revient en onglet de la fenêtre principale, modifiée ou non */
+  onAttach: (competitionId: string, dirty: boolean) => void;
   /** Fenêtre fermée : même effet que la croix de l'onglet (épreuve fermée) */
   onClosed: (competitionId: string) => void;
   /** Ouverture d'une autre épreuve demandée par une fenêtre détachée (compétition fille) */
@@ -28,11 +39,11 @@ interface DetachedCompetitionsParams {
 export interface DetachedCompetitions {
   detachedIds: string[];
   isDetached: (competitionId: string) => boolean;
-  /** Ouvre la fenêtre de l'épreuve ; false si la fenêtre n'a pas pu s'ouvrir */
-  detach: (competitionId: string) => boolean;
+  /** Ouvre la fenêtre de l'épreuve (modifiée : même confirmation à la croix) ; false si refusée */
+  detach: (competitionId: string, dirty?: boolean) => boolean;
   /** Met la fenêtre de l'épreuve au premier plan ; false si elle n'est pas détachée */
   focus: (competitionId: string) => boolean;
-  /** Ferme la fenêtre de l'épreuve (suppression de l'épreuve) */
+  /** Ferme la fenêtre de l'épreuve sans confirmation (suppression de l'épreuve) */
   close: (competitionId: string) => void;
 }
 
@@ -64,10 +75,10 @@ export function useDetachedCompetitions(params: DetachedCompetitionsParams): Det
   }, []);
 
   const detach = useCallback(
-    (competitionId: string) => {
+    (competitionId: string, dirty = false) => {
       if (focus(competitionId)) return true;
       const win = window.open(
-        detachedCompetitionUrl(window.location.href, competitionId),
+        detachedCompetitionUrl(window.location.href, competitionId, dirty),
         detachedWindowName(competitionId)
       );
       if (!win) return false;
@@ -81,7 +92,11 @@ export function useDetachedCompetitions(params: DetachedCompetitionsParams): Det
   const close = useCallback(
     (competitionId: string) => {
       const win = forget(competitionId);
-      if (win && !win.closed) win.close();
+      if (!win || win.closed) return;
+      requestClose(win, competitionId);
+      window.setTimeout(() => {
+        if (!win.closed) win.close();
+      }, CLOSE_FALLBACK_MS);
     },
     [forget]
   );
@@ -91,6 +106,7 @@ export function useDetachedCompetitions(params: DetachedCompetitionsParams): Det
     const onMessage = (event: MessageEvent) => {
       if (!isDetachedMessage(event.data)) return;
       const { type, competitionId } = event.data;
+      if (type === 'bpm:close-window') return;
       const source = windows.current.get(competitionId);
       const known = [...windows.current.values()].includes(event.source as Window);
       if (!known) return;
@@ -101,7 +117,7 @@ export function useDetachedCompetitions(params: DetachedCompetitionsParams): Det
       if (source !== event.source) return;
       forget(competitionId);
       source.close();
-      ref.current.onAttach(competitionId);
+      ref.current.onAttach(competitionId, event.data.dirty === true);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -120,10 +136,11 @@ export function useDetachedCompetitions(params: DetachedCompetitionsParams): Det
     return () => window.clearInterval(timer);
   }, [detachedIds.length, forget]);
 
-  // Fenêtre principale rechargée ou fermée : les fenêtres détachées n'ont plus de principale
+  // Fenêtre principale rechargée ou fermée : les fenêtres détachées n'ont plus de principale.
+  // Fermées sans confirmation ; le main les détruit aussi quand la principale se ferme
   useEffect(() => {
     const closeAll = () => {
-      for (const win of windows.current.values()) if (!win.closed) win.close();
+      for (const [id, win] of windows.current) if (!win.closed) requestClose(win, id);
     };
     window.addEventListener('pagehide', closeAll);
     return () => window.removeEventListener('pagehide', closeAll);

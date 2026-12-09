@@ -11,7 +11,15 @@ import { useCompetitionWindows } from './useCompetitionWindows';
 
 const fakeWindow = () => ({ closed: false, close: vi.fn(), focus: vi.fn(), postMessage: vi.fn() });
 const comp = (id: string) => ({ id, title: `Épreuve ${id}` }) as unknown as Competition;
-const open = (id: string) => ({ competition: comp(id), isDirty: false }) as OpenCompetition;
+const open = (id: string, isDirty = false) =>
+  ({ competition: comp(id), isDirty }) as OpenCompetition;
+const closeMsg = (id: string) => ({ type: 'bpm:close-window', competitionId: id });
+/** Croix de la fenêtre : beforeunload ; true si la fermeture est suspendue */
+const tryClose = () => {
+  const event = new Event('beforeunload', { cancelable: true });
+  act(() => void window.dispatchEvent(event));
+  return event.defaultPrevented;
+};
 
 describe('useCompetitionWindows', () => {
   let opened: ReturnType<typeof fakeWindow>[];
@@ -41,6 +49,8 @@ describe('useCompetitionWindows', () => {
       selectCompetition: vi.fn(),
       openCompetitionById: vi.fn(async () => undefined),
       deleteCompetition: vi.fn(async () => undefined),
+      markDirty: vi.fn(),
+      confirm: vi.fn(async () => true),
       setCurrentCompetition: vi.fn(),
       onError: vi.fn(),
       ...over,
@@ -90,6 +100,26 @@ describe('useCompetitionWindows', () => {
     expect(opened[0].close).toHaveBeenCalled();
     expect(p.openCompetitionById).toHaveBeenCalledWith('c1');
     expect(p.releaseCompetition).not.toHaveBeenCalled();
+    expect(p.markDirty).not.toHaveBeenCalled();
+  });
+
+  it('état « modifiée » transporté : détacher (adresse) puis rattacher (message)', async () => {
+    const { p, hook } = setup({ openCompetitions: [open('c1', true)] });
+    act(() => hook.result.current.detachTab('c1'));
+    expect(window.open).toHaveBeenCalledWith(
+      expect.stringContaining('#detached=c1&dirty=1'),
+      expect.any(String)
+    );
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: { type: 'bpm:attach-competition', competitionId: 'c1', dirty: true },
+          source: opened[0] as unknown as Window,
+        })
+      );
+    });
+    expect(p.openCompetitionById).toHaveBeenCalledWith('c1');
+    expect(p.markDirty).toHaveBeenCalledWith('c1');
   });
 
   it('accueil et palette : épreuve détachée → sa fenêtre au premier plan', async () => {
@@ -105,19 +135,23 @@ describe('useCompetitionWindows', () => {
     expect(p.selectCompetition).toHaveBeenCalledWith(comp('c2'));
   });
 
-  it('suppression : la fenêtre de l’épreuve se ferme', async () => {
+  it('suppression : la fenêtre de l’épreuve se ferme sans confirmation', async () => {
     const { p, hook } = setup();
     act(() => hook.result.current.detachTab('c1'));
     await act(() => hook.result.current.deleteCompetition('c1'));
-    expect(opened[0].close).toHaveBeenCalled();
+    expect(opened[0].postMessage).toHaveBeenCalledWith(closeMsg('c1'), expect.any(String));
     expect(p.deleteCompetition).toHaveBeenCalledWith('c1');
+    // Page pas encore chargée (demande sans réponse) : fermée quand même
+    expect(opened[0].close).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(2000));
+    expect(opened[0].close).toHaveBeenCalled();
   });
 
-  it('fenêtre principale rechargée ou fermée : fenêtres détachées fermées', () => {
+  it('fenêtre principale rechargée ou fermée : fenêtres détachées fermées sans confirmation', () => {
     const { hook } = setup();
     act(() => hook.result.current.detachTab('c1'));
     act(() => void window.dispatchEvent(new Event('pagehide')));
-    expect(opened[0].close).toHaveBeenCalled();
+    expect(opened[0].postMessage).toHaveBeenCalledWith(closeMsg('c1'), expect.any(String));
   });
 
   it('« Enregistrer sous » : la fenêtre mise au premier plan annonce son épreuve', () => {
@@ -145,9 +179,75 @@ describe('useCompetitionWindows', () => {
       const { hook } = setup({ detachedId: 'c1' });
       act(() => hook.result.current.attachToMain());
       expect(main.postMessage).toHaveBeenCalledWith(
-        { type: 'bpm:attach-competition', competitionId: 'c1' },
+        { type: 'bpm:attach-competition', competitionId: 'c1', dirty: false },
         expect.any(String)
       );
+    });
+
+    it('Rattacher une épreuve modifiée : état transmis, fermeture par la principale sans question', () => {
+      const main = opener();
+      const { p, hook } = setup({ detachedId: 'c1', openCompetitions: [open('c1', true)] });
+      act(() => hook.result.current.attachToMain());
+      expect(main.postMessage).toHaveBeenCalledWith(
+        { type: 'bpm:attach-competition', competitionId: 'c1', dirty: true },
+        expect.any(String)
+      );
+      expect(tryClose()).toBe(false);
+      expect(p.confirm).not.toHaveBeenCalled();
+    });
+
+    it('croix de la fenêtre, épreuve modifiée : même confirmation que la croix de l’onglet', async () => {
+      const close = vi.spyOn(window, 'close').mockImplementation(() => undefined);
+      const { p } = setup({ detachedId: 'c1', openCompetitions: [open('c1', true)] });
+      vi.mocked(p.confirm).mockResolvedValueOnce(false);
+      // « Annuler » : la fenêtre reste
+      expect(tryClose()).toBe(true);
+      await act(async () => undefined);
+      expect(p.confirm).toHaveBeenCalledWith(
+        'Des modifications ne sont pas sauvegardées. Voulez-vous vraiment fermer cette compétition ?'
+      );
+      expect(close).not.toHaveBeenCalled();
+      // Confirmée : la fenêtre se ferme (la principale ferme l'épreuve)
+      expect(tryClose()).toBe(true);
+      await act(async () => undefined);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(tryClose()).toBe(false);
+    });
+
+    it('croix de la fenêtre, épreuve non modifiée : fermée sans question', () => {
+      const { p } = setup({ detachedId: 'c1' });
+      expect(tryClose()).toBe(false);
+      expect(p.confirm).not.toHaveBeenCalled();
+    });
+
+    it('fermeture demandée par la principale : sans confirmation ; autre émetteur ignoré', () => {
+      const main = opener();
+      const close = vi.spyOn(window, 'close').mockImplementation(() => undefined);
+      setup({ detachedId: 'c1', openCompetitions: [open('c1', true)] });
+      act(() => {
+        window.dispatchEvent(
+          new MessageEvent('message', { data: closeMsg('c1'), source: fakeWindow() as never })
+        );
+      });
+      expect(close).not.toHaveBeenCalled();
+      act(() => {
+        window.dispatchEvent(
+          new MessageEvent('message', { data: closeMsg('c1'), source: main as never })
+        );
+      });
+      expect(close).toHaveBeenCalled();
+      expect(tryClose()).toBe(false);
+    });
+
+    it('détachée depuis un onglet modifié : épreuve marquée modifiée', async () => {
+      window.history.replaceState(null, '', '#detached=c1&dirty=1');
+      try {
+        const { p } = setup({ detachedId: 'c1', openCompetitions: [] });
+        await act(async () => undefined);
+        expect(p.markDirty).toHaveBeenCalledWith('c1');
+      } finally {
+        window.history.replaceState(null, '', '#');
+      }
     });
 
     it('Rattacher sans fenêtre principale : erreur', () => {

@@ -3,6 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  detachedCompetitionDirty,
   detachedCompetitionId,
   detachedCompetitionUrl,
   isDetachedMessage,
@@ -38,6 +39,24 @@ describe('detachedCompetition', () => {
     expect(isDetachedMessage({ type: 'autre', competitionId: 'a' })).toBe(false);
     expect(isDetachedMessage({ type: 'bpm:attach-competition', competitionId: 3 })).toBe(false);
     expect(isDetachedMessage(null)).toBe(false);
+  });
+
+  it('épreuve modifiée : portée par l’adresse de la fenêtre détachée', () => {
+    const url = detachedCompetitionUrl('http://localhost:8066/', 'c1', true);
+    expect(url).toBe('http://localhost:8066/#detached=c1&dirty=1');
+    expect(detachedCompetitionId(url)).toBe('c1');
+    expect(detachedCompetitionDirty(url)).toBe(true);
+    expect(detachedCompetitionDirty(detachedCompetitionUrl('http://localhost:8066/', 'c1'))).toBe(
+      false
+    );
+    expect(detachedCompetitionDirty('pas une url')).toBe(false);
+  });
+
+  it('messages : état « modifiée » au rattachement, fermeture demandée par la principale', () => {
+    const attach = { type: 'bpm:attach-competition', competitionId: 'a', dirty: true };
+    expect(isDetachedMessage(attach)).toBe(true);
+    expect(isDetachedMessage({ ...attach, dirty: 'oui' })).toBe(false);
+    expect(isDetachedMessage({ type: 'bpm:close-window', competitionId: 'a' })).toBe(true);
   });
 
   it('origine file:// opaque : cible « * »', () => {

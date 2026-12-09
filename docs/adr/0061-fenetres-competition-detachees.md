@@ -1,6 +1,7 @@
 # ADR-0061 — Une compétition se détache dans sa propre fenêtre, ouverte par `window.open`
 
-- **Statut** : Proposée (prototype)
+- **Statut** : Proposée ; visuel du prototype validé par le mainteneur le 2026-12-09 ; acceptée au
+  merge de sa PR (#2610, revue du mainteneur)
 - **Date** : 2026-12-09
 - **Tickets** : à créer (multi-écrans)
 
@@ -34,7 +35,25 @@ code de synchronisation.
 - Une autre épreuve demandée depuis la fenêtre détachée (compétition fille…) s'ouvre dans la
   principale, par le même canal (`postMessage`, message `bpm:open-competition`).
 - Fermer la fenêtre détachée vaut la croix de l'onglet : l'épreuve est fermée (saisie distante
-  arrêtée).
+  arrêtée), après la même confirmation quand l'épreuve est modifiée (`isDirty`) ; « Annuler »
+  garde la fenêtre. L'état « modifiée » suit l'épreuve au détachement (adresse `…&dirty=1`) et au
+  rattachement (message `bpm:attach-competition`).
+- Les fermetures commandées par l'application ne demandent rien : rattacher, épreuve supprimée,
+  fenêtre principale fermée, rechargée ou arrêtée (comme l'arrêt de l'application avec des
+  onglets modifiés). La principale demande la fermeture à la fenêtre détachée par `postMessage`
+  (message `bpm:close-window`, émetteur vérifié : `window.opener`) ; le main détruit les fenêtres
+  détachées quand la principale se ferme ou plante.
+- Le main mémorise, par épreuve, la place de la fenêtre détachée à sa fermeture : écran, position
+  et taille hors agrandissement, agrandie, plein écran. Fichier `<userData>/detached-windows.json`
+  (réglage du poste, pas une donnée de l'épreuve ; 100 épreuves au plus). Au détachement suivant,
+  la fenêtre reprend sa place ; une épreuve jamais détachée prend celle de la dernière fenêtre
+  détachée, décalée si une fenêtre ouverte l'occupe déjà.
+- Place qui n'est plus atteignable (écran débranché, résolution changée) : la fenêtre est ramenée
+  entière dans la zone de travail de l'écran qui la recouvre le plus ; si aucun écran ne la
+  recouvre, elle est centrée sur l'écran de la fenêtre principale, taille bornée à cet écran.
+  Agrandie ou plein écran : sur l'écran retenu.
+- Les fenêtres détachées ne sont pas rouvertes au démarrage : les onglets ne le sont pas non plus.
+  Détacher de nouveau rouvre la fenêtre à sa place.
 - Fermer ou recharger la fenêtre principale ferme les fenêtres détachées.
 - Ouvrir une épreuve déjà détachée (accueil, palette) met sa fenêtre au premier plan.
 - Aucun nouveau canal IPC, aucune nouvelle opération du contrat : `window.open` et `postMessage`
@@ -45,11 +64,11 @@ code de synchronisation.
 - La fenêtre détachée recharge l'épreuve par le contrat ; l'état local de l'onglet (phase
   affichée, filtres) n'est pas transporté.
 - « Enregistrer sous » prend l'épreuve de la dernière fenêtre mise au premier plan.
-- La confirmation « modifications non sauvegardées » de la croix ne s'applique pas à la croix de
-  la fenêtre détachée (les écritures passent par le contrat et sont enregistrées).
-- Reste à faire : mémoriser l'écran et la position de chaque fenêtre, rouvrir les fenêtres au
-  démarrage, glisser l'onglet hors de la barre pour le détacher, vérifier le mode serveur dans
-  le navigateur (ADR-0060), où rien de ce mécanisme n'est propre à Electron.
+- La place des fenêtres est propre au poste et à l'application de bureau ; dans le navigateur
+  (mode serveur, ADR-0060), le navigateur la décide.
+- Abandonné : glisser l'onglet hors de la barre pour le détacher (le bouton suffit).
+- Reste à faire : vérifier le mode serveur dans le navigateur (ADR-0060), où `window.open` et
+  `postMessage` ne sont pas propres à Electron.
 
 ## Alternatives écartées
 
@@ -57,3 +76,7 @@ code de synchronisation.
 - Nouvelle méthode `DesktopServices.openCompetitionWindow` (canal IPC) — `window.open` suffit
   et le main garde la main par `setWindowOpenHandler`.
 - Vues multiples dans une fenêtre (`WebContentsView`) — ne couvre pas le multi-écrans.
+- Place mémorisée par l'interface (`localStorage`) — seul le main connaît les écrans ; il place la
+  fenêtre à sa création, sans canal IPC.
+- Rouvrir au démarrage les fenêtres détachées à l'arrêt — les onglets ne sont pas rouverts, et la
+  fenêtre principale ne saurait plus laquelle rattacher.

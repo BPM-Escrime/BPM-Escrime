@@ -18,6 +18,7 @@ import { loadCompetition } from '../api/competitionMapping';
 import { useRemoteApi } from '../api/remoteApi';
 import { saveCompetitionFile, useFilesApi } from '../api/filesApi';
 import { usePlatform } from '../platform/PlatformContext';
+import { DIRTY_CLOSE_MESSAGE } from './dirtyCloseMessage';
 
 interface CompetitionTabsParams
   extends
@@ -304,9 +305,7 @@ export function useCompetitionTabs({
 
       const openComp = openCompetitions.find(open => open.competition.id === competitionId);
       if (openComp && openComp.isDirty) {
-        const ok = await confirm(
-          'Des modifications ne sont pas sauvegardées. Voulez-vous vraiment fermer cette compétition ?'
-        );
+        const ok = await confirm(DIRTY_CLOSE_MESSAGE);
         if (!ok) {
           return;
         }

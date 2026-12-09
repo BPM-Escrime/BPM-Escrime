@@ -68,6 +68,7 @@ import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import { createStationServer } from './station/stationServer';
 import { createCloseGuard, registerCloseGuard } from './station/closeGuard';
+import { createPlacementStore, type PlacementStore } from './detachedWindowPlacement';
 import { emitChangeVia } from './mcp/mcpDomain';
 import { createMcpController } from './mcp/mcpController';
 import { parseCliArgs } from './cliArgs';
@@ -99,8 +100,11 @@ let dbReady = false;
 // IPC Handlers - Database Operations
 // ============================================================================
 
+// Multi-écrans (ADR-0061) : place des fenêtres détachées (après app ready : userData fixé)
+let detachedPlacements: PlacementStore | undefined;
 const createWindow = (initialLang?: string): void =>
   createMainWindow({
+    detachedPlacements: (detachedPlacements ??= createPlacementStore(app.getPath('userData'))),
     initialLang,
     setMainWindow: win => {
       mainWindow = win;

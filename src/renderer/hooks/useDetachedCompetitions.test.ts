@@ -77,7 +77,7 @@ describe('useDetachedCompetitions', () => {
       );
     });
     expect(opened[0].close).toHaveBeenCalled();
-    expect(params.onAttach).toHaveBeenCalledWith('c1');
+    expect(params.onAttach).toHaveBeenCalledWith('c1', false);
     opened[0].closed = true;
     act(() => void vi.advanceTimersByTime(1000));
     expect(params.onClosed).not.toHaveBeenCalled();
