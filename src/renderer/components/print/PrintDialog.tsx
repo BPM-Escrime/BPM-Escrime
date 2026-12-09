@@ -30,6 +30,8 @@ export interface PrintDialogResult {
   /** Fermée sans imprimer : ce n'est pas une erreur */
   canceled?: boolean;
   error?: string;
+  /** Sortie faite : imprimante (boîte intégrée ou du système) ou PDF (suivi, docs/adr/0064) */
+  output?: 'print' | 'pdf';
 }
 
 interface PrintDialogProps {
@@ -37,6 +39,14 @@ interface PrintDialogProps {
   /** Impression native du bureau (`usePlatform().desktop.printDialog`, ADR-0030) */
   printDialog: DesktopPrintDialog;
   onDone: (result: PrintDialogResult) => void;
+  /** Titre de la boîte (défaut : « Imprimer ») */
+  title?: React.ReactNode;
+  /** Choix propres au document (poules, tours…), en tête des réglages ; le HTML suit ces choix */
+  documentOptions?: React.ReactNode;
+  /** Nom proposé pour le PDF, sans extension (défaut : <title> du HTML) */
+  pdfTitle?: string;
+  /** Rien à sortir (sélection vide ou invalide) : impression et PDF désactivés */
+  outputDisabled?: boolean;
 }
 
 type Printer = { name: string; displayName: string; isDefault: boolean };
@@ -61,6 +71,10 @@ const PrintDialog: React.FC<PrintDialogProps> = ({
   html: sourceHtml,
   printDialog: api,
   onDone,
+  title,
+  documentOptions,
+  pdfTitle,
+  outputDisabled = false,
 }) => {
   const { t } = useTranslation();
   const [settings, setSettings] = useState<PrintDialogSettings>(loadSettings);
@@ -210,9 +224,17 @@ const PrintDialog: React.FC<PrintDialogProps> = ({
   // Aperçu en échec : l'impression et l'enregistrement restent possibles (rendu côté main)
   const ready = pageCount > 0 || !!previewError;
   const canPrint =
-    !busy && pagesValid && !beyond && ready && (printers.length === 0 || !!settings.printer);
+    !busy &&
+    !outputDisabled &&
+    pagesValid &&
+    !beyond &&
+    ready &&
+    (printers.length === 0 || !!settings.printer);
 
-  const run = async (action: () => Promise<PrintDialogResult | undefined>) => {
+  const run = async (
+    output: 'print' | 'pdf',
+    action: () => Promise<PrintDialogResult | undefined>
+  ) => {
     setBusy(true);
     setError('');
     try {
@@ -223,7 +245,7 @@ const PrintDialog: React.FC<PrintDialogProps> = ({
         return;
       }
       saveSettings(settings);
-      onDone({ success: true });
+      onDone({ success: true, output });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('print.failed'));
     } finally {
@@ -267,7 +289,7 @@ html, body { margin: 0; padding: 0; }
   };
 
   const handlePrint = () =>
-    run(async () => {
+    run('print', async () => {
       const selection = await selectedPagesHtml();
       if (!selection) return api.execute(html, settings);
       return api.execute(selection.html, {
@@ -321,9 +343,10 @@ html, body { margin: 0; padding: 0; }
       setAdvising(false);
     }
   };
-  const handleSavePdf = () => run(() => api.savePdf(html, settings, documentTitle(html)));
+  const handleSavePdf = () =>
+    run('pdf', () => api.savePdf(html, settings, pdfTitle ?? documentTitle(html)));
   // Boîte du système : elle gère elle-même annulation et réglages
-  const handleSystem = () => run(() => api.systemDialog(html));
+  const handleSystem = () => run('print', () => api.systemDialog(html));
   const cancel = () => onDone({ success: true, canceled: true });
 
   const select = <K extends keyof PrintDialogSettings>(
@@ -354,7 +377,7 @@ html, body { margin: 0; padding: 0; }
 
   return (
     <Modal
-      title={t('print.title')}
+      title={title ?? t('print.title')}
       onClose={cancel}
       size="xl"
       scroll
@@ -363,10 +386,14 @@ html, body { margin: 0; padding: 0; }
       bodyClassName="print-dialog__body"
       footer={
         <>
-          <Button onClick={handleSystem} disabled={busy}>
+          <Button onClick={handleSystem} disabled={busy || outputDisabled}>
             {t('print.system_dialog')}
           </Button>
-          <Button onClick={handleSavePdf} disabled={busy || !ready}>
+          <Button
+            onClick={handleSavePdf}
+            disabled={busy || !ready || outputDisabled}
+            data-testid="print-dialog-save-pdf"
+          >
             {t('print.save_pdf')}
           </Button>
           <Button onClick={cancel} disabled={busy}>
@@ -421,6 +448,7 @@ html, body { margin: 0; padding: 0; }
         </section>
 
         <section className="print-dialog__settings" aria-label={t('print.settings')}>
+          {documentOptions && <div className="print-dialog__document">{documentOptions}</div>}
           <label className="print-dialog__field">
             <span>{t('print.printer')}</span>
             <select

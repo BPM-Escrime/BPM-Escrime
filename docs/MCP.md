@@ -91,16 +91,16 @@ Proposés seulement si **« Autoriser l'écriture »** est coché (désactivé p
 Chaque outil accepte `dryRun: true` (rapport sans écriture). Toute écriture prévient l'écran
 (`onCompetitionEvents` : `competitions:changed`, `fencers:changed`), qui se recharge.
 
-| Outil                 | Arguments                                                                                                                               | Effet                                                                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `import_day`          | `name`, `date`, `stripCount?`, `location?`, `competitions[]` (`title`, `weapon`, `gender`, `category`, `fencersFile?`), `refereesFile?` | Journée multi-épreuves complète ; **idempotent** : journée retrouvée par nom + date, épreuve par titre, tireurs et arbitres dédoublonnés |
-| `create_competition`  | `title`, `date`, `weapon` (E/F/S/L/C), `gender` (M/F/X), `category`, `location?`, `templateId?`                                        | Épreuve créée avec les réglages par défaut de la fenêtre « Nouvelle compétition » (`buildDefaultCompetitionSettings`), ou ceux d'un modèle de formule (`templateId`) |
-| `import_fencers`      | `competitionId`, `path` (absolu ; `.xml` `.cotcot` `.txt` `.csv` `.fff` `.xlsx`, 5 Mo max)                                              | Format détecté (XML FFE / cotcot, FFF, CSV, classeur Excel, TXT) ; doublons ignorés (même licence, ou même nom et prénom)                |
-| `check_in`            | `competitionId`, `fencers` (ids ou dossards), `present`                                                                                 | Pointage ; abandons, exclusions, forfaits laissés tels quels                                                                             |
-| `import_referees`     | `path`, et `competitionId` ou `dayId` (+ `weapons[]`)                                                                                   | Arbitres (Engarde, ou XML `<Arbitres>`) d'une épreuve, ou du groupe d'une journée puis reportés dans ses épreuves ; doublons ignorés     |
-| `start_remote_server` | `competitionId`, `port?`                                                                                                                | Serveur des tablettes et écrans (HTTPS et interface : paramètres du poste)                                                               |
-| `stop_remote_server`  | `competitionId`                                                                                                                         | ⚠️ Arrêt : tablettes et écrans déconnectés                                                                                               |
-| `delete_competition`  | `competitionId`, `confirmTitle`                                                                                                         | ⚠️ Suppression définitive ; titre exact exigé                                                                                            |
+| Outil                 | Arguments                                                                                                                               | Effet                                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `import_day`          | `name`, `date`, `stripCount?`, `location?`, `competitions[]` (`title`, `weapon`, `gender`, `category`, `fencersFile?`), `refereesFile?` | Journée multi-épreuves complète ; **idempotent** : journée retrouvée par nom + date, épreuve par titre, tireurs et arbitres dédoublonnés                             |
+| `create_competition`  | `title`, `date`, `weapon` (E/F/S/L/C), `gender` (M/F/X), `category`, `location?`, `templateId?`                                         | Épreuve créée avec les réglages par défaut de la fenêtre « Nouvelle compétition » (`buildDefaultCompetitionSettings`), ou ceux d'un modèle de formule (`templateId`) |
+| `import_fencers`      | `competitionId`, `path` (absolu ; `.xml` `.cotcot` `.txt` `.csv` `.fff` `.xlsx`, 5 Mo max)                                              | Format détecté (XML FFE / cotcot, FFF, CSV, classeur Excel, TXT) ; doublons ignorés (même licence, ou même nom et prénom)                                            |
+| `check_in`            | `competitionId`, `fencers` (ids ou dossards), `present`                                                                                 | Pointage ; abandons, exclusions, forfaits laissés tels quels                                                                                                         |
+| `import_referees`     | `path`, et `competitionId` ou `dayId` (+ `weapons[]`)                                                                                   | Arbitres (Engarde, ou XML `<Arbitres>`) d'une épreuve, ou du groupe d'une journée puis reportés dans ses épreuves ; doublons ignorés                                 |
+| `start_remote_server` | `competitionId`, `port?`                                                                                                                | Serveur des tablettes et écrans (HTTPS et interface : paramètres du poste)                                                                                           |
+| `stop_remote_server`  | `competitionId`                                                                                                                         | ⚠️ Arrêt : tablettes et écrans déconnectés                                                                                                                           |
+| `delete_competition`  | `competitionId`, `confirmTitle`                                                                                                         | ⚠️ Suppression définitive ; titre exact exigé                                                                                                                        |
 
 ## Orchestration sportive (lot 3)
 
@@ -109,13 +109,13 @@ dans le main (`src/main/engine/commands/sport.ts`). Chaque écriture met à jour
 session, puis prévient l'écran (`onCompetitionEvents` : `session:changed`), qui le relit. L'état de
 session porte une révision : une sauvegarde de l'écran faite sur un état périmé est refusée, puis relue.
 
-| Outil             | Arguments                                                                                                         | Effet                                                                                                                                                                                                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generate_pools`  | `competitionId`, `poolCount?`, `minPerPool?`, `maxPerPool?`, `separation?`, `composition?`, `replace?`, `dryRun?` | Tirage sur les tireurs pointés (serpentin, clubs et régions séparés), ou composition préparée (`composition`) ; poules lancées, poule n sur la piste n ; `PoolsGenerated` au journal. ⚠️ `replace` efface des poules jouées ou un tableau |
-| `assign_referees` | `competitionId`, `replace?`, `includeUnchecked?`                                                                  | Un arbitre principal par poule, pointé, hors club des tireurs, charge équilibrée                                                                                                                                                          |
-| `record_score`    | `competitionId`, `matchId`, `scoreA`, `scoreB`, `winner?`, `specialStatus?`, `priority?`, `dryRun?`               | Score de poule ou de tableau, contrôles de l'écran (score max, égalité, abandon / forfait / exclusion propagés) ; `dryRun` contrôle sans écrire                                                                                           |
+| Outil             | Arguments                                                                                                              | Effet                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generate_pools`  | `competitionId`, `poolCount?`, `minPerPool?`, `maxPerPool?`, `separation?`, `composition?`, `replace?`, `dryRun?`      | Tirage sur les tireurs pointés (serpentin, clubs et régions séparés), ou composition préparée (`composition`) ; poules lancées, poule n sur la piste n ; `PoolsGenerated` au journal. ⚠️ `replace` efface des poules jouées ou un tableau                                                                                                                                                                                 |
+| `assign_referees` | `competitionId`, `replace?`, `includeUnchecked?`                                                                       | Un arbitre principal par poule, pointé, hors club des tireurs, charge équilibrée                                                                                                                                                                                                                                                                                                                                          |
+| `record_score`    | `competitionId`, `matchId`, `scoreA`, `scoreB`, `winner?`, `specialStatus?`, `priority?`, `dryRun?`                    | Score de poule ou de tableau, contrôles de l'écran (score max, égalité, abandon / forfait / exclusion propagés) ; `dryRun` contrôle sans écrire                                                                                                                                                                                                                                                                           |
 | `build_bracket`   | `competitionId`, `thirdPlaceMatch?`, `composition?`, `group?`, `ties?`, `seed?`, `manualOrder?`, `replace?`, `dryRun?` | Tableau depuis le classement après poules (ou le rang d'entrée sans poule), placé selon le mode de tirage de la formule ; graine tirée par le moteur sauf `seed`, rendue dans `draw` ; `manualOrder` : tirage saisi par le DT, contrôlé bloc par bloc (`draw.blocks` de l'aperçu `dryRun`) ; `composition` seulement en mode strict après les poules ; `TableauGenerated` au journal. ⚠️ `replace` efface un tableau joué |
-| `export_results`  | `competitionId`, `format` (`xml` / `fff` / `csv` / `html` / `pdf`), `path`, `overwrite?`                          | Fichier de résultats dans un dossier accessible à l'agent                                                                                                                                                                                 |
+| `export_results`  | `competitionId`, `format` (`xml` / `fff` / `csv` / `html` / `pdf`), `path`, `overwrite?`                               | Fichier de résultats dans un dossier accessible à l'agent                                                                                                                                                                                                                                                                                                                                                                 |
 
 Formats pilotables : épreuve individuelle, tous les tours de poules d'une formule, tableau simple avec ou sans petite
 finale, tableau arrêté à N tireurs ([ADR-0037](adr/0037-deroule-genere-par-la-formule.md)). Après
@@ -219,11 +219,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (79)
+## Référence des outils (80)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (22)
+### En lecture (23)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -398,6 +398,14 @@ Aucun argument.
 ### `get_strip_plan` — Plan des pistes
 
 *lecture.* Plan des pistes de l’épreuve : première piste et pistes indisponibles (plan par défaut : piste 1, aucune indisponible ; updatedAt null).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_prints` — Impressions de l’épreuve
+
+*lecture.* Impressions enregistrées d’une épreuve (docs/adr/0064) : pour chaque document (feuille de poule, feuille de match, arbre) et chaque empreinte, la dernière impression et le dernier export PDF, avec heure, auteur et source. Une empreinte différente de celle du document courant signale un document modifié depuis l’impression.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

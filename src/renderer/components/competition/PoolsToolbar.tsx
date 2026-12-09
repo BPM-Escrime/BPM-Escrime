@@ -7,9 +7,10 @@ import { Button } from '../common/Button';
 import GlobalPoolColumnsMenu from '../pool/GlobalPoolColumnsMenu';
 import WindowSizePresets from '../pool/WindowSizePresets';
 import { useTranslation } from '../../hooks/useTranslation';
-import { Icon } from '../common/Icon';
-import { ListOrdered, Printer } from 'lucide-react';
+import { ListOrdered } from 'lucide-react';
 import { usePoolNumbering } from '../../hooks/usePoolNumbering';
+import PrintButton from '../print/PrintButton';
+import type { PrintSummary } from '../../../shared/domain/printing/printStatus';
 
 interface PoolsToolbarProps {
   isLaserSabre: boolean;
@@ -20,8 +21,10 @@ interface PoolsToolbarProps {
   poolsViewMode: 'grid' | 'single';
   onPoolsViewModeChange: (mode: 'grid' | 'single') => void;
   poolCount: number;
-  onPrintAll: () => void;
-  onExportAll: () => void;
+  /** Ouvre la boîte d'impression des feuilles de poule (choix des poules, aperçu, PDF) */
+  onPrint: () => void;
+  /** État d'impression des feuilles de poule du tour (#2603) */
+  printSummary?: PrintSummary | null;
   /** Champ « Poule (P3…) », en tête de barre */
   codeSearch?: React.ReactNode;
 }
@@ -34,8 +37,8 @@ const PoolsToolbar: React.FC<PoolsToolbarProps> = ({
   poolsViewMode,
   onPoolsViewModeChange,
   poolCount,
-  onPrintAll,
-  onExportAll,
+  onPrint,
+  printSummary,
   codeSearch,
 }) => {
   const { t } = useTranslation();
@@ -65,21 +68,17 @@ const PoolsToolbar: React.FC<PoolsToolbarProps> = ({
         <option value="grid">{t('competitionView.grid_view')}</option>
         <option value="single">{t('competitionView.single_view')}</option>
       </select>
-      <Button
-        variant="primary"
-        onClick={onPrintAll}
+      {/* Un bouton : la boîte d'impression propose les poules, l'aperçu et le PDF (#2602) ;
+          pastille d'état des feuilles du tour (#2603) */}
+      <PrintButton
+        label={t('printTracking.print')}
         title={t('competitionView.print_title')}
-        aria-label={t('competitionView.print')}
-        icon={<Icon icon={Printer} />}
-      >
-        {/* Libellé complet ; icône seule si la fenêtre est très rétrécie (#1826) */}
-        <span className="pools-print-label">{t('competitionView.print')}</span>
-      </Button>
-      {poolCount > 1 && (
-        <Button variant="success" onClick={onExportAll}>
-          {t('competitionView.export_all')}
-        </Button>
-      )}
+        shortcut="Control+P"
+        status={printSummary}
+        onClick={onPrint}
+        disabled={poolCount === 0}
+        data-testid="pools-print"
+      />
     </div>
   );
 };

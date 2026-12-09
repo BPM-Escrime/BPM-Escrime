@@ -1,4 +1,4 @@
-# ADR-0064 — Accès HTTP en lecture seule pour les affichages publics (overlay OBS)
+# ADR-0065 — Accès HTTP en lecture seule pour les affichages publics (overlay OBS)
 
 - **Statut** : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-09

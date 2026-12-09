@@ -40,6 +40,7 @@ import { teamHandlers, teamsState } from '../commands/teams';
 import { teamRelayHandlers } from '../commands/teamRelays';
 import { teamCardHandlers } from '../commands/teamCards';
 import { stripHandlers } from '../commands/strips';
+import { printHandlers } from '../commands/prints';
 import { rebuildCompetitionState } from '../commands/rebuild';
 import {
   fencerDTO,
@@ -345,6 +346,8 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   // Plan des pistes de l'épreuve (docs/adr/0015) ; journée : une runCommand par épreuve
   ...stripHandlers(runCommandAcross),
   onStripControlChanged,
+  // Suivi des impressions (docs/adr/0064)
+  ...printHandlers,
 };
 
 export const isOperation = (name: unknown): name is OperationName =>

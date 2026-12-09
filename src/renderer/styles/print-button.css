@@ -1,0 +1,151 @@
+/* BPM - Escrime - Bouton d'impression (#2602), pastilles d'état d'impression (#2603) et choix
+   du document dans la boîte d'impression */
+
+.print-button {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Pastilles : bleu nouveau, vert imprimé, orange modifié. Teintes foncées : texte blanc à
+   4,5:1 au moins (RGAA 3.2) ; une icône distingue aussi les états (RGAA 3.1) */
+.print-state {
+  --print-state-color: #1d4ed8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+  color: #fff;
+  background: var(--print-state-color);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.print-state.is-printed {
+  --print-state-color: #0f766e;
+}
+
+.print-state.is-modified {
+  --print-state-color: #b45309;
+}
+
+.print-state--pill {
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.print-state--dot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+}
+
+/* Point bleu seul pour « nouveau » */
+.print-state--dot.is-new {
+  width: 0.6rem;
+  height: 0.6rem;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+/* Pastille posée sur le coin du bouton */
+.print-button-badge {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.4rem;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+/* Pastille sur l'icône d'impression d'une carte de poule */
+.print-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.print-icon-wrap > .print-state--dot {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  pointer-events: none;
+}
+
+/* Choix du document, en tête des réglages de la boîte d'impression */
+.print-dialog__document {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--fs-sm);
+}
+
+.print-doc-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+fieldset.print-doc-field {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+fieldset.print-doc-field > .print-doc-legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.print-doc-field input[type='text'] {
+  width: 100%;
+}
+
+.print-doc-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.print-doc-legend {
+  font-weight: 600;
+}
+
+.print-doc-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.print-doc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.print-doc-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.print-doc-per-page {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.print-doc-per-page .is-selected {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.print-doc-count {
+  color: var(--color-text-muted);
+}
+
+.print-round-state {
+  margin-left: 0.2rem;
+}

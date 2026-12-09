@@ -3,6 +3,7 @@
  * Licensed under GPL-3.0
  */
 import { epreuveTagOf } from '../../../shared/utils/epreuveTag';
+import type { PrintTracking } from '../../hooks/usePrintTracking';
 import {
   tableauAssignmentsDiff,
   tableauScoreOps,
@@ -101,6 +102,8 @@ interface TableauPhaseProps {
     category?: string;
     gender?: string;
   };
+  /** Suivi des impressions de l'épreuve (docs/adr/0064) */
+  printTracking?: PrintTracking;
 }
 
 const TableauPhase: React.FC<TableauPhaseProps> = ({
@@ -145,6 +148,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
   engineDraw = false,
   byEntryRank = false,
   competitionInfo,
+  printTracking,
 }) => {
   const remote = useRemoteApi();
   // Changement d'organisation seul (pistes, arbitres) : par le moteur ; le reste, à l'écran
@@ -264,6 +268,9 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
         </div>
       )}
       <TableauView
+        competitionTitle={competitionInfo?.title}
+        printGroup={postPoolSplitCriteria ? activeSplitGroup : null}
+        printTracking={printTracking}
         engineDraw={engineDraw}
         byEntryRank={byEntryRank}
         ranking={ranking}

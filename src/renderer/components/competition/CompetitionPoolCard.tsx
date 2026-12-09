@@ -2,6 +2,7 @@
  * BPM - Escrime - Carte de poule de la phase Poules (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
+import type { PrintTracking } from '../../hooks/usePrintTracking';
 import React from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Fencer, Pool, Referee, Weapon } from '../../../shared/types';
@@ -58,6 +59,10 @@ export interface CompetitionPoolCardProps {
   requestScore?: ReturnType<typeof usePoolCorrection>['requestScore'];
   /** Champ « Poule (P3…) » : ouvrir la saisie du prochain match */
   openNext?: PoolOpenNext;
+  /** Suivi des impressions (docs/adr/0064) : pastille et enregistrement de la feuille */
+  printTracking?: PrintTracking;
+  /** Bouton 🖨️ : boîte commune des feuilles de poule, cette poule choisie (docs/adr/0064) */
+  onPrintPool?: () => void;
 }
 
 const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
@@ -94,6 +99,8 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
   tableauFreeze,
   requestScore,
   openNext,
+  printTracking,
+  onPrintPool,
 }) => {
   const remote = useRemoteApi();
   // Tableau tiré : ni remise à zéro, ni abandon, ni ajout ou déplacement de tireur (#1996)
@@ -154,6 +161,8 @@ const CompetitionPoolCard: React.FC<CompetitionPoolCardProps> = ({
         competitionId={competitionId}
         maxRefereesPerPool={maxRefereesPerPool}
         tableauFreeze={tableauFreeze}
+        printTracking={printTracking}
+        onPrintPool={onPrintPool}
         onScoreUpdate={(matchIndex, scoreA, scoreB, winner, specialStatus, priority, blackCard) => {
           const apply = (correction?: string, rebuildTableau?: boolean) =>
             applyScore(

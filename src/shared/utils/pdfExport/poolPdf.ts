@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 
+import { allPoolsFileName, pdfFileName } from './fileNames';
 import { Pool, Match, MatchStatus, Fencer } from '../../types';
 import { calculateFencerQuestStats } from '../../domain/pools/questPoints';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
@@ -588,7 +589,7 @@ ${body}
 
 // ─── Export Poule ─────────────────────────────────────────────────────────────
 
-async function buildPoolExportHTML(
+export async function buildPoolExportHTML(
   pool: Pool,
   options: PoolExportOptions,
   template?: PdfTemplate
@@ -634,9 +635,12 @@ export async function exportPoolToPDF(
   pool: Pool,
   options: PoolExportOptions = {},
   template?: PdfTemplate
-): Promise<void> {
+): Promise<boolean> {
   const html = await buildPoolExportHTML(pool, options, template);
-  await savePDF(html, `poule-${pool.number}.pdf`);
+  return savePDF(
+    html,
+    pdfFileName([pdfT('pool_n', 'Poule {{n}}', { n: pool.number }), options.competitionName])
+  );
 }
 
 /** Saisie distante active : QR de la piste de chaque poule sur sa feuille (#1037) */
@@ -647,7 +651,7 @@ export interface PoolStripQr {
 }
 
 /** Fusionne toutes les poules en un seul document HTML (saut de page entre feuilles) — export PDF et impression (#1413) */
-async function buildCombinedPoolsHTML(
+export async function buildCombinedPoolsHTML(
   pools: Pool[],
   title: string,
   logoBase64?: string,
@@ -698,8 +702,10 @@ export async function exportMultiplePoolsToPDF(
   logoBase64?: string,
   template?: PdfTemplate,
   competitionName?: string,
-  stripQrs?: Record<string, PoolStripQr>
-): Promise<void> {
+  stripQrs?: Record<string, PoolStripQr>,
+  /** Tour de poules : dans le nom du fichier (#2601) */
+  round?: number
+): Promise<boolean> {
   if (pools.length === 0) throw new Error(pdfT('no_pool_export', 'Aucune poule à exporter'));
   // Un seul PDF pour toutes les poules (#1413)
   const combined = await buildCombinedPoolsHTML(
@@ -710,22 +716,15 @@ export async function exportMultiplePoolsToPDF(
     competitionName,
     stripQrs
   );
-  await savePDF(combined, allPoolsFileName(competitionName));
+  return savePDF(combined, allPoolsFileName(competitionName, round, pools));
 }
 
-/** Nom par défaut du PDF regroupant toutes les poules : « <compétition>-poules.pdf » (#1413) */
-export function allPoolsFileName(competitionName?: string): string {
-  const safe = (competitionName ?? '')
-    .replace(/[\\/:*?"<>|]/g, '_')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return `${safe || 'competition'}-poules.pdf`;
-}
+export { allPoolsFileName };
 
 // ─── Impression Poule (dialogue d'impression natif) ───────────────────────────
 
 async function sendHtmlToPrint(html: string): Promise<void> {
-  await printHTML(html);
+  return printHTML(html);
 }
 
 export async function printPoolHTML(
@@ -734,7 +733,7 @@ export async function printPoolHTML(
   template?: PdfTemplate
 ): Promise<void> {
   const html = await buildPoolExportHTML(pool, options, template);
-  await sendHtmlToPrint(html);
+  return sendHtmlToPrint(html);
 }
 
 export async function printMultiplePoolsHTML(
@@ -755,5 +754,5 @@ export async function printMultiplePoolsHTML(
     competitionName,
     stripQrs
   );
-  await sendHtmlToPrint(combined);
+  return sendHtmlToPrint(combined);
 }

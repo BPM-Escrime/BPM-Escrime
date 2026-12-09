@@ -232,3 +232,19 @@ describe('exportResultsXML (#2394, ADR-0021)', () => {
     expect(showToast).not.toHaveBeenCalledWith(expect.anything(), 'success');
   });
 });
+
+describe('feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)', () => {
+  it('une poule imprimée seule garde la piste qu’elle a parmi les autres', async () => {
+    const built = vi.fn(async () => '<html></html>');
+    vi.doMock('../../shared/utils/pdfExport/poolPdf', () => ({ buildCombinedPoolsHTML: built }));
+    const { buildPoolsPrintHTML } = renderHook(() =>
+      useExport({ competition, showToast: showToast as unknown as (m: string, t?: any) => void })
+    ).result.current;
+    const pools = [1, 2, 3].map(n => ({ id: `p${n}`, number: n, matches: [] }) as any);
+    const remote = { serverUrl: 'https://h', arenaCount: 8, stripStart: 1 };
+    await buildPoolsPrintHTML([pools[2]], 1, remote, pools);
+    const qrs = (built.mock.calls[0] as unknown[])[5] as Record<string, { strip: number }>;
+    expect(qrs.p3.strip).toBe(3);
+    vi.doUnmock('../../shared/utils/pdfExport/poolPdf');
+  });
+});

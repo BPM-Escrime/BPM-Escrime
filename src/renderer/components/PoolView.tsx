@@ -5,7 +5,7 @@
  */
 
 import { TipButton } from './Tooltip';
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ChartColumn,
   ClipboardList,
@@ -58,6 +58,11 @@ import {
   abandonName,
 } from './poolView.styles';
 import { isWithdrawn } from '../../shared/domain/fencers/fencerStatus';
+import PrintStateBadge, { printStateText } from './print/PrintStateBadge';
+import { poolSheetDocument } from '../../shared/domain/printing/printFingerprint';
+import { documentPrintStatus } from '../../shared/domain/printing/printStatus';
+import DocumentPrintDialog from './print/DocumentPrintDialog';
+import { allPoolsFileName } from '../../shared/utils/pdfExport/fileNames';
 
 const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
   // Remplissage automatique des scores : outil de démonstration, de test et de formation (#2378)
@@ -71,6 +76,15 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     ...poolViewInput,
     ...poolViewActions,
   });
+  // État d'impression de la feuille de poule (empreinte courante, docs/adr/0064)
+  const printIndex = props.printTracking?.index;
+  const printStatus = useMemo(
+    () =>
+      printIndex
+        ? documentPrintStatus(poolSheetDocument(props.pool, props.stripQr?.strip), printIndex)
+        : null,
+    [printIndex, props.pool, props.stripQr?.strip]
+  );
   const {
     showPoolConfetti,
     isLocked,
@@ -93,6 +107,8 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
     canRedo,
     handleAutoFillScores,
     handlePrintPool,
+    poolPrintHtml,
+    closePoolPrint,
     isRemoteActive,
     defaultArena,
     competitionId,
@@ -437,12 +453,20 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
               </TipButton>
             )}
             <TipButton
-              onClick={handlePrintPool}
+              onClick={props.onPrintPool ?? handlePrintPool}
               className="pv-icon-btn is-primary"
-              tip={t('poolView.print_title')}
+              tip={
+                printStatus
+                  ? `${t('poolView.print_title')} — ${printStateText(t, printStatus)}`
+                  : t('poolView.print_title')
+              }
               aria-label={t('poolView.print_aria')}
             >
-              <Icon icon={Printer} />
+              {/* État d'impression de la feuille (docs/adr/0064) */}
+              <span className="print-icon-wrap">
+                <Icon icon={Printer} />
+                {printStatus && <PrintStateBadge status={printStatus} variant="dot" />}
+              </span>
             </TipButton>
             {competitionId && !tableauFreeze && (
               <TipButton
@@ -591,6 +615,14 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           onAssign={handleAssignReferee}
           onToggle={togglePendingReferee}
           onConfirm={confirmPendingReferees}
+        />
+      )}
+      {poolPrintHtml && (
+        <DocumentPrintDialog
+          title={t('printTracking.pool_title', { n: pool.number })}
+          html={poolPrintHtml}
+          pdfFileName={allPoolsFileName(props.competitionName, undefined, [pool])}
+          onClose={closePoolPrint}
         />
       )}
     </>

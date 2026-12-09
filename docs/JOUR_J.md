@@ -110,7 +110,7 @@ D'autres cas (feuille de poule qui déborde, trop d'encre) sont dans [L'impressi
 ### Pour l'éviter
 
 - Testez l'impression lors de la [préparation de la salle](PREPARER_LA_SALLE.md).
-- Imprimez à l'avance les feuilles de poule (bouton **Imprimer toutes les feuilles de poules**, ou **Exporter toutes les poules en PDF** pour les garder sur la clé USB).
+- Imprimez à l'avance les feuilles de poule (bouton **Imprimer** des poules, puis **Imprimer**, ou **Enregistrer en PDF** pour les garder sur la clé USB). La pastille du bouton dit ce qui est déjà imprimé, ou modifié depuis.
 - Prévoyez du papier de rechange et vérifiez l'encre ou le toner la veille. Le réglage **Économie d'encre** (**Paramètres**, **Documents & PDF**) en consomme moins.
 
 ## Un appareil de piste tombe

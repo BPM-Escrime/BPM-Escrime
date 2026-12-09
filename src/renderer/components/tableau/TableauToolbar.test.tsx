@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 /**
  * Menu du tableau : « Remplir auto (test) » seulement en mode développeur (#2378), éteint par défaut.
+ * Impression : deux boutons (feuilles de match, arbre entier) ; le PDF est dans la boîte
+ * d'impression, plus d'entrée de menu séparée (docs/adr/0064, #2602).
  */
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -33,9 +35,7 @@ const renderToolbar = (onAutoFillScores = vi.fn()) => {
       onViewModeToggle={vi.fn()}
       pyramidViewMode={false}
       onPyramidViewModeToggle={vi.fn()}
-      onPrintClick={vi.fn()}
-      onExportPdfClick={vi.fn()}
-      onExportTreeClick={vi.fn()}
+      printMenu={{ onPrintSheets: vi.fn(), onPrintTree: vi.fn() }}
       champion={null}
     />
   );
@@ -74,5 +74,46 @@ describe('TableauToolbar : remplissage automatique des scores (#2378)', () => {
     const item = await screen.findByText(AUTOFILL);
     fireEvent.click(item);
     expect(onAutoFill).toHaveBeenCalledTimes(1);
+  });
+});
+
+const printProps = () => {
+  const printMenu = { onPrintSheets: vi.fn(), onPrintTree: vi.fn() };
+  render(
+    <TableauToolbar
+      tableauSize={16}
+      rankingCount={12}
+      arenaCount={2}
+      autoAssignArenas={false}
+      onAutoAssignToggle={vi.fn()}
+      onBulkDeassign={vi.fn()}
+      onAutoFillScores={vi.fn()}
+      viewMode="full"
+      onViewModeToggle={vi.fn()}
+      pyramidViewMode={false}
+      onPyramidViewModeToggle={vi.fn()}
+      printMenu={printMenu}
+      champion={null}
+    />
+  );
+  return printMenu;
+};
+
+describe('impression du tableau (docs/adr/0064)', () => {
+  it('feuilles de match et arbre entier : un bouton chacun, chacun ouvre sa boîte', () => {
+    const printMenu = printProps();
+    fireEvent.click(screen.getByTestId('tableau-print-sheets'));
+    expect(printMenu.onPrintSheets).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('tableau-print-tree'));
+    expect(printMenu.onPrintTree).toHaveBeenCalledTimes(1);
+  });
+
+  it('menu des options : aucune entrée PDF ni impression séparée', () => {
+    printProps();
+    fireEvent.click(screen.getByTitle(fr.tableauToolbar.options_title));
+    const items = Array.from(document.querySelectorAll('.tableau-fab-menu button'));
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.textContent).not.toMatch(/pdf|imprim/i);
+    expect(screen.queryByRole('button', { name: /pdf/i })).toBeNull();
   });
 });

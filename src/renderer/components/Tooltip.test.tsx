@@ -42,6 +42,24 @@ describe('Tooltip', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('flèche décorative : classe tooltip-arrow, masquée aux lecteurs, retirée avec la bulle', async () => {
+    render(
+      <Tooltip content="Aide" delay={0}>
+        <button>ok</button>
+      </Tooltip>
+    );
+    const btn = screen.getByRole('button');
+    act(() => {
+      fireEvent.focus(btn);
+    });
+    await screen.findByRole('tooltip');
+    const arrow = document.querySelector('.tooltip-arrow');
+    expect(arrow).not.toBeNull();
+    expect(arrow?.getAttribute('aria-hidden')).toBe('true');
+    fireEvent.keyDown(btn, { key: 'Escape' });
+    expect(document.querySelector('.tooltip-arrow')).toBeNull();
+  });
+
   it('TipButton : aria-label par défaut et pas de title natif', () => {
     const onClick = vi.fn();
     render(

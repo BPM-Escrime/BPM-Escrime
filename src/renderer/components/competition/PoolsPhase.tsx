@@ -2,7 +2,7 @@
  * BPM - Escrime - Phase « Poules » de la compétition (extrait de CompetitionView, #1599)
  * Licensed under GPL-3.0
  */
-import React, { Suspense } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Pool, Weapon } from '../../../shared/types';
 import PoolWaveBar from '../../../features/poolWaves/PoolWaveBar';
@@ -16,6 +16,12 @@ import SinglePoolNav from './SinglePoolNav';
 import MatchCodeSearch from '../tableau/MatchCodeSearch';
 import { usePoolCodeSearch } from './usePoolCodeSearch';
 import type { PoolOpenNext } from '../pool/poolViewTypes';
+import type { PrintTracking } from '../../hooks/usePrintTracking';
+import {
+  poolSheetDocument,
+  type PrintedDocumentRef,
+} from '../../../shared/domain/printing/printFingerprint';
+import { summarizePrints } from '../../../shared/domain/printing/printStatus';
 
 const PoolView = React.lazy(() => import('../PoolView'));
 
@@ -33,7 +39,12 @@ interface PoolsPhaseProps {
   poolMaxScore: number;
   isLaserSabre: boolean;
   onBackToCheckin: () => void;
-  renderPoolCard: (pool: Pool, poolIndex: number, openNext?: PoolOpenNext) => React.ReactNode;
+  renderPoolCard: (
+    pool: Pool,
+    poolIndex: number,
+    openNext?: PoolOpenNext,
+    onPrintPool?: () => void
+  ) => React.ReactNode;
   /** Entrée en équipes : colonne « Cat. » des poules (#1864) */
   isTeamEntry: boolean;
   /** Tour en vagues (ordre « waves » de la formule) : barre des vagues */
@@ -52,8 +63,12 @@ interface PoolsPhaseProps {
   onPoolsViewModeChange: (mode: 'grid' | 'single') => void;
   singlePoolIndex: number;
   setSinglePoolIndex: Dispatch<SetStateAction<number>>;
-  onPrintAll: () => void;
-  onExportAll: () => void;
+  /** Boîte d'impression des feuilles de poule : choix des poules, aperçu, PDF (#2603) */
+  onPrint: (numbers?: number[]) => void;
+  /** Référence de la feuille telle qu'elle sort (piste imprimée, docs/adr/0064) */
+  sheetDocument?: (pool: Pool) => PrintedDocumentRef;
+  /** Suivi des impressions de l'épreuve (docs/adr/0064) */
+  printTracking?: PrintTracking;
 }
 
 const PoolsPhase: React.FC<PoolsPhaseProps> = ({
@@ -83,8 +98,9 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
   onPoolsViewModeChange,
   singlePoolIndex,
   setSinglePoolIndex,
-  onPrintAll,
-  onExportAll,
+  onPrint,
+  sheetDocument,
+  printTracking,
 }) => {
   const { t } = useTranslation();
   // Champ « Poule (P3…) » : Ctrl+F ou « / », numéro + Entrée → saisie du prochain match
@@ -94,6 +110,16 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
     setSinglePoolIndex,
     t,
   });
+  // État d'impression des feuilles du tour (empreinte courante, docs/adr/0064)
+  const printIndex = printTracking?.index;
+  const poolDocs = useMemo(
+    () => pools.map(p => (sheetDocument ? sheetDocument(p) : poolSheetDocument(p))),
+    [pools, sheetDocument]
+  );
+  const printSummary = useMemo(
+    () => (printIndex ? summarizePrints(poolDocs, printIndex) : null),
+    [poolDocs, printIndex]
+  );
   return (
     <div className="content">
       {poolRoundSelector}
@@ -148,8 +174,8 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
             poolsViewMode={poolsViewMode}
             onPoolsViewModeChange={onPoolsViewModeChange}
             poolCount={pools.length}
-            onPrintAll={onPrintAll}
-            onExportAll={onExportAll}
+            onPrint={() => onPrint()}
+            printSummary={printSummary}
             codeSearch={
               <MatchCodeSearch
                 onSearch={handlePoolSearch}
@@ -181,7 +207,8 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
                       renderPoolCard(
                         pools[singlePoolIndex],
                         singlePoolIndex,
-                        openNextFor(pools[singlePoolIndex].id)
+                        openNextFor(pools[singlePoolIndex].id),
+                        () => onPrint([pools[singlePoolIndex].number])
                       )}
                   </Suspense>
                 </div>
@@ -199,7 +226,9 @@ const PoolsPhase: React.FC<PoolsPhaseProps> = ({
             >
               <Suspense fallback={<PoolViewSkeleton />}>
                 {pools.map((pool, poolIndex) =>
-                  renderPoolCard(pool, poolIndex, openNextFor(pool.id))
+                  renderPoolCard(pool, poolIndex, openNextFor(pool.id), () =>
+                    onPrint([pool.number])
+                  )
                 )}
               </Suspense>
             </div>
