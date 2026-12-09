@@ -175,6 +175,24 @@ d('recordMatchEvents (#2175)', () => {
     expect(db.getCards(matchId)).toHaveLength(0);
   });
 
+  it('cartons P individuels (rouge P, noir P) : enregistrés au match, hors journal (ADR-0028 § 5 bis, question 7)', async () => {
+    const { a, b, matchId } = poolWithMatch();
+    const revision = db.eventLog.getRevision(competitionId);
+    const p = (id: string, fencerId: string, cardType: string) => ({
+      ...card(id, fencerId),
+      cardType,
+    });
+    await q('recordMatchEvents', {
+      competitionId,
+      matchId,
+      touches: [],
+      exits: [],
+      cards: [p('p1', a.id, 'p-red'), p('p2', b.id, 'p-red'), p('p3', a.id, 'p-black')],
+    });
+    expect(db.getCards(matchId).map(c => c.id)).toEqual(['p1', 'p2', 'p3']);
+    expect(db.eventLog.getRevision(competitionId)).toBe(revision);
+  });
+
   it('match pas en base : found faux, rien d’écrit', async () => {
     expect(
       await q('recordMatchEvents', {
