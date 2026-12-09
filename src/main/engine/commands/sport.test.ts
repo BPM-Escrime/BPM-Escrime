@@ -94,7 +94,7 @@ describe('validation des scores de poule (identique à l’écran)', () => {
     expect(validatePoolScore({ ...laser, maxScore: 0, scoreA: 40, scoreB: 10 })).toBeNull();
     expect(validatePoolScore({ ...base, scoreA: 3, scoreB: 3 })).toBe('draw_needs_winner');
     expect(validatePoolScore({ ...base, scoreA: 3, scoreB: 3, priority: 'A' })).toBeNull();
-    // Règlement o.17 : pas d'égalité au score max, même avec vainqueur (#1990)
+    // Règlement t.38.1 : pas d'égalité au score max, même avec vainqueur (#1990)
     expect(validatePoolScore({ ...base, scoreA: 5, scoreB: 5, winner: 'A' })).toBe('tie_at_max');
     expect(
       validatePoolScore({

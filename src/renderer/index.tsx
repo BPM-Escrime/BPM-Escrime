@@ -36,7 +36,6 @@ import './styles/components.css';
 import './styles/app-shell.css';
 import './styles/agentSettings.css';
 import './styles/stripControl.css';
-import './styles/dashboard.css';
 import './styles/event-day.css';
 import './styles/club.css';
 import './styles/cyrano.css';

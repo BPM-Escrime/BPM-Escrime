@@ -684,7 +684,7 @@ Aucun argument.
 | `composition` | object[] |  | Placement calculé par l’écran : pas de planification |
 | `group` | string |  | Tableaux séparés après les poules : groupe du tableau (« F », « M »), exigé pour ce format |
 | `replace` | boolean |  | Remplacer un tableau existant |
-| `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049) |
+| `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (par analogie avec FIE o.73.2.f ; la règle FIE de la barre est o.73.3, tous qualifiés), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049) |
 | `seed` | integer |  | Graine du tirage (0 à 2³² − 1) ; absente : tirée par le moteur |
 | `manualOrder` | string[] |  | Tirage manuel saisi par le DT : identifiants de tous les qualifiés dans l’ordre tiré, emplacement 1 d’abord (manualOrder[k − 1] occupe l’emplacement k). Chacun reste dans son bloc (« draw.blocks » de l’aperçu) : paire ou groupe du mode, rangs placés et au-delà de drawUpTo fixes, ex aequo et non classés d’entrée dans leur bloc. Exclut « seed ». Refus : invalid_draw |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
@@ -876,7 +876,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `qualifierCount` | integer |  | Nombre de qualifiés imposé |
-| `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049) |
+| `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (par analogie avec FIE o.73.2.f ; la règle FIE de la barre est o.73.3, tous qualifiés), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -939,7 +939,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `assignments` | object[] |  | Scission manuelle : branche de chaque tireur (libellé) |
-| `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (FIE o.73.2.f), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049) |
+| `ties` | `all`, `initial_ranking`, `draw`, `barrage` |  | Ex aequo à la barre, pour cette coupe seulement (prime sur la formule) : all = tous qualifiés, initial_ranking = départagés par le rang d’entrée du tour, draw = tirage au sort (par analogie avec FIE o.73.2.f ; la règle FIE de la barre est o.73.3, tous qualifiés), barrage = poule de barrage en 5 touches avant la coupe (refus barrage_pending tant qu’elle n’est pas jouée, generate_barrage, docs/adr/0049) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

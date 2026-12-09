@@ -10,7 +10,11 @@ import { useVirtualList } from '../../../shared/services/performanceService';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
 import { Fencer, FencerStatus } from '../../../shared/types';
 import { useTranslation } from '../useTranslation';
-import { exportFencersToTXT, exportFencersToFFF } from '../../../shared/utils/fencerExport';
+import {
+  encodeFFFWin1252,
+  exportFencersToTXT,
+  exportFencersToFFF,
+} from '../../../shared/utils/fencerExport';
 import { buildFencerImportTemplate } from '../../../shared/utils/fileParser';
 // pdfExport (jsPDF) chargé à la demande pour alléger le bundle initial
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -298,7 +302,7 @@ export function useFencerListState(ctx: Ctx) {
       ],
       content:
         format === 'fff'
-          ? exportFencersToFFF(ctx.competition!, fencers)
+          ? encodeFFFWin1252(exportFencersToFFF(ctx.competition!, fencers))
           : exportFencersToTXT(fencers),
     });
   };

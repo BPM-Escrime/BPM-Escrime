@@ -19,7 +19,7 @@ describe('exportClubMembersToFFF', () => {
   ];
 
   it('écrit en-tête et lignes FFF', () => {
-    const lines = exportClubMembersToFFF('Cercle, Escrime', members).split('\n');
+    const lines = exportClubMembersToFFF('Cercle, Escrime', members).split('\r\n');
     expect(lines[0]).toBe('FFF;UTF8;COMPETITION;Cercle Escrime');
     expect(lines[1]).toBe('DUPONT,Anne,7/6/2010,F,FRA;;123456,,Cercle Escrime,,,;1,');
     expect(lines[2]).toBe('MARTIN FILS,Léo,,,FRA;;,,Cercle Escrime,,,;2,');

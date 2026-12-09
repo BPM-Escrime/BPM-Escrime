@@ -407,7 +407,7 @@
 
 | Fonctionnalité | Priorité | Statut | Fichier(s) |
 |----------------|----------|--------|------------|
-| Cibles 1/3/5 pts | ⭐ Haute | ✅ Fait | `touchSystem.ts`, `referee.html` |
+| Cibles 1/3/5 pts | ⭐ Haute | ✅ Fait | `referee.html` |
 | Points Quest automatiques | ⭐ Haute | ✅ Fait | `domain/pools/questPoints.ts` |
 | Classement Quest complet | ⭐ Haute | ✅ Fait | `domain/pools/poolRanking.ts` |
 | Cartons (Jaune/Rouge/Noir) | ⭐ Haute | ✅ Fait | `cardSystem.ts`, `penalty.types.ts` |
@@ -432,7 +432,6 @@
 | `src/shared/types/index.ts` | Types CardGroup, CardReason, MatchMode, TargetZone, Touch | ~350 |
 | `src/shared/utils/cardSystem.ts` | Logique cartons FFE avec escalade | ~120 |
 | `src/shared/utils/suddenDeath.ts` | Mort subite challenger/timeout | ~100 |
-| `src/shared/utils/touchSystem.ts` | Système de touches par zone | ~90 |
 | `src/features/penalties/types/penalty.types.ts` | Types Penalty, CardType | ~80 |
 | `src/remote/referee.html` | Interface arbitre avec zones A/B/C | ~1000 |
 

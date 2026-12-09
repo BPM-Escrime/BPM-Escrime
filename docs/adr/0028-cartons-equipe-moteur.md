@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978)
 
@@ -109,8 +109,11 @@ reprendront par une ADR à part.
 **Sources réglementaires** (relues pour trancher les questions) :
 
 - FIE, Règlement technique (décembre 2025) :
-  - t.159 : les sanctions sont cumulables et valables pour le match (en équipes, la rencontre),
-    sauf le carton noir, exclusion de l'épreuve ;
+  - t.159 : les sanctions sont cumulables et valables pour le match, sauf le carton noir,
+    exclusion de l'épreuve ; t.159 ne parle que du match : les étendre à la rencontre par équipes
+    (tous relais confondus) est une convention du logiciel _(Amendé le 2026-12-09 : remplace
+    « t.159 : les sanctions sont cumulables et valables pour le match (en équipes, la rencontre),
+    sauf le carton noir, exclusion de l'épreuve »)_ ;
   - t.160 : l'équipe exclue à cause d'un carton noir d'un de ses membres n'est pas suspendue,
     seul le tireur l'est ;
   - t.162.2 : le carton rouge ajoute une touche au score de l'adversaire ; si c'est la dernière
@@ -124,9 +127,13 @@ reprendront par une ADR à part.
     celle au moins bon classement initial ; l'autre gagne la rencontre. Les cartons P valent pour
     la rencontre (9 relais), ne se transfèrent pas ; l'équipe battue par un noir P est classée
     comme ayant perdu la rencontre ;
-  - t.164, t.172 à t.174 : toute sanction relève de l'arbitre, le Directoire technique peut
-    intervenir d'office ; une réclamation contre une application contraire au règlement est
-    recevable.
+  - t.164 : toute sanction relève de l'arbitre, l'intervention d'office du Directoire technique
+    étant toujours possible (t.139.1 à 3) ; t.172 à t.174 : une réclamation contre une application
+    contraire au règlement est recevable, faite à l'arbitre ; s'il maintient sa décision, le
+    délégué de la Commission d'arbitrage ou le superviseur tranche en appel (t.174). Aucun article
+    ne parle d'« annuler » un carton _(Amendé le 2026-12-09 : remplace « t.164, t.172 à t.174 :
+    toute sanction relève de l'arbitre, le Directoire technique peut intervenir d'office ; une
+    réclamation contre une application contraire au règlement est recevable »)_.
 - FIE, Règles d'organisation (décembre 2025), o.99 (formule équipes-relais) :
   - o.99.5 : remplacement à la demande du capitaine, après la fin d'un relais du tireur remplacé ;
   - o.99.7.a : tireur et remplaçant contraints à l'abandon, équipe incomplète : rencontre perdue,
@@ -171,9 +178,11 @@ l'outil MCP ambigu (même argument que l'ADR-0024 contre `recordScore` pour les 
 résout le tireur (remplaçant compris) sans faire confiance au client.
 
 **Annulation** : `cancelTeamCard` / `cancelRelayCard` (`TeamCardCancelled` /
-`RelayCardCancelled`), écran et MCP seulement : c'est la décision du Directoire technique sur
-réclamation ou d'office (t.164, t.172). Ni la tablette ni l'appareil n'annulent. Le noir
-individuel ne s'annule pas ainsi (§ 4).
+`RelayCardCancelled`), écran et MCP seulement : c'est la forme que le logiciel donne à
+l'intervention d'office du Directoire technique (t.139, t.164) ou à la suite donnée à une
+réclamation (t.172 à t.174) _(Amendé le 2026-12-09 : remplace « c'est la décision du Directoire
+technique sur réclamation ou d'office (t.164, t.172) »)_. Ni la tablette ni l'appareil
+n'annulent. Le noir individuel ne s'annule pas ainsi (§ 4).
 
 ### 2. La règle dans le domaine, pure
 
@@ -394,7 +403,8 @@ avaient déjà été abaissés par les lots C2 et C3.
 2. **Noir individuel** (relais FIE, escrime olympique) : rencontre perdue et équipe exclue sans classement final (o.99.7.b),
    tireur seul suspendu (t.160), pas de remplacement. Abandon sans remplaçant : `withdrawTeam`,
    l'équipe garde sa place (o.99.7.a) (§ 4).
-3. **Annulation** : oui, dès C1, par le Directoire technique seulement (t.164, t.172) (§ 1).
+3. **Annulation** : oui, dès C1, par le Directoire technique seulement (t.139, t.164 ;
+   réclamation : t.172 à t.174) (§ 1) _(Amendé le 2026-12-09 : remplace « (t.164, t.172) »)_.
 4. **Noir et `blackCardEnabled`** : aucun règlement ne permet de désactiver le carton noir
    (FIE t.167 à t.169, Livret 2 VIII.7). `blackCardEnabled` reste un réglage d'**affichage** de
    la tablette (bouton masqué contre les appuis involontaires) ; le moteur accepte toujours un

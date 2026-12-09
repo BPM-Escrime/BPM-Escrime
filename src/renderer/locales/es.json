@@ -478,7 +478,6 @@
     "validate": "Validar",
     "reset": "Restablecer",
     "search": "Buscar",
-    "sort": "Ordenar",
     "check_in_all": "Registrar Todos",
     "uncheck_all": "Cancelar Todos",
     "optional": "Opcional",
@@ -768,7 +767,6 @@
     "provisional_ranking": "Clasificación provisional",
     "ranking": "Clasificación",
     "ranking_label": "Clasificación",
-    "round_semi": "Semifinal",
     "tableau": "Cuadro",
     "tableau_done": "Cuadro terminado",
     "victory_short": "V"
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} combate disputado",
-    "matches_played_count_other": "{{count}} combates disputados",
-    "title": "Cambiar de poule",
-    "drag": "Tirador (arrastrar a una poule)",
-    "current": "Actualmente en la poule {{n}}",
-    "warning": "Atención:",
-    "warning_text": "Este tirador ya ha disputado combates en esta poule. El traslado borrará sus resultados.",
-    "move_to": "Mover a:",
-    "none": "Ninguna otra poule disponible",
-    "pool_n": "Poule {{n}}",
-    "fencers_n": "({{n}} tiradores)",
-    "played_one": "{{count}} combate disputado",
-    "played_other": "{{count}} combates disputados",
-    "recalc": "✓ Se recalcularán los combates de ambas poules",
-    "move": "Mover al tirador"
+    "matches_played_count_other": "{{count}} combates disputados"
   },
   "competitionHeader": {
     "kiosk_mode": "Modo quiosco",
@@ -1097,7 +1082,7 @@
     "bout_order_waves": "Oleadas (todos contra todos)",
     "bout_order_waves_classic": "Oleadas clásicas (tablas hasta 15)",
     "bout_order_waves_hint": "Oleadas: cada poule juega todos sus combates por oleadas, lanzadas una a una por el director técnico; poules de 2 a 10. Clásicas: tablas fijas hasta 15 tiradores, poules de 2 a 15, si no, oleadas.",
-    "bout_order_hint": "FIE: tablas o.69 y o.70, los tiradores de un mismo club o país se enfrentan primero. Libre: rondas regulares, sin colocación (club, entrenamiento).",
+    "bout_order_hint": "FIE: tablas o.69 (poules de 6 y 7) y o.70, los demás tamaños siguen un orden propio del software; los tiradores de un mismo club o país se enfrentan primero. Libre: rondas regulares, sin colocación (club, entrenamiento).",
     "group_essential": "Esencial",
     "expert_settings": "Ajustes avanzados",
     "frieze_label": "Fases de la fórmula",
@@ -2055,29 +2040,6 @@
     "match_log": "Registro del combate",
     "matches_log": "Registro de combates"
   },
-  "liveDashboard": {
-    "live": "● EN DIRECTO",
-    "progress": "Progreso: {{rate}} %",
-    "finished": "{{done}} / {{total}} combates terminados",
-    "in_progress": "Combates en curso ({{n}})",
-    "pool_results": "Resultados de las poules",
-    "elimination": "Fase eliminatoria",
-    "final_ranking": "Clasificación final",
-    "footer": "BPM - Escrime • Siga la competición en tiempo real",
-    "auto_refresh": "Actualización automática cada {{n}} segundos",
-    "live_badge": "EN DIRECTO • {{t}}",
-    "strip": "Pista {{n}}",
-    "pool": "Poule {{n}}",
-    "rank": "Puesto",
-    "fencer": "Tirador",
-    "club": "Club",
-    "quest": "Quest",
-    "ind": "Ind",
-    "no_results": "Aún no hay resultados",
-    "tableau_not_started": "El cuadro aún no ha comenzado",
-    "not_finished": "La competición aún no ha terminado",
-    "phase": "Fase"
-  },
   "importModal": {
     "title_ranking": "Importar una clasificación",
     "title_fencers": "Importar tiradores",
@@ -2421,21 +2383,6 @@
     "generate": "Generar código QR",
     "generating": "Generando…"
   },
-  "touchReferee": {
-    "strip": "Pista {{n}}",
-    "sudden_death": "MUERTE SÚBITA",
-    "extra_30": "30 s ADICIONALES",
-    "swipe_left": "Deslice a la izquierda o toque +1 para añadir un punto",
-    "swipe_right": "Deslice a la derecha o toque +1 para añadir un punto",
-    "first_to": "El primero en llegar a {{n}} puntos",
-    "log": "Registro del combate",
-    "refresh": "Actualizar",
-    "no_event": "Ningún evento registrado",
-    "reset": "Reiniciar resultado",
-    "end": "Terminar combate",
-    "listening": "Escuchando…",
-    "commands": "Comandos (en francés): «Point rouge/vert», «Pause», «Reprendre», «Terminer»"
-  },
   "newCompetition": {
     "title_ph": "Ej.: Campeonato Regional",
     "custom": "A la carta (fórmula personalizada)",
@@ -2556,28 +2503,6 @@
     "open": "Abrir en el navegador",
     "json": "Endpoint JSON (integraciones de terceros)",
     "hint": "En OBS: Fuentes → + → Navegador → pegar la URL · Ancho {{w}} · Alto {{h}}"
-  },
-  "multiStrip": {
-    "title": "Gestión multipista ({{n}} pistas)",
-    "finished": "combates terminados",
-    "pending": "combates pendientes",
-    "strip_n": "Pista {{n}}",
-    "pool_n": "Poule {{n}}",
-    "vs": "vs",
-    "free": "Liberar la pista",
-    "next": "Siguiente: Poule {{n}} —",
-    "assign_next": "Asignar el siguiente combate",
-    "none": "Ningún combate pendiente"
-  },
-  "liveInterPool": {
-    "title": "Clasificación general — En directo",
-    "finished": "Combates terminados: {{done}}/{{total}}",
-    "updated": "Actualizado {{time}}",
-    "pool": "Poule",
-    "defeats": "D",
-    "ind": "Ind.",
-    "qm": "Q/C",
-    "none": "Ningún resultado disponible"
   },
   "fencerDetail": {
     "total": "Total: {{t}}",
@@ -3041,25 +2966,6 @@
     "none_checked": "Ningún árbitro registrado para esta competición",
     "validate": "✓ Validar ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs. mes anterior",
-    "you": "(Usted)",
-    "pts": "pts"
-  },
-  "matchTimer": {
-    "resume": "Reanudar",
-    "pause": "Pausa (Incidente)",
-    "paused": "PAUSA - Incidente en curso"
-  },
-  "voice": {
-    "title": "Control por voz",
-    "listening": "Escuchando…",
-    "press": "Pulse para activar",
-    "stop": "Dejar de escuchar",
-    "start": "Activar la voz",
-    "last": "Último comando:",
-    "available": "Comandos disponibles:"
-  },
   "fencerPhoto": {
     "invalid_select": "Seleccione una imagen válida",
     "invalid_drop": "Suelte una imagen válida",
@@ -3098,10 +3004,6 @@
   },
   "confirmDialog": {
     "title": "Confirmación"
-  },
-  "poolGrid": {
-    "not_played": "Combate no disputado (médico/forfait)",
-    "fencer": "Tirador"
   },
   "pdfModal": {
     "preview": "Vista previa",
@@ -3161,11 +3063,6 @@
     "club_ph": "CE MADRID",
     "region_ph": "Comunidad de Madrid",
     "department_choose": "— Ninguno —"
-  },
-  "keypad": {
-    "aria": "Teclado numérico",
-    "clear": "Borrar",
-    "backspace": "Retroceso"
   },
   "rankingCriteria": {
     "drag": "Arrastre para reordenar",

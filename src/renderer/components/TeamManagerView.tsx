@@ -397,7 +397,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       void run('giveTeamCard', { competitionId, matchId, teamId, ...(type ? { type } : {}) }).then(
         out => out && showToast(t('teams.cardGiven'), 'success')
       ),
-    // Annulation : décision du Directoire technique (t.164, t.172), après confirmation
+    // Annulation : intervention du Directoire technique (t.139 ; t.164 : l'arbitre sanctionne, le DT
+    // peut intervenir d'office), après confirmation
     onCancelCard: (matchId, cardId, kind) =>
       void (async () => {
         if (!(await confirm(t('teams.confirmCancelCard')))) return;

@@ -492,3 +492,32 @@ describe('parseXMLFile — #1504 (arbitres, département, latéralité)', () => 
     expect(r.referees).toBeUndefined();
   });
 });
+
+describe("parseXMLFile — classement d'entrée : Ranking (.cotcot BellePoule 4) et Classement", () => {
+  const tireur = (attrs: string) =>
+    `<CompetitionIndividuelle><Tireurs><Tireur ID="1" Nom="DUPONT" Prenom="Jean" ${attrs}/></Tireurs></CompetitionIndividuelle>`;
+
+  it('.cotcot BellePoule 4 : Ranking seul est lu', () => {
+    expect(
+      parseXMLFile(tireur('Sexe="M" Ranking="1010" Exporte="0" Statut="Q"')).fencers[0].ranking
+    ).toBe(1010);
+  });
+
+  it('XML extranet : Classement seul est lu', () => {
+    expect(
+      parseXMLFile(tireur('Sexe="M" Classement="1072" Points="14038.00"')).fencers[0].ranking
+    ).toBe(1072);
+  });
+
+  it('Engarde : Classement et Ranking identiques, même valeur', () => {
+    expect(parseXMLFile(tireur('Classement="145" Ranking="145"')).fencers[0].ranking).toBe(145);
+  });
+
+  it(".cotcot après compétition : Classement est la place finale, Ranking le classement d'entrée", () => {
+    expect(parseXMLFile(tireur('Classement="3" Ranking="1010"')).fencers[0].ranking).toBe(1010);
+  });
+
+  it("Ranking à 0 (sans classement d'entrée) : la place finale n'est pas prise pour un classement", () => {
+    expect(parseXMLFile(tireur('Classement="3" Ranking="0"')).fencers[0].ranking).toBeUndefined();
+  });
+});

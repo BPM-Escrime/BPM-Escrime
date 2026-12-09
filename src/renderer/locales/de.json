@@ -15,7 +15,6 @@
     "reset": "Zurücksetzen",
     "save": "Speichern",
     "search": "Suchen",
-    "sort": "Sortieren",
     "uncheck_all": "Alle Austragen",
     "validate": "Validieren",
     "yes": "Ja",
@@ -764,7 +763,6 @@
     "general_ranking": "Gesamtrangliste",
     "tbd": "TBD",
     "resume_at": "Fortsetzung um {{time}}",
-    "round_semi": "Halbfinale",
     "bye": "Freilos",
     "pools": "Pools",
     "navigate_hint": "← → navigieren",
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} Gefecht gefochten",
-    "matches_played_count_other": "{{count}} Gefechte gefochten",
-    "title": "Pool wechseln",
-    "drag": "Fechter (in einen Pool ziehen)",
-    "current": "Derzeit in Pool {{n}}",
-    "warning": "Achtung:",
-    "warning_text": "Dieser Fechter hat in diesem Pool bereits Gefechte bestritten. Das Verschieben löscht seine Ergebnisse.",
-    "move_to": "Verschieben nach:",
-    "none": "Kein anderer Pool verfügbar",
-    "pool_n": "Pool {{n}}",
-    "fencers_n": "({{n}} Fechter)",
-    "played_one": "{{count}} Gefecht bestritten",
-    "played_other": "{{count}} Gefechte bestritten",
-    "recalc": "✓ Die Gefechte beider Pools werden neu berechnet",
-    "move": "Fechter verschieben"
+    "matches_played_count_other": "{{count}} Gefechte gefochten"
   },
   "competitionHeader": {
     "kiosk_mode": "Kiosk-Modus",
@@ -1097,7 +1082,7 @@
     "bout_order_waves": "Wellen (Jeder gegen jeden)",
     "bout_order_waves_classic": "Klassische Wellen (Tabellen bis 15)",
     "bout_order_waves_hint": "Wellen: Jede Gruppe trägt alle Gefechte in Wellen aus, die der Turnierleiter nacheinander startet; Gruppen von 2 bis 10. Klassisch: feste Tabellen bis 15 Fechter, Gruppen von 2 bis 15, sonst Wellen.",
-    "bout_order_hint": "FIE: Tabellen o.69 und o.70, Fechter desselben Vereins oder Landes treffen zuerst aufeinander. Frei: gleichmäßige Runden, ohne Platzierung (Verein, Training).",
+    "bout_order_hint": "FIE: Tabellen o.69 (Gruppen mit 6 und 7) und o.70, andere Größen folgen einer eigenen Reihenfolge der Software; Fechter desselben Vereins oder Landes treffen zuerst aufeinander. Frei: gleichmäßige Runden, ohne Platzierung (Verein, Training).",
     "group_essential": "Wesentlich",
     "expert_settings": "Erweiterte Einstellungen",
     "frieze_label": "Phasen der Formel",
@@ -2055,29 +2040,6 @@
     "match_log": "Gefechtsprotokoll",
     "matches_log": "Gefechtsprotokoll"
   },
-  "liveDashboard": {
-    "live": "● LIVE",
-    "progress": "Fortschritt: {{rate}} %",
-    "finished": "{{done}} / {{total}} Gefechte beendet",
-    "in_progress": "Laufende Gefechte ({{n}})",
-    "pool_results": "Pool-Ergebnisse",
-    "elimination": "KO-Phase",
-    "final_ranking": "Endrangliste",
-    "footer": "BPM - Escrime • Verfolgen Sie den Wettkampf in Echtzeit",
-    "auto_refresh": "Automatische Aktualisierung alle {{n}} Sekunden",
-    "live_badge": "LIVE • {{t}}",
-    "strip": "Bahn {{n}}",
-    "pool": "Pool {{n}}",
-    "rank": "Rang",
-    "fencer": "Fechter",
-    "club": "Verein",
-    "quest": "Quest",
-    "ind": "Ind",
-    "no_results": "Noch keine Ergebnisse",
-    "tableau_not_started": "Das Tableau hat noch nicht begonnen",
-    "not_finished": "Der Wettkampf ist noch nicht beendet",
-    "phase": "Phase"
-  },
   "importModal": {
     "title_ranking": "Rangliste importieren",
     "title_fencers": "Fechter importieren",
@@ -2421,21 +2383,6 @@
     "generate": "QR-Code erzeugen",
     "generating": "Erzeuge…"
   },
-  "touchReferee": {
-    "strip": "Bahn {{n}}",
-    "sudden_death": "SUDDEN DEATH",
-    "extra_30": "30 s NACHSPIELZEIT",
-    "swipe_left": "Nach links wischen oder +1 tippen, um einen Punkt hinzuzufügen",
-    "swipe_right": "Nach rechts wischen oder +1 tippen, um einen Punkt hinzuzufügen",
-    "first_to": "Wer zuerst {{n}} Punkte hat",
-    "log": "Gefechtsprotokoll",
-    "refresh": "Aktualisieren",
-    "no_event": "Keine Ereignisse erfasst",
-    "reset": "Ergebnis zurücksetzen",
-    "end": "Gefecht beenden",
-    "listening": "Hört zu…",
-    "commands": "Befehle (auf Französisch): „Point rouge/vert“, „Pause“, „Reprendre“, „Terminer“"
-  },
   "newCompetition": {
     "title_ph": "Z. B. Regionalmeisterschaft",
     "custom": "Individuell (eigene Formel)",
@@ -2556,28 +2503,6 @@
     "open": "Im Browser öffnen",
     "json": "JSON-Endpunkt (Drittintegrationen)",
     "hint": "In OBS: Quellen → + → Browser → URL einfügen · Breite {{w}} · Höhe {{h}}"
-  },
-  "multiStrip": {
-    "title": "Mehrbahnenverwaltung ({{n}} Bahnen)",
-    "finished": "Gefechte beendet",
-    "pending": "Gefechte ausstehend",
-    "strip_n": "Bahn {{n}}",
-    "pool_n": "Pool {{n}}",
-    "vs": "vs",
-    "free": "Bahn freigeben",
-    "next": "Nächstes: Pool {{n}} —",
-    "assign_next": "Nächstes Gefecht zuweisen",
-    "none": "Keine ausstehenden Gefechte"
-  },
-  "liveInterPool": {
-    "title": "Gesamtrangliste — Live",
-    "finished": "Beendete Gefechte: {{done}}/{{total}}",
-    "updated": "Aktualisiert {{time}}",
-    "pool": "Pool",
-    "defeats": "N",
-    "ind": "Ind.",
-    "qm": "Q/G",
-    "none": "Keine Ergebnisse verfügbar"
   },
   "fencerDetail": {
     "total": "Gesamt: {{t}}",
@@ -3041,25 +2966,6 @@
     "none_checked": "Kein Kampfrichter für diesen Wettkampf eingecheckt",
     "validate": "✓ Bestätigen ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs. Vormonat",
-    "you": "(Sie)",
-    "pts": "Pkt."
-  },
-  "matchTimer": {
-    "resume": "Fortsetzen",
-    "pause": "Pause (Zwischenfall)",
-    "paused": "PAUSE - Zwischenfall läuft"
-  },
-  "voice": {
-    "title": "Sprachsteuerung",
-    "listening": "Hört zu…",
-    "press": "Zum Aktivieren drücken",
-    "stop": "Zuhören beenden",
-    "start": "Sprache aktivieren",
-    "last": "Letzter Befehl:",
-    "available": "Verfügbare Befehle:"
-  },
   "fencerPhoto": {
     "invalid_select": "Bitte wählen Sie ein gültiges Bild",
     "invalid_drop": "Bitte legen Sie ein gültiges Bild ab",
@@ -3098,10 +3004,6 @@
   },
   "confirmDialog": {
     "title": "Bestätigung"
-  },
-  "poolGrid": {
-    "not_played": "Gefecht nicht ausgetragen (medizinisch/Forfait)",
-    "fencer": "Fechter"
   },
   "pdfModal": {
     "preview": "Vorschau",
@@ -3161,11 +3063,6 @@
     "club_ph": "FC BERLIN",
     "region_ph": "Berlin",
     "department_choose": "— Keines —"
-  },
-  "keypad": {
-    "aria": "Ziffernblock",
-    "clear": "Löschen",
-    "backspace": "Rücktaste"
   },
   "rankingCriteria": {
     "drag": "Zum Neuordnen ziehen",

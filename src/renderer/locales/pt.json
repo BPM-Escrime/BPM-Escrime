@@ -478,7 +478,6 @@
     "validate": "Validar",
     "reset": "Repor",
     "search": "Pesquisar",
-    "sort": "Ordenar",
     "check_in_all": "Registar todos como presentes",
     "uncheck_all": "Anular todas as presenças",
     "optional": "Opcional",
@@ -764,7 +763,6 @@
     "general_ranking": "Classificação geral",
     "tbd": "A definir",
     "resume_at": "Retoma às {{time}}",
-    "round_semi": "Meia-final",
     "bye": "Bye",
     "pools": "Poules",
     "navigate_hint": "← → navegar",
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} combate disputado",
-    "matches_played_count_other": "{{count}} combates disputados",
-    "title": "Mudar de poule",
-    "drag": "Esgrimista (arraste para uma poule)",
-    "current": "Atualmente na poule {{n}}",
-    "warning": "Atenção:",
-    "warning_text": "Este esgrimista já disputou combates nesta poule. Ao movê-lo, os seus resultados serão eliminados.",
-    "move_to": "Mover para:",
-    "none": "Nenhuma outra poule disponível",
-    "pool_n": "Poule {{n}}",
-    "fencers_n": "({{n}} esgrimistas)",
-    "played_one": "{{count}} combate disputado",
-    "played_other": "{{count}} combates disputados",
-    "recalc": "✓ Os combates das duas poules serão recalculados",
-    "move": "Mover o esgrimista"
+    "matches_played_count_other": "{{count}} combates disputados"
   },
   "competitionHeader": {
     "kiosk_mode": "Modo quiosque",
@@ -1097,7 +1082,7 @@
     "bout_order_waves": "Ondas (todos contra todos)",
     "bout_order_waves_classic": "Ondas clássicas (tabelas até 15)",
     "bout_order_waves_hint": "Ondas: cada poule joga todos os seus combates por ondas, lançadas uma a uma pelo diretor técnico; poules de 2 a 10. Clássicas: tabelas fixas até 15 atiradores, poules de 2 a 15, caso contrário, ondas.",
-    "bout_order_hint": "FIE: tabelas o.69 e o.70, os esgrimistas do mesmo clube ou país encontram-se primeiro. Livre: rondas regulares, sem colocação (clube, treino).",
+    "bout_order_hint": "FIE: tabelas o.69 (poules de 6 e 7) e o.70, os outros tamanhos seguem uma ordem própria do software; os esgrimistas do mesmo clube ou país encontram-se primeiro. Livre: rondas regulares, sem colocação (clube, treino).",
     "group_essential": "Essencial",
     "expert_settings": "Definições avançadas",
     "frieze_label": "Fases da fórmula",
@@ -2055,29 +2040,6 @@
     "match_log": "Registo do combate",
     "matches_log": "Registo dos combates"
   },
-  "liveDashboard": {
-    "live": "● EM DIRETO",
-    "progress": "Progresso: {{rate}}%",
-    "finished": "{{done}} / {{total}} combates terminados",
-    "in_progress": "Combates em curso ({{n}})",
-    "pool_results": "Resultados das poules",
-    "elimination": "Fase de eliminação",
-    "final_ranking": "Classificação final",
-    "footer": "BPM - Escrime • Acompanhe a competição em tempo real",
-    "auto_refresh": "Atualização automática a cada {{n}} segundos",
-    "live_badge": "EM DIRETO • {{t}}",
-    "strip": "Pista {{n}}",
-    "pool": "Poule {{n}}",
-    "rank": "Lugar",
-    "fencer": "Esgrimista",
-    "club": "Clube",
-    "quest": "Quest",
-    "ind": "Índ",
-    "no_results": "Ainda sem resultados",
-    "tableau_not_started": "O quadro ainda não começou",
-    "not_finished": "A competição ainda não terminou",
-    "phase": "Fase"
-  },
   "importModal": {
     "title_ranking": "Importar uma classificação",
     "title_fencers": "Importar esgrimistas",
@@ -2421,21 +2383,6 @@
     "generate": "Gerar código QR",
     "generating": "A gerar…"
   },
-  "touchReferee": {
-    "strip": "Pista {{n}}",
-    "sudden_death": "MORTE SÚBITA",
-    "extra_30": "PROLONGAMENTO DE 30 s",
-    "swipe_left": "Deslize para a esquerda ou toque em +1 para adicionar um ponto",
-    "swipe_right": "Deslize para a direita ou toque em +1 para adicionar um ponto",
-    "first_to": "O primeiro a {{n}} pontos",
-    "log": "Registo do combate",
-    "refresh": "Atualizar",
-    "no_event": "Nenhum evento registado",
-    "reset": "Repor resultado",
-    "end": "Terminar o combate",
-    "listening": "A ouvir…",
-    "commands": "Comandos (em francês): «Point rouge/vert», «Pause», «Reprendre», «Terminer»"
-  },
   "newCompetition": {
     "title_ph": "Ex.: Campeonato Regional",
     "custom": "Personalizada (fórmula personalizada)",
@@ -2556,28 +2503,6 @@
     "open": "Abrir no navegador",
     "json": "Endpoint JSON (integrações de terceiros)",
     "hint": "No OBS: Fontes → + → Navegador → cole o URL · Largura {{w}} · Altura {{h}}"
-  },
-  "multiStrip": {
-    "title": "Gestão de várias pistas ({{n}} pistas)",
-    "finished": "combates terminados",
-    "pending": "combates pendentes",
-    "strip_n": "Pista {{n}}",
-    "pool_n": "Poule {{n}}",
-    "vs": "vs",
-    "free": "Libertar a pista",
-    "next": "Seguinte: Poule {{n}} —",
-    "assign_next": "Atribuir o próximo combate",
-    "none": "Nenhum combate pendente"
-  },
-  "liveInterPool": {
-    "title": "Classificação geral — Em direto",
-    "finished": "Combates terminados: {{done}}/{{total}}",
-    "updated": "Atualizado às {{time}}",
-    "pool": "Poule",
-    "defeats": "D",
-    "ind": "Índ.",
-    "qm": "Q/C",
-    "none": "Nenhum resultado disponível"
   },
   "fencerDetail": {
     "total": "Total: {{t}}",
@@ -3041,25 +2966,6 @@
     "none_checked": "Nenhum árbitro com presença registada nesta competição",
     "validate": "✓ Confirmar ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs mês passado",
-    "you": "(Você)",
-    "pts": "pts"
-  },
-  "matchTimer": {
-    "resume": "Retomar",
-    "pause": "Pausa (Incidente)",
-    "paused": "EM PAUSA - Incidente em curso"
-  },
-  "voice": {
-    "title": "Controlo por voz",
-    "listening": "A ouvir…",
-    "press": "Prima para ativar",
-    "stop": "Parar de ouvir",
-    "start": "Ativar voz",
-    "last": "Último comando:",
-    "available": "Comandos disponíveis:"
-  },
   "fencerPhoto": {
     "invalid_select": "Selecione uma imagem válida",
     "invalid_drop": "Largue uma imagem válida",
@@ -3098,10 +3004,6 @@
   },
   "confirmDialog": {
     "title": "Confirmação"
-  },
-  "poolGrid": {
-    "not_played": "Combate não disputado (médico/desistência)",
-    "fencer": "Esgrimista"
   },
   "pdfModal": {
     "preview": "Pré-visualização",
@@ -3161,11 +3063,6 @@
     "club_ph": "CLUBE DE LISBOA",
     "region_ph": "Grande Lisboa",
     "department_choose": "— Nenhum —"
-  },
-  "keypad": {
-    "aria": "Teclado numérico",
-    "clear": "Limpar",
-    "backspace": "Retroceder"
   },
   "rankingCriteria": {
     "drag": "Arraste para reordenar",

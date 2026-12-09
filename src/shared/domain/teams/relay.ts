@@ -71,7 +71,7 @@ const MAX_TOUCH_POINTS = 5;
  * - relais FIE (armes olympiques) : une touche par rouge adverse du relais (t.41.1,
  *   `relayScoreAboveMax`) ;
  * - Sabre Laser en points : la dernière touche peut valoir jusqu'à 5 points depuis palier − 1
- *   (Livret 2 FFE VIII.1 : « 14 + touche finale sur une cible vitale à 5 points » = 19) ;
+ *   (Livret 2 ASL-FFE VIII.1 : « 14 + touche finale sur une cible vitale à 5 points » = 19) ;
  * - Sabre Laser en touches, arme à la carte : aucun (t.41.1 est une règle FIE ; à arbitrer
  *   pour le Sabre Laser, #2208).
  */

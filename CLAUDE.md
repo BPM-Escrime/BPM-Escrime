@@ -148,7 +148,7 @@ Main Process (src/main/)
 ├── devicesPort.ts           # Port `ctx.devices` du contrat (docs/adr/0023) : pilotes Cyrano et OPP2 + PisteHub ; tables des pilotes relues sur les salles des épreuves suivies (`reload`) — ex-canaux cyrano:* et opp2:*
 ├── remoteLifecycle.ts / remotePort.ts  # Démarrage, rechargement à chaud, interfaces (ex-canaux remote:*) ; port `ctx.remote.admin` du contrat (registre, certificat, pare-feu, logo, synthèse vocale, webhook), ADR-0022
 ├── preload.ts               # Secure IPC bridge (contextIsolation: true)
-├── preloadApi/              # Groupes d'API du préload (dbApi, fileApi, dialogApi, printHandler) ; validation IPC dans ipc/validation.ts
+├── preloadApi/              # Groupes d'API du préload (dbApi, fileApi, dialogApi, printHandler)
 ├── splash-preload.ts / splash.html  # Splash screen
 ├── remoteScoreServer.ts     # Express 5 + Socket.IO for tablets/screens (port 8066, HTTP or HTTPS)
 ├── remote/                  # Extraits du serveur distant : network, types, fencerSchedule, auth (mots de passe, jetons, limites), socketHandlers, arenaControl (arena_control), middleware, sessionStart, matchFinish, arenaQueue, sessionSettings, blackCards, clubArena (combats du Mode Club sur les tablettes, cartes scannées : routes/clubRoutes, #1872 — docs/MODE_CLUB_TECHNIQUE.md), dashboard (contexte typé S['membre']), teamArena + teamRelayDevice (arène équipe, relais FIE piloté par l'appareil de piste, #1829), scoreCommand (fins de match des tablettes et appareils par recordScore, #1980), routes/ (api, pages, inscription, poules, matchs, résultats + contextes typés)
@@ -177,15 +177,11 @@ Renderer Process (src/renderer/)
 │   └── __tests__/
 ├── hooks/                   # 19 custom hooks
 ├── contexts/                # TranslationContext (i18n)
-├── services/                # offlineStorage.ts, offlineSync.ts
 ├── locales/                 # i18n: fr, en, br (Breton), ca (Catalan), de (Deutsch), es (Español), pt (Português), it (Italiano), ru (Русский), zh-HK
-├── styles/                  # CSS files
-└── sw.js                    # Service worker (offline support)
+└── styles/                  # CSS files
 
 Feature Modules (src/features/)
 ├── analytics/           # analyticsService (lecture base) + useAnalyticsStore + FencerDetailModal, FencerStatsTable ; KPI : shared/domain/analytics
-├── doubleelimination/   # useDEBracketStore
-├── latefencers/         # useLateFencerStore
 ├── matchAuditLog/       # useMatchAuditStore
 ├── pdfTemplates/        # usePdfTemplateStore
 ├── penalties/           # penaltyUtils (libellés, couleurs) + usePenaltyStore ; types → shared/domain/penalties
@@ -202,26 +198,21 @@ Shared (src/shared/)
 │   └── remote.ts             # Remote server types
 ├── api/                      # contract.ts (opérations zod : commandes, requêtes, abonnements), client.ts (BpmClient, ApiError) — #1981
 ├── services/
-│   ├── errorService.ts
 │   ├── logger.ts              # Logging service
 │   ├── notificationService.ts # Browser + Discord/Slack webhooks
-│   ├── performanceService.ts  # Monitoring, caching, virtual lists
+│   ├── performanceService.ts  # Liste virtuelle (useVirtualList), anti-rebond
 │   └── refereeManager.ts      # Auto referee assignment + conflict detection
 └── utils/
     ├── poolCalculations.ts       # Formatage (ratio, indice, Q/M) ; règles de poule dans shared/domain/pools (#2197)
     ├── pdfExport.ts              # jsPDF generation
-    ├── pdfTemplates.ts           # PDF template system
     ├── pdfPreviewData.ts         # Preview data for PDF templates
     ├── fencerDetailPdfExport.ts  # Per-fencer PDF export
     ├── tableCalculations.ts      # Tableau en arbre hérité, pour le simulateur ; taille et placement FIE : shared/domain/tableau/tableSeeding (#2291)
     ├── cardSystem.ts             # Yellow/red/black card rules
     ├── (matchEndValidation → shared/domain/match, #1979) Fin de match unifiée (#1829) : fin valide, vainqueur, score limite, P-noir, pause sabre
     ├── suddenDeath.ts            # Overtime / sudden death logic
-    ├── touchSystem.ts            # Sabre Laser touch zones (A=1pt, B=3pt, C=5pt)
-    ├── customTouchSystem.ts      # Custom touch zone configuration
     ├── customRankingCalculator.ts
     ├── fencerStatsCalculator.ts
-    ├── bulkImport.ts             # Bulk fencer import
     ├── fileParser.ts + fileParser/  # XML / FFE / Engarde / TXT / ranking parsing
     ├── pdfExport/                # pool, tableau, bracket tree, ranking, results, appel, referee comments
     ├── errorLogger.ts            # Structured error logging

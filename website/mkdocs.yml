@@ -114,7 +114,6 @@ nav:
       - Arbitrer:
           - Interface d'arbitrage: guides/arbitrage.md
           - Scénarios de match: guides/scenarios-de-match.md
-          - Interface tablette: guides/interface-tablette.md
       - Le jour J:
           - Réagir en cas de problème: guides/jour-j.md
           - Sauvegarder et restaurer: guides/sauvegarder.md
@@ -153,7 +152,6 @@ nav:
       - Sécurité Electron: developpeurs/securite-electron.md
       - Export PDF: developpeurs/export-pdf.md
       - Primitives d'interface: developpeurs/primitives-interface.md
-      - Flux de tournoi: developpeurs/flux-de-tournoi.md
       - Traduire l'application: developpeurs/traduire.md
       - Traduction des pages distantes: developpeurs/traduction-pages-distantes.md
       - Versionnage: developpeurs/versionnage.md

@@ -158,7 +158,8 @@ function groupOf(reason: CardReason, config: WeaponCardConfig | null): CardGroup
 
 /**
  * Règlement technique FIE, t.165 à t.169. Les cartons précédents sont ceux du tireur
- * dans le match (ou la rencontre par équipes, t.159), au choix de l'appelant.
+ * dans le match (ou la rencontre par équipes), au choix de l'appelant. t.159 ne vise que le
+ * combat (« valid for the bout ») : l'extension à la rencontre par équipes est une interprétation.
  */
 function fieCardType(
   group: CardGroup,

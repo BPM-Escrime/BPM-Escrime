@@ -2,7 +2,8 @@
  * BPM - Escrime - Cartons des épreuves par équipes : règles pures (docs/adr/0028, lot D)
  * - `relayCardFor` : carton individuel d'un tireur dans un relais. Le tireur est celui du côté
  *   dans le relais (remplaçant compris) ; le type vient de l'escalade sur **toute la rencontre**
- *   (t.159) à partir du motif, ou est imposé par l'appareil de piste (sans motif ni groupe).
+ *   (t.159 vise le combat ; extension par interprétation) à partir du motif, ou est imposé par
+ *   l'appareil de piste (sans motif ni groupe).
  * - `teamCardFor` : carton d'équipe « E » de l'arène Sabre Laser (désignation tardive).
  * - `newDeviceCards` : cartons montrés par l'appareil et pas encore enregistrés.
  * Ni heure ni hasard : identifiant et heure du carton viennent de l'appelant (ADR-0002).
@@ -195,7 +196,8 @@ export function relayCardFor(
       matchId: meeting.matchId,
       fencerId,
       reason: given.reason,
-      // t.159 : les sanctions valent pour la rencontre, tous relais confondus
+      // t.159 : les sanctions valent pour le combat ; leur cumul sur la rencontre, tous relais
+      // confondus, est une interprétation du logiciel
       previousCards: meetingCards.filter(c => c.fencerId === fencerId),
       weapon,
     });

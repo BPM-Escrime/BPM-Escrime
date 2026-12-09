@@ -388,7 +388,7 @@ Quand plusieurs tireurs sont à égalité à la dernière place qualificative, l
 |---|---|
 | **Tous qualifiés** (défaut) | Tous les ex aequo passent, quitte à dépasser le quota. |
 | **Départagés au classement d'entrée** | Le quota est tenu. Les ex aequo sont départagés par leur rang d'entrée dans le tour : classement initial au premier tour, place au tour précédent ensuite. |
-| **Tirage au sort** | Le quota est tenu. Le tirage départage les ex aequo (FIE o.73.2.f). Il est fait une fois, au moment de la coupe, et n'est jamais refait. |
+| **Tirage au sort** | Le quota est tenu. Le tirage départage les ex aequo (par analogie avec FIE o.73.2.f, qui tire au sort le rang ; la règle FIE de la barre est o.73.3). Il est fait une fois, au moment de la coupe, et n'est jamais refait. |
 | **Barrage en 5 touches** | Le quota est tenu. Les ex aequo jouent une poule de barrage (voir plus bas). |
 
 Au moment de couper, l'écran liste les ex aequo avant de confirmer. Vous gardez le réglage de la formule, ou vous en choisissez un autre pour cette coupe seulement. La coupe retenue est ensuite figée.

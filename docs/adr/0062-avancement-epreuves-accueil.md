@@ -1,0 +1,60 @@
+# ADR-0062 — Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse du contrat
+
+- **Statut** : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Date** : 2026-12-09
+- **Tickets** : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'[ADR-0059](0059-appels-dt-multi-poste.md) pour le badge « Appel DT » (partie non décidée ici)
+
+## Contexte
+
+- L'accueil (`src/renderer/components/CompetitionList.tsx`) affiche, par épreuve, le nom, l'arme, la catégorie et le nombre de tireurs. Rien sur l'avancement : le DT doit ouvrir chaque épreuve.
+- `listCompetitions` renvoie `CompetitionSchema` : pas de phase, pas de compte de matchs. Ajouter ces champs à `CompetitionSchema` alourdirait une lecture déjà utilisée ailleurs (export, confidentialité, MCP).
+- L'état de l'épreuve (poules, tours, tableau, phase) est tenu par le moteur (`getCompetitionState`, [ADR-0017](0017-projections-etat-epreuve.md)). Lire cet état pour chaque épreuve depuis le renderer, à chaque carte, est une lecture lourde : le critère de #2533 l'interdit.
+- Un poste client (multi-poste, [ADR-0029](0029-multi-poste-roles-bail.md)) doit voir les mêmes informations : la lecture passe donc par le contrat, pas par l'écran du poste serveur.
+- Le calcul « phase en cours » et « matchs saisis / total » est une règle métier : elle ne vit pas dans l'écran ([ADR-0002](0002-couches-et-dependances.md)).
+
+## Décision
+
+### 1. Une requête de synthèse, pas de champs ajoutés à `listCompetitions`
+
+- Nouvelle requête du contrat `listCompetitionProgress` (nommage [ADR-0008](0008-nommage-contrat.md) : requête `list…`), entrée `{}`, permission `competition:read`.
+- Sortie : une ligne par épreuve du poste, `{ competitionId, phase, matchesEntered, matchesTotal }` ;
+  - `phase` : `{ kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished', round?, tableauSize? }` (`round` = tour N des poules, `tableauSize` = T32, T16…) ;
+  - `matchesEntered` / `matchesTotal` : matchs saisis / total de la **phase en cours** ; `null` si la phase n'a pas de matchs.
+- `listCompetitions` et `CompetitionSchema` ne changent pas.
+- Forme : un seul appel pour toutes les épreuves, calculé par le moteur à partir de l'état projeté de chaque épreuve (`getCompetitionState`, lecture en mémoire quand la révision n'a pas changé). Pas de nouvelle table, pas de migration, pas d'écriture (pas de journal).
+
+### 2. Règle de calcul dans le domaine
+
+- Fonction pure dans `src/shared/domain/progress/` (heure et hasard injectés, ADR-0002) : `phaseOfCompetition(state)` et `phaseMatchCount(state, phase)`.
+- Réutilise l'avancement par tour de #2479 quand il est livré ; à défaut, compte les matchs `FINISHED` / total de la phase en cours.
+- Pas de règle dans le moteur ni dans l'écran.
+
+### 3. Affichage
+
+- La carte lit `listCompetitionProgress` une fois (montage, puis à chaque `journal:appended` ou changement de révision), pas une requête par carte.
+- Libellés en i18n (10 langues), badge et barre de progression annoncés (RGAA : texte, pas seulement couleur).
+- Épreuve sans état : « Non commencée ».
+
+### 4. Hors périmètre de cette ADR
+
+- **Badge « Appel DT »** : il dépend du registre des appels ([ADR-0059](0059-appels-dt-multi-poste.md), `listDtCalls`), encore **Proposée**. Il sera ajouté par la même requête (`dtCalls: number` par épreuve) une fois l'ADR-0059 acceptée et livrée. Rien n'est codé ici pour le badge.
+- Appel médical (#2535).
+
+## Conséquences
+
+- Un contrat de plus : `listCompetitionProgress` entre dans `docs/API_CONTRACT.md` et dans la référence MCP (`npm run docs:mcp`) ; outil MCP `list_competition_progress` en lecture.
+- Tests : domaine (phase par état, compte par phase, « non commencée », tableau sans matchs) ; `contractNaming.test.ts` ; composant (libellés, barre, badge annoncé).
+- Coût : une lecture de l'état de chaque épreuve par rafraîchissement, bornée par la révision ; pas de stockage.
+
+## Questions ouvertes pour le mainteneur (avant acceptation)
+
+1. Phase « en cours » quand une épreuve est en poules **et** a déjà un tableau préparé : compter la phase la plus avancée, ou la première non terminée ?
+2. Le compte « matchs » inclut-il les matchs de barrage et de classement (placement) ?
+3. Accepte-t-on une requête dédiée (cette ADR) plutôt qu'un champ optionnel dans `listCompetitions` ?
+4. Le badge « Appel DT » attend-il l'acceptation de l'ADR-0059, ou un compte de `dtCalls` provisoire est-il souhaité ?
+
+## Alternatives écartées
+
+- **Champs `phase` / `matchesEntered` dans `CompetitionSchema`** : alourdit toutes les lectures de l'épreuve, et mélange la fiche et l'avancement.
+- **Lecture de `getCompetitionState` par carte** : une requête par épreuve à chaque rendu, interdit par #2533 et coûteux sur un poste client.
+- **Calcul dans l'écran** : règle métier hors du domaine, non partagée avec le MCP ni les postes clients.

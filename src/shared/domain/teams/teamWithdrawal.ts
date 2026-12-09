@@ -3,7 +3,8 @@
  * - o.99.7.a : équipe incomplète qui abandonne, rencontre perdue, garde sa place ;
  * - o.99.7.b : tireur exclu (noir individuel, armes olympiques), rencontre perdue, équipe exclue
  *   sans classement final ;
- * - o.99.8 (règles individuelles o.74.3, o.79.2) : ses résultats de poule sont annulés.
+ * - o.99.8 : une équipe qui ne termine pas l'épreuve suit les règles individuelles, l'équipe étant un
+ *   seul concurrent (exclusion : o.74.3 en poule, résultats annulés ; o.79.2 au tableau).
  * Licensed under GPL-3.0
  */
 
