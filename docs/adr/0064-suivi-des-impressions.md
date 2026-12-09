@@ -47,7 +47,8 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 - On enregistre une impression par la commande du contrat **`recordPrint`**
   ([ADR-0005](0005-journal-un-fait-un-chemin.md), [ADR-0008](0008-nommage-contrat.md)) :
   entrée `competitionId`, `output` (`print` ou `pdf`), `documents` (liste de
-  `{ kind, key, fingerprint }`, de 1 à 500).
+  `{ kind, key, fingerprint }`, de 1 à 500). Une impression de plus de 500 documents (grand
+  tableau avec places) est envoyée par tranches de 500, un appel par tranche.
 - La commande écrit **un** événement du journal **`DocumentPrinted`**
   ([ADR-0007](0007-format-evenement.md)), charge `{ output, documents }` : identifiants et
   empreintes seulement. L'auteur, la source et l'heure sont ceux du journal.
@@ -90,7 +91,8 @@ pour une étape précise : les poules d'un tour, les matchs d'un tour du tableau
 
 ## Conséquences
 
-- Le journal reçoit un événement par impression (une impression de 40 feuilles = 1 événement).
+- Le journal reçoit un événement par impression (une impression de 40 feuilles = 1 événement) ;
+  au-delà de 500 documents, un événement par tranche de 500 (1 201 feuilles = 3 événements).
 - Un document réimprimé à l'identique ne change rien à son état ; un document revenu à son
   contenu imprimé (déplacement annulé) redevient « imprimé ».
 - L'écran ne bloque jamais l'impression sur `recordPrint` : un refus (droit, bail) laisse le

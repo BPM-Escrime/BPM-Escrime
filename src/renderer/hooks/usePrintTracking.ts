@@ -22,7 +22,7 @@ export interface PrintTracking {
 }
 
 const EMPTY: ReadonlyMap<string, readonly PrintRecord[]> = new Map();
-/** Taille maximale d'un recordPrint (contrat) */
+/** Borne de recordPrint (docs/adr/0064) : au-delà, une tranche de 500 par appel */
 const CHUNK = 500;
 
 export function usePrintTracking(
