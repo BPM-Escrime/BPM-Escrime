@@ -25,6 +25,8 @@ import { DEFAULT_TEAM_LEVELS } from '../../../shared/domain/fencers/teamEntry';
 import { ageCategoryRank } from '../../../shared/utils/clubAge';
 import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../../api/filesApi';
+import { exportFileName } from '../../../shared/utils/fileNames';
+import { fileLabel } from '../../../shared/utils/pdfExport/fileLabels';
 
 /** Colonnes masquées de la liste d'appel (#1504) */
 const HIDDEN_COLS_KEY = 'bellepoule-fencer-hidden-cols';
@@ -295,7 +297,7 @@ export function useFencerListState(ctx: Ctx) {
 
     await platform.saveFile({
       title: t('dialogs.exportFencers', { ext: extension }),
-      suggestedName: `tireurs.${extension}`,
+      suggestedName: exportFileName([fileLabel.fencers(), ctx.competition?.title], extension),
       filters: [
         { name: filterName, extensions: [extension] },
         { name: t('fencerList.all_files'), extensions: ['*'] },
@@ -459,7 +461,8 @@ export function useFencerListState(ctx: Ctx) {
       undefined,
       undefined,
       undefined,
-      teamLevels?.map(l => (DEFAULT_TEAM_LEVELS.includes(l) ? t(`teamEntry.level_${l}`) : l))
+      teamLevels?.map(l => (DEFAULT_TEAM_LEVELS.includes(l) ? t(`teamEntry.level_${l}`) : l)),
+      ctx.competition?.title
     );
   };
 

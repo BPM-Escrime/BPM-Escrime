@@ -57,6 +57,8 @@ import { Button } from './common/Button';
 import NationalityPicker from './common/NationalityPicker';
 import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
 import { formatAssignment } from './eventDayFormat';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 const PRESENCE_COLORS: Record<RefereePresence, string> = {
   not_checked_in: '#9ca3af',
@@ -298,10 +300,10 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'arbitres.csv';
+    a.download = exportFileName([fileLabel.referees(), competition.title], 'csv');
     a.click();
     URL.revokeObjectURL(url);
-  }, [referees]);
+  }, [referees, competition.title]);
 
   const handleImportFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {

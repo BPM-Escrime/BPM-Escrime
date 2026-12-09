@@ -20,9 +20,13 @@ import {
 import { Button } from './common/Button';
 import { useRemoteApi } from '../api/remoteApi';
 import { localToday } from '../../shared/utils/birthDate';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 interface Props {
   competitionId: string;
+  /** Titre de l'épreuve, dans le nom du fichier exporté (#2635) */
+  competitionName?: string;
   /** Matchs connus (arbitres assignés) — repli quand l'entrée n'a pas d'arbitre */
   matchOptions?: MatchAuditOption[];
 }
@@ -116,7 +120,7 @@ function buildSorters(refereeOf: RefereeLookup): Record<SortMode, Sorter> {
   };
 }
 
-const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
+const ScoreAuditLog_: React.FC<Props> = ({ competitionId, competitionName, matchOptions }) => {
   const { showToast } = useToast();
   const platform = usePlatform();
   const client = useBpmClient();
@@ -210,7 +214,10 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
     try {
       const saved = await platform.saveFile({
         title: t('dialogs.exportScoreHistory'),
-        suggestedName: `historique_scores_${localToday()}.csv`,
+        suggestedName: exportFileName(
+          [fileLabel.scoreHistory(), competitionName, localToday()],
+          'csv'
+        ),
         filters: [{ name: 'CSV / TXT', extensions: ['csv', 'txt'] }],
         content: csv,
         mimeType: 'text/csv;charset=utf-8',
@@ -219,7 +226,7 @@ const ScoreAuditLog_: React.FC<Props> = ({ competitionId, matchOptions }) => {
     } catch {
       showToast('Erreur export', 'error');
     }
-  }, [filtered, refereeOf, showToast, t, platform]);
+  }, [filtered, refereeOf, showToast, t, platform, competitionName]);
 
   const visibleRows = collapsed ? filtered.slice(0, COMPACT_ROW_COUNT) : filtered;
   const hiddenCount = filtered.length - visibleRows.length;

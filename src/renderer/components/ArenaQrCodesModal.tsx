@@ -13,6 +13,8 @@ import { ipcErrorText } from '../services/ipcError';
 import { usePlatform } from '../platform/PlatformContext';
 import { PlatformError } from '../../shared/platform/platforms';
 import { Button } from './common/Button';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 export interface ArenaQrTarget {
   number: number;
@@ -157,7 +159,7 @@ const ArenaQrCodesModal: React.FC<ArenaQrCodesModalProps> = ({
     try {
       const html = await buildHtml();
       if (mode === 'pdf') {
-        await savePDF(html, 'qr-codes-pistes.pdf');
+        await savePDF(html, exportFileName([fileLabel.stripQr(), competitionTitle], 'pdf'));
       } else {
         await platform.print(html);
       }

@@ -23,6 +23,8 @@ import {
   type ColumnDef,
 } from '../../../renderer/components/analytics/ColumnsMenu';
 import { formatDay } from '../../../shared/utils/localeFormat';
+import { exportFileName } from '../../../shared/utils/fileNames';
+import { fileLabel } from '../../../shared/utils/pdfExport/fileLabels';
 
 interface FencerStatsTableProps {
   competition: Competition;
@@ -209,7 +211,7 @@ const FencerStatsTableComponent: React.FC<FencerStatsTableProps> = ({ competitio
       </body></html>`;
 
     await platform.exportPdf?.(html, {
-      suggestedName: `stats-${competition.title.replace(/\s+/g, '-')}.pdf`,
+      suggestedName: exportFileName([fileLabel.stats(), competition.title], 'pdf'),
     });
   };
 

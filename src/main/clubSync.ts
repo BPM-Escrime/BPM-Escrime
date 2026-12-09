@@ -15,6 +15,7 @@ import type { DatabaseManager } from '../database';
 import type { ClubBackup } from '../database/repos/clubBackupRepo';
 import { CLUB_BACKUP_EXT, decodeClubBackup, encodeClubBackup } from './clubBackupFile';
 import { readBoundedFile } from './pathAuthorization';
+import { fileNamePart } from '../shared/utils/fileNames';
 
 export const CLUB_SYNC_SETTINGS_FILE = 'club-sync.json';
 export const CLUB_SYNC_INTERVAL_MS = 30_000;
@@ -76,12 +77,9 @@ export function decideSync(s: {
 /** Nom de fichier stable : <club assaini>-<8 premiers car. de l'id>.bpclub (pas de collision) */
 export function clubSyncFileName(clubName: string, clubId: string): string {
   const base =
-    clubName
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^A-Za-z0-9_-]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 50) || 'club';
+    fileNamePart(clubName, { ascii: true })
+      .slice(0, 50)
+      .replace(/[._-]+$/, '') || 'club';
   const shortId = clubId.replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'club';
   return `${base}-${shortId}${CLUB_BACKUP_EXT}`;
 }

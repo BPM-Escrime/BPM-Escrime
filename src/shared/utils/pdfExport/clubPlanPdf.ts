@@ -7,6 +7,7 @@
 import type { ClubSession } from '../../types/club';
 import { formatMinutes, planDuration } from '../clubPlan';
 import { escHtml as esc } from './bookToc';
+import { exportFileName } from '../fileNames';
 import { BASE_CSS, pdfLang, pdfT, printHTML, savePDF } from './core';
 
 const IMG_RE = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
@@ -153,8 +154,7 @@ export function generateClubPlanHTML(session: ClubSession, opts: ClubPlanPdfOpti
   </body></html>`;
 }
 
-const fileName = (s: ClubSession) =>
-  `plan-${s.date}${s.label ? `-${s.label.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}` : ''}.pdf`;
+const fileName = (s: ClubSession) => exportFileName([`plan-${s.date}`, s.label], 'pdf');
 
 export async function exportClubPlanToPDF(
   session: ClubSession,

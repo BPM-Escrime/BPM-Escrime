@@ -43,6 +43,8 @@ import {
 import { Button } from './common/Button';
 import { genderLabel } from './common/GenderLabel';
 import { isBlackCardExcluded as isBlackCardFencer } from '../../shared/domain/fencers/fencerStatus';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 interface PoolRankingViewProps {
   pools: Pool[];
@@ -69,9 +71,12 @@ interface PoolRankingViewProps {
   rankingFrozen?: boolean;
   /** Bouton « tableau » affiché dans la barre du haut : retiré du bas de page (#2008) */
   tableauActionInNav?: boolean;
+  /** Titre de l'épreuve, dans le nom des fichiers exportés (#2635) */
+  competitionTitle?: string;
 }
 
 const PoolRankingView: React.FC<PoolRankingViewProps> = ({
+  competitionTitle,
   pools,
   weapon,
   ranking: externalRanking,
@@ -226,7 +231,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'classement.csv';
+    a.download = exportFileName([fileLabel.generalRanking(), competitionTitle], 'csv');
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -264,7 +269,7 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
   const handleExportPDF = async () => {
     try {
       const { exportRankingToPDF } = await import('../../shared/utils/pdfExport');
-      await exportRankingToPDF(...rankingPdfArgs());
+      await exportRankingToPDF(rankingPdfArgs(), competitionTitle);
     } catch (e) {
       showToast((e as Error).message, 'error');
     }

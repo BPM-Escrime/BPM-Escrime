@@ -7,6 +7,8 @@
 import { Fencer, Pool, PoolRanking } from '../../types';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { MAX_MATCHES_PER_PAGE_TABLEAU } from '../pdfConstants';
+import { exportFileName } from '../fileNames';
+import { fileLabel } from './fileLabels';
 import { savePDF, pdfLang, pdfT } from './core';
 import { generatePoolHTML } from './poolPdf';
 import { TableauMatchForPDF, generateTableauHTML, getTableauRoundName } from './tableauPdf';
@@ -227,7 +229,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     sectionOrder,
     competitionTitle,
     bookTitle: `${pdfT('full_export', 'Export complet')} — ${competitionTitle}`,
-    filename: 'export-PDF_full.pdf',
+    filename: exportFileName([fileLabel.fullExport(), competitionTitle], 'pdf'),
     logo,
   });
 }
@@ -345,5 +347,8 @@ ${allBodies}
 </body>
 </html>`;
 
-  await savePDF(combined, `export-PDF_sans-signature.pdf`);
+  await savePDF(
+    combined,
+    exportFileName([fileLabel.fullExportUnsigned(), competitionTitle], 'pdf')
+  );
 }

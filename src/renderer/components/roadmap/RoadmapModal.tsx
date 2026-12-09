@@ -44,6 +44,7 @@ import { RoadmapInfoForm } from './RoadmapInfoForm';
 import { RoadmapPreview } from './RoadmapPreview';
 import { RoadmapSectionsEditor } from './RoadmapSectionsEditor';
 import { RoadmapStyleEditor } from './RoadmapStyleEditor';
+import { exportFileName } from '../../../shared/utils/fileNames';
 
 const DRAFT_KEY = 'bpm.roadmap.draft.v1';
 const PRESETS: RoadmapPresetId[] = ['laser', 'fencing', 'blank'];
@@ -93,14 +94,6 @@ const readDraft = (): RoadmapDoc | null => {
   }
 };
 
-const slug = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .toLowerCase();
-
 const longDate = (iso: string) =>
   formatDate(`${iso}T12:00:00Z`, {
     weekday: 'long',
@@ -137,7 +130,7 @@ export const RoadmapModal: React.FC<RoadmapModalProps> = ({ onClose, competition
 
   const vars = useMemo(() => roadmapVariables(doc.info, longDate), [doc.info]);
   const progress = useMemo(() => completeness(doc, vars), [doc, vars]);
-  const fileBase = `feuille-de-route${doc.info.title ? `-${slug(doc.info.title)}` : ''}`;
+  const fileOf = (ext: string) => exportFileName(['feuille-de-route', doc.info.title], ext);
 
   const setInfo = (patch: Partial<RoadmapInfo>) =>
     setDoc(d => ({ ...d, info: { ...d.info, ...patch } }));
@@ -218,7 +211,7 @@ export const RoadmapModal: React.FC<RoadmapModalProps> = ({ onClose, competition
       const html = roadmapHtml(previewRef.current, doc.info.title || t('roadmap.title'));
       if (platform.capabilities.printToPdf && platform.exportPdf) {
         return platform.exportPdf(html, {
-          suggestedName: `${fileBase}.pdf`,
+          suggestedName: fileOf('pdf'),
           title: t('roadmap.export_pdf'),
         });
       }
@@ -231,7 +224,7 @@ export const RoadmapModal: React.FC<RoadmapModalProps> = ({ onClose, competition
       const { buildRoadmapDocx } = await import('./roadmapDocx');
       const bytes = await buildRoadmapDocx(doc, vars);
       return platform.saveFile({
-        suggestedName: `${fileBase}.docx`,
+        suggestedName: fileOf('docx'),
         filters: [{ name: 'Word', extensions: ['docx'] }],
         content: bytes,
         title: t('roadmap.export_docx'),
@@ -242,7 +235,7 @@ export const RoadmapModal: React.FC<RoadmapModalProps> = ({ onClose, competition
   const saveJson = () =>
     run(t('roadmap.saved'), () =>
       platform.saveFile({
-        suggestedName: `${fileBase}.json`,
+        suggestedName: fileOf('json'),
         filters: [{ name: t('roadmap.file_filter'), extensions: ['json'] }],
         content: JSON.stringify(doc, null, 2),
         title: t('roadmap.save'),

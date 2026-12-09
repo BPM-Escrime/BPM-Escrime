@@ -10,6 +10,7 @@ import { logger, LogCategory } from '@shared/services/logger';
 import { Button } from './common/Button';
 import { Wifi } from 'lucide-react';
 import { Icon } from './common/Icon';
+import { exportFileName } from '../../shared/utils/fileNames';
 
 type SecurityType = 'WPA' | 'WEP' | 'nopass';
 
@@ -80,7 +81,7 @@ const WifiQRModal_: React.FC<WifiQRModalProps> = ({ onClose }) => {
     if (!qrDataUrl) return;
     const a = document.createElement('a');
     a.href = qrDataUrl;
-    a.download = `wifi-qr-${config.ssid.replace(/\s+/g, '-')}.png`;
+    a.download = exportFileName(['wifi-qr', config.ssid], 'png');
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

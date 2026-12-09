@@ -925,7 +925,11 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         {currentPhase === 'logs' && (
           <>
             <Suspense fallback={null}>
-              <ScoreAuditLog competitionId={competition.id} matchOptions={matchAuditOptions} />
+              <ScoreAuditLog
+                competitionId={competition.id}
+                competitionName={competition.title}
+                matchOptions={matchAuditOptions}
+              />
             </Suspense>
             <Suspense fallback={null}>
               <MatchAuditLog

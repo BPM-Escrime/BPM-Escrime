@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 import { ipcMain } from 'electron';
+import { exportFileName } from '../../shared/utils/fileNames';
 import {
   applyPageOverride,
   buildPdfOptions,
@@ -79,19 +80,9 @@ export async function executePrint(
   }
 }
 
-/** Nom de fichier proposé : sans séparateur ni caractère interdit, extension .pdf */
+/** Nom de fichier proposé, tiré du titre du document : sans caractère interdit, `.pdf` (#2635) */
 export function pdfFileName(title: unknown): string {
-  const base =
-    (typeof title === 'string' ? title : '')
-      .replace(/[\\/:*?"<>|]/g, ' ')
-      // Caractères de contrôle
-      .split('')
-      .map(c => (c.charCodeAt(0) < 32 ? ' ' : c))
-      .join('')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 80) || 'BPM - Escrime';
-  return `${base}.pdf`;
+  return exportFileName([typeof title === 'string' ? title : ''], 'pdf');
 }
 
 /** Rend le PDF avec les réglages choisis puis l'enregistre là où l'utilisateur le décide ;

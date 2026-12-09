@@ -47,6 +47,7 @@ import type {
   VenueStripControl,
 } from '../../../shared/types/stripDevice';
 import type { Venue } from '../../../shared/types/appSettings';
+import { exportFileName } from '../../../shared/utils/fileNames';
 import { onStripControlChangeEvent } from '../api/events';
 
 /** Épreuves en saisie distante : salle résolue, arènes de la séance, pistes passées en manuel */
@@ -83,14 +84,6 @@ function venueView(ctx: CommandContext, venue: Venue) {
 function lastOf(ctx: CommandContext, venueId: string, strip: number, piste: string) {
   return ctx.devices?.control.last(piste, { venueId, strip }) ?? null;
 }
-
-const slug = (name: string) =>
-  name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .toLowerCase() || 'salle';
 
 /** Message court d'une ligne refusée par le schéma (chemin : message) */
 function issuesOf(error: z.ZodError): string {
@@ -177,7 +170,7 @@ export const devicesControlHandlers: { [N in DevicesControlOps]: DevicesHandler<
     const declared = venueDeclarations(venue.strips, toStripDevice).filter(d => d.device);
     return {
       content: exportStripDevicesFile(venue.name, declared),
-      fileName: `appareils-${slug(venue.name)}.json`,
+      fileName: exportFileName(['Appareils', venue.name], 'json'),
     };
   },
 

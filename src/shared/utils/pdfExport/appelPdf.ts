@@ -8,6 +8,8 @@ import { categoryShortLabel } from '../../domain/fencers/fencerCategory';
 import { levelLabel } from '../../domain/fencers/teamEntry';
 import { Fencer } from '../../types';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
+import { exportFileName } from '../fileNames';
+import { fileLabel } from './fileLabels';
 import { savePDF, buildCssOverrides, assembleBody, BASE_CSS, pdfLang, pdfT } from './core';
 import { getActiveLocale } from '../localeFormat';
 import { formatNationality } from '../countries';
@@ -180,7 +182,9 @@ export async function exportAppelToPDF(
   competitionName?: string,
   logoBase64?: string,
   template?: PdfTemplate,
-  levels: readonly string[] = []
+  levels: readonly string[] = [],
+  /** Épreuve dans le nom du fichier (#2635), sans l'afficher sur la feuille */
+  eventTitle: string | undefined = competitionName
 ): Promise<void> {
   if (fencers.length === 0)
     throw new Error(pdfT('appel_empty', "Aucun tireur dans la liste d'appel"));
@@ -193,5 +197,5 @@ export async function exportAppelToPDF(
     template,
     levels
   );
-  await savePDF(html, 'appel.pdf');
+  await savePDF(html, exportFileName([fileLabel.rollCall(), eventTitle], 'pdf'));
 }

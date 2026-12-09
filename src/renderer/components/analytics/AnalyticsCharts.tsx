@@ -25,6 +25,8 @@ import {
   type KpiTableauMatch,
 } from '../../../shared/domain/analytics/competitionKpis';
 import { FencerKpiPanel } from './FencerKpiPanel';
+import { exportFileName } from '../../../shared/utils/fileNames';
+import { fileLabel } from '../../../shared/utils/pdfExport/fileLabels';
 
 type TFn = ReturnType<typeof useTranslation>['t'];
 
@@ -501,7 +503,7 @@ async function exportCSV(t: TFn, competition: Competition, stats: FencerCompetit
 
   await defaultPlatform.saveFile({
     filters: [{ name: 'CSV', extensions: ['csv'] }],
-    suggestedName: `stats-${competition.title.replace(/\s+/g, '-')}.csv`,
+    suggestedName: exportFileName([fileLabel.stats(), competition.title], 'csv'),
     content: csv,
     mimeType: 'text/csv;charset=utf-8',
   });

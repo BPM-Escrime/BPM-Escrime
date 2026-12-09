@@ -18,6 +18,8 @@ import { ipcErrorText } from '../services/ipcError';
 import { useRemoteApi } from '../api/remoteApi';
 import { usePlatform } from '../platform/PlatformContext';
 import { PlatformError } from '../../shared/platform/platforms';
+import { exportFileName } from '../../shared/utils/fileNames';
+import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
 
 type QRMode = 'results' | 'checkin';
 
@@ -84,7 +86,7 @@ const QRCodeShare_: React.FC<QRCodeShareProps> = ({
     if (qrCodeUrl) {
       const link = document.createElement('a');
       link.href = qrCodeUrl;
-      link.download = `qrcode-${activeMode}-${competition.title.replace(/\s+/g, '-').toLowerCase()}.png`;
+      link.download = exportFileName([fileLabel.qrCode(), activeMode, competition.title], 'png');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

@@ -5,6 +5,8 @@
 
 import { FencerMatchRecord } from '../types/preload';
 import { Competition, FencerCompetitionStats } from '../types';
+import { exportFileName } from './fileNames';
+import { fileLabel } from './pdfExport/fileLabels';
 import { pdfLang, pdfT } from './pdfExport/core';
 import { defaultPlatform } from '../platform/platforms';
 import {
@@ -379,11 +381,12 @@ export async function exportFencerDetailPDF(
   );
   const html = wrapHtml(body);
 
-  const safeName = `${fencer.fencerLastName}-${fencer.fencerFirstName}`.replace(
-    /[^a-zA-Z0-9]/g,
-    '_'
-  );
-  await defaultPlatform.exportPdf!(html, { suggestedName: `${safeName}-stats.pdf` });
+  await defaultPlatform.exportPdf!(html, {
+    suggestedName: exportFileName(
+      [fileLabel.stats(), `${fencer.fencerLastName} ${fencer.fencerFirstName}`, competition.title],
+      'pdf'
+    ),
+  });
 }
 
 export async function exportCompetitionDetailPDF(
@@ -417,6 +420,7 @@ export async function exportCompetitionDetailPDF(
   ].join('');
 
   const html = wrapHtml(pages);
-  const safeName = competition.title.replace(/[^a-zA-Z0-9]/g, '_');
-  await defaultPlatform.exportPdf!(html, { suggestedName: `${safeName}-statistiques.pdf` });
+  await defaultPlatform.exportPdf!(html, {
+    suggestedName: exportFileName([fileLabel.stats(), competition.title], 'pdf'),
+  });
 }

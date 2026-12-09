@@ -10,6 +10,7 @@ import type { ClubMember, ClubSettings } from '../../types/club';
 export type ClubIdentity = Pick<ClubSettings, 'name' | 'logo'>;
 import { arenaQrPayload, memberQrPayload } from '../clubQr';
 import { escHtml as esc } from './bookToc';
+import { exportFileName } from '../fileNames';
 import { pdfLang, pdfT, printHTML, savePDF } from './core';
 
 export const CARDS_PER_PAGE = 10;
@@ -130,7 +131,10 @@ export async function exportClubCardsToPDF(
   opts: ClubCardsOptions = {}
 ): Promise<void> {
   const html = await buildClubCardsHTML(members, settings, opts);
-  await savePDF(html, 'cartes-club.pdf');
+  await savePDF(
+    html,
+    exportFileName([pdfT('club_cards_title', 'Cartes de membre'), settings.name], 'pdf')
+  );
 }
 
 /** Cartes envoyées à la boîte de dialogue d'impression (et non enregistrées en PDF) */
@@ -212,7 +216,10 @@ async function buildArenaQrHTML(count: number, settings: ClubIdentity): Promise<
 }
 
 export async function exportArenaQrToPDF(count: number, settings: ClubIdentity): Promise<void> {
-  await savePDF(await buildArenaQrHTML(count, settings), 'qr-pistes.pdf');
+  await savePDF(
+    await buildArenaQrHTML(count, settings),
+    exportFileName([pdfT('club_arenas_title', 'QR des pistes'), settings.name], 'pdf')
+  );
 }
 
 /** QR des pistes envoyés à la boîte de dialogue d'impression */

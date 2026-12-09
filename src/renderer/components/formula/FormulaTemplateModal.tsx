@@ -15,6 +15,7 @@ import {
 import { getActiveLocale } from '../../../shared/utils/localeFormat';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
+import { exportFileName } from '../../../shared/utils/fileNames';
 
 interface Props {
   mode: 'save' | 'load';
@@ -56,7 +57,7 @@ const FormulaTemplateModal_: React.FC<Props> = ({ mode, currentFormula, onLoad, 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `formule-${templateName.replace(/\s+/g, '-').toLowerCase()}.json`;
+    a.download = exportFileName(['formule', templateName], 'json');
     a.click();
     URL.revokeObjectURL(url);
   };
