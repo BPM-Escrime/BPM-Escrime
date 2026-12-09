@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 85 | 890 |
+| `src/shared/utils/` | 85 | 893 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 104 | 1296 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **808** | **6689** |
+| **Total** | **808** | **6692** |
 
-Unitaires : 781 fichiers, 6622 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 781 fichiers, 6625 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -147,7 +147,7 @@ Unitaires : 781 fichiers, 6622 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/birthDate.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/utils/birthDate.test.ts</code> — 7 tests</summary>
 
 - **birthYearOf**
   - né un 1er janvier : même année en minuit UTC (base) et en minuit local (saisie)
@@ -155,6 +155,10 @@ Unitaires : 781 fichiers, 6622 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - absente ou invalide → null
 - **localDayDate : catégorie sans décalage de fuseau (docs/adr/0039)**
   - %s : né un 1er janvier, épreuve un 1er septembre (minuit UTC en base) _(each)_
+- **localToday : jour local, jamais le jour UTC**
+  - Paris, 1er septembre à 00:30 (31 août 22:30 UTC) : 1er septembre
+  - New York, 31 août à 23:30 (1er septembre 03:30 UTC) : 31 août
+  - sans argument : maintenant, format AAAA-MM-JJ
 
 </details>
 
