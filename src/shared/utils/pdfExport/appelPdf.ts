@@ -12,6 +12,7 @@ import { savePDF, buildCssOverrides, assembleBody, BASE_CSS, pdfLang, pdfT } fro
 import { getActiveLocale } from '../localeFormat';
 import { formatNationality } from '../countries';
 import { departmentLabel } from '../departments';
+import { birthYearOf } from '../birthDate';
 
 // ─── Export Liste d'Appel ──────────────────────────────────────────────────────
 
@@ -49,7 +50,7 @@ function getFencerCellValue(fencer: Fencer, col: string, levels: readonly string
     case 'firstName':
       return fencer.firstName ?? '';
     case 'birthDate':
-      return fencer.birthDate ? String(new Date(fencer.birthDate).getFullYear()) : '-';
+      return birthYearOf(fencer.birthDate) ?? '-';
     case 'category':
       return (
         (categoryShortLabel(fencer.category) || '-') +
