@@ -4,6 +4,7 @@
  */
 
 import { Category, Competition, Fencer, FencerStatus, Gender, Weapon } from '../types';
+import { isoDay } from './birthDate';
 
 /**
  * Neutralise les séparateurs FFF (, et ;) dans un champ libre
@@ -172,11 +173,7 @@ export function exportFencersToTXT(fencers: Fencer[], title?: string): string {
   lines.push('-'.repeat(header.length));
 
   for (const fencer of fencers) {
-    const birthYear = fencer.birthDate
-      ? (fencer.birthDate instanceof Date ? fencer.birthDate : new Date(fencer.birthDate))
-          .getFullYear()
-          .toString()
-      : '-';
+    const birthYear = isoDay(fencer.birthDate)?.slice(0, 4) ?? '-';
 
     const line = [
       padRight(String(fencer.ref), 5),
@@ -204,12 +201,14 @@ function padRight(str: string, len: number): string {
   return str + ' '.repeat(len - str.length);
 }
 
-/** Date FFF sans zéro de tête (ex. 7/6/2000), comme dans la spécification */
+/**
+ * Date FFF sans zéro de tête (ex. 7/6/2000), comme dans la spécification. Jour enregistré
+ * (isoDay), jamais celui de l'heure locale (minuit UTC : la veille à l'ouest de Greenwich)
+ */
 function formatDateFFFShort(date?: Date | string): string {
-  if (!date) return '';
-  const d = date instanceof Date ? date : new Date(date);
-  if (isNaN(d.getTime())) return '';
-  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  const day = isoDay(date);
+  if (!day) return '';
+  return `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}/${day.slice(0, 4)}`;
 }
 
 /** Arme au vocabulaire FFF (fleuret, epee, sabre) */
