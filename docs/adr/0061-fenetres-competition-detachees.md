@@ -1,9 +1,9 @@
 # ADR-0061 — Une compétition se détache dans sa propre fenêtre, ouverte par `window.open`
 
-- **Statut** : Proposée ; visuel du prototype validé par le mainteneur le 2026-12-09 ; acceptée au
-  merge de sa PR (#2610, revue du mainteneur)
+- **Statut** : Acceptée (2026-12-09, merge de #2610 ; visuel du prototype validé par le mainteneur
+  le 2026-12-09)
 - **Date** : 2026-12-09
-- **Tickets** : à créer (multi-écrans)
+- **Tickets** : #2617 (multi-écrans) ; PR #2610 (fonction, documentation), #2615 (budget du bundle)
 
 ## Contexte
 
