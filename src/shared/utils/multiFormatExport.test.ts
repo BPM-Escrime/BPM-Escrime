@@ -706,6 +706,22 @@ describe('export pour la fédération (#1949)', () => {
     expect(sportSeason(undefined)).toBe('');
   });
 
+  it('saison et date de l’épreuve : jour enregistré, quel que soit le fuseau', () => {
+    // Base : minuit UTC (la veille en heure locale à l'ouest de Greenwich)
+    expect(sportSeason(new Date('2026-09-01T00:00:00.000Z'))).toBe('2026 - 2027');
+    expect(sportSeason('2026-08-31')).toBe('2025 - 2026');
+    // Saisie : minuit local
+    expect(sportSeason(new Date(2026, 8, 1))).toBe('2026 - 2027');
+    expect(sportSeason(new Date(2026, 7, 31))).toBe('2025 - 2026');
+    const xml = exportResultsXMLFFE(
+      makeCompetition({ date: new Date('2026-09-01T00:00:00.000Z') }),
+      [],
+      []
+    );
+    expect(xml).toContain(' Date="01.09.2026"');
+    expect(xml).toContain('Annee="2026 - 2027"');
+  });
+
   it('sans données fédérales : ID vide (jamais l’identifiant interne), saison calculée', () => {
     const xml = exportResultsXMLFFE(makeCompetition({ id: 'interne-uuid' }), [], []);
     expect(xml).toContain(' ID=""');
