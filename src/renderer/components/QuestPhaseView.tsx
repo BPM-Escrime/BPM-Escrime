@@ -90,7 +90,7 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
   const effectiveFights = manualFights !== '' ? Number(manualFights) : autoFights;
 
   const handleGenerate = useCallback(() => {
-    const newSchedule = generateQuestSchedule(fencers, effectiveFights, constraint);
+    const newSchedule = generateQuestSchedule(fencers, effectiveFights, constraint, Math.random);
     setSchedule(newSchedule);
   }, [fencers, effectiveFights, constraint]);
 
