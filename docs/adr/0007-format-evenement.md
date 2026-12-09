@@ -1,6 +1,6 @@
 # ADR-0007 — Format d'événement du journal et migration 46
 
-- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; texte à valider)
+- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10)
 - **Date** : 2026-11-20
 - **Tickets** : #1980, #1981, #1982, #2023, #2184
 
