@@ -341,6 +341,27 @@ d('PisteHub — relais FIE par équipes (Type=T)', () => {
       expect(fx.divergences()).toEqual([]);
     });
 
+    it('jaune P d’avant le 2026-12-09 déjà en base : hors de la suite, rouge P montré = rouge P enregistré (ADR-0028 § 5 bis)', async () => {
+      fx = await teamRelayFixture({ weapon: Weapon.SABRE, settings: {} });
+      opened.push(fx);
+      fx.db.teams.createPassivityCard(fx.matchId, 'yellow', {
+        id: 'ancien-jaune-p',
+        at: '2026-12-01T10:00:00.000Z',
+      });
+      remote = new RemoteScoreServer(fx.db, 8066);
+      remote.cyranoTeamHook = id => hub.onTeamArenaUpdate(id, remote);
+      out = [];
+      expect(remote.setTeamArenaMatch('1', fx.matchId, false)).toBe(true);
+      device(info('H', 1, { id: r(1)[0], score: 2, p: 2 }, { id: r(1)[1], score: 1, p: 2 }));
+      expect(pTypes()).toEqual(['red']);
+      expect(team().passivityCards?.map(c => c.type)).toEqual(['yellow', 'red']);
+      // Noir P à la fin du relais : deuxième cran, le jaune P ne compte pas
+      out = [];
+      device(info('E', 1, { id: r(1)[0], score: 3, p: 4 }, { id: r(1)[1], score: 1, p: 4 }));
+      expect(out[0]).toBe('ACK');
+      expect(pTypes()).toEqual(['red', 'black']);
+    });
+
     it('noir P montré d’emblée : rouge P tout de suite, noir P à la fin du relais', async () => {
       await start();
       device(info('H', 1, { id: r(1)[0], score: 0, p: 4 }, { id: r(1)[1], score: 0, p: 4 }));
