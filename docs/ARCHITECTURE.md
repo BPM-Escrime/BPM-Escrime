@@ -59,7 +59,7 @@ bpm-escrime/
 │   │   ├── index.tsx, index.html, App.tsx
 │   │   ├── components/           # ~90 composants (+ tests)
 │   │   │   ├── analytics/        # AnalyticsCharts, TouchZoneHeatmap
-│   │   │   ├── common/           # CollapseToggle, NumericKeypad
+│   │   │   ├── common/           # CollapseToggle, ...
 │   │   │   ├── competition/      # CompetitionHeader, CompetitionNav, ExportCenterModal,
 │   │   │   │                     # KioskScoreEntry
 │   │   │   ├── formula/          # FormulaBuilder, FormulaPhaseCard, AdvancementRuleEditor,
@@ -71,17 +71,13 @@ bpm-escrime/
 │   │   │   └── wiki/             # Aide intégrée (WikiArticleRenderer, wikiData)
 │   │   ├── hooks/                # 19 hooks (useAppState, usePoolManagement, useHistory, ...)
 │   │   ├── contexts/             # TranslationContext
-│   │   ├── services/             # offlineStorage, offlineSync
 │   │   ├── locales/              # fr, en, br, ca, de, es, pt, it, ru, zh-HK
-│   │   ├── styles/, assets/
-│   │   └── sw.js                 # Service worker
+│   │   └── styles/, assets/
 │   │
 │   ├── features/                 # Couche d'interface : stores Zustand + services (ADR-0004)
 │   │   ├── analytics/            # analyticsService, useAnalyticsStore, FencerDetailModal (KPI : shared/domain/analytics)
 │   │   ├── bracket/              # bracketGenerator, bracketService
 │   │   ├── competition/          # competitionService, useCompetitionStore (immer)
-│   │   ├── doubleelimination/    # useDEBracketStore
-│   │   ├── latefencers/          # useLateFencerStore
 │   │   ├── matchAuditLog/        # useMatchAuditStore
 │   │   ├── pdfTemplates/         # usePdfTemplateStore
 │   │   ├── penalties/            # penaltyUtils, usePenaltyStore (types : shared/domain/penalties)
@@ -90,7 +86,7 @@ bpm-escrime/
 │   │
 │   ├── shared/                   # Code commun main/renderer
 │   │   ├── types/                # index.ts (domaine), remote.ts, preload.ts, pdfTemplate.types.ts
-│   │   ├── services/             # errorService, ffeConnect, logger,
+│   │   ├── services/             # ffeConnect, logger,
 │   │   │                         # notification, performance, refereeManager
 │   │   └── utils/
 │   │       ├── fileParser/       # detect, ffeParser, xmlParser, engardeParser, txtParser,
@@ -98,10 +94,10 @@ bpm-escrime/
 │   │       ├── pdfExport/        # core, poolPdf, tableauPdf, bracketTreePdf, rankingPdf,
 │   │       │                     # resultsPdf, fullCompetitionPdf, appelPdf, refereeCommentsPdf
 │   │       ├── poolCalculations, tableCalculations, matchEndValidation, suddenDeath
-│   │       ├── cardSystem, touchSystem, customTouchSystem, customRankingCalculator
+│   │       ├── cardSystem, customRankingCalculator
 │   │       ├── questScheduler, splitCompetition, tournamentTemplates
 │   │       ├── fencerStatsCalculator, refereeStats, postTournamentReport
-│   │       └── bulkImport, fencerExport, multiFormatExport, ...
+│   │       └── fencerExport, multiFormatExport, ...
 │   │
 │   ├── database/
 │   │   ├── index.ts              # DatabaseManager
@@ -323,13 +319,3 @@ planning, #1959 arbitres, #1964 ordre des matchs, #1966 tableau préparé). Chem
 | ✅ Affectation des arbitres | ~~`refereeStats.autoAssignReferees`, `shared/services/refereeManager.assignRefereesToMatches`, `sport.ts` chooseNeutralReferee~~ → un seul moteur `shared/domain/referees` (lot 3e) ; réglages enregistrés (`setRefereeingSettings`), commandes `assignReferees` / `assignReferee` | [ADR-0014](adr/0014-affectation-arbitres-moteur-unique.md) ; le bouton « Affecter » de l'écran passera par la commande quand le moteur gérera plusieurs tours, les équipes et les rapières (lot 4) |
 | Numéros et ordre des phases | `useCompetitionSession.ts`, `useCompetitionPhases.ts`, `sport.ts`, `useSplitGroups.ts` (en dur) | — |
 | Palier de relais d'équipe | `TeamManagerView.tsx`, `teamRelayLive.relayCapFor`, `teamCalculations.getRelayCap` | Écran et tablettes divergents |
-
-### 9.5 Code sans importeur
-
-À supprimer dans une PR dédiée (hors refactor, aucun changement visible) :
-`components/TouchOptimizedReferee.tsx`, `components/LiveDashboard.tsx`,
-`hooks/usePoolOptimizations.ts`, `hooks/useElectronDB.ts`, `hooks/useEventManager.ts`,
-`hooks/useKeyboardShortcuts.ts`, `hooks/useTheme.ts`, `services/offlineSync.ts`, et six composants :
-`CardModal`, `ChangePoolModal`,
-`MultiStripManager`, `OptimizedPoolGrid`, `VoiceScoreController`, `VirtualList`.
-`features/bracket/services/bracketService.ts` n'est appelé nulle part hors de son module.

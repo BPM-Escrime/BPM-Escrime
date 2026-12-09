@@ -11,7 +11,6 @@ import {
   logInfo,
   getErrorLogs,
   clearErrorLogs,
-  getErrorStats,
   exportLogs,
 } from './errorLogger';
 
@@ -45,21 +44,6 @@ describe('logWarning / logInfo', () => {
     logInfo('pour info');
     const levels = getErrorLogs().map(l => l.level);
     expect(levels).toEqual(['warn', 'info']);
-  });
-});
-
-describe('getErrorStats', () => {
-  it('compte par niveau et liste les récents', () => {
-    logError(new Error('e1'));
-    logError(new Error('e2'));
-    logWarning('w1');
-    logInfo('i1');
-    const stats = getErrorStats();
-    expect(stats.total).toBe(4);
-    expect(stats.errors).toBe(2);
-    expect(stats.warnings).toBe(1);
-    expect(stats.infos).toBe(1);
-    expect(stats.recent).toHaveLength(4); // tous < 24h
   });
 });
 

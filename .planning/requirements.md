@@ -32,7 +32,6 @@
 
 ### Tests unitaires
 - [x] cardSystem (escalade FFE)
-- [x] touchSystem (zones A/B/C)
 - [x] suddenDeath (challenger + timeout)
 - [x] poolCalculations (classement + Quest)
 - [x] tableCalculations (seeding + ranking)

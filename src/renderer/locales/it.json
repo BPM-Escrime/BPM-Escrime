@@ -478,7 +478,6 @@
     "validate": "Convalida",
     "reset": "Reimposta",
     "search": "Cerca",
-    "sort": "Ordina",
     "check_in_all": "Conferma tutti",
     "uncheck_all": "Annulla tutte le conferme",
     "optional": "Facoltativo",
@@ -768,7 +767,6 @@
     "provisional_ranking": "Classifica provvisoria",
     "ranking": "Classifica",
     "ranking_label": "Classifica",
-    "round_semi": "Semifinale",
     "tableau": "Tabellone",
     "tableau_done": "Tabellone terminato",
     "victory_short": "V"
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} incontro disputato",
-    "matches_played_count_other": "{{count}} incontri disputati",
-    "title": "Cambia girone",
-    "drag": "Schermidore (trascina su un girone)",
-    "current": "Attualmente nel Girone {{n}}",
-    "warning": "Attenzione:",
-    "warning_text": "Questo schermidore ha già disputato incontri in questo girone. Lo spostamento ne cancellerà i risultati.",
-    "move_to": "Sposta in:",
-    "none": "Nessun altro girone disponibile",
-    "pool_n": "Girone {{n}}",
-    "fencers_n": "({{n}} schermidori)",
-    "played_one": "{{count}} incontro disputato",
-    "played_other": "{{count}} incontri disputati",
-    "recalc": "✓ Gli incontri dei due gironi saranno ricalcolati",
-    "move": "Sposta lo schermidore"
+    "matches_played_count_other": "{{count}} incontri disputati"
   },
   "competitionHeader": {
     "kiosk_mode": "Modalità kiosk",
@@ -2056,29 +2041,6 @@
     "match_log": "Registro dell'incontro",
     "matches_log": "Registro degli incontri"
   },
-  "liveDashboard": {
-    "live": "● IN DIRETTA",
-    "progress": "Avanzamento: {{rate}} %",
-    "finished": "{{done}} / {{total}} incontri terminati",
-    "in_progress": "Incontri in corso ({{n}})",
-    "pool_results": "Risultati dei gironi",
-    "elimination": "Fase a eliminazione",
-    "final_ranking": "Classifica finale",
-    "footer": "BPM - Escrime • Segui la competizione in tempo reale",
-    "auto_refresh": "Aggiornamento automatico ogni {{n}} secondi",
-    "live_badge": "LIVE • {{t}}",
-    "strip": "Pedana {{n}}",
-    "pool": "Girone {{n}}",
-    "rank": "Pos",
-    "fencer": "Schermidore",
-    "club": "Club",
-    "quest": "Quest",
-    "ind": "Ind",
-    "no_results": "Ancora nessun risultato",
-    "tableau_not_started": "Il tabellone non è ancora iniziato",
-    "not_finished": "La competizione non è ancora terminata",
-    "phase": "Fase"
-  },
   "importModal": {
     "title_ranking": "Importa una classifica",
     "title_fencers": "Importa schermidori",
@@ -2433,21 +2395,6 @@
     "generate": "Genera codice QR",
     "generating": "Generazione…"
   },
-  "touchReferee": {
-    "strip": "Pedana {{n}}",
-    "sudden_death": "MORTE IMPROVVISA",
-    "extra_30": "30 s SUPPLEMENTARI",
-    "swipe_left": "Scorri a sinistra o tocca +1 per aggiungere un punto",
-    "swipe_right": "Scorri a destra o tocca +1 per aggiungere un punto",
-    "first_to": "Primo a {{n}} punti",
-    "log": "Registro del combattimento",
-    "refresh": "Aggiorna",
-    "no_event": "Nessun evento registrato",
-    "reset": "Azzera il punteggio",
-    "end": "Termina l'incontro",
-    "listening": "In ascolto…",
-    "commands": "Comandi: « Punto rosso/verde », « Pausa », « Riprendi », « Termina »"
-  },
   "newCompetition": {
     "title_ph": "Es.: Campionato Regionale",
     "custom": "Su misura (formula personalizzata)",
@@ -2568,28 +2515,6 @@
     "open": "Apri nel browser",
     "json": "Endpoint JSON (integrazioni di terze parti)",
     "hint": "In OBS: Sorgenti → + → Browser → incolla l'URL · Larghezza {{w}} · Altezza {{h}}"
-  },
-  "multiStrip": {
-    "title": "Gestione multi-pedana ({{n}} pedane)",
-    "finished": "incontri terminati",
-    "pending": "incontri in attesa",
-    "strip_n": "Pedana {{n}}",
-    "pool_n": "Girone {{n}}",
-    "vs": "vs",
-    "free": "Libera la pedana",
-    "next": "Prossimo: Girone {{n}} —",
-    "assign_next": "Assegna l'incontro successivo",
-    "none": "Nessun incontro in attesa"
-  },
-  "liveInterPool": {
-    "title": "Classifica generale — Live",
-    "finished": "Incontri terminati: {{done}}/{{total}}",
-    "updated": "Aggiornato {{time}}",
-    "pool": "Girone",
-    "defeats": "S",
-    "ind": "Ind.",
-    "qm": "Q/I",
-    "none": "Nessun risultato disponibile"
   },
   "fencerDetail": {
     "total": "Totale: {{t}}",
@@ -3065,25 +2990,6 @@
     "none_checked": "Nessun arbitro presente per questa competizione",
     "validate": "✓ Convalida ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs mese scorso",
-    "you": "(Tu)",
-    "pts": "pt"
-  },
-  "matchTimer": {
-    "resume": "Riprendi",
-    "pause": "Pausa (Incidente)",
-    "paused": "PAUSA - Incidente in corso"
-  },
-  "voice": {
-    "title": "Controllo vocale",
-    "listening": "Ascolto in corso…",
-    "press": "Premi per attivare",
-    "stop": "Interrompi l'ascolto",
-    "start": "Attiva la voce",
-    "last": "Ultimo comando:",
-    "available": "Comandi disponibili:"
-  },
   "fencerPhoto": {
     "invalid_select": "Seleziona un'immagine valida",
     "invalid_drop": "Rilascia un'immagine valida",
@@ -3122,10 +3028,6 @@
   },
   "confirmDialog": {
     "title": "Conferma"
-  },
-  "poolGrid": {
-    "not_played": "Incontro non disputato (medico/rinuncia)",
-    "fencer": "Schermidore"
   },
   "pdfModal": {
     "preview": "Anteprima",
@@ -3185,11 +3087,6 @@
     "club_ph": "ROMA CS",
     "region_ph": "Lazio",
     "department_choose": "— Nessuno —"
-  },
-  "keypad": {
-    "aria": "Tastierino numerico",
-    "clear": "Cancella",
-    "backspace": "Backspace"
   },
   "rankingCriteria": {
     "drag": "Trascina per riordinare",

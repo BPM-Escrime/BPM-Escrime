@@ -478,7 +478,6 @@
     "validate": "Valider",
     "reset": "Réinitialiser",
     "search": "Rechercher",
-    "sort": "Trier",
     "check_in_all": "Tout pointer",
     "uncheck_all": "Tout dépointer",
     "optional": "Optionnel",
@@ -768,7 +767,6 @@
     "provisional_ranking": "Classement provisoire",
     "ranking": "Classement",
     "ranking_label": "Classement",
-    "round_semi": "Demi-finale",
     "tableau": "Tableau",
     "tableau_done": "Tableau terminé",
     "victory_short": "V"
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "{{count}} match joué",
-    "matches_played_count_other": "{{count}} matchs joués",
-    "title": "Changer de poule",
-    "drag": "Tireur (glisser vers une poule)",
-    "current": "Actuellement en Poule {{n}}",
-    "warning": "Attention :",
-    "warning_text": "Ce tireur a déjà disputé des matches dans cette poule. Le déplacement supprimera ses résultats.",
-    "move_to": "Déplacer vers :",
-    "none": "Aucune autre poule disponible",
-    "pool_n": "Poule {{n}}",
-    "fencers_n": "({{n}} tireurs)",
-    "played_one": "{{count}} match joué",
-    "played_other": "{{count}} matchs joués",
-    "recalc": "✓ Les matches des deux poules seront recalculés",
-    "move": "Déplacer le tireur"
+    "matches_played_count_other": "{{count}} matchs joués"
   },
   "competitionHeader": {
     "kiosk_mode": "Mode kiosque",
@@ -2056,29 +2041,6 @@
     "match_log": "Journal du match",
     "matches_log": "Journal des matchs"
   },
-  "liveDashboard": {
-    "live": "● EN DIRECT",
-    "progress": "Progression : {{rate}} %",
-    "finished": "{{done}} / {{total}} matchs terminés",
-    "in_progress": "Matchs en cours ({{n}})",
-    "pool_results": "Résultats des Poules",
-    "elimination": "Phase Éliminatoire",
-    "final_ranking": "Classement Final",
-    "footer": "BPM - Escrime • Suivez la compétition en temps réel",
-    "auto_refresh": "Actualisation automatique toutes les {{n}} secondes",
-    "live_badge": "LIVE • {{t}}",
-    "strip": "Piste {{n}}",
-    "pool": "Poule {{n}}",
-    "rank": "Rang",
-    "fencer": "Tireur",
-    "club": "Club",
-    "quest": "Quest",
-    "ind": "Ind",
-    "no_results": "Pas encore de résultats",
-    "tableau_not_started": "Le tableau n'a pas encore commencé",
-    "not_finished": "La compétition n'est pas encore terminée",
-    "phase": "Phase"
-  },
   "importModal": {
     "title_ranking": "Importer un classement",
     "title_fencers": "Importer des tireurs",
@@ -2433,21 +2395,6 @@
     "generate": "Générer le QR Code",
     "generating": "Génération…"
   },
-  "touchReferee": {
-    "strip": "Piste {{n}}",
-    "sudden_death": "MORT SUBITE",
-    "extra_30": "30s SUPPLÉMENTAIRES",
-    "swipe_left": "Glisser vers la gauche ou toucher +1 pour ajouter un point",
-    "swipe_right": "Glisser vers la droite ou toucher +1 pour ajouter un point",
-    "first_to": "Premier à {{n}} points",
-    "log": "Log du combat",
-    "refresh": "Actualiser",
-    "no_event": "Aucun événement enregistré",
-    "reset": "Réinitialiser Score",
-    "end": "Terminer Match",
-    "listening": "Écoute…",
-    "commands": "Commandes : « Point rouge/vert », « Pause », « Reprendre », « Terminer »"
-  },
   "newCompetition": {
     "title_ph": "Ex : Championnat Régional",
     "custom": "À la carte (formule personnalisée)",
@@ -2568,28 +2515,6 @@
     "open": "Ouvrir dans le navigateur",
     "json": "Endpoint JSON (intégrations tierces)",
     "hint": "Dans OBS : Sources → + → Navigateur → coller l'URL · Largeur {{w}} · Hauteur {{h}}"
-  },
-  "multiStrip": {
-    "title": "Gestion multi-pistes ({{n}} pistes)",
-    "finished": "matchs terminés",
-    "pending": "matchs en attente",
-    "strip_n": "Piste {{n}}",
-    "pool_n": "Poule {{n}}",
-    "vs": "vs",
-    "free": "Libérer la piste",
-    "next": "Prochain : Poule {{n}} —",
-    "assign_next": "Assigner match suivant",
-    "none": "Aucun match en attente"
-  },
-  "liveInterPool": {
-    "title": "Classement général — Live",
-    "finished": "Matchs terminés : {{done}}/{{total}}",
-    "updated": "Mis à jour {{time}}",
-    "pool": "Poule",
-    "defeats": "D",
-    "ind": "Ind.",
-    "qm": "Q/M",
-    "none": "Aucun résultat disponible"
   },
   "fencerDetail": {
     "total": "Total : {{t}}",
@@ -3065,25 +2990,6 @@
     "none_checked": "Aucun arbitre pointé pour cette compétition",
     "validate": "✓ Valider ({{n}}/{{max}})"
   },
-  "dashboardCards": {
-    "vs_last_month": "vs dernier mois",
-    "you": "(Vous)",
-    "pts": "pts"
-  },
-  "matchTimer": {
-    "resume": "Reprendre",
-    "pause": "Pause (Incident)",
-    "paused": "PAUSE - Incident en cours"
-  },
-  "voice": {
-    "title": "Contrôle vocal",
-    "listening": "Écoute en cours…",
-    "press": "Appuyez pour activer",
-    "stop": "Arrêter l'écoute",
-    "start": "Activer la voix",
-    "last": "Dernière commande :",
-    "available": "Commandes disponibles :"
-  },
   "fencerPhoto": {
     "invalid_select": "Veuillez sélectionner une image valide",
     "invalid_drop": "Veuillez déposer une image valide",
@@ -3122,10 +3028,6 @@
   },
   "confirmDialog": {
     "title": "Confirmation"
-  },
-  "poolGrid": {
-    "not_played": "Match non disputé (médical/forfait)",
-    "fencer": "Tireur"
   },
   "pdfModal": {
     "preview": "Prévisualisation",
@@ -3185,11 +3087,6 @@
     "club_ph": "PARIS USM",
     "region_ph": "Île-de-France",
     "department_choose": "— Aucun —"
-  },
-  "keypad": {
-    "aria": "Pavé numérique",
-    "clear": "Effacer",
-    "backspace": "Retour arrière"
   },
   "rankingCriteria": {
     "drag": "Glisser pour réordonner",

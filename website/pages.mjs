@@ -29,7 +29,6 @@ export const PAGES = {
   'docs/JOUR_J.md': 'guides/jour-j.md',
   'docs/SAUVEGARDER.md': 'guides/sauvegarder.md',
   'docs/APRES_LA_COMPETITION.md': 'guides/apres-la-competition.md',
-  'wiki/TABLET_INTERFACE.md': 'guides/interface-tablette.md',
   'docs/USER_GUIDE_PDF_EXPORT.md': 'guides/exports-pdf.md',
   'FILE_FORMATS.md': 'guides/formats-de-fichiers.md',
   'wiki/ANALYTICS_DASHBOARD.md': 'guides/analytique.md',
@@ -61,7 +60,6 @@ export const PAGES = {
   'docs/SECURITE_ELECTRON.md': 'developpeurs/securite-electron.md',
   'wiki/PDF_EXPORT_ARCHITECTURE.md': 'developpeurs/export-pdf.md',
   'docs/UI_PRIMITIVES.md': 'developpeurs/primitives-interface.md',
-  'wiki/TOURNAMENT_FLOW.md': 'developpeurs/flux-de-tournoi.md',
   'docs/TRANSLATING.md': 'developpeurs/traduire.md',
   'docs/REMOTE_I18N.md': 'developpeurs/traduction-pages-distantes.md',
   'docs/VERSIONING.md': 'developpeurs/versionnage.md',
@@ -93,6 +91,7 @@ export const EXCLUDED = [
 export const OLD_URLS = { 'README.md': 'presentation.md' };
 // Adresses du site déplacées depuis (ancienne → nouvelle), redirigées aussi.
 export const MOVED = {
+  'guides/interface-tablette': 'guides/arbitrage', // page retirée : l'interface d'arbitrage est décrite dans le guide d'arbitrage
   'guides/appareils-cyrano': 'reference/cyrano',
   'guides/qr-wifi': 'guides/saisie-distante', // fusionné dans le guide de la saisie distante
   'docs/WIFI_QR_GUIDE': 'guides/saisie-distante',

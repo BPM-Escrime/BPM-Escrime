@@ -478,7 +478,6 @@
     "validate": "驗證",
     "reset": "重設",
     "search": "搜尋",
-    "sort": "排序",
     "check_in_all": "全部報到",
     "uncheck_all": "全部取消報到",
     "optional": "選填",
@@ -768,7 +767,6 @@
     "provisional_ranking": "臨時排名",
     "ranking": "排名",
     "ranking_label": "排名",
-    "round_semi": "準決賽",
     "tableau": "淘汰賽表",
     "tableau_done": "淘汰賽表已完成",
     "victory_short": "勝"
@@ -814,20 +812,7 @@
   },
   "changePool": {
     "matches_played_count_one": "已進行 {{count}} 場比賽",
-    "matches_played_count_other": "已進行 {{count}} 場比賽",
-    "title": "更換小組",
-    "drag": "劍手（拖往小組）",
-    "current": "目前在小組 {{n}}",
-    "warning": "注意：",
-    "warning_text": "此劍手已在此小組比賽，調動會刪除其結果。",
-    "move_to": "調往：",
-    "none": "沒有其他可用小組",
-    "pool_n": "小組 {{n}}",
-    "fencers_n": "（{{n}} 名劍手）",
-    "played_one": "已賽 {{count}} 場",
-    "played_other": "已賽 {{count}} 場",
-    "recalc": "✓ 兩個小組的比賽將重新計算",
-    "move": "調動劍手"
+    "matches_played_count_other": "已進行 {{count}} 場比賽"
   },
   "competitionHeader": {
     "kiosk_mode": "資訊站模式",
@@ -2056,29 +2041,6 @@
     "match_log": "比賽紀錄",
     "matches_log": "比賽紀錄"
   },
-  "liveDashboard": {
-    "live": "● 直播",
-    "progress": "進度：{{rate}}%",
-    "finished": "已完成 {{done}} / {{total}} 場",
-    "in_progress": "進行中比賽（{{n}}）",
-    "pool_results": "小組賽結果",
-    "elimination": "淘汰賽階段",
-    "final_ranking": "最終排名",
-    "footer": "BPM - Escrime • 即時追蹤賽事",
-    "auto_refresh": "每 {{n}} 秒自動更新",
-    "live_badge": "直播 • {{t}}",
-    "strip": "劍道 {{n}}",
-    "pool": "小組 {{n}}",
-    "rank": "名次",
-    "fencer": "劍手",
-    "club": "劍會",
-    "quest": "Quest",
-    "ind": "指數",
-    "no_results": "暫無結果",
-    "tableau_not_started": "淘汰賽尚未開始",
-    "not_finished": "賽事尚未結束",
-    "phase": "階段"
-  },
   "importModal": {
     "title_ranking": "匯入排名",
     "title_fencers": "匯入劍手",
@@ -2433,21 +2395,6 @@
     "generate": "產生 QR 碼",
     "generating": "產生中…"
   },
-  "touchReferee": {
-    "strip": "劍道 {{n}}",
-    "sudden_death": "驟死",
-    "extra_30": "加時 30 秒",
-    "swipe_left": "向左掃或按 +1 加一分",
-    "swipe_right": "向右掃或按 +1 加一分",
-    "first_to": "先得 {{n}} 分者勝",
-    "log": "比賽紀錄",
-    "refresh": "重新整理",
-    "no_event": "未有事件紀錄",
-    "reset": "重設分數",
-    "end": "結束比賽",
-    "listening": "聆聽中…",
-    "commands": "指令（法語）：「Point rouge/vert」、「Pause」、「Reprendre」、「Terminer」"
-  },
   "newCompetition": {
     "title_ph": "例如：地區錦標賽",
     "custom": "自訂（個人化公式）",
@@ -2568,28 +2515,6 @@
     "open": "在瀏覽器開啟",
     "json": "JSON 端點（第三方整合）",
     "hint": "在 OBS：來源 → + → 瀏覽器 → 貼上網址 · 寬 {{w}} · 高 {{h}}"
-  },
-  "multiStrip": {
-    "title": "多劍道管理（{{n}} 條劍道）",
-    "finished": "場已完成",
-    "pending": "場等候中",
-    "strip_n": "劍道 {{n}}",
-    "pool_n": "小組 {{n}}",
-    "vs": "對",
-    "free": "釋放劍道",
-    "next": "下一場：小組 {{n}} —",
-    "assign_next": "指派下一場比賽",
-    "none": "沒有等候中的比賽"
-  },
-  "liveInterPool": {
-    "title": "總排名 — 直播",
-    "finished": "已完成比賽：{{done}}/{{total}}",
-    "updated": "更新於 {{time}}",
-    "pool": "小組",
-    "defeats": "負",
-    "ind": "指數",
-    "qm": "Q/賽",
-    "none": "暫無結果"
   },
   "fencerDetail": {
     "total": "總計：{{t}}",
@@ -3065,25 +2990,6 @@
     "none_checked": "此比賽沒有已報到的裁判",
     "validate": "✓ 確認（{{n}}/{{max}}）"
   },
-  "dashboardCards": {
-    "vs_last_month": "對比上月",
-    "you": "（您）",
-    "pts": "分"
-  },
-  "matchTimer": {
-    "resume": "繼續",
-    "pause": "暫停（事故）",
-    "paused": "暫停 - 事故處理中"
-  },
-  "voice": {
-    "title": "語音控制",
-    "listening": "聆聽中…",
-    "press": "按下以啟用",
-    "stop": "停止聆聽",
-    "start": "啟用語音",
-    "last": "上一個指令：",
-    "available": "可用指令："
-  },
   "fencerPhoto": {
     "invalid_select": "請選擇有效的圖片",
     "invalid_drop": "請放入有效的圖片",
@@ -3122,10 +3028,6 @@
   },
   "confirmDialog": {
     "title": "確認"
-  },
-  "poolGrid": {
-    "not_played": "比賽未進行（傷病／棄權）",
-    "fencer": "劍手"
   },
   "pdfModal": {
     "preview": "預覽",
@@ -3185,11 +3087,6 @@
     "club_ph": "香港劍擊會",
     "region_ph": "香港",
     "department_choose": "— 無 —"
-  },
-  "keypad": {
-    "aria": "數字鍵盤",
-    "clear": "清除",
-    "backspace": "退格"
   },
   "rankingCriteria": {
     "drag": "拖曳以重新排序",
