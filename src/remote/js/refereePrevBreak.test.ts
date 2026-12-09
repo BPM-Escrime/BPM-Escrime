@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * Module /js/refereePrevBreak.js (#2001) : bouton PREV de la tablette (verdict du serveur) et
  * pause sabre à 8 touches (minute de repos, chrono restauré à la fin).
@@ -117,6 +118,39 @@ describe('install sur la tablette', () => {
   it('un repos classique (sans pause sabre) garde son comportement', () => {
     app.endRest();
     expect(app._timerCs).toBe(18000);
+  });
+});
+
+describe('bouton « Match précédent » : mode développeur (#2378)', () => {
+  const { prevButtonVisible, applySession } = M;
+
+  it('masqué par défaut, visible seulement si developerMode est allumé', () => {
+    expect(prevButtonVisible(undefined)).toBe(false);
+    expect(prevButtonVisible({})).toBe(false);
+    expect(prevButtonVisible({ developerMode: false })).toBe(false);
+    expect(prevButtonVisible({ developerMode: true })).toBe(true);
+  });
+
+  it('applySession pose la classe dev-on sur le bouton selon /api/session', () => {
+    document.body.innerHTML = '<button id="btn-prev-match" class="prev-match-btn"></button>';
+    const btn = document.getElementById('btn-prev-match') as HTMLElement;
+    applySession({});
+    expect(btn.classList.contains('dev-on')).toBe(false);
+    applySession({ developerMode: true });
+    expect(btn.classList.contains('dev-on')).toBe(true);
+    applySession({ developerMode: false });
+    expect(btn.classList.contains('dev-on')).toBe(false);
+  });
+
+  it('la feuille de style le masque hors mode développeur', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'refereePhone.css'), 'utf8');
+    expect(css).toMatch(/\.prev-match-btn \{\s*display: none;/);
+    expect(css).toMatch(/\.prev-match-btn\.dev-on \{\s*display: flex;/);
+  });
+
+  it('le bouton reste dans la page, et le chargement de session applique le réglage', () => {
+    expect(html).toContain('id="btn-prev-match"');
+    expect(base).toContain('BPRefereePrevBreak.applySession(s)');
   });
 });
 

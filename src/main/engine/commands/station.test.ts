@@ -209,6 +209,19 @@ d('Poste : réglages', () => {
     );
   });
 
+  it('mode développeur (#2378) : éteint par défaut, préférence du poste, valeur invalide refusée', async () => {
+    expect((await op('getStationSettings')).developerMode).toBe(false);
+    expect(await op('getResolvedSetting', { key: 'developerMode' })).toBe(false);
+    expect(await op('updateStationSettings', { developerMode: true })).toMatchObject({
+      developerMode: true,
+    });
+    expect(await op('getResolvedSetting', { key: 'developerMode' })).toBe(true);
+    expect((await op('getStationSettings')).developerMode).toBe(true);
+    expect((await refusal(op('updateStationSettings', { developerMode: 'oui' }))).code).toBe(
+      'invalid_input'
+    );
+  });
+
   it('animation de la salve (Club / Entraînement) : activée par défaut, éteinte, valeur invalide refusée', async () => {
     expect((await op('getStationSettings')).salveAnimation).toBe(true);
     expect(await op('getResolvedSetting', { key: 'salveAnimation' })).toBe(true);

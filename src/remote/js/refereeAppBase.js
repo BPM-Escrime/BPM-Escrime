@@ -150,6 +150,7 @@ class RefereeAppBase {
           this.isTrainingMode = s.isTrainingMode === true;
           this.applySalveButtons(s); // animation de la salve : réglage du poste
           window.BPRefereeScoreInput.applySession(this, s); // contre-attaque « CA » (#2563)
+          window.BPRefereePrevBreak.applySession(s); // « Match précédent » : mode développeur (#2378)
           window.BPRefereeBodyZones.render(this);
           this.blackCardEnabled = s.blackCardEnabled === true;
           this.applyBlackCardSetting();

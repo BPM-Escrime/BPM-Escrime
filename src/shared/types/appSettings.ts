@@ -68,6 +68,13 @@ export interface AppSettings {
    * (pistes, arbitres).
    */
   formulaExpert: boolean;
+  /**
+   * Mode développeur (#2378) : outils de démonstration, de test et de formation, cachés en
+   * compétition. Éteint par défaut. Donne, sur l'écran, le remplissage automatique des scores
+   * (poule et tableau) et, sur la tablette d'arbitre (lu via /api/session), le bouton « Match
+   * précédent ». Ne change aucune règle : le moteur et le MCP l'ignorent.
+   */
+  developerMode: boolean;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;
   /**
@@ -94,6 +101,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   laserSalve: true,
   formulaPreview: true,
   formulaExpert: false,
+  developerMode: false,
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],
 });
@@ -154,6 +162,7 @@ export function validateAppSetting<K extends AppSettingKey>(
     case 'laserSalve':
     case 'formulaPreview':
     case 'formulaExpert':
+    case 'developerMode':
       if (typeof value !== 'boolean') fail('booléen');
       return value as AppSettings[K];
     case 'matchDurations':

@@ -460,7 +460,11 @@
     "formula_preview_title": "Nuova interfaccia della formula (anteprima)",
     "formula_preview_hint": "Attiva per impostazione predefinita. Un'unica interfaccia della formula per tutte le armi: formula ridotta alla creazione, poi modificabile in Organizzazione ▸ Formula. Deselezionare per tornare all'interfaccia di creazione precedente su questa postazione; la formula si modifica allora in Proprietà ▸ Formula della competizione, con lo stesso editor. Le gare restano compatibili con entrambe.",
     "formula_preview_enable": "Attiva la nuova interfaccia",
-    "formula_preview_error": "Impossibile salvare l'impostazione."
+    "formula_preview_error": "Impossibile salvare l'impostazione.",
+    "developer_mode_title": "Modalità sviluppatore",
+    "developer_mode_hint": "Strumenti per dimostrazione, prove e formazione, da lasciare disattivati in gara: compilazione automatica dei punteggi (gironi e tabellone) e pulsante « Incontro precedente » del tablet dell'arbitro. Nessuna regola viene modificata.",
+    "developer_mode_enable": "Attiva la modalità sviluppatore",
+    "developer_mode_error": "Impossibile salvare l'impostazione."
   },
   "actions": {
     "undo": "Annulla",

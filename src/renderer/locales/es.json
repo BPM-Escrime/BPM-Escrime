@@ -460,7 +460,11 @@
     "formula_preview_title": "Nueva interfaz de fórmula (vista previa)",
     "formula_preview_hint": "Activada por defecto. Una sola interfaz de fórmula para todas las armas: fórmula plegada al crear, luego editable en Organización ▸ Fórmula. Desmárquela para volver a la interfaz de creación anterior en este puesto; la fórmula se modifica entonces en Propiedades ▸ Fórmula de competición, con el mismo editor. Las competiciones siguen siendo compatibles con ambas.",
     "formula_preview_enable": "Activar la nueva interfaz",
-    "formula_preview_error": "No se pudo guardar el ajuste."
+    "formula_preview_error": "No se pudo guardar el ajuste.",
+    "developer_mode_title": "Modo desarrollador",
+    "developer_mode_hint": "Herramientas de demostración, prueba y formación, que conviene dejar desactivadas en competición: relleno automático de los marcadores (poule y cuadro) y botón « Combate anterior » de la tableta del árbitro. No se modifica ninguna regla.",
+    "developer_mode_enable": "Activar el modo desarrollador",
+    "developer_mode_error": "No se pudo guardar el ajuste."
   },
   "actions": {
     "undo": "Deshacer",

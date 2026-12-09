@@ -460,6 +460,10 @@
     "formula_preview_hint": "Enabled by default. One formula interface for all weapons: formula collapsed at creation, then editable in Organisation ▸ Formula. Untick to go back to the previous creation interface on this station; the formula is then edited in Properties ▸ Competition formula, with the same editor. Competitions remain compatible with both.",
     "formula_preview_enable": "Enable the new interface",
     "formula_preview_error": "Unable to save the setting.",
+    "developer_mode_title": "Developer mode",
+    "developer_mode_hint": "Demonstration, testing and training tools, to leave off during a competition: automatic score filling (pool and bracket) and the « Previous match » button on the referee tablet. No rule is changed.",
+    "developer_mode_enable": "Enable developer mode",
+    "developer_mode_error": "Unable to save the setting.",
     "section_client_server": "Client-Server mode"
   },
   "actions": {

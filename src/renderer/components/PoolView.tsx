@@ -38,6 +38,7 @@ import { usePoolScoreModal } from '../hooks/poolView/usePoolScoreModal';
 import { usePoolViewActions } from '../hooks/poolView/usePoolViewActions';
 import { usePoolViewInput } from '../hooks/poolView/usePoolViewInput';
 import { usePoolViewState } from '../hooks/poolView/usePoolViewState';
+import { useDeveloperMode } from '../hooks/useDeveloperMode';
 import { usePoolOpenNext } from '../hooks/poolView/usePoolOpenNext';
 import {
   ROW_BETWEEN,
@@ -59,6 +60,8 @@ import {
 import { isWithdrawn } from '../../shared/domain/fencers/fencerStatus';
 
 const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
+  // Remplissage automatique des scores : outil de démonstration, de test et de formation (#2378)
+  const developerMode = useDeveloperMode();
   const poolViewState = usePoolViewState({ ...props });
   const poolViewInput = usePoolViewInput({ ...props, ...poolViewState });
   const poolViewActions = usePoolViewActions({ ...props, ...poolViewState, ...poolViewInput });
@@ -424,7 +427,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
             >
               <Icon icon={Redo2} />
             </TipButton>
-            {!tableauFreeze && (
+            {developerMode && !tableauFreeze && (
               <TipButton
                 onClick={handleAutoFillScores}
                 className="pv-icon-btn is-amber"

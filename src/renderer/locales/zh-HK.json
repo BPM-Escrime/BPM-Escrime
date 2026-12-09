@@ -460,7 +460,11 @@
     "formula_preview_title": "新賽制介面（預覽）",
     "formula_preview_hint": "預設已啟用。所有武器共用一個賽制介面：建立時賽制預設收合，之後可在「籌備 ▸ 賽制」中修改。取消勾選即可在此工作站改回舊的建立介面；賽制則改在「屬性 ▸ 比賽賽制」中以同一編輯器修改。賽事與兩種介面皆相容。",
     "formula_preview_enable": "啟用新介面",
-    "formula_preview_error": "無法儲存設定。"
+    "formula_preview_error": "無法儲存設定。",
+    "developer_mode_title": "開發者模式",
+    "developer_mode_hint": "供示範、測試及培訓使用的工具，比賽期間請保持關閉：自動填寫比分（小組賽及淘汰賽）及裁判平板上的「上一場」按鈕。不會更改任何規則。",
+    "developer_mode_enable": "啟用開發者模式",
+    "developer_mode_error": "無法儲存設定。"
   },
   "actions": {
     "undo": "復原",

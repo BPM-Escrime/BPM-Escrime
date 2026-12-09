@@ -55,6 +55,7 @@ export type SettingsItemId =
   | 'backup_dir'
   | 'tour'
   | 'formula_preview'
+  | 'developer_mode'
   | 'privacy_network'
   | 'privacy_retention'
   | 'privacy_person'
@@ -241,6 +242,14 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       {
         id: 'formula_preview',
         keys: ['settings.formula_preview_title', 'settings.formula_preview_hint'],
+      },
+      {
+        id: 'developer_mode',
+        keys: [
+          'settings.developer_mode_title',
+          'settings.developer_mode_hint',
+          'settings.developer_mode_enable',
+        ],
       },
     ],
   },

@@ -7,10 +7,11 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import PoolView from './PoolView';
 import { Pool, Fencer, Match, MatchStatus, Gender, FencerStatus } from '../../shared/types';
 import { fakeApiBridge } from '../testUtils/apiBridge';
+import { APP_SETTINGS_DEFAULTS } from '../../shared/types/appSettings';
 
 vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 
@@ -500,5 +501,41 @@ describe('PoolView - fenêtre de saisie du score (validatePoolScore, #1979 lot 4
     submit(DUPONT_VS_MARTIN, '3', '3');
     expect(screen.getByText('poolView.tie_choose_winner')).toBeInTheDocument();
     expect(onScoreUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('PoolView - remplissage automatique des scores : mode développeur (#2378)', () => {
+  const bridge = (settings?: () => unknown) => {
+    (window as any).electronAPI = {
+      api: fakeApiBridge({
+        getPoolSignatures: vi.fn().mockResolvedValue([]),
+        ...(settings ? { getStationSettings: settings } : {}),
+      }),
+    };
+  };
+
+  afterEach(() => {
+    delete (window as any).electronAPI;
+    vi.restoreAllMocks();
+  });
+
+  it('bouton masqué par défaut (profil vierge)', async () => {
+    const get = vi.fn(async () => APP_SETTINGS_DEFAULTS);
+    bridge(get);
+    render(<PoolView pool={testPool} onScoreUpdate={vi.fn()} />);
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'poolView.autofill' })).not.toBeInTheDocument();
+  });
+
+  it('bouton masqué sans poste (navigateur)', () => {
+    delete (window as any).electronAPI;
+    render(<PoolView pool={testPool} onScoreUpdate={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'poolView.autofill' })).not.toBeInTheDocument();
+  });
+
+  it('bouton visible quand le mode développeur est actif', async () => {
+    bridge(async () => ({ ...APP_SETTINGS_DEFAULTS, developerMode: true }));
+    render(<PoolView pool={testPool} onScoreUpdate={vi.fn()} />);
+    expect(await screen.findByRole('button', { name: 'poolView.autofill' })).toBeInTheDocument();
   });
 });

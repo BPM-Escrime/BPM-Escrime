@@ -142,6 +142,8 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
       // Réglages du poste « Sabre Laser » : contre-attaque (toutes épreuves) et salve
       laserCounterAttack: laserCounterAttackEnabled(ctx),
       laserSalve: laserSalveEnabled(ctx),
+      // Mode développeur (#2378) : bouton « Match précédent » de la tablette d'arbitre
+      developerMode: developerModeEnabled(ctx),
       ...(ctx.isTrainingMode
         ? {
             competitionName: 'Entraînement',
@@ -422,6 +424,15 @@ export function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean
 export function laserCounterAttackEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
   try {
     return ctx.db.settings.getSetting('laserCounterAttack') === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Mode développeur (réglage du poste `developerMode`, #2378) ; éteint si illisible */
+export function developerModeEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('developerMode') === true;
   } catch {
     return false;
   }

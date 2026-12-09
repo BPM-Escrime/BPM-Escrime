@@ -460,6 +460,10 @@
     "formula_preview_hint": "Activée par défaut. Une seule interface de formule pour toutes les armes : formule repliée à la création, puis modifiable dans Organisation ▸ Formule. Décochez pour revenir à l'ancienne interface de création sur ce poste ; la formule se modifie alors dans Propriétés ▸ Formule de compétition, avec le même éditeur. Les épreuves restent compatibles avec les deux.",
     "formula_preview_enable": "Activer la nouvelle interface",
     "formula_preview_error": "Impossible d'enregistrer le réglage.",
+    "developer_mode_title": "Mode développeur",
+    "developer_mode_hint": "Outils de démonstration, de test et de formation, à laisser éteints en compétition : remplissage automatique des scores (poule et tableau) et bouton « Match précédent » de la tablette d'arbitre. Aucune règle n'est modifiée.",
+    "developer_mode_enable": "Activer le mode développeur",
+    "developer_mode_error": "Impossible d'enregistrer le réglage.",
     "section_client_server": "Mode Client-Serveur"
   },
   "actions": {

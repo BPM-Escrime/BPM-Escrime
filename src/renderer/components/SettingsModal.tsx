@@ -18,6 +18,7 @@ import { PrintPendingMatchesSettingsSection } from './PrintPendingMatchesSetting
 import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
 import { LaserSettingsSection } from './LaserSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
+import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
 import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
 const PdfTemplateModal = React.lazy(() => import('./PdfTemplateModal'));
@@ -360,6 +361,8 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <InkSavingSettingsSection />;
       case 'formula_preview':
         return <FormulaPreviewSettingsSection />;
+      case 'developer_mode':
+        return <DeveloperModeSettingsSection />;
       case 'tour':
         return (
           <>

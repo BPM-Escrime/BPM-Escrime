@@ -98,6 +98,7 @@ const SettingsPatchSchema = z
     laserSalve: z.boolean(),
     formulaPreview: z.boolean(),
     formulaExpert: z.boolean(),
+    developerMode: z.boolean(),
   })
   .partial();
 
@@ -116,6 +117,7 @@ const ResolvableKeySchema = z.enum([
   'laserSalve',
   'formulaPreview',
   'formulaExpert',
+  'developerMode',
   'stripCount',
 ]);
 
