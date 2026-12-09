@@ -360,7 +360,7 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 | `reopenRelay`                                  | `RelayReopened { matchId, relayId }` ; au rejeu, la rencontre suivante du tableau (non commencée) est retirée                                                                                                                                                                                                                          |
 | `substituteTeamFencer`                         | `TeamFencerSubstituted { matchId, teamId, outFencerId, inFencerId, relayIds }`                                                                                                                                                                                                                                                         |
 | `giveRelayCard`                                | `RelayCardGiven { matchId, relayId, fencerId, cardId, type, reason }` (`reason` null : appareil) ; noir : `FencerWithdrawn` (exclusion, carton noir, `forfeitedMatchIds: []`), armes olympiques : `TeamMatchDecided`, `TeamMatchScheduled` au tableau, `TeamWithdrawn { teamId, matchId, reason: 'exclusion' }`, même `commandId`      |
-| `giveTeamCard`                                 | `TeamCardGiven { matchId, teamId, cardId, type }`                                                                                                                                                                                                                                                                                      |
+| `giveTeamCard`                                 | `TeamCardGiven { matchId, teamId, cardId, type, reason }` (lot M, #2184)                                                                                                                                                                                                                                                               |
 | `givePassivityCard`                            | `PassivityCardGiven { matchId, cardId, type }` (`yellow` / `red` / `black`) ; noir P : `TeamMatchDecided`, `TeamMatchScheduled` au tableau, même `commandId`                                                                                                                                                                           |
 | `cancelRelayCard` / `cancelTeamCard`           | `RelayCardCancelled { matchId, relayId, cardId }`, `TeamCardCancelled { matchId, cardId }`                                                                                                                                                                                                                                             |
 | `withdrawTeam`                                 | `TeamMatchDecided`, `TeamMatchScheduled` au tableau, `TeamWithdrawn { teamId, matchId, reason: 'abandon' }`                                                                                                                                                                                                                            |
@@ -585,6 +585,13 @@ Lot C4 fait (cartons P, ADR-0028 § 5 bis) : migration 49 (`team_match_cards.tea
 cartons E l'écartent. Bloc `teams` : `passivityCards` par rencontre. Rejeu : `PassivityCardGiven`
 dans `teams.cards` (type `p_…`, sans équipe ni tireur), comparé par l'écart `team_cards`.
 Appareils (Cyrano, OPP2) : cartons P → `givePassivityCard`, noir P avec la fin du relais → ACK.
+
+Lot M fait (#2184, ADR-0028 § 9) : migration 58 (`team_match_cards.reason` nullable). Motif du
+carton E : `late_designation` quand le type vient de l'escalade (sans `type`), `null` quand
+`type` est choisi (boutons typés de l'écran, tablette, MCP). `TeamCardGiven.reason` toujours
+écrit ; un événement antérieur sans `reason` se lit `late_designation`. Bloc `teams` :
+`teamCards[].reason`. Rejeu : le motif entre dans l'écart `team_cards`. Les lignes déjà en base
+gardent `late_designation`.
 
 Lot E4 fait (tablettes et appareils) : la tablette `/equipe{N}/arbitre` (`team_advance_bout`) et
 les appareils de piste (Cyrano, OPP2 : END, PREV, demande de remplaçant) appellent

@@ -1058,7 +1058,7 @@ Aucun argument.
 
 ### `give_team_card` — Donner un carton E
 
-*écriture.* Arène Sabre Laser : carton E (désignation tardive) à une équipe de la rencontre ; sans « type », blanc puis jaune. Noir toujours accepté. Refus : unsupported_format, match_not_found, team_not_in_match, team_withdrawn, match_finished (rencontre suivante commencée). Journal : TeamCardGiven.
+*écriture.* Arène Sabre Laser : carton E à une équipe de la rencontre ; sans « type », blanc puis jaune, motif late_designation (désignation tardive) ; « type » choisi : motif null. Noir toujours accepté. Refus : unsupported_format, match_not_found, team_not_in_match, team_withdrawn, match_finished (rencontre suivante commencée). Journal : TeamCardGiven.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

@@ -1456,4 +1456,37 @@ export const ALL_MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    version: 58,
+    description:
+      'Motif du carton E : team_match_cards.reason nullable, absent quand le type est choisi (docs/adr/0028, amendement #2184)',
+    up(db) {
+      // SQLite ne relâche pas un NOT NULL : table reconstruite comme à la migration 49, reason
+      // nullable ; team_id nullable (carton P), clés étrangères et cascade conservées, lignes
+      // recopiées dans l'ordre rowid, motifs déjà en base gardés tels quels, index recréé.
+      // Lignes orphelines (foreign_keys = OFF) écartées, comme à la migration 49.
+      db.run(`
+        CREATE TABLE team_match_cards_v58 (
+          id TEXT PRIMARY KEY,
+          match_id TEXT NOT NULL,
+          team_id TEXT,
+          type TEXT NOT NULL,
+          reason TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (match_id) REFERENCES team_matches(id) ON DELETE CASCADE,
+          FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE
+        )
+      `);
+      db.run(`
+        INSERT INTO team_match_cards_v58 (id, match_id, team_id, type, reason, created_at)
+        SELECT id, match_id, team_id, type, reason, created_at FROM team_match_cards
+        WHERE match_id IN (SELECT id FROM team_matches)
+          AND (team_id IS NULL OR team_id IN (SELECT id FROM teams))
+        ORDER BY rowid
+      `);
+      db.run(`DROP TABLE team_match_cards`);
+      db.run(`ALTER TABLE team_match_cards_v58 RENAME TO team_match_cards`);
+      db.run(`CREATE INDEX IF NOT EXISTS idx_team_match_cards_match ON team_match_cards(match_id)`);
+    },
+  },
 ];

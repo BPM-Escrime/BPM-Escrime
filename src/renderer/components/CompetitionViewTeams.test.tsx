@@ -706,7 +706,10 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
     await waitFor(() => expect(teamCards().map(c => c.type)).toEqual(['white']));
     fireEvent.click(screen.getAllByRole('button', { name: escalate })[0]);
     await waitFor(() => expect(teamCards().map(c => c.type)).toEqual(['white', 'yellow']));
-    expect(await screen.findAllByRole('img', { name: 'Carton yellow E' })).not.toHaveLength(0);
+    // Motif affiché : type venu de l'escalade (ADR-0028 § 9, #2184)
+    expect(
+      await screen.findAllByRole('img', { name: 'Carton yellow E — Désignation tardive' })
+    ).not.toHaveLength(0);
 
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Annuler ce carton (Directoire technique)' })[1]
@@ -718,6 +721,16 @@ d('épreuve par équipes à l’écran (docs/adr/0024, lots E1, E3 et N)', () =>
       'TeamCardGiven',
       'TeamCardCancelled',
     ]);
+
+    // Type choisi : motif absent, aucun motif affiché (#2184)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Carton red E' })[0]);
+    await waitFor(() =>
+      expect(teamCards().map(c => [c.type, c.reason])).toEqual([
+        ['white', 'late_designation'],
+        ['red', null],
+      ])
+    );
+    expect(await screen.findAllByRole('img', { name: 'Carton red E' })).not.toHaveLength(0);
     noTeamWrite();
     expect(divergences(comp.id)).toEqual([]);
   });

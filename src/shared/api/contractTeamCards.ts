@@ -28,6 +28,11 @@ export const TeamCardSchema = z.object({
   id: z.string(),
   teamId: z.string(),
   type: TeamCardType,
+  /** `late_designation` : type de l'escalade ; `null` : type choisi (docs/adr/0028 § 9, #2184) */
+  reason: z
+    .literal('late_designation')
+    .nullable()
+    .describe('Motif : late_designation (escalade, désignation tardive) ou null (type choisi)'),
   at: z.string(),
 });
 
@@ -70,7 +75,7 @@ const Base = {
 export const teamCardOperations = {
   giveTeamCard: command({
     description:
-      'Arène Sabre Laser : carton E (désignation tardive) à une équipe de la rencontre ; sans « type », blanc puis jaune. Noir toujours accepté. ' +
+      'Arène Sabre Laser : carton E à une équipe de la rencontre ; sans « type », blanc puis jaune, motif late_designation (désignation tardive) ; « type » choisi : motif null. Noir toujours accepté. ' +
       'Refus : unsupported_format, match_not_found, team_not_in_match, team_withdrawn, match_finished (rencontre suivante commencée). Journal : TeamCardGiven.',
     input: z.object({
       ...Base,

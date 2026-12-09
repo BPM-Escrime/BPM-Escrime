@@ -334,7 +334,15 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   // groupe, points et exclusion se recalculent du motif et de l'arme
   member(
     JOURNAL_EVENT.teamCardGiven,
-    z.object({ matchId: Id, teamId: Id, cardId: Id, type: TeamCardType })
+    z.object({
+      matchId: Id,
+      teamId: Id,
+      cardId: Id,
+      type: TeamCardType,
+      // Motif (ADR-0028 § 6, #2184) : `late_designation` (escalade) ou null (type choisi) ;
+      // toujours écrit, absent d'un événement antérieur, lu `late_designation`
+      reason: z.literal('late_designation').nullable().optional(),
+    })
   ),
   member(
     JOURNAL_EVENT.relayCardGiven,

@@ -469,6 +469,63 @@ d('giveTeamCard : arène Sabre Laser (docs/adr/0028, lot C1)', () => {
     expect(divergences(comp.id)).toEqual([]);
   });
 
+  it('motif (#2184) : escalade late_designation, type choisi null ; ancien événement sans motif', async () => {
+    const comp = competition(Weapon.LASER, { teamFormat: 'laser-arena' });
+    await teamsRegistered(comp.id, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    await call('generateTeamPools', { competitionId: comp.id });
+    const m = db.getTeamMatchesByCompetition(comp.id)[0];
+    const give = (teamId: string, extra: Record<string, unknown> = {}) =>
+      call('giveTeamCard', { competitionId: comp.id, matchId: m.id, teamId, ...extra });
+    const payloadOf = (commandId: string) =>
+      events(comp.id).find(e => e.commandId === commandId)!.payload;
+
+    const esc = await give(m.teamAId, { commandId: 'e-esc' });
+    expect(esc.card).toMatchObject({ type: 'white', reason: 'late_designation' });
+    expect(payloadOf('e-esc')).toEqual({
+      matchId: m.id,
+      teamId: m.teamAId,
+      cardId: esc.card.id,
+      type: 'white',
+      reason: 'late_designation',
+    });
+    // Type choisi : motif null, écrit explicitement au journal
+    const red = await give(m.teamAId, { type: 'red', commandId: 'e-red' });
+    expect(red.card).toMatchObject({ type: 'red', reason: null });
+    expect(payloadOf('e-red')).toHaveProperty('reason', null);
+    // L'escalade compte le blanc choisi (motif null) : jaune
+    await give(m.teamBId, { type: 'white' });
+    expect((await give(m.teamBId)).card).toMatchObject({
+      type: 'yellow',
+      reason: 'late_designation',
+    });
+    const state = (await teamsOf(comp.id)).poolMatches[0].teamCards;
+    expect(state.map((c: { type: string; reason: string | null }) => [c.type, c.reason])).toEqual([
+      ['white', 'late_designation'],
+      ['red', null],
+      ['white', null],
+      ['yellow', 'late_designation'],
+    ]);
+    expect(db.teams.getTeamMatchCards(m.id).map(c => c.reason)).toEqual([
+      'late_designation',
+      null,
+      null,
+      'late_designation',
+    ]);
+    expect(divergences(comp.id)).toEqual([]);
+
+    // Événement antérieur à #2184 (sans motif) : lu late_designation, pas d'écart
+    const raw = db as unknown as { run(sql: string, params?: unknown[]): unknown };
+    raw.run(
+      `UPDATE competition_events SET payload = json_remove(payload, '$.reason') WHERE command_id = ?`,
+      ['e-esc']
+    );
+    expect(payloadOf('e-esc')).not.toHaveProperty('reason');
+    expect(divergences(comp.id)).toEqual([]);
+    // Le motif est comparé : table et journal en désaccord, écart
+    raw.run(`UPDATE team_match_cards SET reason = 'late_designation' WHERE id = ?`, [red.card.id]);
+    expect(divergences(comp.id).map(x => x.kind)).toEqual(['team_cards']);
+  });
+
   it('carton E hors arène refusé ; withdrawTeam en arène refusé', async () => {
     const comp = competition(Weapon.EPEE);
     const [a] = await teamsRegistered(comp.id, ['A', 'B']);

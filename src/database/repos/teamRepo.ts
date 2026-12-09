@@ -547,7 +547,8 @@ export class TeamRepo {
     matchId: string,
     teamId: string,
     type: 'white' | 'yellow' | 'red' | 'black',
-    reason: string,
+    /** `late_designation` ou `null` (type choisi), docs/adr/0028 § 9 */
+    reason: string | null,
     /** Identifiant et heure fournis par le moteur (docs/adr/0028) ; défaut : tirés ici */
     given?: { id: string; at: string }
   ): { id: string } {
@@ -602,7 +603,7 @@ export class TeamRepo {
     matchId: string;
     teamId: string;
     type: string;
-    reason: string;
+    reason: string | null;
     createdAt: string;
   }> {
     if (!this.sql.db) return [];
@@ -616,7 +617,7 @@ export class TeamRepo {
       matchId: r.match_id as string,
       teamId: r.team_id as string,
       type: r.type as string,
-      reason: r.reason as string,
+      reason: (r.reason as string | null) ?? null,
       createdAt: r.created_at as string,
     }));
   }
@@ -670,7 +671,7 @@ export class TeamRepo {
       matchId: string;
       teamId: string;
       type: string;
-      reason: string;
+      reason: string | null;
       createdAt: string;
     }>;
     boutCards: Array<{ boutId: string; card: Card }>;
@@ -689,7 +690,7 @@ export class TeamRepo {
         matchId: r.match_id as string,
         teamId: r.team_id as string,
         type: r.type as string,
-        reason: r.reason as string,
+        reason: (r.reason as string | null) ?? null,
         createdAt: r.created_at as string,
       }));
     const passivityCards = this.sql

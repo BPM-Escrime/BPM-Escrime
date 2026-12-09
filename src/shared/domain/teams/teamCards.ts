@@ -22,7 +22,7 @@ import {
 import { CardType } from '../penalties/penalty.types';
 import type { RelaySlot } from './relay';
 import type { TeamMatchCardRow } from './team.types';
-import { determineTeamCardEscalation } from './teamCardEscalation';
+import { determineTeamCardEscalation, TEAM_CARD_REASON } from './teamCardEscalation';
 
 // ─── Carton d'équipe « E » (arène Sabre Laser) ──────────────────────────────
 
@@ -30,13 +30,11 @@ import { determineTeamCardEscalation } from './teamCardEscalation';
 // (TeamPoolView n'embarque pas les règles du relais, budget du bundle)
 export {
   TEAM_CARD_DESIGNATION_DELAY_SEC,
+  TEAM_CARD_REASON,
   determineTeamCardEscalation,
   countTeamYellowCards,
   type TeamCardEscalationType,
 } from './teamCardEscalation';
-
-/** Motif unique du carton E */
-export const TEAM_CARD_REASON = 'late_designation';
 
 export type TeamCardType = TeamMatchCardRow['type'];
 
@@ -59,6 +57,8 @@ export interface TeamCardInput {
  * Carton E (convention du logiciel, Livret 2 XII « A venir ») d'une équipe de la rencontre :
  * type choisi, sinon escalade sur ses cartons E de la rencontre. Le noir est toujours accepté
  * (ADR-0028, question 4 : `blackCardEnabled` n'est qu'un réglage d'affichage de la tablette).
+ * Motif `late_designation` si le type vient de l'escalade, `null` si `type` est choisi (§ 9,
+ * #2184) ; l'escalade compte tous les cartons E de l'équipe, motif `null` compris.
  */
 export function teamCardFor(
   input: TeamCardInput
@@ -75,7 +75,7 @@ export function teamCardFor(
       matchId: match.matchId,
       teamId,
       type: type ?? determineTeamCardEscalation(own),
-      reason: TEAM_CARD_REASON,
+      reason: type === undefined ? TEAM_CARD_REASON : null,
       createdAt: at.toISOString(),
     },
   };

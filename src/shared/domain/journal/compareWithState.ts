@@ -93,6 +93,8 @@ export interface TeamStateView {
       teamId?: string;
       relayId?: string;
       fencerId?: string;
+      /** Motif (#2184) ; absent ou `null` : sans motif (carton P, type choisi, appareil) */
+      reason?: string | null;
     }>;
   }>;
 }
@@ -458,12 +460,13 @@ function compareTeamCards(
   if (!m.cards) return;
   const journaled = (fact.cardMatchIds ?? []).includes(mf.matchId) || !!mf.afterCards;
   if (!journaled && m.cards.length > 0) return;
-  const key = (c: { type: string; teamId?: string; relayId?: string; fencerId?: string }) => [
-    c.type,
-    c.teamId ?? null,
-    c.relayId ?? null,
-    c.fencerId ?? null,
-  ];
+  const key = (c: {
+    type: string;
+    teamId?: string;
+    relayId?: string;
+    fencerId?: string;
+    reason?: string | null;
+  }) => [c.type, c.teamId ?? null, c.relayId ?? null, c.fencerId ?? null, c.reason ?? null];
   const expected = (fact.cards ?? [])
     .filter(c => c.matchId === mf.matchId)
     .map(c => [c.cardId, ...key(c)])

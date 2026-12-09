@@ -21,6 +21,12 @@ export const TEAM_CARD_DESIGNATION_DELAY_SEC = 120; // 2 minutes
 export type TeamCardEscalationType = 'white' | 'yellow';
 
 /**
+ * Seul motif connu du carton E : désignation tardive, posé quand le type vient de l'escalade
+ * (ADR-0028 § 9, amendement #2184) ; type choisi : motif absent (`null`)
+ */
+export const TEAM_CARD_REASON = 'late_designation' as const;
+
+/**
  * Type de carton à attribuer pour une nouvelle désignation tardive dans
  * cette rencontre : blanc pour la première, jaune pour toutes les
  * suivantes (cumulable sur les 9 assauts).

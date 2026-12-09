@@ -158,6 +158,7 @@ export interface TeamMatchCardRow {
   matchId: string;
   teamId: string;
   type: 'white' | 'yellow' | 'red' | 'black';
-  reason: string;
+  /** `late_designation` (type de l'escalade) ou `null` (type choisi), docs/adr/0028 § 9 */
+  reason: string | null;
   createdAt: string;
 }
