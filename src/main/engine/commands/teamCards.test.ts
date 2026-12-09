@@ -627,5 +627,9 @@ d('outils MCP des cartons d’équipe', () => {
     }
     const tool = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'give_relay_card');
     expect(tool?.inputSchema.required).toEqual(['competitionId', 'matchId', 'relayId', 'side']);
+    // Pas de paramètre de motif pour le carton E : le moteur le déduit (ADR-0028 § 9, #2184)
+    const teamCard = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'give_team_card');
+    expect(Object.keys(teamCard?.inputSchema.properties ?? {})).not.toContain('reason');
+    expect(Object.keys(teamCard?.inputSchema.properties ?? {})).toContain('type');
   });
 });
