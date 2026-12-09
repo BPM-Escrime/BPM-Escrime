@@ -245,6 +245,11 @@
   padding: var(--space-4) var(--space-4) 0;
 }
 
+/* Mode de tirage sous le tableau (#2600) */
+.tableau-draw-area--bottom {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
 .tableau-draw-choice {
   margin-bottom: var(--space-4);
 }

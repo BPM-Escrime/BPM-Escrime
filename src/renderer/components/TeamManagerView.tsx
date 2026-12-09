@@ -993,6 +993,44 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
       {showDrawChoice && view === 'tableau' && drawChoiceNode()}
 
       {/* ── Vue TABLEAU ── */}
+      {view === 'tableau' && (
+        <TeamTableauView
+          teams={teams}
+          rankedTeams={bracketSeeding}
+          tableauMatches={withDrafts(tableauMatches)}
+          weapon={competition.weapon}
+          targetRule={targetRule}
+          isEpee={isEpee}
+          isLaserPoints={isLaserPoints}
+          fencerName={fencerName}
+          scoringMatchId={scoringMatchId}
+          onToggleScoring={id => setScoringMatchId(scoringMatchId === id ? null : id)}
+          onScoreBout={handleScoreBout}
+          relay={relayHandlers}
+          boutCards={relayCards}
+          cardTarget={cardTarget}
+          onSetCardTarget={setCardTarget}
+          selectedReason={selectedReason}
+          onSelectReason={setSelectedReason}
+          onAddCard={handleAddCard}
+          onGenerate={() => void handleGenerateTableau()}
+          isLaserArena={isLaserArena}
+          boutCap={boutCap}
+          matchCards={teamCards}
+          passivityCards={passivityCards}
+          cards={cardHandlers}
+          withdrawn={withdrawn}
+          onAssignArena={handleAssignArena}
+          competitionId={competition.id}
+          codeOptions={codeOptions}
+          // Tableaux de classement (« toutes les places », docs/adr/0046)
+          classificationTables={classificationTables.map(c => ({
+            ...c,
+            matches: withDrafts(c.matches),
+          }))}
+        />
+      )}
+      {/* Mode de tirage sous le tableau (#2600) */}
       {view === 'tableau' && tableauMatches.length > 0 && (
         <TableauDrawPanel
           competitionId={competitionId}
@@ -1034,43 +1072,6 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
           onReplay={async seed => {
             await run('generateTeamTableau', { competitionId, seed, replace: true });
           }}
-        />
-      )}
-      {view === 'tableau' && (
-        <TeamTableauView
-          teams={teams}
-          rankedTeams={bracketSeeding}
-          tableauMatches={withDrafts(tableauMatches)}
-          weapon={competition.weapon}
-          targetRule={targetRule}
-          isEpee={isEpee}
-          isLaserPoints={isLaserPoints}
-          fencerName={fencerName}
-          scoringMatchId={scoringMatchId}
-          onToggleScoring={id => setScoringMatchId(scoringMatchId === id ? null : id)}
-          onScoreBout={handleScoreBout}
-          relay={relayHandlers}
-          boutCards={relayCards}
-          cardTarget={cardTarget}
-          onSetCardTarget={setCardTarget}
-          selectedReason={selectedReason}
-          onSelectReason={setSelectedReason}
-          onAddCard={handleAddCard}
-          onGenerate={() => void handleGenerateTableau()}
-          isLaserArena={isLaserArena}
-          boutCap={boutCap}
-          matchCards={teamCards}
-          passivityCards={passivityCards}
-          cards={cardHandlers}
-          withdrawn={withdrawn}
-          onAssignArena={handleAssignArena}
-          competitionId={competition.id}
-          codeOptions={codeOptions}
-          // Tableaux de classement (« toutes les places », docs/adr/0046)
-          classificationTables={classificationTables.map(c => ({
-            ...c,
-            matches: withDrafts(c.matches),
-          }))}
         />
       )}
 
