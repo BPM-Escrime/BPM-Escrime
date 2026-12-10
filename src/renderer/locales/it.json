@@ -544,7 +544,8 @@
     "columnsTitle": "Colonne",
     "columnsHint": {
       "pool": "Colonne dopo la griglia dei punteggi. Senza scelta, vengono stampate le colonne mostrate a schermo. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
-      "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale)."
+      "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
+      "ranking": "Un modello per la classifica generale e quella finale: ciascuna stampa solo le colonne che conosce (V, M, V/M, TD, TR, Quest, indice: classifica generale; «Eliminato in»: classifica finale). Senza scelta, la classifica generale stampa le colonne mostrate a schermo."
     },
     "columns": {
       "victories": "Vittorie (V)",
@@ -563,7 +564,12 @@
       "letter": "Lettera (A / B)",
       "name": "Schermidore",
       "score": "Punteggio",
-      "cards": "Cartellini"
+      "cards": "Cartellini",
+      "lastName": "Cognome",
+      "firstName": "Nome",
+      "license": "Tessera",
+      "matches": "Assalti (M)",
+      "eliminatedAt": "Eliminato in (classifica finale)"
     },
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù"
@@ -734,7 +740,7 @@
     "withdrawnTitle": "Squadre ritirate o escluse",
     "passivityTitle": "Cartellini P (non combattività, t.124)",
     "givePassivityCard": "Cartellino P",
-    "givePassivityCardTooltip": "Cartellino P a entrambe le squadre: giallo P, poi rosso P, poi nero P (decide l’incontro)",
+    "givePassivityCardTooltip": "Cartellino P a entrambe le squadre: rosso P, poi nero P (decide l’incontro)",
     "passivityNone": "Nessun cartellino P",
     "passivityYellow": "Giallo P",
     "passivityRed": "Rosso P",
@@ -1353,7 +1359,9 @@
     "col_touches": "Stoccate",
     "pools_file": "Gironi",
     "competition_file": "Gara",
-    "tree_file": "Tabellone"
+    "tree_file": "Tabellone",
+    "col_license": "Tessera",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",

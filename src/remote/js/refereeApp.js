@@ -1064,9 +1064,8 @@ class RefereeApp extends RefereeAppBase {
       this.timerRunning,
       this.isModernFencing
     );
-    document.querySelectorAll('.card-btn').forEach(btn => {
-      btn.disabled = locked;
-    });
+    document.querySelectorAll('.card-btn').forEach(btn => (btn.disabled = locked));
+    this.updatePassivityButtons();
   }
 
   handleStartPauseClick() {

@@ -21,6 +21,7 @@ import type {
   PisteLink,
 } from '../piste/types';
 import type { RemoteScoreServer } from '../remoteScoreServer';
+import { logger } from '../../shared/services/logger';
 
 const INFO: CyranoMessage = {
   protocol: 'EFP1.1',
@@ -89,7 +90,7 @@ describe('Conversion Cyrano → état normalisé', () => {
     const p = (pCard: number) => cyranoToPisteState({ ...INFO, right: { id: 'x', pCard } }).right;
     expect([0, 1, 2, 3, 4, 5].map(p)).toEqual([
       { id: 'x' },
-      { id: 'x', pYellow: 1 },
+      { id: 'x' },
       { id: 'x', pRed: 1 },
       { id: 'x', pRed: 2 },
       { id: 'x', pBlack: 1 },
@@ -137,7 +138,7 @@ describe('Conversion affichage → DISP', () => {
     referee: { id: 'r1', name: 'ARBITRE' },
   };
 
-  it('individuel : chrono m:ss, cartons, carton P (jaune = 1, rouge = 2, noir = 4)', () => {
+  it('individuel : chrono m:ss, cartons, carton P (rouge = 2, noir = 4)', () => {
     const d = pisteDisplayToDisp(display);
     expect(d).toMatchObject({
       phase: '1',
@@ -153,8 +154,6 @@ describe('Conversion affichage → DISP', () => {
     expect(d.right).not.toHaveProperty('pCard');
     const black = pisteDisplayToDisp({ ...display, left: { ...display.left, pRed: 2, pBlack: 1 } });
     expect(black.left?.pCard).toBe(4);
-    const yellow = pisteDisplayToDisp({ ...display, right: { ...display.right, pYellow: 1 } });
-    expect(yellow.right?.pCard).toBe(1);
   });
 
   it('équipes : Type=T, Round = n° du relais, phase / poule / match omis', () => {
@@ -208,6 +207,23 @@ describe('CyranoPisteDriver', () => {
     expect(inputs[0][1]).toMatchObject({ piste: '1', arena: 2, mode: 'master', status: 'online' });
     const first = inputs[0][0];
     expect(first.kind === 'state' && first.state.right?.pRed).toBe(2);
+  });
+
+  it('jaune P montré (champ 12 = 1) : pas un carton, tracé une fois tant qu’il est montré (ADR-0028 § 5 bis)', () => {
+    const { server, inputs } = setup();
+    const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+    const yellowP = { ...INFO, right: { ...INFO.right, pCard: 1 }, left: { id: 'b', pCard: 0 } };
+    server.handle(buildCyrano(yellowP), IP, 50100);
+    server.handle(buildCyrano(yellowP), IP, 50100);
+    const traces = () => info.mock.calls.filter(([, m]) => String(m).includes('jaune P ignoré'));
+    expect(traces()).toHaveLength(1);
+    const state = inputs[0][0];
+    expect(state.kind === 'state' && state.state.right).not.toHaveProperty('pRed');
+    // Plus montré, puis de nouveau : tracé de nouveau
+    server.handle(buildCyrano({ ...yellowP, right: { ...yellowP.right, pCard: 0 } }), IP, 50100);
+    server.handle(buildCyrano(yellowP), IP, 50100);
+    expect(traces()).toHaveLength(2);
+    info.mockRestore();
   });
 
   it('commandes → DISP / DISP vide / ACK / NAK, épreuve transmise', () => {

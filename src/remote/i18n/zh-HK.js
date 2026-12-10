@@ -204,7 +204,6 @@
   'referee.opp_plus1': '對手 +1 分',
   'referee.opp_plus3': '對手 +3 分',
   'referee.opp_plus5': '對手 +5 分',
-  'referee.passivity_yellow': '消極：黃 P，雙方各受警告',
   'referee.passivity_red': '消極：紅 P，雙方各 +1 分',
   'referee.passivity_last_touch': '雙方都只差一劍時不出 P 牌（14:14）',
   'referee.no_card_to_remove': '沒有可撤銷的罰牌',
@@ -450,7 +449,7 @@
   'team.team_excluded': '{{team}} 被取消資格（黑牌）：此場落敗',
   'team.team_abandoned': '{{team}} 退出（棄權）：此場落敗',
   'team.passivity_card': 'P 牌',
-  'team.passivity_title': 'P 牌（消極比賽，t.124）同時給予兩隊：黃 P、紅 P，然後黑 P',
+  'team.passivity_title': 'P 牌（消極比賽，t.124）同時給予兩隊：紅 P，然後黑 P',
   'team.passivity_cards_label': '本場 P 牌（兩隊）',
   'team.passivity_cancel': '取消',
   'team.passivity_black_confirm':

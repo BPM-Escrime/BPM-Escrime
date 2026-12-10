@@ -544,7 +544,8 @@
     "columnsTitle": "Bannoù",
     "columnsHint": {
       "pool": "Bannoù goude kael ar skorioù. Hep dibab e vez moullet ar bannoù diskouezet war ar skramm. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken).",
-      "tableau": "Bannoù pep follenn emgann. Klub kuzhet : moullet dindan an anv. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken)."
+      "tableau": "Bannoù pep follenn emgann. Klub kuzhet : moullet dindan an anv. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken).",
+      "ranking": "Ur patrom evit ar renkadur hollek hag ar renkadur diwezhañ: pep hini a voullañ ar bannoù a anavez hepken (V, M, V/M, TD, TR, Quest, meneger: renkadur hollek; « Lamet e »: renkadur diwezhañ). Hep dibab, ar renkadur hollek a voullañ ar bannoù diskouezet war ar skramm."
     },
     "columns": {
       "victories": "Trec'hioù (T)",
@@ -563,7 +564,12 @@
       "letter": "Lizherenn (A / B)",
       "name": "Klezeier",
       "score": "Skor",
-      "cards": "Kartennoù"
+      "cards": "Kartennoù",
+      "lastName": "Anv-familh",
+      "firstName": "Anv-bihan",
+      "license": "Lañvaz",
+      "matches": "Emgannoù (M)",
+      "eliminatedAt": "Lamet e (renkadur diwezhañ)"
     },
     "moveUp": "Pignat",
     "moveDown": "Diskenn"
@@ -734,7 +740,7 @@
     "withdrawnTitle": "Skipailhoù aet kuit pe lamet",
     "passivityTitle": "Kartennoù P (diemgann, t.124)",
     "givePassivityCard": "Karten P",
-    "givePassivityCardTooltip": "Karten P d’an div skipailh : melen P, ruz P, ha du P (a zivizo an emgav)",
+    "givePassivityCardTooltip": "Karten P d’an div skipailh : ruz P, ha du P (a zivizo an emgav)",
     "passivityNone": "Karten P ebet",
     "passivityYellow": "Melen P",
     "passivityRed": "Ruz P",
@@ -1353,7 +1359,9 @@
     "col_touches": "Taolioù",
     "pools_file": "Poullou",
     "competition_file": "Kenstrivadeg",
-    "tree_file": "Skema"
+    "tree_file": "Skema",
+    "col_license": "Lañvaz",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",

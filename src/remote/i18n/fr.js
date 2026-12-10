@@ -212,7 +212,6 @@
   'referee.opp_plus1': "+1 point pour l'adversaire",
   'referee.opp_plus3': "+3 points pour l'adversaire",
   'referee.opp_plus5': "+5 points pour l'adversaire",
-  'referee.passivity_yellow': 'Passivité : P-jaune, avertissement aux deux tireurs',
   'referee.passivity_red': 'Passivité : P-rouge, +1 point à chaque tireur',
   'referee.passivity_last_touch': 'Pas de carton P à une touche de la fin des deux côtés (14:14)',
   'referee.no_card_to_remove': 'Aucun carton à retirer',
@@ -463,7 +462,7 @@
   'team.team_abandoned': '{{team}} retirée (abandon) : rencontre perdue',
   'team.passivity_card': 'Carton P',
   'team.passivity_title':
-    'Carton P (non-combativité, t.124) aux deux équipes : jaune P, rouge P, puis noir P',
+    'Carton P (non-combativité, t.124) aux deux équipes : rouge P, puis noir P',
   'team.passivity_cards_label': 'Cartons P de la rencontre (aux deux équipes)',
   'team.passivity_cancel': 'Annuler',
   'team.passivity_black_confirm':

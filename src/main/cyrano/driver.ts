@@ -16,9 +16,11 @@ import {
   cyranoFencerId,
   cyranoPCardCounts,
   cyranoPCardField,
+  isObsoletePYellow,
   parseCyranoStopwatch,
 } from './deviceState';
 import { formatCyranoName, formatCyranoNat, type CyranoNameLength } from './names';
+import { logger, LogCategory } from '../../shared/services/logger';
 import type { StripEcho, StripPanel, StripPanelSide } from '../../shared/types/stripDevice';
 import { isBlankPanel } from '../../shared/domain/stripDevices/stripControl';
 import type {
@@ -213,6 +215,8 @@ export class CyranoPisteDriver extends EventEmitter<PisteDriverEvents> implement
   /** Dernier n° de séquence attribué, par piste */
   private readonly seq = new Map<string, number>();
   private nameLength: CyranoNameLength = 10;
+  /** Jaune P montré déjà tracé, par piste (tant que l'appareil le montre) */
+  private readonly pYellowWarned = new Set<string>();
 
   constructor(readonly server: CyranoServer) {
     super();
@@ -261,8 +265,27 @@ export class CyranoPisteDriver extends EventEmitter<PisteDriverEvents> implement
       left: msg.left?.name ?? '',
       right: msg.right?.name ?? '',
     });
+    this.warnObsoletePYellow(link.piste, msg);
     this.emitInput(link, { kind: 'state', state: cyranoToPisteState(msg) });
   };
+
+  /**
+   * Jaune P montré (champ 12 = 1, t.124 de décembre 2025) : plus un carton, ignoré ; tracé une
+   * fois tant que l'appareil le montre (docs/adr/0028 § 5 bis).
+   */
+  private warnObsoletePYellow(piste: string, msg: CyranoMessage): void {
+    const sides = (['right', 'left'] as const).filter(s => isObsoletePYellow(msg[s]?.pCard));
+    if (!sides.length) {
+      this.pYellowWarned.delete(piste);
+      return;
+    }
+    if (this.pYellowWarned.has(piste)) return;
+    this.pYellowWarned.add(piste);
+    logger.info(
+      LogCategory.NETWORK,
+      `Cyrano: piste ${piste} — jaune P ignoré (t.124 d'août 2026), côté ${sides.join(', ')}`
+    );
+  }
 
   private onNext = (link: CyranoPisteStatus): void => this.emitInput(link, { kind: 'next' });
 

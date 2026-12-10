@@ -212,7 +212,6 @@
   'referee.opp_plus1': '+1 очко сопернику',
   'referee.opp_plus3': '+3 очка сопернику',
   'referee.opp_plus5': '+5 очков сопернику',
-  'referee.passivity_yellow': 'Пассивность: жёлтая P, предупреждение обоим фехтовальщикам',
   'referee.passivity_red': 'Пассивность: красная P, +1 очко каждому фехтовальщику',
   'referee.passivity_last_touch':
     'Без карточки P, когда обоим фехтовальщикам остаётся один укол (14:14)',
@@ -462,7 +461,7 @@
   'team.team_abandoned': '{{team}} снята (отказ): встреча проиграна',
   'team.passivity_card': 'Карточка P',
   'team.passivity_title':
-    'Карточка P (пассивность, t.124) обеим командам: жёлтая P, красная P, затем чёрная P',
+    'Карточка P (пассивность, t.124) обеим командам: красная P, затем чёрная P',
   'team.passivity_cards_label': 'Карточки P встречи (обеим командам)',
   'team.passivity_cancel': 'Отмена',
   'team.passivity_black_confirm':

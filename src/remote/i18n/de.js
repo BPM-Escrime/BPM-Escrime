@@ -214,7 +214,6 @@
   'referee.opp_plus1': '+1 Punkt für den Gegner',
   'referee.opp_plus3': '+3 Punkte für den Gegner',
   'referee.opp_plus5': '+5 Punkte für den Gegner',
-  'referee.passivity_yellow': 'Passivität: P-Gelb, Verwarnung für beide Fechter',
   'referee.passivity_red': 'Passivität: P-Rot, +1 Punkt für jeden Fechter',
   'referee.passivity_last_touch':
     'Keine P-Karte, wenn beide Fechter einen Treffer vor dem Ende stehen (14:14)',
@@ -465,7 +464,7 @@
   'team.team_abandoned': '{{team}} zurückgezogen (Aufgabe): Begegnung verloren',
   'team.passivity_card': 'P-Karte',
   'team.passivity_title':
-    'P-Karte (Nicht-Kampfbereitschaft, t.124) an beide Mannschaften: Gelb P, Rot P, dann Schwarz P',
+    'P-Karte (Nicht-Kampfbereitschaft, t.124) an beide Mannschaften: Rot P, dann Schwarz P',
   'team.passivity_cards_label': 'P-Karten der Begegnung (beide Mannschaften)',
   'team.passivity_cancel': 'Abbrechen',
   'team.passivity_black_confirm':

@@ -41,7 +41,7 @@ Un avertissement. Les règles exactes dépendent de l'arme : à l'épée, au fle
 La sanction la plus grave : le tireur perd le match et est **exclu** de la compétition. Le bouton n'apparaît sur les tablettes que si l'option **Activer le carton noir** est cochée dans les Propriétés de la compétition. Le Directoire technique est alors appelé automatiquement. Voir **Exclusion** et [Scénarios de match](SCENARIOS_MATCH.md#8-carton-noir--exclusion).
 
 **Carton P (passivité)**
-Un carton donné aux deux tireurs quand le combat manque d'engagement (non-combativité). Il suit trois degrés : jaune P (avertissement), rouge P, puis noir P, qui met fin au combat. Il remplace le carton blanc pour l'épée, le fleuret et le sabre. Voir [Scénarios de match](SCENARIOS_MATCH.md#10-passivité-p-rouge--p-noir--fleuret--sabre--épée).
+Un carton donné aux deux tireurs quand le combat manque d'engagement (non-combativité). Il suit deux degrés (FIE t.124, août 2026) : rouge P (une touche à chacun), puis noir P, qui met fin au combat. En individuel, il ne se donne qu'en élimination directe, jamais en poule ; par équipes, dans toutes les rencontres. Il remplace le carton blanc pour l'épée, le fleuret et le sabre. Le jaune P des règles de décembre 2025 n'existe plus. Voir [Scénarios de match](SCENARIOS_MATCH.md#10-passivité-p-rouge--p-noir--fleuret--sabre--épée).
 
 **Carton rouge**
 Une sanction plus lourde que le jaune : l'adversaire reçoit un ou plusieurs points (une touche à l'épée, au fleuret et au sabre ; davantage en Sabre Laser). Voir **Cartons** et [Interface d'arbitrage](ARBITRAGE.md#34-boutons-de-carton).

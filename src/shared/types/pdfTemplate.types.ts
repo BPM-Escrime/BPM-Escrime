@@ -20,18 +20,20 @@ export interface PdfTemplate {
   colors: PdfColorScheme;
   elements: PdfElementConfig[];
   /**
-   * Colonnes des feuilles de poule et de match (#2475) : choix et ordre. Absent = colonnes par
-   * défaut (poule : colonnes affichées à l'écran, puis signature ; tableau : feuille actuelle).
+   * Colonnes des feuilles de poule et de match et des classements (#2475) : choix et ordre.
+   * Absent = colonnes par défaut (poule : colonnes affichées à l'écran, puis signature ;
+   * tableau : feuille actuelle ; classement général : colonnes de l'écran ; classement final :
+   * rang, nom, prénom, club, éliminé en).
    */
   columns?: PdfElementConfig[];
   updatedAt: string;
 }
 
 /** Types de document dont les colonnes se choisissent dans le modèle (#2475). */
-export type PdfColumnDocType = 'pool' | 'tableau';
+export type PdfColumnDocType = 'pool' | 'tableau' | 'ranking';
 
 export const isPdfColumnDocType = (d: PdfDocType): d is PdfColumnDocType =>
-  d === 'pool' || d === 'tableau';
+  d === 'pool' || d === 'tableau' || d === 'ranking';
 
 /**
  * Colonnes proposées, dans l'ordre et avec la visibilité par défaut de l'éditeur.
@@ -63,10 +65,29 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     // QR de saisie distante de la piste du match (#2537) ; position = ordre de la colonne
     ['qr', false],
   ],
+  // Un modèle pour deux documents : le classement général n'imprime pas « Éliminé en », le
+  // classement final n'imprime pas les statistiques de poule (V, M, V/M, TD, TR, Quest, indice)
+  ranking: [
+    ['rank', true],
+    ['lastName', true],
+    ['firstName', true],
+    ['club', true],
+    ['nation', false],
+    ['region', false],
+    ['license', false],
+    ['victories', true],
+    ['matches', false],
+    ['ratio', true],
+    ['td', true],
+    ['tr', true],
+    ['quest', true],
+    ['index', true],
+    ['eliminatedAt', true],
+  ],
 };
 
 /** Colonnes non masquables (ordre seul). */
-export const PDF_REQUIRED_COLUMNS: ReadonlySet<string> = new Set(['name']);
+export const PDF_REQUIRED_COLUMNS: ReadonlySet<string> = new Set(['name', 'lastName']);
 
 export function buildDefaultColumns(docType: PdfColumnDocType): PdfElementConfig[] {
   return PDF_COLUMN_DEFAULTS[docType].map(([id, visible], i) => ({ id, visible, order: i * 10 }));

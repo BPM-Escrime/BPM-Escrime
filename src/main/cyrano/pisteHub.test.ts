@@ -58,6 +58,7 @@ import { PisteHub } from '../piste/pisteHub';
 import { CyranoPisteDriver } from './driver';
 import { buildCyrano, parseCyrano, type CyranoFencer, type CyranoMessage } from './codec';
 import type { ArenaUpdate } from '../../shared/types/remote';
+import { logger } from '../../shared/services/logger';
 
 // UUID réels (format BPM - Escrime) ; les 8 premiers caractères suffisent à l'appareil
 const ID = {
@@ -119,6 +120,8 @@ interface Side {
   score?: number;
   y?: number;
   r?: number;
+  /** Champ P-card (EFP1.1) : 2 rouge P, 4 noir P */
+  p?: number;
   status?: CyranoFencer['status'];
 }
 
@@ -138,6 +141,7 @@ function info(
           status: f.status ?? 'U',
           yellowCards: f.y ?? 0,
           redCards: f.r ?? 0,
+          ...(f.p ? { pCard: f.p } : {}),
         }
       : { score: 0, status: 'U' };
   return buildCyrano({
@@ -262,6 +266,26 @@ describe('PisteHub — mode appareil maître (#1720)', () => {
     });
     // L'appareil connaît déjà ce score : pas de DISP en écho
     expect(disps).toHaveLength(n);
+  });
+
+  it('carton P montré en poule individuelle : non enregistré, tracé une fois ; au tableau : enregistré (t.124.1, ADR-0028 § 5 bis)', () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const traces = () => warn.mock.calls.filter(([, m]) => String(m).includes('carton P ignoré'));
+    const p = (score: number) =>
+      device(info('H', { id: short(ID.ef), score, p: 2 }, { id: short(ID.ab), score: 1, p: 2 }));
+    p(2);
+    p(3);
+    expect(updates.filter(u => u.cardsA).pop()).toMatchObject({ cardsA: [], cardsB: [] });
+    expect(traces()).toHaveLength(1);
+    // Match de tableau : le rouge P de l'appareil est repris
+    arena().currentMatch!.isTableau = true;
+    p(4);
+    expect(updates.filter(u => u.cardsA).pop()).toMatchObject({
+      cardsA: ['p-red'],
+      cardsB: ['p-red'],
+    });
+    expect(traces()).toHaveLength(1);
+    warn.mockRestore();
   });
 
   it('inversion droite/gauche : A à gauche de l’appareil, résultats non intervertis', () => {

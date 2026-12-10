@@ -139,13 +139,14 @@ const PAGE = `<!doctype html>
 <span style="color:#ff8a80">rouge</span>, <span style="color:#5fd197">vert</span> (bloc PC).
 Déroulé : <b>NEXT</b> → <b>BEGIN</b> → <b>STOP/GO</b>… → <b>VALIDATE</b> (ACK ou NAK).
 Fin de période : <b>PAUSE</b> (minute de repos, puis période suivante) ou <b>RESET</b> (temps de la période).
-Cartons P (EFP1.1, champ 12) : ∧ monte d'un cran (jaune P, rouge P, ×2, noir P, ×2), ∨ descend ; CARDS RESET les efface.
+Cartons P (EFP1.1, champ 12) : ∧ monte d'un cran (jaune P, rouge P, ×2, noir P, ×2), ∨ descend ; CARDS RESET les efface. Le jaune P (t.124 de décembre 2025) n'est plus lu par BPM - Escrime.
 Gauche = rouge, droite = vert, comme sur l'appareil. Un bouton grisé donne la raison au survol.
 Un clic sur l'en-tête d'une piste la déplie ou la replie (repliées d'office au-delà de 4 pistes).</p>
 <script>
 const STATES = { W: 'attente', H: 'halte', F: 'assaut', P: 'minute de repos', E: 'fin — attente ACK' };
 const WEAPONS = { E: 'épée', F: 'fleuret', S: 'sabre' };
-// Carton P (EFP1.1, champ 12) : 0 aucun, 1 jaune P, 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P
+// Carton P (EFP1.1, champ 12) : 0 aucun, 1 jaune P (protocole ; ignoré par BPM - Escrime, t.124
+// d'août 2026), 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P
 const P_CARDS = ['', 'P jaune', 'P rouge', 'P rouge ×2', 'P noir', 'P noir ×2'];
 const cards = new Map();
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };

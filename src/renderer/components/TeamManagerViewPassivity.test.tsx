@@ -105,7 +105,7 @@ const giveButton = () =>
   screen.queryByRole('button', { name: frT('teams.givePassivityCardTooltip') });
 
 /** Moteur simulé : carton suivant `next`, noir P gagné par l'équipe A */
-const engine = (next: 'yellow' | 'red' | 'black') =>
+const engine = (next: 'red' | 'black') =>
   run.mockImplementation(async (name: string, input: Record<string, unknown>) => {
     if (name === 'givePassivityCard') {
       return {
@@ -125,8 +125,8 @@ beforeEach(() => {
 });
 
 describe('TeamManagerView — cartons P (#2227)', () => {
-  it('relais FIE : jaune P envoyé sans confirmation (essai à blanc puis commande)', async () => {
-    engine('yellow');
+  it('relais FIE : rouge P envoyé sans confirmation (essai à blanc puis commande)', async () => {
+    engine('red');
     show();
     fireEvent.click(giveButton()!);
     await waitFor(() => expect(run).toHaveBeenCalledTimes(2));
@@ -177,7 +177,7 @@ describe('TeamManagerView — cartons P (#2227)', () => {
     ).toBeInTheDocument();
   });
 
-  it('cartons P listés ; jaune et rouge P annulables (cancelTeamCard), noir P non', async () => {
+  it('cartons P listés, jaune P d’avant le 2026-12-09 compris (ADR-0028 § 5 bis) ; jaune et rouge P annulables (cancelTeamCard), noir P non', async () => {
     run.mockResolvedValue({ dryRun: false, matchId: 'm1', cardId: 'p1' });
     passivityCards = {
       m1: [

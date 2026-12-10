@@ -211,7 +211,6 @@
   'referee.opp_plus1': "+1 punto all'avversario",
   'referee.opp_plus3': "+3 punti all'avversario",
   'referee.opp_plus5': "+5 punti all'avversario",
-  'referee.passivity_yellow': 'Passività: P-giallo, avvertimento a entrambi gli schermidori',
   'referee.passivity_red': 'Passività: P-rosso, +1 punto a ciascuno schermidore',
   'referee.passivity_last_touch':
     'Nessun cartellino P quando entrambi gli schermidori sono a una stoccata dalla fine (14:14)',
@@ -458,7 +457,7 @@
   'team.team_abandoned': '{{team}} ritirata (abbandono): incontro perso',
   'team.passivity_card': 'Cartellino P',
   'team.passivity_title':
-    'Cartellino P (non combattività, t.124) a entrambe le squadre: giallo P, rosso P, poi nero P',
+    'Cartellino P (non combattività, t.124) a entrambe le squadre: rosso P, poi nero P',
   'team.passivity_cards_label': 'Cartellini P dell’incontro (entrambe le squadre)',
   'team.passivity_cancel': 'Annulla',
   'team.passivity_black_confirm':

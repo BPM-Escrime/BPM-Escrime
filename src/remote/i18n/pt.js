@@ -213,7 +213,6 @@
   'referee.opp_plus1': '+1 ponto para o adversário',
   'referee.opp_plus3': '+3 pontos para o adversário',
   'referee.opp_plus5': '+5 pontos para o adversário',
-  'referee.passivity_yellow': 'Passividade: P amarelo, advertência aos dois esgrimistas',
   'referee.passivity_red': 'Passividade: P vermelho, +1 ponto para cada esgrimista',
   'referee.passivity_last_touch':
     'Sem cartão P quando ambos os esgrimistas estão a um toque do fim (14:14)',
@@ -464,7 +463,7 @@
   'team.team_abandoned': '{{team}} retirada (abandono): encontro perdido',
   'team.passivity_card': 'Cartão P',
   'team.passivity_title':
-    'Cartão P (não combatividade, t.124) às duas equipas: amarelo P, vermelho P e depois preto P',
+    'Cartão P (não combatividade, t.124) às duas equipas: vermelho P e depois preto P',
   'team.passivity_cards_label': 'Cartões P do encontro (às duas equipas)',
   'team.passivity_cancel': 'Cancelar',
   'team.passivity_black_confirm':

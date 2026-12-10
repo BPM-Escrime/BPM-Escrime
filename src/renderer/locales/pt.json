@@ -544,7 +544,8 @@
     "columnsTitle": "Colunas",
     "columnsHint": {
       "pool": "Colunas após a grelha de resultados. Sem escolha, são impressas as colunas mostradas no ecrã. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual).",
-      "tableau": "Colunas de cada folha de assalto. Clube oculto: impresso sob o nome. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual)."
+      "tableau": "Colunas de cada folha de assalto. Clube oculto: impresso sob o nome. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual).",
+      "ranking": "Um modelo para a classificação geral e a final: cada uma imprime só as colunas que conhece (V, M, V/M, TD, TR, Quest, índice: classificação geral; «Eliminado em»: classificação final). Sem escolha, a classificação geral imprime as colunas mostradas no ecrã."
     },
     "columns": {
       "victories": "Vitórias (V)",
@@ -563,7 +564,12 @@
       "letter": "Letra (A / B)",
       "name": "Atirador",
       "score": "Resultado",
-      "cards": "Cartões"
+      "cards": "Cartões",
+      "lastName": "Apelido",
+      "firstName": "Nome",
+      "license": "Licença",
+      "matches": "Assaltos (M)",
+      "eliminatedAt": "Eliminado em (classificação final)"
     },
     "moveUp": "Subir",
     "moveDown": "Descer"
@@ -734,7 +740,7 @@
     "withdrawnTitle": "Equipas retiradas ou excluídas",
     "passivityTitle": "Cartões P (não combatividade, t.124)",
     "givePassivityCard": "Cartão P",
-    "givePassivityCardTooltip": "Cartão P às duas equipas: amarelo P, depois vermelho P, depois preto P (decide o encontro)",
+    "givePassivityCardTooltip": "Cartão P às duas equipas: vermelho P, depois preto P (decide o encontro)",
     "passivityNone": "Nenhum cartão P",
     "passivityYellow": "Amarelo P",
     "passivityRed": "Vermelho P",
@@ -1353,7 +1359,9 @@
     "col_touches": "Toques",
     "pools_file": "Poules",
     "competition_file": "Competição",
-    "tree_file": "Quadro"
+    "tree_file": "Quadro",
+    "col_license": "Licença",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Plano das pistas",

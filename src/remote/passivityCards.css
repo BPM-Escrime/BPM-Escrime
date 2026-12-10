@@ -1,9 +1,14 @@
 /**
- * BPM - Escrime - Cartons de non-combativité (jaune P, rouge P, noir P ; FIE t.124), communs à la
- * tablette et à l'écran d'arène. Chargée après le <style> de referee.html et arena.html
+ * BPM - Escrime - Cartons de non-combativité (rouge P, noir P ; FIE t.124 d'août 2026 ; jaune P
+ * d'avant le 2026-12-09, affiché seulement), communs à la tablette et à l'écran d'arène. Chargée après le <style> de referee.html et arena.html
  * (extrait pour le plafond de lignes, #2214).
  * Licensed under GPL-3.0
  */
+
+/* Poule individuelle : pas de carton P (FIE t.124.1, élimination directe seulement) */
+.card-btn-passivity[hidden] {
+  display: none;
+}
 
 .card-p-yellow {
   background: var(--tw-amber-400);

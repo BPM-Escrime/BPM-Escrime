@@ -114,6 +114,8 @@ export class PisteHub {
   private modes = new Map<string, PisteMode>();
   /** Demande de remplaçant déjà tracée en individuel, par piste */
   private reserveWarned = new Set<string>();
+  /** Carton P montré en poule individuelle déjà tracé, par piste */
+  private poolPassivityWarned = new Set<string>();
   /** Base : numéros de poule et de match de l'affichage. */
   private readonly coordsSource?: MatchCoordsSource;
   /** Code court d'un match de tableau (#2476), ajouté au créneau OPP2 */
@@ -737,6 +739,24 @@ export class PisteHub {
     );
   }
 
+  /**
+   * Carton P montré en poule individuelle : t.124.1 ne vise que l'élimination directe, il n'est
+   * pas enregistré ; tracé une fois par piste (docs/adr/0028 § 5 bis).
+   */
+  private warnPoolPassivity(piste: string, sides: PisteSides): void {
+    const shown = [sides.A, sides.B].some(s => (s.pRed ?? 0) > 0 || (s.pBlack ?? 0) > 0);
+    if (!shown) {
+      this.poolPassivityWarned.delete(piste);
+      return;
+    }
+    if (this.poolPassivityWarned.has(piste)) return;
+    this.poolPassivityWarned.add(piste);
+    logger.warn(
+      LogCategory.NETWORK,
+      `Cyrano: piste ${piste} — carton P ignoré : poule individuelle (t.124.1, tableau seulement)`
+    );
+  }
+
   /** Score, cartons, chrono de l'appareil → arène (chemin `arena_control` de la tablette). */
   private applyDeviceState(
     piste: PisteLink,
@@ -753,8 +773,11 @@ export class PisteHub {
 
     const scoreA = sides.A.score ?? match.scoreA;
     const scoreB = sides.B.score ?? match.scoreB;
-    const cardsA = sideCards(sides.A);
-    const cardsB = sideCards(sides.B);
+    // Carton P : élimination directe seulement en individuel (t.124.1)
+    const withPassivity = !!match.isTableau;
+    if (!withPassivity) this.warnPoolPassivity(piste.piste, sides);
+    const cardsA = sideCards(sides.A, withPassivity);
+    const cardsB = sideCards(sides.B, withPassivity);
     // L'appareil connaît ce score : pas d'affichage en écho
     this.device.set(piste.piste, { matchId: match.id, scoreA, scoreB });
     const key = JSON.stringify([match.id, scoreA, scoreB, cardsA, cardsB]);

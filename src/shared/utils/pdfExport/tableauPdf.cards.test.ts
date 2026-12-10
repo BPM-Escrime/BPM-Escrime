@@ -100,6 +100,12 @@ describe('feuille de poule et feuille de match : mêmes libellés (#1829)', () =
     expect(d.body.textContent?.match(/Rouge P/g)).toHaveLength(1);
   });
 
+  it('feuille de poule : jaune P d’avant le 2026-12-09 lisible (t.163, ADR-0028 § 5 bis)', () => {
+    const d = doc(generatePoolHTML(pool(['p-yellow', 'p-red']), {}));
+    expect(d.body.textContent).toContain('Jaune P');
+    expect(d.body.textContent).toContain('Rouge P');
+  });
+
   it('le décompte d’un tireur se lit de la même façon sur les deux feuilles', () => {
     const cells = [
       ...doc(generatePoolHTML(pool(types), {})).querySelectorAll('table.pool-cards-table tbody td'),

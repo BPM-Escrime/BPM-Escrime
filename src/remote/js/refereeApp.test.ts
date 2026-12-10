@@ -246,6 +246,7 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     currentMatch: { id: string } | null;
     matchStatus: string;
     isModernFencing: boolean;
+    weapon: string | null;
     cardAnnounceEnabled: boolean;
     timerRunning: boolean;
     cardsA: string[];
@@ -341,32 +342,64 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(emittedData).toContainEqual(expect.objectContaining({ action: 'update_score' }));
   });
 
-  it('non-combativité : jaune P, rouge P (+1 chacun), puis noir P (t.124, #2214)', async () => {
+  it('non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)', async () => {
     const { dom, errors } = await loadReferee();
     const app = (dom.window as unknown as { refereeApp: App & { scoreA: number; scoreB: number } })
       .refereeApp;
-    app.currentMatch = { id: 'm1' };
+    app.currentMatch = { id: 'm1', isTableau: true };
     app.matchStatus = 'in_progress';
     app.isModernFencing = true;
+    app.weapon = 'E';
     app.scoreA = 3;
     app.scoreB = 2;
     app.addPassivityCard();
-    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([
-      ['p-yellow'],
-      ['p-yellow'],
-      3,
-      2,
-    ]);
+    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([['p-red'], ['p-red'], 4, 3]);
     app.addPassivityCard();
-    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([
-      ['p-yellow', 'p-red'],
-      ['p-yellow', 'p-red'],
-      4,
-      3,
-    ]);
+    expect(app.cardsA).toEqual(['p-red', 'p-black']);
+    expect(app.cardsB).toEqual(['p-red', 'p-black']);
+    expect(errors).toEqual([]);
+  });
+
+  it('poule individuelle : pas de carton P, bouton masqué (t.124.1 : élimination directe seulement)', async () => {
+    const { dom, errors } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: App & { scoreA: number; scoreB: number; updateCardButtons: () => void };
+      }
+    ).refereeApp;
+    const button = dom.window.document.getElementById('btn-card-white-a')!;
+    button.classList.add('card-btn-passivity');
+    app.currentMatch = { id: 'm1', isTableau: false };
+    app.matchStatus = 'in_progress';
+    app.isModernFencing = true;
+    app.weapon = 'E';
     app.addPassivityCard();
-    expect(app.cardsA).toEqual(['p-yellow', 'p-red', 'p-black']);
-    expect(app.cardsB).toEqual(['p-yellow', 'p-red', 'p-black']);
+    expect([app.cardsA, app.cardsB]).toEqual([[], []]);
+    app.updateCardButtons();
+    expect(button.hidden).toBe(true);
+    app.currentMatch = { id: 'm2', isTableau: true };
+    app.updateCardButtons();
+    expect(button.hidden).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  it('hors escrime olympique (arme à la carte) : pas de carton P, bouton masqué, même au tableau', async () => {
+    const { dom, errors } = await loadReferee();
+    const app = (dom.window as unknown as { refereeApp: App & { updateCardButtons: () => void } })
+      .refereeApp;
+    const button = dom.window.document.getElementById('btn-card-white-a')!;
+    button.classList.add('card-btn-passivity');
+    app.currentMatch = { id: 'm1', isTableau: true };
+    app.matchStatus = 'in_progress';
+    app.isModernFencing = true;
+    app.weapon = 'C';
+    app.addPassivityCard();
+    expect([app.cardsA, app.cardsB]).toEqual([[], []]);
+    app.updateCardButtons();
+    expect(button.hidden).toBe(true);
+    app.weapon = 'S';
+    app.updateCardButtons();
+    expect(button.hidden).toBe(false);
     expect(errors).toEqual([]);
   });
 
@@ -379,16 +412,17 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     ).refereeApp;
     app.handleArenaUpdate({ scoreLimit: 15 });
     expect(app.scoreLimit).toBe(15);
-    app.currentMatch = { id: 'm1' };
+    app.currentMatch = { id: 'm1', isTableau: true };
     app.matchStatus = 'in_progress';
     app.isModernFencing = true;
+    app.weapon = 'E';
     app.scoreA = 14;
     app.scoreB = 14;
     app.addPassivityCard();
     expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([[], [], 14, 14]);
     app.scoreB = 13;
     app.addPassivityCard();
-    expect(app.cardsA).toEqual(['p-yellow']);
+    expect(app.cardsA).toEqual(['p-red']);
     expect(errors).toEqual([]);
   });
 

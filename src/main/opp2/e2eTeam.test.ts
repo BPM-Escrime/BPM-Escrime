@@ -461,16 +461,12 @@ d(
         device.send('uw2f', { right: { p_card: n }, left: { p_card: n } });
       await device.score(8, 3);
       await pCard(2);
-      await until(() => team().liveScoreA === 2 && (team().passivityCards?.length ?? 0) === 2);
+      await until(() => team().liveScoreA === 2 && (team().passivityCards?.length ?? 0) === 1);
       await pCard(4);
       expect(await end()).toBe('ACK');
       await until(() => team().currentBoutIndex === -1);
       const given = journal('PassivityCardGiven');
-      expect(given.map(e => (e.payload as { type: string }).type)).toEqual([
-        'yellow',
-        'red',
-        'black',
-      ]);
+      expect(given.map(e => (e.payload as { type: string }).type)).toEqual(['red', 'black']);
       expect(given.every(e => e.source === 'opp2')).toBe(true);
       expect(bout(2)).toMatchObject({ status: 'finished', scoreA: 2, scoreB: 1 });
       const m = fx.db.teams.getTeamMatch(fx.matchId)!;

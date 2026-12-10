@@ -40,46 +40,38 @@ describe('pisteState', () => {
     expect(mapPisteSides(st('7ca21969', 'ffffffff'), match, cyranoFencerId)).toBeNull();
   });
 
-  it('sideCards : jaune, rouges, puis cartons P au niveau montré (jaune P → rouge P → noir P, #2214)', () => {
+  it('sideCards : jaune, rouges, puis cartons P au niveau montré (rouge P → noir P, t.124 d’août 2026, ADR-0028 § 5 bis)', () => {
     expect(sideCards({})).toEqual([]);
     expect(sideCards({ yellowCards: 1, redCards: 2 })).toEqual(['yellow', 'red', 'red']);
-    expect(sideCards({ pYellow: 1 })).toEqual(['p-yellow']);
-    expect(sideCards({ pRed: 1 })).toEqual(['p-yellow', 'p-red']);
-    expect(sideCards({ pRed: 2 })).toEqual(['p-yellow', 'p-red', 'p-red']);
-    expect(sideCards({ yellowCards: 1, pBlack: 1 })).toEqual([
-      'yellow',
-      'p-yellow',
-      'p-red',
-      'p-black',
-    ]);
+    expect(sideCards({ pRed: 1 })).toEqual(['p-red']);
+    expect(sideCards({ pRed: 2 })).toEqual(['p-red', 'p-red']);
+    expect(sideCards({ yellowCards: 1, pBlack: 1 })).toEqual(['yellow', 'p-red', 'p-black']);
   });
 
-  it('cardCounts : cartons d’arène → compteurs à afficher', () => {
+  it('sideCards : poule individuelle, aucun carton P (t.124.1 : élimination directe seulement)', () => {
+    expect(sideCards({ yellowCards: 1, pRed: 1, pBlack: 1 }, false)).toEqual(['yellow']);
+  });
+
+  it('cardCounts : cartons d’arène → compteurs à afficher ; jaune P d’avant le 2026-12-09 non renvoyé', () => {
     expect(cardCounts(undefined)).toEqual({
       yellowCards: 0,
       redCards: 0,
-      pYellow: 0,
       pRed: 0,
       pBlack: 0,
     });
     expect(cardCounts(['yellow', 'red', 'red', 'p-yellow', 'p-red', 'p-black'])).toEqual({
       yellowCards: 1,
       redCards: 2,
-      pYellow: 1,
       pRed: 1,
       pBlack: 1,
     });
   });
 
   it('cartons P : aller-retour arène → appareil → arène stable (#2214)', () => {
-    for (const list of [['p-yellow'], ['p-yellow', 'p-red'], ['p-yellow', 'p-red', 'p-black']]) {
+    for (const list of [['p-red'], ['p-red', 'p-black']]) {
       const c = cardCounts(list);
       // L'appareil renvoie le niveau le plus haut seulement
-      const shown = c.pBlack
-        ? { pBlack: c.pBlack }
-        : c.pRed
-          ? { pRed: c.pRed }
-          : { pYellow: c.pYellow };
+      const shown = c.pBlack ? { pBlack: c.pBlack } : { pRed: c.pRed };
       expect(sideCards(shown)).toEqual(list);
     }
   });

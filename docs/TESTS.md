@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 88 | 915 |
+| `src/shared/utils/` | 88 | 916 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -110,12 +110,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 320 |
-| `src/main/` | 206 | 1894 |
+| `src/main/` | 206 | 1903 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 52 | 286 |
 | `src/renderer/components/` | 187 | 1184 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
-| `src/remote/` | 67 | 509 |
+| `src/remote/` | 67 | 512 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -124,12 +124,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 106 | 1329 |
+| `src/shared/domain/` | 106 | 1330 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **828** | **6847** |
+| **Total** | **828** | **6861** |
 
-Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 801 fichiers, 6794 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1301,7 +1301,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/tableauPdf.cards.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/utils/pdfExport/tableauPdf.cards.test.ts</code> — 8 tests</summary>
 
 - **matchCardsCellHTML (#1829)**
   - cartons de faute (avec leur nombre) puis cartons P à part
@@ -1312,6 +1312,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - sans carton enregistré : cases vides (à remplir à la main)
 - **feuille de poule et feuille de match : mêmes libellés (#1829)**
   - une seule section « Cartons » sur la feuille de poule
+  - feuille de poule : jaune P d’avant le 2026-12-09 lisible (t.163, ADR-0028 § 5 bis)
   - le décompte d’un tireur se lit de la même façon sur les deux feuilles
 
 </details>
@@ -2967,24 +2968,25 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - Id UUID : le préfixe de 8 caractères qui circule dans les trames
   - parseCyranoStopwatch : m:ss et m:ss.cc
 - **cartons P EFP1.1 (#1829)**
-  - champ 12 → compteurs jaune / rouge / noir P
-  - compteurs → champ 12 du DISP (0, 1, 2 ou 4, niveau le plus haut, #2214)
+  - champ 12 → compteurs rouge / noir P ; jaune P (1) ignoré, t.124 d’août 2026 (ADR-0028 § 5 bis)
+  - compteurs → champ 12 du DISP (0, 2 ou 4, niveau le plus haut ; jamais 1, jaune P, #2214)
 
 </details>
 
 <details>
-<summary><code>src/main/cyrano/driver.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/cyrano/driver.test.ts</code> — 11 tests</summary>
 
 - **Conversion Cyrano → état normalisé**
   - INFO complet : état, chrono en secondes, priorité, type, relais, côtés
   - états, statuts et cartons P (0 à 5)
   - INFO minimal : champs absents omis (pas de priorité inventée)
 - **Conversion affichage → DISP**
-  - individuel : chrono m:ss, cartons, carton P (jaune = 1, rouge = 2, noir = 4)
+  - individuel : chrono m:ss, cartons, carton P (rouge = 2, noir = 4)
   - équipes : Type=T, Round = n° du relais, phase / poule / match omis
   - chrono : m:ss, centièmes sous 10 s, arrondi
 - **CyranoPisteDriver**
   - INFO / NEXT / PREV → entrées numérotées par piste, liaison jointe
+  - jaune P montré (champ 12 = 1) : pas un carton, tracé une fois tant qu’il est montré (ADR-0028 § 5 bis)
   - commandes → DISP / DISP vide / ACK / NAK, épreuve transmise
   - identifiant tronqué à 8 caractères, liaison et statuts relayés, dispose
 - **PisteHub + ArenaInputGate**
@@ -3035,12 +3037,13 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cyrano/pisteHub.test.ts</code> — 56 tests</summary>
+<summary><code>src/main/cyrano/pisteHub.test.ts</code> — 57 tests</summary>
 
 - **PisteHub — mode appareil maître (#1720)**
   - DISP du match chargé : Id tronqués à 8 caractères, arme, n° de poule et de match
   - sous-piste (#2300) : son match ni son effacement ne passent sur l’appareil de la piste
   - INFO actif : score et cartons de l’appareil appliqués à l’arène malgré la troncature des Id
+  - carton P montré en poule individuelle : non enregistré, tracé une fois ; au tableau : enregistré (t.124.1, ADR-0028 § 5 bis)
   - inversion droite/gauche : A à gauche de l’appareil, résultats non intervertis
   - chrono : F → update\_timer (en marche), H → pause\_timer, diffusés avec source device
   - appareil au repos sans le match (redémarrage, reconnexion) → DISP renvoyé
@@ -3653,14 +3656,15 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/passivityCards.test.ts</code> — 8 tests</summary>
+<summary><code>src/main/engine/commands/passivityCards.test.ts</code> — 9 tests</summary>
 
-- jaune P, rouge P (sans touche), noir P : rencontre décidée au score, même commandId, rejeu
+- rouge P (sans touche), puis noir P (t.124 d’août 2026) : rencontre décidée au score, même commandId, rejeu
 - pas de carton P à 44:44 (t.124.3) : score affiché (liveScore) ou relais enregistrés
 - noir P à égalité de score : meilleur classement (rang du tableau), rencontre suivante formée
 - rencontre tirée jusqu’au bout : noir P accepté sans changer le résultat, ou qui décide l’égalité de poule
 - Sabre Laser (relais ou arène) : unsupported\_format, rien d’écrit
-- annulation : Directoire technique seulement, jaune ou rouge P ; noir P refusé ; rejeu
+- annulation : Directoire technique seulement, rouge P ; noir P refusé ; rejeu
+- jaune P d’avant le 2026-12-09 : lu, rejoué sans écart, hors de la suite ; carton suivant rouge P (ADR-0028 § 5 bis)
 - dépôt : cartons E et cartons P de la même table lus séparément (même milliseconde)
 - outil MCP give\_passivity\_card (écriture sportive)
 
@@ -3939,11 +3943,14 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/simulation.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/engine/commands/simulation.test.ts</code> — 7 tests</summary>
 
 - remplace touches, cartons et durée ; null efface ; rien au journal
 - match absent : found faux ; épreuve inconnue ou entrée invalide refusées
 - remplace les événements du match d’un bloc, chrono compris ; listes vides : effacés
+- cartons P individuels d’un match de tableau (rouge P, noir P) : enregistrés au match, hors journal (ADR-0028 § 5 bis, question 7)
+- cartons P écartés sur un match de poule (t.124.1 : élimination directe seulement), autres cartons gardés (ADR-0028 § 5 bis)
+- cartons P écartés hors escrime olympique, même au tableau (arme à la carte, Sabre Laser)
 - match pas en base : found faux, rien d’écrit
 
 </details>
@@ -4652,7 +4659,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/opp2/driver.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/opp2/driver.test.ts</code> — 12 tests</summary>
 
 - **pilote OPP2 (#1960)**
   - démarrage : BPM - Escrime annoncé (retenu), appareil en ligne via apparatus/connection
@@ -4660,7 +4667,8 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - doublon QoS 1 écarté ; redémarrage (seq plus petit, ts plus récent) accepté
   - END + état E : une seule fin proposée ; NEXT / PREV ; piste inconnue relevée
   - affichage : software/fencers, match, score, clock ; Id attendus dans l’état ; ACK / NAK
-  - cartons P repris : software/uw2f (ordinal 0 à 5, jaune P = 1), absent sans carton P
+  - cartons P repris : software/uw2f (ordinal 0, 2 ou 4, comme le DISP Cyrano), absent sans carton P
+  - jaune P reçu (p\_card 1, t.124 de décembre 2025) : pas un carton, tracé (ADR-0028 § 5 bis)
   - créneau : software/record retenu, épreuve du dernier affichage ; wantsRecord
   - inversion gaucher par l’arbitre : apparatus/fencers échange les Id
   - reprise après coupure : états retenus relus au démarrage
@@ -4816,13 +4824,14 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/piste/pisteState.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/piste/pisteState.test.ts</code> — 7 tests</summary>
 
 - **pisteState**
   - resolveSide : Id tronqué (pilote) ou complet ; inconnu ou ambigu → null
   - mapPisteSides : droite/gauche → A/B, inversion comprise
-  - sideCards : jaune, rouges, puis cartons P au niveau montré (jaune P → rouge P → noir P, #2214)
-  - cardCounts : cartons d’arène → compteurs à afficher
+  - sideCards : jaune, rouges, puis cartons P au niveau montré (rouge P → noir P, t.124 d’août 2026, ADR-0028 § 5 bis)
+  - sideCards : poule individuelle, aucun carton P (t.124.1 : élimination directe seulement)
+  - cardCounts : cartons d’arène → compteurs à afficher ; jaune P d’avant le 2026-12-09 non renvoyé
   - cartons P : aller-retour arène → appareil → arène stable (#2214)
   - isActiveState : assaut, halte, pause
 
@@ -4845,7 +4854,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/piste/teamRelayPiste.test.ts</code> — 38 tests</summary>
+<summary><code>src/main/piste/teamRelayPiste.test.ts</code> — 39 tests</summary>
 
 - rencontre assignée : DISP Type=T du relais 1, tireurs du relais, nation = équipe
 - rencontre de tableau : phase du tableau, A\<tour\>, position + 1
@@ -4868,8 +4877,9 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - rouge de l’autre côté : pas de dépassement pour l’équipe sanctionnée (NAK)
   - carton refusé par le moteur : tracé une fois, fin du relais décidée normalement (ACK)
 - **cartons P de l’appareil par givePassivityCard (docs/adr/0028, lot C4)**
-  - jaune P puis rouge P à l’état reçu ; noir P avec la fin du relais : ACK, rencontre décidée au score
-  - rouge P montré d’emblée : jaune P puis rouge P dans l’escalade de la rencontre
+  - jaune P ignoré ; rouge P à l’état reçu ; noir P avec la fin du relais : ACK, rencontre décidée au score
+  - jaune P d’avant le 2026-12-09 déjà en base : hors de la suite, rouge P montré = rouge P enregistré (ADR-0028 § 5 bis)
+  - noir P montré d’emblée : rouge P tout de suite, noir P à la fin du relais
   - noir P au dernier relais à égalité (poule) : ACK au lieu de NAK, rencontre décidée au classement
 - **remplaçant (R11 / L11 = R)**
   - accepté : le remplaçant prend la place du tireur dans ses relais suivants
@@ -5691,7 +5701,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - carton de relais : escalade par giveRelayCard, palier dépassé d’un rouge, rejeu sans écart
 - carton noir de relais (escrime olympique) : tireur retiré, équipe exclue, rencontre décidée
 - carton E (arène Sabre Laser) : giveTeamCard, équipe étrangère refusée (#2183), noir accepté (#2186)
-- carton P (relais FIE) : jaune P, rouge P, noir P confirmé puis rencontre décidée (#2227)
+- carton P (relais FIE) : rouge P, noir P confirmé (t.124 d’août 2026) puis rencontre décidée (#2227)
 - carton P : refusé quand l’appareil maître fait foi, absent en Sabre Laser (#2227)
 
 </details>
@@ -7771,12 +7781,12 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 <summary><code>src/renderer/components/TeamManagerViewPassivity.test.tsx</code> — 6 tests</summary>
 
 - **TeamManagerView — cartons P (#2227)**
-  - relais FIE : jaune P envoyé sans confirmation (essai à blanc puis commande)
+  - relais FIE : rouge P envoyé sans confirmation (essai à blanc puis commande)
   - relais Sabre Laser : pas de bouton carton P
   - arène Sabre Laser : pas de bouton carton P
   - noir P : confirmation avec rappel du relais en cours ; refus = rien envoyé
   - noir P confirmé : commande envoyée, rencontre décidée annoncée
-  - cartons P listés ; jaune et rouge P annulables (cancelTeamCard), noir P non
+  - cartons P listés, jaune P d’avant le 2026-12-09 compris (ADR-0028 § 5 bis) ; jaune et rouge P annulables (cancelTeamCard), noir P non
 
 </details>
 
@@ -10081,13 +10091,14 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaRender.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/arenaRender.test.ts</code> — 10 tests</summary>
 
 - **arenaRender.js**
   - updateStatusBadge : libellé + classe, statut inconnu = badge vide
   - scoreValue : nombre, objet, nul
   - updateMatchDisplay : sans inversion B à gauche ; avec, A à gauche
   - cardsHtml : valeurs inconnues ignorées, lettres, échappement
+  - cardsHtml : jaune P d’avant le 2026-12-09 encore affiché (ADR-0028 § 5 bis)
   - updateCardsDisplay : inversion échange les côtés
   - timerClasses : statut + alerte
   - updateTimerDisplay : délègue le rendu puis pose les classes
@@ -10329,7 +10340,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 31 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 33 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -10349,7 +10360,9 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - chrono local prioritaire sur celui du serveur
   - maître en ligne : ajout de carton bloqué (classique, P, noir), rien n’est envoyé
   - maître en ligne : retrait d’un carton permis pour corriger
-  - non-combativité : jaune P, rouge P (+1 chacun), puis noir P (t.124, #2214)
+  - non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)
+  - poule individuelle : pas de carton P, bouton masqué (t.124.1 : élimination directe seulement)
+  - hors escrime olympique (arme à la carte) : pas de carton P, bouton masqué, même au tableau
   - pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)
   - noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)
   - carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue
@@ -10397,7 +10410,7 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - cardEffect : moderne, jaune sans point, rouge +1
   - cardVibration
 - **refereeCards.js passivité**
-  - nextPassivityCard : jaune, rouge, noir, puis plus rien (FIE t.124, #2214)
+  - nextPassivityCard : rouge, noir, puis plus rien (FIE t.124 d’août 2026, ADR-0028 § 5 bis)
   - nextPassivityCard : même suite que les relais par équipes du domaine
   - passivityWinner : score, puis classement initial, puis tirage
   - passivityWinner : parité avec le module partagé (matchEndValidation.ts, #1829)
@@ -13278,10 +13291,11 @@ Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/teams/passivityCards.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/teams/passivityCards.test.ts</code> — 8 tests</summary>
 
 - **passivityCardFor**
-  - escalade jaune P, rouge P, noir P ; heure et identifiant injectés
+  - escalade rouge P, puis noir P (t.124 d’août 2026) ; heure et identifiant injectés
+  - jaune P d’avant le 2026-12-09 : hors de la suite (ADR-0028 § 5 bis)
   - noir P à égalité : meilleur classement ; classement inconnu ou égal : draw\_needs\_winner
   - rencontre terminée : noir P conforme au résultat, ou décide l’égalité ; sinon refus
   - aucun carton P à cible finale − 1 des deux côtés, 44:44 (t.124.3, #2214)

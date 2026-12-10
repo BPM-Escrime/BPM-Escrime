@@ -44,7 +44,7 @@ export interface TeamCompetitionData {
   relayCards: Record<string, RelayCardDTO[]>;
   /** Cartons E par rencontre */
   teamCards: Record<string, TeamCardDTO[]>;
-  /** Cartons P par rencontre (jaune P, rouge P, noir P) */
+  /** Cartons P par rencontre (rouge P, noir P ; jaune P d'avant le 2026-12-09, lu seulement) */
   passivityCards: Record<string, PassivityCardDTO[]>;
   /** Équipes retirées (abandon) ou exclues (noir individuel), par équipe */
   withdrawn: Record<string, TeamWithdrawalDTO>;

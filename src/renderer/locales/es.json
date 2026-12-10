@@ -544,7 +544,8 @@
     "columnsTitle": "Columnas",
     "columnsHint": {
       "pool": "Columnas tras la tabla de resultados. Sin elección, se imprimen las columnas mostradas en pantalla. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual).",
-      "tableau": "Columnas de cada hoja de asalto. Club oculto: impreso bajo el nombre. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual)."
+      "tableau": "Columnas de cada hoja de asalto. Club oculto: impreso bajo el nombre. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual).",
+      "ranking": "Una plantilla para la clasificación general y la final: cada una imprime solo las columnas que conoce (V, M, V/M, TD, TR, Quest, índice: clasificación general; «Eliminado en»: clasificación final). Sin elección, la clasificación general imprime las columnas mostradas en pantalla."
     },
     "columns": {
       "victories": "Victorias (V)",
@@ -563,7 +564,12 @@
       "letter": "Letra (A / B)",
       "name": "Tirador",
       "score": "Resultado",
-      "cards": "Tarjetas"
+      "cards": "Tarjetas",
+      "lastName": "Apellido",
+      "firstName": "Nombre",
+      "license": "Licencia",
+      "matches": "Asaltos (M)",
+      "eliminatedAt": "Eliminado en (clasificación final)"
     },
     "moveUp": "Subir",
     "moveDown": "Bajar"
@@ -734,7 +740,7 @@
     "withdrawnTitle": "Equipos retirados o excluidos",
     "passivityTitle": "Tarjetas P (no combatividad, t.124)",
     "givePassivityCard": "Tarjeta P",
-    "givePassivityCardTooltip": "Tarjeta P a ambos equipos: amarilla P, luego roja P, luego negra P (decide el encuentro)",
+    "givePassivityCardTooltip": "Tarjeta P a ambos equipos: roja P, luego negra P (decide el encuentro)",
     "passivityNone": "Ninguna tarjeta P",
     "passivityYellow": "Amarilla P",
     "passivityRed": "Roja P",
@@ -1353,7 +1359,9 @@
     "col_touches": "Tocados",
     "pools_file": "Poules",
     "competition_file": "Competición",
-    "tree_file": "Cuadro"
+    "tree_file": "Cuadro",
+    "col_license": "Licencia",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",
