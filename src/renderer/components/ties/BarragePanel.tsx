@@ -146,7 +146,9 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
                     <Button
                       type="button"
                       variant="primary"
-                      disabled={d.a === '' || d.b === ''}
+                      disabledReason={
+                        (d.a === '' || d.b === '') && t('disabledReason.scores_required')
+                      }
                       onClick={() => void save(m.id)}
                     >
                       {t('barrage.save')}

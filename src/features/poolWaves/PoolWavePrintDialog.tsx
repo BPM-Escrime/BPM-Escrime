@@ -91,7 +91,7 @@ const PoolWavePrintDialog: React.FC<PoolWavePrintDialogProps> = ({
           <Button
             type="button"
             variant="primary"
-            disabled={!valid}
+            disabledReason={!valid && t('disabledReason.incomplete')}
             onClick={() => onConfirm(from, to)}
           >
             {t('teamEntry.print')}

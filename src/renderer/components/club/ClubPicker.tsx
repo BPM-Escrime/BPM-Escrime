@@ -103,7 +103,7 @@ const NewClubForm: React.FC<{ onCreated: (id: string) => void }> = ({ onCreated 
         type="submit"
         variant="primary"
         icon={<Plus size={15} aria-hidden="true" />}
-        disabled={!name.trim()}
+        disabledReason={!name.trim() && t('disabledReason.name_required')}
       >
         {t('clubs.create')}
       </Button>

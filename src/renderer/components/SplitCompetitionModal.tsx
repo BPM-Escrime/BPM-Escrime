@@ -77,7 +77,11 @@ const SplitCompetitionModal: React.FC<SplitCompetitionModalProps> = ({
           <Button type="button" onClick={onCancel}>
             {t('actions.cancel')}
           </Button>
-          <Button type="submit" variant="primary" disabled={!title.trim()}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabledReason={!title.trim() && t('disabledReason.title_required')}
+          >
             {t('splitCompetition.create')}
           </Button>
         </div>

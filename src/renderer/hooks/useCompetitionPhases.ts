@@ -261,7 +261,9 @@ export function useCompetitionPhases({
       label: t('phases.results'),
       icon: PHASE_ICONS.results,
       disabled: isResultsLocked,
-      title: undefined as string | undefined,
+      title: isResultsLocked
+        ? t('phases.results_locked_tooltip')
+        : (undefined as string | undefined),
     },
     ...(refereeFeatureEnabled
       ? [

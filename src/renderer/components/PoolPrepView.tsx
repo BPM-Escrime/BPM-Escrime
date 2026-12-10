@@ -38,6 +38,7 @@ import { formatAssignment } from './eventDayFormat';
 import { resolveRefereeing } from '../../shared/domain/referees/refereeingSettings';
 import { stripNumbers } from '../../shared/utils/stripRange';
 import { Button } from './common/Button';
+import { ReasonButton } from './common/ReasonButton';
 import { Gavel, SkipForward, TriangleAlert, UserRound } from 'lucide-react';
 import { Icon } from './common/Icon';
 import { drawPools, type PoolDistributionMode } from '../../shared/domain/pools/poolDraw';
@@ -145,6 +146,8 @@ export interface PoolPrepDraft {
 export interface PoolPrepLaunchAction {
   label: string;
   disabled: boolean;
+  /** Pourquoi le lancement est impossible (#2638) */
+  disabledReason?: string;
   action: () => void;
 }
 
@@ -777,6 +780,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
   const launchDisabled =
     poolCount > 0 && (pools.length === 0 || pools.some(p => p.fencers.length < 3));
+  const launchDisabledReason =
+    pools.length === 0 ? t('disabledReason.no_pool') : t('disabledReason.pool_min_fencers');
   const launchLabel =
     poolCount === 0
       ? t('pools.prep_skip_pools')
@@ -801,9 +806,10 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     onLaunchActionChange?.({
       label: launchLabel,
       disabled: launchDisabled,
+      disabledReason: launchDisabled ? launchDisabledReason : undefined,
       action: () => handleLaunchRef.current(),
     });
-  }, [onLaunchActionChange, launchLabel, launchDisabled]);
+  }, [onLaunchActionChange, launchLabel, launchDisabled, launchDisabledReason]);
 
   useEffect(() => () => onLaunchActionChange?.(null), [onLaunchActionChange]);
 
@@ -817,23 +823,25 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             <label className="is-4a41e7">{t('pools.prep_pool_count')}</label>
             <div className="u-row">
               <div className="pool-prep-stepper">
-                <button
+                <ReasonButton
                   aria-label={t('actions.decrease')}
                   className="pool-prep-stepper-btn"
                   onClick={() => handlePoolCountChange(poolCount - 1)}
-                  disabled={poolCount <= 0}
+                  disabledReason={poolCount <= 0 && t('disabledReason.min_reached')}
                 >
                   −
-                </button>
+                </ReasonButton>
                 <span className="pool-prep-stepper-value">{poolCount}</span>
-                <button
+                <ReasonButton
                   aria-label={t('actions.increase')}
                   className="pool-prep-stepper-btn"
                   onClick={() => handlePoolCountChange(poolCount + 1)}
-                  disabled={poolCount >= Math.ceil(fencers.length / 3)}
+                  disabledReason={
+                    poolCount >= Math.ceil(fencers.length / 3) && t('disabledReason.max_reached')
+                  }
                 >
                   +
-                </button>
+                </ReasonButton>
               </div>
               {poolCount !== 1 && (
                 <Button
@@ -970,7 +978,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             <Button
               className="is-e39735"
               onClick={handleProposeReferees}
-              disabled={proposing || pools.length === 0}
+              disabled={proposing}
+              disabledReason={pools.length === 0 && t('disabledReason.no_pool')}
               title={t('pools.prep_referee_propose_title')}
             >
               {t('pools.prep_referee_propose')}
@@ -1007,8 +1016,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
               <Button
                 className="is-8ee77f"
                 onClick={handleOptimize}
-                disabled={!canOptimize}
-                title={canOptimize ? t('pools.prep_optimize_title') : t('pools.prep_optimize_min')}
+                disabledReason={!canOptimize && t('pools.prep_optimize_min')}
+                title={t('pools.prep_optimize_title')}
               >
                 {t('pools.prep_optimize')}
               </Button>
@@ -1307,11 +1316,10 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           <div className="is-d06f59">
             <Button
               onClick={handleRestore}
-              disabled={!canRestore()}
+              disabledReason={!canRestore() && t('disabledReason.nothing_to_undo')}
               style={{
                 fontSize: '0.875rem',
                 padding: '0.5rem 1rem',
-                opacity: canRestore() ? 1 : 0.5,
               }}
             >
               {t('pools.prep_undo')}
@@ -1360,7 +1368,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
               variant="primary"
               className="is-be99a9"
               onClick={handleLaunch}
-              disabled={launchDisabled}
+              disabledReason={launchDisabled && launchDisabledReason}
             >
               {launchLabel} →
             </Button>

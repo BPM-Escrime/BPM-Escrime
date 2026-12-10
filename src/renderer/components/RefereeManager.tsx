@@ -588,7 +588,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
             </Button>
             <Button
               onClick={handleExportFile}
-              disabled={referees.length === 0}
+              disabledReason={referees.length === 0 && t('disabledReason.nothing_to_export')}
               title={t('refereeManager.export_title')}
             >
               {t('refereeManager.export_btn')}

@@ -123,7 +123,7 @@ export const PoolCorrectionDialog: React.FC<PoolCorrectionDialogProps> = ({
             <Button
               variant="danger"
               onClick={onRebuildTableau}
-              disabled={!canRebuild}
+              disabledReason={!canRebuild && t('disabledReason.confirm_word', { word })}
               data-testid="pool-correction-rebuild"
             >
               {t(correction ? 'poolCorrection.rebuild' : 'poolCorrection.rebuild_only')}

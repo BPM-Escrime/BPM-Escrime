@@ -1,0 +1,227 @@
+/**
+ * BPM - Escrime - Infobulle d'un déclencheur quelconque : placement et état
+ * Extrait de Tooltip.tsx pour servir aussi un bouton sans enveloppe (ReasonButton, #2638).
+ * Licensed under GPL-3.0
+ */
+
+import React, { useState, useRef, useEffect, useLayoutEffect, useId } from 'react';
+import { createPortal } from 'react-dom';
+
+export type Side = 'top' | 'bottom' | 'left' | 'right';
+
+const GAP = 6; // entre le déclencheur et la flèche
+const ARROW_SIZE = 5;
+const MARGIN = 8; // marge minimale au bord de la fenêtre
+
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Position de l'infobulle (coin haut-gauche) et de la flèche, recadrée dans la fenêtre :
+ * bascule haut ↔ bas / gauche ↔ droite si le côté demandé déborde, puis décalage
+ * le long du bord (#1755 : infobulles hors écran ou décalées).
+ */
+export function placeTooltip(
+  trigger: Box,
+  tip: { width: number; height: number },
+  wanted: Side,
+  viewport: { width: number; height: number }
+): { side: Side; left: number; top: number; arrowLeft: number; arrowTop: number } {
+  const off = GAP + ARROW_SIZE;
+  let side = wanted;
+  if (side === 'top' && trigger.top - off - tip.height < MARGIN) side = 'bottom';
+  else if (
+    side === 'bottom' &&
+    trigger.top + trigger.height + off + tip.height > viewport.height - MARGIN &&
+    trigger.top - off - tip.height >= MARGIN
+  )
+    side = 'top';
+  else if (side === 'left' && trigger.left - off - tip.width < MARGIN) side = 'right';
+  else if (
+    side === 'right' &&
+    trigger.left + trigger.width + off + tip.width > viewport.width - MARGIN &&
+    trigger.left - off - tip.width >= MARGIN
+  )
+    side = 'left';
+
+  const cx = trigger.left + trigger.width / 2;
+  const cy = trigger.top + trigger.height / 2;
+  const clamp = (v: number, size: number, max: number) =>
+    Math.max(MARGIN, Math.min(v, max - MARGIN - size));
+  let left: number;
+  let top: number;
+  let arrowLeft: number;
+  let arrowTop: number;
+  if (side === 'top' || side === 'bottom') {
+    left = clamp(cx - tip.width / 2, tip.width, viewport.width);
+    top = side === 'top' ? trigger.top - off - tip.height : trigger.top + trigger.height + off;
+    arrowLeft = cx - ARROW_SIZE;
+    arrowTop = side === 'top' ? trigger.top - off : trigger.top + trigger.height + GAP;
+  } else {
+    top = clamp(cy - tip.height / 2, tip.height, viewport.height);
+    left = side === 'left' ? trigger.left - off - tip.width : trigger.left + trigger.width + off;
+    arrowTop = cy - ARROW_SIZE;
+    arrowLeft = side === 'left' ? trigger.left - off : trigger.left + trigger.width + GAP;
+  }
+  return { side, left, top, arrowLeft, arrowTop };
+}
+
+const BG = 'rgba(26, 25, 22, 0.82)';
+
+const ARROW_BORDERS: Record<Side, Pick<React.CSSProperties, 'borderWidth' | 'borderColor'>> = {
+  top: {
+    borderWidth: `${ARROW_SIZE}px ${ARROW_SIZE}px 0 ${ARROW_SIZE}px`,
+    borderColor: `${BG} transparent transparent transparent`,
+  },
+  bottom: {
+    borderWidth: `0 ${ARROW_SIZE}px ${ARROW_SIZE}px ${ARROW_SIZE}px`,
+    borderColor: `transparent transparent ${BG} transparent`,
+  },
+  left: {
+    borderWidth: `${ARROW_SIZE}px 0 ${ARROW_SIZE}px ${ARROW_SIZE}px`,
+    borderColor: `transparent transparent transparent ${BG}`,
+  },
+  right: {
+    borderWidth: `${ARROW_SIZE}px ${ARROW_SIZE}px ${ARROW_SIZE}px 0`,
+    borderColor: `transparent ${BG} transparent transparent`,
+  },
+};
+
+/**
+ * Infobulle d'un déclencheur quelconque (survol + focus clavier, Échap pour fermer) : gestionnaires
+ * à poser sur l'élément, portail à rendre à côté. Contenu vide → infobulle inactive.
+ * `Tooltip` l'enveloppe dans un bloc ; un bouton l'utilise sans enveloppe (mise en page inchangée).
+ */
+export function useTooltip<T extends HTMLElement>(
+  content: string | null | undefined | false,
+  position: Side = 'top',
+  delay = 300
+) {
+  const tooltipId = useId();
+  const [isVisible, setIsVisible] = useState(false);
+  const [placement, setPlacement] = useState<ReturnType<typeof placeTooltip> | null>(null);
+  const triggerRef = useRef<T>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const active = !!content;
+
+  const showTooltip = () => {
+    if (!active) return;
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => setIsVisible(true), delay);
+  };
+
+  const hideTooltip = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIsVisible(false);
+    setPlacement(null);
+  };
+
+  // Mesure réelle de l'infobulle (rendue invisible) avant de la placer
+  useLayoutEffect(() => {
+    if (!isVisible || !triggerRef.current || !tipRef.current) return;
+    const r = triggerRef.current.getBoundingClientRect();
+    const tip = tipRef.current.getBoundingClientRect();
+    setPlacement(
+      placeTooltip(
+        { left: r.left, top: r.top, width: r.width, height: r.height },
+        { width: tip.width, height: tip.height },
+        position,
+        { width: window.innerWidth, height: window.innerHeight }
+      )
+    );
+  }, [isVisible, position, content]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  // Échap ferme l'infobulle même ouverte au survol, focus ailleurs (RGAA 10.13, WCAG 1.4.13)
+  useEffect(() => {
+    if (!isVisible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setIsVisible(false);
+      setPlacement(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isVisible]);
+
+  const shown = active && isVisible;
+  const placed = shown && placement !== null;
+  const tipStyle: React.CSSProperties = {
+    position: 'fixed',
+    left: placement?.left ?? 0,
+    top: placement?.top ?? 0,
+    // Texte complet sur plusieurs lignes, jamais tronqué (RGAA 10.11, #2471)
+    maxWidth: `min(320px, calc(100vw - ${2 * MARGIN}px))`,
+    background: BG,
+    backdropFilter: 'blur(12px) saturate(160%)',
+    WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+    color: 'rgba(255,255,255,0.92)',
+    padding: '6px 10px',
+    borderRadius: '8px',
+    fontSize: '0.75rem',
+    fontWeight: 500,
+    letterSpacing: '-0.01em',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    zIndex: 9999,
+    pointerEvents: 'none',
+    opacity: placed ? 1 : 0,
+    transition: 'opacity 0.15s ease',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.08)',
+    border: '1px solid rgba(255,255,255,0.12)',
+  };
+  const arrowStyle: React.CSSProperties | null = placement && {
+    position: 'fixed',
+    left: placement.arrowLeft,
+    top: placement.arrowTop,
+    width: 0,
+    height: 0,
+    borderStyle: 'solid',
+    zIndex: 9999,
+    pointerEvents: 'none',
+    opacity: placed ? 1 : 0,
+    transition: 'opacity 0.15s ease',
+    ...ARROW_BORDERS[placement.side],
+  };
+
+  /* Portail vers body : un ancêtre transformé / flouté (carte, en-tête, modal) décalerait position:fixed */
+  const portal = shown
+    ? createPortal(
+        <>
+          <div id={tooltipId} ref={tipRef} role="tooltip" style={tipStyle}>
+            {content}
+          </div>
+          {/* Flèche décorative, hors de la bulle (position fixe) : à masquer avec elle */}
+          {arrowStyle && <div className="tooltip-arrow" aria-hidden="true" style={arrowStyle} />}
+        </>,
+        document.body
+      )
+    : null;
+
+  return {
+    triggerRef,
+    tooltipId,
+    isVisible: shown,
+    portal,
+    triggerProps: {
+      onMouseEnter: showTooltip,
+      onMouseLeave: hideTooltip,
+      onFocus: showTooltip,
+      onBlur: hideTooltip,
+      onKeyDown: (e: React.KeyboardEvent) => {
+        if (e.key === 'Escape') hideTooltip();
+      },
+    },
+  };
+}

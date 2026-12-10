@@ -204,7 +204,12 @@ const TableauSignaturesModal: React.FC<TableauSignaturesModalProps> = ({
                       </option>
                     ))}
                   </select>
-                  <Button variant="primary" onClick={handleSend} disabled={!arenaId || sending}>
+                  <Button
+                    variant="primary"
+                    onClick={handleSend}
+                    disabled={sending}
+                    disabledReason={!arenaId && t('disabledReason.no_strip')}
+                  >
                     {sending ? 'Envoi…' : 'Envoyer'}
                   </Button>
                 </div>

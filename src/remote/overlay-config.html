@@ -18,7 +18,7 @@
         --accent: var(--c-4f8ef7);
         --accent-hover: var(--c-6fa3ff);
         --text: var(--c-e8eaf0);
-        --text-muted: var(--c-7a7f99);
+        --text-muted: var(--slate-400);
         --success: var(--green-500);
         --radius: 10px;
       }
@@ -160,7 +160,7 @@
       .chip.active {
         background: var(--accent);
         border-color: var(--accent);
-        color: var(--color-white);
+        color: var(--c-0f1117);
       }
 
       /* URL output */
@@ -196,7 +196,7 @@
       }
       .btn-primary {
         background: var(--accent);
-        color: var(--color-white);
+        color: var(--c-0f1117);
       }
       .btn-primary:hover {
         background: var(--accent-hover);
@@ -303,7 +303,7 @@
       .arena-pill.active {
         background: var(--accent);
         border-color: var(--accent);
-        color: var(--color-white);
+        color: var(--c-0f1117);
       }
 
       /* Séparateur OBS */
@@ -531,7 +531,7 @@
         <div class="preview-label" data-i18n="overlay.preview">Prévisualisation live</div>
         <div class="preview-wrapper">
           <div class="checkerboard" id="checker">
-            <iframe id="preview" src="" scrolling="no"></iframe>
+            <iframe id="preview" src="" scrolling="no" title="Prévisualisation live" data-i18n-title="overlay.preview"></iframe>
           </div>
           <div class="preview-hint" data-i18n="overlay.preview_hint">
             Le damier simule la transparence OBS. Le rendu final dépend de ton fond de scène.

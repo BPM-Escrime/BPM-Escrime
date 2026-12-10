@@ -13,6 +13,7 @@ import { useFocusTrap } from '../../hooks/useFocusTrap';
 import SpecialStatusPanel from '../common/SpecialStatusPanel';
 import TiebreakerAnimation from '../TiebreakerAnimation';
 import { Button } from '../common/Button';
+import { ReasonButton } from '../common/ReasonButton';
 import { Ban, ClipboardList, Coins, Pause } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { useAutoFitHeight } from '../../hooks/useAutoFitHeight';
@@ -95,16 +96,15 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
   const victoryFillsMax = !isUnlimitedScore && maxScore > 0;
 
   const renderVictory = (side: ReturnType<typeof sideOf>) => (
-    <button
-      type="button"
+    <ReasonButton
       className={`score-victory-btn${side.victory ? ' is-active' : ''}`}
       aria-pressed={side.victory}
       aria-label={`V · ${side.fencer?.lastName ?? ''}`}
-      disabled={!side.fencer}
+      disabledReason={!side.fencer && t('disabledReason.no_fencer')}
       onClick={() => onVictoryChange?.(side.victory ? null : side.key)}
     >
       V
-    </button>
+    </ReasonButton>
   );
 
   const renderScoreInput = (side: ReturnType<typeof sideOf>, isLeft: boolean) => {

@@ -80,7 +80,7 @@ describe('barre des vagues d’un tour en vagues (docs/adr/0043)', () => {
   it('vague lancée : suivante bloquée tant que la vague n’est pas saisie ; arrêt proposé', () => {
     const onEndWaves = vi.fn();
     render(<PoolsPhase {...props({ launchedWave: 1, onEndWaves })} />);
-    expect(screen.getByText('poolWaves.launch_wave:2')).toBeDisabled();
+    expect(screen.getByText('poolWaves.launch_wave:2')).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(screen.getByText('poolWaves.end_waves'));
     expect(onEndWaves).toHaveBeenCalled();
   });

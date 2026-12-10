@@ -181,18 +181,46 @@
 }
 
 /* Bouton désactivé lisible (RGAA 3.2, #2471) : plus d'opacité 0,5 (blanc sur bleu pâle ~2:1),
-   surface neutre, texte secondaire ≥ 4,5:1, bordure de champ ≥ 3:1. Le chargement garde sa teinte. */
-.btn:disabled:not(.btn-loading) {
+   surface neutre, texte secondaire ≥ 4,5:1, bordure de champ ≥ 3:1. Le chargement garde sa teinte.
+   Même aspect pour le bouton inactif qui dit pourquoi (.is-reason-disabled, aria-disabled : il
+   reste atteignable au clavier, #2638) ; sélecteur doublé pour passer devant les survols. */
+.btn:disabled:not(.btn-loading),
+.btn.is-reason-disabled.is-reason-disabled {
   opacity: 1;
   background: var(--color-surface-2);
   color: var(--color-text-light);
   border-color: var(--color-border-input);
   box-shadow: none;
 }
-.btn:disabled:not(.btn-loading)::before {
+.btn:disabled:not(.btn-loading)::before,
+.btn.is-reason-disabled::before {
   display: none;
 }
-.btn-ghost:disabled:not(.btn-loading) {
+.btn-ghost:disabled:not(.btn-loading),
+.btn-ghost.is-reason-disabled.is-reason-disabled {
   background: transparent;
   border-color: transparent;
+}
+.is-reason-disabled,
+.btn.is-reason-disabled:hover,
+.btn.is-reason-disabled:active {
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Boutons hors .btn inactifs avec raison (#2638) : même aspect que leur état :disabled */
+.pool-prep-stepper-btn.is-reason-disabled,
+.pool-prep-stepper-btn.is-reason-disabled:hover {
+  opacity: 0.35;
+  background: transparent;
+}
+.pv-icon-btn.is-reason-disabled.is-reason-disabled.is-reason-disabled {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+.score-victory-btn.is-reason-disabled {
+  opacity: 0.5;
+}
+.settings-nav-item.is-reason-disabled {
+  opacity: 0.4;
 }

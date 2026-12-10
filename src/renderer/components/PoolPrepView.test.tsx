@@ -411,7 +411,7 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Arbra Prenomra/ }));
     // Plafond atteint : le troisième arbitre ne se choisit plus
     const third = screen.getByRole('button', { name: /Arbrd Prenomrd/ });
-    expect(third).toBeDisabled();
+    expect(third).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(third);
     fireEvent.click(screen.getByRole('button', { name: /Valider \(2\/2\)/ }));
     const ids = (onDraft.mock.lastCall?.[0].pools[0].referees as Array<{ id: string }>).map(

@@ -1,0 +1,37 @@
+{
+  "lobby": {},
+  "connexion": {},
+  "arbitre": {
+    "meta-viewport": 1
+  },
+  "arbitre-match": {
+    "meta-viewport": 1
+  },
+  "arbitre-fin": {
+    "meta-viewport": 1
+  },
+  "arene": {},
+  "poule": {},
+  "public": {},
+  "matchs": {},
+  "journal": {},
+  "overlay": {
+    "color-contrast": 1
+  },
+  "overlay-config": {},
+  "kiosk": {},
+  "journee": {},
+  "tireur": {},
+  "resultats": {},
+  "pointage-autonome": {},
+  "appel": {},
+  "inscription": {},
+  "poule-ocr": {},
+  "formateur": {},
+  "demo": {},
+  "entrainement-lobby": {},
+  "equipe": {},
+  "equipe-arbitre": {
+    "meta-viewport": 1
+  }
+}

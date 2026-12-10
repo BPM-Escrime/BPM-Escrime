@@ -56,7 +56,10 @@ describe('SettingsModal', () => {
     });
     expect(screen.getByText('Vérifier automatiquement les mises à jour')).toBeInTheDocument();
     expect(screen.queryByText('Taille du texte')).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Saisie des scores/ })).toBeDisabled();
+    expect(screen.getByRole('tab', { name: /Saisie des scores/ })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
   });
 
   it('écran de démarrage : réglage présent avec le bureau', () => {
