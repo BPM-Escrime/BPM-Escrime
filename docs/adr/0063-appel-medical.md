@@ -1,6 +1,6 @@
 # ADR-0063 — Appel médical : appel tablette, relais aux postes, chrono de pause blessure, journal
 
-- **Statut** : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Statut** : Proposée, amendée le 2026-12-10 (réponses aux questions 2 et 4 ; questions 1 et 3 ouvertes) ; en attente de la validation du mainteneur avant tout code ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-09
 - **Tickets** : #2535 ; liens #386, #2000, #2534, #2456, #2526, #2533. Dépend de l'[ADR-0059](0059-appels-dt-multi-poste.md) (appel DT, encore **Proposée**) dont il reprend le mécanisme
 
@@ -36,8 +36,9 @@
 
 ### 4. Journal (ADR-0005, ADR-0007)
 
-- Événements au passé, PascalCase, identifiants seulement : `MedicalCallRaised`, `MedicalCallTaken`, `MedicalBreakEnded`, `MedicalCallCancelled`. Ces événements touchent le journal, donc **migration / format à valider** (cf. question 2).
-- Issue : reprise du match, ou abandon pour blessure via la confirmation d'abandon existante (`withdrawFencer`).
+- **Registre seul** (réponse à la question 2) : les appels médicaux ne sont pas écrits au journal. Pas de migration, pas de format d'événement à valider. Le registre est en mémoire, comme l'ADR-0059.
+- Le fait médical reste celui de `withdrawFencer` (abandon pour blessure), déjà journalisé.
+- Issue : reprise du match, ou abandon pour blessure **avec confirmation DT obligatoire** (réponse à la question 4), via la confirmation d'abandon existante (`withdrawFencer`). L'arbitre ne saisit pas l'abandon seul.
 
 ### 5. Hors périmètre
 
@@ -52,10 +53,10 @@
 
 ## Questions ouvertes pour le mainteneur (avant acceptation)
 
-1. Durée réglementaire de la pause blessure et réglage par épreuve ?
-2. Les événements médicaux vont-ils au journal (rapport d'incident exportable, impose un format validé) ou restent-ils au registre seul ?
-3. Rôle « médical » et page `/medical` : un ADR distinct, ou dans cette ADR ?
-4. Abandon pour blessure : confirmation DT obligatoire, ou issue saisie par l'arbitre ?
+1. Durée réglementaire de la pause blessure et réglage par épreuve ? **Ouverte** : le règlement FFE (médical 2026, sportif de l'arme) reste à vérifier ; non trouvé en ligne à la date de l'amendement.
+2. ~~Journal ou registre seul~~ : **répondue, registre seul** (voir section 4).
+3. Rôle « médical » et page `/medical` : un ADR distinct, ou dans cette ADR ? **Ouverte, pas de décision** à ce jour.
+4. ~~Abandon pour blessure~~ : **répondue, confirmation DT obligatoire** (voir section 4).
 
 ## Alternatives écartées
 
