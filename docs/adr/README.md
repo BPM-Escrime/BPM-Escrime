@@ -76,7 +76,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0062](0062-avancement-epreuves-accueil.md)           | Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse `listCompetitionProgress`, règle dans `shared/domain/progress`                                                                                              | Proposée            |
 | [0063](0063-appel-medical.md)                         | Appel médical : appel tablette, relais aux postes, chrono de pause blessure, journal (dépend de ADR-0059)                                                                                                                             | Proposée            |
 | [0064](0064-suivi-des-impressions.md)                 | Impressions des poules et du tableau journalisées (`recordPrint`, `DocumentPrinted`, `listPrints`) avec l'empreinte du document : imprimé, modifié depuis, nouveau ; visibles depuis tous les postes                                  | Acceptée            |
-| [0065](0065-acces-http-affichages-publics.md)          | On ouvre un port d'affichage HTTP (9066) réservé à l'overlay OBS (#2642) : routes d'affichage seulement, case du configurateur | Proposée            |
+| [0065](0065-acces-http-affichages-publics.md)          | On ouvre un port d'affichage HTTP (9066) réservé à l'overlay OBS (#2642) : routes d'affichage seulement, case du configurateur | Acceptée            |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.
