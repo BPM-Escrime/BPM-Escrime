@@ -213,7 +213,6 @@
   'referee.opp_plus1': "+1 punt per a l'adversari",
   'referee.opp_plus3': "+3 punts per a l'adversari",
   'referee.opp_plus5': "+5 punts per a l'adversari",
-  'referee.passivity_yellow': 'Passivitat: P-groga, advertiment a tots dos tiradors',
   'referee.passivity_red': 'Passivitat: P-vermella, +1 punt per a cada tirador',
   'referee.passivity_last_touch':
     'Cap targeta P quan tots dos tiradors són a un tocat del final (14:14)',
@@ -462,7 +461,7 @@
   'team.team_abandoned': '{{team}} retirat (abandonament): encontre perdut',
   'team.passivity_card': 'Targeta P',
   'team.passivity_title':
-    'Targeta P (no combativitat, t.124) als dos equips: groga P, vermella P i després negra P',
+    'Targeta P (no combativitat, t.124) als dos equips: vermella P i després negra P',
   'team.passivity_cards_label': 'Targetes P de l’encontre (als dos equips)',
   'team.passivity_cancel': 'Cancel·lar',
   'team.passivity_black_confirm':

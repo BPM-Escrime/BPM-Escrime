@@ -150,10 +150,10 @@ d('Arène équipe rafraîchie après une commande d’ailleurs (#2267)', () => {
     fx.play([[5, 3]]);
     await Promise.resolve();
     const before = states().length;
-    for (let k = 0; k < 3; k++) await screen('givePassivityCard', {});
+    for (let k = 0; k < 2; k++) await screen('givePassivityCard', {});
     const after = states().slice(before);
-    expect(after.map(s => s.passivityCards.length)).toEqual([1, 2, 3]);
-    expect(after[2]).toMatchObject({ matchComplete: true });
+    expect(after.map(s => s.passivityCards.length)).toEqual([1, 2]);
+    expect(after[1]).toMatchObject({ matchComplete: true });
   });
 
   it('carton E donné à l’écran (Sabre Laser) ; rencontre non affichée : rien de diffusé', async () => {

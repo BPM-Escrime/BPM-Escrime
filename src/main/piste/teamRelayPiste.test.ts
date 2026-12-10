@@ -68,7 +68,7 @@ interface Side {
   score: number;
   y?: number;
   red?: number;
-  /** Champ P-card (0 à 5) : 1 jaune P, 2 rouge P, 4 noir P */
+  /** Champ P-card (0 à 5) : 1 jaune P (ignoré, t.124 d'août 2026), 2 rouge P, 4 noir P */
   p?: number;
   reserve?: boolean;
   status?: CyranoFencer['status'];
@@ -303,24 +303,25 @@ d('PisteHub — relais FIE par équipes (Type=T)', () => {
   describe('cartons P de l’appareil par givePassivityCard (docs/adr/0028, lot C4)', () => {
     const pTypes = () => journal('PassivityCardGiven').map(e => (e.payload as any).type);
 
-    it('jaune P puis rouge P à l’état reçu ; noir P avec la fin du relais : ACK, rencontre décidée au score', async () => {
+    it('jaune P ignoré ; rouge P à l’état reçu ; noir P avec la fin du relais : ACK, rencontre décidée au score', async () => {
       await start();
+      // Jaune P de l'appareil (t.124 de décembre 2025) : plus un carton (ADR-0028 § 5 bis)
       device(info('H', 1, { id: r(1)[0], score: 2, p: 1 }, { id: r(1)[1], score: 1, p: 1 }));
-      expect(pTypes()).toEqual(['yellow']);
-      expect(journal('PassivityCardGiven')[0]).toMatchObject({ source: 'cyrano' });
+      expect(pTypes()).toEqual([]);
       device(info('H', 1, { id: r(1)[0], score: 3, p: 2 }, { id: r(1)[1], score: 1, p: 2 }));
-      expect(pTypes()).toEqual(['yellow', 'red']);
+      expect(pTypes()).toEqual(['red']);
+      expect(journal('PassivityCardGiven')[0]).toMatchObject({ source: 'cyrano' });
       // DISP : carton P de la rencontre repris (rouge P), aux deux tireurs
-      expect(team().passivityCards?.map(c => c.type)).toEqual(['yellow', 'red']);
+      expect(team().passivityCards?.map(c => c.type)).toEqual(['red']);
       // Noir P montré pendant le relais : attend la fin (score du relais d'abord)
       device(info('H', 1, { id: r(1)[0], score: 3, p: 4 }, { id: r(1)[1], score: 1, p: 4 }));
-      expect(pTypes()).toEqual(['yellow', 'red']);
+      expect(pTypes()).toEqual(['red']);
       out = [];
       device(info('E', 1, { id: r(1)[0], score: 3, p: 4 }, { id: r(1)[1], score: 1, p: 4 }));
       expect(out[0]).toBe('ACK');
       expect(count('NAK')).toBe(0);
       expect(bout(1)).toMatchObject({ status: 'finished', scoreA: 3, scoreB: 1 });
-      expect(pTypes()).toEqual(['yellow', 'red', 'black']);
+      expect(pTypes()).toEqual(['red', 'black']);
       const [black] = journal('PassivityCardGiven').slice(-1);
       const [decided] = journal('TeamMatchDecided');
       expect(decided).toMatchObject({
@@ -336,14 +337,35 @@ d('PisteHub — relais FIE par équipes (Type=T)', () => {
       // END répété (ACK perdu) : ACK de nouveau, rien de plus
       device(info('E', 1, { id: r(1)[0], score: 3, p: 4 }, { id: r(1)[1], score: 1, p: 4 }));
       expect(out[out.length - 1]).toBe('ACK');
-      expect(pTypes()).toHaveLength(3);
+      expect(pTypes()).toHaveLength(2);
       expect(fx.divergences()).toEqual([]);
     });
 
-    it('rouge P montré d’emblée : jaune P puis rouge P dans l’escalade de la rencontre', async () => {
+    it('jaune P d’avant le 2026-12-09 déjà en base : hors de la suite, rouge P montré = rouge P enregistré (ADR-0028 § 5 bis)', async () => {
+      fx = await teamRelayFixture({ weapon: Weapon.SABRE, settings: {} });
+      opened.push(fx);
+      fx.db.teams.createPassivityCard(fx.matchId, 'yellow', {
+        id: 'ancien-jaune-p',
+        at: '2026-12-01T10:00:00.000Z',
+      });
+      remote = new RemoteScoreServer(fx.db, 8066);
+      remote.cyranoTeamHook = id => hub.onTeamArenaUpdate(id, remote);
+      out = [];
+      expect(remote.setTeamArenaMatch('1', fx.matchId, false)).toBe(true);
+      device(info('H', 1, { id: r(1)[0], score: 2, p: 2 }, { id: r(1)[1], score: 1, p: 2 }));
+      expect(pTypes()).toEqual(['red']);
+      expect(team().passivityCards?.map(c => c.type)).toEqual(['yellow', 'red']);
+      // Noir P à la fin du relais : deuxième cran, le jaune P ne compte pas
+      out = [];
+      device(info('E', 1, { id: r(1)[0], score: 3, p: 4 }, { id: r(1)[1], score: 1, p: 4 }));
+      expect(out[0]).toBe('ACK');
+      expect(pTypes()).toEqual(['red', 'black']);
+    });
+
+    it('noir P montré d’emblée : rouge P tout de suite, noir P à la fin du relais', async () => {
       await start();
-      device(info('H', 1, { id: r(1)[0], score: 0, p: 2 }, { id: r(1)[1], score: 0, p: 2 }));
-      expect(pTypes()).toEqual(['yellow', 'red']);
+      device(info('H', 1, { id: r(1)[0], score: 0, p: 4 }, { id: r(1)[1], score: 0, p: 4 }));
+      expect(pTypes()).toEqual(['red']);
       expect(fx.divergences()).toEqual([]);
     });
 
@@ -353,7 +375,7 @@ d('PisteHub — relais FIE par équipes (Type=T)', () => {
       expect(count('NAK')).toBe(0);
       expect(out).toContain('ACK');
       expect(bout(9)).toMatchObject({ status: 'finished', scoreA: 5, scoreB: 5 });
-      expect(pTypes()).toEqual(['yellow', 'red', 'black']);
+      expect(pTypes()).toEqual(['red', 'black']);
       const m = fx.db.teams.getTeamMatch(fx.matchId)!;
       expect(m.status).toBe('finished');
       expect([fx.teamAId, fx.teamBId]).toContain(m.winnerId);

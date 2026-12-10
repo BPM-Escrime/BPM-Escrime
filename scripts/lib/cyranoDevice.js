@@ -62,7 +62,8 @@ const COMMANDS = [
   'r+', 'r-', 'yr', 'yr-', 'rr', 'rr-',
   'l+', 'l-', 'yl', 'yl-', 'rl', 'rl-',
   // Cartons P (non-combativité, EFP1.1 champ 12) : pcr+ / pcl+ montent d'un cran
-  // (0 aucun, 1 jaune P, 2 un rouge P, 3 deux rouges P, 4 un noir P, 5 deux noirs P), pcr- / pcl- descendent
+  // (0 aucun, 1 jaune P, 2 un rouge P, 3 deux rouges P, 4 un noir P, 5 deux noirs P), pcr- / pcl- descendent ;
+  // 1 (jaune P) n'est plus lu par BPM - Escrime (t.124 d'août 2026)
   'pcr+', 'pcr-', 'pcl+', 'pcl-',
   // ⟷ (inversion), 0:0, jaune + 0:0 = CARDS RESET
   'swap', 'zero', 'cards0',

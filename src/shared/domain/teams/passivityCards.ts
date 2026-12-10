@@ -1,10 +1,11 @@
 /**
  * BPM - Escrime - Cartons P (non-combativité) d'une rencontre par équipes : règles pures
- * (docs/adr/0028 § 5 bis, lot C4 ; FIE t.124).
+ * (docs/adr/0028 § 5 bis, lot C4 ; FIE t.124). Match individuel : `individualPassivityAllowed`.
  * - Relais FIE des armes olympiques seulement : le Sabre Laser n'a pas de carton P (Livrets
  *   2026-2027 : l'anti-jeu y est une faute du 1er groupe) ; l'arme à la carte non plus.
- * - Carton donné **aux deux équipes**, valable pour la rencontre (9 relais) : jaune P, puis
- *   rouge P, puis noir P. Le rouge P n'écrit pas de touche (§ 3 : elle est dans le score saisi).
+ * - Carton donné **aux deux équipes**, valable pour la rencontre (9 relais) : rouge P, puis
+ *   noir P (t.124 d'août 2026). Le rouge P n'écrit pas de touche (§ 3 : elle est dans le score
+ *   saisi). Un jaune P d'avant le 2026-12-09 reste lu, hors de la suite.
  * - Noir P : la rencontre est gagnée par l'équipe au score supérieur, à égalité par l'équipe au
  *   meilleur classement (t.124.2.c ; FFE dès M15 : classement du tableau en cours). Le
  *   classement vient de l'appelant.
@@ -17,9 +18,10 @@ import { Weapon } from '../../types';
 import { passivityCardAllowed, passivityWinner } from '../match/matchEndValidation';
 import { getWeaponCardConfig } from '../penalties/cards';
 import { relayCumulative, teamMatchOutcome, type RelayScore } from './relay';
-import { PASSIVITY_STEPS, type PassivityCardType } from './passivityCardTypes';
+import { isPassivityStep, PASSIVITY_STEPS, type PassivityCardType } from './passivityCardTypes';
 
 export {
+  isPassivityStep,
   PASSIVITY_REASON,
   PASSIVITY_STEPS,
   PASSIVITY_TYPE_PREFIX,
@@ -30,6 +32,20 @@ export {
 /** Arme avec cartons P : escrime olympique (règlement FIE) */
 export const hasPassivityCards = (weapon: Weapon): boolean =>
   getWeaponCardConfig(weapon).escalation === 'fie';
+
+/** Types des cartons P d'un match individuel (tablette, appareils de piste) ; `p-yellow` : d'avant le 2026-12-09 */
+const INDIVIDUAL_PASSIVITY_CARDS: readonly string[] = ['p-yellow', 'p-red', 'p-black'];
+
+/** Carton P d'un match individuel */
+export const isIndividualPassivityCard = (cardType: string): boolean =>
+  INDIVIDUAL_PASSIVITY_CARDS.includes(cardType);
+
+/**
+ * Carton P possible sur un match individuel : escrime olympique, élimination directe seulement
+ * (t.124.1) ; aucun en poule (docs/adr/0028 § 5 bis, amendement du 2026-12-09)
+ */
+export const individualPassivityAllowed = (weapon: Weapon, poolMatch: boolean): boolean =>
+  !poolMatch && hasPassivityCards(weapon);
 
 export interface PassivityMeeting {
   matchId: string;
@@ -120,7 +136,7 @@ export function passivityMeetingWinner(meeting: PassivityMeeting): 'A' | 'B' | n
 export function passivityCardFor(input: PassivityCardInput): PassivityResult {
   const { id, at, meeting, prior, weapon } = input;
   if (!hasPassivityCards(weapon)) return { ok: false, code: 'unsupported_format' };
-  const step = prior.length;
+  const step = prior.filter(c => isPassivityStep(c.type)).length;
   if (step >= PASSIVITY_STEPS.length || prior.some(c => c.type === 'black')) {
     return { ok: false, code: 'match_finished' };
   }
@@ -148,21 +164,17 @@ export function passivityCardFor(input: PassivityCardInput): PassivityResult {
 
 /**
  * Cartons P montrés par l'appareil (Cyrano 1.1, champ P-card ; OPP2 `p_card`) → rang dans
- * l'escalade : 1 jaune P, 2 rouge P, 3 noir P. L'appareil donne un niveau, pas un cumul ; un
- * rouge P montré d'emblée vaut donc jaune P puis rouge P dans l'escalade de la rencontre.
+ * l'escalade : 1 rouge P, 2 noir P. L'appareil donne un niveau, pas un cumul ; un noir P montré
+ * d'emblée vaut donc rouge P puis noir P dans l'escalade de la rencontre. Le jaune P d'un
+ * appareil (t.124 de décembre 2025) n'est plus un carton : il n'est pas lu (ADR-0028 § 5 bis).
  */
-export function devicePassivityStep(counts: {
-  pYellow?: number;
-  pRed?: number;
-  pBlack?: number;
-}): number {
-  if ((counts.pBlack ?? 0) > 0) return 3;
-  if ((counts.pRed ?? 0) > 0) return 2;
-  if ((counts.pYellow ?? 0) > 0) return 1;
+export function devicePassivityStep(counts: { pRed?: number; pBlack?: number }): number {
+  if ((counts.pBlack ?? 0) > 0) return 2;
+  if ((counts.pRed ?? 0) > 0) return 1;
   return 0;
 }
 
-/** Cartons P à donner pour rattraper l'appareil, sans dépasser `upTo` (noir P : 3) */
-export function newDevicePassivityCards(recorded: number, shownStep: number, upTo = 3): number {
+/** Cartons P à donner pour rattraper l'appareil, sans dépasser `upTo` (noir P : 2) */
+export function newDevicePassivityCards(recorded: number, shownStep: number, upTo = 2): number {
   return Math.max(0, Math.min(shownStep, upTo) - recorded);
 }

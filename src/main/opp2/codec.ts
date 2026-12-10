@@ -16,6 +16,7 @@ import type {
   PisteFencingState,
 } from '../piste/types';
 import { toCyranoWeapon } from '../cyrano/disp';
+import { cyranoPCardField } from '../cyrano/deviceState';
 import type { StripEcho, StripPanel, StripPanelSide } from '../../shared/types/stripDevice';
 import { isBlankPanel } from '../../shared/domain/stripDevices/stripControl';
 
@@ -206,15 +207,12 @@ export function buildScoreBody(d: PisteDisplay): Record<string, unknown> {
 }
 
 /**
- * Cartons P déjà donnés → ordinal OPP2 (0 à 5, même lecture que Cyrano, spéc. § 19) : 1 jaune
- * P, 2 / 3 un / deux rouges P, 4 / 5 un / deux noirs P (#2214).
+ * Cartons P déjà donnés → ordinal OPP2 (0 à 5, même lecture que Cyrano, spéc. § 19), comme le
+ * champ 12 du DISP Cyrano : 2 rouge P, 4 noir P. Ni 1 (jaune P, t.124 d'août 2026), ni 3 / 5
+ * (la suite ne donne qu'un carton de chaque, #2214) : docs/adr/0028 § 5 bis.
  */
-export function opp2PCardOrdinal(s: Pick<PisteDisplaySide, 'pYellow' | 'pRed' | 'pBlack'>): number {
-  const black = s.pBlack ?? 0;
-  const red = s.pRed ?? 0;
-  if (black > 0) return black >= 2 ? 5 : 4;
-  if (red > 0) return red >= 2 ? 3 : 2;
-  return (s.pYellow ?? 0) > 0 ? 1 : 0;
+export function opp2PCardOrdinal(s: Pick<PisteDisplaySide, 'pRed' | 'pBlack'>): number {
+  return cyranoPCardField(s);
 }
 
 /**

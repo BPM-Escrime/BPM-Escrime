@@ -194,6 +194,10 @@ visible, **B** remplacé par **P**.
 | 3     | Nouvelle passivité, **P** | **P-noir** aux deux, combat terminé     | 3 – 2   |
 | 4     | —                         | Vainqueur = meilleur score → ROUGE      | 3 – 2 V |
 
+En individuel, escrime olympique et élimination directe seulement (FIE t.124.1) : en poule
+et avec une arme à la carte, le bouton **P** est masqué, et le moteur écarte un carton P reçu
+pour un tel match. Plus de P-jaune (t.124 d'août 2026).
+
 Égalité au P-noir : vainqueur = **mieux classé au départ** ; sans classement ou classements
 égaux → **tirage au sort**. Appui long sur **P** : retrait du dernier carton de passivité
 (et des points du P-rouge). Les cartons P n'entrent pas dans le cumul jaune/rouge.

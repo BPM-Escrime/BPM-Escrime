@@ -1096,7 +1096,7 @@ Aucun argument.
 
 ### `give_passivity_card` — Donner un carton P (non-combativité)
 
-*écriture.* Relais FIE (épée, fleuret, sabre) : carton P (non-combativité, t.124) donné aux deux équipes, escalade sur la rencontre : jaune P, rouge P, noir P. Le rouge P n’écrit pas de touche (elle est dans le score du relais). Noir P : la rencontre est décidée pour l’équipe au score supérieur des relais terminés (enregistrer d’abord le relais en cours), à égalité au meilleur classement (tableau : rang du tableau ; poule : classement de poule) — TeamMatchDecided. Aucun carton P à une touche de la cible finale des deux côtés (44:44, t.124.3) : score cumulé des relais enregistrés, ou liveScore (relais en cours compris). Refus : unsupported_format (Sabre Laser, arme à la carte, épreuve individuelle), match_not_found, team_withdrawn, match_finished (noir P déjà donné, rencontre décidée ou suivante commencée, noir P contraire au résultat), passivity_at_last_touch, draw_needs_winner. Journal : PassivityCardGiven.
+*écriture.* Relais FIE (épée, fleuret, sabre) : carton P (non-combativité, t.124 d’août 2026) donné aux deux équipes, escalade sur la rencontre : rouge P, puis noir P (un jaune P d’avant le 2026-12-09 ne compte pas). Le rouge P n’écrit pas de touche (elle est dans le score du relais). Noir P : la rencontre est décidée pour l’équipe au score supérieur des relais terminés (enregistrer d’abord le relais en cours), à égalité au meilleur classement (tableau : rang du tableau ; poule : classement de poule) — TeamMatchDecided. Aucun carton P à une touche de la cible finale des deux côtés (44:44, t.124.3) : score cumulé des relais enregistrés, ou liveScore (relais en cours compris). Refus : unsupported_format (Sabre Laser, arme à la carte, épreuve individuelle), match_not_found, team_withdrawn, match_finished (noir P déjà donné, rencontre décidée ou suivante commencée, noir P contraire au résultat), passivity_at_last_touch, draw_needs_winner. Journal : PassivityCardGiven.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1109,7 +1109,7 @@ Aucun argument.
 
 ### `cancel_team_card` — Annuler un carton E
 
-*⚠️ écriture, destructif.* Directoire technique (écran, MCP) : annule un carton E, ou un carton P jaune ou rouge (le noir P a décidé la rencontre). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, match_finished (noir P). Journal : TeamCardCancelled.
+*⚠️ écriture, destructif.* Directoire technique (écran, MCP) : annule un carton E, ou un carton P autre que le noir (le noir P a décidé la rencontre). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, match_finished (noir P). Journal : TeamCardCancelled.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

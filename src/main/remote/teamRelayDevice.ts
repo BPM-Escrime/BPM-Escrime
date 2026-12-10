@@ -21,7 +21,7 @@ import {
   relayPenaltyTouches,
 } from '../../shared/domain/teams/teamCards';
 import { logger, LogCategory } from '../../shared/services/logger';
-import { newDevicePassivityCards } from '../../shared/domain/teams/passivityCards';
+import { isPassivityStep, newDevicePassivityCards } from '../../shared/domain/teams/passivityCards';
 import {
   advanceTeamBout,
   giveTeamArenaPassivityCard,
@@ -69,7 +69,8 @@ export function teamRelayView(ctx: TeamArenaContext, arenaId: string): TeamRelay
   };
 }
 
-const CARD_ORDER = ['yellow', 'red', 'p-yellow', 'p-red', 'p-black'] as const;
+/** Cartons repris sur l'appareil ; un jaune P d'avant le 2026-12-09 n'y est pas renvoyé */
+const CARD_ORDER = ['yellow', 'red', 'p-red', 'p-black'] as const;
 
 /**
  * Cartons d'un tireur sur toute la rencontre (#1829) : ils se cumulent d'un relais à l'autre.
@@ -108,7 +109,7 @@ export interface RelayDeviceUpdate {
   /** Cartons montrés par l'appareil (relais en cours) */
   cardsA?: string[];
   cardsB?: string[];
-  /** Cartons P montrés (rang dans l'escalade, 0 à 3 : `devicePassivityStep`), les deux côtés */
+  /** Cartons P montrés (rang dans l'escalade, 0 à 2 : `devicePassivityStep`), les deux côtés */
   passivity?: number;
   /** Source du journal des cartons enregistrés (protocole de l'appareil) */
   source?: TeamSource;
@@ -173,8 +174,9 @@ function recordDeviceCards(
 
 /**
  * Cartons P montrés par l'appareil et pas encore enregistrés → givePassivityCard, source de
- * l'appareil, jusqu'au rang `upTo` : 2 pendant le relais (jaune P, rouge P), 3 à la fin du
- * relais (noir P, qui décide la rencontre : docs/adr/0028 § 5 bis). Refus tracé une fois.
+ * l'appareil, jusqu'au rang `upTo` : 1 pendant le relais (rouge P), 2 à la fin du relais
+ * (noir P, qui décide la rencontre : docs/adr/0028 § 5 bis). Un jaune P d'avant le 2026-12-09
+ * ne compte pas dans la suite. Refus tracé une fois.
  * true : au moins un carton enregistré.
  */
 export function recordDevicePassivity(
@@ -187,7 +189,8 @@ export function recordDevicePassivity(
   const state = ctx.teamArenaState.get(arenaId);
   if (!state) return false;
   let given = false;
-  let missing = newDevicePassivityCards(state.passivityCards?.length ?? 0, step, upTo);
+  const steps = () => (state.passivityCards ?? []).filter(c => isPassivityStep(c.type)).length;
+  let missing = newDevicePassivityCards(steps(), step, upTo);
   for (; missing > 0; missing--) {
     const outcome = giveTeamArenaPassivityCard(ctx, arenaId, source, { broadcast: false });
     if (outcome.ok) {
@@ -196,7 +199,7 @@ export function recordDevicePassivity(
     }
     const seen = refusedDeviceCards.get(state) ?? new Set<string>();
     refusedDeviceCards.set(state, seen);
-    const key = `${state.matchId}:P:${state.passivityCards?.length ?? 0}:${outcome.code}`;
+    const key = `${state.matchId}:P:${steps()}:${outcome.code}`;
     if (!seen.has(key)) {
       seen.add(key);
       logger.warn(
@@ -226,10 +229,10 @@ export function applyRelayDeviceState(
   // Rencontre relue après chaque carton : relais en cours inchangé (un carton ne termine pas
   // le relais, sauf noir qui décide la rencontre : plus de score à reporter)
   let changed = recordDeviceCards(ctx, arenaId, state, bout, update);
-  // Jaune P et rouge P tout de suite ; le noir P attend la fin du relais (score enregistré)
+  // Rouge P tout de suite ; le noir P attend la fin du relais (score enregistré)
   if (update.passivity)
     changed =
-      recordDevicePassivity(ctx, arenaId, update.passivity, update.source ?? 'cyrano', 2) ||
+      recordDevicePassivity(ctx, arenaId, update.passivity, update.source ?? 'cyrano', 1) ||
       changed;
   if (changed && state.bouts[state.currentBoutIndex]?.id !== bout.id) {
     broadcastTeamArena(ctx, arenaId);

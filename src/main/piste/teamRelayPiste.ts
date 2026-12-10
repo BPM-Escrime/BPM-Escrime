@@ -6,8 +6,8 @@
  * - état reçu : score cumulé → score du relais en cours ; nouveaux cartons jaunes et rouges
  *   enregistrés par giveRelayCard (docs/adr/0028, lot C3), avant le score et avant le contrôle
  *   de la fin du relais : un relais fini au palier + 1 avec un rouge est acquitté (t.41.1) ;
- * - cartons P (P-card, aux deux équipes) par givePassivityCard (lot C4) : jaune P et rouge P à
- *   l'état reçu ; noir P avec la fin du relais → ACK, relais enregistré, puis noir P qui décide
+ * - cartons P (P-card, aux deux équipes) par givePassivityCard (lot C4) : rouge P à l'état
+ *   reçu (le jaune P d'un appareil n'est plus un carton, t.124 d'août 2026) ; noir P avec la fin du relais → ACK, relais enregistré, puis noir P qui décide
  *   la rencontre (t.124 : score, puis classement) au lieu d'un NAK ;
  * - fin d'un relais (pas le dernier) : toujours correcte → ACK, relais enregistré, puis
  *   affichage du relais suivant avec les scores cumulés ; dernier relais : règles de fin
@@ -396,7 +396,7 @@ export class TeamRelayPiste {
     const forfeit = !!out;
     // Noir P (t.124) : il termine la rencontre, quel que soit le relais ; le moteur désigne le
     // vainqueur (score des relais enregistrés, puis classement), pas les règles individuelles
-    const blackP = !forfeit && passivityStep(sides) >= 3;
+    const blackP = !forfeit && passivityStep(sides) >= 2;
     // Relais intermédiaire : fin toujours correcte ; dernier relais : règles individuelles
     const verdict = validatePisteEnd(state, { intermediateRound: !view.isLast || blackP });
     if (!verdict.ok) {
@@ -468,7 +468,7 @@ export class TeamRelayPiste {
       );
     } else if (blackP) {
       // Noir P après le relais enregistré : la rencontre est décidée (t.124), sans remplaçant
-      recordDevicePassivity(ctx, arena, passivityStep(sides), source, 3);
+      recordDevicePassivity(ctx, arena, passivityStep(sides), source, 2);
       const decided = ctx.teamArenaState.get(arena)?.passivityCards?.some(c => c.type === 'black');
       if (decided)
         logger.info(LogCategory.NETWORK, `Cyrano: piste ${piste} — noir P, rencontre décidée`);

@@ -210,6 +210,7 @@ const FAULT_REASONS_OLYMPIC = [
   },
 ];
 
+// Cartons P (FIE t.124) ; `p-yellow` : jaune P d'avant le 2026-12-09, lu seulement (ADR-0028 § 5 bis)
 const PASSIVITY_CARDS = ['p-yellow', 'p-red', 'p-black'];
 const isStandardCard = c => !PASSIVITY_CARDS.includes(c);
 // Array.prototype.findLastIndex absent des tablettes anciennes

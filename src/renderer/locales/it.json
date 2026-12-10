@@ -734,7 +734,7 @@
     "withdrawnTitle": "Squadre ritirate o escluse",
     "passivityTitle": "Cartellini P (non combattività, t.124)",
     "givePassivityCard": "Cartellino P",
-    "givePassivityCardTooltip": "Cartellino P a entrambe le squadre: giallo P, poi rosso P, poi nero P (decide l’incontro)",
+    "givePassivityCardTooltip": "Cartellino P a entrambe le squadre: rosso P, poi nero P (decide l’incontro)",
     "passivityNone": "Nessun cartellino P",
     "passivityYellow": "Giallo P",
     "passivityRed": "Rosso P",

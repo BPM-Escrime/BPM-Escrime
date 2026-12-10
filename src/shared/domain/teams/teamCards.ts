@@ -241,16 +241,10 @@ export function relayPenaltyTouches(
 // ─── Cartons de l'appareil de piste ─────────────────────────────────────────
 
 /** Cartons montrés par l'appareil (Cyrano 1.1 : jaune 0-1, rouge 0-9, cartons P) */
-export type DeviceCardKind = 'yellow' | 'red' | 'p-yellow' | 'p-red' | 'p-black';
+export type DeviceCardKind = 'yellow' | 'red' | 'p-red' | 'p-black';
 export type DeviceCardCounts = Partial<Record<DeviceCardKind, number>>;
 
-const DEVICE_CARD_ORDER: readonly DeviceCardKind[] = [
-  'yellow',
-  'red',
-  'p-yellow',
-  'p-red',
-  'p-black',
-];
+const DEVICE_CARD_ORDER: readonly DeviceCardKind[] = ['yellow', 'red', 'p-red', 'p-black'];
 
 /** Compteurs d'une liste au format des arènes (`yellow`, `red`, `p-red`, `p-black`) */
 export function deviceCardCounts(list: readonly string[]): DeviceCardCounts {

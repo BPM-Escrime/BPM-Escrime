@@ -99,7 +99,7 @@ const giveP = (competitionId: string, matchId: string, extra: Record<string, unk
   call('givePassivityCard', { competitionId, matchId, ...extra });
 
 d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
-  it('jaune P, rouge P (sans touche), noir P : rencontre décidée au score, même commandId, rejeu', async () => {
+  it('rouge P (sans touche), puis noir P (t.124 d’août 2026) : rencontre décidée au score, même commandId, rejeu', async () => {
     const comp = competition(Weapon.EPEE);
     await teamsRegistered(comp.id, ['A', 'B']);
     await call('generateTeamPools', { competitionId: comp.id });
@@ -107,10 +107,9 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     await relayScore(comp.id, id, 1, 2, 4);
 
     const dry = await giveP(comp.id, id, { dryRun: true });
-    expect(dry).toMatchObject({ dryRun: true, card: { type: 'yellow' }, winnerTeamId: null });
+    expect(dry).toMatchObject({ dryRun: true, card: { type: 'red' }, winnerTeamId: null });
     expect(db.teams.getPassivityCards(id)).toEqual([]);
 
-    expect((await giveP(comp.id, id)).card.type).toBe('yellow');
     const red = await giveP(comp.id, id);
     expect(red).toMatchObject({ card: { type: 'red' }, winnerTeamId: null });
     // Rouge P : aucun effet automatique sur le score (§ 3)
@@ -129,7 +128,7 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
 
     // Bloc « teams » : cartons P à part des cartons E, dans l'ordre d'attribution
     const m = (await teamsOf(comp.id)).poolMatches.find((x: any) => x.id === id);
-    expect(m.passivityCards.map((c: any) => c.type)).toEqual(['yellow', 'red', 'black']);
+    expect(m.passivityCards.map((c: any) => c.type)).toEqual(['red', 'black']);
     expect(m.teamCards).toEqual([]);
     expect(db.teams.getTeamMatchCards(id)).toEqual([]);
 
@@ -155,9 +154,9 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     expect(db.teams.getPassivityCards(id)).toEqual([]);
     // 44:43 ou 43:44 : permis
     const ok = await giveP(comp.id, id, { liveScore: { scoreA: 44, scoreB: 43 } });
-    expect(ok.card.type).toBe('yellow');
+    expect(ok.card.type).toBe('red');
     // Sans liveScore : cumul des relais enregistrés (5:4)
-    expect((await giveP(comp.id, id)).card.type).toBe('red');
+    expect((await giveP(comp.id, id)).card.type).toBe('black');
     expect(divergences(comp.id)).toEqual([]);
   });
 
@@ -179,7 +178,6 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     const semi = db.getTeamTableauMatches(comp.id, comp.id)[0];
     await relayScore(comp.id, semi.id, 1, 3, 3);
     await giveP(comp.id, semi.id);
-    await giveP(comp.id, semi.id);
     const better = rankOf(semi.teamAId) < rankOf(semi.teamBId) ? semi.teamAId : semi.teamBId;
     const black = await giveP(comp.id, semi.id, { commandId: 'noir-egalite' });
     expect(black.winnerTeamId).toBe(better);
@@ -199,7 +197,7 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     const n = match(m1.id).bouts.length;
     // m1 : A en tête de bout en bout
     for (let relay = 1; relay <= n; relay++) await relayScore(comp.id, m1.id, relay, 5, 0);
-    for (let k = 0; k < 2; k++) await giveP(comp.id, m1.id);
+    await giveP(comp.id, m1.id);
     const late = await giveP(comp.id, m1.id, { commandId: 'noir-fin' });
     expect(late.winnerTeamId).toBe(match(m1.id).teamAId);
     expect(commandTypes(comp.id, 'noir-fin')).toEqual(['PassivityCardGiven']);
@@ -207,7 +205,7 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     // m2 : égalité de poule (vainqueur nul) → le noir P décide
     for (let relay = 1; relay <= n; relay++) await relayScore(comp.id, m2.id, relay, 0, 0);
     expect(match(m2.id)).toMatchObject({ status: 'finished', winnerId: null });
-    for (let k = 0; k < 2; k++) await giveP(comp.id, m2.id);
+    await giveP(comp.id, m2.id);
     const tie = await giveP(comp.id, m2.id, { commandId: 'noir-nul' });
     expect(tie.winnerTeamId).not.toBeNull();
     expect(match(m2.id).winnerId).toBe(tie.winnerTeamId);
@@ -231,13 +229,13 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     }
   });
 
-  it('annulation : Directoire technique seulement, jaune ou rouge P ; noir P refusé ; rejeu', async () => {
+  it('annulation : Directoire technique seulement, rouge P ; noir P refusé ; rejeu', async () => {
     const comp = competition(Weapon.EPEE);
     await teamsRegistered(comp.id, ['A', 'B']);
     await call('generateTeamPools', { competitionId: comp.id });
     const id = `${comp.id}-p1-1`;
-    const yellow = await giveP(comp.id, id);
-    const cancel = { competitionId: comp.id, matchId: id, cardId: yellow.card.id };
+    const red = await giveP(comp.id, id);
+    const cancel = { competitionId: comp.id, matchId: id, cardId: red.card.id };
     for (const source of ['tablet', 'cyrano', 'opp2'] as const) {
       await reject('cancelTeamCard', cancel, { ...ctx, actor: { source } }).toMatchObject({
         code: 'permission_denied',
@@ -248,13 +246,41 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     expect(divergences(comp.id)).toEqual([]);
 
     // L'escalade repart du nombre de cartons restants
-    expect((await giveP(comp.id, id)).card.type).toBe('yellow');
+    expect((await giveP(comp.id, id)).card.type).toBe('red');
     await relayScore(comp.id, id, 1, 1, 0);
-    await giveP(comp.id, id);
     const black = await giveP(comp.id, id);
     await reject('cancelTeamCard', { ...cancel, cardId: black.card.id }).toMatchObject({
       code: 'match_finished',
     });
+    expect(divergences(comp.id)).toEqual([]);
+  });
+
+  it('jaune P d’avant le 2026-12-09 : lu, rejoué sans écart, hors de la suite ; carton suivant rouge P (ADR-0028 § 5 bis)', async () => {
+    const comp = competition(Weapon.EPEE);
+    await teamsRegistered(comp.id, ['A', 'B']);
+    await call('generateTeamPools', { competitionId: comp.id });
+    const id = `${comp.id}-p1-1`;
+    // Jaune P donné avant l'amendement : ligne `p_yellow` et PassivityCardGiven de type yellow
+    const old = await giveP(comp.id, id, { commandId: 'ancien' });
+    const raw = (
+      db as unknown as { db: { prepare(sql: string): { run(...p: unknown[]): unknown } } }
+    ).db;
+    raw.prepare("UPDATE team_match_cards SET type = 'p_yellow' WHERE id = ?").run(old.card.id);
+    raw
+      .prepare(
+        `UPDATE competition_events SET payload = replace(payload, '"red"', '"yellow"')
+         WHERE command_id = 'ancien' AND type = 'PassivityCardGiven'`
+      )
+      .run();
+    expect(events(comp.id).find(e => e.commandId === 'ancien')?.payload).toMatchObject({
+      type: 'yellow',
+    });
+    expect(divergences(comp.id)).toEqual([]);
+    expect((await giveP(comp.id, id)).card.type).toBe('red');
+    await relayScore(comp.id, id, 1, 1, 0);
+    expect((await giveP(comp.id, id)).card.type).toBe('black');
+    const m = (await teamsOf(comp.id)).poolMatches.find((x: any) => x.id === id);
+    expect(m.passivityCards.map((c: any) => c.type)).toEqual(['yellow', 'red', 'black']);
     expect(divergences(comp.id)).toEqual([]);
   });
 

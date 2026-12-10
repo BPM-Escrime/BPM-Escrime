@@ -215,7 +215,6 @@
   'referee.opp_plus1': '+1 punto para el adversario',
   'referee.opp_plus3': '+3 puntos para el adversario',
   'referee.opp_plus5': '+5 puntos para el adversario',
-  'referee.passivity_yellow': 'Pasividad: P-amarilla, advertencia a ambos tiradores',
   'referee.passivity_red': 'Pasividad: P-roja, +1 punto para cada tirador',
   'referee.passivity_last_touch':
     'Sin tarjeta P cuando ambos tiradores están a un tocado del final (14:14)',
@@ -464,7 +463,7 @@
   'team.team_abandoned': '{{team}} retirado (abandono): encuentro perdido',
   'team.passivity_card': 'Tarjeta P',
   'team.passivity_title':
-    'Tarjeta P (no combatividad, t.124) a ambos equipos: amarilla P, roja P y luego negra P',
+    'Tarjeta P (no combatividad, t.124) a ambos equipos: roja P y luego negra P',
   'team.passivity_cards_label': 'Tarjetas P del encuentro (ambos equipos)',
   'team.passivity_cancel': 'Cancelar',
   'team.passivity_black_confirm':
