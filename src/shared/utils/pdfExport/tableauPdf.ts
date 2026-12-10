@@ -153,8 +153,9 @@ export function generateTableauHTML(
   const real = realMatches(matches);
   const touches = touchMarksCount(options?.maxScore);
   // Colonnes du modèle (#2475) ; club en colonne seulement s'il est choisi, sinon sous le nom
+  // `target` : score cible des relais, feuilles d'équipes seulement (teamPdf)
   const columns = (templateColumns(template, 'tableau') ?? TABLEAU_DEFAULT_COLUMNS).filter(
-    id => id !== 'touches' || touches > 0
+    id => (id !== 'touches' || touches > 0) && id !== 'target'
   );
   const clubColumn = columns.includes('club');
   const COLUMN_CLASS: Record<string, string> = {

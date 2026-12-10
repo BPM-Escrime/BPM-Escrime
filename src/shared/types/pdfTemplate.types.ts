@@ -53,6 +53,8 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['nation', false],
     ['region', false],
     ['signature', true],
+    // Score cible de chaque relais, feuilles de rencontre d'équipes seulement (#2475)
+    ['target', false],
   ],
   tableau: [
     ['letter', true],
@@ -64,6 +66,8 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['signature', true],
     // QR de saisie distante de la piste du match (#2537) ; position = ordre de la colonne
     ['qr', false],
+    // Score cible de chaque relais, feuilles de rencontre d'équipes seulement (#2475)
+    ['target', false],
   ],
   // Un modèle pour trois documents : le classement général n'imprime pas « Éliminé en », le
   // classement final n'imprime pas les statistiques de poule (V, M, V/M, TD, TR, Quest, indice),

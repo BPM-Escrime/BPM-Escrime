@@ -150,4 +150,93 @@ describe('PDF d’équipes et modèles PDF (#2475)', () => {
     expect(html).not.toContain('<b>X</b>');
     expect(html).not.toContain('"><script>');
   });
+
+  describe('score cible des relais (colonne « Cible »)', () => {
+    const bout = (n: number) => ({
+      id: `b${n}`,
+      boutOrder: n,
+      fencerAId: 'A1',
+      fencerBId: 'B1',
+      scoreA: 0,
+      scoreB: 0,
+      maxScore: 5,
+      status: 'not_started',
+      winnerId: null,
+    });
+    const relayMatch: TeamMatchRow = {
+      ...MATCH,
+      status: 'not_started',
+      winnerId: null,
+      bouts: [3, 1, 2].map(bout),
+    };
+    const rule = { mode: 'touches' as const, stepSize: 5, target: 45 };
+    const withTarget = (docType: 'pool' | 'tableau', visible = true): PdfTemplate => ({
+      ...buildDefaultTemplate(docType),
+      columns: buildDefaultColumns(docType).map(c => (c.id === 'target' ? { ...c, visible } : c)),
+    });
+    const cells = (html: string) =>
+      [
+        ...html
+          .slice(html.indexOf('class="relays"'))
+          .matchAll(/<td class="c">(\d+)<\/td><td class="c">([^<]*)<\/td>/g),
+      ].map(m => `${m[1]}:${m[2]}`);
+
+    it('poules : cible de chaque relais, palier figé dans la rencontre', () => {
+      const html = generateTeamPoolsHTML(
+        { ...opts({ pool: withTarget('pool') }), relayRule: rule },
+        [relayMatch]
+      );
+      expect(html).toContain('<th style="width:14mm">Cible</th>');
+      expect(cells(html)).toEqual(['1:5', '2:10', '3:15']);
+    });
+
+    it('tableau : cible avec le modèle Tableau', () => {
+      const html = generateTeamTableauHTML(
+        { ...opts({ tableau: withTarget('tableau') }), relayRule: rule },
+        TEAMS,
+        [{ ...relayMatch, round: 1, position: 0 }]
+      );
+      expect(cells(html)).toEqual(['1:5', '2:10', '3:15']);
+    });
+
+    it('absente si non cochée, sans règle, en format arène ou avec le modèle d’un autre document', () => {
+      const pools = (o: TeamPdfOptions) => generateTeamPoolsHTML(o, [relayMatch]);
+      expect(
+        pools({ ...opts({ pool: withTarget('pool', false) }), relayRule: rule })
+      ).not.toContain('Cible');
+      expect(pools(opts({ pool: withTarget('pool') }))).not.toContain('Cible');
+      expect(
+        pools({ ...opts({ pool: withTarget('pool') }), relayRule: rule, isLaserArena: true })
+      ).not.toContain('Cible');
+      expect(pools({ ...opts({ tableau: withTarget('tableau') }), relayRule: rule })).not.toContain(
+        'Cible'
+      );
+    });
+
+    it('feuilles individuelles : colonne ignorée', async () => {
+      const { generateTableauHTML } = await import('./tableauPdf');
+      const t = withTarget('tableau');
+      const html = generateTableauHTML(
+        [
+          {
+            id: 'd1',
+            round: 8,
+            position: 1,
+            fencerA: { id: 'a', lastName: 'Alpha' },
+            fencerB: { id: 'b', lastName: 'Bravo' },
+            scoreA: null,
+            scoreB: null,
+            winner: null,
+            isBye: false,
+          },
+        ],
+        5,
+        'T',
+        undefined,
+        t
+      );
+      expect(html).not.toContain('Cible');
+      expect(html).not.toContain('<col class="">');
+    });
+  });
 });
