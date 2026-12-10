@@ -3091,7 +3091,7 @@
 
 <h1 id="adr-0063--appel-médical--appel-tablette-relais-aux-postes-chrono-de-pause-blessure-journal">ADR-0063 — Appel médical : appel tablette, relais aux postes, chrono de pause blessure, journal<a class="headerlink" href="#adr-0063--appel-médical--appel-tablette-relais-aux-postes-chrono-de-pause-blessure-journal" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)</li>
+<li><strong>Statut</strong> : Proposée, amendée le 2026-12-10 (réponses aux questions 2 et 4 ; questions 1 et 3 ouvertes) ; en attente de la validation du mainteneur avant tout code ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)</li>
 <li><strong>Date</strong> : 2026-12-09</li>
 <li><strong>Tickets</strong> : #2535 ; liens #386, #2000, #2534, #2456, #2526, #2533. Dépend de l'<a href="../0059-appels-dt-multi-poste/">ADR-0059</a> (appel DT, encore <strong>Proposée</strong>) dont il reprend le mécanisme</li>
 </ul>
@@ -3126,8 +3126,9 @@
 </ul>
 <h3 id="4-journal-adr-0005-adr-0007">4. Journal (ADR-0005, ADR-0007)<a class="headerlink" href="#4-journal-adr-0005-adr-0007" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Événements au passé, PascalCase, identifiants seulement : <code>MedicalCallRaised</code>, <code>MedicalCallTaken</code>, <code>MedicalBreakEnded</code>, <code>MedicalCallCancelled</code>. Ces événements touchent le journal, donc <strong>migration / format à valider</strong> (cf. question 2).</li>
-<li>Issue : reprise du match, ou abandon pour blessure via la confirmation d'abandon existante (<code>withdrawFencer</code>).</li>
+<li><strong>Registre seul</strong> (réponse à la question 2) : les appels médicaux ne sont pas écrits au journal. Pas de migration, pas de format d'événement à valider. Le registre est en mémoire, comme l'ADR-0059.</li>
+<li>Le fait médical reste celui de <code>withdrawFencer</code> (abandon pour blessure), déjà journalisé.</li>
+<li>Issue : reprise du match, ou abandon pour blessure <strong>avec confirmation DT obligatoire</strong> (réponse à la question 4), via la confirmation d'abandon existante (<code>withdrawFencer</code>). L'arbitre ne saisit pas l'abandon seul.</li>
 </ul>
 <h3 id="5-hors-périmètre">5. Hors périmètre<a class="headerlink" href="#5-hors-périmètre" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3142,10 +3143,10 @@
 </ul>
 <h2 id="questions-ouvertes-pour-le-mainteneur-avant-acceptation">Questions ouvertes pour le mainteneur (avant acceptation)<a class="headerlink" href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Durée réglementaire de la pause blessure et réglage par épreuve ?</li>
-<li>Les événements médicaux vont-ils au journal (rapport d'incident exportable, impose un format validé) ou restent-ils au registre seul ?</li>
-<li>Rôle « médical » et page <code>/medical</code> : un ADR distinct, ou dans cette ADR ?</li>
-<li>Abandon pour blessure : confirmation DT obligatoire, ou issue saisie par l'arbitre ?</li>
+<li>Durée réglementaire de la pause blessure et réglage par épreuve ? <strong>Ouverte</strong> : le règlement FFE (médical 2026, sportif de l'arme) reste à vérifier ; non trouvé en ligne à la date de l'amendement.</li>
+<li>~~Journal ou registre seul~~ : <strong>répondue, registre seul</strong> (voir section 4).</li>
+<li>Rôle « médical » et page <code>/medical</code> : un ADR distinct, ou dans cette ADR ? <strong>Ouverte, pas de décision</strong> à ce jour.</li>
+<li>~~Abandon pour blessure~~ : <strong>répondue, confirmation DT obligatoire</strong> (voir section 4).</li>
 </ol>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
