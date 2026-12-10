@@ -1,6 +1,6 @@
 # ADR-0021 — Les fonctions propres à Electron passent par `PlatformServices`
 
-- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre)
+- **Statut** : Acceptée ; amendée le 2026-11-30 (retrait de `file:export` / `file:import`, sans appelant, et de `file:writeSpreadsheet`, passé au contrat, #2432 ; validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (fichiers de données servis au rôle `admin` d'un poste en `--server`, en contenu ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui la livre) ; amendée le 2026-12-10 (`exportPdf` reçoit une demande `{ suggestedName, title? }` au lieu d'un nom seul : forme livrée au lot 4, 8b30978b8 ; nom assaini par `exportFileName`, #2635 ; validé par le mainteneur)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 4), épique #1978
 
@@ -43,8 +43,12 @@ interface PlatformServices {
     binary?: boolean;
   }): Promise<{ name: string; content: string | Uint8Array } | null>;
   print(html: string): Promise<void>;
-  /** PDF enregistré via saveFile ; absent si capabilities.printToPdf est faux */
-  exportPdf?(html: string, suggestedName: string): Promise<boolean>;
+  /** PDF enregistré via saveFile ; absent si capabilities.printToPdf est faux.
+   *  suggestedName : nom proposé, sans dossier, assaini par exportFileName ;
+   *  title : titre de la boîte d'enregistrement.
+   *  (Amendé le 2026-12-10, #2635 : remplace
+   *  « exportPdf?(html: string, suggestedName: string): Promise<boolean> ») */
+  exportPdf?(html: string, request: { suggestedName: string; title?: string }): Promise<boolean>;
   openExternal(url: string): void;
 }
 ```
