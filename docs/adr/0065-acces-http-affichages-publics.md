@@ -1,6 +1,6 @@
 # ADR-0065 — On ouvre un port d'affichage HTTP (9066) réservé à l'overlay
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-10)
 - **Date** : 2026-12-09
 - **Tickets** : #2642 (proposition de l'auteur, Dr-Trix). Liens : [ADR-0029](0029-multi-poste-roles-bail.md) (filtrage du serveur distant, données de l'épreuve), [ADR-0060](0060-mode-serveur-application-web.md) (serveur du poste, port 8065, distinct du serveur distant 8066)
 
