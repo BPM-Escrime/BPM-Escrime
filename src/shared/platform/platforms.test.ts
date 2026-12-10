@@ -125,7 +125,13 @@ describe('ouvrir, imprimer, PDF, liens (ADR-0021)', () => {
     );
     await p.print('<html>a</html>');
     await expect(p.print('<html>b</html>')).rejects.toMatchObject({ detail: 'imprimante' });
-    await expect(p.exportPdf('<html/>', { suggestedName: 'r.pdf' })).resolves.toBe(true);
+    await expect(
+      p.exportPdf('<html/>', { suggestedName: 'r.pdf', title: 'Enregistrer le PDF' })
+    ).resolves.toBe(true);
+    // ADR-0021 : nom proposé et titre de la boîte d'enregistrement (#2635)
+    expect(saveFile).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Enregistrer le PDF', defaultPath: 'r.pdf' })
+    );
     expect(printHtmlToPDF).toHaveBeenCalledWith('<html/>', '/tmp/r.pdf');
     await expect(p.exportPdf('<html/>', { suggestedName: 'r.pdf' })).resolves.toBe(false);
     expect(printHtmlToPDF).toHaveBeenCalledTimes(1);

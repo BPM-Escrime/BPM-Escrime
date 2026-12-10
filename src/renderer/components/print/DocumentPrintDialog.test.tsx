@@ -98,7 +98,7 @@ describe('DocumentPrintDialog — navigateur', () => {
     expect(onClose).toHaveBeenCalledWith('print');
   });
 
-  it('PDF absent sans la capacité, présent avec (ADR-0021)', async () => {
+  it('PDF absent sans la capacité, présent avec (ADR-0021) ; nom assaini (#2635)', async () => {
     renderDialog(false);
     expect(screen.queryByText('print.save_pdf')).not.toBeInTheDocument();
     cleanup();
@@ -109,13 +109,21 @@ describe('DocumentPrintDialog — navigateur', () => {
       <PlatformProvider
         platform={{ ...platform, capabilities: { ...platform.capabilities, printToPdf: true } }}
       >
-        <DocumentPrintDialog title="t" html="<p>doc</p>" pdfFileName="x.pdf" onClose={onClose} />
+        <DocumentPrintDialog
+          title="t"
+          html="<p>doc</p>"
+          pdfFileName="Poules_Épée: M20/Dames.pdf"
+          onClose={onClose}
+        />
       </PlatformProvider>
     );
     await act(async () => {
       fireEvent.click(screen.getByText('print.save_pdf'));
     });
-    expect(exportPdf).toHaveBeenCalled();
+    expect(exportPdf).toHaveBeenCalledWith('<p>doc</p>', {
+      title: 'print.save_pdf',
+      suggestedName: 'Poules_Épée-M20-Dames.pdf',
+    });
     expect(onClose).toHaveBeenCalledWith('pdf');
   });
 
