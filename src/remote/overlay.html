@@ -456,6 +456,7 @@
         let phaseLabel    = (window.T ? window.T('remote.piste') : 'Piste') + ' ' + arenaNumber;
         let swapped       = params.get('swap') === '1';
         let currentFencerA = {}, currentFencerB = {};
+        let shownMatchId  = null;
 
         const holdResultSec = parseInt(params.get('holdresult') || '5', 10);
         let pendingMatchData = null;
@@ -516,6 +517,14 @@
         function applyMatchData(data) {
           if (data.status) { matchStatus = data.status; renderVisibility(); }
           if (data.match) {
+            /* Nouveau combat sans chrono transmis : le décompte repart de la durée du combat,
+               pas de celle du combat précédent (#2646) */
+            if (data.match.id !== shownMatchId && data.time === undefined) {
+              timerSec  = data.timerDuration || 180;
+              timerStat = 'paused';
+              renderTimer();
+            }
+            shownMatchId = data.match.id;
             currentFencerA = data.match.fencerA || {};
             currentFencerB = data.match.fencerB || {};
             renderFencers();
