@@ -65,8 +65,9 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     // QR de saisie distante de la piste du match (#2537) ; position = ordre de la colonne
     ['qr', false],
   ],
-  // Un modèle pour deux documents : le classement général n'imprime pas « Éliminé en », le
-  // classement final n'imprime pas les statistiques de poule (V, M, V/M, TD, TR, Quest, indice)
+  // Un modèle pour trois documents : le classement général n'imprime pas « Éliminé en », le
+  // classement final n'imprime pas les statistiques de poule (V, M, V/M, TD, TR, Quest, indice),
+  // le classement d'équipes n'imprime que rang, nom (de l'équipe), club et tireurs
   ranking: [
     ['rank', true],
     ['lastName', true],
@@ -83,6 +84,7 @@ export const PDF_COLUMN_DEFAULTS: Record<PdfColumnDocType, ReadonlyArray<[string
     ['quest', true],
     ['index', true],
     ['eliminatedAt', true],
+    ['fencers', true],
   ],
 };
 
