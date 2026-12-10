@@ -190,6 +190,45 @@ describe('PDF d’équipes et modèles PDF (#2475)', () => {
       expect(cells(html)).toEqual(['1:5', '2:10', '3:15']);
     });
 
+    it('palier figé dans les relais, pas celui de la règle générale (ADR-0044)', () => {
+      // Rencontre créée avec un palier de 4 ; réglages passés depuis à 10 (cible 90)
+      const frozen: TeamMatchRow = {
+        ...relayMatch,
+        bouts: Array.from({ length: 9 }, (_, i) => ({ ...bout(i + 1), maxScore: 4 })),
+      };
+      const html = generateTeamPoolsHTML(
+        {
+          ...opts({ pool: withTarget('pool') }),
+          relayRule: { mode: 'touches', stepSize: 10, target: 90 },
+        },
+        [frozen]
+      );
+      // Cible de la rencontre = palier × titulaires² = 4 × 9 = 36, au dernier relais
+      expect(cells(html)).toEqual([
+        '1:4',
+        '2:8',
+        '3:12',
+        '4:16',
+        '5:20',
+        '6:24',
+        '7:28',
+        '8:32',
+        '9:36',
+      ]);
+    });
+
+    it('cible de la rencontre au dernier relais : palier × titulaires² (ADR-0044)', () => {
+      const full: TeamMatchRow = {
+        ...relayMatch,
+        bouts: Array.from({ length: 9 }, (_, i) => bout(i + 1)),
+      };
+      const html = generateTeamPoolsHTML(
+        { ...opts({ pool: withTarget('pool') }), relayRule: rule },
+        [full]
+      );
+      expect(cells(html).at(-1)).toBe('9:45');
+    });
+
     it('tableau : cible avec le modèle Tableau', () => {
       const html = generateTeamTableauHTML(
         { ...opts({ tableau: withTarget('tableau') }), relayRule: rule },
