@@ -66,6 +66,7 @@ import { useRemoteApi } from '../api/remoteApi';
 import { formatDay } from '../../shared/utils/localeFormat';
 import { exportFileName } from '../../shared/utils/fileNames';
 import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
+import { usePdfTemplateStore } from '../../features/pdfTemplates/hooks/usePdfTemplateStore';
 
 // ── Composant ─────────────────────────────────────────────────────────────────
 
@@ -522,6 +523,9 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         teams,
         fencerName,
         isLaserArena,
+        // Modèles PDF de l'individuel : titre, logo, couleurs, sections, colonnes (#2475)
+        templates: usePdfTemplateStore.getState().templates,
+        logo: localStorage.getItem('bellepoule-logo') ?? undefined,
         // Codes courts des rencontres (#2476)
         codeOf: teamRowCoder(
           competition.id,

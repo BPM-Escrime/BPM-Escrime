@@ -21,7 +21,17 @@ import {
 } from '../../domain/teams/teamFinalRanking';
 import { exportFileName } from '../fileNames';
 import { fileLabel } from './fileLabels';
-import { savePDF, BASE_CSS, pdfLang, pdfT } from './core';
+import {
+  savePDF,
+  BASE_CSS,
+  pdfLang,
+  pdfT,
+  assembleBody,
+  buildCssOverrides,
+  templateFor,
+} from './core';
+import type { PdfDocType, PdfTemplate } from '../../types/pdfTemplate.types';
+import { pickRankingColumns, type RankingPdfColumn } from './rankingPdf';
 import { getActiveLocale } from '../localeFormat';
 import { exportBookPDF, type BookItem } from './bookPdf';
 import type { BookSectionKind } from './bookToc';
@@ -34,7 +44,21 @@ export interface TeamPdfOptions {
   isLaserArena?: boolean;
   /** Code court d'une rencontre de tableau (#2476), en tête de sa table */
   codeOf?: (m: TeamMatchRow) => string | undefined;
+  /**
+   * Modèles PDF de l'individuel (#2475) : poules → « Poule », tableau → « Tableau »,
+   * classement → « Classement » (titre, logo, couleurs, sections ; colonnes du classement)
+   */
+  templates?: Partial<Record<PdfDocType, PdfTemplate>>;
+  /** Logo de l'en-tête (data URL) */
+  logo?: string;
 }
+
+/** Section du modèle qui porte le corps du document d'équipes */
+const BODY_SECTION: Record<PdfDocType, string> = {
+  pool: 'score-grid',
+  tableau: 'match-cards',
+  ranking: 'ranking-table',
+};
 
 export type TeamFinalRankingRow = DomainTeamFinalRankingRow<TeamRow>;
 
@@ -107,12 +131,40 @@ const TEAM_CSS = `
   .c { text-align: center; }
 `;
 
-function wrapDocument(title: string, subtitle: string, badge: string, body: string): string {
+/** Document d'équipes mis en page par le modèle de son type (#2475) */
+function wrapDocument(
+  opts: TeamPdfOptions,
+  docType: PdfDocType,
+  subtitle: string,
+  badge: string,
+  body: string
+): string {
+  const template = templateFor(opts.templates?.[docType], docType);
+  const title = template?.customTitle?.trim() || opts.title;
   const now = new Date().toLocaleDateString(getActiveLocale(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
   });
+  const sections: Record<string, string> = {
+    header: `
+  <div class="doc-header">
+    ${opts.logo ? `<img class="doc-header-logo" src="${esc(opts.logo)}" alt="Logo" />` : ''}
+    <div class="doc-header-left">
+      <h1>${esc(title)}</h1>
+      <div class="subtitle">${esc(subtitle)}</div>
+    </div>
+    <div class="doc-header-badge" style="font-size:11pt">${esc(badge)}</div>
+  </div>`,
+    'gold-bar': '  <div class="gold-bar"></div>',
+    [BODY_SECTION[docType]]: body,
+    footer: `
+  <div class="doc-footer">
+    <span>BPM - Escrime</span>
+    <span>${now}</span>
+  </div>`,
+  };
+  const defaultOrder = ['header', 'gold-bar', BODY_SECTION[docType], 'footer'];
   return `<!DOCTYPE html>
 <html lang="${pdfLang()}">
 <head>
@@ -120,23 +172,12 @@ function wrapDocument(title: string, subtitle: string, badge: string, body: stri
   <title>${esc(title)}</title>
   <style>
     ${BASE_CSS}
+    ${template ? buildCssOverrides(template) : ''}
     ${TEAM_CSS}
   </style>
 </head>
 <body>
-  <div class="doc-header">
-    <div class="doc-header-left">
-      <h1>${esc(title)}</h1>
-      <div class="subtitle">${esc(subtitle)}</div>
-    </div>
-    <div class="doc-header-badge" style="font-size:11pt">${esc(badge)}</div>
-  </div>
-  <div class="gold-bar"></div>
-${body}
-  <div class="doc-footer">
-    <span>BPM - Escrime</span>
-    <span>${now}</span>
-  </div>
+${assembleBody(sections, template, defaultOrder)}
 </body>
 </html>`;
 }
@@ -239,7 +280,8 @@ export function generateTeamPoolsHTML(opts: TeamPdfOptions, matches: TeamMatchRo
     })
     .join('');
   return wrapDocument(
-    opts.title,
+    opts,
+    'pool',
     `${pdfT('team_pools_title', 'Poules équipes')} — ${pdfT('teams_count', '{{count}} équipes', { count: opts.teams.length })}, ${pdfT('team_matches_count', '{{count}} rencontres', { count: matches.length })}`,
     'PE',
     body || `<p class="muted">${pdfT('team_no_match', 'Aucune rencontre.')}</p>`
@@ -330,7 +372,8 @@ export function generateTeamTableauHTML(
     );
   }
   return wrapDocument(
-    opts.title,
+    opts,
+    'tableau',
     `${pdfT('team_tableau_title', 'Tableau équipes')} — ${pdfT('teams_count', '{{count}} équipes', { count: rankedTeams.length })} (${pdfT('table_of', 'tableau de {{n}}', { n: tableSize })})`,
     'TE',
     sections.join('')
@@ -343,33 +386,65 @@ export interface TeamFinalRankingView {
   provisional: boolean;
 }
 
+/** Colonnes du classement d'équipes sans modèle */
+const TEAM_RANKING_DEFAULT_COLUMNS = ['rank', 'lastName', 'club', 'fencers'];
+
+/** Colonnes du classement d'équipes : rang, équipe (colonne « nom » du modèle), club, tireurs */
+const teamRankingColumns = (): RankingPdfColumn<TeamFinalRankingRow>[] => [
+  {
+    id: 'rank',
+    th: () => `<th style="width:12mm">${pdfT('col_rank', 'Rg')}</th>`,
+    td: r => `<td class="c" style="font-weight:700">${r.rank}</td>`,
+  },
+  {
+    id: 'lastName',
+    th: () => `<th style="text-align:left">${pdfT('col_team', 'Équipe')}</th>`,
+    td: r => `<td class="win">${esc(r.team.name)}</td>`,
+  },
+  {
+    id: 'club',
+    th: () => `<th style="text-align:left">${pdfT('col_club', 'Club')}</th>`,
+    td: r => `<td>${esc(r.team.club)}</td>`,
+  },
+  {
+    id: 'fencers',
+    th: () => `<th style="text-align:left">${pdfT('fencers', 'Tireurs')}</th>`,
+    td: r =>
+      `<td style="font-size:8pt">${r.team.fencers
+        .filter(f => !f.isReserve)
+        .sort((a, b) => a.teamOrder - b.teamOrder)
+        .map(f => esc(`${f.fencerLastName.toUpperCase()} ${f.fencerFirstName ?? ''}`.trim()))
+        .join(', ')}</td>`,
+  },
+];
+
 /** Classement final : lu dans l'état (teamFinalRanking du moteur), jamais recalculé ici */
 export function generateTeamRankingHTML(
   opts: TeamPdfOptions,
   ranking: TeamFinalRankingView
 ): string {
   const { rows, provisional } = ranking;
+  // Colonnes du modèle « Classement » qu'un classement d'équipes connaît (#2475)
+  const active = pickRankingColumns(
+    teamRankingColumns(),
+    templateFor(opts.templates?.ranking, 'ranking'),
+    TEAM_RANKING_DEFAULT_COLUMNS
+  );
   const body = `
   <table>
-    <thead><tr><th style="width:12mm">${pdfT('col_rank', 'Rg')}</th><th style="text-align:left">${pdfT('col_team', 'Équipe')}</th><th style="text-align:left">${pdfT('col_club', 'Club')}</th><th style="text-align:left">${pdfT('fencers', 'Tireurs')}</th></tr></thead>
+    <thead><tr>${active.map(c => c.th()).join('')}</tr></thead>
     <tbody>${rows
       .map(
         r => `
       <tr>
-        <td class="c" style="font-weight:700">${r.rank}</td>
-        <td class="win">${esc(r.team.name)}</td>
-        <td>${esc(r.team.club)}</td>
-        <td style="font-size:8pt">${r.team.fencers
-          .filter(f => !f.isReserve)
-          .sort((a, b) => a.teamOrder - b.teamOrder)
-          .map(f => esc(`${f.fencerLastName.toUpperCase()} ${f.fencerFirstName ?? ''}`.trim()))
-          .join(', ')}</td>
+        ${active.map(c => c.td(r)).join('\n        ')}
       </tr>`
       )
       .join('')}</tbody>
   </table>`;
   return wrapDocument(
-    opts.title,
+    opts,
+    'ranking',
     `${pdfT('team_ranking_title', 'Classement équipes')}${provisional ? ` (${pdfT('provisional', 'provisoire')})` : ''} — ${pdfT('teams_count', '{{count}} équipes', { count: rows.length })}`,
     'CE',
     body
