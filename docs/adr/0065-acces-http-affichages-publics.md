@@ -14,7 +14,7 @@
 
 On ouvre, sur le serveur distant d'une épreuve, un second port en HTTP, **9066** pour l'affichage public du serveur distant 8066 (préfixe 9 pour l'affichage, 8 pour la saisie). Le port HTTPS existant (8066) ne change pas. Si le port 9066 est déjà pris, le serveur ne l'ouvre pas et l'affiche dans le configurateur, sans en choisir un autre.
 
-On désactive ce port par défaut. Une case à cocher du configurateur d'overlay l'active et affiche l'URL HTTP à donner à OBS, avec la mention que la version HTTP est en clair et réservée à l'affichage.
+On désactive ce port par défaut. Une restriction par adresse IP source est envisageable (liste blanche, à préciser dans la PR de code). Une case à cocher du configurateur d'overlay l'active et affiche l'URL HTTP à donner à OBS, avec la mention que la version HTTP est en clair et réservée à l'affichage.
 
 Sur ce port, on ne monte que les routes d'affichage public, en lecture seule : `/arene{N}/overlay` et ses ressources statiques, `GET /api/arenas/:arenaId`, `GET /api/arenas/:arenaId/obs-json`, et la connexion Socket.IO du rôle `overlay`. Toute autre route répond 404.
 
@@ -35,10 +35,11 @@ On ne transporte sur ce port ni mot de passe, ni cookie `bp_token_arena{N}`, ni 
 - **Certificat installé sur le PC OBS seulement** : dépend de chaque poste, et casse quand l'IP change. Gardé comme solution de repli dans `TROUBLESHOOTING.md`, pas comme décision.
 - **Nom d'hôte dans le SAN du certificat** : utile, mais ne règle pas le refus de Chromium pour un certificat non reconnu. Traité à part.
 
-## Questions ouvertes pour le mainteneur
+## Questions tranchées par le mainteneur (2026-12-10)
 
-1. Le kiosque et les tableaux publics (`/public`, `/matchs`) doivent-ils aussi être exposés en HTTP, ou seulement l'overlay ?
-2. Faut-il accepter le rôle Socket.IO `kiosk` sur le port d'affichage, ou seulement `overlay` ?
+1. Seul l'overlay est exposé en HTTP. Le kiosque et les tableaux publics (`/public`, `/matchs`) restent en HTTPS.
+2. Le rôle Socket.IO `kiosk` est refusé sur le port d'affichage ; seul `overlay` est accepté.
+3. Restriction par adresse IP source possible : à préciser dans une PR de code (liste blanche de réseaux locaux ou IP de la machine OBS), non fixée ici.
 
 ## Code proposé (esquisse, non intégrée)
 
