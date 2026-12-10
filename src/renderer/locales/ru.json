@@ -574,7 +574,10 @@
       "target": "Целевой счёт эстафет (команды)"
     },
     "moveUp": "Вверх",
-    "moveDown": "Вниз"
+    "moveDown": "Вниз",
+    "columnWidth": "Ширина (мм)",
+    "widthAuto": "авто",
+    "columnWidthHint": "Ширина: в миллиметрах, от 5 до 120; пусто — автоматически."
   },
   "cardReasons": {
     "EARLY_START": "Ранний старт",

@@ -9,7 +9,7 @@ import { fileLabel } from './fileLabels';
 import { Fencer, PoolRanking, Weapon } from '../../types';
 import { statusCode } from '../forfeit';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { templateColumns } from '../../types/pdfTemplate.types';
+import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -113,7 +113,22 @@ export function pickRankingColumns<R>(
 ): RankingPdfColumn<R>[] {
   const byId = new Map(all.map(c => [c.id, c]));
   const ids = templateColumns(template, 'ranking') ?? defaults;
-  return ids.map(id => byId.get(id)).filter((c): c is RankingPdfColumn<R> => !!c);
+  const widths = templateColumnWidths(template, 'ranking');
+  return ids
+    .map(id => byId.get(id))
+    .filter((c): c is RankingPdfColumn<R> => !!c)
+    .map(c => (widths[c.id] ? { ...c, th: () => withWidth(c.th(), widths[c.id]) } : c));
+}
+
+/**
+ * Largeur imposée (#2475) sur chaque en-tête `<th>` d'une colonne (Quest : deux en-têtes), après
+ * le style propre de la colonne. HTML généré ici, jamais une donnée saisie.
+ */
+export function withWidth(th: string, mm: number): string {
+  const w = `width:${mm}mm;min-width:${mm}mm;max-width:${mm}mm`;
+  return th.replace(/<th( style="([^"]*)")?/g, (_m, _s, style?: string) =>
+    style ? `<th style="${style};${w}"` : `<th style="${w}"`
+  );
 }
 
 /** Colonnes du classement général sans modèle : ordre fixe, filtré par l'écran */

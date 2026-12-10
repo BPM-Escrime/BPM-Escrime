@@ -574,7 +574,10 @@
       "target": "Punteggio obiettivo delle staffette (squadre)"
     },
     "moveUp": "Sposta su",
-    "moveDown": "Sposta giù"
+    "moveDown": "Sposta giù",
+    "columnWidth": "Larghezza (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Larghezza: in millimetri, da 5 a 120; vuoto = automatica."
   },
   "cardReasons": {
     "EARLY_START": "Partenza anticipata",

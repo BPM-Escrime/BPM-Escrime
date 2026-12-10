@@ -6,7 +6,11 @@
 
 import { pdfFileName } from './fileNames';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { templateColumns, touchMarksCount } from '../../types/pdfTemplate.types';
+import {
+  templateColumns,
+  templateColumnWidths,
+  touchMarksCount,
+} from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -158,6 +162,8 @@ export function generateTableauHTML(
     id => (id !== 'touches' || touches > 0) && id !== 'target'
   );
   const clubColumn = columns.includes('club');
+  // Largeurs imposées par le modèle (#2475), sinon largeurs de la feuille
+  const widths = templateColumnWidths(template, 'tableau');
   const COLUMN_CLASS: Record<string, string> = {
     letter: 'col-rank',
     name: 'col-name',
@@ -167,6 +173,11 @@ export function generateTableauHTML(
     cards: 'col-cards',
     signature: 'col-sig',
     qr: 'col-qr',
+  };
+  const colTag = (id: string): string => {
+    const mm =
+      widths[id] ?? (id === 'touches' ? Number((touches * 4.3 + 2).toFixed(1)) : undefined);
+    return `<col class="${COLUMN_CLASS[id] ?? ''}"${mm ? ` style="width:${mm}mm"` : ''}>`;
   };
   const columnHeader = (id: string): string => {
     switch (id) {
@@ -268,7 +279,7 @@ export function generateTableauHTML(
   </div>
   <table class="match-table">
     <colgroup>
-      ${columns.map(id => (id === 'touches' ? `<col class="col-touches" style="width:${(touches * 4.3 + 2).toFixed(1)}mm">` : `<col class="${COLUMN_CLASS[id] ?? ''}">`)).join('\n      ')}
+      ${columns.map(colTag).join('\n      ')}
     </colgroup>
     <thead>
       <tr>

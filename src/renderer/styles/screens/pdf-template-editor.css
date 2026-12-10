@@ -107,3 +107,11 @@
   color: var(--color-muted, #6b7280);
   margin: 0 0 0.5rem;
 }
+
+/* Largeur d'une colonne en mm (#2475) */
+.pdf-template-editor-width.pdf-template-editor-width.pdf-template-editor-width {
+  width: 4.5rem;
+  flex-shrink: 0;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.8rem;
+}

@@ -8,7 +8,7 @@ import { allPoolsFileName, pdfFileName } from './fileNames';
 import { Pool, Match, MatchStatus, Fencer } from '../../types';
 import { calculateFencerQuestStats } from '../../domain/pools/questPoints';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
-import { templateColumns } from '../../types/pdfTemplate.types';
+import { templateColumns, templateColumnWidths } from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -166,6 +166,10 @@ const statCols = (ctx: ColCtx = {}): StatCol[] => [
 /** Colonnes hors statistiques : jamais tirées des colonnes de l'écran. */
 const POOL_EXTRA_COLUMN_IDS = ['signature'];
 
+/** Largeur imposée d'une colonne (#2475) : style de l'en-tête, rien sinon */
+const widthStyle = (mm: number | undefined): string =>
+  mm ? ` style="width:${mm}mm;min-width:${mm}mm;max-width:${mm}mm"` : '';
+
 const headerClass = (c: StatCol): string =>
   c.cls === 'rank-cell' ? 'rank-header' : c.id === 'signature' ? 'sig-header' : 'stat-header';
 
@@ -265,6 +269,8 @@ export function generatePoolHTML(
           : allCols.filter(c => !POOL_EXTRA_COLUMN_IDS.includes(c.id))),
         byId.get('signature')!,
       ];
+  // Largeurs imposées par le modèle (#2475)
+  const widths = templateColumnWidths(template, 'pool');
   const activeCols = baseCols
     .filter(available)
     .filter(c => !options.hideStatColumns || !POOL_PDF_STAT_COLUMN_IDS.includes(c.id));
@@ -390,7 +396,7 @@ export function generatePoolHTML(
         <th class="num-header">#</th>
         <th class="name-header">${pdfT('fencer', 'Tireur')}</th>
         ${colHeaders}
-        ${activeCols.map(c => `<th class="${headerClass(c)}">${c.header}</th>`).join('')}
+        ${activeCols.map(c => `<th class="${headerClass(c)}"${widthStyle(widths[c.id])}>${c.header}</th>`).join('')}
       </tr>
     </thead>
     <tbody>${rows}</tbody>

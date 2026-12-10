@@ -574,7 +574,10 @@
       "target": "每棒目標分數（團體）"
     },
     "moveUp": "上移",
-    "moveDown": "下移"
+    "moveDown": "下移",
+    "columnWidth": "闊度（毫米）",
+    "widthAuto": "自動",
+    "columnWidthHint": "闊度：以毫米計，5 至 120；留空即自動。"
   },
   "cardReasons": {
     "EARLY_START": "提前出擊",

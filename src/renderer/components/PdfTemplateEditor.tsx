@@ -9,8 +9,11 @@ import type {
 } from '../../shared/types/pdfTemplate.types';
 import {
   buildDefaultColumns,
+  columnWidth,
   completeColumns,
   isPdfColumnDocType,
+  PDF_COLUMN_WIDTH_MAX,
+  PDF_COLUMN_WIDTH_MIN,
   PDF_REQUIRED_COLUMNS,
 } from '../../shared/types/pdfTemplate.types';
 import { Button } from './common/Button';
@@ -36,10 +39,12 @@ interface OrderListProps {
   onChange: (items: PdfElementConfig[]) => void;
   /** Éléments toujours imprimés : ordre seul */
   locked?: ReadonlySet<string>;
+  /** Colonnes : largeur en millimètres, vide = automatique (#2475) */
+  withWidth?: boolean;
 }
 
 /** Liste ordonnable (glisser-déposer ou flèches) avec case de visibilité. */
-const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked }) => {
+const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked, withWidth }) => {
   const { t } = useTranslation();
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const sorted = [...items].sort((a, b) => a.order - b.order);
@@ -65,6 +70,17 @@ const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked })
 
   const toggleVisible = (id: string) =>
     onChange(items.map(el => (el.id === id ? { ...el, visible: !el.visible } : el)));
+
+  // Largeur saisie : entier de 5 à 120 mm ; vide ou hors bornes = automatique
+  const setWidth = (id: string, raw: string) =>
+    onChange(
+      items.map(el => {
+        if (el.id !== id) return el;
+        const { width: _old, ...rest } = el;
+        const width = columnWidth(Number(raw.trim() === '' ? NaN : raw));
+        return width === undefined ? rest : { ...rest, width };
+      })
+    );
 
   return (
     <div className="pdf-template-editor-11">
@@ -115,6 +131,22 @@ const OrderList: React.FC<OrderListProps> = ({ items, label, onChange, locked })
             >
               {label(el.id)}
             </span>
+            {withWidth && (
+              <input
+                type="number"
+                inputMode="numeric"
+                min={PDF_COLUMN_WIDTH_MIN}
+                max={PDF_COLUMN_WIDTH_MAX}
+                step={1}
+                value={el.width ?? ''}
+                placeholder={t('pdfTemplate.widthAuto')}
+                aria-label={`${t('pdfTemplate.columnWidth')} : ${label(el.id)}`}
+                title={t('pdfTemplate.columnWidth')}
+                disabled={!shown}
+                onChange={e => setWidth(el.id, e.target.value)}
+                className="form-input pdf-template-editor-width"
+              />
+            )}
             <Button
               size="sm"
               variant="ghost"
@@ -341,7 +373,9 @@ const PdfTemplateEditor: React.FC<Props> = ({ template, onChange, onReset }) => 
             label={id => t(`pdfTemplate.columns.${id}`)}
             onChange={next => touch({ columns: next })}
             locked={PDF_REQUIRED_COLUMNS}
+            withWidth
           />
+          <p className="pdf-template-editor-hint">{t('pdfTemplate.columnWidthHint')}</p>
         </div>
       )}
 

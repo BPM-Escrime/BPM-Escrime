@@ -4,6 +4,8 @@ export interface PdfElementConfig {
   id: string;
   visible: boolean;
   order: number;
+  /** Colonnes seulement : largeur imposée en millimètres (#2475) ; absente = automatique */
+  width?: number;
 }
 
 export interface PdfColorScheme {
@@ -129,6 +131,34 @@ export function templateColumns(
     .sort((a, b) => a.order - b.order)
     .filter(c => c.visible || PDF_REQUIRED_COLUMNS.has(c.id))
     .map(c => c.id);
+}
+
+/** Bornes de la largeur d'une colonne (mm) */
+export const PDF_COLUMN_WIDTH_MIN = 5;
+export const PDF_COLUMN_WIDTH_MAX = 120;
+
+/** Largeur valide (entier de 5 à 120 mm), sinon `undefined` (automatique). */
+export function columnWidth(width: unknown): number | undefined {
+  return typeof width === 'number' &&
+    Number.isInteger(width) &&
+    width >= PDF_COLUMN_WIDTH_MIN &&
+    width <= PDF_COLUMN_WIDTH_MAX
+    ? width
+    : undefined;
+}
+
+/** Largeurs imposées par le modèle (#2475), par colonne ; vide sans choix de colonnes. */
+export function templateColumnWidths(
+  t: PdfTemplate | undefined,
+  docType: PdfColumnDocType
+): Record<string, number> {
+  if (!t || t.docType !== docType || !Array.isArray(t.columns)) return {};
+  const out: Record<string, number> = {};
+  for (const c of t.columns) {
+    const w = columnWidth(c.width);
+    if (w !== undefined) out[c.id] = w;
+  }
+  return out;
 }
 
 /** Score maximum imprimable en touches à cocher (1 … N) ; sinon rien. */
