@@ -50,6 +50,7 @@ export function useRemoteServerActions(ctx: Ctx) {
     setCertFingerprint,
     selectedInterface,
     useHttps,
+    publicDisplay,
     onServerStarted,
     onStopRemote,
     isRemoteActive,
@@ -133,6 +134,7 @@ export function useRemoteServerActions(ctx: Ctx) {
         port: remotePort,
         host: selectedInterface,
         useHttps,
+        publicDisplay,
       });
       if (result.success && result.serverInfo) {
         setServerUrl(result.serverInfo.url);

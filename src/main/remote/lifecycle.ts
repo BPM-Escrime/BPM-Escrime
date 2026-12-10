@@ -26,6 +26,7 @@ export interface LifecycleContext {
   poolMatchArenaOverrides: S['poolMatchArenaOverrides'];
   poolSignaturesCache: S['poolSignaturesCache'];
   port: S['port'];
+  publicDisplay: S['publicDisplay'];
   server: S['server'];
   session: S['session'];
   sessionMatchScores: S['sessionMatchScores'];
@@ -112,6 +113,7 @@ export function stopServer(ctx: LifecycleContext): void {
     ctx.cleanupInterval = null;
   }
   ctx.stopSession();
+  void ctx.publicDisplay.stop();
   // server.close() seul laisse vivre les sockets/connexions keep-alive ouvertes :
   // les tablettes restaient connectées après l'arrêt (#1009).
   ctx.io?.disconnectSockets?.(true);
@@ -246,6 +248,7 @@ export const LIFECYCLE_CONTEXT_KEYS = {
     'poolMatchArenaOverrides',
     'poolSignaturesCache',
     'port',
+    'publicDisplay',
     'server',
     'session',
     'sessionMatchScores',

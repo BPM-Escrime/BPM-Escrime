@@ -89,7 +89,7 @@ export async function settle<T, R extends object = object>(
 export const remoteAvailable = (): boolean =>
   typeof window !== 'undefined' && !!window.electronAPI?.api;
 
-type NetworkOptions = { port?: number; host?: string; useHttps?: boolean };
+type NetworkOptions = { port?: number; host?: string; useHttps?: boolean; publicDisplay?: boolean };
 
 export function createRemoteApi(client: BpmClient) {
   const q = client.query.bind(client);
@@ -109,9 +109,15 @@ export function createRemoteApi(client: BpmClient) {
         () => q('listNetworkInterfaces', {}),
         interfaces => ({ interfaces })
       ),
-    startServer: (competitionId: string, port?: number, host?: string, useHttps?: boolean) =>
+    startServer: (
+      competitionId: string,
+      port?: number,
+      host?: string,
+      useHttps?: boolean,
+      publicDisplay?: boolean
+    ) =>
       settle(
-        () => c('startRemoteServer', { competitionId, port, host, useHttps }),
+        () => c('startRemoteServer', { competitionId, port, host, useHttps, publicDisplay }),
         serverInfo => ({ serverInfo })
       ),
     stopServer: (competitionId: string) => settle(() => c('stopRemoteServer', { competitionId })),

@@ -56,8 +56,15 @@ export function createRemoteAdminPort(opts: RemotePortOptions): RemoteAdminPort 
   const servers = () => [...remoteServers.values()].map(entry => entry.server);
   return {
     networkInterfaces: listNetworkInterfaces,
-    start: async (competitionId, { port, host, useHttps }) => {
-      const result = await startRemoteServer(opts.lifecycle, competitionId, port, host, useHttps);
+    start: async (competitionId, { port, host, useHttps, publicDisplay }) => {
+      const result = await startRemoteServer(
+        opts.lifecycle,
+        competitionId,
+        port,
+        host,
+        useHttps,
+        publicDisplay
+      );
       if (result.success) return result.serverInfo;
       throw startRefusal(result.error, result.port);
     },

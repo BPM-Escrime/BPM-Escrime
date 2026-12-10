@@ -30,6 +30,11 @@ describe('cycle de vie du serveur distant (#1341, #1981)', () => {
         }),
         getServerUrl: () => `http://10.0.0.1:${s.port}`,
         getLocalIPAddress: () => '10.0.0.1',
+        publicDisplay: {
+          status: () => ({ enabled: false }),
+          start: vi.fn(async () => undefined),
+          stop: vi.fn(async () => undefined),
+        },
       };
       return s;
     };

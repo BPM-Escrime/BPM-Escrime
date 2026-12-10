@@ -177,12 +177,12 @@ export interface RemoteAdminPort {
   /** Démarre le serveur de l'épreuve ; refuse par CommandError / ApiError (déjà démarré, TLS, port) */
   start(
     competitionId: string,
-    options: { port?: number; host?: string; useHttps?: boolean }
+    options: { port?: number; host?: string; useHttps?: boolean; publicDisplay?: boolean }
   ): Promise<RemoteServerInfo>;
   /** Recharge à chaud (port, interface, HTTPS) sans perdre session ni pistes */
   reload(
     competitionId: string,
-    options: { port?: number; host?: string; useHttps?: boolean }
+    options: { port?: number; host?: string; useHttps?: boolean; publicDisplay?: boolean }
   ): Promise<RemoteServerInfo>;
   /** Adresse du serveur de l'épreuve ; undefined : non démarré */
   info(competitionId: string): RemoteServerInfo | undefined;

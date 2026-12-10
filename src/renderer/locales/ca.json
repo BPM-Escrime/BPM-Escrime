@@ -1377,6 +1377,7 @@
     "section_network": "Xarxa",
     "port_invalid": "Port no vàlid (1–65535)",
     "enable_https": "Activa HTTPS (connexió xifrada)",
+    "public_display": "Pantalla HTTP per a OBS (només lectura, port 9066)",
     "https_short": "HTTPS",
     "https_hint": "Certificat autosignat: les tauletes hauran d'acceptar una sola vegada l'avís de seguretat del navegador.",
     "http_warning": "Xarxa sense xifrar: contrasenyes i sessions llegibles per qualsevol dispositiu de la wifi.",

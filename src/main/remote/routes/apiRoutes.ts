@@ -193,6 +193,11 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
   });
 
   // Arena routes
+  // Statut de l'affichage public HTTP (configurateur d'overlay, ADR-0065)
+  ctx.app.get('/api/public-display', (req, res) => {
+    res.json(ctx.publicDisplay.status());
+  });
+
   ctx.app.get('/api/arenas', (req, res) => {
     res.json(ctx.getVisibleArenas().map(a => ctx.toPublicArena(a)));
   });
@@ -452,6 +457,7 @@ export const API_ROUTE_CONTEXT_KEYS = {
   state: [
     'app',
     'db',
+    'publicDisplay',
     'session',
     'isTrainingMode',
     'arenas',

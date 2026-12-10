@@ -28,6 +28,8 @@ export function RemoteHeaderSection({ ctx }: { ctx: RemoteScoreManagerCtx }) {
     setSelectedInterface,
     useHttps,
     setUseHttps,
+    publicDisplay,
+    setPublicDisplay,
     handleStopRemote,
   } = ctx;
 
@@ -99,6 +101,21 @@ export function RemoteHeaderSection({ ctx }: { ctx: RemoteScoreManagerCtx }) {
                       disabled={isLoading}
                     />{' '}
                     {t('rsm.https_short')}
+                  </label>
+                  <label style={RSM_STYLES.portActiveLabel}>
+                    <input
+                      type="checkbox"
+                      checked={publicDisplay}
+                      onChange={e => {
+                        setPublicDisplay(e.target.checked);
+                        localStorage.setItem(
+                          'bellepoule-remote-public-display',
+                          String(e.target.checked)
+                        );
+                      }}
+                      disabled={isLoading}
+                    />{' '}
+                    {t('rsm.public_display')}
                   </label>
                   <button
                     className="btn-secondary"

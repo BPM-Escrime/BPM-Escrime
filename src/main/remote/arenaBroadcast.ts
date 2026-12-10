@@ -27,6 +27,8 @@ export interface ArenaBroadcastContext extends ArenaRulesContext {
   readonly getArena: S['getArena'];
   readonly getSessionReferees: S['getSessionReferees'];
   readonly io: S['io'];
+  /** Affichage public HTTP (ADR-0065) : reçoit les mêmes mises à jour, projetées */
+  readonly publicDisplay?: S['publicDisplay'];
   readonly notifyKioskData: S['notifyKioskData'];
   readonly session: S['session'];
   readonly sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
@@ -127,6 +129,7 @@ export function broadcastArenaUpdate(
   // Émission limitée à la room de l'arène (les clients join_arena à la connexion) :
   // évite d'envoyer chaque update (photos base64 incluses) à tous les clients de toutes les arènes
   ctx.io.to(`arena:${arenaId}`).emit(`arena:${arenaId}:update`, payload);
+  ctx.publicDisplay?.broadcast(arenaId, payload);
   ctx.notifyKioskData();
 
   notifyScreen({
@@ -173,6 +176,7 @@ export const ARENA_BROADCAST_CONTEXT_KEYS = {
     'EVENT_BUFFER_MAX',
     'EVENT_BUFFER_TTL_MS',
     'io',
+    'publicDisplay',
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',

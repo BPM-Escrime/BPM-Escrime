@@ -1,0 +1,274 @@
+/**
+ * Port d'affichage public HTTP en lecture seule (ADR-0065, #2642) : routes servies, projection
+ * des données, et serveur réel (HTTP + Socket.IO rôle overlay).
+ */
+import { describe, it, expect, afterEach } from 'vitest';
+import * as http from 'http';
+import type { AddressInfo } from 'net';
+import { io as ioClient, type Socket } from 'socket.io-client';
+import {
+  displayArena,
+  displayFencer,
+  projectDisplayUpdate,
+  publicDisplayPort,
+  publicDisplayRoute,
+} from './publicDisplay';
+import { PublicDisplay, type PublicDisplayDeps } from './publicDisplayServer';
+import type { Arena, ArenaUpdate } from '../../shared/types/remote';
+
+const fencer = {
+  id: 'f1',
+  lastName: 'DUPONT',
+  firstName: 'Jean',
+  club: 'Escrime Club',
+  nationality: 'FRA',
+  license: 'L-123',
+  birthDate: '1990-01-01',
+  photo: 'data:image/png;base64,AAAA',
+};
+
+const arenaFixture = {
+  id: 'arena1',
+  name: 'Piste 1',
+  number: 1,
+  status: 'in_progress',
+  startTime: null,
+  settings: { secret: true },
+  password: 'mdp-arbitre',
+  swapped: false,
+  currentMatch: {
+    id: 'm1',
+    fencerA: fencer,
+    fencerB: { id: 'f2', lastName: 'MARTIN', firstName: 'Paul', license: 'L-9' },
+    scoreA: 3,
+    scoreB: 2,
+  },
+} as unknown as Arena;
+
+describe('publicDisplayPort', () => {
+  it('ajoute 1000 au port de saisie', () => {
+    expect(publicDisplayPort(8066)).toBe(9066);
+    expect(publicDisplayPort(8067)).toBe(9067);
+  });
+});
+
+describe('publicDisplayRoute', () => {
+  it('sert la page overlay en GET et HEAD, avec ou sans alias', () => {
+    expect(publicDisplayRoute('GET', '/arene1/overlay')).toEqual({ kind: 'overlay' });
+    expect(publicDisplayRoute('HEAD', '/arena2/overlay')).toEqual({ kind: 'overlay' });
+  });
+
+  it('sert les statiques de la page overlay seulement', () => {
+    expect(publicDisplayRoute('GET', '/common.js')).toEqual({ kind: 'asset' });
+    expect(publicDisplayRoute('GET', '/tokens.css')).toEqual({ kind: 'asset' });
+    expect(publicDisplayRoute('GET', '/app.js')).toBeNull();
+  });
+
+  it("sert l'état d'une arène en lecture", () => {
+    expect(publicDisplayRoute('GET', '/api/arenas/arena1')).toEqual({
+      kind: 'arena',
+      arenaId: 'arena1',
+    });
+  });
+
+  it('sert les scripts externalisés des pages (/_a/<hash>.js) seulement', () => {
+    expect(publicDisplayRoute('GET', '/_a/0a1b2c3d.js')).toEqual({ kind: 'asset' });
+    expect(publicDisplayRoute('GET', '/_a/../secret.js')).toBeNull();
+    expect(publicDisplayRoute('GET', '/_a/0a1b2c3d.css')).toBeNull();
+  });
+
+  it('refuse toute autre route et toute écriture', () => {
+    expect(publicDisplayRoute('GET', '/arene1/referee')).toBeNull();
+    expect(publicDisplayRoute('GET', '/api/arenas/arena1/obs-json')).toBeNull();
+    expect(publicDisplayRoute('GET', '/api/referees/rotation-report')).toBeNull();
+    expect(publicDisplayRoute('GET', '/overlay-config')).toBeNull();
+    expect(publicDisplayRoute('POST', '/arene1/overlay')).toBeNull();
+    expect(publicDisplayRoute('PUT', '/api/arenas/arena1')).toBeNull();
+  });
+});
+
+describe('projection des données', () => {
+  it('ne garde du tireur que le nom, le club et la nation', () => {
+    expect(displayFencer(fencer)).toEqual({
+      id: 'f1',
+      lastName: 'DUPONT',
+      firstName: 'Jean',
+      club: 'Escrime Club',
+      nationality: 'FRA',
+    });
+    expect(displayFencer(undefined)).toBeNull();
+  });
+
+  it('retire tablettes, prochain match et appareil de piste de la mise à jour', () => {
+    const update = {
+      arenaId: 'arena1',
+      status: 'in_progress',
+      match: { id: 'm1', scoreA: 1, fencerA: fencer, fencerB: fencer },
+      fencerA: fencer,
+      referees: [{ id: 'r1', name: 'Arbitre' }],
+      nextMatch: { id: 'm2', fencerA: fencer },
+      cyrano: { deviceId: 'x' },
+    } as unknown as ArenaUpdate;
+    const out = projectDisplayUpdate(update) as Record<string, unknown>;
+    expect(out).not.toHaveProperty('referees');
+    expect(out).not.toHaveProperty('nextMatch');
+    expect(out).not.toHaveProperty('cyrano');
+    expect(out.status).toBe('in_progress');
+    expect(out.fencerA).toEqual(displayFencer(fencer));
+    const match = out.match as { scoreA: number; fencerA: unknown };
+    expect(match.scoreA).toBe(1);
+    expect(match.fencerA).toEqual(displayFencer(fencer));
+    expect(JSON.stringify(out)).not.toContain('L-123');
+    expect(JSON.stringify(out)).not.toContain('photo');
+  });
+
+  it("ne sert de l'arène ni mot de passe ni réglages", () => {
+    const out = displayArena(arenaFixture);
+    expect(out).not.toHaveProperty('password');
+    expect(out).not.toHaveProperty('settings');
+    expect(out.id).toBe('arena1');
+    const match = out.currentMatch as { fencerB: unknown; scoreA: number };
+    expect(match.scoreA).toBe(3);
+    expect(JSON.stringify(out)).not.toContain('L-9');
+    expect(JSON.stringify(out)).not.toContain('mdp-arbitre');
+  });
+});
+
+describe('PublicDisplay (serveur réel)', () => {
+  const cleanups: Array<() => Promise<void> | void> = [];
+  afterEach(async () => {
+    while (cleanups.length) await cleanups.pop()!();
+  });
+
+  function makeDisplay(overrides: Partial<PublicDisplayDeps> = {}) {
+    const deps: PublicDisplayDeps = {
+      getArena: id => (id === 'arena1' ? arenaFixture : null),
+      getLastUpdate: () => ({ arenaId: 'arena1', status: 'in_progress' }) as ArenaUpdate,
+      sendHtml: (_name, res) => {
+        res.status(200).type('html').send('<!DOCTYPE html><p>overlay</p>');
+      },
+      sendAsset: (_req, res) => {
+        res.status(200).type('js').send('// asset');
+        return true;
+      },
+      ...overrides,
+    };
+    const display = new PublicDisplay(deps);
+    cleanups.push(() => display.stop());
+    return display;
+  }
+
+  function request(
+    port: number,
+    method: string,
+    path: string
+  ): Promise<{ status: number; body: string; headers: http.IncomingHttpHeaders }> {
+    return new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, method, path }, res => {
+        let body = '';
+        res.on('data', c => (body += c));
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body, headers: res.headers }));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+  }
+
+  const portOf = (display: PublicDisplay): number => {
+    const server = (display as unknown as { server: http.Server }).server;
+    return (server.address() as AddressInfo).port;
+  };
+
+  it('désactivé par défaut : aucune écoute', () => {
+    const display = makeDisplay();
+    expect(display.status()).toEqual({ enabled: false });
+  });
+
+  it("sert l'overlay, son état d'arène et ses statiques, 404 pour le reste", async () => {
+    const display = makeDisplay();
+    await display.start(0, '127.0.0.1');
+    const port = portOf(display);
+    expect(display.status()).toMatchObject({ enabled: true, port: 0 });
+
+    const page = await request(port, 'GET', '/arene1/overlay?theme=dark');
+    expect(page.status).toBe(200);
+    expect(page.body).toContain('overlay');
+
+    const api = await request(port, 'GET', '/api/arenas/arena1');
+    expect(api.status).toBe(200);
+    expect(api.body).not.toContain('mdp-arbitre');
+    expect(api.body).not.toContain('L-123');
+
+    expect((await request(port, 'GET', '/api/arenas/arena9')).status).toBe(404);
+    expect((await request(port, 'GET', '/api/referees/rotation-report')).status).toBe(404);
+    expect((await request(port, 'GET', '/overlay-config')).status).toBe(404);
+    expect((await request(port, 'POST', '/arene1/overlay')).status).toBe(404);
+    // Pas de cookie posé sur ce port
+    expect(page.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('socket : seul le rôle overlay rejoint et reçoit les mises à jour projetées', async () => {
+    const display = makeDisplay();
+    await display.start(0, '127.0.0.1');
+    const port = portOf(display);
+
+    const overlay: Socket = ioClient(`http://127.0.0.1:${port}`, {
+      transports: ['websocket'],
+      reconnection: false,
+    });
+    cleanups.push(() => {
+      overlay.disconnect();
+    });
+    const first = new Promise<Record<string, unknown>>(resolve => {
+      overlay.on('arena:arena1:update', (data: Record<string, unknown>) => resolve(data));
+    });
+    await new Promise<void>(resolve => overlay.on('connect', () => resolve()));
+    overlay.emit('join_arena', { arenaId: 'arena1', role: 'overlay' });
+    expect((await first).status).toBe('in_progress');
+
+    const refused: Socket = ioClient(`http://127.0.0.1:${port}`, {
+      transports: ['websocket'],
+      reconnection: false,
+    });
+    cleanups.push(() => {
+      refused.disconnect();
+    });
+    const dropped = new Promise<string>(resolve => refused.on('disconnect', r => resolve(r)));
+    await new Promise<void>(resolve => refused.on('connect', () => resolve()));
+    refused.emit('join_arena', { arenaId: 'arena1', role: 'kiosk' });
+    await dropped;
+
+    const live = new Promise<Record<string, unknown>>(resolve => {
+      overlay.on('arena:arena1:update', (data: Record<string, unknown>) => resolve(data));
+    });
+    display.broadcast('arena1', {
+      arenaId: 'arena1',
+      status: 'finished',
+      referees: [{ id: 'r1' }],
+    } as unknown as ArenaUpdate);
+    const update = await live;
+    expect(update.status).toBe('finished');
+    expect(update).not.toHaveProperty('referees');
+  });
+
+  it('port pris : erreur gardée dans le statut, serveur de saisie non touché', async () => {
+    const blocker = http.createServer();
+    await new Promise<void>(resolve => blocker.listen(0, '127.0.0.1', () => resolve()));
+    cleanups.push(() => new Promise<void>(resolve => blocker.close(() => resolve())));
+    const busy = (blocker.address() as AddressInfo).port;
+
+    const display = makeDisplay();
+    await expect(display.start(busy, '127.0.0.1')).rejects.toThrow();
+    expect(display.status().enabled).toBe(false);
+    expect(display.status().error).toBeTruthy();
+  });
+
+  it('stop ferme le port', async () => {
+    const display = makeDisplay();
+    await display.start(0, '127.0.0.1');
+    const port = portOf(display);
+    await display.stop();
+    expect(display.status()).toEqual({ enabled: false });
+    await expect(request(port, 'GET', '/arene1/overlay')).rejects.toThrow();
+  });
+});

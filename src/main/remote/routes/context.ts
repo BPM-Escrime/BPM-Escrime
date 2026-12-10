@@ -54,6 +54,8 @@ export interface RouteContext {
   /** Arbitre virtuel de la démo autonome (null hors démo) */
   readonly demoPlayer: DemoPlayer | null;
   sendHtmlFromMemory(filename: string, res: express.Response): void;
+  /** Statut de l'affichage public HTTP (ADR-0065) : lecture seule */
+  readonly publicDisplay: { status(): { enabled: boolean; port?: number; error?: string } };
   checkArenaAuth(arenaId: string, cookieHeader: string | undefined): boolean;
   hasAnyValidToken(cookieHeader: string | undefined): boolean;
   computePhaseEta(): PhaseEtaSummary;
