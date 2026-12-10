@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 90 | 937 |
+| `src/shared/utils/` | 91 | 943 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -113,7 +113,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 206 | 1903 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 52 | 286 |
-| `src/renderer/components/` | 187 | 1184 |
+| `src/renderer/components/` | 188 | 1187 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 512 |
 | `src/renderer/api/` | 10 | 46 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 106 | 1330 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **830** | **6882** |
+| **Total** | **832** | **6891** |
 
-Unitaires : 803 fichiers, 6815 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 805 fichiers, 6824 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1195,6 +1195,19 @@ Unitaires : 803 fichiers, 6815 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - poule : titre personnalisé d’un modèle « classement » ignoré
 - **exportFullCompetitionPDF – coins OCR (#1712)**
   - pas de cadre OCR fixe répété sur toutes les pages du dossier
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/pdfColumnWidths.test.ts</code> — 6 tests</summary>
+
+- **Largeur des colonnes (#2475)**
+  - columnWidth : entier de 5 à 120 mm, sinon automatique
+  - templateColumnWidths : largeurs valides du modèle de ce type seulement
+  - poule : largeur sur l’en-tête de la colonne
+  - tableau : largeur du modèle sur la colonne, défaut sinon
+  - classements : général, final et équipes
+  - withWidth : chaque en-tête de la colonne (Quest : deux)
 
 </details>
 
@@ -7546,6 +7559,16 @@ Unitaires : 803 fichiers, 6815 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - le bouton annuler ferme la modale
   - pré-remplit et verrouille les champs depuis le .zip de l'extranet (#1938)
   - niveau GREG de l'import visible et modifiable dans Propriétés à la création (#1328)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/PdfTemplateEditor.width.test.tsx</code> — 3 tests</summary>
+
+- **PdfTemplateEditor : largeur des colonnes**
+  - une saisie par colonne ; largeur enregistrée sur la colonne
+  - vide ou hors bornes : largeur retirée (automatique)
+  - pas de largeur pour les sections
 
 </details>
 
