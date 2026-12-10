@@ -9,6 +9,8 @@ import { Category, Gender, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
+import { progressInputOf } from './competitionProgress';
+import { writeSession } from './sport';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -54,5 +56,48 @@ d('listCompetitionProgress', () => {
         matchesTotal: null,
       },
     ]);
+  });
+
+  it('une écriture de l’état de session est relue : la phase suit (cache invalidé)', async () => {
+    const comp = db.createCompetition({
+      title: 'Test',
+      date: new Date('2026-12-10'),
+      weapon: Weapon.EPEE,
+      gender: Gender.MALE,
+      category: Category.SENIOR,
+      settings: buildDefaultCompetitionSettings({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+      }) as never,
+    });
+    expect((await list())[0].phase.kind).toBe('not_started');
+    writeSession(ctx, comp.id, { currentPhase: 6 });
+    expect((await list())[0].phase.kind).toBe('finished');
+  });
+});
+
+describe('progressInputOf — entrée de la règle tirée de l’état projeté', () => {
+  const m = (status: string) => ({ status }) as never;
+  it('tableaux de groupe et consolantes de groupe lus, équipes transmises', () => {
+    const input = progressInputOf({
+      currentPhase: 5,
+      currentPoolRound: 1,
+      pools: [],
+      barrages: [],
+      tableauMatches: [],
+      finalResults: [],
+      consolationBrackets: [{ matches: [{ round: 2 }] }],
+      groupTableaux: {
+        A: { tableauMatches: [{ round: 4 }], consolationBrackets: [{ matches: [{ round: 2 }] }] },
+      },
+      teams: { poolMatches: [m('finished')], tableauMatches: [m('not_started')] },
+    } as never);
+    expect(input?.tableaux).toEqual([[{ round: 4 }]]);
+    expect(input?.consolations).toEqual([[{ round: 2 }], [{ round: 2 }]]);
+    expect(input?.teams).toEqual({ pool: [m('finished')], tableau: [m('not_started')] });
+  });
+
+  it('pas d’état : entrée absente', () => {
+    expect(progressInputOf(null)).toBeNull();
   });
 });

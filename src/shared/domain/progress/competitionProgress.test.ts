@@ -157,7 +157,7 @@ describe('competitionProgressOf — cas complémentaires (ADR-0062)', () => {
     expect(r).toEqual({ phase: { kind: 'tableau' }, matchesEntered: null, matchesTotal: null });
   });
 
-  it('épreuve par équipes : phase déduite de currentPhase, sans compte de matchs', () => {
+  it('épreuve par équipes : phase déduite de currentPhase (comptes : voir plus bas)', () => {
     expect(competitionProgressOf(base({ currentPhase: 10 })).phase).toEqual({ kind: 'check_in' });
     expect(competitionProgressOf(base({ currentPhase: 11 })).phase.kind).toBe('pools');
     expect(competitionProgressOf(base({ currentPhase: 12 })).phase.kind).toBe('tableau');

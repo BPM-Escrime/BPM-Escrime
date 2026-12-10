@@ -17,7 +17,7 @@ import { readSession } from './sessionView';
 import { teamsState } from './teams';
 
 /** Entrée de la règle d'avancement tirée de l'état (null : épreuve jamais ouverte) */
-function progressInputOf(state: ReturnType<typeof competitionState>): ProgressInput | null {
+export function progressInputOf(state: ReturnType<typeof competitionState>): ProgressInput | null {
   if (!state) return null;
   const groups = Object.values(state.groupTableaux ?? {});
   return {

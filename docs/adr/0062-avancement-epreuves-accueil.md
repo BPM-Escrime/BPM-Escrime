@@ -46,14 +46,14 @@
 - Tests : domaine (phase par état, compte par phase, « non commencée », tableau sans matchs) ; `contractNaming.test.ts` ; composant (libellés, barre, badge annoncé).
 - Coût : une lecture de l'état de chaque épreuve par rafraîchissement, bornée par la révision ; pas de stockage.
 
-## Réponses du mainteneur (validées avant le code)
+## Réponses du mainteneur (reçues le 2026-12-10, avant le code)
 
 1. **Phase en cours** : la première non terminée (poules, puis barrages, puis tableau). Une épreuve en poules avec un tableau déjà préparé affiche les poules.
 2. **Barrages et classement inclus** dans le compte « matchs » : les matchs de barrage forment la phase « Classement » ; les matchs des tableaux de classement (consolante) sont décomptés avec la phase « Tableau ».
 3. **Requête dédiée** `listCompetitionProgress` : `CompetitionSchema` inchangé.
 4. **Badge « Appel DT » : attend l'ADR-0059**. Aucun compte provisoire.
 
-## Amendements (revue /adr-check, validés par le mainteneur)
+## Amendements (revue /adr-check, validés par le mainteneur le 2026-12-10)
 
 - **§2, compte des poules** : règle de fin de poule (match terminé, ou tireur retiré), et non « FINISHED » strict. Sans cela, une poule close avec un retrait resterait à moins de 100 %.
 - **§3, rafraîchissement** : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.
