@@ -3596,7 +3596,7 @@ dans la vue arbitre. <strong>Appareils déclarés sur la salle</strong> (#2117, 
 ceux de sa salle et peut seulement passer une piste en manuel.
 Validation de fin unifiée : règles uniques dans <code>src/shared/domain/match/matchEndValidation.ts</code>,
 partagées par l'appareil, la tablette et la fin de match d'arène.
-Cartons P (EFP1.1) lus sur l'appareil et repris dans le <code>DISP</code> (jaune P compris, #2214) ; test de bout en bout
+Cartons P (EFP1.1) lus sur l'appareil et repris dans le <code>DISP</code> (#2214 ; jaune P ignoré depuis t.124 d'août 2026, ADR-0028 § 5 bis) ; test de bout en bout
 (<code>e2e.test.ts</code>, UDP réel, lancé avec les tests unitaires en CI).
 <strong>Couche multi-protocole</strong> (§ 2 septies) : modèle commun <code>src/main/piste/</code>, pilote Cyrano,
 barrière d'entrée des arènes (<code>ArenaInputGate</code>). <strong>Équipes</strong> (<code>Type=T</code>, § 2 octies) : relais FIE
@@ -3707,7 +3707,7 @@ la fin du relais → ACK et rencontre décidée).</p>
 </tr>
 <tr>
 <td><code>pisteState.ts</code></td>
-<td>État d'appareil rapporté au match : côtés A / B par <strong>Id</strong> (<code>mapPisteSides</code>, troncature fournie par le pilote), cartons au format des arènes (<code>sideCards</code>, <code>cardCounts</code> ; cartons P : l'appareil montre un niveau, <code>sideCards</code> le déplie en suite t.124 — rouge P = <code>p-yellow</code>, <code>p-red</code> ; noir P = <code>p-yellow</code>, <code>p-red</code>, <code>p-black</code> —, #2214), validation de fin (<code>validatePisteEnd</code>, <code>pisteEndOutcome</code>) sur les règles de <code>shared/domain/match/matchEndValidation.ts</code>.</td>
+<td>État d'appareil rapporté au match : côtés A / B par <strong>Id</strong> (<code>mapPisteSides</code>, troncature fournie par le pilote), cartons au format des arènes (<code>sideCards</code>, <code>cardCounts</code> ; cartons P : l'appareil montre un niveau, <code>sideCards</code> le déplie en suite t.124 d'août 2026 — rouge P = <code>p-red</code> ; noir P = <code>p-red</code>, <code>p-black</code> —, #2214 ; poule individuelle : aucun carton P, tracé une fois par piste, t.124.1), validation de fin (<code>validatePisteEnd</code>, <code>pisteEndOutcome</code>) sur les règles de <code>shared/domain/match/matchEndValidation.ts</code>.</td>
 </tr>
 <tr>
 <td><code>arenaInputGate.ts</code></td>
@@ -4187,7 +4187,7 @@ modification de l'arène équipe (tablette, DT, appareil) prévient le hub (<cod
 </tr>
 <tr>
 <td>INFO actif</td>
-<td>score cumulé → score du relais en cours (cumul − relais terminés). Mêmes bornes que la tablette : un cumul inférieur aux relais terminés ou au-delà du palier du relais (<code>relayCapFor</code> : n × 5, plafonné à 45, dépassé d'une touche par rouge adverse enregistré dans le relais, t.41.1) est ignoré, tracé, et le cumul de l'arène renvoyé. Cartons : <strong>d'abord</strong>, chaque jaune ou rouge montré et pas encore enregistré pour ce tireur dans la rencontre (<code>newDeviceCards</code>) est enregistré par <code>giveRelayCard</code> avec le type, sans motif (« groupe à compléter »), source <code>cyrano</code> ; un refus du moteur est tracé une fois et ne change ni le score ni la réponse à la fin du relais ; <code>deviceCards</code> (mémoire) ne sert plus qu'au DISP. Cartons P (P-card, rang le plus haut des deux zones : 1 jaune P, 2 ou 3 rouge P, 4 ou 5 noir P) : jaune P et rouge P pas encore enregistrés → <code>givePassivityCard</code> (aux deux équipes, escalade de la rencontre), le noir P attend l'END ; DISP : cartons P enregistrés repris aux deux tireurs. Chrono du relais (3 min − temps restant)</td>
+<td>score cumulé → score du relais en cours (cumul − relais terminés). Mêmes bornes que la tablette : un cumul inférieur aux relais terminés ou au-delà du palier du relais (<code>relayCapFor</code> : n × 5, plafonné à 45, dépassé d'une touche par rouge adverse enregistré dans le relais, t.41.1) est ignoré, tracé, et le cumul de l'arène renvoyé. Cartons : <strong>d'abord</strong>, chaque jaune ou rouge montré et pas encore enregistré pour ce tireur dans la rencontre (<code>newDeviceCards</code>) est enregistré par <code>giveRelayCard</code> avec le type, sans motif (« groupe à compléter »), source <code>cyrano</code> ; un refus du moteur est tracé une fois et ne change ni le score ni la réponse à la fin du relais ; <code>deviceCards</code> (mémoire) ne sert plus qu'au DISP. Cartons P (P-card, rang le plus haut des deux zones : 2 ou 3 rouge P, 4 ou 5 noir P ; 1, jaune P, ignoré) : rouge P pas encore enregistré → <code>givePassivityCard</code> (aux deux équipes, escalade de la rencontre), le noir P attend l'END ; DISP : cartons P enregistrés repris aux deux tireurs. Chrono du relais (3 min − temps restant)</td>
 </tr>
 <tr>
 <td>END d'un relais intermédiaire</td>
@@ -4481,7 +4481,7 @@ Ses commandes reprennent la télécommande WSG des Saint-Georges SG31 / SG32 :</
 <tr>
 <td>Cartons P (EFP1.1)</td>
 <td><code>pcr+</code> <code>pcr-</code> <code>pcl+</code> <code>pcl-</code></td>
-<td>champ 12 de la zone du tireur, 0 à 5 : 1 jaune P, 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P ; ∧ monte d'un cran, ∨ descend ; <code>cards0</code> les efface ; repris d'un DISP (match rappelé, correction) ; absents des trames en EFP1</td>
+<td>champ 12 de la zone du tireur, 0 à 5 : 1 jaune P (ignoré par BPM - Escrime depuis t.124 d'août 2026), 2 rouge P, 3 deux rouges P, 4 noir P, 5 deux noirs P ; ∧ monte d'un cran, ∨ descend ; <code>cards0</code> les efface ; repris d'un DISP (match rappelé, correction) ; absents des trames en EFP1</td>
 </tr>
 <tr>
 <td>Bloc PC</td>
@@ -4601,9 +4601,10 @@ Chaque anomalie : exporter le journal (il se rejoue dans le simulateur, § 3) et
       tireur, statut <code>A</code> repris ; le match rappelé (PREV) conserve l'abandon.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Exclusion</strong> (EXPULSION) : fin acceptée, tireur exclu, DT prévenu (rapport FFE si carton
       noir) ; statut <code>E</code> repris.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Cartons P</strong> (EFP1.1, champ 12) : jaune P, rouge P (×1 puis ×2), noir P (×1 puis ×2) :
-      valeurs 1 à 5 reprises dans le journal, cartons enregistrés (<code>p-yellow</code> / <code>p-red</code> /
-      <code>p-black</code>) et visibles sur la feuille ; DISP suivant renvoie le niveau (t.124 : 0, 1, 2 ou 4).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Cartons P</strong> (EFP1.1, champ 12) : rouge P (×1 puis ×2), noir P (×1 puis ×2), au tableau :
+      valeurs 2 à 5 reprises dans le journal, cartons enregistrés (<code>p-red</code> / <code>p-black</code>) et
+      visibles sur la feuille ; DISP suivant renvoie le niveau (t.124 d'août 2026 : 0, 2 ou 4).
+      Jaune P (1) : ignoré. En poule individuelle : aucun carton P enregistré, tracé une fois.</li>
 </ul>
 <p><strong>Mode connecté (HELLO « Toujours », § Saint-George SG31 / SG32)</strong></p>
 <p>Pilote démarré avec HELLO « Toujours » (Paramètres → Salles et pistes), une seule piste, match

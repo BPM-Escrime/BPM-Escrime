@@ -4017,7 +4017,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>givePassivityCard</code></td>
-<td>commande (<code>score:write</code>) — carton P (non-combativité, t.124) aux deux équipes, relais FIE des armes olympiques seulement (Sabre Laser, arme à la carte : <code>unsupported_format</code>) ; escalade jaune P, rouge P, noir P sur la rencontre, sans touche écrite ; noir P : rencontre décidée pour l'équipe au score supérieur des relais terminés, à égalité au meilleur classement (rang du tableau ; en poule, rang d'entrée de l'équipe, ADR-0044) ; <code>PassivityCardGiven</code> (ADR-0028, lot C4)</td>
+<td>commande (<code>score:write</code>) — carton P (non-combativité, t.124) aux deux équipes, relais FIE des armes olympiques seulement (Sabre Laser, arme à la carte : <code>unsupported_format</code>) ; escalade rouge P, puis noir P sur la rencontre (t.124 d'août 2026 ; un jaune P d'avant le 2026-12-09 ne compte pas), sans touche écrite ; noir P : rencontre décidée pour l'équipe au score supérieur des relais terminés, à égalité au meilleur classement (rang du tableau ; en poule, rang d'entrée de l'équipe, ADR-0044) ; <code>PassivityCardGiven</code> (ADR-0028, lot C4)</td>
 <td><code>give_passivity_card</code></td>
 </tr>
 <tr>
@@ -4342,7 +4342,7 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 </tr>
 <tr>
 <td><code>givePassivityCard</code></td>
-<td><code>PassivityCardGiven { matchId, cardId, type }</code> (<code>yellow</code> / <code>red</code> / <code>black</code>) ; noir P : <code>TeamMatchDecided</code>, <code>TeamMatchScheduled</code> au tableau, même <code>commandId</code></td>
+<td><code>PassivityCardGiven { matchId, cardId, type }</code> (<code>red</code> / <code>black</code> ; <code>yellow</code> lu dans les journaux d'avant le 2026-12-09) ; noir P : <code>TeamMatchDecided</code>, <code>TeamMatchScheduled</code> au tableau, même <code>commandId</code></td>
 </tr>
 <tr>
 <td><code>cancelRelayCard</code> / <code>cancelTeamCard</code></td>
