@@ -606,7 +606,12 @@ const TeamPoolView: React.FC<Props> = ({
                                 <span key={c.id} className="inline-flex items-center">
                                   <CardIcon
                                     type={c.type}
-                                    label={t('teams.teamCardTooltip', { type: c.type })}
+                                    label={
+                                      // Motif affiché seulement s'il est connu (ADR-0028 § 9, #2184)
+                                      c.reason
+                                        ? `${t('teams.teamCardTooltip', { type: c.type })} — ${t('teams.teamCardEscalate')}`
+                                        : t('teams.teamCardTooltip', { type: c.type })
+                                    }
                                   />
                                   {onCancelCard && (
                                     <TipButton

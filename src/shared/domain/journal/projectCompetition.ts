@@ -106,6 +106,12 @@ export interface TeamCardFact {
   /** Carton individuel : relais et tireur */
   relayId?: string;
   fencerId?: string;
+  /**
+   * Motif (docs/adr/0028 § 7, #2184) : carton E `late_designation` ou `null` (événement
+   * antérieur sans motif : `late_designation`) ; carton de relais, code de `CardReason` ou
+   * `null` ; absent pour un carton P
+   */
+  reason?: string | null;
 }
 
 /** Épreuve par équipes : poules tirées et rencontres créées (docs/adr/0024) */

@@ -10,6 +10,7 @@ import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
 import type { TableauDrawFact, TeamsFact } from './projectCompetition';
 import type { TableauDrawMode } from '../tableau/tableauDraw';
 import { PASSIVITY_TYPE_PREFIX } from '../teams/passivityCardTypes';
+import { TEAM_CARD_REASON } from '../teams/teamCards';
 import { dependentTeamMatches, tableOfMatch } from '../teams/teamClassification';
 
 /** Tirage rejoué depuis la charge d'un événement (graine, ou tirage manuel) */
@@ -149,15 +150,17 @@ export function projectTeamEvent(current: TeamsFact | null, event: TeamEvent): T
     }
     // Cartons (docs/adr/0028) : rangés par rencontre, retirés à l'annulation
     case JOURNAL_EVENT.teamCardGiven: {
-      const { matchId, teamId, cardId, type } = event.payload;
+      const { matchId, teamId, cardId, type, reason } = event.payload;
       markCardMatch(teams, matchId);
-      teams.cards.push({ cardId, matchId, teamId, type });
+      // Événement antérieur à #2184 sans motif : `late_designation`, motif écrit à l'époque
+      const motif = reason === undefined ? TEAM_CARD_REASON : reason;
+      teams.cards.push({ cardId, matchId, teamId, type, reason: motif });
       break;
     }
     case JOURNAL_EVENT.relayCardGiven: {
-      const { matchId, relayId, fencerId, cardId, type } = event.payload;
+      const { matchId, relayId, fencerId, cardId, type, reason } = event.payload;
       markCardMatch(teams, matchId);
-      teams.cards.push({ cardId, matchId, relayId, fencerId, type });
+      teams.cards.push({ cardId, matchId, relayId, fencerId, type, reason });
       break;
     }
     case JOURNAL_EVENT.passivityCardGiven: {

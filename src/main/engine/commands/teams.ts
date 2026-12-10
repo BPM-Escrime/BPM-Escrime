@@ -52,6 +52,7 @@ import {
 } from '../../../shared/domain/teams/teamWithdrawal';
 import type { Card } from '../../../shared/types';
 import { PASSIVITY_TYPE_PREFIX } from '../../../shared/domain/teams/passivityCardTypes';
+import { TEAM_CARD_REASON } from '../../../shared/domain/teams/teamCards';
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, readJournal, recordEvents } from './eventLog';
@@ -494,6 +495,7 @@ function matchDTO(m: TeamMatchRow & { position?: number | null }, pool: boolean,
         id: c.id,
         teamId: c.teamId,
         type: c.type as 'white' | 'yellow' | 'red' | 'black',
+        reason: c.reason === TEAM_CARD_REASON ? TEAM_CARD_REASON : null,
         at: c.createdAt,
       })),
     passivityCards: cards.passivityCards
@@ -775,11 +777,17 @@ export function teamStateView(ctx: CommandContext, comp: Competition): TeamState
         finished: b.status === 'finished',
       })),
       cards: [
-        ...m.teamCards.map(c => ({ id: c.id, type: c.type, teamId: c.teamId })),
+        ...m.teamCards.map(c => ({ id: c.id, type: c.type, teamId: c.teamId, reason: c.reason })),
         // Carton P : ni équipe ni tireur, type tel que rangé en table (journal : même forme)
         ...m.passivityCards.map(c => ({ id: c.id, type: `${PASSIVITY_TYPE_PREFIX}${c.type}` })),
         ...m.bouts.flatMap(b =>
-          b.cards.map(c => ({ id: c.id, type: c.type, relayId: b.id, fencerId: c.fencerId }))
+          b.cards.map(c => ({
+            id: c.id,
+            type: c.type,
+            relayId: b.id,
+            fencerId: c.fencerId,
+            reason: c.reason,
+          }))
         ),
       ],
     })),

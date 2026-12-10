@@ -3,8 +3,9 @@
  * Un événement est un fait accompli, nommé au passé ; sa charge porte des identifiants,
  * jamais de nom (RGPD). Types et charges sont déclarés ICI, une fois, en union zod :
  * le moteur écrit ces types, le contrat les expose, les clients les lisent.
- * Évolution d'une charge : incrémenter schemaVersion et ajouter un membre ; un événement
- * stocké ne se réécrit jamais.
+ * Évolution d'une charge : incrémenter schemaVersion et ajouter un membre, sauf un champ
+ * facultatif rétrocompatible (`.optional()` en schemaVersion 1, sens de son absence fixé par
+ * l'ADR qui l'introduit, docs/adr/0007) ; un événement stocké ne se réécrit jamais.
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
@@ -341,7 +342,15 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   // groupe, points et exclusion se recalculent du motif et de l'arme
   member(
     JOURNAL_EVENT.teamCardGiven,
-    z.object({ matchId: Id, teamId: Id, cardId: Id, type: TeamCardType })
+    z.object({
+      matchId: Id,
+      teamId: Id,
+      cardId: Id,
+      type: TeamCardType,
+      // Motif (ADR-0028 § 6, #2184) : `late_designation` (escalade) ou null (type choisi) ;
+      // toujours écrit, absent d'un événement antérieur, lu `late_designation`
+      reason: z.literal('late_designation').nullable().optional(),
+    })
   ),
   member(
     JOURNAL_EVENT.relayCardGiven,

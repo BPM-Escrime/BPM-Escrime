@@ -12,6 +12,7 @@ import {
   recordedCardCounts,
   relayAcceptsCard,
   relayCardFor,
+  TEAM_CARD_REASON,
   teamCardFor,
   type MeetingCard,
   type RelayCardInput,
@@ -31,7 +32,7 @@ const card = (overrides: Partial<TeamMatchCardRow> = {}): TeamMatchCardRow => ({
   matchId: overrides.matchId ?? 'm',
   teamId: overrides.teamId ?? 'A',
   type: overrides.type ?? 'white',
-  reason: overrides.reason ?? 'late_designation',
+  reason: 'reason' in overrides ? (overrides.reason ?? null) : 'late_designation',
   createdAt: overrides.createdAt ?? AT.toISOString(),
 });
 
@@ -97,6 +98,21 @@ describe('teamCardFor', () => {
       const r = teamCardFor({ id: 'e', at: AT, match, teamId: 'B', type, matchCards: [] });
       expect(r.ok && r.card.type).toBe(type);
     }
+  });
+
+  it('motif (ADR-0028 § 9, #2184) : late_designation par l’escalade, null pour un type choisi', () => {
+    const escalated = teamCardFor({ id: 'e1', at: AT, match, teamId: 'A', matchCards: [] });
+    expect(escalated.ok && escalated.card.reason).toBe(TEAM_CARD_REASON);
+    for (const type of ['white', 'yellow', 'red', 'black'] as const) {
+      const r = teamCardFor({ id: 'e', at: AT, match, teamId: 'A', type, matchCards: [] });
+      expect(r.ok && r.card.reason).toBeNull();
+    }
+  });
+
+  it('escalade : compte tous les cartons E de l’équipe, motif null compris', () => {
+    const typedWhite = [card({ teamId: 'A', type: 'white', reason: null })];
+    const r = teamCardFor({ id: 'e2', at: AT, match, teamId: 'A', matchCards: typedWhite });
+    expect(r.ok && r.card).toMatchObject({ type: 'yellow', reason: TEAM_CARD_REASON });
   });
 
   it('équipe hors rencontre refusée', () => {

@@ -1,8 +1,8 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58)
 - **Date** : 2026-11-23
-- **Tickets** : #2100 (suite), #1980, #1981 (épique #1978)
+- **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
 ## Contexte
 
@@ -166,10 +166,10 @@ reprendront par une ADR à part.
 Verbe + objet ([ADR-0008](0008-nommage-contrat.md)), droit `score:write`, outils MCP du même
 nom en snake_case :
 
-| Commande        | Entrée                                                                                                          | Règle                                                                                                                                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `giveTeamCard`  | `{ competitionId, matchId, teamId, type?, dryRun?, expectedRevision?, commandId? }`                             | Arène Sabre Laser seulement. `type` absent : celui de `determineTeamCardEscalation`. Noir toujours accepté (§ Questions, 4). L'équipe doit être de la rencontre. Motif fixe `late_designation`                          |
-| `giveRelayCard` | `{ competitionId, matchId, relayId, side: 'A' \| 'B', reason?, type?, dryRun?, expectedRevision?, commandId? }` | Exactement un de `reason` (écran, tablette, MCP : type calculé par l'escalade sur la rencontre) ou `type` (appareil de piste, qui n'a pas de motif). Le tireur est celui du côté dans le relais. Rencontre non terminée |
+| Commande        | Entrée                                                                                                          | Règle                                                                                                                                                                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `giveTeamCard`  | `{ competitionId, matchId, teamId, type?, dryRun?, expectedRevision?, commandId? }`                             | Arène Sabre Laser seulement. `type` absent : celui de `determineTeamCardEscalation`. Noir toujours accepté (§ Questions, 4). L'équipe doit être de la rencontre. Motif `late_designation` si le type vient de l'escalade, absent (`null`) si `type` est choisi _(Amendé le 2026-12-09, #2184 : remplace « Motif fixe `late_designation` »)_ |
+| `giveRelayCard` | `{ competitionId, matchId, relayId, side: 'A' \| 'B', reason?, type?, dryRun?, expectedRevision?, commandId? }` | Exactement un de `reason` (écran, tablette, MCP : type calculé par l'escalade sur la rencontre) ou `type` (appareil de piste, qui n'a pas de motif). Le tireur est celui du côté dans le relais. Rencontre non terminée                                                                                                                     |
 
 Recommandation : **deux commandes** plutôt qu'une `giveCard` à cible variable. Les entrées, les
 règles et les sorties diffèrent ; une commande à deux formes rendrait sa sortie non stricte et
@@ -277,14 +277,16 @@ vainqueur imposé par un noir P.
 Événements ([ADR-0007](0007-format-evenement.md) : passé, PascalCase, identifiants et codes
 seulement, aucun nom) :
 
-- `TeamCardGiven { matchId, teamId, cardId, type }` ;
+- `TeamCardGiven { matchId, teamId, cardId, type, reason: 'late_designation' | null }` _(Amendé le 2026-12-09, #2184 : remplace « `TeamCardGiven { matchId, teamId, cardId, type }` ». Champ facultatif en `schemaVersion` 1, précédent de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) ; toujours écrit par le nouveau code, `null` explicite compris ; un événement antérieur sans `reason` se lit `late_designation`, motif écrit à l'époque ; charge de l'événement `z.literal('late_designation').nullable().optional()`)_ ;
 - `RelayCardGiven { matchId, relayId, fencerId, cardId, type, reason | null }` ;
 - `PassivityCardGiven { matchId, cardId, type }` ;
 - `TeamWithdrawn { teamId, matchId, reason: 'exclusion' | 'abandon' }` ;
 - `TeamCardCancelled { matchId, cardId }`, `RelayCardCancelled { matchId, relayId, cardId }`.
 
 Groupe, points et exclusion ne sont pas journalisés : ils se recalculent du motif et de l'arme.
-Le motif est un code de `CardReason`, pas un texte libre.
+Le motif est un code, pas un texte libre : un code de `CardReason` pour un carton de relais,
+`late_designation` (constante `TEAM_CARD_REASON`) ou `null` pour un carton E _(Amendé le
+2026-12-09, #2184 : remplace « Le motif est un code de `CardReason`, pas un texte libre. »)_.
 
 Recommandation : **journaliser** plutôt qu'une commande sans journal (forme de
 l'[ADR-0018](0018-commandes-inscription.md)) :
@@ -300,14 +302,14 @@ reprendra cette forme (`MatchCardGiven`).
 
 ### 7. État et rejeu
 
-- `getCompetitionState.teams` : chaque rencontre gagne `teamCards: [{ id, teamId, type, at }]`
+- `getCompetitionState.teams` : chaque rencontre gagne `teamCards: [{ id, teamId, type, reason, at }]` (`reason` : `late_designation` ou `null`, champ toujours présent, sortie stricte `z.literal('late_designation').nullable()`) _(Amendé le 2026-12-09, #2184 : remplace « `teamCards: [{ id, teamId, type, at }]` »)_
   et chaque relais `cards: [{ id, fencerId, type, reason, group, pointsAwarded, excludes, at }]`,
   en sortie stricte. `getTeamBoutCards` et `getTeamMatchCards` sortent du préload ; aucune
   requête séparée n'est créée.
 - `projectTeams.ts` range `TeamCardGiven` et `RelayCardGiven` sous la rencontre et le relais ;
   `dropMatches` les retire avec la rencontre, comme les relais.
-- `compareWithState` compare, par rencontre, les cartons (identifiant, type, équipe ou tireur,
-  relais) à `teamStateView`, qui les lit dans les tables.
+- `compareWithState` compare, par rencontre, les cartons (identifiant, type, motif, équipe ou
+  tireur, relais) à `teamStateView`, qui les lit dans les tables. _(Amendé le 2026-12-09, #2184 : remplace « `compareWithState` compare, par rencontre, les cartons (identifiant, type, équipe ou tireur, relais) à `teamStateView`, qui les lit dans les tables. »)_
 
 ### 8. Tablette, appareils, MCP : les mêmes commandes
 
@@ -323,7 +325,9 @@ reprendra cette forme (`MatchCardGiven`).
 Après chaque commande, l'arène relit la rencontre et diffuse `team_arena_state`, comme pour
 `recordRelayScore`. Pas de changement de protocole des pages `/equipe{N}` ni de `teamRelayPiste`.
 
-### 9. Schéma : une migration, `team_id` nullable
+### 9. Schéma : `team_id` nullable (migration 49), `reason` nullable (#2184)
+
+_(Titre amendé le 2026-12-09, #2184 : remplace « Schéma : une migration, `team_id` nullable »)_
 
 Les deux tables suffisent en colonnes ([ADR-0011](0011-migrations-schema-3-0.md)). Le moteur écrit
 `team_bout_cards.card_json` au format `Card` actuel ; `id` et `created_at` viennent de
@@ -336,6 +340,33 @@ clé étrangère vers `teams(id)` conservée (vérifiée quand la valeur n'est p
 `team_matches` conservée, lignes recopiées, index `idx_team_match_cards_match` recréé. Options
 écartées : une ligne par équipe (deux identifiants pour un seul `cardId` de l'événement) et une
 table `team_passivity_cards` (une troisième table de cartons pour un seul type).
+
+Amendement du 2026-12-09 (#2184) : `team_match_cards.reason` est `NOT NULL` depuis la migration
+15, et `giveTeamCard` y écrivait toujours `late_designation`, y compris pour un rouge ou un noir E
+choisi à la main pour un autre motif : le motif enregistré était faux. Décision (option (a) du
+ticket, choisie par le mainteneur) :
+
+- le domaine (`teamCardFor`) pose `reason: 'late_designation'` quand le type vient de
+  `determineTeamCardEscalation` (entrée sans `type`), `reason: null` quand `type` est fourni
+  (boutons typés de l'écran, tablette, MCP). Pas de paramètre `reason` dans `giveTeamCard` : le
+  logiciel ne connaît aucun motif de carton E autre que la désignation tardive ;
+- **tablette** : ses boutons envoient toujours un `type` (`team_card`), ses cartons E ont donc
+  un motif `null`, désignation tardive comprise. Conséquence assumée par le mainteneur : pas de
+  changement du protocole `/equipe{N}` (§ 8). Seul le bouton « Escalade » de l'écran (et le MCP
+  sans `type`) pose `late_designation` ;
+- **escalade** : `determineTeamCardEscalation` compte tous les cartons E de l'équipe dans la
+  rencontre, motif `null` compris (comportement inchangé, question 5) ;
+- **migration 58** (numéro attribué au code, ADR citée dans `description`) : table
+  reconstruite comme la migration 49, `reason` nullable, `team_id` nullable et clés étrangères
+  conservés, lignes recopiées, index recréé ; les cartons P gardent `passivity` ;
+- les lignes déjà en base gardent `late_designation` (§ 10 : rien n'est fabriqué, le vrai motif
+  n'est pas connu) ;
+- lecteurs du motif : état (`teamCards[].reason`), MCP et écran ; motif affiché seulement s'il
+  n'est pas `null`. Le PDF n'affiche que le type (inchangé).
+
+Options écartées : (b) un paramètre `reason?` dans `giveTeamCard` (aucun code de motif d'équipe
+à proposer hors `late_designation`, et le motif deviendrait du texte choisi par le client) ; motif
+`unknown` au lieu de `null` (une valeur fabriquée là où l'absence est le fait).
 
 ### 10. Cartons déjà en base
 
@@ -366,14 +397,15 @@ On ajoute ([ADR-0009](0009-codes-erreur.md), dans la PR de la commande, puis `np
 Une PR par lot, tests sur base réelle et test de rejeu. C1 à C3 sont empilés et mergés ensemble :
 un fait journalisé partout ou nulle part ([ADR-0005](0005-journal-un-fait-un-chemin.md)).
 
-| Lot | Contenu                                                                                                                                                                                                                                                  | Critère                                                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| D   | Domaine : `penalties/cards.ts` (escalade pure, id et heure injectés), `teams/teamCards.ts`, `newDeviceCards`. `cardSystem.ts` réexporte                                                                                                                  | Tests du domaine ; aucun `uuid` ni `new Date` dans `shared/domain` (ESLint)        |
-| C1  | `giveTeamCard`, `giveRelayCard`, `cancel…Card`, `withdrawTeam` (moteur, MCP), noir individuel → retrait du tireur et exclusion de l'équipe dans la transaction, palier + rouges dans `recordRelayScore`, événements, `projectTeams`, bloc `teams`, codes | Rencontre avec cartons E, jaune, rouge et noir par les commandes, rejeu sans écart |
-| C2  | Écran : `TeamManagerView` lit les cartons dans le bloc `teams` et écrit par `useBpmClient`                                                                                                                                                               | `grep electronAPI src/renderer/components/TeamManagerView.tsx` vide                |
-| C3  | Tablette (`team_card`, `team_fencer_card`) et appareils (`newDeviceCards`) par `invokeCommandSync`                                                                                                                                                       | Relais FIE depuis le simulateur Cyrano et OPP2 : cartons en base après redémarrage |
-| C4  | Migration 49 (`team_id` nullable), `givePassivityCard`, noir P qui décide la rencontre, appareil : P-card → commande, ACK au noir P                                                                                                                      | Noir P depuis le simulateur Cyrano : rencontre décidée, ACK, rejeu sans écart      |
-| N   | Retrait de `createTeamMatchCard`, `createTeamBoutCard`, `getTeamMatchCards`, `getTeamBoutCards` du préload, des canaux `db:*` et de `DatabaseManager` (le moteur lit le dépôt). Cliquets abaissés                                                        | Critères ci-dessous                                                                |
+| Lot | Contenu                                                                                                                                                                                                                                                  | Critère                                                                                                                                                               |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D   | Domaine : `penalties/cards.ts` (escalade pure, id et heure injectés), `teams/teamCards.ts`, `newDeviceCards`. `cardSystem.ts` réexporte                                                                                                                  | Tests du domaine ; aucun `uuid` ni `new Date` dans `shared/domain` (ESLint)                                                                                           |
+| C1  | `giveTeamCard`, `giveRelayCard`, `cancel…Card`, `withdrawTeam` (moteur, MCP), noir individuel → retrait du tireur et exclusion de l'équipe dans la transaction, palier + rouges dans `recordRelayScore`, événements, `projectTeams`, bloc `teams`, codes | Rencontre avec cartons E, jaune, rouge et noir par les commandes, rejeu sans écart                                                                                    |
+| C2  | Écran : `TeamManagerView` lit les cartons dans le bloc `teams` et écrit par `useBpmClient`                                                                                                                                                               | `grep electronAPI src/renderer/components/TeamManagerView.tsx` vide                                                                                                   |
+| C3  | Tablette (`team_card`, `team_fencer_card`) et appareils (`newDeviceCards`) par `invokeCommandSync`                                                                                                                                                       | Relais FIE depuis le simulateur Cyrano et OPP2 : cartons en base après redémarrage                                                                                    |
+| C4  | Migration 49 (`team_id` nullable), `givePassivityCard`, noir P qui décide la rencontre, appareil : P-card → commande, ACK au noir P                                                                                                                      | Noir P depuis le simulateur Cyrano : rencontre décidée, ACK, rejeu sans écart                                                                                         |
+| M   | _(Ajouté le 2026-12-09, #2184.)_ #2184 : migration `reason` nullable, `teamCardFor` (`late_designation` / `null`), `TeamCardGiven.reason`, `teamCards[].reason`, `compareWithState`                                                                      | Test de migration depuis la version précédente, données comprises (ADR-0011) ; rejeu sans écart avec des `TeamCardGiven` anciens (sans `reason`) et nouveaux (`null`) |
+| N   | Retrait de `createTeamMatchCard`, `createTeamBoutCard`, `getTeamMatchCards`, `getTeamBoutCards` du préload, des canaux `db:*` et de `DatabaseManager` (le moteur lit le dépôt). Cliquets abaissés                                                        | Critères ci-dessous                                                                                                                                                   |
 
 Lot N fait (2026-11-24) : les quatre opérations sortent du préload (`dbApi.ts`, type
 `DatabaseAPI`), des canaux `db:*` (`dbHandlers.ts`) et des façades de `DatabaseManager` ; le moteur
@@ -412,7 +444,8 @@ avaient déjà été abaissés par les lots C2 et C3.
    refuse aujourd'hui le noir E sans ce réglage, s'aligne (#2186).
 5. **Escalade E** : le Livret 2 ne règle pas la compétition par équipe (« A venir ») ; on garde
    le comportement actuel (imposée sans `type`, suggérée avec `type`), convention du logiciel à
-   revoir quand la FFE publiera ces règles.
+   revoir quand la FFE publiera ces règles. _(Amendé le 2026-12-09, #2184 : un carton E avec
+   `type` n'a pas de motif ; l'escalade compte tous les cartons E, avec ou sans motif.)_
 6. **Cartons de l'appareil** : enregistrés à chaque état reçu, par différence des compteurs
    Cyrano (jaune, rouge, P). Sans motif, ils n'ont pas de groupe : la feuille de rencontre les
    marque « groupe à compléter » (t.163 exige le groupe) et le Directoire technique le complète.

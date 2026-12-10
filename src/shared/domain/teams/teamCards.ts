@@ -35,8 +35,11 @@ export {
   type TeamCardEscalationType,
 } from './teamCardEscalation';
 
-/** Motif unique du carton E */
-export const TEAM_CARD_REASON = 'late_designation';
+/**
+ * Seul motif connu du carton E : désignation tardive, posé quand le type vient de l'escalade
+ * (ADR-0028 § 9, amendement #2184) ; type choisi : motif absent (`null`)
+ */
+export const TEAM_CARD_REASON = 'late_designation' as const;
 
 export type TeamCardType = TeamMatchCardRow['type'];
 
@@ -59,6 +62,8 @@ export interface TeamCardInput {
  * Carton E (convention du logiciel, Livret 2 XII « A venir ») d'une équipe de la rencontre :
  * type choisi, sinon escalade sur ses cartons E de la rencontre. Le noir est toujours accepté
  * (ADR-0028, question 4 : `blackCardEnabled` n'est qu'un réglage d'affichage de la tablette).
+ * Motif `late_designation` si le type vient de l'escalade, `null` si `type` est choisi (§ 9,
+ * #2184) ; l'escalade compte tous les cartons E de l'équipe, motif `null` compris.
  */
 export function teamCardFor(
   input: TeamCardInput
@@ -75,7 +80,7 @@ export function teamCardFor(
       matchId: match.matchId,
       teamId,
       type: type ?? determineTeamCardEscalation(own),
-      reason: TEAM_CARD_REASON,
+      reason: type === undefined ? TEAM_CARD_REASON : null,
       createdAt: at.toISOString(),
     },
   };

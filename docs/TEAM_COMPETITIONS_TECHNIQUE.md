@@ -65,7 +65,10 @@ relais FIE :
   désignation d'un combattant : persistés en base (table
   `team_match_cards`), cumulables sur les 9 assauts d'une rencontre —
   traçabilité uniquement, sans impact automatique sur le score (le club n'a
-  pas encore tranché la valeur en points).
+  pas encore tranché la valeur en points). Motif `late_designation` quand le
+  type vient de l'escalade (bouton « Désignation tardive »), absent (`null`)
+  quand le type est choisi : boutons typés de l'écran, tablette, MCP
+  ([ADR-0028](adr/0028-cartons-equipe-moteur.md) § 9, #2184).
 - **Calendriers de poule figés** pour 8 ou 12 équipes (3 poules A/B/C de 4
   ou 2 poules de 4), avec désignation d'équipe(s) assesseur(s) par round,
   transcrits du règlement.
@@ -123,6 +126,7 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
      tirée au sort.
 
    Les rangs saisis passent toujours devant les rangs calculés.
+
 2. **Poule** : « Générer la poule » tire les rencontres (commande `generateTeamPools`),
    toutes les équipes devant être complètes, avec leurs relais. La saisie se fait relais
    par relais (bouton « Scorer ») : seul le relais en cours se saisit ; « + » / « − »

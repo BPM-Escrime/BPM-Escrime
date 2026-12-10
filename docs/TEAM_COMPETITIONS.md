@@ -67,7 +67,7 @@ Le rang d'entrée d'une équipe est le rang saisi ou importé. Les rangs saisis 
 - **Carton noir** : le tireur est exclu de l'épreuve. Aux armes olympiques, la rencontre est perdue, l'équipe est exclue du classement et ses rencontres de poule ne comptent plus. En Sabre Laser, seul le tireur est retiré ; le remplaçant entre avec **Faire entrer le remplaçant**.
 - **Abandon d'une équipe** : si une équipe est incomplète et n'a pas de remplaçant, le bouton « Abandon de » suivi du nom de l'équipe donne la rencontre perdue et retire l'équipe, qui apparaît « N'a pas terminé ».
 - **Carton P** (non-combativité) : réservé aux armes olympiques en relais FIE. Il est donné **aux deux équipes** avec le bouton **Carton P**, et monte de jaune P à rouge P puis noir P. Le noir P décide la rencontre : l'écran demande confirmation et rappelle d'enregistrer d'abord le relais en cours.
-- **Carton E** (arène Sabre Laser) : retard de désignation. **Désignation tardive** donne le carton suivant dans l'escalade, blanc puis jaune ; on peut aussi choisir la couleur.
+- **Carton E** (arène Sabre Laser) : retard de désignation. **Désignation tardive** donne le carton suivant dans l'escalade, blanc puis jaune, avec le motif « désignation tardive ». On peut aussi choisir la couleur, à l'écran ou sur la tablette : le carton n'a alors pas de motif. L'escalade compte tous les cartons E de l'équipe dans la rencontre, avec ou sans motif.
 - **Annuler ce carton (Directoire technique)** : bouton sur le carton, après confirmation. C'est une décision du Directoire technique, inscrite au journal de l'épreuve. Elle ne se fait ni depuis la tablette, ni depuis l'appareil de piste.
 
 ## Limites connues

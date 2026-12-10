@@ -318,15 +318,16 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(errors()).toHaveLength(1);
     const given = journal('TeamCardGiven');
     const pay = (e: (typeof given)[number]) => e.payload as Record<string, unknown>;
-    expect(given.map(e => [e.source, pay(e).teamId, pay(e).type])).toEqual([
-      ['tablet', fx.teamAId, 'white'],
-      ['tablet', fx.teamBId, 'black'],
+    // Boutons typés de la tablette : motif null (ADR-0028 § 9, #2184), protocole inchangé
+    expect(given.map(e => [e.source, pay(e).teamId, pay(e).type, pay(e).reason])).toEqual([
+      ['tablet', fx.teamAId, 'white', null],
+      ['tablet', fx.teamBId, 'black', null],
     ]);
     expect(team().cards.map(c => [c.teamId, c.type])).toEqual([
       [fx.teamAId, 'white'],
       [fx.teamBId, 'black'],
     ]);
-    expect(fx.db.teams.getTeamMatchCards(fx.matchId)).toHaveLength(2);
+    expect(fx.db.teams.getTeamMatchCards(fx.matchId).map(c => c.reason)).toEqual([null, null]);
     expect(fx.divergences()).toEqual([]);
   });
 

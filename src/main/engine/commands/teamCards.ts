@@ -24,7 +24,11 @@ import { teamFormatOf } from '../../../shared/domain/teams/relay';
 import { teamFormulaOf } from '../../../shared/domain/teams/teamMatchRule';
 import { hasPassivityCards, passivityCardFor } from '../../../shared/domain/teams/passivityCards';
 import { rankTeamsForTableau } from '../../../shared/domain/teams/teamTableau';
-import { relayCardFor, teamCardFor } from '../../../shared/domain/teams/teamCards';
+import {
+  relayCardFor,
+  TEAM_CARD_REASON,
+  teamCardFor,
+} from '../../../shared/domain/teams/teamCards';
 import {
   nextTeamMatchStarted,
   withoutWithdrawnTeams,
@@ -154,7 +158,13 @@ export function giveTeamCard(
   const { card } = r;
   const out = {
     matchId: m.id,
-    card: { id: card.id, teamId: card.teamId, type: card.type, at: card.createdAt },
+    card: {
+      id: card.id,
+      teamId: card.teamId,
+      type: card.type,
+      reason: card.reason === TEAM_CARD_REASON ? TEAM_CARD_REASON : null,
+      at: card.createdAt,
+    },
   };
   if (input.dryRun) return { dryRun: true, ...out };
 
@@ -165,7 +175,13 @@ export function giveTeamCard(
   recordEvents(ctx, comp.id, [
     {
       type: EVENT.teamCardGiven,
-      payload: { matchId: m.id, teamId: card.teamId, cardId: card.id, type: card.type },
+      payload: {
+        matchId: m.id,
+        teamId: card.teamId,
+        cardId: card.id,
+        type: card.type,
+        reason: out.card.reason,
+      },
     },
   ]);
   changed(ctx, comp.id);
