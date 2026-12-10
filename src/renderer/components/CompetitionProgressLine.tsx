@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import React from 'react';
-import type { CompetitionProgressDTO } from '../../shared/api/contract';
+import type { CompetitionProgressDTO } from '../../shared/api/contractProgress';
 import { useTranslation } from '../hooks/useTranslation';
 
 interface CompetitionProgressLineProps {
@@ -39,7 +39,6 @@ export const CompetitionProgressLine: React.FC<CompetitionProgressLineProps> = (
   })();
 
   const hasCount = matchesEntered !== null && matchesTotal !== null && matchesTotal > 0;
-  const percent = hasCount ? Math.round((matchesEntered / matchesTotal) * 100) : 0;
 
   return (
     <div className="comp-card-progress">
@@ -52,20 +51,16 @@ export const CompetitionProgressLine: React.FC<CompetitionProgressLineProps> = (
               total: matchesTotal,
             })}
           </span>
-          <div
+          <progress
             className="comp-progress-bar"
-            role="progressbar"
+            value={matchesEntered}
+            max={matchesTotal}
             aria-label={t('competitionList.progress_bar_aria', {
               phase: phaseText,
               entered: matchesEntered,
               total: matchesTotal,
             })}
-            aria-valuemin={0}
-            aria-valuemax={matchesTotal}
-            aria-valuenow={matchesEntered}
-          >
-            <span className="comp-progress-fill" style={{ width: `${percent}%` }} />
-          </div>
+          />
         </>
       )}
     </div>

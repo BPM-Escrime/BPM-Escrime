@@ -358,12 +358,6 @@ Aucun argument.
 | `lastName` | string | oui |  |
 | `firstName` | string |  |  |
 
-### `list_competition_progress` — Avancement des épreuves
-
-*lecture.* Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.
-
-Aucun argument.
-
 ### `get_competition_events` — Journal d’une épreuve
 
 *lecture.* Journal d’une épreuve (#1980) : événements postérieurs à la révision « since » (resynchronisation, audit), auteur, source et heure. Identifiants seulement, pas de noms.
@@ -373,6 +367,12 @@ Aucun argument.
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `since` | integer |  | Dernière révision connue (0 : tout) |
 | `limit` | integer |  | Nombre maximum (1000) |
+
+### `list_competition_progress` — Avancement des épreuves
+
+*lecture.* Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.
+
+Aucun argument.
 
 ### `get_competition_formula` — Lire la formule d’une épreuve
 

@@ -4,7 +4,7 @@
  * (shared/domain/progress). Une seule requête pour toutes les épreuves du poste.
  * Licensed under GPL-3.0
  */
-import type { CompetitionProgressDTO } from '../../../shared/api/contract';
+import type { CompetitionProgressDTO } from '../../../shared/api/contractProgress';
 import {
   competitionProgressOf,
   type CompetitionProgress,

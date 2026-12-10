@@ -46,6 +46,7 @@ import { SplitHistorySchema, splitOperations } from './contractSplit';
 import { poolRoundOperations } from './contractPoolRound';
 import { poolWavesOperations } from './contractPoolWaves';
 import { teamOperations, TeamsStateSchema } from './contractTeams';
+import { progressOperations } from './contractProgress';
 import { stripOperations } from './contractStrips';
 import { printOperations } from './contractPrints';
 import { JournalEventSchema } from './events';
@@ -210,19 +211,6 @@ const GenderEnum = z.enum(Gender);
 const CategoryEnum = z.enum(Category);
 /** Réglages d'une épreuve (fusion de premier niveau) : clés et valeurs vérifiées */
 const SettingsPatch = CompetitionSettingsPatchSchema;
-
-/** Avancement d'une épreuve sur sa carte d'accueil (docs/adr/0062) */
-export const CompetitionProgressSchema = z.object({
-  competitionId: CompetitionId,
-  phase: z.object({
-    kind: z.enum(['not_started', 'check_in', 'pools', 'tableau', 'placement', 'finished']),
-    round: z.number().int().optional(),
-    tableauSize: z.number().int().optional(),
-  }),
-  matchesEntered: z.number().int().nullable(),
-  matchesTotal: z.number().int().nullable(),
-});
-export type CompetitionProgressDTO = z.infer<typeof CompetitionProgressSchema>;
 
 const CompetitionStateSchema = z.object({
   currentPhase: z.number().int(),
@@ -1223,15 +1211,6 @@ export const contract = {
     permission: 'competition:read',
   }),
 
-  listCompetitionProgress: query({
-    description:
-      'Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.',
-    input: z.object({}),
-    output: z.array(CompetitionProgressSchema),
-    permission: 'competition:read',
-    mcp: { name: 'list_competition_progress', title: 'Avancement des épreuves' },
-  }),
-
   listReferees: query({
     description:
       'Arbitres d’une épreuve : identité, club, nationalité, niveau et disponibilité (« unavailable » : non pointé). Écran : choix de l’arbitre d’une poule ou d’un match.',
@@ -1469,6 +1448,8 @@ export const contract = {
     }),
     permission: 'competition:read',
   }),
+  // Avancement des épreuves sur la carte d'accueil (docs/adr/0062, #2533)
+  ...progressOperations,
   // Espace « Vue DT » du serveur distant (docs/adr/0020)
   ...dtViewOperations,
   // Relevés : historique des scores, commentaires, signatures du tableau, chiffres de l'épreuve

@@ -5,7 +5,7 @@
  * Licensed under GPL-3.0
  */
 import { useEffect, useState } from 'react';
-import type { CompetitionProgressDTO } from '../../shared/api/contract';
+import type { CompetitionProgressDTO } from '../../shared/api/contractProgress';
 import { useBpmClient } from '../api/BpmClientContext';
 
 /** Délai entre deux relectures de l'accueil (ms) */

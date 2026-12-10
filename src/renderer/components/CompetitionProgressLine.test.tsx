@@ -37,8 +37,8 @@ describe('CompetitionProgressLine', () => {
       />
     );
     const bar = screen.getByRole('progressbar');
-    expect(bar).toHaveAttribute('aria-valuenow', '42');
-    expect(bar).toHaveAttribute('aria-valuemax', '60');
+    expect((bar as HTMLProgressElement).value).toBe(42);
+    expect((bar as HTMLProgressElement).max).toBe(60);
     expect(bar.getAttribute('aria-label')).toContain('42');
   });
 
