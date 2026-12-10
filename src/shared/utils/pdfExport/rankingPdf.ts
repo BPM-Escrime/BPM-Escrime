@@ -6,9 +6,10 @@
 
 import { exportFileName } from '../fileNames';
 import { fileLabel } from './fileLabels';
-import { PoolRanking, Weapon } from '../../types';
+import { Fencer, PoolRanking, Weapon } from '../../types';
 import { statusCode } from '../forfeit';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
+import { templateColumns } from '../../types/pdfTemplate.types';
 import {
   savePDF,
   printHTML,
@@ -22,6 +23,7 @@ import {
 import { formatQuestPerMatch } from '../poolCalculations';
 import { isDnf, isDnsRanking } from '../../domain/pools/poolForfeit';
 import { getActiveLocale } from '../localeFormat';
+import { escHtml } from './bookToc';
 
 // ─── Export Classement Général ───────────────────────────────────────────────
 
@@ -41,6 +43,93 @@ tr:nth-child(2) td:first-child { color: #6b7280; font-size: 11pt; }
 tr:nth-child(3) td:first-child { color: #92400e; font-size: 11pt; }
 `;
 
+/** Colonne d'un PDF de classement : en-têtes et cellules (Quest : deux colonnes, Quest et Q/M) */
+export interface RankingPdfColumn<R> {
+  id: string;
+  th: () => string;
+  td: (r: R) => string;
+}
+
+const cell = (style: string, content: string) => `<td style="${style}">${content}</td>`;
+const head = (label: string, style = '') => `<th style="${style}">${label}</th>`;
+
+/** Colonnes d'identité, communes au classement général et au classement final (#2475). */
+export function identityColumns<R>(
+  fencer: (r: R) => Fencer,
+  rank: (r: R) => string,
+  nameSuffix: (r: R) => string,
+  nameLabels?: { lastName: string; firstName: string }
+): RankingPdfColumn<R>[] {
+  return [
+    {
+      id: 'rank',
+      th: () => head(pdfT('col_rank', 'Rg'), 'width:10mm'),
+      td: r => cell('text-align:center;font-weight:700;color:var(--navy)', rank(r)),
+    },
+    {
+      id: 'lastName',
+      th: () =>
+        head(escHtml(nameLabels?.lastName ?? pdfT('col_last_name', 'Nom')), 'text-align:left'),
+      td: r =>
+        cell('font-weight:600', `${escHtml(fencer(r).lastName.toUpperCase())}${nameSuffix(r)}`),
+    },
+    {
+      id: 'firstName',
+      th: () =>
+        head(escHtml(nameLabels?.firstName ?? pdfT('col_first_name', 'Prénom')), 'text-align:left'),
+      td: r => cell('', escHtml(fencer(r).firstName ?? '')),
+    },
+    {
+      id: 'club',
+      th: () => head(pdfT('col_club', 'Club'), 'text-align:left'),
+      td: r => cell('color:var(--gray-dark)', escHtml(fencer(r).club ?? '')),
+    },
+    {
+      id: 'nation',
+      th: () => head(pdfT('col_nation', 'Nation')),
+      td: r => cell('text-align:center', escHtml(fencer(r).nationality ?? '')),
+    },
+    {
+      id: 'region',
+      th: () => head(pdfT('col_region', 'Région'), 'text-align:left'),
+      td: r => cell('color:var(--gray-dark)', escHtml(fencer(r).region ?? '')),
+    },
+    {
+      id: 'license',
+      th: () => head(pdfT('col_license', 'Licence')),
+      td: r => cell('text-align:center', escHtml(fencer(r).license ?? '')),
+    },
+  ];
+}
+
+/**
+ * Colonnes imprimées, dans l'ordre : celles du modèle (#2475) que le document connaît, sinon
+ * le défaut de l'appelant.
+ */
+export function pickRankingColumns<R>(
+  all: RankingPdfColumn<R>[],
+  template: PdfTemplate | undefined,
+  defaults: string[]
+): RankingPdfColumn<R>[] {
+  const byId = new Map(all.map(c => [c.id, c]));
+  const ids = templateColumns(template, 'ranking') ?? defaults;
+  return ids.map(id => byId.get(id)).filter((c): c is RankingPdfColumn<R> => !!c);
+}
+
+/** Colonnes du classement général sans modèle : ordre fixe, filtré par l'écran */
+const GENERAL_RANKING_DEFAULT_ORDER = [
+  'rank',
+  'lastName',
+  'firstName',
+  'club',
+  'victories',
+  'ratio',
+  'td',
+  'tr',
+  'quest',
+  'index',
+];
+
 export function generateRankingHTML(
   ranking: PoolRanking[],
   title: string,
@@ -51,60 +140,89 @@ export function generateRankingHTML(
   nameLabels?: { lastName: string; firstName: string }
 ): string {
   const template = templateFor(rawTemplate, 'ranking');
-  const vis = (col: string) => visibleColumns.includes(col);
   const now = new Date().toLocaleDateString(getActiveLocale(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
   });
 
+  const center = 'text-align:center';
+  const columns: RankingPdfColumn<PoolRanking>[] = [
+    ...identityColumns<PoolRanking>(
+      r => r.fencer,
+      r => (isDnsRanking(r) ? pdfT('dns', 'DNS') : isDnf(r) ? pdfT('dnf', 'DNF') : String(r.rank)),
+      r => {
+        const code = statusCode(r.fencer.status);
+        return code ? ` <span style="color:#ef4444;font-size:8pt">(${code})</span>` : '';
+      },
+      nameLabels
+    ),
+    {
+      id: 'victories',
+      th: () => head(pdfT('col_v', 'V')),
+      td: r => cell(center, String(r.victories)),
+    },
+    {
+      id: 'matches',
+      th: () => head(pdfT('col_m', 'M')),
+      td: r => cell(center, String(r.matchesPlayed)),
+    },
+    {
+      id: 'ratio',
+      th: () => head(pdfT('col_ratio', 'V/M')),
+      td: r => cell(center, r.matchesPlayed > 0 ? (r.victories / r.matchesPlayed).toFixed(2) : '-'),
+    },
+    {
+      id: 'td',
+      th: () => head(pdfT('col_td', 'TD')),
+      td: r => cell(center, String(r.touchesScored)),
+    },
+    {
+      id: 'tr',
+      th: () => head(pdfT('col_tr', 'TR')),
+      td: r => cell(center, String(r.touchesReceived)),
+    },
+    ...(isLaserSabre
+      ? [
+          {
+            id: 'quest',
+            th: () =>
+              '<th style="color:var(--white)">Quest</th><th style="color:var(--white)">Q/M</th>',
+            td: (r: PoolRanking) =>
+              cell(`${center};color:#7c3aed;font-weight:600`, String(r.questPoints ?? 0)) +
+              cell(`${center};color:#7c3aed`, formatQuestPerMatch(r)),
+          },
+        ]
+      : []),
+    {
+      id: 'index',
+      th: () => head(pdfT('col_index', 'Indice')),
+      td: r =>
+        cell(
+          `${center};font-weight:600;color:${r.index >= 0 ? 'var(--green)' : '#dc2626'}`,
+          r.index >= 0 ? `+${r.index}` : `${r.index}`
+        ),
+    },
+  ];
+  const active = pickRankingColumns(
+    columns,
+    template,
+    GENERAL_RANKING_DEFAULT_ORDER.filter(id => visibleColumns.includes(id))
+  );
+
   const rows = ranking
-    .map(r => {
-      const ratio = r.matchesPlayed > 0 ? (r.victories / r.matchesPlayed).toFixed(2) : '0.00';
-      const idx = r.index >= 0 ? `+${r.index}` : `${r.index}`;
-      const code = statusCode(r.fencer.status);
-      const abandoned = code ? ` <span style="color:#ef4444;font-size:8pt">(${code})</span>` : '';
-      return `
-<tr>
-  ${vis('rank') ? `<td style="text-align:center;font-weight:700;color:var(--navy)">${isDnsRanking(r) ? pdfT('dns', 'DNS') : isDnf(r) ? pdfT('dnf', 'DNF') : r.rank}</td>` : ''}
-  ${vis('lastName') ? `<td style="font-weight:600">${r.fencer.lastName.toUpperCase()}${abandoned}</td>` : ''}
-  ${vis('firstName') ? `<td>${r.fencer.firstName ?? ''}</td>` : ''}
-  ${vis('club') ? `<td style="color:var(--gray-dark)">${r.fencer.club ?? ''}</td>` : ''}
-  ${vis('victories') ? `<td style="text-align:center">${r.victories}</td>` : ''}
-  ${vis('ratio') ? `<td style="text-align:center">${r.matchesPlayed > 0 ? ratio : '-'}</td>` : ''}
-  ${vis('td') ? `<td style="text-align:center">${r.touchesScored}</td>` : ''}
-  ${vis('tr') ? `<td style="text-align:center">${r.touchesReceived}</td>` : ''}
-  ${vis('quest') && isLaserSabre ? `<td style="text-align:center;color:#7c3aed;font-weight:600">${r.questPoints ?? 0}</td><td style="text-align:center;color:#7c3aed">${formatQuestPerMatch(r)}</td>` : ''}
-  ${vis('index') ? `<td style="text-align:center;font-weight:600;color:${r.index >= 0 ? 'var(--green)' : '#dc2626'}">${idx}</td>` : ''}
-</tr>`;
-    })
+    .map(r => `\n<tr>\n  ${active.map(c => c.td(r)).join('\n  ')}\n</tr>`)
     .join('');
+  const headers = active.map(c => c.th()).join('');
 
-  const th = (col: string, label: string, style = '') =>
-    vis(col) ? `<th style="${style}">${label}</th>` : '';
-
-  const headers = [
-    th('rank', pdfT('col_rank', 'Rg'), 'width:10mm'),
-    th('lastName', nameLabels?.lastName ?? pdfT('col_last_name', 'Nom'), 'text-align:left'),
-    th('firstName', nameLabels?.firstName ?? pdfT('col_first_name', 'Prénom'), 'text-align:left'),
-    th('club', pdfT('col_club', 'Club'), 'text-align:left'),
-    th('victories', pdfT('col_v', 'V')),
-    th('ratio', pdfT('col_ratio', 'V/M')),
-    th('td', pdfT('col_td', 'TD')),
-    th('tr', pdfT('col_tr', 'TR')),
-    vis('quest') && isLaserSabre
-      ? '<th style="color:var(--white)">Quest</th><th style="color:var(--white)">Q/M</th>'
-      : '',
-    th('index', pdfT('col_index', 'Indice')),
-  ].join('');
-
-  const effectiveTitle = template?.customTitle?.trim() || title;
+  // Données saisies (titre, noms, clubs) échappées : le HTML est rendu en PDF (#1880)
+  const effectiveTitle = escHtml(template?.customTitle?.trim() || title);
   const cssOverrides = template ? buildCssOverrides(template) : '';
 
   const sections: Record<string, string> = {
     header: `
   <div class="doc-header">
-    ${logoBase64 ? `<img class="doc-header-logo" src="${logoBase64}" alt="Logo" />` : ''}
+    ${logoBase64 ? `<img class="doc-header-logo" src="${escHtml(logoBase64)}" alt="Logo" />` : ''}
     <div class="doc-header-left">
       <h1>${effectiveTitle}</h1>
       <div class="subtitle">${pdfT('overall_ranking', 'Classement général')} — ${pdfT('fencers_count', ranking.length > 1 ? '{{count}} tireurs' : '{{count}} tireur', { count: ranking.length })}</div>

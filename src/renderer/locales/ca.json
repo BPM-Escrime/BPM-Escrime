@@ -544,7 +544,8 @@
     "columnsTitle": "Columnes",
     "columnsHint": {
       "pool": "Columnes després de la graella de resultats. Sense elecció, s'imprimeixen les columnes mostrades a la pantalla. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
-      "tableau": "Columnes de cada full d'assalt. Club amagat: imprès sota el nom. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual)."
+      "tableau": "Columnes de cada full d'assalt. Club amagat: imprès sota el nom. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
+      "ranking": "Una plantilla per a la classificació general i la final: cadascuna imprimeix només les columnes que coneix (V, M, V/M, TD, TR, Quest, índex: classificació general; «Eliminat a»: classificació final). Sense elecció, la classificació general imprimeix les columnes mostrades a la pantalla."
     },
     "columns": {
       "victories": "Victòries (V)",
@@ -563,7 +564,12 @@
       "letter": "Lletra (A / B)",
       "name": "Tirador",
       "score": "Resultat",
-      "cards": "Targetes"
+      "cards": "Targetes",
+      "lastName": "Cognom",
+      "firstName": "Nom",
+      "license": "Llicència",
+      "matches": "Assalts (M)",
+      "eliminatedAt": "Eliminat a (classificació final)"
     },
     "moveUp": "Pujar",
     "moveDown": "Baixar"
@@ -1353,7 +1359,9 @@
     "col_touches": "Tocats",
     "pools_file": "Poules",
     "competition_file": "Competició",
-    "tree_file": "Quadre"
+    "tree_file": "Quadre",
+    "col_license": "Llicència",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",

@@ -21,6 +21,7 @@ import {
 import { getActiveLocale } from '../localeFormat';
 import { statusCode, finalRankLabel } from '../forfeit';
 import { escHtml } from './bookToc';
+import { identityColumns, pickRankingColumns, type RankingPdfColumn } from './rankingPdf';
 
 // ─── Export Résultats Finaux ───────────────────────────────────────────────────
 
@@ -30,6 +31,9 @@ export interface FinalResultForPDF {
   fencer: Fencer;
   eliminatedAt?: string;
 }
+
+/** Colonnes du classement final sans modèle */
+const RESULTS_DEFAULT_COLUMNS = ['rank', 'lastName', 'firstName', 'club', 'eliminatedAt'];
 
 export function generateResultsHTML(
   results: FinalResultForPDF[],
@@ -45,26 +49,31 @@ export function generateResultsHTML(
   });
   const medals: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
-  const rows = results
-    .map(r => {
-      const medal = medals[r.rank ?? 0] ?? '';
-      const status =
+  const columns: RankingPdfColumn<FinalResultForPDF>[] = [
+    ...identityColumns<FinalResultForPDF>(
+      r => r.fencer,
+      r =>
+        `${medals[r.rank ?? 0] ?? ''} ${escHtml(String(finalRankLabel(r.rank, r.fencer, r.eliminatedAt)))}`,
+      r =>
         r.fencer.status === FencerStatus.ABANDONED || r.fencer.status === FencerStatus.FORFAIT
           ? ` <span style="color:#ef4444;font-size:8pt">(${statusCode(r.fencer.status)})</span>`
           : r.fencer.status === FencerStatus.EXCLUDED
             ? r.fencer.exclusionReason === 'black_card'
               ? ` <span title="${pdfT('black_card', 'Carton noir')}" style="display:inline-block;width:7pt;height:10pt;margin-left:4pt;background:#000;border-radius:1pt;vertical-align:-1pt"></span>`
               : ' <span style="color:#ef4444;font-size:8pt">(X)</span>'
-            : '';
-      return `
-<tr>
-  <td style="text-align:center;font-weight:700;color:var(--navy)">${medal} ${escHtml(String(finalRankLabel(r.rank, r.fencer, r.eliminatedAt)))}</td>
-  <td style="font-weight:600">${escHtml(r.fencer.lastName.toUpperCase())}${status}</td>
-  <td>${escHtml(r.fencer.firstName ?? '')}</td>
-  <td style="color:var(--gray-dark)">${escHtml(r.fencer.club ?? '')}</td>
-  <td style="text-align:center;color:var(--gray-dark)">${escHtml(r.eliminatedAt ?? '-')}</td>
-</tr>`;
-    })
+            : ''
+    ),
+    {
+      id: 'eliminatedAt',
+      th: () => `<th>${pdfT('col_eliminated_in', 'Éliminé en')}</th>`,
+      td: r =>
+        `<td style="text-align:center;color:var(--gray-dark)">${escHtml(r.eliminatedAt ?? '-')}</td>`,
+    },
+  ];
+  // Colonnes du modèle (#2475) que le classement final connaît, sinon le défaut
+  const active = pickRankingColumns(columns, template, RESULTS_DEFAULT_COLUMNS);
+  const rows = results
+    .map(r => `\n<tr>\n  ${active.map(c => c.td(r)).join('\n  ')}\n</tr>`)
     .join('');
 
   // Données saisies (titre, noms, clubs) échappées : le HTML est rendu en PDF (#1880)
@@ -85,15 +94,7 @@ export function generateResultsHTML(
     // Même id que le modèle « ranking » (sinon la table disparaît, #1214)
     'ranking-table': `
   <table>
-    <thead>
-      <tr>
-        <th style="width:10mm">${pdfT('col_rank', 'Rg')}</th>
-        <th style="text-align:left">${pdfT('col_last_name', 'Nom')}</th>
-        <th style="text-align:left">${pdfT('col_first_name', 'Prénom')}</th>
-        <th style="text-align:left">${pdfT('col_club', 'Club')}</th>
-        <th>${pdfT('col_eliminated_in', 'Éliminé en')}</th>
-      </tr>
-    </thead>
+    <thead><tr>${active.map(c => c.th()).join('')}</tr></thead>
     <tbody>${rows}</tbody>
   </table>`,
     footer: `

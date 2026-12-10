@@ -544,7 +544,8 @@
     "columnsTitle": "Columns",
     "columnsHint": {
       "pool": "Columns after the score grid. Without a choice, the columns shown on screen are printed. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only).",
-      "tableau": "Columns of each bout sheet. Club hidden: printed under the name. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only)."
+      "tableau": "Columns of each bout sheet. Club hidden: printed under the name. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only).",
+      "ranking": "One template for the overall and final rankings: each prints only the columns it knows (W, M, W/M, TS, TR, Quest, index: overall ranking; “Eliminated in”: final ranking). Without a choice, the overall ranking prints the columns shown on screen."
     },
     "columns": {
       "victories": "Victories (V)",
@@ -563,7 +564,12 @@
       "letter": "Letter (A / B)",
       "name": "Fencer",
       "score": "Score",
-      "cards": "Cards"
+      "cards": "Cards",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "license": "Licence",
+      "matches": "Bouts (M)",
+      "eliminatedAt": "Eliminated in (final ranking)"
     },
     "moveUp": "Move up",
     "moveDown": "Move down"
@@ -1353,7 +1359,9 @@
     "col_touches": "Touches",
     "pools_file": "Pools",
     "competition_file": "Competition",
-    "tree_file": "Bracket"
+    "tree_file": "Bracket",
+    "col_license": "Licence",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Strip map",
