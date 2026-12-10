@@ -227,7 +227,6 @@ const TeamRankingPanel: React.FC<TeamRankingPanelProps> = ({
         </div>
         <Button
           type="button"
-
           disabledReason={rows.length === 0 && t('disabledReason.nothing_to_export')}
           onClick={exportPdf}
         >
@@ -235,7 +234,6 @@ const TeamRankingPanel: React.FC<TeamRankingPanelProps> = ({
         </Button>
         <Button
           type="button"
-
           disabledReason={rows.length === 0 && t('disabledReason.nothing_to_print')}
           onClick={print}
         >
