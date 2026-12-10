@@ -191,7 +191,8 @@
     "columnsTitle": "Spalten",
     "columnsHint": {
       "pool": "Spalten nach dem Ergebnisraster. Ohne Auswahl werden die am Bildschirm angezeigten Spalten gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel).",
-      "tableau": "Spalten jedes Gefechtsbogens. Verein ausgeblendet: unter dem Namen gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel)."
+      "tableau": "Spalten jedes Gefechtsbogens. Verein ausgeblendet: unter dem Namen gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel).",
+      "ranking": "Eine Vorlage für Gesamt- und Endrangliste: Jede druckt nur die Spalten, die sie kennt (S, G, S/G, GT, ET, Quest, Index: Gesamtrangliste; „Ausgeschieden in“: Endrangliste). Ohne Auswahl druckt die Gesamtrangliste die am Bildschirm angezeigten Spalten."
     },
     "columns": {
       "victories": "Siege (S)",
@@ -210,7 +211,12 @@
       "letter": "Buchstabe (A / B)",
       "name": "Fechter",
       "score": "Ergebnis",
-      "cards": "Karten"
+      "cards": "Karten",
+      "lastName": "Name",
+      "firstName": "Vorname",
+      "license": "Lizenz",
+      "matches": "Gefechte (M)",
+      "eliminatedAt": "Ausgeschieden in (Endergebnis)"
     },
     "moveUp": "Nach oben",
     "moveDown": "Nach unten"
@@ -1353,7 +1359,9 @@
     "col_touches": "Treffer",
     "pools_file": "Gruppen",
     "competition_file": "Wettbewerb",
-    "tree_file": "Baum"
+    "tree_file": "Baum",
+    "col_license": "Lizenz",
+    "col_m": "G"
   },
   "rsm": {
     "strip_plan": "Bahnplan",

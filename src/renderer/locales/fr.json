@@ -544,7 +544,8 @@
     "columnsTitle": "Colonnes",
     "columnsHint": {
       "pool": "Colonnes après la grille des scores. Sans choix, les colonnes affichées à l'écran sont imprimées. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement).",
-      "tableau": "Colonnes de chaque feuille de match. Club masqué : imprimé sous le nom. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement)."
+      "tableau": "Colonnes de chaque feuille de match. Club masqué : imprimé sous le nom. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement).",
+      "ranking": "Un modèle pour le classement général et le classement final : chacun n'imprime que les colonnes qu'il connaît (V, M, V/M, TD, TR, Quest, indice : classement général ; « Éliminé en » : classement final). Sans choix, le classement général imprime les colonnes affichées à l'écran."
     },
     "columns": {
       "victories": "Victoires (V)",
@@ -563,7 +564,12 @@
       "letter": "Lettre (A / B)",
       "name": "Tireur",
       "score": "Score",
-      "cards": "Cartons"
+      "cards": "Cartons",
+      "lastName": "Nom",
+      "firstName": "Prénom",
+      "license": "Licence",
+      "matches": "Matchs (M)",
+      "eliminatedAt": "Éliminé en (classement final)"
     },
     "moveUp": "Monter",
     "moveDown": "Descendre"
@@ -1353,7 +1359,9 @@
     "col_touches": "Touches",
     "pools_file": "Poules",
     "competition_file": "Épreuve",
-    "tree_file": "Arbre"
+    "tree_file": "Arbre",
+    "col_license": "Licence",
+    "col_m": "M"
   },
   "rsm": {
     "strip_plan": "Plan des pistes",

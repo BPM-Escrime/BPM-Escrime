@@ -13,6 +13,7 @@ function f(id: string, ref: number, lastName: string, firstName: string, club: s
     club,
     gender: Gender.MALE,
     nationality: 'FRA',
+    license: `${String(ref).padStart(3, '0')}1234`,
     status: FencerStatus.QUALIFIED,
     createdAt: NOW,
     updatedAt: NOW,
