@@ -545,7 +545,7 @@
     "columnsHint": {
       "pool": "Colonne dopo la griglia dei punteggi. Senza scelta, vengono stampate le colonne mostrate a schermo. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
       "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
-      "ranking": "Un modello per la classifica generale e quella finale: ciascuna stampa solo le colonne che conosce (V, M, V/M, TD, TR, Quest, indice: classifica generale; «Eliminato in»: classifica finale). Senza scelta, la classifica generale stampa le colonne mostrate a schermo."
+      "ranking": "Un modello per la classifica generale, quella finale e quella a squadre: ciascuna stampa solo le colonne che conosce (V, M, V/M, TD, TR, Quest, indice: classifica generale; «Eliminato in»: classifica finale; posizione, nome della squadra, club, schermidori: squadre). Senza scelta, la classifica generale stampa le colonne mostrate a schermo."
     },
     "columns": {
       "victories": "Vittorie (V)",
@@ -569,7 +569,8 @@
       "firstName": "Nome",
       "license": "Tessera",
       "matches": "Assalti (M)",
-      "eliminatedAt": "Eliminato in (classifica finale)"
+      "eliminatedAt": "Eliminato in (classifica finale)",
+      "fencers": "Schermidori (classifica a squadre)"
     },
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù"

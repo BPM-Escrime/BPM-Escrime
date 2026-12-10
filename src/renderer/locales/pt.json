@@ -545,7 +545,7 @@
     "columnsHint": {
       "pool": "Colunas após a grelha de resultados. Sem escolha, são impressas as colunas mostradas no ecrã. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual).",
       "tableau": "Colunas de cada folha de assalto. Clube oculto: impresso sob o nome. «Toques»: de 1 à pontuação máxima em frente a cada atirador, para assinalar (apenas individual).",
-      "ranking": "Um modelo para a classificação geral e a final: cada uma imprime só as colunas que conhece (V, M, V/M, TD, TR, Quest, índice: classificação geral; «Eliminado em»: classificação final). Sem escolha, a classificação geral imprime as colunas mostradas no ecrã."
+      "ranking": "Um modelo para a classificação geral, a final e a por equipas: cada uma imprime só as colunas que conhece (V, M, V/M, TD, TR, Quest, índice: classificação geral; «Eliminado em»: classificação final; posição, nome da equipa, clube, atiradores: equipas). Sem escolha, a classificação geral imprime as colunas mostradas no ecrã."
     },
     "columns": {
       "victories": "Vitórias (V)",
@@ -569,7 +569,8 @@
       "firstName": "Nome",
       "license": "Licença",
       "matches": "Assaltos (M)",
-      "eliminatedAt": "Eliminado em (classificação final)"
+      "eliminatedAt": "Eliminado em (classificação final)",
+      "fencers": "Atiradores (classificação por equipas)"
     },
     "moveUp": "Subir",
     "moveDown": "Descer"

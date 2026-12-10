@@ -545,7 +545,7 @@
     "columnsHint": {
       "pool": "Columnes després de la graella de resultats. Sense elecció, s'imprimeixen les columnes mostrades a la pantalla. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
       "tableau": "Columnes de cada full d'assalt. Club amagat: imprès sota el nom. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
-      "ranking": "Una plantilla per a la classificació general i la final: cadascuna imprimeix només les columnes que coneix (V, M, V/M, TD, TR, Quest, índex: classificació general; «Eliminat a»: classificació final). Sense elecció, la classificació general imprimeix les columnes mostrades a la pantalla."
+      "ranking": "Una plantilla per a la classificació general, la final i la per equips: cadascuna imprimeix només les columnes que coneix (V, M, V/M, TD, TR, Quest, índex: classificació general; «Eliminat a»: classificació final; posició, nom de l'equip, club, tiradors: equips). Sense elecció, la classificació general imprimeix les columnes mostrades a la pantalla."
     },
     "columns": {
       "victories": "Victòries (V)",
@@ -569,7 +569,8 @@
       "firstName": "Nom",
       "license": "Llicència",
       "matches": "Assalts (M)",
-      "eliminatedAt": "Eliminat a (classificació final)"
+      "eliminatedAt": "Eliminat a (classificació final)",
+      "fencers": "Tiradors (classificació per equips)"
     },
     "moveUp": "Pujar",
     "moveDown": "Baixar"

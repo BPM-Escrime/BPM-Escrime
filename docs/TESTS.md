@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 88 | 916 |
+| `src/shared/utils/` | 89 | 924 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 106 | 1330 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **828** | **6861** |
+| **Total** | **829** | **6869** |
 
-Unitaires : 801 fichiers, 6794 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 802 fichiers, 6802 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1266,6 +1266,21 @@ Unitaires : 801 fichiers, 6794 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - classement intermédiaire : imprime le HTML du classement
   - résultats finaux : imprime le HTML des résultats
   - rapières : imprime le tableau de classement
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/rankingPdf.columns.test.ts</code> — 8 tests</summary>
+
+- **Colonnes des PDF de classement (#2475)**
+  - sans choix : classement général = colonnes de l’écran, ordre fixe
+  - sans choix : classement final inchangé
+  - classement général : ordre du modèle, colonnes de l’écran ignorées, « Éliminé en » absent
+  - classement final : seulement les colonnes qu’il connaît, dans l’ordre du modèle
+  - nom toujours imprimé, même décoché
+  - Quest : deux colonnes en Sabre Laser seulement
+  - données saisies échappées
+  - modèle de poule ignoré par les classements
 
 </details>
 

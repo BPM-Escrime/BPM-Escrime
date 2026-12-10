@@ -192,7 +192,7 @@
     "columnsHint": {
       "pool": "Spalten nach dem Ergebnisraster. Ohne Auswahl werden die am Bildschirm angezeigten Spalten gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel).",
       "tableau": "Spalten jedes Gefechtsbogens. Verein ausgeblendet: unter dem Namen gedruckt. „Treffer“: 1 bis zur Höchstpunktzahl neben jedem Fechter, zum Abhaken (nur Einzel).",
-      "ranking": "Eine Vorlage für Gesamt- und Endrangliste: Jede druckt nur die Spalten, die sie kennt (S, G, S/G, GT, ET, Quest, Index: Gesamtrangliste; „Ausgeschieden in“: Endrangliste). Ohne Auswahl druckt die Gesamtrangliste die am Bildschirm angezeigten Spalten."
+      "ranking": "Eine Vorlage für Gesamt-, End- und Mannschaftsrangliste: Jede druckt nur die Spalten, die sie kennt (S, G, S/G, GT, ET, Quest, Index: Gesamtrangliste; „Ausgeschieden in“: Endrangliste; Rang, Mannschaftsname, Verein, Fechter: Mannschaften). Ohne Auswahl druckt die Gesamtrangliste die am Bildschirm angezeigten Spalten."
     },
     "columns": {
       "victories": "Siege (S)",
@@ -216,7 +216,8 @@
       "firstName": "Vorname",
       "license": "Lizenz",
       "matches": "Gefechte (M)",
-      "eliminatedAt": "Ausgeschieden in (Endergebnis)"
+      "eliminatedAt": "Ausgeschieden in (Endergebnis)",
+      "fencers": "Fechter (Mannschaftsrangliste)"
     },
     "moveUp": "Nach oben",
     "moveDown": "Nach unten"

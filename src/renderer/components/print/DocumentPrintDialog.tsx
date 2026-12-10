@@ -13,6 +13,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import type { PrintOutput } from '../../../shared/domain/printing/printFingerprint';
+import { exportFileName } from '../../../shared/utils/fileNames';
 
 const PrintDialog = React.lazy(() => import('./PrintDialog'));
 
@@ -77,7 +78,7 @@ export const DocumentPrintDialog: React.FC<DocumentPrintDialogProps> = ({
       } else if (platform.exportPdf) {
         const saved = await platform.exportPdf(html, {
           title: t('print.save_pdf'),
-          suggestedName: `${withoutPdfExtension(pdfFileName)}.pdf`,
+          suggestedName: exportFileName([withoutPdfExtension(pdfFileName)], 'pdf'),
         });
         if (saved) onClose('pdf');
       }
