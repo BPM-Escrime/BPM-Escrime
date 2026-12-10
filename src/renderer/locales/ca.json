@@ -574,7 +574,10 @@
       "target": "Puntuació objectiu dels relleus (equips)"
     },
     "moveUp": "Pujar",
-    "moveDown": "Baixar"
+    "moveDown": "Baixar",
+    "columnWidth": "Amplada (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Amplada: en mil·límetres, de 5 a 120; buit = automàtica."
   },
   "cardReasons": {
     "EARLY_START": "Sortida anticipada",

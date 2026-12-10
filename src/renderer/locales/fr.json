@@ -574,7 +574,10 @@
       "target": "Score cible des relais (équipes)"
     },
     "moveUp": "Monter",
-    "moveDown": "Descendre"
+    "moveDown": "Descendre",
+    "columnWidth": "Largeur (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Largeur : en millimètres, de 5 à 120 ; vide = automatique."
   },
   "cardReasons": {
     "EARLY_START": "Départ anticipé",

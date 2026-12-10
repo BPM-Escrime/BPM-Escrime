@@ -221,7 +221,10 @@
       "target": "Zielstand der Staffeln (Mannschaften)"
     },
     "moveUp": "Nach oben",
-    "moveDown": "Nach unten"
+    "moveDown": "Nach unten",
+    "columnWidth": "Breite (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Breite: in Millimetern, 5 bis 120; leer = automatisch."
   },
   "phases": {
     "checkin": "Anmeldung",

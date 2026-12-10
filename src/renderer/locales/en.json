@@ -574,7 +574,10 @@
       "target": "Relay target score (teams)"
     },
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "columnWidth": "Width (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Width: in millimetres, 5 to 120; empty = automatic."
   },
   "cardReasons": {
     "EARLY_START": "Early start",

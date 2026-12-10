@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 89 | 924 |
+| `src/shared/utils/` | 90 | 937 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 106 | 1330 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **829** | **6869** |
+| **Total** | **830** | **6882** |
 
-Unitaires : 802 fichiers, 6802 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 803 fichiers, 6815 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1384,6 +1384,27 @@ Unitaires : 802 fichiers, 6802 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - feuilles seules (vagues rapières, #1441) : ni bandeau titre ni pied de page
   - #2491 : catégorie et sexe de l’épreuve dans l’en-tête de chaque page
   - #2491 : sans étiquette, pas d’élément d’épreuve
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/teamPdf.template.test.ts</code> — 13 tests</summary>
+
+- **PDF d’équipes et modèles PDF (#2475)**
+  - sans modèle : en-tête, barre, corps, pied ; classement rang, équipe, club, tireurs
+  - chaque document suit le modèle de son type : titre, couleurs, logo
+  - modèle d’un autre type ignoré
+  - sections masquées et ordre du modèle
+  - classement : colonnes du modèle connues des équipes, dans l’ordre, équipe toujours imprimée
+  - classements individuels : colonne « tireurs » ignorée
+  - données saisies échappées (titre du modèle, logo)
+  - **score cible des relais (colonne « Cible »)**
+    - poules : cible de chaque relais, palier figé dans la rencontre
+    - palier figé dans les relais, pas celui de la règle générale (ADR-0044)
+    - cible de la rencontre au dernier relais : palier × titulaires² (ADR-0044)
+    - tableau : cible avec le modèle Tableau
+    - absente si non cochée, sans règle, en arène, en mode points ou avec le modèle d’un autre document
+    - feuilles individuelles : colonne ignorée
 
 </details>
 
@@ -9052,7 +9073,7 @@ Unitaires : 802 fichiers, 6802 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - HTML en construction : rien d’affiché
 - **DocumentPrintDialog — navigateur**
   - mêmes choix, puis la boîte du navigateur : impression rendue
-  - PDF absent sans la capacité, présent avec (ADR-0021)
+  - PDF absent sans la capacité, présent avec (ADR-0021) ; nom assaini (#2635)
   - Annuler : rien rendu, rien imprimé
 
 </details>
