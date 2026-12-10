@@ -14,7 +14,7 @@
 
 Cette section décrit une proposition à valider. Elle ne fixe aucune règle avant la validation du mainteneur.
 
-1. Ouvrir, sur le serveur distant d'une épreuve, un port d'affichage public en HTTP, en plus du port HTTPS existant (8066, inchangé). Port proposé : 8069, désactivé par défaut, activable dans les réglages de la saisie distante.
+1. Ouvrir, sur le serveur distant d'une épreuve, un port d'affichage public en HTTP, en plus du port HTTPS existant (8066, inchangé). Port : 9066, soit le port de la saisie distante (8066) avec le préfixe 9 (convention validée par le mainteneur : 8xxx pour la saisie distante, 9xxx pour l'affichage). Désactivé par défaut. Activé par une case à cocher dans le configurateur d'overlay, qui affiche l'URL HTTP à donner à OBS.
 2. Limiter ce port aux routes d'affichage public, en lecture seule :
    - `/arene{N}/overlay` et ses ressources statiques ;
    - `GET /api/arenas/:arenaId` et `GET /api/arenas/:arenaId/obs-json`, sous réserve de la vérification de contenu ci-dessous ;
