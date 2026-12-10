@@ -39,3 +39,66 @@ On ne transporte sur ce port ni mot de passe, ni cookie `bp_token_arena{N}`, ni 
 
 1. Le kiosque et les tableaux publics (`/public`, `/matchs`) doivent-ils aussi être exposés en HTTP, ou seulement l'overlay ?
 2. Faut-il accepter le rôle Socket.IO `kiosk` sur le port d'affichage, ou seulement `overlay` ?
+
+## Code proposé (esquisse, non intégrée)
+
+Esquisse pour la PR de code, à valider avec la décision. Elle réutilise `createHttpListener` (`src/main/remote/serverSetup.ts:37`) pour le principe, mais avec un serveur HTTP sans TLS et une application Express qui ne monte que l'affichage.
+
+Nouveau fichier proposé : `src/main/remote/publicDisplayServer.ts`
+
+```ts
+import express from 'express';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
+
+/** 8066 (saisie distante) -> 9066 (affichage public). */
+export const PUBLIC_DISPLAY_PORT_OFFSET = 1000;
+
+export function publicDisplayPort(remotePort: number): number {
+  return remotePort + PUBLIC_DISPLAY_PORT_OFFSET;
+}
+
+/**
+ * Port d'affichage public, HTTP en clair, lecture seule.
+ * Pas de session, pas de cookie, pas de requireArenaAuth : tout le reste répond 404.
+ */
+export function createPublicDisplayStack(
+  overlayView: (arenaId: string) => Record<string, unknown> | null // champs d'affichage seulement
+) {
+  const app = express();
+  app.disable('x-powered-by');
+
+  // La page overlay est chargée par le même loader HTML que le port principal (htmlLoader)
+  app.get('/arene:arenaId/overlay', (req, res) => {
+    // ... envoi de la page overlay (ressources statiques incluses)
+    res.status(200).end();
+  });
+
+  app.get('/api/arenas/:arenaId', (req, res) => {
+    const view = overlayView(req.params.arenaId);
+    if (!view) return res.status(404).end();
+    res.json(view);
+  });
+
+  app.use((_req, res) => res.status(404).end());
+
+  const server = createServer(app); // volontairement sans TLS
+  const io = new SocketIOServer(server, {
+    maxHttpBufferSize: 1e5,
+    cors: { origin: false },
+  });
+  io.on('connection', socket => {
+    socket.on('join_arena', (payload: { arenaId: string; role: string }) => {
+      if (payload?.role !== 'overlay') {
+        socket.disconnect(true); // kiosk et autres rôles refusés sur ce port (cf. questions ouvertes)
+        return;
+      }
+      socket.join(`overlay:${payload.arenaId}`);
+    });
+  });
+
+  return { app, server, io };
+}
+```
+
+Points à prouver dans la PR de code (tests) : port 404 pour toute route absente ; aucun cookie posé ; `join_arena` avec un rôle autre que `overlay` refusé ; `overlayView` ne renvoie que les champs d'affichage ; port désactivé par défaut (aucune écoute tant que la case n'est pas cochée) ; repli si 9066 est pris (affiché dans le configurateur, pas de port de remplacement).
