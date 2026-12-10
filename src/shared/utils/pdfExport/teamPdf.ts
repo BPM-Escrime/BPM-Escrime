@@ -8,6 +8,8 @@ import type { TeamMatchRow, TeamRow } from '../../domain/teams/team.types';
 import {
   calculateTableSize,
   calculateTeamPoolRanking,
+  matchRelayCap,
+  type TeamTargetRule,
   placeRankedTeamsInTable,
   resolveTeamTableauSlot,
 } from '../../domain/teams/teamCalculations';
@@ -31,6 +33,7 @@ import {
   templateFor,
 } from './core';
 import type { PdfDocType, PdfTemplate } from '../../types/pdfTemplate.types';
+import { templateColumns } from '../../types/pdfTemplate.types';
 import { pickRankingColumns, type RankingPdfColumn } from './rankingPdf';
 import { getActiveLocale } from '../localeFormat';
 import { exportBookPDF, type BookItem } from './bookPdf';
@@ -51,6 +54,8 @@ export interface TeamPdfOptions {
   templates?: Partial<Record<PdfDocType, PdfTemplate>>;
   /** Logo de l'en-tête (data URL) */
   logo?: string;
+  /** Règle des relais : score cible de chaque relais (colonne `target` du modèle, #2475) */
+  relayRule?: TeamTargetRule;
 }
 
 /** Section du modèle qui porte le corps du document d'équipes */
@@ -182,12 +187,27 @@ ${assembleBody(sections, template, defaultOrder)}
 </html>`;
 }
 
+/**
+ * Score cible des relais imprimé si le modèle du document choisit la colonne `target` (#2475) ;
+ * relais en touches seulement : ni format arène (assauts indépendants, score = total des
+ * points), ni mode « points » du Sabre Laser
+ */
+function relayTargetRule(opts: TeamPdfOptions, docType: PdfDocType): TeamTargetRule | undefined {
+  // Mode « points » du Sabre Laser : le plafond affiché suit la règle générale, pas le palier
+  // figé dans la rencontre (matchRelayCap) ; pas de cible imprimée tant que ce point est ouvert
+  if (opts.isLaserArena || !opts.relayRule || opts.relayRule.mode === 'points') return undefined;
+  if (docType === 'ranking') return undefined;
+  const t = templateFor(opts.templates?.[docType], docType);
+  return templateColumns(t, docType)?.includes('target') ? opts.relayRule : undefined;
+}
+
 function matchTable(
   m: TeamMatchRow,
   teamById: Map<string, TeamRow>,
   fencerName: (id: string) => string,
   isLaserArena?: boolean,
-  code?: string
+  code?: string,
+  targetRule?: TeamTargetRule
 ): string {
   const a = teamById.get(m.teamAId)?.name ?? '?';
   const b = teamById.get(m.teamBId)?.name ?? '?';
@@ -195,12 +215,17 @@ function matchTable(
   const finished = m.status === 'finished';
   const winA = finished && m.winnerId === m.teamAId ? ' win' : '';
   const winB = finished && m.winnerId === m.teamBId ? ' win' : '';
+  // Cible du relais : palier figé dans les relais de la rencontre, comme à l'écran (docs/adr/0044)
+  const target = (bt: TeamMatchRow['bouts'][number]) => {
+    const cap = targetRule ? matchRelayCap(m.bouts, bt.boutOrder - 1, targetRule) : 0;
+    return `<td class="c">${cap > 0 ? cap : '—'}</td>`;
+  };
   const relays = [...m.bouts]
     .sort((x, y) => x.boutOrder - y.boutOrder)
     .map(
       bt => `
       <tr>
-        <td class="c">${bt.boutOrder}</td>
+        <td class="c">${bt.boutOrder}</td>${targetRule ? target(bt) : ''}
         <td>${esc(fencerName(bt.fencerAId))}</td>
         <td class="c">${bt.status === 'finished' ? `${bt.scoreA} – ${bt.scoreB}` : '—'}</td>
         <td>${esc(fencerName(bt.fencerBId))}</td>
@@ -222,7 +247,7 @@ function matchTable(
       </tr>
     </tbody>
   </table>
-  ${relays ? `<table class="relays"><thead><tr><th style="width:10mm">#</th><th style="text-align:left">${esc(a)}</th><th style="width:20mm"></th><th style="text-align:left">${esc(b)}</th></tr></thead><tbody>${relays}</tbody></table>` : ''}`;
+  ${relays ? `<table class="relays"><thead><tr><th style="width:10mm">#</th>${targetRule ? `<th style="width:14mm">${pdfT('col_relay_target', 'Cible')}</th>` : ''}<th style="text-align:left">${esc(a)}</th><th style="width:20mm"></th><th style="text-align:left">${esc(b)}</th></tr></thead><tbody>${relays}</tbody></table>` : ''}`;
 }
 
 function poolRankingTable(
@@ -259,6 +284,7 @@ function poolRankingTable(
 export function generateTeamPoolsHTML(opts: TeamPdfOptions, matches: TeamMatchRow[]): string {
   const teamById = new Map(opts.teams.map(t => [t.id, t]));
   const pools = groupTeamPools(opts.teams, matches);
+  const targetRule = relayTargetRule(opts, 'pool');
   const body = pools
     .map(pool => {
       const label =
@@ -268,7 +294,9 @@ export function generateTeamPoolsHTML(opts: TeamPdfOptions, matches: TeamMatchRo
             })
           : pdfT('pool', 'Poule');
       const list = pool.matches
-        .map(m => matchTable(m, teamById, opts.fencerName, opts.isLaserArena))
+        .map(m =>
+          matchTable(m, teamById, opts.fencerName, opts.isLaserArena, undefined, targetRule)
+        )
         .join('');
       return `
   <div class="section">
@@ -327,7 +355,8 @@ function bracketSections(
           teamById,
           opts.fencerName,
           opts.isLaserArena,
-          opts.codeOf?.(slot.match)
+          opts.codeOf?.(slot.match),
+          relayTargetRule(opts, 'tableau')
         );
       if (slot.teamA && slot.teamB)
         return `<p class="muted">${esc(slot.teamA.name)} – ${esc(slot.teamB.name)} : ${pdfT('to_play', 'À jouer')}</p>`;
@@ -356,7 +385,7 @@ export function generateTeamTableauHTML(
   const third = tableauMatches.find(m => m.round === 1 && m.position === 1);
   if (third)
     sections.push(
-      `<div class="section"><h2>${esc(pdfT('round_third_place', 'Petite finale'))}</h2>${matchTable(third, teamById, opts.fencerName, opts.isLaserArena, opts.codeOf?.(third))}</div>`
+      `<div class="section"><h2>${esc(pdfT('round_third_place', 'Petite finale'))}</h2>${matchTable(third, teamById, opts.fencerName, opts.isLaserArena, opts.codeOf?.(third), relayTargetRule(opts, 'tableau'))}</div>`
     );
   for (const c of classification) {
     const last = c.firstPlace + c.size - 1;

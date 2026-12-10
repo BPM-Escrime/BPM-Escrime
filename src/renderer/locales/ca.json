@@ -543,8 +543,8 @@
     "importError": "Fitxer JSON no vàlid",
     "columnsTitle": "Columnes",
     "columnsHint": {
-      "pool": "Columnes després de la graella de resultats. Sense elecció, s'imprimeixen les columnes mostrades a la pantalla. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
-      "tableau": "Columnes de cada full d'assalt. Club amagat: imprès sota el nom. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual).",
+      "pool": "Columnes després de la graella de resultats. Sense elecció, s'imprimeixen les columnes mostrades a la pantalla. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual). «Objectiu»: puntuació objectiu de cada relleu, en els encontres per equips.",
+      "tableau": "Columnes de cada full d'assalt. Club amagat: imprès sota el nom. «Tocats»: de 1 a la puntuació màxima davant de cada tirador, per marcar (només individual). «Objectiu»: puntuació objectiu de cada relleu, en els encontres per equips.",
       "ranking": "Una plantilla per a la classificació general, la final i la per equips: cadascuna imprimeix només les columnes que coneix (V, M, V/M, TD, TR, Quest, índex: classificació general; «Eliminat a»: classificació final; posició, nom de l'equip, club, tiradors: equips). Sense elecció, la classificació general imprimeix les columnes mostrades a la pantalla."
     },
     "columns": {
@@ -570,7 +570,8 @@
       "license": "Llicència",
       "matches": "Assalts (M)",
       "eliminatedAt": "Eliminat a (classificació final)",
-      "fencers": "Tiradors (classificació per equips)"
+      "fencers": "Tiradors (classificació per equips)",
+      "target": "Puntuació objectiu dels relleus (equips)"
     },
     "moveUp": "Pujar",
     "moveDown": "Baixar"
@@ -1362,7 +1363,8 @@
     "competition_file": "Competició",
     "tree_file": "Quadre",
     "col_license": "Llicència",
-    "col_m": "M"
+    "col_m": "M",
+    "col_relay_target": "Objectiu"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",

@@ -543,8 +543,8 @@
     "importError": "Restr JSON fall",
     "columnsTitle": "Bannoù",
     "columnsHint": {
-      "pool": "Bannoù goude kael ar skorioù. Hep dibab e vez moullet ar bannoù diskouezet war ar skramm. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken).",
-      "tableau": "Bannoù pep follenn emgann. Klub kuzhet : moullet dindan an anv. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken).",
+      "pool": "Bannoù goude kael ar skorioù. Hep dibab e vez moullet ar bannoù diskouezet war ar skramm. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken). « Pal »: skor pal pep erzh, war an emgannoù dre skipailh.",
+      "tableau": "Bannoù pep follenn emgann. Klub kuzhet : moullet dindan an anv. « Taolioù » : eus 1 d'ar skor uhelañ e-tal pep klezeier, da verkañ (hiniennel hepken). « Pal »: skor pal pep erzh, war an emgannoù dre skipailh.",
       "ranking": "Ur patrom evit ar renkadur hollek, ar renkadur diwezhañ hag ar renkadur dre skipailh: pep hini a voullañ ar bannoù a anavez hepken (V, M, V/M, TD, TR, Quest, meneger: renkadur hollek; « Lamet e »: renkadur diwezhañ; renk, anv ar skipailh, klub, kleze: skipailhoù). Hep dibab, ar renkadur hollek a voullañ ar bannoù diskouezet war ar skramm."
     },
     "columns": {
@@ -570,7 +570,8 @@
       "license": "Lañvaz",
       "matches": "Emgannoù (M)",
       "eliminatedAt": "Lamet e (renkadur diwezhañ)",
-      "fencers": "Kleze (renkadur dre skipailh)"
+      "fencers": "Kleze (renkadur dre skipailh)",
+      "target": "Skor pal an erzhioù (skipailhoù)"
     },
     "moveUp": "Pignat",
     "moveDown": "Diskenn"
@@ -1362,7 +1363,8 @@
     "competition_file": "Kenstrivadeg",
     "tree_file": "Skema",
     "col_license": "Lañvaz",
-    "col_m": "M"
+    "col_m": "M",
+    "col_relay_target": "Pal"
   },
   "rsm": {
     "strip_plan": "Plan ar pistennoù",

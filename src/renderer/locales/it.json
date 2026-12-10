@@ -543,8 +543,8 @@
     "importError": "File JSON non valido",
     "columnsTitle": "Colonne",
     "columnsHint": {
-      "pool": "Colonne dopo la griglia dei punteggi. Senza scelta, vengono stampate le colonne mostrate a schermo. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
-      "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale).",
+      "pool": "Colonne dopo la griglia dei punteggi. Senza scelta, vengono stampate le colonne mostrate a schermo. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale). «Obiettivo»: punteggio obiettivo di ogni staffetta, negli incontri a squadre.",
+      "tableau": "Colonne di ogni foglio d'assalto. Club nascosto: stampato sotto il nome. «Stoccate»: da 1 al punteggio massimo accanto a ogni schermidore, da spuntare (solo individuale). «Obiettivo»: punteggio obiettivo di ogni staffetta, negli incontri a squadre.",
       "ranking": "Un modello per la classifica generale, quella finale e quella a squadre: ciascuna stampa solo le colonne che conosce (V, M, V/M, TD, TR, Quest, indice: classifica generale; «Eliminato in»: classifica finale; posizione, nome della squadra, club, schermidori: squadre). Senza scelta, la classifica generale stampa le colonne mostrate a schermo."
     },
     "columns": {
@@ -570,7 +570,8 @@
       "license": "Tessera",
       "matches": "Assalti (M)",
       "eliminatedAt": "Eliminato in (classifica finale)",
-      "fencers": "Schermidori (classifica a squadre)"
+      "fencers": "Schermidori (classifica a squadre)",
+      "target": "Punteggio obiettivo delle staffette (squadre)"
     },
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù"
@@ -1362,7 +1363,8 @@
     "competition_file": "Gara",
     "tree_file": "Tabellone",
     "col_license": "Tessera",
-    "col_m": "M"
+    "col_m": "M",
+    "col_relay_target": "Obiettivo"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",

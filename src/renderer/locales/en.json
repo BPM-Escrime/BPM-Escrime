@@ -543,8 +543,8 @@
     "importError": "Invalid JSON file",
     "columnsTitle": "Columns",
     "columnsHint": {
-      "pool": "Columns after the score grid. Without a choice, the columns shown on screen are printed. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only).",
-      "tableau": "Columns of each bout sheet. Club hidden: printed under the name. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only).",
+      "pool": "Columns after the score grid. Without a choice, the columns shown on screen are printed. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only). “Target”: target score of each relay, on team matches.",
+      "tableau": "Columns of each bout sheet. Club hidden: printed under the name. “Touches”: 1 to the maximum score next to each fencer, to tick off (individual only). “Target”: target score of each relay, on team matches.",
       "ranking": "One template for the overall, final and team rankings: each prints only the columns it knows (W, M, W/M, TS, TR, Quest, index: overall ranking; “Eliminated in”: final ranking; rank, team name, club, fencers: teams). Without a choice, the overall ranking prints the columns shown on screen."
     },
     "columns": {
@@ -570,7 +570,8 @@
       "license": "Licence",
       "matches": "Bouts (M)",
       "eliminatedAt": "Eliminated in (final ranking)",
-      "fencers": "Fencers (team ranking)"
+      "fencers": "Fencers (team ranking)",
+      "target": "Relay target score (teams)"
     },
     "moveUp": "Move up",
     "moveDown": "Move down"
@@ -1362,7 +1363,8 @@
     "competition_file": "Competition",
     "tree_file": "Bracket",
     "col_license": "Licence",
-    "col_m": "M"
+    "col_m": "M",
+    "col_relay_target": "Target"
   },
   "rsm": {
     "strip_plan": "Strip map",

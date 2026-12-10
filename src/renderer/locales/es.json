@@ -543,8 +543,8 @@
     "importError": "Archivo JSON inválido",
     "columnsTitle": "Columnas",
     "columnsHint": {
-      "pool": "Columnas tras la tabla de resultados. Sin elección, se imprimen las columnas mostradas en pantalla. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual).",
-      "tableau": "Columnas de cada hoja de asalto. Club oculto: impreso bajo el nombre. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual).",
+      "pool": "Columnas tras la tabla de resultados. Sin elección, se imprimen las columnas mostradas en pantalla. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual). «Objetivo»: marcador objetivo de cada relevo, en los encuentros por equipos.",
+      "tableau": "Columnas de cada hoja de asalto. Club oculto: impreso bajo el nombre. «Tocados»: de 1 a la puntuación máxima frente a cada tirador, para marcar (solo individual). «Objetivo»: marcador objetivo de cada relevo, en los encuentros por equipos.",
       "ranking": "Una plantilla para la clasificación general, la final y la de equipos: cada una imprime solo las columnas que conoce (V, M, V/M, TD, TR, Quest, índice: clasificación general; «Eliminado en»: clasificación final; puesto, nombre del equipo, club, tiradores: equipos). Sin elección, la clasificación general imprime las columnas mostradas en pantalla."
     },
     "columns": {
@@ -570,7 +570,8 @@
       "license": "Licencia",
       "matches": "Asaltos (M)",
       "eliminatedAt": "Eliminado en (clasificación final)",
-      "fencers": "Tiradores (clasificación por equipos)"
+      "fencers": "Tiradores (clasificación por equipos)",
+      "target": "Marcador objetivo de los relevos (equipos)"
     },
     "moveUp": "Subir",
     "moveDown": "Bajar"
@@ -1362,7 +1363,8 @@
     "competition_file": "Competición",
     "tree_file": "Cuadro",
     "col_license": "Licencia",
-    "col_m": "M"
+    "col_m": "M",
+    "col_relay_target": "Objetivo"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",
