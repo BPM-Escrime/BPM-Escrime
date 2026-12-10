@@ -46,12 +46,19 @@
 - Tests : domaine (phase par état, compte par phase, « non commencée », tableau sans matchs) ; `contractNaming.test.ts` ; composant (libellés, barre, badge annoncé).
 - Coût : une lecture de l'état de chaque épreuve par rafraîchissement, bornée par la révision ; pas de stockage.
 
-## Questions ouvertes pour le mainteneur (avant acceptation)
+## Réponses du mainteneur (validées avant le code)
 
-1. Phase « en cours » quand une épreuve est en poules **et** a déjà un tableau préparé : compter la phase la plus avancée, ou la première non terminée ?
-2. Le compte « matchs » inclut-il les matchs de barrage et de classement (placement) ?
-3. Accepte-t-on une requête dédiée (cette ADR) plutôt qu'un champ optionnel dans `listCompetitions` ?
-4. Le badge « Appel DT » attend-il l'acceptation de l'ADR-0059, ou un compte de `dtCalls` provisoire est-il souhaité ?
+1. **Phase en cours** : la première non terminée (poules, puis barrages, puis tableau). Une épreuve en poules avec un tableau déjà préparé affiche les poules.
+2. **Barrages et classement inclus** dans le compte « matchs » : les matchs de barrage forment la phase « Classement » ; les matchs des tableaux de classement (consolante) sont décomptés avec la phase « Tableau ».
+3. **Requête dédiée** `listCompetitionProgress` : `CompetitionSchema` inchangé.
+4. **Badge « Appel DT » : attend l'ADR-0059**. Aucun compte provisoire.
+
+## Mise en œuvre (#2533)
+
+- Règle pure : `src/shared/domain/progress/competitionProgress.ts`. Calcul moteur : `src/main/engine/commands/competitionProgress.ts`.
+- Lecture : une requête pour toutes les épreuves ; relecture côté accueil toutes les 5 s et au retour sur la fenêtre (pas de signal par épreuve sur l'accueil). Un abonnement global au journal serait l'étape suivante.
+- Épreuves par équipes : phase déduite de l'état des équipes, sans compte de matchs (hors périmètre de cette ADR).
+- Libellés : clés `competitionList.progress_*` ; phases réutilisant `phases.*`.
 
 ## Alternatives écartées
 

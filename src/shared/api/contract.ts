@@ -211,6 +211,19 @@ const CategoryEnum = z.enum(Category);
 /** Réglages d'une épreuve (fusion de premier niveau) : clés et valeurs vérifiées */
 const SettingsPatch = CompetitionSettingsPatchSchema;
 
+/** Avancement d'une épreuve sur sa carte d'accueil (docs/adr/0062) */
+export const CompetitionProgressSchema = z.object({
+  competitionId: CompetitionId,
+  phase: z.object({
+    kind: z.enum(['not_started', 'check_in', 'pools', 'tableau', 'placement', 'finished']),
+    round: z.number().int().optional(),
+    tableauSize: z.number().int().optional(),
+  }),
+  matchesEntered: z.number().int().nullable(),
+  matchesTotal: z.number().int().nullable(),
+});
+export type CompetitionProgressDTO = z.infer<typeof CompetitionProgressSchema>;
+
 const CompetitionStateSchema = z.object({
   currentPhase: z.number().int(),
   pools: z.array(z.custom<Pool>()),
@@ -1208,6 +1221,15 @@ export const contract = {
     input: z.object({}),
     output: z.array(CompetitionSchema),
     permission: 'competition:read',
+  }),
+
+  listCompetitionProgress: query({
+    description:
+      'Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.',
+    input: z.object({}),
+    output: z.array(CompetitionProgressSchema),
+    permission: 'competition:read',
+    mcp: { name: 'list_competition_progress', title: 'Avancement des épreuves' },
   }),
 
   listReferees: query({

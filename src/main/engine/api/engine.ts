@@ -100,6 +100,7 @@ import { excludeFromSeason, includeInSeason, resetSeason } from '../commands/sea
 import { getCompetitionOrThrow } from '../commands/competitions';
 import { readPools, readSession } from '../commands/sessionView';
 import { competitionState } from '../commands/competitionState';
+import { listCompetitionProgress } from '../commands/competitionProgress';
 import { v4 as uuidv4 } from 'uuid';
 import type { StoredJournalEvent } from '../../../database/repos/eventLogRepo';
 import { onCompetitionEvent, publishCompetitionEvent } from './events';
@@ -222,6 +223,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   getCompetition: (ctx, { competitionId }) =>
     competitionDTO(getCompetitionOrThrow(ctx, competitionId)),
   listCompetitions: ctx => ctx.db.getAllCompetitions().map(competitionDTO),
+  listCompetitionProgress: ctx => listCompetitionProgress(ctx),
   listReferees: (ctx, { competitionId }) => {
     getCompetitionOrThrow(ctx, competitionId);
     return ctx.db.getRefereesByCompetition(competitionId).map(refereeDTO);
