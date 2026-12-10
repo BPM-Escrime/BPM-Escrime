@@ -304,6 +304,8 @@ export interface RemoteServerInfo {
   port: number;
   useHttps?: boolean;
   certFingerprint?: string;
+  /** Affichage public HTTP en lecture seule (ADR-0065) : port 9066 par défaut */
+  publicDisplay?: { enabled: boolean; port?: number; error?: string };
 }
 
 export interface ConnectedClient {

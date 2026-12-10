@@ -1377,6 +1377,7 @@
     "section_network": "Rete",
     "port_invalid": "Porta non valida (1–65535)",
     "enable_https": "Attiva HTTPS (connessione cifrata)",
+    "public_display": "Visualizzazione HTTP per OBS (sola lettura, porta 9066)",
     "https_short": "HTTPS",
     "https_hint": "Certificato autofirmato — i tablet dovranno accettare una sola volta l'avviso di sicurezza del browser.",
     "http_warning": "Rete non cifrata: password e sessioni leggibili da qualsiasi dispositivo del Wi-Fi.",

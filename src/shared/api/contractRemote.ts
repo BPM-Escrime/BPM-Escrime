@@ -134,6 +134,8 @@ export const NetworkOptions = {
   port: Port.optional(),
   host: Host.optional(),
   useHttps: z.boolean().optional(),
+  /** Affichage HTTP en lecture seule pour OBS, port de saisie + 1000 (ADR-0065, #2642) */
+  publicDisplay: z.boolean().optional(),
 };
 
 export const remoteOperations = {

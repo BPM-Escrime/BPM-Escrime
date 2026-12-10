@@ -75,6 +75,7 @@ import {
   startCleanupTimer,
   isAllowedOrigin,
 } from './remote/serverSetup';
+import { createPublicDisplay } from './remote/publicDisplayServer';
 import {
   buildPage,
   sendStored,
@@ -429,9 +430,9 @@ export class RemoteScoreServer {
   private get screenLabels(): Map<string, string> {
     return this.clients.screenLabels;
   }
-
   /** Contextes des modules remote/* : un seul objet liveContext par liste de clés (#1896) */
   private readonly ctxCache = new Map<object, unknown>();
+  public readonly publicDisplay = createPublicDisplay(keys => this.ctx(keys));
   private ctx<C extends object>(keys: {
     readonly state: readonly string[];
     readonly methods: readonly string[];

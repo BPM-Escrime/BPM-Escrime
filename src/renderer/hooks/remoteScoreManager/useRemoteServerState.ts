@@ -79,6 +79,8 @@ export function useRemoteServerState(ctx: Ctx) {
   const {
     useHttps,
     setUseHttps,
+    publicDisplay,
+    setPublicDisplay,
     certFingerprint,
     setCertFingerprint,
     remotePort,
@@ -378,7 +380,8 @@ export function useRemoteServerState(ctx: Ctx) {
         competition.id,
         remotePort,
         selectedInterface,
-        useHttps
+        useHttps,
+        publicDisplay
       );
 
       if (result.success && result.serverInfo) {
@@ -482,6 +485,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setServerUrl,
     useHttps,
     setUseHttps,
+    publicDisplay,
+    setPublicDisplay,
     certFingerprint,
     setCertFingerprint,
     remotePort,

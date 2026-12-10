@@ -1377,6 +1377,7 @@
     "section_network": "Netzwerk",
     "port_invalid": "Ungültiger Port (1–65535)",
     "enable_https": "HTTPS aktivieren (verschlüsselte Verbindung)",
+    "public_display": "HTTP-Anzeige für OBS (nur lesen, Port 9066)",
     "https_short": "HTTPS",
     "https_hint": "Selbstsigniertes Zertifikat — die Tablets müssen die Sicherheitswarnung des Browsers einmalig akzeptieren.",
     "http_warning": "Unverschlüsseltes Netzwerk: Passwörter und Sitzungen für jedes Gerät im WLAN lesbar.",

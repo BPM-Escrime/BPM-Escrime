@@ -16,6 +16,8 @@ import { findFreePort, isPortFree } from './remote/portProbe';
 import type { RemoteServerInfo } from '../shared/types/preload';
 import { applyActiveWave } from './remote/activeWave';
 import { pushStripPlan } from './remote/stripPlan';
+import { publicDisplayPort } from './remote/publicDisplay';
+import type { PublicDisplayStatus } from './remote/publicDisplayServer';
 import { setSharedMainWindow } from './mainWindowRef';
 import { logger, LogCategory, toError } from '../shared/services/logger';
 
@@ -24,6 +26,8 @@ export interface RemoteReloadOptions {
   port?: number;
   host?: string;
   useHttps?: boolean;
+  /** Affichage public HTTP en lecture seule (port de saisie + 1000, ADR-0065) */
+  publicDisplay?: boolean;
 }
 
 export interface RemoteLifecycleContext {
@@ -42,6 +46,7 @@ export type StartRemoteServerResult =
         port: number;
         useHttps: boolean;
         certFingerprint?: string;
+        publicDisplay: PublicDisplayStatus;
       };
     }
   | { success: false; error: string; port?: number };
@@ -67,7 +72,8 @@ export async function startRemoteServer(
   competitionId: string,
   port?: number,
   host?: string,
-  useHttps?: boolean
+  useHttps?: boolean,
+  publicDisplay?: boolean
 ): Promise<StartRemoteServerResult> {
   try {
     if (remoteServers.has(competitionId)) {
@@ -120,6 +126,12 @@ export async function startRemoteServer(
       }
     }
     const { server, port: effectivePort } = started;
+    // Affichage HTTP : échec (port 9066 pris) signalé dans le statut, sans arrêter la saisie
+    if (publicDisplay) {
+      await server.publicDisplay
+        .start(publicDisplayPort(effectivePort), effectiveHost)
+        .catch(() => undefined);
+    }
     applyActiveWave(competitionId, server);
     // Plan des pistes de l'épreuve, donnée du moteur (docs/adr/0015)
     pushStripPlan(db, competitionId, server);
@@ -129,6 +141,7 @@ export async function startRemoteServer(
       host: effectiveHost,
       useHttps: !!useHttps,
       certFingerprint,
+      publicDisplay: !!publicDisplay,
     });
     usedPorts.add(effectivePort);
     onServerCreated?.(server);
@@ -150,6 +163,7 @@ export async function startRemoteServer(
         port: effectivePort,
         useHttps: !!useHttps,
         certFingerprint,
+        publicDisplay: server.publicDisplay.status(),
       },
     };
   } catch (error) {
@@ -196,6 +210,7 @@ export async function reloadRemoteServer(
     const host = options.host ?? entry.host;
     const useHttps = options.useHttps ?? entry.useHttps;
     const requested = options.port ?? entry.port;
+    const wantPublic = options.publicDisplay ?? entry.publicDisplay ?? false;
     if (!Number.isInteger(requested) || requested < 1 || requested > 65535) {
       return { success: false, error: 'port_invalid' };
     }
@@ -241,6 +256,14 @@ export async function reloadRemoteServer(
     usedPorts.delete(entry.port);
     usedPorts.add(requested);
     Object.assign(entry, { port: requested, host, useHttps, certFingerprint });
+    if (wantPublic) {
+      await entry.server.publicDisplay
+        .start(publicDisplayPort(requested), host)
+        .catch(() => undefined);
+    } else {
+      await entry.server.publicDisplay.stop();
+    }
+    entry.publicDisplay = wantPublic;
 
     return {
       success: true,
@@ -250,6 +273,7 @@ export async function reloadRemoteServer(
         port: requested,
         useHttps,
         certFingerprint,
+        publicDisplay: entry.server.publicDisplay.status(),
       },
     };
   } catch (error) {
@@ -268,6 +292,7 @@ export function remoteServerInfo(competitionId: string): RemoteServerInfo | unde
     port: entry.port,
     useHttps: entry.useHttps,
     certFingerprint: entry.certFingerprint,
+    publicDisplay: entry.server.publicDisplay.status(),
   };
 }
 

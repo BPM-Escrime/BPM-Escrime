@@ -12,6 +12,10 @@ export function useRemoteNetworkSettings(competitionId: string) {
     // HTTPS par défaut : HTTP seulement si désactivé explicitement
     return localStorage.getItem('bellepoule-remote-https') !== 'false';
   });
+  /** Affichage HTTP en lecture seule pour OBS, port de saisie + 1000 (ADR-0065, #2642) */
+  const [publicDisplay, setPublicDisplay] = useState<boolean>(() => {
+    return localStorage.getItem('bellepoule-remote-public-display') === 'true';
+  });
   const [certFingerprint, setCertFingerprint] = useState<string | null>(null);
   const [remotePort, setRemotePort] = useState<number>(() => {
     const saved = localStorage.getItem(`bellepoule-remote-port-${competitionId}`);
@@ -35,6 +39,8 @@ export function useRemoteNetworkSettings(competitionId: string) {
   return {
     useHttps,
     setUseHttps,
+    publicDisplay,
+    setPublicDisplay,
     certFingerprint,
     setCertFingerprint,
     remotePort,

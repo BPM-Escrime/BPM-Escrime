@@ -119,8 +119,10 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
     selectedInterface,
     networkInterfaces,
     useHttps,
+    publicDisplay,
     setSelectedInterface,
     setUseHttps,
+    setPublicDisplay,
     onStartRemote,
   } = { ...props, ...remoteServerState, ...remoteServerActions };
   const ctx = { ...props, ...remoteServerState, ...remoteServerActions };
@@ -207,6 +209,21 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                   disabled={isLoading}
                 />
                 {t('rsm.enable_https')}
+              </label>
+              <label className="remote-score-manager-1">
+                <input
+                  type="checkbox"
+                  checked={publicDisplay}
+                  onChange={e => {
+                    setPublicDisplay(e.target.checked);
+                    localStorage.setItem(
+                      'bellepoule-remote-public-display',
+                      String(e.target.checked)
+                    );
+                  }}
+                  disabled={isLoading}
+                />
+                {t('rsm.public_display')}
               </label>
               {useHttps ? (
                 <div className="remote-score-manager-2">{t('rsm.https_hint')}</div>

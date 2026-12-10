@@ -110,7 +110,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 320 |
-| `src/main/` | 205 | 1880 |
+| `src/main/` | 206 | 1894 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 52 | 286 |
 | `src/renderer/components/` | 187 | 1184 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 106 | 1329 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **827** | **6833** |
+| **Total** | **828** | **6847** |
 
-Unitaires : 800 fichiers, 6766 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 801 fichiers, 6780 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5458,6 +5458,30 @@ Unitaires : 800 fichiers, 6766 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - **restoreForCorrection**
   - garde scores et tireurs, efface fin et durée
   - ne modifie pas le snapshot d’origine
+
+</details>
+
+<details>
+<summary><code>src/main/remote/publicDisplay.test.ts</code> — 14 tests</summary>
+
+- **publicDisplayPort**
+  - ajoute 1000 au port de saisie
+- **publicDisplayRoute**
+  - sert la page overlay en GET et HEAD, avec ou sans alias
+  - sert les statiques de la page overlay seulement
+  - sert l'état d'une arène en lecture
+  - sert les scripts externalisés des pages (/\_a/\<hash\>.js) seulement
+  - refuse toute autre route et toute écriture
+- **projection des données**
+  - ne garde du tireur que le nom, le club et la nation
+  - retire tablettes, prochain match et appareil de piste de la mise à jour
+  - ne sert de l'arène ni mot de passe ni réglages
+- **PublicDisplay (serveur réel)**
+  - désactivé par défaut : aucune écoute
+  - sert l'overlay, son état d'arène et ses statiques, 404 pour le reste
+  - socket : seul le rôle overlay rejoint et reçoit les mises à jour projetées
+  - port pris : erreur gardée dans le statut, serveur de saisie non touché
+  - stop ferme le port
 
 </details>
 

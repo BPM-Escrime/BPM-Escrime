@@ -40,6 +40,11 @@ vi.mock('./remoteScoreServer', async () => {
         });
       });
     }
+    publicDisplay = {
+      status: () => ({ enabled: false }),
+      start: async () => undefined,
+      stop: async () => undefined,
+    };
     stop(): void {
       this.stopped = true;
       this.listener?.close();

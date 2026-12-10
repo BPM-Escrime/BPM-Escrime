@@ -17,6 +17,8 @@ export const remoteServers = new Map<
     host: string;
     useHttps: boolean;
     certFingerprint?: string;
+    /** Affichage public HTTP (9066) demandé pour ce serveur (ADR-0065) */
+    publicDisplay?: boolean;
   }
 >();
 export const usedPorts = new Set<number>();
