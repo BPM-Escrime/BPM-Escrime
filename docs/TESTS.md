@@ -109,8 +109,8 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 31 | 315 |
-| `src/main/` | 205 | 1879 |
+| `src/database/` | 32 | 320 |
+| `src/main/` | 205 | 1880 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 52 | 286 |
 | `src/renderer/components/` | 187 | 1184 |
@@ -124,12 +124,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 106 | 1327 |
+| `src/shared/domain/` | 106 | 1329 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **826** | **6825** |
+| **Total** | **827** | **6833** |
 
-Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 800 fichiers, 6766 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2353,6 +2353,18 @@ Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/database/migrations/teamMatchCardsReason.test.ts</code> — 5 tests</summary>
+
+- **migration 58 : team\_match\_cards.reason nullable**
+  - description : cite l’ADR-0028 (ADR-0011)
+  - avant : reason NOT NULL refuse le carton E sans motif
+  - cartons E et P recopiés dans leur ordre, motifs gardés ; motif null accepté ensuite
+  - clés étrangères conservées : équipe inconnue refusée, cascade sur la rencontre
+  - base vierge : la migration s’applique sur une table vide
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/teamRanking.test.ts</code> — 3 tests</summary>
 
 - **migration 55 : rang d’entrée d’une équipe**
@@ -4164,7 +4176,7 @@ Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/teamCards.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/engine/commands/teamCards.test.ts</code> — 12 tests</summary>
 
 - jaune puis rouge (t.165), palier + 1 seulement avec le rouge (t.41.1), état, rejeu
 - entrée : exactement un de reason/type ; motif hors arme, relais inconnu, type d’appareil
@@ -4173,6 +4185,7 @@ Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - Sabre Laser : noir individuel, tireur retiré seulement (Livret 2 VIII.7, XII « A venir »)
 - withdrawTeam (o.99.7.a) : rencontre perdue, équipe retirée ; tableau : rencontre suivante créée
 - escalade E, noir accepté, équipe hors rencontre, annulation, rejeu
+- motif (#2184) : escalade late\_designation, type choisi null ; ancien événement sans motif
 - carton E hors arène refusé ; withdrawTeam en arène refusé
 - annulation d’un rouge : escalade recalculée, palier de nouveau strict
 - épreuve antérieure : cartons en table sans événement, pas de faux écart
@@ -13332,7 +13345,7 @@ Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/teams/teamCards.test.ts</code> — 27 tests</summary>
+<summary><code>src/shared/domain/teams/teamCards.test.ts</code> — 29 tests</summary>
 
 - **determineTeamCardEscalation**
   - attribue un carton blanc à la première désignation tardive de la rencontre
@@ -13343,6 +13356,8 @@ Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - **teamCardFor**
   - escalade E par équipe et par rencontre : blanc, puis jaune
   - type donné par l’arbitre : retenu tel quel, noir toujours accepté (question 4)
+  - motif (ADR-0028 § 9, #2184) : late\_designation par l’escalade, null pour un type choisi
+  - escalade : compte tous les cartons E de l’équipe, motif null compris
   - équipe hors rencontre refusée
 - **relayCardFor : motif, escalade sur la rencontre**
   - tireur du côté dans le relais, carton rattaché au relais, id et heure injectés
