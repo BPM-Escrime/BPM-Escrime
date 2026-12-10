@@ -112,7 +112,7 @@ npm run e2e:debug                                 # mode debug
 | `src/database/` | 31 | 315 |
 | `src/main/` | 205 | 1879 |
 | `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 51 | 285 |
+| `src/renderer/hooks/` | 52 | 286 |
 | `src/renderer/components/` | 187 | 1184 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 509 |
@@ -127,9 +127,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 106 | 1327 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **825** | **6824** |
+| **Total** | **826** | **6825** |
 
-Unitaires : 798 fichiers, 6757 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 799 fichiers, 6758 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6392,6 +6392,14 @@ Unitaires : 798 fichiers, 6757 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - onglet du poste borné par la phase de l’épreuve ; onglets latéraux libres
   - épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)
   - tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/printTrackingScope.test.ts</code> — 1 test</summary>
+
+- **suivi des impressions : documents hors périmètre (docs/adr/0064)**
+  - %s : ni printTracking, ni recordPrint, ni usePrintTracking _(each)_
 
 </details>
 
