@@ -526,6 +526,8 @@ export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, o
         // Modèles PDF de l'individuel : titre, logo, couleurs, sections, colonnes (#2475)
         templates: usePdfTemplateStore.getState().templates,
         logo: localStorage.getItem('bellepoule-logo') ?? undefined,
+        // Score cible des relais, si la colonne est choisie dans le modèle (#2475)
+        relayRule: targetRule,
         // Codes courts des rencontres (#2476)
         codeOf: teamRowCoder(
           competition.id,

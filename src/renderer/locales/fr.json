@@ -543,8 +543,8 @@
     "importError": "Fichier JSON invalide",
     "columnsTitle": "Colonnes",
     "columnsHint": {
-      "pool": "Colonnes après la grille des scores. Sans choix, les colonnes affichées à l'écran sont imprimées. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement).",
-      "tableau": "Colonnes de chaque feuille de match. Club masqué : imprimé sous le nom. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement).",
+      "pool": "Colonnes après la grille des scores. Sans choix, les colonnes affichées à l'écran sont imprimées. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement). « Cible » : score cible de chaque relais, sur les rencontres d'équipes.",
+      "tableau": "Colonnes de chaque feuille de match. Club masqué : imprimé sous le nom. « Touches » : de 1 au score maximum en face de chaque tireur, à cocher (individuel seulement). « Cible » : score cible de chaque relais, sur les rencontres d'équipes.",
       "ranking": "Un modèle pour le classement général, le classement final et le classement par équipes : chacun n'imprime que les colonnes qu'il connaît (V, M, V/M, TD, TR, Quest, indice : classement général ; « Éliminé en » : classement final ; rang, nom de l'équipe, club, tireurs : équipes). Sans choix, le classement général imprime les colonnes affichées à l'écran."
     },
     "columns": {
@@ -570,7 +570,8 @@
       "license": "Licence",
       "matches": "Matchs (M)",
       "eliminatedAt": "Éliminé en (classement final)",
-      "fencers": "Tireurs (classement par équipes)"
+      "fencers": "Tireurs (classement par équipes)",
+      "target": "Score cible des relais (équipes)"
     },
     "moveUp": "Monter",
     "moveDown": "Descendre"
@@ -1362,7 +1363,8 @@
     "competition_file": "Épreuve",
     "tree_file": "Arbre",
     "col_license": "Licence",
-    "col_m": "M"
+    "col_m": "M",
+    "col_relay_target": "Cible"
   },
   "rsm": {
     "strip_plan": "Plan des pistes",
