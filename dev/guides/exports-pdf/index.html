@@ -1737,6 +1737,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#nom-des-fichiers-pdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nom des fichiers PDF
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suivi-des-impressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Suivi des impressions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Suivi des impressions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#résultats" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3198,6 +3226,34 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#nom-des-fichiers-pdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nom des fichiers PDF
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suivi-des-impressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Suivi des impressions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Suivi des impressions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#résultats" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3299,17 +3355,34 @@
 <ul>
 <li>Format paysage A4, une poule par page.</li>
 <li>Le numéro de piste est affiché dans l'en-tête de la feuille dès qu'il est connu. Quand la saisie distante est active, un QR code mène à la page de l'arbitre de la piste.</li>
-<li>Une poule : dans la vue de la poule, icône d'impression (<strong>Imprimer la feuille de poule</strong>, <strong>Ctrl+P</strong>).</li>
-<li>Toutes les poules : <strong>Imprimer toutes les feuilles de poules</strong>, ou <strong>Exporter toutes les poules en PDF</strong> pour un seul PDF (bouton affiché quand l'épreuve compte plus d'une poule).</li>
+<li>Une poule : dans la vue de la poule, icône d'impression (<strong>Imprimer la feuille de poule</strong>).</li>
+<li>Les poules du tour : bouton <strong>Imprimer</strong> de la barre des poules, ou <strong>Ctrl+P</strong> sur l'écran des poules. La fenêtre d'impression montre l'aperçu et le champ <strong>Poules</strong> :</li>
+<li>vide (<strong>Toutes les poules</strong>) : toutes les feuilles ;</li>
+<li><code>1-2;4-5</code> : les poules 1, 2, 4 et 5 ;</li>
+<li><strong>Nouvelles ou modifiées</strong> : celles qui n'ont pas encore été imprimées, ou qui ont changé depuis.</li>
+<li>Le champ est prérempli selon l'avancement : poules encore à tirer, et seulement les nouvelles ou modifiées si une partie est déjà imprimée.</li>
+<li><strong>Imprimer</strong> envoie à l'imprimante ; <strong>Enregistrer en PDF</strong> produit un seul PDF des poules choisies.</li>
 </ul>
 <h3 id="tableau">Tableau<a class="headerlink" href="#tableau" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Dans l'onglet <strong>Tableau</strong> : <strong>Imprimer</strong>, <strong>Export PDF</strong> et <strong>Arbre PDF</strong>.</li>
+<li>Dans l'onglet <strong>Tableau</strong>, deux boutons ; chacun ouvre la fenêtre d'impression, avec aperçu, <strong>Imprimer</strong> et <strong>Enregistrer en PDF</strong> :</li>
+<li><strong>Imprimer les feuilles de match</strong> (ou <strong>Ctrl+P</strong> sur l'écran du tableau) : choix des tours, tableaux de classement compris. Les tours cochés suivent l'avancement : tours dont un match reste à tirer, nouveaux ou modifiés depuis l'impression. L'option <strong>Seulement les feuilles nouvelles ou modifiées depuis l'impression</strong> est cochée quand une partie est déjà imprimée ;</li>
+<li><strong>Imprimer l'arbre entier</strong> : tableau principal, match pour la 3ᵉ place et tableaux de classement, au format <strong>A4</strong> ou <strong>A3</strong> (paysage). En A4, un tableau de 32 et plus est découpé en plusieurs pages ; en A3, à partir de 64.</li>
 </ul>
+<h3 id="nom-des-fichiers-pdf">Nom des fichiers PDF<a class="headerlink" href="#nom-des-fichiers-pdf" title="Permanent link">&para;</a></h3>
+<p>Le nom proposé dit ce que contient le fichier : <code>Poules_Tour-1_&lt;épreuve&gt;.pdf</code> (<code>Poules-1-2-4_Tour-1_&lt;épreuve&gt;.pdf</code> pour une partie des poules), <code>Feuilles_Tableau-de-32_T32-T8_&lt;épreuve&gt;.pdf</code>, <code>Arbre_Tableau-de-32_&lt;épreuve&gt;.pdf</code>. Un tableau séparé (par exemple par sexe) ajoute son groupe.</p>
+<h2 id="suivi-des-impressions">Suivi des impressions<a class="headerlink" href="#suivi-des-impressions" title="Permanent link">&para;</a></h2>
+<p>En mode « déconnecté » (sans tablettes ni appareils de piste), les feuilles partent sur papier. Une pastille en haut à droite des boutons d'impression indique ce qui a déjà été imprimé (ou exporté en PDF) :</p>
+<ul>
+<li>point bleu <strong>Nouveau</strong> : rien n'est imprimé, ou il y a de nouvelles feuilles (par exemple un tour du tableau dont les tireurs viennent d'être connus) ;</li>
+<li><strong>✓ Imprimé</strong> (vert) : toutes les feuilles sont imprimées et à jour ;</li>
+<li><strong>⚠ Modifié</strong> (orange) : une feuille a été imprimée, puis modifiée (tireur déplacé, arbitre ou piste changés).</li>
+</ul>
+<p>Chaque poule porte la même pastille sur son icône d'impression ; chaque poule et chaque tour du tableau, dans la fenêtre d'impression. Seul ce qui sort (impression ou PDF) est marqué : fermer la fenêtre ou l'aperçu ne marque rien. Au survol, l'infobulle donne l'heure, papier ou PDF, et le poste. Rejouer les poules ou le tableau efface les marques : les nouvelles feuilles sont « Nouveau ». Les impressions sont visibles depuis tous les postes de l'épreuve. Le PV de tirage n'est pas suivi.</p>
 <h3 id="résultats">Résultats<a class="headerlink" href="#résultats" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Dans l'onglet <strong>Résultats</strong> : <strong>PDF classement</strong>, <strong>PDF complet sans signature</strong> et <strong>PDF complet avec signatures</strong> (poules et tableaux d'élimination directe, avec ou sans les signatures des combattants).</li>
-<li>Le <strong>Centre d'export</strong> propose aussi <strong>Export PDF</strong> et <strong>Imprimer</strong> pour les poules.</li>
+<li>Le <strong>Centre d'export</strong> propose aussi <strong>Imprimer</strong> pour les poules : même fenêtre d'impression, avec <strong>Enregistrer en PDF</strong>.</li>
 </ul>
 <h3 id="liste-dappel">Liste d'appel<a class="headerlink" href="#liste-dappel" title="Permanent link">&para;</a></h3>
 <ul>

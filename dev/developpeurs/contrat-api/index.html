@@ -4041,6 +4041,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>set_strip_start</code>, <code>set_strip_availability</code></td>
 </tr>
 <tr>
+<td><code>recordPrint</code> / <code>listPrints</code></td>
+<td>commande (<code>competition:write</code>) et requête — impression ou export PDF d'un document du DT (feuilles de poule, feuilles de match du tableau, arbre entier) : type, clé et empreinte de chaque document sorti, 500 au plus, <code>dryRun</code> ; <code>DocumentPrinted</code>. La liste rend les impressions de l'épreuve ; l'écran compare l'empreinte au document courant (imprimé, modifié, nouveau). Enregistré à la sortie (impression, PDF), jamais à l'aperçu (<a href="../adr/0064-suivi-des-impressions/">ADR-0064</a>)</td>
+<td><code>list_prints</code></td>
+</tr>
+<tr>
 <td><code>registerReferees</code> / <code>updateRefereeDetails</code> / <code>setRefereeAvailability</code> / <code>unregisterReferee</code></td>
 <td>commandes (<code>referees:write</code>) — inscription, identité, pointage, désinscription (refusée pendant un match arbitré) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
 <td>—</td>
@@ -4354,6 +4359,10 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 <tr>
 <td><code>setStripAvailability</code></td>
 <td><code>StripAvailabilityChanged { strip, available }</code> par épreuve qui change ; journée : un par épreuve, même <code>commandId</code>. Ces événements précèdent le tirage sans rendre le journal incomplet ; rejeu : écart <code>strip_plan</code></td>
+</tr>
+<tr>
+<td><code>recordPrint</code></td>
+<td><code>DocumentPrinted</code> (documents sortis, sortie <code>print</code> ou <code>pdf</code>) ; sans effet sur l'état de l'épreuve</td>
 </tr>
 </tbody>
 </table>
