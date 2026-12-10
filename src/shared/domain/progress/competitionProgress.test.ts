@@ -194,3 +194,17 @@ describe('competitionProgressOf — épreuve par équipes (compte des rencontres
     expect(r.matchesTotal).toBe(2);
   });
 });
+
+describe('competitionProgressOf — ordre poules, barrages, tableau (réponse 1)', () => {
+  it('barrages ouverts avec un tableau non terminé : la phase reste le classement', () => {
+    const r = competitionProgressOf(
+      base({
+        currentPhase: 5,
+        pools: [pool(settled)],
+        barrages: [{ pool: pool(open) }],
+        tableaux: [[bout(4, null), bout(2, null)]],
+      })
+    );
+    expect(r.phase.kind).toBe('placement');
+  });
+});

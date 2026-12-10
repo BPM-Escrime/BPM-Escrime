@@ -43,13 +43,19 @@ export function progressInputOf(state: ReturnType<typeof competitionState>): Pro
  * Avancement déjà calculé, par épreuve : relu tant que la révision du journal et celle de l'état
  * de session n'ont pas changé (ADR-0062, « bornée par la révision »).
  */
-const cache = new Map<
-  string,
-  { revision: number; sessionRevision: number; progress: CompetitionProgress }
+const caches = new WeakMap<
+  CommandContext['db'],
+  Map<string, { revision: number; sessionRevision: number; progress: CompetitionProgress }>
 >();
 
 /** Avancement de toutes les épreuves du poste, une ligne par épreuve */
 export function listCompetitionProgress(ctx: CommandContext): CompetitionProgressDTO[] {
+  // Cache par base ouverte : deux bases (tests, archives) ne partagent pas leurs résultats
+  let cache = caches.get(ctx.db);
+  if (!cache) {
+    cache = new Map();
+    caches.set(ctx.db, cache);
+  }
   return ctx.db.getAllCompetitions().map((comp: Competition) => {
     const session = readSession(ctx, comp.id);
     const revision = ctx.db.eventLog.getRevision(comp.id);

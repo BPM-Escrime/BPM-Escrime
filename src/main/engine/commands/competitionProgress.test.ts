@@ -10,6 +10,7 @@ import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCo
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { progressInputOf } from './competitionProgress';
+import * as projection from './competitionState';
 import { writeSession } from './sport';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -17,6 +18,12 @@ vi.mock('better-sqlite3-multiple-ciphers', async () => ({
 }));
 
 const d = hasNodeSqlite ? describe : describe.skip;
+
+// Compte les projections d'état : la lecture doit s'en passer tant que la révision ne bouge pas
+vi.mock('./competitionState', async orig => {
+  const real = await orig<typeof import('./competitionState')>();
+  return { ...real, competitionState: vi.fn(real.competitionState) };
+});
 
 let db: DatabaseManager;
 let ctx: CommandContext;
@@ -99,5 +106,24 @@ describe('progressInputOf — entrée de la règle tirée de l’état projeté'
 
   it('pas d’état : entrée absente', () => {
     expect(progressInputOf(null)).toBeNull();
+  });
+
+  it('révision inchangée : pas de nouvelle projection de l’état (cache)', async () => {
+    db.createCompetition({
+      title: 'Cache',
+      date: new Date('2026-12-10'),
+      weapon: Weapon.EPEE,
+      gender: Gender.MALE,
+      category: Category.SENIOR,
+      settings: buildDefaultCompetitionSettings({
+        weapon: Weapon.EPEE,
+        category: Category.SENIOR,
+      }) as never,
+    });
+    const spy = vi.mocked(projection.competitionState);
+    spy.mockClear();
+    await list();
+    await list();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });
