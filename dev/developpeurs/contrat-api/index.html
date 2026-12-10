@@ -4338,7 +4338,7 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 </tr>
 <tr>
 <td><code>giveTeamCard</code></td>
-<td><code>TeamCardGiven { matchId, teamId, cardId, type }</code></td>
+<td><code>TeamCardGiven { matchId, teamId, cardId, type, reason }</code> (lot M, #2184)</td>
 </tr>
 <tr>
 <td><code>givePassivityCard</code></td>
@@ -4574,6 +4574,12 @@ tablette et appareils (C3) : à brancher.</p>
 cartons E l'écartent. Bloc <code>teams</code> : <code>passivityCards</code> par rencontre. Rejeu : <code>PassivityCardGiven</code>
 dans <code>teams.cards</code> (type <code>p_…</code>, sans équipe ni tireur), comparé par l'écart <code>team_cards</code>.
 Appareils (Cyrano, OPP2) : cartons P → <code>givePassivityCard</code>, noir P avec la fin du relais → ACK.</p>
+<p>Lot M fait (#2184, ADR-0028 § 9) : migration 58 (<code>team_match_cards.reason</code> nullable). Motif du
+carton E : <code>late_designation</code> quand le type vient de l'escalade (sans <code>type</code>), <code>null</code> quand
+<code>type</code> est choisi (boutons typés de l'écran, tablette, MCP). <code>TeamCardGiven.reason</code> toujours
+écrit ; un événement antérieur sans <code>reason</code> se lit <code>late_designation</code>. Bloc <code>teams</code> :
+<code>teamCards[].reason</code>. Rejeu : le motif entre dans l'écart <code>team_cards</code>. Les lignes déjà en base
+gardent <code>late_designation</code>.</p>
 <p>Lot E4 fait (tablettes et appareils) : la tablette <code>/equipe{N}/arbitre</code> (<code>team_advance_bout</code>) et
 les appareils de piste (Cyrano, OPP2 : END, PREV, demande de remplaçant) appellent
 <code>recordRelayScore</code>, <code>reopenRelay</code> et <code>substituteTeamFencer</code> par <code>invokeCommandSync</code>

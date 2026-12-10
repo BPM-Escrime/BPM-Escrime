@@ -3076,10 +3076,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#9-schéma--une-migration-team_id-nullable" class="md-nav__link">
+  <a href="#9-schéma--team_id-nullable-migration-49-reason-nullable-2184" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        9. Schéma : une migration, <code>team_id</code> nullable
+        9. Schéma : <code>team_id</code> nullable (migration 49), <code>reason</code> nullable (#2184)
       </span>
     </span>
   </a>
@@ -3179,9 +3179,9 @@
 
 <h1 id="adr-0028--les-cartons-des-épreuves-par-équipes-passent-par-le-moteur">ADR-0028 — Les cartons des épreuves par équipes passent par le moteur<a class="headerlink" href="#adr-0028--les-cartons-des-épreuves-par-équipes-passent-par-le-moteur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, <code>TeamCardGiven.reason</code>, <code>team_match_cards.reason</code> nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58)</li>
 <li><strong>Date</strong> : 2026-11-23</li>
-<li><strong>Tickets</strong> : #2100 (suite), #1980, #1981 (épique #1978)</li>
+<li><strong>Tickets</strong> : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)</li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <p>L'<a href="../0024-tableaux-separes-equipes-moteur/">ADR-0024</a> fait passer toutes les écritures des épreuves
@@ -3434,7 +3434,7 @@ nom en snake_case :</p>
 <tr>
 <td><code>giveTeamCard</code></td>
 <td><code>{ competitionId, matchId, teamId, type?, dryRun?, expectedRevision?, commandId? }</code></td>
-<td>Arène Sabre Laser seulement. <code>type</code> absent : celui de <code>determineTeamCardEscalation</code>. Noir toujours accepté (§ Questions, 4). L'équipe doit être de la rencontre. Motif fixe <code>late_designation</code></td>
+<td>Arène Sabre Laser seulement. <code>type</code> absent : celui de <code>determineTeamCardEscalation</code>. Noir toujours accepté (§ Questions, 4). L'équipe doit être de la rencontre. Motif <code>late_designation</code> si le type vient de l'escalade, absent (<code>null</code>) si <code>type</code> est choisi <em>(Amendé le 2026-12-09, #2184 : remplace « Motif fixe <code>late_designation</code> »)</em></td>
 </tr>
 <tr>
 <td><code>giveRelayCard</code></td>
@@ -3541,14 +3541,16 @@ vainqueur imposé par un noir P.</p>
 <p>Événements (<a href="../0007-format-evenement/">ADR-0007</a> : passé, PascalCase, identifiants et codes
 seulement, aucun nom) :</p>
 <ul>
-<li><code>TeamCardGiven { matchId, teamId, cardId, type }</code> ;</li>
+<li><code>TeamCardGiven { matchId, teamId, cardId, type, reason: 'late_designation' | null }</code> <em>(Amendé le 2026-12-09, #2184 : remplace « <code>TeamCardGiven { matchId, teamId, cardId, type }</code> ». Champ facultatif en <code>schemaVersion</code> 1, précédent de l'<a href="../0024-tableaux-separes-equipes-moteur/">ADR-0024</a> ; toujours écrit par le nouveau code, <code>null</code> explicite compris ; un événement antérieur sans <code>reason</code> se lit <code>late_designation</code>, motif écrit à l'époque ; charge de l'événement <code>z.literal('late_designation').nullable().optional()</code>)</em> ;</li>
 <li><code>RelayCardGiven { matchId, relayId, fencerId, cardId, type, reason | null }</code> ;</li>
 <li><code>PassivityCardGiven { matchId, cardId, type }</code> ;</li>
 <li><code>TeamWithdrawn { teamId, matchId, reason: 'exclusion' | 'abandon' }</code> ;</li>
 <li><code>TeamCardCancelled { matchId, cardId }</code>, <code>RelayCardCancelled { matchId, relayId, cardId }</code>.</li>
 </ul>
 <p>Groupe, points et exclusion ne sont pas journalisés : ils se recalculent du motif et de l'arme.
-Le motif est un code de <code>CardReason</code>, pas un texte libre.</p>
+Le motif est un code, pas un texte libre : un code de <code>CardReason</code> pour un carton de relais,
+<code>late_designation</code> (constante <code>TEAM_CARD_REASON</code>) ou <code>null</code> pour un carton E <em>(Amendé le
+2026-12-09, #2184 : remplace « Le motif est un code de <code>CardReason</code>, pas un texte libre. »)</em>.</p>
 <p>Recommandation : <strong>journaliser</strong> plutôt qu'une commande sans journal (forme de
 l'<a href="../0018-commandes-inscription/">ADR-0018</a>) :</p>
 <ul>
@@ -3562,14 +3564,14 @@ l'<a href="../0018-commandes-inscription/">ADR-0018</a>) :</p>
 reprendra cette forme (<code>MatchCardGiven</code>).</p>
 <h3 id="7-état-et-rejeu">7. État et rejeu<a class="headerlink" href="#7-état-et-rejeu" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>getCompetitionState.teams</code> : chaque rencontre gagne <code>teamCards: [{ id, teamId, type, at }]</code>
+<li><code>getCompetitionState.teams</code> : chaque rencontre gagne <code>teamCards: [{ id, teamId, type, reason, at }]</code> (<code>reason</code> : <code>late_designation</code> ou <code>null</code>, champ toujours présent, sortie stricte <code>z.literal('late_designation').nullable()</code>) <em>(Amendé le 2026-12-09, #2184 : remplace « <code>teamCards: [{ id, teamId, type, at }]</code> »)</em>
   et chaque relais <code>cards: [{ id, fencerId, type, reason, group, pointsAwarded, excludes, at }]</code>,
   en sortie stricte. <code>getTeamBoutCards</code> et <code>getTeamMatchCards</code> sortent du préload ; aucune
   requête séparée n'est créée.</li>
 <li><code>projectTeams.ts</code> range <code>TeamCardGiven</code> et <code>RelayCardGiven</code> sous la rencontre et le relais ;
   <code>dropMatches</code> les retire avec la rencontre, comme les relais.</li>
-<li><code>compareWithState</code> compare, par rencontre, les cartons (identifiant, type, équipe ou tireur,
-  relais) à <code>teamStateView</code>, qui les lit dans les tables.</li>
+<li><code>compareWithState</code> compare, par rencontre, les cartons (identifiant, type, motif, équipe ou
+  tireur, relais) à <code>teamStateView</code>, qui les lit dans les tables. <em>(Amendé le 2026-12-09, #2184 : remplace « <code>compareWithState</code> compare, par rencontre, les cartons (identifiant, type, équipe ou tireur, relais) à <code>teamStateView</code>, qui les lit dans les tables. »)</em></li>
 </ul>
 <h3 id="8-tablette-appareils-mcp--les-mêmes-commandes">8. Tablette, appareils, MCP : les mêmes commandes<a class="headerlink" href="#8-tablette-appareils-mcp--les-mêmes-commandes" title="Permanent link">&para;</a></h3>
 <table>
@@ -3615,7 +3617,8 @@ reprendra cette forme (<code>MatchCardGiven</code>).</p>
 </table>
 <p>Après chaque commande, l'arène relit la rencontre et diffuse <code>team_arena_state</code>, comme pour
 <code>recordRelayScore</code>. Pas de changement de protocole des pages <code>/equipe{N}</code> ni de <code>teamRelayPiste</code>.</p>
-<h3 id="9-schéma--une-migration-team_id-nullable">9. Schéma : une migration, <code>team_id</code> nullable<a class="headerlink" href="#9-schéma--une-migration-team_id-nullable" title="Permanent link">&para;</a></h3>
+<h3 id="9-schéma--team_id-nullable-migration-49-reason-nullable-2184">9. Schéma : <code>team_id</code> nullable (migration 49), <code>reason</code> nullable (#2184)<a class="headerlink" href="#9-schéma--team_id-nullable-migration-49-reason-nullable-2184" title="Permanent link">&para;</a></h3>
+<p><em>(Titre amendé le 2026-12-09, #2184 : remplace « Schéma : une migration, <code>team_id</code> nullable »)</em></p>
 <p>Les deux tables suffisent en colonnes (<a href="../0011-migrations-schema-3-0/">ADR-0011</a>). Le moteur écrit
 <code>team_bout_cards.card_json</code> au format <code>Card</code> actuel ; <code>id</code> et <code>created_at</code> viennent de
 l'identifiant et de l'heure injectés de la commande. La source est au journal, pas en table.</p>
@@ -3626,6 +3629,32 @@ clé étrangère vers <code>teams(id)</code> conservée (vérifiée quand la val
 <code>team_matches</code> conservée, lignes recopiées, index <code>idx_team_match_cards_match</code> recréé. Options
 écartées : une ligne par équipe (deux identifiants pour un seul <code>cardId</code> de l'événement) et une
 table <code>team_passivity_cards</code> (une troisième table de cartons pour un seul type).</p>
+<p>Amendement du 2026-12-09 (#2184) : <code>team_match_cards.reason</code> est <code>NOT NULL</code> depuis la migration
+15, et <code>giveTeamCard</code> y écrivait toujours <code>late_designation</code>, y compris pour un rouge ou un noir E
+choisi à la main pour un autre motif : le motif enregistré était faux. Décision (option (a) du
+ticket, choisie par le mainteneur) :</p>
+<ul>
+<li>le domaine (<code>teamCardFor</code>) pose <code>reason: 'late_designation'</code> quand le type vient de
+  <code>determineTeamCardEscalation</code> (entrée sans <code>type</code>), <code>reason: null</code> quand <code>type</code> est fourni
+  (boutons typés de l'écran, tablette, MCP). Pas de paramètre <code>reason</code> dans <code>giveTeamCard</code> : le
+  logiciel ne connaît aucun motif de carton E autre que la désignation tardive ;</li>
+<li><strong>tablette</strong> : ses boutons envoient toujours un <code>type</code> (<code>team_card</code>), ses cartons E ont donc
+  un motif <code>null</code>, désignation tardive comprise. Conséquence assumée par le mainteneur : pas de
+  changement du protocole <code>/equipe{N}</code> (§ 8). Seul le bouton « Escalade » de l'écran (et le MCP
+  sans <code>type</code>) pose <code>late_designation</code> ;</li>
+<li><strong>escalade</strong> : <code>determineTeamCardEscalation</code> compte tous les cartons E de l'équipe dans la
+  rencontre, motif <code>null</code> compris (comportement inchangé, question 5) ;</li>
+<li><strong>migration 58</strong> (numéro attribué au code, ADR citée dans <code>description</code>) : table
+  reconstruite comme la migration 49, <code>reason</code> nullable, <code>team_id</code> nullable et clés étrangères
+  conservés, lignes recopiées, index recréé ; les cartons P gardent <code>passivity</code> ;</li>
+<li>les lignes déjà en base gardent <code>late_designation</code> (§ 10 : rien n'est fabriqué, le vrai motif
+  n'est pas connu) ;</li>
+<li>lecteurs du motif : état (<code>teamCards[].reason</code>), MCP et écran ; motif affiché seulement s'il
+  n'est pas <code>null</code>. Le PDF n'affiche que le type (inchangé).</li>
+</ul>
+<p>Options écartées : (b) un paramètre <code>reason?</code> dans <code>giveTeamCard</code> (aucun code de motif d'équipe
+à proposer hors <code>late_designation</code>, et le motif deviendrait du texte choisi par le client) ; motif
+<code>unknown</code> au lieu de <code>null</code> (une valeur fabriquée là où l'absence est le fait).</p>
 <h3 id="10-cartons-déjà-en-base">10. Cartons déjà en base<a class="headerlink" href="#10-cartons-déjà-en-base" title="Permanent link">&para;</a></h3>
 <p>Repris tels quels, sans événement fabriqué. Le journal d'une épreuve par équipes antérieure au
 lot C1 n'a pas d'événement de carton : <code>compareWithState</code> ne compare les cartons que pour les
@@ -3687,6 +3716,11 @@ un fait journalisé partout ou nulle part (<a href="../0005-journal-un-fait-un-c
 <td>Noir P depuis le simulateur Cyrano : rencontre décidée, ACK, rejeu sans écart</td>
 </tr>
 <tr>
+<td>M</td>
+<td><em>(Ajouté le 2026-12-09, #2184.)</em> #2184 : migration <code>reason</code> nullable, <code>teamCardFor</code> (<code>late_designation</code> / <code>null</code>), <code>TeamCardGiven.reason</code>, <code>teamCards[].reason</code>, <code>compareWithState</code></td>
+<td>Test de migration depuis la version précédente, données comprises (ADR-0011) ; rejeu sans écart avec des <code>TeamCardGiven</code> anciens (sans <code>reason</code>) et nouveaux (<code>null</code>)</td>
+</tr>
+<tr>
 <td>N</td>
 <td>Retrait de <code>createTeamMatchCard</code>, <code>createTeamBoutCard</code>, <code>getTeamMatchCards</code>, <code>getTeamBoutCards</code> du préload, des canaux <code>db:*</code> et de <code>DatabaseManager</code> (le moteur lit le dépôt). Cliquets abaissés</td>
 <td>Critères ci-dessous</td>
@@ -3729,7 +3763,8 @@ avaient déjà été abaissés par les lots C2 et C3.</p>
    refuse aujourd'hui le noir E sans ce réglage, s'aligne (#2186).</li>
 <li><strong>Escalade E</strong> : le Livret 2 ne règle pas la compétition par équipe (« A venir ») ; on garde
    le comportement actuel (imposée sans <code>type</code>, suggérée avec <code>type</code>), convention du logiciel à
-   revoir quand la FFE publiera ces règles.</li>
+   revoir quand la FFE publiera ces règles. <em>(Amendé le 2026-12-09, #2184 : un carton E avec
+   <code>type</code> n'a pas de motif ; l'escalade compte tous les cartons E, avec ou sans motif.)</em></li>
 <li><strong>Cartons de l'appareil</strong> : enregistrés à chaque état reçu, par différence des compteurs
    Cyrano (jaune, rouge, P). Sans motif, ils n'ont pas de groupe : la feuille de rencontre les
    marque « groupe à compléter » (t.163 exige le groupe) et le Directoire technique le complète.</li>

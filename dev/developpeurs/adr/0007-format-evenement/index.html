@@ -3047,9 +3047,9 @@
 
 <h1 id="adr-0007--format-dévénement-du-journal-et-migration-46">ADR-0007 — Format d'événement du journal et migration 46<a class="headerlink" href="#adr-0007--format-dévénement-du-journal-et-migration-46" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source <code>station</code>, poste distant connecté par un compte, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source <code>station</code>, poste distant connecté par un compte, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en <code>schemaVersion</code> 1 : règle écrite après les précédents de l'<a href="../0024-tableaux-separes-equipes-moteur/">ADR-0024</a> et de l'<a href="../0028-cartons-equipe-moteur/">ADR-0028</a>, #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
-<li><strong>Tickets</strong> : #1980, #1981, #1982, #2023</li>
+<li><strong>Tickets</strong> : #1980, #1981, #1982, #2023, #2184</li>
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <p>La migration 45 crée la table suivante :</p>
@@ -3128,8 +3128,21 @@ mcp | tablet | cyrano | opp2 | engine ».)</em></p>
   déjà ce <code>commandId</code>, le moteur rend la révision existante sans réécrire.</li>
 <li>Le champ s'ajoute au contrat <strong>dans la PR de la migration 46</strong>.</li>
 <li>Sans <code>commandId</code> fourni, le moteur en génère un.</li>
-<li><strong>Évolution d'une charge</strong> : on incrémente <code>schema_version</code> et on ajoute un membre à l'union.
-  Un lecteur sait lire toutes les versions d'un type. On ne réécrit jamais un événement stocké.</li>
+<li><strong>Évolution d'une charge</strong> : on incrémente <code>schema_version</code> et on ajoute un membre à l'union,
+  sauf pour un champ facultatif rétrocompatible. Un lecteur sait lire toutes les versions d'un
+  type. On ne réécrit jamais un événement stocké. <em>(Amendé le 2026-12-10, #2184 : remplace « on
+  incrémente <code>schema_version</code> et on ajoute un membre à l'union. » ; ajoute l'exception du champ
+  facultatif.)</em></li>
+<li><strong>Champ facultatif rétrocompatible</strong> : un champ ajouté reste en <code>schemaVersion</code> 1
+    (<code>.optional()</code> dans le membre existant) à trois conditions : l'ADR qui l'introduit fixe le
+    sens de son absence ; un événement antérieur sans ce champ se rejoue sans écart sous ce sens ;
+    aucun champ existant ne change de type ni de sens. Précédents : <code>group</code> des événements de
+    tableau, <code>draw</code> de <code>TeamTableauGenerated</code>, <code>table</code> de <code>TeamMatchScheduled</code>, <code>final</code> de
+    <code>TeamFencerSubstituted</code> (<a href="../0024-tableaux-separes-equipes-moteur/">ADR-0024</a>) ; <code>reason</code> de
+    <code>TeamCardGiven</code> (<a href="../0028-cartons-equipe-moteur/">ADR-0028</a> § 6, absence lue
+    <code>late_designation</code>).</li>
+<li>Tout autre changement (champ retiré, renommé, devenu obligatoire, type ou sens modifié)
+    incrémente <code>schema_version</code>.</li>
 <li><code>source</code> gagne <code>opp2</code> (#1960).</li>
 <li><em>(Ajouté le 2026-11-30, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>.)</em> <code>source</code> gagne
   <code>station</code> : poste distant connecté par un compte du multi-poste ; <code>author</code> = <code>&lt;id du

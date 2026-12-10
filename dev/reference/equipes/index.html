@@ -3233,7 +3233,10 @@ relais FIE :</p>
   désignation d'un combattant : persistés en base (table
   <code>team_match_cards</code>), cumulables sur les 9 assauts d'une rencontre —
   traçabilité uniquement, sans impact automatique sur le score (le club n'a
-  pas encore tranché la valeur en points).</li>
+  pas encore tranché la valeur en points). Motif <code>late_designation</code> quand le
+  type vient de l'escalade (bouton « Désignation tardive »), absent (<code>null</code>)
+  quand le type est choisi : boutons typés de l'écran, tablette, MCP
+  (<a href="../../developpeurs/adr/0028-cartons-equipe-moteur/">ADR-0028</a> § 9, #2184).</li>
 <li><strong>Calendriers de poule figés</strong> pour 8 ou 12 équipes (3 poules A/B/C de 4
   ou 2 poules de 4), avec désignation d'équipe(s) assesseur(s) par round,
   transcrits du règlement.</li>
@@ -3313,8 +3316,9 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 <li><strong>FIE</strong> (<code>entered</code>) : pas de rang calculé ; sans rang saisi, l'équipe est non classée et
      tirée au sort.</li>
 </ol>
-<p>Les rangs saisis passent toujours devant les rangs calculés.
-2. <strong>Poule</strong> : « Générer la poule » tire les rencontres (commande <code>generateTeamPools</code>),
+<p>Les rangs saisis passent toujours devant les rangs calculés.</p>
+<ol>
+<li><strong>Poule</strong> : « Générer la poule » tire les rencontres (commande <code>generateTeamPools</code>),
    toutes les équipes devant être complètes, avec leurs relais. La saisie se fait relais
    par relais (bouton « Scorer ») : seul le relais en cours se saisit ; « + » / « − »
    comptent les touches à l'écran (non enregistrées), avec les affordances de l'arme
@@ -3325,8 +3329,8 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
    tableau : l'écran demande le vainqueur (minute avec priorité, t.41.5). La tablette
    <code>/equipe{N}/arbitre</code> propose alors la priorité (équipe choisie ou tirage au sort), envoyée
    avec la fin du relais (<code>winner</code>) ; l'appareil de piste transmet sa priorité (<code>Prio</code>
-   Cyrano, <code>priority</code> OPP2) : ACK et rencontre décidée, sans priorité NAK (#2191).
-3. <strong>Tableau</strong> : rien n'est créé à l'ouverture. Les poules terminées, « Générer le
+   Cyrano, <code>priority</code> OPP2) : ACK et rencontre décidée, sans priorité NAK (#2191).</li>
+<li><strong>Tableau</strong> : rien n'est créé à l'ouverture. Les poules terminées, « Générer le
    tableau » le tire (<code>generateTeamTableau</code>, têtes de série = classement de poule coupé par la qualification de la formule, ou rang d'entrée sans poule, <a href="../../developpeurs/adr/0044-equipes-formule-v2/">ADR-0044</a> ; placement selon le mode de tirage de la formule, avec graine et PV de tirage, ou tirage manuel saisi par le DT (<code>manualOrder</code>, au-dessus du bouton : « Tirage par la machine », graine facultative, ou « Tirage manuel », un clic par paire ; « Rejouer avec cette graine » sur un tableau tiré, relais joués compris après confirmation : rencontres, relais et cartons du tableau effacés, poules intactes, amendement du 2026-11-29 ; refusé (<code>team_withdrawn</code>) si une équipe a été retirée ou exclue sur une rencontre du tableau, un retrait en poule ne bloquant pas ; bouton grisé avec infobulle), et, sans poule, équipes à rang égal et sans rang tirées au sort, <a href="../../developpeurs/adr/0045-tirage-du-tableau/">ADR-0045</a>). Les
    tours suivants se créent dans le moteur au fur et à mesure des résultats ; « Tirer de
    nouveau le tableau » le refait tant qu'aucun relais n'y est joué. <strong>Toutes les places</strong>
@@ -3335,14 +3339,15 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
    dans un tableau de classement de taille k (rang d'entrée, exempts), lui-même suivi des
    siens. Le moteur crée ces rencontres dès le tour d'origine fini (<code>table_id</code>
    <code>&lt;épreuve&gt;-c&lt;première place&gt;</code>, rencontres <code>-c&lt;place&gt;-t&lt;tour&gt;-&lt;position&gt;</code>, champ <code>table</code>
-   de <code>TeamMatchScheduled</code>) ; l'écran et le PDF les affichent sous le tableau.
-4. <strong>Classement</strong> : classement des équipes (victoires, relais individuels
+   de <code>TeamMatchScheduled</code>) ; l'écran et le PDF les affichent sous le tableau.</li>
+<li><strong>Classement</strong> : classement des équipes (victoires, relais individuels
    gagnés/perdus, touches cumulées), exportable en CSV et PDF. Places tirées lues dans les
    tableaux de classement ; au-delà de la borne, par tour atteint puis place d'entrée, avec
    des rangs distincts (FIE o.98.3, <a href="../../developpeurs/adr/0046-toutes-les-places-equipes-export/">ADR-0046</a>) ;
    sans « toutes les places », perdants ex aequo par tour. L'export XML fédéral écrit <code>&lt;Phases&gt;</code> : une <code>PhaseDeTableaux</code> et une
    <code>SuiteDeTableaux</code> par tableau (forme de l'export réel Engarde) ; le tour de poules
-   d'équipes n'y est pas encore (#2366).</p>
+   d'équipes n'y est pas encore (#2366).</li>
+</ol>
 <h2 id="limites-connues">Limites connues<a class="headerlink" href="#limites-connues" title="Permanent link">&para;</a></h2>
 <p><strong>Relais FIE (<code>teamFormat: 'fie-relay'</code>, défaut) :</strong></p>
 <ul>
