@@ -189,10 +189,13 @@ ${assembleBody(sections, template, defaultOrder)}
 
 /**
  * Score cible des relais imprimé si le modèle du document choisit la colonne `target` (#2475) ;
- * jamais en format arène (assauts indépendants, score = total des points)
+ * relais en touches seulement : ni format arène (assauts indépendants, score = total des
+ * points), ni mode « points » du Sabre Laser
  */
 function relayTargetRule(opts: TeamPdfOptions, docType: PdfDocType): TeamTargetRule | undefined {
-  if (opts.isLaserArena || !opts.relayRule) return undefined;
+  // Mode « points » du Sabre Laser : le plafond affiché suit la règle générale, pas le palier
+  // figé dans la rencontre (matchRelayCap) ; pas de cible imprimée tant que ce point est ouvert
+  if (opts.isLaserArena || !opts.relayRule || opts.relayRule.mode === 'points') return undefined;
   if (docType === 'ranking') return undefined;
   const t = templateFor(opts.templates?.[docType], docType);
   return templateColumns(t, docType)?.includes('target') ? opts.relayRule : undefined;

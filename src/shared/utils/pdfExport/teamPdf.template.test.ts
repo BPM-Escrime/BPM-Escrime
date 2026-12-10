@@ -226,7 +226,7 @@ describe('PDF d’équipes et modèles PDF (#2475)', () => {
         { ...opts({ pool: withTarget('pool') }), relayRule: rule },
         [full]
       );
-      expect(cells(html).at(-1)).toBe('9:45');
+      expect(cells(html)[8]).toBe('9:45');
     });
 
     it('tableau : cible avec le modèle Tableau', () => {
@@ -238,7 +238,7 @@ describe('PDF d’équipes et modèles PDF (#2475)', () => {
       expect(cells(html)).toEqual(['1:5', '2:10', '3:15']);
     });
 
-    it('absente si non cochée, sans règle, en format arène ou avec le modèle d’un autre document', () => {
+    it('absente si non cochée, sans règle, en arène, en mode points ou avec le modèle d’un autre document', () => {
       const pools = (o: TeamPdfOptions) => generateTeamPoolsHTML(o, [relayMatch]);
       expect(
         pools({ ...opts({ pool: withTarget('pool', false) }), relayRule: rule })
@@ -246,6 +246,10 @@ describe('PDF d’équipes et modèles PDF (#2475)', () => {
       expect(pools(opts({ pool: withTarget('pool') }))).not.toContain('Cible');
       expect(
         pools({ ...opts({ pool: withTarget('pool') }), relayRule: rule, isLaserArena: true })
+      ).not.toContain('Cible');
+      // Sabre Laser en points : pas de palier figé lu (matchRelayCap), donc pas de cible
+      expect(
+        pools({ ...opts({ pool: withTarget('pool') }), relayRule: { ...rule, mode: 'points' } })
       ).not.toContain('Cible');
       expect(pools({ ...opts({ tableau: withTarget('tableau') }), relayRule: rule })).not.toContain(
         'Cible'
