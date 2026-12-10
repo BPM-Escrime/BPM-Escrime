@@ -477,9 +477,12 @@
         const elIdle    = document.getElementById('idle-screen');
 
         /* ── Rendu ── */
+        /* Centièmes arrondis : pas de décimales parasites (flottant du chrono en fin de combat, #2645) */
         function fmtTime(sec) {
-          const m = Math.floor(sec / 60), s = sec % 60;
-          return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+          const cs = Math.round(Math.max(0, sec) * 100);
+          const m = Math.floor(cs / 6000), s = Math.floor((cs % 6000) / 100), c = cs % 100;
+          return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0')
+            + (c ? '.' + String(c).padStart(2,'0') : '');
         }
 
         function renderCards(cards) {
