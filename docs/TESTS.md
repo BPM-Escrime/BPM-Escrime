@@ -101,7 +101,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 86 | 908 |
+| `src/shared/utils/` | 88 | 915 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `matchAuditLog` (`src/features/matchAuditLog/`) | 1 | 9 |
@@ -110,10 +110,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 24 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 31 | 315 |
-| `src/main/` | 204 | 1868 |
+| `src/main/` | 205 | 1879 |
 | `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 50 | 280 |
-| `src/renderer/components/` | 180 | 1138 |
+| `src/renderer/hooks/` | 51 | 285 |
+| `src/renderer/components/` | 187 | 1184 |
 | E2E Playwright (`e2e/`) | 27 | 67 |
 | `src/remote/` | 67 | 509 |
 | `src/renderer/api/` | 10 | 46 |
@@ -124,12 +124,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 104 | 1296 |
+| `src/shared/domain/` | 106 | 1327 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **812** | **6724** |
+| **Total** | **825** | **6824** |
 
-Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 798 fichiers, 6757 tests. E2E : 27 fichiers, 67 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1137,6 +1137,16 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/utils/pdfExport/bracketTreeFull.test.ts</code> — 3 tests</summary>
+
+- **arbre entier (#2602)**
+  - tableau principal puis tableaux de classement, une page chacun
+  - A4 : tableau de 32 découpé en tuiles ; A3 : une seule page
+  - aucun match : erreur
+
+</details>
+
+<details>
 <summary><code>src/shared/utils/pdfExport/clubCardsPdf.test.ts</code> — 6 tests</summary>
 
 - **cartes de membre (#1872)**
@@ -1159,6 +1169,17 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - textes échappés, logo non data:image refusé, plan vide
   - sans intitulé : titre « Plan de cours »
   - images des exercices sous les consignes
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/fileNames.test.ts</code> — 4 tests</summary>
+
+- **noms des PDF**
+  - poule, tour et épreuve, accents conservés
+  - caractères interdits et morceaux vides retirés
+  - nom borné à 120 caractères
+  - tours du tableau en abrégé
 
 </details>
 
@@ -1222,7 +1243,7 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - pas de cadre OCR bas-droit sans QR (export complet)
   - cadre OCR et QR présents sur une feuille avec QR
 - **exportMultiplePoolsToPDF – un seul PDF (#1413)**
-  - nom par défaut « \<compétition\>-poules.pdf », caractères interdits remplacés
+  - nom explicite « Poules\_Tour-N\_\<épreuve\>.pdf », caractères interdits retirés (#2601)
   - toutes les poules dans un seul fichier, une seule boîte de dialogue
 - **printMultiplePoolsHTML – une seule fenêtre (#1413)**
   - toutes les feuilles dans un seul appel d'impression
@@ -3679,6 +3700,24 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 - ordre « waves\_classic » : table fixe des poules de 10, vagues lues sur les matchs
 - poules de 2 : admises pour un tour en vagues, refusées sinon
 - ancienne clé rapieres.launchedWave lue comme alias de waves ; journal mêlant anciens et nouveaux événements, sans écart
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/prints.test.ts</code> — 11 tests</summary>
+
+- un événement DocumentPrinted par impression, identifiants et empreintes seulement
+- listPrints : dernière impression et dernier PDF par empreinte
+- listPrints : la plus récente d’une même empreinte, avec son auteur et sa source
+- rejeu : sans effet sur l’état, journal toujours complet après le premier fait
+- refus : épreuve inconnue, liste vide
+- expectedRevision périmée : revision\_conflict, rien écrit
+- dryRun : nombre de documents rendu, rien écrit (ADR-0008)
+- borne : 500 documents acceptés, 501 refusés
+- sorties strictes (ADR-0008) : une clé inconnue ne traverse pas la sortie
+- droits : recordPrint en competition:write, listPrints en lecture, seul listPrints exposé au MCP
+- **docs/API\_CONTRACT.md (ADR-0008 : nouvelle opération documentée dans la même PR)**
+  - recordPrint, listPrints et DocumentPrinted y figurent
 
 </details>
 
@@ -6653,7 +6692,7 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/hooks/useExport.test.tsx</code> — 13 tests</summary>
 
 - **exportFencersList**
   - écrit un contenu FFF et notifie le succès
@@ -6670,6 +6709,8 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - enregistre le XML par la plateforme (contenu, nom suggéré) et notifie le succès
   - score cible du tableau (ScoreMax) et statut de forfait ; tableaux de classement conservés (#1957)
   - annulation du dialogue (saveFile rend false) : pas de message de succès
+- **feuilles de poule : piste calculée sur tout le tour (docs/adr/0064)**
+  - une poule imprimée seule garde la piste qu’elle a parmi les autres
 
 </details>
 
@@ -6868,6 +6909,17 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - déclenche onPrint sur Ctrl+P quand activé
   - ignore le raccourci quand désactivé
   - se désabonne au démontage
+
+</details>
+
+<details>
+<summary><code>src/renderer/hooks/usePrintTracking.test.tsx</code> — 4 tests</summary>
+
+- **usePrintTracking**
+  - lit les impressions, puis les relit au signal journal:appended (autres postes)
+  - enregistre par paquets de 500 documents (borne du contrat)
+  - refus du moteur (droit, bail) : jamais bloquant, avertissement affiché, état relu
+  - rien à enregistrer : aucun appel
 
 </details>
 
@@ -7451,7 +7503,7 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 36 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 39 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -7495,6 +7547,10 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - bouton masqué par défaut (profil vierge)
   - bouton masqué sans poste (navigateur)
   - bouton visible quand le mode développeur est actif
+- **PoolView - impression de la feuille (docs/adr/0064)**
+  - carte de l’épreuve : le bouton ouvre la boîte commune des poules
+  - poule seule : sa boîte ; sortie enregistrée avec la piste imprimée, annulation : rien
+  - arbitre changé pendant la boîte ouverte : la feuille de l’aperçu est enregistrée
 
 </details>
 
@@ -7517,6 +7573,14 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - bascule vers l’onglet pointage
   - la croix en haut à droite déclenche onClose, plus de bouton Fermer en pied (#1858)
   - propose l’impression du QR Code (#1858)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/QuestPhaseView.print.test.tsx</code> — 1 test</summary>
+
+- **Tour Quest : suivi des impressions (docs/adr/0064)**
+  - la poule du Tour Quest reçoit le suivi des impressions de l’épreuve
 
 </details>
 
@@ -7718,11 +7782,12 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/Tooltip.test.tsx</code> — 7 tests</summary>
 
 - **Tooltip**
   - apparaît au focus clavier avec role=tooltip et aria-describedby, se ferme avec Échap
   - ouverte au survol : Échap la ferme, texte long non tronqué (#2471)
+  - flèche décorative : classe tooltip-arrow, masquée aux lecteurs, retirée avec la bulle
   - TipButton : aria-label par défaut et pas de title natif
 - **placeTooltip (#1755)**
   - au-dessus, centré sur le déclencheur
@@ -8338,6 +8403,14 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/competition/ExportCenterModal.test.tsx</code> — 1 test</summary>
+
+- **centre d’export : poules (docs/adr/0064)**
+  - un seul bouton « Imprimer » ouvre la boîte des feuilles ; aucune entrée PDF
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/competition/OrganizationModal.test.tsx</code> — 2 tests</summary>
 
 - **OrganizationModal**
@@ -8347,7 +8420,7 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/competition/PoolsPhase.test.tsx</code> — 9 tests</summary>
 
 - **barre des vagues d’un tour en vagues (docs/adr/0043)**
   - tour en vagues hors mode rapières : barre affichée, vague lancée au clic
@@ -8359,15 +8432,40 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - Ctrl+F : focus ; grille : demande d’ouverture à la seule poule visée, puis champ rendu
   - vue « une poule » : la poule visée est affichée
   - poule inconnue, terminée ou saisie invalide : message sous le champ
+- **impression des feuilles de poule (docs/adr/0064)**
+  - une seule boîte : barre sans argument, bouton de la carte avec sa poule ; pas d’entrée PDF
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/competition/QuestSection.test.tsx</code> — 2 tests</summary>
+<summary><code>src/renderer/components/competition/PoolsPrintDialog.test.tsx</code> — 12 tests</summary>
+
+- **PoolsPrintDialog — choix par défaut**
+  - aucune impression, rien de joué : toutes les poules (champ vide)
+  - poules terminées écartées : seules les poules à jouer
+  - poules à jour déjà imprimées écartées : nouvelles ou modifiées
+  - poule demandée depuis sa carte : seule celle-ci
+- **PoolsPrintDialog — saisie**
+  - « 1;3 » : feuilles et nom du PDF des poules choisies
+  - poule inexistante : saisie invalide, sortie impossible
+  - « Toutes » vide le champ
+- **PoolsPrintDialog — enregistrement (docs/adr/0064)**
+  - impression ou PDF : les feuilles sorties, avec leur empreinte
+  - sélection changée pendant la reconstruction : seules les feuilles affichées sont marquées
+  - piste changée pendant la boîte ouverte : l’empreinte de l’aperçu affiché est enregistrée
+  - piste imprimée (saisie distante) : empreinte de la feuille telle qu’elle sort
+  - fermée sans sortie : rien enregistré
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competition/QuestSection.test.tsx</code> — 3 tests</summary>
 
 - **QuestSection : règle VIII.7 transmise au Tour Quest (docs/adr/0052)**
   - réglage de l’épreuve %s → règle %s _(each)_
   - CompetitionView transmet les réglages de l’épreuve à la section (ADR-0052)
+- **QuestSection : suivi des impressions transmis au Tour Quest (docs/adr/0064)**
+  - printTracking passé tel quel
 
 </details>
 
@@ -8876,7 +8974,30 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/print/PrintDialog.test.tsx</code> — 17 tests</summary>
+<summary><code>src/renderer/components/print/DocumentPrintDialog.test.tsx</code> — 6 tests</summary>
+
+- **DocumentPrintDialog — bureau**
+  - boîte intégrée avec les choix du document ; nom du PDF sans extension
+  - sortie rendue : impression ou PDF ; annulation : rien
+  - HTML en construction : rien d’affiché
+- **DocumentPrintDialog — navigateur**
+  - mêmes choix, puis la boîte du navigateur : impression rendue
+  - PDF absent sans la capacité, présent avec (ADR-0021)
+  - Annuler : rien rendu, rien imprimé
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/print/PrintButton.test.tsx</code> — 2 tests</summary>
+
+- **PrintButton**
+  - un clic ouvre l’impression ; raccourci annoncé
+  - pastille hors du bouton : nouveau, modifié, aucune sans suivi
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/print/PrintDialog.test.tsx</code> — 18 tests</summary>
 
 - **PrintDialog (#1214)**
   - présélectionne l’imprimante par défaut et génère l’aperçu avec les réglages
@@ -8889,6 +9010,7 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - enregistrement annulé dans le dialogue : la boîte reste ouverte
   - Boîte de dialogue système : bascule sur l’impression native
   - Annuler : fermeture sans erreur (pas de toast d’échec chez l’appelant)
+  - choix du document en tête, titre et nom du PDF fournis ; rien à sortir : boutons désactivés (#2603)
   - fermeture après aperçu : libère pdf.js sans planter (croix ou Annuler)
   - aperçu en échec : impression et enregistrement restent possibles
 - **PrintDialogHost (#1214)**
@@ -9224,18 +9346,19 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauPdfModal.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauPrintDialogs.test.tsx</code> — 8 tests</summary>
 
-- **TableauPdfModal (#2493)**
-  - deux demi-finales dont une terminée : une seule proposée
-  - aucun match éligible : message explicite, impression impossible
-- **TableauPdfModal — classement (#2492)**
-  - sans tableau de classement : pas de section, bouton désactivé sans tour coché
-  - tours de classement cochables ; un tour coché suffit à imprimer
-  - principal entièrement saisi, classement restant : pas de message « aucun match »
-- **TableauPdfModal — saut de page au changement de piste (#2494)**
-  - coché par défaut ; décocher le transmet
-  - valeur décochée reflétée
+- **TableauTreePrintDialog**
+  - aperçu au format choisi ; A3 demandé puis rendu
+  - sortie : rendue ; fermée sans sortie : rien
+- **TableauTreePrintDialog — arbre changé pendant la boîte ouverte**
+  - enregistre l’arbre de l’aperçu affiché, pas le plus récent
+- **TableauSheetsPrintDialog**
+  - aperçu des tours choisis ; changement de tour : aperçu refait
+  - « seulement les nouvelles » : feuilles déjà imprimées retirées de l’aperçu et du rendu
+  - tour changé, aperçu pas encore refait : les feuilles affichées sont rendues
+  - fermée sans sortie : rien rendu
+  - aucun tour choisi : sortie impossible
 
 </details>
 
@@ -9269,6 +9392,25 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/TableauSheetsOptions.test.tsx</code> — 9 tests</summary>
+
+- **TableauSheetsOptions (#2493)**
+  - deux demi-finales dont une terminée : une seule proposée
+  - aucun match éligible : message explicite, impression impossible
+- **TableauSheetsOptions — classement (#2492)**
+  - sans tableau de classement : pas de section, bouton désactivé sans tour coché
+  - tours de classement cochables ; un tour coché suffit à imprimer
+  - principal entièrement saisi, classement restant : pas de message « aucun match »
+- **TableauSheetsOptions — suivi des impressions (#2603, docs/adr/0064)**
+  - seulement les nouvelles : feuilles imprimées à jour retirées du compte
+  - case « seulement les nouvelles » transmise
+- **TableauSheetsOptions — saut de page au changement de piste (#2494)**
+  - coché par défaut ; décocher le transmet
+  - valeur décochée reflétée
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/TableauStageBanner.test.tsx</code> — 2 tests</summary>
 
 - **TableauStageBanner**
@@ -9278,13 +9420,16 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauToolbar.test.tsx</code> — 6 tests</summary>
 
 - **TableauToolbar : remplissage automatique des scores (#2378)**
   - réglage éteint par défaut
   - masqué hors mode développeur (réglage éteint)
   - masqué sans poste (navigateur, tests sans pont)
   - visible en mode développeur, et lance le remplissage
+- **impression du tableau (docs/adr/0064)**
+  - feuilles de match et arbre entier : un bouton chacun, chacun ouvre sa boîte
+  - menu des options : aucune entrée PDF ni impression séparée
 
 </details>
 
@@ -9374,6 +9519,19 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - tient compte du zoom
   - contenu plus petit que la vue : reste visible
   - laisse un pan valide inchangé
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/useTableauPrinting.test.tsx</code> — 5 tests</summary>
+
+- **useTableauPrinting — arbre entier**
+  - clé « main » sans tableau séparé, sinon celle du groupe
+  - arbre sorti : imprimé ; un résultat ensuite : modifié
+- **useTableauPrinting — feuilles de match**
+  - feuilles sorties enregistrées, sans exempt ni tireur manquant
+  - choix par défaut : tour fini écarté, tour imprimé écarté, filtre coché
+  - sans suivi : tours ouverts, filtre décoché
 
 </details>
 
@@ -12295,6 +12453,58 @@ Unitaires : 785 fichiers, 6657 tests. E2E : 27 fichiers, 67 tests (comptage stat
   - applyClassicOrder renumérote, garde les ids et donne les vagues des tours
   - ordre standard conservé si la poule ne suit pas la table
   - poule sans table inchangée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/printing/printSelection.test.ts</code> — 13 tests</summary>
+
+- **parseNumberSelection**
+  - vide : toutes ; numéros, plages, séparateurs « ; », « , » ou espace
+  - invalide : texte, plage inversée, zéro, numéro absent
+- **formatNumberSelection**
+  - plages compactes, ordre et doublons ignorés
+- **defaultPrintSelection : selon l’avancement**
+  - rien d’imprimé, tout à jouer : toutes (\[\])
+  - une partie imprimée à jour : seulement les nouvelles ou modifiées
+  - poules finies écartées, sauf si toutes le sont
+  - tout imprimé à jour : réimpression des poules à jouer
+- **defaultSheetGroups : feuilles de match selon l’avancement**
+  - tours entièrement tirés écartés, tableaux de classement compris
+  - tour déjà imprimé à jour écarté ; « seulement les nouvelles » coché
+  - tout imprimé : les tours à tirer restent proposés, filtre décoché
+  - tout tiré : tous les tours (réimpression d’archive)
+- **feuilles de match du tableau**
+  - feuille réelle : ni exempt, ni tireur manquant
+  - état d’un groupe : à tirer sans vainqueur, nouvelles et imprimées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/printing/printing.test.ts</code> — 18 tests</summary>
+
+- **empreinte de la feuille de poule**
+  - stable pour une même poule, ordre de la liste des matchs indifférent
+  - change quand la poule est rejouée (nouvel identifiant) ou modifiée
+  - ignore les scores saisis après coup : la feuille imprimée reste à jour
+  - piste imprimée : celle de la feuille quand elle diffère de la piste de la poule
+  - ordre des matchs de la feuille : un autre ordre change l’empreinte
+  - chaîne opaque en base 36 : aucun nom, aucune donnée personnelle
+  - référence du document : clé = poule
+- **empreinte de la feuille de match**
+  - ignore scores et arbitre (laissé en blanc), suit tireurs, piste et code
+  - suit le tour et la place imprimés
+  - référence du document : clé = match
+  - match du tour suivant : tireur arrivé = feuille nouvelle
+- **empreinte de l’arbre**
+  - suit les résultats et les tableaux de classement
+  - suit l’arbitre affiché dans l’arbre
+  - référence du document : clé = tableau (main ou groupe)
+  - ordre des matchs indifférent
+- **état d’impression**
+  - nouveau, imprimé, modifié
+  - revenu au contenu imprimé : de nouveau imprimé, dernière impression rendue
+  - synthèse : modifié l’emporte sur nouveau, nouveau sur imprimé
 
 </details>
 
