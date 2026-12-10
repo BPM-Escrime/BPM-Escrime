@@ -1,6 +1,6 @@
 # ADR-0062 — Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse du contrat
 
-- **Statut** : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Statut** : Proposée. Réponses du mainteneur consignées ci-dessous ; code livré sur la branche de #2533, acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-09
 - **Tickets** : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'[ADR-0059](0059-appels-dt-multi-poste.md) pour le badge « Appel DT » (partie non décidée ici)
 

@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import {
+  countRoundProgress,
   countTableauBouts,
   firstTableauRound,
   type TableauBoutLike,
@@ -67,12 +68,28 @@ function countPools(pools: Array<{ matches: PoolMatchLike[] }>): Count {
   return { entered, total };
 }
 
+/** Matchs d'une liste de tableau, tour par tour (avancement de #2479, docs/adr/0062) */
+function countBoutsOf(list: TableauBoutLike[]): Count {
+  const rounds = new Set<number>();
+  for (const m of list) if (m.round != null) rounds.add(m.round);
+  let entered = 0;
+  let total = 0;
+  for (const round of rounds) {
+    const c = countRoundProgress(list, round);
+    entered += c.done;
+    total += c.total;
+  }
+  // Matchs sans tour numéroté : décomptés comme avant (tableau sans tour)
+  const unnumbered = countTableauBouts(list.filter(m => m.round == null));
+  return { entered: entered + unnumbered.done, total: total + unnumbered.total };
+}
+
 function countBouts(lists: TableauBoutLike[][]): Count {
   let entered = 0;
   let total = 0;
   for (const list of lists) {
-    const c = countTableauBouts(list);
-    entered += c.done;
+    const c = countBoutsOf(list);
+    entered += c.entered;
     total += c.total;
   }
   return { entered, total };

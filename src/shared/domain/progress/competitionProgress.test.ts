@@ -150,3 +150,23 @@ describe('competitionProgressOf — phases fixes', () => {
     });
   });
 });
+
+describe('competitionProgressOf — cas complémentaires (ADR-0062)', () => {
+  it('phase tableau sans tableau tiré : pas de taille, pas de compte', () => {
+    const r = competitionProgressOf(base({ currentPhase: 5 }));
+    expect(r).toEqual({ phase: { kind: 'tableau' }, matchesEntered: null, matchesTotal: null });
+  });
+
+  it('épreuve par équipes : phase déduite de currentPhase, sans compte de matchs', () => {
+    expect(competitionProgressOf(base({ currentPhase: 10 })).phase).toEqual({ kind: 'check_in' });
+    expect(competitionProgressOf(base({ currentPhase: 11 })).phase.kind).toBe('pools');
+    expect(competitionProgressOf(base({ currentPhase: 12 })).phase.kind).toBe('tableau');
+  });
+
+  it('écran annexe (phase 7) : phase déduite des tables', () => {
+    expect(competitionProgressOf(base({ currentPhase: 7, pools: [pool(open)] })).phase).toEqual({
+      kind: 'pools',
+      round: 1,
+    });
+  });
+});
