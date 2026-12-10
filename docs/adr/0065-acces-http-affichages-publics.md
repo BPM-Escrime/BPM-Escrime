@@ -12,7 +12,7 @@
 
 ## Décision
 
-On ouvre, sur le serveur distant d'une épreuve, un second port en HTTP, **9066** pour la saisie distante sur 8066 (préfixe 9 pour l'affichage, 8 pour la saisie). Le port HTTPS existant (8066) ne change pas.
+On ouvre, sur le serveur distant d'une épreuve, un second port en HTTP, **9066** pour l'affichage public du serveur distant 8066 (préfixe 9 pour l'affichage, 8 pour la saisie). Le port HTTPS existant (8066) ne change pas. Si le port 9066 est déjà pris, le serveur ne l'ouvre pas et l'affiche dans le configurateur, sans en choisir un autre.
 
 On désactive ce port par défaut. Une case à cocher du configurateur d'overlay l'active et affiche l'URL HTTP à donner à OBS, avec la mention que la version HTTP est en clair et réservée à l'affichage.
 
