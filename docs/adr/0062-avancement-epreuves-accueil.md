@@ -26,12 +26,12 @@
 ### 2. Règle de calcul dans le domaine
 
 - Fonction pure dans `src/shared/domain/progress/` (heure et hasard injectés, ADR-0002) : `phaseOfCompetition(state)` et `phaseMatchCount(state, phase)`.
-- Réutilise l'avancement par tour de #2479 quand il est livré ; à défaut, compte les matchs `FINISHED` / total de la phase en cours.
+- Réutilise l'avancement par tour de #2479 (`countRoundProgress`) pour les tableaux. Pour les poules, un match est saisi s'il est réglé comme pour la fin de poule (terminé, ou un tireur retiré : abandon, forfait, exclusion), pour que la barre atteigne 100 % quand la poule est close (amendement, voir « Réponses du mainteneur »).
 - Pas de règle dans le moteur ni dans l'écran.
 
 ### 3. Affichage
 
-- La carte lit `listCompetitionProgress` une fois (montage, puis à chaque `journal:appended` ou changement de révision), pas une requête par carte.
+- La carte lit `listCompetitionProgress` une fois par rafraîchissement : toutes les 5 s et au retour sur la fenêtre (amendement, voir « Réponses du mainteneur »). Une seule requête pour toutes les cartes, pas une par carte.
 - Libellés en i18n (10 langues), badge et barre de progression annoncés (RGAA : texte, pas seulement couleur).
 - Épreuve sans état : « Non commencée ».
 
@@ -52,6 +52,11 @@
 2. **Barrages et classement inclus** dans le compte « matchs » : les matchs de barrage forment la phase « Classement » ; les matchs des tableaux de classement (consolante) sont décomptés avec la phase « Tableau ».
 3. **Requête dédiée** `listCompetitionProgress` : `CompetitionSchema` inchangé.
 4. **Badge « Appel DT » : attend l'ADR-0059**. Aucun compte provisoire.
+
+## Amendements (revue /adr-check, validés par le mainteneur)
+
+- **§2, compte des poules** : règle de fin de poule (match terminé, ou tireur retiré), et non « FINISHED » strict. Sans cela, une poule close avec un retrait resterait à moins de 100 %.
+- **§3, rafraîchissement** : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.
 
 ## Mise en œuvre (#2533)
 
