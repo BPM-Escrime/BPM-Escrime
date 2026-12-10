@@ -7,6 +7,7 @@
 import type { CompetitionProgressDTO } from '../../../shared/api/contract';
 import {
   competitionProgressOf,
+  type CompetitionProgress,
   type ProgressInput,
 } from '../../../shared/domain/progress/competitionProgress';
 import type { Competition } from '../../../shared/types';
@@ -32,13 +33,34 @@ function progressInputOf(state: ReturnType<typeof competitionState>): ProgressIn
       ...state.consolationBrackets.map(b => b.matches),
       ...groups.flatMap(g => g.consolationBrackets.map(b => b.matches)),
     ],
+    ...(state.teams
+      ? { teams: { pool: state.teams.poolMatches, tableau: state.teams.tableauMatches } }
+      : {}),
   };
 }
+
+/**
+ * Avancement déjà calculé, par épreuve : relu tant que la révision du journal et celle de l'état
+ * de session n'ont pas changé (ADR-0062, « bornée par la révision »).
+ */
+const cache = new Map<
+  string,
+  { revision: number; sessionRevision: number; progress: CompetitionProgress }
+>();
 
 /** Avancement de toutes les épreuves du poste, une ligne par épreuve */
 export function listCompetitionProgress(ctx: CommandContext): CompetitionProgressDTO[] {
   return ctx.db.getAllCompetitions().map((comp: Competition) => {
-    const state = competitionState(readSession(ctx, comp.id), comp, teamsState(ctx, comp));
-    return { competitionId: comp.id, ...competitionProgressOf(progressInputOf(state)) };
+    const session = readSession(ctx, comp.id);
+    const revision = ctx.db.eventLog.getRevision(comp.id);
+    const sessionRevision = typeof session.revision === 'number' ? session.revision : 0;
+    const hit = cache.get(comp.id);
+    if (hit && hit.revision === revision && hit.sessionRevision === sessionRevision) {
+      return { competitionId: comp.id, ...hit.progress };
+    }
+    const state = competitionState(session, comp, teamsState(ctx, comp));
+    const progress = competitionProgressOf(progressInputOf(state));
+    cache.set(comp.id, { revision, sessionRevision, progress });
+    return { competitionId: comp.id, ...progress };
   });
 }

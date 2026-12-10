@@ -34,11 +34,14 @@ export function useCompetitionProgress(
     };
     void load();
     const timer = window.setInterval(load, REFRESH_MS);
+    // Retour sur la fenêtre : visibilitychange (onglet) et focus (fenêtre Electron)
     document.addEventListener('visibilitychange', load);
+    window.addEventListener('focus', load);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', load);
+      window.removeEventListener('focus', load);
     };
   }, [client, enabled, refreshKey]);
 

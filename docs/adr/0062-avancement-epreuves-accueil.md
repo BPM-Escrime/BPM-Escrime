@@ -26,12 +26,12 @@
 ### 2. Règle de calcul dans le domaine
 
 - Fonction pure dans `src/shared/domain/progress/` (heure et hasard injectés, ADR-0002) : `phaseOfCompetition(state)` et `phaseMatchCount(state, phase)`.
-- Réutilise l'avancement par tour de #2479 (`countRoundProgress`) pour les tableaux. Pour les poules, un match est saisi s'il est réglé comme pour la fin de poule (terminé, ou un tireur retiré : abandon, forfait, exclusion), pour que la barre atteigne 100 % quand la poule est close (amendement, voir « Réponses du mainteneur »).
+- Réutilise l'avancement par tour de #2479 (`countRoundProgress`) pour les tableaux. Pour les poules, un match est saisi s'il est réglé comme pour la fin de poule (terminé, ou un tireur retiré : abandon, forfait, exclusion), pour que la barre atteigne 100 % quand la poule est close (amendement, voir « Amendements »).
 - Pas de règle dans le moteur ni dans l'écran.
 
 ### 3. Affichage
 
-- La carte lit `listCompetitionProgress` une fois par rafraîchissement : toutes les 5 s et au retour sur la fenêtre (amendement, voir « Réponses du mainteneur »). Une seule requête pour toutes les cartes, pas une par carte.
+- La carte lit `listCompetitionProgress` une fois par rafraîchissement : toutes les 5 s et au retour sur la fenêtre (amendement, voir « Amendements »). Une seule requête pour toutes les cartes, pas une par carte.
 - Libellés en i18n (10 langues), badge et barre de progression annoncés (RGAA : texte, pas seulement couleur).
 - Épreuve sans état : « Non commencée ».
 
@@ -62,7 +62,7 @@
 
 - Règle pure : `src/shared/domain/progress/competitionProgress.ts`. Calcul moteur : `src/main/engine/commands/competitionProgress.ts`.
 - Lecture : une requête pour toutes les épreuves ; relecture côté accueil toutes les 5 s et au retour sur la fenêtre (pas de signal par épreuve sur l'accueil). Un abonnement global au journal serait l'étape suivante.
-- Épreuves par équipes : phase déduite de l'état des équipes, sans compte de matchs (hors périmètre de cette ADR).
+- Épreuves par équipes : phase déduite de l'état des équipes ; rencontres de poule et de tableau comptées (réglées : statut « finished »).
 - Libellés : clés `competitionList.progress_*` ; phases réutilisant `phases.*`.
 
 ## Alternatives écartées

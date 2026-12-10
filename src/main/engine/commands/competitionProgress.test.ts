@@ -1,6 +1,6 @@
 /**
  * Avancement des épreuves pour la carte d'accueil (#2533, docs/adr/0062) : requête du contrat
- * listCompetitionProgress sur une base SQLite réelle. Épreuve jamais ouverte, puis avec poules.
+ * listCompetitionProgress sur une base SQLite réelle. Épreuve jamais ouverte. Le cas avec poules est couvert par le domaine (competitionProgress.test.ts).
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';

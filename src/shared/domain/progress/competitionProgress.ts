@@ -44,6 +44,8 @@ export interface ProgressInput {
   tableaux: TableauBoutLike[][];
   /** Tableaux de classement (consolante) : décomptés avec la phase tableau */
   consolations: TableauBoutLike[][];
+  /** Épreuve par équipes : rencontres de poule et de tableau (réglées : statut « finished ») */
+  teams?: { pool: Array<{ status: string }>; tableau: Array<{ status: string }> };
 }
 
 /** Numéros de phase de l'écran (PHASE, src/main/engine/commands/sport.ts) */
@@ -95,6 +97,9 @@ function countBouts(lists: TableauBoutLike[][]): Count {
   return { entered, total };
 }
 
+const teamsUnsettled = (matches: Array<{ status: string }>): boolean =>
+  matches.some(m => m.status !== 'finished');
+
 const poolsUnsettled = (pools: Array<{ matches: PoolMatchLike[] }>): boolean => {
   const c = countPools(pools);
   return c.entered < c.total;
@@ -120,17 +125,20 @@ function tableauSizeOf(tableaux: TableauBoutLike[][]): number | undefined {
  * (ADR-0062, question 1). Sans reste à jouer, la phase suit le numéro de phase de l'écran.
  */
 export function phaseOfCompetition(input: ProgressInput): ProgressPhase {
-  const { currentPhase, currentPoolRound, pools, barrages, tableaux, consolations } = input;
+  const { currentPhase, currentPoolRound, pools, barrages, tableaux, consolations, teams } = input;
   if (currentPhase === PHASE.results) return { kind: 'finished' };
 
   const round = currentPoolRound > 0 ? currentPoolRound : 1;
-  if (poolsUnsettled(pools)) return { kind: 'pools', round };
+  if (poolsUnsettled(pools) || (teams && teamsUnsettled(teams.pool))) {
+    return { kind: 'pools', round };
+  }
 
   const barrageMatches = barrages.map(b => b.pool);
   if (poolsUnsettled(barrageMatches)) return { kind: 'placement' };
 
   const allTableaux = [...tableaux, ...consolations];
-  if (tableaux.length > 0 && tableauUnsettled(allTableaux)) {
+  const teamTableauOpen = !!teams && teamsUnsettled(teams.tableau);
+  if ((tableaux.length > 0 && tableauUnsettled(allTableaux)) || teamTableauOpen) {
     return { kind: 'tableau', tableauSize: tableauSizeOf(tableaux) };
   }
 
@@ -159,9 +167,21 @@ export function phaseOfCompetition(input: ProgressInput): ProgressPhase {
 /** Matchs saisis / total de la phase en cours ; null si la phase ne compte pas de matchs */
 export function phaseMatchCount(input: ProgressInput, phase: ProgressPhase): Count | null {
   let c: Count | null = null;
-  if (phase.kind === 'pools') c = countPools(input.pools);
-  else if (phase.kind === 'placement') c = countPools(input.barrages.map(b => b.pool));
-  else if (phase.kind === 'tableau') c = countBouts([...input.tableaux, ...input.consolations]);
+  const teamCount = (matches: Array<{ status: string }>): Count => ({
+    entered: matches.filter(m => m.status === 'finished').length,
+    total: matches.length,
+  });
+  if (phase.kind === 'pools') {
+    const t = input.teams ? teamCount(input.teams.pool) : { entered: 0, total: 0 };
+    const p = countPools(input.pools);
+    c = { entered: p.entered + t.entered, total: p.total + t.total };
+  } else if (phase.kind === 'placement') {
+    c = countPools(input.barrages.map(b => b.pool));
+  } else if (phase.kind === 'tableau') {
+    const t = input.teams ? teamCount(input.teams.tableau) : { entered: 0, total: 0 };
+    const b = countBouts([...input.tableaux, ...input.consolations]);
+    c = { entered: b.entered + t.entered, total: b.total + t.total };
+  }
   return c && c.total > 0 ? c : null;
 }
 

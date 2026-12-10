@@ -170,3 +170,27 @@ describe('competitionProgressOf — cas complémentaires (ADR-0062)', () => {
     });
   });
 });
+
+describe('competitionProgressOf — épreuve par équipes (compte des rencontres)', () => {
+  const team = (status: string) => ({ status });
+
+  it('poule d’équipes : rencontres réglées (finished) sur le total', () => {
+    const r = competitionProgressOf({
+      ...base({ currentPhase: 11 }),
+      teams: { pool: [team('finished'), team('in_progress'), team('not_started')], tableau: [] },
+    });
+    expect(r.phase.kind).toBe('pools');
+    expect(r.matchesEntered).toBe(1);
+    expect(r.matchesTotal).toBe(3);
+  });
+
+  it('tableau d’équipes : rencontres comptées avec la phase tableau', () => {
+    const r = competitionProgressOf({
+      ...base({ currentPhase: 12 }),
+      teams: { pool: [team('finished')], tableau: [team('finished'), team('not_started')] },
+    });
+    expect(r.phase.kind).toBe('tableau');
+    expect(r.matchesEntered).toBe(1);
+    expect(r.matchesTotal).toBe(2);
+  });
+});
