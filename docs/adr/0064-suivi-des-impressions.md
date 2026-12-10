@@ -1,6 +1,6 @@
 # ADR-0064 — Les impressions des poules et du tableau sont journalisées avec l'empreinte du document
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-10, merge de #2619 ; validée par le mainteneur le 2026-12-10)
 - **Date** : 2026-12-09
 - **Tickets** : #2603 (suivi des impressions), #2602 (bouton d'impression commun)
 
