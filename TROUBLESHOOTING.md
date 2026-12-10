@@ -123,7 +123,9 @@ Détails : [docs/SECURITE_SAISIE_DISTANTE.md](docs/SECURITE_SAISIE_DISTANTE.md).
 
 OBS affiche la source navigateur avec son propre moteur (Chromium). Ce moteur refuse le certificat auto-signé du poste sans proposer d'exception : l'URL `https://<IP>:<port>/arene{N}/overlay` reste vide, sans message d'erreur. Un navigateur classique, lui, propose l'exception.
 
-Solutions possibles, par ordre de préférence :
+Solution recommandée : **cocher « Affichage HTTP » dans la saisie distante**, puis utiliser l'URL `http://<IP>:9066/arene{N}/overlay` dans OBS (le port est celui de la saisie + 1000). Ce port est en clair mais en lecture seule : il ne sert que la page overlay et l'état de l'arène, sans mot de passe, sans cookie, sans saisie. Le HTTPS de la saisie, des tablettes et des arbitres reste inchangé. Le configurateur d'overlay affiche cette URL quand le port est actif. Si le port 9066 est déjà utilisé, le message d'erreur l'indique : fermer le programme qui l'occupe ou changer le port de saisie.
+
+Autres solutions, par ordre de préférence :
 
 1. **Importer le certificat du poste** (`certs/server.pem`) dans le magasin de certificats de confiance du PC qui fait tourner OBS, puis redémarrer OBS. Le certificat reste HTTPS de bout en bout.
 2. **Passer par `localhost`** sur le PC qui fait tourner OBS, si l'overlay est sur le même poste.
