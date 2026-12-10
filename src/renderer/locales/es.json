@@ -574,7 +574,10 @@
       "target": "Marcador objetivo de los relevos (equipos)"
     },
     "moveUp": "Subir",
-    "moveDown": "Bajar"
+    "moveDown": "Bajar",
+    "columnWidth": "Ancho (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Ancho: en milímetros, de 5 a 120; vacío = automático."
   },
   "cardReasons": {
     "EARLY_START": "Salida anticipada",

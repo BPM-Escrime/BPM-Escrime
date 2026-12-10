@@ -574,7 +574,10 @@
       "target": "Pontuação-alvo dos revezamentos (equipas)"
     },
     "moveUp": "Subir",
-    "moveDown": "Descer"
+    "moveDown": "Descer",
+    "columnWidth": "Largura (mm)",
+    "widthAuto": "auto",
+    "columnWidthHint": "Largura: em milímetros, de 5 a 120; vazio = automática."
   },
   "cardReasons": {
     "EARLY_START": "Início antecipado",

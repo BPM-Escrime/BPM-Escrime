@@ -574,7 +574,10 @@
       "target": "Skor pal an erzhioù (skipailhoù)"
     },
     "moveUp": "Pignat",
-    "moveDown": "Diskenn"
+    "moveDown": "Diskenn",
+    "columnWidth": "Ledander (mm)",
+    "widthAuto": "emgefre",
+    "columnWidthHint": "Ledander: e milimetroù, eus 5 da 120; goullo = emgefre."
   },
   "cardReasons": {
     "EARLY_START": "Loc'h a-raok",
