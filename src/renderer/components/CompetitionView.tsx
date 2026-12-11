@@ -57,7 +57,12 @@ import { rankingNextRoundAction, rankingTableauNavAction } from './competition/c
 import { useBpmClient } from '../api/BpmClientContext';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { writeEntryOrderDraft, writePoolDraft } from '../hooks/posteUiState';
-import { launchedPrepDraftOf, poolPrepFreeze, startReprepare } from './poolLaunchState';
+import {
+  launchedPrepDraftOf,
+  poolPrepFreeze,
+  startReprepare,
+  tableauMatchCountOf,
+} from './poolLaunchState';
 import { formatDay } from '../../shared/utils/localeFormat';
 
 // Modales ouvertes à la demande : hors du chunk CompetitionView (budget check:bundle-size)
@@ -120,6 +125,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     currentPhase,
     pools,
     tableauMatches,
+    groupTableaux,
     fencers,
     getCheckedInFencers,
     setCurrentPhase,
@@ -415,7 +421,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     relaunchPending,
     reprepare,
     pools,
-    tableauMatchCount: tableauMatches.length,
+    tableauMatchCount: tableauMatchCountOf(tableauMatches, consolationBrackets, groupTableaux),
   });
   const launchedPrepDraft = React.useMemo(
     () => launchedPrepDraftOf(pools, poolPreparation),

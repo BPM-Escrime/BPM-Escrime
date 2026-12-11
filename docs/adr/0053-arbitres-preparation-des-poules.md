@@ -62,9 +62,9 @@
 - **Arbitres hors du journal.** `PoolsGenerated` ne porte pas les arbitres
   ([ADR-0007](0007-format-evenement.md)) : ils restent hors du journal, comme ceux
   d'`assignReferee`, jusqu'à `RefereeAssigned` ; seul `preparation` s'y ajoute
-  ([ADR-0066](0066-preparation-poules-figee-au-lancement.md)). (Amendé le 2026-12-11 : remplace
+  ([ADR-0066](0066-preparation-poules-figee-au-lancement.md)). _(Amendé le 2026-12-11 : remplace
   « **Journal inchangé.** `PoolsGenerated` garde son format : les arbitres restent hors du
-  journal, comme ceux d'`assignReferee`, jusqu'à `RefereeAssigned`. ».)
+  journal, comme ceux d'`assignReferee`, jusqu'à `RefereeAssigned`. ».)_
 - **Pas de migration.** Les arbitres s'écrivent dans les colonnes existantes des poules et des
   matchs ([ADR-0011](0011-migrations-schema-3-0.md)).
 

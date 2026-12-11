@@ -84,6 +84,19 @@ export const poolPrepFreeze = (s: {
   editable: s.tableauMatchCount === 0,
 });
 
+/**
+ * Matchs de tableau existants, tous tableaux confondus : tableau affiché, consolantes et
+ * tableaux des groupes séparés (ADR-0024). Un seul suffit à figer la préparation (ADR-0066 §2).
+ */
+export const tableauMatchCountOf = (
+  tableauMatches: readonly unknown[],
+  consolationBrackets: readonly { matches: readonly unknown[] }[],
+  groupTableaux: Record<string, { tableauMatches: readonly unknown[] } | undefined> | undefined
+): number =>
+  tableauMatches.length +
+  consolationBrackets.reduce((n, b) => n + b.matches.length, 0) +
+  Object.values(groupTableaux ?? {}).reduce((n, g) => n + (g?.tableauMatches.length ?? 0), 0);
+
 /** Brouillon de la vue figée ou repréparée : poules lancées et critères enregistrés (ADR-0066) */
 export const launchedPrepDraftOf = (
   pools: Pool[],

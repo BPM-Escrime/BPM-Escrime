@@ -8,6 +8,7 @@ import {
   inferPoolsLaunched,
   launchedPrepDraftOf,
   poolPrepFreeze,
+  tableauMatchCountOf,
   poolPreparationOf,
   startReprepare,
   poolsHaveScores,
@@ -219,5 +220,20 @@ describe('« Repréparer » (docs/adr/0066 § 3)', () => {
         tableauMatchCount: 0,
       }).frozen
     ).toBe(false);
+  });
+
+  it('tableau d’un autre groupe séparé ou consolante : préparation figée (ADR-0024, ADR-0066 §2)', () => {
+    const m = [{}];
+    // Groupe affiché sans tableau, autre groupe tiré
+    const other = tableauMatchCountOf([], [], {
+      A: { tableauMatches: [] },
+      B: { tableauMatches: m },
+    });
+    expect(other).toBe(1);
+    expect(tableauMatchCountOf([], [{ matches: m }], undefined)).toBe(1);
+    expect(tableauMatchCountOf([], [], {})).toBe(0);
+    const launched = [{ id: 'p1', fencers: [], matches: [] }] as unknown as Pool[];
+    const s = { poolsLaunched: true, relaunchPending: false, reprepare: false, pools: launched };
+    expect(poolPrepFreeze({ ...s, tableauMatchCount: other }).editable).toBe(false);
   });
 });
