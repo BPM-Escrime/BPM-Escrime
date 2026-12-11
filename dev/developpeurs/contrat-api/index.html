@@ -3928,7 +3928,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>createCompetition</code> / <code>updateCompetitionDetails</code> / <code>updateCompetitionSettings</code> / <code>deleteCompetition</code></td>
 <td>commandes (<code>competition:write</code>) — création sur les défauts du moteur, données sans règle, arme et réglages (clés vérifiées, arme figée au tirage ; le mode spécial « rapières » n'est plus écrit (ADR-0043, F4e), tablettes prévenues), suppression (saisie distante arrêtée) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
-<td>—</td>
+<td><code>update_competition_details</code></td>
 </tr>
 <tr>
 <td><code>configureDtView</code> / <code>getDtViewStatus</code></td>
@@ -3968,17 +3968,17 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>includeInSeason</code> / <code>excludeFromSeason</code> / <code>resetSeason</code></td>
 <td>commandes (<code>competition:write</code>) — épreuve versée au classement de saison (classement Quest calculé par le moteur), retirée, saison vidée (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
-<td>—</td>
+<td><code>include_in_season</code>, <code>exclude_from_season</code></td>
 </tr>
 <tr>
 <td><code>registerFencers</code> / <code>updateFencerDetails</code> / <code>setFencerRankings</code> / <code>unregisterFencers</code></td>
 <td>commandes (<code>fencers:write</code>) — inscription, identité (catégorie d'âge, ADR-0039 ; équipe en binôme : <code>members</code>, <code>level</code>, <code>handicap</code>, catégorie et sexe déduits des membres, ADR-0043), classement d'entrée (figé au tirage), désinscription avant le tirage ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
-<td>—</td>
+<td><code>update_fencer_details</code>, <code>set_fencer_rankings</code>, <code>unregister_fencers</code></td>
 </tr>
 <tr>
 <td><code>registerTeam</code> / <code>unregisterTeam</code> / <code>assignTeamFencer</code> / <code>unassignTeamFencer</code> / <code>updateTeam</code></td>
 <td>commandes (<code>fencers:write</code>) — épreuve par équipes : inscription d'une équipe (rang d'entrée <code>ranking</code> facultatif), suppression, composition (titulaire ou remplaçant, ordre, remplaçants contrôlés par la règle de rencontre), modification (nom, club, rang ; <code>update_team</code>, <a href="../adr/0044-equipes-formule-v2/">ADR-0044</a>) ; composition figée après le tirage (<code>draw_done</code>) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>, <a href="../adr/0024-tableaux-separes-equipes-moteur/">ADR-0024</a>)</td>
-<td>—</td>
+<td><code>register_team</code>, <code>unregister_team</code>, <code>assign_team_fencer</code>, <code>unassign_team_fencer</code>, <code>update_team</code></td>
 </tr>
 <tr>
 <td><code>generateTeamPools</code></td>
@@ -4048,7 +4048,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>registerReferees</code> / <code>updateRefereeDetails</code> / <code>setRefereeAvailability</code> / <code>unregisterReferee</code></td>
 <td>commandes (<code>referees:write</code>) — inscription, identité, pointage, désinscription (refusée pendant un match arbitré) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
-<td>—</td>
+<td><code>update_referee_details</code>, <code>set_referee_availability</code>, <code>unregister_referee</code></td>
 </tr>
 <tr>
 <td><code>withdrawFencer</code></td>
@@ -4103,12 +4103,12 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>getSeasonRanking</code></td>
 <td>requête — classement de saison (cumul par tireur) et épreuves versées</td>
-<td>—</td>
+<td><code>get_season_ranking</code></td>
 </tr>
 <tr>
 <td><code>listScoreAudit</code> / <code>listRefereeComments</code> / <code>getTableauSignatures</code> / <code>getCompetitionStats</code></td>
 <td>requêtes — historique des scores, commentaires des formateurs, signatures du tableau, chiffres de l'épreuve (<code>src/shared/api/contractReports.ts</code>)</td>
-<td>—</td>
+<td><code>list_score_audit</code>, <code>list_referee_comments</code>, <code>get_competition_stats</code></td>
 </tr>
 <tr>
 <td><code>replaceSimulatedMatchEvents</code></td>
@@ -4123,12 +4123,12 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>listRefereeMatches</code></td>
 <td>requête — matchs de poule avec leur arbitre (historique des arbitrages)</td>
-<td>—</td>
+<td><code>list_referee_matches</code></td>
 </tr>
 <tr>
 <td><code>getMatchTimeline</code> / <code>getCompetitionTimeline</code></td>
 <td>requêtes — journal d'un match ou de tous les matchs d'une épreuve (scores, touches, cartons, sorties d'arène)</td>
-<td>—</td>
+<td><code>get_match_timeline</code>, <code>get_competition_timeline</code></td>
 </tr>
 <tr>
 <td><code>getPoolSignatures</code></td>
@@ -4138,32 +4138,32 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>listFencerStats</code> / <code>getFencerStats</code></td>
 <td>requêtes — statistiques des tireurs d'une épreuve, ou d'un tireur (null si absent) : touches, cartons, sorties d'arène, durées</td>
-<td>—</td>
+<td><code>list_fencer_stats</code>, <code>get_fencer_stats</code></td>
 </tr>
 <tr>
 <td><code>getFencerHistory</code></td>
 <td>requête — matchs d'un tireur avec touches et cartons</td>
-<td>—</td>
+<td><code>get_fencer_history</code></td>
 </tr>
 <tr>
 <td><code>listRefereeStats</code></td>
 <td>requête — statistiques des arbitres (matchs, durée, cartons, appels au DT, repos)</td>
-<td>—</td>
+<td><code>list_referee_stats</code></td>
 </tr>
 <tr>
 <td><code>listMatchTimings</code> / <code>listRemoteEvents</code></td>
 <td>requêtes — horodatage des matchs et événements des saisies distantes (indicateurs d'organisation)</td>
-<td>—</td>
+<td><code>list_match_timings</code>, <code>list_remote_events</code></td>
 </tr>
 <tr>
 <td><code>getMatchCards</code></td>
 <td>requête</td>
-<td>—</td>
+<td><code>get_match_cards</code></td>
 </tr>
 <tr>
 <td><code>getCardsByMatchIds</code></td>
 <td>requête</td>
-<td>—</td>
+<td><code>get_cards_by_match_ids</code></td>
 </tr>
 <tr>
 <td><code>getCompetitionEvents</code></td>
@@ -4173,12 +4173,12 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <tr>
 <td><code>getCompetitionState</code></td>
 <td>requête — état de l'épreuve tenu par le moteur, révision du journal (<a href="../adr/0017-projections-etat-epreuve/">ADR-0017</a>)</td>
-<td>—</td>
+<td><code>get_competition_state</code></td>
 </tr>
 <tr>
 <td><code>getMatchHistory</code></td>
 <td>requête</td>
-<td>—</td>
+<td><code>get_match_history</code></td>
 </tr>
 <tr>
 <td><code>onCompetitionEvents</code></td>
