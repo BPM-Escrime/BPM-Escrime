@@ -204,6 +204,11 @@ describe('CompetitionView', () => {
     expect(btn).toHaveAttribute('aria-disabled', 'true');
   });
 
+  // Préparation non lancée gardée par le poste, par tour (docs/adr/0066)
+  const POOL_DRAFT_KEY = 'bellepoule-pooldraft-c1-r1';
+  const poolDraftPools = (): Pool[] =>
+    JSON.parse(localStorage.getItem(POOL_DRAFT_KEY) ?? '{"pools":[]}').pools;
+
   it('3 tireurs pointés : une poule unique de 3 (#2666)', async () => {
     mockElectronAPI([fencer(1), fencer(2), fencer(3), fencer(4, FencerStatus.NOT_CHECKED_IN)]);
     renderView();
@@ -211,8 +216,8 @@ describe('CompetitionView', () => {
     const btn = screen.getByRole('button', { name: /Préparer les poules/ });
     expect(btn).not.toHaveAttribute('aria-disabled');
     fireEvent.click(btn);
-    await waitFor(() => expect(localStorage.getItem('bellepoule-pooldraft-c1')).not.toBeNull());
-    const draft = JSON.parse(localStorage.getItem('bellepoule-pooldraft-c1') ?? '[]');
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).not.toBeNull());
+    const draft = poolDraftPools();
     expect(draft).toHaveLength(1);
     expect(draft[0].fencers).toHaveLength(3);
     expect(draft[0].matches).toHaveLength(3);
@@ -229,7 +234,7 @@ describe('CompetitionView', () => {
       expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
     );
     // Tirage non lancé : travail du poste (docs/adr/0024, lot N), aucune écriture par le préload
-    const draft = JSON.parse(localStorage.getItem('bellepoule-pooldraft-c1') ?? '[]');
+    const draft = poolDraftPools();
     // 10 tireurs en poules de 5 à 7 : 2 poules
     expect(draft).toHaveLength(2);
     expect(new Set(draft.flatMap((p: Pool) => p.fencers.map(f => f.id))).size).toBe(10);
@@ -244,8 +249,8 @@ describe('CompetitionView', () => {
     const first = renderView();
     await screen.findByText('Nom1');
     fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
-    await waitFor(() => expect(localStorage.getItem('bellepoule-pooldraft-c1')).not.toBeNull());
-    const drawn = localStorage.getItem('bellepoule-pooldraft-c1');
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).not.toBeNull());
+    const drawn = JSON.stringify(poolDraftPools());
     first.unmount();
 
     // Rechargement avant « Lancer » : pas d'état du moteur, tirage relu sur le poste
@@ -260,7 +265,7 @@ describe('CompetitionView', () => {
       expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
     );
     // Même appel : préparation reprise telle quelle, aucun nouveau tirage
-    expect(localStorage.getItem('bellepoule-pooldraft-c1')).toBe(drawn);
+    expect(JSON.stringify(poolDraftPools())).toBe(drawn);
   });
 
   it('préparation écrite en base par une version précédente : relue (lecture seule)', async () => {

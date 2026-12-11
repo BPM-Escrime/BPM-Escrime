@@ -7,7 +7,7 @@ import { usePrintShortcut } from '../usePrintShortcut';
 import { buildStripQrs } from '../useExport';
 import { useStripAvailability } from '../useStripAvailability';
 import { poolSheetDocument } from '../../../shared/domain/printing/printFingerprint';
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { questStateOf } from './questState';
 import { FencerStatus, type Fencer, type Pool } from '../../../shared/types';
 import type { TableauMatch } from '../../../shared/domain/tableau/tableauTypes';
@@ -155,6 +155,9 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   const [relaunchPending, setRelaunchPending] = useState(false);
   // Modifications de préparation gardées au retour vers l'appel (#1649)
   const [poolPrepDraft, setPoolPrepDraft] = useState<PoolPrepDraft | null>(null);
+  // « Repréparer » depuis la préparation figée : vue rééditable, rien d'écrit avant « Relancer »
+  // (docs/adr/0066)
+  const [reprepare, setReprepare] = useState(false);
 
   // Tableaux séparés après les poules (docs/adr/0024) : un tableau par groupe, tenu par le
   // moteur ; groupe affiché = préférence du poste
@@ -185,7 +188,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
   });
 
   // Étape 4c (docs/adr/0017, 0024) : seul le moteur écrit l'état, tous formats ; l'écran relit
-  const { isLoaded } = useCompetitionRestore({
+  const { isLoaded, restoredState } = useCompetitionRestore({
     competitionId: competition.id,
     onGroupTableaux: splitCriteria ? applyGroupTableaux : undefined,
     currentPhase,
@@ -214,7 +217,27 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setStageHistory: ctx.setStageHistory,
     setSplitHistory: ctx.setSplitHistory,
     setEntryOrder: ctx.setEntryOrder,
+    // Préparation non lancée du poste : nombre et critères repris (docs/adr/0066)
+    onPoolDraftRestored: draft =>
+      setPoolPrepDraft({
+        pools: draft.pools,
+        poolCount: draft.poolCount ?? draft.pools.length,
+        criteria: draft.criteria ?? [],
+      }),
   });
+  // Réglages enregistrés au lancement des poules du tour (docs/adr/0066)
+  const poolPreparation = restoredState?.poolPreparation;
+
+  // Préparation non lancée gardée par le poste à chaque modification (docs/adr/0066) ; après le
+  // lancement, plus rien : la préparation est un fait de l'épreuve
+  useEffect(() => {
+    if (!isLoaded || poolsLaunched || !poolPrepDraft) return;
+    writePoolDraft(competition.id, currentPoolRound, {
+      pools: poolPrepDraft.pools,
+      poolCount: poolPrepDraft.poolCount,
+      criteria: poolPrepDraft.criteria,
+    });
+  }, [isLoaded, poolsLaunched, poolPrepDraft, competition.id, currentPoolRound]);
 
   // Hors Electron (pas de moteur) : état tenu en mémoire seulement, rien d'écrit
   const { handleFencerForfeit: localForfeit } = ctx;
@@ -452,7 +475,7 @@ export function useCompetitionSessionSync(ctx: Ctx) {
       }
       // Tirage non lancé : travail du poste, relu au rechargement avant « Lancer »
       // (useCompetitionRestore). Rien en base avant le lancement (generatePools, docs/adr/0024)
-      writePoolDraft(competition.id, newPools);
+      writePoolDraft(competition.id, currentPoolRound, { pools: newPools });
       // Fermer l'inscription distante dès que les poules sont générées
       if (isRemoteActive) {
         void remote.setRegistrationEnabled(competition.id, false);
@@ -651,6 +674,9 @@ export function useCompetitionSessionSync(ctx: Ctx) {
     setRelaunchPending,
     poolPrepDraft,
     setPoolPrepDraft,
+    reprepare,
+    setReprepare,
+    poolPreparation,
     isLoaded,
     fireWebhookNotif,
     handleCheckInFencer,

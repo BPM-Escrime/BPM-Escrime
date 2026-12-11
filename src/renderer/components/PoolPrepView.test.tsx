@@ -566,3 +566,193 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(pill()).toBeUndefined();
   });
 });
+
+describe('PoolPrepView — préparation figée après le lancement (docs/adr/0066)', () => {
+  const base = [1, 2, 3, 4].map(fencer);
+  const preparation = {
+    poolCount: 1,
+    minPerPool: 4,
+    maxPerPool: 6,
+    separation: [
+      { key: 'byRanking' as const, enabled: true },
+      { key: 'byNation' as const, enabled: true },
+      { key: 'byClub' as const, enabled: false },
+      { key: 'byRegion' as const, enabled: true },
+    ],
+  };
+  const referees = [
+    {
+      id: 'rb',
+      ref: 1,
+      firstName: 'Prenomrb',
+      lastName: 'Arbrb',
+      gender: 'M',
+      club: 'Club9',
+      license: null,
+      nationality: 'FRA',
+      region: null,
+      category: null,
+      status: 'available',
+    },
+  ];
+
+  const setup = (
+    frozen: Partial<React.ComponentProps<typeof PoolPrepView>['frozen']> & { editable: boolean },
+    extra: Partial<React.ComponentProps<typeof PoolPrepView>> = {}
+  ) => {
+    const onLaunch = vi.fn();
+    const onGoToPools = vi.fn();
+    const onPoolsConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <BpmClientProvider
+          client={{ query: vi.fn(async () => referees), call: vi.fn() } as unknown as BpmClient}
+        >
+          <PoolPrepView
+            fencers={base}
+            competitionId="c1"
+            initialPools={[pool(base)]}
+            maxScore={5}
+            poolsLaunched
+            frozen={frozen}
+            draft={{
+              pools: [pool(base)],
+              poolCount: 1,
+              criteria: frozen.preparation?.separation ?? [],
+            }}
+            onGoToPools={onGoToPools}
+            onPoolsConfirm={onPoolsConfirm}
+            onLaunchActionChange={onLaunch}
+            {...extra}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    return { onLaunch, onGoToPools, onPoolsConfirm };
+  };
+
+  it('lecture seule : réglages lancés affichés, ni nombre ni tailles modifiables', () => {
+    setup({ editable: true, preparation });
+    expect(screen.getByTestId('pool-prep-frozen')).toHaveTextContent(
+      'Poules : 1 · tireurs par poule : 4 à 6'
+    );
+    expect(document.querySelector('.pool-prep-stepper')).toBeNull();
+    expect(document.querySelector('.pool-prep-minmax')).toBeNull();
+    // Critères dans l'ordre enregistré, désactivés
+    const pills = [...document.querySelectorAll<HTMLButtonElement>('.pool-prep-pill-toggle')];
+    expect(pills.map(p => p.textContent)).toEqual([
+      expect.stringContaining('Classement'),
+      expect.stringContaining('Nation'),
+      expect.stringContaining('Club'),
+      expect.stringContaining('Région'),
+    ]);
+    expect(pills.every(p => p.disabled)).toBe(true);
+    expect(pills[2]).toHaveAttribute('aria-pressed', 'false');
+    // Pas de glisser-déposer des tireurs, pas d'annulation
+    expect(document.querySelector('.pool-prep-fencer-row')).toHaveAttribute('draggable', 'false');
+    expect(screen.queryByText('Annuler')).toBeNull();
+  });
+
+  it('« Aller aux poules » sans relance ; « Repréparer » proposé tour ouvert', () => {
+    const onReprepare = vi.fn();
+    const { onLaunch, onGoToPools, onPoolsConfirm } = setup({
+      editable: true,
+      preparation,
+      onReprepare,
+    });
+    const last = onLaunch.mock.lastCall?.[0];
+    expect(last.label).toBe('Aller aux poules');
+    last.action();
+    expect(onGoToPools).toHaveBeenCalledTimes(1);
+    expect(onPoolsConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare'));
+    expect(onReprepare).toHaveBeenCalledTimes(1);
+  });
+
+  it('arbitre modifiable tour ouvert : écrit par onRefereesChange', async () => {
+    const onRefereesChange = vi.fn();
+    setup({ editable: true, preparation, onRefereesChange });
+    const pill = document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!;
+    expect(pill).not.toBeDisabled();
+    fireEvent.click(pill);
+    fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
+    expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+  });
+
+  it('tableau généré : lecture seule totale, pas de « Repréparer »', () => {
+    setup({ editable: false, preparation });
+    expect(screen.getByText('Tableau généré : préparation en lecture seule.')).toBeInTheDocument();
+    expect(screen.queryByTestId('pool-prep-reprepare')).toBeNull();
+    expect(
+      document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')
+    ).toBeDisabled();
+  });
+
+  it('réglages inconnus (lancement antérieur) : critères « non enregistrés »', () => {
+    setup({ editable: true });
+    expect(screen.getByText(/Critères de séparation non enregistrés/)).toBeInTheDocument();
+    expect(document.querySelector('.pool-prep-pill-toggle')).toBeNull();
+  });
+});
+
+describe('PoolPrepView — réglages envoyés au lancement (docs/adr/0066)', () => {
+  const base = [1, 2, 3, 4].map(fencer);
+
+  it('« Lancer » transmet nombre, tailles et critères ordonnés', () => {
+    const onLaunch = vi.fn();
+    const onPoolsConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={base}
+          initialPools={[pool(base)]}
+          maxScore={5}
+          minFencersPerPool={4}
+          maxFencersPerPool={6}
+          draft={{
+            pools: [pool(base)],
+            poolCount: 1,
+            criteria: [
+              { key: 'byNation', enabled: true },
+              { key: 'byRanking', enabled: true },
+            ],
+          }}
+          onPoolsConfirm={onPoolsConfirm}
+          onLaunchActionChange={onLaunch}
+        />
+      </TranslationProvider>
+    );
+    onLaunch.mock.lastCall?.[0].action();
+    expect(onPoolsConfirm).toHaveBeenCalledWith([expect.objectContaining({ id: 'p1' })], {
+      poolCount: 1,
+      minPerPool: 4,
+      maxPerPool: 6,
+      separation: [
+        { key: 'byNation', enabled: true },
+        { key: 'byRanking', enabled: true },
+        { key: 'byClub', enabled: true },
+        { key: 'byRegion', enabled: true },
+      ],
+    });
+  });
+
+  it('repréparation : « Annuler la repréparation » revient à la vue figée', () => {
+    const onCancel = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={base}
+          initialPools={[pool(base)]}
+          maxScore={5}
+          poolsLaunched
+          onGoToPools={vi.fn()}
+          onCancelReprepare={onCancel}
+          onPoolsConfirm={vi.fn()}
+        />
+      </TranslationProvider>
+    );
+    expect(screen.queryByText('Annuler les modifications')).toBeNull();
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare-cancel'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+});

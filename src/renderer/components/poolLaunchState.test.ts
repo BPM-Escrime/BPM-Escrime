@@ -6,6 +6,9 @@ import { describe, it, expect } from 'vitest';
 import { MatchStatus, Pool } from '../../shared/types';
 import {
   inferPoolsLaunched,
+  launchedPrepDraftOf,
+  poolPrepFreeze,
+  poolPreparationOf,
   poolsHaveScores,
   poolTabLock,
   poolsMatchFencers,
@@ -105,5 +108,58 @@ describe('poolsMatchFencers (#1992)', () => {
   });
   it('sans poule : faux', () => {
     expect(poolsMatchFencers([], f('a'))).toBe(false);
+  });
+});
+
+describe('préparation figée (docs/adr/0066)', () => {
+  const launched = [{ id: 'p1', fencers: [], matches: [] }] as unknown as Pool[];
+  const base = {
+    poolsLaunched: true,
+    relaunchPending: false,
+    reprepare: false,
+    pools: launched,
+    tableauMatchCount: 0,
+  };
+
+  it('figée après le lancement, sauf repréparation ou retour par l’appel', () => {
+    expect(poolPrepFreeze(base)).toEqual({ frozen: true, editable: true });
+    expect(poolPrepFreeze({ ...base, reprepare: true }).frozen).toBe(false);
+    expect(poolPrepFreeze({ ...base, relaunchPending: true }).frozen).toBe(false);
+    expect(poolPrepFreeze({ ...base, poolsLaunched: false }).frozen).toBe(false);
+    expect(poolPrepFreeze({ ...base, pools: [] }).frozen).toBe(false);
+  });
+
+  it('tableau généré : plus rien de modifiable', () => {
+    expect(poolPrepFreeze({ ...base, tableauMatchCount: 3 })).toEqual({
+      frozen: true,
+      editable: false,
+    });
+  });
+
+  it('brouillon de la vue figée : critères enregistrés, sinon défauts de la vue', () => {
+    const separation = [{ key: 'byNation' as const, enabled: true }];
+    const prep = { poolCount: 1, minPerPool: 4, maxPerPool: 6, separation };
+    expect(launchedPrepDraftOf(launched, prep)).toEqual({
+      pools: launched,
+      poolCount: 1,
+      criteria: separation,
+    });
+    expect(launchedPrepDraftOf(launched, undefined).criteria).toEqual([]);
+  });
+
+  it('réglages envoyés au lancement : clé et activation seulement', () => {
+    expect(
+      poolPreparationOf({
+        poolCount: 2,
+        minPerPool: 5,
+        maxPerPool: 7,
+        criteria: [{ key: 'byClub', enabled: true, label: 'Club' } as never],
+      })
+    ).toEqual({
+      poolCount: 2,
+      minPerPool: 5,
+      maxPerPool: 7,
+      separation: [{ key: 'byClub', enabled: true }],
+    });
   });
 });

@@ -150,6 +150,8 @@ export function closePoolRound(ctx: CommandContext, input: ClosePoolRoundInput) 
       currentPhase: PHASE.checkin,
       currentPoolRound: round + 1,
       pools: [],
+      // Tour suivant pas encore préparé (docs/adr/0066)
+      poolPreparation: undefined,
       poolHistory: history,
       appelHistory,
       overallRanking: computeOverallRankingAllRoundsFor([], history, isLaser(comp)),

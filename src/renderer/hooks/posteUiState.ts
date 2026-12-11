@@ -66,29 +66,82 @@ export function tabToRestore(
   return order(stored) <= order(competitionPhase) ? stored : competitionPhase;
 }
 
-const draftKey = (competitionId: string) => `bellepoule-pooldraft-${competitionId}`;
+const legacyDraftKey = (competitionId: string) => `bellepoule-pooldraft-${competitionId}`;
+const draftKey = (competitionId: string, round: number) =>
+  `bellepoule-pooldraft-${competitionId}-r${round}`;
+
+/** Critère de séparation du brouillon, dans l'ordre de priorité du DT */
+export interface PoolDraftCriterion {
+  key: 'byRanking' | 'byClub' | 'byRegion' | 'byNation' | 'byLevel';
+  enabled: boolean;
+}
 
 /**
- * Tirage de la préparation des poules, pas encore lancé : travail du poste, relu au
- * rechargement avant « Lancer ». Le lancement (generatePools) en fait un fait de l'épreuve ;
- * avant, rien n'est écrit en base (docs/adr/0024, lot N). Lecture tolérante, comme l'onglet.
+ * Préparation des poules non lancée, gardée par le poste (docs/adr/0066) : poules (arbitres prévus
+ * compris), nombre de poules, critères de séparation et leur ordre. Les tailles min / max sont
+ * dans PosteUiState.
  */
-export function readPoolDraft<T>(competitionId: string): T[] | null {
+export interface PoolPrepPosteDraft<T> {
+  pools: T[];
+  poolCount?: number;
+  criteria?: PoolDraftCriterion[];
+}
+
+const CRITERION_KEYS: ReadonlySet<string> = new Set([
+  'byRanking',
+  'byClub',
+  'byRegion',
+  'byNation',
+  'byLevel',
+]);
+const isCriterion = (c: unknown): c is PoolDraftCriterion =>
+  !!c &&
+  typeof c === 'object' &&
+  CRITERION_KEYS.has((c as PoolDraftCriterion).key) &&
+  typeof (c as PoolDraftCriterion).enabled === 'boolean';
+
+function parseDraft<T>(raw: string | null): PoolPrepPosteDraft<T> | null {
+  const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+  // Ancien format : poules seules
+  if (Array.isArray(parsed)) return parsed.length > 0 ? { pools: parsed as T[] } : null;
+  if (!parsed || typeof parsed !== 'object') return null;
+  const d = parsed as Record<string, unknown>;
+  if (!Array.isArray(d.pools) || d.pools.length === 0) return null;
+  return {
+    pools: d.pools as T[],
+    ...(typeof d.poolCount === 'number' ? { poolCount: d.poolCount } : {}),
+    ...(Array.isArray(d.criteria) && d.criteria.every(isCriterion) ? { criteria: d.criteria } : {}),
+  };
+}
+
+/**
+ * Préparation des poules du tour, pas encore lancée : travail du poste, relu au rechargement
+ * avant « Lancer ». Le lancement (generatePools) en fait un fait de l'épreuve ; avant, rien
+ * n'est écrit en base (docs/adr/0024, lot N ; docs/adr/0066). Clé par épreuve et par tour ;
+ * repli sur l'ancienne clé de l'épreuve (poules seules). Lecture tolérante, comme l'onglet.
+ */
+export function readPoolDraft<T>(competitionId: string, round = 1): PoolPrepPosteDraft<T> | null {
   try {
-    const raw = localStorage.getItem(draftKey(competitionId));
-    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-    return Array.isArray(parsed) && parsed.length > 0 ? (parsed as T[]) : null;
+    return (
+      parseDraft<T>(localStorage.getItem(draftKey(competitionId, round))) ??
+      parseDraft<T>(localStorage.getItem(legacyDraftKey(competitionId)))
+    );
   } catch {
     return null;
   }
 }
 
-/** Garde (ou efface, avec null) le tirage non lancé de ce poste */
-export function writePoolDraft<T>(competitionId: string, pools: T[] | null): void {
+/** Garde (ou efface, avec null) la préparation non lancée du tour sur ce poste */
+export function writePoolDraft<T>(
+  competitionId: string,
+  round: number,
+  draft: PoolPrepPosteDraft<T> | null
+): void {
   try {
-    if (pools && pools.length > 0)
-      localStorage.setItem(draftKey(competitionId), JSON.stringify(pools));
-    else localStorage.removeItem(draftKey(competitionId));
+    localStorage.removeItem(legacyDraftKey(competitionId));
+    if (draft && draft.pools.length > 0)
+      localStorage.setItem(draftKey(competitionId, round), JSON.stringify(draft));
+    else localStorage.removeItem(draftKey(competitionId, round));
   } catch {
     /* stockage indisponible : le tirage sera refait */
   }

@@ -5,6 +5,7 @@
 
 import { MatchStatus, Pool } from '../../shared/types';
 import type { Phase } from '../hooks/useCompetitionSession';
+import type { PoolPreparation } from '../../shared/api/events';
 
 /** Au moins un match de poule saisi (score ou statut avancé) : le relancer perdrait les scores */
 export const poolsHaveScores = (pools: Pool[]): boolean =>
@@ -66,4 +67,43 @@ export const poolTabLock = (s: {
 }): { prepLocked: boolean; poolsLocked: boolean } => ({
   prepLocked: s.pools.length === 0 && s.poolHistory.length === 0 && !s.skipPoolPhase,
   poolsLocked: !s.poolsLaunched && s.poolHistory.length === 0,
+});
+
+/**
+ * Préparation figée (docs/adr/0066) : poules lancées, ni « Repréparer » ni retour par l'appel en
+ * cours. Piste et arbitres restent modifiables tant qu'aucun tableau n'est généré.
+ */
+export const poolPrepFreeze = (s: {
+  poolsLaunched: boolean;
+  relaunchPending: boolean;
+  reprepare: boolean;
+  pools: Pool[];
+  tableauMatchCount: number;
+}): { frozen: boolean; editable: boolean } => ({
+  frozen: s.poolsLaunched && !s.relaunchPending && !s.reprepare && s.pools.length > 0,
+  editable: s.tableauMatchCount === 0,
+});
+
+/** Brouillon de la vue figée ou repréparée : poules lancées et critères enregistrés (ADR-0066) */
+export const launchedPrepDraftOf = (
+  pools: Pool[],
+  preparation: PoolPreparation | undefined
+): { pools: Pool[]; poolCount: number; criteria: PoolPreparation['separation'] } => ({
+  pools,
+  poolCount: pools.length,
+  // Réglages inconnus (poules lancées avant l'ADR-0066) : critères par défaut de la vue
+  criteria: preparation?.separation ?? [],
+});
+
+/** Réglages envoyés au lancement avec la composition (docs/adr/0066) */
+export const poolPreparationOf = (s: {
+  poolCount: number;
+  minPerPool: number;
+  maxPerPool: number;
+  criteria: PoolPreparation['separation'];
+}): PoolPreparation => ({
+  poolCount: s.poolCount,
+  minPerPool: s.minPerPool,
+  maxPerPool: s.maxPerPool,
+  separation: s.criteria.map(c => ({ key: c.key, enabled: c.enabled })),
 });
