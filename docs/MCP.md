@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (112)
+## Référence des outils (113)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (41)
+### En lecture (42)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -561,6 +561,14 @@ Aucun argument.
 | `text` | string |  |  |
 | `federal` | object |  | En-tête fédéral de l’épreuve (import XML de l’extranet) : sert au classement des modèles |
 | `title` | string |  | Titre de l’épreuve (TitreLong) : le motif de championnat d’un modèle y est cherché après le champ « Championnat », qui vaut « FFE » dans les fichiers de l’extranet ; absent : titre de l’en-tête fédéral |
+
+### `get_day_timeline` — Salle : état temporel de la journée
+
+*lecture.* Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
 
 ### `get_strip_plan` — Plan des pistes
 

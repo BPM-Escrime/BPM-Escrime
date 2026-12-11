@@ -481,7 +481,12 @@
     "developer_mode_title": "Mod diorroer",
     "developer_mode_hint": "Binviji evit diskouez, esaeañ ha stummañ, da lezel diweredekaet e-pad ur c'hendalc'h : leuniañ emgefreek ar poentoù (poull ha taolenn) ha ar bouton « Emgann kent » war dablezenn ar breutaer. Reolenn ebet n'eo cheñchet.",
     "developer_mode_enable": "Gweredekaat ar mod diorroer",
-    "developer_mode_error": "Dibosupl eo enrollañ an arventenn."
+    "developer_mode_error": "Dibosupl eo enrollañ an arventenn.",
+    "day_alert_title": "Ivinell Sal : pastilhenn ruz",
+    "day_alert_hint": "Ruz pa c'hortoz emgannerien hep netra o vezañ c'hoariet : prantad echu hep heuliad, leurenn dieub gant labour o c'hortoz, emgann galvet ha n'eo ket kroget. Boutin d'an holl bostoù eus an diaz-mañ.",
+    "day_alert_enable": "Diskouez ar bastilhenn ruz",
+    "day_alert_minutes": "Treuzoù (munutennoù)",
+    "day_alert_error": "N'eus ket bet gallet enrollañ arventenn ar bastilhenn ruz."
   },
   "actions": {
     "undo": "Dizober",
@@ -5143,5 +5148,32 @@
     "name_required": "Merkit un anv da gentañ",
     "title_required": "Merkit un titl da gentañ",
     "scores_required": "Merkit an daou skor da gentañ"
+  },
+  "dayRoom": {
+    "tab": "Sal",
+    "tab_name": "Sal · {{name}}",
+    "open": "Ivinell Sal",
+    "close_tab": "Serriñ an ivinell Sal",
+    "title": "Sal · {{name}}",
+    "caption": "Kenstrivadegoù an devezh {{name}}",
+    "loading": "O kargañ an devezh…",
+    "load_error": "Devezh n'eo ket bet kavet pe n'haller ket lenn anezhañ",
+    "no_competition": "Kenstrivadeg ebet liammet ouzh an devezh-mañ",
+    "updated": "Hizivaet da {{time}}",
+    "summary_blocked": "Kenstrivadegoù stanket : {{n}}",
+    "alert_off": "Pastilhenn ruz diweredekaet en Arventennoù (Saloù)",
+    "col_competition": "Kenstrivadeg",
+    "col_progress": "Prantad hag araokadur",
+    "col_start": "Deroù embannet",
+    "col_end": "Fin istimet",
+    "col_status": "Stad",
+    "end_hint": "Istimet gant steuñver an devezh : leurennoù ha barnerien rannet, padelezhioù dave",
+    "status_blocked": "Stanket",
+    "status_unscheduled": "Hep eurvezh",
+    "status_finished": "Echu",
+    "block_phase_settled": "Prantad echu, an hini war-lerc'h n'eo ket loc'het abaoe {{n}} munut",
+    "block_strip_idle": "Leurenn {{strip}} dieub, labour o c'hortoz abaoe {{n}} munut",
+    "block_match_waiting": "Leurenn {{strip}} : emgann galvet, n'eo ket kroget abaoe {{n}} munut",
+    "legend": "Ruz : emgannerien a c'hortoz hep netra o vezañ c'hoariet. Gris : eur fin ebet embannet, barnadenn ebet."
   }
 }

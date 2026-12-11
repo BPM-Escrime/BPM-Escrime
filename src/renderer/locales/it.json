@@ -481,7 +481,12 @@
     "developer_mode_title": "Modalità sviluppatore",
     "developer_mode_hint": "Strumenti per dimostrazione, prove e formazione, da lasciare disattivati in gara: compilazione automatica dei punteggi (gironi e tabellone) e pulsante « Incontro precedente » del tablet dell'arbitro. Nessuna regola viene modificata.",
     "developer_mode_enable": "Attiva la modalità sviluppatore",
-    "developer_mode_error": "Impossibile salvare l'impostazione."
+    "developer_mode_error": "Impossibile salvare l'impostazione.",
+    "day_alert_title": "Scheda Sala: indicatore rosso",
+    "day_alert_hint": "Rosso quando i tiratori aspettano senza che si tiri: fase terminata senza seguito, pedana libera con lavoro in attesa, assalto chiamato non iniziato. Comune a tutte le postazioni di questo database.",
+    "day_alert_enable": "Mostra l'indicatore rosso",
+    "day_alert_minutes": "Soglia (minuti)",
+    "day_alert_error": "Impossibile salvare l'impostazione dell'indicatore rosso."
   },
   "actions": {
     "undo": "Annulla",
@@ -5143,5 +5148,32 @@
     "name_required": "Inserisci prima un nome",
     "title_required": "Inserisci prima un titolo",
     "scores_required": "Inserisci prima entrambi i punteggi"
+  },
+  "dayRoom": {
+    "tab": "Sala",
+    "tab_name": "Sala · {{name}}",
+    "open": "Scheda Sala",
+    "close_tab": "Chiudi la scheda Sala",
+    "title": "Sala · {{name}}",
+    "caption": "Gare della giornata {{name}}",
+    "loading": "Caricamento della giornata…",
+    "load_error": "Giornata non trovata o illeggibile",
+    "no_competition": "Nessuna gara collegata a questa giornata",
+    "updated": "Aggiornato alle {{time}}",
+    "summary_blocked": "Gare bloccate: {{n}}",
+    "alert_off": "Indicatore rosso disattivato nelle Impostazioni (Sale)",
+    "col_competition": "Gara",
+    "col_progress": "Fase e avanzamento",
+    "col_start": "Inizio annunciato",
+    "col_end": "Fine stimata",
+    "col_status": "Stato",
+    "end_hint": "Stimata dal pianificatore della giornata: pedane e arbitri condivisi, durate di riferimento",
+    "status_blocked": "Bloccata",
+    "status_unscheduled": "Senza orario",
+    "status_finished": "Terminata",
+    "block_phase_settled": "Fase terminata, la successiva non avviata da {{n}} min",
+    "block_strip_idle": "Pedana {{strip}} libera, lavoro in attesa da {{n}} min",
+    "block_match_waiting": "Pedana {{strip}}: assalto chiamato, non iniziato da {{n}} min",
+    "legend": "Rosso: ci sono tiratori in attesa senza che si tiri. Grigio: nessun orario di fine annunciato, nessun giudizio."
   }
 }

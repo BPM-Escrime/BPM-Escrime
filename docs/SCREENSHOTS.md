@@ -172,6 +172,10 @@ Accueil → **Regrouper par journée** (visible dès qu'une journée contient un
 
 ![Accueil regroupé par journée](screenshots/38-accueil-journees.png)
 
+Accueil regroupé → **Onglet Salle** (ou fenêtre Journées → **Onglet Salle**) : une ligne par épreuve de la journée, phase et avancement, début annoncé, fin estimée par le planificateur de journée, état (rouge « Bloquée » avec son motif, gris « Sans horaire », « Terminée »). Détachable dans sa propre fenêtre.
+
+![Onglet Salle d'une journée](screenshots/39-onglet-salle.png)
+
 ## Mode Club : membres
 
 Bouton **Club** : espace permanent du club, membres (cartes à code, photo webcam, import / export), maîtres d'armes, séances, statistiques, exercices, inventaire. Voir [MODE_CLUB.md](MODE_CLUB.md).

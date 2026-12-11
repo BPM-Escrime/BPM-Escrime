@@ -244,6 +244,11 @@ export class DatabaseManager {
     return this.sessions.getSessionState(...args);
   }
 
+  /** Dernière écriture de l'état de session (onglet Salle, docs/adr/0067) */
+  public getSessionUpdatedAt(competitionId: string): string | null {
+    return this.sessions.getSessionUpdatedAt(competitionId);
+  }
+
   /**
    * Sauvegarde de l'écran avec contrôle de révision (#1880) : refusée (false) si l'état en
    * base a été réécrit par la couche domaine (MCP) depuis le chargement de l'écran.

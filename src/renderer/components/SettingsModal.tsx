@@ -17,6 +17,7 @@ import { InkSavingSettingsSection } from './InkSavingSettingsSection';
 import { PrintPendingMatchesSettingsSection } from './PrintPendingMatchesSettingsSection';
 import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
 import { ClubBirthdayCakeSettingsSection } from './ClubBirthdayCakeSettingsSection';
+import { DayAlertSettingsSection } from './DayAlertSettingsSection';
 import { LaserSettingsSection } from './LaserSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
@@ -574,6 +575,8 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <SalveAnimationSettingsSection />;
       case 'birthday_cake':
         return <ClubBirthdayCakeSettingsSection />;
+      case 'day_alert':
+        return <DayAlertSettingsSection />;
       case 'laser_counter_attack':
       case 'laser_salve':
         return <LaserSettingsSection item={id} />;

@@ -80,6 +80,13 @@ export interface AppSettings {
    * précédent ». Ne change aucune règle : le moteur et le MCP l'ignorent.
    */
   developerMode: boolean;
+  /**
+   * Onglet Salle (docs/adr/0067) : pastille rouge « blocage » (phase finie non enchaînée, piste
+   * libre avec du travail en attente, match chargé sans touche). Activée par défaut.
+   */
+  dayBlockedAlert: boolean;
+  /** Seuil de la pastille rouge, en minutes (1 à 120, défaut 10) */
+  dayBlockedMinutes: number;
   /** Durées de match : réglages du DT, historique du poste, changement de piste (#1965) */
   matchDurations: MatchDurationConfig;
   /**
@@ -108,6 +115,8 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   formulaPreview: true,
   formulaExpert: false,
   developerMode: false,
+  dayBlockedAlert: true,
+  dayBlockedMinutes: 10,
   matchDurations: DEFAULT_DURATION_CONFIG,
   formulaTemplates: [],
 });
@@ -170,7 +179,12 @@ export function validateAppSetting<K extends AppSettingKey>(
     case 'formulaPreview':
     case 'formulaExpert':
     case 'developerMode':
+    case 'dayBlockedAlert':
       if (typeof value !== 'boolean') fail('booléen');
+      return value as AppSettings[K];
+    case 'dayBlockedMinutes':
+      if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 120)
+        fail('entier de 1 à 120');
       return value as AppSettings[K];
     case 'matchDurations':
       return validateDurationConfig(value) as AppSettings[K];

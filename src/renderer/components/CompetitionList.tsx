@@ -11,6 +11,7 @@ import {
   Pin,
   FolderOpen,
   LayoutGrid,
+  LayoutList,
   MapPin,
   Medal,
   PlayCircle,
@@ -91,6 +92,8 @@ interface CompetitionListProps {
   /** Importe une compétition depuis un .bpm (absent hors Electron) */
   /** Démo autonome : matchs joués seuls + écrans distants (absent hors Electron) */
   onStartDemo?: () => void;
+  /** Ouvre l'onglet Salle d'une journée (docs/adr/0067) ; absent : pas de bouton */
+  onOpenDay?: (day: { id: string; name: string }) => void;
 }
 
 const CompetitionListComponent: React.FC<CompetitionListProps> = ({
@@ -102,6 +105,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
   onNewCompetition,
   onOpenFile,
   onStartDemo,
+  onOpenDay,
 }) => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
@@ -635,6 +639,17 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
               <span className="competition-day-count">
                 {t('competitionList.group_count', { n: group.competitions.length })}
               </span>
+              {group.day && onOpenDay && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="competition-day-room"
+                  icon={<Icon icon={LayoutList} />}
+                  onClick={() => group.day && onOpenDay({ id: group.day.id, name: group.day.name })}
+                >
+                  {t('dayRoom.open')}
+                </Button>
+              )}
             </h2>
             <div className="competition-grid">{group.competitions.map(renderCard)}</div>
           </section>
@@ -648,6 +663,14 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
           competitions={competitions}
           onClose={() => setShowEventDays(false)}
           onNewCompetition={dayId => onNewCompetition(dayId)}
+          onOpenDay={
+            onOpenDay
+              ? day => {
+                  setShowEventDays(false);
+                  onOpenDay(day);
+                }
+              : undefined
+          }
         />
       )}
       {!groups && totalItems > pageSize && (

@@ -183,8 +183,8 @@ function roundsOf(e: PlannerEvent): Round[] {
   return rounds;
 }
 
-/** Durée d'un match plus le changement de piste (ms). */
-function unitMs(e: PlannerEvent, kind: BlockKind, sources?: DurationSources): number {
+/** Durée d'un match plus le changement de piste (ms) ; recalage en direct (docs/adr/0067). */
+export function unitMs(e: PlannerEvent, kind: BlockKind, sources?: DurationSources): number {
   const phase: DurationPhase = kind === 'pool' ? 'pool' : 'tableau';
   const ref = referenceDuration(
     {

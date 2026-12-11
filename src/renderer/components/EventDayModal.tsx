@@ -41,6 +41,8 @@ interface EventDayModalProps {
    * proposée, import fédéral), épreuve rattachée à la journée
    */
   onNewCompetition?: (dayId: string) => void;
+  /** Ouvre l'onglet Salle de la journée (docs/adr/0067) ; absent : pas de bouton */
+  onOpenDay?: (day: { id: string; name: string }) => void;
 }
 
 /** Armes de l'arbitre : cartes activables (#1872) */
@@ -68,6 +70,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   competitions,
   onClose,
   onNewCompetition,
+  onOpenDay,
 }) => {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
@@ -361,6 +364,16 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                     onClick={() => onNewCompetition(selected.id)}
                   >
                     {t('eventDay.new_competition')}
+                  </Button>
+                )}
+                {onOpenDay && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    data-testid="event-day-open-room"
+                    onClick={() => onOpenDay({ id: selected.id, name: selected.name })}
+                  >
+                    {t('dayRoom.open')}
                   </Button>
                 )}
               </div>

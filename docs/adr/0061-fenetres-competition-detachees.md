@@ -4,6 +4,9 @@
   le 2026-12-09)
 - **Date** : 2026-12-09
 - **Tickets** : #2617 (multi-écrans) ; PR #2610 (fonction, documentation), #2615 (budget du bundle)
+- **Amendée** : 2026-12-11 par l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §6 (l'onglet
+  Salle d'une journée se détache aussi, `#detached-day=<id>` ; principe validé par le mainteneur le
+  2026-12-11, prend effet au merge de la PR de #2706)
 
 ## Contexte
 
@@ -69,6 +72,13 @@ code de synchronisation.
 - Abandonné : glisser l'onglet hors de la barre pour le détacher (le bouton suffit).
 - Reste à faire : vérifier le mode serveur dans le navigateur (ADR-0060), où `window.open` et
   `postMessage` ne sont pas propres à Electron.
+
+## Amendement (ADR-0067, #2706)
+
+- L'onglet Salle d'une journée se détache comme une épreuve : `…#detached-day=<id>` (clé
+  distincte, même motif d'identifiant), autorisé par le même `setWindowOpenHandler`. La fenêtre
+  n'affiche que cet onglet ; rattacher par `bpm:attach-day` ; place mémorisée sous la clé
+  `day:<id>`. Lecture seule : sa fermeture ne demande rien et ne rouvre pas l'onglet.
 
 ## Alternatives écartées
 

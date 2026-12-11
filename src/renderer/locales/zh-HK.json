@@ -481,7 +481,12 @@
     "developer_mode_title": "開發者模式",
     "developer_mode_hint": "供示範、測試及培訓使用的工具，比賽期間請保持關閉：自動填寫比分（小組賽及淘汰賽）及裁判平板上的「上一場」按鈕。不會更改任何規則。",
     "developer_mode_enable": "啟用開發者模式",
-    "developer_mode_error": "無法儲存設定。"
+    "developer_mode_error": "無法儲存設定。",
+    "day_alert_title": "場館分頁：紅色標記",
+    "day_alert_hint": "運動員等候卻沒有比賽進行時顯示紅色：階段完成未銜接、劍道空閒但有工作等候、已召喚比賽未開始。此資料庫所有工作站共用。",
+    "day_alert_enable": "顯示紅色標記",
+    "day_alert_minutes": "門檻（分鐘）",
+    "day_alert_error": "無法儲存紅色標記設定。"
   },
   "actions": {
     "undo": "復原",
@@ -5143,5 +5148,32 @@
     "name_required": "請先輸入名稱",
     "title_required": "請先輸入標題",
     "scores_required": "請先輸入雙方比分"
+  },
+  "dayRoom": {
+    "tab": "場館",
+    "tab_name": "場館 · {{name}}",
+    "open": "場館分頁",
+    "close_tab": "關閉場館分頁",
+    "title": "場館 · {{name}}",
+    "caption": "{{name}} 當日賽事",
+    "loading": "正在載入比賽日…",
+    "load_error": "找不到比賽日或無法讀取",
+    "no_competition": "此比賽日未連結任何賽事",
+    "updated": "更新於 {{time}}",
+    "summary_blocked": "受阻賽事：{{n}}",
+    "alert_off": "紅色標記已在設定（場館）中關閉",
+    "col_competition": "賽事",
+    "col_progress": "階段與進度",
+    "col_start": "公佈開始時間",
+    "col_end": "預計結束時間",
+    "col_status": "狀態",
+    "end_hint": "由比賽日規劃器估算：共用劍道與裁判，參考時長",
+    "status_blocked": "受阻",
+    "status_unscheduled": "未有時間表",
+    "status_finished": "已完成",
+    "block_phase_settled": "階段已完成，下一階段已 {{n}} 分鐘未開始",
+    "block_strip_idle": "劍道 {{strip}} 空閒，工作已等候 {{n}} 分鐘",
+    "block_match_waiting": "劍道 {{strip}}：已召喚比賽，{{n}} 分鐘未開始",
+    "legend": "紅色：運動員在等候，卻沒有比賽進行。灰色：未公佈結束時間，不作判斷。"
   }
 }

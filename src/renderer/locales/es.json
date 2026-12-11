@@ -481,7 +481,12 @@
     "developer_mode_title": "Modo desarrollador",
     "developer_mode_hint": "Herramientas de demostración, prueba y formación, que conviene dejar desactivadas en competición: relleno automático de los marcadores (poule y cuadro) y botón « Combate anterior » de la tableta del árbitro. No se modifica ninguna regla.",
     "developer_mode_enable": "Activar el modo desarrollador",
-    "developer_mode_error": "No se pudo guardar el ajuste."
+    "developer_mode_error": "No se pudo guardar el ajuste.",
+    "day_alert_title": "Pestaña Sala: indicador rojo",
+    "day_alert_hint": "Rojo cuando los tiradores esperan sin que se juegue nada: fase terminada sin continuar, pista libre con trabajo en espera, asalto llamado sin empezar. Común a todos los puestos de esta base.",
+    "day_alert_enable": "Mostrar el indicador rojo",
+    "day_alert_minutes": "Umbral (minutos)",
+    "day_alert_error": "No se pudo guardar el ajuste del indicador rojo."
   },
   "actions": {
     "undo": "Deshacer",
@@ -5143,5 +5148,32 @@
     "name_required": "Introduzca primero un nombre",
     "title_required": "Introduzca primero un título",
     "scores_required": "Introduzca primero los dos marcadores"
+  },
+  "dayRoom": {
+    "tab": "Sala",
+    "tab_name": "Sala · {{name}}",
+    "open": "Pestaña Sala",
+    "close_tab": "Cerrar la pestaña Sala",
+    "title": "Sala · {{name}}",
+    "caption": "Pruebas de la jornada {{name}}",
+    "loading": "Cargando la jornada…",
+    "load_error": "Jornada no encontrada o ilegible",
+    "no_competition": "Ninguna prueba vinculada a esta jornada",
+    "updated": "Actualizado a las {{time}}",
+    "summary_blocked": "Pruebas bloqueadas: {{n}}",
+    "alert_off": "Indicador rojo desactivado en Ajustes (Salas)",
+    "col_competition": "Prueba",
+    "col_progress": "Fase y avance",
+    "col_start": "Inicio anunciado",
+    "col_end": "Fin estimado",
+    "col_status": "Estado",
+    "end_hint": "Estimado por el planificador de la jornada: pistas y árbitros compartidos, duraciones de referencia",
+    "status_blocked": "Bloqueada",
+    "status_unscheduled": "Sin horario",
+    "status_finished": "Terminada",
+    "block_phase_settled": "Fase terminada, la siguiente sin iniciar desde hace {{n}} min",
+    "block_strip_idle": "Pista {{strip}} libre, trabajo en espera desde hace {{n}} min",
+    "block_match_waiting": "Pista {{strip}}: asalto llamado, sin empezar desde hace {{n}} min",
+    "legend": "Rojo: hay tiradores esperando sin que se juegue nada. Gris: sin hora de fin anunciada, sin juicio."
   }
 }

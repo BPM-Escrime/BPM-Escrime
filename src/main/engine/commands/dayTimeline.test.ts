@@ -1,0 +1,186 @@
+/**
+ * Onglet Salle (#2706, docs/adr/0067) : requête getDayTimeline sur une base SQLite réelle.
+ * Horaire annoncé, fin estimée, pastille grise, rouge « phase finie non enchaînée », seuil et
+ * réglage du poste, signaux de la saisie distante (première observation).
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DatabaseManager } from '../../../database';
+import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
+import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
+import type { DayLiveArena, DayStripBoard } from '../../../shared/types/eventDay';
+import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
+import type { CommandContext, StationPort } from './context';
+import { invoke } from '../api/engine';
+import { getDayTimeline } from './dayTimeline';
+import { writeSession } from './sport';
+
+vi.mock('better-sqlite3-multiple-ciphers', async () => ({
+  default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
+}));
+
+const d = hasNodeSqlite ? describe : describe.skip;
+const MIN = 60_000;
+
+let db: DatabaseManager;
+let ctx: CommandContext;
+
+beforeEach(async () => {
+  db = new DatabaseManager(':memory:');
+  await db.open(':memory:');
+  ctx = { db, emitChange: () => {} };
+});
+afterEach(() => db.close());
+
+function competition(dayId: string, fencers = 6, schedule?: Record<string, string>) {
+  const comp = db.createCompetition({
+    title: 'Épée senior',
+    date: new Date('2026-12-12'),
+    weapon: Weapon.EPEE,
+    gender: Gender.MALE,
+    category: Category.SENIOR,
+    settings: {
+      ...buildDefaultCompetitionSettings({ weapon: Weapon.EPEE, category: Category.SENIOR }),
+      ...(schedule ? { schedule } : {}),
+    } as never,
+  });
+  for (let i = 0; i < fencers; i++) {
+    db.addFencer(comp.id, {
+      lastName: `NOM${i + 1}`,
+      firstName: `P${i + 1}`,
+      gender: Gender.MALE,
+      club: `Club${i}`,
+      ranking: i + 1,
+      status: FencerStatus.CHECKED_IN,
+    });
+  }
+  db.eventDays.setCompetitionDay(comp.id, dayId);
+  return comp;
+}
+
+/** Poule de trois tireurs dont tous les matchs sont terminés */
+function settledPools(competitionId: string) {
+  const ids = db.getFencersByCompetition(competitionId).map(f => f.id);
+  const f = (i: number) => ({ id: ids[i], status: FencerStatus.CHECKED_IN });
+  const match = (a: number, b: number) => ({
+    id: `m${a}${b}`,
+    fencerA: f(a),
+    fencerB: f(b),
+    scoreA: 5,
+    scoreB: 2,
+    status: MatchStatus.FINISHED,
+  });
+  writeSession(ctx, competitionId, {
+    currentPhase: 2,
+    pools: [
+      {
+        id: 'p1',
+        number: 1,
+        fencers: [f(0), f(1), f(2)],
+        matches: [match(0, 1), match(0, 2), match(1, 2)],
+        strip: 1,
+      },
+    ],
+  });
+}
+
+d('getDayTimeline', () => {
+  it('journée inconnue : event_day_not_found', async () => {
+    await expect(
+      invoke(ctx, 'getDayTimeline' as never, { dayId: 'nope' } as never)
+    ).rejects.toMatchObject({ code: 'event_day_not_found' });
+  });
+
+  it('épreuve à venir : horaire annoncé, fin estimée, pastille grise', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    const comp = competition(day.id, 12, { checkIn: '08:30', start: '09:00' });
+    const now = new Date(2026, 11, 12, 7, 0).getTime();
+    const t = getDayTimeline(ctx, day.id, now);
+    expect(t.day).toEqual({ id: day.id, name: 'Samedi', date: '2026-12-12' });
+    expect(t).toMatchObject({ blockedAlert: true, blockedMinutes: 10 });
+    const row = t.competitions[0];
+    expect(row).toMatchObject({
+      competitionId: comp.id,
+      announcedStart: '09:00',
+      status: 'unscheduled',
+      blocks: [],
+    });
+    expect(Date.parse(row.estimatedEnd!)).toBeGreaterThan(new Date(2026, 11, 12, 9, 0).getTime());
+  });
+
+  it('poules réglées sans suite depuis le seuil : rouge « phase finie non enchaînée »', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    settledPools(comp.id);
+    const last = Date.parse(db.getSessionUpdatedAt(comp.id)!);
+
+    expect(getDayTimeline(ctx, day.id, last + 5 * MIN).competitions[0].status).toBe('unscheduled');
+    const late = getDayTimeline(ctx, day.id, last + 12 * MIN).competitions[0];
+    expect(late.status).toBe('blocked');
+    expect(late.blocks).toEqual([{ kind: 'phase_settled', since: new Date(last).toISOString() }]);
+  });
+
+  it('seuil et activation : réglages du poste', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    settledPools(comp.id);
+    const last = Date.parse(db.getSessionUpdatedAt(comp.id)!);
+
+    db.settings.updateSettings({ dayBlockedMinutes: 30 });
+    expect(getDayTimeline(ctx, day.id, last + 12 * MIN).competitions[0].status).toBe('unscheduled');
+    db.settings.updateSettings({ dayBlockedMinutes: 10 });
+    db.settings.updateSettings({ dayBlockedAlert: false });
+    const off = getDayTimeline(ctx, day.id, last + 60 * MIN);
+    expect(off.blockedAlert).toBe(false);
+    expect(off.competitions[0]).toMatchObject({ status: 'unscheduled', blocks: [] });
+  });
+
+  it('saisie distante : piste libre et match chargé, depuis leur première observation', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    const comp = competition(day.id, 6);
+    const board: DayStripBoard = {
+      live: true,
+      autoAssign: false,
+      strips: [
+        {
+          strip: 3,
+          competitionId: null,
+          competitionTitle: null,
+          rule: { competitions: null, pools: true, tableau: true, tableauMax: null },
+          candidates: [
+            {
+              key: 'k',
+              competitionId: comp.id,
+              competitionTitle: 'x',
+              kind: 'pool',
+              number: 2,
+              tableauSize: null,
+              fencers: null,
+              fromStrip: null,
+            },
+          ],
+        },
+      ],
+    };
+    const arenas: DayLiveArena[] = [
+      { competitionId: comp.id, strip: 1, status: 'ready', matchId: 'm1', touched: false },
+      { competitionId: comp.id, strip: 2, status: 'ready', matchId: 'm2', touched: true },
+    ];
+    ctx.station = {
+      dayStrips: { board: () => board, assign: () => false, arenas: () => arenas },
+    } as unknown as StationPort;
+    const t0 = new Date(2026, 11, 12, 10, 0).getTime();
+
+    expect(getDayTimeline(ctx, day.id, t0).competitions[0].blocks).toEqual([]);
+    const later = getDayTimeline(ctx, day.id, t0 + 11 * MIN).competitions[0];
+    expect(later.status).toBe('blocked');
+    expect(later.blocks.map(b => [b.kind, b.strip])).toEqual([
+      ['strip_idle', 3],
+      ['match_waiting', 1],
+    ]);
+
+    // Piste reprise : l'attente est oubliée, l'observation suivante repart de zéro
+    board.strips[0].competitionId = comp.id;
+    arenas.splice(0, 1);
+    expect(getDayTimeline(ctx, day.id, t0 + 12 * MIN).competitions[0].status).toBe('unscheduled');
+  });
+});

@@ -192,5 +192,12 @@ export function dayStripServer(
     getWaitingWork: () => listWaitingWork(server.arenaQueueCtx),
     moveWorkToArena: (work, n) =>
       moveWorkToStrip(server.arenaSetupCtx, server.arenaQueueCtx, work, n),
+    getArenas: () =>
+      server.getAllArenas().map(a => ({
+        strip: a.number,
+        status: a.status,
+        matchId: a.currentMatch?.id ?? null,
+        touched: (a.currentMatch?.scoreA ?? 0) + (a.currentMatch?.scoreB ?? 0) > 0,
+      })),
   };
 }

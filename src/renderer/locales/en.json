@@ -481,7 +481,12 @@
     "developer_mode_hint": "Demonstration, testing and training tools, to leave off during a competition: automatic score filling (pool and bracket) and the « Previous match » button on the referee tablet. No rule is changed.",
     "developer_mode_enable": "Enable developer mode",
     "developer_mode_error": "Unable to save the setting.",
-    "section_client_server": "Client-Server mode"
+    "section_client_server": "Client-Server mode",
+    "day_alert_title": "Hall tab: red badge",
+    "day_alert_hint": "Red when fencers wait while nothing is being fenced: phase over and not followed up, free strip with waiting work, bout called but not started. Shared by every station of this database.",
+    "day_alert_enable": "Show the red badge",
+    "day_alert_minutes": "Threshold (minutes)",
+    "day_alert_error": "The red badge setting could not be saved."
   },
   "actions": {
     "undo": "Undo",
@@ -5143,5 +5148,32 @@
     "name_required": "Enter a name first",
     "title_required": "Enter a title first",
     "scores_required": "Enter both scores first"
+  },
+  "dayRoom": {
+    "tab": "Hall",
+    "tab_name": "Hall · {{name}}",
+    "open": "Hall tab",
+    "close_tab": "Close the Hall tab",
+    "title": "Hall · {{name}}",
+    "caption": "Events of the day {{name}}",
+    "loading": "Loading the day…",
+    "load_error": "Day not found or unreadable",
+    "no_competition": "No event attached to this day",
+    "updated": "Updated at {{time}}",
+    "summary_blocked": "Blocked events: {{n}}",
+    "alert_off": "Red badge turned off in Settings (Venues)",
+    "col_competition": "Event",
+    "col_progress": "Phase and progress",
+    "col_start": "Announced start",
+    "col_end": "Estimated end",
+    "col_status": "Status",
+    "end_hint": "Estimated by the day planner: shared strips and referees, reference durations",
+    "status_blocked": "Blocked",
+    "status_unscheduled": "No schedule",
+    "status_finished": "Finished",
+    "block_phase_settled": "Phase over, next one not started for {{n}} min",
+    "block_strip_idle": "Strip {{strip}} free, work waiting for {{n}} min",
+    "block_match_waiting": "Strip {{strip}}: bout called, not started for {{n}} min",
+    "legend": "Red: fencers are waiting while nothing is being fenced. Grey: no announced end time, no judgement."
   }
 }

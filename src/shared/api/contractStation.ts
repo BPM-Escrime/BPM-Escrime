@@ -38,6 +38,7 @@ import type { TemplateReason } from '../domain/formula/templateSelection';
 import { FederalSchema } from './competitionSchema';
 import type { CustomTheme } from '../types/remote';
 import type {
+  DayTimeline,
   DayReferee,
   DayRefereeAssignment,
   DayStripBoard,
@@ -100,6 +101,8 @@ const SettingsPatchSchema = z
     formulaPreview: z.boolean(),
     formulaExpert: z.boolean(),
     developerMode: z.boolean(),
+    dayBlockedAlert: z.boolean(),
+    dayBlockedMinutes: z.number().int().min(1).max(120),
   })
   .partial();
 
@@ -120,6 +123,8 @@ const ResolvableKeySchema = z.enum([
   'formulaPreview',
   'formulaExpert',
   'developerMode',
+  'dayBlockedAlert',
+  'dayBlockedMinutes',
   'stripCount',
 ]);
 
@@ -630,6 +635,14 @@ export const stationOperations = {
     input: z.object({ dayId: DayId }),
     output: z.custom<DayStripBoard | null>(),
     permission: 'station:admin',
+  }),
+  getDayTimeline: query({
+    description:
+      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »).',
+    input: z.object({ dayId: DayId }),
+    output: z.custom<DayTimeline>(),
+    permission: 'station:admin',
+    mcp: { name: 'get_day_timeline', title: 'Salle : état temporel de la journée' },
   }),
   getDayStripOccupation: query({
     description:
