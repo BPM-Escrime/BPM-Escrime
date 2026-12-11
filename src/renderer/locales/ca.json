@@ -2629,6 +2629,7 @@
     "table_trio6": "Ordre de trio (poule de 6)",
     "table_quartet6": "Ordre de quartet (poule de 6)",
     "table_trio7": "Ordre de trio (poule de 7)",
+    "table_trio8": "Ordre de trio (poule de 8)",
     "table_roundRobin": "Ordre lliure",
     "group": "{{value}}: núm. {{positions}}",
     "variant": "Variant",
@@ -2636,9 +2637,11 @@
     "variant_trio6": "Trio de 6 (o.70.3.b)",
     "variant_quartet6": "Quartet de 6 (o.70.3.c)",
     "variant_trio7": "Trio de 7 (o.70.4.b)",
+    "variant_trio8": "Trio de 8 (o.70.1)",
     "placement_trio6": "Trio de la mateixa pertinença als núm. 1, 2 i 3; segon grup als núm. 4 i 5 (o 4, 5 i 6).",
     "placement_quartet6": "Quatre tiradors de la mateixa pertinença als núm. 1, 2, 3 i 4.",
-    "placement_trio7": "Trio als núm. 1, 2 i 3; parelles als núm. 4 i 5, i després 6 i 7."
+    "placement_trio7": "Trio als núm. 1, 2 i 3; parelles als núm. 4 i 5, i després 6 i 7.",
+    "placement_trio8": "Trio als núm. 1, 2 i 3; segon trio als núm. 4, 5 i 6 (o parella als núm. 4 i 5); parella als núm. 7 i 8."
   },
   "competitionNav": {
     "back": "Torna",
@@ -3180,7 +3183,7 @@
     "step_edit": "Editar un partit",
     "hint_fencers": "Importeu un fitxer o afegiu els tiradors a mà a la pestanya Llista.",
     "hint_checkin": "Marqueu els tiradors presents (clic a la fila del tirador).",
-    "hint_pools": "Premeu «Preparar les poules» (mínim 4 tiradors presents).",
+    "hint_pools": "Premeu «Preparar les poules» (mínim 3 tiradors presents).",
     "hint_remote": "Inicieu l'entrada remota perquè els àrbitres introdueixin els resultats des d'una tauleta (o introduïu-los directament en aquest ordinador).",
     "hint_scores": "Obriu una poule i introduïu el resultat d'un assalt.",
     "hint_tableau": "Acabades les poules, passeu al quadre d'eliminació directa.",

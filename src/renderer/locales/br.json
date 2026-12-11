@@ -2629,6 +2629,7 @@
     "table_trio6": "Urzh trio (boulenn 6)",
     "table_quartet6": "Urzh kwartet (boulenn 6)",
     "table_trio7": "Urzh trio (boulenn 7)",
+    "table_trio8": "Urzh trio (boulenn 8)",
     "table_roundRobin": "Urzh dieub",
     "group": "{{value}} : niv. {{positions}}",
     "variant": "Stumm",
@@ -2636,9 +2637,11 @@
     "variant_trio6": "Trio 6 (o.70.3.b)",
     "variant_quartet6": "Kwartet 6 (o.70.3.c)",
     "variant_trio7": "Trio 7 (o.70.4.b)",
+    "variant_trio8": "Trio 8 (o.70.1)",
     "placement_trio6": "Trio eus an hevelep klub pe bro en niv. 1, 2 ha 3 ; eil strollad en niv. 4 ha 5 (pe 4, 5 ha 6).",
     "placement_quartet6": "Pevar kleizeier eus an hevelep klub pe bro en niv. 1, 2, 3 ha 4.",
-    "placement_trio7": "Trio en niv. 1, 2 ha 3 ; paerioù en niv. 4 ha 5, goude 6 ha 7."
+    "placement_trio7": "Trio en niv. 1, 2 ha 3 ; paerioù en niv. 4 ha 5, goude 6 ha 7.",
+    "placement_trio8": "Trio en niv. 1, 2 ha 3 ; eil trio en niv. 4, 5 ha 6 (pe paer en niv. 4 ha 5) ; paer en niv. 7 ha 8."
   },
   "competitionNav": {
     "back": "Distreiñ",
@@ -3180,7 +3183,7 @@
     "step_edit": "Kemmañ ur stourm",
     "hint_fencers": "Enporzhiit ur restr pe ouzhpennit an tennerien dre zorn en ivinell Pointañ.",
     "hint_checkin": "Pointit an tennerien a zo er-maez (klik war linenn an tenner).",
-    "hint_pools": "Klikit war « Prientiñ ar poulennoù » (da nebeutañ 4 tenner pointet).",
+    "hint_pools": "Klikit war « Prientiñ ar poulennoù » (da nebeutañ 3 tenner pointet).",
     "hint_remote": "Lañsit an enrollañ a-bell evit ma enrollo an arbitrerien ar skoreoù gant un tablezenn (pe enrollit anezho war ar post-mañ).",
     "hint_scores": "Digorit ur boulenn hag enankit skor un emgann.",
     "hint_tableau": "Pa vez echu ar poulennoù, kit d'an daolenn dilemel war-eeun.",

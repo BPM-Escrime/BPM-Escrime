@@ -129,7 +129,7 @@ L'appel consiste à noter qui est présent. Seuls les tireurs pointés sont rép
 
 Le menu **Colonnes ▾** choisit les colonnes affichées. Le menu **Exporter ▾** produit la feuille d'appel (**Exporter PDF (appel)**) et les listes de tireurs (**Exporter TXT**, **Exporter FFF**).
 
-Quand tout le monde est pointé, cliquez sur **Préparer les poules**, le bouton vert en haut à droite. Il faut au moins 4 tireurs pointés.
+Quand tout le monde est pointé, cliquez sur **Préparer les poules**, le bouton vert en haut à droite. Il faut au moins 3 tireurs pointés.
 
 ## 4. Préparer et tirer les poules
 

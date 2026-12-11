@@ -7,6 +7,8 @@
  * - o.70.1 : des tireurs d'une même appartenance, minoritaires, tirent entre eux avant
  *   de rencontrer les autres ;
  * - o.70.3 / o.70.4 : placements et tables spéciales des poules de 6 et 7.
+ * Poule de 8 avec un trio (#2666) : table « trio de 8 » sur le modèle du trio de 7 (o.70.1 ;
+ * la table standard ne permet à aucun trio de tirer entre lui d'abord).
  * Autres tailles : table standard, coéquipiers placés sur les numéros dont les matchs entre
  * eux viennent le plus tôt (application générale de o.70.1).
  */
@@ -22,7 +24,7 @@ import type { SeparationCriterionKey } from './poolDistribution';
  */
 export type PoolBoutOrderMode = PoolBoutOrder;
 
-export type PoolBoutTable = 'standard' | 'trio6' | 'quartet6' | 'trio7' | 'roundRobin';
+export type PoolBoutTable = 'standard' | 'trio6' | 'quartet6' | 'trio7' | 'trio8' | 'roundRobin';
 
 export interface PoolBoutGroup {
   criterion: SeparationCriterionKey;
@@ -55,12 +57,22 @@ export interface PlanPoolBoutsOptions {
 /** Taille maximale des poules où les coéquipiers sont placés */
 export const MAX_PLACED_POOL_SIZE = 12;
 
-/** Tables spéciales FIE o.70.3.b, o.70.3.c et o.70.4.b */
-export const SPECIAL_BOUT_TABLES: Record<'trio6' | 'quartet6' | 'trio7', [number, number][]> = {
+/**
+ * Tables spéciales FIE o.70.3.b, o.70.3.c et o.70.4.b ; trio de 8 (#2666, o.70.1) : trios en
+ * 1-2-3 et 4-5-6, paire en 7-8, chacun tire d'abord contre les siens, jamais deux matchs de
+ * suite
+ */
+export const SPECIAL_BOUT_TABLES: Record<
+  'trio6' | 'quartet6' | 'trio7' | 'trio8',
+  [number, number][]
+> = {
   trio6: parseBoutTable('1-2 4-5 2-3 5-6 3-1 6-4 2-5 1-4 5-3 1-6 4-2 3-6 5-1 3-4 6-2'),
   quartet6: parseBoutTable('3-1 4-2 1-4 2-3 5-6 1-2 3-4 1-6 2-5 3-6 4-5 6-2 5-1 6-4 5-3'),
   trio7: parseBoutTable(
     '1-2 4-5 6-7 3-1 4-7 2-3 5-1 6-2 3-4 7-5 1-6 4-2 7-3 5-6 1-4 2-7 5-3 6-4 7-1 2-5 3-6'
+  ),
+  trio8: parseBoutTable(
+    '1-2 4-5 7-8 3-1 6-4 2-3 5-6 7-1 8-4 2-5 3-7 6-1 8-2 4-3 5-7 1-8 6-2 3-5 4-7 1-5 8-6 2-4 3-8 6-7 1-4 5-8 2-7 3-6'
   ),
 };
 
@@ -152,6 +164,12 @@ function specialLayout(n: number, sizes: number[]): Layout | null {
         [6, 7],
       ],
     };
+  }
+  // Poule de 8 avec un trio (#2666) : second trio en 4-5-6, paires en 4-5 puis 7-8
+  if (n === 8) {
+    const trio8 = (...slots: number[][]): Layout => ({ table: 'trio8', slots });
+    if (sig === '3' || sig === '3,3' || sig === '3,3,2') return trio8([1, 2, 3], [4, 5, 6], [7, 8]);
+    if (sig === '3,2' || sig === '3,2,2') return trio8([1, 2, 3], [4, 5], [7, 8]);
   }
   return null;
 }

@@ -38,14 +38,14 @@ const setup = () =>
   ).result;
 
 describe('generatePools', () => {
-  it('refuse moins de 4 tireurs', () => {
+  it('refuse moins de 3 tireurs (#2666)', () => {
     const r = setup();
     let res: Pool[] | null = [];
     act(() => {
       res = r.current.generatePools([fencer(1), fencer(2)]);
     });
     expect(res).toBeNull();
-    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('4 tireurs'), 'warning');
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('3 tireurs'), 'warning');
   });
 
   it('génère des poules avec matchs pour 8 tireurs', () => {

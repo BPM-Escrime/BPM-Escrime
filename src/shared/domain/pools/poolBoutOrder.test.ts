@@ -97,7 +97,7 @@ describe('tables officielles (o.69, o.70)', () => {
       }
     }
     for (const [name, bouts] of Object.entries(SPECIAL_BOUT_TABLES)) {
-      expect(isCompleteRoundRobin(name.endsWith('7') ? 7 : 6, bouts)).toBe(true);
+      expect(isCompleteRoundRobin(Number(name.slice(-1)), bouts)).toBe(true);
     }
   });
 });
@@ -233,25 +233,80 @@ describe('planPoolBouts', () => {
     expect(p8.bouts[0]).toEqual([2, 3]);
   });
 
-  it('trio de poule de 8 : trois matchs entre eux le plus tôt possible', () => {
-    const plan = planPoolBouts(pool('A', '', 'A', '', '', '', '', 'A'), ['byClub']);
-    const g = plan.groups[0].positions;
-    const idx = plan.bouts
-      .map((b, i) => (b.every(p => g.includes(p)) ? i : -1))
-      .filter(i => i >= 0);
-    expect(idx.length).toBe(3);
-    // Aucun autre trio de numéros ne finit plus tôt ses trois matchs
+  it('table standard de 8 : aucun trio ne tire entre lui d’abord (#2666)', () => {
     const std = generatePoolMatchOrder(8);
-    let best = Infinity;
     for (let a = 1; a <= 8; a++)
       for (let b = a + 1; b <= 8; b++)
         for (let c = b + 1; c <= 8; c++) {
-          const last = Math.max(
-            ...std.map((x, i) => (x.every(p => [a, b, c].includes(p)) ? i : -1))
-          );
-          best = Math.min(best, last);
+          const g = [a, b, c];
+          const trioDone = Math.max(...std.map((x, i) => (x.every(p => g.includes(p)) ? i : -1)));
+          expect(g.some(p => firstOutsideBout(std, g, p) < trioDone)).toBe(true);
         }
-    expect(Math.max(...idx)).toBe(best);
+  });
+
+  it('table trio de 8 (#2666) : tournoi complet, jamais deux matchs de suite', () => {
+    const bouts = SPECIAL_BOUT_TABLES.trio8;
+    expect(isCompleteRoundRobin(8, bouts)).toBe(true);
+    for (let i = 1; i < bouts.length; i++) {
+      expect(
+        bouts[i].some(p => bouts[i - 1].includes(p)),
+        `match ${i + 1}`
+      ).toBe(false);
+    }
+    // Trios 1-2-3 et 4-5-6, paires 4-5 et 7-8 : chacun tire d'abord contre les siens
+    for (const g of [
+      [1, 2, 3],
+      [4, 5, 6],
+      [4, 5],
+      [7, 8],
+    ]) {
+      const own = bouts.map((b, i) => (b.every(p => g.includes(p)) ? i : -1)).filter(i => i >= 0);
+      for (const p of g) {
+        const mine = own.filter(i => bouts[i].includes(p));
+        const firstOut = firstOutsideBout(bouts, g, p);
+        if (g.length === 3) expect(Math.max(...mine), `${g} n°${p}`).toBeLessThan(firstOut);
+        else expect(Math.min(...mine), `${g} n°${p}`).toBeLessThan(firstOut);
+      }
+    }
+  });
+
+  it('poule de 8, trio (S04, ED M17) : 1-2-3, table trio de 8, entre eux d’abord (#2666)', () => {
+    const plan = planPoolBouts(pool('A', '', 'A', '', '', '', '', 'A'), ['byClub']);
+    expect(plan.table).toBe('trio8');
+    expect(plan.groups[0].positions).toEqual([1, 2, 3]);
+    expect(plan.positions.slice(0, 3).map(f => f.id)).toEqual(['f1', 'f3', 'f8']);
+    expect(plan.bouts).toEqual(SPECIAL_BOUT_TABLES.trio8);
+    for (const p of [1, 2, 3]) {
+      const lastOwn = Math.max(
+        ...plan.bouts.map((b, i) => (b.includes(p) && b.every(q => q <= 3) ? i : -1))
+      );
+      expect(lastOwn).toBeLessThan(firstOutsideBout(plan.bouts, [1, 2, 3], p));
+    }
+  });
+
+  it('poule de 8 : trio + paire, deux trios, trio + deux paires (#2666)', () => {
+    const tp = planPoolBouts(pool('A', 'B', 'A', '', 'B', '', '', 'A'), ['byClub']);
+    expect(tp.table).toBe('trio8');
+    expect(tp.groups.map(g => [g.value, g.positions])).toEqual([
+      ['A', [1, 2, 3]],
+      ['B', [4, 5]],
+    ]);
+    const tt = planPoolBouts(pool('A', 'B', 'A', 'B', '', 'B', '', 'A'), ['byClub']);
+    expect(tt.table).toBe('trio8');
+    expect(tt.groups.map(g => g.positions)).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
+    const tpp = planPoolBouts(pool('A', 'B', 'A', 'C', 'B', 'C', '', 'A'), ['byClub']);
+    expect(tpp.table).toBe('trio8');
+    expect(tpp.groups.map(g => g.positions)).toEqual([
+      [1, 2, 3],
+      [4, 5],
+      [7, 8],
+    ]);
+    // Quatuor (moitié de la poule) : table standard, numéros au plus tôt (inchangé)
+    const q = planPoolBouts(pool('A', 'A', '', 'A', '', '', 'A', ''), ['byClub']);
+    expect(q.table).toBe('standard');
   });
 
   it('groupe majoritaire (o.70.2) : pas de placement automatique', () => {

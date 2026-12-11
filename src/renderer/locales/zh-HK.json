@@ -2629,6 +2629,7 @@
     "table_trio6": "三人組次序（6人小組）",
     "table_quartet6": "四人組次序（6人小組）",
     "table_trio7": "三人組次序（7人小組）",
+    "table_trio8": "三人組次序（8人小組）",
     "table_roundRobin": "自由次序",
     "group": "{{value}}：第 {{positions}} 號",
     "variant": "變體",
@@ -2636,9 +2637,11 @@
     "variant_trio6": "6人三人組（o.70.3.b）",
     "variant_quartet6": "6人四人組（o.70.3.c）",
     "variant_trio7": "7人三人組（o.70.4.b）",
+    "variant_trio8": "8人三人組（o.70.1）",
     "placement_trio6": "同一所屬（會或國家）的三人組排第 1、2、3 號；第二組排第 4、5 號（或第 4、5、6 號）。",
     "placement_quartet6": "同一所屬（會或國家）的四名劍手排第 1、2、3、4 號。",
-    "placement_trio7": "三人組排第 1、2、3 號；兩人組排第 4、5 號，然後第 6、7 號。"
+    "placement_trio7": "三人組排第 1、2、3 號；兩人組排第 4、5 號，然後第 6、7 號。",
+    "placement_trio8": "三人組排第 1、2、3 號；第二個三人組排第 4、5、6 號（或兩人組排第 4、5 號）；兩人組排第 7、8 號。"
   },
   "competitionNav": {
     "back": "返回",
@@ -3180,7 +3183,7 @@
     "step_edit": "編輯比賽",
     "hint_fencers": "匯入檔案，或在報到分頁手動新增劍手。",
     "hint_checkin": "為已到場的劍手報到（點擊劍手所在列）。",
-    "hint_pools": "按「準備小組」（至少需 4 位已報到劍手）。",
+    "hint_pools": "按「準備小組」（至少需 3 位已報到劍手）。",
     "hint_remote": "啟動遠程輸入，讓裁判用平板輸入比分（或直接在此電腦輸入）。",
     "hint_scores": "開啟一個小組並輸入一場比賽的比分。",
     "hint_tableau": "小組賽結束後，進入直接淘汰賽表。",

@@ -2629,6 +2629,7 @@
     "table_trio6": "Trio-Reihenfolge (Pool mit 6)",
     "table_quartet6": "Quartett-Reihenfolge (Pool mit 6)",
     "table_trio7": "Trio-Reihenfolge (Pool mit 7)",
+    "table_trio8": "Trio-Reihenfolge (Pool mit 8)",
     "table_roundRobin": "Freie Reihenfolge",
     "group": "{{value}}: Nr. {{positions}}",
     "variant": "Variante",
@@ -2636,9 +2637,11 @@
     "variant_trio6": "Trio aus 6 (o.70.3.b)",
     "variant_quartet6": "Quartett aus 6 (o.70.3.c)",
     "variant_trio7": "Trio aus 7 (o.70.4.b)",
+    "variant_trio8": "Trio aus 8 (o.70.1)",
     "placement_trio6": "Trio derselben Zugehörigkeit auf Nr. 1, 2 und 3; zweite Gruppe auf Nr. 4 und 5 (bzw. 4, 5 und 6).",
     "placement_quartet6": "Vier Fechter derselben Zugehörigkeit auf Nr. 1, 2, 3 und 4.",
-    "placement_trio7": "Trio auf Nr. 1, 2 und 3; Paare auf Nr. 4 und 5, dann 6 und 7."
+    "placement_trio7": "Trio auf Nr. 1, 2 und 3; Paare auf Nr. 4 und 5, dann 6 und 7.",
+    "placement_trio8": "Trio auf Nr. 1, 2 und 3; zweites Trio auf Nr. 4, 5 und 6 (oder Paar auf Nr. 4 und 5); Paar auf Nr. 7 und 8."
   },
   "competitionNav": {
     "back": "Zurück",
@@ -3180,7 +3183,7 @@
     "step_edit": "Ein Gefecht bearbeiten",
     "hint_fencers": "Importieren Sie eine Datei oder fügen Sie Fechter im Tab Anwesenheit von Hand hinzu.",
     "hint_checkin": "Haken Sie die anwesenden Fechter ab (Klick auf die Zeile des Fechters).",
-    "hint_pools": "Klicken Sie auf „Pools vorbereiten“ (mindestens 4 anwesende Fechter).",
+    "hint_pools": "Klicken Sie auf „Pools vorbereiten“ (mindestens 3 anwesende Fechter).",
     "hint_remote": "Starten Sie die Ferneingabe, damit die Schiedsrichter die Ergebnisse per Tablet eingeben können (oder geben Sie sie direkt an diesem Rechner ein).",
     "hint_scores": "Öffnen Sie eine Gruppe und tragen Sie das Ergebnis eines Gefechts ein.",
     "hint_tableau": "Nach den Gruppen geht es weiter zum K.-o.-Tableau.",

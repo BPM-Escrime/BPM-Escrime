@@ -2629,6 +2629,7 @@
     "table_trio6": "Ordine a terna (girone da 6)",
     "table_quartet6": "Ordine a quartetto (girone da 6)",
     "table_trio7": "Ordine a terna (girone da 7)",
+    "table_trio8": "Ordine a terna (girone da 8)",
     "table_roundRobin": "Ordine libero",
     "group": "{{value}}: n. {{positions}}",
     "variant": "Variante",
@@ -2636,9 +2637,11 @@
     "variant_trio6": "Terna da 6 (o.70.3.b)",
     "variant_quartet6": "Quartetto da 6 (o.70.3.c)",
     "variant_trio7": "Terna da 7 (o.70.4.b)",
+    "variant_trio8": "Terna da 8 (o.70.1)",
     "placement_trio6": "Terna della stessa appartenenza ai n. 1, 2 e 3; secondo gruppo ai n. 4 e 5 (o 4, 5 e 6).",
     "placement_quartet6": "Quattro schermidori della stessa appartenenza ai n. 1, 2, 3 e 4.",
-    "placement_trio7": "Terna ai n. 1, 2 e 3; coppie ai n. 4 e 5, poi 6 e 7."
+    "placement_trio7": "Terna ai n. 1, 2 e 3; coppie ai n. 4 e 5, poi 6 e 7.",
+    "placement_trio8": "Terna ai n. 1, 2 e 3; seconda terna ai n. 4, 5 e 6 (o coppia ai n. 4 e 5); coppia ai n. 7 e 8."
   },
   "competitionNav": {
     "back": "Indietro",
@@ -3180,7 +3183,7 @@
     "step_edit": "Modificare un incontro",
     "hint_fencers": "Importa un file o aggiungi gli schermidori a mano nella scheda Appello.",
     "hint_checkin": "Conferma gli schermidori presenti (clic sulla riga dello schermidore).",
-    "hint_pools": "Clicca su « Prepara i gironi » (almeno 4 schermidori presenti).",
+    "hint_pools": "Clicca su « Prepara i gironi » (almeno 3 schermidori presenti).",
     "hint_remote": "Avvia l'inserimento remoto affinché gli arbitri inseriscano i punteggi da tablet (oppure inseriscili direttamente su questa postazione).",
     "hint_scores": "Apri un girone e inserisci il punteggio di un incontro.",
     "hint_tableau": "Una volta terminati i gironi, passa al tabellone a eliminazione diretta.",

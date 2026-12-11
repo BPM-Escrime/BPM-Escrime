@@ -2629,6 +2629,7 @@
     "table_trio6": "Orden trío (poule de 6)",
     "table_quartet6": "Orden cuarteto (poule de 6)",
     "table_trio7": "Orden trío (poule de 7)",
+    "table_trio8": "Orden trío (poule de 8)",
     "table_roundRobin": "Orden libre",
     "group": "{{value}}: n.º {{positions}}",
     "variant": "Variante",
@@ -2636,9 +2637,11 @@
     "variant_trio6": "Trío de 6 (o.70.3.b)",
     "variant_quartet6": "Cuarteto de 6 (o.70.3.c)",
     "variant_trio7": "Trío de 7 (o.70.4.b)",
+    "variant_trio8": "Trío de 8 (o.70.1)",
     "placement_trio6": "Trío de una misma pertenencia en los n.º 1, 2 y 3; segundo grupo en los n.º 4 y 5 (o 4, 5 y 6).",
     "placement_quartet6": "Cuatro tiradores de una misma pertenencia en los n.º 1, 2, 3 y 4.",
-    "placement_trio7": "Trío en los n.º 1, 2 y 3; parejas en los n.º 4 y 5, luego 6 y 7."
+    "placement_trio7": "Trío en los n.º 1, 2 y 3; parejas en los n.º 4 y 5, luego 6 y 7.",
+    "placement_trio8": "Trío en los n.º 1, 2 y 3; segundo trío en los n.º 4, 5 y 6 (o pareja en los n.º 4 y 5); pareja en los n.º 7 y 8."
   },
   "competitionNav": {
     "back": "Volver",
@@ -3180,7 +3183,7 @@
     "step_edit": "Editar un partido",
     "hint_fencers": "Importe un archivo o añada los tiradores a mano en la pestaña Lista.",
     "hint_checkin": "Marque los tiradores presentes (clic en la fila del tirador).",
-    "hint_pools": "Pulse «Preparar las poules» (mínimo 4 tiradores presentes).",
+    "hint_pools": "Pulse «Preparar las poules» (mínimo 3 tiradores presentes).",
     "hint_remote": "Inicie la entrada remota para que los árbitros introduzcan los resultados desde una tableta (o introdúzcalos directamente en este equipo).",
     "hint_scores": "Abra una poule e introduzca el resultado de un asalto.",
     "hint_tableau": "Terminadas las poules, pase al cuadro de eliminación directa.",

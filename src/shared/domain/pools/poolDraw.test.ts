@@ -91,6 +91,27 @@ describe('tirage des poules : fonction unique (#1979, lot 4)', () => {
     expect(splitSeparation(separation)).toEqual({ above: ['byNation'], below: [] });
   });
 
+  it('3 tireurs : poule unique de 3, ordre 2-3, 1-3, 1-2 ; 2 tireurs : refus (#2666)', () => {
+    const three = [fencer(1, 'A'), fencer(2, 'B'), fencer(3, 'C')];
+    const pools = buildPools(three, { poolMaxScore: 5, newId: ids, now: fixed, random: seeded() });
+    expect(pools).toHaveLength(1);
+    expect(pools[0].fencers).toHaveLength(3);
+    const order = pools[0].fencers.map(f => f.id);
+    expect(
+      pools[0].matches.map(m => [
+        order.indexOf(m.fencerA!.id) + 1,
+        order.indexOf(m.fencerB!.id) + 1,
+      ])
+    ).toEqual([
+      [2, 3],
+      [1, 3],
+      [1, 2],
+    ]);
+    expect(() =>
+      buildPools(three.slice(0, 2), { poolMaxScore: 5, newId: ids, now: fixed })
+    ).toThrow(/au moins 3 tireurs/);
+  });
+
   it('ni tireur ni poule : aucun tirage', () => {
     expect(
       drawPools([], { poolCount: 2, poolMaxScore: 5, newId: ids, now: fixed, random: seeded() })
