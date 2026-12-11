@@ -1,7 +1,7 @@
 import type { DayUnavailability } from '../../types/eventDay';
 import { describe, expect, it } from 'vitest';
 import { FencerStatus, MatchStatus } from '../../types';
-import { unitMs } from '../planning/dayPlanner';
+import { occupiedBy, unitMs } from '../planning/dayPlanner';
 import {
   announcedStart,
   blockSignals,
@@ -576,9 +576,12 @@ describe('charge des arbitres par arme (docs/adr/0069 §3)', () => {
     );
   });
 
-  it('bloc commencé sans piste connue : ses arbitres déclarés, un au moins', () => {
-    expect(refereeLoadOf([block('t', 'e1', [], 0, 10)], weapons, { E: 1 })[0].needed).toBe(1);
-    const started = { ...block('t', 'e1', [], 0, 10), fixed: true, referees: 3 };
+  it('bloc commencé sans piste connue : même compte que le planificateur (occupiedBy)', () => {
+    const bare = block('t', 'e1', [], 0, 10);
+    const started = { ...bare, fixed: true, referees: 3 };
+    for (const b of [bare, started, block('p', 'e1', [1, 2], 0, 10)])
+      expect(refereeLoadOf([b], weapons, { E: 2 })[0].needed).toBe(occupiedBy(b));
+    expect(occupiedBy(bare)).toBe(1);
     expect(refereeLoadOf([started], weapons, { E: 2 })[0]).toMatchObject({
       needed: 3,
       available: 2,

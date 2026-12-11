@@ -276,7 +276,7 @@ export function refereeLoadOf(
       const to = times[i + 1];
       const needed = list
         .filter(b => b.start < to && b.end > from)
-        .reduce((n, b) => n + Math.max(1, occupiedBy(b)), 0);
+        .reduce((n, b) => n + occupiedBy(b), 0);
       if (needed === 0) continue;
       const away = own.filter(a => a.start < to && a.end > from).length;
       const available = cap === undefined ? null : Math.max(0, cap - away);

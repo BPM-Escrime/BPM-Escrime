@@ -127,9 +127,12 @@ export interface PlannedEvent {
   end: number | null;
 }
 
-/** Arbitres occupés par un bloc : un par piste, sinon ceux déclarés pour un bloc sans piste connue */
+/**
+ * Arbitres occupés par un bloc : un par piste ; sans piste connue, ceux déclarés, un au moins.
+ * Seule règle, pour le planificateur et la charge des arbitres (ADR-0069 §3).
+ */
 export const occupiedBy = (b: { strips: ReadonlyArray<number>; referees?: number }): number =>
-  b.strips.length > 0 ? b.strips.length : (b.referees ?? 0);
+  b.strips.length > 0 ? b.strips.length : Math.max(1, b.referees ?? 1);
 
 export type PlannerAlert =
   | {
