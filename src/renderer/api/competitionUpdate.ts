@@ -30,6 +30,7 @@ export async function persistCompetitionUpdate(
   if (updates.organizer !== undefined && updates.organizer !== before.organizer) {
     details.organizer = updates.organizer || null;
   }
+  if (updates.color !== undefined && updates.color !== before.color) details.color = updates.color;
   if (Object.keys(details).length > 0) {
     await client.call('updateCompetitionDetails', { competitionId, details });
   }
