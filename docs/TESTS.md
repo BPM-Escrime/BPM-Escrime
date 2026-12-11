@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 111 | 1405 |
+| `src/shared/domain/` | 112 | 1411 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **847** | **7026** |
+| **Total** | **848** | **7032** |
 
-Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 820 fichiers, 6964 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11636,6 +11636,21 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - compte normalisé et plafonné
   - combat terminé : salves gardées seulement si comptées
   - total de la séance : les deux côtés de chaque combat, valeurs invalides ignorées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/birthdays.test.ts</code> — 6 tests</summary>
+
+- **birthdayOffsetDays**
+  - 0 le jour même, ± jours autour
+  - gère le passage d’année (31 déc. / 1er janv.)
+  - null sans date complète ou invalide
+- **isBirthdaySoon**
+  - J-3, J, J+3 inclus ; J-4 et J+4 exclus
+  - fenêtre à cheval sur le 1er janvier
+- **membersWithBirthdaySoon**
+  - filtre les actifs, trie du plus proche au plus lointain
 
 </details>
 
