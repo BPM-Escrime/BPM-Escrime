@@ -5219,6 +5219,7 @@
     "plan_gantt": "Pistes",
     "plan_gantt_label": "Pla de les pistes de la jornada {{name}}; el quadre de dalt dona les mateixes hores",
     "plan_strip": "Pista {{n}}",
+    "plan_strip_unknown": "Pista ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} assalts",
     "plan_started": "començat",
     "plan_window": "Pista {{strip}} no disponible {{from}}–{{to}}: {{reason}}",

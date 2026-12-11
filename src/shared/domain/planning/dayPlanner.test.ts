@@ -242,6 +242,38 @@ describe('planDay : indisponibilités datées (#2700, docs/adr/0068)', () => {
     expect(plan.events[0].end!).toBeGreaterThan(full.events[0].end!);
   });
 
+  it('bloc figé sans piste connue : ses arbitres sont occupés (ADR-0069 §3)', () => {
+    const end = H9 + 120 * MIN;
+    const fixed = (referees?: number) =>
+      planDay(
+        day({
+          now: H9,
+          referees: { E: 4 },
+          fixed: [
+            {
+              id: 'm15h:pool:1',
+              strips: [],
+              start: H9,
+              end,
+              ...(referees !== undefined ? { referees } : {}),
+            },
+          ],
+        })
+      );
+    const busy = fixed(3);
+    expect(busy.blocks.find(b => b.id === 'm15h:pool:1')).toMatchObject({
+      strips: [],
+      fixed: true,
+      referees: 3,
+    });
+    // 4 arbitres d'épée, 3 pris par le bloc : une seule autre piste tant qu'il dure
+    for (const b of busy.blocks.filter(b => !b.fixed && b.start < end))
+      expect(loadAt(busy, b.start)).toBeLessThanOrEqual(1);
+    expect(
+      fixed().blocks.some(b => !b.fixed && b.start < end && loadAt(fixed(), b.start) > 1)
+    ).toBe(true);
+  });
+
   it('bloc commencé sur une piste fermée ensuite : reste figé, la fenêtre vaut pour la suite', () => {
     const p1 = planDay(day()).blocks.find(b => b.id === 'm15h:pool:1')!;
     const now = p1.start + 10 * MIN;

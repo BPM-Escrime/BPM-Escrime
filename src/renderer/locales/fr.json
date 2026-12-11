@@ -5219,6 +5219,7 @@
     "plan_gantt": "Pistes",
     "plan_gantt_label": "Plan des pistes de la journée {{name}} ; le tableau ci-dessus donne les mêmes heures",
     "plan_strip": "Piste {{n}}",
+    "plan_strip_unknown": "Piste ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} matchs",
     "plan_started": "commencé",
     "plan_window": "Piste {{strip}} indisponible {{from}}–{{to}} : {{reason}}",

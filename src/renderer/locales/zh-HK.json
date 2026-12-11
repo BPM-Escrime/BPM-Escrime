@@ -5219,6 +5219,7 @@
     "plan_gantt": "劍道",
     "plan_gantt_label": "{{name}} 當日劍道計劃；上表列出相同時間",
     "plan_strip": "劍道 {{n}}",
+    "plan_strip_unknown": "劍道 ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} 場比賽",
     "plan_started": "已開始",
     "plan_window": "劍道 {{strip}} 於 {{from}}–{{to}} 不可用：{{reason}}",

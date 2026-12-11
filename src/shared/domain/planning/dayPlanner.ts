@@ -80,6 +80,8 @@ export interface FixedBlock {
   strips: number[];
   start: number;
   end: number;
+  /** Arbitres occupés quand les pistes ne sont pas connues (tour commencé : une piste, un arbitre) */
+  referees?: number;
 }
 
 export interface PlannerInput {
@@ -111,6 +113,8 @@ export interface PlannedBlock {
   start: number;
   end: number;
   fixed: boolean;
+  /** Bloc figé sans piste connue : arbitres qu'il occupe (FixedBlock.referees) */
+  referees?: number;
 }
 
 export interface PlannedEvent {
@@ -122,6 +126,10 @@ export interface PlannedEvent {
   finalAt: number | null;
   end: number | null;
 }
+
+/** Arbitres occupés par un bloc : un par piste, sinon ceux déclarés pour un bloc sans piste connue */
+export const occupiedBy = (b: { strips: ReadonlyArray<number>; referees?: number }): number =>
+  b.strips.length > 0 ? b.strips.length : (b.referees ?? 0);
 
 export type PlannerAlert =
   | {
@@ -279,7 +287,7 @@ export function planDay(input: PlannerInput): DayPlan {
         const f = fixedById.get(p.id);
         if (!f) continue;
         for (const s of f.strips) stripFree.set(s, Math.max(stripFree.get(s) ?? -Infinity, f.end));
-        busy.push({ weapon: st.weapon, start: f.start, end: f.end, count: f.strips.length });
+        busy.push({ weapon: st.weapon, start: f.start, end: f.end, count: occupiedBy(f) });
       }
     }
   }
@@ -341,7 +349,13 @@ export function planDay(input: PlannerInput): DayPlan {
     for (const p of round.parts) {
       const f = fixedById.get(p.id);
       if (f) {
-        push(st, p, round.kind, { strips: [...f.strips], start: f.start, end: f.end, fixed: true });
+        push(st, p, round.kind, {
+          strips: [...f.strips],
+          start: f.start,
+          end: f.end,
+          fixed: true,
+          ...(f.referees !== undefined ? { referees: f.referees } : {}),
+        });
         roundEnd = Math.max(roundEnd, f.end);
         continue;
       }

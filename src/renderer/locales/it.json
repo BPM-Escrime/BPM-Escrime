@@ -5219,6 +5219,7 @@
     "plan_gantt": "Pedane",
     "plan_gantt_label": "Piano delle pedane della giornata {{name}}; la tabella qui sopra riporta gli stessi orari",
     "plan_strip": "Pedana {{n}}",
+    "plan_strip_unknown": "Pedana ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} assalti",
     "plan_started": "iniziato",
     "plan_window": "Pedana {{strip}} non disponibile {{from}}–{{to}}: {{reason}}",

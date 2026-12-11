@@ -254,6 +254,41 @@ describe('DayRoomView', () => {
     expect(new Set(invoke.mock.calls.map(c => c[0]))).toEqual(new Set(['getDayTimeline']));
   });
 
+  it('vue Plan : tours commencés sans piste connue sur des lignes « piste inconnue »', async () => {
+    const started = (id: string, start: string, end: string) => ({
+      id,
+      competitionId: 'c1',
+      kind: 'tableau' as const,
+      index: 8,
+      matches: 4,
+      strips: [],
+      start,
+      end,
+      fixed: true,
+    });
+    getTimeline.mockResolvedValue({
+      ...timeline,
+      plan: {
+        ...timeline.plan,
+        blocks: [
+          ...timeline.plan.blocks,
+          // Deux blocs qui se chevauchent : deux lignes ; le troisième reprend la première
+          started('c1:T8', '2026-12-12T09:00:00.000Z', '2026-12-12T10:00:00.000Z'),
+          started('c2:T8', '2026-12-12T09:30:00.000Z', '2026-12-12T10:30:00.000Z'),
+          started('c3:T8', '2026-12-12T10:00:00.000Z', '2026-12-12T10:20:00.000Z'),
+        ],
+      },
+    });
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
+    const gantt = screen.getByRole('img', { name: /dayRoom.plan_gantt_label/ });
+    expect(
+      await within(gantt as unknown as HTMLElement).findAllByText('dayRoom.plan_strip_unknown')
+    ).toHaveLength(2);
+    // 3 blocs sur pistes (poule 1 ; tableau de 16 sur 1 et 2) + 3 sans piste
+    expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(6);
+  });
+
   it('relue toutes les 5 s et au retour sur la fenêtre', async () => {
     vi.useFakeTimers();
     try {

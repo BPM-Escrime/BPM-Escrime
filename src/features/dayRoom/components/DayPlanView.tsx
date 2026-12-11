@@ -97,7 +97,21 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
 
   const stripRows = Math.max(plan.stripCount, ...plan.blocks.flatMap(b => b.strips), 0);
   const strips = Array.from({ length: stripRows }, (_, i) => i + 1);
-  const ganttHeight = AXIS + strips.length * ROW + 4;
+  // Blocs commencés sans piste connue (tour de tableau en cours) : lignes « piste inconnue »
+  // sous les pistes, un bloc par ligne tant qu'ils se chevauchent
+  const laneEnds: number[] = [];
+  const unplaced = plan.blocks
+    .filter(b => b.strips.length === 0)
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .map(b => {
+      const start = Date.parse(b.start);
+      let lane = laneEnds.findIndex(e => e <= start);
+      if (lane < 0) lane = laneEnds.push(0) - 1;
+      laneEnds[lane] = Date.parse(b.end);
+      return { block: b, row: stripRows + lane + 1 };
+    });
+  const placed = plan.blocks.flatMap(b => b.strips.map(row => ({ block: b, row })));
+  const ganttHeight = AXIS + (strips.length + laneEnds.length) * ROW + 4;
   const rowY = (strip: number) => AXIS + (strip - 1) * ROW;
 
   const blockTitle = (b: DayPlanBlock) =>
@@ -194,6 +208,20 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
             </text>
           </g>
         ))}
+        {laneEnds.map((_, i) => (
+          <g key={`unknown-${i}`}>
+            <rect
+              x={0}
+              y={rowY(stripRows + i + 1)}
+              width={W}
+              height={ROW}
+              className="day-plan-row"
+            />
+            <text x={4} y={rowY(stripRows + i + 1) + ROW / 2 + 4} className="day-plan-label">
+              {t('dayRoom.plan_strip_unknown')}
+            </text>
+          </g>
+        ))}
         {plan.stripWindows.map(w => {
           const from = w.start ? Date.parse(w.start) : lo;
           const to = w.end ? Date.parse(w.end) : hi;
@@ -218,32 +246,30 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({ timeline, onOpenCompet
             </rect>
           );
         })}
-        {plan.blocks.flatMap(b =>
-          b.strips.map(s => {
-            const x0 = x(Date.parse(b.start));
-            const width = Math.max(2, x(Date.parse(b.end)) - x0);
-            const short = b.kind === 'pool' ? `P${b.index}` : b.index === 2 ? 'F' : `T${b.index}`;
-            return (
-              <g key={`${b.id}-${s}`}>
-                <rect
-                  x={x0}
-                  y={rowY(s) + 3}
-                  width={width}
-                  height={ROW - 6}
-                  rx={3}
-                  className={`day-plan-block day-plan-c${colorOf.get(b.competitionId) ?? 0}${b.fixed ? ' day-plan-block--fixed' : ''}`}
-                >
-                  <title>{blockTitle(b)}</title>
-                </rect>
-                {width > 26 && (
-                  <text x={x0 + 4} y={rowY(s) + ROW / 2 + 4} className="day-plan-block-text">
-                    {short}
-                  </text>
-                )}
-              </g>
-            );
-          })
-        )}
+        {[...placed, ...unplaced].map(({ block: b, row: s }) => {
+          const x0 = x(Date.parse(b.start));
+          const width = Math.max(2, x(Date.parse(b.end)) - x0);
+          const short = b.kind === 'pool' ? `P${b.index}` : b.index === 2 ? 'F' : `T${b.index}`;
+          return (
+            <g key={`${b.id}-${s}`}>
+              <rect
+                x={x0}
+                y={rowY(s) + 3}
+                width={width}
+                height={ROW - 6}
+                rx={3}
+                className={`day-plan-block day-plan-c${colorOf.get(b.competitionId) ?? 0}${b.fixed ? ' day-plan-block--fixed' : ''}`}
+              >
+                <title>{blockTitle(b)}</title>
+              </rect>
+              {width > 26 && (
+                <text x={x0 + 4} y={rowY(s) + ROW / 2 + 4} className="day-plan-block-text">
+                  {short}
+                </text>
+              )}
+            </g>
+          );
+        })}
         {nowLine}
       </svg>
 

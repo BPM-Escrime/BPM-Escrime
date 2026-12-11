@@ -148,9 +148,16 @@ describe('dayTimeline : entrée du planificateur (ADR-0067 §3)', () => {
     const unit = fixedBlocksOf(c, event, 6, NOW)[0].end - NOW; // 6 restants, 6 pistes : 1 vague
     const narrow = fixedBlocksOf(c, event, 4, NOW)[0]; // 6 restants, 4 pistes : 2 vagues
     const single = fixedBlocksOf(c, event, 1, NOW)[0]; // 1 piste : 6 vagues
-    expect(narrow).toMatchObject({ id: 'c1:T16', strips: [], start: NOW });
+    // Pistes non connues : arbitres occupés = min(restants, pistes) (ADR-0069 §3)
+    expect(narrow).toMatchObject({ id: 'c1:T16', strips: [], start: NOW, referees: 4 });
     expect(narrow.end - NOW).toBe(2 * unit);
+    expect(single).toMatchObject({ referees: 1 });
     expect(single.end - NOW).toBe(6 * unit);
+    const pool = facts({ poolFacts: [{ number: 1, size: 7, entered: 3, total: 21, strip: null }] });
+    expect(fixedBlocksOf(pool, plannerInputOf(day([pool])).events[0], 4, NOW)[0]).toMatchObject({
+      strips: [],
+      referees: 1,
+    });
   });
 
   it('poules tirées non commencées : tailles au planificateur, piste non figée', () => {
@@ -569,7 +576,12 @@ describe('charge des arbitres par arme (docs/adr/0069 §3)', () => {
     );
   });
 
-  it('tour de tableau commencé sans piste connue : un arbitre au moins', () => {
+  it('bloc commencé sans piste connue : ses arbitres déclarés, un au moins', () => {
     expect(refereeLoadOf([block('t', 'e1', [], 0, 10)], weapons, { E: 1 })[0].needed).toBe(1);
+    const started = { ...block('t', 'e1', [], 0, 10), fixed: true, referees: 3 };
+    expect(refereeLoadOf([started], weapons, { E: 2 })[0]).toMatchObject({
+      needed: 3,
+      available: 2,
+    });
   });
 });

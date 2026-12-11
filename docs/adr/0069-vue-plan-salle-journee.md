@@ -33,7 +33,8 @@
     2 arbitres libres », « Poule 4 de M15 H : aucune piste autorisée ») ;
   - un Gantt par piste : une ligne par piste de la journée, un bloc par poule ou tour de tableau
     (épreuve, poule n° ou tableau de N), trait « maintenant », blocs commencés distingués des
-    blocs à venir, fenêtres d'indisponibilité des pistes (ADR-0068) grisées ;
+    blocs à venir, fenêtres d'indisponibilité des pistes (ADR-0068) grisées ; un bloc commencé
+    sans piste connue va sur une ligne « Piste ? » sous les pistes ;
   - sous le Gantt, la charge des arbitres par arme (§3).
 - Hors de cette version : heures prévues sur le kiosque, l'écran public, les tablettes et les
   convocations (#2702) ; Gantt par arbitre nommé (#2427) ; proposition automatique des heures
@@ -64,7 +65,10 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
 - Le planificateur compte les arbitres par arme sans en affecter aucun (ADR-0014 : l'affectation
   nominative reste au moteur unique, créneau par créneau). La vue montre donc une **charge** :
   par arme et par créneau, pistes occupées (= arbitres nécessaires) et arbitres disponibles (ceux
-  de la journée moins les absences datées, ADR-0068).
+  de la journée moins les absences datées, ADR-0068). Un bloc commencé dont les pistes ne sont
+  pas connues (tour de tableau en cours, poule sans piste) occupe autant d'arbitres que de pistes
+  dans le recalage (ADR-0067 §3 : min(matchs restants, pistes) pour un tour, une pour une poule) ;
+  le planificateur les compte aussi, pour que la charge et l'alerte disent la même chose.
 - `refereeLoad[]` : segments `{ weapon, from, to, needed, available }`, contigus, recalculés à
   chaque changement ; `available` null pour une arme sans arbitre déclaré (pas de limite, comme le
   planificateur). Un segment où `needed > available` s'affiche en rouge, avec l'alerte.

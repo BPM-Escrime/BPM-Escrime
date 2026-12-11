@@ -5219,6 +5219,7 @@
     "plan_gantt": "Leurennoù",
     "plan_gantt_label": "Steuñv leurennoù an devezh {{name}} ; an daolenn a-us a ro an hevelep eurioù",
     "plan_strip": "Leurenn {{n}}",
+    "plan_strip_unknown": "Leurenn ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} emgann",
     "plan_started": "kroget",
     "plan_window": "Leurenn {{strip}} diampart {{from}}–{{to}} : {{reason}}",

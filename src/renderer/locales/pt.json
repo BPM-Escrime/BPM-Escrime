@@ -5219,6 +5219,7 @@
     "plan_gantt": "Pistas",
     "plan_gantt_label": "Plano das pistas do dia {{name}}; o quadro acima dá as mesmas horas",
     "plan_strip": "Pista {{n}}",
+    "plan_strip_unknown": "Pista ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} assaltos",
     "plan_started": "iniciado",
     "plan_window": "Pista {{strip}} indisponível {{from}}–{{to}}: {{reason}}",

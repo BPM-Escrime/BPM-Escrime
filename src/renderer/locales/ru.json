@@ -5219,6 +5219,7 @@
     "plan_gantt": "Дорожки",
     "plan_gantt_label": "План дорожек дня {{name}}; таблица выше показывает то же время",
     "plan_strip": "Дорожка {{n}}",
+    "plan_strip_unknown": "Дорожка ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · боёв: {{matches}}",
     "plan_started": "начат",
     "plan_window": "Дорожка {{strip}} недоступна {{from}}–{{to}}: {{reason}}",

@@ -5219,6 +5219,7 @@
     "plan_gantt": "Bahnen",
     "plan_gantt_label": "Bahnplan des Tages {{name}}; die Tabelle oben gibt dieselben Zeiten an",
     "plan_strip": "Bahn {{n}}",
+    "plan_strip_unknown": "Bahn ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} Gefechte",
     "plan_started": "begonnen",
     "plan_window": "Bahn {{strip}} nicht verfügbar {{from}}–{{to}}: {{reason}}",

@@ -5219,6 +5219,7 @@
     "plan_gantt": "Strips",
     "plan_gantt_label": "Strip plan of the day {{name}}; the table above gives the same times",
     "plan_strip": "Strip {{n}}",
+    "plan_strip_unknown": "Strip ?",
     "plan_block_title": "{{title}} · {{block}} · {{from}}–{{to}} · {{matches}} bouts",
     "plan_started": "started",
     "plan_window": "Strip {{strip}} unavailable {{from}}–{{to}}: {{reason}}",

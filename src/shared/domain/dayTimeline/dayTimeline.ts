@@ -14,6 +14,7 @@ import { countRoundProgress, type TableauBoutLike } from '../tableau/tableauBout
 import {
   DEFAULT_POOL_SIZE,
   DEFAULT_REST_MS,
+  occupiedBy,
   planDay,
   tableauRounds,
   unitMs,
@@ -158,7 +159,13 @@ export function fixedBlocksOf(
     const strips = p.strip ? [p.strip] : [];
     if (p.total > 0 && p.entered >= p.total) fixed.push({ id, strips, start: past, end: past });
     else if (p.entered > 0)
-      fixed.push({ id, strips, start: now, end: now + (p.total - p.entered) * poolUnit });
+      fixed.push({
+        id,
+        strips,
+        start: now,
+        end: now + (p.total - p.entered) * poolUnit,
+        ...(strips.length === 0 ? { referees: 1 } : {}),
+      });
   });
   // Tableau construit : tours réglés figés dans le passé, tour commencé figé à partir de maintenant
   if (c.tableauFacts.length > 0) {
@@ -171,8 +178,16 @@ export function fixedBlocksOf(
       const remaining = fact.total - fact.entered;
       if (remaining <= 0) fixed.push({ id, strips: [], start: past, end: past });
       else if (fact.entered > 0) {
-        const waves = Math.ceil(remaining / Math.min(remaining, width));
-        fixed.push({ id, strips: [], start: now, end: now + waves * tableauUnit });
+        const occupied = Math.min(remaining, width);
+        const waves = Math.ceil(remaining / occupied);
+        // Pistes du tour non connues : il en occupe min(restants, pistes), autant d'arbitres
+        fixed.push({
+          id,
+          strips: [],
+          start: now,
+          end: now + waves * tableauUnit,
+          referees: occupied,
+        });
       }
     }
   }
@@ -226,7 +241,8 @@ export interface DayPlanView {
 
 /**
  * Charge des arbitres par arme : pour chaque créneau où l'arme occupe des pistes, arbitres
- * nécessaires (une piste, un arbitre ; un tour de tableau commencé sans piste connue en compte un)
+ * nécessaires (une piste, un arbitre ; un tour commencé sans piste connue compte les pistes qu'il
+ * occupe, min(matchs restants, pistes), ADR-0067 §3)
  * et disponibles (arbitres de l'arme moins les absences datées, ADR-0068). Segments contigus,
  * fusionnés quand rien ne change.
  */
@@ -260,7 +276,7 @@ export function refereeLoadOf(
       const to = times[i + 1];
       const needed = list
         .filter(b => b.start < to && b.end > from)
-        .reduce((n, b) => n + Math.max(1, b.strips.length), 0);
+        .reduce((n, b) => n + Math.max(1, occupiedBy(b)), 0);
       if (needed === 0) continue;
       const away = own.filter(a => a.start < to && a.end > from).length;
       const available = cap === undefined ? null : Math.max(0, cap - away);
