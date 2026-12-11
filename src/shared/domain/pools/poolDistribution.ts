@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { type Fencer } from '../../types';
+import { compareEntryRank } from '../fencers/entryRank';
 
 /**
  * Distribue les tireurs dans les poules selon la méthode serpentine FIE
@@ -96,8 +97,9 @@ export function distributeFencersToPoolsSerpentine(
       `distributeFencersToPoolsSerpentine: pas assez de tireurs (${fencers.length}) pour ${poolCount} poules`
     );
   }
-  // Trier les tireurs par classement (meilleur classement = premier, non-classés = derniers)
-  const pending = [...fencers].sort((a, b) => (a.ranking ?? 99999) - (b.ranking ?? 99999));
+  // Trier les tireurs par classement (meilleur classement = premier, non-classés = derniers ;
+  // classement 0 ou négatif : non classé, #2673)
+  const pending = [...fencers].sort(compareEntryRank);
   const seedOrder = [...pending];
 
   // Serpentin pur (FIE o.68.1), puis décalage par échanges entre rangs voisins (o.68.2)

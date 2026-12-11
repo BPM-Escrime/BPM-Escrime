@@ -25,6 +25,7 @@ import {
 } from '../domain/pools/poolDistribution';
 import { calculateOverallRanking, calculatePoolRanking } from '../domain/pools/poolRanking';
 import { generatePoolMatchOrder } from '../domain/pools/poolMatchOrder';
+import { entryRankOf } from '../domain/fencers/entryRank';
 import {
   calculateTableRanking,
   createDirectEliminationTable,
@@ -85,8 +86,8 @@ function makeScore(value: number, isVictory: boolean): Score {
 function playMatch(match: Match, rng: () => number): Fencer {
   const a = match.fencerA as Fencer;
   const b = match.fencerB as Fencer;
-  const ra = a.ranking ?? 999;
-  const rb = b.ranking ?? 999;
+  const ra = entryRankOf(a) ?? 999;
+  const rb = entryRankOf(b) ?? 999;
   const pA = rb / (ra + rb);
   const aWins = rng() < pA;
   const loserScore = Math.floor(rng() * match.maxScore);

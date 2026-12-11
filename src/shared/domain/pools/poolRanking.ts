@@ -18,6 +18,7 @@ import {
   compareQuestVictories,
   getQuestPerMatch,
 } from './questPoints';
+import { compareEntryRank } from '../fencers/entryRank';
 import {
   appendForfeitFencers,
   collectForfeitIds,
@@ -151,8 +152,8 @@ export function calculatePoolRanking(pool: Pool): PoolRanking[] {
       return aScore?.isVictory ? -1 : 1;
     }
 
-    // En cas d'égalité parfaite, trier par classement initial
-    return (a.fencer.ranking ?? 9999) - (b.fencer.ranking ?? 9999);
+    // En cas d'égalité parfaite, trier par classement initial (0 : non classé, #2673)
+    return compareEntryRank(a.fencer, b.fencer);
   });
 
   assignRanks(rankings, false);
@@ -266,7 +267,7 @@ function rankQuestPool(
     const bCards = b.totalCards ?? 0;
     if (aCards !== bCards) return aCards - bCards;
 
-    return (a.fencer.ranking ?? 9999) - (b.fencer.ranking ?? 9999);
+    return compareEntryRank(a.fencer, b.fencer);
   });
 
   assignRanks(rankings);

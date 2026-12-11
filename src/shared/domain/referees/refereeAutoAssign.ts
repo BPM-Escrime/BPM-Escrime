@@ -8,6 +8,7 @@
  */
 
 import type { Pool, Referee } from '../../types';
+import { entryRankOf } from '../fencers/entryRank';
 import {
   MatchingReferee,
   MatchingSlot,
@@ -88,7 +89,7 @@ const STRONG_ROUND = 4; // quarts de finale et au-delà
 function poolStrengths(pools: Pool[]): Map<string, number> {
   // Moyenne des classements (plus petit = plus fort) ; sans classement : neutre
   const means = pools.map(p => {
-    const ranks = p.fencers.map(f => f.ranking).filter((r): r is number => !!r && r > 0);
+    const ranks = p.fencers.map(entryRankOf).filter((r): r is number => r !== null);
     return {
       id: p.id,
       mean: ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : null,

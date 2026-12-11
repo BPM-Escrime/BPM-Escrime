@@ -8,6 +8,7 @@
 
 import { calculateTableSize, generateSeedingChart } from '../tableau/tableSeeding';
 import { Team } from './team.types';
+import { compareEntryRank } from '../fencers/entryRank';
 
 export interface TeamTableNode {
   id: string;
@@ -31,7 +32,8 @@ export function placeTeamsInTable(teams: Team[], tableSize: number): (Team | nul
     seedToPosition.set(seedingChart[pos], pos);
   }
 
-  const sortedTeams = [...teams].sort((a, b) => (a.ranking || 999) - (b.ranking || 999));
+  // Rang d'entrée (absent, 0 ou négatif : non classée, à la suite, #2673)
+  const sortedTeams = [...teams].sort(compareEntryRank);
 
   for (let i = 0; i < sortedTeams.length; i++) {
     const position = seedToPosition.get(i + 1);

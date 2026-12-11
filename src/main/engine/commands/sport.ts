@@ -35,6 +35,7 @@ import {
 import { allowsVictoryTieBreak } from '../../../shared/utils/tieBreak';
 import { planWithdrawal, WITHDRAWAL_STATUS } from '../../../shared/domain/fencers/withdrawal';
 import { isWithdrawn } from '../../../shared/domain/fencers/fencerStatus';
+import { entryRankValue } from '../../../shared/domain/fencers/entryRank';
 import { isTieAtScoreLimit } from '../../../shared/domain/match/matchEndValidation';
 import {
   getActiveFormula,
@@ -114,7 +115,6 @@ import {
   drawKind,
   entryOrderOfComposition,
   tableauDrawSetup,
-  validEntryRank,
   withManualDraw,
 } from './tableauDrawSetup';
 import type { TableauDrawState } from '../../../shared/domain/tableau/tableauDraw';
@@ -1107,7 +1107,7 @@ export function buildBracket(
           bounds,
           manualOrder,
           ...(entryRanks
-            ? { entryRankOf: r => validEntryRank(entryRanks.get(r.fencer.id) ?? r.fencer.ranking) }
+            ? { entryRankOf: r => entryRankValue(entryRanks.get(r.fencer.id) ?? r.fencer.ranking) }
             : {}),
         }
       )

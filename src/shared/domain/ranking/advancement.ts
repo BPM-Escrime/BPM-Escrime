@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import type { AdvancementRule, TiesAtBar } from '../../types';
+import { entryRankValue } from '../fencers/entryRank';
 
 const positive = (n: unknown): number | undefined =>
   typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : undefined;
@@ -119,7 +120,8 @@ export function cutAtBar<T extends CutRow>(
   if (ties !== 'initial_ranking') {
     return { qualified: sorted.slice(0, end), eliminated: sorted.slice(end), tiedAtBar };
   }
-  const entry = (r: T) => entryRank(r) ?? Number.POSITIVE_INFINITY;
+  // Rang d'entrée absent, 0 ou négatif : non classé, après les classés (#2673)
+  const entry = (r: T) => entryRankValue(entryRank(r)) ?? Number.POSITIVE_INFINITY;
   const byEntry = tied
     .map((r, i) => ({ r, i }))
     .sort(

@@ -22,6 +22,7 @@ import { useToast } from '../../components/Toast';
 import { useDebounce } from '../useDebounce';
 import { SortableCol, COLUMNS, FencerListProps } from '../../components/fencerListShared';
 import { DEFAULT_TEAM_LEVELS } from '../../../shared/domain/fencers/teamEntry';
+import { compareEntryRank } from '../../../shared/domain/fencers/entryRank';
 import { ageCategoryRank } from '../../../shared/utils/clubAge';
 import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile, useFilesApi } from '../../api/filesApi';
@@ -251,7 +252,7 @@ export function useFencerListState(ctx: Ctx) {
           case 'handedness':
             return dir * (a.handedness ?? 'R').localeCompare(b.handedness ?? 'R');
           case 'ranking':
-            return dir * ((a.ranking ?? 99999) - (b.ranking ?? 99999));
+            return dir * compareEntryRank(a, b);
           case 'status':
             return dir * a.status.localeCompare(b.status);
           default:

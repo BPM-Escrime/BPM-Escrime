@@ -97,10 +97,6 @@ export function withManualDraw<T>(run: () => T): T {
   }
 }
 
-/** Rang d'entrée d'un tireur (classement saisi) ; absent ou ≤ 0 : non classé */
-export const validEntryRank = (n: number | null | undefined): number | null =>
-  typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null;
-
 /**
  * Ordre d'entrée d'un placement de l'écran (strict après des poules) : tireurs du premier tour
  * et des barrages, par rang d'entrée (`seedA`, `seedB`), puis par emplacement

@@ -7,6 +7,7 @@
 
 import { Fencer } from '../types';
 import { SeparationCriterionKey } from '../domain/pools/poolDistribution';
+import { compareEntryRank } from '../domain/fencers/entryRank';
 
 /** Valeur de séparation d'un tireur pour un critère (vide → aucun conflit possible) */
 export function separationValue(fencer: Fencer, key: SeparationCriterionKey): string | undefined {
@@ -74,9 +75,7 @@ export function optimizePoolConflicts(
 
   // Rang de tête de série (ordre initial) pour préserver l'équilibre du serpentin
   const seed = new Map<string, number>();
-  [...result.flat()]
-    .sort((a, b) => (a.ranking ?? 99999) - (b.ranking ?? 99999))
-    .forEach((f, i) => seed.set(f.id, i));
+  [...result.flat()].sort(compareEntryRank).forEach((f, i) => seed.set(f.id, i));
 
   /** Variation pondérée des conflits si x (poule a) et y (poule b) sont échangés */
   const swapDelta = (a: number, x: Fencer, b: number, y: Fencer): number => {
