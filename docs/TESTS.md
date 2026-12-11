@@ -118,10 +118,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 320 |
-| `src/main/` | 207 | 1916 |
+| `src/main/` | 208 | 1922 |
 | `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 53 | 292 |
-| `src/renderer/components/` | 189 | 1197 |
+| `src/renderer/hooks/` | 54 | 296 |
+| `src/renderer/components/` | 191 | 1202 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 67 | 512 |
 | `src/renderer/api/` | 10 | 46 |
@@ -131,13 +131,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
-| `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 110 | 1387 |
+| `src/shared/api/` | 6 | 28 |
+| `src/shared/domain/` | 111 | 1405 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **840** | **6980** |
+| **Total** | **846** | **7014** |
 
-Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 818 fichiers, 6946 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3504,6 +3504,19 @@ Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/competitionProgress.test.ts</code> — 6 tests</summary>
+
+- base vide : aucune ligne
+- épreuve jamais ouverte : non commencée, sans compte
+- une écriture de l’état de session est relue : la phase suit (cache invalidé)
+- **progressInputOf — entrée de la règle tirée de l’état projeté**
+  - tableaux de groupe et consolantes de groupe lus, équipes transmises
+  - pas d’état : entrée absente
+  - révision inchangée : pas de nouvelle projection de l’état (cache)
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/competitionSetup.test.ts</code> — 13 tests</summary>
 
 - createCompetition : défauts du moteur, réglages choisis fusionnés, clé inconnue et valeur invalide refusées
@@ -6726,6 +6739,17 @@ Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useCompetitionProgress.test.tsx</code> — 4 tests</summary>
+
+- **useCompetitionProgress**
+  - une seule requête à chaque relecture, quel que soit le nombre de cartes
+  - relit toutes les 5 s
+  - relit au retour sur la fenêtre (focus)
+  - inactif sans épreuve : aucune requête
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 4 tests</summary>
 
 - **onglet restauré (docs/adr/0017)**
@@ -7299,6 +7323,26 @@ Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **CompetitionList (récentes #1534)**
   - affiche la section après une ouverture, et mémorise l’identifiant
   - épingler une carte la place dans la section
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/CompetitionProgressLine.labels.test.tsx</code> — 2 tests</summary>
+
+- **libellés par phase**
+  - %j affiche son libellé _(each)_
+- **clés des dix langues**
+  - ${file} : six clés d'avancement
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/CompetitionProgressLine.test.tsx</code> — 3 tests</summary>
+
+- **CompetitionProgressLine**
+  - rien tant que l’avancement n’est pas lu
+  - poules : tour, matchs saisis / total et barre annoncée
+  - phase sans matchs décomptés : pas de barre
 
 </details>
 
@@ -11355,6 +11399,14 @@ Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage stat
 ### `src/shared/api/`
 
 <details>
+<summary><code>src/shared/api/competitionProgressContract.test.ts</code> — 1 test</summary>
+
+- **listCompetitionProgress**
+  - requête avec la permission competition:read et un outil MCP
+
+</details>
+
+<details>
 <summary><code>src/shared/api/contractClubDoc.test.ts</code> — 1 test</summary>
 
 - **docs/API\_CONTRACT.md : opérations du Mode Club**
@@ -12760,6 +12812,38 @@ Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - nouveau, imprimé, modifié
   - revenu au contenu imprimé : de nouveau imprimé, dernière impression rendue
   - synthèse : modifié l’emporte sur nouveau, nouveau sur imprimé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/progress/competitionProgress.test.ts</code> — 18 tests</summary>
+
+- **competitionProgressOf — épreuve jamais ouverte**
+  - sans état : non commencée, pas de compte
+- **competitionProgressOf — poules**
+  - compte les matchs réglés sur le tour courant
+  - un match avec un tireur retiré est réglé (poule terminée, ADR poolCompletion)
+  - tableau préparé mais poules non closes : la phase reste les poules (question 1)
+- **competitionProgressOf — barrages et placement**
+  - barrages ouverts : phase placement, compte des matchs de barrage (question 2)
+  - classement sans barrage : pas de compte
+- **competitionProgressOf — tableau**
+  - taille du tableau (T8) et compte des matchs à disputer, exempts exclus
+  - consolante décomptée avec la phase tableau
+  - tableau par groupes : tous les tableaux comptés
+  - exempt du premier tour exclu du décompte
+- **competitionProgressOf — phases fixes**
+  - pointage et préparation des poules : check\_in, sans compte
+  - terminée une fois le classement final édité (phase 6)
+- **competitionProgressOf — cas complémentaires (ADR-0062)**
+  - phase tableau sans tableau tiré : pas de taille, pas de compte
+  - épreuve par équipes : phase déduite de currentPhase (comptes : voir plus bas)
+  - écran annexe (phase 7) : phase déduite des tables
+- **competitionProgressOf — épreuve par équipes (compte des rencontres)**
+  - poule d’équipes : rencontres réglées (finished) sur le total
+  - tableau d’équipes : rencontres comptées avec la phase tableau
+- **competitionProgressOf — ordre poules, barrages, tableau (réponse 1)**
+  - barrages ouverts avec un tableau non terminé : la phase reste le classement
 
 </details>
 
