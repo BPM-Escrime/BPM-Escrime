@@ -37,10 +37,12 @@ import { useExport } from '../useExport';
 import { useStripPlan } from '../useStripAvailability';
 import { useCompetitionImport } from '../useCompetitionImport';
 import { usePoolsWindowSize } from '../usePoolsWindowSize';
+import { usePoolEntryOrder } from './usePoolEntryOrder';
 import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import {
   entryContextOf,
   hasDirectEntries,
+  poolEntryOrder,
   poolRoundEntrants,
 } from '../../../shared/domain/formula/directEntries';
 import {
@@ -326,8 +328,12 @@ export function useCompetitionCore(ctx: Ctx) {
       isLaserSabre,
     });
   }, [currentPoolRound, poolHistory, isLaserSabre, storedFormulaForSeed, stageHistory]);
+  // Ordre d'entrée de l'épreuve (ADR-0048 amendée le 2026-12-11, FIE o.68.1) : figé par le
+  // moteur ; avant, provisoire du poste, envoyé au lancement : un seul ordre
+  const poolEntryOrderOf = usePoolEntryOrder(competition.id, fencers, entryOrder);
   const getSeededCheckedInFencers = useCallback(() => {
     const checkedIn = getCheckedInFencers();
+    const order = poolEntryOrderOf.current();
     // Entrées directes (docs/adr/0048) : en tête du serpentin, réservés d'une phase ultérieure
     // écartés ; même fonction que le moteur (generatePools)
     const formula = storedFormulaForSeed;
@@ -340,7 +346,7 @@ export function useCompetitionCore(ctx: Ctx) {
             ctx: entryContextOf({
               formula,
               fencers,
-              entryOrder,
+              entryOrder: order,
               rounds: poolHistory,
               stages: stageHistory,
               isLaserSabre,
@@ -348,21 +354,33 @@ export function useCompetitionCore(ctx: Ctx) {
             qualifiers: previousRoundRanking,
           })
         : null;
+    // Premier tour : serpentin sur l'ordre d'entrée, comme le moteur (poolEntryOrder)
     return (
       entrants ??
-      (previousRoundRanking ? seedFencersFromRanking(checkedIn, previousRoundRanking) : checkedIn)
+      (previousRoundRanking
+        ? seedFencersFromRanking(checkedIn, previousRoundRanking)
+        : poolEntryOrder(checkedIn, order, Math.random))
     );
   }, [
     getCheckedInFencers,
+    poolEntryOrderOf,
     previousRoundRanking,
     storedFormulaForSeed,
     currentPoolRound,
     fencers,
-    entryOrder,
     poolHistory,
     stageHistory,
     isLaserSabre,
   ]);
+  /**
+   * Ordre d'entrée sur lequel la préparation du premier tour est tirée, envoyé au lancement
+   * (generatePools) : le moteur le fige s'il ne l'est pas, ou vérifie qu'il est l'ordre figé
+   * (ADR-0048 amendée le 2026-12-11) ; tours suivants : rien
+   */
+  const getPoolEntryOrder = useCallback(
+    () => poolEntryOrderOf.forLaunch(currentPoolRound),
+    [poolEntryOrderOf, currentPoolRound]
+  );
   // Tour consulté (null = tour courant)
   const [viewedPoolRound, setViewedPoolRound] = useState<number | null>(null);
   // Appel du tour courant : éliminés des tours précédents retirés (#1051)
@@ -545,6 +563,7 @@ export function useCompetitionCore(ctx: Ctx) {
     singlePoolIndex,
     setSinglePoolIndex,
     getSeededCheckedInFencers,
+    getPoolEntryOrder,
     viewedPoolRound,
     setViewedPoolRound,
     currentAppelFencers,

@@ -87,6 +87,28 @@ describe('usePoolsLaunch', () => {
     });
   });
 
+  it('ordre d’entrée de la préparation transmis (ADR-0048 amendée le 2026-12-11) : composition et tirage du moteur', async () => {
+    const entryOrder = ['b', 'a'];
+    expect(await setup().current(pools, undefined, entryOrder)).toBe('recorded');
+    expect(call).toHaveBeenLastCalledWith('generatePools', {
+      competitionId: 'c1',
+      composition: poolComposition(pools),
+      entryOrder,
+      replace: true,
+    });
+    expect(await setup().current(pools, { minPerPool: 5, maxPerPool: 7 }, entryOrder)).toBe(
+      'recorded'
+    );
+    expect(call).toHaveBeenLastCalledWith('generatePools', {
+      competitionId: 'c1',
+      minPerPool: 5,
+      maxPerPool: 7,
+      poolCount: 1,
+      entryOrder,
+      replace: true,
+    });
+  });
+
   it('hors moteur : local ; refus : message', async () => {
     call.mockRejectedValueOnce(new ApiError('unavailable', 'x'));
     expect(await setup().current(pools)).toBe('local');

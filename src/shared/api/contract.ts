@@ -430,6 +430,13 @@ export const contract = {
         .describe(
           'Poules préparées par le DT (écran) : pas de tirage ; « refereeIds » écrits avec les poules (docs/adr/0053)'
         ),
+      entryOrder: z
+        .array(Id)
+        .max(5000)
+        .optional()
+        .describe(
+          'Ordre d’entrée de l’épreuve sur lequel l’écran a préparé le tour : chaque tireur présent une fois, rang d’entrée croissant, non classés à la fin (ex aequo et non classés tirés au sort, FIE o.68.1). Premier tour sans ordre figé : figé à la place du tirage du moteur ; ordre déjà figé : doit lui être identique (sinon invalid_composition). Absent : le moteur tire et fige (docs/adr/0048)'
+        ),
       replace: z.boolean().optional().describe('Remplacer des poules ou un tableau existants'),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,

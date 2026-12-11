@@ -37,6 +37,9 @@ import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
 import { resultsData } from './sport';
 import { sessionEntryContext } from './directEntries';
+import { initialEntryOrder, poolEntryOrder } from '../../../shared/domain/formula/directEntries';
+import { mulberry32 } from '../../../shared/domain/tableau/tableauDraw';
+import { buildPools } from '../../../shared/utils/poolOrchestration';
 import { CONTRACT_MCP_TOOLS } from '../api/mcpAdapter';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -647,6 +650,144 @@ d('ordre d’entrée : ex aequo et non classés tirés (ADR-0048 amendée)', () 
     // Deux hasards, deux ordres (ex aequo et non classés)
     expect(orders[0].slice(1, 5)).not.toEqual(orders[1].slice(1, 5));
     expect(orders[0].slice(16)).not.toEqual(orders[1].slice(16));
+  }, 60_000);
+});
+
+d('serpentin du premier tour sur l’ordre d’entrée figé (o.68.1, #2663)', () => {
+  const lcg = (seed: number) => () => {
+    seed = (seed * 1664525 + 1013904223) % 2 ** 32;
+    return seed / 2 ** 32;
+  };
+  /** Poules (tireurs, sans l'ordre de placement tiré dans la poule, FIE §3) */
+  const poolSets = (id: string) =>
+    (session(id).pools as Pool[]).map(p => p.fencers.map(x => x.id).sort());
+  /** Serpentin sans conflit (clubs distincts) sur 2 poules : places 0, 3, 4, 7… puis 1, 2, 5, 6… */
+  const serpentine = (order: string[]) =>
+    [0, 1].map(k => order.filter((_, i) => [0, 1, 1, 0][i % 4] === k).sort());
+
+  it('épreuve sans entrée directe, tous non classés : poules tirées sur l’ordre figé, réutilisé au retirage', async () => {
+    const orders: number[][] = [];
+    for (const seed of [1, 2]) {
+      const spy = vi.spyOn(Math, 'random').mockImplementation(lcg(seed));
+      try {
+        const comp = competition(formula(pool('p'), tableau('t')), 14);
+        const id = comp.id;
+        const ids = idsByRank(id, range(1, 14));
+        ids.forEach(x => db.updateFencer(x, { ranking: undefined as never }));
+        await call('generatePools', { competitionId: id });
+        const order = session(id).entryOrder as string[];
+        expect([...order].sort()).toEqual([...ids].sort());
+        // Le serpentin suit l'ordre figé, pas l'ordre d'inscription
+        expect(poolSets(id)).toEqual(serpentine(order));
+        orders.push(order.map(entryRank));
+        // Nouveau tirage : ordre figé relu, pas tiré une seconde fois ; mêmes poules
+        await call('generatePools', { competitionId: id, replace: true });
+        expect(session(id).entryOrder).toEqual(order);
+        expect(poolSets(id)).toEqual(serpentine(order));
+        expect(replayDivergences(id)).toEqual([]);
+      } finally {
+        spy.mockRestore();
+      }
+    }
+    // Deux hasards : deux ordres de non classés, au moins un loin de l'ordre d'inscription
+    expect(orders[0]).not.toEqual(orders[1]);
+    expect(orders.some(o => o.join() !== range(1, 14).join())).toBe(true);
+  }, 60_000);
+
+  it('classés : serpentin sur le classement, ex aequo dans l’ordre figé', async () => {
+    const spy = vi.spyOn(Math, 'random').mockImplementation(lcg(3));
+    try {
+      const comp = competition(formula(pool('p'), tableau('t')), 14);
+      const id = comp.id;
+      const ids = idsByRank(id, range(1, 14));
+      // Rangs 1 à 6, huit ex aequo au rang 7
+      ids.forEach((x, i) => db.updateFencer(x, { ranking: Math.min(i + 1, 7) }));
+      await call('generatePools', { competitionId: id });
+      const order = session(id).entryOrder as string[];
+      expect(order.slice(0, 6)).toEqual(ids.slice(0, 6));
+      expect(poolSets(id)).toEqual(serpentine(order));
+    } finally {
+      spy.mockRestore();
+    }
+  }, 60_000);
+
+  /** Rangs 1 à 6, huit non classés ; poules préparées par l'écran sur son ordre provisoire */
+  function screenPrepared(seed: number) {
+    const comp = competition(formula(pool('p'), tableau('t')), 14);
+    const id = comp.id;
+    const ids = idsByRank(id, range(1, 14));
+    ids.forEach((x, i) => db.updateFencer(x, { ranking: (i < 6 ? i + 1 : undefined) as never }));
+    const fencers = db.getFencersByCompetition(id);
+    // Écran : ordre provisoire tiré (même fonction que le gel), serpentin sur cet ordre
+    const order = initialEntryOrder(fencers, undefined, mulberry32(seed));
+    let n = 0;
+    const pools = buildPools(poolEntryOrder(fencers, order), {
+      poolMaxScore: 5,
+      newId: () => `id-${seed}-${n++}`,
+      random: mulberry32(seed + 100),
+    });
+    const composition = pools.map(p => ({
+      poolId: p.id,
+      number: p.number,
+      strip: null,
+      fencerIds: p.fencers.map(f => f.id),
+      matches: p.matches.map(m => ({
+        matchId: m.id,
+        fencerAId: m.fencerA!.id,
+        fencerBId: m.fencerB!.id,
+      })),
+    }));
+    const sets = pools.map(p => p.fencers.map(f => f.id).sort());
+    return { id, ids, order, composition, sets };
+  }
+
+  it('premier lancement par composition : l’ordre de l’écran est figé ; un retirage redonne ses poules', async () => {
+    const orders: number[][] = [];
+    for (const seed of [1, 2]) {
+      const { id, order, composition, sets } = screenPrepared(seed);
+      await call('generatePools', { competitionId: id, composition, entryOrder: order });
+      expect(session(id).entryOrder).toEqual(order);
+      expect(poolSets(id)).toEqual(sets);
+      // Retirage par le moteur (MCP, sans composition) : ordre figé relu, mêmes poules
+      await call('generatePools', { competitionId: id, replace: true });
+      expect(session(id).entryOrder).toEqual(order);
+      expect(poolSets(id)).toEqual(sets);
+      // Relance de l'écran : ordre figé renvoyé tel quel, admis
+      await call('generatePools', {
+        competitionId: id,
+        composition,
+        entryOrder: order,
+        replace: true,
+      });
+      expect(poolSets(id)).toEqual(sets);
+      expect(replayDivergences(id)).toEqual([]);
+      orders.push(order.map(entryRank));
+    }
+    expect(orders[0].slice(6)).not.toEqual(orders[1].slice(6));
+  }, 60_000);
+
+  it('ordre de l’écran incompatible ou différent de l’ordre figé : invalid_composition, rien d’écrit', async () => {
+    const { id, ids, order, composition } = screenPrepared(3);
+    const refused = async (entryOrder: string[]) => {
+      await expect(
+        call('generatePools', { competitionId: id, composition, entryOrder })
+      ).rejects.toMatchObject({ code: 'invalid_composition' });
+      expect(session(id)?.entryOrder).toBeUndefined();
+    };
+    // Non classé avant un classé ; classés permutés ; tireur oublié ; tireur répété ; inconnu
+    await refused([order[6], ...order.filter(x => x !== order[6])]);
+    await refused([order[1], order[0], ...order.slice(2)]);
+    await refused(order.slice(1));
+    await refused([...order.slice(0, 13), order[0]]);
+    await refused([...order.slice(0, 13), 'inconnu']);
+    expect(ids).toHaveLength(14);
+    // Figé ensuite : un autre ordre, même recevable, est refusé
+    await call('generatePools', { competitionId: id, composition, entryOrder: order });
+    const other = [...order.slice(0, 6), ...order.slice(6).reverse()];
+    await expect(
+      call('generatePools', { competitionId: id, composition, entryOrder: other, replace: true })
+    ).rejects.toMatchObject({ code: 'invalid_composition' });
+    expect(session(id).entryOrder).toEqual(order);
   }, 60_000);
 });
 

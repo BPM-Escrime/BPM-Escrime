@@ -11,9 +11,12 @@ import {
   isEntryOrderProvisional,
   directFromPhase,
   phaseEntrants,
+  entryOrderIssue,
+  poolEntryOrder,
   poolRoundEntrants,
   type EntryContext,
 } from './directEntries';
+import { distributePools } from '../pools/poolDraw';
 import { mulberry32 } from '../tableau/tableauDraw';
 import { formulaSegment, nextTableauOf, stoppedTableauOf } from './formulaSteps';
 import { rankAfterStages, type TableauStageRecord } from '../tableau/tableauStage';
@@ -290,5 +293,104 @@ describe('ordre d’entrée provisoire (ADR-0048 amendée)', () => {
     // Sans entrée initial, le tour ne dépend pas de l'ordre
     expect(isEntryOrderProvisional(formula(pool('p'), tableau('t')), 1, undefined)).toBe(false);
     expect(isEntryOrderProvisional(undefined, 1, undefined)).toBe(false);
+  });
+});
+
+describe('serpentin du premier tour : ordre d’entrée, non classés et ex aequo tirés (o.68.1, #2663)', () => {
+  /** Rangs 1 à 4, trois ex aequo au rang 5, puis 9 non classés, inscrits dans l'ordre f1…f16 */
+  const field = Array.from({ length: 16 }, (_, i) => ({
+    ...fencer(i + 1),
+    ranking: i < 4 ? i + 1 : i < 7 ? 5 : undefined,
+  }));
+  const ids = (list: readonly { id: string }[]) => list.map(f => f.id);
+  const unranked = ids(field.slice(7));
+
+  it('deux graines : deux ordres de non classés (et d’ex aequo) différents', () => {
+    const a = poolEntryOrder(field, undefined, mulberry32(1));
+    const b = poolEntryOrder(field, undefined, mulberry32(2));
+    expect(ids(a.slice(7))).not.toEqual(ids(b.slice(7)));
+    for (const out of [a, b]) {
+      expect([...ids(out.slice(4, 7))].sort()).toEqual(['f5', 'f6', 'f7']);
+      expect([...ids(out.slice(7))].sort()).toEqual([...unranked].sort());
+    }
+    // Plus l'ordre d'inscription : au moins une graine le quitte
+    const seeds = [1, 2, 3, 4].map(seed => ids(poolEntryOrder(field, undefined, mulberry32(seed))));
+    expect(seeds.some(o => o.slice(7).join() !== unranked.join())).toBe(true);
+  });
+
+  it('les classés gardent leur ordre, quelle que soit la graine', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      expect(ids(poolEntryOrder(field, undefined, mulberry32(seed)).slice(0, 4))).toEqual([
+        'f1',
+        'f2',
+        'f3',
+        'f4',
+      ]);
+    }
+  });
+
+  it('même graine, même tirage (ordre et composition des poules)', () => {
+    const order = (seed: number) => poolEntryOrder(field, undefined, mulberry32(seed));
+    expect(ids(order(7))).toEqual(ids(order(7)));
+    // Serpentin seul (sans séparation) : la composition suit l'ordre tiré
+    const pools = (seed: number) =>
+      distributePools(order(seed), {
+        poolCount: 2,
+        separation: [{ key: 'byRanking', enabled: true }],
+        random: mulberry32(99),
+      }).map(ids);
+    expect(pools(7)).toEqual(pools(7));
+    const many = new Set([1, 2, 3, 4, 5, 6].map(seed => JSON.stringify(pools(seed))));
+    expect(many.size).toBeGreaterThan(1);
+  });
+
+  it('ordre figé réutilisé au retirage, graine ignorée ; pointés après le gel à leur rang', () => {
+    const frozen = ids(poolEntryOrder(field, undefined, mulberry32(3)));
+    for (const seed of [1, 2]) {
+      expect(ids(poolEntryOrder(field, frozen, mulberry32(seed)))).toEqual(frozen);
+    }
+    // Pointés après le gel : non classé à la fin, classé 2 après le rang 2 ; l'ordre figé ne bouge pas
+    const late = { ...fencer(17), ranking: undefined };
+    const ranked = { ...fencer(18), ranking: 2 };
+    const out = ids(poolEntryOrder([late, ranked, ...field], frozen, mulberry32(1)));
+    expect(out).toEqual([...frozen.slice(0, 2), 'f18', ...frozen.slice(2), 'f17']);
+  });
+
+  it('ordre proposé par l’écran (ADR-0048 amendée le 2026-12-11) : seuls ex aequo et non classés permutés', () => {
+    const drawn = ids(poolEntryOrder(field, undefined, mulberry32(9)));
+    expect(entryOrderIssue(drawn, field)).toBeNull();
+    // Ex aequo et non classés permutés : recevable
+    const swapped = [...drawn.slice(0, 4), drawn[5], drawn[4], ...drawn.slice(6, 15), drawn[15]];
+    expect(
+      entryOrderIssue([...swapped.slice(0, 7), ...drawn.slice(7).reverse()], field)
+    ).toBeNull();
+    // Classés permutés, non classé avant un classé
+    expect(entryOrderIssue([drawn[1], drawn[0], ...drawn.slice(2)], field)).toBe('rank');
+    expect(entryOrderIssue([drawn[10], ...drawn.filter(x => x !== drawn[10])], field)).toBe('rank');
+    // Oubli, répétition, inconnu, absent (non pointé)
+    expect(entryOrderIssue(drawn.slice(1), field)).toBe('fencers');
+    expect(entryOrderIssue([...drawn.slice(0, 15), drawn[0]], field)).toBe('fencers');
+    expect(entryOrderIssue([...drawn.slice(0, 15), 'x'], field)).toBe('fencers');
+    const absent = { ...fencer(20, FencerStatus.NOT_CHECKED_IN), ranking: undefined };
+    expect(entryOrderIssue([...drawn, absent.id], [...field, absent])).toBe('fencers');
+    expect(entryOrderIssue(drawn, [...field, absent])).toBeNull();
+  });
+
+  it('formule à entrées directes, premier tour sans bloc : tireurs libres dans l’ordre d’entrée', () => {
+    const f = formula(pool('t1'), pool('t2', { target: 8 }), tableau('t'));
+    const order = poolEntryOrder(field, undefined, mulberry32(5));
+    const entryCtx: EntryContext = {
+      initial: order.map((x, i) => row(x, i + 1)),
+      phaseRanking: () => null,
+      present: () => true,
+    };
+    const out = poolRoundEntrants({
+      formula: f,
+      round: 1,
+      candidates: field,
+      ctx: entryCtx,
+      qualifiers: null,
+    })!;
+    expect(ids(out)).toEqual(ids(order));
   });
 });

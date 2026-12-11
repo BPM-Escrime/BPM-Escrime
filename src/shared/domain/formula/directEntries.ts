@@ -114,6 +114,81 @@ export function initialEntryOrder(
   return (random ? drawByEntryRank(present, random) : sortByEntryRank(present)).map(f => f.id);
 }
 
+/** Rang d'entrée d'un tireur ; non classé : Infinity (comme `sortByEntryRank`) */
+const entryRankOf = (f: Pick<Fencer, 'ranking'>): number =>
+  typeof f.ranking === 'number' && Number.isFinite(f.ranking) && f.ranking > 0
+    ? f.ranking
+    : Infinity;
+
+/**
+ * Tireurs `candidates` rangés dans l'ordre `order` (identifiants) ; absents de l'ordre (pointés
+ * après le gel) insérés à leur rang d'entrée, après les tireurs de l'ordre de même rang (non
+ * classés à la fin), ex aequo et non classés entre eux tirés avec `random`
+ */
+function inOrderOf<T extends Fencer>(
+  candidates: readonly T[],
+  order: readonly string[],
+  random?: () => number
+): T[] {
+  const place = new Map(order.map((id, i) => [id, i]));
+  const known = candidates
+    .filter(c => place.has(c.id))
+    .sort((a, b) => place.get(a.id)! - place.get(b.id)!);
+  const rest = candidates.filter(c => !place.has(c.id));
+  const late = random ? drawByEntryRank(rest, random) : sortByEntryRank(rest);
+  const out: T[] = [];
+  let j = 0;
+  for (const k of known) {
+    while (j < late.length && entryRankOf(late[j]) < entryRankOf(k)) out.push(late[j++]);
+    out.push(k);
+  }
+  return [...out, ...late.slice(j)];
+}
+
+/**
+ * Ordre d'entrée proposé par l'écran au lancement des poules (`generatePools.entryOrder`, ADR-0048
+ * amendée le 2026-12-11) : null s'il est recevable. « fencers » : pas exactement les tireurs
+ * présents (oubli, répétition, inconnu) ; « rank » : rang d'entrée pas croissant, non classés pas à
+ * la fin (seuls ex aequo et non classés se permutent)
+ */
+export function entryOrderIssue(
+  order: readonly string[],
+  fencers: readonly Fencer[]
+): 'fencers' | 'rank' | null {
+  const present = new Map(fencers.filter(isPresentFencer).map(f => [f.id, f]));
+  if (
+    order.length !== present.size ||
+    new Set(order).size !== order.length ||
+    order.some(id => !present.has(id))
+  )
+    return 'fencers';
+  for (let i = 1; i < order.length; i++) {
+    if (entryRankOf(present.get(order[i - 1])!) > entryRankOf(present.get(order[i])!))
+      return 'rank';
+  }
+  return null;
+}
+
+/**
+ * Ordre du serpentin d'un premier tour de poules (ADR-0048 : « Un tour de poules répartit cet
+ * ordre d'entrée en serpentin » ; FIE o.68.1) : l'ordre d'entrée de l'épreuve, figé au premier
+ * tirage (`entryOrder`), ex aequo et non classés déjà tirés au sort ; pas encore figé : tiré avec
+ * `random` comme au gel (`initialEntryOrder`), sans `random` provisoire (par nom). Le serpentin
+ * trie ensuite sur le classement, tri stable : l'ordre rendu ici départage ex aequo et non classés.
+ * Même fonction pour l'écran et le moteur (generatePools).
+ */
+export function poolEntryOrder<T extends Fencer>(
+  candidates: readonly T[],
+  entryOrder: unknown,
+  random?: () => number
+): T[] {
+  return Array.isArray(entryOrder) && entryOrder.every(id => typeof id === 'string')
+    ? inOrderOf(candidates, entryOrder as string[], random)
+    : random
+      ? drawByEntryRank(candidates, random)
+      : sortByEntryRank(candidates);
+}
+
 /** Lecture des phases jouées : rang d'entrée, classement d'une phase, présence */
 export interface EntryContext {
   /** Ordre d'entrée de l'épreuve, rang = place */
@@ -450,7 +525,12 @@ export function poolRoundEntrants(input: {
   const index = poolPhaseIndex(f, input.round);
   if (index < 0) return null;
   const plan = phaseEntrants(f, index, input.ctx);
-  const free = input.candidates.filter(c => !plan.excluded.has(c.id));
+  // Premier tour : tireurs libres dans l'ordre d'entrée de l'épreuve (ex aequo et non classés
+  // tirés au gel, o.68.1), pas dans l'ordre d'inscription
+  const free = inOrderOf(
+    input.candidates.filter(c => !plan.excluded.has(c.id)),
+    input.ctx.initial.map(r => r.fencer.id)
+  );
   if (
     !input.qualifiers &&
     plan.blocks.every(b => b.length === 0) &&
@@ -458,9 +538,9 @@ export function poolRoundEntrants(input: {
   )
     return free;
   const known = new Set(input.candidates.map(c => c.id));
-  const qualifiers = (
-    input.qualifiers ?? sortByEntryRank(free).map((c, i) => entryRow(c, i + 1))
-  ).filter(r => known.has(r.fencer.id));
+  const qualifiers = (input.qualifiers ?? free.map((c, i) => entryRow(c, i + 1))).filter(r =>
+    known.has(r.fencer.id)
+  );
   const ranking = phaseEntryRanking(plan, qualifiers);
   const order = new Map(ranking.map((r, i) => [r.fencer.id, i]));
   return input.candidates
