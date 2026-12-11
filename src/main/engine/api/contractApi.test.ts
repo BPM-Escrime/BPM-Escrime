@@ -108,11 +108,12 @@ describe('contrat d’API (#1981)', () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
-  it('requête de cartons : servie en IPC, pas exposée en MCP', async () => {
-    const { ctx, db } = setup();
+  it('requête de cartons : même résultat en IPC et en MCP (#2689)', async () => {
+    const { ctx, db, mcp } = setup();
     expect(await invoke(ctx, 'getMatchCards', { matchId: 'm1' })).toEqual([{ id: 'k1' }]);
     expect(db.getCards).toHaveBeenCalledWith('m1');
-    expect(CONTRACT_MCP_TOOLS.read.some(t => t.name.includes('card'))).toBe(false);
+    const viaMcp = await mcp('get_match_cards', { matchId: 'm1' });
+    expect(JSON.parse(viaMcp.content[0].text)).toEqual([{ id: 'k1' }]);
   });
 
   it('outils MCP générés pour chaque opération marquée mcp, sans doublon', () => {

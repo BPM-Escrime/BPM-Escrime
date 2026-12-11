@@ -178,6 +178,31 @@ d'arènes proposé par le serveur distant ; chaque piste peut porter un libellé
 | `upsert_venue`      | `name`, `id?`, `stripCount?`, `isDefault?`                | Salle et ses pistes ; la première devient la salle par défaut       |
 | `set_default_venue` | `venueId`                                                 | Salle par défaut                                                    |
 
+## Épreuve, inscriptions et statistiques (#2689)
+
+Opérations du contrat exposées telles quelles (`mcp:`, même validation et mêmes erreurs que
+l'écran). Écriture, sur autorisation : `update_competition_details`, `include_in_season`,
+`exclude_from_season`, `update_fencer_details`, `set_fencer_rankings`, `unregister_fencers`,
+`register_team`, `unregister_team`, `assign_team_fencer`, `unassign_team_fencer`,
+`update_referee_details`, `set_referee_availability`, `unregister_referee`, `add_referee_comment`.
+Lecture : `get_competition_state`, `get_competition_stats`, `get_competition_timeline`,
+`get_match_timeline`, `get_match_history`, `list_score_audit`, `list_match_timings`,
+`list_remote_events`, `get_season_ranking`, `list_fencer_stats`, `get_fencer_stats`,
+`get_fencer_history`, `list_referee_stats`, `list_referee_matches`, `list_referee_comments`,
+`get_match_cards`, `get_cards_by_match_ids`.
+
+Sans outil :
+
+- réglages et plan de salle de l'épreuve (`updateCompetitionSettings` : ADR-0033 ;
+  `saveArenaPlan`, `getArenaPlan` : ADR-0025) ;
+- espace « Vue DT » (`configureDtView` porte un mot de passe, ADR-0022 ; `getDtViewStatus` lit
+  le serveur distant, absent du contexte de l'agent) ;
+- signatures (`signPoolSheet`, `signMatchSheet` : elles engagent l'arbitre ou le tireur ;
+  `getPoolSignatures`, `getTableauSignatures` : images) ;
+- `resetSeason` (efface le classement de saison), `recordMatchEvents` et
+  `replaceSimulatedMatchEvents` (relevés de l'arène, simulation) ;
+- `registerFencers`, `registerReferees` : déjà couverts par `import_fencers` et `import_referees`.
+
 ## Séances du club (Mode Club, #1872)
 
 Mêmes dépôts que l'onglet Séances (`db.club`). Lecture : `list_clubs`, `list_club_sessions`,
@@ -219,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (81)
+## Référence des outils (112)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (24)
+### En lecture (41)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -358,6 +383,100 @@ Aucun argument.
 | `lastName` | string | oui |  |
 | `firstName` | string |  |  |
 
+### `get_season_ranking` — Classement de saison
+
+*lecture.* Classement de saison : cumul par tireur (victoires, points Quest, touches) et épreuves versées.
+
+Aucun argument.
+
+### `list_referee_matches` — Matchs de poule et leurs arbitres
+
+*lecture.* Matchs de poule d’une épreuve avec leur arbitre : historique des arbitrages (numéro, poule, tireurs, score, statut).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_match_timeline` — Journal d’un match
+
+*lecture.* Journal d’un match en ordre chronologique : changements de score (auteur, motif), touches, cartons, sorties d’arène.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `matchId` | string | oui |  |
+
+### `get_competition_timeline` — Journal des matchs d’une épreuve
+
+*lecture.* Journal de tous les matchs d’une épreuve, en ordre chronologique.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_fencer_stats` — Statistiques des tireurs
+
+*lecture.* Statistiques de chaque tireur d’une épreuve : touches par zone, touches reçues, cartons, sorties d’arène, durée des matchs. Écran : onglet Statistiques, rapport de fin de tournoi.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_fencer_stats` — Statistiques d’un tireur
+
+*lecture.* Statistiques d’un tireur (null si le tireur n’existe pas).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `fencerId` | string | oui |  |
+
+### `get_fencer_history` — Historique d’un tireur
+
+*lecture.* Historique d’un tireur : ses matchs (adversaire, scores, durée), avec touches et cartons de chacun.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `fencerId` | string | oui |  |
+
+### `list_referee_stats` — Statistiques des arbitres
+
+*lecture.* Statistiques des arbitres d’une épreuve : matchs arbitrés, durée moyenne, cartons, appels au DT, repos moyen entre deux matchs.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_match_timings` — Horodatage des matchs
+
+*lecture.* Horodatage des matchs d’une épreuve (début, fin, durée, piste, arbitre) pour les indicateurs d’organisation.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_remote_events` — Événements des saisies distantes
+
+*lecture.* Événements des saisies distantes d’une épreuve : appels au DT, déconnexions, synchronisations hors ligne, erreurs de synchronisation.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_match_cards` — Cartons d’un match
+
+*lecture.* Cartons d’un match, en ordre chronologique.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `matchId` | string | oui |  |
+
+### `get_cards_by_match_ids` — Cartons de plusieurs matchs
+
+*lecture.* Cartons de plusieurs matchs (feuilles imprimées), en ordre chronologique.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `matchIds` | string[] | oui |  |
+
 ### `get_competition_events` — Journal d’une épreuve
 
 *lecture.* Journal d’une épreuve (#1980) : événements postérieurs à la révision « since » (resynchronisation, audit), auteur, source et heure. Identifiants seulement, pas de noms.
@@ -368,11 +487,53 @@ Aucun argument.
 | `since` | integer |  | Dernière révision connue (0 : tout) |
 | `limit` | integer |  | Nombre maximum (1000) |
 
+### `get_competition_state` — État de l’épreuve (moteur)
+
+*lecture.* État de l’épreuve tenu par le moteur (docs/adr/0017) : poules, tours, tableau, tableaux de classement, classements, phase. « revision » : révision du journal, à comparer au signal journal:appended pour savoir s’il faut relire. « preparedPools » : poules écrites en base par une version précédente (lecture seule), vide si l’état a des poules.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_match_history` — Historique des scores d’un match
+
+*lecture.* Historique d’un match dans le journal de l’épreuve : auteur, source, heure de chaque score passé par recordScore (écran, tablettes, appareils de piste, agent). Retraits et réintégrations de tireurs (abandon, forfait, exclusion, carton noir) compris. Corrections de poule après tirage du tableau comprises. Pas encore journalisés (ADR-0005) : épreuves par équipes, tableaux séparés.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `matchId` | string | oui |  |
+
 ### `list_competition_progress` — Avancement des épreuves
 
 *lecture.* Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.
 
 Aucun argument.
+
+### `list_score_audit` — Historique des scores d’une épreuve
+
+*lecture.* Historique des scores d’une épreuve : ancien et nouveau score, auteur, arbitre, motif de correction, adresse de la tablette (retirée sur le réseau).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_referee_comments` — Commentaires des formateurs sur les arbitres
+
+*lecture.* Commentaires des formateurs sur les arbitres d’une épreuve (espace formateurs), du plus ancien au plus récent.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `refereeId` | string |  |  |
+
+### `get_competition_stats` — Chiffres de l’épreuve
+
+*lecture.* Chiffres de l’épreuve : tireurs, matchs de poule joués et à jouer, durée moyenne, dix meilleurs tireurs (victoires puis touches données).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
 ### `get_competition_formula` — Lire la formule d’une épreuve
 
@@ -417,7 +578,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
-### En écriture, sur autorisation (57)
+### En écriture, sur autorisation (71)
 
 ### `create_competition` — Créer une épreuve
 
@@ -779,6 +940,114 @@ Aucun argument.
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
+### `update_competition_details` — Modifier les détails d’une épreuve
+
+*écriture, idempotent.* Titre, date, lieu et organisateur d’une épreuve : données sans règle.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `details` | object | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `include_in_season` — Verser une épreuve au classement de saison
+
+*écriture, idempotent.* Verse une épreuve au classement de saison (ou la reverse) : classement Quest calculé par le moteur sur les poules du tour courant. Refus (« no_pools ») sans poules.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `exclude_from_season` — Retirer une épreuve du classement de saison
+
+*écriture.* Retire une épreuve du classement de saison (même supprimée depuis). Refus (« not_in_season ») si elle n’y est pas.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `update_fencer_details` — Modifier l’identité d’un tireur
+
+*écriture, idempotent.* Identité d’un tireur : nom, prénom, naissance, sexe, nation, ligue, club, licence, latéralité, photo. Jamais le statut, le classement ni un score (docs/adr/0018).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `fencerId` | string | oui |  |
+| `details` | object | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `set_fencer_rankings` — Classement d’entrée des tireurs
+
+*écriture, idempotent.* Classement d’entrée des tireurs (null : sans classement). Refusé (« draw_done ») une fois les poules tirées ou le tableau généré.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `rankings` | object[] | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `unregister_fencers` — Désinscrire des tireurs
+
+*⚠️ écriture, destructif.* Désinscrit des tireurs (« fencerIds ») ou tous (« all »). Avant le tirage seulement ; après, retirer le tireur (withdrawFencer).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `fencerIds` | string[] |  |  |
+| `all` | boolean |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `update_referee_details` — Modifier l’identité d’un arbitre
+
+*écriture, idempotent.* Identité d’un arbitre : nom, prénom, sexe, nation, club, licence, niveau. Jamais sa disponibilité (setRefereeAvailability).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `refereeId` | string | oui |  |
+| `details` | object | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `set_referee_availability` — Pointer des arbitres
+
+*écriture, idempotent.* Pointage des arbitres : disponibles (« available: true ») ou non pointés. Même effet que l’appel distant.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `refereeIds` | string[] | oui |  |
+| `available` | boolean | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `unregister_referee` — Désinscrire un arbitre
+
+*⚠️ écriture, destructif.* Désinscrit un arbitre. Refusé (« referee_busy ») s’il arbitre un match en cours.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `refereeId` | string | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
 ### `withdraw_fencer` — Retirer un tireur
 
 *⚠️ écriture, destructif.* Retire un tireur de l’épreuve : abandon (médical), forfait ou exclusion (« blackCard » : carton noir). À l’appel : statut seul. En poules : ses matchs non disputés sont perdus (DNS s’il n’a commencé aucun match). Au tableau : son match en cours est perdu, l’adversaire passe. Refus si le tableau est terminé ou si l’adversaire n’est pas encore connu. Épreuve par équipes : statut et motif seuls, rencontres inchangées (remplaçant : substitute_team_fencer). « dryRun: true » donne les matchs perdus sans rien écrire. Annulation : reinstate_fencer.
@@ -848,6 +1117,18 @@ Aucun argument.
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `add_referee_comment` — Commenter un arbitre (formateur)
+
+*écriture.* Commentaire d’un formateur sur un arbitre de l’épreuve (espace formateurs) : texte, auteur, match en cours. Arbitre inconnu : referee_not_found.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `refereeId` | string | oui |  |
+| `comment` | string | oui |  |
+| `author` | string / null |  |  |
+| `matchLabel` | string / null |  |  |
 
 ### `apply_formula_template` — Appliquer un modèle de formule
 
@@ -986,6 +1267,20 @@ Aucun argument.
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve (revision_conflict sinon) ; refusée avec « eventDayId » (une révision par épreuve) |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
+### `register_team` — Inscrire une équipe
+
+*écriture.* Épreuve par équipes : inscrit une équipe (nom, club ; club = nom par défaut ; rang d’entrée facultatif, docs/adr/0044). Inscription (docs/adr/0018), sans journal. Refus : épreuve individuelle (unsupported_format).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `name` | string | oui | Nom de l’équipe |
+| `club` | string |  | Club (défaut : le nom) |
+| `ranking` | integer |  | Rang d’entrée de l’équipe (1 = la meilleure, docs/adr/0044) |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
 ### `update_team` — Modifier une équipe
 
 *écriture.* Épreuve par équipes : modifie le nom, le club ou le rang d’entrée d’une équipe (ranking null : rang retiré, rang calculé sur les classements des titulaires puis le nom, docs/adr/0044). Sans journal (docs/adr/0018). Refus : épreuve individuelle (unsupported_format), équipe inconnue (team_not_found), après le tirage (draw_done).
@@ -997,6 +1292,46 @@ Aucun argument.
 | `name` | string |  | Nouveau nom |
 | `club` | string |  | Nouveau club |
 | `ranking` | integer / null |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `unregister_team` — Supprimer une équipe
+
+*⚠️ écriture, destructif.* Épreuve par équipes : supprime une équipe et sa composition. Refus après le tirage (draw_done), équipe inconnue (team_not_found).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `teamId` | string | oui | Identifiant de l’équipe |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `assign_team_fencer` — Placer un tireur dans une équipe
+
+*écriture, idempotent.* Épreuve par équipes : place un tireur de l’épreuve dans une équipe, titulaire ou remplaçant, à un ordre (déplacement dans la même équipe admis). Refus après le tirage (draw_done : seul le remplacement change alors la composition), équipe inconnue (team_not_found), tireur absent de l’épreuve (fencer_not_found) ou déjà dans une autre équipe (invalid_composition).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `teamId` | string | oui | Identifiant de l’équipe |
+| `fencerId` | string | oui | Identifiant du tireur |
+| `teamOrder` | integer | oui | Ordre dans l’équipe (dès 1) |
+| `isReserve` | boolean |  | Remplaçant (défaut : titulaire) |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `unassign_team_fencer` — Retirer un tireur d’une équipe
+
+*écriture.* Épreuve par équipes : retire un tireur d’une équipe. Refus après le tirage (draw_done), équipe inconnue (team_not_found), tireur absent de l’équipe (fencer_not_found).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `teamId` | string | oui | Identifiant de l’équipe |
+| `fencerId` | string | oui | Identifiant du tireur |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
