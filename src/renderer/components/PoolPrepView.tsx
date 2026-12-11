@@ -113,8 +113,8 @@ interface PoolPrepViewProps {
   /** Lancement : poules et réglages de la préparation, enregistrés avec elles (ADR-0066) */
   onPoolsConfirm: (pools: Pool[], preparation: PoolPreparation) => void;
   /**
-   * Poules lancées : sans modification, le bouton devient « Aller aux poules » (sans alerte),
-   * et « Annuler les modifications » revient aux poules lancées (#1992)
+   * Poules lancées : sans modification, le bouton devient « Aller aux poules » (sans alerte) ;
+   * « Repréparer » remplace « Annuler les modifications » de #1992 (ADR-0066)
    */
   onGoToPools?: () => void;
   onSkipPools?: () => void;

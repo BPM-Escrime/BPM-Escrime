@@ -705,6 +705,56 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
     expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'ra' })]);
   });
 
+  it('arbitre occupé ailleurs dans la journée, vue figée : avertissement sans refus (ADR-0053, 0066 §2)', async () => {
+    busy.value = {
+      rb: [
+        {
+          dayRefereeId: 'dr1',
+          refereeId: 'x',
+          competitionId: 'c2',
+          competitionTitle: 'Sabre U15',
+          kind: 'pool',
+          number: 3,
+          strip: 4,
+        },
+      ],
+    };
+    try {
+      const onRefereesChange = vi.fn();
+      setup({ editable: true, preparation, onRefereesChange });
+      fireEvent.click(document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!);
+      const rb = await screen.findByRole('button', { name: /Arbrb Prenomrb/ });
+      expect(rb).toHaveTextContent(/Occupé ailleurs : .*Sabre U15/);
+      fireEvent.click(rb);
+      expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+    } finally {
+      busy.value = {};
+    }
+  });
+
+  it('conflits de séparation affichés, sans « Optimiser » (tireurs figés, ADR-0066 §2)', () => {
+    const all = [1, 2, 3, 4, 5, 6, 7, 8].map(fencer);
+    const two = [
+      { ...pool(all.slice(0, 4)), id: 'p1', number: 1 },
+      { ...pool(all.slice(4)), id: 'p2', number: 2 },
+    ] as Pool[];
+    const byClub = {
+      ...preparation,
+      poolCount: 2,
+      separation: preparation.separation.map(c => ({ ...c, enabled: true })),
+    };
+    setup(
+      { editable: true, preparation: byClub, onReprepare: vi.fn() },
+      {
+        fencers: all,
+        initialPools: two,
+        draft: { pools: two, poolCount: 2, criteria: byClub.separation },
+      }
+    );
+    expect(document.querySelector('.pool-prep-conflict-summary')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Optimiser' })).toBeNull();
+  });
+
   it('piste modifiable tour ouvert (mode expert) : écrite par onStripChange, sans affichage anticipé', () => {
     const onStripChange = vi.fn();
     setup({ editable: true, preparation }, { expertMode: true, arenaCount: 3, onStripChange });
