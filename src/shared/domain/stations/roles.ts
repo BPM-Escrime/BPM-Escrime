@@ -5,6 +5,15 @@
  * Licensed under GPL-3.0
  */
 import { holdsLease, type CompetitionLease } from './lease';
+import {
+  acceptsScope,
+  PERMISSION_IDS,
+  scopeCovers,
+  scopeWithin,
+  type PermissionId,
+  type Scope,
+  type ScopeTarget,
+} from './permissions';
 
 /**
  * Droits d'une opération du contrat (type `Permission` du contrat). `checkin:write` et
@@ -55,18 +64,115 @@ export const STATION_RIGHTS: ReadonlySet<AccessRight> = new Set<AccessRight>([
   'remote:admin',
 ]);
 
-const COMPETITION_RIGHTS: readonly AccessRight[] = ALL_ACCESS_RIGHTS.filter(
-  r => !STATION_RIGHTS.has(r)
-);
+/**
+ * Permissions du catalogue (ADR-0054 § 1) accordées par chaque rôle système. Non modifiables.
+ * `score:correct_finished` : seulement admin et DT général (ADR-0054 § 1, réponse 7).
+ */
+const READ_PERMISSIONS: readonly PermissionId[] = ['competition:read', 'cards:read'];
+const SCORE_PERMISSIONS: readonly PermissionId[] = [
+  'score:write_pool',
+  'score:write_tableau',
+  'score:write_team',
+  'score:write_sabre_laser',
+  'score:dry_run',
+];
+const DAY_PERMISSIONS: readonly PermissionId[] = [
+  ...READ_PERMISSIONS,
+  'competition:create',
+  'competition:rename',
+  'competition:delete',
+  'formula:edit',
+  'pools:draw',
+  'pools:edit_order',
+  'pools:close',
+  'tableau:generate',
+  'tableau:edit_seeding',
+  'tableau:close_round',
+  'tableau:clear',
+  'ranking:adjust',
+  'fencers:create',
+  'fencers:update',
+  'fencers:delete',
+  'fencers:withdraw',
+  'fencers:reinstate',
+  'checkin:write',
+  ...SCORE_PERMISSIONS,
+  'score:correct_finished',
+  'referees:write',
+  'referees:assign',
+];
 
+export const SYSTEM_ROLE_PERMISSIONS: Readonly<Record<StationRole, ReadonlySet<PermissionId>>> = {
+  admin: new Set<PermissionId>(PERMISSION_IDS),
+  dayDirector: new Set(DAY_PERMISSIONS),
+  competitionDirector: new Set(DAY_PERMISSIONS.filter(p => p !== 'score:correct_finished')),
+  assistant: new Set<PermissionId>([...READ_PERMISSIONS, ...SCORE_PERMISSIONS, 'checkin:write']),
+  checkIn: new Set<PermissionId>([...READ_PERMISSIONS, 'checkin:write']),
+  referee: new Set<PermissionId>([...READ_PERMISSIONS, ...SCORE_PERMISSIONS]),
+  public: new Set<PermissionId>(READ_PERMISSIONS),
+};
+
+/**
+ * Droit historique (AccessRight, contrat actuel jusqu'au lot 3) → permissions du catalogue.
+ * Le droit est accordé si le rôle détient l'une de ces permissions (ADR-0054 § 1).
+ */
+export const LEGACY_RIGHT_PERMISSIONS: Readonly<Record<AccessRight, readonly PermissionId[]>> = {
+  'competition:read': ['competition:read'],
+  'cards:read': ['cards:read'],
+  'competition:write': [
+    'competition:create',
+    'competition:rename',
+    'competition:delete',
+    'formula:edit',
+    'pools:draw',
+    'pools:edit_order',
+    'pools:close',
+    'tableau:generate',
+    'tableau:edit_seeding',
+    'tableau:close_round',
+  ],
+  'structure:write': [
+    'pools:draw',
+    'pools:edit_order',
+    'pools:close',
+    'tableau:generate',
+    'tableau:edit_seeding',
+    'tableau:close_round',
+    'tableau:clear',
+    'ranking:adjust',
+  ],
+  'fencers:write': [
+    'fencers:create',
+    'fencers:update',
+    'fencers:delete',
+    'fencers:withdraw',
+    'fencers:reinstate',
+  ],
+  'checkin:write': ['checkin:write'],
+  'score:write': SCORE_PERMISSIONS,
+  'referees:write': ['referees:write', 'referees:assign'],
+  'club:read': ['club:read'],
+  'club:write': ['club:write'],
+  'station:admin': ['station:admin'],
+  'remote:admin': ['remote:admin'],
+};
+
+function legacyRights(role: StationRole): ReadonlySet<AccessRight> {
+  const perms = SYSTEM_ROLE_PERMISSIONS[role];
+  return new Set(
+    ALL_ACCESS_RIGHTS.filter(right => LEGACY_RIGHT_PERMISSIONS[right].some(p => perms.has(p)))
+  );
+}
+
+/** Matrice historique, dérivée des permissions des rôles système */
 export const ROLE_RIGHTS: Readonly<Record<StationRole, ReadonlySet<AccessRight>>> = {
-  admin: new Set(ALL_ACCESS_RIGHTS),
-  dayDirector: new Set(COMPETITION_RIGHTS),
-  competitionDirector: new Set(COMPETITION_RIGHTS),
-  assistant: new Set<AccessRight>([...READ, 'score:write', 'checkin:write']),
-  checkIn: new Set<AccessRight>([...READ, 'checkin:write']),
-  referee: new Set<AccessRight>([...READ, 'score:write']),
-  public: new Set<AccessRight>(READ),
+  admin: legacyRights('admin'),
+  dayDirector: legacyRights('dayDirector'),
+  competitionDirector: legacyRights('competitionDirector'),
+  assistant: legacyRights('assistant'),
+  checkIn: legacyRights('checkIn'),
+  referee: legacyRights('referee'),
+  public: legacyRights('public'),
 };
 
 /** Droits qui changent la structure d'une épreuve : bail exigé */
@@ -138,4 +244,73 @@ export function decideAccess(account: StationAccount, req: AccessRequest): Acces
     if (!canManageLeases(account)) return DENIED;
   }
   return { ok: true };
+}
+
+/** Droit accordé à un compte sur une portée (rôle, attribution ou retrait, ADR-0054 § 4) */
+export interface Grant {
+  permission: PermissionId;
+  scope: Scope;
+}
+
+/** Permissions effectives d'un compte : accordées par ses rôles et attributions, retraits */
+export interface EffectiveAccount {
+  id: string;
+  grants: readonly Grant[];
+  withdrawals: readonly Grant[];
+}
+
+export interface GrantRequest {
+  /** Permissions requises, combinées par ET (ADR-0054 § 5) */
+  permissions: readonly PermissionId[];
+  /** Cible, absente pour une opération du poste */
+  target?: ScopeTarget;
+  /** Poste appelant */
+  stationId: string;
+  /** Opération d'orchestration : bail exigé en plus de la portée */
+  leased?: boolean;
+  lease?: CompetitionLease | null;
+}
+
+export type GrantDecisionCode = 'permission_denied' | 'scope_denied' | 'lease_required';
+
+export type GrantDecision = { ok: true } | { ok: false; code: GrantDecisionCode };
+
+/**
+ * Décision par permissions et portées (ADR-0054 § 5). Ordre : retrait couvrant la cible ;
+ * pour chaque permission, une attribution sur une portée qui couvre la cible
+ * (`scope_denied` si le droit existe ailleurs seulement) ; puis bail pour l'orchestration.
+ */
+export function decideGrantAccess(account: EffectiveAccount, req: GrantRequest): GrantDecision {
+  for (const permission of req.permissions) {
+    const withdrawn = account.withdrawals.some(
+      w => w.permission === permission && scopeCovers(w.scope, req.target)
+    );
+    if (withdrawn) return { ok: false, code: 'permission_denied' };
+
+    const granted = account.grants.filter(g => g.permission === permission);
+    if (granted.length === 0) return { ok: false, code: 'permission_denied' };
+    if (!granted.some(g => scopeCovers(g.scope, req.target))) {
+      return { ok: false, code: 'scope_denied' };
+    }
+  }
+  if (req.leased && req.target !== undefined && !holdsLease(req.lease, req.stationId)) {
+    return { ok: false, code: 'lease_required' };
+  }
+  return { ok: true };
+}
+
+/** Une attribution est-elle valide : la permission accepte le type de portée ? */
+export function grantIsValid(grant: Grant): boolean {
+  return acceptsScope(grant.permission, grant.scope.type);
+}
+
+/**
+ * Anti-escalade (ADR-0054 § 2) : un compte ne peut accorder que ce qu'il détient, sur une
+ * portée incluse dans la sienne. Conservateur : un doute donne « non ».
+ */
+export function canGrant(granter: EffectiveAccount, grant: Grant): boolean {
+  if (!grantIsValid(grant)) return false;
+  return granter.grants.some(
+    g => g.permission === grant.permission && scopeWithin(grant.scope, g.scope)
+  );
 }

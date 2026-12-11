@@ -84,7 +84,7 @@ describe('rôles et droits', () => {
     expect(ROLE_RIGHTS.admin.size).toBe(ALL_ACCESS_RIGHTS.length);
   });
 
-  it("matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)", () => {
+  it('matrice historique dérivée des rôles système (ADR-0054 lot 2, docs/adr/0029)', () => {
     const rights = Object.fromEntries(
       Object.entries(ROLE_RIGHTS).map(([role, set]) => [role, [...set].sort()])
     );
