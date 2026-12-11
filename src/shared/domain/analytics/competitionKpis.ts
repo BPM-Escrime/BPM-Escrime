@@ -15,6 +15,7 @@ import {
   RemoteEvent,
 } from '../../types';
 import { referenceDuration, weaponCode, type DurationSources } from '../durations/matchDurations';
+import { compareEntryRank } from '../fencers/entryRank';
 import { estimatePhaseEta, median as medianOf } from '../../utils/phaseEta';
 import {
   allPlacesCompetitionBouts,
@@ -255,11 +256,7 @@ export function initialRankOf(fencers: Fencer[], fencerId: string): number | nul
   const present = fencers.filter(f => f.status !== FencerStatus.NOT_CHECKED_IN);
   const sorted = present
     .map((f, i) => ({ f, i }))
-    .sort((a, b) => {
-      const ra = a.f.ranking && a.f.ranking > 0 ? a.f.ranking : Infinity;
-      const rb = b.f.ranking && b.f.ranking > 0 ? b.f.ranking : Infinity;
-      return ra - rb || a.i - b.i;
-    });
+    .sort((a, b) => compareEntryRank(a.f, b.f) || a.i - b.i);
   const idx = sorted.findIndex(x => x.f.id === fencerId);
   return idx >= 0 ? idx + 1 : null;
 }

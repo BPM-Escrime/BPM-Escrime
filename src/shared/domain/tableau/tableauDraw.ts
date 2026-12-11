@@ -8,6 +8,7 @@
  * heure ni hasard global.
  * Licensed under GPL-3.0
  */
+import { entryRankOf, entryRankValue } from '../fencers/entryRank';
 
 /** Mode de tirage d'un tableau (formule, `TableauPhase.draw`) ; absent : strict */
 export type TableauDrawMode = 'strict' | 'pairs' | 'groups' | 'random';
@@ -88,8 +89,7 @@ export interface TableauDrawResult {
   notes: Record<string, TableauDrawNote>;
 }
 
-const ranked = (e: TableauDrawEntry): boolean =>
-  typeof e.entryRank === 'number' && Number.isFinite(e.entryRank) && e.entryRank > 0;
+const ranked = (e: TableauDrawEntry): boolean => entryRankValue(e.entryRank) !== null;
 
 const sameStanding = (a: TableauDrawEntry, b: TableauDrawEntry): boolean =>
   (a.tier ?? 0) === (b.tier ?? 0) && a.entryRank === b.entryRank;
@@ -259,10 +259,7 @@ export interface EntryRankedFencer {
  * reviennent au tirage du tableau (`drawTableau`, `byEntryRank`).
  */
 export function sortByEntryRank<T extends EntryRankedFencer>(fencers: readonly T[]): T[] {
-  const rank = (f: T) =>
-    typeof f.ranking === 'number' && Number.isFinite(f.ranking) && f.ranking > 0
-      ? f.ranking
-      : Infinity;
+  const rank = (f: T) => entryRankOf(f) ?? Infinity;
   const name = (f: T) => `${f.lastName ?? ''} ${f.firstName ?? ''}`.trim();
   return [...fencers].sort((a, b) => {
     const ra = rank(a);
@@ -285,10 +282,7 @@ export function drawByEntryRank<T extends EntryRankedFencer>(
   const byId = new Map(fencers.map(f => [f.id, f]));
   const entries: TableauDrawEntry[] = sortByEntryRank(fencers).map(f => ({
     id: f.id,
-    entryRank:
-      typeof f.ranking === 'number' && Number.isFinite(f.ranking) && f.ranking > 0
-        ? f.ranking
-        : null,
+    entryRank: entryRankOf(f),
   }));
   return entryOrder(entries, random).map(e => byId.get(e.id) as T);
 }

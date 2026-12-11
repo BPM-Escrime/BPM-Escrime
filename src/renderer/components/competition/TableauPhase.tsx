@@ -35,6 +35,7 @@ import { TableauDrawPanel } from '../tableau/TableauDrawPanel';
 import { TableauDrawStart } from '../tableau/TableauDrawStart';
 import { tableauEmplacements } from '../../../shared/domain/tableau/tableauCalculations';
 import { deriveFirstRound } from '../../../shared/domain/tableau/tableauTypes';
+import { entryRankOf } from '../../../shared/domain/fencers/entryRank';
 
 const TableauView = React.lazy(() => import('../TableauView'));
 
@@ -328,7 +329,7 @@ const TableauPhase: React.FC<TableauPhaseProps> = ({
               id: r.fencer.id,
               name: `${r.fencer.lastName.toUpperCase()} ${r.fencer.firstName ?? ''}`.trim(),
               affiliation: r.fencer.club || r.fencer.nationality || null,
-              entryRank: r.fencer.ranking ?? null,
+              entryRank: entryRankOf(r.fencer),
             }))}
             emplacements={tableauEmplacements(tableauMatches)}
             byEntryRank={byEntryRank}

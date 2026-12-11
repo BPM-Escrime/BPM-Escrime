@@ -5,6 +5,7 @@
  */
 
 import { Fencer, Pool, PoolRanking } from '../../types';
+import { compareEntryRank } from '../../domain/fencers/entryRank';
 import type { PdfTemplate } from '../../types/pdfTemplate.types';
 import { MAX_MATCHES_PER_PAGE_TABLEAU } from '../pdfConstants';
 import { exportFileName } from '../fileNames';
@@ -79,10 +80,7 @@ export async function exportFullCompetitionPDF(data: FullCompetitionExportData):
     'status',
   ];
   const byRanking = (list: Fencer[]) =>
-    [...list].sort(
-      (a, b) =>
-        (a.ranking ?? Infinity) - (b.ranking ?? Infinity) || a.lastName.localeCompare(b.lastName)
-    );
+    [...list].sort((a, b) => compareEntryRank(a, b) || a.lastName.localeCompare(b.lastName));
   // Plusieurs tours : une feuille d'appel par tour terminé, puis celle du tour courant
   const appelRounds = appelHistory.filter(r => r.length > 0);
   appelRounds.forEach((roundFencers, i) => {

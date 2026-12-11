@@ -18,6 +18,7 @@
 import type { TeamRow } from './team.types';
 import { titulars } from './relay';
 import type { TableauDrawEntry } from '../tableau/tableauDraw';
+import { entryRankValue } from '../fencers/entryRank';
 
 /** Classement d'un tireur (rang national…) ; absent ou ≤ 0 : non classé */
 export type FencerRankingOf = (fencerId: string) => number | null | undefined;
@@ -44,8 +45,7 @@ export const FFE_COUNTED_FENCERS = 3;
 /** Clé d'un rang FFE : total d'abord, meilleur numéro ensuite (deux nombres, une clé) */
 const FFE_KEY_SCALE = 1_000_000;
 
-const ranked = (n: number | null | undefined): n is number =>
-  typeof n === 'number' && Number.isFinite(n) && n > 0;
+const ranked = (n: number | null | undefined): n is number => entryRankValue(n) !== null;
 
 type EntryTeam = Pick<TeamRow, 'id' | 'ranking' | 'fencers'>;
 
