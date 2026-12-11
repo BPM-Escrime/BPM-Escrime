@@ -89,7 +89,8 @@ describe('ClubView', () => {
         lastName: 'Durand',
       })
     );
-    expect(api.listMembers).toHaveBeenCalledTimes(2);
+    // Annuaire (création puis relecture) + lecture de l'en-tête pour les anniversaires (#2681)
+    expect(api.listMembers).toHaveBeenCalledTimes(3);
   });
 
   it('archive un membre, affiche les archivés', async () => {

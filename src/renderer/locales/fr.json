@@ -3369,6 +3369,7 @@
     "print_arena_qr": "Imprimer les QR des pistes",
     "photo": "Photo",
     "birth_date_of": "Date de naissance de {{name}}",
+    "birthday_soon": "Anniversaire proche : {{names}}",
     "sort_by": "Trier par",
     "sort_name": "Nom",
     "sort_category": "Catégorie d'âge",
