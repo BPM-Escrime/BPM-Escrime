@@ -42,7 +42,7 @@ export const CompetitionProgressLine: React.FC<CompetitionProgressLineProps> = (
 
   return (
     <div className="comp-card-progress">
-      <span className="comp-progress-phase">{phaseText}</span>
+      <span className={`comp-progress-phase comp-phase-${phase.kind}`}>{phaseText}</span>
       {hasCount && (
         <>
           <span className="comp-progress-count">

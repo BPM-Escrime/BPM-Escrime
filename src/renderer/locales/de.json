@@ -2491,13 +2491,17 @@
     "sort_aria": "Wettbewerbe sortieren",
     "sort_date_desc": "Datum (neueste zuerst)",
     "sort_date_asc": "Datum (älteste zuerst)",
+    "sort_start_asc": "Startzeit",
     "sort_name_asc": "Name (A bis Z)",
     "status_draft": "Entwurf",
     "status_in_progress": "Läuft",
     "status_completed": "Abgeschlossen",
     "status_cancelled": "Abgesagt",
     "recent_title": "Zuletzt geöffnet",
-    "pin": "Anheften / lösen"
+    "pin": "Anheften / lösen",
+    "group_by_day": "Nach Turniertag gruppieren",
+    "group_outside": "Ohne Turniertag",
+    "group_count": "Wettbewerbe: {{n}}"
   },
   "trainingLauncher": {
     "title": "Trainingsmodus",

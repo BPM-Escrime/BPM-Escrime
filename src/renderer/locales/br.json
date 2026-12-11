@@ -2491,13 +2491,17 @@
     "sort_aria": "Rummañ ar genstrivadegoù",
     "sort_date_desc": "Deiziad (ar re nevez da gentañ)",
     "sort_date_asc": "Deiziad (ar re gozh da gentañ)",
+    "sort_start_asc": "Eur kregiñ",
     "sort_name_asc": "Anv (A da Z)",
     "status_draft": "Brassilh",
     "status_in_progress": "O vont en-dro",
     "status_completed": "Echu",
     "status_cancelled": "Nullet",
     "recent_title": "Nevez zo",
-    "pin": "Spilhennañ / dispilhennañ"
+    "pin": "Spilhennañ / dispilhennañ",
+    "group_by_day": "Strollañ dre devezh",
+    "group_outside": "Er-maez an devezh",
+    "group_count": "Kenstrivadegoù : {{n}}"
   },
   "trainingLauncher": {
     "title": "Mod embregerezh",

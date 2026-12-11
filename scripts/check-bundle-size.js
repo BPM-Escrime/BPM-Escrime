@@ -38,7 +38,9 @@ const BUDGETS = {
   // détachées, multi-écrans #2610, ADR-0061 (≈ 9.96 MiB).
   // Relevé de 10.05 à 10.15 MiB (11 déc. 2026, accord du mainteneur) : raison des boutons
   // désactivés #2638 (30 libellés en 10 langues, ReasonButton ; ≈ 10.06 MiB, dev à 10.03 MiB).
-  total: 10.15 * MiB,
+  // Relevé de 10.15 à 10.25 MiB (11 déc. 2026, accord du mainteneur) : accueil regroupé par
+  // journée, tri par heure de début, carte enrichie #2699 (≈ 10.154 MiB, dev à 10.145 MiB).
+  total: 10.25 * MiB,
 };
 
 function walkJsFiles(dir) {

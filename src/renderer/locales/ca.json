@@ -2491,13 +2491,17 @@
     "sort_aria": "Ordena les competicions",
     "sort_date_desc": "Data (més recents primer)",
     "sort_date_asc": "Data (més antigues primer)",
+    "sort_start_asc": "Hora d'inici",
     "sort_name_asc": "Nom (A a Z)",
     "status_draft": "Esborrany",
     "status_in_progress": "En curs",
     "status_completed": "Finalitzada",
     "status_cancelled": "Cancel·lada",
     "recent_title": "Recents",
-    "pin": "Fixa / desfixa"
+    "pin": "Fixa / desfixa",
+    "group_by_day": "Agrupar per jornada",
+    "group_outside": "Fora de jornada",
+    "group_count": "Proves: {{n}}"
   },
   "trainingLauncher": {
     "title": "Mode entrenament",

@@ -56,7 +56,7 @@ Départ depuis les fichiers de la fédération, titre, date, horaires (appel, sc
 
 ## Liste des compétitions
 
-Onglet **Général** : une carte par compétition (arme, catégorie, lieu, nombre de tireurs), export `.bpm`.
+Onglet **Général** : une carte par compétition (arme en couleur, catégorie, lieu, horaires, phase en cours sur une échelle de gris, nombre de tireurs), export `.bpm`. Tris par date, par **heure de début** ou par nom.
 
 ![Liste des compétitions](screenshots/03-competitions.png)
 
@@ -167,6 +167,10 @@ Paramètres → **Système** : canal de mise à jour, proxy, **Agent IA (MCP)** 
 Accueil → **Journées** : épreuves d'une même salle regroupées, pistes de la salle, arbitres saisis une fois et reportés selon leur arme. Voir [JOURNEE_MULTI_EPREUVES.md](JOURNEE_MULTI_EPREUVES.md).
 
 ![Journée multi-épreuves](screenshots/21-journee-multi-epreuves.png)
+
+Accueil → **Regrouper par journée** (visible dès qu'une journée contient une épreuve affichée) : un groupe par journée, puis « Hors journée » ; le tri s'applique dans chaque groupe.
+
+![Accueil regroupé par journée](screenshots/38-accueil-journees.png)
 
 ## Mode Club : membres
 

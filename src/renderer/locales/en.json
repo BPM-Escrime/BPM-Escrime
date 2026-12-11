@@ -2491,13 +2491,17 @@
     "sort_aria": "Sort competitions",
     "sort_date_desc": "Date (newest first)",
     "sort_date_asc": "Date (oldest first)",
+    "sort_start_asc": "Start time",
     "sort_name_asc": "Name (A to Z)",
     "status_draft": "Draft",
     "status_in_progress": "In progress",
     "status_completed": "Completed",
     "status_cancelled": "Cancelled",
     "recent_title": "Recent",
-    "pin": "Pin / unpin"
+    "pin": "Pin / unpin",
+    "group_by_day": "Group by day",
+    "group_outside": "Not in a day",
+    "group_count": "Events: {{n}}"
   },
   "trainingLauncher": {
     "title": "Training mode",
