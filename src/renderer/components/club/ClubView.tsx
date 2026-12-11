@@ -27,6 +27,7 @@ import { ClubSyncModal } from './ClubSyncModal';
 import { ClubPicker } from './ClubPicker';
 import { ClubIdentityCard } from './ClubIdentityCard';
 import { ClubBirthdayCake } from './ClubBirthdayCake';
+import { useClubBirthdayCake } from './useClubBirthdayCake';
 import { membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
 import type { ClubSettings, ClubSyncState } from '../../../shared/types/club';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -99,6 +100,7 @@ const ClubSpace: React.FC<{
   const [membersCount, setMembersCount] = useState<number | null>(null);
   // Anniversaires à ± 3 jours, affichés par un gâteau dans l'en-tête (#2681)
   const [birthdaysSoon, setBirthdaysSoon] = useState<string[]>([]);
+  const birthdayCake = useClubBirthdayCake();
   const [cardsPrinted, setCardsPrinted] = useState(readCardsPrinted);
   // Synchronisation menu global ↔ onglet Séances (chacun recharge quand l'autre modifie)
   const [menuRevision, setMenuRevision] = useState(0);
@@ -250,7 +252,7 @@ const ClubSpace: React.FC<{
         <div className="club-grow">
           <div className="club-title-group">
             <h1 className="club-header-title">{settings.name || t('club.default_name')}</h1>
-            {birthdaysSoon.length > 0 && (
+            {birthdayCake && birthdaysSoon.length > 0 && (
               <ClubBirthdayCake
                 title={t('club.birthday_soon', { names: birthdaysSoon.join(', ') })}
               />
