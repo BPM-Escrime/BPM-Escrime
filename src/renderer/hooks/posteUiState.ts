@@ -93,3 +93,32 @@ export function writePoolDraft<T>(competitionId: string, pools: T[] | null): voi
     /* stockage indisponible : le tirage sera refait */
   }
 }
+
+const entryOrderKey = (competitionId: string) => `bellepoule-entryorder-${competitionId}`;
+
+/**
+ * Ordre d'entrée provisoire tiré par l'écran pour la préparation du premier tour (ADR-0048 amendée
+ * le 2026-12-11) : gardé par le poste avec le tirage non lancé, envoyé au lancement, où le moteur
+ * le fige. Lecture tolérante ; null : à tirer
+ */
+export function readEntryOrderDraft(competitionId: string): string[] | null {
+  try {
+    const raw = localStorage.getItem(entryOrderKey(competitionId));
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return Array.isArray(parsed) && parsed.every(id => typeof id === 'string')
+      ? (parsed as string[])
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Garde (ou efface, avec null) l'ordre d'entrée provisoire de ce poste */
+export function writeEntryOrderDraft(competitionId: string, order: string[] | null): void {
+  try {
+    if (order) localStorage.setItem(entryOrderKey(competitionId), JSON.stringify(order));
+    else localStorage.removeItem(entryOrderKey(competitionId));
+  } catch {
+    /* stockage indisponible : l'ordre sera tiré de nouveau */
+  }
+}

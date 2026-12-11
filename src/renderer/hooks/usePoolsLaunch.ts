@@ -53,7 +53,12 @@ export function usePoolsLaunch(competitionId: string | undefined) {
   const { showToast } = useToast();
   const { t } = useTranslation();
   return useCallback(
-    async (pools: Pool[], engineDraw?: EngineDrawInput): Promise<RecordScoreOutcome> => {
+    async (
+      pools: Pool[],
+      engineDraw?: EngineDrawInput,
+      /** Ordre d'entrée de la préparation : figé par le moteur s'il ne l'est pas (ADR-0048) */
+      entryOrder?: string[]
+    ): Promise<RecordScoreOutcome> => {
       if (!competitionId || pools.length === 0) return 'local';
       try {
         // Pertes de scores déjà confirmées par le DT (confirmScoresLoss) : remplacement admis
@@ -62,6 +67,7 @@ export function usePoolsLaunch(competitionId: string | undefined) {
           ...(engineDraw
             ? { ...engineDraw, poolCount: pools.length }
             : { composition: poolComposition(pools) }),
+          ...(entryOrder ? { entryOrder } : {}),
           replace: true,
         });
         return 'recorded';

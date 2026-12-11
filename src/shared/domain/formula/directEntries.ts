@@ -146,6 +146,30 @@ function inOrderOf<T extends Fencer>(
 }
 
 /**
+ * Ordre d'entrée proposé par l'écran au lancement des poules (`generatePools.entryOrder`, ADR-0048
+ * amendée le 2026-12-11) : null s'il est recevable. « fencers » : pas exactement les tireurs
+ * présents (oubli, répétition, inconnu) ; « rank » : rang d'entrée pas croissant, non classés pas à
+ * la fin (seuls ex aequo et non classés se permutent)
+ */
+export function entryOrderIssue(
+  order: readonly string[],
+  fencers: readonly Fencer[]
+): 'fencers' | 'rank' | null {
+  const present = new Map(fencers.filter(isPresentFencer).map(f => [f.id, f]));
+  if (
+    order.length !== present.size ||
+    new Set(order).size !== order.length ||
+    order.some(id => !present.has(id))
+  )
+    return 'fencers';
+  for (let i = 1; i < order.length; i++) {
+    if (entryRankOf(present.get(order[i - 1])!) > entryRankOf(present.get(order[i])!))
+      return 'rank';
+  }
+  return null;
+}
+
+/**
  * Ordre du serpentin d'un premier tour de poules (ADR-0048 : « Un tour de poules répartit cet
  * ordre d'entrée en serpentin » ; FIE o.68.1) : l'ordre d'entrée de l'épreuve, figé au premier
  * tirage (`entryOrder`), ex aequo et non classés déjà tirés au sort ; pas encore figé : tiré avec

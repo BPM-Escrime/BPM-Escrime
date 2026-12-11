@@ -1,6 +1,6 @@
 # ADR-0048 — Entrées directes à une phase de la formule, effectif cible, et tableau qui suit un tableau arrêté (tableau préliminaire, composition en blocs)
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-11-29) ; amendée le 2026-11-29 (ordre d'entrée de l'épreuve figé dans `entryOrder` ; validé par le mainteneur) ; amendée le 2026-11-29 (plages `initial` en places de l'ordre d'entrée, phrases alignées ; validé par le mainteneur) ; amendée le 2026-11-29 (`ties` d'une entrée `from: <phase>` à sa borne de fin, barrage, ADR-0049 ; validé par le mainteneur) ; amendement du 2026-12-11 (ordre d'entrée tiré par l'écran, transmis à `generatePools`, #2663) : **proposé, à valider par le mainteneur**
 - **Date** : 2026-11-29
 - **Tickets** : #1948 (lot 3, étape G5), #2356, #2357 ; précise [ADR-0036](0036-formule-v2-arbre-par-phase.md) (phases), [ADR-0037](0037-deroule-genere-par-la-formule.md) (tableau arrêté, phase qui suit), [ADR-0041](0041-controles-structure-mode-expert.md) (S2, S3, S4), [ADR-0042](0042-moteur-formules-multi-tours.md) (tirage des tours suivants, un seul tableau), [ADR-0045](0045-tirage-du-tableau.md) (tirage) ; s'appuie sur [ADR-0002](0002-couches-et-dependances.md), [ADR-0007](0007-format-evenement.md), [ADR-0017](0017-projections-etat-epreuve.md), [ADR-0040](0040-ex-aequo-a-la-barre.md)
 
@@ -72,6 +72,15 @@
   numéros de série FFE commencent à 1001). Cet ordre est figé au premier tirage dans l'état de
   session, `entryOrder` (liste d'identifiants), sans migration ni événement ; il est rendu par
   `getCompetitionState`.
+- _(amendement du 2026-12-11, #2663 ; proposé, à valider par le mainteneur)_ Un seul ordre,
+  figé par le moteur, relu par l'écran. `generatePools` accepte l'entrée facultative
+  `entryOrder` : l'ordre d'entrée sur lequel l'écran a préparé le tour (sa composition ou son
+  aperçu). Le moteur la valide : mêmes tireurs que les présents de l'épreuve, rang d'entrée
+  croissant, non classés à la fin (seuls ex aequo et non classés permutés). Ordre pas encore figé
+  et premier tour : il fige cet ordre à la place de son propre tirage. Ordre déjà figé : l'entrée
+  doit lui être identique. Sinon : refus `invalid_composition`. Sans `entryOrder` (MCP) : le
+  moteur tire et fige, comme avant. L'écran relit l'ordre figé ; tant qu'il ne l'est pas, il tire
+  un ordre provisoire (même fonction du domaine, hasard injecté) et l'envoie au lancement.
 
 **Ordre d'entrée de la phase : blocs**
 

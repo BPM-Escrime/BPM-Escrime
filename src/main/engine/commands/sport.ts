@@ -286,6 +286,8 @@ export interface GeneratePoolsOptions {
    * courant compris (tours multiples, rapières).
    */
   composition?: PoolCompositionInput[];
+  /** Ordre d'entrée de l'écran, figé au premier tirage (ADR-0048 amendée le 2026-12-11) */
+  entryOrder?: string[];
 }
 
 /**
@@ -298,7 +300,7 @@ export function generatePools(
   options: GeneratePoolsOptions = {}
 ) {
   const comp = getCompetitionOrThrow(ctx, competitionId);
-  const { session, frozen } = readDrawSession(ctx, competitionId, 'pools');
+  const { session, frozen } = readDrawSession(ctx, competitionId, 'pools', options.entryOrder);
   // Épreuve par équipes : la commande d'équipe tire les poules (docs/adr/0024)
   if (comp.isTeamEvent) {
     throw new CommandError(

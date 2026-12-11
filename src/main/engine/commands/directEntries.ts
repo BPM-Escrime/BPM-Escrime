@@ -23,6 +23,7 @@ import {
   directFromPhase,
   entrantQualifiers,
   entryContextOf,
+  entryOrderIssue,
   hasDirectEntries,
   initialEntryOrder,
   isPresentFencer,
@@ -39,7 +40,7 @@ import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
 import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
-import type { CommandContext } from './context';
+import { CommandError, type CommandContext } from './context';
 import { readSession } from './sessionView';
 
 type Session = Record<string, unknown>;
@@ -180,12 +181,15 @@ export function entryOrderOfBracket(
  * s'il ne l'est pas (ADR-0048) : écartés, entrées et composition sont calculés sur cet ordre, et
  * `frozen` s'écrit avec le tirage, dans la même transaction. `pools` : un tour de poules suivant
  * n'est pas un premier tirage. `tableau` d'une épreuve sans poules : pas de gel ici, le tableau
- * fige l'ordre de son tirage (`entryOrderOfBracket`)
+ * fige l'ordre de son tirage (`entryOrderOfBracket`). `proposed` : ordre d'entrée de l'écran
+ * (generatePools, ADR-0048 amendée le 2026-12-11) ; figé à la place du tirage du moteur, ou
+ * identique à l'ordre déjà figé, sinon `invalid_composition`
  */
 export function readDrawSession(
   ctx: CommandContext,
   competitionId: string,
-  kind: 'pools' | 'tableau' = 'tableau'
+  kind: 'pools' | 'tableau' = 'tableau',
+  proposed?: readonly string[]
 ): {
   session: Session;
   frozen: { entryOrder?: string[] };
@@ -193,13 +197,17 @@ export function readDrawSession(
   frozenAt: (order: readonly string[]) => { entryOrder?: string[] };
 } {
   const stored = readSession(ctx, competitionId);
+  const fencers = ctx.db.getFencersByCompetition(competitionId);
+  if (proposed) assertProposedEntryOrder(stored, fencers, proposed);
   const first =
     kind === 'tableau'
       ? stored.skipPoolPhase !== true
       : Math.max(1, Number(stored.currentPoolRound ?? 1) || 1) === 1;
-  const frozen = first
-    ? entryOrderPatch(stored, ctx.db.getFencersByCompetition(competitionId))
-    : {};
+  const frozen = !first
+    ? {}
+    : proposed && !Array.isArray(stored.entryOrder)
+      ? { entryOrder: [...proposed] }
+      : entryOrderPatch(stored, fencers);
   return {
     session: frozen.entryOrder ? { ...stored, entryOrder: frozen.entryOrder } : stored,
     frozen,
@@ -208,6 +216,37 @@ export function readDrawSession(
         ? frozen
         : entryOrderOfBracket(stored, ctx.db.getFencersByCompetition(competitionId), order),
   };
+}
+
+/** Ordre d'entrée de l'écran : identique à l'ordre figé, sinon recevable (`entryOrderIssue`) */
+function assertProposedEntryOrder(
+  session: Session,
+  fencers: readonly Fencer[],
+  proposed: readonly string[]
+): void {
+  if (Array.isArray(session.entryOrder)) {
+    const frozen = session.entryOrder as unknown[];
+    if (frozen.length !== proposed.length || frozen.some((id, i) => id !== proposed[i])) {
+      throw new CommandError(
+        'invalid_composition',
+        'Ordre d’entrée différent de l’ordre figé au premier tirage (ADR-0048) : relire l’épreuve'
+      );
+    }
+    return;
+  }
+  const issue = entryOrderIssue(proposed, fencers);
+  if (issue === 'fencers') {
+    throw new CommandError(
+      'invalid_composition',
+      'Ordre d’entrée refusé : chaque tireur présent une fois, et lui seul'
+    );
+  }
+  if (issue === 'rank') {
+    throw new CommandError(
+      'invalid_composition',
+      'Ordre d’entrée refusé : rang d’entrée croissant, non classés à la fin (seuls ex aequo et non classés permutés)'
+    );
+  }
 }
 
 /**

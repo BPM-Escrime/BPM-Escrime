@@ -56,7 +56,7 @@ import PoolsPhase from './competition/PoolsPhase';
 import { rankingNextRoundAction, rankingTableauNavAction } from './competition/competitionDerived';
 import { useBpmClient } from '../api/BpmClientContext';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
-import { writePoolDraft } from '../hooks/posteUiState';
+import { writeEntryOrderDraft, writePoolDraft } from '../hooks/posteUiState';
 import { formatDay } from '../../shared/utils/localeFormat';
 
 // Modales ouvertes à la demande : hors du chunk CompetitionView (budget check:bundle-size)
@@ -154,6 +154,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     loadFencers,
     handleAppelStateChange,
     getSeededCheckedInFencers,
+    getPoolEntryOrder,
     poolMaxScore,
     minFencersPerPool,
     maxFencersPerPool,
@@ -636,15 +637,18 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
                 // Lancement par le moteur (generatePools, PoolsGenerated au journal, docs/adr/0017) :
                 // poules, vagues du tour et phase relues dans l'état de l'épreuve
                 // Ordre d'entrée provisoire : le moteur le fige et tire (ADR-0048)
+                // Ordre d'entrée de la préparation : un seul ordre, figé par le moteur (ADR-0048)
                 const outcome = await launchPools(
                   confirmedPools,
                   entryOrderProvisional
                     ? { minPerPool: minFencersPerPool, maxPerPool: maxFencersPerPool }
-                    : undefined
+                    : undefined,
+                  getPoolEntryOrder()
                 );
                 if (outcome === 'refused') return;
                 // Tirage lancé : la préparation gardée par le poste n'a plus lieu d'être
                 writePoolDraft(competition.id, null);
+                writeEntryOrderDraft(competition.id, null);
                 setRelaunchPending(false);
                 setPoolPrepDraft(null);
                 if (outcome === 'recorded') {

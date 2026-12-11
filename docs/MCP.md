@@ -663,6 +663,7 @@ Aucun argument.
 | `maxPerPool` | integer |  | Tireurs par poule, maximum (défaut 7) |
 | `separation` | `byRanking`, `byClub`, `byRegion`, `byNation`[] |  | Critères actifs, par priorité (comme l’écran) : serpentin, puis échanges avec les rangs voisins (FIE o.68.2), têtes de poule fixes, le moins de tireurs déplacés ; un critère ne cède jamais à un critère moins prioritaire. Défaut : ["byRanking", "byClub", "byRegion"] |
 | `composition` | object[] |  | Poules préparées par le DT (écran) : pas de tirage ; « refereeIds » écrits avec les poules (docs/adr/0053) |
+| `entryOrder` | string[] |  | Ordre d’entrée de l’épreuve sur lequel l’écran a préparé le tour : chaque tireur présent une fois, rang d’entrée croissant, non classés à la fin (ex aequo et non classés tirés au sort, FIE o.68.1). Premier tour sans ordre figé : figé à la place du tirage du moteur ; ordre déjà figé : doit lui être identique (sinon invalid_composition). Absent : le moteur tire et fige (docs/adr/0048) |
 | `replace` | boolean |  | Remplacer des poules ou un tableau existants |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |

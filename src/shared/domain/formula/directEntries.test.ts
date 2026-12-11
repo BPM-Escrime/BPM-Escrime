@@ -11,6 +11,7 @@ import {
   isEntryOrderProvisional,
   directFromPhase,
   phaseEntrants,
+  entryOrderIssue,
   poolEntryOrder,
   poolRoundEntrants,
   type EntryContext,
@@ -353,6 +354,26 @@ describe('serpentin du premier tour : ordre d’entrée, non classés et ex aequ
     const ranked = { ...fencer(18), ranking: 2 };
     const out = ids(poolEntryOrder([late, ranked, ...field], frozen, mulberry32(1)));
     expect(out).toEqual([...frozen.slice(0, 2), 'f18', ...frozen.slice(2), 'f17']);
+  });
+
+  it('ordre proposé par l’écran (ADR-0048 amendée le 2026-12-11) : seuls ex aequo et non classés permutés', () => {
+    const drawn = ids(poolEntryOrder(field, undefined, mulberry32(9)));
+    expect(entryOrderIssue(drawn, field)).toBeNull();
+    // Ex aequo et non classés permutés : recevable
+    const swapped = [...drawn.slice(0, 4), drawn[5], drawn[4], ...drawn.slice(6, 15), drawn[15]];
+    expect(
+      entryOrderIssue([...swapped.slice(0, 7), ...drawn.slice(7).reverse()], field)
+    ).toBeNull();
+    // Classés permutés, non classé avant un classé
+    expect(entryOrderIssue([drawn[1], drawn[0], ...drawn.slice(2)], field)).toBe('rank');
+    expect(entryOrderIssue([drawn[10], ...drawn.filter(x => x !== drawn[10])], field)).toBe('rank');
+    // Oubli, répétition, inconnu, absent (non pointé)
+    expect(entryOrderIssue(drawn.slice(1), field)).toBe('fencers');
+    expect(entryOrderIssue([...drawn.slice(0, 15), drawn[0]], field)).toBe('fencers');
+    expect(entryOrderIssue([...drawn.slice(0, 15), 'x'], field)).toBe('fencers');
+    const absent = { ...fencer(20, FencerStatus.NOT_CHECKED_IN), ranking: undefined };
+    expect(entryOrderIssue([...drawn, absent.id], [...field, absent])).toBe('fencers');
+    expect(entryOrderIssue(drawn, [...field, absent])).toBeNull();
   });
 
   it('formule à entrées directes, premier tour sans bloc : tireurs libres dans l’ordre d’entrée', () => {
