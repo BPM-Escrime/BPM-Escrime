@@ -420,7 +420,7 @@ export const contract = {
         .array(z.enum(['byRanking', 'byClub', 'byRegion', 'byNation']))
         .optional()
         .describe(
-          'Critères actifs, par priorité (comme l’écran) : avant « byRanking », ils priment sur le classement ; après, échanges dans le chapeau. Défaut : ["byRanking", "byClub", "byRegion"]'
+          'Critères actifs, par priorité (comme l’écran) : serpentin, puis échanges avec les rangs voisins (FIE o.68.2), têtes de poule fixes, le moins de tireurs déplacés ; un critère ne cède jamais à un critère moins prioritaire. Défaut : ["byRanking", "byClub", "byRegion"]'
         ),
       composition: z
         .array(PoolCompositionItem)

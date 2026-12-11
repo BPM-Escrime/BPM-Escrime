@@ -888,7 +888,7 @@ describe('distributeFencersToPoolsSerpentine — classement déplaçable', () =>
   }));
   const poolOf = (pools: Fencer[][], id: string) => pools.findIndex(p => p.some(f => f.id === id));
 
-  it('club avant classement : descente hors du chapeau pour éviter le conflit', () => {
+  it('club avant classement : échange avec le rang voisin pour éviter le conflit', () => {
     // C : 3 tireurs / 3 poules → quota 1 par poule
     const fs = fencers.map(f => (['f5', 'f6'].includes(f.id) ? { ...f, club: f.id } : f));
     const pools = distributeFencersToPoolsSerpentine(fs, 3, ['byClub'], [], Math.random);
@@ -940,13 +940,13 @@ describe('distributeFencersToPoolsSerpentine — classement déplaçable', () =>
     ]);
   });
 
-  it('club après classement : pas de descente hors du chapeau', () => {
+  it('club après classement : club de 4 sur 3 poules, une poule à 2 tolérée (k mod P)', () => {
     const pools = distributeFencersToPoolsSerpentine(fencers, 3, [], ['byClub'], Math.random);
     expect(poolOf(pools, 'f4')).toBe(poolOf(pools, 'f3'));
     expect(pools.map(p => p.length)).toEqual([3, 3, 3]);
   });
 
-  it('club après classement : échange dans le chapeau si possible', () => {
+  it('club après classement : échange avec le rang voisin (+1)', () => {
     const fs = fencers.map(f => (f.id === 'f5' ? { ...f, club: 'W' } : f));
     const pools = distributeFencersToPoolsSerpentine(fs, 3, [], ['byClub'], Math.random);
     expect(poolOf(pools, 'f5')).toBe(poolOf(pools, 'f3'));

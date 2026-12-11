@@ -186,7 +186,7 @@ export interface TeamPoolsDraw {
   random: () => number;
 }
 
-/** Serpentin au rang d'entrée, puis clubs séparés dans le chapeau (défaut du tour individuel) */
+/** Serpentin au rang d'entrée, puis décalage par club (défaut du tour individuel) */
 const TEAM_POOL_SEPARATION: readonly PoolSeparation[] = [
   { key: 'byRanking', enabled: true },
   { key: 'byClub', enabled: true },
