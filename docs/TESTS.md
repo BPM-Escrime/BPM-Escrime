@@ -123,7 +123,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 54 | 296 |
 | `src/renderer/components/` | 191 | 1202 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
-| `src/remote/` | 67 | 512 |
+| `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 111 | 1405 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **846** | **7014** |
+| **Total** | **847** | **7025** |
 
-Unitaires : 818 fichiers, 6946 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 819 fichiers, 6957 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -10679,6 +10679,27 @@ Unitaires : 818 fichiers, 6946 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - charge le module sans script inline et branche afterScore
   - portrait et paysage : cibles tactiles \>= 44 px dans les deux orientations
   - clés i18n présentes dans les dix langues
+
+</details>
+
+<details>
+<summary><code>src/remote/js/refereeIncident.test.ts</code> — 11 tests</summary>
+
+- **refereeIncident.js isConventionalWeapon**
+  - épée, fleuret et sabre conventionnels seulement
+- **refereeIncident.js chronoFromParts**
+  - accepte une valeur dans la période
+  - accepte 00:00 et la durée maximale exacte
+  - refuse un temps supérieur à la période
+  - refuse les valeurs hors bornes ou non entières
+  - centièmes absents : 0
+- **refereeIncident.js csToParts**
+  - découpe les centièmes et aller-retour avec chronoFromParts
+  - borne à 0 pour une valeur négative
+- **refereeIncident.js incidentDetail**
+  - motifs d interruption : le motif seul
+  - abandon : tireur A ou B obligatoire
+  - motif inconnu refusé
 
 </details>
 
