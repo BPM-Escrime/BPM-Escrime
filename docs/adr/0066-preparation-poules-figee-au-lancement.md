@@ -2,7 +2,7 @@
 
 - **Statut** : Proposée
 - **Date** : 2026-12-11
-- **Tickets** : à créer
+- **Tickets** : #2679
 
 ## Contexte
 
