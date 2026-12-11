@@ -22,6 +22,15 @@ export interface CliOptions {
   mcpPrintConfig: boolean;
   /** Régénère le jeton MCP avant de l'afficher (implique --mcp-print-config) */
   mcpNewToken: boolean;
+  /**
+   * Serveur distant (tablettes, arènes) démarré au lancement pour l'épreuve
+   * `remoteCompetition` (implique --headless). Sans `--remote-competition` : l'unique épreuve
+   * de la base, sinon refus au démarrage.
+   */
+  remote: boolean;
+  remoteCompetition: string | null;
+  /** Port du serveur distant (défaut : port libre à partir de 8066, comme l'écran) */
+  remotePort: number | null;
 }
 
 /** Valeur d'une option : `--opt=valeur` ou `--opt valeur` */
@@ -47,12 +56,22 @@ export function parseCliArgs(
   const mcpPrintConfig = argv.includes('--mcp-print-config') || mcpNewToken;
   const port = Number(optionValue(argv, '--mcp-port'));
   const mcpPort = Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : null;
+  const remote = argv.includes('--remote');
+  const remotePortValue = Number(optionValue(argv, '--remote-port'));
+  const remotePort =
+    Number.isInteger(remotePortValue) && remotePortValue >= 1024 && remotePortValue <= 65535
+      ? remotePortValue
+      : null;
   return {
     headless:
       argv.includes('--headless') ||
       env.BPM_ESCRIME_HEADLESS === '1' ||
       !!batchImport ||
-      mcpPrintConfig,
+      mcpPrintConfig ||
+      remote,
+    remote,
+    remoteCompetition: optionValue(argv, '--remote-competition'),
+    remotePort,
     batchImport,
     dryRun: argv.includes('--dry-run'),
     mcp: argv.includes('--mcp') || mcpPort !== null,
