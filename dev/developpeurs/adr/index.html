@@ -3326,7 +3326,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0061-fenetres-competition-detachees/">0061</a></td>
 <td>Une compétition se détache dans sa propre fenêtre (multi-écrans) par <code>window.open</code>, rattachée par <code>postMessage</code> ; une instance, aucun canal IPC</td>
-<td>Acceptée</td>
+<td>Acceptée (amendée)</td>
 </tr>
 <tr>
 <td><a href="0062-avancement-epreuves-accueil/">0062</a></td>
@@ -3352,6 +3352,11 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <td><a href="0066-preparation-poules-figee-au-lancement/">0066</a></td>
 <td>La préparation des poules se fige au lancement : réglages (nombre, tailles, séparation) dans <code>PoolsGenerated</code> (champ facultatif), vue en lecture seule (piste et arbitre modifiables tour ouvert), « Repréparer » pour modifier, brouillon complet sur le poste</td>
 <td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="0067-onglet-salle-etat-temporel-journee/">0067</a></td>
+<td>Onglet « Salle » d'une journée : requête <code>getDayTimeline</code>, fin estimée par le planificateur de journée recalé, pastille rouge = blocage (règles dans <code>shared/domain/dayTimeline</code>), seuils du poste ; détachable (amende l'ADR-0061)</td>
+<td>Proposée</td>
 </tr>
 </tbody>
 </table>

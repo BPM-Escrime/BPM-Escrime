@@ -2552,22 +2552,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-112" class="md-nav__link">
+  <a href="#référence-des-outils-113" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (112)
+        Référence des outils (113)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (112)">
+    <nav class="md-nav" aria-label="Référence des outils (113)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-41" class="md-nav__link">
+  <a href="#en-lecture-42" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (41)
+        En lecture (42)
       </span>
     </span>
   </a>
@@ -2997,6 +2997,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_formula_templates</code> — Lister les modèles de formule
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_day_timeline--salle--état-temporel-de-la-journée" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_day_timeline</code> — Salle : état temporel de la journée
       </span>
     </span>
   </a>
@@ -4559,22 +4570,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#référence-des-outils-112" class="md-nav__link">
+  <a href="#référence-des-outils-113" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Référence des outils (112)
+        Référence des outils (113)
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Référence des outils (112)">
+    <nav class="md-nav" aria-label="Référence des outils (113)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#en-lecture-41" class="md-nav__link">
+  <a href="#en-lecture-42" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        En lecture (41)
+        En lecture (42)
       </span>
     </span>
   </a>
@@ -5004,6 +5015,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code>list_formula_templates</code> — Lister les modèles de formule
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_day_timeline--salle--état-temporel-de-la-journée" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>get_day_timeline</code> — Salle : état temporel de la journée
       </span>
     </span>
   </a>
@@ -6299,9 +6321,9 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <code>src/shared</code>, les cartons dans <code>record_score</code> et l'affectation des arbitres par <code>refereeManager</code>.</p>
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-<h2 id="référence-des-outils-112">Référence des outils (112)<a class="headerlink" href="#référence-des-outils-112" title="Permanent link">&para;</a></h2>
+<h2 id="référence-des-outils-113">Référence des outils (113)<a class="headerlink" href="#référence-des-outils-113" title="Permanent link">&para;</a></h2>
 <p>Générée depuis les schémas des outils (<code>src/main/mcp/*Tools.ts</code>).</p>
-<h3 id="en-lecture-41">En lecture (41)<a class="headerlink" href="#en-lecture-41" title="Permanent link">&para;</a></h3>
+<h3 id="en-lecture-42">En lecture (42)<a class="headerlink" href="#en-lecture-42" title="Permanent link">&para;</a></h3>
 <h3 id="list_competitions--lister-les-épreuves"><code>list_competitions</code> — Lister les épreuves<a class="headerlink" href="#list_competitions--lister-les-épreuves" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> Épreuves enregistrées : titre, date, arme, sexe, catégorie, journée, phase en cours.</p>
 <p>Aucun argument.</p>
@@ -7034,6 +7056,26 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 <td>string</td>
 <td></td>
 <td>Titre de l’épreuve (TitreLong) : le motif de championnat d’un modèle y est cherché après le champ « Championnat », qui vaut « FFE » dans les fichiers de l’extranet ; absent : titre de l’en-tête fédéral</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get_day_timeline--salle--état-temporel-de-la-journée"><code>get_day_timeline</code> — Salle : état temporel de la journée<a class="headerlink" href="#get_day_timeline--salle--état-temporel-de-la-journée" title="Permanent link">&para;</a></h3>
+<p><em>lecture.</em> Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »).</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Requis</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dayId</code></td>
+<td>string</td>
+<td>oui</td>
+<td>Identifiant de la journée (listEventDays)</td>
 </tr>
 </tbody>
 </table>

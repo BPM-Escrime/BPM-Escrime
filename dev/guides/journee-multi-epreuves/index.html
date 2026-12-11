@@ -1180,6 +1180,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. Suivre la journée">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#longlet-salle" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'onglet Salle
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3178,6 +3195,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. Suivre la journée">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#longlet-salle" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        L'onglet Salle
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3253,13 +3287,61 @@
 <p><strong>Plus de poules que de pistes.</strong> Quand une épreuve a plus de poules que de pistes dans sa plage, les poules en trop attendent une piste. Elles sont proposées aux pistes libres de la journée.</p>
 <p><strong>Piste hors de la plage de l'épreuve.</strong> Une épreuve peut recevoir n'importe quelle piste de la salle, sauf celles marquées indisponibles. Si la piste est au-delà de la dernière arène de l'épreuve, les arènes manquantes sont créées, avec le mot de passe de la dernière arène. La plage de pistes réglée dans l'onglet Saisie distante de l'épreuve ne change pas. La tablette de cette piste doit ouvrir l'adresse du serveur de l'épreuve qui la reçoit : chaque épreuve a son propre serveur.</p>
 <h2 id="5-suivre-la-journée">5. Suivre la journée<a class="headerlink" href="#5-suivre-la-journée" title="Permanent link">&para;</a></h2>
-<p>Pendant la journée, trois moyens permettent de suivre l'ensemble des épreuves :</p>
+<p>Pendant la journée, quatre moyens permettent de suivre l'ensemble des épreuves :</p>
 <ul>
+<li>l'<strong>onglet Salle</strong> de la journée, décrit ci-dessous ;</li>
 <li>la fenêtre Journées elle-même, avec les statuts des arbitres, les conflits et les pistes ;</li>
 <li>l'affichage public <strong>journée</strong> : une page à ouvrir sur un écran ou un téléviseur, à l'adresse du serveur de saisie distante suivie de <code>/journee</code>. Elle n'exige pas de connexion. Elle montre le nom et la date de la journée, la liste des épreuves avec leur arme, et chaque piste, libre ou occupée par une poule ou un match. Elle se rafraîchit toute seule toutes les 10 secondes. La saisie distante d'une épreuve de la journée doit être démarrée, sinon la page indique qu'aucune journée n'est configurée ;</li>
 <li>les écrans habituels de chaque épreuve (tablettes, kiosque, tableau de bord), qui restent ceux de l'épreuve.</li>
 </ul>
 <p>Sur un poste à plusieurs écrans, chaque épreuve peut aussi être détachée dans sa propre fenêtre, posée sur son écran : voir <a href="../../demarrer/premiere-competition/#une-compétition-dans-sa-propre-fenêtre-plusieurs-écrans">Une compétition dans sa propre fenêtre</a>.</p>
+<h3 id="longlet-salle">L'onglet Salle<a class="headerlink" href="#longlet-salle" title="Permanent link">&para;</a></h3>
+<p>L'onglet Salle montre toutes les épreuves de la journée sur une seule page. Pour l'ouvrir :</p>
+<ul>
+<li>dans la liste des compétitions regroupée par journée, cliquez sur <strong>Onglet Salle</strong> à droite du nom de la journée ;</li>
+<li>ou, dans la fenêtre Journées, sélectionnez la journée puis cliquez sur <strong>Onglet Salle</strong>.</li>
+</ul>
+<p>Un seul onglet Salle est ouvert à la fois : en ouvrir un autre le remplace. Il est en lecture seule et se met à jour toutes les 5 secondes.</p>
+<p>Chaque épreuve occupe une ligne :</p>
+<ul>
+<li>son titre (un clic ouvre l'épreuve), son arme, son sexe et sa catégorie ;</li>
+<li>sa phase en cours et le nombre de matchs saisis, avec une barre d'avancement ;</li>
+<li>son <strong>début annoncé</strong> : l'heure de début saisie à la création, sinon l'heure du scratch, sinon celle de l'appel ;</li>
+<li>sa <strong>fin estimée</strong>. Le planificateur de journée la calcule pour toutes les épreuves ensemble, car elles partagent les pistes et les arbitres de la journée. Il part des durées de match de référence (Paramètres → Salles) et de l'avancement réel : poules terminées, poules commencées, tours du tableau. Il ne donne pas d'estimation pour une épreuve par équipes ;</li>
+<li>son <strong>état</strong>, en icône et en texte.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>État</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bloquée</strong> (rouge)</td>
+<td>Des tireurs attendent sans que rien ne se joue, depuis plus que le seuil. Le motif est écrit sous l'état.</td>
+</tr>
+<tr>
+<td><strong>Sans horaire</strong> (gris)</td>
+<td>Aucune heure de fin n'est annoncée : l'application ne juge pas le retard.</td>
+</tr>
+<tr>
+<td><strong>Terminée</strong></td>
+<td>Plus rien à jouer.</td>
+</tr>
+</tbody>
+</table>
+<p>Une épreuve passe au rouge dans trois cas :</p>
+<ul>
+<li>la phase en cours est terminée (tous ses matchs sont saisis), mais la suivante n'est pas lancée : poules non closes, barrages non enchaînés ;</li>
+<li>avec la saisie distante, une piste de la journée est libre alors qu'elle peut recevoir une poule ou un match en attente de l'épreuve ;</li>
+<li>avec la saisie distante, un match est appelé sur une piste, mais aucune touche n'a été saisie.</li>
+</ul>
+<p>Un retard sur l'horaire ne suffit pas à faire passer une épreuve au rouge. L'indicateur orange de retard arrivera avec le plan publié de la journée.</p>
+<p>Le seuil (10 minutes par défaut) se règle dans <strong>Paramètres → Salles → Onglet Salle : pastille rouge</strong>. La même case permet de désactiver la pastille rouge. Le réglage vaut pour tous les postes qui utilisent la même base.</p>
+<p>Sur un poste à plusieurs écrans, le bouton <strong>Détacher</strong> de l'onglet Salle l'ouvre dans sa propre fenêtre. Dans cette fenêtre, un clic sur une épreuve l'ouvre dans la fenêtre principale. <strong>Rattacher à la fenêtre principale</strong> remet l'onglet à sa place. Si vous fermez la fenêtre détachée, l'onglet ne revient pas : rouvrez-le depuis la liste des compétitions.</p>
+<p><img alt="Onglet Salle d'une journée" src="../../assets/captures/39-onglet-salle.png" /></p>
 
 
 
