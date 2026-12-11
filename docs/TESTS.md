@@ -118,7 +118,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 321 |
-| `src/main/` | 210 | 1938 |
+| `src/main/` | 210 | 1940 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 55 | 306 |
 | `src/renderer/components/` | 192 | 1230 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 113 | 1434 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **854** | **7112** |
+| **Total** | **854** | **7114** |
 
-Unitaires : 826 fichiers, 7044 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 826 fichiers, 7046 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5693,9 +5693,12 @@ Unitaires : 826 fichiers, 7044 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/routes/pageRoutes.test.ts</code> — 6 tests</summary>
 
+- **page d’accueil du serveur distant**
+  - langue de l’application ; français par défaut
 - **registerPageRoutes (#1065)**
+  - racine : page explicative au lieu de « Cannot GET / »
   - planning tireur : données de session via le contexte
   - planning tireur : matchs de tableau terminés lus en base
   - planning tireur : 404 inconnu, 400 identifiant invalide
