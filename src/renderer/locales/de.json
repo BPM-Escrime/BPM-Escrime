@@ -5035,6 +5035,7 @@
     "server_title": "Servermodus",
     "server_hint": "Andere Computer mit BPM - Escrime (Client-Stationen) verbinden sich mit dieser Station und erfassen Daten für alle ihre Wettbewerbe. Ein Port für alle Wettbewerbe: standardmäßig 8065, sonst der nächste freie Port. Standardmäßig deaktiviert.",
     "enable": "Servermodus aktivieren",
+    "start_at_launch": "Servermodus beim Start der Anwendung aktivieren",
     "port": "Port",
     "https": "HTTPS (empfohlen)",
     "http_warning": "HTTP: Passwörter und Wettbewerbsdaten werden im Netzwerk unverschlüsselt übertragen.",

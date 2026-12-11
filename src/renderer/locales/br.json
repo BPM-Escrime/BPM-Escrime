@@ -5035,6 +5035,7 @@
     "server_title": "Mod servijer",
     "server_hint": "Ordinatourioù all gant BPM - Escrime (postoù kliant) a gevreed ouzh ar post-mañ hag a enrollo roadennoù evit an holl gemperioù. Ur porz hepken evit an holl gemperioù : 8065 dre ziouer, pe ar porz frank a heul ma'z eo bet kemeret. Diweredekaet dre ziouer.",
     "enable": "Gweredekaat ar mod servijer",
+    "start_at_launch": "Gweredekaat ar mod servijer pa vez loc’het an arload",
     "port": "Porz",
     "https": "HTTPS (argymellet)",
     "http_warning": "HTTP : ar gerioù-tremen hag ar roadennoù a dremen war ar rouedad hep kodaduriñ.",

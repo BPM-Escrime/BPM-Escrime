@@ -5035,6 +5035,7 @@
     "server_title": "Modo servidor",
     "server_hint": "Otros ordenadores con BPM - Escrime (puestos cliente) se conectan a este puesto e introducen datos en todas sus competiciones. Un solo puerto para todas las competiciones: 8065 por defecto, o el siguiente puerto libre si está ocupado. Desactivado por defecto.",
     "enable": "Activar el modo servidor",
+    "start_at_launch": "Activar el modo servidor al iniciar la aplicación",
     "port": "Puerto",
     "https": "HTTPS (recomendado)",
     "http_warning": "HTTP: las contraseñas y los datos de la competición circulan sin cifrar por la red.",

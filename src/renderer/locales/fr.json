@@ -5035,6 +5035,7 @@
     "server_title": "Mode serveur",
     "server_hint": "D'autres ordinateurs avec BPM - Escrime (postes clients) se connectent à ce poste et saisissent sur toutes ses épreuves. Un seul port pour toutes les épreuves : 8065 par défaut, ou le port libre suivant s'il est pris. Désactivé par défaut.",
     "enable": "Activer le mode serveur",
+    "start_at_launch": "Activer le mode serveur au démarrage de l’application",
     "port": "Port",
     "https": "HTTPS (recommandé)",
     "http_warning": "HTTP : mots de passe et données de l’épreuve circulent en clair sur le réseau.",
