@@ -92,6 +92,14 @@ d('opérations du contrat (station:admin, sans journal)', () => {
     expect(await call('removeDayUnavailability', { dayId: dd.id, id: w.id })).toBe(true);
     expect(await call('removeDayUnavailability', { dayId: dd.id, id: w.id })).toBe(false);
     expect(await call('listDayUnavailabilities', { dayId: dd.id })).toEqual([]);
+    // Présence d'un arbitre : pas de journal non plus
+    const ref = db.eventDays.createReferee(dd.id, { firstName: 'A', lastName: 'B' });
+    await call('setDayRefereePresence', {
+      dayId: dd.id,
+      dayRefereeId: ref.id,
+      arrival: at(12),
+      departure: at(17),
+    });
     expect(db.eventLog.getRevision(c.id)).toBe(0);
   });
 

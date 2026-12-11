@@ -206,6 +206,30 @@ describe('EventDayModal', () => {
     );
   });
 
+  it('présence enregistrée : arrivée et départ affichés en HH:MM (#2700)', async () => {
+    const win = (reason: 'arrival' | 'departure', start: string | null, end: string | null) => ({
+      id: reason,
+      eventDayId: 'd1',
+      resource: 'referee',
+      dayRefereeId: 'r1',
+      strip: null,
+      start,
+      end,
+      reason,
+      createdAt: '',
+      updatedAt: '',
+    });
+    api.listUnavailabilities.mockResolvedValue([
+      win('arrival', null, new Date(2026, 10, 12, 12, 0).toISOString()),
+      win('departure', new Date(2026, 10, 12, 13, 0).toISOString(), null),
+    ]);
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await waitFor(() =>
+      expect(screen.getByLabelText('Arrivée de Anne Martin')).toHaveValue('12:00')
+    );
+    expect(screen.getByLabelText('Départ de Anne Martin')).toHaveValue('13:00');
+  });
+
   it('présence refusée : message, champs remis à l’état enregistré', async () => {
     api.setRefereePresence.mockRejectedValueOnce(new Error('invalid_input'));
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
