@@ -147,7 +147,7 @@ API : `GET /api/journee-status` → `{ day, strips, competitions }`.
 
 ## Planning prévisionnel (#1958)
 
-Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1 : pas encore branché à l'écran.
+Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1. Branché par l'onglet Salle (`getDayTimeline`, [ADR-0067](adr/0067-onglet-salle-etat-temporel-journee.md)) : fin estimée, et vue Plan ([ADR-0069](adr/0069-vue-plan-salle-journee.md)) par le champ `plan` (blocs, heures des phases, alertes, charge des arbitres par arme `refereeLoadOf`), calculés par un seul appel (`dayPlanOf`, `shared/domain/dayTimeline`). Repos entre deux tours : réglage du poste `dayRestMinutes` (0–60, défaut 10).
 
 - Découpe chaque épreuve en blocs : une poule (une piste), un tour de tableau (1 à N pistes, exempts non comptés).
 - Durée d'un bloc : matchs × (durée de référence ajustée + changement de piste), `matchDurations.ts` (#1965).
@@ -157,6 +157,6 @@ Moteur pur `planDay` (`src/shared/domain/planning/dayPlanner.ts`), lot 1 : pas e
 
 ## Pas encore fait
 
-- Onglet Planning (tableau des épreuves, alertes, Gantt), heures prévues sur le kiosque, les tablettes et le MCP (#1958, lots 2 et 3).
+- Heures prévues sur le kiosque, l'écran public, les tablettes et les convocations (#2702) ; Gantt par arbitre nommé (#2427).
 
 - Pilotage de chaque épreuve depuis un poste différent : bail par épreuve, rôles DT d'épreuve et DT de la journée (#2456, ADR-0029). Livré : saisie et pointage depuis un poste client (compte `assistant`), l'orchestration reste au poste serveur.

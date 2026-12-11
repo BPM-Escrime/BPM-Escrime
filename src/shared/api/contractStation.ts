@@ -117,6 +117,7 @@ const SettingsPatchSchema = z
     developerMode: z.boolean(),
     dayBlockedAlert: z.boolean(),
     dayBlockedMinutes: z.number().int().min(1).max(120),
+    dayRestMinutes: z.number().int().min(0).max(60),
   })
   .partial();
 
@@ -139,6 +140,7 @@ const ResolvableKeySchema = z.enum([
   'developerMode',
   'dayBlockedAlert',
   'dayBlockedMinutes',
+  'dayRestMinutes',
   'stripCount',
 ]);
 
@@ -652,7 +654,7 @@ export const stationOperations = {
   }),
   getDayTimeline: query({
     description:
-      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »).',
+      'Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayTimeline>(),
     permission: 'station:admin',

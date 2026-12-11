@@ -40,7 +40,9 @@ const BUDGETS = {
   // désactivés #2638 (30 libellés en 10 langues, ReasonButton ; ≈ 10.06 MiB, dev à 10.03 MiB).
   // Relevé de 10.15 à 10.25 MiB (11 déc. 2026, accord du mainteneur) : accueil regroupé par
   // journée, tri par heure de début, carte enrichie #2699 (≈ 10.154 MiB, dev à 10.145 MiB).
-  total: 10.25 * MiB,
+  // Relevé de 10.25 à 10.35 MiB (12 déc. 2026, accord du mainteneur) : vue Plan de l'onglet
+  // Salle #1958, ADR-0069 (Gantt des pistes, charge des arbitres, 10 langues ; ≈ 10.28 MiB).
+  total: 10.35 * MiB,
 };
 
 function walkJsFiles(dir) {

@@ -2,6 +2,8 @@
 /**
  * Onglet Salle, vue simple (#2706, docs/adr/0067) : une ligne par épreuve, pastille avec texte
  * (rouge « blocage » et ses motifs, grise « sans horaire », terminée), ouverture d'une épreuve.
+ * Vue Plan (#1958, docs/adr/0069) : sélecteur, tableau des épreuves, alertes, Gantt par piste,
+ * fenêtres des pistes, charge des arbitres par arme.
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -56,6 +58,77 @@ const timeline: DayTimeline = {
       blocks: [],
     },
   ],
+  plan: {
+    restMinutes: 10,
+    blocks: [
+      {
+        id: 'c1:pool:1',
+        competitionId: 'c1',
+        kind: 'pool',
+        index: 1,
+        matches: 21,
+        strips: [1],
+        start: '2026-12-12T09:00:00.000Z',
+        end: '2026-12-12T10:45:00.000Z',
+        fixed: true,
+      },
+      {
+        id: 'c1:T16',
+        competitionId: 'c1',
+        kind: 'tableau',
+        index: 16,
+        matches: 8,
+        strips: [1, 2],
+        start: '2026-12-12T11:00:00.000Z',
+        end: '2026-12-12T12:00:00.000Z',
+        fixed: false,
+      },
+    ],
+    events: [
+      {
+        competitionId: 'c1',
+        start: '2026-12-12T09:00:00.000Z',
+        poolsEnd: '2026-12-12T10:45:00.000Z',
+        tableauStart: '2026-12-12T11:00:00.000Z',
+        finalAt: '2026-12-12T14:40:00.000Z',
+        end: '2026-12-12T15:10:00.000Z',
+      },
+    ],
+    alerts: [
+      {
+        type: 'referees_short',
+        competitionId: 'c1',
+        blockId: 'c1:T16',
+        weapon: 'E',
+        needed: 2,
+        available: 1,
+        from: '2026-12-12T11:00:00.000Z',
+        to: '2026-12-12T12:00:00.000Z',
+      },
+      { type: 'no_strip', competitionId: 'c1', blockId: 'c1:pool:4' },
+    ],
+    refereeLoad: [
+      {
+        weapon: 'E',
+        from: '2026-12-12T09:00:00.000Z',
+        to: '2026-12-12T10:45:00.000Z',
+        needed: 1,
+        available: 1,
+      },
+      {
+        weapon: 'E',
+        from: '2026-12-12T11:00:00.000Z',
+        to: '2026-12-12T12:00:00.000Z',
+        needed: 2,
+        available: 1,
+      },
+    ],
+  },
+};
+
+const hm = (iso: string) => {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}\\D?${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
 describe('DayRoomView', () => {
@@ -63,7 +136,24 @@ describe('DayRoomView', () => {
   beforeEach(() => {
     getTimeline = vi.fn().mockResolvedValue(timeline);
     (window as unknown as { electronAPI: unknown }).electronAPI = stationElectron({
-      eventDay: { getTimeline },
+      eventDay: {
+        getTimeline,
+        list: vi.fn().mockResolvedValue([{ id: 'd1', name: 'Samedi', stripCount: 3 }]),
+        listUnavailabilities: vi.fn().mockResolvedValue([
+          {
+            id: 'w1',
+            eventDayId: 'd1',
+            resource: 'strip',
+            dayRefereeId: null,
+            strip: 3,
+            start: '2026-12-12T09:00:00.000Z',
+            end: '2026-12-12T10:00:00.000Z',
+            reason: 'warmup',
+            createdAt: '',
+            updatedAt: '',
+          },
+        ]),
+      },
     });
   });
   afterEach(() => {
@@ -115,6 +205,51 @@ describe('DayRoomView', () => {
     getTimeline.mockRejectedValue(new Error('x'));
     render(<DayRoomView dayId="nope" onOpenCompetition={() => {}} />);
     expect(await screen.findByText('dayRoom.load_error')).toBeTruthy();
+  });
+
+  it('vue Plan (docs/adr/0069) : sélecteur, heures des phases, alertes en toutes lettres', async () => {
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    const simple = await screen.findByRole('button', { name: 'dayRoom.view_simple' });
+    expect(simple.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'dayRoom.view_plan' }));
+    expect(
+      screen.getByRole('button', { name: 'dayRoom.view_plan' }).getAttribute('aria-pressed')
+    ).toBe('true');
+    const row = screen.getByRole('button', { name: 'Épée senior H' }).closest('tr') as HTMLElement;
+    const cells = row.querySelectorAll('td');
+    const p = timeline.plan.events[0];
+    expect(cells[1].textContent).toMatch(new RegExp(`${hm(p.start!)}–${hm(p.poolsEnd!)}`));
+    expect(cells[2].textContent).toMatch(new RegExp(`${hm(p.tableauStart!)}–${hm(p.end!)}`));
+    expect(cells[3].textContent).toMatch(new RegExp(`≈ ${hm(p.finalAt!)}`));
+    const alerts = within(screen.getByRole('list', { name: 'dayRoom.plan_alerts' }));
+    expect(alerts.getByText(/dayRoom.plan_alert_referees/).textContent).toContain(
+      '"block":"dayRoom.plan_tableau {\\"n\\":16}"'
+    );
+    // Bloc non placé : nom lu dans son identifiant
+    expect(alerts.getByText(/dayRoom.plan_alert_no_strip/).textContent).toContain(
+      'dayRoom.plan_pool {\\"n\\":4}'
+    );
+  });
+
+  it('vue Plan : Gantt par piste, blocs commencés distingués, fenêtres grisées, charge des arbitres', async () => {
+    const { container } = render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'dayRoom.view_plan' }));
+    const gantt = screen.getByRole('img', { name: /dayRoom.plan_gantt_label/ });
+    // Une ligne par piste de la journée (3), même sans bloc
+    expect(
+      await within(gantt as unknown as HTMLElement).findByText(/dayRoom.plan_strip \{"n":3\}/)
+    ).toBeTruthy();
+    // Tour de tableau sur deux pistes : un rectangle par piste ; la poule commencée est figée
+    expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(3);
+    expect(gantt.querySelectorAll('.day-plan-block--fixed')).toHaveLength(1);
+    expect(gantt.querySelector('.day-plan-window title')?.textContent).toContain(
+      'eventDay.reason_warmup'
+    );
+    expect(gantt.querySelector('.day-plan-now')).not.toBeNull();
+    const load = screen.getByRole('img', { name: 'dayRoom.plan_load_label' });
+    expect(load.querySelectorAll('.day-plan-load')).toHaveLength(2);
+    expect(load.querySelectorAll('.day-plan-load--short')).toHaveLength(1);
+    expect(container.textContent).toContain('dayRoom.plan_legend {"rest":10}');
   });
 
   it('relue toutes les 5 s et au retour sur la fenêtre', async () => {

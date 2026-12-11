@@ -199,6 +199,43 @@ d('getDayTimeline', () => {
     expect(end()).toBeGreaterThan(reference);
   });
 
+  it('vue Plan (docs/adr/0069) : blocs, heures des phases, charge des arbitres ; instants ISO', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    const comp = competition(day.id, 14, { start: '09:00' });
+    db.eventDays.createReferee(day.id, { firstName: 'A', lastName: 'B', weapons: [Weapon.EPEE] });
+    const now = new Date(2026, 11, 12, 7, 0).getTime();
+    const { plan, competitions } = getDayTimeline(ctx, day.id, now);
+    expect(plan.restMinutes).toBe(10);
+    expect(plan.blocks.length).toBeGreaterThan(0);
+    for (const b of plan.blocks) {
+      expect(b.competitionId).toBe(comp.id);
+      expect(Date.parse(b.start)).toBeGreaterThanOrEqual(new Date(2026, 11, 12, 9, 0).getTime());
+      expect(b.end > b.start).toBe(true);
+    }
+    expect(plan.events).toEqual([
+      expect.objectContaining({ competitionId: comp.id, end: competitions[0].estimatedEnd }),
+    ]);
+    // Un seul arbitre d'épée : charge servie, alerte « arbitres insuffisants »
+    expect(plan.refereeLoad.every(l => l.weapon === 'E' && l.available === 1)).toBe(true);
+    expect(plan.alerts.some(a => a.type === 'referees_short' && a.competitionId === comp.id)).toBe(
+      true
+    );
+  });
+
+  it('repos entre deux tours : réglage du poste dayRestMinutes (docs/adr/0069 §4)', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    competition(day.id, 14);
+    const now = new Date(2026, 11, 12, 9, 0).getTime();
+    const gap = () => {
+      const e = getDayTimeline(ctx, day.id, now).plan.events[0];
+      return Date.parse(e.tableauStart!) - Date.parse(e.poolsEnd!);
+    };
+    expect(gap()).toBe(10 * MIN);
+    db.settings.updateSettings({ dayRestMinutes: 25 });
+    expect(getDayTimeline(ctx, day.id, now).plan.restMinutes).toBe(25);
+    expect(gap()).toBe(25 * MIN);
+  });
+
   it('état projeté relu tant que la révision n’a pas changé', () => {
     const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
     const comp = competition(day.id, 3);

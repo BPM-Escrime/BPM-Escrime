@@ -1,11 +1,12 @@
 /**
- * BPM - Escrime - Paramètres → Salles : pastille rouge de l'onglet Salle (#2706, docs/adr/0067).
- * Réglages du poste `dayBlockedAlert` et `dayBlockedMinutes`, lus par getDayTimeline ; communs
- * à tous les postes de la même base.
+ * BPM - Escrime - Paramètres → Salles : pastille rouge de l'onglet Salle (#2706, docs/adr/0067)
+ * et repos entre deux tours du planificateur (#1958, docs/adr/0069 §4).
+ * Réglages du poste `dayBlockedAlert`, `dayBlockedMinutes` et `dayRestMinutes`, lus par
+ * getDayTimeline ; communs à tous les postes de la même base.
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { useToast } from './Toast';
 import { stationAvailable, useStationApi } from '../api/stationApi';
@@ -13,6 +14,7 @@ import { stationAvailable, useStationApi } from '../api/stationApi';
 interface DayAlert {
   enabled: boolean;
   minutes: number;
+  rest: number;
 }
 
 export const DayAlertSettingsSection: React.FC = () => {
@@ -22,6 +24,20 @@ export const DayAlertSettingsSection: React.FC = () => {
   /** null tant que le réglage n'est pas lu */
   const [value, setValue] = useState<DayAlert | null>(null);
   const [minutesDraft, setMinutesDraft] = useState('');
+  const [restDraft, setRestDraft] = useState('');
+
+  const apply = useCallback(
+    (s: { dayBlockedAlert?: boolean; dayBlockedMinutes: number; dayRestMinutes: number }) => {
+      setValue({
+        enabled: s.dayBlockedAlert !== false,
+        minutes: s.dayBlockedMinutes,
+        rest: s.dayRestMinutes,
+      });
+      setMinutesDraft(String(s.dayBlockedMinutes));
+      setRestDraft(String(s.dayRestMinutes));
+    },
+    []
+  );
 
   useEffect(() => {
     let alive = true;
@@ -29,27 +45,34 @@ export const DayAlertSettingsSection: React.FC = () => {
       .get()
       .then(s => {
         if (!alive) return;
-        setValue({ enabled: s.dayBlockedAlert !== false, minutes: s.dayBlockedMinutes });
-        setMinutesDraft(String(s.dayBlockedMinutes));
+        apply(s);
       })
       .catch(() => {
-        if (alive) setValue({ enabled: true, minutes: 10 });
+        if (!alive) return;
+        setValue({ enabled: true, minutes: 10, rest: 10 });
+        setMinutesDraft('10');
+        setRestDraft('10');
       });
     return () => {
       alive = false;
     };
-  }, [api]);
+  }, [api, apply]);
 
   if (!stationAvailable()) return null;
 
-  const save = async (patch: { dayBlockedAlert?: boolean; dayBlockedMinutes?: number }) => {
+  const save = async (patch: {
+    dayBlockedAlert?: boolean;
+    dayBlockedMinutes?: number;
+    dayRestMinutes?: number;
+  }) => {
     try {
-      const s = await api.update(patch);
-      setValue({ enabled: s.dayBlockedAlert !== false, minutes: s.dayBlockedMinutes });
-      setMinutesDraft(String(s.dayBlockedMinutes));
+      apply(await api.update(patch));
     } catch {
       showToast(t('settings.day_alert_error'), 'error');
-      if (value) setMinutesDraft(String(value.minutes));
+      if (value) {
+        setMinutesDraft(String(value.minutes));
+        setRestDraft(String(value.rest));
+      }
     }
   };
 
@@ -62,6 +85,18 @@ export const DayAlertSettingsSection: React.FC = () => {
       return;
     }
     void save({ dayBlockedMinutes: n });
+  };
+
+  /** Repos entre deux tours du planificateur, 0 à 60 min (docs/adr/0069 §4) */
+  const commitRest = () => {
+    const n = Number(restDraft);
+    if (!value || n === value.rest) return;
+    if (restDraft.trim() === '' || !Number.isInteger(n) || n < 0 || n > 60) {
+      setRestDraft(String(value.rest));
+      showToast(t('settings.day_alert_error'), 'error');
+      return;
+    }
+    void save({ dayRestMinutes: n });
   };
 
   return (
@@ -93,6 +128,23 @@ export const DayAlertSettingsSection: React.FC = () => {
           }}
         />
       </label>
+      <label className="u-row">
+        <span>{t('settings.day_rest_minutes')}</span>
+        <input
+          type="number"
+          className="form-input day-alert-minutes"
+          min={0}
+          max={60}
+          value={restDraft}
+          disabled={value === null}
+          onChange={e => setRestDraft(e.target.value)}
+          onBlur={commitRest}
+          onKeyDown={e => {
+            if (e.key === 'Enter') commitRest();
+          }}
+        />
+      </label>
+      <p className="day-alert-hint">{t('settings.day_rest_hint')}</p>
     </div>
   );
 };

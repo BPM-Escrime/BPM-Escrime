@@ -6,7 +6,9 @@ import {
   announcedStart,
   blockSignals,
   blockedThresholdMinutes,
+  dayPlanOf,
   DEFAULT_BLOCKED_MINUTES,
+  DEFAULT_REST_MINUTES,
   estimatedEnds,
   fixedBlocksOf,
   formulaFactsOf,
@@ -20,7 +22,9 @@ import {
   plannerInputOf,
   poolFactsOf,
   availabilityFactsOf,
+  refereeLoadOf,
   refereesByWeapon,
+  restMinutesOf,
   tableauFactsOf,
   timelineFencerCount,
   timelineStatus,
@@ -466,5 +470,108 @@ describe('indisponibilités datées (#2700, docs/adr/0068)', () => {
     expect(input.strips[0].closed).toBeUndefined();
     expect(input.refereeAbsences).toEqual([{ weapon: 'E', start: NOW, end: Infinity }]);
     expect(input.events[0].closedStrips).toEqual([3]);
+  });
+});
+
+describe('vue Plan (#1958, docs/adr/0069)', () => {
+  it('plan et fin estimée du même appel ; blocs réglés non servis', () => {
+    const settled = facts({
+      id: 'c1',
+      poolFacts: [
+        { number: 1, size: 7, entered: 21, total: 21, strip: 1 },
+        { number: 2, size: 7, entered: 3, total: 21, strip: 2 },
+      ],
+      lastActivityAt: NOW - 5 * MIN,
+    });
+    const { ends, plan } = dayPlanOf(day([settled, facts({ id: 'c2', weapon: 'F' })]));
+    expect(ends).toEqual(estimatedEnds(day([settled, facts({ id: 'c2', weapon: 'F' })])));
+    expect(plan.blocks.every(b => b.end > b.start)).toBe(true);
+    expect(plan.blocks.some(b => b.id === 'c1:pool:1')).toBe(false);
+    expect(plan.blocks.find(b => b.id === 'c1:pool:2')).toMatchObject({ fixed: true, strips: [2] });
+    expect(plan.events.map(e => e.eventId).sort()).toEqual(['c1', 'c2']);
+    for (const e of plan.events) expect(ends.get(e.eventId)).toBe(Math.max(e.end!, NOW));
+    expect(plan.restMs).toBe(DEFAULT_REST_MINUTES * MIN);
+  });
+
+  it('rien de planifiable : plan vide', () => {
+    expect(dayPlanOf(day([facts()], { stripCount: 0 })).plan).toMatchObject({
+      blocks: [],
+      events: [],
+      alerts: [],
+      refereeLoad: [],
+    });
+  });
+
+  it('repos entre deux tours : appliqué au planificateur', () => {
+    const tableauStart = (restMs: number) =>
+      dayPlanOf(day([facts()], { restMs })).plan.events[0].tableauStart!;
+    const poolsEnd = dayPlanOf(day([facts()], { restMs: 0 })).plan.events[0].poolsEnd!;
+    expect(tableauStart(0)).toBe(poolsEnd);
+    expect(tableauStart(30 * MIN)).toBe(poolsEnd + 30 * MIN);
+  });
+
+  it('repos du poste : 0 à 60 min, défaut 10 sinon', () => {
+    expect(restMinutesOf(0)).toBe(0);
+    expect(restMinutesOf(60)).toBe(60);
+    for (const bad of [61, -1, 2.5, '15', null, undefined]) expect(restMinutesOf(bad)).toBe(10);
+  });
+
+  it('alertes du planificateur servies : arbitres insuffisants', () => {
+    const { plan } = dayPlanOf(day([facts({ fencers: 28 })], { referees: { E: 2 } }));
+    expect(plan.alerts.some(a => a.type === 'referees_short')).toBe(true);
+  });
+});
+
+describe('charge des arbitres par arme (docs/adr/0069 §3)', () => {
+  const block = (id: string, eventId: string, strips: number[], start: number, end: number) => ({
+    id,
+    eventId,
+    kind: 'pool' as const,
+    index: 1,
+    matches: 21,
+    strips,
+    start,
+    end,
+    fixed: false,
+  });
+  const weapons = new Map([
+    ['e1', 'E'],
+    ['e2', 'E'],
+    ['f1', 'F'],
+  ]);
+
+  it('pistes occupées par arme et créneau, segments fusionnés', () => {
+    const load = refereeLoadOf(
+      [
+        block('a', 'e1', [1], 0, 60),
+        block('b', 'e2', [2], 30, 90),
+        block('c', 'f1', [3, 4], 0, 60),
+      ],
+      weapons,
+      { E: 3, F: 1 }
+    );
+    expect(load).toEqual([
+      { weapon: 'E', from: 0, to: 30, needed: 1, available: 3 },
+      { weapon: 'E', from: 30, to: 60, needed: 2, available: 3 },
+      { weapon: 'E', from: 60, to: 90, needed: 1, available: 3 },
+      { weapon: 'F', from: 0, to: 60, needed: 2, available: 1 },
+    ]);
+  });
+
+  it('absences datées : arbitres disponibles réduits sur leur fenêtre ; arme sans arbitre : null', () => {
+    const load = refereeLoadOf([block('a', 'e1', [1], 0, 60)], weapons, { E: 2 }, [
+      { weapon: 'E', start: -Infinity, end: 20 },
+    ]);
+    expect(load).toEqual([
+      { weapon: 'E', from: 0, to: 20, needed: 1, available: 1 },
+      { weapon: 'E', from: 20, to: 60, needed: 1, available: 2 },
+    ]);
+    expect(refereeLoadOf([block('a', 'e1', [1], 0, 60)], weapons, undefined)[0].available).toBe(
+      null
+    );
+  });
+
+  it('tour de tableau commencé sans piste connue : un arbitre au moins', () => {
+    expect(refereeLoadOf([block('t', 'e1', [], 0, 10)], weapons, { E: 1 })[0].needed).toBe(1);
   });
 });

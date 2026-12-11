@@ -208,6 +208,69 @@ export interface DayTimelineRow {
   blocks: DayTimelineBlock[];
 }
 
+/** Bloc du plan : une poule (une piste) ou un tour de tableau (1 à N pistes) ; docs/adr/0069 */
+export interface DayPlanBlock {
+  /** `<épreuve>:pool:<n>` ou `<épreuve>:T<taille>` */
+  id: string;
+  competitionId: string;
+  kind: 'pool' | 'tableau';
+  /** Numéro de poule, ou taille du tour de tableau (2 = finale) */
+  index: number;
+  /** Matchs réels du bloc (exempts exclus) */
+  matches: number;
+  /** Pistes ; vide pour un tour de tableau commencé dont les pistes ne sont pas connues */
+  strips: number[];
+  start: string;
+  end: string;
+  /** Bloc commencé (figé), sinon à venir */
+  fixed: boolean;
+}
+
+/** Heures prévues d'une épreuve (ISO ou null) */
+export interface DayPlanEvent {
+  competitionId: string;
+  start: string | null;
+  poolsEnd: string | null;
+  tableauStart: string | null;
+  /** Début de la finale */
+  finalAt: string | null;
+  end: string | null;
+}
+
+export type DayPlanAlert =
+  | {
+      type: 'referees_short';
+      competitionId: string;
+      blockId: string;
+      weapon: string;
+      /** Pistes voulues / arbitres libres de l'arme */
+      needed: number;
+      available: number;
+      from: string;
+      to: string;
+    }
+  | { type: 'no_strip'; competitionId: string; blockId: string };
+
+/** Charge des arbitres d'une arme sur un créneau (docs/adr/0069 §3) */
+export interface DayRefereeLoad {
+  weapon: string;
+  from: string;
+  to: string;
+  needed: number;
+  /** null : arme sans arbitre déclaré (pas de limite) */
+  available: number | null;
+}
+
+/** Plan de la journée : vue Plan de l'onglet Salle (docs/adr/0069 §2) */
+export interface DayTimelinePlan {
+  /** Repos entre deux tours d'une épreuve (réglage du poste `dayRestMinutes`) */
+  restMinutes: number;
+  blocks: DayPlanBlock[];
+  events: DayPlanEvent[];
+  alerts: DayPlanAlert[];
+  refereeLoad: DayRefereeLoad[];
+}
+
 /** État temporel d'une journée : onglet Salle (getDayTimeline, docs/adr/0067) */
 export interface DayTimeline {
   day: { id: string; name: string; date: string };
@@ -217,4 +280,6 @@ export interface DayTimeline {
   blockedAlert: boolean;
   blockedMinutes: number;
   competitions: DayTimelineRow[];
+  /** Plan de la journée, même appel du planificateur que `estimatedEnd` (docs/adr/0069) */
+  plan: DayTimelinePlan;
 }

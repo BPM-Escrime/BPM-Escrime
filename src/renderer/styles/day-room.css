@@ -116,7 +116,7 @@
   align-self: center;
 }
 
-/* Paramètres → Salles : pastille rouge de l'onglet Salle */
+/* Paramètres → Salles : pastille rouge de l'onglet Salle, repos entre deux tours */
 .day-alert-title {
   font-weight: 600;
 }
@@ -129,4 +129,152 @@
 
 .day-alert-minutes {
   width: 5rem;
+}
+
+/* Sélecteur de vue « Simple · Plan » (#1958, docs/adr/0069) */
+.day-room-views {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.day-room-view {
+  padding: 0.25rem 0.875rem;
+  border: none;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.day-room-view--active {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Vue Plan : tableau des épreuves, alertes, Gantt par piste, charge des arbitres */
+.day-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.day-plan-heading {
+  margin: 0.5rem 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.day-plan-alerts {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem 1.75rem;
+  border-left: 4px solid #b45309;
+  background: var(--color-surface-2);
+  font-size: var(--fs-sm);
+}
+
+.day-plan-gantt {
+  width: 100%;
+  height: auto;
+  font-size: 13px;
+}
+
+.day-plan-row {
+  fill: transparent;
+  stroke: var(--color-border);
+  stroke-width: 0.5;
+}
+
+.day-plan-label,
+.day-plan-hour {
+  fill: var(--color-text-light);
+}
+
+.day-plan-tick {
+  stroke: var(--color-border);
+  stroke-width: 0.5;
+}
+
+.day-plan-now {
+  stroke: #b91c1c;
+  stroke-width: 2;
+}
+
+.day-plan-window {
+  fill: var(--color-text-light);
+  opacity: 0.25;
+}
+
+.day-plan-block {
+  opacity: 0.55;
+  stroke: var(--color-text);
+  stroke-width: 0.5;
+}
+
+.day-plan-block--fixed {
+  opacity: 1;
+}
+
+.day-plan-block-text {
+  fill: var(--color-text);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.day-plan-load {
+  fill: #93c5fd;
+}
+
+.day-plan-load--short {
+  fill: #fca5a5;
+  stroke: #b91c1c;
+  stroke-width: 1;
+}
+
+.day-plan-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* Couleurs des épreuves : remplissage SVG et pastille du tableau */
+.day-plan-c0 {
+  fill: #60a5fa;
+  background: #60a5fa;
+}
+.day-plan-c1 {
+  fill: #f59e0b;
+  background: #f59e0b;
+}
+.day-plan-c2 {
+  fill: #34d399;
+  background: #34d399;
+}
+.day-plan-c3 {
+  fill: #f472b6;
+  background: #f472b6;
+}
+.day-plan-c4 {
+  fill: #a78bfa;
+  background: #a78bfa;
+}
+.day-plan-c5 {
+  fill: #fbbf24;
+  background: #fbbf24;
+}
+.day-plan-c6 {
+  fill: #2dd4bf;
+  background: #2dd4bf;
+}
+.day-plan-c7 {
+  fill: #fb923c;
+  background: #fb923c;
 }

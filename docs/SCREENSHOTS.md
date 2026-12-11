@@ -176,6 +176,10 @@ Accueil regroupé → **Onglet Salle** (ou fenêtre Journées → **Onglet Salle
 
 ![Onglet Salle d'une journée](screenshots/39-onglet-salle.png)
 
+Onglet Salle → **Plan** : heures prévues des poules, du tableau et de la finale par épreuve, alertes du planificateur, une ligne par piste (blocs commencés foncés, à venir clairs, indisponibilités grisées, trait de l'heure actuelle), arbitres nécessaires et disponibles par arme.
+
+![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)
+
 ## Mode Club : membres
 
 Bouton **Club** : espace permanent du club, membres (cartes à code, photo webcam, import / export), maîtres d'armes, séances, statistiques, exercices, inventaire. Voir [MODE_CLUB.md](MODE_CLUB.md).
