@@ -28,12 +28,12 @@
   "tinyFont": 0,
   "diagProbe": 0,
   "lineExceptions": {
+    "src/shared/api/contract.ts": 1503,
     "src/renderer/styles/design.css": 1957,
     "src/renderer/styles/main.css": 2994,
     "src/renderer/components/wiki/wikiData.ts": 1974,
     "src/remote/kiosk.html": 1672,
-    "src/remote/referee.html": 1673,
-    "src/shared/api/contract.ts": 1550
+    "src/remote/referee.html": 1660
   },
   "ipcChannelAllowlist": [
     "API_CHANNELS.invoke",
