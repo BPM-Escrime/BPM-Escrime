@@ -118,9 +118,9 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 320 |
-| `src/main/` | 207 | 1912 |
+| `src/main/` | 207 | 1916 |
 | `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 52 | 286 |
+| `src/renderer/hooks/` | 53 | 292 |
 | `src/renderer/components/` | 189 | 1197 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 67 | 512 |
@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 109 | 1368 |
+| `src/shared/domain/` | 109 | 1374 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **838** | **6951** |
+| **Total** | **839** | **6967** |
 
-Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 811 fichiers, 6899 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3571,7 +3571,7 @@ Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/commands/directEntries.test.ts</code> — 20 tests</summary>
 
 - exemptés, 16 premiers des poules, préliminaire jusqu’à 32, tableau de 64 en trois blocs
 - séries 2 et 1 entrées aux tours 2 et 3, en tête du serpentin
@@ -3583,6 +3583,10 @@ Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - score maximum et petite finale du second tableau ; effectif cible verrouillé (S6)
 - figé au premier tirage, pas recalculé par un nouveau tirage, rendu par getCompetitionState
 - départage au hasard du moteur ; non classés à la suite ; figé, rendu par getCompetitionState
+- épreuve sans entrée directe, tous non classés : poules tirées sur l’ordre figé, réutilisé au retirage
+- classés : serpentin sur le classement, ex aequo dans l’ordre figé
+- premier lancement par composition : l’ordre de l’écran est figé ; un retirage redonne ses poules
+- ordre de l’écran incompatible ou différent de l’ordre figé : invalid\_composition, rien d’écrit
 - ex aequo à cheval sur la borne d’une plage initial : chaque tireur joue le tour 1 ou entre directement, une fois
 - entrée initial ajoutée après le tirage du tour 1 : lit l’ordre figé au tour 1, stable
 - épreuve sans entrée directe : mêmes poules au même hasard, entryOrder ajouté à l’état seul
@@ -6466,6 +6470,18 @@ Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/competitionView/usePoolEntryOrder.test.tsx</code> — 5 tests</summary>
+
+- composition : ordre figé = ordre de la préparation ; relu par l’écran ; retirage = mêmes poules
+- tirage du moteur avec l’ordre provisoire : le moteur fige l’ordre de l’écran
+- **usePoolEntryOrder (ADR-0048 amendée le 2026-12-11)**
+  - pas encore figé : ordre provisoire de la fonction du domaine, stable, gardé par le poste
+  - rechargement du poste : l’ordre gardé est relu ; appel changé : nouvel ordre
+  - ordre figé relu dans l’état : il remplace l’ordre provisoire
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/competitionView/useScreenTableauRanking.test.ts</code> — 3 tests</summary>
 
 - **useScreenTableauRanking (ADR-0040)**
@@ -7000,13 +7016,14 @@ Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 14 tests</summary>
 
 - **usePoolsLaunch**
   - composition : identifiants, piste, ordre des matchs
   - composition : arbitres prévus (principal d’abord), sans clé quand la poule n’en a pas
   - generatePools avec la composition, remplacement admis
   - ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition
+  - ordre d’entrée de la préparation transmis (ADR-0048 amendée le 2026-12-11) : composition et tirage du moteur
   - hors moteur : local ; refus : message
 - **usePoolWaveCommands**
   - vague lancée et vagues arrêtées par le moteur
@@ -11690,7 +11707,7 @@ Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/formula/directEntries.test.ts</code> — 16 tests</summary>
 
 - **entrants d’une phase (ADR-0048)**
   - phase intermédiaire : entrées d’une phase ultérieure écartées (ni répartition, ni qualification)
@@ -11707,6 +11724,13 @@ Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - sans hasard (aperçu) : par nom ; un ordre figé prime sur le hasard
 - **ordre d’entrée provisoire (ADR-0048 amendée)**
   - premier tour d’une formule à entrée initial, ordre pas encore figé
+- **serpentin du premier tour : ordre d’entrée, non classés et ex aequo tirés (o.68.1, #2663)**
+  - deux graines : deux ordres de non classés (et d’ex aequo) différents
+  - les classés gardent leur ordre, quelle que soit la graine
+  - même graine, même tirage (ordre et composition des poules)
+  - ordre figé réutilisé au retirage, graine ignorée ; pointés après le gel à leur rang
+  - ordre proposé par l’écran (ADR-0048 amendée le 2026-12-11) : seuls ex aequo et non classés permutés
+  - formule à entrées directes, premier tour sans bloc : tireurs libres dans l’ordre d’entrée
 
 </details>
 
