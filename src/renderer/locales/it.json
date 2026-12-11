@@ -3377,6 +3377,7 @@
     "print_arena_qr": "Stampa i QR delle pedane",
     "photo": "Foto",
     "birth_date_of": "Data di nascita di {{name}}",
+    "birthday_soon": "Compleanno vicino: {{names}}",
     "sort_by": "Ordina per",
     "sort_name": "Nome",
     "sort_category": "Categoria d'età",

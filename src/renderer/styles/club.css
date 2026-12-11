@@ -1268,3 +1268,27 @@
   text-align: left;
   cursor: inherit;
 }
+
+/* Anniversaire proche : petit gâteau à l'arc-en-ciel (ClubBirthdayCake, #2681) */
+.club-birthday-cake {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-inline-start: 0.35em;
+  animation: club-cake-rainbow 3s linear infinite;
+}
+@keyframes club-cake-rainbow {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .club-birthday-cake {
+    animation: none;
+    filter: hue-rotate(20deg);
+  }
+}

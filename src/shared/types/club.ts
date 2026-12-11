@@ -95,6 +95,8 @@ export interface ClubSummary extends Club {
   openSessionCount: number;
   /** Prêts en cours en alerte d'échéance (J-7, J-3 ou en retard), pastille de la carte */
   loanAlerts: number;
+  /** Membres actifs dont l'anniversaire est à ± 3 jours (#2681), gâteau de la carte */
+  birthdaysSoon: string[];
 }
 
 export interface ClubUpdate {

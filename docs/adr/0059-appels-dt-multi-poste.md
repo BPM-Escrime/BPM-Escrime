@@ -84,12 +84,13 @@ Faits, à la date de l'ADR :
 - `npm run docs:mcp` (deux outils), `docs/API_CONTRACT.md`, `docs/ARBITRAGE.md`.
 - Coût : un registre de plus en mémoire du moteur ; `fencerName` à résoudre dans l'écran.
 
-## Questions ouvertes pour le mainteneur (avant acceptation)
+## Réponses du mainteneur (2026-12-11, « valide tout avec vos recommandations »)
 
-1. Droit de `listDtCalls` / `onDtCalls` / `acknowledgeDtCall` : `score:write` (cette ADR) ou un
-   droit dédié (ex. `calls:write`), à placer dans le catalogue de l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) encore proposée ?
-2. Un `checkIn` (pointage) doit-il voir les appels sans pouvoir les acquitter ?
-3. Garder `fencerName` dans l'avis (plus simple) ou identifiants seulement (cette ADR) ?
+1. **Droit** : `score:write` (cette ADR). Pas de droit dédié : l'[ADR-0054](0054-amendement-0029-rbac-granulaire.md) reste proposée et n'est pas un prérequis.
+2. **Pointage** : `checkIn` ne voit pas les appels. Ajouter une lecture plus tard seulement si un besoin apparaît.
+3. **`fencerName`** : identifiants seulement dans l'avis ; l'écran résout le nom dans l'épreuve qu'il a déjà.
+
+Ces réponses lèvent les questions ouvertes ; l'ADR s'accepte au merge de sa PR.
 
 ## Alternatives écartées
 

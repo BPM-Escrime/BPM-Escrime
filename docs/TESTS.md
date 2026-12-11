@@ -117,11 +117,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 32 | 320 |
+| `src/database/` | 32 | 321 |
 | `src/main/` | 208 | 1922 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 54 | 296 |
-| `src/renderer/components/` | 191 | 1203 |
+| `src/renderer/components/` | 191 | 1204 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 111 | 1405 |
+| `src/shared/domain/` | 112 | 1411 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **847** | **7026** |
+| **Total** | **848** | **7034** |
 
-Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2483,7 +2483,7 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/database/repos/clubRepo.test.ts</code> — 50 tests</summary>
+<summary><code>src/database/repos/clubRepo.test.ts</code> — 51 tests</summary>
 
 - **ClubRepo (#1872)**
   - **membres**
@@ -2516,6 +2516,8 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
     - création : nom requis, club inconnu refusé
     - migration 28 : le club unique devient « club-default »
     - migration 28 sans données : aucun club créé
+  - **anniversaires proches (#2681)**
+    - listClubs : prénoms des membres actifs à ± 3 jours, pas les archivés ni sans date
   - **séances**
     - crée avec pistes bornées, date validée
     - liste filtrée par plage, plus récente d’abord
@@ -8337,10 +8339,11 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ClubPicker.test.tsx</code> — 6 tests</summary>
 
 - **ClubsHomeSection (Général)**
   - liste les clubs, ouvre le club choisi
+  - gâteau sur la carte du club dont un membre a son anniversaire proche (#2681)
   - aucun club : rien n’est affiché
 - **ClubPicker (onglet Club)**
   - choisir un club existant ou en créer un
@@ -11636,6 +11639,21 @@ Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - compte normalisé et plafonné
   - combat terminé : salves gardées seulement si comptées
   - total de la séance : les deux côtés de chaque combat, valeurs invalides ignorées
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/club/birthdays.test.ts</code> — 6 tests</summary>
+
+- **birthdayOffsetDays**
+  - 0 le jour même, ± jours autour
+  - gère le passage d’année (31 déc. / 1er janv.)
+  - null sans date complète ou invalide
+- **isBirthdaySoon**
+  - J-3, J, J+3 inclus ; J-4 et J+4 exclus
+  - fenêtre à cheval sur le 1er janvier
+- **membersWithBirthdaySoon**
+  - filtre les actifs, trie du plus proche au plus lointain
 
 </details>
 

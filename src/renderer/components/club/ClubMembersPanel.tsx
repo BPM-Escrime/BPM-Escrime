@@ -25,6 +25,8 @@ import {
   type ClubImportRowStatus,
 } from '../../../shared/utils/clubImport';
 import { ClubImportModal } from './ClubImportModal';
+import { membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
+import { ClubBirthdayCake } from './ClubBirthdayCake';
 import { ClubMemberEditModal } from './ClubMemberEditModal';
 import { ClubMemberQrModal } from './ClubMemberQrModal';
 import { parseFFEFile, parseXMLFile } from '../../../shared/utils/fileParser';
@@ -116,6 +118,17 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
 
   /** Catégorie d'âge de chaque membre (date de naissance, saison en cours) */
   const ageCat = useMemo(() => new Map(members.map(m => [m.id, memberAgeCategory(m)])), [members]);
+  // Anniversaires à ± 3 jours (#2681) : gâteau à côté du nom
+  const birthdaySoon = useMemo(
+    () =>
+      new Map(
+        membersWithBirthdaySoon(members, today()).map(m => [
+          m.id,
+          t('club.birthday_soon', { names: `${m.firstName} ${m.lastName}` }),
+        ])
+      ),
+    [members, t]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -435,7 +448,12 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       }
                     />
                   </td>
-                  <td className="font-medium">{m.lastName}</td>
+                  <td className="font-medium">
+                    {m.lastName}
+                    {birthdaySoon.has(m.id) && (
+                      <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
+                    )}
+                  </td>
                   <td>{m.firstName}</td>
                   <td className="text-sm text-muted">{m.nickname || '-'}</td>
                   <td className="text-sm text-muted">

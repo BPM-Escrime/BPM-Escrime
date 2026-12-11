@@ -3377,6 +3377,7 @@
     "print_arena_qr": "Bahn-QR-Codes drucken",
     "photo": "Foto",
     "birth_date_of": "Geburtsdatum von {{name}}",
+    "birthday_soon": "Bald Geburtstag: {{names}}",
     "sort_by": "Sortieren nach",
     "sort_name": "Name",
     "sort_category": "Altersklasse",

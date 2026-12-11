@@ -51,12 +51,12 @@
 - Tests : domaine (remplacement, annulation, chrono), `contractNaming.test.ts`, droits, journal.
 - Docs : `docs/API_CONTRACT.md`, `docs/MCP.md` (`npm run docs:mcp`), `docs/ARBITRAGE.md`, `docs/RGPD_TECHNIQUE.md` si des données changent.
 
-## Questions ouvertes pour le mainteneur (avant acceptation)
+## Réponses du mainteneur (2026-12-11, « valide tout avec vos recommandations »)
 
-1. Durée réglementaire de la pause blessure et réglage par épreuve ? **Ouverte** : le règlement FFE (médical 2026, sportif de l'arme) reste à vérifier ; non trouvé en ligne à la date de l'amendement.
-2. ~~Journal ou registre seul~~ : **répondue, registre seul** (voir section 4).
-3. Rôle « médical » et page `/medical` : un ADR distinct, ou dans cette ADR ? **Ouverte, pas de décision** à ce jour.
-4. ~~Abandon pour blessure~~ : **répondue, confirmation DT obligatoire** (voir section 4).
+1. **Durée de la pause blessure** : réglage par épreuve, défaut de **3 minutes**, à vérifier au règlement de l'arme avant le codage (non confirmé en ligne à la date de l'amendement). Le défaut est une valeur de réglage, pas une règle figée.
+2. ~~Journal ou registre seul~~ : **répondue, registre seul** (section 4).
+3. **Rôle « médical » et page `/medical`** : **ADR distincte**, à écrire quand le rôle sera décidé. Hors de cette ADR ; l'appel reste traité par les postes en `score:write`.
+4. ~~Abandon pour blessure~~ : **répondue, confirmation DT obligatoire** (section 4).
 
 ## Alternatives écartées
 

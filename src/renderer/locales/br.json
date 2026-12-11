@@ -3377,6 +3377,7 @@
     "print_arena_qr": "Moullañ kodoù QR al leurennoù",
     "photo": "Luc'hskeudenn",
     "birth_date_of": "Deiziad ganedigezh {{name}}",
+    "birthday_soon": "Deiziad tost: {{names}}",
     "sort_by": "Rummañ dre",
     "sort_name": "Anv",
     "sort_category": "Rummad oad",

@@ -3377,6 +3377,7 @@
     "print_arena_qr": "列印劍道 QR 碼",
     "photo": "相片",
     "birth_date_of": "{{name}} 的出生日期",
+    "birthday_soon": "即將生日：{{names}}",
     "sort_by": "排序",
     "sort_name": "姓名",
     "sort_category": "年齡組別",
