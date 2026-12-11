@@ -3037,10 +3037,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" class="md-nav__link">
+  <a href="#réponses-du-mainteneur-reçues-le-2026-12-10-avant-le-code" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Questions ouvertes pour le mainteneur (avant acceptation)
+        Réponses du mainteneur (reçues le 2026-12-10, avant le code)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#amendements-revue-adr-check-validés-par-le-mainteneur-le-2026-12-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendements (revue /adr-check, validés par le mainteneur le 2026-12-10)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mise-en-œuvre-2533" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mise en œuvre (#2533)
       </span>
     </span>
   </a>
@@ -3080,7 +3102,7 @@
 
 <h1 id="adr-0062--avancement-de-chaque-épreuve-sur-sa-carte-daccueil--requête-de-synthèse-du-contrat">ADR-0062 — Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse du contrat<a class="headerlink" href="#adr-0062--avancement-de-chaque-épreuve-sur-sa-carte-daccueil--requête-de-synthèse-du-contrat" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)</li>
+<li><strong>Statut</strong> : Proposée. Réponses du mainteneur consignées ci-dessous ; code livré sur la branche de #2533, acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)</li>
 <li><strong>Date</strong> : 2026-12-09</li>
 <li><strong>Tickets</strong> : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'<a href="../0059-appels-dt-multi-poste/">ADR-0059</a> pour le badge « Appel DT » (partie non décidée ici)</li>
 </ul>
@@ -3105,12 +3127,12 @@
 <h3 id="2-règle-de-calcul-dans-le-domaine">2. Règle de calcul dans le domaine<a class="headerlink" href="#2-règle-de-calcul-dans-le-domaine" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Fonction pure dans <code>src/shared/domain/progress/</code> (heure et hasard injectés, ADR-0002) : <code>phaseOfCompetition(state)</code> et <code>phaseMatchCount(state, phase)</code>.</li>
-<li>Réutilise l'avancement par tour de #2479 quand il est livré ; à défaut, compte les matchs <code>FINISHED</code> / total de la phase en cours.</li>
+<li>Réutilise l'avancement par tour de #2479 (<code>countRoundProgress</code>) pour les tableaux. Pour les poules, un match est saisi s'il est réglé comme pour la fin de poule (terminé, ou un tireur retiré : abandon, forfait, exclusion), pour que la barre atteigne 100 % quand la poule est close (amendement, voir « Amendements »).</li>
 <li>Pas de règle dans le moteur ni dans l'écran.</li>
 </ul>
 <h3 id="3-affichage">3. Affichage<a class="headerlink" href="#3-affichage" title="Permanent link">&para;</a></h3>
 <ul>
-<li>La carte lit <code>listCompetitionProgress</code> une fois (montage, puis à chaque <code>journal:appended</code> ou changement de révision), pas une requête par carte.</li>
+<li>La carte lit <code>listCompetitionProgress</code> une fois par rafraîchissement : toutes les 5 s et au retour sur la fenêtre (amendement, voir « Amendements »). Une seule requête pour toutes les cartes, pas une par carte.</li>
 <li>Libellés en i18n (10 langues), badge et barre de progression annoncés (RGAA : texte, pas seulement couleur).</li>
 <li>Épreuve sans état : « Non commencée ».</li>
 </ul>
@@ -3125,13 +3147,25 @@
 <li>Tests : domaine (phase par état, compte par phase, « non commencée », tableau sans matchs) ; <code>contractNaming.test.ts</code> ; composant (libellés, barre, badge annoncé).</li>
 <li>Coût : une lecture de l'état de chaque épreuve par rafraîchissement, bornée par la révision ; pas de stockage.</li>
 </ul>
-<h2 id="questions-ouvertes-pour-le-mainteneur-avant-acceptation">Questions ouvertes pour le mainteneur (avant acceptation)<a class="headerlink" href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" title="Permanent link">&para;</a></h2>
+<h2 id="réponses-du-mainteneur-reçues-le-2026-12-10-avant-le-code">Réponses du mainteneur (reçues le 2026-12-10, avant le code)<a class="headerlink" href="#réponses-du-mainteneur-reçues-le-2026-12-10-avant-le-code" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Phase « en cours » quand une épreuve est en poules <strong>et</strong> a déjà un tableau préparé : compter la phase la plus avancée, ou la première non terminée ?</li>
-<li>Le compte « matchs » inclut-il les matchs de barrage et de classement (placement) ?</li>
-<li>Accepte-t-on une requête dédiée (cette ADR) plutôt qu'un champ optionnel dans <code>listCompetitions</code> ?</li>
-<li>Le badge « Appel DT » attend-il l'acceptation de l'ADR-0059, ou un compte de <code>dtCalls</code> provisoire est-il souhaité ?</li>
+<li><strong>Phase en cours</strong> : la première non terminée (poules, puis barrages, puis tableau). Une épreuve en poules avec un tableau déjà préparé affiche les poules.</li>
+<li><strong>Barrages et classement inclus</strong> dans le compte « matchs » : les matchs de barrage forment la phase « Classement » ; les matchs des tableaux de classement (consolante) sont décomptés avec la phase « Tableau ».</li>
+<li><strong>Requête dédiée</strong> <code>listCompetitionProgress</code> : <code>CompetitionSchema</code> inchangé.</li>
+<li><strong>Badge « Appel DT » : attend l'ADR-0059</strong>. Aucun compte provisoire.</li>
 </ol>
+<h2 id="amendements-revue-adr-check-validés-par-le-mainteneur-le-2026-12-10">Amendements (revue /adr-check, validés par le mainteneur le 2026-12-10)<a class="headerlink" href="#amendements-revue-adr-check-validés-par-le-mainteneur-le-2026-12-10" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>§2, compte des poules</strong> : règle de fin de poule (match terminé, ou tireur retiré), et non « FINISHED » strict. Sans cela, une poule close avec un retrait resterait à moins de 100 %.</li>
+<li><strong>§3, rafraîchissement</strong> : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.</li>
+</ul>
+<h2 id="mise-en-œuvre-2533">Mise en œuvre (#2533)<a class="headerlink" href="#mise-en-œuvre-2533" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Règle pure : <code>src/shared/domain/progress/competitionProgress.ts</code>. Calcul moteur : <code>src/main/engine/commands/competitionProgress.ts</code>.</li>
+<li>Lecture : une requête pour toutes les épreuves ; relecture côté accueil toutes les 5 s et au retour sur la fenêtre (pas de signal par épreuve sur l'accueil). Un abonnement global au journal serait l'étape suivante.</li>
+<li>Épreuves par équipes : phase déduite de l'état des équipes ; rencontres de poule et de tableau comptées (réglées : statut « finished »).</li>
+<li>Libellés : clés <code>competitionList.progress_*</code> ; phases réutilisant <code>phases.*</code>.</li>
+</ul>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Champs <code>phase</code> / <code>matchesEntered</code> dans <code>CompetitionSchema</code></strong> : alourdit toutes les lectures de l'épreuve, et mélange la fiche et l'avancement.</li>
