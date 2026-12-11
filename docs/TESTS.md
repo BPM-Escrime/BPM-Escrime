@@ -118,10 +118,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 321 |
-| `src/main/` | 208 | 1922 |
+| `src/main/` | 209 | 1931 |
 | `src/renderer/services/` | 12 | 55 |
-| `src/renderer/hooks/` | 54 | 296 |
-| `src/renderer/components/` | 191 | 1204 |
+| `src/renderer/hooks/` | 55 | 306 |
+| `src/renderer/components/` | 191 | 1228 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 112 | 1411 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **848** | **7034** |
+| **Total** | **850** | **7077** |
 
-Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 822 fichiers, 7009 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3716,8 +3716,9 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/commands/multiRound.test.ts</code> — 14 tests</summary>
 
+- tour clos : la préparation figée du tour s’efface (docs/adr/0066)
 - tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2
 - tour 2 : réparti sur le classement du tour 1, pas sur le rang relu en base
 - tour 2 : tireurs non pointés écartés, poules lancées, replace refusé sans lui
@@ -3726,6 +3727,7 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - arbitres du tour courant : poules du tour 2
 - 3e tour « cumulative » : serpentin sur le classement cumulé, pas sur le tour 2 seul
 - 3e tour « previous\_round » (défaut) : serpentin sur le tour 2 seul
+- étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)
 - tour suivant tiré par le moteur sur le rang d’entrée au tableau
 - plus de tableau après le tableau arrêté : les tours de poules terminent l’épreuve
 - outil MCP close\_tableau\_stage : clôture du tableau arrêté ouverte à l’agent (ADR-0042)
@@ -3759,6 +3761,20 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - tableau tiré : changer la qualification du tour est refusé (invalid\_settings), le reste passe
 - la formule décide ensuite
 - simulation : rien n’est effacé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/poolPreparation.test.ts</code> — 7 tests</summary>
+
+- avec composition : réglages de l’écran au journal et dans l’état, tels quels
+- sans composition : réglages du tirage du moteur enregistrés
+- sans composition ni critères : critères par défaut du tirage enregistrés
+- composition sans réglages : rien d’enregistré (réglages inconnus)
+- relance : les réglages du tour sont remplacés
+- poules sautées : plus de préparation figée
+- **projectCompetition : PoolsGenerated sans réglages (docs/adr/0066)**
+  - ancien événement rejoué sans écart : tour identique, réglages absents
 
 </details>
 
@@ -6538,7 +6554,7 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 5 tests</summary>
+<summary><code>src/renderer/hooks/posteUiState.test.ts</code> — 8 tests</summary>
 
 - **posteUiState**
   - écrit et relit par épreuve, fusionne les champs
@@ -6546,6 +6562,9 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - onglet du poste borné par la phase de l’épreuve ; onglets latéraux libres
   - épreuve par équipes : onglets jamais verrouillés, rouverts tels quels (lot N)
   - tirage non lancé gardé par le poste, effacé au lancement ; stockage illisible : rien
+  - préparation complète par tour : nombre et critères restaurés (docs/adr/0066)
+  - arbitres prévus gardés avec les poules du brouillon (ADR-0053 amendée, ADR-0066)
+  - ancien brouillon (poules seules, clé de l’épreuve) relu, puis remplacé
 
 </details>
 
@@ -6752,13 +6771,16 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 4 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionRestore.phase.test.tsx</code> — 6 tests</summary>
 
 - **onglet restauré (docs/adr/0017)**
   - chargement de l’épreuve : onglet de la session
   - relecture après une commande : onglet du poste conservé
   - chargement : onglet du poste s’il ne devance pas la phase de l’épreuve
   - second chargement complet (effets rejoués) : réglages du poste appliqués une seule fois
+- **tailles min / max des poules (docs/adr/0066 §4)**
+  - gardées par l’état du poste (PosteUiState), hors du brouillon de préparation
+  - relues de l’état du poste au chargement, avant celles de la session
 
 </details>
 
@@ -7031,6 +7053,17 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/usePoolStripChange.test.ts</code> — 4 tests</summary>
+
+- **usePoolStripChange**
+  - piste envoyée à assignMatches ; écran non modifié par anticipation
+  - piste retirée : null au moteur
+  - refus du moteur : rien à l’écran
+  - hors moteur (« local ») : écran seul
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/usePoolWavesView.test.tsx</code> — 4 tests</summary>
 
 - **usePoolWavesView**
@@ -7042,7 +7075,7 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/hooks/usePoolsLaunch.test.tsx</code> — 15 tests</summary>
 
 - **usePoolsLaunch**
   - composition : identifiants, piste, ordre des matchs
@@ -7050,6 +7083,7 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - generatePools avec la composition, remplacement admis
   - ordre d’entrée provisoire (ADR-0048) : tirage du moteur, sans composition
   - ordre d’entrée de la préparation transmis (ADR-0048 amendée le 2026-12-11) : composition et tirage du moteur
+  - réglages de la préparation (docs/adr/0066) : avec la composition, ou critères du tirage du moteur
   - hors moteur : local ; refus : message
 - **usePoolWaveCommands**
   - vague lancée et vagues arrêtées par le moteur
@@ -7379,7 +7413,7 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 19 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
@@ -7388,6 +7422,10 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - 3 tireurs pointés : une poule unique de 3 (#2666)
   - génère les poules, sans rien écrire en base, et passe en préparation
   - préparation non lancée : le tirage du poste est relu au rechargement, pas de nouveau tirage
+  - préparation non lancée : nombre et critères gardés par le poste, repris au rechargement (docs/adr/0066)
+  - lancement : réglages envoyés avec la composition, brouillon du poste effacé, préparation figée (docs/adr/0066)
+  - vue figée : arbitre choisi écrit par assignMatches (pools\[\].refereeIds, ADR-0014 amendée)
+  - repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)
   - préparation écrite en base par une version précédente : relue (lecture seule)
   - restaure la phase sauvegardée (session) et permet de revenir en arrière
   - cliquer une phase désactivée ne change pas de phase
@@ -7664,14 +7702,14 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 25 tests</summary>
+<summary><code>src/renderer/components/PoolPrepView.test.tsx</code> — 36 tests</summary>
 
 - **PoolPrepView (#1499)**
   - titres Min / Max séparés au-dessus des deux champs
   - le tireur ajouté depuis l'appel n'entre pas dans les poules avant la repréparation
   - bouton « Lancer » puis « Relancer » une fois les poules lancées
   - poules lancées non modifiées : « Aller aux poules », sans relance (#1992)
-  - poules lancées modifiées : « Relancer », puis « Annuler les modifications » (#1992)
+  - repréparation modifiée : « Relancer », retour par « Annuler la repréparation » seulement (docs/adr/0066)
   - brouillon : modifications reprises au retour depuis l'appel (#1649)
   - sans brouillon : publie l'état initial
 - **PoolPrepView – brouillon de préparation (#1649)**
@@ -7696,6 +7734,19 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - les arbitres déjà choisis partent dans la composition de la proposition
   - les arbitres suivent le numéro de poule à un nouveau tirage
   - sans épreuve (hors moteur) : ni proposition ni choix
+- **PoolPrepView — préparation figée après le lancement (docs/adr/0066)**
+  - lecture seule : réglages lancés affichés, ni nombre ni tailles modifiables
+  - « Aller aux poules » sans relance ; « Repréparer » proposé tour ouvert
+  - arbitre modifiable tour ouvert : écrit par onRefereesChange
+  - arbitre non neutre en vue figée : avertissement affiché, sans refus (ADR-0014, 0053)
+  - arbitre occupé ailleurs dans la journée, vue figée : avertissement sans refus (ADR-0053, 0066 §2)
+  - conflits de séparation affichés, sans « Optimiser » (tireurs figés, ADR-0066 §2)
+  - piste modifiable tour ouvert (mode expert) : écrite par onStripChange, sans affichage anticipé
+  - tableau généré : lecture seule totale, pas de « Repréparer »
+  - réglages inconnus (lancement antérieur) : critères « non enregistrés »
+- **PoolPrepView — réglages envoyés au lancement (docs/adr/0066)**
+  - « Lancer » transmet nombre, tailles et critères ordonnés
+  - repréparation : « Annuler la repréparation » revient à la vue figée
 
 </details>
 
@@ -9166,7 +9217,7 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/poolLaunchState.test.ts</code> — 12 tests</summary>
+<summary><code>src/renderer/components/poolLaunchState.test.ts</code> — 21 tests</summary>
 
 - **poolsHaveScores**
   - faux sans poule ou sans match saisi
@@ -9185,6 +9236,17 @@ Unitaires : 820 fichiers, 6966 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - mêmes tireurs, ordre indifférent : inchangé
   - tireur pointé en plus ou en moins : modifié
   - sans poule : faux
+- **préparation figée (docs/adr/0066)**
+  - figée après le lancement, sauf repréparation ou retour par l’appel
+  - tableau généré : plus rien de modifiable
+  - brouillon de la vue figée : critères enregistrés, sinon défauts de la vue
+  - réglages envoyés au lancement : clé et activation seulement
+- **« Repréparer » (docs/adr/0066 § 3)**
+  - sans score : confirmation, puis vue rééditable aux tailles lancées
+  - scores saisis : l’alerte de perte des scores, refusée → rien
+  - « Annuler la repréparation » : retour à la vue figée
+  - tour clos (closePoolRound) : poules vidées, la préparation montre le tour suivant
+  - tableau d’un autre groupe séparé ou consolante : préparation figée (ADR-0024, ADR-0066 §2)
 
 </details>
 
