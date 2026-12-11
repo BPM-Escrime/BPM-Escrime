@@ -174,3 +174,130 @@ describe('planDay', () => {
     expect(planDay(day())).toEqual(planDay(day()));
   });
 });
+
+describe('planDay : indisponibilités datées (#2700, docs/adr/0068)', () => {
+  const loadAt = (plan: ReturnType<typeof planDay>, t: number) =>
+    plan.blocks.filter(b => b.start <= t && t < b.end).reduce((n, b) => n + b.strips.length, 0);
+
+  it('rien n’est placé sur une piste pendant sa fenêtre (échauffement, cérémonie)', () => {
+    const closed = { start: H9, end: H9 + 90 * MIN };
+    const plan = planDay(
+      day({ strips: strips(4).map(s => (s.number === 1 ? { ...s, closed: [closed] } : s)) })
+    );
+    for (const b of plan.blocks.filter(b => b.strips.includes(1))) {
+      expect(overlaps(b, closed)).toBe(false);
+    }
+    expect(plan.blocks.some(b => b.strips.includes(1))).toBe(true);
+    expect(plan.alerts).toEqual([]);
+  });
+
+  it('un bloc ne commence pas sur une piste qui ferme avant sa fin estimée', () => {
+    const cut = { start: H9 + 30 * MIN, end: H9 + 40 * MIN };
+    const plan = planDay(day({ strips: strips(4).map(s => ({ ...s, closed: [cut] })) }));
+    const p1 = plan.blocks.find(b => b.id === 'm15h:pool:1')!;
+    expect(p1.start).toBe(cut.end);
+  });
+
+  it('piste fermée jusqu’à nouvel ordre : jamais utilisée', () => {
+    const plan = planDay(
+      day({
+        strips: strips(4).map(s =>
+          s.number === 4 ? { ...s, closed: [{ start: -Infinity, end: Infinity }] } : s
+        ),
+      })
+    );
+    expect(plan.blocks.some(b => b.strips.includes(4))).toBe(false);
+    expect(plan.events.every(e => e.end !== null)).toBe(true);
+  });
+
+  it('toutes les pistes fermées jusqu’à nouvel ordre : alerte « aucune piste »', () => {
+    const plan = planDay(
+      day({ strips: strips(2).map(s => ({ ...s, closed: [{ start: H9, end: Infinity }] })) })
+    );
+    expect(plan.blocks).toEqual([]);
+    expect(plan.alerts.every(a => a.type === 'no_strip')).toBe(true);
+    expect(plan.alerts.length).toBeGreaterThan(0);
+  });
+
+  it('piste hors service pour une épreuve (setStripAvailability) : fermée à cette épreuve seulement', () => {
+    const base = day();
+    const plan = planDay({
+      ...base,
+      events: base.events.map(e => (e.id === 'm15h' ? { ...e, closedStrips: [1, 2] } : e)),
+    });
+    for (const b of plan.blocks.filter(b => b.eventId === 'm15h')) {
+      expect(b.strips.some(s => s === 1 || s === 2)).toBe(false);
+    }
+    expect(plan.blocks.some(b => b.eventId === 'm17d' && b.strips.includes(1))).toBe(true);
+  });
+
+  it('arbitres arrivés à 10:00 : la capacité de l’arme baisse avant, alerte « arbitres »', () => {
+    const late = { weapon: 'E', start: -Infinity, end: H9 + 60 * MIN };
+    const plan = planDay(day({ referees: { E: 4 }, refereeAbsences: [late, late] }));
+    for (const t of plan.blocks.flatMap(b => [b.start])) {
+      if (t < late.end) expect(loadAt(plan, t)).toBeLessThanOrEqual(2);
+    }
+    expect(plan.alerts.some(a => a.type === 'referees_short')).toBe(true);
+    const full = planDay(day({ referees: { E: 4 } }));
+    expect(plan.events[0].end!).toBeGreaterThan(full.events[0].end!);
+  });
+
+  it('bloc commencé sur une piste fermée ensuite : reste figé, la fenêtre vaut pour la suite', () => {
+    const p1 = planDay(day()).blocks.find(b => b.id === 'm15h:pool:1')!;
+    const now = p1.start + 10 * MIN;
+    const closed = { start: now, end: Infinity };
+    const plan = planDay(
+      day({
+        now,
+        strips: strips(4).map(s => (p1.strips.includes(s.number) ? { ...s, closed: [closed] } : s)),
+        fixed: [{ id: p1.id, strips: p1.strips, start: p1.start, end: p1.end }],
+      })
+    );
+    expect(plan.blocks.find(b => b.id === p1.id)).toMatchObject({
+      strips: p1.strips,
+      start: p1.start,
+      end: p1.end,
+      fixed: true,
+    });
+    for (const b of plan.blocks.filter(x => !x.fixed))
+      expect(b.strips.some(n => p1.strips.includes(n))).toBe(false);
+  });
+
+  it('piste mise hors service pendant un bloc (setStripAvailability) : le bloc commencé reste figé', () => {
+    const base = day();
+    const p1 = planDay(base).blocks.find(b => b.id === 'm15h:pool:1')!;
+    const now = p1.start + 10 * MIN;
+    const plan = planDay({
+      ...base,
+      now,
+      fixed: [{ id: p1.id, strips: p1.strips, start: p1.start, end: p1.end }],
+      events: base.events.map(e => (e.id === 'm15h' ? { ...e, closedStrips: p1.strips } : e)),
+    });
+    expect(plan.blocks.find(b => b.id === p1.id)).toMatchObject({
+      strips: p1.strips,
+      start: p1.start,
+      end: p1.end,
+      fixed: true,
+    });
+    for (const b of plan.blocks.filter(x => x.eventId === 'm15h' && !x.fixed))
+      expect(b.strips.some(n => p1.strips.includes(n))).toBe(false);
+  });
+
+  it('absence d’une autre arme : sans effet', () => {
+    const away = { weapon: 'S', start: -Infinity, end: Infinity };
+    expect(planDay(day({ referees: { E: 4 }, refereeAbsences: [away] }))).toEqual(
+      planDay(day({ referees: { E: 4 } }))
+    );
+  });
+
+  it('tous les arbitres partis : les blocs restants sont signalés, pas perdus', () => {
+    const gone = { weapon: 'E', start: H9 + 120 * MIN, end: Infinity };
+    const plan = planDay(day({ referees: { E: 2 }, refereeAbsences: [gone, gone] }));
+    expect(plan.events.every(e => e.end !== null)).toBe(true);
+    const after = plan.blocks.filter(b => b.end > gone.start);
+    expect(after.length).toBeGreaterThan(0);
+    expect(
+      after.every(b => plan.alerts.some(a => a.type === 'referees_short' && a.blockId === b.id))
+    ).toBe(true);
+  });
+});

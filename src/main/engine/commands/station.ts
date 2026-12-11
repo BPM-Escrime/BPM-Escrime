@@ -14,6 +14,7 @@ import { CommandError, type CommandContext } from './context';
 import { portOf, refuse, type StationHandler } from './stationSupport';
 import { resolveSetting, type ResolvableKey } from './settings';
 import { eventDayHandlers } from './eventDay';
+import { dayUnavailabilityHandlers } from './dayUnavailability';
 import { privacyHandlers } from './privacy';
 import { matchDurationHandlers } from './matchDurations';
 import { formulaTemplateHandlers } from './formulaTemplates';
@@ -206,6 +207,7 @@ export const onStationSettingsChanged = (
 export const stationHandlers = {
   ...settingsHandlers,
   ...eventDayHandlers,
+  ...dayUnavailabilityHandlers,
   ...privacyHandlers,
   ...matchDurationHandlers,
   ...formulaTemplateHandlers,

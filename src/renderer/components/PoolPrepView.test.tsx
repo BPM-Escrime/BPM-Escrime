@@ -12,11 +12,14 @@ import { TranslationProvider } from '../contexts/TranslationContext';
 import { Fencer, FencerStatus, Gender, Pool } from '../../shared/types';
 import { BpmClientProvider } from '../api/BpmClientContext';
 import type { BpmClient } from '../../shared/api/client';
-import type { DayRefereeAssignment } from '../../shared/types/eventDay';
+import type { DayRefereeAssignment, DayUnavailability } from '../../shared/types/eventDay';
 
 // Arbitres occupés sur une autre épreuve de la journée (#1714), par test
 const busy = vi.hoisted(() => ({ value: {} as Record<string, DayRefereeAssignment[]> }));
 vi.mock('../hooks/useBusyElsewhere', () => ({ useBusyElsewhere: () => busy.value }));
+// Arrivée, départ, pauses des arbitres de la journée (#2700, docs/adr/0068), par test
+const absences = vi.hoisted(() => ({ value: {} as Record<string, DayUnavailability[]> }));
+vi.mock('../hooks/useRefereeAbsences', () => ({ useRefereeAbsences: () => absences.value }));
 
 const fencer = (n: number): Fencer =>
   ({
@@ -421,6 +424,33 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     expect(pill()).toHaveTextContent('Arbrb / Arbra');
     // Brouillon seulement : rien n'est écrit (ADR-0053)
     expect(call).not.toHaveBeenCalled();
+  });
+
+  it('arbitre qui arrive plus tard (présence, #2700) : heure signalée sans refus', async () => {
+    absences.value = {
+      rb: [
+        {
+          id: 'w1',
+          eventDayId: 'd1',
+          resource: 'referee',
+          dayRefereeId: 'dr1',
+          strip: null,
+          start: null,
+          end: new Date(2026, 11, 12, 12, 0).toISOString(),
+          reason: 'arrival',
+          createdAt: '',
+          updatedAt: '',
+        },
+      ],
+    };
+    try {
+      const { lastReferees } = setup();
+      await pick('rb');
+      expect(lastReferees()).toEqual(['rb']);
+      expect(screen.getByText(/Arrive à 12:00/)).toBeInTheDocument();
+    } finally {
+      absences.value = {};
+    }
   });
 
   it('arbitre occupé sur une autre épreuve de la journée : avertissement sans refus (#1714)', async () => {

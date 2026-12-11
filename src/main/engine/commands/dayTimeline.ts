@@ -10,6 +10,7 @@ import type { Competition } from '../../../shared/types';
 import type { DayTimeline, DayTimelineRow, StripRule } from '../../../shared/types/eventDay';
 import {
   announcedStart,
+  availabilityFactsOf,
   blockSignals,
   blockedThresholdMinutes,
   estimatedEnds,
@@ -143,14 +144,25 @@ export function getDayTimeline(
       tableauFacts: cached.tableauFacts,
       lastActivityAt: last,
       finished,
+      // Pistes hors service pour l'épreuve (setStripAvailability, ADR-0015 ; docs/adr/0068 §4)
+      closedStrips: db.stripPlans.getStripPlan(id).unavailable,
     });
   });
 
+  // Arbitres « toutes armes » comptés pour chaque arme du jour ; présences datées (docs/adr/0068)
+  const dayWeapons = facts.map(f => f.weapon);
+  const dayReferees = db.eventDays
+    .listReferees(dayId)
+    .map(r => ({ id: r.id, weapons: r.weapons ?? [] }));
   const ends = estimatedEnds({
     competitions: facts,
     stripCount: day.stripCount ?? 0,
     stripRules: db.stripRules.getStripRules(dayId) as Record<number, StripRule>,
-    referees: refereesByWeapon(db.eventDays.listReferees(dayId).map(r => r.weapons ?? [])),
+    referees: refereesByWeapon(
+      dayReferees.map(r => r.weapons),
+      dayWeapons
+    ),
+    ...availabilityFactsOf(db.dayUnavailability.list(dayId), dayReferees, dayWeapons),
     durations,
     now,
   });

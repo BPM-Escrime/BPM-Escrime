@@ -40,6 +40,31 @@ export type DayRefereeInput = Partial<
   Pick<DayReferee, 'firstName' | 'lastName' | 'club' | 'license' | 'category' | 'weapons'>
 >;
 
+/** Ressource d'une fenêtre d'indisponibilité (docs/adr/0068) */
+export type DayUnavailabilityResource = 'referee' | 'strip';
+
+/** Motif d'une fenêtre : arrivée, départ, pause (arbitre) ; échauffement, cérémonie, réservation (piste) */
+export type DayUnavailabilityReason =
+  'arrival' | 'departure' | 'break' | 'warmup' | 'ceremony' | 'reserved' | 'other';
+
+/** Fenêtre d'indisponibilité [début, fin[ d'un arbitre du groupe ou d'une piste de la salle (docs/adr/0068) */
+export interface DayUnavailability {
+  id: string;
+  eventDayId: string;
+  resource: DayUnavailabilityResource;
+  /** Arbitre du groupe (resource = 'referee') */
+  dayRefereeId: string | null;
+  /** Piste de la salle (resource = 'strip') */
+  strip: number | null;
+  /** Instant ISO ; null = depuis l'ouverture */
+  start: string | null;
+  /** Instant ISO ; null = jusqu'à nouvel ordre */
+  end: string | null;
+  reason: DayUnavailabilityReason;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Occupation d'un arbitre de la journée (poule non terminée ou match de tableau en cours) */
 export interface DayRefereeAssignment {
   dayRefereeId: string;

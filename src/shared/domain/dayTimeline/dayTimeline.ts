@@ -6,7 +6,8 @@
  * Licensed under GPL-3.0
  */
 import { FencerStatus } from '../../types';
-import type { DayLiveArena, StripRule } from '../../types/eventDay';
+import type { DayLiveArena, DayUnavailability, StripRule } from '../../types/eventDay';
+import { intervalsOf, type Interval } from '../availability/availability';
 import { weaponCode, type DurationSources } from '../durations/matchDurations';
 import { isPoolMatchSettled } from '../pools/poolCompletion';
 import { countRoundProgress, type TableauBoutLike } from '../tableau/tableauBouts';
@@ -18,6 +19,7 @@ import {
   type FixedBlock,
   type PlannerEvent,
   type PlannerInput,
+  type RefereeAbsence,
 } from '../planning/dayPlanner';
 import type { ProgressPhase } from '../progress/competitionProgress';
 
@@ -75,6 +77,8 @@ export interface CompetitionFacts {
   lastActivityAt: number | null;
   /** Épreuve terminée (aucun bloc à placer) */
   finished: boolean;
+  /** Pistes hors service pour l'épreuve (setStripAvailability, ADR-0015) */
+  closedStrips?: number[];
 }
 
 export interface DayFacts {
@@ -84,6 +88,10 @@ export interface DayFacts {
   stripRules?: Record<number, StripRule>;
   /** Arbitres de la journée par code arme */
   referees?: Record<string, number>;
+  /** Fenêtres d'indisponibilité des pistes, par numéro (docs/adr/0068) */
+  stripWindows?: Record<number, Interval[]>;
+  /** Absences datées des arbitres, par arme (docs/adr/0068) */
+  refereeAbsences?: RefereeAbsence[];
   durations?: DurationSources;
   now: number;
 }
@@ -115,6 +123,7 @@ function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
     tableau: c.tableau,
     qualifiers: qualifiersOf(c.tableauFacts),
     tableauMaxScore: c.tableauMaxScore,
+    ...(c.closedStrips?.length ? { closedStrips: [...c.closedStrips] } : {}),
   };
 }
 
@@ -169,11 +178,13 @@ export function plannerInputOf(day: DayFacts): PlannerInput {
   const strips = Array.from({ length: Math.max(0, day.stripCount) }, (_, i) => ({
     number: i + 1,
     ...(day.stripRules?.[i + 1] ? { rule: day.stripRules[i + 1] } : {}),
+    ...(day.stripWindows?.[i + 1]?.length ? { closed: day.stripWindows[i + 1] } : {}),
   }));
   return {
     events,
     strips,
     referees: day.referees,
+    ...(day.refereeAbsences?.length ? { refereeAbsences: day.refereeAbsences } : {}),
     durations: day.durations,
     fixed,
     now: day.now,
@@ -351,15 +362,52 @@ export function tableauFactsOf(matches: ReadonlyArray<TableauBoutLike>): Tableau
   });
 }
 
-/** Arbitres de la journée par code arme, un arbitre compté une fois par arme (armes sans
- * arbitre : pas de limite) */
+/** Armes d'un arbitre : les siennes, ou toutes celles de la journée s'il n'en a aucune */
+const refereeWeapons = (
+  weapons: ReadonlyArray<unknown>,
+  dayWeapons: ReadonlyArray<string>
+): string[] => [
+  ...new Set((weapons.length ? weapons.map(String) : dayWeapons).map(w => weaponCode(w))),
+];
+
+/** Arbitres de la journée par code arme, un arbitre compté une fois par arme ; « toutes armes »
+ * (armes vides) compte pour chaque arme des épreuves du jour (armes sans arbitre : pas de limite) */
 export function refereesByWeapon(
-  weaponsPerReferee: ReadonlyArray<ReadonlyArray<unknown>>
+  weaponsPerReferee: ReadonlyArray<ReadonlyArray<unknown>>,
+  dayWeapons: ReadonlyArray<string> = []
 ): Record<string, number> {
   const out: Record<string, number> = {};
   for (const weapons of weaponsPerReferee)
-    for (const w of new Set(weapons.map(x => weaponCode(String(x))))) out[w] = (out[w] ?? 0) + 1;
+    for (const w of refereeWeapons(weapons, dayWeapons)) out[w] = (out[w] ?? 0) + 1;
   return out;
+}
+
+/**
+ * Indisponibilités datées pour le planificateur (docs/adr/0068) : fenêtres des pistes par numéro,
+ * absences des arbitres par arme (un arbitre « toutes armes » pour chaque arme du jour).
+ */
+export function availabilityFactsOf(
+  windows: ReadonlyArray<DayUnavailability>,
+  referees: ReadonlyArray<{ id: string; weapons: ReadonlyArray<unknown> }>,
+  dayWeapons: ReadonlyArray<string>
+): { stripWindows: Record<number, Interval[]>; refereeAbsences: RefereeAbsence[] } {
+  const stripWindows: Record<number, Interval[]> = {};
+  const byStrip = new Map<number, DayUnavailability[]>();
+  const byReferee = new Map<string, DayUnavailability[]>();
+  for (const w of windows) {
+    if (w.resource === 'strip' && w.strip !== null)
+      byStrip.set(w.strip, [...(byStrip.get(w.strip) ?? []), w]);
+    if (w.resource === 'referee' && w.dayRefereeId !== null)
+      byReferee.set(w.dayRefereeId, [...(byReferee.get(w.dayRefereeId) ?? []), w]);
+  }
+  for (const [strip, ws] of byStrip) stripWindows[strip] = intervalsOf(ws);
+  const refereeAbsences: RefereeAbsence[] = [];
+  for (const r of referees) {
+    const intervals = intervalsOf(byReferee.get(r.id) ?? []);
+    for (const weapon of refereeWeapons(r.weapons, dayWeapons))
+      for (const i of intervals) refereeAbsences.push({ weapon, start: i.start, end: i.end });
+  }
+  return { stripWindows, refereeAbsences };
 }
 
 /** Effectif de l'épreuve : pointés s'il y en a au moins deux, sinon inscrits actifs (hors forfaits,

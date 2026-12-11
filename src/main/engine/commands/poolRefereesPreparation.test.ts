@@ -142,6 +142,34 @@ d('generatePools : arbitres de la composition (docs/adr/0053)', () => {
     expect(sessionPools(comp.id)[0].referees?.map(x => x.id)).toEqual([r.id]);
   });
 
+  it('arbitre pas encore arrivé (docs/adr/0068) : motifs de refereeConflicts inchangés, écrit sans refus', async () => {
+    const comp = setup();
+    const late = referee(comp.id, 'Jean RETARD', 'Z');
+    vi.spyOn(db.eventDays, 'getCompetitionDayId').mockReturnValue('d1');
+    vi.spyOn(db.eventDays, 'getLinks').mockReturnValue({ [late.id]: 'dr1' });
+    vi.spyOn(db.dayUnavailability, 'list').mockReturnValue([
+      {
+        id: 'w1',
+        eventDayId: 'd1',
+        resource: 'referee',
+        dayRefereeId: 'dr1',
+        strip: null,
+        start: null,
+        end: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+        reason: 'arrival',
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+    const res = (await invoke(ctx, 'generatePools', {
+      competitionId: comp.id,
+      composition: composition(comp.id, { 1: [late.id] }),
+      replace: true,
+    })) as { refereeConflicts: unknown[] };
+    expect(res.refereeConflicts).toEqual([]);
+    expect(sessionPools(comp.id)[0].referees?.map(x => x.id)).toEqual([late.id]);
+  });
+
   it('arbitre occupé sur une autre épreuve de la journée : écrit et signalé busy_elsewhere (amendement)', async () => {
     const comp = setup();
     const neutral = referee(comp.id, 'Jean OCCUPE', 'Z');

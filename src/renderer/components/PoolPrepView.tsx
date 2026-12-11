@@ -35,6 +35,8 @@ import { loadCompetitionReferees } from '../api/refereeMapping';
 import { poolComposition } from '../hooks/usePoolsLaunch';
 import { neutralityConflicts } from '../../shared/domain/referees/refereeMatching';
 import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
+import { useRefereeAbsences } from '../hooks/useRefereeAbsences';
+import { presenceText } from './DayUnavailabilityPanel';
 import { formatAssignment } from './eventDayFormat';
 import { resolveRefereeing } from '../../shared/domain/referees/refereeingSettings';
 import { stripNumbers } from '../../shared/utils/stripRange';
@@ -604,6 +606,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   // Arbitres occupés sur une autre épreuve de la journée (#1714) : avertissement, comme le moteur
   // au lancement (refereeConflicts busy_elsewhere, amendement de l'ADR-0053)
   const busyElsewhere = useBusyElsewhere(competitionId);
+  // Arrivée, départ, pauses des arbitres (docs/adr/0068) : signalés, comme le moteur au lancement
+  const absences = useRefereeAbsences(competitionId);
 
   /** Critères de neutralité qu'un arbitre ne respecte pas sur la poule (même règle que le moteur) */
   const refereeConflictReasons = (pool: Pool, referee: Referee) => {
@@ -634,6 +638,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         })
       );
     }
+    const presence = absences[referee.id] ? presenceText(absences[referee.id], t) : null;
+    if (presence) parts.push(presence);
     return parts.length ? parts.join(' · ') : undefined;
   };
 

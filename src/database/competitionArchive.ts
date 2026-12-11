@@ -86,6 +86,9 @@ const pruneUnownedRows = (db: Db, competitionId: string): void => {
   if (has('event_days', 'competitions')) {
     // Journée multi-épreuves (#1714) : seule celle de la compétition gardée reste
     const kept = 'SELECT event_day_id FROM competitions WHERE event_day_id IS NOT NULL';
+    if (has('event_day_unavailability')) {
+      db.exec(`DELETE FROM event_day_unavailability WHERE event_day_id NOT IN (${kept})`);
+    }
     if (has('event_day_referees')) {
       db.exec(`DELETE FROM event_day_referees WHERE event_day_id NOT IN (${kept})`);
     }

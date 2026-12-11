@@ -591,12 +591,37 @@ async function main() {
         ['MERCIER', 'Anne', 'Nantes Escrime', ['F']],
         ['BONNET', 'Marc', 'Toulouse EC', ['E', 'F']],
       ];
+      const created = [];
       for (const [lastName, firstName, club, weapons] of refs) {
-        await call('registerEventDayReferee', {
-          dayId: day.id,
-          details: { lastName, firstName, club, weapons },
-        });
+        created.push(
+          await call('registerEventDayReferee', {
+            dayId: day.id,
+            details: { lastName, firstName, club, weapons },
+          })
+        );
       }
+      // Présences et fenêtre de piste datées (#2700, docs/adr/0068)
+      const at = (h, m) => new Date(2026, 10, 14, h, m).toISOString();
+      await call('setDayRefereePresence', {
+        dayId: day.id,
+        dayRefereeId: created[1].id,
+        arrival: at(12, 0),
+        departure: null,
+      });
+      await call('setDayRefereePresence', {
+        dayId: day.id,
+        dayRefereeId: created[3].id,
+        arrival: null,
+        departure: at(17, 30),
+      });
+      await call('addDayUnavailability', {
+        dayId: day.id,
+        resource: 'strip',
+        strip: 12,
+        start: at(15, 0),
+        end: at(15, 30),
+        reason: 'ceremony',
+      });
     }, FENCERS);
     await win.reload();
     await win.waitForTimeout(2500);

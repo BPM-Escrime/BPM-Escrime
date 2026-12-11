@@ -11,7 +11,10 @@ import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
 import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComposition';
 import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
 import { busyElsewhere } from '../../../shared/utils/eventDay';
+import { durationSources } from '../../../shared/domain/durations/matchDurations';
+import { absentForSlot, type RefereeSlot } from '../../../shared/domain/availability/refereeSlots';
 import { CommandError, type CommandContext } from './context';
+import { refereeAbsences } from './dayUnavailability';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
 
@@ -27,6 +30,41 @@ export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string
     Object.keys(
       busyElsewhere(repo.getAssignments(dayId), competitionId, repo.getLinks({ competitionId }))
     )
+  );
+}
+
+/**
+ * Arbitres de l'épreuve indisponibles sur le créneau [maintenant, fin estimée[ (RG-A04, dure ;
+ * docs/adr/0068) : pas encore arrivés, partis avant la fin, en pause. Durée du créneau : matchs ×
+ * durée unitaire de la phase (durées de référence du poste, #1965).
+ */
+export function refereesAbsent(
+  ctx: CommandContext,
+  comp: Competition,
+  slot: RefereeSlot,
+  now: number = Date.now()
+): Set<string> {
+  const windows = refereeAbsences(ctx.db, comp.id);
+  if (Object.keys(windows).length === 0) return new Set();
+  let durations;
+  try {
+    durations = durationSources(ctx.db.settings.getSetting('matchDurations'));
+  } catch {
+    durations = undefined;
+  }
+  return absentForSlot(
+    windows,
+    {
+      id: comp.id,
+      weapon: comp.weapon,
+      gender: comp.gender,
+      category: comp.category,
+      poolMaxScore: comp.settings?.defaultPoolMaxScore,
+      tableauMaxScore: comp.settings?.defaultTableMaxScore,
+    },
+    slot,
+    now,
+    durations
   );
 }
 
