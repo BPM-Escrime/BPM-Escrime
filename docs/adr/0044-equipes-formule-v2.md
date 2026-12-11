@@ -88,7 +88,9 @@
   - **Fin de rencontre** : inchangée. Le palier du dernier relais est la cible : la rencontre
     se termine à la cible ou à la fin du dernier relais. Le moteur, l'écran, la tablette
     `/equipe{N}`, l'appareil de piste et le PDF lisent la cible dans les relais figés de la
-    rencontre : palier du relais × nombre de relais de la rencontre.
+    rencontre : palier du relais × nombre de relais de la rencontre. Seule exception : le mode
+    « points » du Sabre Laser, où le plafond affiché suit la règle générale
+    (`relayStep × relayCount`) et le PDF n'imprime pas de cible (exception ci-dessous).
   - **Journal** : aucun champ nouveau. `TeamMatchScheduled.relays` porte déjà la liste des
     relais ; le rejeu est inchangé.
 
