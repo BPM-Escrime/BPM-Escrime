@@ -20,6 +20,7 @@ import {
   teamFormulaIssues,
   teamMatchRuleOf,
   teamMatchTarget,
+  generalRelayTargetRule,
   withoutTeamMatch,
   withTeamMatch,
 } from './teamMatchRule';
@@ -465,16 +466,54 @@ describe('Nombre de relais réglable, « matchs à suivre » (ADR-0044 amendée 
     ).toBe(9);
   });
 
-  it('opérations de la frise : setGeneral et setPhase portent relayCount', () => {
+  it('opérations de la frise : setGeneral et setPhase portent relayCount, surcharge par phase', () => {
     const f = applyOperationsV2(
       { weapon: Weapon.FOIL, category: Category.U9, settings: { formula: m9 } },
       [
         { op: 'setGeneral', settings: { teamMatch: M9 } },
-        { op: 'setPhase', phase: 'tableau', settings: { teamMatch: { relayStep: 3 } } },
+        {
+          op: 'setPhase',
+          phase: 'tableau',
+          settings: { teamMatch: { relayStep: 3, relayCount: 3 } },
+        },
       ] as never,
       () => 'x'
     );
     expect(f.general.teamMatch).toEqual(M9);
-    expect(teamMatchTarget(teamMatchRuleOf(f, { kind: 'tableau' }, {}, Weapon.FOIL))).toBe(6);
+    expect((f.phases[1] as TableauPhase).teamMatch).toEqual({ relayStep: 3, relayCount: 3 });
+    // Surcharge de la phase, champ par champ : 3 relais à 3 touches au tableau, 2 en poule
+    const t = teamMatchRuleOf(f, { kind: 'tableau' }, {}, Weapon.FOIL);
+    expect(t).toMatchObject({ relayCount: 3, relayStep: 3 });
+    expect(relayPairsOf(t)).toEqual([
+      [0, 0],
+      [1, 1],
+      [0, 1],
+    ]);
+    expect(teamMatchTarget(t)).toBe(9);
+    expect(teamMatchRuleOf(f, { kind: 'pool', round: 0 }, {}, Weapon.FOIL).relayCount).toBe(2);
+    expect(codes(f, foil)).toEqual([]);
+    // Surcharge de phase hors bornes : refusée sur la phase
+    expect(
+      codes(formula([tableau({ teamMatch: { relayCount: 0 } })], { teamMatch: M9 }), foil)
+    ).toEqual(['invalid_team_match@tableau']);
+  });
+
+  it('règle générale des relais : palier × nombre de relais de la formule (écran, tablette, mode points)', () => {
+    const settings = {
+      minTeamSize: 3,
+      teamRelayStepSize: 5,
+      laserTeamMode: 'points' as const,
+      formula: formula([tableau()], { teamMatch: { ...M9, starters: 3, relayStep: 5 } }),
+    };
+    expect(generalRelayTargetRule({ weapon: Weapon.LASER, isTeamEvent: true, settings })).toEqual({
+      mode: 'points',
+      stepSize: 5,
+      target: 10,
+    });
+    // Sans relayCount ni formule d'équipe : palier × titulaires² (inchangé)
+    const { formula: _f, ...flat } = settings;
+    expect(
+      generalRelayTargetRule({ weapon: Weapon.LASER, isTeamEvent: true, settings: flat })
+    ).toMatchObject({ target: 45 });
   });
 });

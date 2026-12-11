@@ -24,7 +24,12 @@ import {
 } from '../formula/formulaV2';
 import { remark, phaseKeys, type FormulaRemark } from '../formula/formulaRemarks';
 import { isWavesOrder } from '../pools/waves';
-import { FIE_RELAY_ORDER_3, generateRelayOrder } from './teamCalculations';
+import {
+  FIE_RELAY_ORDER_3,
+  generateRelayOrder,
+  getTeamTargetRule,
+  type TeamTargetRule,
+} from './teamCalculations';
 import { teamFormatOf, teamSizeOf, type TeamFormat } from './relay';
 
 /** Bornes de la règle de rencontre (ADR-0044) */
@@ -142,6 +147,30 @@ export function relayPairsOf(
     const [a, b] = order[k % order.length];
     return [a, b] as [number, number];
   });
+}
+
+/**
+ * Règle générale des relais d'une épreuve (palier, cible, touches ou points) : réglages
+ * d'épreuve ; formule d'équipe : cible = palier × nombre de relais de la règle générale
+ * (ADR-0044 amendée le 2026-12-11). Lue sans palier figé dans la rencontre, et en mode
+ * « points » du Sabre Laser (ADR-0044 amendée le 2026-12-10) : écran, PDF, tablette.
+ */
+export function generalRelayTargetRule(comp: {
+  weapon: Weapon;
+  isTeamEvent?: boolean;
+  settings?: Partial<CompetitionSettings> | null;
+}): TeamTargetRule {
+  const settings = comp.settings ?? undefined;
+  const rule = getTeamTargetRule(
+    comp.weapon,
+    teamSizeOf(settings),
+    settings?.laserTeamMode ?? 'touches',
+    settings?.teamRelayStepSize ?? 5
+  );
+  const f = teamFormulaOf(comp);
+  if (!f) return rule;
+  const { relayCount } = teamMatchRuleOf(f, undefined, settings, comp.weapon);
+  return { ...rule, target: rule.stepSize * relayCount };
 }
 
 /**

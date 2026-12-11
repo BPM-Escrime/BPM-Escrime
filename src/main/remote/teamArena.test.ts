@@ -440,4 +440,42 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     });
     expect(fx.divergences()).toEqual([]);
   });
+
+  it('mode « points » du Sabre Laser : cible de la règle générale, palier × nombre de relais (ADR-0044 amendée)', async () => {
+    await setup(undefined, {
+      weapon: 'L' as never,
+      settings: {
+        laserTeamMode: 'points',
+        formula: {
+          version: 2,
+          phases: [
+            {
+              kind: 'pool',
+              id: 'pool-1',
+              sizeMin: 2,
+              sizeMax: 4,
+              maxScore: 15,
+              timerSeconds: 180,
+              qualification: { mode: 'all' },
+              seeding: 'previous_round',
+              boutOrder: 'fie',
+            },
+            { kind: 'tableau', id: 't', maxScore: 15, timerSeconds: 180 },
+          ],
+          general: {
+            teamMatch: {
+              starters: 3,
+              reserves: 1,
+              relayStep: 5,
+              relayOrder: 'rotation',
+              relayCount: 2,
+            },
+          },
+        },
+      },
+    });
+    // Réglages plats seuls : 5 × 3² = 45 ; règle générale de la formule : 5 × 2 relais
+    expect(team().relayRule).toEqual({ stepSize: 5, target: 10 });
+    expect(getPublicTeamArenaState(remote.teamArenaCtx, '1')).toMatchObject({ target: 10 });
+  });
 });

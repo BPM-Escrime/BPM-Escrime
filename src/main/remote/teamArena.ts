@@ -4,9 +4,8 @@
  * Licensed under GPL-3.0
  */
 import { Weapon } from '../../shared/types';
-import { getTeamTargetRule } from '../../shared/domain/teams/teamCalculations';
 import { frozenRelayRule } from '../../shared/domain/teams/relay';
-import { teamFormulaOf } from '../../shared/domain/teams/teamMatchRule';
+import { generalRelayTargetRule, teamFormulaOf } from '../../shared/domain/teams/teamMatchRule';
 import {
   getLaserArenaBoutCap,
   isLaserArenaBoutComplete,
@@ -311,15 +310,15 @@ export function setTeamArenaMatch(
   const competition = ctx.db.getCompetition(detail.competitionId);
   const settings = competition?.settings;
   const weapon = (competition?.weapon ?? Weapon.EPEE) as Weapon;
-  const general = getTeamTargetRule(
+  // Règle générale (formule d'équipe : palier × nombre de relais, ADR-0044 amendée le
+  // 2026-12-11) ; mode « points » du Sabre Laser : elle fait foi (ADR-0044 amendée le
+  // 2026-12-10), comme à l'écran. Sinon, formule d'équipe : palier et cible figés dans les
+  // relais de la rencontre, comme le moteur (matchRelayRule)
+  const general = generalRelayTargetRule({
     weapon,
-    settings?.minTeamSize ?? 3,
-    settings?.laserTeamMode ?? 'touches',
-    settings?.teamRelayStepSize ?? 5
-  );
-  // Formule d'équipe : palier et cible figés dans les relais de la rencontre, comme le moteur
-  // (matchRelayRule) : cible = palier × nombre de relais (ADR-0044 amendée le 2026-12-11) ;
-  // mode « points » du Sabre Laser : règle générale (ADR-0044 amendée le 2026-12-10)
+    isTeamEvent: competition?.isTeamEvent,
+    settings,
+  });
   const rule =
     competition && teamFormulaOf(competition) && general.mode !== 'points'
       ? frozenRelayRule(detail.bouts, general)
