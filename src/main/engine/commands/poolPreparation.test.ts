@@ -149,6 +149,22 @@ d('generatePools : réglages de la préparation (docs/adr/0066)', () => {
     expect((last.payload as { preparation?: PoolPreparation }).preparation?.poolCount).toBe(2);
   });
 
+  it('sans composition ni critères : critères par défaut du tirage enregistrés', async () => {
+    const comp = setup();
+    await invoke(ctx, 'generatePools', { competitionId: comp.id, poolCount: 2 });
+    expect(session(comp.id).poolPreparation).toEqual({
+      poolCount: 2,
+      minPerPool: 5,
+      maxPerPool: 7,
+      separation: [
+        { key: 'byRanking', enabled: true },
+        { key: 'byClub', enabled: true },
+        { key: 'byRegion', enabled: true },
+        { key: 'byNation', enabled: false },
+      ],
+    });
+  });
+
   it('composition sans réglages : rien d’enregistré (réglages inconnus)', async () => {
     const comp = setup();
     await invoke(ctx, 'generatePools', { competitionId: comp.id, poolCount: 2 });

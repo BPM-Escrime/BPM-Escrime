@@ -209,8 +209,6 @@
     "prep_reprepare_confirm": "Tornar a preparar les poules llançades? Es mantenen fins a «Rellançar les poules».",
     "prep_reprepare_cancel": "Cancel·la la repreparació",
     "prep_reprepare_cancel_title": "Tornar a les poules llançades sense canviar res",
-    "prep_discard": "Descarta els canvis",
-    "prep_discard_title": "Torna a les poules llançades (resultats conservats)",
     "prep_unplaced": "{{count}} tirador(s) afegit(s) des de la llista de crida sense ubicar: feu clic a «Repreparar les poules» per incloure'ls.",
     "relaunch_confirm": "Ja hi ha marcadors de poules introduïts: es perdran. Continuar?",
     "prep_moved": "Tirador mogut",

@@ -268,6 +268,65 @@ describe('CompetitionView', () => {
     expect(JSON.stringify(poolDraftPools())).toBe(drawn);
   });
 
+  it('préparation non lancée : nombre et critères gardés par le poste, repris au rechargement (docs/adr/0066)', async () => {
+    const all = Array.from({ length: 10 }, (_, i) => fencer(i + 1));
+    mockElectronAPI(all);
+    const first = renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    const clubPill = async () =>
+      (await screen.findAllByRole('button', { pressed: true }, { timeout: 5000 })).find(b =>
+        b.textContent?.includes('Club')
+      );
+    fireEvent.click((await clubPill())!);
+    await waitFor(
+      () => {
+        const draft = JSON.parse(localStorage.getItem(POOL_DRAFT_KEY) ?? '{}');
+        expect(draft.poolCount).toBe(2);
+        expect(draft.criteria.find((c: { key: string }) => c.key === 'byClub').enabled).toBe(false);
+      },
+      { timeout: 5000 }
+    );
+    first.unmount();
+
+    mockElectronAPI(all);
+    renderView();
+    await screen.findByText('Nom1');
+    const resume = document.querySelector('[data-tour="generate-pools"]') as HTMLElement;
+    await waitFor(() => expect(resume).toHaveTextContent('Aller à la préparation'), {
+      timeout: 5000,
+    });
+    fireEvent.click(resume);
+    const pill = await screen.findByRole(
+      'button',
+      { name: /Club/, pressed: false },
+      { timeout: 5000 }
+    );
+    expect(pill).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('lancement : réglages envoyés avec la composition, brouillon du poste effacé, préparation figée (docs/adr/0066)', async () => {
+    const calls = mockElectronAPI(Array.from({ length: 10 }, (_, i) => fencer(i + 1)));
+    renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).not.toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: /^Lancer les poules/ }));
+    await waitFor(() => expect(calls['api:generatePools']).toBeDefined());
+    expect(calls['api:generatePools'][0][0]).toMatchObject({
+      preparation: {
+        poolCount: 2,
+        minPerPool: 5,
+        maxPerPool: 7,
+        separation: expect.arrayContaining([{ key: 'byClub', enabled: true }]),
+      },
+    });
+    await waitFor(() => expect(localStorage.getItem(POOL_DRAFT_KEY)).toBeNull());
+    fireEvent.click(document.querySelectorAll('.phase-step')[1]);
+    expect(await screen.findByTestId('pool-prep-frozen')).toBeInTheDocument();
+    expect(document.querySelector('.pool-prep-stepper')).toBeNull();
+  });
+
   it('préparation écrite en base par une version précédente : relue (lecture seule)', async () => {
     const all = Array.from({ length: 10 }, (_, i) => fencer(i + 1));
     const dbPools = [0, 1].map(n => ({

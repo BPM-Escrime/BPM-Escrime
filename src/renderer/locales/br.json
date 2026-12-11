@@ -209,8 +209,6 @@
     "prep_reprepare_confirm": "Adempenn ar poulloù loc'het ? Chom a reint betek « Adloc'hañ ar poulloù ».",
     "prep_reprepare_cancel": "Nullañ an adempenn",
     "prep_reprepare_cancel_title": "Distreiñ d'ar poulloù loc'het, hep kemm ebet",
-    "prep_discard": "Nullañ ar c'hemmoù",
-    "prep_discard_title": "Distreiñ d'ar poulloù loc'het (skorioù miret)",
     "prep_unplaced": "{{count}} kleizeur(ez) ouzhpennet adalek ar c'halv n'eo ket lakaet c'hoazh: klikit war « Adprientiñ ar poulennoù » evit o lakaat.",
     "relaunch_confirm": "Skoroù poulloù zo bet enskrivet dija: kolliñ a raint. Kenderc'hel ?",
     "prep_moved": "Ergerzher dilec'het",

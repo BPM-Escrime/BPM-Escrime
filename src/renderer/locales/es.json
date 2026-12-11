@@ -209,8 +209,6 @@
     "prep_reprepare_confirm": "¿Volver a preparar las poules lanzadas? Siguen en su sitio hasta «Relanzar las poules».",
     "prep_reprepare_cancel": "Cancelar la nueva preparación",
     "prep_reprepare_cancel_title": "Volver a las poules lanzadas sin cambiar nada",
-    "prep_discard": "Descartar cambios",
-    "prep_discard_title": "Volver a las poules lanzadas (resultados conservados)",
     "prep_unplaced": "{{count}} tirador(es) añadido(s) desde la lista de llamada sin ubicar: haga clic en «Reprepar las poules» para incluirlos.",
     "relaunch_confirm": "Ya hay marcadores de poules introducidos: se perderán. ¿Continuar?",
     "prep_moved": "Tirador movido",

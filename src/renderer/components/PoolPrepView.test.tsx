@@ -130,7 +130,7 @@ describe('PoolPrepView (#1499)', () => {
     expect(screen.queryByText('Annuler les modifications')).toBeNull();
   });
 
-  it('poules lancées modifiées : « Relancer », puis « Annuler les modifications » (#1992)', () => {
+  it('repréparation modifiée : « Relancer », retour par « Annuler la repréparation » seulement (docs/adr/0066)', () => {
     const onLaunch = vi.fn();
     render(
       <TranslationProvider>
@@ -140,6 +140,7 @@ describe('PoolPrepView (#1499)', () => {
           maxScore={5}
           poolsLaunched
           onGoToPools={vi.fn()}
+          onCancelReprepare={vi.fn()}
           onPoolsConfirm={vi.fn()}
           onLaunchActionChange={onLaunch}
           draft={{ pools: [{ ...pool(base.slice(0, 3)), id: 'pd' }], poolCount: 1, criteria: [] }}
@@ -147,10 +148,9 @@ describe('PoolPrepView (#1499)', () => {
       </TranslationProvider>
     );
     expect(onLaunch.mock.lastCall?.[0].label).toBe('Relancer les poules');
-
-    fireEvent.click(screen.getByText('Annuler les modifications'));
-    expect(onLaunch.mock.lastCall?.[0].label).toBe('Aller aux poules');
+    // « Annuler les modifications » (#1992) disparaît : la vue figée remplace ce retour
     expect(screen.queryByText('Annuler les modifications')).toBeNull();
+    expect(screen.getByTestId('pool-prep-reprepare-cancel')).toBeInTheDocument();
   });
 
   it("brouillon : modifications reprises au retour depuis l'appel (#1649)", () => {
@@ -580,7 +580,21 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
       { key: 'byRegion' as const, enabled: true },
     ],
   };
+  const refereeDto = (id: string, club: string) => ({
+    id,
+    ref: 1,
+    firstName: `Prenom${id}`,
+    lastName: `Arb${id}`,
+    gender: 'M',
+    club,
+    license: null,
+    nationality: 'FRA',
+    region: null,
+    category: null,
+    status: 'available',
+  });
   const referees = [
+    refereeDto('ra', 'Club1'),
     {
       id: 'rb',
       ref: 1,
@@ -677,10 +691,36 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
     fireEvent.click(pill);
     fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
     expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+    // Pas d'affichage anticipé : l'arbitre apparaît avec l'état relu (initialPools)
+    expect(pill).toHaveTextContent('+Arbitre');
+  });
+
+  it('arbitre non neutre en vue figée : avertissement affiché, sans refus (ADR-0014, 0053)', async () => {
+    const onRefereesChange = vi.fn();
+    setup({ editable: true, preparation, onRefereesChange });
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!);
+    const ra = await screen.findByRole('button', { name: /Arbra Prenomra/ });
+    expect(ra).toHaveTextContent(/Conflit de neutralité : club/);
+    fireEvent.click(ra);
+    expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'ra' })]);
+  });
+
+  it('piste modifiable tour ouvert (mode expert) : écrite par onStripChange, sans affichage anticipé', () => {
+    const onStripChange = vi.fn();
+    setup({ editable: true, preparation }, { expertMode: true, arenaCount: 3, onStripChange });
+    const select = document.querySelector<HTMLSelectElement>('.pool-prep-strip-select')!;
+    expect(select).not.toBeDisabled();
+    fireEvent.change(select, { target: { value: '2' } });
+    expect(onStripChange).toHaveBeenCalledWith('p1', 2);
+    expect(select.value).toBe('');
   });
 
   it('tableau généré : lecture seule totale, pas de « Repréparer »', () => {
-    setup({ editable: false, preparation });
+    setup(
+      { editable: false, preparation, onReprepare: vi.fn() },
+      { expertMode: true, arenaCount: 3 }
+    );
+    expect(document.querySelector('.pool-prep-strip-select')).toBeDisabled();
     expect(screen.getByText('Tableau généré : préparation en lecture seule.')).toBeInTheDocument();
     expect(screen.queryByTestId('pool-prep-reprepare')).toBeNull();
     expect(
@@ -691,6 +731,10 @@ describe('PoolPrepView — préparation figée après le lancement (docs/adr/006
   it('réglages inconnus (lancement antérieur) : critères « non enregistrés »', () => {
     setup({ editable: true });
     expect(screen.getByText(/Critères de séparation non enregistrés/)).toBeInTheDocument();
+    // Tailles lues sur les poules lancées (une poule de 4), pas sur les bornes du poste
+    expect(screen.getByTestId('pool-prep-frozen')).toHaveTextContent(
+      'Poules : 1 · tireurs par poule : 4 à 4'
+    );
     expect(document.querySelector('.pool-prep-pill-toggle')).toBeNull();
   });
 });

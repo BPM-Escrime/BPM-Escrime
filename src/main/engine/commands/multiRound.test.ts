@@ -171,6 +171,17 @@ async function closeFirstRound() {
 }
 
 d('tour suivant tiré par le moteur (docs/adr/0042)', () => {
+  it('tour clos : la préparation figée du tour s’efface (docs/adr/0066)', async () => {
+    const comp = competition(twoRounds(), 12);
+    await call('generatePools', { competitionId: comp.id, poolCount: 2 });
+    expect(session(comp.id).poolPreparation).toMatchObject({ poolCount: 2 });
+    await playPools(comp.id, true);
+    await call('closePoolRound', { competitionId: comp.id });
+    expect(session(comp.id).poolPreparation).toBeUndefined();
+    const state = await call('getCompetitionState', { competitionId: comp.id });
+    expect(state.state.poolPreparation).toBeUndefined();
+  });
+
   it('tour 2 : tireurs pointés, serpentin sur la place au tour 1, réglages du tour 2', async () => {
     const { comp, places, report } = await closeFirstRound();
     expect(report).toMatchObject({ round: 1, nextRound: 2, qualified: 6, eliminated: 6 });
@@ -391,6 +402,13 @@ d('tableau arrêté puis tour de poules (docs/adr/0037, 0042)', () => {
     const closed = await call('closeTableauStage', { competitionId: comp.id });
     return { comp, tableau, closed };
   }
+
+  it('étape close : plus de préparation figée, tour suivant à préparer (docs/adr/0066)', async () => {
+    const { comp } = await stopped();
+    expect(session(comp.id).poolPreparation).toBeUndefined();
+    const state = await call('getCompetitionState', { competitionId: comp.id });
+    expect(state.state.poolPreparation).toBeUndefined();
+  });
 
   it('tour suivant tiré par le moteur sur le rang d’entrée au tableau', async () => {
     const { comp, tableau, closed } = await stopped();

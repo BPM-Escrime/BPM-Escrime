@@ -209,8 +209,6 @@
     "prep_reprepare_confirm": "Preparar novamente as poules lançadas? Mantêm-se até «Relançar as poules».",
     "prep_reprepare_cancel": "Cancelar a nova preparação",
     "prep_reprepare_cancel_title": "Voltar às poules lançadas sem alterar nada",
-    "prep_discard": "Descartar alterações",
-    "prep_discard_title": "Voltar às poules lançadas (resultados mantidos)",
     "prep_unplaced": "{{count}} esgrimista(s) adicionado(s) pela chamada ainda não colocado(s): clique em «Repreparar poules» para os incluir.",
     "relaunch_confirm": "Já existem resultados de poules registados: serão perdidos. Continuar?",
     "prep_moved": "Esgrimista movido",

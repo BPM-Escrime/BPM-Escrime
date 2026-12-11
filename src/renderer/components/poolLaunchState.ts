@@ -107,3 +107,22 @@ export const poolPreparationOf = (s: {
   maxPerPool: s.maxPerPool,
   separation: s.criteria.map(c => ({ key: c.key, enabled: c.enabled })),
 });
+
+/**
+ * « Repréparer » (docs/adr/0066 § 3) : confirmation, ou l'alerte de perte des scores s'il y en a ;
+ * puis vue rééditable, tailles reprises des réglages lancés. Rien n'est écrit.
+ */
+export async function startReprepare(d: {
+  pools: Pool[];
+  preparation: PoolPreparation | undefined;
+  confirmScoresLoss: () => Promise<boolean>;
+  confirmReprepare: () => Promise<boolean>;
+  setSizes: (min: number, max: number) => void;
+  open: () => void;
+}): Promise<boolean> {
+  const ok = poolsHaveScores(d.pools) ? await d.confirmScoresLoss() : await d.confirmReprepare();
+  if (!ok) return false;
+  if (d.preparation) d.setSizes(d.preparation.minPerPool, d.preparation.maxPerPool);
+  d.open();
+  return true;
+}

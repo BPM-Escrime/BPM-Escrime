@@ -2,13 +2,14 @@
  * Tests - état « poules lancées » (#1499)
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { MatchStatus, Pool } from '../../shared/types';
 import {
   inferPoolsLaunched,
   launchedPrepDraftOf,
   poolPrepFreeze,
   poolPreparationOf,
+  startReprepare,
   poolsHaveScores,
   poolTabLock,
   poolsMatchFencers,
@@ -161,5 +162,62 @@ describe('préparation figée (docs/adr/0066)', () => {
       maxPerPool: 7,
       separation: [{ key: 'byClub', enabled: true }],
     });
+  });
+});
+
+describe('« Repréparer » (docs/adr/0066 § 3)', () => {
+  const prep = { poolCount: 2, minPerPool: 4, maxPerPool: 6, separation: [] };
+  const scored = [
+    { id: 'p1', fencers: [], matches: [{ status: MatchStatus.FINISHED, scoreA: 5, scoreB: 2 }] },
+  ] as unknown as Pool[];
+  const deps = (pools: Pool[], answers: { scores?: boolean; confirm?: boolean }) => ({
+    pools,
+    preparation: prep,
+    confirmScoresLoss: vi.fn(async () => answers.scores ?? true),
+    confirmReprepare: vi.fn(async () => answers.confirm ?? true),
+    setSizes: vi.fn(),
+    open: vi.fn(),
+  });
+
+  it('sans score : confirmation, puis vue rééditable aux tailles lancées', async () => {
+    const d = deps([], { confirm: true });
+    expect(await startReprepare(d)).toBe(true);
+    expect(d.confirmReprepare).toHaveBeenCalledTimes(1);
+    expect(d.confirmScoresLoss).not.toHaveBeenCalled();
+    expect(d.setSizes).toHaveBeenCalledWith(4, 6);
+    expect(d.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('scores saisis : l’alerte de perte des scores, refusée → rien', async () => {
+    const d = deps(scored, { scores: false });
+    expect(await startReprepare(d)).toBe(false);
+    expect(d.confirmScoresLoss).toHaveBeenCalledTimes(1);
+    expect(d.confirmReprepare).not.toHaveBeenCalled();
+    expect(d.open).not.toHaveBeenCalled();
+    expect(d.setSizes).not.toHaveBeenCalled();
+  });
+
+  it('« Annuler la repréparation » : retour à la vue figée', () => {
+    const launched = [{ id: 'p1', fencers: [], matches: [] }] as unknown as Pool[];
+    const s = {
+      poolsLaunched: true,
+      relaunchPending: false,
+      pools: launched,
+      tableauMatchCount: 0,
+    };
+    expect(poolPrepFreeze({ ...s, reprepare: true }).frozen).toBe(false);
+    expect(poolPrepFreeze({ ...s, reprepare: false }).frozen).toBe(true);
+  });
+
+  it('tour clos (closePoolRound) : poules vidées, la préparation montre le tour suivant', () => {
+    expect(
+      poolPrepFreeze({
+        poolsLaunched: false,
+        relaunchPending: false,
+        reprepare: false,
+        pools: [],
+        tableauMatchCount: 0,
+      }).frozen
+    ).toBe(false);
   });
 });

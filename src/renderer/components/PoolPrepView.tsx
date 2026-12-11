@@ -215,6 +215,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   const uid = useId();
   // Préparation figée (docs/adr/0066) : répartition en lecture seule
   const locked = !!frozen;
+  /** Tailles des poules lancées : bornes affichées quand les réglages sont inconnus */
+  const launchedSizes = (initialPools ?? []).map(p => p.fencers.length);
   const stripRefereeEditable = !frozen || frozen.editable;
   const settingsUnknown = !!frozen && !frozen.preparation;
   const { showUndoToast, showToast } = useToast();
@@ -225,6 +227,10 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   const [minFencersPerPool, setMinFencersPerPool] = useState<number>(initialMin);
   const [maxFencersPerPool, setMaxFencersPerPool] = useState<number>(initialMax);
   const [pools, setPools] = useState<Pool[]>(initialDraft?.pools ?? initialPools ?? []);
+  // Vue figée : poules lancées telles que relues (piste, arbitres écrits par le moteur)
+  useEffect(() => {
+    if (frozen && initialPools?.length) setPools(initialPools);
+  }, [frozen, initialPools]);
   const [draggedFencer, setDraggedFencer] = useState<{ fencer: Fencer; poolIndex: number } | null>(
     null
   );
@@ -673,7 +679,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
   const handleStripChange = (poolIndex: number, strip: number | undefined) => {
     const pool = pools[poolIndex];
-    setPools(pools.map((p, i) => (i === poolIndex ? { ...p, strip } : p)));
+    // Vue figée : la piste vient de l'état relu après la commande, pas d'affichage anticipé
+    if (!frozen) setPools(pools.map((p, i) => (i === poolIndex ? { ...p, strip } : p)));
     if (pool) onStripChange?.(pool.id, strip);
   };
 
@@ -797,13 +804,6 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     [onGoToPools, initialPools]
   );
   const prepUnchanged = launchedKey !== null && poolsLayoutKey(pools) === launchedKey;
-  const prepModified = launchedKey !== null && !prepUnchanged;
-  const handleDiscardChanges = () => {
-    if (!initialPools) return;
-    saveToHistory();
-    setPools(initialPools);
-    setPoolCount(initialPools.length);
-  };
 
   const launchDisabled =
     !locked && poolCount > 0 && (pools.length === 0 || pools.some(p => p.fencers.length < 3));
@@ -863,8 +863,12 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                 <span>
                   {t('pools.prep_frozen_summary', {
                     count: pools.length,
-                    min: frozen.preparation?.minPerPool ?? minFencersPerPool,
-                    max: frozen.preparation?.maxPerPool ?? maxFencersPerPool,
+                    min:
+                      frozen.preparation?.minPerPool ??
+                      (launchedSizes.length ? Math.min(...launchedSizes) : minFencersPerPool),
+                    max:
+                      frozen.preparation?.maxPerPool ??
+                      (launchedSizes.length ? Math.max(...launchedSizes) : maxFencersPerPool),
                   })}
                 </span>
                 <span className="u-hint">
@@ -874,7 +878,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                   <span className="u-hint">{t('pools.prep_settings_unknown')}</span>
                 )}
               </div>
-              {frozen.onReprepare && (
+              {frozen.onReprepare && frozen.editable && (
                 <Button
                   onClick={frozen.onReprepare}
                   title={t('pools.prep_reprepare_title')}
@@ -1441,16 +1445,6 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             </Button>
           )}
 
-          {prepModified && !onCancelReprepare && (
-            <Button
-              onClick={handleDiscardChanges}
-              title={t('pools.prep_discard_title')}
-              className="pool-prep-discard-btn"
-            >
-              {t('pools.prep_discard')}
-            </Button>
-          )}
-
           {/* Bouton déjà présent dans la barre de navigation (#945) : pas de doublon */}
           {!onLaunchActionChange && (
             <Button
@@ -1473,9 +1467,9 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           refereeWarning={referee => refereeWarning(refereeModalPool, referee)}
           onApply={referees => {
             if (frozen) {
-              // Poule lancée : écrite par le moteur, comme dans l'onglet Poules (ADR-0066)
+              // Poule lancée : écrite par le moteur, comme dans l'onglet Poules (ADR-0066) ;
+              // affichée d'après l'état relu (initialPools), jamais avant la réponse
               const pool = pools[refereeModalIndex];
-              setPools(pools.map((p, i) => (i === refereeModalIndex ? { ...p, referees } : p)));
               if (pool) frozen.onRefereesChange?.(pool.id, referees);
             } else setPoolReferees(refereeModalIndex, referees);
             setRefereeModalIndex(null);

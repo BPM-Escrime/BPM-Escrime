@@ -57,7 +57,7 @@ import { rankingNextRoundAction, rankingTableauNavAction } from './competition/c
 import { useBpmClient } from '../api/BpmClientContext';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { writeEntryOrderDraft, writePoolDraft } from '../hooks/posteUiState';
-import { launchedPrepDraftOf, poolPrepFreeze, poolsHaveScores } from './poolLaunchState';
+import { launchedPrepDraftOf, poolPrepFreeze, startReprepare } from './poolLaunchState';
 import { formatDay } from '../../shared/utils/localeFormat';
 
 // Modales ouvertes à la demande : hors du chunk CompetitionView (budget check:bundle-size)
@@ -421,18 +421,18 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     () => launchedPrepDraftOf(pools, poolPreparation),
     [pools, poolPreparation]
   );
-  const handleReprepare = async () => {
-    // Scores saisis : l'alerte de perte des scores suffit ; sinon une confirmation
-    const ok = poolsHaveScores(pools)
-      ? await confirmScoresLoss()
-      : await confirm(t('pools.prep_reprepare_confirm'));
-    if (!ok) return;
-    if (poolPreparation) {
-      setMinFencersPerPool(poolPreparation.minPerPool);
-      setMaxFencersPerPool(poolPreparation.maxPerPool);
-    }
-    setReprepare(true);
-  };
+  const handleReprepare = () =>
+    startReprepare({
+      pools,
+      preparation: poolPreparation,
+      confirmScoresLoss: () => confirmScoresLoss(),
+      confirmReprepare: () => confirm(t('pools.prep_reprepare_confirm')),
+      setSizes: (min, max) => {
+        setMinFencersPerPool(min);
+        setMaxFencersPerPool(max);
+      },
+      open: () => setReprepare(true),
+    });
 
   return (
     <div style={CV_STYLES.root}>
@@ -663,7 +663,8 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               expertMode={expertMode}
               arenaCount={remoteArenaCount}
               stripStart={remoteStripStart}
-              onStripChange={handlePoolStripChange}
+              // Repréparation : rien n'est écrit avant « Relancer » (docs/adr/0066)
+              onStripChange={reprepare ? undefined : handlePoolStripChange}
               poolsLaunched={poolsLaunched || relaunchPending}
               draft={prepFrozen || reprepare ? launchedPrepDraft : poolPrepDraft}
               onDraftChange={prepFrozen || reprepare ? undefined : setPoolPrepDraft}
