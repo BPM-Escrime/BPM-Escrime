@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Dices, FolderOpen, Plus, Shield } from 'lucide-react';
 import type { ClubSummary } from '../../../shared/types/club';
+import { ClubBirthdayCake } from './ClubBirthdayCake';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
@@ -57,6 +58,11 @@ const ClubCard: React.FC<{ club: ClubSummary; onOpen: () => void }> = ({ club, o
         <span className="club-tile-name">{club.name || t('club.default_name')}</span>
         <span className="club-tile-meta">
           {t('clubs.members_n', { count: club.membersCount })}
+          {club.birthdaysSoon.length > 0 && (
+            <ClubBirthdayCake
+              title={t('club.birthday_soon', { names: club.birthdaysSoon.join(', ') })}
+            />
+          )}
           {club.openSessionDate && (
             <span className="badge badge-success">
               {club.openSessionCount > 1

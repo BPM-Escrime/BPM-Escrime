@@ -6,6 +6,7 @@ import { ClubRepo } from './clubRepo';
 import type { SqlExecutor } from './sqlExecutor';
 import { ALL_MIGRATIONS } from '../migrations/migrations';
 import { Weapon } from '../../shared/types';
+import { localIsoDate } from '../../shared/utils/clubInventory';
 
 let DatabaseSync: (new (path: string) => SqliteDb) | null = null;
 try {
@@ -447,6 +448,20 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
 
     it('migration 28 sans données : aucun club créé', () => {
       expect(repo.listClubs().map(c => c.id)).toEqual([cid]);
+    });
+  });
+
+  describe('anniversaires proches (#2681)', () => {
+    it('listClubs : prénoms des membres actifs à ± 3 jours, pas les archivés ni sans date', () => {
+      const today = localIsoDate();
+      const near = `${today.slice(0, 4)}-${today.slice(5)}`;
+      const far = '1990-01-01';
+      member('Proche', { firstName: 'Paul', birthDate: near });
+      member('Lointain', { firstName: 'Léa', birthDate: far });
+      member('SansDate', { firstName: 'Max', birthYear: 1990 });
+      const archived = member('Archive', { firstName: 'Ana', birthDate: near });
+      repo.updateMember(archived.id, { active: false });
+      expect(repo.listClubs().find(c => c.id === cid)?.birthdaysSoon).toEqual(['Paul Proche']);
     });
   });
 

@@ -62,6 +62,7 @@ import {
 } from '../../shared/utils/clubWeapon';
 import { normalizeExerciseWeapons } from '../../shared/utils/clubWeapon';
 import { countLoanAlerts, localIsoDate } from '../../shared/utils/clubInventory';
+import { membersWithBirthdaySoon } from '../../shared/domain/club/birthdays';
 import { sanitizeText } from '../validation';
 import type { SqlExecutor } from './sqlExecutor';
 
@@ -76,6 +77,18 @@ interface ExerciseRow {
   weapons: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** Prénoms et noms des membres à ± 3 jours d'anniversaire (#2681), lignes « AAAA-MM-JJ|prénom|nom » */
+function birthdaysSoonOf(rows: string | null, today: string): string[] {
+  const members = (rows ?? '')
+    .split('\n')
+    .filter(Boolean)
+    .map(line => {
+      const [birthDate = '', firstName = '', lastName = ''] = line.split('|');
+      return { birthDate, firstName, lastName, active: true };
+    });
+  return membersWithBirthdaySoon(members, today).map(m => `${m.firstName} ${m.lastName}`);
 }
 
 interface ClubRow {
@@ -349,6 +362,7 @@ export class ClubRepo {
           open_date: string | null;
           open_count: number;
           due_dates: string | null;
+          birth_rows: string | null;
         }
       >(
         `SELECT c.*,
@@ -356,7 +370,9 @@ export class ClubRepo {
               WHERE l.club_id = c.id AND l.returned_at IS NULL AND l.due_date IS NOT NULL) AS due_dates,
            (SELECT COUNT(*) FROM club_members m WHERE m.club_id = c.id AND m.active = 1) AS members_count,
            (SELECT MAX(s.date) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_date,
-           (SELECT COUNT(*) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_count
+           (SELECT COUNT(*) FROM club_sessions s WHERE s.club_id = c.id AND s.status = 'open') AS open_count,
+           (SELECT GROUP_CONCAT(m.birth_date || '|' || m.first_name || '|' || m.last_name, char(10)) FROM club_members m
+              WHERE m.club_id = c.id AND m.active = 1 AND m.birth_date IS NOT NULL) AS birth_rows
          FROM clubs c ORDER BY c.name COLLATE NOCASE, c.created_at`
       )
       .map(r => ({
@@ -365,6 +381,7 @@ export class ClubRepo {
         openSessionDate: r.open_date ?? null,
         openSessionCount: r.open_count ?? 0,
         loanAlerts: countLoanAlerts((r.due_dates ?? '').split(','), today),
+        birthdaysSoon: birthdaysSoonOf(r.birth_rows, today),
       }));
   }
 
