@@ -121,7 +121,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 208 | 1922 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 54 | 296 |
-| `src/renderer/components/` | 191 | 1202 |
+| `src/renderer/components/` | 191 | 1203 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 111 | 1405 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **847** | **7025** |
+| **Total** | **847** | **7026** |
 
-Unitaires : 819 fichiers, 6957 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 819 fichiers, 6958 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7698,10 +7698,12 @@ Unitaires : 819 fichiers, 6957 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/PoolRankingView.test.tsx</code> — 2 tests</summary>
 
 - **PoolRankingView – exclusions (#1440)**
   - carton noir → rang « - » + icône ; exclusion simple → DNF
+- **PoolRankingView – indice**
+  - un seul signe : +18, +0, -21 (rejeu des Titans, « ++18 » affiché)
 
 </details>
 
