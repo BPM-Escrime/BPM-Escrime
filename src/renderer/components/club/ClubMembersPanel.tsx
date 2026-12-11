@@ -451,9 +451,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       }
                     />
                   </td>
-                  <td className="font-medium">
-                    {m.lastName}
-                  </td>
+                  <td className="font-medium">{m.lastName}</td>
                   <td>{m.firstName}</td>
                   <td className="text-sm text-muted">{m.nickname || '-'}</td>
                   <td className="text-sm text-muted">
