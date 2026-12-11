@@ -78,6 +78,15 @@ describe('posteUiState', () => {
     expect(readPoolDraft('c3', 1)).toEqual({ pools: [{ id: 'p2' }] });
   });
 
+  it('arbitres prévus gardés avec les poules du brouillon (ADR-0053 amendée, ADR-0066)', () => {
+    const pools = [{ id: 'p1', referees: [{ id: 'r1' }, { id: 'r2' }] }];
+    writePoolDraft('c5', 1, { pools, poolCount: 1, criteria: [] });
+    expect(readPoolDraft<(typeof pools)[number]>('c5', 1)?.pools[0].referees).toEqual([
+      { id: 'r1' },
+      { id: 'r2' },
+    ]);
+  });
+
   it('ancien brouillon (poules seules, clé de l’épreuve) relu, puis remplacé', () => {
     localStorage.setItem('bellepoule-pooldraft-c4', JSON.stringify([{ id: 'old' }]));
     expect(readPoolDraft('c4', 1)).toEqual({ pools: [{ id: 'old' }] });

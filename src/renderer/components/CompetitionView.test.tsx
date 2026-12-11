@@ -66,7 +66,9 @@ const competition = (settings: Record<string, unknown> = {}): Competition =>
 function mockElectronAPI(
   fencers: Fencer[],
   session: unknown = null,
-  preparedPools: unknown[] = []
+  preparedPools: unknown[] = [],
+  /** Réponses du contrat par opération (lectures) */
+  apiData: Record<string, unknown> = {}
 ) {
   const overrides: Record<string, (...args: any[]) => unknown> = {
     getFencersByCompetition: () => fencers,
@@ -118,14 +120,16 @@ function mockElectronAPI(
         return Promise.resolve({
           ok: true,
           data:
-            name === 'checkIn'
-              ? { dryRun: false, status: 'x', matched: 1, updated: 1, skipped: 0, unknown: [] }
-              : name === 'listFencers'
-                ? fencers
-                : // État de l'épreuve par le contrat (docs/adr/0017) : bloc du bouchon
-                  name === 'getCompetitionState'
-                  ? { state: session, sessionRevision: 0, revision: 0, preparedPools }
-                  : null,
+            name in apiData
+              ? apiData[name]
+              : name === 'checkIn'
+                ? { dryRun: false, status: 'x', matched: 1, updated: 1, skipped: 0, unknown: [] }
+                : name === 'listFencers'
+                  ? fencers
+                  : // État de l'épreuve par le contrat (docs/adr/0017) : bloc du bouchon
+                    name === 'getCompetitionState'
+                    ? { state: session, sessionRevision: 0, revision: 0, preparedPools }
+                    : null,
         });
       },
       subscribe: () => Promise.resolve({ ok: true, data: null }),
@@ -325,6 +329,75 @@ describe('CompetitionView', () => {
     fireEvent.click(document.querySelectorAll('.phase-step')[1]);
     expect(await screen.findByTestId('pool-prep-frozen')).toBeInTheDocument();
     expect(document.querySelector('.pool-prep-stepper')).toBeNull();
+  });
+
+  /** Poules lancées (repli local, moteur absent du bouchon), onglet Préparation figé ouvert */
+  const launchAndOpenFrozen = async (apiData: Record<string, unknown> = {}) => {
+    const calls = mockElectronAPI(
+      Array.from({ length: 10 }, (_, i) => fencer(i + 1)),
+      null,
+      [],
+      apiData
+    );
+    renderView();
+    await screen.findByText('Nom1');
+    fireEvent.click(screen.getByRole('button', { name: /Préparer les poules/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Lancer les poules/ }));
+    await waitFor(() =>
+      expect(document.querySelectorAll('.phase-step')[2]).toHaveClass('phase-step-active')
+    );
+    fireEvent.click(document.querySelectorAll('.phase-step')[1]);
+    await screen.findByTestId('pool-prep-frozen', {}, { timeout: 5000 });
+    return calls;
+  };
+
+  it('vue figée : arbitre choisi écrit par assignMatches (pools[].refereeIds, ADR-0014 amendée)', async () => {
+    const calls = await launchAndOpenFrozen({
+      listReferees: [
+        {
+          id: 'r1',
+          ref: 1,
+          firstName: 'Jean',
+          lastName: 'ARBITRE',
+          gender: 'M',
+          club: 'Ailleurs',
+          license: null,
+          nationality: 'FRA',
+          region: null,
+          category: null,
+          status: 'available',
+        },
+      ],
+    });
+    const pill = document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!;
+    fireEvent.click(pill);
+    fireEvent.click(await screen.findByRole('button', { name: /ARBITRE Jean/ }));
+    await waitFor(() => expect(calls['api:assignMatches']).toBeDefined());
+    const assigned = calls['api:assignMatches'];
+    const input = assigned[assigned.length - 1][0];
+    expect(input.pools).toEqual([{ poolId: expect.any(String), refereeIds: ['r1'] }]);
+  });
+
+  it('repréparation : rien n’est écrit avant « Relancer » (ni commande, ni brouillon du poste)', async () => {
+    const calls = await launchAndOpenFrozen();
+    const launches = calls['api:generatePools'].length;
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare'));
+    fireEvent.click(await screen.findByRole('button', { name: 'OK' }));
+    await screen.findByTestId('pool-prep-reprepare-cancel', {}, { timeout: 5000 });
+    // Vue rééditable : un critère change, le tirage est refait à l'écran seulement
+    const club = (await screen.findAllByRole('button', { pressed: true })).find(b =>
+      b.textContent?.includes('Club')
+    );
+    fireEvent.click(club!);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Club/, pressed: false })).toBeInTheDocument()
+    );
+    expect(calls['api:generatePools']).toHaveLength(launches);
+    expect(calls['api:assignMatches'] ?? []).toHaveLength(0);
+    expect(localStorage.getItem(POOL_DRAFT_KEY)).toBeNull();
+    // Annuler : retour à la vue figée
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare-cancel'));
+    expect(await screen.findByTestId('pool-prep-frozen')).toBeInTheDocument();
   });
 
   it('préparation écrite en base par une version précédente : relue (lecture seule)', async () => {
