@@ -5,7 +5,8 @@
  * Licensed under GPL-3.0
  */
 import { Category, type Fencer, type FencerMember, type Gender } from '../../types';
-import { teamCategory, teamGender } from '../fencers/teamEntry';
+import { ageCategoryFromBirthYear } from '../fencers/ageCategory';
+import { memberBirthYear, teamCategory, teamGender } from '../fencers/teamEntry';
 import type { RapieresAgeCategory, RapieresLevel, RapieresTeamInfo } from './rapieres.types';
 
 /** Niveaux des rapières = liste par défaut de la formule (du plus faible au plus fort) */
@@ -32,10 +33,45 @@ function isoDay(v: string | undefined): string | undefined {
   return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : undefined;
 }
 
-/** Champs du tireur-équipe d'une composition : import des équipes, lecture de l'ancienne clé de session */
+/**
+ * Catégorie d'équipe d'une épreuve rapières ENREGISTRÉE en mode spécial (docs/adr/0043, F4e :
+ * affichage à l'identique) : ancienne règle, figée. Année moyenne des membres arrondie au-dessous ;
+ * jeunes d'après l'âge atteint l'année de fin de saison, seniors et vétérans d'après l'âge atteint
+ * l'année de DÉBUT de saison (1er septembre). Les nouvelles épreuves suivent la table FFE
+ * (`teamCategory`, âge atteint l'année de fin de saison, #2665). Domaine pur : date injectée.
+ */
+export function legacyRapieresCategory(
+  members: ReadonlyArray<Pick<FencerMember, 'birthDate'>>,
+  refDate: Date
+): Category | undefined {
+  const years = members.map(memberBirthYear).filter((y): y is number => typeof y === 'number');
+  if (years.length === 0) return undefined;
+  const year = Math.floor(years.reduce((sum, y) => sum + y, 0) / years.length);
+  const current = ageCategoryFromBirthYear(year, refDate);
+  if (current.startsWith('U')) return current as Category;
+  const seasonStart = refDate.getMonth() >= 8 ? refDate.getFullYear() : refDate.getFullYear() - 1;
+  const age = seasonStart - year;
+  if (age >= 70) return Category.V4;
+  if (age >= 60) return Category.V3;
+  if (age >= 50) return Category.V2;
+  if (age >= 40) return Category.V1;
+  return Category.SENIOR;
+}
+
+/** Règle de catégorie d'équipe : table FFE (`teamCategory`) ou ancienne règle figée */
+type TeamCategoryRule = (
+  members: ReadonlyArray<Pick<FencerMember, 'birthDate'>>,
+  refDate: Date
+) => Category | undefined;
+
+/**
+ * Champs du tireur-équipe d'une composition : import des équipes (règle FFE, `teamCategory`),
+ * lecture de l'ancienne clé de session (`withLegacyTeams` : `legacyRapieresCategory`)
+ */
 export function rapieresTeamEntry(
   info: RapieresTeamInfo,
-  refDate: Date
+  refDate: Date,
+  categoryOf: TeamCategoryRule = teamCategory
 ): { members: FencerMember[]; level: number; handicap: boolean } & Partial<
   Pick<Fencer, 'category' | 'gender'>
 > {
@@ -51,7 +87,7 @@ export function rapieresTeamEntry(
       };
     });
   const typed = info.fencers.find(f => f.category !== 'HANDI')?.category;
-  const category = teamCategory(members, refDate) ?? (typed && LEGACY_CATEGORY[typed]);
+  const category = categoryOf(members, refDate) ?? (typed && LEGACY_CATEGORY[typed]);
   const gender: Gender | undefined = teamGender(members);
   return {
     members,
@@ -67,7 +103,8 @@ export function rapieresTeamEntry(
  * (docs/adr/0043, F4e) : avant la migration 54, la composition n'était que dans l'état de session
  * (clé `rapieres.teams`, lue en alias). Les champs du tireur (membres, niveau) priment ; sans eux,
  * la composition de la session les fournit (membres, niveau, HANDI, catégorie et sexe d'équipe,
- * club et région). Aucune écriture : copies du tireur pour l'affichage.
+ * club et région). Aucune écriture : copies du tireur pour l'affichage. Catégorie recalculée par
+ * l'ancienne règle (`legacyRapieresCategory`) : l'épreuve s'affiche à l'identique (#2665).
  */
 export function withLegacyTeams<T extends Fencer>(
   fencers: readonly T[],
@@ -80,7 +117,7 @@ export function withLegacyTeams<T extends Fencer>(
   const read = fencers.map(f => {
     const info = sessionTeams[f.id];
     if (!info || f.members?.length || f.level !== undefined) return f;
-    const entry = rapieresTeamEntry(info, refDate);
+    const entry = rapieresTeamEntry(info, refDate, legacyRapieresCategory);
     return {
       ...f,
       ...entry,
