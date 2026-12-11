@@ -377,6 +377,8 @@ d('affectation des arbitres (RG-A04)', () => {
       dryRun: true,
     });
     expect(manual.warnings.some(w => w.includes('indisponible'))).toBe(true);
+    // conflicts : critères de neutralité seuls (ADR-0053), l'absence n'y entre pas
+    expect(manual.conflicts).toEqual([]);
     // Match choisi à la main : même avertissement, sans bloquer (départ avant la fin du match)
     await call('setDayRefereePresence', {
       dayId: dd.id,
@@ -392,5 +394,6 @@ d('affectation des arbitres (RG-A04)', () => {
     });
     expect(match.referee).toBe(`${leaving.firstName} ${leaving.lastName}`);
     expect(match.warnings.some(w => w.includes('indisponible'))).toBe(true);
+    expect(match.conflicts).toEqual([]);
   });
 });

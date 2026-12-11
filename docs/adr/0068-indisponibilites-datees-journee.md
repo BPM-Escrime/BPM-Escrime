@@ -111,8 +111,10 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 
 ## Conséquences
 
-- Migration 59, un dépôt (`DayUnavailabilityRepo`), cinq opérations _(amendé le 2026-12-11)_, quatre outils MCP
+- Migration 59, un dépôt (`DayUnavailabilityRepo`), cinq opérations, quatre outils MCP
   (`npm run docs:mcp`), `docs/API_CONTRACT.md`, `docs/JOURNEE_MULTI_EPREUVES.md`.
+  _(Amendé le 2026-12-11, avant le merge : remplace « un dépôt (`eventDayUnavailabilityRepo`),
+  quatre opérations » — dépôt renommé comme son fichier, `listRefereeAbsences` ajoutée, réponse 6.)_
 - La fin estimée de l'onglet Salle (ADR-0067) et la future vue Plan (#1958) tiennent compte des
   présences ; l'alerte `referees_short` peut apparaître en début ou en fin de journée.
 - Hors de cette version : pause repas placée par le moteur (RG-A06, ticket à part, réponse 4),
