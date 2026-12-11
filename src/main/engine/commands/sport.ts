@@ -127,7 +127,7 @@ import {
   currentTableauPhase,
   readDrawSession,
   sessionLaterIds,
-  sessionPoolEntrants,
+  sessionPoolOrder,
   sessionTableauEntries,
 } from './directEntries';
 import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formula/splitPlan';
@@ -136,7 +136,6 @@ import {
   seedRankingForNextRound,
   tableauStagesOf,
 } from '../../../shared/domain/tableau/tableauStage';
-import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import type { PoolSeparation } from '../../../shared/domain/pools/poolDraw';
 import {
   composePools,
@@ -369,10 +368,9 @@ export function generatePools(
             isLaserSabre: isLaser(comp),
           })
         : null;
-    // Entrées directes (ADR-0048) : en tête du serpentin ; réservés d'une phase ultérieure écartés
-    fencers =
-      sessionPoolEntrants(comp, session, round, fencers, all, seed) ??
-      (seed ? seedFencersFromRanking(fencers, seed) : fencers);
+    // Entrées directes en tête (ADR-0048), sinon classement du tour précédent, sinon ordre
+    // d'entrée figé : ex aequo et non classés tirés au sort (o.68.1), comme l'écran
+    fencers = sessionPoolOrder(comp, session, round, fencers, all, seed);
     if (min > max) throw new CommandError('invalid_pool_size', 'minPerPool > maxPerPool');
     // Tour en vagues : poules de 2 tireurs au moins (docs/adr/0043) ; sinon 3
     const wavesRound = isWavesRound(comp.settings, round);

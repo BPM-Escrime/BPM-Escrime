@@ -41,6 +41,8 @@ import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import {
   entryContextOf,
   hasDirectEntries,
+  initialEntryOrder,
+  poolEntryOrder,
   poolRoundEntrants,
 } from '../../../shared/domain/formula/directEntries';
 import {
@@ -326,8 +328,20 @@ export function useCompetitionCore(ctx: Ctx) {
       isLaserSabre,
     });
   }, [currentPoolRound, poolHistory, isLaserSabre, storedFormulaForSeed, stageHistory]);
+  // Ordre d'entrée de l'épreuve (ADR-0048, FIE o.68.1) : figé par le moteur au premier tirage ;
+  // pas encore figé, tiré ici par la même fonction que le gel (ex aequo et non classés au sort),
+  // une fois par liste de tireurs : les tirages de la préparation le relisent
+  const drawnEntryOrderRef = useRef<{ key: string; order: string[] } | null>(null);
   const getSeededCheckedInFencers = useCallback(() => {
     const checkedIn = getCheckedInFencers();
+    const key = fencers.map(f => `${f.id}:${f.ranking ?? ''}:${f.status}`).join('|');
+    if (!entryOrder && drawnEntryOrderRef.current?.key !== key) {
+      drawnEntryOrderRef.current = {
+        key,
+        order: initialEntryOrder(fencers, undefined, Math.random),
+      };
+    }
+    const order = entryOrder ?? drawnEntryOrderRef.current!.order;
     // Entrées directes (docs/adr/0048) : en tête du serpentin, réservés d'une phase ultérieure
     // écartés ; même fonction que le moteur (generatePools)
     const formula = storedFormulaForSeed;
@@ -340,7 +354,7 @@ export function useCompetitionCore(ctx: Ctx) {
             ctx: entryContextOf({
               formula,
               fencers,
-              entryOrder,
+              entryOrder: order,
               rounds: poolHistory,
               stages: stageHistory,
               isLaserSabre,
@@ -348,9 +362,12 @@ export function useCompetitionCore(ctx: Ctx) {
             qualifiers: previousRoundRanking,
           })
         : null;
+    // Premier tour : serpentin sur l'ordre d'entrée, comme le moteur (poolEntryOrder)
     return (
       entrants ??
-      (previousRoundRanking ? seedFencersFromRanking(checkedIn, previousRoundRanking) : checkedIn)
+      (previousRoundRanking
+        ? seedFencersFromRanking(checkedIn, previousRoundRanking)
+        : poolEntryOrder(checkedIn, order, Math.random))
     );
   }, [
     getCheckedInFencers,

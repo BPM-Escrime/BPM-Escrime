@@ -28,6 +28,7 @@ import {
   isPresentFencer,
   isEntryTableau,
   phaseEntrants,
+  poolEntryOrder,
   poolPhaseIndex,
   poolRoundEntrants,
   tableauEntriesOf,
@@ -35,6 +36,7 @@ import {
   type TableauEntries,
 } from '../../../shared/domain/formula/directEntries';
 import { sortByEntryRank } from '../../../shared/domain/tableau/tableauDraw';
+import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import { barragesStateOf } from '../../../shared/domain/ranking/barrage';
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
 import type { CommandContext } from './context';
@@ -114,6 +116,29 @@ export function sessionPoolEntrants(
     ctx,
     qualifiers,
   });
+}
+
+/**
+ * Tireurs du tour de poules `round` dans l'ordre du serpentin, même lecture que l'écran
+ * (getSeededCheckedInFencers) : entrées directes en tête (ADR-0048), sinon classement du tour
+ * précédent (`seed`), sinon ordre d'entrée de l'épreuve figé au premier tirage (`entryOrder`,
+ * ex aequo et non classés tirés au sort, FIE o.68.1 ; pointés après le gel tirés à la suite)
+ */
+export function sessionPoolOrder(
+  comp: Competition,
+  session: Session,
+  round: number,
+  candidates: Fencer[],
+  all: readonly Fencer[],
+  seed: PoolRanking[] | null,
+  random: () => number = Math.random
+): Fencer[] {
+  return (
+    sessionPoolEntrants(comp, session, round, candidates, all, seed) ??
+    (seed
+      ? seedFencersFromRanking(candidates, seed)
+      : poolEntryOrder(candidates, session.entryOrder, random))
+  );
 }
 
 /**
