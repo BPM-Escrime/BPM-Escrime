@@ -4,7 +4,7 @@
  * Script classique chargé en <script src="/js/refereeAppBase.js"> (CSP : pas de script inline).
  * Licensed under GPL-3.0
  */
-/* global bpIcon, bpSocket, BPRefereeCards, BPRefereeFeedback, BPRefereeIncident, BPRefereeScoring, BPRefereeTimer, FAULT_REASONS, FAULT_REASONS_OLYMPIC, OfflineQueueInline, PASSIVITY_CARDS, escHtml, isStandardCard, lastIndexWhere */
+/* global bpIcon, bpSocket, BPRefereeCards, BPRefereeFeedback, BPRefereeScoring, BPRefereeTimer, FAULT_REASONS, FAULT_REASONS_OLYMPIC, OfflineQueueInline, PASSIVITY_CARDS, escHtml, isStandardCard, lastIndexWhere */
 /* exported RefereeAppBase */
 const applyScreenTheme = variables => window.BPArenaUtils.applyScreenTheme(document, variables);
 // escHtml : helper partagé (/common.js)
@@ -135,8 +135,7 @@ class RefereeAppBase {
       .then(s => {
         if (s) {
           this.weapon = s.weapon || null; // placement gaucher/droitier (#1439)
-          this.isLaserSabre = s.weapon === 'L';
-          this.applyWeaponButtons(); // #2501 : boutons selon l'arme
+          this.applyWeapon(s.weapon); // arme : sabre laser et boutons conventionnels (#2501)
           // Sans barème de poule ni de tableau (rapières) : vue olympique standard (#1808)
           const cs = s.weapon === 'C' ? s.customScoring : null;
           this.customScoring = cs && (cs.pool || cs.de) ? cs : null;
@@ -1497,130 +1496,5 @@ class RefereeAppBase {
         announcement: { fencer: ef, fencerName, points },
       });
     }
-  }
-
-  // ── Armes conventionnelles : correction du chrono et incidents (#2501) ─
-
-  // Épée, fleuret, sabre : Modifier le chrono / Annuler / Incident. Sabre laser : sorties inchangées.
-  applyWeaponButtons() {
-    const conv = BPRefereeIncident.isConventionalWeapon(this.weapon);
-    document.querySelectorAll('.conventional-only').forEach(el => {
-      el.hidden = !conv;
-    });
-    document.querySelectorAll('.laser-only').forEach(el => {
-      el.hidden = conv;
-    });
-  }
-
-  _setChronoError(reason) {
-    const el = document.getElementById('chrono-edit-error');
-    if (!el) return;
-    el.hidden = !reason;
-    el.textContent = reason ? window.T('referee.chrono_invalid') : '';
-  }
-
-  // Saisie préremplie avec le temps restant ; chronomètre arrêté uniquement
-  openChronoEdit() {
-    if (!this.currentMatch || this.matchStatus !== 'in_progress') return;
-    if (this.timerRunning) {
-      this.showNotification(window.T('referee.chrono_running'), true);
-      return;
-    }
-    const p = BPRefereeIncident.csToParts(this._timerCs);
-    document.getElementById('chrono-min').value = p.minutes;
-    document.getElementById('chrono-sec').value = p.seconds;
-    document.getElementById('chrono-cs').value = p.centis;
-    this._setChronoError(null);
-    document.getElementById('chrono-edit-modal').classList.add('active');
-  }
-
-  closeChronoEdit() {
-    document.getElementById('chrono-edit-modal').classList.remove('active');
-  }
-
-  // Valeur validée puis envoyée à l'état autoritaire (pause_timer : serveur, écrans, poste).
-  // Pas de reprise automatique ; score, période et priorité intacts.
-  confirmChronoEdit() {
-    if (this.timerRunning || !this.currentMatch) return;
-    const field = id => {
-      const v = document.getElementById(id).value;
-      return v === '' ? NaN : Number(v);
-    };
-    const maxCs = (this.timerSeconds || this.defaultTimerSeconds) * 100;
-    const res = BPRefereeIncident.chronoFromParts(
-      { minutes: field('chrono-min'), seconds: field('chrono-sec'), centis: field('chrono-cs') },
-      maxCs
-    );
-    if (!res.ok) {
-      this._setChronoError(res.reason);
-      return;
-    }
-    this._timerCs = res.cs;
-    this.updateTimerDisplay();
-    this.broadcastTimerUpdate();
-    this.closeChronoEdit();
-    this.showNotification(window.T('referee.chrono_updated'));
-  }
-
-  openIncidentModal() {
-    if (!this.currentMatch || this.matchStatus !== 'in_progress' || this.incident) return;
-    const nameOf = s => {
-      const el = document.getElementById(`fencer-${s.toLowerCase()}-name`);
-      return el ? el.textContent.trim() : s;
-    };
-    document.getElementById('incident-fencer-a').textContent = nameOf('A');
-    document.getElementById('incident-fencer-b').textContent = nameOf('B');
-    document.getElementById('incident-modal').classList.add('active');
-  }
-
-  closeIncidentModal() {
-    document.getElementById('incident-modal').classList.remove('active');
-  }
-
-  // Suspension : chrono arrêté, temps et score conservés. Le motif (et le tireur pour un
-  // abandon) part au DT par l'appel existant (dt_call) ; aucun résultat n'est calculé ici.
-  confirmIncident(motive, fencerSide) {
-    const detail = BPRefereeIncident.incidentDetail(motive, fencerSide);
-    this.closeIncidentModal();
-    if (!detail || this.incident || !this.currentMatch || this.matchStatus !== 'in_progress')
-      return;
-    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
-    if (this.timerRunning) this.pauseTimer();
-    this.incident = { motive, detail };
-    this.socket.emit('arena_control', {
-      arenaId: this.arenaId,
-      action: 'dt_call',
-      incident: detail,
-    });
-    this.updateIncidentUI();
-    this.showNotification(window.T('referee.incident_notif'));
-  }
-
-  // Sortie de piste depuis l'incident : même traitement que la sortie directe (#1027)
-  incidentExit(fencer) {
-    this.closeIncidentModal();
-    this.arenaExit(fencer);
-  }
-
-  // Reprise explicite (bouton) : la suspension est levée et le chrono repart
-  resumeAfterIncident() {
-    if (!this.incident) return;
-    this.incident = null;
-    this.updateIncidentUI();
-    this.showNotification(window.T('referee.incident_resumed'));
-    this.startTimer();
-  }
-
-  updateIncidentUI() {
-    const banner = document.getElementById('incident-banner');
-    if (banner) {
-      banner.classList.toggle('hidden', !this.incident);
-      if (this.incident) {
-        document.getElementById('incident-banner-text').textContent =
-          `${window.T('referee.incident_active')} — ${window.T(`referee.incident_${this.incident.motive}`)}`;
-      }
-    }
-    const btn = document.getElementById('btn-incident');
-    if (btn) btn.disabled = !!this.incident;
   }
 }

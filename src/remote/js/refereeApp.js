@@ -1241,8 +1241,7 @@ class RefereeApp extends RefereeAppBase {
   _clearActiveMatch() {
     this._clearStoredTimer();
     this.currentMatch = null;
-    this.incident = null; // suspension (#2501) liée au match, pas au poste
-    this.updateIncidentUI();
+    this.resetIncident(); // suspension (#2501) liée au match, pas au poste
     this.scoreA = 0;
     this.scoreB = 0;
     this.cardsA = [];

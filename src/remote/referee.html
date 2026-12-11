@@ -602,28 +602,6 @@
         margin-top: 0.5rem;
       }
 
-      /* Incident en cours et correction du chrono (#2501) */
-      .incident-banner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        border-radius: 8px;
-        background: var(--tw-amber-500);
-        color: #000;
-        font-weight: 700;
-      }
-      .incident-banner.hidden,
-      .control-buttons-extra > [hidden] { display: none; }
-      .chrono-edit-fields { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
-      .chrono-edit-fields label { display: flex; flex-direction: column; flex: 1; font-size: 0.85rem; }
-      .chrono-edit-fields input { font-size: 1.4rem; padding: 0.4rem; text-align: center; }
-      .chrono-edit-error { color: var(--red-500); font-weight: 700; }
-      .incident-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
-      .incident-options .modal-btn { flex: 1 1 40%; }
-      .incident-sub { font-size: 0.85rem; opacity: 0.85; margin-top: 0.75rem; }
 
       .btn-arena-exit-red {
         background: linear-gradient(135deg, var(--red-500), var(--color-danger));
@@ -1526,52 +1504,14 @@
             <span data-icon="flag"></span> <span data-i18n="referee.finish">Terminer</span>
           </button>
         </div>
-        <!-- Incident en cours (#2501) : combat suspendu, reprise explicite -->
-        <div class="incident-banner hidden" id="incident-banner" role="status">
-          <span id="incident-banner-text" data-i18n="referee.incident_active">Combat interrompu</span>
-          <button type="button" class="modal-btn modal-btn-confirm" id="btn-incident-resume" data-click="refereeApp.resumeAfterIncident" data-i18n="referee.incident_resume">Reprendre le combat</button>
-        </div>
-        <!-- Boutons secondaires (#2501) : armes conventionnelles = chrono / annuler / incident ;
-             sabre laser = sorties rouge / verte inchangées -->
+        <!-- Incident (#2501) : bandeau de suspension ; armes conventionnelles = chrono / annuler / incident, sabre laser = sorties -->
+        <div class="incident-banner" id="incident-banner" role="status" hidden><span id="incident-banner-text"></span> <button type="button" class="modal-btn modal-btn-confirm" data-click="refereeApp.resumeAfterIncident" data-i18n="referee.incident_resume">Reprendre le combat</button></div>
         <div class="control-buttons-extra">
-          <button
-            class="control-btn btn-arena-exit-red laser-only"
-            id="btn-exit-a"
-            data-click="refereeApp.arenaExit" data-args='["A"]'
-          >
-            <span data-icon="door"></span> <span data-i18n="referee.exit_red">Sortie rouge</span>
-          </button>
-          <button
-            class="control-btn btn-chrono-edit conventional-only"
-            id="btn-chrono-edit"
-            data-click="refereeApp.openChronoEdit"
-            hidden
-          >
-            <span data-icon="clock"></span> <span data-i18n="referee.chrono_edit">Modifier le chrono</span>
-          </button>
-          <button
-            class="control-btn btn-undo"
-            id="btn-undo"
-            data-click="refereeApp.undoLastAction"
-            disabled
-          >
-            <span data-icon="undo"></span> <span data-i18n="referee.undo">Annuler</span>
-          </button>
-          <button
-            class="control-btn btn-incident conventional-only"
-            id="btn-incident"
-            data-click="refereeApp.openIncidentModal"
-            hidden
-          >
-            <span data-icon="flag"></span> <span data-i18n="referee.incident">Incident</span>
-          </button>
-          <button
-            class="control-btn btn-arena-exit-green laser-only"
-            id="btn-exit-b"
-            data-click="refereeApp.arenaExit" data-args='["B"]'
-          >
-            <span data-icon="door"></span> <span data-i18n="referee.exit_green">Sortie verte</span>
-          </button>
+          <button class="control-btn btn-arena-exit-red laser-only" id="btn-exit-a" data-click="refereeApp.arenaExit" data-args='["A"]'><span data-icon="door"></span> <span data-i18n="referee.exit_red">Sortie rouge</span></button>
+          <button class="control-btn btn-chrono-edit conventional-only" id="btn-chrono-edit" data-click="refereeApp.openChronoEdit" hidden><span data-icon="clock"></span> <span data-i18n="referee.chrono_edit">Modifier le chrono</span></button>
+          <button class="control-btn btn-undo" id="btn-undo" data-click="refereeApp.undoLastAction" disabled><span data-icon="undo"></span> <span data-i18n="referee.undo">Annuler</span></button>
+          <button class="control-btn btn-incident conventional-only" id="btn-incident" data-click="refereeApp.openIncidentModal" hidden><span data-icon="flag"></span> <span data-i18n="referee.incident">Incident</span></button>
+          <button class="control-btn btn-arena-exit-green laser-only" id="btn-exit-b" data-click="refereeApp.arenaExit" data-args='["B"]'><span data-icon="door"></span> <span data-i18n="referee.exit_green">Sortie verte</span></button>
         </div>
 
         <!-- Barre arbitre (visible si refereeFeatureEnabled) -->
@@ -1626,54 +1566,6 @@
       </div>
     </div>
 
-    <!-- Modifier le chrono (#2501) : chronomètre arrêté, valeur préremplie -->
-    <div class="modal-overlay" id="chrono-edit-modal">
-      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="chrono-edit-title">
-        <div class="modal-title" id="chrono-edit-title"><span data-icon="clock"></span> <span data-i18n="referee.chrono_edit_title">Modifier le temps restant</span></div>
-        <div class="modal-body">
-          <p data-i18n="referee.chrono_edit_hint">Chronomètre arrêté requis. La correction ne change ni le score, ni la période, ni la priorité et ne relance pas le chrono.</p>
-          <div class="chrono-edit-fields">
-            <label><span data-i18n="referee.chrono_min">Min</span><input type="number" id="chrono-min" min="0" max="99" step="1" inputmode="numeric"></label>
-            <label><span data-i18n="referee.chrono_sec">Sec</span><input type="number" id="chrono-sec" min="0" max="59" step="1" inputmode="numeric"></label>
-            <label><span data-i18n="referee.chrono_cs">1/100</span><input type="number" id="chrono-cs" min="0" max="99" step="1" inputmode="numeric"></label>
-          </div>
-          <p id="chrono-edit-error" role="alert" class="chrono-edit-error" hidden></p>
-        </div>
-        <div class="modal-buttons">
-          <button class="modal-btn modal-btn-cancel" data-click="refereeApp.closeChronoEdit" data-i18n="referee.cancel">Annuler</button>
-          <button class="modal-btn modal-btn-confirm" data-click="refereeApp.confirmChronoEdit" data-i18n="referee.confirm">Confirmer</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Incident (#2501) : interruption médicale / matérielle / autre, ou abandon-forfait transmis au DT -->
-    <div class="modal-overlay" id="incident-modal">
-      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="incident-modal-title">
-        <div class="modal-title" id="incident-modal-title"><span data-icon="flag"></span> <span data-i18n="referee.incident_title">Incident</span></div>
-        <div class="modal-body">
-          <p data-i18n="referee.incident_hint">Suspend le combat : le chrono s'arrête, le score est conservé. Le motif est transmis au DT.</p>
-          <div class="incident-options">
-            <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["medical"]' data-i18n="referee.incident_medical">Interruption médicale</button>
-            <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["material"]' data-i18n="referee.incident_material">Problème matériel</button>
-            <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["other"]' data-i18n="referee.incident_other">Autre arrêt exceptionnel</button>
-          </div>
-          <p data-i18n="referee.incident_abandon_hint" class="incident-sub">Abandon / forfait : choisir le tireur. Aucun résultat n'est calculé ; le DT valide.</p>
-          <div class="incident-options">
-            <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["abandon","A"]'><span id="incident-fencer-a">A</span></button>
-            <button type="button" class="modal-btn" data-click="refereeApp.confirmIncident" data-args='["abandon","B"]'><span id="incident-fencer-b">B</span></button>
-          </div>
-          <p data-i18n="referee.incident_exit_hint" class="incident-sub">Sortie de piste (gestion réglementaire inchangée) :</p>
-          <div class="incident-options">
-            <button type="button" class="modal-btn" data-click="refereeApp.incidentExit" data-args='["A"]' data-i18n="referee.exit_red">Sortie rouge</button>
-            <button type="button" class="modal-btn" data-click="refereeApp.incidentExit" data-args='["B"]' data-i18n="referee.exit_green">Sortie verte</button>
-          </div>
-        </div>
-        <div class="modal-buttons">
-          <button class="modal-btn modal-btn-cancel" data-click="refereeApp.closeIncidentModal" data-i18n="referee.cancel">Annuler</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Overlay confirmation carton noir -->
     <div class="modal-overlay" id="black-card-modal">
       <div class="modal-content inl-39aaac" role="dialog" aria-modal="true" aria-labelledby="black-card-title">
@@ -1707,6 +1599,7 @@
     <div class="notification" id="notification"></div>
 
     <script src="/js/refereeAppBase.js"></script>
+    <script src="/js/refereeIncidentUi.js"></script>
     <script src="/js/refereeApp.js"></script>
 
     <!-- Modal sélecteur de raison de carton -->

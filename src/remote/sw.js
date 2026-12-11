@@ -40,6 +40,7 @@ const ASSETS = [
   '/js/refereeBodyZones.js',
   '/js/refereeTimer.js',
   '/js/refereeIncident.js',
+  '/js/refereeIncidentUi.js',
   '/js/refereeTts.js',
   '/js/salveAnimation.js',
   '/js/refereeUpdate.js',
