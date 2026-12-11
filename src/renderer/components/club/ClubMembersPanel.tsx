@@ -27,6 +27,7 @@ import {
 import { ClubImportModal } from './ClubImportModal';
 import { birthdayTurningAge, membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
 import { ClubBirthdayCake } from './ClubBirthdayCake';
+import { useClubBirthdayCake } from './useClubBirthdayCake';
 import { ClubMemberEditModal } from './ClubMemberEditModal';
 import { ClubMemberQrModal } from './ClubMemberQrModal';
 import { parseFFEFile, parseXMLFile } from '../../../shared/utils/fileParser';
@@ -119,6 +120,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   };
 
   /** Catégorie d'âge de chaque membre (date de naissance, saison en cours) */
+  const birthdayCake = useClubBirthdayCake();
   const ageCat = useMemo(() => new Map(members.map(m => [m.id, memberAgeCategory(m)])), [members]);
   // Anniversaires à ± 3 jours (#2681) : gâteau à côté du nom
   const birthdaySoon = useMemo(
@@ -442,7 +444,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                       })}
                       onChange={() => toggleOne(m.id)}
                     />
-                    {birthdaySoon.has(m.id) && (
+                    {birthdayCake && birthdaySoon.has(m.id) && (
                       <ClubBirthdayCake title={birthdaySoon.get(m.id) ?? ''} />
                     )}
                   </td>

@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Dices, FolderOpen, Plus, Shield } from 'lucide-react';
 import type { ClubSummary } from '../../../shared/types/club';
 import { ClubBirthdayCake } from './ClubBirthdayCake';
+import { useClubBirthdayCake } from './useClubBirthdayCake';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
@@ -38,6 +39,7 @@ function useClubs(): [ClubSummary[] | null, () => Promise<void>] {
 /** Carte d'un club : logo, nom, effectif, séance ouverte */
 const ClubCard: React.FC<{ club: ClubSummary; onOpen: () => void }> = ({ club, onOpen }) => {
   const { t } = useTranslation();
+  const birthdayCake = useClubBirthdayCake();
   return (
     <button type="button" className="club-tile" onClick={onOpen}>
       {club.loanAlerts > 0 && (
@@ -58,7 +60,7 @@ const ClubCard: React.FC<{ club: ClubSummary; onOpen: () => void }> = ({ club, o
         <span className="club-tile-name">{club.name || t('club.default_name')}</span>
         <span className="club-tile-meta">
           {t('clubs.members_n', { count: club.membersCount })}
-          {club.birthdaysSoon.length > 0 && (
+          {birthdayCake && club.birthdaysSoon.length > 0 && (
             <ClubBirthdayCake
               title={t('club.birthday_soon', { names: club.birthdaysSoon.join(', ') })}
             />
