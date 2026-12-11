@@ -55,6 +55,7 @@ export const reportOperations = {
     input: z.object({ competitionId: CompetitionId }),
     output: z.array(ScoreAuditSchema),
     permission: 'competition:read',
+    mcp: { name: 'list_score_audit', title: 'Historique des scores d’une épreuve' },
   }),
 
   listRefereeComments: query({
@@ -63,6 +64,7 @@ export const reportOperations = {
     input: z.object({ competitionId: CompetitionId, refereeId: Id.optional() }),
     output: z.array(RefereeCommentSchema),
     permission: 'competition:read',
+    mcp: { name: 'list_referee_comments', title: 'Commentaires des formateurs sur les arbitres' },
   }),
 
   addRefereeComment: command({
@@ -77,6 +79,7 @@ export const reportOperations = {
     }),
     output: RefereeCommentSchema,
     permission: 'referees:write',
+    mcp: { name: 'add_referee_comment', title: 'Commenter un arbitre (formateur)' },
   }),
 
   signPoolSheet: command({
@@ -140,5 +143,6 @@ export const reportOperations = {
       ),
     }),
     permission: 'competition:read',
+    mcp: { name: 'get_competition_stats', title: 'Chiffres de l’épreuve' },
   }),
 };
