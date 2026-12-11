@@ -1,6 +1,6 @@
 # ADR-0066 — La préparation des poules se fige au lancement : réglages au journal, vue en lecture seule, « Repréparer » pour modifier
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-11, validée par le mainteneur, PR #2680)
 - **Date** : 2026-12-11
 - **Tickets** : #2679
 
@@ -37,7 +37,7 @@
   ([ADR-0007](0007-format-evenement.md)). **Absence** : réglages inconnus (poules lancées avant
   cette ADR). Le rejeu d'un ancien événement ne change rien d'autre.
 - La projection (`projectCompetition`) garde `preparation` sur le tour ; `getCompetitionState`
-  l'expose pour le tour de poules courant. Une relance (`replace: true`) remplace les réglages du
+  l'expose pour le tour de poules courant (`poolPreparation`). Une relance (`replace: true`) remplace les réglages du
   tour, comme les poules.
 - Pas de migration : le journal et `session_state` (JSON) portent le champ
   ([ADR-0011](0011-migrations-schema-3-0.md), [ADR-0017](0017-projections-etat-epreuve.md)).
@@ -49,7 +49,8 @@
 - Tant que le tour de poules n'est **pas clos** (`closePoolRound`) et qu'aucun tableau n'est
   généré, restent modifiables sur place :
   - la **piste** d'une poule (commande existante, `assignMatches`, #1037) ;
-  - l'**arbitre** d'une poule (`assignReferee`, `poolNumber`, [ADR-0014](0014-affectation-arbitres-moteur-unique.md)),
+  - l'**arbitre** d'une poule, par la même écriture que l'onglet Poules (`assignMatches`,
+    arbitres de la poule, principal propagé aux matchs, [ADR-0014](0014-affectation-arbitres-moteur-unique.md)),
     neutralité et occupation dans la journée affichées comme en préparation (ADR-0053).
 - Tour clos ou tableau généré : lecture seule totale.
 - Le reste est figé : tireurs, ordre, nombre de poules, tailles, critères de séparation, ordre des
@@ -78,7 +79,7 @@
 
 ## Conséquences
 
-- Contrat : `generatePools.preparation` ; `getCompetitionState` → `preparation` du tour courant.
+- Contrat : `generatePools.preparation` ; `getCompetitionState` → `poolPreparation` du tour courant.
   Outil MCP `generate_pools` régénéré (`npm run docs:mcp`).
 - Journal : `PoolsGenerated.preparation` facultatif. Le multi-poste, le MCP et le rejeu voient les
   mêmes réglages.
