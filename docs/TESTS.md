@@ -118,10 +118,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 320 |
-| `src/main/` | 206 | 1906 |
+| `src/main/` | 207 | 1912 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 52 | 286 |
-| `src/renderer/components/` | 189 | 1196 |
+| `src/renderer/components/` | 189 | 1197 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 67 | 512 |
 | `src/renderer/api/` | 10 | 46 |
@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 109 | 1360 |
+| `src/shared/domain/` | 109 | 1368 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **837** | **6936** |
+| **Total** | **838** | **6951** |
 
-Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 810 fichiers, 6883 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4278,6 +4278,16 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/teamRelayCount.test.ts</code> — 4 tests</summary>
+
+- contrat : relayCount admis à 2 titulaires ; refusé à 3 titulaires en fleuret (o.99.3)
+- poule : 2 relais A1–B1 puis A2–B2, palier 2, cible 4 ; saisie relais par relais
+- tableau : 2 relais à 3 touches, cible 6 ; rencontre terminée au dernier relais
+- règle par défaut inchangée : sans relayCount, titulaires² relais (4 à 2 titulaires)
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/teamRelays.test.ts</code> — 14 tests</summary>
 
 - 9 relais : score de chaque relais, cumul calculé, vainqueur, journal, rejeu sans écart
@@ -5756,7 +5766,7 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/remote/teamArena.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/remote/teamArena.test.ts</code> — 11 tests</summary>
 
 - relais FIE complet : 9 relais par la tablette, rencontre terminée, rejeu sans écart
 - relais au-delà du palier : refusé par le moteur, motif rendu à la tablette, rien d’écrit
@@ -5767,6 +5777,8 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - carton E (arène Sabre Laser) : giveTeamCard, équipe étrangère refusée (#2183), noir accepté (#2186)
 - carton P (relais FIE) : rouge P, noir P confirmé (t.124 d’août 2026) puis rencontre décidée (#2227)
 - carton P : refusé quand l’appareil maître fait foi, absent en Sabre Laser (#2227)
+- matchs à suivre (ADR-0044 amendée le 2026-12-11, #2667) : 2 relais à 2 touches, cible 4 lue dans la rencontre
+- mode « points » du Sabre Laser : cible de la règle générale, palier × nombre de relais (ADR-0044 amendée)
 
 </details>
 
@@ -8866,11 +8878,12 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/formula/FormulaEditorTeams.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/formula/FormulaEditorTeams.test.tsx</code> — 14 tests</summary>
 
 - **Éditeur de formule, épreuve par équipes en relais FIE (docs/adr/0044)**
   - règle générale : titulaires, remplaçants, palier, ordre ; ordre FIE à 3 titulaires seulement
   - épée à 3 titulaires : ordre FIE imposé, rotation non proposée (o.99.3, ADR-0044 amendée)
+  - nombre de relais (« matchs à suivre », ADR-0044 amendée le 2026-12-11) : vide = titulaires², figé à 9 avec l’ordre FIE
   - surcharge par phase, champ par champ ; champ vidé : règle générale
   - briques non admises masquées : pas de 2e tour, de Tour Quest, de scission, de vagues ni de binômes
   - tableau seul : le « ＋ » propose le tour de poules, rien d’autre
@@ -13491,7 +13504,7 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/teams/teamCalculations.test.ts</code> — 29 tests</summary>
+<summary><code>src/shared/domain/teams/teamCalculations.test.ts</code> — 30 tests</summary>
 
 - **generateRelayBouts**
   - génère 9 relais dans l’ordre standard
@@ -13532,6 +13545,7 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **matchRelayCap : plafond affiché d’un relais (docs/adr/0044)**
   - palier figé dans les relais de la rencontre (règle de la phase), pas la règle générale
   - sans palier figé : règle générale ; mode points du Sabre Laser : règle générale
+  - matchs à suivre (ADR-0044 amendée le 2026-12-11) : cible = palier × nombre de relais de la rencontre
 
 </details>
 
@@ -13691,7 +13705,7 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/teams/teamMatchRule.test.ts</code> — 18 tests</summary>
+<summary><code>src/shared/domain/teams/teamMatchRule.test.ts</code> — 25 tests</summary>
 
 - **teamMatchRuleOf : règle générale, surcharge par phase, repli (ADR-0044)**
   - formule absente : réglages d’épreuve, défauts 1 remplaçant, palier 5, ordre de l’arme
@@ -13716,6 +13730,14 @@ Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - ordre FIE imposé à 3 titulaires en épée, fleuret, sabre : rotation refusée (o.99.3, ADR-0044 amendée)
   - S3, S4 sur l’effectif d’équipes : poules réalisables, 2 équipes pour un tableau
   - formulaV2Issues applique les contrôles d’équipe (scope teamFormat, teamCount)
+- **Nombre de relais réglable, « matchs à suivre » (ADR-0044 amendée le 2026-12-11, #2667)**
+  - règle par défaut inchangée : titulaires² relais, cible palier × titulaires²
+  - 2 titulaires et 2 relais : cible 4 en poule (palier 2), 6 au tableau (palier 3)
+  - ordre des relais : rotation A1–B1, A2–B2… prise depuis le début, recommencée au-delà
+  - bornes : relayCount entier de 1 à 16
+  - ordre FIE (o.99.3) : 9 relais exactement, autre nombre refusé à 3 titulaires en épée, fleuret, sabre et avec « fie »
+  - opérations de la frise : setGeneral et setPhase portent relayCount, surcharge par phase
+  - règle générale des relais : palier × nombre de relais de la formule (écran, tablette, mode points)
 
 </details>
 
