@@ -56,6 +56,10 @@ import { useTranslation } from '../hooks/useTranslation';
 import { Button } from './common/Button';
 import NationalityPicker from './common/NationalityPicker';
 import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
+import { useRefereeAbsences } from '../hooks/useRefereeAbsences';
+import { useDurationSources } from '../hooks/useDurationSources';
+import { absentForSlot } from '../../shared/domain/availability/refereeSlots';
+import { presenceText } from './DayUnavailabilityPanel';
 import { formatAssignment } from './eventDayFormat';
 import { exportFileName } from '../../shared/utils/fileNames';
 import { fileLabel } from '../../shared/utils/pdfExport/fileLabels';
@@ -93,6 +97,9 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
   const { t } = useTranslation();
   // Journée multi-épreuves (#1714) : occupation dans les autres épreuves
   const busyElsewhere = useBusyElsewhere(competition.id);
+  // Arrivée, départ et pauses des arbitres de la journée (docs/adr/0068)
+  const absences = useRefereeAbsences(competition.id);
+  const durations = useDurationSources();
   const client = useBpmClient();
   const { showToast } = useToast();
   // Réglages d'affectation enregistrés dans l'épreuve (docs/adr/0014), lus aussi par le MCP
@@ -201,6 +208,25 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     );
   }, [referees, config]);
 
+  /** Arbitres absents sur le prochain créneau : la plus grande poule, sinon un match de tableau */
+  const absentNow = () => {
+    const poolMatches = Math.max(0, ...pools.map(p => p.matches?.length ?? 0));
+    return absentForSlot(
+      absences,
+      {
+        id: competition.id,
+        weapon: competition.weapon,
+        gender: competition.gender,
+        category: competition.category,
+        poolMaxScore: competition.settings?.defaultPoolMaxScore,
+        tableauMaxScore: competition.settings?.defaultTableMaxScore,
+      },
+      poolMatches > 0 ? { matches: poolMatches, kind: 'pool' } : { matches: 1, kind: 'tableau' },
+      Date.now(),
+      durations
+    );
+  };
+
   const handleAutoAssign = () => {
     // Copies : le service mute les arbitres (assignedMatches, status) — ne pas toucher l'état React
     const fresh = new RefereeManager(
@@ -219,7 +245,8 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
       balance: config.balanceAssignment,
       lockedMatchIds,
       current: assignments,
-      busyElsewhere: new Set(Object.keys(busyElsewhere)),
+      // Occupés ailleurs, ou absents sur le créneau : même règle que la commande (docs/adr/0068)
+      busyElsewhere: new Set([...Object.keys(busyElsewhere), ...absentNow()]),
       matchesToday,
     });
     // Matchs en attente non couverts : sans arbitre (signalés dans le diagnostic)
@@ -652,6 +679,11 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                             <span style={{ color: PRESENCE_COLORS[presence], fontWeight: 600 }}>
                               {REFEREE_PRESENCE_LABELS[presence]}
                             </span>
+                            {absences[ref.id] && (
+                              <span className="event-day-busy" title={t('eventDay.presence_hint')}>
+                                {presenceText(absences[ref.id], t)}
+                              </span>
+                            )}
                             {busyElsewhere[ref.id] && (
                               <span
                                 className="event-day-busy"
@@ -1108,6 +1140,11 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
                     >
                       {REFEREE_PRESENCE_LABELS[getRefereePresence(referee, matches)]}
                     </div>
+                    {absences[referee.id] && (
+                      <div className="event-day-busy event-day-busy--small">
+                        {presenceText(absences[referee.id], t)}
+                      </div>
+                    )}
                     {busyElsewhere[referee.id] && (
                       <div className="event-day-busy event-day-busy--small">
                         {t('eventDay.busy_elsewhere', {

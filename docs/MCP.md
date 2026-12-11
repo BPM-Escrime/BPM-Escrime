@@ -244,11 +244,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (113)
+## Référence des outils (117)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (42)
+### En lecture (43)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -570,6 +570,14 @@ Aucun argument.
 |---|---|---|---|
 | `dayId` | string | oui | Identifiant de la journée (listEventDays) |
 
+### `list_day_unavailabilities` — Indisponibilités datées de la journée
+
+*lecture.* Indisponibilités datées de la journée (docs/adr/0068) : fenêtres [début, fin[ des arbitres du groupe (arrivée, départ, pause) et des pistes de la salle (échauffement, cérémonie, réservation). Début null : depuis l’ouverture ; fin null : jusqu’à nouvel ordre.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+
 ### `get_strip_plan` — Plan des pistes
 
 *lecture.* Plan des pistes de l’épreuve : première piste et pistes indisponibles (plan par défaut : piste 1, aucune indisponible ; updatedAt null).
@@ -586,7 +594,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
-### En écriture, sur autorisation (71)
+### En écriture, sur autorisation (74)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1172,6 +1180,40 @@ Aucun argument.
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `set_day_referee_presence` — Arrivée et départ d’un arbitre
+
+*écriture, idempotent.* Arrivée et départ d’un arbitre de la journée (instants ISO ; null : dès l’ouverture, jusqu’à la fin). Remplace les précédents. L’arbitre n’est ni planifié ni affecté hors de sa présence.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `dayRefereeId` | string | oui | Identifiant de l’arbitre de la journée (listEventDayReferees) |
+| `arrival` | string / null | oui |  |
+| `departure` | string / null | oui |  |
+
+### `add_day_unavailability` — Ajouter une indisponibilité datée
+
+*écriture.* Ajoute une fenêtre d’indisponibilité : arbitre du groupe (motif break, other) ou piste de la salle (warmup, ceremony, reserved, other). Instants ISO ; start null : depuis l’ouverture, end null : jusqu’à nouvel ordre (pas les deux). Une panne en cours se dit par setStripAvailability.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `resource` | `referee`, `strip` | oui |  |
+| `dayRefereeId` | string |  | Identifiant de l’arbitre de la journée (listEventDayReferees) |
+| `strip` | integer |  |  |
+| `start` | string / null | oui |  |
+| `end` | string / null | oui |  |
+| `reason` | `arrival`, `departure`, `break`, `warmup`, `ceremony`, `reserved`, `other` | oui |  |
+
+### `remove_day_unavailability` — Retirer une indisponibilité datée
+
+*⚠️ écriture, destructif, idempotent.* Retire une fenêtre d’indisponibilité de la journée ; false si elle n’existe pas.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `id` | string | oui | Fenêtre (listDayUnavailabilities) |
 
 ### `close_pool_round` — Clore le tour de poules
 

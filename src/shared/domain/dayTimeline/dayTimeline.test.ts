@@ -1,3 +1,4 @@
+import type { DayUnavailability } from '../../types/eventDay';
 import { describe, expect, it } from 'vitest';
 import { FencerStatus, MatchStatus } from '../../types';
 import { unitMs } from '../planning/dayPlanner';
@@ -18,6 +19,7 @@ import {
   observedFor,
   plannerInputOf,
   poolFactsOf,
+  availabilityFactsOf,
   refereesByWeapon,
   tableauFactsOf,
   timelineFencerCount,
@@ -387,5 +389,82 @@ describe('dayTimeline : faits lus par le moteur', () => {
     expect(observedFor(seen, 'idle', 'c1')).toEqual([{ strip: 1, since: 10 }]);
     expect(observedFor(seen, 'wait', 'c1')).toEqual([{ strip: 3, since: 20 }]);
     expect(observedFor(seen, 'wait', 'c2')).toEqual([]);
+  });
+});
+
+describe('indisponibilités datées (#2700, docs/adr/0068)', () => {
+  const iso = (offsetMin: number) => new Date(NOW + offsetMin * MIN).toISOString();
+  const w = (over: Partial<DayUnavailability>): DayUnavailability => ({
+    id: 'w',
+    eventDayId: 'd',
+    resource: 'strip',
+    dayRefereeId: null,
+    strip: 1,
+    start: null,
+    end: null,
+    reason: 'warmup',
+    createdAt: '',
+    updatedAt: '',
+    ...over,
+  });
+
+  it('arbitre « toutes armes » : compté pour chaque arme du jour', () => {
+    expect(refereesByWeapon([['E'], []], ['E', 'F'])).toEqual({ E: 2, F: 1 });
+    expect(refereesByWeapon([[], []], ['S'])).toEqual({ S: 2 });
+  });
+
+  it('fenêtres des pistes par numéro, absences des arbitres par arme', () => {
+    const out = availabilityFactsOf(
+      [
+        w({ strip: 2, end: iso(60) }),
+        w({
+          resource: 'referee',
+          strip: null,
+          dayRefereeId: 'r1',
+          reason: 'arrival',
+          end: iso(90),
+        }),
+        w({
+          resource: 'referee',
+          strip: null,
+          dayRefereeId: 'r2',
+          reason: 'departure',
+          start: iso(120),
+        }),
+        w({
+          resource: 'referee',
+          strip: null,
+          dayRefereeId: 'inconnu',
+          reason: 'break',
+          start: iso(0),
+          end: iso(30),
+        }),
+      ],
+      [
+        { id: 'r1', weapons: ['E'] },
+        { id: 'r2', weapons: [] },
+      ],
+      ['E', 'F']
+    );
+    expect(out.stripWindows).toEqual({ 2: [{ start: -Infinity, end: NOW + 60 * MIN }] });
+    expect(out.refereeAbsences).toEqual([
+      { weapon: 'E', start: -Infinity, end: NOW + 90 * MIN },
+      { weapon: 'E', start: NOW + 120 * MIN, end: Infinity },
+      { weapon: 'F', start: NOW + 120 * MIN, end: Infinity },
+    ]);
+  });
+
+  it('entrée du planificateur : fenêtres, absences et pistes hors service de l’épreuve transmises', () => {
+    const input = plannerInputOf(
+      day([facts({ closedStrips: [3] })], {
+        stripCount: 3,
+        stripWindows: { 2: [{ start: NOW, end: NOW + 30 * MIN }] },
+        refereeAbsences: [{ weapon: 'E', start: NOW, end: Infinity }],
+      })
+    );
+    expect(input.strips[1].closed).toEqual([{ start: NOW, end: NOW + 30 * MIN }]);
+    expect(input.strips[0].closed).toBeUndefined();
+    expect(input.refereeAbsences).toEqual([{ weapon: 'E', start: NOW, end: Infinity }]);
+    expect(input.events[0].closedStrips).toEqual([3]);
   });
 });

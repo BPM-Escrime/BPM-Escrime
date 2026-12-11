@@ -5,6 +5,7 @@
 
 import { Migration } from './index';
 import { STRIP_DEVICES_MIGRATION, stripDeviceDiagnostics } from './stripDevices';
+import { DAY_UNAVAILABILITY_MIGRATION } from './dayUnavailabilityMigration';
 
 export const ALL_MIGRATIONS: Migration[] = [
   {
@@ -1489,4 +1490,5 @@ export const ALL_MIGRATIONS: Migration[] = [
       db.run(`CREATE INDEX IF NOT EXISTS idx_team_match_cards_match ON team_match_cards(match_id)`);
     },
   },
+  DAY_UNAVAILABILITY_MIGRATION,
 ];

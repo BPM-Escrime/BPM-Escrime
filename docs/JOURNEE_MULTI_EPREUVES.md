@@ -58,6 +58,20 @@ Sous « Conflits sur la journée », l'application signale :
 
 Dans l'onglet **Arbitres** d'une épreuve, un arbitre occupé dans une autre épreuve de la journée porte la mention **Occupé ailleurs : …**.
 
+### Arrivée et départ des arbitres
+
+La colonne **Présence** du tableau des arbitres reçoit l'heure d'**arrivée** et l'heure de **départ** de chaque arbitre. Laissez un champ vide pour « dès l'ouverture » ou « jusqu'à la fin ». L'heure est enregistrée quand vous quittez le champ. L'arrivée doit précéder le départ.
+
+En dehors de sa présence, un arbitre :
+
+- n'est pas compté par le planificateur de journée : la fin estimée de l'onglet Salle en tient compte ;
+- n'est pas proposé par l'affectation automatique, ni dans l'épreuve ni par l'agent. Il est aussi écarté si son départ tombe avant la fin estimée de la poule. Cette fin vient des durées de match de référence ;
+- reste choisissable à la main, mais l'affectation affiche alors un avertissement.
+
+Dans l'onglet **Arbitres** d'une épreuve et dans la préparation des poules, l'arbitre porte la mention **Arrive à 12:00** ou **Part à 17:00**.
+
+Un arbitre absent toute la journée se retire de la journée. Les pauses se saisissent par l'agent (motif « pause »). La pause repas placée automatiquement n'existe pas encore.
+
 ## 4. Répartir les pistes
 
 Sous « Pistes de la journée », chaque piste de la salle, de 1 jusqu'au nombre indiqué, est une carte. Si le nombre de pistes est à zéro, la section demande de le configurer.
@@ -73,6 +87,8 @@ Chaque carte de piste indique :
 La case **Affecter automatiquement les pistes libérées** donne, toutes les 5 secondes, à chaque piste libre la première proposition autorisée.
 
 **Réservation.** Le bouton **Réservation** d'une piste permet de la réserver, par exemple pour une piste de finale. Vous choisissez les épreuves autorisées, puis si la piste accepte les poules, le tableau, et une taille maximale de tableau (« Tableau de 8 et moins »). **Enregistrer** applique la réservation, **Sans réservation** la retire. Par défaut tout est autorisé. L'affectation à la main comme l'affectation automatique respectent les réservations.
+
+**Indisponibilités prévues.** Sous « Indisponibilités prévues des pistes », vous pouvez retirer une piste pendant une plage horaire : échauffement jusqu'à 9:00, cérémonie de 15:00 à 15:30, réservation. Choisissez la piste, les heures de début et de fin, puis le motif, et cliquez sur **Ajouter la fenêtre**. Un champ d'heure vide veut dire « depuis l'ouverture » ou « jusqu'à nouvel ordre ». Le planificateur ne place rien sur la piste pendant la plage. Il n'y commence pas non plus une poule qui ne finirait pas avant. L'icône corbeille retire la plage. Une **panne** en cours ne se saisit pas ici : marquez la piste indisponible dans l'épreuve ou pour toute la journée. Le planificateur la lit aussi.
 
 **Plus de poules que de pistes.** Quand une épreuve a plus de poules que de pistes dans sa plage, les poules en trop attendent une piste. Elles sont proposées aux pistes libres de la journée.
 

@@ -11,7 +11,12 @@ export const NeutralityCriterion = z.enum(['club', 'nationality', 'region']);
  * Raison d'avertir sur un arbitre prévu : neutralité (ADR-0014) ou arbitre occupé sur une autre
  * épreuve de la journée (#1714, amendement de l'ADR-0053)
  */
-export const PoolRefereeConflictReason = z.enum([...NeutralityCriterion.options, 'busy_elsewhere']);
+export const PoolRefereeConflictReason = z.enum([
+  ...NeutralityCriterion.options,
+  'busy_elsewhere',
+  // Absent sur le créneau (présence datée, docs/adr/0068)
+  'unavailable',
+]);
 
 /** Poule préparée par le DT (écran) : generatePools, et assignReferees en aperçu (docs/adr/0053) */
 export const PoolCompositionItem = z.object({

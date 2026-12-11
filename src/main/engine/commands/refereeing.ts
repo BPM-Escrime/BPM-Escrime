@@ -30,6 +30,7 @@ import {
 import {
   composedReferees,
   poolRefereeConflicts,
+  refereesAbsent,
   refereesBusyElsewhere,
   withPoolReferees,
   writePoolReferees,
@@ -139,7 +140,11 @@ export function assignPoolReferees(
       balance: rules.balance,
       matchesToday: load,
       reuseReferees: true,
-      busyElsewhere: refereesBusyElsewhere(ctx, competitionId),
+      // Occupés ailleurs dans la journée, ou absents sur le créneau (docs/adr/0068, RG-A04)
+      busyElsewhere: new Set([
+        ...refereesBusyElsewhere(ctx, competitionId),
+        ...refereesAbsent(ctx, comp, Math.max(0, ...targets.map(p => p.matches.length))),
+      ]),
     }
   );
   const refOfPool = (pool: Pool): Referee | undefined =>
@@ -254,9 +259,14 @@ function assignMatchReferee(
     matchId: match.id,
     referee: name,
     conflicts,
-    warnings: conflicts.length
-      ? [`Match ${match.id} : ${name} n’est pas neutre (${conflicts.join(', ')})`]
-      : [],
+    warnings: [
+      ...(conflicts.length
+        ? [`Match ${match.id} : ${name} n’est pas neutre (${conflicts.join(', ')})`]
+        : []),
+      ...(ref && refereesAbsent(ctx, comp, 1, pool ? 'pool' : 'tableau').has(ref.id)
+        ? [`Match ${match.id} : ${name} est indisponible sur ce créneau (présence)`]
+        : []),
+    ],
   };
   if (input.dryRun) return out;
   // Ligne en base : identifiant brut, ou composite pour un match de tableau
@@ -323,6 +333,8 @@ export function assignPoolReferee(
   const warnings = conflicts.length
     ? [`Poule ${pool.number} : ${name} n’est pas neutre (${conflicts.join(', ')})`]
     : [];
+  if (ref && refereesAbsent(ctx, comp, pool.matches.length).has(ref.id))
+    warnings.push(`Poule ${pool.number} : ${name} est indisponible sur ce créneau (présence)`);
   const out = {
     dryRun: !!input.dryRun,
     poolNumber: pool.number,

@@ -50,6 +50,19 @@
 .event-day-input--md {
   width: 9rem;
 }
+/* Indisponibilités datées (#2700) : heures d'arrivée et de départ, fenêtres des pistes */
+.event-day-input--time {
+  width: 6.5rem;
+}
+.event-day-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.event-day-strip-windows {
+  margin-bottom: 0.75rem;
+}
 .event-day-table {
   width: 100%;
   margin-top: 0.75rem;

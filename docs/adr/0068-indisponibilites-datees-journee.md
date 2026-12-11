@@ -79,6 +79,11 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   MCP » des opérations du poste : la liste de `wsLocalRefusal.test.ts` les nomme et n'exige plus
   « lecture seule » que des autres.
 - Pas de tablette : l'arrivée d'un arbitre se saisit à l'écran (fenêtre Journées) ou par l'agent.
+- Requête `listRefereeAbsences({ competitionId })` : fenêtres de chaque arbitre **de l'épreuve**
+  (clé : identifiant d'arbitre de l'épreuve, comme `listBusyElsewhere`), par le lien avec l'arbitre
+  de journée. L'affectation de l'écran (`RefereeManager`) applique la même règle du domaine que
+  la commande et affiche « arrive à 12:00 ». `station:admin`, sans outil MCP
+  (`list_day_unavailabilities` suffit à l'agent). _(Ajouté le 2026-12-11, réponse 6.)_
 
 ### 4. La panne reste `setStripAvailability` (réponse 3)
 
@@ -115,6 +120,26 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   affectation), migration, moteur (`dayUnavailability.test.ts`), `contractNaming.test.ts`,
   `wsLocalRefusal.test.ts`, écran (fenêtre Journées).
 
+## Mise en œuvre (#2700)
+
+- Règles pures : `src/shared/domain/availability/availability.ts` (`isAvailable`,
+  `nextAvailableStart`, `windowError`, `presenceOf`, `presenceWindows`, `absentReferees`,
+  `localInstant`, `localHhmm`) ; `refereeSlots.ts` (`absentForSlot` : créneau = matchs × durée
+  unitaire, commun au moteur et à l'écran). Planificateur : `PlannerStrip.closed`,
+  `PlannerInput.refereeAbsences`, `PlannerEvent.closedStrips` (`dayPlanner.ts`) ; entrée construite
+  par `availabilityFactsOf` et `refereesByWeapon` (`dayTimeline.ts`).
+- Stockage : migration 59, `src/database/repos/dayUnavailabilityRepo.ts` ; suppression explicite
+  avec l'arbitre et la journée (`eventDayRepo`), archive `.bpm` élaguée (`competitionArchive`).
+- Moteur : `src/main/engine/commands/dayUnavailability.ts` ; affectation :
+  `refereesAbsent` (`poolReferees.ts`) écarte les absents de `assignReferees` et les signale, sans
+  bloquer, à l'affectation à la main (`assignReferee`) et aux arbitres prévus de la composition
+  (`refereeConflicts`, motif `unavailable`) ; fin estimée : `getDayTimeline` lit les fenêtres et les
+  pistes hors service de chaque épreuve.
+- Écran : colonne Présence et « Indisponibilités prévues des pistes » de la fenêtre Journées
+  (`DayUnavailabilityPanel.tsx`) ; mention « Arrive à 12:00 » dans `RefereeManager` et la
+  préparation des poules, exclusion à l'affectation automatique de `RefereeManager`
+  (`useRefereeAbsences`, `absentForSlot`).
+
 ## Réponses du mainteneur (2026-12-11, avant le code)
 
 1. **Périmètre** : arrivée et départ des arbitres, fenêtres datées des pistes ; lus par le
@@ -125,6 +150,8 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
    `break`.
 5. **ADR et outils MCP en écriture** : ADR validée telle quelle ; écritures exposées à l'agent
    sur autorisation (`--mcp-write`).
+6. **Affectation à l'écran** : requête `listRefereeAbsences` en plus, pour que l'écran et la
+   commande excluent les mêmes arbitres.
 
 ## Alternatives écartées
 

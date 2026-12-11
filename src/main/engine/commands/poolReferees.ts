@@ -11,12 +11,15 @@ import { propagatePoolReferee } from '../../../shared/utils/refereeStats';
 import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComposition';
 import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
 import { busyElsewhere } from '../../../shared/utils/eventDay';
+import { durationSources } from '../../../shared/domain/durations/matchDurations';
+import { absentForSlot } from '../../../shared/domain/availability/refereeSlots';
 import { CommandError, type CommandContext } from './context';
+import { refereeAbsences } from './dayUnavailability';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
 
-/** Raison d'avertir sur un arbitre prévu (docs/adr/0053, amendement) */
-export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere';
+/** Raison d'avertir sur un arbitre prévu (docs/adr/0053, amendement ; absent : docs/adr/0068) */
+export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere' | 'unavailable';
 
 /** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
 export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
@@ -27,6 +30,42 @@ export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string
     Object.keys(
       busyElsewhere(repo.getAssignments(dayId), competitionId, repo.getLinks({ competitionId }))
     )
+  );
+}
+
+/**
+ * Arbitres de l'épreuve indisponibles sur le créneau [maintenant, fin estimée[ (RG-A04, dure ;
+ * docs/adr/0068) : pas encore arrivés, partis avant la fin, en pause. Durée du créneau : matchs ×
+ * durée unitaire de la phase (durées de référence du poste, #1965).
+ */
+export function refereesAbsent(
+  ctx: CommandContext,
+  comp: Competition,
+  matches: number,
+  kind: 'pool' | 'tableau' = 'pool',
+  now: number = Date.now()
+): Set<string> {
+  const windows = refereeAbsences(ctx.db, comp.id);
+  if (Object.keys(windows).length === 0) return new Set();
+  let durations;
+  try {
+    durations = durationSources(ctx.db.settings.getSetting('matchDurations'));
+  } catch {
+    durations = undefined;
+  }
+  return absentForSlot(
+    windows,
+    {
+      id: comp.id,
+      weapon: comp.weapon,
+      gender: comp.gender,
+      category: comp.category,
+      poolMaxScore: comp.settings?.defaultPoolMaxScore,
+      tableauMaxScore: comp.settings?.defaultTableMaxScore,
+    },
+    { matches, kind },
+    now,
+    durations
   );
 }
 
@@ -97,6 +136,7 @@ export function composedReferees(
   const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
   const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
   const busy = refereesBusyElsewhere(ctx, comp.id);
+  const absent = refereesAbsent(ctx, comp, Math.max(0, ...pools.map(p => p.matches.length)));
   const next = pools.map(pool => {
     const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
     if (ids.length === 0) return pool;
@@ -114,6 +154,7 @@ export function composedReferees(
     for (const ref of refs) {
       const reasons: PoolRefereeConflictReason[] = poolRefereeConflicts(ref, pool, neutrality);
       if (busy.has(ref.id)) reasons.push('busy_elsewhere');
+      if (absent.has(ref.id)) reasons.push('unavailable');
       if (reasons.length) conflicts.push({ poolNumber: pool.number, refereeId: ref.id, reasons });
     }
     const { pool: withRefs, changes } = withPoolReferees(pool, refs);

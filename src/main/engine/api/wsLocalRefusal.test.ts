@@ -44,14 +44,30 @@ describe.each(LOCAL)('wsRefusal : opérations %s*', prefix => {
 
 describe('opérations du poste : pas d’outil MCP', () => {
   it('aucune opération club:*, station:* ou remote:* n’est exposée à l’agent, sauf exception d’ADR', () => {
-    // Exceptions décidées par ADR, en lecture seulement :
+    // Exceptions décidées par ADR, en lecture :
     // - listFormulaTemplates : modèles de formule, ni secret ni effet externe (docs/adr/0033)
     // - getMatchDurations : durées de match agrégées, sans donnée personnelle (docs/adr/0035)
     // - getDayTimeline : état temporel de la journée, sans donnée personnelle (docs/adr/0067)
-    const ADR_EXCEPTIONS = ['getMatchDurations', 'listFormulaTemplates', 'getDayTimeline'];
+    // - listDayUnavailabilities : indisponibilités datées de la journée (docs/adr/0068)
+    const READ_EXCEPTIONS = [
+      'getMatchDurations',
+      'listFormulaTemplates',
+      'getDayTimeline',
+      'listDayUnavailabilities',
+    ];
+    // En écriture, sur autorisation (--mcp-write) : présences et fenêtres datées, ni secret,
+    // ni donnée personnelle, ni effet externe (docs/adr/0068 §3)
+    const WRITE_EXCEPTIONS = [
+      'setDayRefereePresence',
+      'addDayUnavailability',
+      'removeDayUnavailability',
+    ];
     const exposed = localOps.filter(n => (contract[n] as { mcp?: unknown }).mcp);
-    expect(exposed).toEqual(ADR_EXCEPTIONS);
-    for (const n of ADR_EXCEPTIONS) expect(contract[n as keyof typeof contract].kind).toBe('query');
+    expect([...exposed].sort()).toEqual([...READ_EXCEPTIONS, ...WRITE_EXCEPTIONS].sort());
+    for (const n of READ_EXCEPTIONS)
+      expect(contract[n as keyof typeof contract].kind).toBe('query');
+    for (const n of WRITE_EXCEPTIONS)
+      expect(contract[n as keyof typeof contract].kind).toBe('command');
   });
 });
 

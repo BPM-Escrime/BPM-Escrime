@@ -19,6 +19,7 @@ import { PoolRepo } from './repos/poolRepo';
 import { RefereeRepo } from './repos/refereeRepo';
 import { EventDayRepo } from './repos/eventDayRepo';
 import { StripRuleRepo } from './repos/stripRuleRepo';
+import { DayUnavailabilityRepo } from './repos/dayUnavailabilityRepo';
 import { TeamRepo } from './repos/teamRepo';
 import { OrganisationRepo } from './repos/organisationRepo';
 import { ClubRepo } from './repos/clubRepo';
@@ -70,6 +71,8 @@ export class DatabaseManager {
   public readonly eventDays = new EventDayRepo(this.sql);
   /** Journée multi-épreuves : réservation des pistes, affectation automatique (#1878) */
   public readonly stripRules = new StripRuleRepo(this.sql);
+  /** Indisponibilités datées des arbitres et des pistes d'une journée (#2700, docs/adr/0068) */
+  public readonly dayUnavailability = new DayUnavailabilityRepo(this.sql);
   /** Mode Club : membres, séances, combats libres (#1872) */
   public readonly club = new ClubRepo(this.sql);
   /** Mode Club : inventaire du matériel et prêts aux tireurs */
