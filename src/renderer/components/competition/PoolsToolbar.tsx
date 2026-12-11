@@ -76,7 +76,7 @@ const PoolsToolbar: React.FC<PoolsToolbarProps> = ({
         shortcut="Control+P"
         status={printSummary}
         onClick={onPrint}
-        disabled={poolCount === 0}
+        disabledReason={poolCount === 0 && t('disabledReason.no_pool')}
         data-testid="pools-print"
       />
     </div>

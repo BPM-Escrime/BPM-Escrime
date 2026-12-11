@@ -4,15 +4,18 @@
  * État `loading` : bouton désactivé, aria-busy, libellé conservé (pas de saut de mise en page).
  * Icône seule (sans enfants) : classe .btn-icon-only ; un aria-label est alors requis par le type,
  * et repris en infobulle (title) si aucune n'est donnée : le nom se voit au survol (RGAA 11.9, #2471).
+ * `disabledReason` : bouton inactif qui dit pourquoi, au clavier comme au lecteur d'écran
+ * (ReasonButton, #2638) ; `disabled` seul reste réservé à une action en cours.
  * Licensed under GPL-3.0
  */
 
 import React, { ButtonHTMLAttributes, ReactNode, forwardRef } from 'react';
+import { ReasonButton, type DisabledReasonProps } from './ReasonButton';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'success' | 'warning' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-interface ButtonBaseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonBaseProps extends ButtonHTMLAttributes<HTMLButtonElement>, DisabledReasonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Icône placée avant le libellé */
@@ -44,6 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     type = 'button',
     children,
     disabled,
+    disabledReason,
     title,
     ...rest
   },
@@ -62,7 +66,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     .filter(Boolean)
     .join(' ');
   return (
-    <button
+    <ReasonButton
       ref={ref}
       type={type}
       className={classes}
@@ -70,11 +74,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       title={title ?? (iconOnly ? rest['aria-label'] : undefined)}
       {...rest}
+      // Action en cours : l'attente prime, pas de raison à lire
+      disabledReason={loading ? undefined : disabledReason}
     >
       {loading && <span className="btn-spinner" aria-hidden="true" />}
       {!loading && icon}
       {children}
-    </button>
+    </ReasonButton>
   );
 });
 

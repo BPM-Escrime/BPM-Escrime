@@ -567,7 +567,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
           <Button
             size="sm"
             onClick={goToFirst}
-            disabled={!hasPrev}
+            disabledReason={!hasPrev && t('disabledReason.first_page')}
             title={t('competitionList.first_page')}
           >
             «
@@ -575,7 +575,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
           <Button
             size="sm"
             onClick={goToPrev}
-            disabled={!hasPrev}
+            disabledReason={!hasPrev && t('disabledReason.first_page')}
             title={t('competitionList.prev_page')}
           >
             ‹
@@ -586,7 +586,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
           <Button
             size="sm"
             onClick={goToNext}
-            disabled={!hasNext}
+            disabledReason={!hasNext && t('disabledReason.last_page')}
             title={t('competitionList.next_page')}
           >
             ›
@@ -594,7 +594,7 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
           <Button
             size="sm"
             onClick={goToLast}
-            disabled={!hasNext}
+            disabledReason={!hasNext && t('disabledReason.last_page')}
             title={t('competitionList.last_page')}
           >
             »

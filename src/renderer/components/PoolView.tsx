@@ -427,7 +427,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
           <div className="pv-toolbar">
             <TipButton
               onClick={undo}
-              disabled={!canUndo}
+              disabledReason={!canUndo && t('disabledReason.nothing_to_undo')}
               className="pv-icon-btn is-gray"
               tip={t('poolView.undo_title')}
               aria-label={t('poolView.undo_aria')}
@@ -436,7 +436,7 @@ const PoolViewComponent: React.FC<PoolViewProps> = (props: PoolViewProps) => {
             </TipButton>
             <TipButton
               onClick={redo}
-              disabled={!canRedo}
+              disabledReason={!canRedo && t('disabledReason.nothing_to_redo')}
               className="pv-icon-btn is-gray"
               tip={t('poolView.redo_title')}
               aria-label={t('poolView.redo_aria')}

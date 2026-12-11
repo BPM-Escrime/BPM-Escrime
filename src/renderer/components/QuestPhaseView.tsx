@@ -513,7 +513,14 @@ const QuestPhaseView: React.FC<QuestPhaseViewProps> = ({
 
       {/* Actions de génération */}
       <div className="is-f0b24e">
-        <Button onClick={handleGenerate} disabled={fencers.length < 2 || effectiveFights <= 0}>
+        <Button
+          onClick={handleGenerate}
+          disabledReason={
+            fencers.length < 2
+              ? t('questPhase.need_two')
+              : effectiveFights <= 0 && t('disabledReason.incomplete')
+          }
+        >
           {schedule.length === 0 ? t('questPhase.generate') : t('questPhase.regenerate')}
         </Button>
         {fencers.length < 2 && (

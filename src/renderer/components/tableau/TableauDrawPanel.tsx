@@ -188,8 +188,7 @@ export const TableauDrawPanel: React.FC<TableauDrawPanelProps> = ({
             size="sm"
             icon={<RotateCcw size={14} />}
             onClick={() => void replay()}
-            disabled={!!replayBlockedReason}
-            title={replayBlockedReason}
+            disabledReason={replayBlockedReason}
             data-testid="tableau-draw-replay"
           >
             {t('tableauDraw.replay')}

@@ -41,6 +41,7 @@ import {
   COMPACT_ROW_COUNT,
 } from './common/CollapseToggle';
 import { Button } from './common/Button';
+import { ReasonButton } from './common/ReasonButton';
 import { genderLabel } from './common/GenderLabel';
 import { isBlackCardExcluded as isBlackCardFencer } from '../../shared/domain/fencers/fencerStatus';
 import { exportFileName } from '../../shared/utils/fileNames';
@@ -665,24 +666,27 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                             className="is-f2b86b"
                           />
                           <div className="is-3710c2">
-                            <button
+                            <ReasonButton
                               aria-label={t('actions.move_up')}
                               onClick={() => moveUp(index)}
-                              disabled={index === 0}
+                              disabledReason={index === 0 && t('disabledReason.first_position')}
                               className="pool-prep-btn-move"
                               style={{ opacity: index === 0 ? 0.3 : 1 }}
                             >
                               ▲
-                            </button>
-                            <button
+                            </ReasonButton>
+                            <ReasonButton
                               aria-label={t('actions.move_down')}
                               onClick={() => moveDown(index)}
-                              disabled={index === editedRanking.length - 1}
+                              disabledReason={
+                                index === editedRanking.length - 1 &&
+                                t('disabledReason.last_position')
+                              }
                               className="pool-prep-btn-move"
                               style={{ opacity: index === editedRanking.length - 1 ? 0.3 : 1 }}
                             >
                               ▼
-                            </button>
+                            </ReasonButton>
                           </div>
                         </div>
                       ) : (

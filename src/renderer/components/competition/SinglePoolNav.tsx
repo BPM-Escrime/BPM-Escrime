@@ -26,7 +26,7 @@ const SinglePoolNav: React.FC<SinglePoolNavProps> = ({
     <div className="single-pool-nav-1">
       <Button
         onClick={() => setSinglePoolIndex(i => (i - 1 + pools.length) % pools.length)}
-        disabled={pools.length <= 1}
+        disabledReason={pools.length <= 1 && t('disabledReason.single_pool')}
         title={t('competitionView.prev_pool')}
         aria-label={t('competitionView.prev_pool')}
       >
@@ -46,7 +46,7 @@ const SinglePoolNav: React.FC<SinglePoolNavProps> = ({
       </select>
       <Button
         onClick={() => setSinglePoolIndex(i => (i + 1) % pools.length)}
-        disabled={pools.length <= 1}
+        disabledReason={pools.length <= 1 && t('disabledReason.single_pool')}
         title={t('competitionView.next_pool')}
         aria-label={t('competitionView.next_pool')}
       >

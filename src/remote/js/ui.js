@@ -36,7 +36,7 @@
 .bp-btn--danger{background:var(--color-danger);color:var(--color-white)}
 .bp-btn:disabled{opacity:.5;cursor:not-allowed}
 .bp-card{background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:1rem}
-.bp-badge{display:inline-block;padding:.1rem .6rem;border-radius:var(--radius-full);font-size:.75rem;font-weight:700;color:var(--color-white);background:var(--slate-500)}
+.bp-badge{display:inline-block;padding:.1rem .6rem;border-radius:var(--radius-full);font-size:.75rem;font-weight:700;color:var(--slate-900);background:var(--slate-400)}
 .bp-badge--live{background:var(--green-500)}
 .bp-badge--finished{background:var(--slate-400)}
 .bp-badge--scheduled{background:var(--blue-500)}

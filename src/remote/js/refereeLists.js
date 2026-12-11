@@ -63,10 +63,11 @@
         status === 'in_progress'
           ? ['var(--tw-amber-500)', 'referee.status_in_progress', 'swords']
           : ['var(--blue-500)', 'referee.status_to_play', 'clock'];
+      // Texte foncé sur fond vif : 4,9:1 sur le bleu, 8:1 sur l'ambre (blanc : 3,7 et 2,1 — RGAA 3.2)
       return (
         '<span style="background:' +
         bg +
-        ';color:var(--color-white);font-size:0.7rem;padding:0.15rem 0.4rem;border-radius:0.75rem;margin-left:0.4rem;flex-shrink:0;white-space:nowrap;">' +
+        ';color:var(--slate-900);font-size:0.7rem;padding:0.15rem 0.4rem;border-radius:0.75rem;margin-left:0.4rem;flex-shrink:0;white-space:nowrap;">' +
         bpIcon(icon) +
         ' ' +
         escHtml(T(key)) +

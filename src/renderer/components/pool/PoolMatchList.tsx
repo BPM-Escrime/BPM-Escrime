@@ -90,12 +90,8 @@ const ArenaBadge: React.FC<ArenaBadgeProps> = ({
   return (
     <TipButton
       onClick={isRemoteActive ? onClick : undefined}
-      tip={
-        isRemoteActive
-          ? t('poolView.arena_reassign', { n: assignedArena })
-          : t('poolView.remote_not_started')
-      }
-      disabled={!isRemoteActive}
+      tip={t('poolView.arena_reassign', { n: assignedArena })}
+      disabledReason={!isRemoteActive && t('poolView.remote_not_started')}
       className={className}
       style={scale !== 1 ? ({ '--badge-scale': scale } as React.CSSProperties) : undefined}
     >

@@ -206,8 +206,16 @@ npx vitest run src/shared/utils/poolCalculations.test.ts   # un fichier
     vierge (\`e2e/electron/app.ts\`) — parcours qui écrivent en base : créer, rouvrir, supprimer une
     épreuve ; tireurs, pointage, poules, saisie d'un score. Ignorés sans build ou sans écran.
 - Audit axe écran par écran (\`e2e/electron/a11y.spec.ts\`, WCAG 2.1 A/AA, #2471) : accueil, nouvelle
-  compétition, appel, préparation, poules. Cliquet \`e2e/a11y-baseline.json\` (nœuds en violation par écran
-  et par règle, ne peut que baisser) ; verrouiller un gain : \`A11Y_BASELINE_UPDATE=1\`.
+  compétition, appel, préparation, poules, classement, tableau, résultats, Paramètres, Mode Club. Cliquet
+  \`e2e/a11y-baseline.json\` (nœuds en violation par écran et par règle, ne peut que baisser) ; verrouiller
+  un gain : \`A11Y_BASELINE_UPDATE=1\`. Règle maison \`bpm-disabled-reason\` (#2638) : bouton désactivé dont
+  la raison n'est pas lisible au clavier et au lecteur d'écran (\`disabled\` hors action en cours, ou
+  \`aria-disabled\` sans \`aria-describedby\`) ; le bouton inactif qui dit pourquoi : \`disabledReason\` de
+  \`Button\` / \`ReasonButton\` / \`TipButton\`.
+- Audit axe des pages distantes dans Chromium (\`e2e/electron/a11y-remote.spec.ts\`, #2638) : tablette
+  d'arbitre (liste, match, fin), arène, poule, public, kiosk, pointage… servies par l'application réelle,
+  contrastes compris. Cliquet \`e2e/a11y-remote-baseline.json\`, même fonctionnement
+  (\`e2e/support/axeRatchet.ts\`) ; \`A11Y_DEBUG=1\` liste les nœuds en violation.
 - \`pretest:e2e\` construit l'application (\`npm run build\`) ; sous Linux sans écran : \`xvfb-run -a\`.
 - \`E2E_ALL_BROWSERS=1\` ajoute Firefox, WebKit, Mobile Chrome, Mobile Safari ; 2 retries et 1 worker en CI.
 - Navigateur : \`npx playwright install chromium\` (version attendue par Playwright).

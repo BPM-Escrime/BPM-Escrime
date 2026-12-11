@@ -36,7 +36,9 @@ const BUDGETS = {
   // matchs déjà saisis exclus #2493 et feuilles des matchs de classement #2492 (≈ 9.85 MiB).
   // Relevé de 9.95 à 10.05 MiB (9 déc. 2026, accord du mainteneur) : fenêtres de compétition
   // détachées, multi-écrans #2610, ADR-0061 (≈ 9.96 MiB).
-  total: 10.05 * MiB,
+  // Relevé de 10.05 à 10.15 MiB (11 déc. 2026, accord du mainteneur) : raison des boutons
+  // désactivés #2638 (30 libellés en 10 langues, ReasonButton ; ≈ 10.06 MiB, dev à 10.03 MiB).
+  total: 10.15 * MiB,
 };
 
 function walkJsFiles(dir) {

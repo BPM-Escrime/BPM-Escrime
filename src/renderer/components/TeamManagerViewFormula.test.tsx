@@ -647,13 +647,14 @@ describe('TeamManagerView — tirage du tableau d’équipes : machine ou manuel
   it('Rejouer avec cette graine : grisé, avec infobulle, si une équipe est retirée sur le tableau ; un retrait en poule ne grise pas', async () => {
     data.withdrawn = { ta: { teamId: 'ta', matchId: 'pool-match', reason: 'abandon' } };
     showDrawn(true);
-    expect(await screen.findByTestId('tableau-draw-replay')).not.toBeDisabled();
+    expect(await screen.findByTestId('tableau-draw-replay')).not.toHaveAttribute('aria-disabled');
     cleanup();
     data.withdrawn = { ta: { teamId: 'ta', matchId: 's2', reason: 'exclusion' } };
     showDrawn(true);
     const button = await screen.findByTestId('tableau-draw-replay');
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute('title', frT('tableauDraw.replay_blocked'));
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    // Raison lue comme description du bouton, resté atteignable au clavier (#2638)
+    expect(button).toHaveAccessibleDescription(frT('tableauDraw.replay_blocked'));
     fireEvent.click(button);
     expect(run).not.toHaveBeenCalled();
   });

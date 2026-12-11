@@ -62,7 +62,7 @@ const PoolWaveBar: React.FC<PoolWaveBarProps> = ({
             <Button
               type="button"
               variant="primary"
-              disabled={!canLaunch}
+              disabledReason={!canLaunch && t('poolWaves.wave_incomplete')}
               onClick={() => onLaunchWave(next)}
             >
               {t('poolWaves.launch_wave', { n: String(next) })}

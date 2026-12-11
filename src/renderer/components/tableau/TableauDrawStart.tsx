@@ -73,7 +73,7 @@ export const TableauDrawStart: React.FC<TableauDrawStartProps> = ({
           <Button
             variant="primary"
             onClick={() => void submit()}
-            disabled={!request}
+            disabledReason={!request && t('disabledReason.incomplete')}
             loading={busy}
             data-testid="tableau-draw-submit"
           >

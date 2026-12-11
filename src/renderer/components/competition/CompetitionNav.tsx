@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -25,10 +25,11 @@ import CoachMark from '../CoachMark';
 import GuidedTour from '../GuidedTour';
 import { usePhaseShortcuts } from './usePhaseShortcuts';
 import { registerPhases } from './phaseRegistry';
-import { phaseStepStates, nextBlockedReason } from './phaseStepper';
+import { phaseStepStates, nextBlockedReason, type PhaseStepState } from './phaseStepper';
 import { Button } from '../common/Button';
 import { countCompetitionBouts } from '../../../shared/domain/tableau/tableauBouts';
 import { FencingMaskIcon } from '../common/FencingMaskIcon';
+import { useTooltip } from '../useTooltip';
 
 interface PhaseItem {
   id: string;
@@ -62,8 +63,78 @@ interface PoolsNextAction {
 interface PoolPrepLaunchItem {
   label: string;
   disabled: boolean;
+  /** Pourquoi le lancement est impossible (bouton inactif qui le dit, #2638) */
+  disabledReason?: string;
   action: () => void;
 }
+
+type Translate = (key: string, params?: { [key: string]: string | number }) => string;
+
+/**
+ * Étape de la barre des phases. Bloquée, elle reste atteignable au clavier et dit pourquoi :
+ * le motif est sa description (lecteur d'écran) et s'affiche en infobulle au survol comme au
+ * focus (#2638).
+ */
+const PhaseStep: React.FC<{
+  phase: PhaseItem;
+  state: PhaseStepState;
+  active: boolean;
+  highlighted: boolean;
+  shortcut?: string;
+  onSelect: () => void;
+  t: Translate;
+}> = ({ phase, state, active, highlighted, shortcut, onSelect, t }) => {
+  const reasonId = useId();
+  const reason = phase.disabled ? (phase.title ?? t('phases.unavailable')) : undefined;
+  const tip = useTooltip<HTMLDivElement>(reason, 'bottom');
+  return (
+    <>
+      <div
+        ref={tip.triggerRef}
+        data-state={state}
+        className={`phase-step ${active ? 'phase-step-active' : ''} ${phase.disabled ? 'phase-step-disabled' : ''}${state === 'done' ? ' phase-step-completed' : ''}${highlighted ? ' tour-highlight' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-current={active ? 'step' : undefined}
+        aria-keyshortcuts={shortcut}
+        aria-disabled={phase.disabled || undefined}
+        aria-describedby={reason ? reasonId : undefined}
+        onClick={() => !phase.disabled && onSelect()}
+        onKeyDown={e => {
+          tip.triggerProps.onKeyDown(e);
+          if (!phase.disabled && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onSelect();
+          }
+        }}
+        onMouseEnter={tip.triggerProps.onMouseEnter}
+        onMouseLeave={tip.triggerProps.onMouseLeave}
+        onFocus={tip.triggerProps.onFocus}
+        onBlur={tip.triggerProps.onBlur}
+        title={reason ? undefined : (phase.title ?? phase.label)}
+      >
+        <span className="phase-step-number" aria-hidden="true">
+          {state === 'done' ? (
+            <Check size={12} />
+          ) : state === 'blocked' ? (
+            <Lock size={12} />
+          ) : (
+            <Icon icon={phase.icon} />
+          )}
+        </span>
+        <span className="phase-step-label">{phase.label}</span>
+        <span className="sr-only">{t(`phases.state_${state}`)}</span>
+      </div>
+      {/* Masqué, hors de l'étape : son texte reste son nom, le motif est lu comme description */}
+      {reason && (
+        <span id={reasonId} hidden>
+          {reason}
+        </span>
+      )}
+      {tip.portal}
+    </>
+  );
+};
 
 interface CompetitionNavProps {
   competition: Competition;
@@ -71,7 +142,7 @@ interface CompetitionNavProps {
   currentPhase: Phase;
   setCurrentPhase: (phase: Phase) => void;
   language: string;
-  t: (key: string, params?: { [key: string]: string | number }) => string;
+  t: Translate;
   handleGoBack: () => void;
   handleGeneratePools: () => void;
   /** Libellé du bouton de l'appel (formule sans poules : classement d'entrée, ADR-0037) */
@@ -206,35 +277,15 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
         )}
         {phases.map((phase, index) => (
           <React.Fragment key={phase.id}>
-            <div
-              data-state={stepStates[index]}
-              className={`phase-step ${currentPhase === phase.id ? 'phase-step-active' : ''} ${phase.disabled ? 'phase-step-disabled' : ''}${stepStates[index] === 'done' ? ' phase-step-completed' : ''}${tourHighlightPhase === phase.id && currentPhase !== phase.id ? ' tour-highlight' : ''}`}
-              role="button"
-              tabIndex={phase.disabled ? -1 : 0}
-              aria-current={currentPhase === phase.id ? 'step' : undefined}
-              aria-keyshortcuts={index < 8 ? `Control+${index + 1}` : undefined}
-              aria-disabled={phase.disabled || undefined}
-              onClick={() => !phase.disabled && setCurrentPhase(phase.id as Phase)}
-              onKeyDown={e => {
-                if (!phase.disabled && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault();
-                  setCurrentPhase(phase.id as Phase);
-                }
-              }}
-              title={phase.title ?? (phase.disabled ? t('phases.unavailable') : phase.label)}
-            >
-              <span className="phase-step-number" aria-hidden="true">
-                {stepStates[index] === 'done' ? (
-                  <Check size={12} />
-                ) : stepStates[index] === 'blocked' ? (
-                  <Lock size={12} />
-                ) : (
-                  <Icon icon={phase.icon} />
-                )}
-              </span>
-              <span className="phase-step-label">{phase.label}</span>
-              <span className="sr-only">{t(`phases.state_${stepStates[index]}`)}</span>
-            </div>
+            <PhaseStep
+              phase={phase}
+              state={stepStates[index]}
+              active={currentPhase === phase.id}
+              highlighted={tourHighlightPhase === phase.id && currentPhase !== phase.id}
+              shortcut={index < 8 ? `Control+${index + 1}` : undefined}
+              onSelect={() => setCurrentPhase(phase.id as Phase)}
+              t={t}
+            />
             {index < phases.length - 1 && (
               <div
                 className={`phase-step-connector${!phase.disabled && !phases[index + 1]?.disabled ? ' connector-done' : ''}`}
@@ -256,7 +307,13 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
                 variant="primary"
                 className="btn-icon-label"
                 onClick={() => setCurrentPhase('quest')}
-                disabled={getCheckedInFencers().length < 2}
+                disabledReason={
+                  getCheckedInFencers().length < 2 &&
+                  t('disabledReason.min_checked_in', {
+                    n: 2,
+                    count: getCheckedInFencers().length,
+                  })
+                }
               >
                 {t('competitionNav.quest')} <ChevronRight size={15} />
               </Button>
@@ -284,13 +341,17 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
                   className="btn-icon-label"
                   data-tour="generate-pools"
                   onClick={handleGeneratePools}
-                  disabled={getCheckedInFencers().length < 4}
+                  disabledReason={
+                    getCheckedInFencers().length < 4 &&
+                    t('disabledReason.min_checked_in', {
+                      n: 4,
+                      count: getCheckedInFencers().length,
+                    })
+                  }
                   title={
-                    getCheckedInFencers().length < 4
-                      ? `Minimum 4 tireurs pointés requis (${getCheckedInFencers().length} actuellement)`
-                      : getCheckedInFencers().length === fencers.length && fencers.length > 0
-                        ? 'Tous les tireurs sont pointés — prêt !'
-                        : undefined
+                    getCheckedInFencers().length === fencers.length && fencers.length > 0
+                      ? t('competitionNav.all_checked_in')
+                      : undefined
                   }
                   style={
                     getCheckedInFencers().length === fencers.length && fencers.length >= 4
@@ -319,9 +380,9 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
               className="btn-icon-label"
               data-tour="launch-pools"
               onClick={poolPrepLaunch.action}
-              disabled={poolPrepLaunch.disabled}
-              title={
-                poolPrepLaunch.disabled ? 'Chaque poule doit compter au moins 3 tireurs' : undefined
+              disabledReason={
+                poolPrepLaunch.disabled &&
+                (poolPrepLaunch.disabledReason ?? t('disabledReason.pool_min_fencers'))
               }
             >
               {poolPrepLaunch.label} <ChevronRight size={15} />
