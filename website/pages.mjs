@@ -28,6 +28,7 @@ export const PAGES = {
   'docs/SCENARIOS_MATCH.md': 'guides/scenarios-de-match.md',
   'docs/JOUR_J.md': 'guides/jour-j.md',
   'docs/SAUVEGARDER.md': 'guides/sauvegarder.md',
+  'docs/SANS_ECRAN_DEBIAN.md': 'guides/sans-ecran-debian.md',
   'docs/APRES_LA_COMPETITION.md': 'guides/apres-la-competition.md',
   'docs/USER_GUIDE_PDF_EXPORT.md': 'guides/exports-pdf.md',
   'FILE_FORMATS.md': 'guides/formats-de-fichiers.md',
