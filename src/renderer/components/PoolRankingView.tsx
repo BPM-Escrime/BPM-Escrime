@@ -761,7 +761,6 @@ const PoolRankingView: React.FC<PoolRankingViewProps> = ({
                         ranking.index >= 0 ? 'ranking-index--positive' : 'ranking-index--negative'
                       }
                     >
-                      {ranking.index > 0 ? '+' : ''}
                       {formatIndex(ranking.index)}
                     </td>
                   )}
