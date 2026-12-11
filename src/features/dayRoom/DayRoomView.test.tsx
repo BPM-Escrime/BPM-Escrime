@@ -243,6 +243,14 @@ describe('DayRoomView', () => {
     // Tour de tableau sur deux pistes : un rectangle par piste ; la poule commencée est figée
     expect(gantt.querySelectorAll('.day-plan-block')).toHaveLength(3);
     expect(gantt.querySelectorAll('.day-plan-block--fixed')).toHaveLength(1);
+    // Chaque bloc nomme son épreuve et sa poule n° ou son tableau de N (ADR-0069 §1)
+    const titles = [...gantt.querySelectorAll('.day-plan-block title')].map(n => n.textContent);
+    expect(titles[0]).toContain('"title":"Épée senior H"');
+    expect(titles[0]).toContain('dayRoom.plan_pool {\\"n\\":1}');
+    expect(titles[0]).toContain('dayRoom.plan_started');
+    expect(titles[1]).toContain('dayRoom.plan_tableau {\\"n\\":16}');
+    const shorts = [...gantt.querySelectorAll('.day-plan-block-text')].map(n => n.textContent);
+    expect(shorts).toEqual(expect.arrayContaining(['P1', 'T16']));
     expect(gantt.querySelector('.day-plan-window title')?.textContent).toContain(
       'eventDay.reason_warmup'
     );
