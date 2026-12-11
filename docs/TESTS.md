@@ -119,9 +119,9 @@ npm run e2e:debug                                 # mode debug
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 321 |
 | `src/main/` | 210 | 1938 |
-| `src/renderer/services/` | 12 | 55 |
+| `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 55 | 306 |
-| `src/renderer/components/` | 191 | 1228 |
+| `src/renderer/components/` | 192 | 1230 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 113 | 1434 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **852** | **7107** |
+| **Total** | **854** | **7112** |
 
-Unitaires : 824 fichiers, 7039 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 826 fichiers, 7044 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6355,6 +6355,16 @@ Unitaires : 824 fichiers, 7039 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/renderer/services/dateFormat.test.ts</code> — 3 tests</summary>
+
+- **dateFormat**
+  - valeur par défaut : locale du système
+  - jour/mois et mois/jour imposent une langue au champ date
+  - persiste et relit le réglage
+
+</details>
+
+<details>
 <summary><code>src/renderer/services/federalCreation.test.ts</code> — 3 tests</summary>
 
 - **applyFederalImport**
@@ -8524,6 +8534,15 @@ Unitaires : 824 fichiers, 7039 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - logo facultatif : validé par les membres
   - démarrage auto : club vide jamais guidé
   - 4 étapes
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/useClubBirthdayCake.test.tsx</code> — 2 tests</summary>
+
+- **useClubBirthdayCake**
+  - poste : le réglage éteint masque le gâteau
+  - hors poste : gâteau affiché par défaut
 
 </details>
 
