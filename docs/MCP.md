@@ -1194,7 +1194,7 @@ Aucun argument.
 
 ### `add_day_unavailability` — Ajouter une indisponibilité datée
 
-*écriture.* Ajoute une fenêtre d’indisponibilité : arbitre du groupe (motif break, other) ou piste de la salle (warmup, ceremony, reserved, other). Instants ISO ; start null : depuis l’ouverture, end null : jusqu’à nouvel ordre (pas les deux). Une panne en cours se dit par setStripAvailability.
+*écriture.* Ajoute une fenêtre d’indisponibilité : arbitre du groupe (motif break, other) ou piste de la salle (warmup, ceremony, reserved, other). Instants ISO ; start null : depuis l’ouverture, end null : jusqu’à nouvel ordre (pas les deux). Arrivée et départ : setDayRefereePresence. Une panne en cours se dit par setStripAvailability.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1204,7 +1204,7 @@ Aucun argument.
 | `strip` | integer |  |  |
 | `start` | string / null | oui |  |
 | `end` | string / null | oui |  |
-| `reason` | `arrival`, `departure`, `break`, `warmup`, `ceremony`, `reserved`, `other` | oui |  |
+| `reason` | `break`, `warmup`, `ceremony`, `reserved`, `other` | oui |  |
 
 ### `remove_day_unavailability` — Retirer une indisponibilité datée
 

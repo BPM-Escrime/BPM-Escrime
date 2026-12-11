@@ -118,6 +118,22 @@ d('opérations du contrat (station:admin, sans journal)', () => {
     expect(await strip({ reason: 'break' })).toBe('invalid_input');
     expect(await strip({ start: null, end: null })).toBe('invalid_input');
     expect(await strip({ start: 'midi' })).toBe('invalid_input');
+    // Instant sans fuseau : refusé (docs/adr/0068 §1, instants ISO 8601)
+    expect(await strip({ start: '2026-12-12T08:00' })).toBe('invalid_input');
+    // Arrivée et départ : seulement par setDayRefereePresence (une de chaque par arbitre)
+    for (const reason of ['arrival', 'departure'])
+      expect(
+        await code(
+          call('addDayUnavailability', {
+            dayId: dd.id,
+            resource: 'referee',
+            dayRefereeId: ref.id,
+            start: at(12),
+            end: at(13),
+            reason,
+          })
+        )
+      ).toBe('invalid_input');
     expect(
       await code(
         call('addDayUnavailability', {
@@ -140,6 +156,19 @@ d('opérations du contrat (station:admin, sans journal)', () => {
         })
       )
     ).toBe('invalid_input');
+  });
+
+  it('instant avec décalage horaire : ramené en UTC', async () => {
+    const dd = day();
+    const w = await call<DayUnavailability>('addDayUnavailability', {
+      dayId: dd.id,
+      resource: 'strip',
+      strip: 1,
+      start: '2026-12-12T08:00+01:00',
+      end: null,
+      reason: 'reserved',
+    });
+    expect(w.start).toBe('2026-12-12T07:00:00.000Z');
   });
 
   it('présence : arrivée et départ remplacés, pauses gardées', async () => {
@@ -324,5 +353,20 @@ d('affectation des arbitres (RG-A04)', () => {
       dryRun: true,
     });
     expect(manual.warnings.some(w => w.includes('indisponible'))).toBe(true);
+    // Match choisi à la main : même avertissement, sans bloquer (départ avant la fin du match)
+    await call('setDayRefereePresence', {
+      dayId: dd.id,
+      dayRefereeId: leaving.id,
+      arrival: null,
+      departure: new Date(Date.now() + 30_000).toISOString(),
+    });
+    const pools = (db.getSessionState(c.id) as { pools: { matches: { id: string }[] }[] }).pools;
+    const match = assignPoolReferee(ctx, c.id, {
+      matchId: pools[0].matches[0].id,
+      refereeId: compRef,
+      dryRun: true,
+    });
+    expect(match.referee).toBe(`${leaving.firstName} ${leaving.lastName}`);
+    expect(match.warnings.some(w => w.includes('indisponible'))).toBe(true);
   });
 });

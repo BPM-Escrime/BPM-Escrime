@@ -6,7 +6,8 @@
  */
 import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import type { DayUnavailability, DayUnavailabilityReason } from '../../shared/types/eventDay';
+import type { DayUnavailability } from '../../shared/types/eventDay';
+import type { Input } from '../../shared/api/contract';
 import {
   STRIP_REASONS,
   localHhmm,
@@ -17,6 +18,9 @@ import { useTranslation } from '../hooks/useTranslation';
 import { useStationApi } from '../api/stationApi';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
+
+/** Motifs d'une fenêtre ajoutée (l'arrivée et le départ passent par la présence) */
+type WindowReason = Input<'addDayUnavailability'>['reason'];
 
 type TFn = (key: string, params?: Record<string, string | number>) => string;
 
@@ -108,7 +112,7 @@ export const DayStripWindowsPanel: React.FC<{
     strip: 1,
     from: '',
     to: '',
-    reason: 'warmup' as DayUnavailabilityReason,
+    reason: 'warmup' as WindowReason,
   });
   const [error, setError] = useState('');
   const stripWindows = windows.filter(w => w.resource === 'strip');
@@ -196,9 +200,7 @@ export const DayStripWindowsPanel: React.FC<{
           <select
             className="form-input"
             value={draft.reason}
-            onChange={e =>
-              setDraft({ ...draft, reason: e.target.value as DayUnavailabilityReason })
-            }
+            onChange={e => setDraft({ ...draft, reason: e.target.value as WindowReason })}
           >
             {STRIP_REASONS.map(r => (
               <option key={r} value={r}>

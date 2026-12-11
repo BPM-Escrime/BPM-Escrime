@@ -242,6 +242,27 @@ describe('planDay : indisponibilités datées (#2700, docs/adr/0068)', () => {
     expect(plan.events[0].end!).toBeGreaterThan(full.events[0].end!);
   });
 
+  it('bloc commencé sur une piste fermée ensuite : reste figé, la fenêtre vaut pour la suite', () => {
+    const p1 = planDay(day()).blocks.find(b => b.id === 'm15h:pool:1')!;
+    const now = p1.start + 10 * MIN;
+    const closed = { start: now, end: Infinity };
+    const plan = planDay(
+      day({
+        now,
+        strips: strips(4).map(s => (p1.strips.includes(s.number) ? { ...s, closed: [closed] } : s)),
+        fixed: [{ id: p1.id, strips: p1.strips, start: p1.start, end: p1.end }],
+      })
+    );
+    expect(plan.blocks.find(b => b.id === p1.id)).toMatchObject({
+      strips: p1.strips,
+      start: p1.start,
+      end: p1.end,
+      fixed: true,
+    });
+    for (const b of plan.blocks.filter(x => !x.fixed))
+      expect(b.strips.some(n => p1.strips.includes(n))).toBe(false);
+  });
+
   it('absence d’une autre arme : sans effet', () => {
     const away = { weapon: 'S', start: -Infinity, end: Infinity };
     expect(planDay(day({ referees: { E: 4 }, refereeAbsences: [away] }))).toEqual(

@@ -18,8 +18,8 @@ import { refereeAbsences } from './dayUnavailability';
 
 type Neutrality = Parameters<typeof neutralityConflicts>[2];
 
-/** Raison d'avertir sur un arbitre prévu (docs/adr/0053, amendement ; absent : docs/adr/0068) */
-export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere' | 'unavailable';
+/** Raison d'avertir sur un arbitre prévu (docs/adr/0053, amendement) */
+export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere';
 
 /** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
 export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
@@ -136,7 +136,6 @@ export function composedReferees(
   const max = Math.max(1, comp.settings?.maxRefereesPerPool ?? 1);
   const neutrality = resolveRefereeing(comp.settings?.refereeing).neutrality;
   const busy = refereesBusyElsewhere(ctx, comp.id);
-  const absent = refereesAbsent(ctx, comp, Math.max(0, ...pools.map(p => p.matches.length)));
   const next = pools.map(pool => {
     const ids = composition.find(c => c.poolId === pool.id)?.refereeIds ?? [];
     if (ids.length === 0) return pool;
@@ -154,7 +153,6 @@ export function composedReferees(
     for (const ref of refs) {
       const reasons: PoolRefereeConflictReason[] = poolRefereeConflicts(ref, pool, neutrality);
       if (busy.has(ref.id)) reasons.push('busy_elsewhere');
-      if (absent.has(ref.id)) reasons.push('unavailable');
       if (reasons.length) conflicts.push({ poolNumber: pool.number, refereeId: ref.id, reasons });
     }
     const { pool: withRefs, changes } = withPoolReferees(pool, refs);

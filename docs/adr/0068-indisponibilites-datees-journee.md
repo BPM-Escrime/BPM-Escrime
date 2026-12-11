@@ -109,7 +109,7 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 
 ## Conséquences
 
-- Migration 59, un dépôt (`eventDayUnavailabilityRepo`), quatre opérations, quatre outils MCP
+- Migration 59, un dépôt (`DayUnavailabilityRepo`), cinq opérations, quatre outils MCP
   (`npm run docs:mcp`), `docs/API_CONTRACT.md`, `docs/JOURNEE_MULTI_EPREUVES.md`.
 - La fin estimée de l'onglet Salle (ADR-0067) et la future vue Plan (#1958) tiennent compte des
   présences ; l'alerte `referees_short` peut apparaître en début ou en fin de journée.
@@ -124,16 +124,20 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 
 - Règles pures : `src/shared/domain/availability/availability.ts` (`isAvailable`,
   `nextAvailableStart`, `windowError`, `presenceOf`, `presenceWindows`, `absentReferees`,
-  `localInstant`, `localHhmm`) ; `refereeSlots.ts` (`absentForSlot` : créneau = matchs × durée
+  `localInstant` : heure locale du poste, même calcul que `localTimeAt`, en instant ISO ;
+  `localHhmm`) ; `refereeSlots.ts` (`absentForSlot` : créneau = matchs × durée
   unitaire, commun au moteur et à l'écran). Planificateur : `PlannerStrip.closed`,
   `PlannerInput.refereeAbsences`, `PlannerEvent.closedStrips` (`dayPlanner.ts`) ; entrée construite
   par `availabilityFactsOf` et `refereesByWeapon` (`dayTimeline.ts`).
 - Stockage : migration 59, `src/database/repos/dayUnavailabilityRepo.ts` ; suppression explicite
   avec l'arbitre et la journée (`eventDayRepo`), archive `.bpm` élaguée (`competitionArchive`).
+- Contrat : `IsoInstant` (`contractStation.ts`) exige un fuseau (`Z` ou décalage) et ramène
+  l'instant en UTC ; `addDayUnavailability` n'accepte ni `arrival` ni `departure` (une de
+  chaque par arbitre : `setDayRefereePresence` seulement).
 - Moteur : `src/main/engine/commands/dayUnavailability.ts` ; affectation :
   `refereesAbsent` (`poolReferees.ts`) écarte les absents de `assignReferees` et les signale, sans
-  bloquer, à l'affectation à la main (`assignReferee`) et aux arbitres prévus de la composition
-  (`refereeConflicts`, motif `unavailable`) ; fin estimée : `getDayTimeline` lit les fenêtres et les
+  bloquer, à l'affectation à la main (`assignReferee`, poule ou match) ; les motifs de
+  `refereeConflicts` de la composition restent ceux de l'ADR-0053 ; fin estimée : `getDayTimeline` lit les fenêtres et les
   pistes hors service de chaque épreuve.
 - Écran : colonne Présence et « Indisponibilités prévues des pistes » de la fenêtre Journées
   (`DayUnavailabilityPanel.tsx`) ; mention « Arrive à 12:00 » dans `RefereeManager` et la
