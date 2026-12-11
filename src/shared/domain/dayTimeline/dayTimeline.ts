@@ -223,6 +223,41 @@ export function isTableauDone(
   return phase.kind === 'tableau' && total !== null && total > 0 && (entered ?? 0) >= total;
 }
 
+/** Épreuve terminée pour la salle : phase finie, ou tableau entièrement réglé */
+export function isCompetitionDone(progress: {
+  phase: ProgressPhase;
+  matchesEntered: number | null;
+  matchesTotal: number | null;
+}): boolean {
+  return (
+    progress.phase.kind === 'finished' ||
+    isTableauDone(progress.phase, progress.matchesEntered, progress.matchesTotal)
+  );
+}
+
+/** Réglages de formule lus par le planificateur (forme des réglages d'épreuve) */
+export interface FormulaSettingsLike {
+  poolRounds?: number;
+  poolSizeMax?: number;
+  defaultPoolMaxScore?: number;
+  hasDirectElimination?: boolean;
+  defaultTableMaxScore?: number;
+}
+
+/** Formule de l'épreuve pour le planificateur : un tour de poules et un tableau sauf mention
+ * contraire, poules à 5 touches, tableau à 15, taille de poule par défaut (7) */
+export function formulaFactsOf(
+  settings: FormulaSettingsLike | undefined
+): Pick<CompetitionFacts, 'pools' | 'poolSize' | 'poolMaxScore' | 'tableau' | 'tableauMaxScore'> {
+  return {
+    pools: (settings?.poolRounds ?? 1) > 0,
+    poolSize: settings?.poolSizeMax ?? DEFAULT_POOL_SIZE,
+    poolMaxScore: settings?.defaultPoolMaxScore ?? 5,
+    tableau: settings?.hasDirectElimination !== false,
+    tableauMaxScore: settings?.defaultTableMaxScore ?? 15,
+  };
+}
+
 export interface SignalInput {
   phase: ProgressPhase;
   matchesEntered: number | null;

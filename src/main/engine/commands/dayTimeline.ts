@@ -13,7 +13,8 @@ import {
   blockSignals,
   blockedThresholdMinutes,
   estimatedEnds,
-  isTableauDone,
+  formulaFactsOf,
+  isCompetitionDone,
   latestActivity,
   localTimeAt,
   minutesToMs,
@@ -113,9 +114,7 @@ export function getDayTimeline(
     if (!comp) return;
     const cached = projected(ctx, comp);
     const { progress } = cached;
-    const finished =
-      progress.phase.kind === 'finished' ||
-      isTableauDone(progress.phase, progress.matchesEntered, progress.matchesTotal);
+    const finished = isCompetitionDone(progress);
     const start = announcedStart(comp.settings?.schedule);
     const dateIso =
       comp.date instanceof Date ? localDate(comp.date) : String(comp.date ?? '') || day.date;
@@ -139,11 +138,7 @@ export function getDayTimeline(
       team: !!comp.isTeamEvent,
       scratchAt: localTimeAt(dateIso || day.date, start),
       order,
-      pools: (comp.settings?.poolRounds ?? 1) > 0,
-      poolSize: comp.settings?.poolSizeMax,
-      poolMaxScore: comp.settings?.defaultPoolMaxScore ?? 5,
-      tableau: comp.settings?.hasDirectElimination !== false,
-      tableauMaxScore: comp.settings?.defaultTableMaxScore ?? 15,
+      ...formulaFactsOf(comp.settings),
       poolFacts: cached.poolFacts,
       tableauFacts: cached.tableauFacts,
       lastActivityAt: last,

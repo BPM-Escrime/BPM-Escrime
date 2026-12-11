@@ -180,6 +180,25 @@ d('getDayTimeline', () => {
     expect(end()).toBeGreaterThan(fourReferees);
   });
 
+  it('planificateur : durées de référence du poste lues', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    competition(day.id, 14);
+    const now = new Date(2026, 11, 12, 9, 0).getTime();
+    const end = () => Date.parse(getDayTimeline(ctx, day.id, now).competitions[0].estimatedEnd!);
+    const reference = end();
+    db.settings.updateSettings({
+      matchDurations: {
+        overrides: [
+          { key: { weapon: 'E', phase: 'pool', maxScore: 5 }, medianMs: 30 * MIN },
+          { key: { weapon: 'E', phase: 'tableau', maxScore: 15 }, medianMs: 40 * MIN },
+        ],
+        history: {},
+        changeoverMs: MIN,
+      },
+    });
+    expect(end()).toBeGreaterThan(reference);
+  });
+
   it('état projeté relu tant que la révision n’a pas changé', () => {
     const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
     const comp = competition(day.id, 3);

@@ -8,6 +8,8 @@ import {
   DEFAULT_BLOCKED_MINUTES,
   estimatedEnds,
   fixedBlocksOf,
+  formulaFactsOf,
+  isCompetitionDone,
   isMatchTouched,
   isPhaseSettled,
   latestActivity,
@@ -310,6 +312,34 @@ describe('dayTimeline : faits lus par le moteur', () => {
       ])
     );
     expect(facts).toHaveLength(2);
+  });
+
+  it('épreuve terminée : phase finie ou tableau entièrement réglé', () => {
+    const p = (phase: object, matchesEntered: number | null, matchesTotal: number | null) =>
+      ({ phase, matchesEntered, matchesTotal }) as Parameters<typeof isCompetitionDone>[0];
+    expect(isCompetitionDone(p({ kind: 'finished' }, null, null))).toBe(true);
+    expect(isCompetitionDone(p({ kind: 'tableau', size: 2 }, 2, 2))).toBe(true);
+    expect(isCompetitionDone(p({ kind: 'tableau', size: 2 }, 1, 2))).toBe(false);
+    expect(isCompetitionDone(p({ kind: 'pools', round: 1 }, 21, 21))).toBe(false);
+  });
+
+  it('formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7', () => {
+    expect(formulaFactsOf(undefined)).toEqual({
+      pools: true,
+      poolSize: 7,
+      poolMaxScore: 5,
+      tableau: true,
+      tableauMaxScore: 15,
+    });
+    expect(
+      formulaFactsOf({
+        poolRounds: 0,
+        poolSizeMax: 6,
+        defaultPoolMaxScore: 4,
+        hasDirectElimination: false,
+        defaultTableMaxScore: 10,
+      })
+    ).toEqual({ pools: false, poolSize: 6, poolMaxScore: 4, tableau: false, tableauMaxScore: 10 });
   });
 
   it('arbitres par arme : un arbitre compté une fois par arme', () => {

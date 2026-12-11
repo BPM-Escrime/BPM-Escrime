@@ -82,7 +82,10 @@ code de synchronisation.
 - L'onglet Salle d'une journée se détache comme une épreuve : `…#detached-day=<id>` (clé
   distincte, même motif d'identifiant), autorisé par le même `setWindowOpenHandler`. La fenêtre
   n'affiche que cet onglet ; rattacher par `bpm:attach-day` ; place mémorisée sous la clé
-  `day:<id>`. Lecture seule : sa fermeture ne demande rien et ne rouvre pas l'onglet.
+  `day:<id>`. Lecture seule : sa fermeture ne demande rien et ne rouvre pas l'onglet. Les
+  fermetures commandées par l'application (autre journée détachée, principale fermée ou
+  rechargée) passent par le message `bpm:close-day-window` (émetteur vérifié : `window.opener`),
+  pendant de `bpm:close-window` ; le main la détruit avec les autres fenêtres détachées.
 
 ## Alternatives écartées
 
