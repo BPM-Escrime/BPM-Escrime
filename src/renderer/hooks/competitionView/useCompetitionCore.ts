@@ -37,13 +37,11 @@ import { useExport } from '../useExport';
 import { useStripPlan } from '../useStripAvailability';
 import { useCompetitionImport } from '../useCompetitionImport';
 import { usePoolsWindowSize } from '../usePoolsWindowSize';
-import { readEntryOrderDraft, writeEntryOrderDraft } from '../posteUiState';
+import { usePoolEntryOrder } from './usePoolEntryOrder';
 import { seedFencersFromRanking } from '../../../shared/utils/poolRounds';
 import {
   entryContextOf,
-  entryOrderIssue,
   hasDirectEntries,
-  initialEntryOrder,
   poolEntryOrder,
   poolRoundEntrants,
 } from '../../../shared/domain/formula/directEntries';
@@ -330,27 +328,12 @@ export function useCompetitionCore(ctx: Ctx) {
       isLaserSabre,
     });
   }, [currentPoolRound, poolHistory, isLaserSabre, storedFormulaForSeed, stageHistory]);
-  // Ordre d'entrée de l'épreuve (ADR-0048, FIE o.68.1) : figé par le moteur au premier tirage ;
-  // pas encore figé, tiré ici par la même fonction que le gel (ex aequo et non classés au sort),
-  // gardé par le poste tant qu'il vaut pour les tireurs présents (`entryOrderIssue`), puis envoyé
-  // au lancement, où le moteur le fige (ADR-0048 amendée le 2026-12-11) : un seul ordre
-  const drawnEntryOrderRef = useRef<string[] | null>(null);
-  const provisionalEntryOrder = useCallback((): string[] => {
-    if (fencers.length === 0) return [];
-    const valid = (o: string[] | null): o is string[] =>
-      !!o && entryOrderIssue(o, fencers) === null;
-    if (!valid(drawnEntryOrderRef.current)) {
-      const stored = readEntryOrderDraft(competition.id);
-      drawnEntryOrderRef.current = valid(stored)
-        ? stored
-        : initialEntryOrder(fencers, undefined, Math.random);
-      writeEntryOrderDraft(competition.id, drawnEntryOrderRef.current);
-    }
-    return drawnEntryOrderRef.current;
-  }, [fencers, competition.id]);
+  // Ordre d'entrée de l'épreuve (ADR-0048 amendée le 2026-12-11, FIE o.68.1) : figé par le
+  // moteur ; avant, provisoire du poste, envoyé au lancement : un seul ordre
+  const poolEntryOrderOf = usePoolEntryOrder(competition.id, fencers, entryOrder);
   const getSeededCheckedInFencers = useCallback(() => {
     const checkedIn = getCheckedInFencers();
-    const order = entryOrder ?? provisionalEntryOrder();
+    const order = poolEntryOrderOf.current();
     // Entrées directes (docs/adr/0048) : en tête du serpentin, réservés d'une phase ultérieure
     // écartés ; même fonction que le moteur (generatePools)
     const formula = storedFormulaForSeed;
@@ -380,12 +363,11 @@ export function useCompetitionCore(ctx: Ctx) {
     );
   }, [
     getCheckedInFencers,
-    provisionalEntryOrder,
+    poolEntryOrderOf,
     previousRoundRanking,
     storedFormulaForSeed,
     currentPoolRound,
     fencers,
-    entryOrder,
     poolHistory,
     stageHistory,
     isLaserSabre,
@@ -396,11 +378,8 @@ export function useCompetitionCore(ctx: Ctx) {
    * (ADR-0048 amendée le 2026-12-11) ; tours suivants : rien
    */
   const getPoolEntryOrder = useCallback(
-    (): string[] | undefined =>
-      currentPoolRound > 1
-        ? undefined
-        : [entryOrder ?? provisionalEntryOrder()].find(o => o.length > 0),
-    [currentPoolRound, entryOrder, provisionalEntryOrder]
+    () => poolEntryOrderOf.forLaunch(currentPoolRound),
+    [poolEntryOrderOf, currentPoolRound]
   );
   // Tour consulté (null = tour courant)
   const [viewedPoolRound, setViewedPoolRound] = useState<number | null>(null);
