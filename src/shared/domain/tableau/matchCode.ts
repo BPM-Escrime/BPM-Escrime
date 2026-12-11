@@ -13,8 +13,8 @@
 import {
   consolationBracketId,
   consolationFirstPlace,
+  consolationTableauSize,
   drawsPlace,
-  getTableauSize,
 } from './tableauCalculations';
 import { deriveFirstRound, type ConsolationBracket, type TableauMatch } from './tableauTypes';
 
@@ -82,10 +82,10 @@ export function individualSuiteLetters(
   const draws = (firstPlace: number) =>
     !!options.allPlaces && drawsPlace(firstPlace, options.placesUpTo);
 
-  /** Tableau de classement à `entrants` tireurs (tableau de taille getTableauSize) */
+  /** Tableau de classement à `entrants` tireurs (tableau de taille consolationTableauSize) */
   const visit = (id: string, firstPlace: number, entrants: number) => {
     take(id);
-    const size = getTableauSize(entrants);
+    const size = consolationTableauSize(entrants);
     for (let r = size; r >= 4; r /= 2) {
       if (r === 4) {
         take(id + THIRD);

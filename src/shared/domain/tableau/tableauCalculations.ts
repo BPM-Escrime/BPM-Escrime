@@ -32,13 +32,25 @@ import {
 /** Tirage aléatoire injecté (domaine pur, docs/adr/0002) : Math.random côté écran, graine en test */
 export type RandomSource = () => number;
 
+/**
+ * Taille du tableau englobant : plus petite puissance de 2 ≥ effectif, de 2 (finale directe,
+ * comme calculateTableSize, #2666) à 256.
+ */
 export const getTableauSize = (fencerCount: number): number => {
-  const sizes = [4, 8, 16, 32, 64, 128, 256];
+  const sizes = [2, 4, 8, 16, 32, 64, 128, 256];
   for (const size of sizes) {
     if (fencerCount <= size) return size;
   }
   return 256;
 };
+
+/**
+ * Taille d'un tableau de classement (« toutes les places ») : au moins 4, comme avant #2666.
+ * Les identifiants de ses matchs en dépendent (`cons-…-4-0`) et le rejeu du journal les
+ * retrouve (docs/adr/0017) : un tableau de classement à 2 tireurs garde sa forme.
+ */
+export const consolationTableauSize = (fencerCount: number): number =>
+  Math.max(4, getTableauSize(fencerCount));
 
 export const generateFIESeeding = (size: number): number[] => {
   if (size === 4) return [1, 4, 3, 2];
@@ -153,7 +165,7 @@ export const buildConsolationBracket = (
   parentBracketId: string
 ): ConsolationBracket => {
   const sorted = [...losers].sort((a, b) => a.rank - b.rank);
-  const bracketSize = getTableauSize(sorted.length);
+  const bracketSize = consolationTableauSize(sorted.length);
   const idPrefix = consolationBracketId(parentBracketId, sourceRound);
   const lastPlace = consolationLastPlace(firstPlace, sorted.length);
   const bracketMatches = generateBracketMatches(sorted, bracketSize, true, idPrefix);
@@ -1037,10 +1049,11 @@ export const tableauSeedRanks = (
 
 /**
  * Taille du tableau principal : tableau englobant (byes), ou, en « toutes les places »,
- * le plus grand tableau plein (les suivants passent par les barrages).
+ * le plus grand tableau plein (les suivants passent par les barrages). 2 tireurs : finale
+ * directe (#2666).
  */
 export const mainTableauSize = (fencerCount: number, playAllPositions: boolean): number => {
-  if (!playAllPositions) return getTableauSize(fencerCount);
+  if (!playAllPositions || fencerCount <= 2) return getTableauSize(fencerCount);
   let result = 4;
   for (const size of [4, 8, 16, 32, 64, 128, 256]) if (size <= fencerCount) result = size;
   return result;
