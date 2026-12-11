@@ -2736,6 +2736,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Button">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bouton-désactivé--dire-pourquoi" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bouton désactivé : dire pourquoi
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3053,6 +3070,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Button">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bouton-désactivé--dire-pourquoi" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bouton désactivé : dire pourquoi
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3130,6 +3164,11 @@
 <td>booléen</td>
 <td>Action en cours : bouton désactivé, <code>aria-busy</code>, spinner. Le libellé reste affiché</td>
 </tr>
+<tr>
+<td><code>disabledReason</code></td>
+<td>texte traduit, ou <code>false</code></td>
+<td>Bouton inactif qui dit pourquoi (#2638) : voir ci-dessous</td>
+</tr>
 </tbody>
 </table>
 <p>Icône seule : sans enfants, le bouton prend la classe <code>btn-icon-only</code> et <strong>doit</strong> recevoir un <code>aria-label</code> (vérifié par le type).</p>
@@ -3137,10 +3176,23 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">&lt;</span><span class="nt">Button</span><span class="w"> </span><span class="na">variant</span><span class="o">=</span><span class="s">"primary"</span><span class="w"> </span><span class="na">loading</span><span class="o">=</span><span class="p">{</span><span class="nx">saving</span><span class="p">}&gt;</span><span class="nx">Enregistrer</span><span class="p">&lt;/</span><span class="nt">Button</span><span class="p">&gt;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="p">&lt;</span><span class="nt">Button</span><span class="w"> </span><span class="na">variant</span><span class="o">=</span><span class="s">"ghost"</span><span class="w"> </span><span class="na">icon</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">X</span><span class="w"> </span><span class="na">size</span><span class="o">=</span><span class="p">{</span><span class="mf">16</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="na">aria-label</span><span class="o">=</span><span class="p">{</span><span class="nx">t</span><span class="p">(</span><span class="s1">'actions.close'</span><span class="p">)}</span><span class="w"> </span><span class="p">/&gt;</span>
 </code></pre></div>
+<h3 id="bouton-désactivé--dire-pourquoi">Bouton désactivé : dire pourquoi<a class="headerlink" href="#bouton-désactivé--dire-pourquoi" title="Permanent link">&para;</a></h3>
+<p>Un bouton inactif parce qu'une condition manque reçoit <code>disabledReason</code> (texte traduit, groupe <code>disabledReason.*</code> des locales), pas <code>disabled</code> :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">&lt;</span><span class="nt">Button</span><span class="w"> </span><span class="na">disabledReason</span><span class="o">=</span><span class="p">{</span><span class="nx">pools</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">t</span><span class="p">(</span><span class="s1">'disabledReason.no_pool'</span><span class="p">)}</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{</span><span class="nx">launch</span><span class="p">}&gt;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nx">Lancer</span><span class="w"> </span><span class="nx">les</span><span class="w"> </span><span class="nx">poules</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">&lt;/</span><span class="nt">Button</span><span class="p">&gt;</span>
+</code></pre></div>
+<ul>
+<li>le bouton porte <code>aria-disabled</code> et reste dans la tabulation (l'attribut <code>disabled</code> l'en sortirait) ;</li>
+<li>la raison est sa description (<code>aria-describedby</code>, lue par un lecteur d'écran) et s'affiche en infobulle au survol comme au focus ;</li>
+<li>le clic est absorbé, envoi de formulaire compris ; l'aspect est celui de <code>:disabled</code> (classe <code>is-reason-disabled</code>).</li>
+</ul>
+<p><code>disabled</code> seul reste réservé à l'action en cours (<code>loading</code>, <code>busy</code>). Hors <code>.btn</code> : <code>ReasonButton</code> (<code>common/ReasonButton.tsx</code>, un <code>&lt;button&gt;</code> nu) et <code>TipButton</code> (<code>Tooltip.tsx</code>, bouton à icône) acceptent la même prop ; l'aspect inactif se déclare sur <code>.is-reason-disabled</code> à côté de la règle <code>:disabled</code> de la classe.</p>
+<p>Contrôle : l'audit <code>e2e/electron/a11y.spec.ts</code> compte, écran par écran, les boutons désactivés sans raison lisible (règle <code>bpm-disabled-reason</code> de <code>e2e/a11y-baseline.json</code>, en cliquet).</p>
 <h2 id="garde-fou">Garde-fou<a class="headerlink" href="#garde-fou" title="Permanent link">&para;</a></h2>
 <p><code>npm run check:quality</code> compte les <code>className</code> JSX qui écrivent la classe <code>btn</code> à la main (compteur <code>rawBtn</code>). La référence ne peut que baisser : migrer un bouton vers <code>&lt;Button&gt;</code> fait diminuer le compteur, le réintroduire le fait échouer.</p>
 <p>Pour lister les occurrences restantes :</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>node<span class="w"> </span>scripts/check-quality-ratchet.js<span class="w"> </span>--list<span class="w"> </span>rawBtn
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>node<span class="w"> </span>scripts/check-quality-ratchet.js<span class="w"> </span>--list<span class="w"> </span>rawBtn
 </code></pre></div>
 <h2 id="points-de-rupture-et-matrices-1541">Points de rupture et matrices (#1541)<a class="headerlink" href="#points-de-rupture-et-matrices-1541" title="Permanent link">&para;</a></h2>
 <p>Points de rupture communs : 1024, 1280, 1440, 1920 px (fenêtre minimale 1024). Les règles à 768 / 700 / 480 px ne servent qu'aux tablettes et restent sous la fenêtre minimale.
