@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 109 | 1374 |
+| `src/shared/domain/` | 110 | 1387 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **839** | **6967** |
+| **Total** | **840** | **6980** |
 
-Unitaires : 811 fichiers, 6899 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 812 fichiers, 6912 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11645,6 +11645,32 @@ Unitaires : 811 fichiers, 6899 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - né en %i → %s _(each)_
   - septembre et janvier : même saison, même année de fin
   - avant le 1er septembre : saison précédente (2025-2026, fin 2026)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/fencers/entryRank.test.ts</code> — 13 tests</summary>
+
+- **entryRankValue / entryRankOf : une seule lecture du rang d’entrée**
+  - classement %s → %s _(each)_
+  - entrant absent : non classé
+  - comparateur : classés croissants, non classés après, ordre de l’appelant gardé entre eux
+- **serpentin des poules : classé 0 placé comme un non classé**
+  - le classé 0 n’est pas tête de poule
+  - même répartition qu’un tireur sans classement
+- **départage d’une poule à égalité parfaite : le classé 0 ne passe pas devant**
+  - classement de poule : classé 3 devant classé 0
+  - classement de poule Sabre Laser : classé 3 devant classé 0
+- **coupe à la barre « rang d’entrée » (ADR-0040) : 0 vaut rang absent**
+  - le classé 3 passe, le classé 0 reste sous la barre
+- **tirage du tableau et ordre d’entrée (ADR-0045, ADR-0048) : cohérents**
+  - tri au rang d’entrée : classés d’abord, 0 et négatif parmi les non classés
+  - ordre d’entrée tiré : 0 tiré au sort avec les non classés
+- **tableau des équipes et rang d’entrée d’équipe : 0 vaut non classée**
+  - placement : l’équipe classée 0 vient après les classées
+  - rang saisi 0 : pas de rang d’entrée
+- **KPI : classement initial**
+  - le classé 0 est rangé après le classé 3
 
 </details>
 
