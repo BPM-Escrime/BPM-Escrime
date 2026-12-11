@@ -25,20 +25,23 @@ describe('catégorie d’équipe', () => {
   });
 
   it('moyenne des années de naissance, saison au 1er septembre', () => {
-    // (1989 + 1961) / 2 = 1975 → 51 ans → V2
+    // Âges atteints l'année de fin de saison (2027, table FFE, #2665)
+    // (1989 + 1961) / 2 = 1975 → 52 ans → V2
     expect(teamCategory(born('1989-06-01', '1961-08-27'), REF)).toBe(Category.V2);
-    // (2008 + 1980) / 2 = 1994 → 32 ans → SEN
+    // (2008 + 1980) / 2 = 1994 → 33 ans → SEN
     expect(teamCategory(born('2008-06-14', '1980-03-01'), REF)).toBe(Category.SENIOR);
-    // Né en 1976 : 49 ans avant le 1er septembre 2026 (V1), 50 ans après (V2)
-    expect(teamCategory(born('1976-01-01', '1976-01-01'), new Date(2026, 7, 31))).toBe(Category.V1);
-    expect(teamCategory(born('1976-01-01', '1976-01-01'), new Date(2026, 8, 1))).toBe(Category.V2);
+    // Né en 1977 : 49 ans en 2026, fin de la saison 2025-2026 (V1) ; 50 ans en 2027 (V2)
+    expect(teamCategory(born('1977-01-01', '1977-01-01'), new Date(2026, 7, 31))).toBe(Category.V1);
+    expect(teamCategory(born('1977-01-01', '1977-01-01'), new Date(2026, 8, 1))).toBe(Category.V2);
   });
 
   it('âge moyen décimal arrondi au-dessus (39,5 ans → 40 → V1)', () => {
-    // 1977 (49 ans) + 1996 (30 ans) → 39,5 ans → 40 → V1
+    // 1987 (40 ans) + 1988 (39 ans) → 39,5 ans → 40 → V1
+    expect(teamCategory(born('1987-01-01', '1988-01-01'), REF)).toBe(Category.V1);
+    // 1988,5 → 38,5 → 39 → SEN
+    expect(teamCategory(born('1988-01-01', '1989-01-01'), REF)).toBe(Category.SENIOR);
+    // 1977 (50 ans) + 1996 (31 ans) → 40,5 ans → 41 → V1
     expect(teamCategory(born('1977-12-31', '1996-01-01'), REF)).toBe(Category.V1);
-    // 1987,5 → 38,5 → 39 → SEN
-    expect(teamCategory(born('1987-01-01', '1988-01-01'), REF)).toBe(Category.SENIOR);
   });
 
   it('catégories jeunes d’après l’âge de fin de saison', () => {
@@ -53,9 +56,9 @@ describe('catégorie d’équipe', () => {
   });
 
   it('la date de saison est injectée (pas d’horloge)', () => {
-    const team = born('1977-06-01', '1977-06-01');
-    expect(teamCategory(team, new Date(2026, 10, 5))).toBe(Category.V1); // 49 ans
-    expect(teamCategory(team, new Date(2027, 10, 5))).toBe(Category.V2); // 50 ans
+    const team = born('1978-06-01', '1978-06-01');
+    expect(teamCategory(team, new Date(2026, 10, 5))).toBe(Category.V1); // 49 ans en 2027
+    expect(teamCategory(team, new Date(2027, 10, 5))).toBe(Category.V2); // 50 ans en 2028
   });
 });
 

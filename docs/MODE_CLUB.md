@@ -47,9 +47,9 @@ découvrir les statistiques ou faire une démonstration sans saisir des mois de 
 - **Nouveau membre** : fenêtre de création (nom, prénom, licence, date de naissance, latéralité ;
   la catégorie d'âge ne se saisit que sans date de naissance). Le bouton est à droite du titre
   de la carte.
-- **Catégorie d'âge** calculée pour la saison en cours : M9 → M20 d'après l'âge atteint
-  l'année de fin de saison (règle FFE), Seniors, vétérans V1 → V4 d'après l'âge atteint l'année
-  de début de saison. Sans date de naissance : catégorie saisie.
+- **Catégorie d'âge** calculée pour la saison en cours (M9 → M20, Seniors, vétérans V1 → V4)
+  d'après l'âge atteint l'année de fin de saison (table FFE des catégories). Sans date de
+  naissance : catégorie saisie.
 - Liste filtrable par catégorie, triable par nom ou par catégorie.
 - Menu **Importer** : fichier FFE `.fff` / XML / TXT, **CSV ou Excel `.xlsx`** (choix des
   personnes, dédoublonnage par licence puis nom, membres existants complétés (licence, sexe,

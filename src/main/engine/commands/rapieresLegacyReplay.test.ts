@@ -98,6 +98,35 @@ const adapter = {
   },
 };
 
+// Borne vétéran (#2665) : la table FFE (âge atteint l'année de fin de saison) ferait passer cette
+// équipe en V1 ; l'épreuve enregistrée garde son affichage (ancienne règle, année de début)
+describe('rapières enregistrées : catégorie figée à la borne vétéran (#2665)', () => {
+  it('année moyenne 1987,5 en 2026-2027 : SENIOR, comme avant', () => {
+    const f = { id: 'b', lastName: 'EQB', firstName: '', club: '' } as unknown as Fencer;
+    const member = (lastName: string, birthDate: string) => ({
+      firstName: lastName,
+      lastName,
+      category: 'SENIOR',
+      gender: 'M',
+      birthDate,
+    });
+    const session = {
+      rapieres: {
+        version: 2,
+        teams: {
+          b: {
+            level: 'beginner',
+            fencers: [member('A', '1987-03-01'), member('B', '1988-05-02')],
+          },
+        },
+      },
+    };
+    expect(adapter.teamFacts([f], session)).toEqual({
+      EQB: { level: 'beginner', category: 'SENIOR', gender: 'M', club: null },
+    });
+  });
+});
+
 const call = (op: string, input: Record<string, unknown>) =>
   invoke(ctx, op as never, input as never) as Promise<any>;
 
