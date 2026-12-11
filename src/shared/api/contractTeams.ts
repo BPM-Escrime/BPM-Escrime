@@ -273,7 +273,7 @@ export const teamSetupOperations = {
 
   generateTeamPools: command({
     description:
-      'Épreuve par équipes : tire les poules d’équipes et crée leurs rencontres, chacune avec ses relais fixés (titulaires par ordre, ordre des relais de la règle de rencontre du tour : FIE o.99.3 à 3 titulaires ou rotation). ' +
+      'Épreuve par équipes : tire les poules d’équipes et crée leurs rencontres, chacune avec ses relais fixés (titulaires par ordre, ordre et nombre des relais de la règle de rencontre du tour : FIE o.99.3 à 3 titulaires ou rotation, relayCount relais, titulaires² par défaut, docs/adr/0044). ' +
       'Relais FIE avec une formule d’équipe (general.teamMatch, docs/adr/0044) : poules du tour de la formule comme en individuel (taille de poule, nombre optimal ou « poolCount », serpentin au rang d’entrée effectif des équipes, clubs séparés, ordre officiel des rencontres, positions tirées au sort), relais et palier de la règle du tour ; sans formule d’équipe : poule unique tous contre tous dans l’ordre des noms (« poolCount » refusé, invalid_pool_count). Arène Sabre Laser : calendrier figé du règlement, 8 ou 12 équipes seulement. ' +
       'Refus : épreuve individuelle (unsupported_format), moins de 2 équipes ou arène hors 8/12 (invalid_composition), titulaires manquants (team_incomplete), formule sans tour de poules (no_pools), plus de poules que la moitié des équipes (invalid_pool_count), poules déjà tirées sans « replace » (draw_done), relais déjà joués (pools_have_scores), tableau d’équipes créé (bracket_exists). ' +
       'Journal : TeamPoolsGenerated, puis un TeamMatchScheduled par rencontre.',
@@ -320,7 +320,7 @@ const TeamSide = z.enum(['A', 'B']);
 export const teamRelayOperations = {
   generateTeamTableau: command({
     description:
-      'Épreuve par équipes : tire le tableau d’équipes sur le classement de poule (arène Sabre Laser : évitement de revanche au premier tour, 5↔6 et 7↔8) et crée les rencontres dont les deux équipes sont connues, avec leurs relais. ' +
+      'Épreuve par équipes : tire le tableau d’équipes sur le classement de poule (arène Sabre Laser : évitement de revanche au premier tour, 5↔6 et 7↔8) et crée les rencontres dont les deux équipes sont connues, avec leurs relais (ordre et nombre des relais de la règle de rencontre du tableau, relayCount, docs/adr/0044). ' +
       'Tour = nombre de rencontres du tour (taille / 2 au premier, 1 en finale) ; identifiants `${competitionId}-t${tour}-${position}`. ' +
       'Refus : épreuve individuelle (unsupported_format), moins de 2 équipes (invalid_composition), titulaires manquants (team_incomplete), rencontres de poule non terminées (pools_not_complete), tableau déjà créé sans « replace » (bracket_exists ; relais du tableau déjà joués : bracket_has_scores). « replace » refait le tableau, relais joués compris : rencontres de tableau (petite finale, tableaux de classement), relais, cartons et remplacements effacés, poules intactes. ' +
       'Tirage (docs/adr/0045) : mode de la phase tableau de la formule (« draw » : strict, pairs, groups, random ; arène Sabre Laser : strict) ; tableau sans poule : équipes à rang effectif égal et sans rang tirées au sort (ADR-0044). Le moteur tire la graine (0 à 2³² − 1) sauf « seed » ; « draw » rend { mode, seed, blocks }, aperçu compris : rejouer avec la graine de l’aperçu donne le même tableau. Tirage manuel (amendée le 2026-11-29) : « manualOrder », qualifiés par emplacement, contrôlé sur les blocs de l’aperçu (« draw.blocks ») ; exclut « seed » ; refus invalid_draw ; « draw » rend alors { mode, manual: true, blocks }, sans graine. ' +
@@ -367,7 +367,7 @@ export const teamRelayOperations = {
     description:
       'Épreuve par équipes : enregistre le score d’un relais (le score du relais, pas le cumul) et le termine. Le cumul, le vainqueur du relais et celui de la rencontre se calculent. ' +
       'Dernier relais : rencontre terminée ; égalité au tableau → « winner » requis (minute avec priorité), en poule → égalité. Au tableau, la rencontre suivante est créée dès que ses deux équipes sont connues. ' +
-      'Refus : rencontre inconnue (match_not_found), relais déjà terminé ou précédents non terminés (relay_out_of_order), cumul au-delà du palier du relais FIE (armes olympiques : d’autant de touches que de cartons rouges adverses du relais, t.41.1 ; Sabre Laser en points : de 4 points) ou assaut au-delà du plafond en arène (score_above_max), égalité sans vainqueur au tableau (draw_needs_winner), vainqueur contraire au score (winner_contradicts_score), équipe retirée ou exclue (team_withdrawn). ' +
+      'Refus : rencontre inconnue (match_not_found), relais déjà terminé ou précédents non terminés (relay_out_of_order), cumul au-delà du palier du relais FIE (palier du relais × son ordre, au plus la cible = palier × nombre de relais de la rencontre ; armes olympiques : d’autant de touches que de cartons rouges adverses du relais, t.41.1 ; Sabre Laser en points : de 4 points) ou assaut au-delà du plafond en arène (score_above_max), égalité sans vainqueur au tableau (draw_needs_winner), vainqueur contraire au score (winner_contradicts_score), équipe retirée ou exclue (team_withdrawn). ' +
       'Journal : RelayScoreRecorded, puis TeamMatchDecided et TeamMatchScheduled selon le cas.',
     input: z.object({
       competitionId: CompetitionId,

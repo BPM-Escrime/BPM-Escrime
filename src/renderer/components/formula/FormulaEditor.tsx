@@ -34,6 +34,7 @@ import {
   type QuestPhase,
   type SplitPhase,
   type TableauPhase,
+  type TeamMatchRule,
 } from '../../../shared/domain/formula/formulaV2';
 import { simulateSplit } from '../../../shared/domain/formula/splitPlan';
 import { isWavesOrder, wavesSizeBounds } from '../../../shared/domain/pools/waves';
@@ -157,7 +158,19 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     );
   // Épreuve par équipes en relais FIE (ADR-0044) : règle de rencontre, briques admises
   const teamRelay = !!isTeamEvent && teamFormat !== 'laser-arena';
-  const generalRule = teamMatchRuleOf(formula, undefined, undefined, weapon);
+  // Nombre de relais : seulement s'il est réglé (absent : titulaires², ADR-0044 amendée le
+  // 2026-12-11) ; la règle lue le résout, l'éditeur ne l'écrit pas pour autant
+  const { relayCount: _readCount, ...generalBase } = teamMatchRuleOf(
+    formula,
+    undefined,
+    undefined,
+    weapon
+  );
+  const setCount = formula.general.teamMatch?.relayCount;
+  const generalRule: TeamMatchRule =
+    setCount !== undefined && generalBase.relayOrder !== 'fie'
+      ? { ...generalBase, relayCount: setCount }
+      : generalBase;
   const remarksOf = (key: string) => remarks.filter(r => r.phase === key);
   // Formule entière (phase null) ou phase absente de la frise (retirée) : en tête
   const headRemarks = remarks.filter(r => r.phase === null || !phases.some(p => p.key === r.phase));
@@ -1076,7 +1089,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
                 id="formula-team-match"
                 weapon={weapon}
                 rule={generalRule}
-                onChange={rule => patchGeneral({ teamMatch: { ...generalRule, ...rule } })}
+                onChange={rule => patchGeneral({ teamMatch: { ...generalBase, ...rule } })}
               />
             )}
             {/* Rang calculé des équipes sans rang saisi (ADR-0044 amendée le 2026-11-28) */}

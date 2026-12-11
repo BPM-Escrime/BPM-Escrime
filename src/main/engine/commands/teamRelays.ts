@@ -15,6 +15,7 @@ import type { teamRelayOperations } from '../../../shared/api/contractTeams';
 import type { TeamMatchRow, TeamRow } from '../../../shared/domain/teams/team.types';
 import {
   canRecordRelay,
+  frozenRelayRule,
   planSubstitution,
   type PastSubstitution,
   relayMaxScore,
@@ -149,15 +150,14 @@ export function tableauSetup(comp: Competition): {
 
 /**
  * Règle de relais d'une rencontre (palier, cible) : figée à sa création avec la règle de sa
- * phase (docs/adr/0044) ; formule d'équipe : palier et titulaires lus dans ses relais (une
+ * phase (docs/adr/0044) ; formule d'équipe : palier et nombre de relais lus dans ses relais,
+ * cible = palier × nombre de relais (ADR-0044 amendée le 2026-12-11, « matchs à suivre » ; une
  * formule changée ensuite ne la change pas) ; sinon réglages d'épreuve (inchangé)
  */
 export function matchRelayRule(comp: Competition, m: MatchRow) {
   const base = relayRuleOf(comp.weapon, comp.settings);
   if (!teamFormulaOf(comp) || m.bouts.length === 0) return base;
-  const starters = Math.round(Math.sqrt(m.bouts.length));
-  const stepSize = m.bouts[0].maxScore;
-  return { ...base, stepSize, target: stepSize * starters * starters };
+  return { ...base, ...frozenRelayRule(m.bouts, base) };
 }
 
 /** Rencontre jouée : un relais au moins commencé ou terminé */

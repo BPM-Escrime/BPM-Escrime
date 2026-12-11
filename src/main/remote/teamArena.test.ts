@@ -386,4 +386,96 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(journal('PassivityCardGiven')).toEqual([]);
     expect(errors()).toEqual([]);
   });
+
+  it('matchs à suivre (ADR-0044 amendée le 2026-12-11, #2667) : 2 relais à 2 touches, cible 4 lue dans la rencontre', async () => {
+    const two = (name: string, a: string, b: string) => ({
+      name,
+      fencers: [
+        { lastName: a, firstName: 'P' },
+        { lastName: b, firstName: 'Q' },
+      ],
+    });
+    const { relay, errors } = await setup(undefined, {
+      weapon: 'F' as never,
+      teams: [two('Aigles', 'Ab', 'Ac'), two('Busards', 'Bb', 'Bc')],
+      settings: {
+        minTeamSize: 2,
+        formula: {
+          version: 2,
+          phases: [
+            {
+              kind: 'pool',
+              id: 'pool-1',
+              sizeMin: 2,
+              sizeMax: 4,
+              maxScore: 4,
+              timerSeconds: 120,
+              qualification: { mode: 'all' },
+              seeding: 'previous_round',
+              boutOrder: 'fie',
+            },
+            { kind: 'tableau', id: 't', maxScore: 6, timerSeconds: 120 },
+          ],
+          general: {
+            teamMatch: {
+              starters: 2,
+              reserves: 1,
+              relayStep: 2,
+              relayOrder: 'rotation',
+              relayCount: 2,
+            },
+          },
+        },
+      },
+    });
+    // Réglages plats (minTeamSize 2, palier 5) : cible 20 ; la rencontre porte 2 relais à 2
+    expect(team().relayRule).toEqual({ stepSize: 2, target: 4 });
+    expect(getPublicTeamArenaState(remote.teamArenaCtx, '1')).toMatchObject({ target: 4 });
+    relay(2, 1);
+    relay(2, 1);
+    expect(errors()).toEqual([]);
+    expect(fx.db.teams.getTeamMatch(fx.matchId)).toMatchObject({
+      status: 'finished',
+      winnerId: fx.teamAId,
+    });
+    expect(fx.divergences()).toEqual([]);
+  });
+
+  it('mode « points » du Sabre Laser : cible de la règle générale, palier × nombre de relais (ADR-0044 amendée)', async () => {
+    await setup(undefined, {
+      weapon: 'L' as never,
+      settings: {
+        laserTeamMode: 'points',
+        formula: {
+          version: 2,
+          phases: [
+            {
+              kind: 'pool',
+              id: 'pool-1',
+              sizeMin: 2,
+              sizeMax: 4,
+              maxScore: 15,
+              timerSeconds: 180,
+              qualification: { mode: 'all' },
+              seeding: 'previous_round',
+              boutOrder: 'fie',
+            },
+            { kind: 'tableau', id: 't', maxScore: 15, timerSeconds: 180 },
+          ],
+          general: {
+            teamMatch: {
+              starters: 3,
+              reserves: 1,
+              relayStep: 5,
+              relayOrder: 'rotation',
+              relayCount: 2,
+            },
+          },
+        },
+      },
+    });
+    // Réglages plats seuls : 5 × 3² = 45 ; règle générale de la formule : 5 × 2 relais
+    expect(team().relayRule).toEqual({ stepSize: 5, target: 10 });
+    expect(getPublicTeamArenaState(remote.teamArenaCtx, '1')).toMatchObject({ target: 10 });
+  });
 });
