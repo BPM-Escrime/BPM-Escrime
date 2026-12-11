@@ -15,6 +15,7 @@ import {
   buildPools,
   computeOverallRankingFor,
   computePoolRankingFor,
+  MIN_FENCERS_FOR_POOLS,
 } from '../../shared/utils/poolOrchestration';
 import { useTranslation } from './useTranslation';
 import { areAllPoolsComplete as allPoolsComplete } from '../../shared/domain/pools/poolCompletion';
@@ -73,8 +74,11 @@ export const usePoolManagement = ({
   // round > 1 : nouveau tirage d'un tour suivant (historique conservé)
   const generatePools = useCallback(
     (checkedInFencers: Fencer[], round = 1) => {
-      if (checkedInFencers.length < 4) {
-        showToast('Il faut au moins 4 tireurs pointés pour créer les poules.', 'warning');
+      if (checkedInFencers.length < MIN_FENCERS_FOR_POOLS) {
+        showToast(
+          `Il faut au moins ${MIN_FENCERS_FOR_POOLS} tireurs pointés pour créer les poules.`,
+          'warning'
+        );
         return null;
       }
 
