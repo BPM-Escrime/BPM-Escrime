@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 112 | 1414 |
+| `src/shared/domain/` | 113 | 1434 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **851** | **7087** |
+| **Total** | **852** | **7107** |
 
-Unitaires : 823 fichiers, 7019 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 824 fichiers, 7039 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -13267,6 +13267,38 @@ Unitaires : 823 fichiers, 7019 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/stations/permissions.test.ts</code> — 20 tests</summary>
+
+- **catalogue**
+  - chaque permission a un identifiant domaine:action, un risque et des portées
+  - correction d’un match terminé : destructive, jamais sur un appareil ou une piste seule
+  - chaque droit historique renvoie à des permissions du catalogue
+- **rôles système**
+  - score:correct\_finished : seulement admin et DT général
+  - station:manage\_accounts : seulement admin
+  - le DT d’épreuve a tout le DT général sauf la correction
+  - matrice historique dérivée : le pointage ne saisit pas, l’arbitre ne pointe pas
+- **portées**
+  - station couvre tout ; sans cible, seule la station couvre
+  - épreuve, phase, poule : couvrent les éléments qu’elles contiennent
+  - piste et match ne sont couverts que par eux-mêmes
+  - inclusion : conservatrice (égalité ou station seulement)
+- **décision à portées**
+  - accordée sur la portée qui couvre la cible
+  - droit présent mais sur une autre épreuve : scope\_denied
+  - droit absent : permission\_denied
+  - plusieurs permissions : combinées par ET
+  - retrait explicite : l’emporte sur une attribution couvrante
+  - orchestration : bail exigé en plus de la portée
+- **attribution**
+  - valide si la permission accepte le type de portée
+  - anti-escalade : ne donne que ce qu’il détient, sur une portée incluse
+- **permissions par rôle : vérification des rôles**
+  - chaque rôle système ne contient que des permissions du catalogue
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/stations/stations.test.ts</code> — 15 tests</summary>
 
 - **bail par épreuve**
@@ -13277,7 +13309,7 @@ Unitaires : 823 fichiers, 7019 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - transfert : le nouveau poste tient, l’ancien perd l’orchestration
 - **rôles et droits**
   - seul admin a les fonctions du poste
-  - matrice figée jusqu'au lot 2 de l'ADR-0054 (docs/adr/0029, tableau des rôles)
+  - matrice historique dérivée des rôles système (ADR-0054 lot 2, docs/adr/0029)
   - pointage : pointe sans bail, ne saisit pas de score
   - assistant : saisit, ne génère pas de tirage, reste dans ses épreuves
   - DT d’épreuve : orchestre avec le bail, lit l’autre épreuve sans pouvoir l’orchestrer
