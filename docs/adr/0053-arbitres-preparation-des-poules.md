@@ -2,8 +2,8 @@
 
 - **Statut** : Acceptée (2026-12-01, validée par le mainteneur, PR #2488) ; amendée le
   2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur) ;
-  amendée le 2026-12-11 (brouillon gardé par le poste, ADR-0066, PR #2680, validé par le
-  mainteneur)
+  amendée le 2026-12-11 (brouillon gardé par le poste, `preparation` dans `PoolsGenerated`,
+  ADR-0066, PR #2680, validé par le mainteneur)
 - **Date** : 2026-12-01
 - **Tickets** : #2487, #2471, #1958, #1714
 
@@ -59,8 +59,12 @@
     permutation de tireurs. ».)_
   - Au lancement et à la relance, l'écran envoie les arbitres dans la composition : une relance
     les conserve.
-- **Journal inchangé.** `PoolsGenerated` garde son format ([ADR-0007](0007-format-evenement.md)) :
-  les arbitres restent hors du journal, comme ceux d'`assignReferee`, jusqu'à `RefereeAssigned`.
+- **Arbitres hors du journal.** `PoolsGenerated` ne porte pas les arbitres
+  ([ADR-0007](0007-format-evenement.md)) : ils restent hors du journal, comme ceux
+  d'`assignReferee`, jusqu'à `RefereeAssigned` ; seul `preparation` s'y ajoute
+  ([ADR-0066](0066-preparation-poules-figee-au-lancement.md)). (Amendé le 2026-12-11 : remplace
+  « **Journal inchangé.** `PoolsGenerated` garde son format : les arbitres restent hors du
+  journal, comme ceux d'`assignReferee`, jusqu'à `RefereeAssigned`. ».)
 - **Pas de migration.** Les arbitres s'écrivent dans les colonnes existantes des poules et des
   matchs ([ADR-0011](0011-migrations-schema-3-0.md)).
 
