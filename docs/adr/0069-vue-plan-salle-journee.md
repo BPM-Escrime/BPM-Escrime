@@ -55,8 +55,9 @@ from, to }` ou `{ type: 'no_strip', competitionId, blockId }` ;
 - Champ ajouté, rien de retiré ni de renommé : `getDayTimeline` garde son nom, sa permission
   `station:admin` et son outil MCP en lecture `get_day_timeline`, qui sert aussi le plan à
   l'agent. Pas de nouvelle opération, pas d'écriture, pas de journal, pas de migration.
-- `plan` vide (listes vides) quand rien n'est planifiable (aucune piste, aucune épreuve en cours
-  ou à venir), comme `estimatedEnd` null.
+- Quand rien n'est planifiable (aucune piste, aucune épreuve en cours ou à venir), comme
+  `estimatedEnd` null : `blocks`, `events`, `alerts` et `refereeLoad` vides ; `stripCount` et
+  `stripWindows` restent servis (faits de la salle, pas du planificateur).
 
 ### 3. Charge des arbitres par arme (réponse 3)
 

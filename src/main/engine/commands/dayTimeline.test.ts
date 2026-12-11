@@ -8,7 +8,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
 import { DEFAULT_STRIP_RULE } from '../../../shared/utils/stripRules';
-import type { DayLiveArena, DayStripBoard } from '../../../shared/types/eventDay';
+import type { DayLiveArena, DayStripBoard, DayTimeline } from '../../../shared/types/eventDay';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
@@ -246,6 +246,24 @@ d('getDayTimeline', () => {
       expect(a).toMatchObject({ type: 'no_strip', competitionId: comp.id });
       expect(a.blockId.startsWith(comp.id)).toBe(true);
     }
+  });
+
+  it('vue Plan par le contrat (getDayTimeline, outil MCP get_day_timeline) ; rien de planifiable', async () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    // Journée sans épreuve : listes du plan vides, pistes de la journée servies (Gantt vide)
+    const empty = (await invoke(ctx, 'getDayTimeline', { dayId: day.id })) as DayTimeline;
+    expect(empty.plan).toMatchObject({
+      restMinutes: 10,
+      stripCount: 2,
+      blocks: [],
+      events: [],
+      alerts: [],
+      refereeLoad: [],
+    });
+    const comp = competition(day.id, 14);
+    const { plan } = (await invoke(ctx, 'getDayTimeline', { dayId: day.id })) as DayTimeline;
+    expect(plan.blocks.length).toBeGreaterThan(0);
+    expect(plan.events.map(e => e.competitionId)).toEqual([comp.id]);
   });
 
   it('repos entre deux tours : réglage du poste dayRestMinutes (docs/adr/0069 §4)', () => {
