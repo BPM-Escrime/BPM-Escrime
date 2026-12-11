@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 import type { DatabaseManager } from '../../../database';
+import type { Competition } from '../../../shared/types';
 import type { DayTimeline, DayTimelineRow, StripRule } from '../../../shared/types/eventDay';
 import {
   announcedStart,
@@ -17,6 +18,9 @@ import {
   localTimeAt,
   minutesToMs,
   observedFor,
+  poolFactsOf,
+  refereesByWeapon,
+  tableauFactsOf,
   timelineFencerCount,
   timelineStatus,
   trackFirstSeen,
@@ -25,21 +29,47 @@ import {
   type PoolFact,
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
-import { durationSources, weaponCode } from '../../../shared/domain/durations/matchDurations';
-import { competitionProgressOf } from '../../../shared/domain/progress/competitionProgress';
-import { isPoolMatchSettled } from '../../../shared/domain/pools/poolCompletion';
+import { durationSources } from '../../../shared/domain/durations/matchDurations';
 import {
-  countRoundProgress,
-  type TableauBoutLike,
-} from '../../../shared/domain/tableau/tableauBouts';
+  competitionProgressOf,
+  type CompetitionProgress,
+} from '../../../shared/domain/progress/competitionProgress';
 import { CommandError, type CommandContext } from './context';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
 import { readSession } from './sessionView';
 import { teamsState } from './teams';
 
-type PoolMatchLike = Parameters<typeof isPoolMatchSettled>[0];
-type PoolLike = { number?: number; fencers?: unknown[]; matches?: PoolMatchLike[]; strip?: number };
+/** État projeté résumé d'une épreuve, relu tant que ses révisions n'ont pas changé (ADR-0067) */
+interface Projected {
+  revision: number;
+  sessionRevision: number;
+  progress: CompetitionProgress;
+  poolFacts: PoolFact[];
+  tableauFacts: TableauRoundFact[];
+}
+const projections = new WeakMap<DatabaseManager, Map<string, Projected>>();
+
+/** Avancement et faits des poules et du tableau ; projection seulement si une révision a bougé */
+function projected(ctx: CommandContext, comp: Competition): Projected {
+  let cache = projections.get(ctx.db);
+  if (!cache) projections.set(ctx.db, (cache = new Map()));
+  const session = readSession(ctx, comp.id);
+  const revision = ctx.db.eventLog.getRevision(comp.id);
+  const sessionRevision = typeof session.revision === 'number' ? session.revision : 0;
+  const hit = cache.get(comp.id);
+  if (hit && hit.revision === revision && hit.sessionRevision === sessionRevision) return hit;
+  const state = competitionState(session, comp, teamsState(ctx, comp));
+  const next: Projected = {
+    revision,
+    sessionRevision,
+    progress: competitionProgressOf(progressInputOf(state)),
+    poolFacts: poolFactsOf(state?.pools ?? []),
+    tableauFacts: tableauFactsOf(state?.tableauMatches ?? []),
+  };
+  cache.set(comp.id, next);
+  return next;
+}
 
 /** Premières observations des attentes, par base ouverte et par journée (ADR-0067 §4) */
 const firstSeen = new WeakMap<DatabaseManager, Map<string, Map<string, number>>>();
@@ -50,46 +80,11 @@ const ms = (iso: string | null | undefined): number | null => {
 };
 const iso = (t: number): string => new Date(t).toISOString();
 
-function poolFactsOf(pools: PoolLike[]): PoolFact[] {
-  return pools.map((p, i) => {
-    const matches = p.matches ?? [];
-    return {
-      number: p.number ?? i + 1,
-      size: p.fencers?.length ?? 0,
-      entered: matches.filter(isPoolMatchSettled).length,
-      total: matches.length,
-      strip: typeof p.strip === 'number' && p.strip > 0 ? p.strip : null,
-    };
-  });
-}
-
-/** Tours du tableau principal ; la petite finale (3) compte avec la finale (2) */
-function tableauFactsOf(matches: TableauBoutLike[]): TableauRoundFact[] {
-  const sizes = new Set<number>();
-  for (const m of matches) if (m.round != null) sizes.add(m.round === 3 ? 2 : m.round);
-  return [...sizes].map(size => {
-    const c = countRoundProgress(matches, size);
-    const third = size === 2 ? countRoundProgress(matches, 3) : { done: 0, total: 0 };
-    return { size, entered: c.done + third.done, total: c.total + third.total };
-  });
-}
-
 function lastActivity(db: DatabaseManager, competitionId: string): number | null {
   return latestActivity([
     ms(db.eventLog.getLastEventAt(competitionId)),
     ms(db.getSessionUpdatedAt(competitionId)),
   ]);
-}
-
-/** Arbitres de la journée par code arme (armes sans arbitre : pas de limite) */
-function refereesByWeapon(db: DatabaseManager, dayId: string): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const r of db.eventDays.listReferees(dayId)) {
-    for (const w of new Set((r.weapons ?? []).map(x => weaponCode(String(x))))) {
-      out[w] = (out[w] ?? 0) + 1;
-    }
-  }
-  return out;
 }
 
 /** État temporel de la journée (getDayTimeline) ; `now` injecté pour les tests */
@@ -116,8 +111,8 @@ export function getDayTimeline(
   day.competitionIds.forEach((id, order) => {
     const comp = db.getCompetition(id);
     if (!comp) return;
-    const state = competitionState(readSession(ctx, id), comp, teamsState(ctx, comp));
-    const progress = competitionProgressOf(progressInputOf(state));
+    const cached = projected(ctx, comp);
+    const { progress } = cached;
     const finished =
       progress.phase.kind === 'finished' ||
       isTableauDone(progress.phase, progress.matchesEntered, progress.matchesTotal);
@@ -149,8 +144,8 @@ export function getDayTimeline(
       poolMaxScore: comp.settings?.defaultPoolMaxScore ?? 5,
       tableau: comp.settings?.hasDirectElimination !== false,
       tableauMaxScore: comp.settings?.defaultTableMaxScore ?? 15,
-      poolFacts: poolFactsOf((state?.pools ?? []) as PoolLike[]),
-      tableauFacts: tableauFactsOf((state?.tableauMatches ?? []) as TableauBoutLike[]),
+      poolFacts: cached.poolFacts,
+      tableauFacts: cached.tableauFacts,
       lastActivityAt: last,
       finished,
     });
@@ -160,7 +155,7 @@ export function getDayTimeline(
     competitions: facts,
     stripCount: day.stripCount ?? 0,
     stripRules: db.stripRules.getStripRules(dayId) as Record<number, StripRule>,
-    referees: refereesByWeapon(db, dayId),
+    referees: refereesByWeapon(db.eventDays.listReferees(dayId).map(r => r.weapons ?? [])),
     durations,
     now,
   });

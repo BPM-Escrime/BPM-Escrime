@@ -7,12 +7,25 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, FencerStatus, Gender, MatchStatus, Weapon } from '../../../shared/types';
+import { DEFAULT_STRIP_RULE } from '../../../shared/utils/stripRules';
 import type { DayLiveArena, DayStripBoard } from '../../../shared/types/eventDay';
 import { buildDefaultCompetitionSettings } from '../../../shared/utils/defaultCompetitionSettings';
 import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
 import { getDayTimeline } from './dayTimeline';
 import { writeSession } from './sport';
+
+const projections = vi.hoisted(() => ({ count: 0 }));
+vi.mock('./competitionState', async importOriginal => {
+  const orig = await importOriginal<typeof import('./competitionState')>();
+  return {
+    ...orig,
+    competitionState: (...args: Parameters<typeof orig.competitionState>) => {
+      projections.count++;
+      return orig.competitionState(...args);
+    },
+  };
+});
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -141,6 +154,44 @@ d('getDayTimeline', () => {
     expect(late.blocks).toEqual([
       { kind: 'phase_settled', since: new Date(journal).toISOString() },
     ]);
+  });
+
+  it('planificateur : arbitres de la journée par arme et réservations des pistes lus', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    competition(day.id, 28);
+    const now = new Date(2026, 11, 12, 9, 0).getTime();
+    const end = () => Date.parse(getDayTimeline(ctx, day.id, now).competitions[0].estimatedEnd!);
+    const free = end();
+    // Un seul arbitre d'épée : une poule à la fois
+    db.eventDays.createReferee(day.id, { firstName: 'A', lastName: 'B', weapons: [Weapon.EPEE] });
+    const oneReferee = end();
+    expect(oneReferee).toBeGreaterThan(free);
+    for (const name of ['C', 'E', 'G'])
+      db.eventDays.createReferee(day.id, {
+        firstName: name,
+        lastName: 'X',
+        weapons: [Weapon.EPEE],
+      });
+    const fourReferees = end();
+    expect(fourReferees).toBeLessThan(oneReferee);
+    // Pistes 2 à 4 réservées à une autre épreuve : une seule piste pour celle-ci
+    for (const n of [2, 3, 4])
+      db.stripRules.setStripRule(day.id, n, { ...DEFAULT_STRIP_RULE, competitions: ['autre'] });
+    expect(end()).toBeGreaterThan(fourReferees);
+  });
+
+  it('état projeté relu tant que la révision n’a pas changé', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    const comp = competition(day.id, 3);
+    const now = new Date(2026, 11, 12, 9, 0).getTime();
+    projections.count = 0;
+    getDayTimeline(ctx, day.id, now);
+    getDayTimeline(ctx, day.id, now + MIN);
+    expect(projections.count).toBe(1);
+    settledPools(comp.id);
+    const row = getDayTimeline(ctx, day.id, now + 2 * MIN).competitions[0];
+    expect(projections.count).toBe(2);
+    expect(row).toMatchObject({ matchesEntered: 3, matchesTotal: 3 });
   });
 
   it('seuil et activation : réglages du poste', () => {

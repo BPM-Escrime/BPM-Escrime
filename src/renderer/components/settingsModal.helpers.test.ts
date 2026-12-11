@@ -64,3 +64,10 @@ describe('Mode Client-Serveur (docs/adr/0029)', () => {
     expect(section.items.map(i => i.id)).toEqual(['station_server', 'station_accounts']);
   });
 });
+
+describe('pastille rouge de l’onglet Salle (docs/adr/0067 §5)', () => {
+  it('rubrique de Paramètres ▸ Salles et pistes', () => {
+    const owners = SETTINGS_SECTIONS.filter(s => s.items.some(i => i.id === 'day_alert'));
+    expect(owners.map(s => s.id)).toEqual(['venues']);
+  });
+});

@@ -7,7 +7,9 @@
  */
 import { FencerStatus } from '../../types';
 import type { DayLiveArena, StripRule } from '../../types/eventDay';
-import type { DurationSources } from '../durations/matchDurations';
+import { weaponCode, type DurationSources } from '../durations/matchDurations';
+import { isPoolMatchSettled } from '../pools/poolCompletion';
+import { countRoundProgress, type TableauBoutLike } from '../tableau/tableauBouts';
 import {
   DEFAULT_POOL_SIZE,
   planDay,
@@ -278,6 +280,51 @@ export function trackFirstSeen(
   const next = new Map<string, number>();
   for (const key of present) next.set(key, previous.get(key) ?? now);
   return next;
+}
+
+/** Poule de l'état projeté (forme lue par le moteur) */
+export interface PoolLike {
+  number?: number;
+  fencers?: unknown[];
+  matches?: Array<Parameters<typeof isPoolMatchSettled>[0]>;
+  strip?: number;
+}
+
+/** Faits des poules : taille, matchs réglés sur matchs, piste (0 ou absente : aucune) */
+export function poolFactsOf(pools: ReadonlyArray<PoolLike>): PoolFact[] {
+  return pools.map((p, i) => {
+    const matches = p.matches ?? [];
+    return {
+      number: p.number ?? i + 1,
+      size: p.fencers?.length ?? 0,
+      entered: matches.filter(isPoolMatchSettled).length,
+      total: matches.length,
+      strip: typeof p.strip === 'number' && p.strip > 0 ? p.strip : null,
+    };
+  });
+}
+
+/** Tours du tableau principal ; la petite finale (3) compte avec la finale (2) */
+export function tableauFactsOf(matches: ReadonlyArray<TableauBoutLike>): TableauRoundFact[] {
+  const list = [...matches];
+  const sizes = new Set<number>();
+  for (const m of list) if (m.round != null) sizes.add(m.round === 3 ? 2 : m.round);
+  return [...sizes].map(size => {
+    const c = countRoundProgress(list, size);
+    const third = size === 2 ? countRoundProgress(list, 3) : { done: 0, total: 0 };
+    return { size, entered: c.done + third.done, total: c.total + third.total };
+  });
+}
+
+/** Arbitres de la journée par code arme, un arbitre compté une fois par arme (armes sans
+ * arbitre : pas de limite) */
+export function refereesByWeapon(
+  weaponsPerReferee: ReadonlyArray<ReadonlyArray<unknown>>
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const weapons of weaponsPerReferee)
+    for (const w of new Set(weapons.map(x => weaponCode(String(x))))) out[w] = (out[w] ?? 0) + 1;
+  return out;
 }
 
 /** Effectif de l'épreuve : pointés s'il y en a au moins deux, sinon inscrits actifs (hors forfaits,

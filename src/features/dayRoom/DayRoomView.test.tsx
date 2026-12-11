@@ -83,6 +83,20 @@ describe('DayRoomView', () => {
     expect(screen.getByText('dayRoom.summary_blocked {"n":1}')).toBeTruthy();
   });
 
+  it('phase et avancement, fin estimée, pastille à icône et texte', async () => {
+    render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
+    const row = (await screen.findByText('Épée senior H')).closest('tr') as HTMLElement;
+    const cells = row.querySelectorAll('td');
+    expect(cells[1].textContent).toContain('competitionList.progress_pools_round {"n":1}');
+    expect(cells[1].textContent).toContain('{"entered":42,"total":42}');
+    const end = new Date('2026-12-12T15:10:00.000Z');
+    const hh = String(end.getHours()).padStart(2, '0');
+    const mm = String(end.getMinutes()).padStart(2, '0');
+    expect(cells[3].textContent).toMatch(new RegExp(`${hh}\\D?${mm}`));
+    expect(cells[3].querySelector('[title="dayRoom.end_hint"]')).not.toBeNull();
+    expect(cells[4].querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it('sans horaire : pastille grise, pas de fin estimée ; jamais de vert', async () => {
     render(<DayRoomView dayId="d1" onOpenCompetition={() => {}} />);
     const row = (await screen.findByText('Fleuret U17 F')).closest('tr') as HTMLElement;

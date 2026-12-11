@@ -93,8 +93,9 @@
 
 - `dayBlockedAlert` (booléen, défaut vrai) et `dayBlockedMinutes` (entier 1–120, défaut 10), dans
   les réglages du poste (`app_settings`, Paramètres), pas dans l'épreuve.
-- Multi-poste ([ADR-0029](0029-multi-poste-roles-bail.md)) : les réglages sont ceux de la base
-  servie ; tous les postes d'une même base voient les mêmes seuils.
+- Multi-poste ([ADR-0029](0029-multi-poste-roles-bail.md)) : les seuils sont dans la base
+  (`app_settings`), pas dans un fichier du poste. La requête, réservée au poste qui tient la base
+  (`station:admin`, jamais sur le réseau, ADR-0022), les y lit.
 - Alerte éteinte : aucun `blocked`, les motifs ne sont pas calculés.
 
 ### 6. Amendement de l'ADR-0061 : la fenêtre d'une journée se détache

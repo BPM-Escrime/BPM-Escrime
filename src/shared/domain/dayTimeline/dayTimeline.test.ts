@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FencerStatus } from '../../types';
+import { FencerStatus, MatchStatus } from '../../types';
+import { unitMs } from '../planning/dayPlanner';
 import {
   announcedStart,
   blockSignals,
@@ -14,6 +15,9 @@ import {
   localTimeAt,
   observedFor,
   plannerInputOf,
+  poolFactsOf,
+  refereesByWeapon,
+  tableauFactsOf,
   timelineFencerCount,
   timelineStatus,
   trackFirstSeen,
@@ -100,6 +104,18 @@ describe('dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)', () 
     expect(done).toMatchObject({ id: 'c1:pool:1', strips: [1], start: NOW - 5 * MIN });
     expect(started).toMatchObject({ id: 'c1:pool:2', strips: [2], start: NOW });
     expect(started.end).toBeGreaterThan(NOW);
+  });
+
+  it('poule commencée : jusqu’à maintenant + matchs restants × durée unitaire, sur sa piste', () => {
+    const c = facts({ poolFacts: [{ number: 1, size: 7, entered: 10, total: 21, strip: 3 }] });
+    const event = plannerInputOf(day([c])).events[0];
+    const [started] = fixedBlocksOf(c, event, 4, NOW);
+    expect(started).toEqual({
+      id: 'c1:pool:1',
+      strips: [3],
+      start: NOW,
+      end: NOW + 11 * unitMs(event, 'pool'),
+    });
   });
 
   it('tableau construit : qualifiés lus sur le premier tour, pas de poules replanifiées', () => {
@@ -257,6 +273,47 @@ describe('dayTimeline : faits lus par le moteur', () => {
     expect(timelineFencerCount([CHECKED_IN, CHECKED_IN, NOT_CHECKED_IN, FORFAIT])).toBe(2);
     expect(timelineFencerCount([CHECKED_IN, NOT_CHECKED_IN, NOT_CHECKED_IN, EXCLUDED])).toBe(3);
     expect(timelineFencerCount([ABANDONED, FORFAIT])).toBe(0);
+  });
+
+  it('faits des poules : taille, matchs réglés (fini ou tireur retiré), piste', () => {
+    const fin = { status: MatchStatus.FINISHED, fencerA: {}, fencerB: {} };
+    const todo = { status: MatchStatus.NOT_STARTED, fencerA: {}, fencerB: {} };
+    const out = {
+      status: MatchStatus.NOT_STARTED,
+      fencerA: { status: FencerStatus.ABANDONED },
+      fencerB: {},
+    };
+    expect(
+      poolFactsOf([
+        { number: 2, fencers: [1, 2, 3], matches: [fin, todo, out] as never, strip: 4 },
+        { fencers: [1, 2], matches: [todo] as never, strip: 0 },
+      ])
+    ).toEqual([
+      { number: 2, size: 3, entered: 2, total: 3, strip: 4 },
+      { number: 2, size: 2, entered: 0, total: 1, strip: null },
+    ]);
+  });
+
+  it('faits du tableau : par tour, petite finale comptée avec la finale, exemptions hors compte', () => {
+    const m = (round: number, winner: unknown, isBye = false) => ({
+      round,
+      fencerA: { id: 'a' },
+      fencerB: isBye ? null : { id: 'b' },
+      winner,
+      isBye,
+    });
+    const facts = tableauFactsOf([m(4, 'a'), m(4, null, true), m(4, 'b'), m(2, null), m(3, 'a')]);
+    expect(facts).toEqual(
+      expect.arrayContaining([
+        { size: 4, entered: 2, total: 2 },
+        { size: 2, entered: 1, total: 2 },
+      ])
+    );
+    expect(facts).toHaveLength(2);
+  });
+
+  it('arbitres par arme : un arbitre compté une fois par arme', () => {
+    expect(refereesByWeapon([['E', 'F'], ['E', 'E'], ['S'], []])).toEqual({ E: 2, F: 1, S: 1 });
   });
 
   it('dernière activité : la plus récente du journal et de la session', () => {
