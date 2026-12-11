@@ -28,6 +28,10 @@ Sous « Épreuves », chaque épreuve est une carte avec son titre et son arme. 
 
 Pour une épreuve qui n'existe pas encore, cliquez sur **Nouvelle épreuve** à côté du titre « Épreuves ». La fenêtre de création habituelle s'ouvre : formule proposée selon l'arme, la catégorie et le fichier fédéral importé, que vous pouvez changer. L'épreuve créée est ajoutée à la journée et vous restez dans la fenêtre « Journées multi-épreuves » pour créer la suivante. Elle s'ouvre ensuite depuis la liste des compétitions.
 
+Dans la liste des compétitions, **Regrouper par journée** range les cartes sous le nom de leur journée, puis « Hors journée ». Avec le tri **Heure de début**, les épreuves de chaque journée suivent leurs horaires (début, sinon scratch, sinon appel). Le choix est mémorisé sur le poste.
+
+![Accueil regroupé par journée](screenshots/38-accueil-journees.png)
+
 Quand vous ajoutez une épreuve, ses arbitres entrent dans la liste des arbitres de la journée. Un message indique combien ont été importés, ajoutés et mis à jour.
 
 ## 3. Saisir les arbitres une seule fois

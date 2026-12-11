@@ -7,10 +7,10 @@ import type { Competition } from '../../shared/types';
 
 export type FilterGroup = 'weapon' | 'gender' | 'category' | 'status';
 export type CompetitionFilters = Record<FilterGroup, string[]>;
-export type CompetitionSort = 'date_desc' | 'date_asc' | 'name_asc';
+export type CompetitionSort = 'date_desc' | 'date_asc' | 'start_asc' | 'name_asc';
 
 export const FILTER_GROUPS: FilterGroup[] = ['weapon', 'gender', 'category', 'status'];
-export const SORT_OPTIONS: CompetitionSort[] = ['date_desc', 'date_asc', 'name_asc'];
+export const SORT_OPTIONS: CompetitionSort[] = ['date_desc', 'date_asc', 'start_asc', 'name_asc'];
 export const SORT_STORAGE_KEY = 'bellepoule-competition-sort';
 
 export const emptyFilters = (): CompetitionFilters => ({
@@ -47,15 +47,59 @@ export function applyFilters(
 
 const time = (c: Competition): number => new Date(c.date).getTime() || 0;
 
+const HHMM = /^(\d{1,2}):(\d{2})$/;
+
+/** Minutes depuis minuit d'une heure « HH:MM » ; null si absente ou illisible */
+function minutesOf(value: string | undefined): number | null {
+  const m = value ? HHMM.exec(value.trim()) : null;
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  return h < 24 && min < 60 ? h * 60 + min : null;
+}
+
+/**
+ * Heure de début de l'épreuve (#2699), en minutes depuis minuit : début, sinon scratch, sinon
+ * appel (horaires de l'épreuve, #1938) ; null sans horaire.
+ */
+export function startMinutes(c: Competition): number | null {
+  const s = c.settings?.schedule;
+  return minutesOf(s?.start) ?? minutesOf(s?.scratch) ?? minutesOf(s?.checkIn);
+}
+
+/** Jour local de l'épreuve (minuit, en ms), pour comparer les dates sans l'heure */
+function dayOf(c: Competition): number {
+  const d = new Date(c.date);
+  return Number.isNaN(d.getTime())
+    ? 0
+    : new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+const byTitle = (a: Competition, b: Competition) =>
+  a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+
+/** Tri « Heure de début » : par jour, puis heure ; sans horaire après le même jour, puis par nom */
+function compareStart(a: Competition, b: Competition): number {
+  const day = dayOf(a) - dayOf(b);
+  if (day !== 0) return day;
+  const sa = startMinutes(a);
+  const sb = startMinutes(b);
+  if (sa !== sb) {
+    if (sa === null) return 1;
+    if (sb === null) return -1;
+    return sa - sb;
+  }
+  return byTitle(a, b);
+}
+
 export function sortCompetitions(
   competitions: Competition[],
   sort: CompetitionSort
 ): Competition[] {
   const copy = [...competitions];
   if (sort === 'date_asc') return copy.sort((a, b) => time(a) - time(b));
-  if (sort === 'name_asc') {
-    return copy.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
-  }
+  if (sort === 'start_asc') return copy.sort(compareStart);
+  if (sort === 'name_asc') return copy.sort(byTitle);
   return copy.sort((a, b) => time(b) - time(a));
 }
 

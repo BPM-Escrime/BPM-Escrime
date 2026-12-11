@@ -2491,13 +2491,17 @@
     "sort_aria": "Ordenar competições",
     "sort_date_desc": "Data (recentes primeiro)",
     "sort_date_asc": "Data (antigas primeiro)",
+    "sort_start_asc": "Hora de início",
     "sort_name_asc": "Nome (A a Z)",
     "status_draft": "Rascunho",
     "status_in_progress": "Em curso",
     "status_completed": "Concluída",
     "status_cancelled": "Cancelada",
     "recent_title": "Recentes",
-    "pin": "Fixar / desafixar"
+    "pin": "Fixar / desafixar",
+    "group_by_day": "Agrupar por jornada",
+    "group_outside": "Fora de jornada",
+    "group_count": "Provas: {{n}}"
   },
   "trainingLauncher": {
     "title": "Modo de treino",

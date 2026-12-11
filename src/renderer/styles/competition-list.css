@@ -183,3 +183,102 @@
   border-radius: 999px;
   accent-color: var(--card-accent, #3b5bdb);
 }
+
+/* Couleur de l'arme sur la carte et les récentes (#2699) : seule dimension en couleur.
+   Vert, orange et rouge restent libres pour l'état temporel (#2706). */
+.comp-weapon-E {
+  --card-accent: #2563eb;
+}
+
+.comp-weapon-F {
+  --card-accent: #7c3aed;
+}
+
+.comp-weapon-S {
+  --card-accent: #0f766e;
+}
+
+.comp-weapon-L {
+  --card-accent: #db2777;
+}
+
+.comp-weapon-C {
+  --card-accent: #64748b;
+}
+
+.comp-pill-weapon {
+  gap: 0.375rem;
+  border-color: var(--card-accent);
+}
+
+.comp-pill-weapon::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--card-accent);
+}
+
+.comp-card-schedule {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-light);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phase en cours : échelle de gris ordonnée, sans teinte (#2699) */
+.comp-progress-phase {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid #94a3b8;
+}
+
+.comp-phase-check_in {
+  background: rgb(100 116 139 / 15%);
+}
+
+.comp-phase-pools {
+  background: rgb(100 116 139 / 35%);
+}
+
+.comp-phase-tableau,
+.comp-phase-placement,
+.comp-phase-finished {
+  background: #475569;
+  color: #fff;
+}
+
+.comp-phase-placement {
+  background: #1e293b;
+}
+
+.comp-phase-finished {
+  background: #0f172a;
+}
+
+/* Regroupement par journée (#2699) */
+.competition-day-group {
+  margin-bottom: var(--space-6);
+}
+
+.competition-day-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 1.125rem;
+}
+
+.competition-day-date,
+.competition-day-count {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--color-text-light);
+}
+
+.competition-day-date::first-letter {
+  text-transform: uppercase;
+}

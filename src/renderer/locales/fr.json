@@ -2491,13 +2491,17 @@
     "sort_aria": "Trier les compétitions",
     "sort_date_desc": "Date (récentes d'abord)",
     "sort_date_asc": "Date (anciennes d'abord)",
+    "sort_start_asc": "Heure de début",
     "sort_name_asc": "Nom (A à Z)",
     "status_draft": "Brouillon",
     "status_in_progress": "En cours",
     "status_completed": "Terminée",
     "status_cancelled": "Annulée",
     "recent_title": "Récentes",
-    "pin": "Épingler / désépingler"
+    "pin": "Épingler / désépingler",
+    "group_by_day": "Regrouper par journée",
+    "group_outside": "Hors journée",
+    "group_count": "Épreuves : {{n}}"
   },
   "trainingLauncher": {
     "title": "Mode Entraînement",

@@ -2491,13 +2491,17 @@
     "sort_aria": "排序賽事",
     "sort_date_desc": "日期（最新優先）",
     "sort_date_asc": "日期（最舊優先）",
+    "sort_start_asc": "開始時間",
     "sort_name_asc": "名稱（A 至 Z）",
     "status_draft": "草稿",
     "status_in_progress": "進行中",
     "status_completed": "已完成",
     "status_cancelled": "已取消",
     "recent_title": "最近開啟",
-    "pin": "釘選 / 取消釘選"
+    "pin": "釘選 / 取消釘選",
+    "group_by_day": "按比賽日分組",
+    "group_outside": "不屬於任何比賽日",
+    "group_count": "賽事：{{n}}"
   },
   "trainingLauncher": {
     "title": "訓練模式",

@@ -512,7 +512,7 @@ async function main() {
     // Mode Client-Serveur (docs/adr/0029) : mode serveur activé, un compte assistant,
     // empreinte du certificat en infobulle de l'adresse (adresse de la capture fixée)
     await click('.settings-nav-item:has-text("Mode Client-Serveur")');
-    await win.getByLabel('Activer le mode serveur').click();
+    await win.getByLabel('Activer le mode serveur', { exact: true }).click();
     const stationUrl = win.locator('.station-server-url');
     await stationUrl.waitFor({ timeout: 15000 });
     await win.getByLabel('Identifiant').fill('assistant-1');
@@ -524,7 +524,7 @@ async function main() {
     });
     await stationUrl.focus();
     await shot('34-mode-client-serveur');
-    await win.getByLabel('Activer le mode serveur').click();
+    await win.getByLabel('Activer le mode serveur', { exact: true }).click();
     await click('.settings-nav-item:has-text("Système")');
     await win
       .locator('text=Agent IA (MCP)')
@@ -564,6 +564,8 @@ async function main() {
         gender: 'X',
         category: 'U17',
         color: '#e8590c',
+        // Horaires : rappelés sur la carte de l'accueil (#2699)
+        settings: { schedule: { checkIn: '13:00', scratch: '13:15', start: '13:30' } },
       });
       const second = { id: secondId };
       await call('registerFencers', {
@@ -605,6 +607,13 @@ async function main() {
     await shot('21-journee-multi-epreuves');
     await win.keyboard.press('Escape');
     await win.waitForTimeout(500);
+
+    // Accueil regroupé par journée, tri par heure de début (#2699)
+    await win.locator('select[aria-label="Trier les compétitions"]').selectOption('start_asc');
+    await click('button:has-text("Regrouper par journée")');
+    await shot('38-accueil-journees');
+    await click('button:has-text("Regrouper par journée")');
+    await win.locator('select[aria-label="Trier les compétitions"]').selectOption('date_desc');
 
     // Mode Club : club de démonstration, membres et séance, par le contrat d'API (docs/adr/0022)
     await win.evaluate(async fencers => {

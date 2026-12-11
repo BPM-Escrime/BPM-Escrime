@@ -2491,13 +2491,17 @@
     "sort_aria": "Ordina le gare",
     "sort_date_desc": "Data (più recenti prima)",
     "sort_date_asc": "Data (più vecchie prima)",
+    "sort_start_asc": "Ora di inizio",
     "sort_name_asc": "Nome (da A a Z)",
     "status_draft": "Bozza",
     "status_in_progress": "In corso",
     "status_completed": "Terminata",
     "status_cancelled": "Annullata",
     "recent_title": "Recenti",
-    "pin": "Fissa / sblocca"
+    "pin": "Fissa / sblocca",
+    "group_by_day": "Raggruppa per giornata",
+    "group_outside": "Fuori giornata",
+    "group_count": "Gare: {{n}}"
   },
   "trainingLauncher": {
     "title": "Modalità allenamento",
