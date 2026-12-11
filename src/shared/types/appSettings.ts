@@ -46,6 +46,11 @@ export interface AppSettings {
    */
   salveAnimation: boolean;
   /**
+   * Gâteau d'anniversaire du Mode Club (#2681) : membres dont l'anniversaire est à ± 3 jours,
+   * sur l'en-tête, l'annuaire et les cartes de clubs. Activé par défaut ; éteint, rien n'est affiché.
+   */
+  clubBirthdayCake: boolean;
+  /**
    * Contre-attaque (Sabre Laser) : bouton « CA » sur chaque tireur de la tablette arbitre, +1 point
    * et retrait par appui long. Éteinte par défaut ; lue par la tablette via /api/session.
    */
@@ -97,6 +102,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   inkSaving: false,
   printPendingMatchesOnly: true,
   salveAnimation: true,
+  clubBirthdayCake: true,
   laserCounterAttack: false,
   laserSalve: true,
   formulaPreview: true,
@@ -158,6 +164,7 @@ export function validateAppSetting<K extends AppSettingKey>(
     case 'inkSaving':
     case 'printPendingMatchesOnly':
     case 'salveAnimation':
+    case 'clubBirthdayCake':
     case 'laserCounterAttack':
     case 'laserSalve':
     case 'formulaPreview':

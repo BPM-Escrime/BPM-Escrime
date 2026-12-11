@@ -64,6 +64,7 @@ export type SettingsItemId =
   | 'venues'
   | 'match_durations'
   | 'salve_animation'
+  | 'birthday_cake'
   | 'laser_counter_attack'
   | 'laser_salve'
   | 'station_server'
@@ -170,6 +171,14 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
           'settings.salve_animation_title',
           'settings.salve_animation_hint',
           'settings.salve_animation_disable',
+        ],
+      },
+      {
+        id: 'birthday_cake',
+        keys: [
+          'settings.birthday_cake_title',
+          'settings.birthday_cake_hint',
+          'settings.birthday_cake_disable',
         ],
       },
     ],
