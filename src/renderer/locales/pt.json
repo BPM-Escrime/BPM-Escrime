@@ -2623,6 +2623,7 @@
     "table_trio6": "Ordem de trio (poule de 6)",
     "table_quartet6": "Ordem de quarteto (poule de 6)",
     "table_trio7": "Ordem de trio (poule de 7)",
+    "table_trio8": "Ordem de trio (poule de 8)",
     "table_roundRobin": "Ordem livre",
     "group": "{{value}}: n.º {{positions}}",
     "variant": "Variante",
@@ -2630,9 +2631,11 @@
     "variant_trio6": "Trio de 6 (o.70.3.b)",
     "variant_quartet6": "Quarteto de 6 (o.70.3.c)",
     "variant_trio7": "Trio de 7 (o.70.4.b)",
+    "variant_trio8": "Trio de 8 (o.70.1)",
     "placement_trio6": "Trio da mesma pertença nos n.º 1, 2 e 3; segundo grupo nos n.º 4 e 5 (ou 4, 5 e 6).",
     "placement_quartet6": "Quatro esgrimistas da mesma pertença nos n.º 1, 2, 3 e 4.",
-    "placement_trio7": "Trio nos n.º 1, 2 e 3; pares nos n.º 4 e 5, depois 6 e 7."
+    "placement_trio7": "Trio nos n.º 1, 2 e 3; pares nos n.º 4 e 5, depois 6 e 7.",
+    "placement_trio8": "Trio nos n.º 1, 2 e 3; segundo trio nos n.º 4, 5 e 6 (ou par nos n.º 4 e 5); par nos n.º 7 e 8."
   },
   "competitionNav": {
     "back": "Voltar",
@@ -3174,7 +3177,7 @@
     "step_edit": "Editar um combate",
     "hint_fencers": "Importe um ficheiro ou adicione esgrimistas manualmente no separador Chamada.",
     "hint_checkin": "Registe a presença dos esgrimistas presentes (clique na linha do esgrimista).",
-    "hint_pools": "Clique em «Preparar poules» (pelo menos 4 esgrimistas com presença registada).",
+    "hint_pools": "Clique em «Preparar poules» (pelo menos 3 esgrimistas com presença registada).",
     "hint_remote": "Inicie a pontuação remota para que os árbitros possam introduzir os resultados a partir de um tablet (ou introduza-os diretamente neste computador).",
     "hint_scores": "Abra uma poule e introduza o resultado de um combate.",
     "hint_tableau": "Quando as poules terminarem, passe ao quadro de eliminação direta.",

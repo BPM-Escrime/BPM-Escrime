@@ -7,10 +7,11 @@ import React, { useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { boutsForTable, type PoolBoutTable } from '../../../shared/domain/pools/poolBoutOrder';
 
-/** Variantes réglementaires par taille (FIE o.70.3 et o.70.4, #1964) */
+/** Variantes réglementaires par taille (FIE o.70.3 et o.70.4, #1964 ; trio de 8, o.70.1, #2666) */
 const VARIANTS: Record<number, PoolBoutTable[]> = {
   6: ['standard', 'trio6', 'quartet6'],
   7: ['standard', 'trio7'],
+  8: ['standard', 'trio8'],
 };
 
 interface PoolMatchOrderModalProps {
