@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { RouteContext } from './context';
-import { registerPageRoutes } from './pageRoutes';
+import { landingHtml, registerPageRoutes } from './pageRoutes';
 
 type Handler = (req: unknown, res: unknown) => unknown;
 
@@ -72,6 +72,14 @@ function res() {
   };
   return r;
 }
+
+describe('page d’accueil du serveur distant', () => {
+  it('langue de l’application ; français par défaut', () => {
+    expect(landingHtml('en')).toContain('<html lang="en">');
+    expect(landingHtml('de')).toContain('<html lang="de">');
+    expect(landingHtml('zz')).toContain('<html lang="fr">');
+  });
+});
 
 describe('registerPageRoutes (#1065)', () => {
   it('racine : page explicative au lieu de « Cannot GET / »', () => {

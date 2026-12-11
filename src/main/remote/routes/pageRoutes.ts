@@ -8,28 +8,91 @@ import type { RouteContext, SessionMatch } from './context';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { registerTrainingLobbyRoutes } from './trainingLobbyRoutes';
 import { applyPageCsp } from '../csp';
+import { getUiLanguage } from '../../menuLabels';
+
+/** Textes de la page d'accueil du serveur distant, dans la langue de l'application (#1213). */
+interface LandingTexts {
+  title: string;
+  intro: string;
+  use: string;
+  software: string;
+  addresses: string;
+  arena: string;
+  referee: string;
+  kiosk: string;
+  lobby: string;
+}
+
+const LANDING_TEXTS: Readonly<Record<string, LandingTexts>> = {
+  fr: {
+    title: 'BPM - Escrime : serveur distant',
+    intro: "Ce serveur ne contient pas de page d'accueil à consulter dans un navigateur.",
+    use: "Il alimente les écrans, les tablettes et les arbitres de la salle. Pour l'utiliser :",
+    software:
+      "ouvrez le logiciel BPM - Escrime sur cet ordinateur ou sur celui de l'épreuve, et branchez-y les écrans et tablettes ;",
+    addresses: 'Ou ouvrez directement une adresse de la salle, par exemple :',
+    arena: "(écran de l'arène 1)",
+    referee: "(tablette d'arbitrage)",
+    kiosk: '(affichage public)',
+    lobby: '(attente).',
+  },
+  en: {
+    title: 'BPM - Escrime: remote server',
+    intro: 'This server has no home page to open in a browser.',
+    use: 'It feeds the screens, tablets and referees of the venue. To use it:',
+    software:
+      'open the BPM - Escrime software on this computer or on the competition computer, and connect the screens and tablets to it;',
+    addresses: 'Or open a venue address directly, for example:',
+    arena: '(arena 1 screen)',
+    referee: '(referee tablet)',
+    kiosk: '(public display)',
+    lobby: '(waiting).',
+  },
+  de: {
+    title: 'BPM - Escrime: Fernserver',
+    intro: 'Dieser Server hat keine Startseite zum Öffnen im Browser.',
+    use: 'Er versorgt die Bildschirme, Tablets und Schiedsrichter der Halle. So verwenden Sie ihn:',
+    software:
+      'öffnen Sie die Software BPM - Escrime auf diesem Computer oder auf dem Wettkampfrechner und verbinden Sie dort Bildschirme und Tablets;',
+    addresses: 'Oder öffnen Sie direkt eine Adresse der Halle, zum Beispiel:',
+    arena: '(Bildschirm Arena 1)',
+    referee: '(Schiedsrichter-Tablet)',
+    kiosk: '(öffentliche Anzeige)',
+    lobby: '(Warteseite).',
+  },
+};
 
 /** Page d'accueil du serveur distant : il n'a pas de page de navigation, on l'explique (statique). */
-export const LANDING_HTML = `<!DOCTYPE html>
-<html lang="fr">
+export function landingHtml(uiLang: string): string {
+  const key = uiLang in LANDING_TEXTS ? uiLang : 'fr';
+  const t = LANDING_TEXTS[key] as LandingTexts;
+  return `<!DOCTYPE html>
+<html lang="${key}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BPM - Escrime : serveur distant</title>
+<title>${t.title}</title>
 </head>
 <body>
 <main>
-<h1>BPM - Escrime : serveur distant</h1>
-<p>Ce serveur ne contient pas de page d'accueil à consulter dans un navigateur.</p>
-<p>Il alimente les écrans, les tablettes et les arbitres de la salle. Pour l'utiliser :</p>
+<h1>${t.title}</h1>
+<p>${t.intro}</p>
+<p>${t.use}</p>
 <ul>
-<li>ouvrez le logiciel BPM - Escrime sur cet ordinateur ou sur celui de l'épreuve, et branchez-y les écrans et tablettes ;</li>
-<li>ou ouvrez directement une adresse de la salle, par exemple <code>/arene1</code> (écran de l'arène 1), <code>/arene1/arbitre</code> (tablette d'arbitrage), <code>/kiosk</code> (affichage public) ou <code>/lobby</code> (attente).</li>
+<li>${t.software}</li>
+</ul>
+<p>${t.addresses}</p>
+<ul>
+<li><code>/arene1</code> ${t.arena}</li>
+<li><code>/arene1/arbitre</code> ${t.referee}</li>
+<li><code>/kiosk</code> ${t.kiosk}</li>
+<li><code>/lobby</code> ${t.lobby}</li>
 </ul>
 </main>
 </body>
 </html>
 `;
+}
 
 /** Pages HTML des arènes, écrans, tablettes et suivi public. */
 export function registerPageRoutes(ctx: RouteContext): void {
@@ -38,7 +101,10 @@ export function registerPageRoutes(ctx: RouteContext): void {
   // Racine : message explicite au lieu de « Cannot GET / » (Express)
   ctx.app.get('/', (_req, res) => {
     applyPageCsp(res);
-    res.set('Content-Type', 'text/html; charset=utf-8').status(200).send(LANDING_HTML);
+    res
+      .set('Content-Type', 'text/html; charset=utf-8')
+      .status(200)
+      .send(landingHtml(getUiLanguage()));
   });
 
   // Support both /arena1 and /arene1 formats
