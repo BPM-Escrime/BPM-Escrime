@@ -1269,6 +1269,10 @@
   cursor: inherit;
 }
 
+/* Cellule de sélection : case à cocher et gâteau d'anniversaire côte à côte */
+.club-select-cell {
+  white-space: nowrap;
+}
 /* Anniversaire proche : petit gâteau qui clignote aux couleurs de l'arc-en-ciel (ClubBirthdayCake, #2681) */
 .club-birthday-cake {
   display: inline-flex;
