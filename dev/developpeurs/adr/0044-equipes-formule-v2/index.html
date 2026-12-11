@@ -3019,7 +3019,7 @@
 
 <h1 id="adr-0044--les-épreuves-par-équipes-relais-fie-suivent-la-formule-v2--règle-de-rencontre-par-phase-poules-déquipes-rang-dentrée-migration-55">ADR-0044 — Les épreuves par équipes (relais FIE) suivent la formule v2 : règle de rencontre par phase, poules d'équipes, rang d'entrée (migration 55)<a class="headerlink" href="#adr-0044--les-épreuves-par-équipes-relais-fie-suivent-la-formule-v2--règle-de-rencontre-par-phase-poules-déquipes-rang-dentrée-migration-55" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-27) ; amendée le 2026-11-27 (formule d'équipe reconnue par <code>general.teamMatch</code>, rangs saisis devant les rangs calculés, classement de poules au ratio V/M, remplaçant choisi ; validé par le mainteneur) ; amendée le 2026-11-27 (ordre FIE imposé à 3 titulaires en épée, fleuret et sabre, o.99.3 ; validé par le mainteneur) ; amendée le 2026-11-27 (réglage plat de structure refusé pour une formule d'équipe ; validé par le mainteneur) ; amendée le 2026-11-28 (tableau sans poule : rang égal et sans rang tirés au sort, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (commandes et rejeu : <code>seed</code> et <code>draw</code> du tirage, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (« toutes les places » admis en équipes, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (classement final : places tirées lues dans les tableaux de classement, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rejeu : champ facultatif <code>table</code> de <code>TeamMatchScheduled</code>, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rang calculé selon la règle de la formule <code>teamEntryRanking</code> (bpm, ffe, entered), retour du tireur remplacé, places au-delà de la borne, Sabre Laser sans règlement d'équipes ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (remplacement définitif <code>final</code>, neutre, au lieu de <code>medical</code> ; validé par le mainteneur) ; amendée le 2026-11-28 (règle <code>ffe</code> : numéro de série importé tel quel, sans champ de rang FIE ; validé par le mainteneur) ; amendée le 2026-11-29 (serpentin : égalités tirées au sort avec la règle <code>ffe</code>, RS 9.2.1 ; validé par le mainteneur) ; amendée le 2026-12-10 (mode « points » du Sabre Laser : plafond des relais selon la règle générale, #2475 ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-27) ; amendée le 2026-11-27 (formule d'équipe reconnue par <code>general.teamMatch</code>, rangs saisis devant les rangs calculés, classement de poules au ratio V/M, remplaçant choisi ; validé par le mainteneur) ; amendée le 2026-11-27 (ordre FIE imposé à 3 titulaires en épée, fleuret et sabre, o.99.3 ; validé par le mainteneur) ; amendée le 2026-11-27 (réglage plat de structure refusé pour une formule d'équipe ; validé par le mainteneur) ; amendée le 2026-11-28 (tableau sans poule : rang égal et sans rang tirés au sort, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (commandes et rejeu : <code>seed</code> et <code>draw</code> du tirage, ADR-0045 ; validé par le mainteneur) ; amendée le 2026-11-28 (« toutes les places » admis en équipes, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (classement final : places tirées lues dans les tableaux de classement, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rejeu : champ facultatif <code>table</code> de <code>TeamMatchScheduled</code>, ADR-0046 ; validé par le mainteneur) ; amendée le 2026-11-28 (rang calculé selon la règle de la formule <code>teamEntryRanking</code> (bpm, ffe, entered), retour du tireur remplacé, places au-delà de la borne, Sabre Laser sans règlement d'équipes ; demandé par le mainteneur après la vérification des règlements FIE, FFE et ASL ; validé par le mainteneur) ; amendée le 2026-11-28 (remplacement définitif <code>final</code>, neutre, au lieu de <code>medical</code> ; validé par le mainteneur) ; amendée le 2026-11-28 (règle <code>ffe</code> : numéro de série importé tel quel, sans champ de rang FIE ; validé par le mainteneur) ; amendée le 2026-11-29 (serpentin : égalités tirées au sort avec la règle <code>ffe</code>, RS 9.2.1 ; validé par le mainteneur) ; amendée le 2026-12-10 (mode « points » du Sabre Laser : plafond des relais selon la règle générale, #2475 ; validé par le mainteneur) ; amendée le 2026-12-11 (nombre de relais <code>relayCount</code> réglable, « matchs à suivre », #2667 ; validé par le mainteneur le 2026-12-11)</li>
 <li><strong>Date</strong> : 2026-11-27</li>
 <li><strong>Tickets</strong> : #1948 (lot 0, étape G0), #1043 ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (phases), <a href="../0024-tableaux-separes-equipes-moteur/">ADR-0024</a> (équipes par le moteur), <a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a> (coupe), <a href="../0041-controles-structure-mode-expert/">ADR-0041</a> (contrôles) ; s'appuie sur <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0008-nommage-contrat/">ADR-0008</a>, <a href="../0011-migrations-schema-3-0/">ADR-0011</a>, <a href="../0028-cartons-equipe-moteur/">ADR-0028</a></li>
 </ul>
@@ -3072,19 +3072,54 @@
 <li><code>starters</code> : titulaires, de 2 à 4 ;</li>
 <li><code>reserves</code> : remplaçants, de 0 à 2 ;</li>
 <li><code>relayStep</code> : palier en touches ;</li>
-<li><code>relayOrder</code> : <code>'fie'</code> (o.99.3, 3 titulaires seulement) ou <code>'rotation'</code>. À 3 titulaires en
+<li>
+<p><code>relayOrder</code> : <code>'fie'</code> (o.99.3, 3 titulaires seulement) ou <code>'rotation'</code>. À 3 titulaires en
     épée, fleuret et sabre, l'ordre FIE est imposé et la rotation refusée (o.99.3 : ordre
     impératif dans les trois armes) ; la rotation reste possible pour le Sabre Laser, l'arme
     « Autre » et les équipes de 2 ou 4. Pour le Sabre Laser, c'est une convention du
     logiciel : le règlement ASL 2026-2027 ne décrit pas encore de compétition par équipes
     (livret 2, XII, « à venir ») <em>(amendé le 2026-11-28 : ajoute cette précision)</em>. <em>(Amendé le 2026-11-27 : remplace « <code>'fie'</code> (o.99.3, 3
-    titulaires seulement) ou <code>'rotation'</code>. » seule.)</em></li>
+    titulaires seulement) ou <code>'rotation'</code>. » seule.)</em></p>
+</li>
+<li>
+<p><code>relayCount</code> : nombre de relais d'une rencontre, de 1 à 16 ; absent : <code>starters²</code>
+    (9 relais à 3 titulaires). <em>(Amendé le 2026-12-11, #2667 : ajoute ce champ.)</em></p>
+</li>
 </ul>
-<p>La cible d'une rencontre reste <code>relayStep × starters²</code>.</p>
+<p>La cible d'une rencontre est <code>relayStep × relayCount</code> (absent : <code>relayStep × starters²</code>).
+  <em>(Amendé le 2026-12-11 : remplace « La cible d'une rencontre reste <code>relayStep × starters²</code>. ».)</em></p>
 <ul>
-<li><strong>Où elle se règle</strong> : <code>general.teamMatch</code> pour la formule entière. Un tour de poules ou un
+<li><strong>Nombre de relais</strong> <em>(amendement du 2026-12-11, #2667 ; validé par le mainteneur le 2026-12-11)</em> : une épreuve jeunes se joue en « matchs à suivre » (M9 : 2 relais à 2 touches
+  en poule, rencontre en 4 ; 2 relais à 3 touches au tableau, rencontre en 6), où tous les
+  tireurs ne se rencontrent pas.</li>
+<li><code>relayCount</code> se règle dans <code>general.teamMatch</code> et se surcharge par phase, champ par champ,
+    comme les autres champs. Le moteur ne l'écrit pas quand il pose <code>general.teamMatch</code> depuis
+    les réglages : absent, il vaut <code>starters²</code> des titulaires de la phase. Une épreuve
+    existante se rejoue donc à l'identique.</li>
+<li><strong>Ordre</strong> : les relais suivent l'ordre de la règle, pris depuis le premier relais. En
+    rotation (<code>generateRelayOrder</code>), les <code>starters</code> premiers relais opposent les tireurs de
+    même rang (A1–B1, A2–B2…), puis l'adversaire se décale d'un cran. Moins de relais que
+    <code>starters²</code> : les premiers de cet ordre. Plus : l'ordre recommence au début.</li>
+<li><strong>Refus</strong> : l'ordre FIE (o.99.3) compte exactement 9 relais. <code>relayCount</code> ≠ 9 est refusé
+    à 3 titulaires en épée, fleuret et sabre, où cet ordre est imposé, et avec
+    <code>relayOrder: 'fie'</code> (<code>invalid_team_match</code>). Ailleurs (Sabre Laser, arme « Autre », 2 ou
+    4 titulaires), tout nombre de 1 à 16 est admis. Une règle lue malgré tout avec l'ordre FIE
+    compte 9 relais.</li>
+<li><strong>Fin de rencontre</strong> : inchangée. Le palier du dernier relais est la cible : la rencontre
+    se termine à la cible ou à la fin du dernier relais. Le moteur, l'écran, la tablette
+    <code>/equipe{N}</code>, l'appareil de piste et le PDF lisent la cible dans les relais figés de la
+    rencontre : palier du relais × nombre de relais de la rencontre. Seule exception : le mode
+    « points » du Sabre Laser, où le plafond affiché suit la règle générale
+    (<code>relayStep × relayCount</code>) et le PDF n'imprime pas de cible (exception ci-dessous).</li>
+<li>
+<p><strong>Journal</strong> : aucun champ nouveau. <code>TeamMatchScheduled.relays</code> porte déjà la liste des
+    relais ; le rejeu est inchangé.</p>
+</li>
+<li>
+<p><strong>Où elle se règle</strong> : <code>general.teamMatch</code> pour la formule entière. Un tour de poules ou un
   tableau peut la surcharger par <code>teamMatch</code>, champ par champ. Le domaine lit la règle d'une
-  phase par <code>teamMatchRuleOf(formula, ref)</code>. Ce champ n'est lu que si l'épreuve est par équipes.</li>
+  phase par <code>teamMatchRuleOf(formula, ref)</code>. Ce champ n'est lu que si l'épreuve est par équipes.</p>
+</li>
 <li><strong>Formule d'équipe</strong> : une formule enregistrée fait foi pour le déroulé par équipes si elle
   porte <code>general.teamMatch</code>. Le moteur le pose à toute écriture de la formule d'une épreuve par
   équipes en relais FIE, et à sa création. Une épreuve existante dont la formule ne le porte
@@ -3110,8 +3145,9 @@
 <li>Les relais d'une rencontre sont figés à sa création, avec la règle de sa phase. Une
   rencontre déjà créée ne change pas si la formule change ensuite.
   Exception : en mode « points » du Sabre Laser (<code>laserTeamMode: 'points'</code>), le plafond affiché
-  de chaque relais suit la règle générale de l'épreuve (<code>relayStep</code>, <code>relayStep × starters²</code>),
-  pas le palier figé dans les relais de la rencontre. Le comportement du Sabre Laser reste
+  de chaque relais suit la règle générale de l'épreuve (<code>relayStep</code>, <code>relayStep × relayCount</code>),
+  pas le palier figé dans les relais de la rencontre. <em>(Amendé le 2026-12-11 : remplace
+  « <code>relayStep × starters²</code> », #2667.)</em> Le comportement du Sabre Laser reste
   inchangé. Le PDF n'imprime pas de cible de relais dans ce mode. <em>(Amendé le 2026-12-10 :
   ajoute cette exception, relevée par le contrôle de conformité de #2475 ; validé par le
   mainteneur.)</em></li>
