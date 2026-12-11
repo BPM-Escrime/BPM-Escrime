@@ -52,6 +52,7 @@ import { ToggleChip } from '../common/ToggleChip';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { localToday } from '../../../shared/utils/birthDate';
+import { dateFormatLang, useDateFormat } from '../../services/dateFormat';
 
 const today = () => localToday();
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -77,6 +78,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   const api = useClubApi();
   const files = useFilesApi();
   const platform = usePlatform();
+  const dateLang = dateFormatLang(useDateFormat());
 
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [showArchived, setShowArchived] = useState(false);
@@ -464,6 +466,7 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
                     <input
                       className="form-input club-date-input"
                       type="date"
+                      lang={dateLang}
                       value={m.birthDate ?? ''}
                       max={today()}
                       title={

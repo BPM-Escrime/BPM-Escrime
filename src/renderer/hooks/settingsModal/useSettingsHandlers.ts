@@ -11,6 +11,7 @@ import { isWebhookUrlSafe } from '@shared/services/notificationService';
 import { loadUiScale, saveUiScale, type UiScale } from '../../services/uiScale';
 import { loadUiDensity, saveUiDensity, type UiDensity } from '../../services/uiDensity';
 import { reloadTimeFormat } from '../../services/timeFormat';
+import { reloadDateFormat } from '../../services/dateFormat';
 import {
   LOGO_LIBRARY_MAX,
   type LogoEntry,
@@ -328,6 +329,7 @@ export function useSettingsHandlers(ctx: Ctx) {
       handleUiScaleChange(loadUiScale());
       handleUiDensityChange(loadUiDensity());
       reloadTimeFormat();
+      reloadDateFormat();
       if (values['bellepoule-pdf-templates'] !== undefined)
         await usePdfTemplateStore.persist?.rehydrate?.();
       const lang = values['bellepoule-language'] as Language | undefined;

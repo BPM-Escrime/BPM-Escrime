@@ -7,6 +7,7 @@
 import { UI_SCALES } from './uiScale';
 import { UI_DENSITIES } from './uiDensity';
 import { TIME_FORMATS } from './timeFormat';
+import { DATE_FORMATS, DATE_FORMAT_STORAGE_KEY } from './dateFormat';
 import { LOGO_STORAGE_KEY, LOGO_LIBRARY_KEY, sanitizeLogoLibrary } from './logoLibrary';
 import { localToday } from '../../shared/utils/birthDate';
 
@@ -60,6 +61,7 @@ const ENUM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'bellepoule-ui-scale': UI_SCALES.map(String),
   'bellepoule-ui-density': [...UI_DENSITIES],
   'bellepoule-time-format': [...TIME_FORMATS],
+  [DATE_FORMAT_STORAGE_KEY]: [...DATE_FORMATS],
 };
 
 const MAX_VALUE_LENGTH = 8 * 1024 * 1024;
