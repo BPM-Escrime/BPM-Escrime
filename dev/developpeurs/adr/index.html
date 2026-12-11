@@ -3358,6 +3358,11 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <td>Onglet « Salle » d'une journée : requête <code>getDayTimeline</code>, fin estimée par le planificateur de journée recalé, pastille rouge = blocage (règles dans <code>shared/domain/dayTimeline</code>), seuils du poste ; détachable (amende l'ADR-0061)</td>
 <td>Proposée</td>
 </tr>
+<tr>
+<td><a href="0068-indisponibilites-datees-journee/">0068</a></td>
+<td>Indisponibilités datées des arbitres (arrivée, départ) et des pistes d'une journée : table <code>event_day_unavailability</code> (migration 59), opérations du poste sans journal, outils MCP dont trois en écriture ; la panne reste <code>setStripAvailability</code></td>
+<td>Acceptée</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Acceptée</strong> : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
