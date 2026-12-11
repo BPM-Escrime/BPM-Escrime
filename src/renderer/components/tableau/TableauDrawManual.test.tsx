@@ -67,7 +67,7 @@ describe('TableauDrawStart : tirage par la machine', () => {
   it('graine invalide : tirage impossible', () => {
     renderStart();
     fireEvent.change(screen.getByTestId('tableau-draw-seed-input'), { target: { value: '-3' } });
-    expect(screen.getByTestId('tableau-draw-submit')).toBeDisabled();
+    expect(screen.getByTestId('tableau-draw-submit')).toHaveAttribute('aria-disabled', 'true');
     expect(
       drawChoiceRequest({ kind: 'machine', seed: '4294967296', manualOrder: null })
     ).toBeNull();

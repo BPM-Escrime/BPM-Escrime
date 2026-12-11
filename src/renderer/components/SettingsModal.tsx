@@ -32,6 +32,7 @@ import {
   useTimeFormat,
 } from '../services/timeFormat';
 import { Button } from './common/Button';
+import { ReasonButton } from './common/ReasonButton';
 import { Icon } from './common/Icon';
 import {
   SettingsSectionId,
@@ -616,7 +617,8 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                 <Button
                   style={SMALL_BTN}
                   onClick={handleTestWebhook}
-                  disabled={!webhookUrl.trim() || webhookTestStatus === 'testing'}
+                  disabled={webhookTestStatus === 'testing'}
+                  disabledReason={!webhookUrl.trim() && t('disabledReason.url_required')}
                 >
                   {webhookTestStatus === 'testing' ? (
                     <>
@@ -745,13 +747,12 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                   const count = matchCount(section.id);
                   const selected = !searching && section.id === activeSection;
                   return (
-                    <button
+                    <ReasonButton
                       key={section.id}
-                      type="button"
                       role="tab"
                       aria-selected={selected}
                       className={`settings-nav-item${selected ? ' is-active' : ''}`}
-                      disabled={searching && count === 0}
+                      disabledReason={searching && count === 0 && t('disabledReason.no_match')}
                       onClick={() => selectSection(section.id)}
                     >
                       <section.icon size={16} aria-hidden="true" />
@@ -759,7 +760,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
                       {searching && count > 0 && (
                         <span className="settings-nav-count">{count}</span>
                       )}
-                    </button>
+                    </ReasonButton>
                   );
                 })}
               </nav>

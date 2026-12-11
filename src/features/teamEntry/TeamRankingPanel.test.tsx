@@ -11,7 +11,10 @@ import { Category, Fencer, FencerStatus, Gender } from '../../shared/types';
 import type { RankingFilterKey } from '../../shared/domain/ranking/rankingFilters';
 import TeamRankingPanel from './TeamRankingPanel';
 
-const { pdf } = vi.hoisted(() => ({ pdf: vi.fn(async (..._args: unknown[]) => undefined) }));
+const { pdf, printed } = vi.hoisted(() => ({
+  pdf: vi.fn(async (..._args: unknown[]) => undefined),
+  printed: vi.fn(async (..._args: unknown[]) => undefined),
+}));
 vi.mock('../../renderer/hooks/useTranslation', () => ({
   useTranslation: () => ({
     t: (k: string, p?: Record<string, string>) => (p ? `${k}:${Object.values(p).join(',')}` : k),
@@ -20,7 +23,7 @@ vi.mock('../../renderer/hooks/useTranslation', () => ({
 vi.mock('../../renderer/components/Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock('./teamRankingPdf', () => ({
   exportTeamRankingToPDF: pdf,
-  printTeamRanking: vi.fn(async () => undefined),
+  printTeamRanking: printed,
 }));
 
 const team = (id: string, level: number, category: Category, handicap = false): Fencer =>
@@ -110,6 +113,29 @@ describe('TeamRankingPanel : filtres', () => {
     const table = pdf.mock.calls[0][0] as { subtitle: string; rows: unknown[][] };
     expect(table.rows).toHaveLength(1);
     expect(table.subtitle).toContain('teamEntry.handicap');
+  });
+
+  it('impression : classement filtré, critères dans le sous-titre', () => {
+    panel();
+    fireEvent.click(screen.getByLabelText('rankingFilters.handicap_only'));
+    fireEvent.click(screen.getByText('teamEntry.print'));
+    const table = printed.mock.calls[0][0] as { subtitle: string; rows: unknown[][] };
+    expect(table.rows).toHaveLength(1);
+    expect(table.subtitle).toContain('teamEntry.handicap');
+  });
+
+  it('filtre sans équipe : export et impression inactifs, raison donnée (#2638)', () => {
+    panel();
+    fireEvent.change(screen.getByLabelText('rankingFilters.level'), { target: { value: '3' } });
+    fireEvent.click(screen.getByLabelText('rankingFilters.handicap_only'));
+    expect(screen.getByText('teamEntry.no_ranking')).toBeInTheDocument();
+    const print = screen.getByRole('button', { name: 'teamEntry.print' });
+    expect(print).toHaveAttribute('aria-disabled', 'true');
+    expect(print).toHaveAccessibleDescription('disabledReason.nothing_to_print');
+    fireEvent.click(print);
+    fireEvent.click(screen.getByRole('button', { name: 'teamEntry.export_pdf' }));
+    expect(printed).not.toHaveBeenCalled();
+    expect(pdf).not.toHaveBeenCalled();
   });
 
   it('filtres de la formule : seuls ceux-là sont proposés', () => {

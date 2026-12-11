@@ -92,7 +92,11 @@ const TableauRefereeModal: React.FC<TableauRefereeModalProps> = ({
                 key={ref.id}
                 variant={selected ? 'primary' : 'secondary'}
                 onClick={() => toggle(ref.id)}
-                disabled={!selected && pendingIds.length >= maxReferees}
+                disabledReason={
+                  !selected &&
+                  pendingIds.length >= maxReferees &&
+                  t('disabledReason.max_referees', { n: maxReferees })
+                }
                 aria-pressed={selected}
                 style={{ ...REF_BTN, textAlign: 'left' }}
               >

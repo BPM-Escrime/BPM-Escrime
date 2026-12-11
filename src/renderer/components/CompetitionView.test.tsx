@@ -201,7 +201,7 @@ describe('CompetitionView', () => {
     renderView();
     await screen.findByText('Nom1');
     const btn = screen.getByRole('button', { name: /Préparer les poules/ });
-    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('génère les poules, sans rien écrire en base, et passe en préparation', async () => {
@@ -209,7 +209,7 @@ describe('CompetitionView', () => {
     renderView();
     await screen.findByText('Nom1');
     const btn = screen.getByRole('button', { name: /Préparer les poules/ });
-    expect(btn).toBeEnabled();
+    expect(btn).not.toHaveAttribute('aria-disabled');
     fireEvent.click(btn);
     await waitFor(() =>
       expect(document.querySelectorAll('.phase-step')[1]).toHaveClass('phase-step-active')
@@ -296,7 +296,9 @@ describe('CompetitionView', () => {
       expect(steps()[1]).not.toHaveClass('phase-step-disabled');
       expect(steps()[2]).not.toHaveClass('phase-step-disabled');
       // Appel inchangé : « Aller à la préparation », sans régénérer ni alerte (#1992)
-      expect(screen.getByRole('button', { name: /Aller à la préparation/ })).toBeEnabled();
+      expect(screen.getByRole('button', { name: /Aller à la préparation/ })).not.toHaveAttribute(
+        'aria-disabled'
+      );
       expect(screen.queryByRole('button', { name: /Repréparer les poules/ })).toBeNull();
 
       // Poules lancées, rien de modifié en préparation : « Aller aux poules », sans alerte (#1992)

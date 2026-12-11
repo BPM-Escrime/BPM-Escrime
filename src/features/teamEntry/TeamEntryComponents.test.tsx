@@ -74,8 +74,14 @@ describe('Tour en vagues et entrée en équipes : composants (#1118, ADR-0043)',
     fireEvent.click(screen.getByText('poolWaves.launch_wave:1'));
     expect(onLaunchWave).toHaveBeenCalledWith(1);
     rerender(<PoolWaveBar {...props} launchedWave={1} />);
-    expect(screen.getByText('poolWaves.launch_wave:2')).toBeDisabled();
-    expect(screen.getByText('poolWaves.wave_incomplete')).toBeInTheDocument();
+    expect(screen.getByText('poolWaves.launch_wave:2')).toHaveAttribute('aria-disabled', 'true');
+    // Texte visible ; le bouton inactif le reprend comme description (#2638)
+    expect(
+      screen.getByText('poolWaves.wave_incomplete', { selector: '.text-muted' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('poolWaves.launch_wave:2')).toHaveAccessibleDescription(
+      'poolWaves.wave_incomplete'
+    );
     fireEvent.click(screen.getByText('poolWaves.end_waves'));
     expect(onEndWaves).toHaveBeenCalled();
   });

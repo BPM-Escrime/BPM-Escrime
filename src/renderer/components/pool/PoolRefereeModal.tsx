@@ -84,7 +84,9 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
               <Button
                 key={ref.id}
                 onClick={() => onToggle(ref.id)}
-                disabled={disabled}
+                disabledReason={
+                  disabled && t('disabledReason.max_referees', { n: maxRefereesPerPool })
+                }
                 aria-pressed={selected}
                 variant={selected ? 'primary' : 'secondary'}
                 {...REF_PICK_BTN}

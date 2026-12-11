@@ -24,6 +24,8 @@ interface PrintButtonProps {
   /** État des documents imprimés par ce bouton */
   status?: DocumentPrintStatus | PrintSummary | null;
   disabled?: boolean;
+  /** Pourquoi l'impression est impossible : bouton inactif qui le dit (#2638) */
+  disabledReason?: string | false | null;
   'data-testid'?: string;
 }
 
@@ -34,6 +36,7 @@ export const PrintButton: React.FC<PrintButtonProps> = ({
   shortcut,
   status,
   disabled,
+  disabledReason,
   'data-testid': testId,
 }) => (
   <span className="print-button">
@@ -42,6 +45,7 @@ export const PrintButton: React.FC<PrintButtonProps> = ({
       onClick={() => onClick()}
       title={title}
       disabled={disabled}
+      disabledReason={disabledReason}
       aria-keyshortcuts={shortcut}
       data-testid={testId}
       icon={<Icon icon={Printer} />}

@@ -30,6 +30,7 @@ import {
   resolveFencerFileFormat,
 } from '../../shared/utils/fileParser';
 import { Button } from './common/Button';
+import { ReasonButton } from './common/ReasonButton';
 
 interface ImportModalProps {
   format: string;
@@ -155,10 +156,15 @@ const ImportModal: React.FC<ImportModalProps> = ({
           <Button
             variant="primary"
             onClick={handleImport}
-            disabled={
-              isRankingImport
+            disabledReason={
+              (isRankingImport
                 ? !rankingResult || rankingResult.updated === 0
-                : selectedFencers.size === 0 && selectedReferees.size === 0
+                : selectedFencers.size === 0 && selectedReferees.size === 0) &&
+              t(
+                isRankingImport
+                  ? 'disabledReason.nothing_to_update'
+                  : 'disabledReason.nothing_selected'
+              )
             }
           >
             {isRankingImport
@@ -296,18 +302,19 @@ const ImportModal: React.FC<ImportModalProps> = ({
                 {(['fencers', 'referees'] as const).map(v => {
                   const active = (v === 'referees') === showReferees;
                   return (
-                    <button
+                    <ReasonButton
                       key={v}
-                      type="button"
                       role="tab"
                       aria-selected={active}
-                      disabled={v === 'referees' && referees.length === 0}
+                      disabledReason={
+                        v === 'referees' && referees.length === 0 && t('disabledReason.no_referee')
+                      }
                       onClick={() => setView(v)}
                       style={tabStyle(active)}
                     >
                       <strong>{v === 'fencers' ? result.fencers.length : referees.length}</strong>{' '}
                       {t(v === 'fencers' ? 'importModal.found' : 'importModal.referees_found')}
-                    </button>
+                    </ReasonButton>
                   );
                 })}
               </span>

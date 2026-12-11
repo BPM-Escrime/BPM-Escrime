@@ -66,7 +66,7 @@ export const TableauStageBanner: React.FC<TableauStageBannerProps> = ({
         <Button
           variant="primary"
           onClick={() => void close()}
-          disabled={!done}
+          disabledReason={!done && t('tableauStage.hint', { n: stopAt })}
           data-testid="tableau-stage-close"
         >
           {t('tableauStage.close')}

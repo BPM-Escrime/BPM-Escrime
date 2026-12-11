@@ -41,7 +41,7 @@ describe('TableauStageBanner', () => {
     const { rerender } = render(
       <TableauStageBanner competitionId="c" stopAt={2} matches={pending} onClosed={onClosed} />
     );
-    expect(screen.getByTestId('tableau-stage-close')).toBeDisabled();
+    expect(screen.getByTestId('tableau-stage-close')).toHaveAttribute('aria-disabled', 'true');
     rerender(
       <TableauStageBanner
         competitionId="c"

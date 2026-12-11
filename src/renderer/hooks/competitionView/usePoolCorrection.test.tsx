@@ -137,11 +137,11 @@ describe('usePoolCorrection (#1996)', () => {
     act(() => hook.result.current.requestScore(0, matchIndex, flip, apply));
     render(<>{hook.result.current.poolCorrectionDialog}</>);
     const rebuild = screen.getByTestId('pool-correction-rebuild');
-    expect(rebuild).toBeDisabled();
+    expect(rebuild).toHaveAttribute('aria-disabled', 'true');
     fireEvent.change(screen.getByRole('textbox'), {
       target: { value: 'poolCorrection.rebuild_word' },
     });
-    expect(rebuild).toBeEnabled();
+    expect(rebuild).not.toHaveAttribute('aria-disabled');
     await act(async () => fireEvent.click(rebuild));
     expect(apply).toHaveBeenCalledWith('poolCorrection.reason_rebuild', true);
     // Repli local (apply ne rend pas « recorded ») : tableau retiré par l'écran
@@ -257,7 +257,7 @@ describe('usePoolCorrection (#1996)', () => {
       act(() => hook.result.current.requestRebuild());
       render(<>{hook.result.current.poolCorrectionDialog}</>);
       const rebuild = screen.getByTestId('pool-correction-rebuild');
-      expect(rebuild).toBeDisabled();
+      expect(rebuild).toHaveAttribute('aria-disabled', 'true');
       act(() => fireEvent.click(rebuild));
       expect(fns.setTableauMatches).not.toHaveBeenCalled();
       fireEvent.change(screen.getByRole('textbox'), {

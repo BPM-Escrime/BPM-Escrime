@@ -124,6 +124,9 @@
   --tw-gray-900: #111827;
   --tw-blue-700: #1d4ed8;
   --tw-green-600: #16a34a;
+  /* Fonds verts sous un texte blanc : 5:1 et 7:1 (RGAA 3.2, #2638) */
+  --tw-green-700: #15803d;
+  --tw-green-800: #166534;
   --tw-pink-700: #be185d;
   --tw-red-900: #7f1d1d;
   --tw-slate-300: #cbd5e1;

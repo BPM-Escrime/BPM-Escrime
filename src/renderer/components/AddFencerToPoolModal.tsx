@@ -188,7 +188,12 @@ const AddFencerToPoolModalComponent: React.FC<AddFencerToPoolModalProps> = ({
 
         <div className="modal-footer">
           <Button onClick={onClose}>{t('actions.cancel')}</Button>
-          <Button variant="primary" onClick={handleAdd} disabled={!selectedFencer || isLoading}>
+          <Button
+            variant="primary"
+            onClick={handleAdd}
+            disabled={isLoading}
+            disabledReason={!selectedFencer && t('disabledReason.select_fencer')}
+          >
             {isLoading ? t('addFencerPool.adding') : t('addFencerPool.add')}
           </Button>
         </div>

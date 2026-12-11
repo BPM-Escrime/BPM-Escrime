@@ -147,6 +147,6 @@ describe('AddFencerToPoolModal', () => {
       <AddFencerToPoolModal pool={pool} competitionId="c1" onConfirm={vi.fn()} onClose={vi.fn()} />
     );
     await screen.findByText(/Martin/);
-    expect(screen.getByText('Ajouter le tireur')).toBeDisabled();
+    expect(screen.getByText('Ajouter le tireur')).toHaveAttribute('aria-disabled', 'true');
   });
 });
