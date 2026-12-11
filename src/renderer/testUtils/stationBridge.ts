@@ -53,6 +53,7 @@ const MAPPING: Record<
   listBusyElsewhere: ['eventDay', 'getBusyElsewhere', i => [i.competitionId]],
   getDayStripOccupation: ['eventDay', 'getStripOccupation', i => [i.dayId]],
   getDayStripBoard: ['eventDay', 'getStripBoard', i => [i.dayId]],
+  getDayTimeline: ['eventDay', 'getTimeline', i => [i.dayId]],
   assignDayStrip: ['eventDay', 'assignStrip', i => [i.dayId, i.strip, i.key]],
   setDayStripRule: ['eventDay', 'setStripRule', i => [i.dayId, i.strip, i.rule]],
   setDayAutoAssign: ['eventDay', 'setAutoAssign', i => [i.dayId, i.on]],

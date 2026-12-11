@@ -6,7 +6,7 @@
  * Licensed under GPL-3.0
  */
 import type { DatabaseManager } from '../../database';
-import type { DayStripBoard } from '../../shared/types/eventDay';
+import type { DayLiveArena, DayStripBoard } from '../../shared/types/eventDay';
 import {
   assignStrip,
   autoAssignStrips,
@@ -31,6 +31,8 @@ const AUTO_ASSIGN_MS = 5000;
 export interface DayStripService {
   board(dayId: unknown): DayStripBoard | null;
   assign(dayId: unknown, strip: unknown, key: unknown): boolean;
+  /** Arènes des épreuves de la journée servies aux tablettes (onglet Salle, docs/adr/0067) */
+  arenas(dayId: unknown): DayLiveArena[];
   /** Arrête l'affectation automatique périodique */
   dispose(): void;
 }
@@ -91,5 +93,14 @@ export function createDayStripService(ctx: DayStripServiceContext): DayStripServ
     }
   }, ctx.autoAssignIntervalMs ?? AUTO_ASSIGN_MS);
   timer.unref?.();
-  return { board, assign, dispose: () => clearInterval(timer) };
+  const arenas = (dayId: unknown): DayLiveArena[] => {
+    if (typeof dayId !== 'string') return [];
+    return eventsOf(dayId).flatMap(e =>
+      e.server.hasSession()
+        ? e.server.getArenas().map(a => ({ competitionId: e.competitionId, ...a }))
+        : []
+    );
+  };
+
+  return { board, assign, arenas, dispose: () => clearInterval(timer) };
 }

@@ -113,6 +113,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['eventDay.getBusyElsewhere', () => api.eventDay.getBusyElsewhere('c1')],
   ['eventDay.getStripOccupation', () => api.eventDay.getStripOccupation('d1')],
   ['eventDay.getStripBoard', () => api.eventDay.getStripBoard('d1')],
+  ['eventDay.getTimeline', () => api.eventDay.getTimeline('d1')],
   ['eventDay.assignStrip', () => api.eventDay.assignStrip('d1', 2, 'c1:pool:p1')],
   ['eventDay.setStripRule', () => api.eventDay.setStripRule('d1', 2, rule)],
   ['eventDay.setStripRule (levée)', () => api.eventDay.setStripRule('d1', 2, null)],

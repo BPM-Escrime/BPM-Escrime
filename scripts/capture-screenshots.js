@@ -612,6 +612,12 @@ async function main() {
     await win.locator('select[aria-label="Trier les compétitions"]').selectOption('start_asc');
     await click('button:has-text("Regrouper par journée")');
     await shot('38-accueil-journees');
+    // Onglet Salle de la journée : vue simple (#2706, docs/adr/0067)
+    await click('button:has-text("Onglet Salle")');
+    await win.waitForTimeout(1500);
+    await shot('39-onglet-salle');
+    await click('button[aria-label="Fermer l\'onglet Salle"]');
+    await win.waitForTimeout(500);
     await click('button:has-text("Regrouper par journée")');
     await win.locator('select[aria-label="Trier les compétitions"]').selectOption('date_desc');
 

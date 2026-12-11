@@ -481,7 +481,12 @@
     "developer_mode_hint": "Outils de démonstration, de test et de formation, à laisser éteints en compétition : remplissage automatique des scores (poule et tableau) et bouton « Match précédent » de la tablette d'arbitre. Aucune règle n'est modifiée.",
     "developer_mode_enable": "Activer le mode développeur",
     "developer_mode_error": "Impossible d'enregistrer le réglage.",
-    "section_client_server": "Mode Client-Serveur"
+    "section_client_server": "Mode Client-Serveur",
+    "day_alert_title": "Onglet Salle : pastille rouge",
+    "day_alert_hint": "Rouge quand des tireurs attendent sans que rien ne se joue : phase terminée non enchaînée, piste libre avec du travail en attente, match appelé non commencé. Réglage commun à tous les postes de cette base.",
+    "day_alert_enable": "Afficher la pastille rouge",
+    "day_alert_minutes": "Seuil (minutes)",
+    "day_alert_error": "Le réglage de la pastille rouge n'a pas pu être enregistré."
   },
   "actions": {
     "undo": "Annuler",
@@ -5143,5 +5148,32 @@
     "name_required": "Saisissez d'abord un nom",
     "title_required": "Saisissez d'abord un titre",
     "scores_required": "Saisissez d'abord les deux scores"
+  },
+  "dayRoom": {
+    "tab": "Salle",
+    "tab_name": "Salle · {{name}}",
+    "open": "Onglet Salle",
+    "close_tab": "Fermer l'onglet Salle",
+    "title": "Salle · {{name}}",
+    "caption": "Épreuves de la journée {{name}}",
+    "loading": "Chargement de la journée…",
+    "load_error": "Journée introuvable ou illisible",
+    "no_competition": "Aucune épreuve rattachée à cette journée",
+    "updated": "Mis à jour à {{time}}",
+    "summary_blocked": "Épreuves bloquées : {{n}}",
+    "alert_off": "Pastille rouge désactivée dans les Paramètres (Salles)",
+    "col_competition": "Épreuve",
+    "col_progress": "Phase et avancement",
+    "col_start": "Début annoncé",
+    "col_end": "Fin estimée",
+    "col_status": "État",
+    "end_hint": "Estimée par le planificateur de journée : pistes et arbitres partagés, durées de référence",
+    "status_blocked": "Bloquée",
+    "status_unscheduled": "Sans horaire",
+    "status_finished": "Terminée",
+    "block_phase_settled": "Phase terminée, suite non lancée depuis {{n}} min",
+    "block_strip_idle": "Piste {{strip}} libre, travail en attente depuis {{n}} min",
+    "block_match_waiting": "Piste {{strip}} : match appelé, non commencé depuis {{n}} min",
+    "legend": "Rouge : des tireurs attendent sans que rien ne se joue. Gris : aucune heure de fin annoncée, pas de jugement."
   }
 }

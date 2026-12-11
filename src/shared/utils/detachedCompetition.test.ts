@@ -7,6 +7,10 @@ import {
   detachedCompetitionDirty,
   detachedCompetitionId,
   detachedCompetitionUrl,
+  detachedDayId,
+  detachedDayUrl,
+  detachedWindowKey,
+  isDayWindowMessage,
   isDetachedMessage,
   postMessageTarget,
 } from './detachedCompetition';
@@ -68,5 +72,21 @@ describe('detachedCompetition', () => {
     expect(postMessageTarget('null')).toBe('*');
     expect(postMessageTarget('file://')).toBe('*');
     expect(postMessageTarget('http://localhost:8066')).toBe('http://localhost:8066');
+  });
+
+  it('onglet Salle d’une journée (ADR-0067) : adresse, clé de fenêtre, messages', () => {
+    const url = detachedDayUrl('file:///opt/bpm/dist/renderer/index.html?x=1', 'day-1');
+    expect(url).toBe('file:///opt/bpm/dist/renderer/index.html#detached-day=day-1');
+    expect(detachedDayId(url)).toBe('day-1');
+    expect(detachedCompetitionId(url)).toBeNull();
+    expect(detachedWindowKey(url)).toBe('day:day-1');
+    expect(detachedWindowKey(detachedCompetitionUrl('file:///a/index.html', 'c1'))).toBe('c1');
+    expect(detachedWindowKey('file:///a/index.html')).toBeNull();
+    expect(detachedDayId('file:///a/index.html#detached-day=..%2Fx')).toBeNull();
+    expect(() => detachedDayUrl('file:///a/index.html', '../x')).toThrow();
+    expect(isDayWindowMessage({ type: 'bpm:attach-day', dayId: 'd1' })).toBe(true);
+    expect(isDayWindowMessage({ type: 'bpm:close-day-window', dayId: 'd1' })).toBe(true);
+    expect(isDayWindowMessage({ type: 'bpm:attach-day', dayId: '../x' })).toBe(false);
+    expect(isDayWindowMessage({ type: 'bpm:attach-competition', dayId: 'd1' })).toBe(false);
   });
 });

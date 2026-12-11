@@ -481,7 +481,12 @@
     "developer_mode_title": "Modo programador",
     "developer_mode_hint": "Ferramentas de demonstração, teste e formação, a deixar desligadas em competição: preenchimento automático das pontuações (poule e quadro) e botão « Combate anterior » do tablet do árbitro. Nenhuma regra é alterada.",
     "developer_mode_enable": "Ativar o modo programador",
-    "developer_mode_error": "Não foi possível guardar a definição."
+    "developer_mode_error": "Não foi possível guardar a definição.",
+    "day_alert_title": "Separador Sala: indicador vermelho",
+    "day_alert_hint": "Vermelho quando os atiradores esperam sem que nada se dispute: fase terminada sem seguimento, pista livre com trabalho em espera, assalto chamado não iniciado. Comum a todos os postos desta base.",
+    "day_alert_enable": "Mostrar o indicador vermelho",
+    "day_alert_minutes": "Limiar (minutos)",
+    "day_alert_error": "Não foi possível guardar a definição do indicador vermelho."
   },
   "actions": {
     "undo": "Desfazer",
@@ -5143,5 +5148,32 @@
     "name_required": "Introduza primeiro um nome",
     "title_required": "Introduza primeiro um título",
     "scores_required": "Introduza primeiro as duas pontuações"
+  },
+  "dayRoom": {
+    "tab": "Sala",
+    "tab_name": "Sala · {{name}}",
+    "open": "Separador Sala",
+    "close_tab": "Fechar o separador Sala",
+    "title": "Sala · {{name}}",
+    "caption": "Provas do dia {{name}}",
+    "loading": "A carregar o dia…",
+    "load_error": "Dia não encontrado ou ilegível",
+    "no_competition": "Nenhuma prova associada a este dia",
+    "updated": "Atualizado às {{time}}",
+    "summary_blocked": "Provas bloqueadas: {{n}}",
+    "alert_off": "Indicador vermelho desativado nas Definições (Salas)",
+    "col_competition": "Prova",
+    "col_progress": "Fase e progresso",
+    "col_start": "Início anunciado",
+    "col_end": "Fim estimado",
+    "col_status": "Estado",
+    "end_hint": "Estimado pelo planeador do dia: pistas e árbitros partilhados, durações de referência",
+    "status_blocked": "Bloqueada",
+    "status_unscheduled": "Sem horário",
+    "status_finished": "Terminada",
+    "block_phase_settled": "Fase terminada, a seguinte não iniciada há {{n}} min",
+    "block_strip_idle": "Pista {{strip}} livre, trabalho em espera há {{n}} min",
+    "block_match_waiting": "Pista {{strip}}: assalto chamado, não iniciado há {{n}} min",
+    "legend": "Vermelho: há atiradores à espera sem que nada se dispute. Cinzento: sem hora de fim anunciada, sem juízo."
   }
 }

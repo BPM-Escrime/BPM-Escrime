@@ -7,9 +7,14 @@ import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 
-vi.mock('../../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('../../hooks/useTranslation', () => ({
+  useTranslation: () => ({
+    t: (k: string, p?: Record<string, unknown>) => (p?.name ? `${k}|${String(p.name)}` : k),
+  }),
+}));
 import { AppTabBar } from './AppTabBar';
 import type { OpenCompetition } from '../../hooks/useAppState';
+import fr from '../../locales/fr.json';
 
 const comp = (id: string, title: string) =>
   ({
@@ -118,5 +123,40 @@ describe('AppTabBar', () => {
       />
     );
     expect(screen.queryByLabelText('app.detach_tab')).toBeNull();
+  });
+
+  it('onglet Salle : « Salle · nom », actif, détacher et fermer sans changer de vue (#2706)', () => {
+    expect((fr as { dayRoom: { tab_name: string } }).dayRoom.tab_name).toBe('Salle · {{name}}');
+    const props = {
+      onOpenDay: vi.fn(),
+      onCloseDay: vi.fn(),
+      onDetachDay: vi.fn(),
+    };
+    render(
+      <AppTabBar
+        view="day"
+        activeTabId={null}
+        openCompetitions={[]}
+        setOpenCompetitions={vi.fn()}
+        clubTabOpen={false}
+        clubIcon={() => null}
+        onHome={vi.fn()}
+        onOpenClub={vi.fn()}
+        onCloseClub={vi.fn()}
+        onSwitchTab={vi.fn()}
+        onCloseTab={vi.fn()}
+        dayTab={{ id: 'd1', name: 'Samedi' }}
+        {...props}
+      />
+    );
+    const tab = screen.getByText('dayRoom.tab_name|Samedi');
+    expect(tab.closest('button')).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(tab);
+    expect(props.onOpenDay).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText('app.detach_tab'));
+    fireEvent.click(screen.getByLabelText('dayRoom.close_tab'));
+    expect(props.onDetachDay).toHaveBeenCalled();
+    expect(props.onCloseDay).toHaveBeenCalled();
+    expect(props.onOpenDay).toHaveBeenCalledTimes(1);
   });
 });

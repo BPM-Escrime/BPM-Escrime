@@ -13,6 +13,7 @@ import {
 } from '../../../shared/utils/eventDay';
 import { normalizeStripRule } from '../../../shared/utils/stripRules';
 import { portOf, refuse, type StationHandler } from './stationSupport';
+import { getDayTimeline } from './dayTimeline';
 
 /** Synchronise les arbitres de la journée dans toutes ses épreuves */
 export function syncDay(db: DatabaseManager, dayId: string): { added: number; updated: number } {
@@ -59,6 +60,7 @@ type EventDayOps =
   | 'syncEventDayReferees'
   | 'listBusyElsewhere'
   | 'getDayStripBoard'
+  | 'getDayTimeline'
   | 'getDayStripOccupation'
   | 'assignDayStrip'
   | 'setDayStripRule'
@@ -97,6 +99,7 @@ export const eventDayHandlers: { [N in EventDayOps]: StationHandler<N> } = {
       );
     }),
   getDayStripBoard: (ctx, { dayId }) => refuse(() => portOf(ctx).dayStrips.board(dayId)),
+  getDayTimeline: (ctx, { dayId }) => getDayTimeline(ctx, dayId),
   getDayStripOccupation: (ctx, { dayId }) =>
     refuse(() => ctx.db.eventDays.getStripOccupation(dayId)),
   assignDayStrip: (ctx, { dayId, strip, key }) =>

@@ -16,7 +16,7 @@ import {
   isPermissionAllowed,
   permissionCheckUrl,
 } from './windowSecurity';
-import { detachedCompetitionId } from '../shared/utils/detachedCompetition';
+import { detachedWindowKey } from '../shared/utils/detachedCompetition';
 import {
   cascade,
   fitPlacement,
@@ -125,7 +125,8 @@ export function createMainWindow({
   };
   const pending = new Map<string, FittedPlacement>();
   wc.setWindowOpenHandler(details => {
-    const competitionId = isApp(details.url) ? detachedCompetitionId(details.url) : null;
+    // Épreuve, ou onglet Salle d'une journée (`day:<id>`, ADR-0067 §6)
+    const competitionId = isApp(details.url) ? detachedWindowKey(details.url) : null;
     if (!competitionId) return openExternalOnly(details);
     const placed = placementFor(competitionId);
     if (placed) pending.set(competitionId, placed);
@@ -171,7 +172,7 @@ export function createMainWindow({
   wc.on('did-create-window', (child, details) => {
     const childContents = child.webContents;
     const childId = childContents.id;
-    const competitionId = detachedCompetitionId(details.url) ?? '';
+    const competitionId = detachedWindowKey(details.url) ?? '';
     appContentsIds.add(childId);
     detachedWindows.set(child, competitionId);
     guardContents(childContents);

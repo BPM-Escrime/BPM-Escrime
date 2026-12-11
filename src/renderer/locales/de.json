@@ -594,7 +594,12 @@
     "developer_mode_title": "Entwicklermodus",
     "developer_mode_hint": "Werkzeuge für Demonstration, Tests und Schulung, im Wettkampf ausgeschaltet lassen: automatisches Ausfüllen der Ergebnisse (Gruppe und Turnierbaum) und die Schaltfläche „Vorheriges Gefecht“ auf dem Kampfrichter-Tablet. Keine Regel wird geändert.",
     "developer_mode_enable": "Entwicklermodus aktivieren",
-    "developer_mode_error": "Einstellung konnte nicht gespeichert werden."
+    "developer_mode_error": "Einstellung konnte nicht gespeichert werden.",
+    "day_alert_title": "Reiter Halle: rote Markierung",
+    "day_alert_hint": "Rot, wenn Fechter warten, ohne dass gefochten wird: Phase beendet ohne Fortsetzung, freie Bahn mit wartender Arbeit, aufgerufenes Gefecht nicht begonnen. Gilt für alle Arbeitsplätze dieser Datenbank.",
+    "day_alert_enable": "Rote Markierung anzeigen",
+    "day_alert_minutes": "Schwelle (Minuten)",
+    "day_alert_error": "Die Einstellung der roten Markierung konnte nicht gespeichert werden."
   },
   "shortcuts": {
     "category_actions": "Aktionen",
@@ -5143,5 +5148,32 @@
     "name_required": "Geben Sie zuerst einen Namen ein",
     "title_required": "Geben Sie zuerst einen Titel ein",
     "scores_required": "Geben Sie zuerst beide Ergebnisse ein"
+  },
+  "dayRoom": {
+    "tab": "Halle",
+    "tab_name": "Halle · {{name}}",
+    "open": "Reiter Halle",
+    "close_tab": "Reiter Halle schließen",
+    "title": "Halle · {{name}}",
+    "caption": "Turniere des Tages {{name}}",
+    "loading": "Tag wird geladen…",
+    "load_error": "Tag nicht gefunden oder nicht lesbar",
+    "no_competition": "Diesem Tag ist kein Turnier zugeordnet",
+    "updated": "Aktualisiert um {{time}}",
+    "summary_blocked": "Blockierte Turniere: {{n}}",
+    "alert_off": "Rote Markierung in den Einstellungen (Hallen) ausgeschaltet",
+    "col_competition": "Turnier",
+    "col_progress": "Phase und Fortschritt",
+    "col_start": "Angekündigter Beginn",
+    "col_end": "Voraussichtliches Ende",
+    "col_status": "Status",
+    "end_hint": "Vom Tagesplaner geschätzt: geteilte Bahnen und Kampfrichter, Referenzdauern",
+    "status_blocked": "Blockiert",
+    "status_unscheduled": "Ohne Zeitplan",
+    "status_finished": "Beendet",
+    "block_phase_settled": "Phase beendet, nächste seit {{n}} Min. nicht gestartet",
+    "block_strip_idle": "Bahn {{strip}} frei, Arbeit wartet seit {{n}} Min.",
+    "block_match_waiting": "Bahn {{strip}}: Gefecht aufgerufen, seit {{n}} Min. nicht begonnen",
+    "legend": "Rot: Fechter warten, ohne dass gefochten wird. Grau: kein angekündigtes Ende, keine Bewertung."
   }
 }

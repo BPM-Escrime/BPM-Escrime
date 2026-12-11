@@ -65,6 +65,7 @@ export type SettingsItemId =
   | 'match_durations'
   | 'salve_animation'
   | 'birthday_cake'
+  | 'day_alert'
   | 'laser_counter_attack'
   | 'laser_salve'
   | 'station_server'
@@ -215,6 +216,15 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
       {
         id: 'match_durations',
         keys: ['settings.durations_title', 'settings.durations_hint'],
+      },
+      {
+        id: 'day_alert',
+        keys: [
+          'settings.day_alert_title',
+          'settings.day_alert_hint',
+          'settings.day_alert_enable',
+          'settings.day_alert_minutes',
+        ],
       },
     ],
   },

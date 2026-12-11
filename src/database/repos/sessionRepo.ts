@@ -34,6 +34,17 @@ export class SessionRepo {
     }
   }
 
+  /** Heure ISO de la dernière écriture de l'état de session ; null si aucun (docs/adr/0067) */
+  public getSessionUpdatedAt(competitionId: string): string | null {
+    if (!this.sql.db) return null;
+    validateId(competitionId, 'competitionId');
+    const row = this.sql.queryOne<{ updated_at: string | null }>(
+      'SELECT updated_at FROM session_state WHERE competition_id = ?',
+      [sanitizeId(competitionId)]
+    );
+    return row?.updated_at ?? null;
+  }
+
   public clearSessionState(competitionId: string): void {
     if (!this.sql.db) throw new Error('Database not open');
     validateId(competitionId, 'competitionId');

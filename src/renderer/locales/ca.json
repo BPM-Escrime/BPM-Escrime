@@ -481,7 +481,12 @@
     "developer_mode_title": "Mode desenvolupador",
     "developer_mode_hint": "Eines de demostració, de prova i de formació, que cal deixar desactivades en competició: emplenament automàtic dels resultats (pool i quadre) i botó « Combat anterior » de la tauleta de l'àrbitre. No es modifica cap regla.",
     "developer_mode_enable": "Activa el mode desenvolupador",
-    "developer_mode_error": "No s'ha pogut desar la configuració."
+    "developer_mode_error": "No s'ha pogut desar la configuració.",
+    "day_alert_title": "Pestanya Sala: indicador vermell",
+    "day_alert_hint": "Vermell quan els tiradors esperen sense que es jugui res: fase acabada sense continuació, pista lliure amb feina en espera, assalt cridat sense començar. Comú a tots els llocs d'aquesta base.",
+    "day_alert_enable": "Mostra l'indicador vermell",
+    "day_alert_minutes": "Llindar (minuts)",
+    "day_alert_error": "No s'ha pogut desar la configuració de l'indicador vermell."
   },
   "actions": {
     "undo": "Desfés",
@@ -5143,5 +5148,32 @@
     "name_required": "Introduïu primer un nom",
     "title_required": "Introduïu primer un títol",
     "scores_required": "Introduïu primer les dues puntuacions"
+  },
+  "dayRoom": {
+    "tab": "Sala",
+    "tab_name": "Sala · {{name}}",
+    "open": "Pestanya Sala",
+    "close_tab": "Tanca la pestanya Sala",
+    "title": "Sala · {{name}}",
+    "caption": "Proves de la jornada {{name}}",
+    "loading": "S'està carregant la jornada…",
+    "load_error": "Jornada no trobada o il·legible",
+    "no_competition": "Cap prova vinculada a aquesta jornada",
+    "updated": "Actualitzat a les {{time}}",
+    "summary_blocked": "Proves bloquejades: {{n}}",
+    "alert_off": "Indicador vermell desactivat a la Configuració (Sales)",
+    "col_competition": "Prova",
+    "col_progress": "Fase i avenç",
+    "col_start": "Inici anunciat",
+    "col_end": "Fi estimada",
+    "col_status": "Estat",
+    "end_hint": "Estimada pel planificador de la jornada: pistes i àrbitres compartits, durades de referència",
+    "status_blocked": "Bloquejada",
+    "status_unscheduled": "Sense horari",
+    "status_finished": "Acabada",
+    "block_phase_settled": "Fase acabada, la següent sense començar des de fa {{n}} min",
+    "block_strip_idle": "Pista {{strip}} lliure, feina en espera des de fa {{n}} min",
+    "block_match_waiting": "Pista {{strip}}: assalt cridat, sense començar des de fa {{n}} min",
+    "legend": "Vermell: hi ha tiradors esperant sense que es jugui res. Gris: cap hora de fi anunciada, cap judici."
   }
 }

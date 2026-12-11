@@ -82,6 +82,16 @@ export class EventLogRepo {
     return Number(row?.r ?? 0);
   }
 
+  /** Heure ISO du dernier événement du journal de l'épreuve ; null si aucun (docs/adr/0067) */
+  public getLastEventAt(competitionId: string): string | null {
+    if (!this.sql.db) return null;
+    const row = this.sql.queryOne<{ at: string | null }>(
+      'SELECT at FROM competition_events WHERE competition_id = ? ORDER BY revision DESC LIMIT 1',
+      [competitionId]
+    );
+    return row?.at ?? null;
+  }
+
   /** Commande déjà inscrite au journal de l'épreuve (idempotence, ADR-0007) */
   public hasCommand(competitionId: string, commandId: string): boolean {
     if (!this.sql.db) return false;

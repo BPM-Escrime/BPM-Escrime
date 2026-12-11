@@ -1,0 +1,391 @@
+import { describe, expect, it } from 'vitest';
+import { FencerStatus, MatchStatus } from '../../types';
+import { unitMs } from '../planning/dayPlanner';
+import {
+  announcedStart,
+  blockSignals,
+  blockedThresholdMinutes,
+  DEFAULT_BLOCKED_MINUTES,
+  estimatedEnds,
+  fixedBlocksOf,
+  formulaFactsOf,
+  isCompetitionDone,
+  isMatchTouched,
+  isPhaseSettled,
+  latestActivity,
+  isTableauDone,
+  localTimeAt,
+  observedFor,
+  plannerInputOf,
+  poolFactsOf,
+  refereesByWeapon,
+  tableauFactsOf,
+  timelineFencerCount,
+  timelineStatus,
+  trackFirstSeen,
+  waitingKeys,
+  type CompetitionFacts,
+  type DayFacts,
+} from './dayTimeline';
+
+const MIN = 60_000;
+const NOW = Date.UTC(2026, 11, 12, 10, 0);
+
+const facts = (over: Partial<CompetitionFacts> = {}): CompetitionFacts => ({
+  id: 'c1',
+  weapon: 'E',
+  fencers: 14,
+  team: false,
+  scratchAt: null,
+  order: 0,
+  pools: true,
+  poolSize: 7,
+  poolMaxScore: 5,
+  tableau: true,
+  tableauMaxScore: 15,
+  poolFacts: [],
+  tableauFacts: [],
+  lastActivityAt: null,
+  finished: false,
+  ...over,
+});
+
+const day = (competitions: CompetitionFacts[], over: Partial<DayFacts> = {}): DayFacts => ({
+  competitions,
+  stripCount: 4,
+  now: NOW,
+  ...over,
+});
+
+describe('dayTimeline : fin estimée (planificateur recalé, ADR-0067 §3)', () => {
+  it('épreuve à venir : fin après maintenant, poules puis tableau', () => {
+    const ends = estimatedEnds(day([facts()]));
+    expect(ends.get('c1')).toBeGreaterThan(NOW + 30 * MIN);
+  });
+
+  it('ne place rien avant l’horaire de début', () => {
+    const late = estimatedEnds(day([facts({ scratchAt: NOW + 120 * MIN })])).get('c1')!;
+    const asap = estimatedEnds(day([facts()])).get('c1')!;
+    expect(late - asap).toBe(120 * MIN);
+  });
+
+  it('épreuve terminée, par équipes ou sans tireur : pas d’estimation', () => {
+    const ends = estimatedEnds(
+      day([
+        facts({ id: 'done', finished: true }),
+        facts({ id: 'team', team: true }),
+        facts({ id: 'empty', fencers: 1 }),
+      ])
+    );
+    expect([...ends.values()]).toEqual([null, null, null]);
+  });
+
+  it('journée sans piste : pas d’estimation', () => {
+    expect(estimatedEnds(day([facts()], { stripCount: 0 })).get('c1')).toBeNull();
+  });
+
+  it('deux épreuves sur les mêmes pistes finissent plus tard qu’une seule', () => {
+    const alone = estimatedEnds(day([facts()], { stripCount: 2 })).get('c1')!;
+    const shared = estimatedEnds(
+      day([facts(), facts({ id: 'c2', order: 1 })], { stripCount: 2 })
+    ).get('c2')!;
+    expect(shared).toBeGreaterThan(alone);
+  });
+
+  it('poules réglées figées dans le passé, poule commencée figée à partir de maintenant', () => {
+    const c = facts({
+      lastActivityAt: NOW - 5 * MIN,
+      poolFacts: [
+        { number: 1, size: 7, entered: 21, total: 21, strip: 1 },
+        { number: 2, size: 7, entered: 10, total: 21, strip: 2 },
+      ],
+    });
+    const input = plannerInputOf(day([c]));
+    expect(input.events[0].poolSizes).toEqual([7, 7]);
+    const [done, started] = fixedBlocksOf(c, input.events[0], 4, NOW);
+    expect(done).toMatchObject({ id: 'c1:pool:1', strips: [1], start: NOW - 5 * MIN });
+    expect(started).toMatchObject({ id: 'c1:pool:2', strips: [2], start: NOW });
+    expect(started.end).toBeGreaterThan(NOW);
+  });
+
+  it('poule commencée : jusqu’à maintenant + matchs restants × durée unitaire, sur sa piste', () => {
+    const c = facts({ poolFacts: [{ number: 1, size: 7, entered: 10, total: 21, strip: 3 }] });
+    const event = plannerInputOf(day([c])).events[0];
+    const [started] = fixedBlocksOf(c, event, 4, NOW);
+    expect(started).toEqual({
+      id: 'c1:pool:1',
+      strips: [3],
+      start: NOW,
+      end: NOW + 11 * unitMs(event, 'pool'),
+    });
+  });
+
+  it('tableau construit : qualifiés lus sur le premier tour, pas de poules replanifiées', () => {
+    const c = facts({
+      fencers: 14,
+      tableauFacts: [
+        { size: 16, entered: 6, total: 6 },
+        { size: 8, entered: 1, total: 4 },
+      ],
+    });
+    const input = plannerInputOf(day([c]));
+    expect(input.events[0]).toMatchObject({ pools: false, qualifiers: 14 });
+    const ids = input.fixed!.map(f => f.id);
+    expect(ids).toEqual(['c1:T16', 'c1:T8']);
+  });
+});
+
+describe('dayTimeline : entrée du planificateur (ADR-0067 §3)', () => {
+  it('tour de tableau commencé : restants répartis sur les pistes de la journée', () => {
+    const c = facts({ tableauFacts: [{ size: 16, entered: 2, total: 8 }] });
+    const event = plannerInputOf(day([c])).events[0];
+    const unit = fixedBlocksOf(c, event, 6, NOW)[0].end - NOW; // 6 restants, 6 pistes : 1 vague
+    const narrow = fixedBlocksOf(c, event, 4, NOW)[0]; // 6 restants, 4 pistes : 2 vagues
+    const single = fixedBlocksOf(c, event, 1, NOW)[0]; // 1 piste : 6 vagues
+    expect(narrow).toMatchObject({ id: 'c1:T16', strips: [], start: NOW });
+    expect(narrow.end - NOW).toBe(2 * unit);
+    expect(single.end - NOW).toBe(6 * unit);
+  });
+
+  it('poules tirées non commencées : tailles au planificateur, piste non figée', () => {
+    const c = facts({
+      poolFacts: [
+        { number: 1, size: 6, entered: 0, total: 15, strip: 1 },
+        { number: 2, size: 5, entered: 0, total: 10, strip: 2 },
+      ],
+    });
+    const input = plannerInputOf(day([c]));
+    expect(input.events[0].poolSizes).toEqual([6, 5]);
+    expect(input.fixed).toEqual([]);
+  });
+
+  it('pistes et leurs réservations, arbitres, durées et heure transmis au planificateur', () => {
+    const durations: DayFacts['durations'] = { settings: [], history: [], changeoverMs: 30_000 };
+    const input = plannerInputOf(
+      day([facts()], {
+        stripCount: 2,
+        stripRules: { 2: { weapons: ['S'] } } as unknown as DayFacts['stripRules'],
+        referees: { E: 3 },
+        durations,
+      })
+    );
+    expect(input.strips).toEqual([{ number: 1 }, { number: 2, rule: { weapons: ['S'] } }]);
+    expect(input.referees).toEqual({ E: 3 });
+    expect(input.durations).toBe(durations);
+    expect(input.now).toBe(NOW);
+  });
+
+  it('taille de poule de la formule absente : défaut 7', () => {
+    const c = facts({ poolSize: undefined });
+    expect(plannerInputOf(day([c])).events[0].poolSize).toBe(7);
+    expect(plannerInputOf(day([facts({ poolSize: 5 })])).events[0].poolSize).toBe(5);
+  });
+});
+
+describe('dayTimeline : pastille (ADR-0067 §4)', () => {
+  const threshold = 10 * MIN;
+  const base = {
+    phase: { kind: 'pools' as const, round: 1 },
+    matchesEntered: 42,
+    matchesTotal: 42,
+    lastActivityAt: NOW - 18 * MIN,
+    idleStrips: [],
+    waitingMatches: [],
+  };
+
+  it('phase réglée non enchaînée depuis le seuil : rouge', () => {
+    expect(blockSignals(base, NOW, threshold)).toEqual([
+      { kind: 'phase_settled', since: NOW - 18 * MIN },
+    ]);
+  });
+
+  it('phase réglée depuis moins que le seuil, ou pas réglée : rien', () => {
+    expect(blockSignals({ ...base, lastActivityAt: NOW - 3 * MIN }, NOW, threshold)).toEqual([]);
+    expect(blockSignals({ ...base, matchesEntered: 41 }, NOW, threshold)).toEqual([]);
+  });
+
+  it('piste libre et match chargé sans touche : depuis leur première observation', () => {
+    const signals = blockSignals(
+      {
+        ...base,
+        matchesEntered: 10,
+        idleStrips: [
+          { strip: 4, since: NOW - 12 * MIN },
+          { strip: 5, since: NOW - 2 * MIN },
+        ],
+        waitingMatches: [{ strip: 2, since: NOW - 11 * MIN }],
+      },
+      NOW,
+      threshold
+    );
+    expect(signals).toEqual([
+      { kind: 'strip_idle', since: NOW - 12 * MIN, strip: 4 },
+      { kind: 'match_waiting', since: NOW - 11 * MIN, strip: 2 },
+    ]);
+  });
+
+  it('phase réglée : poules et barrages ; le tableau réglé termine l’épreuve', () => {
+    expect(isPhaseSettled({ kind: 'placement' }, 3, 3)).toBe(true);
+    expect(isPhaseSettled({ kind: 'tableau' }, 15, 15)).toBe(false);
+    expect(isPhaseSettled({ kind: 'pools' }, null, null)).toBe(false);
+    expect(isTableauDone({ kind: 'tableau' }, 15, 15)).toBe(true);
+    expect(isTableauDone({ kind: 'tableau' }, 14, 15)).toBe(false);
+  });
+
+  it('statut : terminé, rouge, sinon gris (jamais vert)', () => {
+    expect(timelineStatus(true, [])).toBe('finished');
+    expect(timelineStatus(false, [{ kind: 'phase_settled', since: 0 }])).toBe('blocked');
+    expect(timelineStatus(false, [])).toBe('unscheduled');
+  });
+
+  it('seuil du poste borné, défaut sinon', () => {
+    expect(blockedThresholdMinutes(15)).toBe(15);
+    expect(blockedThresholdMinutes(0)).toBe(DEFAULT_BLOCKED_MINUTES);
+    expect(blockedThresholdMinutes('x')).toBe(DEFAULT_BLOCKED_MINUTES);
+    expect(blockedThresholdMinutes(500)).toBe(DEFAULT_BLOCKED_MINUTES);
+  });
+
+  it('première observation : gardée tant que présente, oubliée sinon', () => {
+    const first = trackFirstSeen(new Map(), ['a', 'b'], 100);
+    const next = trackFirstSeen(first, ['b', 'c'], 200);
+    expect([...next]).toEqual([
+      ['b', 100],
+      ['c', 200],
+    ]);
+  });
+});
+
+describe('dayTimeline : horaires', () => {
+  it('horaire annoncé : début, sinon scratch, sinon appel', () => {
+    expect(announcedStart({ checkIn: '08:00', scratch: '08:30', start: '09:00' })).toBe('09:00');
+    expect(announcedStart({ checkIn: '08:00', scratch: '8h30' })).toBe('08:00');
+    expect(announcedStart(undefined)).toBeNull();
+  });
+
+  it('heure locale à une date', () => {
+    expect(localTimeAt('2026-12-12', '09:30')).toBe(new Date(2026, 11, 12, 9, 30).getTime());
+    expect(localTimeAt('', '09:30')).toBeNull();
+    expect(localTimeAt('2026-12-12', null)).toBeNull();
+  });
+});
+
+describe('dayTimeline : faits lus par le moteur', () => {
+  it('effectif : pointés dès deux, sinon inscrits actifs', () => {
+    const { CHECKED_IN, NOT_CHECKED_IN, FORFAIT, EXCLUDED, ABANDONED } = FencerStatus;
+    expect(timelineFencerCount([CHECKED_IN, CHECKED_IN, NOT_CHECKED_IN, FORFAIT])).toBe(2);
+    expect(timelineFencerCount([CHECKED_IN, NOT_CHECKED_IN, NOT_CHECKED_IN, EXCLUDED])).toBe(3);
+    expect(timelineFencerCount([ABANDONED, FORFAIT])).toBe(0);
+  });
+
+  it('faits des poules : taille, matchs réglés (fini ou tireur retiré), piste', () => {
+    const fin = { status: MatchStatus.FINISHED, fencerA: {}, fencerB: {} };
+    const todo = { status: MatchStatus.NOT_STARTED, fencerA: {}, fencerB: {} };
+    const out = {
+      status: MatchStatus.NOT_STARTED,
+      fencerA: { status: FencerStatus.ABANDONED },
+      fencerB: {},
+    };
+    expect(
+      poolFactsOf([
+        { number: 2, fencers: [1, 2, 3], matches: [fin, todo, out] as never, strip: 4 },
+        { fencers: [1, 2], matches: [todo] as never, strip: 0 },
+      ])
+    ).toEqual([
+      { number: 2, size: 3, entered: 2, total: 3, strip: 4 },
+      { number: 2, size: 2, entered: 0, total: 1, strip: null },
+    ]);
+  });
+
+  it('faits du tableau : par tour, petite finale comptée avec la finale, exemptions hors compte', () => {
+    const m = (round: number, winner: unknown, isBye = false) => ({
+      round,
+      fencerA: { id: 'a' },
+      fencerB: isBye ? null : { id: 'b' },
+      winner,
+      isBye,
+    });
+    const facts = tableauFactsOf([m(4, 'a'), m(4, null, true), m(4, 'b'), m(2, null), m(3, 'a')]);
+    expect(facts).toEqual(
+      expect.arrayContaining([
+        { size: 4, entered: 2, total: 2 },
+        { size: 2, entered: 1, total: 2 },
+      ])
+    );
+    expect(facts).toHaveLength(2);
+  });
+
+  it('épreuve terminée : phase finie ou tableau entièrement réglé', () => {
+    const p = (phase: object, matchesEntered: number | null, matchesTotal: number | null) =>
+      ({ phase, matchesEntered, matchesTotal }) as Parameters<typeof isCompetitionDone>[0];
+    expect(isCompetitionDone(p({ kind: 'finished' }, null, null))).toBe(true);
+    expect(isCompetitionDone(p({ kind: 'tableau', size: 2 }, 2, 2))).toBe(true);
+    expect(isCompetitionDone(p({ kind: 'tableau', size: 2 }, 1, 2))).toBe(false);
+    expect(isCompetitionDone(p({ kind: 'pools', round: 1 }, 21, 21))).toBe(false);
+  });
+
+  it('formule : un tour de poules et un tableau par défaut, 5 et 15 touches, poules de 7', () => {
+    expect(formulaFactsOf(undefined)).toEqual({
+      pools: true,
+      poolSize: 7,
+      poolMaxScore: 5,
+      tableau: true,
+      tableauMaxScore: 15,
+    });
+    expect(
+      formulaFactsOf({
+        poolRounds: 0,
+        poolSizeMax: 6,
+        defaultPoolMaxScore: 4,
+        hasDirectElimination: false,
+        defaultTableMaxScore: 10,
+      })
+    ).toEqual({ pools: false, poolSize: 6, poolMaxScore: 4, tableau: false, tableauMaxScore: 10 });
+  });
+
+  it('arbitres par arme : un arbitre compté une fois par arme', () => {
+    expect(refereesByWeapon([['E', 'F'], ['E', 'E'], ['S'], []])).toEqual({ E: 2, F: 1, S: 1 });
+  });
+
+  it('dernière activité : la plus récente du journal et de la session', () => {
+    expect(latestActivity([100, 300])).toBe(300);
+    expect(latestActivity([null, 200])).toBe(200);
+    expect(latestActivity([null, null])).toBeNull();
+  });
+
+  it('match touché : au moins une touche', () => {
+    expect(isMatchTouched(0, 0)).toBe(false);
+    expect(isMatchTouched(undefined, null)).toBe(false);
+    expect(isMatchTouched(0, 1)).toBe(true);
+  });
+
+  it('attentes : piste libre avec travail en attente, match appelé sans touche', () => {
+    const keys = waitingKeys(
+      [
+        {
+          strip: 1,
+          competitionId: null,
+          candidates: [{ competitionId: 'c1' }, { competitionId: 'c1' }],
+        },
+        { strip: 2, competitionId: 'c2', candidates: [{ competitionId: 'c1' }] },
+      ],
+      [
+        { competitionId: 'c1', strip: 3, status: 'ready', matchId: 'm1', touched: false },
+        { competitionId: 'c1', strip: 4, status: 'ready', matchId: 'm2', touched: true },
+        { competitionId: 'c1', strip: 5, status: 'in_progress', matchId: 'm3', touched: false },
+        { competitionId: 'c1', strip: 6, status: 'ready', matchId: null, touched: false },
+      ]
+    );
+    expect(keys).toEqual(['idle|c1|1', 'wait|c1|3|m1']);
+  });
+
+  it("attentes d'une épreuve, par genre, avec leur première observation", () => {
+    const seen = new Map([
+      ['idle|c1|1', 10],
+      ['wait|c1|3|m1', 20],
+      ['idle|c2|2', 30],
+    ]);
+    expect(observedFor(seen, 'idle', 'c1')).toEqual([{ strip: 1, since: 10 }]);
+    expect(observedFor(seen, 'wait', 'c1')).toEqual([{ strip: 3, since: 20 }]);
+    expect(observedFor(seen, 'wait', 'c2')).toEqual([]);
+  });
+});

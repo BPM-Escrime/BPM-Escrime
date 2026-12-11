@@ -7,6 +7,7 @@
  */
 import type { ArenaMatch } from '../../shared/types/remote';
 import type {
+  DayLiveArena,
   DayStripBoard,
   DayStripLive,
   StripCandidate,
@@ -23,6 +24,8 @@ export interface DayStripServer {
   canHostStrip(strip: number): boolean;
   getWaitingWork(): WaitingWork[];
   moveWorkToArena(work: WaitingWork, strip: number): boolean;
+  /** Arènes de la séance : piste, statut, match chargé (onglet Salle, docs/adr/0067) */
+  getArenas(): Array<Omit<DayLiveArena, 'competitionId'>>;
 }
 
 export interface DayEvent {

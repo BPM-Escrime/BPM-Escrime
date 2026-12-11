@@ -139,3 +139,57 @@ export interface EventDayOverview {
   statuses: DayRefereeStatus[];
   conflicts: DayRefereeConflict[];
 }
+
+/** Arène d'une épreuve de la journée, vue par l'onglet Salle (docs/adr/0067) */
+export interface DayLiveArena {
+  competitionId: string;
+  /** Piste (numéro de l'arène) */
+  strip: number;
+  status: 'idle' | 'ready' | 'in_progress' | 'finished';
+  /** Match chargé ; null : aucun */
+  matchId: string | null;
+  /** Au moins une touche saisie sur le match chargé */
+  touched: boolean;
+}
+
+/** Motif de la pastille rouge (docs/adr/0067 §4) */
+export interface DayTimelineBlock {
+  kind: 'phase_settled' | 'strip_idle' | 'match_waiting';
+  /** Début de l'attente (ISO) */
+  since: string;
+  strip?: number;
+}
+
+/** Une épreuve dans l'onglet Salle */
+export interface DayTimelineRow {
+  competitionId: string;
+  title: string;
+  weapon: string;
+  gender: string;
+  category: string;
+  phase: {
+    kind: 'not_started' | 'check_in' | 'pools' | 'tableau' | 'placement' | 'finished';
+    round?: number;
+    tableauSize?: number;
+  };
+  matchesEntered: number | null;
+  matchesTotal: number | null;
+  /** Horaire annoncé "HH:MM" (début, sinon scratch, sinon appel) ; null : aucun */
+  announcedStart: string | null;
+  /** Fin estimée (ISO) par le planificateur de journée ; null : aucune */
+  estimatedEnd: string | null;
+  /** finished ; blocked (rouge) ; unscheduled (gris, sans horaire). Jamais vert par défaut */
+  status: 'finished' | 'blocked' | 'unscheduled';
+  blocks: DayTimelineBlock[];
+}
+
+/** État temporel d'une journée : onglet Salle (getDayTimeline, docs/adr/0067) */
+export interface DayTimeline {
+  day: { id: string; name: string; date: string };
+  /** Heure de calcul (ISO) */
+  now: string;
+  /** Réglages du poste : pastille rouge activée, seuil en minutes */
+  blockedAlert: boolean;
+  blockedMinutes: number;
+  competitions: DayTimelineRow[];
+}

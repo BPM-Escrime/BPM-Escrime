@@ -1,0 +1,132 @@
+/* Onglet Salle d'une journée (#2706, docs/adr/0067) : vue simple, pastilles avec texte */
+.day-room {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+}
+
+.day-room-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.day-room-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.day-room-date,
+.day-room-updated,
+.day-room-hint,
+.day-room-empty {
+  color: var(--color-text-light);
+  font-size: var(--fs-sm);
+}
+
+.day-room-updated {
+  margin-left: auto;
+}
+
+.day-room-hint,
+.day-room-empty {
+  margin: 0;
+}
+
+.day-room-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.day-room-table th {
+  text-align: left;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-light);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.5rem;
+}
+
+.day-room-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.day-room-row--blocked td:first-child {
+  box-shadow: inset 4px 0 0 #b91c1c;
+}
+
+.day-room-open {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day-room-open:hover,
+.day-room-open:focus-visible {
+  text-decoration: underline;
+}
+
+.day-room-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.day-room-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentcolor;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.day-room-status--blocked {
+  color: #b91c1c;
+}
+
+.day-room-status--unscheduled,
+.day-room-status--finished {
+  color: var(--color-text-light);
+}
+
+.day-room-reasons {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  font-size: var(--fs-sm);
+}
+
+/* Accueil : bouton « Onglet Salle » de l'en-tête de groupe d'une journée */
+.competition-day-room {
+  margin-left: auto;
+  align-self: center;
+}
+
+/* Paramètres → Salles : pastille rouge de l'onglet Salle */
+.day-alert-title {
+  font-weight: 600;
+}
+
+.day-alert-hint {
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted, #6b7280);
+}
+
+.day-alert-minutes {
+  width: 5rem;
+}

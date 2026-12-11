@@ -207,6 +207,16 @@ describe('createMainWindow : fenêtres de compétition détachées (ADR-0061)', 
     expect(saved.get('c1')).toBeDefined();
   });
 
+  it('onglet Salle d’une journée (ADR-0067) : autorisé, place mémorisée sous day:<id>', () => {
+    expect(openFromMain(appUrl('#detached-day=d1')).action).toBe('allow');
+    expect(openFromMain(appUrl('#detached-day=..%2Fx')).action).toBe('deny');
+    expect(openFromMain('https://example.org/#detached-day=d1').action).toBe('deny');
+    const child = new FakeWindow();
+    main.webContents.emit('did-create-window', child, { url: appUrl('#detached-day=d1') });
+    child.emit('close');
+    expect(saved.has('day:d1')).toBe(true);
+  });
+
   it('plantage de la page principale (rechargée) : fenêtres détachées fermées', () => {
     const child = createChild();
     main.webContents.emit('render-process-gone', {}, { reason: 'crashed', exitCode: 1 });

@@ -186,7 +186,7 @@ describe('CompetitionList (journées, horaires, arme #2699)', () => {
     mk('b', 'Bravo', Weapon.FOIL),
     mk('x', 'Xray', Weapon.SABRE),
   ];
-  const renderList = () =>
+  const renderList = (onOpenDay?: (day: { id: string; name: string }) => void) =>
     render(
       <CompetitionList
         competitions={competitions}
@@ -194,6 +194,7 @@ describe('CompetitionList (journées, horaires, arme #2699)', () => {
         onSelect={() => {}}
         onDelete={() => {}}
         onNewCompetition={() => {}}
+        onOpenDay={onOpenDay}
       />
     );
 
@@ -228,6 +229,17 @@ describe('CompetitionList (journées, horaires, arme #2699)', () => {
     const outside = screen.getByRole('region', { name: 'competitionList.group_outside' });
     expect(within(outside).getByText('Xray')).toBeTruthy();
     expect(localStorage.getItem('bellepoule-competition-group-by-day')).toBe('1');
+  });
+
+  it('en-tête d’une journée : ouvre son onglet Salle (ADR-0067)', async () => {
+    const onOpenDay = vi.fn();
+    renderList(onOpenDay);
+    fireEvent.click(await screen.findByRole('button', { name: /competitionList.group_by_day/ }));
+    const day = screen.getByRole('region', { name: 'Open de Nantes' });
+    fireEvent.click(within(day).getByRole('button', { name: /dayRoom.open/ }));
+    expect(onOpenDay).toHaveBeenCalledWith({ id: 'd1', name: 'Open de Nantes' });
+    const outside = screen.getByRole('region', { name: 'competitionList.group_outside' });
+    expect(within(outside).queryByRole('button', { name: /dayRoom.open/ })).toBeNull();
   });
 
   it('sans journée contenant une épreuve affichée : pas de bascule', async () => {
