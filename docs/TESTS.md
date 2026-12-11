@@ -118,10 +118,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 321 |
-| `src/main/` | 210 | 1940 |
+| `src/main/` | 210 | 1942 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 55 | 306 |
-| `src/renderer/components/` | 192 | 1230 |
+| `src/renderer/components/` | 192 | 1231 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 113 | 1434 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **854** | **7114** |
+| **Total** | **854** | **7117** |
 
-Unitaires : 826 fichiers, 7046 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 826 fichiers, 7049 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2875,10 +2875,11 @@ Unitaires : 826 fichiers, 7046 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/cliArgs.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/cliArgs.test.ts</code> — 11 tests</summary>
 
 - **parseCliArgs**
   - sans option : mode fenêtré
+  - --remote : serveur distant au lancement, implique --headless
   - --headless
   - BPM\_ESCRIME\_HEADLESS=1
   - arguments inconnus ignorés
@@ -6114,7 +6115,7 @@ Unitaires : 826 fichiers, 7046 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/station/stationServer.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/station/stationServer.test.ts</code> — 18 tests</summary>
 
 - désactivé par défaut : port 8065, HTTPS, rien n’écoute
 - activé : écoute sur le port demandé, réglages enregistrés, arrêt à la désactivation
@@ -6124,6 +6125,7 @@ Unitaires : 826 fichiers, 7046 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - démarrage impossible : codes du catalogue (port\_in\_use, internal), rien n’écoute
 - HTTPS : empreinte du certificat du poste
 - réglages enregistrés appliqués au démarrage de l’application
+- option « au démarrage » : mode serveur activé et démarré à chaque lancement
 - sans compte : connexion fermée
 - identifiants faux refusés ; justes : jeton et cookie, /api servi
 - mot de passe changé ou compte supprimé : sockets fermés, jeton refusé
@@ -7330,11 +7332,12 @@ Unitaires : 826 fichiers, 7046 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 8 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
   - désactivé par défaut, port 8065 ; activé : adresse, empreinte en infobulle
   - port changé à la sortie du champ ; HTTP signalé, sans empreinte
+  - option « au démarrage » : réglage enregistré, mode serveur non démarré pour autant
   - démarrage impossible : motif affiché
 - **comptes des postes clients (docs/adr/0029)**
   - sans compte : poste seul ; compte créé pour toutes les épreuves
