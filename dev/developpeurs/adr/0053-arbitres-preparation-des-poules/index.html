@@ -3031,7 +3031,9 @@
 <h1 id="adr-0053--les-arbitres-se-planifient-dès-la-préparation-des-poules--la-composition-porte-larbitre-le-moteur-propose-et-écrit-au-lancement">ADR-0053 — Les arbitres se planifient dès la préparation des poules : la composition porte l'arbitre, le moteur propose et écrit au lancement<a class="headerlink" href="#adr-0053--les-arbitres-se-planifient-dès-la-préparation-des-poules--la-composition-porte-larbitre-le-moteur-propose-et-écrit-au-lancement" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Statut</strong> : Acceptée (2026-12-01, validée par le mainteneur, PR #2488) ; amendée le
-  2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur)</li>
+  2026-12-01 (arbitre occupé ailleurs dans la journée, PR #2506, validé par le mainteneur) ;
+  amendée le 2026-12-11 (brouillon gardé par le poste, <code>preparation</code> dans <code>PoolsGenerated</code>,
+  ADR-0066, PR #2680, validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-01</li>
 <li><strong>Tickets</strong> : #2487, #2471, #1958, #1714</li>
 </ul>
@@ -3087,8 +3089,12 @@
     permutation de tireurs. ».)</em></li>
 <li>Au lancement et à la relance, l'écran envoie les arbitres dans la composition : une relance
     les conserve.</li>
-<li><strong>Journal inchangé.</strong> <code>PoolsGenerated</code> garde son format (<a href="../0007-format-evenement/">ADR-0007</a>) :
-  les arbitres restent hors du journal, comme ceux d'<code>assignReferee</code>, jusqu'à <code>RefereeAssigned</code>.</li>
+<li><strong>Arbitres hors du journal.</strong> <code>PoolsGenerated</code> ne porte pas les arbitres
+  (<a href="../0007-format-evenement/">ADR-0007</a>) : ils restent hors du journal, comme ceux
+  d'<code>assignReferee</code>, jusqu'à <code>RefereeAssigned</code> ; seul <code>preparation</code> s'y ajoute
+  (<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>). <em>(Amendé le 2026-12-11 : remplace
+  « <strong>Journal inchangé.</strong> <code>PoolsGenerated</code> garde son format : les arbitres restent hors du
+  journal, comme ceux d'<code>assignReferee</code>, jusqu'à <code>RefereeAssigned</code>. ».)</em></li>
 <li><strong>Pas de migration.</strong> Les arbitres s'écrivent dans les colonnes existantes des poules et des
   matchs (<a href="../0011-migrations-schema-3-0/">ADR-0011</a>).</li>
 </ul>
@@ -3100,8 +3106,11 @@
   refus, <code>referee_not_found</code>, plafond <code>maxRefereesPerPool</code>, relance qui conserve les arbitres,
   <code>assignReferees</code> avec <code>composition</code> sans <code>dryRun</code> refusé, aperçu identique au résultat d'un
   <code>assignReferees</code> sur les mêmes poules lancées.</li>
-<li>Le brouillon de préparation n'est toujours pas enregistré : fermer l'application avant le
-  lancement perd la préparation, arbitres compris (comportement actuel des tireurs).</li>
+<li>Le brouillon de préparation est gardé par le poste, arbitres prévus compris
+  (<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a> § 4) : fermer l'application avant le
+  lancement ne le perd plus. <em>(Amendé le 2026-12-11 : remplace « Le brouillon de préparation
+  n'est toujours pas enregistré : fermer l'application avant le lancement perd la préparation,
+  arbitres compris (comportement actuel des tireurs). ».)</em></li>
 <li>Le planning (#1958) pourra proposer les arbitres poule par poule sur la même commande.</li>
 <li>Les feuilles de poule imprimées en préparation peuvent afficher l'arbitre prévu.</li>
 </ul>

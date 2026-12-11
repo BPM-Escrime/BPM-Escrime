@@ -3091,7 +3091,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0014-affectation-arbitres-moteur-unique/">0014</a></td>
 <td>Un seul moteur d'affectation des arbitres, appelé par une commande</td>
-<td>Acceptée (principe)</td>
+<td>Acceptée (principe, amendée)</td>
 </tr>
 <tr>
 <td><a href="0015-plan-des-pistes-moteur/">0015</a></td>
@@ -3285,7 +3285,7 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 </tr>
 <tr>
 <td><a href="0053-arbitres-preparation-des-poules/">0053</a></td>
-<td>Arbitres planifiés dès la préparation des poules : <code>refereeIds</code> dans la composition de <code>generatePools</code>, proposition par <code>assignReferees</code> en aperçu sur des poules provisoires, journal inchangé</td>
+<td>Arbitres planifiés dès la préparation des poules : <code>refereeIds</code> dans la composition de <code>generatePools</code>, proposition par <code>assignReferees</code> en aperçu sur des poules provisoires, arbitres hors du journal</td>
 <td>Acceptée (amendée)</td>
 </tr>
 <tr>
@@ -3346,6 +3346,11 @@ l'objet d'une nouvelle ADR, qui <strong>remplace</strong> l'ancienne (statut « 
 <tr>
 <td><a href="0065-acces-http-affichages-publics/">0065</a></td>
 <td>On ouvre un port d'affichage HTTP (9066) réservé à l'overlay OBS (#2642) : routes d'affichage seulement, case du configurateur</td>
+<td>Acceptée</td>
+</tr>
+<tr>
+<td><a href="0066-preparation-poules-figee-au-lancement/">0066</a></td>
+<td>La préparation des poules se fige au lancement : réglages (nombre, tailles, séparation) dans <code>PoolsGenerated</code> (champ facultatif), vue en lecture seule (piste et arbitre modifiables tour ouvert), « Repréparer » pour modifier, brouillon complet sur le poste</td>
 <td>Acceptée</td>
 </tr>
 </tbody>

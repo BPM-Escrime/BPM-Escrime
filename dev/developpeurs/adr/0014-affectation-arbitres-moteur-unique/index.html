@@ -3019,7 +3019,9 @@
 
 <h1 id="adr-0014--un-seul-moteur-daffectation-des-arbitres-appelé-par-une-commande">ADR-0014 — Un seul moteur d'affectation des arbitres, appelé par une commande<a class="headerlink" href="#adr-0014--un-seul-moteur-daffectation-des-arbitres-appelé-par-une-commande" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (principe : 2026-11-20) ; détails à valider en revue</li>
+<li><strong>Statut</strong> : Acceptée (principe : 2026-11-20) ; détails à valider en revue ; amendée le
+  2026-12-11 (arbitres d'une poule lancée par <code>assignMatches</code>, ADR-0066, PR #2680, validé par le
+  mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-20</li>
 <li><strong>Tickets</strong> : #1959, #1958, #1714, #1979</li>
 </ul>
@@ -3101,6 +3103,12 @@ un arbitre différent.</p>
 <li>L'affectation manuelle d'un arbitre est une seconde commande, <code>assignReferee</code>
     (<code>{ matchId | poolId, refereeId }</code>). Elle passe le même contrôle de neutralité, qui avertit
     sans bloquer.</li>
+<li>Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
+    figée de l'<a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>), s'écrivent aussi par
+    <code>assignMatches</code> (<code>pools[].refereeIds</code> : liste, principal en tête, principal propagé aux
+    matchs), qui porte plusieurs arbitres par poule (mode expert). L'écran affiche la neutralité
+    par <code>neutralityConflicts</code> (même règle que le moteur), sans bloquer. <em>(Ajouté le 2026-12-11,
+    <a href="../0066-preparation-poules-figee-au-lancement/">ADR-0066</a>.)</em></li>
 <li>L'outil MCP <code>assign_referees</code>, aujourd'hui écrit à la main dans <code>mcpSportTools.ts</code>, sera
   généré depuis <code>assignReferees</code> (<code>scope: 'pools'</code> par défaut). Il garde le même nom, et rien ne
   change pour les agents.</li>
