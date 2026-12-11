@@ -118,7 +118,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 321 |
-| `src/main/` | 209 | 1931 |
+| `src/main/` | 210 | 1938 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 55 | 306 |
 | `src/renderer/components/` | 191 | 1228 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 112 | 1414 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **850** | **7080** |
+| **Total** | **851** | **7087** |
 
-Unitaires : 822 fichiers, 7012 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 823 fichiers, 7019 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3315,7 +3315,7 @@ Unitaires : 822 fichiers, 7012 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - erreur métier : code du domaine conservé
   - opération inconnue ou abonnement appelé en commande : refusés
   - checkIn par IPC : pointe, prévient l’écran ; même résultat par MCP
-  - requête de cartons : servie en IPC, pas exposée en MCP
+  - requête de cartons : même résultat en IPC et en MCP (#2689)
   - outils MCP générés pour chaque opération marquée mcp, sans doublon
   - abonnement : événements filtrés par épreuve, désabonnement
 - **journal par épreuve (#1980)**
@@ -4628,6 +4628,20 @@ Unitaires : 822 fichiers, 7012 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - met à jour le bilan et les notes ; refuse une mise à jour vide
 - refuse les écritures quand l’écriture n’est pas autorisée
 - liste les séances avec filtres de période et de statut
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpCompetitionTools.test.ts</code> — 7 tests</summary>
+
+- update\_competition\_details : modifie l’épreuve, prévient l’écran, rien au journal
+- tireurs : identité par l’agent, auteur « agent » ; lecture de l’état et des statistiques
+- arbitres : pointage, commentaire du formateur relu
+- erreur métier rendue à l’agent avec son code
+- **outils MCP du lot 1 (#2689)**
+  - commandes en écriture, requêtes en lecture
+  - désinscriptions signalées destructives à l’agent
+  - opérations écartées : aucun outil
 
 </details>
 
