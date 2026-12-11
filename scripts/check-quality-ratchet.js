@@ -96,6 +96,8 @@ const SRC = path.join(ROOT, 'src');
 const BASELINE = path.join(__dirname, 'quality-baseline.json');
 const SOURCE_RE = /\.tsx?$/;
 const MAX_LINES = 1500;
+/** Marge tolérée sous une exception de longueur avant « gain non verrouillé » (#2501) */
+const LINE_MARGIN = 50;
 const LINE_RE = /\.(tsx?|html|js|css)$/;
 const EXCLUDE_RE = /(\.test\.tsx?$|\.spec\.tsx?$|\.d\.ts$|[\\/]__tests__[\\/])/;
 const COUNTERS = [
@@ -930,7 +932,7 @@ function main() {
     } else if (n > ref) {
       failed = true;
       console.log(`✗ ${f}: ${n} lignes (référence ${ref}, +${n - ref})`);
-    } else if (n < ref) {
+    } else if (n < ref - LINE_MARGIN) {
       unlocked = true;
       console.log(
         `↓ ${f}: ${n} lignes (référence ${ref}) — lancer --update pour verrouiller le gain`

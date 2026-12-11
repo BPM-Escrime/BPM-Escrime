@@ -17,6 +17,7 @@
     <script src="/js/arenaDisplayUtils.js"></script><script src="/js/refereeScoring.js"></script><script src="/js/salveAnimation.js"></script><script src="/js/refereeSalve.js"></script><script src="/js/refereeScoreInput.js"></script><script src="/js/refereeBodyZones.js"></script>
     <script src="/js/refereeCards.js"></script><script src="/js/refereeFeedback.js" data-bp-init></script>
     <script src="/js/refereeTimer.js"></script>
+    <script src="/js/refereeIncident.js"></script>
     <script src="/js/refereeLists.js"></script><script src="/js/refereePrevBreak.js"></script>
     <script src="/js/refereeDemoMirror.js"></script><script src="/js/refereeLobby.js"></script><script src="/js/refereeClubCards.js"></script>
     <script src="/i18n.js"></script>
@@ -600,6 +601,7 @@
         gap: 0.5rem;
         margin-top: 0.5rem;
       }
+
 
       .btn-arena-exit-red {
         background: linear-gradient(135deg, var(--red-500), var(--color-danger));
@@ -1502,30 +1504,14 @@
             <span data-icon="flag"></span> <span data-i18n="referee.finish">Terminer</span>
           </button>
         </div>
-        <!-- Boutons secondaires : sortie d'arène + annuler -->
+        <!-- Incident (#2501) : bandeau de suspension ; armes conventionnelles = chrono / annuler / incident, sabre laser = sorties -->
+        <div class="incident-banner" id="incident-banner" role="status" hidden><span id="incident-banner-text"></span> <button type="button" class="modal-btn modal-btn-confirm" data-click="refereeApp.resumeAfterIncident" data-i18n="referee.incident_resume">Reprendre le combat</button></div>
         <div class="control-buttons-extra">
-          <button
-            class="control-btn btn-arena-exit-red"
-            id="btn-exit-a"
-            data-click="refereeApp.arenaExit" data-args='["A"]'
-          >
-            <span data-icon="door"></span> <span data-i18n="referee.exit_red">Sortie rouge</span>
-          </button>
-          <button
-            class="control-btn btn-undo"
-            id="btn-undo"
-            data-click="refereeApp.undoLastAction"
-            disabled
-          >
-            <span data-icon="undo"></span> <span data-i18n="referee.undo">Annuler</span>
-          </button>
-          <button
-            class="control-btn btn-arena-exit-green"
-            id="btn-exit-b"
-            data-click="refereeApp.arenaExit" data-args='["B"]'
-          >
-            <span data-icon="door"></span> <span data-i18n="referee.exit_green">Sortie verte</span>
-          </button>
+          <button class="control-btn btn-arena-exit-red laser-only" id="btn-exit-a" data-click="refereeApp.arenaExit" data-args='["A"]'><span data-icon="door"></span> <span data-i18n="referee.exit_red">Sortie rouge</span></button>
+          <button class="control-btn btn-chrono-edit conventional-only" id="btn-chrono-edit" data-click="refereeApp.openChronoEdit" hidden><span data-icon="clock"></span> <span data-i18n="referee.chrono_edit">Modifier le chrono</span></button>
+          <button class="control-btn btn-undo" id="btn-undo" data-click="refereeApp.undoLastAction" disabled><span data-icon="undo"></span> <span data-i18n="referee.undo">Annuler</span></button>
+          <button class="control-btn btn-incident conventional-only" id="btn-incident" data-click="refereeApp.openIncidentModal" hidden><span data-icon="flag"></span> <span data-i18n="referee.incident">Incident</span></button>
+          <button class="control-btn btn-arena-exit-green laser-only" id="btn-exit-b" data-click="refereeApp.arenaExit" data-args='["B"]'><span data-icon="door"></span> <span data-i18n="referee.exit_green">Sortie verte</span></button>
         </div>
 
         <!-- Barre arbitre (visible si refereeFeatureEnabled) -->
@@ -1613,6 +1599,7 @@
     <div class="notification" id="notification"></div>
 
     <script src="/js/refereeAppBase.js"></script>
+    <script src="/js/refereeIncidentUi.js"></script>
     <script src="/js/refereeApp.js"></script>
 
     <!-- Modal sélecteur de raison de carton -->

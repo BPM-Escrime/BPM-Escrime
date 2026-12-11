@@ -18,6 +18,7 @@ import {
   isDeviceSocket,
 } from './cyranoLock';
 import { notifyScreen } from './remoteActivity';
+import { proposeAbandonToDT } from './matchFinish';
 import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
@@ -94,6 +95,8 @@ export function handleArenaControl(
     winnerId?: string;
     overtimeType?: string | null;
     isVoluntary?: boolean;
+    /** Incident de la tablette (#2501) : `medical` | `material` | `other` | `abandon:A` | `abandon:B` */
+    incident?: string;
     matchId?: string;
     refereeId?: string;
     fightSeconds?: number;
@@ -280,12 +283,27 @@ export function handleArenaControl(
       }
       break;
     case 'dt_call': {
+      // Abandon / forfait (#2501) : circuit DT existant (#2000), sans résultat calculé ici
+      if ((data.incident === 'abandon:A' || data.incident === 'abandon:B') && arena.currentMatch) {
+        proposeAbandonToDT(
+          ctx,
+          data.arenaId,
+          arena.currentMatch,
+          data.incident === 'abandon:A' ? 'A' : 'B'
+        );
+        break;
+      }
+      // Interruption médicale, matérielle ou autre : motif journalisé, appel DT existant
+      const motive =
+        data.incident === 'medical' || data.incident === 'material' || data.incident === 'other'
+          ? data.incident
+          : null;
       recordRemoteEvent(ctx, {
         type: 'dt_call',
         arenaId: data.arenaId,
         matchId: arena.currentMatch?.id ?? null,
         refereeId: arena.currentMatch?.referee?.id ?? null,
-        detail: null,
+        detail: motive,
       });
       const mainWin = getSharedMainWindow();
       if (mainWin) {

@@ -277,7 +277,7 @@ class RefereeApp extends RefereeAppBase {
   }
 
   startTimer() {
-    if (this.timerRunning) return;
+    if (this.timerRunning || this.incident) return; // suspension (#2501) : reprise explicite seulement
 
     this.timerRunning = true;
     this._fightResume();
@@ -1241,6 +1241,7 @@ class RefereeApp extends RefereeAppBase {
   _clearActiveMatch() {
     this._clearStoredTimer();
     this.currentMatch = null;
+    this.resetIncident(); // suspension (#2501) liée au match, pas au poste
     this.scoreA = 0;
     this.scoreB = 0;
     this.cardsA = [];

@@ -3,7 +3,7 @@
  * Extrait de RemoteScoreServer : l'état reste dans le serveur, exposé par accesseurs (contexte).
  * Licensed under GPL-3.0
  */
-import { recordRemoteEvent } from './remoteEvents';
+import { recordRemoteEvent, type RemoteEventSink } from './remoteEvents';
 import { checkFinishedScore, recordFinishedScore, type FinishOutcome } from './scoreCommand';
 import { runRemoteCommand } from './remoteCommand';
 import type { RemoteScoreServer } from '../remoteScoreServer';
@@ -28,6 +28,9 @@ type S = RemoteScoreServer;
 /** État et services du serveur utilisés par ce module (accesseurs : valeurs toujours à jour). */
 /** Score en mémoire marqué victoire (objet Score), sinon false */
 const isVictory = (s: SessionScore): boolean => typeof s === 'object' && !!s?.isVictory;
+
+/** Contexte minimal pour proposer un abandon au DT (#2000, réutilisé par l'incident de la tablette #2501) */
+export type AbandonDTContext = RemoteEventSink & Pick<MatchFinishContext, 'arenas'>;
 
 export interface MatchFinishContext {
   readonly arenaCards: S['arenaCards'];
@@ -182,8 +185,8 @@ function applyDeviceExclusion(
  * Abandon signalé par l'appareil (statut A, #1829) : le DT décide. Jamais de changement automatique
  * du statut (décision médicale, t.45.1) ; l'appel apparaît dans le panneau DT avec le motif.
  */
-function proposeAbandonToDT(
-  ctx: MatchFinishContext,
+export function proposeAbandonToDT(
+  ctx: AbandonDTContext,
   arenaId: string,
   match: ArenaMatch,
   side: 'A' | 'B'
