@@ -11,6 +11,8 @@ export interface StationServerSettings {
   /** Port demandé ; le port libre suivant est pris s'il est occupé */
   port: number;
   useHttps: boolean;
+  /** Mode serveur activé à chaque démarrage de l'application */
+  startAtLaunch: boolean;
 }
 
 export interface StationServerStatus extends StationServerSettings {

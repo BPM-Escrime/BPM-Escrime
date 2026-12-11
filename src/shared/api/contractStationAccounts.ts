@@ -29,12 +29,13 @@ export const stationAccountOperations = {
   }),
   updateStationServerSettings: command({
     description:
-      'Active ou désactive le mode Client-Serveur, change son port (8065 par défaut, port libre suivant s’il est pris) ou HTTPS ; démarre, redémarre ou arrête le serveur.',
+      'Active ou désactive le mode Client-Serveur, change son port (8065 par défaut, port libre suivant s’il est pris), HTTPS ou son activation au démarrage de l’application ; démarre, redémarre ou arrête le serveur.',
     input: z
       .object({
         enabled: z.boolean().optional(),
         port: z.number().int().min(1024).max(65535).optional(),
         useHttps: z.boolean().optional(),
+        startAtLaunch: z.boolean().optional(),
       })
       .strict(),
     output: z.custom<StationServerStatus>(),

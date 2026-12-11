@@ -50,7 +50,12 @@ export const StationServerSettings: React.FC = () => {
       .catch(() => undefined);
   }, [client, apply]);
 
-  const change = (patch: { enabled?: boolean; port?: number; useHttps?: boolean }) =>
+  const change = (patch: {
+    enabled?: boolean;
+    port?: number;
+    useHttps?: boolean;
+    startAtLaunch?: boolean;
+  }) =>
     void client
       .call('updateStationServerSettings', patch)
       .then(apply)
@@ -98,6 +103,14 @@ export const StationServerSettings: React.FC = () => {
         {t('clientServer.https')}
       </label>
       {!status.useHttps && <p style={HINT}>{t('clientServer.http_warning')}</p>}
+      <label className="u-row" style={TOGGLE_LABEL}>
+        <input
+          type="checkbox"
+          checked={status.startAtLaunch}
+          onChange={e => change({ startAtLaunch: e.target.checked })}
+        />
+        {t('clientServer.start_at_launch')}
+      </label>
       <p style={HINT} role="status">
         {status.running && status.url ? (
           <>

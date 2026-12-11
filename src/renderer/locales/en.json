@@ -5039,6 +5039,7 @@
     "server_title": "Server mode",
     "server_hint": "Other computers running BPM - Escrime (client stations) connect to this station and enter data for all its competitions. One port for all competitions: 8065 by default, or the next free port if it is taken. Off by default.",
     "enable": "Enable server mode",
+    "start_at_launch": "Enable server mode when the application starts",
     "port": "Port",
     "https": "HTTPS (recommended)",
     "http_warning": "HTTP: passwords and competition data travel unencrypted on the network.",

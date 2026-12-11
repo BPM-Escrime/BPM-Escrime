@@ -58,7 +58,7 @@ test('poste client : connexion au poste serveur, bandeau, saisie d’une poule',
   await port.fill(String(stationPort));
   await port.blur();
   // Case pilotée par l'état du serveur : cochée une fois le serveur démarré
-  await server.getByLabel('Activer le mode serveur').click();
+  await server.getByLabel('Activer le mode serveur', { exact: true }).click();
   const address = server.locator('.station-server-url');
   await expect(address).toHaveText(new RegExp(`^https://[\\d.]+:${stationPort}$`));
   // Empreinte du certificat en infobulle de l'adresse

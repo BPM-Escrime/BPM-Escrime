@@ -5039,6 +5039,7 @@
     "server_title": "Modalità server",
     "server_hint": "Altri computer con BPM - Escrime (postazioni client) si collegano a questa postazione e inseriscono i dati di tutte le sue gare. Una sola porta per tutte le gare: 8065 per impostazione predefinita, o la successiva porta libera se occupata. Disattivato per impostazione predefinita.",
     "enable": "Attiva la modalità server",
+    "start_at_launch": "Attiva la modalità server all’avvio dell’applicazione",
     "port": "Porta",
     "https": "HTTPS (consigliato)",
     "http_warning": "HTTP: password e dati della gara viaggiano in chiaro sulla rete.",

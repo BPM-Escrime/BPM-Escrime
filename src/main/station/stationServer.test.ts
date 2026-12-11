@@ -98,6 +98,7 @@ d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
       enabled: false,
       port: 8065,
       useHttps: true,
+      startAtLaunch: false,
       running: false,
     });
     expect(sanitizeStationServerSettings({ port: 80 })).toMatchObject({ port: 8065 });
@@ -110,7 +111,12 @@ d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
     const on = await station.update({ enabled: true, port, useHttps: false });
     expect(on).toMatchObject({ running: true, actualPort: port, url: `http://127.0.0.1:${port}` });
     expect(reserve.has(port)).toBe(true);
-    expect(readStationServerSettings(dir)).toEqual({ enabled: true, port, useHttps: false });
+    expect(readStationServerSettings(dir)).toEqual({
+      enabled: true,
+      port,
+      useHttps: false,
+      startAtLaunch: false,
+    });
     expect(changed).toHaveBeenCalledWith(expect.objectContaining({ running: true }));
     const off = await station.update({ enabled: false });
     expect(off).toMatchObject({ running: false, enabled: false });
@@ -187,6 +193,17 @@ d('mode Client-Serveur : réglages et cycle de vie (docs/adr/0029)', () => {
       JSON.stringify({ enabled: true, port, useHttps: false })
     );
     expect(await station.apply()).toMatchObject({ running: true, actualPort: port });
+  });
+
+  it('option « au démarrage » : mode serveur activé et démarré à chaque lancement', async () => {
+    const port = somePort();
+    await station.update({ startAtLaunch: true, port, useHttps: false });
+    // Arrêt manuel du mode serveur : l'option le réactive au lancement suivant
+    await station.update({ enabled: false });
+    expect(station.status()).toMatchObject({ enabled: false, running: false, startAtLaunch: true });
+    const relaunched = await station.apply();
+    expect(relaunched).toMatchObject({ enabled: true, running: true, actualPort: port });
+    expect(readStationServerSettings(dir)).toMatchObject({ enabled: true, startAtLaunch: true });
   });
 });
 
