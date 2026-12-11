@@ -3369,6 +3369,7 @@
     "print_arena_qr": "Печать QR-кодов дорожек",
     "photo": "Фото",
     "birth_date_of": "Дата рождения: {{name}}",
+    "birthday_soon": "Скоро день рождения: {{names}}",
     "sort_by": "Сортировка",
     "sort_name": "Имя",
     "sort_category": "Возрастная категория",

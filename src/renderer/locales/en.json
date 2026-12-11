@@ -3369,6 +3369,7 @@
     "print_arena_qr": "Print strip QR codes",
     "photo": "Photo",
     "birth_date_of": "Date of birth of {{name}}",
+    "birthday_soon": "Upcoming birthday: {{names}}",
     "sort_by": "Sort by",
     "sort_name": "Name",
     "sort_category": "Age category",
