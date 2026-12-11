@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 6 | 28 |
-| `src/shared/domain/` | 112 | 1411 |
+| `src/shared/domain/` | 112 | 1414 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **850** | **7077** |
+| **Total** | **850** | **7080** |
 
-Unitaires : 822 fichiers, 7009 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 822 fichiers, 7012 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11705,7 +11705,7 @@ Unitaires : 822 fichiers, 7009 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/birthdays.test.ts</code> — 6 tests</summary>
+<summary><code>src/shared/domain/club/birthdays.test.ts</code> — 9 tests</summary>
 
 - **birthdayOffsetDays**
   - 0 le jour même, ± jours autour
@@ -11716,6 +11716,10 @@ Unitaires : 822 fichiers, 7009 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - fenêtre à cheval sur le 1er janvier
 - **membersWithBirthdaySoon**
   - filtre les actifs, trie du plus proche au plus lointain
+- **birthdayTurningAge**
+  - âge atteint à l’occurrence la plus proche
+  - passage d’année : 31 déc. / 2 janv.
+  - null sans date complète
 
 </details>
 
