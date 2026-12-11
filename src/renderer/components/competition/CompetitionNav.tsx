@@ -28,6 +28,7 @@ import { registerPhases } from './phaseRegistry';
 import { phaseStepStates, nextBlockedReason, type PhaseStepState } from './phaseStepper';
 import { Button } from '../common/Button';
 import { countCompetitionBouts } from '../../../shared/domain/tableau/tableauBouts';
+import { MIN_FENCERS_FOR_POOLS } from '../../../shared/utils/poolOrchestration';
 import { FencingMaskIcon } from '../common/FencingMaskIcon';
 import { useTooltip } from '../useTooltip';
 
@@ -342,9 +343,9 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
                   data-tour="generate-pools"
                   onClick={handleGeneratePools}
                   disabledReason={
-                    getCheckedInFencers().length < 4 &&
+                    getCheckedInFencers().length < MIN_FENCERS_FOR_POOLS &&
                     t('disabledReason.min_checked_in', {
-                      n: 4,
+                      n: MIN_FENCERS_FOR_POOLS,
                       count: getCheckedInFencers().length,
                     })
                   }
@@ -354,7 +355,8 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
                       : undefined
                   }
                   style={
-                    getCheckedInFencers().length === fencers.length && fencers.length >= 4
+                    getCheckedInFencers().length === fencers.length &&
+                    fencers.length >= MIN_FENCERS_FOR_POOLS
                       ? { background: '#16a34a', borderColor: '#15803d' }
                       : undefined
                   }
@@ -367,8 +369,10 @@ const CompetitionNavComponent: React.FC<CompetitionNavProps> = ({
                           ? 'competitionNav.goto_prep'
                           : 'competitionNav.regenerate')
                   )}
-                  {getCheckedInFencers().length < 4 && (
-                    <span className="btn-count-hint">{getCheckedInFencers().length}/4</span>
+                  {getCheckedInFencers().length < MIN_FENCERS_FOR_POOLS && (
+                    <span className="btn-count-hint">
+                      {getCheckedInFencers().length}/{MIN_FENCERS_FOR_POOLS}
+                    </span>
                   )}
                   <ChevronRight size={15} />
                 </Button>

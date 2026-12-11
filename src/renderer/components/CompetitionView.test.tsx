@@ -196,12 +196,26 @@ describe('CompetitionView', () => {
     expect(within(nav).queryByText('🏆')).toBeNull();
   });
 
-  it('« Préparer les poules » désactivé sous 4 tireurs pointés', async () => {
-    mockElectronAPI([fencer(1), fencer(2), fencer(3), fencer(4, FencerStatus.NOT_CHECKED_IN)]);
+  it('« Préparer les poules » désactivé sous 3 tireurs pointés', async () => {
+    mockElectronAPI([fencer(1), fencer(2), fencer(3, FencerStatus.NOT_CHECKED_IN)]);
     renderView();
     await screen.findByText('Nom1');
     const btn = screen.getByRole('button', { name: /Préparer les poules/ });
     expect(btn).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('3 tireurs pointés : une poule unique de 3 (#2666)', async () => {
+    mockElectronAPI([fencer(1), fencer(2), fencer(3), fencer(4, FencerStatus.NOT_CHECKED_IN)]);
+    renderView();
+    await screen.findByText('Nom1');
+    const btn = screen.getByRole('button', { name: /Préparer les poules/ });
+    expect(btn).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(btn);
+    await waitFor(() => expect(localStorage.getItem('bellepoule-pooldraft-c1')).not.toBeNull());
+    const draft = JSON.parse(localStorage.getItem('bellepoule-pooldraft-c1') ?? '[]');
+    expect(draft).toHaveLength(1);
+    expect(draft[0].fencers).toHaveLength(3);
+    expect(draft[0].matches).toHaveLength(3);
   });
 
   it('génère les poules, sans rien écrire en base, et passe en préparation', async () => {

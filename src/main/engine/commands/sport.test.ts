@@ -236,8 +236,37 @@ d('déroulé complet piloté hors écran', () => {
   });
 
   it('pas assez de tireurs pointés', async () => {
+    const comp = await setup(2);
+    expect(() => generatePools(ctx, comp.id)).toThrow(/au moins 3/);
+  });
+
+  it('3 tireurs pointés : poule unique de 3 (#2666)', async () => {
     const comp = await setup(3);
-    expect(() => generatePools(ctx, comp.id)).toThrow(/au moins 4/);
+    const drawn = generatePools(ctx, comp.id);
+    expect(drawn.poolCount).toBe(1);
+    expect(drawn.pools[0].fencers).toHaveLength(3);
+    expect(drawn.pools[0].matchCount).toBe(3);
+    playAll(comp.id, 'pool');
+    expect(getPoolRanking(ctx, comp.id).overallRanking).toHaveLength(3);
+    expect(buildBracket(ctx, comp.id, { thirdPlaceMatch: false }).size).toBe(4);
+  });
+
+  it('2 qualifiés : tableau de 2, finale directe, classement final (#2666)', async () => {
+    const comp = await setup(2);
+    const ids = db.getFencersByCompetition(comp.id).map(f => f.id);
+    await invoke(ctx, 'skipPools', { competitionId: comp.id, fencerIds: ids });
+    const bracket = buildBracket(ctx, comp.id, { thirdPlaceMatch: true });
+    expect(bracket.size).toBe(2);
+    expect(bracket.firstRound).toHaveLength(1);
+    const matches = listMatches(ctx, comp.id).filter(m => m.kind === 'bracket');
+    expect(matches).toHaveLength(1);
+    playAll(comp.id, 'bracket');
+    const final = getBracket(ctx, comp.id);
+    expect(final.finalResults.map(r => r.rank)).toEqual([1, 2]);
+    expect((db.getSessionState(comp.id) as { currentPhase: number }).currentPhase).toBe(6);
+    const out = path.join(dir, 'r2.xml');
+    await exportResults(ctx, comp.id, { format: 'xml', outputPath: out });
+    expect(fs.readFileSync(out, 'utf-8')).toContain('NOM0');
   });
 
   it('abandon en poule : statut du tireur, ses autres matchs perdus, écarté du tableau', async () => {

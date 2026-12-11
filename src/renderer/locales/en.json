@@ -2623,6 +2623,7 @@
     "table_trio6": "Trio order (pool of 6)",
     "table_quartet6": "Quartet order (pool of 6)",
     "table_trio7": "Trio order (pool of 7)",
+    "table_trio8": "Trio order (pool of 8)",
     "table_roundRobin": "Free order",
     "group": "{{value}}: no. {{positions}}",
     "variant": "Variant",
@@ -2630,9 +2631,11 @@
     "variant_trio6": "Trio of 6 (o.70.3.b)",
     "variant_quartet6": "Quartet of 6 (o.70.3.c)",
     "variant_trio7": "Trio of 7 (o.70.4.b)",
+    "variant_trio8": "Trio of 8 (o.70.1)",
     "placement_trio6": "Trio from the same club or country at nos. 1, 2 and 3; second group at nos. 4 and 5 (or 4, 5 and 6).",
     "placement_quartet6": "Four fencers from the same club or country at nos. 1, 2, 3 and 4.",
-    "placement_trio7": "Trio at nos. 1, 2 and 3; pairs at nos. 4 and 5, then 6 and 7."
+    "placement_trio7": "Trio at nos. 1, 2 and 3; pairs at nos. 4 and 5, then 6 and 7.",
+    "placement_trio8": "Trio at nos. 1, 2 and 3; second trio at nos. 4, 5 and 6 (or pair at nos. 4 and 5); pair at nos. 7 and 8."
   },
   "competitionNav": {
     "back": "Back",
@@ -3174,7 +3177,7 @@
     "step_edit": "Edit a match",
     "hint_fencers": "Import a file or add fencers by hand in the Check-in tab.",
     "hint_checkin": "Check in the fencers who are present (click the fencer's row).",
-    "hint_pools": "Click “Prepare pools” (at least 4 fencers checked in).",
+    "hint_pools": "Click “Prepare pools” (at least 3 fencers checked in).",
     "hint_remote": "Start remote entry so referees can enter scores from a tablet (or enter them directly on this computer).",
     "hint_scores": "Open a pool and enter the score of one match.",
     "hint_tableau": "Once the pools are over, move on to the direct elimination bracket.",

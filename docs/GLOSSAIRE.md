@@ -170,7 +170,7 @@ Spécifique au Sabre Laser. Chaque victoire rapporte des points Quest selon l'é
 Voir **Appel (pointage)**.
 
 **Poule**
-Un petit groupe de tireurs dans lequel chacun rencontre tous les autres. Les résultats des poules donnent le classement qui sert à construire le tableau. Dans l'application, il faut au moins 4 tireurs pointés pour préparer les poules. Elles sont tirées dans l'onglet **Préparation**, puis saisies dans l'onglet **Poules**. Voir [Ma première compétition](PREMIERE_COMPETITION.md#4-préparer-et-tirer-les-poules).
+Un petit groupe de tireurs dans lequel chacun rencontre tous les autres. Les résultats des poules donnent le classement qui sert à construire le tableau. Dans l'application, il faut au moins 3 tireurs pointés pour préparer les poules. Elles sont tirées dans l'onglet **Préparation**, puis saisies dans l'onglet **Poules**. Voir [Ma première compétition](PREMIERE_COMPETITION.md#4-préparer-et-tirer-les-poules).
 
 **Poste client**
 Un second ordinateur, avec la même application, connecté au poste de l'organisateur (le **poste serveur**) par un compte **assistant** : identifiant et mot de passe créés sur le poste serveur. Il voit toute l'épreuve, saisit les scores et pointe ; le poste serveur seul tire les poules et le tableau. Le bandeau de l'application change alors de couleur et affiche « Client ». Voir [Saisie distante](REMOTE_SCORE_GUIDE.md#poste-client-second-ordinateur).

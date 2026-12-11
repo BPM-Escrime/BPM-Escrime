@@ -31,7 +31,8 @@ import { isWavesOrder } from '../domain/pools/waves';
 import { mergeRoundRankings } from './poolRounds';
 import { isTieAtScoreLimit } from '../domain/match/matchEndValidation';
 
-export const MIN_FENCERS_FOR_POOLS = 4;
+/** Poule unique de 3 admise : o.67 ne fixe pas de minimum de tireurs pour tirer (#2666) */
+export const MIN_FENCERS_FOR_POOLS = 3;
 /** Tour en vagues : poules de 2 tireurs au moins, donc 2 tireurs pour tirer (docs/adr/0043) */
 export const MIN_FENCERS_FOR_WAVES_POOLS = 2;
 
