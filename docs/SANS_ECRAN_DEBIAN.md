@@ -1,12 +1,11 @@
 # BPM - Escrime sans écran sur Debian
 
 Faire tourner BPM sur une machine Debian sans session graphique (serveur de salle, mini-PC, VM) :
-le moteur, l'autosave et le serveur MCP démarrent sans fenêtre (`--headless`). L'accès navigateur
-(mode serveur `--server`, ADR-0060) n'est pas encore livré : ne pas le suivre comme s'il existait.
+le moteur, l'autosave et le serveur MCP démarrent sans fenêtre (`--headless`). L'accès depuis un navigateur
+n'est pas encore disponible.
 
-> Périmètre : cette doc décrit ce que le code fait aujourd'hui (`src/main/cliArgs.ts`,
-> `src/main/main.ts`, `src/main/dbKey.ts`). Les étapes marquées **à valider** n'ont pas été
-> exécutées sur une Debian réelle.
+> Périmètre : cette doc décrit le comportement actuel de BPM. Les étapes marquées **à valider**
+> n'ont pas été exécutées sur une Debian réelle.
 
 ## 1. Prérequis
 
@@ -45,7 +44,7 @@ xvfb-run -a bpm-escrime --headless
 Sortie attendue sur la sortie standard / journal : `[Headless] Prêt, sans fenêtre ; MCP …`.
 Arrêt propre : `Ctrl+C` (SIGINT) ou `SIGTERM` (systemd).
 
-Options utiles (lues par `src/main/cliArgs.ts`) :
+Options utiles :
 
 | Option | Effet |
 |---|---|
@@ -138,8 +137,7 @@ bpm-escrime --mcp-print-config                 # URL et jeton MCP, si --mcp est 
 
 ## 7. Limites connues
 
-- Pas de paquet Docker ni de mode serveur navigateur livrés : l'ADR-0060 (`--server`) est
-  proposée, non implémentée.
+- Pas de paquet Docker ni de mode serveur navigateur pour l'instant.
 - Mise à jour : arrêter le service, installer le nouveau `.deb`, relancer. Sauvegarder
   `<userData>` avant.
 - Les déclarations de pistes Cyrano / OPP2 et le serveur distant dépendent du réseau de la
