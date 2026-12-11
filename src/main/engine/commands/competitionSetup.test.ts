@@ -375,9 +375,13 @@ d('épreuves (docs/adr/0018)', () => {
   });
 
   it('couleur de l’épreuve (#2683) : #RRGGBB normalisée à la création et à la modification, le reste refusé', async () => {
+    // Donnée sans règle, non journalisée (docs/adr/0018) : la révision ne bouge pas
+    const revision = db.eventLog.getRevision(competitionId);
     const r = await call('updateCompetitionDetails', { details: { color: '#ec4899' } });
     expect(r.changed).toEqual(['color']);
     expect(db.getCompetition(competitionId)!.color).toBe('#EC4899');
+    expect(db.eventLog.getRevision(competitionId)).toBe(revision);
+    expect(db.eventLog.getSince(competitionId, 0)).toHaveLength(revision);
     changes.length = 0;
     await expect(
       call('updateCompetitionDetails', { details: { color: 'red' } })
@@ -401,6 +405,7 @@ d('épreuves (docs/adr/0018)', () => {
       ) as Promise<any>;
     const created = await create('#10b981');
     expect(db.getCompetition(created.competitionId)!.color).toBe('#10B981');
+    expect(db.eventLog.getRevision(created.competitionId)).toBe(0);
     await expect(create('javascript:1', true)).rejects.toMatchObject({ code: 'invalid_color' });
   });
 
