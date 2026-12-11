@@ -130,7 +130,7 @@ describe('PoolPrepView (#1499)', () => {
     expect(screen.queryByText('Annuler les modifications')).toBeNull();
   });
 
-  it('poules lancées modifiées : « Relancer », puis « Annuler les modifications » (#1992)', () => {
+  it('repréparation modifiée : « Relancer », retour par « Annuler la repréparation » seulement (docs/adr/0066)', () => {
     const onLaunch = vi.fn();
     render(
       <TranslationProvider>
@@ -140,6 +140,7 @@ describe('PoolPrepView (#1499)', () => {
           maxScore={5}
           poolsLaunched
           onGoToPools={vi.fn()}
+          onCancelReprepare={vi.fn()}
           onPoolsConfirm={vi.fn()}
           onLaunchActionChange={onLaunch}
           draft={{ pools: [{ ...pool(base.slice(0, 3)), id: 'pd' }], poolCount: 1, criteria: [] }}
@@ -147,10 +148,9 @@ describe('PoolPrepView (#1499)', () => {
       </TranslationProvider>
     );
     expect(onLaunch.mock.lastCall?.[0].label).toBe('Relancer les poules');
-
-    fireEvent.click(screen.getByText('Annuler les modifications'));
-    expect(onLaunch.mock.lastCall?.[0].label).toBe('Aller aux poules');
+    // « Annuler les modifications » (#1992) disparaît : la vue figée remplace ce retour
     expect(screen.queryByText('Annuler les modifications')).toBeNull();
+    expect(screen.getByTestId('pool-prep-reprepare-cancel')).toBeInTheDocument();
   });
 
   it("brouillon : modifications reprises au retour depuis l'appel (#1649)", () => {
@@ -564,5 +564,289 @@ describe('PoolPrepView — arbitres de la préparation (docs/adr/0053)', () => {
     setup({ competitionId: null });
     expect(screen.queryByRole('button', { name: 'Proposer les arbitres' })).toBeNull();
     expect(pill()).toBeUndefined();
+  });
+});
+
+describe('PoolPrepView — préparation figée après le lancement (docs/adr/0066)', () => {
+  const base = [1, 2, 3, 4].map(fencer);
+  const preparation = {
+    poolCount: 1,
+    minPerPool: 4,
+    maxPerPool: 6,
+    separation: [
+      { key: 'byRanking' as const, enabled: true },
+      { key: 'byNation' as const, enabled: true },
+      { key: 'byClub' as const, enabled: false },
+      { key: 'byRegion' as const, enabled: true },
+    ],
+  };
+  const refereeDto = (id: string, club: string) => ({
+    id,
+    ref: 1,
+    firstName: `Prenom${id}`,
+    lastName: `Arb${id}`,
+    gender: 'M',
+    club,
+    license: null,
+    nationality: 'FRA',
+    region: null,
+    category: null,
+    status: 'available',
+  });
+  const referees = [
+    refereeDto('ra', 'Club1'),
+    {
+      id: 'rb',
+      ref: 1,
+      firstName: 'Prenomrb',
+      lastName: 'Arbrb',
+      gender: 'M',
+      club: 'Club9',
+      license: null,
+      nationality: 'FRA',
+      region: null,
+      category: null,
+      status: 'available',
+    },
+  ];
+
+  const setup = (
+    frozen: Partial<React.ComponentProps<typeof PoolPrepView>['frozen']> & { editable: boolean },
+    extra: Partial<React.ComponentProps<typeof PoolPrepView>> = {}
+  ) => {
+    const onLaunch = vi.fn();
+    const onGoToPools = vi.fn();
+    const onPoolsConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <BpmClientProvider
+          client={{ query: vi.fn(async () => referees), call: vi.fn() } as unknown as BpmClient}
+        >
+          <PoolPrepView
+            fencers={base}
+            competitionId="c1"
+            initialPools={[pool(base)]}
+            maxScore={5}
+            poolsLaunched
+            frozen={frozen}
+            draft={{
+              pools: [pool(base)],
+              poolCount: 1,
+              criteria: frozen.preparation?.separation ?? [],
+            }}
+            onGoToPools={onGoToPools}
+            onPoolsConfirm={onPoolsConfirm}
+            onLaunchActionChange={onLaunch}
+            {...extra}
+          />
+        </BpmClientProvider>
+      </TranslationProvider>
+    );
+    return { onLaunch, onGoToPools, onPoolsConfirm };
+  };
+
+  it('lecture seule : réglages lancés affichés, ni nombre ni tailles modifiables', () => {
+    setup({ editable: true, preparation });
+    expect(screen.getByTestId('pool-prep-frozen')).toHaveTextContent(
+      'Poules : 1 · tireurs par poule : 4 à 6'
+    );
+    expect(document.querySelector('.pool-prep-stepper')).toBeNull();
+    expect(document.querySelector('.pool-prep-minmax')).toBeNull();
+    // Critères dans l'ordre enregistré, désactivés
+    const pills = [...document.querySelectorAll<HTMLButtonElement>('.pool-prep-pill-toggle')];
+    expect(pills.map(p => p.textContent)).toEqual([
+      expect.stringContaining('Classement'),
+      expect.stringContaining('Nation'),
+      expect.stringContaining('Club'),
+      expect.stringContaining('Région'),
+    ]);
+    expect(pills.every(p => p.disabled)).toBe(true);
+    expect(pills[2]).toHaveAttribute('aria-pressed', 'false');
+    // Pas de glisser-déposer des tireurs, pas d'annulation
+    expect(document.querySelector('.pool-prep-fencer-row')).toHaveAttribute('draggable', 'false');
+    expect(screen.queryByText('Annuler')).toBeNull();
+  });
+
+  it('« Aller aux poules » sans relance ; « Repréparer » proposé tour ouvert', () => {
+    const onReprepare = vi.fn();
+    const { onLaunch, onGoToPools, onPoolsConfirm } = setup({
+      editable: true,
+      preparation,
+      onReprepare,
+    });
+    const last = onLaunch.mock.lastCall?.[0];
+    expect(last.label).toBe('Aller aux poules');
+    last.action();
+    expect(onGoToPools).toHaveBeenCalledTimes(1);
+    expect(onPoolsConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare'));
+    expect(onReprepare).toHaveBeenCalledTimes(1);
+  });
+
+  it('arbitre modifiable tour ouvert : écrit par onRefereesChange', async () => {
+    const onRefereesChange = vi.fn();
+    setup({ editable: true, preparation, onRefereesChange });
+    const pill = document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!;
+    expect(pill).not.toBeDisabled();
+    fireEvent.click(pill);
+    fireEvent.click(await screen.findByRole('button', { name: /Arbrb Prenomrb/ }));
+    expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+    // Pas d'affichage anticipé : l'arbitre apparaît avec l'état relu (initialPools)
+    expect(pill).toHaveTextContent('+Arbitre');
+  });
+
+  it('arbitre non neutre en vue figée : avertissement affiché, sans refus (ADR-0014, 0053)', async () => {
+    const onRefereesChange = vi.fn();
+    setup({ editable: true, preparation, onRefereesChange });
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!);
+    const ra = await screen.findByRole('button', { name: /Arbra Prenomra/ });
+    expect(ra).toHaveTextContent(/Conflit de neutralité : club/);
+    fireEvent.click(ra);
+    expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'ra' })]);
+  });
+
+  it('arbitre occupé ailleurs dans la journée, vue figée : avertissement sans refus (ADR-0053, 0066 §2)', async () => {
+    busy.value = {
+      rb: [
+        {
+          dayRefereeId: 'dr1',
+          refereeId: 'x',
+          competitionId: 'c2',
+          competitionTitle: 'Sabre U15',
+          kind: 'pool',
+          number: 3,
+          strip: 4,
+        },
+      ],
+    };
+    try {
+      const onRefereesChange = vi.fn();
+      setup({ editable: true, preparation, onRefereesChange });
+      fireEvent.click(document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')!);
+      const rb = await screen.findByRole('button', { name: /Arbrb Prenomrb/ });
+      expect(rb).toHaveTextContent(/Occupé ailleurs : .*Sabre U15/);
+      fireEvent.click(rb);
+      expect(onRefereesChange).toHaveBeenCalledWith('p1', [expect.objectContaining({ id: 'rb' })]);
+    } finally {
+      busy.value = {};
+    }
+  });
+
+  it('conflits de séparation affichés, sans « Optimiser » (tireurs figés, ADR-0066 §2)', () => {
+    const all = [1, 2, 3, 4, 5, 6, 7, 8].map(fencer);
+    const two = [
+      { ...pool(all.slice(0, 4)), id: 'p1', number: 1 },
+      { ...pool(all.slice(4)), id: 'p2', number: 2 },
+    ] as Pool[];
+    const byClub = {
+      ...preparation,
+      poolCount: 2,
+      separation: preparation.separation.map(c => ({ ...c, enabled: true })),
+    };
+    setup(
+      { editable: true, preparation: byClub, onReprepare: vi.fn() },
+      {
+        fencers: all,
+        initialPools: two,
+        draft: { pools: two, poolCount: 2, criteria: byClub.separation },
+      }
+    );
+    expect(document.querySelector('.pool-prep-conflict-summary')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Optimiser' })).toBeNull();
+  });
+
+  it('piste modifiable tour ouvert (mode expert) : écrite par onStripChange, sans affichage anticipé', () => {
+    const onStripChange = vi.fn();
+    setup({ editable: true, preparation }, { expertMode: true, arenaCount: 3, onStripChange });
+    const select = document.querySelector<HTMLSelectElement>('.pool-prep-strip-select')!;
+    expect(select).not.toBeDisabled();
+    fireEvent.change(select, { target: { value: '2' } });
+    expect(onStripChange).toHaveBeenCalledWith('p1', 2);
+    expect(select.value).toBe('');
+  });
+
+  it('tableau généré : lecture seule totale, pas de « Repréparer »', () => {
+    setup(
+      { editable: false, preparation, onReprepare: vi.fn() },
+      { expertMode: true, arenaCount: 3 }
+    );
+    expect(document.querySelector('.pool-prep-strip-select')).toBeDisabled();
+    expect(screen.getByText('Tableau généré : préparation en lecture seule.')).toBeInTheDocument();
+    expect(screen.queryByTestId('pool-prep-reprepare')).toBeNull();
+    expect(
+      document.querySelector<HTMLButtonElement>('.pool-prep-referees .pv-pill')
+    ).toBeDisabled();
+  });
+
+  it('réglages inconnus (lancement antérieur) : critères « non enregistrés »', () => {
+    setup({ editable: true });
+    expect(screen.getByText(/Critères de séparation non enregistrés/)).toBeInTheDocument();
+    // Tailles lues sur les poules lancées (une poule de 4), pas sur les bornes du poste
+    expect(screen.getByTestId('pool-prep-frozen')).toHaveTextContent(
+      'Poules : 1 · tireurs par poule : 4 à 4'
+    );
+    expect(document.querySelector('.pool-prep-pill-toggle')).toBeNull();
+  });
+});
+
+describe('PoolPrepView — réglages envoyés au lancement (docs/adr/0066)', () => {
+  const base = [1, 2, 3, 4].map(fencer);
+
+  it('« Lancer » transmet nombre, tailles et critères ordonnés', () => {
+    const onLaunch = vi.fn();
+    const onPoolsConfirm = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={base}
+          initialPools={[pool(base)]}
+          maxScore={5}
+          minFencersPerPool={4}
+          maxFencersPerPool={6}
+          draft={{
+            pools: [pool(base)],
+            poolCount: 1,
+            criteria: [
+              { key: 'byNation', enabled: true },
+              { key: 'byRanking', enabled: true },
+            ],
+          }}
+          onPoolsConfirm={onPoolsConfirm}
+          onLaunchActionChange={onLaunch}
+        />
+      </TranslationProvider>
+    );
+    onLaunch.mock.lastCall?.[0].action();
+    expect(onPoolsConfirm).toHaveBeenCalledWith([expect.objectContaining({ id: 'p1' })], {
+      poolCount: 1,
+      minPerPool: 4,
+      maxPerPool: 6,
+      separation: [
+        { key: 'byNation', enabled: true },
+        { key: 'byRanking', enabled: true },
+        { key: 'byClub', enabled: true },
+        { key: 'byRegion', enabled: true },
+      ],
+    });
+  });
+
+  it('repréparation : « Annuler la repréparation » revient à la vue figée', () => {
+    const onCancel = vi.fn();
+    render(
+      <TranslationProvider>
+        <PoolPrepView
+          fencers={base}
+          initialPools={[pool(base)]}
+          maxScore={5}
+          poolsLaunched
+          onGoToPools={vi.fn()}
+          onCancelReprepare={onCancel}
+          onPoolsConfirm={vi.fn()}
+        />
+      </TranslationProvider>
+    );
+    expect(screen.queryByText('Annuler les modifications')).toBeNull();
+    fireEvent.click(screen.getByTestId('pool-prep-reprepare-cancel'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });

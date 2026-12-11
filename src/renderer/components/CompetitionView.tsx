@@ -57,6 +57,12 @@ import { rankingNextRoundAction, rankingTableauNavAction } from './competition/c
 import { useBpmClient } from '../api/BpmClientContext';
 import { persistCompetitionUpdate } from '../api/competitionUpdate';
 import { writeEntryOrderDraft, writePoolDraft } from '../hooks/posteUiState';
+import {
+  launchedPrepDraftOf,
+  poolPrepFreeze,
+  startReprepare,
+  tableauMatchCountOf,
+} from './poolLaunchState';
 import { formatDay } from '../../shared/utils/localeFormat';
 
 // Modales ouvertes à la demande : hors du chunk CompetitionView (budget check:bundle-size)
@@ -119,6 +125,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     currentPhase,
     pools,
     tableauMatches,
+    groupTableaux,
     fencers,
     getCheckedInFencers,
     setCurrentPhase,
@@ -168,6 +175,10 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     setRelaunchPending,
     poolPrepDraft,
     setPoolPrepDraft,
+    reprepare,
+    setReprepare,
+    poolPreparation,
+    handlePoolRefereeAssigned,
     resetPoolWaves,
     setPools,
     setSkipPoolPhase,
@@ -404,6 +415,31 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
     ]
   );
 
+  // Préparation figée après le lancement, « Repréparer » pour la modifier (docs/adr/0066)
+  const { frozen: prepFrozen, editable: prepEditable } = poolPrepFreeze({
+    poolsLaunched,
+    relaunchPending,
+    reprepare,
+    pools,
+    tableauMatchCount: tableauMatchCountOf(tableauMatches, consolationBrackets, groupTableaux),
+  });
+  const launchedPrepDraft = React.useMemo(
+    () => launchedPrepDraftOf(pools, poolPreparation),
+    [pools, poolPreparation]
+  );
+  const handleReprepare = () =>
+    startReprepare({
+      pools,
+      preparation: poolPreparation,
+      confirmScoresLoss: () => confirmScoresLoss(),
+      confirmReprepare: () => confirm(t('pools.prep_reprepare_confirm')),
+      setSizes: (min, max) => {
+        setMinFencersPerPool(min);
+        setMaxFencersPerPool(max);
+      },
+      open: () => setReprepare(true),
+    });
+
   return (
     <div style={CV_STYLES.root}>
       {showOrganization && (
@@ -603,6 +639,20 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
         {currentPhase === 'poolprep' && (
           <Suspense fallback={<PoolViewSkeleton />}>
             <PoolPrepView
+              // Figée / repréparation / préparation : états initiaux distincts (docs/adr/0066)
+              key={prepFrozen ? 'frozen' : reprepare ? 'reprepare' : 'prep'}
+              frozen={
+                prepFrozen
+                  ? {
+                      preparation: poolPreparation,
+                      // Piste et arbitres tant qu'aucun tableau n'est généré (tour ouvert)
+                      editable: prepEditable,
+                      onReprepare: prepEditable ? handleReprepare : undefined,
+                      onRefereesChange: handlePoolRefereeAssigned,
+                    }
+                  : undefined
+              }
+              onCancelReprepare={reprepare ? () => setReprepare(false) : undefined}
               fencers={seededTeamFencers}
               competitionId={competition.id}
               refereePlanning={!entryOrderProvisional}
@@ -619,19 +669,21 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
               expertMode={expertMode}
               arenaCount={remoteArenaCount}
               stripStart={remoteStripStart}
-              onStripChange={handlePoolStripChange}
+              // Repréparation : rien n'est écrit avant « Relancer » (docs/adr/0066)
+              onStripChange={reprepare ? undefined : handlePoolStripChange}
               poolsLaunched={poolsLaunched || relaunchPending}
-              draft={poolPrepDraft}
-              onDraftChange={setPoolPrepDraft}
+              draft={prepFrozen || reprepare ? launchedPrepDraft : poolPrepDraft}
+              onDraftChange={prepFrozen || reprepare ? undefined : setPoolPrepDraft}
               onGoToPools={
                 poolsLaunched && !relaunchPending
                   ? () => {
                       setPoolPrepDraft(null);
+                      setReprepare(false);
                       setCurrentPhase('pools');
                     }
                   : undefined
               }
-              onPoolsConfirm={async preparedPools => {
+              onPoolsConfirm={async (preparedPools, preparation) => {
                 if (!(await confirmScoresLoss(preparedPools))) return;
                 const confirmedPools = preparedPools;
                 // Lancement par le moteur (generatePools, PoolsGenerated au journal, docs/adr/0017) :
@@ -643,13 +695,15 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
                   entryOrderProvisional
                     ? { minPerPool: minFencersPerPool, maxPerPool: maxFencersPerPool }
                     : undefined,
-                  getPoolEntryOrder()
+                  getPoolEntryOrder(),
+                  preparation
                 );
                 if (outcome === 'refused') return;
                 // Tirage lancé : la préparation gardée par le poste n'a plus lieu d'être
-                writePoolDraft(competition.id, null);
+                writePoolDraft(competition.id, currentPoolRound, null);
                 writeEntryOrderDraft(competition.id, null);
                 setRelaunchPending(false);
+                setReprepare(false);
                 setPoolPrepDraft(null);
                 if (outcome === 'recorded') {
                   setCurrentPhase('pools');

@@ -6,6 +6,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import {
+  engineSeparation,
   poolComposition,
   tableauAssignmentsDiff,
   tableauScoreOps,
@@ -105,6 +106,37 @@ describe('usePoolsLaunch', () => {
       maxPerPool: 7,
       poolCount: 1,
       entryOrder,
+      replace: true,
+    });
+  });
+
+  it('réglages de la préparation (docs/adr/0066) : avec la composition, ou critères du tirage du moteur', async () => {
+    const preparation = {
+      poolCount: 1,
+      minPerPool: 4,
+      maxPerPool: 6,
+      separation: [
+        { key: 'byNation' as const, enabled: true },
+        { key: 'byRanking' as const, enabled: true },
+        { key: 'byClub' as const, enabled: false },
+        { key: 'byLevel' as const, enabled: true },
+      ],
+    };
+    await setup().current(pools, undefined, undefined, preparation);
+    expect(call).toHaveBeenLastCalledWith('generatePools', {
+      competitionId: 'c1',
+      composition: poolComposition(pools),
+      preparation,
+      replace: true,
+    });
+    expect(engineSeparation(preparation)).toEqual(['byNation', 'byRanking']);
+    await setup().current(pools, { minPerPool: 4, maxPerPool: 6 }, undefined, preparation);
+    expect(call).toHaveBeenLastCalledWith('generatePools', {
+      competitionId: 'c1',
+      minPerPool: 4,
+      maxPerPool: 6,
+      poolCount: 1,
+      separation: ['byNation', 'byRanking'],
       replace: true,
     });
   });

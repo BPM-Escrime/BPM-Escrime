@@ -137,6 +137,8 @@ import {
   tableauStagesOf,
 } from '../../../shared/domain/tableau/tableauStage';
 import type { PoolSeparation } from '../../../shared/domain/pools/poolDraw';
+import type { PoolPreparation } from '../../../shared/api/events';
+import { launchPreparation, poolPrepParamsOf } from './poolSeparation';
 import {
   composePools,
   type PoolCompositionInput,
@@ -288,6 +290,8 @@ export interface GeneratePoolsOptions {
   composition?: PoolCompositionInput[];
   /** Ordre d'entrée de l'écran, figé au premier tirage (ADR-0048 amendée le 2026-12-11) */
   entryOrder?: string[];
+  /** Réglages de la préparation qui ont produit `composition` (docs/adr/0066) */
+  preparation?: PoolPreparation;
 }
 
 /**
@@ -405,6 +409,8 @@ export function generatePools(
     const strips = resolveSetting(ctx, 'stripCount', { competitionId });
     if (strips > 0) pools.forEach((p, i) => (p.strip = (i % strips) + 1));
   }
+  // Réglages enregistrés avec les poules (docs/adr/0066)
+  const preparation = launchPreparation(options, comp.settings, round, { min, max, pools });
   // Tours multiples (#1051) : classement du tour tiré, puis éliminés des tours précédents
   const overallRanking = computeOverallRankingAllRoundsFor(pools, poolHistory, isLaser(comp));
   const summary = {
@@ -475,14 +481,9 @@ export function generatePools(
       // Barrage ouvert devenu inutile effacé (docs/adr/0049, amendée le 2026-11-30)
       ...openBarrageDropPatch(session, withdrawnFencerOf(ctx, competitionId)),
       // Composition de l'écran : bornes de taille choisies à la préparation conservées
-      poolPrepParams: {
-        minFencersPerPool: min,
-        maxFencersPerPool: max,
-        ...(options.composition
-          ? (session.poolPrepParams as Record<string, number> | undefined)
-          : {}),
-        poolCount: pools.length,
-      },
+      poolPrepParams: poolPrepParamsOf(session, options, preparation, { min, max, pools }),
+      // Préparation figée du tour (docs/adr/0066) ; absente : réglages inconnus
+      poolPreparation: preparation,
     });
     recordEvents(ctx, competitionId, [
       {
@@ -500,6 +501,7 @@ export function generatePools(
               fencerBId: m.fencerB!.id,
             })),
           })),
+          ...(preparation ? { preparation } : {}),
         },
       },
     ]);

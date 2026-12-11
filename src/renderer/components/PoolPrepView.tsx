@@ -19,7 +19,8 @@ import {
 } from '../../shared/utils/poolOptimizer';
 import PoolMatchOrderModal from './pool/PoolMatchOrderModal';
 import { PrepRefereeModal } from './pool/PrepRefereeModal';
-import { poolsLayoutKey } from './poolLaunchState';
+import { poolPreparationOf, poolsLayoutKey } from './poolLaunchState';
+import type { PoolPreparation } from '../../shared/api/events';
 import {
   planPoolBouts,
   type PoolBoutOrderMode,
@@ -102,10 +103,18 @@ interface PoolPrepViewProps {
   onStripChange?: (poolId: string, strip: number | undefined) => void;
   /** Poules déjà lancées une fois : le bouton devient « Relancer les poules » (#1499) */
   poolsLaunched?: boolean;
-  onPoolsConfirm: (pools: Pool[]) => void;
   /**
-   * Poules lancées : sans modification, le bouton devient « Aller aux poules » (sans alerte),
-   * et « Annuler les modifications » revient aux poules lancées (#1992)
+   * Poules lancées : préparation figée en lecture seule (docs/adr/0066). Piste et arbitres
+   * modifiables tant que `editable` (aucun tableau) ; « Repréparer » pour le reste.
+   */
+  frozen?: PoolPrepFrozen;
+  /** Repréparation en cours : retour à la vue figée, poules lancées inchangées (ADR-0066) */
+  onCancelReprepare?: () => void;
+  /** Lancement : poules et réglages de la préparation, enregistrés avec elles (ADR-0066) */
+  onPoolsConfirm: (pools: Pool[], preparation: PoolPreparation) => void;
+  /**
+   * Poules lancées : sans modification, le bouton devient « Aller aux poules » (sans alerte) ;
+   * « Repréparer » remplace « Annuler les modifications » de #1992 (ADR-0066)
    */
   onGoToPools?: () => void;
   onSkipPools?: () => void;
@@ -143,6 +152,17 @@ export interface PoolPrepDraft {
   criteria: Array<{ key: SeparationCriterionKey | 'byLevel' | 'byRanking'; enabled: boolean }>;
 }
 
+/** Vue figée des poules lancées (docs/adr/0066) */
+export interface PoolPrepFrozen {
+  /** Réglages enregistrés au lancement ; absents : inconnus (lancement antérieur) */
+  preparation?: PoolPreparation;
+  /** Piste et arbitres modifiables (aucun tableau généré) */
+  editable: boolean;
+  onReprepare?: () => void;
+  /** Arbitres d'une poule lancée, écrits par le moteur comme dans l'onglet Poules */
+  onRefereesChange?: (poolId: string, referees: Referee[]) => void;
+}
+
 export interface PoolPrepLaunchAction {
   label: string;
   disabled: boolean;
@@ -173,6 +193,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   stripStart = 1,
   onStripChange,
   poolsLaunched = false,
+  frozen,
+  onCancelReprepare,
   onPoolsConfirm,
   onGoToPools,
   onSkipPools,
@@ -191,6 +213,12 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const uid = useId();
+  // Préparation figée (docs/adr/0066) : répartition en lecture seule
+  const locked = !!frozen;
+  /** Tailles des poules lancées : bornes affichées quand les réglages sont inconnus */
+  const launchedSizes = (initialPools ?? []).map(p => p.fencers.length);
+  const stripRefereeEditable = !frozen || frozen.editable;
+  const settingsUnknown = !!frozen && !frozen.preparation;
   const { showUndoToast, showToast } = useToast();
   const client = useBpmClient();
   // Brouillon pris à l'ouverture seulement (#1649)
@@ -199,6 +227,10 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   const [minFencersPerPool, setMinFencersPerPool] = useState<number>(initialMin);
   const [maxFencersPerPool, setMaxFencersPerPool] = useState<number>(initialMax);
   const [pools, setPools] = useState<Pool[]>(initialDraft?.pools ?? initialPools ?? []);
+  // Vue figée : poules lancées telles que relues (piste, arbitres écrits par le moteur)
+  useEffect(() => {
+    if (frozen && initialPools?.length) setPools(initialPools);
+  }, [frozen, initialPools]);
   const [draggedFencer, setDraggedFencer] = useState<{ fencer: Fencer; poolIndex: number } | null>(
     null
   );
@@ -488,6 +520,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   };
 
   const handleDragStart = (fencer: Fencer, poolIndex: number) => {
+    if (locked) return;
     setDraggedFencer({ fencer, poolIndex });
   };
 
@@ -502,7 +535,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     e.stopPropagation();
     setDropTarget(null);
 
-    if (!draggedFencer) return;
+    if (locked || !draggedFencer) return;
     const movedFencer = draggedFencer.fencer;
     const fromPoolIndex = draggedFencer.poolIndex;
     setDraggedFencer(null);
@@ -646,7 +679,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
   const handleStripChange = (poolIndex: number, strip: number | undefined) => {
     const pool = pools[poolIndex];
-    setPools(pools.map((p, i) => (i === poolIndex ? { ...p, strip } : p)));
+    // Vue figée : la piste vient de l'état relu après la commande, pas d'affichage anticipé
+    if (!frozen) setPools(pools.map((p, i) => (i === poolIndex ? { ...p, strip } : p)));
     if (pool) onStripChange?.(pool.id, strip);
   };
 
@@ -770,32 +804,36 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
     [onGoToPools, initialPools]
   );
   const prepUnchanged = launchedKey !== null && poolsLayoutKey(pools) === launchedKey;
-  const prepModified = launchedKey !== null && !prepUnchanged;
-  const handleDiscardChanges = () => {
-    if (!initialPools) return;
-    saveToHistory();
-    setPools(initialPools);
-    setPoolCount(initialPools.length);
-  };
 
   const launchDisabled =
-    poolCount > 0 && (pools.length === 0 || pools.some(p => p.fencers.length < 3));
+    !locked && poolCount > 0 && (pools.length === 0 || pools.some(p => p.fencers.length < 3));
   const launchDisabledReason =
     pools.length === 0 ? t('disabledReason.no_pool') : t('disabledReason.pool_min_fencers');
   const launchLabel =
     poolCount === 0
       ? t('pools.prep_skip_pools')
-      : prepUnchanged
+      : locked || prepUnchanged
         ? t('pools.prep_goto')
         : t(poolsLaunched ? 'pools.prep_relaunch' : 'pools.prep_launch');
   // Tireurs ajoutés depuis l'appel après la préparation : placés seulement à la repréparation (#1499)
   const placedIds = new Set(pools.flatMap(p => p.fencers.map(f => f.id)));
   const unplacedCount = poolCount > 0 ? fencers.filter(f => !placedIds.has(f.id)).length : 0;
   const handleLaunch = () => {
-    if (prepUnchanged && onGoToPools) return onGoToPools();
+    if ((locked || prepUnchanged) && onGoToPools) return onGoToPools();
+    if (locked) return;
     // Poules transmises (écrans distants / sync) : annulation refusée (#1301)
     undoStack.lock();
-    return poolCount === 0 ? onSkipPools?.() : onPoolsConfirm(pools);
+    return poolCount === 0
+      ? onSkipPools?.()
+      : onPoolsConfirm(
+          pools,
+          poolPreparationOf({
+            poolCount,
+            minPerPool: minFencersPerPool,
+            maxPerPool: maxFencersPerPool,
+            criteria: separationCriteria,
+          })
+        );
   };
   const handleLaunchRef = useRef(handleLaunch);
   useEffect(() => {
@@ -818,100 +856,138 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
       <div className="is-b80bf3">
         {/* Configuration Panel */}
         <div className="pool-prep-config is-73233b">
-          {/* Pool count stepper */}
-          <div>
-            <label className="is-4a41e7">{t('pools.prep_pool_count')}</label>
-            <div className="u-row">
-              <div className="pool-prep-stepper">
-                <ReasonButton
-                  aria-label={t('actions.decrease')}
-                  className="pool-prep-stepper-btn"
-                  onClick={() => handlePoolCountChange(poolCount - 1)}
-                  disabledReason={poolCount <= 0 && t('disabledReason.min_reached')}
-                >
-                  −
-                </ReasonButton>
-                <span className="pool-prep-stepper-value">{poolCount}</span>
-                <ReasonButton
-                  aria-label={t('actions.increase')}
-                  className="pool-prep-stepper-btn"
-                  onClick={() => handlePoolCountChange(poolCount + 1)}
-                  disabledReason={
-                    poolCount >= Math.ceil(fencers.length / 3) && t('disabledReason.max_reached')
-                  }
-                >
-                  +
-                </ReasonButton>
-              </div>
-              {poolCount !== 1 && (
-                <Button
-                  className="is-8ee77f"
-                  onClick={() => handlePoolCountChange(1)}
-                  title={t('pools.prep_single_title')}
-                >
-                  {t('pools.prep_single')}
-                </Button>
-              )}
-              {poolCount > 0 && suggestedPoolCount > 0 && suggestedPoolCount !== poolCount && (
-                <Button
-                  className="is-8ee77f"
-                  onClick={() => handlePoolCountChange(suggestedPoolCount)}
-                  title={t('pools.prep_suggested_title', {
-                    min: minFencersPerPool,
-                    max: maxFencersPerPool,
+          {frozen && (
+            <div className="pool-prep-frozen" role="status" data-testid="pool-prep-frozen">
+              <div className="pool-prep-frozen-text">
+                <strong>{t('pools.prep_frozen')}</strong>
+                <span>
+                  {t('pools.prep_frozen_summary', {
+                    count: pools.length,
+                    min:
+                      frozen.preparation?.minPerPool ??
+                      (launchedSizes.length ? Math.min(...launchedSizes) : minFencersPerPool),
+                    max:
+                      frozen.preparation?.maxPerPool ??
+                      (launchedSizes.length ? Math.max(...launchedSizes) : maxFencersPerPool),
                   })}
+                </span>
+                <span className="u-hint">
+                  {t(frozen.editable ? 'pools.prep_frozen_hint' : 'pools.prep_frozen_closed')}
+                </span>
+                {settingsUnknown && (
+                  <span className="u-hint">{t('pools.prep_settings_unknown')}</span>
+                )}
+              </div>
+              {frozen.onReprepare && frozen.editable && (
+                <Button
+                  onClick={frozen.onReprepare}
+                  title={t('pools.prep_reprepare_title')}
+                  data-testid="pool-prep-reprepare"
                 >
-                  {t('pools.prep_suggested', { n: suggestedPoolCount })}
+                  {t('pools.prep_reprepare')}
                 </Button>
               )}
             </div>
-          </div>
+          )}
+          {/* Pool count stepper */}
+          {!locked && (
+            <div>
+              <label className="is-4a41e7">{t('pools.prep_pool_count')}</label>
+              <div className="u-row">
+                <div className="pool-prep-stepper">
+                  <ReasonButton
+                    aria-label={t('actions.decrease')}
+                    className="pool-prep-stepper-btn"
+                    onClick={() => handlePoolCountChange(poolCount - 1)}
+                    disabledReason={poolCount <= 0 && t('disabledReason.min_reached')}
+                  >
+                    −
+                  </ReasonButton>
+                  <span className="pool-prep-stepper-value">{poolCount}</span>
+                  <ReasonButton
+                    aria-label={t('actions.increase')}
+                    className="pool-prep-stepper-btn"
+                    onClick={() => handlePoolCountChange(poolCount + 1)}
+                    disabledReason={
+                      poolCount >= Math.ceil(fencers.length / 3) && t('disabledReason.max_reached')
+                    }
+                  >
+                    +
+                  </ReasonButton>
+                </div>
+                {poolCount !== 1 && (
+                  <Button
+                    className="is-8ee77f"
+                    onClick={() => handlePoolCountChange(1)}
+                    title={t('pools.prep_single_title')}
+                  >
+                    {t('pools.prep_single')}
+                  </Button>
+                )}
+                {poolCount > 0 && suggestedPoolCount > 0 && suggestedPoolCount !== poolCount && (
+                  <Button
+                    className="is-8ee77f"
+                    onClick={() => handlePoolCountChange(suggestedPoolCount)}
+                    title={t('pools.prep_suggested_title', {
+                      min: minFencersPerPool,
+                      max: maxFencersPerPool,
+                    })}
+                  >
+                    {t('pools.prep_suggested', { n: suggestedPoolCount })}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Min / Max fencers */}
-          <div className="pool-prep-minmax">
-            <div>
-              <label className="is-4a41e7" htmlFor={`${uid}-min`}>
-                {t('pools.prep_min')}
-              </label>
-              <input
-                id={`${uid}-min`}
-                type="number"
-                value={minFencersPerPool}
-                onChange={e => handleMinFencersChange(parseInt(e.target.value) || 5)}
-                min={sizeBounds.min}
-                max={maxFencersPerPool}
-                className="is-e30a97"
-              />
+          {!locked && (
+            <div className="pool-prep-minmax">
+              <div>
+                <label className="is-4a41e7" htmlFor={`${uid}-min`}>
+                  {t('pools.prep_min')}
+                </label>
+                <input
+                  id={`${uid}-min`}
+                  type="number"
+                  value={minFencersPerPool}
+                  onChange={e => handleMinFencersChange(parseInt(e.target.value) || 5)}
+                  min={sizeBounds.min}
+                  max={maxFencersPerPool}
+                  className="is-e30a97"
+                />
+              </div>
+              <span className="pool-prep-minmax-sep" aria-hidden="true" />
+              <div>
+                <label className="is-4a41e7" htmlFor={`${uid}-max`}>
+                  {t('pools.prep_max')}
+                </label>
+                <input
+                  id={`${uid}-max`}
+                  type="number"
+                  value={maxFencersPerPool}
+                  onChange={e => handleMaxFencersChange(parseInt(e.target.value) || 7)}
+                  min={minFencersPerPool}
+                  max={sizeBounds.max}
+                  className="is-e30a97"
+                />
+              </div>
             </div>
-            <span className="pool-prep-minmax-sep" aria-hidden="true" />
-            <div>
-              <label className="is-4a41e7" htmlFor={`${uid}-max`}>
-                {t('pools.prep_max')}
-              </label>
-              <input
-                id={`${uid}-max`}
-                type="number"
-                value={maxFencersPerPool}
-                onChange={e => handleMaxFencersChange(parseInt(e.target.value) || 7)}
-                min={minFencersPerPool}
-                max={sizeBounds.max}
-                className="is-e30a97"
-              />
-            </div>
-          </div>
+          )}
 
           {/* Separation pill toggles with drag-and-drop priority */}
-          {!customDistribution && (
+          {!customDistribution && !settingsUnknown && (
             <div>
               <label className="is-4a41e7">
                 {t('pools.prep_separation')}{' '}
-                <span className="is-a1a583">{t('pools.prep_drag_priority')}</span>
+                {!locked && <span className="is-a1a583">{t('pools.prep_drag_priority')}</span>}
               </label>
               <div className="is-d105ea">
                 {separationCriteria.map((criterion, idx) => (
                   <button
                     key={criterion.key}
-                    draggable
+                    draggable={!locked}
+                    disabled={locked}
                     onDragStart={() => setDragCriterionIdx(idx)}
                     onDragOver={e => {
                       e.preventDefault();
@@ -974,7 +1050,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           {!refereePlanning && launchCompetitionId && poolCount > 0 && (
             <p className="pool-prep-referee-hint">{t('pools.prep_referee_after_launch')}</p>
           )}
-          {competitionId && poolCount > 0 && (
+          {competitionId && poolCount > 0 && !locked && (
             <Button
               className="is-e39735"
               onClick={handleProposeReferees}
@@ -997,7 +1073,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
             className={`pool-prep-swap-names${namesSwapped ? ' active' : ''}`}
           />
 
-          {conflictSummary.length > 0 && pools.length > 1 && (
+          {conflictSummary.length > 0 && pools.length > 1 && !settingsUnknown && (
             <div className="pool-prep-conflict-summary">
               {conflictSummary.map(c => (
                 <span
@@ -1013,14 +1089,16 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                   <span className="is-bfc11c"> / min {c.min}</span>
                 </span>
               ))}
-              <Button
-                className="is-8ee77f"
-                onClick={handleOptimize}
-                disabledReason={!canOptimize && t('pools.prep_optimize_min')}
-                title={t('pools.prep_optimize_title')}
-              >
-                {t('pools.prep_optimize')}
-              </Button>
+              {!locked && (
+                <Button
+                  className="is-8ee77f"
+                  onClick={handleOptimize}
+                  disabledReason={!canOptimize && t('pools.prep_optimize_min')}
+                  title={t('pools.prep_optimize_title')}
+                >
+                  {t('pools.prep_optimize')}
+                </Button>
+              )}
             </div>
           )}
 
@@ -1146,6 +1224,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                         {t('pools.prep_strip')}
                         <select
                           value={pool.strip ?? ''}
+                          disabled={!stripRefereeEditable}
                           onChange={e => {
                             const val = e.target.value;
                             handleStripChange(
@@ -1181,7 +1260,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setRefereeModalIndex(poolIndex)}
-                      disabled={!competitionId}
+                      disabled={!competitionId || !stripRefereeEditable}
                       title={
                         (pool.referees?.length ?? 0) > 0
                           ? t('poolView.referees_title', {
@@ -1229,7 +1308,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                     return (
                       <div
                         key={fencer.id}
-                        draggable
+                        draggable={!locked}
                         onDragStart={() => handleDragStart(fencer, poolIndex)}
                         onDragEnd={() => {
                           setDraggedFencer(null);
@@ -1238,6 +1317,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                         onDragOver={e => {
                           e.preventDefault();
                           e.stopPropagation();
+                          if (locked) return;
                           const r = e.currentTarget.getBoundingClientRect();
                           const index =
                             e.clientY < r.top + r.height / 2 ? fencerIndex : fencerIndex + 1;
@@ -1248,7 +1328,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                         onDrop={e => handleDrop(e, poolIndex, dropTarget?.index ?? fencerIndex)}
                         className={`pool-prep-fencer-row${draggedFencer?.fencer.id === fencer.id ? ' pool-prep-fencer-row-dragging' : ''}${dropTarget?.poolIndex === poolIndex && dropTarget.index === fencerIndex ? ' drop-before' : ''}${dropTarget?.poolIndex === poolIndex && dropTarget.index === fencerIndex + 1 && fencerIndex === pool.fencers.length - 1 ? ' drop-after' : ''}`}
                       >
-                        <span className="pool-prep-drag-handle">⠿</span>
+                        {!locked && <span className="pool-prep-drag-handle">⠿</span>}
                         <span className="pool-prep-position">
                           {positionOf?.(fencer) ?? fencerIndex + 1}
                         </span>
@@ -1288,7 +1368,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
                   })}
                 </div>
 
-                {pool.fencers.length === 0 && (
+                {pool.fencers.length === 0 && !locked && (
                   <div className="is-ac92cf">{t('pools.prep_drop_here')}</div>
                 )}
               </div>
@@ -1297,7 +1377,7 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
         </div>
 
         {/* Instructions (masquables) */}
-        {!hintDismissed && (
+        {!hintDismissed && !locked && (
           <div className="pool-prep-hint">
             <span>{t('pools.prep_hint')}</span>
             <button
@@ -1313,52 +1393,55 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
 
         {/* Footer */}
         <div className="pool-prep-footer is-045666">
-          <div className="is-d06f59">
-            <Button
-              onClick={handleRestore}
-              disabledReason={!canRestore() && t('disabledReason.nothing_to_undo')}
-              style={{
-                fontSize: '0.875rem',
-                padding: '0.5rem 1rem',
-              }}
-            >
-              {t('pools.prep_undo')}
-            </Button>
-            {canRestore() && (
-              <div className="is-9a904f">
-                <div className="pool-prep-undo-bar">
-                  <div
-                    className={`pool-prep-undo-bar-fill${timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60 ? ' expiring' : ''}`}
+          {!locked && (
+            <div className="is-d06f59">
+              <Button
+                onClick={handleRestore}
+                disabledReason={!canRestore() && t('disabledReason.nothing_to_undo')}
+                style={{
+                  fontSize: '0.875rem',
+                  padding: '0.5rem 1rem',
+                }}
+              >
+                {t('pools.prep_undo')}
+              </Button>
+              {canRestore() && (
+                <div className="is-9a904f">
+                  <div className="pool-prep-undo-bar">
+                    <div
+                      className={`pool-prep-undo-bar-fill${timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60 ? ' expiring' : ''}`}
+                      style={{
+                        width: `${Math.max(0, (1 - timeSinceLastChange / (RESTORE_WINDOW_MINUTES * 60)) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                  <span
                     style={{
-                      width: `${Math.max(0, (1 - timeSinceLastChange / (RESTORE_WINDOW_MINUTES * 60)) * 100)}%`,
+                      fontSize: '0.75rem',
+                      color:
+                        timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60
+                          ? 'var(--color-danger)'
+                          : 'var(--color-text-muted)',
                     }}
-                  />
+                  >
+                    {t('pools.prep_window', {
+                      elapsed: formatElapsedTime(timeSinceLastChange),
+                      max: RESTORE_WINDOW_MINUTES,
+                    })}
+                  </span>
                 </div>
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    color:
-                      timeSinceLastChange > RESTORE_WINDOW_MINUTES * 60 - 60
-                        ? 'var(--color-danger)'
-                        : 'var(--color-text-muted)',
-                  }}
-                >
-                  {t('pools.prep_window', {
-                    elapsed: formatElapsedTime(timeSinceLastChange),
-                    max: RESTORE_WINDOW_MINUTES,
-                  })}
-                </span>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
-          {prepModified && (
+          {onCancelReprepare && (
             <Button
-              onClick={handleDiscardChanges}
-              title={t('pools.prep_discard_title')}
+              onClick={onCancelReprepare}
+              title={t('pools.prep_reprepare_cancel_title')}
               className="pool-prep-discard-btn"
+              data-testid="pool-prep-reprepare-cancel"
             >
-              {t('pools.prep_discard')}
+              {t('pools.prep_reprepare_cancel')}
             </Button>
           )}
 
@@ -1383,7 +1466,12 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
           maxRefereesPerPool={maxRefereesPerPool}
           refereeWarning={referee => refereeWarning(refereeModalPool, referee)}
           onApply={referees => {
-            setPoolReferees(refereeModalIndex, referees);
+            if (frozen) {
+              // Poule lancée : écrite par le moteur, comme dans l'onglet Poules (ADR-0066) ;
+              // affichée d'après l'état relu (initialPools), jamais avant la réponse
+              const pool = pools[refereeModalIndex];
+              if (pool) frozen.onRefereesChange?.(pool.id, referees);
+            } else setPoolReferees(refereeModalIndex, referees);
             setRefereeModalIndex(null);
           }}
           onClose={() => setRefereeModalIndex(null)}

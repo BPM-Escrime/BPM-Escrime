@@ -120,6 +120,8 @@ export function skipPools(
       currentPhase: PHASE.ranking,
       skipPoolPhase: true,
       pools: [],
+      // Pas de poules lancées : pas de préparation figée (docs/adr/0066)
+      poolPreparation: undefined,
       overallRanking,
     });
     recordEvents(ctx, comp.id, [

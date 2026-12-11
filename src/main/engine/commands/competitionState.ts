@@ -76,6 +76,10 @@ export function competitionState(
     ...(session.rapieres ? { rapieres: session.rapieres as CompetitionStateDTO['rapieres'] } : {}),
     ...(session.waves ? { waves: poolWavesOf(session as Parameters<typeof poolWavesOf>[0]) } : {}),
     ...(prep ? { poolPrepParams: prep } : {}),
+    // Préparation figée des poules lancées (docs/adr/0066)
+    ...(session.poolPreparation
+      ? { poolPreparation: session.poolPreparation as CompetitionStateDTO['poolPreparation'] }
+      : {}),
     // Étapes closes (tableau arrêté, docs/adr/0037) : classement final de l'écran
     ...(Array.isArray(session.stageHistory) && session.stageHistory.length > 0
       ? { stageHistory: tableauStagesOf(session.stageHistory) }

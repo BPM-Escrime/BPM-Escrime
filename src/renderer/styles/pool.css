@@ -734,6 +734,27 @@ button.pv-pill {
   font-size: 0.85rem;
 }
 
+/* Préparation figée après le lancement (docs/adr/0066) */
+.pool-prep-frozen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.pool-prep-frozen-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 14rem;
+  font-size: 0.85rem;
+}
+
 /* Matrice de poule : en-têtes collants + cellule active au clavier (#1542) */
 .pool-grid {
   overflow: clip; /* clip (et non hidden) : garde les en-têtes collants fonctionnels */

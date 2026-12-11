@@ -12,6 +12,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Fencer, Pool, PoolRanking } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
 import type { CompetitionStateDTO } from '../../shared/api/contract';
+import type { PoolPreparation } from '../../shared/api/events';
 import { useBpmClient } from '../api/BpmClientContext';
 import {
   TableauMatch,
@@ -98,6 +99,8 @@ export interface SessionState {
     minFencersPerPool: number;
     maxFencersPerPool: number;
   };
+  /** Préparation figée des poules lancées du tour (docs/adr/0066) ; absente : inconnue */
+  poolPreparation?: PoolPreparation;
   uiState: {
     currentPhase: Phase;
     currentPoolRound: number;
@@ -204,6 +207,7 @@ export const useCompetitionSession = (props: UseCompetitionSessionProps) => {
             ...(Array.isArray(state.entryOrder) ? { entryOrder: state.entryOrder } : {}),
             splitHistory: splitHistoryOf(state.splitHistory),
             ...(state.groupTableaux ? { groupTableaux: state.groupTableaux } : {}),
+            ...(state.poolPreparation ? { poolPreparation: state.poolPreparation } : {}),
             poolPrepParams: state.poolPrepParams || {
               poolCount: 0,
               minFencersPerPool: 5,

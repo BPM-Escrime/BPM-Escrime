@@ -19,6 +19,26 @@ const TeamCardType = z.enum(['white', 'yellow', 'red', 'black']);
 /** Carton individuel (CardType) */
 const RelayCardType = z.enum(['WHITE', 'YELLOW', 'RED', 'BLACK']);
 /**
+ * Réglages de la préparation qui ont produit les poules lancées (docs/adr/0066) : nombre de
+ * poules, tailles, critères de séparation dans l'ordre de priorité du DT. Absent de
+ * `PoolsGenerated` : réglages inconnus (poules lancées avant l'ADR-0066)
+ */
+export const PoolPreparationPayload = z.object({
+  poolCount: z.number().int().min(1).max(200),
+  minPerPool: z.number().int().min(2).max(64),
+  maxPerPool: z.number().int().min(2).max(64),
+  separation: z
+    .array(
+      z.object({
+        key: z.enum(['byRanking', 'byClub', 'byRegion', 'byNation', 'byLevel']),
+        enabled: z.boolean(),
+      })
+    )
+    .max(5),
+});
+export type PoolPreparation = z.infer<typeof PoolPreparationPayload>;
+
+/**
  * Tirage d'un tableau (docs/adr/0045) : mode, graine, identifiants dans l'ordre d'entrée tiré.
  * Tirage manuel saisi par le DT : `manual: true`, sans graine (amendée le 2026-11-29).
  * Absent : tableau tiré avant (placement strict, ordre du placement)
@@ -142,6 +162,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
           matches: z.array(z.object({ matchId: Id, fencerAId: Id, fencerBId: Id })),
         })
       ),
+      /** Réglages de la préparation (docs/adr/0066) ; absent : inconnus */
+      preparation: PoolPreparationPayload.optional(),
     })
   ),
   // Tireur ajouté à une poule lancée : ses matchs, dans l'ordre (docs/adr/0017)

@@ -1,6 +1,8 @@
 # ADR-0014 — Un seul moteur d'affectation des arbitres, appelé par une commande
 
-- **Statut** : Acceptée (principe : 2026-11-20) ; détails à valider en revue
+- **Statut** : Acceptée (principe : 2026-11-20) ; détails à valider en revue ; amendée le
+  2026-12-11 (arbitres d'une poule lancée par `assignMatches`, ADR-0066, PR #2680, validé par le
+  mainteneur)
 - **Date** : 2026-11-20
 - **Tickets** : #1959, #1958, #1714, #1979
 
@@ -56,6 +58,12 @@ un arbitre différent.
   - L'affectation manuelle d'un arbitre est une seconde commande, `assignReferee`
     (`{ matchId | poolId, refereeId }`). Elle passe le même contrôle de neutralité, qui avertit
     sans bloquer.
+  - Les arbitres d'une poule lancée, choisis à la main à l'écran (onglet Poules, préparation
+    figée de l'[ADR-0066](0066-preparation-poules-figee-au-lancement.md)), s'écrivent aussi par
+    `assignMatches` (`pools[].refereeIds` : liste, principal en tête, principal propagé aux
+    matchs), qui porte plusieurs arbitres par poule (mode expert). L'écran affiche la neutralité
+    par `neutralityConflicts` (même règle que le moteur), sans bloquer. _(Ajouté le 2026-12-11,
+    [ADR-0066](0066-preparation-poules-figee-au-lancement.md).)_
 - L'outil MCP `assign_referees`, aujourd'hui écrit à la main dans `mcpSportTools.ts`, sera
   généré depuis `assignReferees` (`scope: 'pools'` par défaut). Il garde le même nom, et rien ne
   change pour les agents.

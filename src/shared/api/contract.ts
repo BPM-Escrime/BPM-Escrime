@@ -50,7 +50,7 @@ import { progressOperations } from './contractProgress';
 import { checkInOperations } from './contractCheckIn';
 import { stripOperations } from './contractStrips';
 import { printOperations } from './contractPrints';
-import { JournalEventSchema } from './events';
+import { JournalEventSchema, PoolPreparationPayload } from './events';
 import { CompetitionSchema, CompetitionSettingsPatchSchema } from './competitionSchema';
 import { ArenaPlanSchema } from './arenaPlanSchema';
 import {
@@ -252,6 +252,8 @@ const CompetitionStateSchema = z.object({
       maxFencersPerPool: z.number(),
     })
     .optional(),
+  /** Réglages de la préparation des poules lancées du tour courant (docs/adr/0066) */
+  poolPreparation: PoolPreparationPayload.optional(),
 });
 export type CompetitionStateDTO = z.infer<typeof CompetitionStateSchema>;
 
@@ -374,6 +376,9 @@ export const contract = {
         .describe(
           'Ordre d’entrée de l’épreuve sur lequel l’écran a préparé le tour : chaque tireur présent une fois, rang d’entrée croissant, non classés à la fin (ex aequo et non classés tirés au sort, FIE o.68.1). Premier tour sans ordre figé : figé à la place du tirage du moteur ; ordre déjà figé : doit lui être identique (sinon invalid_composition). Absent : le moteur tire et fige (docs/adr/0048)'
         ),
+      preparation: PoolPreparationPayload.optional().describe(
+        'Réglages de la préparation qui ont produit « composition » (nombre de poules, tailles, critères de séparation dans l’ordre du DT) : enregistrés tels quels avec les poules. Sans « composition » : ignoré, le moteur enregistre les réglages de son tirage (docs/adr/0066)'
+      ),
       replace: z.boolean().optional().describe('Remplacer des poules ou un tableau existants'),
       dryRun: DryRun,
       expectedRevision: ExpectedRevision,

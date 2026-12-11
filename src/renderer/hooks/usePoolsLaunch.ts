@@ -7,6 +7,7 @@
  */
 import { useCallback } from 'react';
 import type { Pool } from '../../shared/types';
+import type { PoolPreparation } from '../../shared/api/events';
 import type { TableauMatch } from '../../shared/domain/tableau/tableauTypes';
 import { tableauComposition } from '../../shared/domain/tableau/tableauComposition';
 import { useBpmClient } from '../api/BpmClientContext';
@@ -39,6 +40,16 @@ export function poolComposition(pools: Pool[]) {
 }
 
 /**
+ * Critères actifs de la préparation pour le tirage du moteur (`separation` de generatePools) :
+ * classement, club, région, nation, dans l'ordre ; « Niveau » vient de la formule (ADR-0043)
+ */
+export function engineSeparation(
+  preparation: PoolPreparation
+): Array<'byRanking' | 'byClub' | 'byRegion' | 'byNation'> {
+  return preparation.separation.flatMap(c => (c.enabled && c.key !== 'byLevel' ? [c.key] : []));
+}
+
+/**
  * Tirage par le moteur à la place de la composition de l'écran : ordre d'entrée encore provisoire
  * (ADR-0048, `isEntryOrderProvisional`). Le moteur fige l'ordre, puis tire sur cet ordre avec les
  * bornes et le nombre de poules préparés
@@ -57,7 +68,9 @@ export function usePoolsLaunch(competitionId: string | undefined) {
       pools: Pool[],
       engineDraw?: EngineDrawInput,
       /** Ordre d'entrée de la préparation : figé par le moteur s'il ne l'est pas (ADR-0048) */
-      entryOrder?: string[]
+      entryOrder?: string[],
+      /** Réglages de la préparation, enregistrés avec les poules (docs/adr/0066) */
+      preparation?: PoolPreparation
     ): Promise<RecordScoreOutcome> => {
       if (!competitionId || pools.length === 0) return 'local';
       try {
@@ -65,8 +78,16 @@ export function usePoolsLaunch(competitionId: string | undefined) {
         await client.call('generatePools', {
           competitionId,
           ...(engineDraw
-            ? { ...engineDraw, poolCount: pools.length }
-            : { composition: poolComposition(pools) }),
+            ? {
+                ...engineDraw,
+                poolCount: pools.length,
+                // Tirage du moteur avec les critères de la préparation : il les enregistre
+                ...(preparation ? { separation: engineSeparation(preparation) } : {}),
+              }
+            : {
+                composition: poolComposition(pools),
+                ...(preparation ? { preparation } : {}),
+              }),
           ...(entryOrder ? { entryOrder } : {}),
           replace: true,
         });

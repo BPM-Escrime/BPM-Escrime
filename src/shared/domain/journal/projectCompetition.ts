@@ -7,7 +7,7 @@
  * Licensed under GPL-3.0
  */
 import type { TableauDrawMode } from '../tableau/tableauDraw';
-import { JOURNAL_EVENT, type JournalEventBody } from '../../api/events';
+import { JOURNAL_EVENT, type JournalEventBody, type PoolPreparation } from '../../api/events';
 import { FencerStatus } from '../../types';
 import { WITHDRAWAL_STATUS } from '../fencers/withdrawal';
 import { isWithdrawnStatus } from '../fencers/fencerStatus';
@@ -46,6 +46,8 @@ export interface RoundFact {
   pools: PoolFact[];
   /** Tour clos : qualifiés dans l'ordre, éliminés */
   closed: { qualifiedIds: string[]; eliminatedIds: string[] } | null;
+  /** Réglages de la préparation (docs/adr/0066) ; absents : inconnus (tirage antérieur) */
+  preparation?: PoolPreparation;
 }
 
 export interface TableauSlotFact {
@@ -327,7 +329,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         facts.fencerStatus[event.payload.fencerId] = FencerStatus.NOT_CHECKED_IN;
         break;
       case JOURNAL_EVENT.poolsGenerated: {
-        const { round, pools } = event.payload;
+        const { round, pools, preparation } = event.payload;
         const next: RoundFact = {
           round,
           pools: pools.map(p => ({
@@ -338,6 +340,7 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
             matches: p.matches.map(m => ({ ...m, result: null })),
           })),
           closed: null,
+          ...(preparation ? { preparation } : {}),
         };
         // Tirage refait sur le même tour : il remplace le précédent
         facts.rounds = [...facts.rounds.filter(r => r.round < round), next];
