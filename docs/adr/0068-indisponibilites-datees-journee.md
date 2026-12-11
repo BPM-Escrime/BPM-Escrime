@@ -124,7 +124,7 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
   affectation), migration, moteur (`dayUnavailability.test.ts`), `contractNaming.test.ts`,
   `wsLocalRefusal.test.ts`, écran (fenêtre Journées).
 
-## Mise en œuvre (#2700)
+## Mise en œuvre (#2700, ajoutée le 2026-12-11)
 
 - Règles pures : `src/shared/domain/availability/availability.ts` (`isAvailable`,
   `nextAvailableStart`, `windowError`, `presenceOf`, `presenceWindows`, `absentReferees`,
