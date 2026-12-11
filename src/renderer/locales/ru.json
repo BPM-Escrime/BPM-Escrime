@@ -3378,6 +3378,7 @@
     "photo": "Фото",
     "birth_date_of": "Дата рождения: {{name}}",
     "birthday_soon": "Скоро день рождения: {{names}}",
+    "birthday_soon_age": "{{names}} — исполняется {{age}}",
     "sort_by": "Сортировка",
     "sort_name": "Имя",
     "sort_category": "Возрастная категория",

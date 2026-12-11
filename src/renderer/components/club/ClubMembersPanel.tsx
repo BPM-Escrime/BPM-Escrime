@@ -25,7 +25,7 @@ import {
   type ClubImportRowStatus,
 } from '../../../shared/utils/clubImport';
 import { ClubImportModal } from './ClubImportModal';
-import { membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
+import { birthdayTurningAge, membersWithBirthdaySoon } from '../../../shared/domain/club/birthdays';
 import { ClubBirthdayCake } from './ClubBirthdayCake';
 import { ClubMemberEditModal } from './ClubMemberEditModal';
 import { ClubMemberQrModal } from './ClubMemberQrModal';
@@ -122,10 +122,16 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
   const birthdaySoon = useMemo(
     () =>
       new Map(
-        membersWithBirthdaySoon(members, today()).map(m => [
-          m.id,
-          t('club.birthday_soon', { names: `${m.firstName} ${m.lastName}` }),
-        ])
+        membersWithBirthdaySoon(members, today()).map(m => {
+          const names = `${m.firstName} ${m.lastName}`;
+          const age = birthdayTurningAge(m.birthDate, today());
+          return [
+            m.id,
+            age === null
+              ? t('club.birthday_soon', { names })
+              : t('club.birthday_soon_age', { names, age }),
+          ];
+        })
       ),
     [members, t]
   );

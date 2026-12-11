@@ -33,6 +33,21 @@ export const birthdayOffsetDays = (birthDate: string | undefined, today: string)
   return best;
 };
 
+/**
+ * Âge atteint (ou qui sera atteint) à l'occurrence la plus proche de l'anniversaire de `today`.
+ * null si la date de naissance n'est pas complète. Pur : pas de `new Date()`.
+ */
+export const birthdayTurningAge = (birthDate: string | undefined, today: string): number | null => {
+  const offset = birthdayOffsetDays(birthDate, today);
+  if (offset === null || !birthDate) return null;
+  const birthYear = Number(birthDate.slice(0, 4));
+  // Jour de l'occurrence retenue (écart `offset` depuis `today`), puis son année
+  const occurrenceYear = new Date(
+    (dayNumber(...splitDay(today)) + offset) * DAY_MS
+  ).getUTCFullYear();
+  return occurrenceYear - birthYear;
+};
+
 /** true si l'anniversaire tombe dans la fenêtre (± BIRTHDAY_WINDOW_DAYS) */
 export const isBirthdaySoon = (birthDate: string | undefined, today: string): boolean => {
   const offset = birthdayOffsetDays(birthDate, today);

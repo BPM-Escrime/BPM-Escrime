@@ -3378,6 +3378,7 @@
     "photo": "相片",
     "birth_date_of": "{{name}} 的出生日期",
     "birthday_soon": "即將生日：{{names}}",
+    "birthday_soon_age": "{{names}}：{{age}} 歲",
     "sort_by": "排序",
     "sort_name": "姓名",
     "sort_category": "年齡組別",

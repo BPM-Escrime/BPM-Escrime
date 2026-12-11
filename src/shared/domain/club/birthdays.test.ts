@@ -3,7 +3,12 @@
  * Licensed under GPL-3.0
  */
 import { describe, expect, it } from 'vitest';
-import { birthdayOffsetDays, isBirthdaySoon, membersWithBirthdaySoon } from './birthdays';
+import {
+  birthdayOffsetDays,
+  birthdayTurningAge,
+  isBirthdaySoon,
+  membersWithBirthdaySoon,
+} from './birthdays';
 
 describe('birthdayOffsetDays', () => {
   it('0 le jour même, ± jours autour', () => {
@@ -54,5 +59,23 @@ describe('membersWithBirthdaySoon', () => {
       { firstName: 'Max', lastName: 'Lenoir', birthYear: 2000, active: true },
     ];
     expect(membersWithBirthdaySoon(list, today).map(m => m.firstName)).toEqual(['Paul', 'Léa']);
+  });
+});
+
+describe('birthdayTurningAge', () => {
+  it('âge atteint à l’occurrence la plus proche', () => {
+    expect(birthdayTurningAge('2000-12-11', '2026-12-11')).toBe(26);
+    expect(birthdayTurningAge('2000-12-14', '2026-12-11')).toBe(26);
+    expect(birthdayTurningAge('2000-12-08', '2026-12-11')).toBe(26);
+  });
+
+  it('passage d’année : 31 déc. / 2 janv.', () => {
+    expect(birthdayTurningAge('1990-01-02', '2026-12-31')).toBe(37);
+    expect(birthdayTurningAge('1990-12-30', '2027-01-01')).toBe(36);
+  });
+
+  it('null sans date complète', () => {
+    expect(birthdayTurningAge(undefined, '2026-06-15')).toBeNull();
+    expect(birthdayTurningAge('1990', '2026-06-15')).toBeNull();
   });
 });

@@ -3378,6 +3378,7 @@
     "photo": "Foto",
     "birth_date_of": "Fecha de nacimiento de {{name}}",
     "birthday_soon": "Cumpleaños próximo: {{names}}",
+    "birthday_soon_age": "{{names}} — cumple {{age}}",
     "sort_by": "Ordenar por",
     "sort_name": "Nombre",
     "sort_category": "Categoría de edad",
