@@ -66,11 +66,24 @@ function res() {
       r.headers[key] = value;
       return r;
     },
+    setHeader(key: string, value: string) {
+      r.headers[key] = value;
+    },
   };
   return r;
 }
 
 describe('registerPageRoutes (#1065)', () => {
+  it('racine : page explicative au lieu de « Cannot GET / »', () => {
+    const { routes } = makeCtx();
+    const r = res();
+    routes.get('/')!({}, r);
+    expect(r.statusCode).toBe(200);
+    expect(r.body).toContain('serveur distant');
+    expect(r.body).toContain('/arene1/arbitre');
+    expect(r.headers['Content-Type']).toMatch(/text\/html/);
+  });
+
   it('planning tireur : données de session via le contexte', () => {
     const { routes } = makeCtx();
     const r = res();

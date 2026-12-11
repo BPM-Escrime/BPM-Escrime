@@ -7,10 +7,39 @@ import { buildFencerSchedule, type ScheduleMatchInput } from '../fencerSchedule'
 import type { RouteContext, SessionMatch } from './context';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { registerTrainingLobbyRoutes } from './trainingLobbyRoutes';
+import { applyPageCsp } from '../csp';
+
+/** Page d'accueil du serveur distant : il n'a pas de page de navigation, on l'explique (statique). */
+export const LANDING_HTML = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPM - Escrime : serveur distant</title>
+</head>
+<body>
+<main>
+<h1>BPM - Escrime : serveur distant</h1>
+<p>Ce serveur ne contient pas de page d'accueil à consulter dans un navigateur.</p>
+<p>Il alimente les écrans, les tablettes et les arbitres de la salle. Pour l'utiliser :</p>
+<ul>
+<li>ouvrez le logiciel BPM - Escrime sur cet ordinateur ou sur celui de l'épreuve, et branchez-y les écrans et tablettes ;</li>
+<li>ou ouvrez directement une adresse de la salle, par exemple <code>/arene1</code> (écran de l'arène 1), <code>/arene1/arbitre</code> (tablette d'arbitrage), <code>/kiosk</code> (affichage public) ou <code>/lobby</code> (attente).</li>
+</ul>
+</main>
+</body>
+</html>
+`;
 
 /** Pages HTML des arènes, écrans, tablettes et suivi public. */
 export function registerPageRoutes(ctx: RouteContext): void {
   registerTrainingLobbyRoutes(ctx); // lobby du mode entraînement (#1500)
+
+  // Racine : message explicite au lieu de « Cannot GET / » (Express)
+  ctx.app.get('/', (_req, res) => {
+    applyPageCsp(res);
+    res.set('Content-Type', 'text/html; charset=utf-8').status(200).send(LANDING_HTML);
+  });
 
   // Support both /arena1 and /arene1 formats
   ctx.app.get('/arena:arenaId', (req, res) => {
