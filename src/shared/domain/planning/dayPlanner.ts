@@ -16,15 +16,12 @@
  * `measuredMs` ; seuls les blocs à venir bougent, jamais avant `now`.
  */
 import type { StripRule } from '../../types/eventDay';
-import {
-  adjustedDuration,
-  referenceDuration,
-  weaponCode,
-  type DurationPhase,
-  type DurationSources,
-} from '../durations/matchDurations';
+import { weaponCode, type DurationSources } from '../durations/matchDurations';
+import { unitMs } from './unitDuration';
 import { DEFAULT_STRIP_RULE, stripAllows } from '../../utils/stripRules';
 import { nextAvailableStart, type Interval } from '../availability/availability';
+
+export { unitMs };
 
 const MIN = 60_000;
 /** Repos minimal entre deux tours d'une même épreuve */
@@ -198,24 +195,6 @@ function roundsOf(e: PlannerEvent): Round[] {
     }
   }
   return rounds;
-}
-
-/** Durée d'un match plus le changement de piste (ms) ; recalage en direct (docs/adr/0067). */
-export function unitMs(e: PlannerEvent, kind: BlockKind, sources?: DurationSources): number {
-  const phase: DurationPhase = kind === 'pool' ? 'pool' : 'tableau';
-  const ref = referenceDuration(
-    {
-      weapon: weaponCode(e.weapon),
-      gender: e.gender,
-      category: e.category,
-      phase,
-      maxScore:
-        (kind === 'pool' ? e.poolMaxScore : e.tableauMaxScore) ?? (kind === 'pool' ? 5 : 15),
-    },
-    sources
-  );
-  const est = adjustedDuration(ref, e.measuredMs?.[kind] ?? []);
-  return est.medianMs + est.changeoverMs;
 }
 
 interface Busy {

@@ -5,7 +5,7 @@
  * Licensed under GPL-3.0
  */
 import type { DurationSources } from '../durations/matchDurations';
-import { unitMs } from '../planning/dayPlanner';
+import { unitMs } from '../planning/unitDuration';
 import { absentReferees, slotDurationMs, type WindowLike } from './availability';
 
 /** Épreuve vue par le créneau : arme, sexe, catégorie, scores (durée de référence, #1965) */
