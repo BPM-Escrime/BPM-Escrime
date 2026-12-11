@@ -27,7 +27,7 @@ import { teamDrawEntries } from '../../shared/domain/teams/teamEntryRanking';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CardReason, Competition, Fencer, Weapon } from '../../shared/types';
 import { TeamRow, TeamMatchRow, TeamBoutRow } from '../../shared/domain/teams/team.types';
-import { calculateTableSize, getTeamTargetRule } from '../../shared/domain/teams/teamCalculations';
+import { calculateTableSize } from '../../shared/domain/teams/teamCalculations';
 import {
   getLaserArenaBoutCap,
   isLaserArenaBoutComplete,
@@ -42,6 +42,7 @@ import {
 import {
   hasTeamPools,
   teamEntryRuleOf,
+  generalRelayTargetRule,
   teamFormulaOf,
 } from '../../shared/domain/teams/teamMatchRule';
 import { hasPassivityCards } from '../../shared/domain/teams/passivityCards';
@@ -104,12 +105,9 @@ const relayScoresOf = (m: TeamMatchRow) =>
 export const TeamManagerView: React.FC<Props> = ({ competition, fencers, view, onNavigate }) => {
   const teamSize = competition.settings?.minTeamSize ?? 3;
   const reserveCount = competition.settings?.teamReserveCount ?? 1;
-  const targetRule = getTeamTargetRule(
-    competition.weapon,
-    teamSize,
-    competition.settings?.laserTeamMode ?? 'touches',
-    competition.settings?.teamRelayStepSize ?? 5
-  );
+  // Règle générale des relais ; formule d'équipe : cible = palier × nombre de relais (ADR-0044
+  // amendée le 2026-12-11), lue en mode « points » du Sabre Laser ; ailleurs, cible figée des relais
+  const targetRule = useMemo(() => generalRelayTargetRule(competition), [competition]);
   const isEpee = competition.weapon === Weapon.EPEE;
   const isLaserPoints = competition.weapon === Weapon.LASER && targetRule.mode === 'points';
   // Format arène Sabre Laser (assauts indépendants plafonnés à 5 touches/3min,

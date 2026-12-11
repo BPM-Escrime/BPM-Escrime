@@ -120,6 +120,40 @@ describe('Éditeur de formule, épreuve par équipes en relais FIE (docs/adr/004
     expect(rotationOption('formula-team-match-relayOrder')).toBeNull();
   });
 
+  it('nombre de relais (« matchs à suivre », ADR-0044 amendée le 2026-12-11) : vide = titulaires², figé à 9 avec l’ordre FIE', () => {
+    render(<Harness />);
+    const count = (id: string) => screen.getByTestId(`${id}-team-match-relayCount`);
+    // Ordre FIE à 3 titulaires : 9 relais, champ figé
+    expect(count('formula')).toBeDisabled();
+    expect(count('formula')).toHaveAttribute('placeholder', '9');
+    // 2 titulaires : rotation, 4 relais par défaut ; 2 relais réglés
+    fireEvent.change(screen.getByTestId('formula-team-match-starters'), {
+      target: { value: '2' },
+    });
+    expect(count('formula')).not.toBeDisabled();
+    expect(count('formula')).toHaveAttribute('placeholder', '4');
+    expect(last!.general.teamMatch).not.toHaveProperty('relayCount');
+    fireEvent.change(count('formula'), { target: { value: '2' } });
+    expect(last!.general.teamMatch).toMatchObject({ starters: 2, relayCount: 2 });
+    // Phase : nombre hérité affiché ; palier 3 au tableau → cible 6
+    expect(count('pool-0')).toHaveAttribute('placeholder', '2');
+    fireEvent.click(screen.getByTestId('formula-step-tableau'));
+    expect(count('tableau')).toHaveAttribute('placeholder', '2');
+    fireEvent.change(screen.getByTestId('tableau-team-match-relayStep'), {
+      target: { value: '3' },
+    });
+    expect(tableau().teamMatch).toEqual({ relayStep: 3 });
+    // Champ vidé dans la règle générale : titulaires² (relayCount retiré)
+    fireEvent.change(count('formula'), { target: { value: '' } });
+    expect(last!.general.teamMatch).not.toHaveProperty('relayCount');
+    // Retour à 3 titulaires en épée : ordre FIE reposé, nombre réglé retiré
+    fireEvent.change(count('formula'), { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('formula-team-match-starters'), {
+      target: { value: '3' },
+    });
+    expect(last!.general.teamMatch).toEqual(RULE);
+  });
+
   it('surcharge par phase, champ par champ ; champ vidé : règle générale', () => {
     render(<Harness />);
     fireEvent.change(screen.getByTestId('pool-0-team-match-relayStep'), {

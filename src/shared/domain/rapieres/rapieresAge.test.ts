@@ -32,39 +32,40 @@ describe('rapieresAge', () => {
     expect(rapieresBirthYear({})).toBeUndefined();
   });
 
-  it('applique les tranches d’âge de la saison (1er septembre)', () => {
-    expect(rapieresCategoryFromBirthYear(2008, REF)).toBe('M20'); // 18 ans
-    expect(rapieresCategoryFromBirthYear(1993, REF)).toBe('SENIOR'); // 33 ans
-    expect(rapieresCategoryFromBirthYear(1980, REF)).toBe('V1'); // 46 ans
-    expect(rapieresCategoryFromBirthYear(1965, REF)).toBe('V3'); // 61 ans
+  it('applique les tranches d’âge de la saison (âge atteint en 2027, fin de saison, #2665)', () => {
+    expect(rapieresCategoryFromBirthYear(2008, REF)).toBe('M20'); // 19 ans
+    expect(rapieresCategoryFromBirthYear(1993, REF)).toBe('SENIOR'); // 34 ans
+    expect(rapieresCategoryFromBirthYear(1980, REF)).toBe('V1'); // 47 ans
+    expect(rapieresCategoryFromBirthYear(1965, REF)).toBe('V3'); // 62 ans
   });
 
   it('catégorie d’équipe = moyenne des années de naissance des deux tireurs', () => {
-    // (1989 + 1961) / 2 = 1975 → 51 ans → V2
+    // (1989 + 1961) / 2 = 1975 → 52 ans → V2
     const t = team({ birthDate: '1989-06-01' }, { birthDate: '1961-08-27' });
     expect(rapieresTeamCategory(t, REF)).toBe('V2');
-    // (2008 + 1980) / 2 = 1994 → 32 ans → SENIOR
+    // (2008 + 1980) / 2 = 1994 → 33 ans → SENIOR
     expect(
       rapieresTeamCategory(team({ birthDate: '2008-06-14' }, { birthDate: '1980-03-01' }), REF)
     ).toBe('SENIOR');
   });
 
   it('âge moyen décimal arrondi au-dessus (#1864)', () => {
-    // 1977 (49 ans) + 1996 (30 ans) → 39,5 ans → 40 → V1
+    // 1977 (50 ans) + 1996 (31 ans) → 40,5 ans → 41 → V1
     expect(
       rapieresTeamCategory(team({ birthDate: '1977-12-31' }, { birthDate: '1996-01-01' }), REF)
     ).toBe('V1');
-    // 1986,5 → 39,5 ans → V1 ; 1987,5 → 38,5 → 39 → SENIOR
-    expect(rapieresCategoryFromBirthYear(1986.5, REF)).toBe('V1');
-    expect(rapieresCategoryFromBirthYear(1987.5, REF)).toBe('SENIOR');
-    // M20 → SENIOR : 2006,5 → 19,5 → 20
+    // 1987,5 → 39,5 ans → 40 → V1 ; 1988,5 → 38,5 → 39 → SENIOR
+    expect(rapieresCategoryFromBirthYear(1987.5, REF)).toBe('V1');
+    expect(rapieresCategoryFromBirthYear(1988.5, REF)).toBe('SENIOR');
+    // M20 → SENIOR : 2006,5 → 20,5 → 21 ; 2007,5 → 19,5 → 20 → M20
     expect(rapieresCategoryFromBirthYear(2006.5, REF)).toBe('SENIOR');
+    expect(rapieresCategoryFromBirthYear(2007.5, REF)).toBe('M20');
   });
 
   it('année de naissance seule compte, pas la date (#1864)', () => {
-    // né le 1er janvier ou le 31 décembre 1986 : même catégorie
-    expect(rapieresTeamCategory(team({ birthDate: '1986-01-01' }, {}), REF)).toBe('V1');
-    expect(rapieresTeamCategory(team({ birthDate: '1986-12-31' }, {}), REF)).toBe('V1');
+    // né le 1er janvier ou le 31 décembre 1987 : même catégorie (V1 en 2026-2027)
+    expect(rapieresTeamCategory(team({ birthDate: '1987-01-01' }, {}), REF)).toBe('V1');
+    expect(rapieresTeamCategory(team({ birthDate: '1987-12-31' }, {}), REF)).toBe('V1');
   });
 
   it('une seule date connue : elle sert ; aucune : catégorie saisie', () => {

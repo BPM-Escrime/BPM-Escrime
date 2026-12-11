@@ -8,6 +8,8 @@ Une compétition par équipes oppose des équipes de **titulaires** (3 par défa
 
 Les relais sont **progressifs** : le score de la rencontre est le total des touches marquées par chaque équipe depuis le premier relais. Chaque relais s'arrête quand une équipe atteint le palier de ce relais (5, 10, 15 et ainsi de suite jusqu'à 45 pour des équipes de 3), ou à la fin du temps. L'équipe qui atteint la première le total visé (45 pour des équipes de 3), ou qui a le plus de touches à la fin du temps, gagne la rencontre. Le total visé se calcule ainsi : 5 touches par titulaire et par adversaire, soit 5 × 3 × 3 = 45.
 
+Le **nombre de relais** se règle dans la formule, pour toute l'épreuve ou pour une phase. Il sert aux « matchs à suivre » des épreuves jeunes, où tous les tireurs ne se rencontrent pas. Exemple en M9, avec 2 titulaires : 2 relais à 2 touches en poule (rencontre en 4), puis 2 relais à 3 touches au tableau (rencontre en 6). Le relais 1 oppose les deux premiers tireurs, le relais 2 les deux suivants. Le total visé vaut alors palier × nombre de relais. Laissé vide, il vaut titulaires × titulaires. À 3 titulaires en épée, fleuret et sabre, l'ordre FIE impose 9 relais.
+
 L'ordre des relais est celui du règlement FIE pour l'épée, le fleuret et le sabre à 3 titulaires. Dans les autres cas (Sabre Laser, arme « Autre », autre nombre de titulaires), les relais tournent en diagonale : le titulaire 1 de l'équipe A rencontre le 4, puis le 2 rencontre le 5, et ainsi de suite. L'ordre est fixé quand les rencontres sont créées : les rencontres déjà créées gardent le leur.
 
 ## Ce qui change selon l'arme

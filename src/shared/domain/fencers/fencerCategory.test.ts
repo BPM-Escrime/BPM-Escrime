@@ -19,7 +19,7 @@ describe('catégorie du tireur (docs/adr/0039)', () => {
   });
 
   it('date de naissance et saison de l’épreuve (1er septembre → 31 août)', () => {
-    // Saison 2026-2027 : M17 = nés en 2010 ou 2011 ; vétéran 2 = 50 ans au 1er janvier 2026
+    // Saison 2026-2027 : M17 = nés en 2010 ou 2011 ; V2 = nés de 1968 à 1977 (50 à 59 ans en 2027)
     const dec2026 = new Date('2026-12-06');
     expect(categoryFromBirthDate(new Date('2010-05-02'), dec2026)).toBe(Category.U17);
     expect(categoryFromBirthDate(new Date('1975-03-01'), dec2026)).toBe(Category.V2);

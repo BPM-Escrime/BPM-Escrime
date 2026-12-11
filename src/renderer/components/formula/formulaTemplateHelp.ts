@@ -22,6 +22,7 @@ import {
   type FormulaTemplate,
 } from '../../../shared/domain/formula/formulaTemplate';
 import { categoryLabel, genderLabel, weaponLabel } from '../../../shared/utils/categoryLabel';
+import { teamMatchTarget } from '../../../shared/domain/teams/teamMatchRule';
 
 type Translate = (key: string, params?: { [key: string]: string | number }) => string;
 
@@ -162,7 +163,8 @@ export function formulaHelpSteps(f: FormulaV2, tr: Translate): FormulaHelpStep[]
       tr(`${K}team_match`, {
         starters: team.starters,
         reserves: team.reserves,
-        target: team.relayStep * team.starters * team.starters,
+        // Cible = palier × nombre de relais (absent : titulaires², ADR-0044 amendée le 2026-12-11)
+        target: teamMatchTarget(team),
       })
     );
   if (f.general.teamEntryRanking && f.general.teamEntryRanking !== 'bpm')

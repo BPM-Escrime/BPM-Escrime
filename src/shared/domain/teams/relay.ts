@@ -94,6 +94,20 @@ export function relayRuleOf(weapon: Weapon, settings?: Partial<TeamSettings> | n
   };
 }
 
+/**
+ * Palier et cible figés dans les relais d'une rencontre (ADR-0044, amendée le 2026-12-11) :
+ * palier du premier relais, cible = palier × nombre de relais de la rencontre (« matchs à
+ * suivre » compris) ; sans relais ni palier figé : la règle donnée
+ */
+export function frozenRelayRule(
+  bouts: ReadonlyArray<{ maxScore?: number | null }>,
+  rule: { stepSize: number; target: number }
+): { stepSize: number; target: number } {
+  const step = bouts[0]?.maxScore;
+  if (step === undefined || step === null) return { stepSize: rule.stepSize, target: rule.target };
+  return { stepSize: step, target: step * bouts.length };
+}
+
 /** Titulaires d'une équipe, par ordre (`teamOrder`), limités à la taille d'équipe */
 export function titulars(team: TeamRow, teamSize: number): string[] {
   return team.fencers
@@ -123,8 +137,9 @@ export interface RelayPlan {
 
 /**
  * Relais d'une rencontre, fixés à sa création : `N²` relais dans l'ordre de l'arme
- * (`relayOrderFor` : ordre FIE à 3 titulaires en épée, fleuret, sabre), ou dans l'ordre de la
- * règle de rencontre de la phase (`pairs`, docs/adr/0044). null : titulaires manquants d'un côté.
+ * (`relayOrderFor` : ordre FIE à 3 titulaires en épée, fleuret, sabre), ou les relais de la
+ * règle de rencontre de la phase (`pairs`, `relayPairsOf` : ordre et nombre de relais,
+ * docs/adr/0044). null : titulaires manquants d'un côté.
  */
 export function planRelays(
   matchId: string,
@@ -186,7 +201,7 @@ export interface TeamPoolsDraw {
   random: () => number;
 }
 
-/** Serpentin au rang d'entrée, puis clubs séparés dans le chapeau (défaut du tour individuel) */
+/** Serpentin au rang d'entrée, puis décalage par club (défaut du tour individuel) */
 const TEAM_POOL_SEPARATION: readonly PoolSeparation[] = [
   { key: 'byRanking', enabled: true },
   { key: 'byClub', enabled: true },

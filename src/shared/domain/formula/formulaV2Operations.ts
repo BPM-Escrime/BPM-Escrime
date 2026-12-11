@@ -569,7 +569,7 @@ function withTeamMatchOverride<T extends { teamMatch?: unknown }>(
   }
   if (typeof raw.teamMatch !== 'object' || Array.isArray(raw.teamMatch))
     throw new FormulaOperationError(
-      `${where} : « teamMatch » attend { starters, reserves, relayStep, relayOrder }`
+      `${where} : « teamMatch » attend { starters, reserves, relayStep, relayOrder, relayCount }`
     );
   return phase;
 }
@@ -957,7 +957,7 @@ export function applyOperationsV2(
         const { teamMatch: _old, ...general } = f.general;
         if (teamMatch != null && (typeof teamMatch !== 'object' || Array.isArray(teamMatch)))
           throw new FormulaOperationError(
-            `${where} : « teamMatch » attend { starters, reserves, relayStep, relayOrder }`
+            `${where} : « teamMatch » attend { starters, reserves, relayStep, relayOrder, relayCount }`
           );
         f = { ...f, general: teamMatch ? { ...general, teamMatch } : general };
       }

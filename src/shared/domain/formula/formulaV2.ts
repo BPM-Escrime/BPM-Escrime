@@ -56,8 +56,9 @@ export type TeamRelayOrder = 'fie' | 'rotation';
 
 /**
  * Règle de rencontre d'une épreuve par équipes en relais FIE (ADR-0044) : titulaires (2 à 4),
- * remplaçants (0 à 2), palier en touches, ordre des relais ('fie' à 3 titulaires seulement).
- * Cible d'une rencontre : `relayStep × starters²`. Lue par `teamMatchRuleOf`
+ * remplaçants (0 à 2), palier en touches, ordre des relais ('fie' à 3 titulaires seulement),
+ * nombre de relais (1 à 16 ; absent : `starters²`, ADR-0044 amendée le 2026-12-11, #2667).
+ * Cible d'une rencontre : `relayStep × relayCount`. Lue par `teamMatchRuleOf`
  * (shared/domain/teams/teamMatchRule).
  */
 export interface TeamMatchRule {
@@ -65,6 +66,8 @@ export interface TeamMatchRule {
   reserves: number;
   relayStep: number;
   relayOrder: TeamRelayOrder;
+  /** Nombre de relais (« matchs à suivre ») ; absent : `starters²` (rejeu identique) */
+  relayCount?: number;
 }
 
 /** Entrée (ADR-0043) : individuelle ou en binômes ; `levels` : du plus faible (niveau 1) au plus fort */
