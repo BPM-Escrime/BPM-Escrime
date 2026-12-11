@@ -62,7 +62,7 @@ import {
 } from '../../shared/utils/clubWeapon';
 import { normalizeExerciseWeapons } from '../../shared/utils/clubWeapon';
 import { countLoanAlerts, localIsoDate } from '../../shared/utils/clubInventory';
-import { membersWithBirthdaySoon } from '../../shared/domain/club/birthdays';
+import { birthdaysSoonFromRows } from '../../shared/domain/club/birthdays';
 import { sanitizeText } from '../validation';
 import type { SqlExecutor } from './sqlExecutor';
 
@@ -77,18 +77,6 @@ interface ExerciseRow {
   weapons: string | null;
   created_at: string;
   updated_at: string;
-}
-
-/** Prénoms et noms des membres à ± 3 jours d'anniversaire (#2681), lignes « AAAA-MM-JJ|prénom|nom » */
-function birthdaysSoonOf(rows: string | null, today: string): string[] {
-  const members = (rows ?? '')
-    .split('\n')
-    .filter(Boolean)
-    .map(line => {
-      const [birthDate = '', firstName = '', lastName = ''] = line.split('|');
-      return { birthDate, firstName, lastName, active: true };
-    });
-  return membersWithBirthdaySoon(members, today).map(m => `${m.firstName} ${m.lastName}`);
 }
 
 interface ClubRow {
@@ -381,7 +369,7 @@ export class ClubRepo {
         openSessionDate: r.open_date ?? null,
         openSessionCount: r.open_count ?? 0,
         loanAlerts: countLoanAlerts((r.due_dates ?? '').split(','), today),
-        birthdaysSoon: birthdaysSoonOf(r.birth_rows, today),
+        birthdaysSoon: birthdaysSoonFromRows(r.birth_rows, today),
       }));
   }
 
