@@ -118,10 +118,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 32 | 320 |
-| `src/main/` | 206 | 1903 |
+| `src/main/` | 206 | 1906 |
 | `src/renderer/services/` | 12 | 55 |
 | `src/renderer/hooks/` | 52 | 286 |
-| `src/renderer/components/` | 189 | 1195 |
+| `src/renderer/components/` | 189 | 1196 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 67 | 512 |
 | `src/renderer/api/` | 10 | 46 |
@@ -132,12 +132,12 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 5 | 21 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/shared/api/` | 5 | 27 |
-| `src/shared/domain/` | 106 | 1330 |
+| `src/shared/domain/` | 109 | 1360 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **834** | **6902** |
+| **Total** | **837** | **6936** |
 
-Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 809 fichiers, 6868 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -223,7 +223,7 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 <summary><code>src/shared/utils/clubAge.test.ts</code> — 9 tests</summary>
 
 - **catégories d’âge (#1872)**
-  - jeunes : âge atteint l’année de fin de saison ; vétérans : année de début
+  - jeunes et vétérans : âge atteint l’année de fin de saison (table FFE, #2665)
   - membre : date, puis année de naissance, sinon catégorie saisie
   - codes reconnus, listes nettoyées et ordonnées
   - plages : bornes incluses, dans les deux sens, ouvertes
@@ -1543,13 +1543,13 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - regroupe les mêmes niveaux dans les mêmes poules (tailles équilibrées)
   - séparation club : clubs alternés à niveau égal
 - **distributeFencersToPoolsSerpentine — classement déplaçable**
-  - club avant classement : descente hors du chapeau pour éviter le conflit
+  - club avant classement : échange avec le rang voisin pour éviter le conflit
   - quota BPM - Escrime : club plus nombreux que les poules → ⌈N/poules⌉ par poule toléré
   - classement en rang 1 : échanges au plus proche classement → quotas club respectés
   - têtes de poule jamais déplacées (premier chapeau)
   - nation vide : pas de conflit entre tireurs sans nationalité
-  - club après classement : pas de descente hors du chapeau
-  - club après classement : échange dans le chapeau si possible
+  - club après classement : club de 4 sur 3 poules, une poule à 2 tolérée (k mod P)
+  - club après classement : échange avec le rang voisin (+1)
 
 </details>
 
@@ -2148,7 +2148,7 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **teamImport (#1211)**
   - parseDelimited gère BOM, guillemets et CRLF
   - parseBirthDate lit JJ/MM/AAAA, ISO et série Excel
-  - catégorie selon l’âge atteint dans l’année de début de saison
+  - catégorie selon l’âge atteint dans l’année de fin de saison (table FFE, #2665)
   - parseImportGender reconnaît homme/femme et variantes
   - parseTeamImport lit le sexe en R et W
   - parseTeamImport lit D/E/Q, T/U/V et Y, ignore l’en-tête et les lignes incomplètes
@@ -3862,7 +3862,10 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/rapieresLegacyReplay.test.ts</code> — 0 test</summary>
+<summary><code>src/main/engine/commands/rapieresLegacyReplay.test.ts</code> — 1 test</summary>
+
+- **rapières enregistrées : catégorie figée à la borne vétéran (#2665)**
+  - année moyenne 1987,5 en 2026-2027 : SENIOR, comme avant
 
 </details>
 
@@ -4055,13 +4058,15 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/sport.test.ts</code> — 34 tests</summary>
+<summary><code>src/main/engine/commands/sport.test.ts</code> — 36 tests</summary>
 
 - poules → arbitres → scores → tableau → classement final → exports
 - régénérer des poules jouées exige replace
 - correction d’un match de tableau refusée si le tour suivant est joué
 - formats non pris en charge : erreur explicite
 - pas assez de tireurs pointés
+- 3 tireurs pointés : poule unique de 3 (#2666)
+- 2 qualifiés : tableau de 2, finale directe, classement final (#2666)
 - abandon en poule : statut du tireur, ses autres matchs perdus, écarté du tableau
 - Sabre Laser : score max 25 par défaut en poule et au tableau, réglable (#2208)
 - tableau terminé : phase Résultats
@@ -6959,7 +6964,7 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 <summary><code>src/renderer/hooks/usePoolManagement.test.tsx</code> — 6 tests</summary>
 
 - **generatePools**
-  - refuse moins de 4 tireurs
+  - refuse moins de 3 tireurs (#2666)
   - génère des poules avec matchs pour 8 tireurs
 - **nextPoolRound**
   - archive le tour et fige son appel (#1051)
@@ -7299,12 +7304,13 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/CompetitionView.test.tsx</code> — 15 tests</summary>
 
 - **CompetitionView**
   - affiche la navigation des phases, appel actif et poules verrouillées
   - sans élimination directe, la phase tableau est absente
-  - « Préparer les poules » désactivé sous 4 tireurs pointés
+  - « Préparer les poules » désactivé sous 3 tireurs pointés
+  - 3 tireurs pointés : une poule unique de 3 (#2666)
   - génère les poules, sans rien écrire en base, et passe en préparation
   - préparation non lancée : le tirage du poste est relu au rechargement, pas de nouveau tirage
   - préparation écrite en base par une version précédente : relue (lecture seule)
@@ -11603,6 +11609,16 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
+<summary><code>src/shared/domain/fencers/ageCategory.test.ts</code> — 3 tests</summary>
+
+- **catégorie d’âge : table FFE 2026-2027 (#2665)**
+  - né en %i → %s _(each)_
+  - septembre et janvier : même saison, même année de fin
+  - avant le 1er septembre : saison précédente (2025-2026, fin 2026)
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/fencers/fencerCategory.test.ts</code> — 5 tests</summary>
 
 - **catégorie du tireur (docs/adr/0039)**
@@ -12453,7 +12469,7 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/poolBoutOrder.test.ts</code> — 21 tests</summary>
+<summary><code>src/shared/domain/pools/poolBoutOrder.test.ts</code> — 24 tests</summary>
 
 - **tables officielles (o.69, o.70)**
   - poules de 6 et 7 : tables o.69
@@ -12474,7 +12490,10 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - poule de 7, paires : (1,4) (2,5) (3,6), table o.69
   - poule de 7, trio + deux paires : 1-2-3, 4-5, 6-7, table trio de 7
   - autres tailles (o.70.1) : poule de 5, paire en 1-2 ; poule de 8, paire en 2-3
-  - trio de poule de 8 : trois matchs entre eux le plus tôt possible
+  - table standard de 8 : aucun trio ne tire entre lui d’abord (#2666)
+  - table trio de 8 (#2666) : tournoi complet, jamais deux matchs de suite
+  - poule de 8, trio (S04, ED M17) : 1-2-3, table trio de 8, entre eux d’abord (#2666)
+  - poule de 8 : trio + paire, deux trios, trio + deux paires (#2666)
   - groupe majoritaire (o.70.2) : pas de placement automatique
   - keepPositions : garde les numéros et ne prend la table spéciale que s’ils conviennent
   - ordre libre : rondes de Berger, numéros du serpentin
@@ -12506,12 +12525,35 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/pools/poolDraw.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/pools/poolDistribution.test.ts</code> — 13 tests</summary>
+
+- **décalage par club (o.68.2) : cas du rejeu, anonymisés**
+  - %s : clubs répartis, pas plus de tireurs déplacés que prévu _(each)_
+  - club de 5 sur 4 poules : 2, 1, 1, 1 (au plus k mod P poules au plafond)
+  - chiffres du rejeu : 2 / 2 / 3 / 4 tireurs déplacés
+- **décalage par club (o.68.2) : échanges entre rangs voisins**
+  - serpentin pur sans conflit : aucun tireur déplacé
+  - un conflit : échange avec le rang suivant (+1)
+  - deux conflits croisés : un seul échange, deux tireurs déplacés
+  - têtes de poule jamais déplacées, même en conflit
+  - tailles du serpentin conservées
+  - région après club : jamais au prix du club
+  - critères avant le classement : même décalage
+  - composition indépendante du tirage des positions
+- **décalage par club (o.68.2) : propriétés**
+  - épreuves aléatoires : quotas et k mod P tenus, tailles et têtes de poule conservées
+  - grande épreuve (300 tireurs, 43 poules, club + région) : rapide et répartie
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolDraw.test.ts</code> — 11 tests</summary>
 
 - **tirage des poules : fonction unique (#1979, lot 4)**
-  - défaut : classement puis club et région dans le chapeau
+  - défaut : classement, puis club et région
   - buildPools (MCP) et drawPools (écran) donnent le même tirage par défaut
   - critères de l’écran transmis au MCP : même résultat
+  - 3 tireurs : poule unique de 3, ordre 2-3, 1-3, 1-2 ; 2 tireurs : refus (#2666)
   - ni tireur ni poule : aucun tirage
 - **répartition par niveau (docs/adr/0043, F4c)**
   - séparation : « par niveau » ajoutée et activée, serpentin inchangé
@@ -12822,7 +12864,7 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 
 - **rapieresAge**
   - lit l’année de naissance depuis AAAA-MM-JJ
-  - applique les tranches d’âge de la saison (1er septembre)
+  - applique les tranches d’âge de la saison (âge atteint en 2027, fin de saison, #2665)
   - catégorie d’équipe = moyenne des années de naissance des deux tireurs
   - âge moyen décimal arrondi au-dessus (#1864)
   - année de naissance seule compte, pas la date (#1864)
@@ -12833,7 +12875,7 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/shared/domain/rapieres/rapieresEntry.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/rapieres/rapieresEntry.test.ts</code> — 10 tests</summary>
 
 - **niveaux des rapières comme niveaux de la formule**
   - 1 = débutant, 2 = intermédiaire, 3 = expert (le plus grand est le plus fort), et retour
@@ -12846,6 +12888,9 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - le tireur porte la composition : elle prime sur la session
   - tireur sans composition : la session (alias de compatibilité) ; sans rien : inchangé
   - la catégorie et le club du tireur priment ; aucune écriture (copie)
+- **catégorie d’équipe : ancienne épreuve figée, nouvelle épreuve sur la table FFE (#2665)**
+  - ancienne règle : vétérans sur l’année de début de saison, jeunes inchangés
+  - épreuve enregistrée (clé de session) : SENIOR comme avant ; import d’une nouvelle : V1
 
 </details>
 
@@ -13247,6 +13292,22 @@ Unitaires : 806 fichiers, 6834 tests. E2E : 28 fichiers, 68 tests (comptage stat
   - toutes les places avec exempts : 12 équipes jusqu’à 16 → 11 + 3e place + classements
   - individuel : égal aux matchs joués par le moteur (barrages, sous-tableaux)
   - équipes : égal aux rencontres créées par le moteur (tableau englobant, exempts)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/tableau/tableauOfTwo.test.ts</code> — 8 tests</summary>
+
+- **taille du tableau (#2666)**
+  - 2 tireurs : tableau de 2, comme calculateTableSize ; 3 tireurs : tableau de 4
+  - tableau principal de 2, avec ou sans « toutes les places »
+  - tableau de classement à 2 tireurs : forme inchangée (taille 4)
+- **tableau de 2 : finale directe (#2666)**
+  - un seul match, sans exempt ni petite finale (${JSON.stringify(opts)})
+  - tirage du tableau (docs/adr/0045) : tableau de 2 aussi
+  - finale jouée : classement final 1, 2 ; tableau terminé
+  - code du match « F », une suite à l’export XML, un match compté
+  - arbre PDF : une colonne, la finale
 
 </details>
 
