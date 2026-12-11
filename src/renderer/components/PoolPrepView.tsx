@@ -234,8 +234,8 @@ const PoolPrepView: React.FC<PoolPrepViewProps> = ({
   }
   const [separationCriteria, setSeparationCriteria] = useState<SeparationCriterion[]>(() => {
     const defaults: SeparationCriterion[] = [
-      // Classement : rang 1 par défaut (BPM - Escrime : serpentin puis échanges dans le chapeau),
-      // toujours actif, déplaçable ; critères placés après = échange dans le chapeau
+      // Classement : rang 1 par défaut (serpentin puis échanges entre rangs voisins, o.68.2),
+      // toujours actif, déplaçable ; l'ordre des critères fixe leur priorité
       { key: 'byRanking' as const, label: 'Classement', enabled: true },
       { key: 'byClub' as const, label: 'Club', enabled: !customDistribution },
       { key: 'byRegion' as const, label: 'Région', enabled: !customDistribution },

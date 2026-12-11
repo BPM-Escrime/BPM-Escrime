@@ -36,7 +36,7 @@ const seeded = () => {
 describe('tirage des poules : fonction unique (#1979, lot 4)', () => {
   const fencers = Array.from({ length: 14 }, (_, i) => fencer(i + 1, ['A', 'B', 'C'][i % 3]));
 
-  it('défaut : classement puis club et région dans le chapeau', () => {
+  it('défaut : classement, puis club et région', () => {
     expect(splitSeparation(DEFAULT_POOL_SEPARATION)).toEqual({
       above: [],
       below: ['byClub', 'byRegion'],

@@ -661,7 +661,7 @@ Aucun argument.
 | `poolCount` | integer |  | Nombre de poules (défaut : optimal) |
 | `minPerPool` | integer |  | Tireurs par poule, minimum (défaut 5) |
 | `maxPerPool` | integer |  | Tireurs par poule, maximum (défaut 7) |
-| `separation` | `byRanking`, `byClub`, `byRegion`, `byNation`[] |  | Critères actifs, par priorité (comme l’écran) : avant « byRanking », ils priment sur le classement ; après, échanges dans le chapeau. Défaut : ["byRanking", "byClub", "byRegion"] |
+| `separation` | `byRanking`, `byClub`, `byRegion`, `byNation`[] |  | Critères actifs, par priorité (comme l’écran) : serpentin, puis échanges avec les rangs voisins (FIE o.68.2), têtes de poule fixes, le moins de tireurs déplacés ; un critère ne cède jamais à un critère moins prioritaire. Défaut : ["byRanking", "byClub", "byRegion"] |
 | `composition` | object[] |  | Poules préparées par le DT (écran) : pas de tirage ; « refereeIds » écrits avec les poules (docs/adr/0053) |
 | `replace` | boolean |  | Remplacer des poules ou un tableau existants |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |

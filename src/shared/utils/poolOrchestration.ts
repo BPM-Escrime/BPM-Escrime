@@ -57,7 +57,7 @@ export interface BuildPoolsOptions {
 
 /**
  * Tirage des poules (MCP, usePoolManagement) : drawPools avec contrôle de l'effectif et
- * nombre de poules optimal. Défaut : serpentin, puis club et région dans le chapeau.
+ * nombre de poules optimal. Défaut : serpentin, puis décalage par club et région (o.68.2).
  */
 export function buildPools(fencers: Fencer[], options: BuildPoolsOptions): Pool[] {
   const minFencers = isWavesOrder(options.boutOrder)

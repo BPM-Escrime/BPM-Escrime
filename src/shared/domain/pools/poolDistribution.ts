@@ -9,10 +9,12 @@ import { type Fencer } from '../../types';
  * Distribue les tireurs dans les poules selon la méthode serpentine FIE
  * en respectant les critères de séparation (club, région, nation)
  *
- * Algorithme (FIE §2 et §3) :
- * 1. Serpentine intégrée avec descente dans le classement si conflit (FIE §2)
- * 2. Rééquilibrage des tailles de poules
- * 3. Tirage au sort des positions dans la poule (FIE §3)
+ * Algorithme (FIE o.68, #2664) :
+ * 1. Serpentin pur sur l'ordre d'entrée (o.68.1)
+ * 2. Décalage (o.68.2) : échanges entre rangs voisins (+1, −1, +2…), têtes de poule fixes,
+ *    jusqu'à répartir au mieux chaque club, région ou nation ; le moins de tireurs déplacés,
+ *    puis le plus petit écart de rang
+ * 3. Tirage au sort des positions dans la poule
  */
 export type SeparationCriterionKey = 'byClub' | 'byRegion' | 'byNation';
 
@@ -69,9 +71,10 @@ export function distributeFencersGroupedByLevel(
 }
 
 /**
- * @param separation critères prioritaires sur le classement : descente libre dans le classement
- * @param belowRanking critères moins prioritaires que le classement : échange limité au chapeau
- *   courant (tireurs restants de la rangée serpentine), l'équilibre du classement est préservé
+ * Les critères sont résolus dans l'ordre : `separation`, puis `belowRanking`. Un critère n'est
+ * jamais amélioré au prix d'un critère plus prioritaire.
+ * @param separation critères placés avant le classement
+ * @param belowRanking critères placés après le classement
  */
 export function distributeFencersToPoolsSerpentine(
   fencers: Fencer[],
@@ -93,83 +96,15 @@ export function distributeFencersToPoolsSerpentine(
       `distributeFencersToPoolsSerpentine: pas assez de tireurs (${fencers.length}) pour ${poolCount} poules`
     );
   }
-  const pools: Fencer[][] = Array.from({ length: poolCount }, () => []);
-  const indexes = createPoolIndexes(pools);
-  // Quota par valeur (BPM - Escrime) : un club de N tireurs tolère ⌈N/poules⌉ tireurs par poule
-  const quotas = createQuotas(fencers, poolCount);
-
   // Trier les tireurs par classement (meilleur classement = premier, non-classés = derniers)
   const pending = [...fencers].sort((a, b) => (a.ranking ?? 99999) - (b.ranking ?? 99999));
   const seedOrder = [...pending];
 
-  // Distribution serpentine avec descente dans le classement (FIE §2) :
-  // pour chaque slot, prendre le premier tireur sans conflit dans la poule cible.
-  // Si impossible (tous en conflit), prendre le suivant naturel (FIE : "rester dans la poule initiale").
-  let direction = 1;
-  let poolIndex = 0;
-  let placed = 0;
-
-  const firstFree = (limit: number, criteria: SeparationCriterionKey[]): number => {
-    for (let i = 0; i < limit; i++) {
-      if (!hasConflictWith(pending[i], indexes[poolIndex], criteria, quotas)) return i;
-    }
-    return -1;
-  };
-
-  while (pending.length > 0) {
-    const pool = pools[poolIndex];
-
-    let chosen = 0;
-    // Têtes de poule (premier chapeau) jamais déplacées (BPM - Escrime)
-    const isHead = placed < poolCount;
-    // Critères sous le classement : recherche dans le chapeau courant seulement
-    let inPot = -1;
-    if (!isHead && belowRanking.length > 0) {
-      const potSize = Math.min(pending.length, poolCount - (placed % poolCount));
-      for (let take = belowRanking.length; take >= 1 && inPot < 0; take--) {
-        inPot = firstFree(potSize, [...separation, ...belowRanking.slice(0, take)]);
-      }
-      if (inPot < 0 && separation.length > 0) inPot = firstFree(potSize, separation);
-    }
-    if (inPot >= 0) {
-      chosen = inPot;
-    } else if (!isHead && separation.length > 0) {
-      // Relâchement progressif : d'abord tous les critères, puis en retirant le moins
-      // prioritaire (dernier) jusqu'à ne garder que le plus prioritaire (premier).
-      // Garantit que le critère 1 n'est jamais sacrifié si une solution existe.
-      let found = false;
-      for (let take = separation.length; take >= 1 && !found; take--) {
-        const activeSub = separation.slice(0, take);
-        for (let i = 0; i < pending.length; i++) {
-          if (!hasConflictWith(pending[i], indexes[poolIndex], activeSub, quotas)) {
-            chosen = i;
-            found = true;
-            break;
-          }
-        }
-      }
-    }
-
-    const picked = pending.splice(chosen, 1)[0];
-    pool.push(picked);
-    indexAddFencer(indexes[poolIndex], picked);
-    placed++;
-
-    poolIndex += direction;
-    if (poolIndex >= poolCount) {
-      direction = -1;
-      poolIndex = poolCount - 1;
-    } else if (poolIndex < 0) {
-      direction = 1;
-      poolIndex = 0;
-    }
-  }
-
-  // Rééquilibrer les poules pour assurer un nombre égal (ou presque égal) de tireurs
-  rebalancePools(pools, [...separation, ...belowRanking], indexes, quotas);
-
-  // Conflits restants : échanges au plus proche classement (NeoSwapper de BPM - Escrime)
-  swapRemainingConflicts(pools, indexes, quotas, [...separation, ...belowRanking], seedOrder);
+  // Serpentin pur (FIE o.68.1), puis décalage par échanges entre rangs voisins (o.68.2)
+  const home = seedOrder.map((_, i) => snakePool(i, poolCount));
+  const assignment = separateBySwaps(seedOrder, home, poolCount, [...separation, ...belowRanking]);
+  const pools: Fencer[][] = Array.from({ length: poolCount }, () => []);
+  seedOrder.forEach((f, i) => pools[assignment[i]].push(f));
 
   // Tirage au sort des positions dans la poule (FIE §3)
   for (const pool of pools) {
@@ -182,250 +117,279 @@ export function distributeFencersToPoolsSerpentine(
   return pools;
 }
 
-function criterionMap(index: PoolConflictIndex, key: SeparationCriterionKey) {
-  return key === 'byClub' ? index.clubs : key === 'byRegion' ? index.regions : index.nations;
-}
-
 function criterionValue(fencer: Fencer, key: SeparationCriterionKey): string | undefined {
   const v =
     key === 'byClub' ? fencer.club : key === 'byRegion' ? fencer.region : fencer.nationality;
   return v || undefined;
 }
 
-/**
- * Échanges à la BPM - Escrime (NeoSwapper) : pour chaque critère par ordre de priorité,
- * un tireur au-delà du quota de sa poule est échangé avec le tireur le plus proche au
- * classement (alternance dessous/dessus) d'une autre poule, si l'échange respecte les quotas
- * des critères de priorité supérieure ou égale. Les têtes de poule ne bougent jamais.
- */
-function swapRemainingConflicts(
-  pools: Fencer[][],
-  indexes: PoolConflictIndex[],
-  quotas: PoolConflictIndex,
-  criteria: SeparationCriterionKey[],
-  seedOrder: Fencer[]
-): void {
-  const poolCount = pools.length;
-  if (criteria.length === 0 || poolCount < 2) return;
-  const seed = new Map(seedOrder.map((f, i) => [f.id, i]));
-  const heads = new Set(seedOrder.slice(0, poolCount).map(f => f.id));
-  const poolOf = new Map<string, number>();
-  pools.forEach((p, i) => p.forEach(f => poolOf.set(f.id, i)));
+/** Poule du serpentin pur pour le rang d'entrée `i` (0 = premier) : 1 2 3 3 2 1 1 2 3… */
+function snakePool(i: number, poolCount: number): number {
+  const col = i % poolCount;
+  return Math.floor(i / poolCount) % 2 === 0 ? col : poolCount - 1 - col;
+}
 
-  const quotaOf = (key: SeparationCriterionKey, v: string) => criterionMap(quotas, key).get(v) ?? 1;
-  /** f peut rejoindre la poule p (sans `leaving`) pour les critères 0..depth-1 */
-  const fits = (f: Fencer, p: number, leaving: Fencer, depth: number) =>
-    criteria.slice(0, depth).every(key => {
+/**
+ * Écart d'une valeur à la répartition FIE (o.68.2, `criteria.cpp` de BellePoule) : une valeur
+ * de k tireurs sur P poules occupe au plus ⌈k/P⌉ places par poule, et au plus `k mod P` poules
+ * à ce plafond, soit ⌊k/P⌋ ou ⌈k/P⌉ tireurs dans chaque poule. 0 = répartition atteinte.
+ */
+function spreadExcess(count: number, low: number, high: number): number {
+  return Math.max(0, count - high) + Math.max(0, low - count);
+}
+
+/** Échange de deux tireurs (rangs d'entrée a et b) et son effet sur les critères */
+interface Swap {
+  a: number;
+  b: number;
+  /** Variation de l'écart total, critère par critère (ordre de priorité) */
+  delta: number[];
+  /** Variation du nombre de tireurs hors de leur poule de serpentin */
+  moved: number;
+}
+
+/** Garde-fous de la recherche exacte (nombre d'échanges évalués, profondeur) */
+const SEARCH_BUDGET = 50_000;
+const SEARCH_DEPTH = 8;
+
+/**
+ * Décalage par club, région ou nation (FIE o.68.2) à partir du serpentin pur.
+ * Un tireur en trop dans sa poule est échangé avec un tireur d'un rang voisin (+1, −1, +2…)
+ * d'une autre poule, comme le NeoSwapper de BellePoule ; les têtes de poule ne bougent jamais.
+ * Objectif, dans l'ordre : écart de chaque critère (par priorité), nombre de tireurs déplacés,
+ * somme des écarts de rang des échanges. Descente gloutonne, puis recherche exacte bornée.
+ * @returns poule de chaque tireur, dans l'ordre d'entrée
+ */
+function separateBySwaps(
+  seedOrder: Fencer[],
+  home: number[],
+  poolCount: number,
+  criteria: SeparationCriterionKey[]
+): number[] {
+  const n = seedOrder.length;
+  const pool = [...home];
+  if (criteria.length === 0 || poolCount < 2) return pool;
+
+  // Valeurs numérotées par critère ; -1 = sans valeur (jamais en conflit)
+  const values = criteria.map(key => {
+    const ids = new Map<string, number>();
+    return seedOrder.map(f => {
       const v = criterionValue(f, key);
-      if (!v) return true;
-      const n =
-        (criterionMap(indexes[p], key).get(v) ?? 0) - (criterionValue(leaving, key) === v ? 1 : 0);
-      return n < quotaOf(key, v);
+      if (!v) return -1;
+      if (!ids.has(v)) ids.set(v, ids.size);
+      return ids.get(v)!;
     });
+  });
+  const counts = values.map(vals => {
+    const size = Math.max(-1, ...vals) + 1;
+    const table = Array.from({ length: size }, () => new Array<number>(poolCount).fill(0));
+    vals.forEach((v, i) => v >= 0 && table[v][pool[i]]++);
+    return table;
+  });
+  const bounds = counts.map(table =>
+    table.map(row => {
+      const k = row.reduce((s, c) => s + c, 0);
+      return { low: Math.floor(k / poolCount), high: Math.ceil(k / poolCount) };
+    })
+  );
+  const excess = (d: number, v: number, c: number) =>
+    spreadExcess(c, bounds[d][v].low, bounds[d][v].high);
+  const valueExcess = (d: number, v: number) =>
+    counts[d][v].reduce((s, c) => s + excess(d, v, c), 0);
+  const isHead = (i: number) => i < poolCount;
+  const awayFrom = (i: number, p: number) => (p === home[i] ? 0 : 1);
 
-  const findErrors = (depth: number): Fencer[] => {
-    const errors: Fencer[] = [];
-    pools.forEach((pool, p) => {
-      for (const key of criteria.slice(0, depth)) {
-        criterionMap(indexes[p], key).forEach((n, v) => {
-          const excess = n - quotaOf(key, v);
-          if (excess <= 0) return;
-          // Les moins bien classés de la valeur sont « en trop »
-          pool
-            .filter(f => criterionValue(f, key) === v && !heads.has(f.id))
-            .sort((a, b) => (seed.get(b.id) ?? 0) - (seed.get(a.id) ?? 0))
-            .slice(0, excess)
-            .forEach(f => errors.includes(f) || errors.push(f));
-        });
+  const apply = (a: number, b: number) => {
+    const pa = pool[a];
+    const pb = pool[b];
+    values.forEach((vals, d) => {
+      if (vals[a] >= 0) {
+        counts[d][vals[a]][pa]--;
+        counts[d][vals[a]][pb]++;
+      }
+      if (vals[b] >= 0) {
+        counts[d][vals[b]][pb]--;
+        counts[d][vals[b]][pa]++;
       }
     });
-    return errors.sort((a, b) => (seed.get(a.id) ?? 0) - (seed.get(b.id) ?? 0));
+    pool[a] = pb;
+    pool[b] = pa;
   };
 
-  const trySwap = (e: Fencer, depth: number): boolean => {
-    const pe = poolOf.get(e.id)!;
-    const key = criteria[depth - 1];
-    const start = seed.get(e.id) ?? 0;
-    for (let d = 1; d < seedOrder.length; d++) {
-      for (const idx of [start + d, start - d]) {
-        const x = seedOrder[idx];
-        if (!x || heads.has(x.id)) continue;
-        const px = poolOf.get(x.id)!;
-        if (px === pe || criterionValue(x, key) === criterionValue(e, key)) continue;
-        if (!fits(e, px, x, depth) || !fits(x, pe, e, depth)) continue;
-        pools[pe][pools[pe].indexOf(e)] = x;
-        pools[px][pools[px].indexOf(x)] = e;
-        indexRemoveFencer(indexes[pe], e);
-        indexAddFencer(indexes[pe], x);
-        indexRemoveFencer(indexes[px], x);
-        indexAddFencer(indexes[px], e);
-        poolOf.set(e.id, px);
-        poolOf.set(x.id, pe);
-        return true;
+  /**
+   * Échange a ↔ b s'il améliore la répartition (premier critère qui change en baisse), sinon
+   * undefined. Variation calculée sans allocation tant que l'échange n'est pas retenu.
+   */
+  const scratch = new Array<number>(criteria.length).fill(0);
+  let evaluations = 0;
+  const improving = (a: number, b: number): Swap | undefined => {
+    evaluations++;
+    const pa = pool[a];
+    const pb = pool[b];
+    let first = 0;
+    for (let d = 0; d < criteria.length; d++) {
+      const va = values[d][a];
+      const vb = values[d][b];
+      let s = 0;
+      if (va !== vb) {
+        if (va >= 0) {
+          const row = counts[d][va];
+          s += excess(d, va, row[pa] - 1) - excess(d, va, row[pa]);
+          s += excess(d, va, row[pb] + 1) - excess(d, va, row[pb]);
+        }
+        if (vb >= 0) {
+          const row = counts[d][vb];
+          s += excess(d, vb, row[pb] - 1) - excess(d, vb, row[pb]);
+          s += excess(d, vb, row[pa] + 1) - excess(d, vb, row[pa]);
+        }
+      }
+      scratch[d] = s;
+      if (first === 0) first = s;
+    }
+    if (first >= 0) return undefined;
+    const moved = awayFrom(a, pb) - awayFrom(a, pa) + awayFrom(b, pa) - awayFrom(b, pb);
+    return { a, b, delta: [...scratch], moved };
+  };
+
+  /** Tireurs en trop (hors têtes de poule), par rang d'entrée : leur valeur dépasse la répartition */
+  const errorsNow = (): number[] => {
+    const unbalanced = counts.map((table, d) => table.map((_, v) => valueExcess(d, v) > 0));
+    const errors: number[] = [];
+    for (let i = poolCount; i < n; i++) {
+      const inError = values.some(
+        (vals, d) =>
+          vals[i] >= 0 &&
+          unbalanced[d][vals[i]] &&
+          counts[d][vals[i]][pool[i]] > bounds[d][vals[i]].low
+      );
+      if (inError) errors.push(i);
+    }
+    return errors;
+  };
+
+  /** Partenaire possible de e : hors tête de poule, dans une autre poule */
+  const canSwap = (e: number, x: number) => x >= 0 && x < n && !isHead(x) && pool[x] !== pool[e];
+
+  const compareVectors = (x: number[], y: number[]) => {
+    for (let d = 0; d < x.length; d++) if (x[d] !== y[d]) return x[d] - y[d];
+    return 0;
+  };
+  const gapOf = (s: Swap) => Math.abs(s.a - s.b);
+  /** À écart égal, le rang suivant avant le précédent (+1 avant −1) */
+  const nearer = (x: Swap, y: Swap) =>
+    gapOf(x) - gapOf(y) || Number(x.b < x.a) - Number(y.b < y.a) || x.a - y.a;
+
+  /** Tous les échanges qui améliorent la répartition (recherche exacte) */
+  const improvingSwaps = (): Swap[] => {
+    const errors = errorsNow();
+    const isError = new Set(errors);
+    const swaps: Swap[] = [];
+    for (const e of errors) {
+      for (let x = 0; x < n; x++) {
+        // Paire déjà vue depuis l'autre tireur en trop
+        if (!canSwap(e, x) || (x < e && isError.has(x))) continue;
+        const swap = improving(e, x);
+        if (swap) swaps.push(swap);
       }
     }
-    return false;
+    return swaps;
   };
 
-  for (let depth = 1; depth <= criteria.length; depth++) {
-    // Chaque échange respecte les quotas des critères 0..depth-1 : borne de sécurité
-    for (let guard = 0; guard < seedOrder.length * 2; guard++) {
-      if (!findErrors(depth).some(e => trySwap(e, depth))) break;
+  /**
+   * Échange glouton (NeoSwapper de BellePoule) : premier tireur en trop, par rang d'entrée, qui
+   * trouve un partenaire au rang le plus proche (+1, −1, +2, −2…) ; à écart égal, le meilleur gain
+   */
+  const nearestSwap = (): Swap | undefined => {
+    for (const e of errorsNow()) {
+      for (let dist = 1; dist < n; dist++) {
+        const up = canSwap(e, e + dist) ? improving(e, e + dist) : undefined;
+        const down = canSwap(e, e - dist) ? improving(e, e - dist) : undefined;
+        if (up && down) return compareVectors(down.delta, up.delta) < 0 ? down : up;
+        if (up || down) return up ?? down;
+      }
     }
+    return undefined;
+  };
+
+  // 1. Descente gloutonne (borne initiale de la recherche)
+  const totals = () =>
+    values.map((_, d) => counts[d].reduce((s, _r, v) => s + valueExcess(d, v), 0));
+  const start = totals();
+  const greedy: Swap[] = [];
+  for (let guard = 0; guard < n * criteria.length * 4; guard++) {
+    const swap = nearestSwap();
+    if (!swap) break;
+    apply(swap.a, swap.b);
+    greedy.push(swap);
   }
-}
-
-/**
- * Index multiensemble (valeur → occurrences) des clubs/régions/nations d'une poule,
- * pour vérifier les conflits en O(1) au lieu de scanner la poule à chaque test.
- * Valeurs vides ignorées : pas de conflit entre tireurs sans club/région/nation.
- */
-interface PoolConflictIndex {
-  clubs: Map<string, number>;
-  regions: Map<string, number>;
-  nations: Map<string, number>;
-}
-
-function indexAdd<K>(map: Map<K, number>, key: K): void {
-  map.set(key, (map.get(key) ?? 0) + 1);
-}
-
-function indexRemove<K>(map: Map<K, number>, key: K): void {
-  const count = map.get(key);
-  if (count === undefined) return;
-  if (count > 1) map.set(key, count - 1);
-  else map.delete(key);
-}
-
-function indexAddFencer(index: PoolConflictIndex, fencer: Fencer): void {
-  if (fencer.club) indexAdd(index.clubs, fencer.club);
-  if (fencer.region) indexAdd(index.regions, fencer.region);
-  if (fencer.nationality) indexAdd(index.nations, fencer.nationality);
-}
-
-function indexRemoveFencer(index: PoolConflictIndex, fencer: Fencer): void {
-  if (fencer.club) indexRemove(index.clubs, fencer.club);
-  if (fencer.region) indexRemove(index.regions, fencer.region);
-  if (fencer.nationality) indexRemove(index.nations, fencer.nationality);
-}
-
-/** Occupation maximale tolérée par poule pour chaque valeur : ⌈effectif / nb poules⌉ */
-function createQuotas(fencers: Fencer[], poolCount: number): PoolConflictIndex {
-  const totals = createPoolIndexes([fencers])[0];
-  const toQuota = <K>(m: Map<K, number>) => {
-    m.forEach((n, k) => m.set(k, Math.ceil(n / poolCount)));
+  let best = {
+    excess: totals(),
+    moved: pool.reduce((s, p, i) => s + awayFrom(i, p), 0),
+    gap: greedy.reduce((s, sw) => s + gapOf(sw), 0),
+    swaps: greedy.map(sw => [sw.a, sw.b] as const),
   };
-  toQuota(totals.clubs);
-  toQuota(totals.regions);
-  toQuota(totals.nations);
-  return totals;
+  for (let k = greedy.length - 1; k >= 0; k--) apply(greedy[k].a, greedy[k].b);
+
+  // 2. Recherche exacte bornée : moins de tireurs déplacés, puis écart de rang plus petit
+  const path: (readonly [number, number])[] = [];
+  const visited = new Map<string, number>();
+  const stateKey = () =>
+    pool
+      .map((p, i) => (p === home[i] ? '' : `${i}:${p}`))
+      .filter(Boolean)
+      .join(',');
+  const explore = (excessNow: number[], moved: number, gap: number) => {
+    const cmp = compareVectors(excessNow, best.excess);
+    if (
+      cmp < 0 ||
+      (cmp === 0 && (moved < best.moved || (moved === best.moved && gap < best.gap)))
+    ) {
+      best = { excess: [...excessNow], moved, gap, swaps: [...path] };
+    }
+    if (
+      excessNow.every(x => x === 0) ||
+      path.length >= SEARCH_DEPTH ||
+      evaluations >= SEARCH_BUDGET
+    )
+      return;
+    // Meilleure répartition déjà atteinte ailleurs : un échange corrige au plus 4 écarts par
+    // critère, et déplace au moins un tireur d'un rang
+    const swapsLeft = Math.max(...excessNow.map(x => Math.ceil(x / 4)));
+    if (
+      compareVectors(best.excess, excessNow) < 0 &&
+      (moved + swapsLeft > best.moved ||
+        (moved + swapsLeft === best.moved && gap + swapsLeft >= best.gap))
+    )
+      return;
+    const key = stateKey();
+    const seenGap = visited.get(key);
+    if (seenGap !== undefined && seenGap <= gap) return;
+    visited.set(key, gap);
+    const swaps = improvingSwaps();
+    swaps.sort((x, y) => x.moved - y.moved || nearer(x, y));
+    for (const s of swaps) {
+      if (evaluations >= SEARCH_BUDGET) return;
+      apply(s.a, s.b);
+      path.push([s.a, s.b]);
+      explore(
+        excessNow.map((x, d) => x + s.delta[d]),
+        moved + s.moved,
+        gap + gapOf(s)
+      );
+      path.pop();
+      apply(s.a, s.b);
+    }
+  };
+  // Hors de portée quand le glouton a eu besoin de plus d'échanges que la profondeur permise
+  if (start.some(x => x > 0) && greedy.length <= SEARCH_DEPTH) explore(start, 0, 0);
+
+  best.swaps.forEach(([a, b]) => apply(a, b));
+  return pool;
 }
 
 /** Quota maximal d'une valeur par poule (club/région/nation), cf. NeoSwapper de BPM - Escrime */
 export function separationQuota(total: number, poolCount: number): number {
   return poolCount > 0 ? Math.max(1, Math.ceil(total / poolCount)) : total;
-}
-
-function createPoolIndexes(pools: Fencer[][]): PoolConflictIndex[] {
-  return pools.map(pool => {
-    const index: PoolConflictIndex = { clubs: new Map(), regions: new Map(), nations: new Map() };
-    for (const fencer of pool) indexAddFencer(index, fencer);
-    return index;
-  });
-}
-
-/**
- * Vérifie si un tireur crée un conflit (club/région/nation) avec une poule existante.
- */
-function hasConflictWith(
-  fencer: Fencer,
-  index: PoolConflictIndex,
-  separation: SeparationCriterionKey[],
-  quotas?: PoolConflictIndex
-): boolean {
-  if (separation.length === 0) return false;
-  const full = <K>(m: Map<K, number>, q: Map<K, number> | undefined, k: K) =>
-    (m.get(k) ?? 0) >= (q?.get(k) ?? 1);
-  return separation.some(key => {
-    switch (key) {
-      case 'byClub':
-        return !!fencer.club && full(index.clubs, quotas?.clubs, fencer.club);
-      case 'byRegion':
-        return !!fencer.region && full(index.regions, quotas?.regions, fencer.region);
-      case 'byNation':
-        return !!fencer.nationality && full(index.nations, quotas?.nations, fencer.nationality);
-    }
-  });
-}
-
-/**
- * Rééquilibre les poules pour assurer un nombre égal (ou presque égal) de tireurs
- * Déplace des tireurs des poules surchargées vers les poules sous-chargées
- */
-function rebalancePools(
-  pools: Fencer[][],
-  separation: SeparationCriterionKey[],
-  indexes: PoolConflictIndex[] = createPoolIndexes(pools),
-  quotas?: PoolConflictIndex
-): void {
-  const poolCount = pools.length;
-  if (poolCount === 0) return;
-
-  // Calculer la taille idéale
-  const totalFencers = pools.reduce((sum, pool) => sum + pool.length, 0);
-  const idealSize = Math.floor(totalFencers / poolCount);
-
-  let rebalanced = true;
-  let iterations = 0;
-  const maxIterations = 100;
-
-  while (rebalanced && iterations < maxIterations) {
-    rebalanced = false;
-    iterations++;
-
-    // Trouver les poules sources (> idealSize) et sous-chargées (< idealSize)
-    // On utilise idealSize comme seuil source (pas maxSize) pour corriger les cas où
-    // toutes les poules sont à maxSize mais certaines restent sous idealSize
-    const overloaded: { idx: number; pool: Fencer[]; size: number }[] = [];
-    const underloaded: { idx: number; pool: Fencer[]; size: number }[] = [];
-    pools.forEach((pool, idx) => {
-      const size = pool.length;
-      if (size > idealSize) overloaded.push({ idx, pool, size });
-      else if (size < idealSize) underloaded.push({ idx, pool, size });
-    });
-    overloaded.sort((a, b) => b.size - a.size);
-    underloaded.sort((a, b) => a.size - b.size);
-
-    if (overloaded.length === 0 || underloaded.length === 0) break;
-
-    // Déplacer des tireurs des poules surchargées vers les sous-chargées
-    for (const source of overloaded) {
-      for (const target of underloaded) {
-        if (source.size <= idealSize || target.size >= idealSize) continue;
-        const targetIndex = indexes[target.idx];
-
-        // Chercher un tireur à déplacer qui ne crée pas de conflit
-        for (let i = source.pool.length - 1; i >= 0; i--) {
-          const fencer = source.pool[i];
-
-          // Vérifier que le déplacement ne crée pas de conflit sur les critères actifs
-          const wouldCreateConflict = hasConflictWith(fencer, targetIndex, separation, quotas);
-
-          if (!wouldCreateConflict) {
-            // Déplacer le tireur
-            source.pool.splice(i, 1);
-            target.pool.push(fencer);
-            indexRemoveFencer(indexes[source.idx], fencer);
-            indexAddFencer(targetIndex, fencer);
-            source.size--;
-            target.size++;
-            rebalanced = true;
-            break;
-          }
-        }
-      }
-    }
-  }
 }
 
 /**

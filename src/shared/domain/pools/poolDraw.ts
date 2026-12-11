@@ -23,7 +23,7 @@ export interface PoolSeparation {
 
 /**
  * Défaut (BPM - Escrime) : serpentin sur le classement, puis club et région résolus par
- * échanges dans le chapeau ; nation inactive.
+ * échanges entre rangs voisins (o.68.2) ; nation inactive.
  */
 export const DEFAULT_POOL_SEPARATION: readonly PoolSeparation[] = [
   { key: 'byRanking', enabled: true },
