@@ -2,7 +2,7 @@
  * BPM - Escrime - Tournoi des rapières : âge et catégorie des équipes (#1441)
  * Catégorie d'équipe = moyenne des années de naissance des deux tireurs
  * ((naissance 1 + naissance 2) / 2), appliquée aux tranches d'âge de la saison.
- * Âge = année de saison − année de naissance (jamais l'âge réel à la date du jour).
+ * Âge = année de fin de saison − année de naissance (table FFE, jamais l'âge réel du jour).
  * Âge moyen décimal (ex. 39,5) arrondi au-dessus (40 → V1) (#1864).
  * Sexe d'équipe : M / F / mixte (un homme et une femme).
  * Licensed under GPL-3.0
@@ -24,9 +24,9 @@ export function rapieresBirthYear(fencer: Pick<RapieresFencer, 'birthDate'>): nu
 
 /**
  * Catégorie d'âge pour une année de naissance (éventuellement moyenne décimale) :
- * âge = année de début de saison (1er septembre) − année de naissance, arrondi au-dessus
- * si la moyenne d'équipe est décimale (39,5 → 40) (#1864).
- * M20 < 20 ans, Seniors 20-39, V1 40-49, V2 50-59, V3 60-69, V4 70+. Règle déplacée dans
+ * âge atteint l'année de fin de saison (saison au 1er septembre, table FFE, #2665) − année
+ * de naissance, arrondi au-dessus si la moyenne d'équipe est décimale (39,5 → 40) (#1864).
+ * M20 ≤ 20 ans, Seniors 21-39, V1 40-49, V2 50-59, V3 60-69, V4 70+. Règle déplacée dans
  * `fencers/ageCategory` et `fencers/teamEntry` (docs/adr/0043) ; vue d'affichage du mode spécial.
  */
 export function rapieresCategoryFromBirthYear(

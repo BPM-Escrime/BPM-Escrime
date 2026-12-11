@@ -50,26 +50,24 @@ export function normalizeAgeCategory(v: unknown): ClubAgeCategory | undefined {
   return ALIASES[k];
 }
 
-/** Saison sportive (1er septembre → 31 août) contenant `ref` : années de début et de fin */
-function seasonYears(ref: Date): { start: number; end: number } {
-  const start = ref.getMonth() >= 8 ? ref.getFullYear() : ref.getFullYear() - 1;
-  return { start, end: start + 1 };
+/** Année de fin de la saison sportive (1er septembre → 31 août) contenant `ref` */
+function seasonEndYear(ref: Date): number {
+  return ref.getMonth() >= 8 ? ref.getFullYear() + 1 : ref.getFullYear();
 }
 
 /**
- * Catégorie d'âge d'une année de naissance pour la saison de `ref` :
- * jeunes (M9 → M20) d'après l'âge atteint l'année de fin de saison (règle FFE),
- * vétérans d'après l'âge atteint l'année de début de saison (même règle que les rapières).
+ * Catégorie d'âge d'une année de naissance pour la saison de `ref`, d'après l'âge atteint
+ * l'année de fin de saison (table FFE des catégories, RS 2025-2026 § 2 : en 2026-2027,
+ * M20 2007 à 2009, Seniors 2006 et avant, V1 1978 à 1987, V2 1968 à 1977, V3 1958 à 1967,
+ * V4 1957 et avant). Même règle pour les jeunes et les vétérans (#2665).
  */
 export function ageCategoryFromBirthYear(
   birthYear: number,
   /** Date de référence (saison) : injectée, domaine pur */
   ref: Date
 ): ClubAgeCategory {
-  const { start, end } = seasonYears(ref);
-  const youthAge = end - birthYear;
-  for (const [limit, cat] of YOUTH_LIMITS) if (youthAge <= limit) return cat;
-  const age = start - birthYear;
+  const age = seasonEndYear(ref) - birthYear;
+  for (const [limit, cat] of YOUTH_LIMITS) if (age <= limit) return cat;
   if (age >= 70) return 'V4';
   if (age >= 60) return 'V3';
   if (age >= 50) return 'V2';

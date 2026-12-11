@@ -19,7 +19,7 @@ import {
 const ref = new Date(2026, 10, 16); // saison 2026-2027
 
 describe('catégories d’âge (#1872)', () => {
-  it('jeunes : âge atteint l’année de fin de saison ; vétérans : année de début', () => {
+  it('jeunes et vétérans : âge atteint l’année de fin de saison (table FFE, #2665)', () => {
     expect(ageCategoryFromBirthYear(2019, ref)).toBe('U9');
     expect(ageCategoryFromBirthYear(2016, ref)).toBe('U11');
     expect(ageCategoryFromBirthYear(2015, ref)).toBe('U13');
@@ -27,11 +27,11 @@ describe('catégories d’âge (#1872)', () => {
     expect(ageCategoryFromBirthYear(2010, ref)).toBe('U17');
     expect(ageCategoryFromBirthYear(2007, ref)).toBe('U20');
     expect(ageCategoryFromBirthYear(2006, ref)).toBe('SEN');
-    expect(ageCategoryFromBirthYear(1987, ref)).toBe('SEN');
-    expect(ageCategoryFromBirthYear(1986, ref)).toBe('V1');
-    expect(ageCategoryFromBirthYear(1976, ref)).toBe('V2');
-    expect(ageCategoryFromBirthYear(1966, ref)).toBe('V3');
-    expect(ageCategoryFromBirthYear(1950, ref)).toBe('V4');
+    expect(ageCategoryFromBirthYear(1988, ref)).toBe('SEN');
+    expect(ageCategoryFromBirthYear(1987, ref)).toBe('V1');
+    expect(ageCategoryFromBirthYear(1977, ref)).toBe('V2');
+    expect(ageCategoryFromBirthYear(1967, ref)).toBe('V3');
+    expect(ageCategoryFromBirthYear(1957, ref)).toBe('V4');
     // Avant le 1er septembre : saison précédente
     expect(ageCategoryFromBirthYear(2015, new Date(2026, 5, 1))).toBe('U11');
   });

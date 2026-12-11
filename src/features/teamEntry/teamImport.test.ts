@@ -37,15 +37,18 @@ describe('teamImport (#1211)', () => {
     expect(parseBirthDate('n/a')).toBeNull();
   });
 
-  it('catégorie selon l’âge atteint dans l’année de début de saison', () => {
+  it('catégorie selon l’âge atteint dans l’année de fin de saison (table FFE, #2665)', () => {
+    // Saison 2025-2026 : M20 2006 à 2008, V1 1977 à 1986, V2 1967 à 1976, V4 1956 et avant
     const cat = (y: number) => categoryFromBirthDate(new Date(y, 5, 1), REF);
     expect(cat(2006)).toBe('M20');
     expect(cat(2005)).toBe('SENIOR');
-    expect(cat(1986)).toBe('SENIOR');
-    expect(cat(1985)).toBe('V1');
-    expect(cat(1975)).toBe('V2');
-    expect(cat(1965)).toBe('V3');
-    expect(cat(1955)).toBe('V4');
+    expect(cat(1987)).toBe('SENIOR');
+    expect(cat(1986)).toBe('V1');
+    expect(cat(1977)).toBe('V1');
+    expect(cat(1976)).toBe('V2');
+    expect(cat(1966)).toBe('V3');
+    expect(cat(1957)).toBe('V3');
+    expect(cat(1956)).toBe('V4');
     expect(categoryFromBirthDate(null, REF)).toBe('SENIOR');
     // Janvier 2026 : toujours la saison 2025-2026
     expect(categoryFromBirthDate(new Date(2006, 0, 1), new Date(2026, 0, 10))).toBe('M20');
