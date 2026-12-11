@@ -58,3 +58,22 @@ describe('PoolRankingView – exclusions (#1440)', () => {
     );
   });
 });
+
+describe('PoolRankingView – indice', () => {
+  it('un seul signe : +18, +0, -21 (rejeu des Titans, « ++18 » affiché)', () => {
+    const ranking = [
+      { ...row('1', 1, FencerStatus.QUALIFIED), index: 18 },
+      { ...row('2', 2, FencerStatus.QUALIFIED), index: 0 },
+      { ...row('3', 3, FencerStatus.QUALIFIED), index: -21 },
+    ] as PoolRanking[];
+    const { container } = render(
+      <TranslationProvider>
+        <PoolRankingView pools={[]} weapon={Weapon.FOIL} ranking={ranking} />
+      </TranslationProvider>
+    );
+    const cells = [
+      ...container.querySelectorAll('td.ranking-index--positive, td.ranking-index--negative'),
+    ].map(td => td.textContent?.trim());
+    expect(cells).toEqual(['+18', '+0', '-21']);
+  });
+});
