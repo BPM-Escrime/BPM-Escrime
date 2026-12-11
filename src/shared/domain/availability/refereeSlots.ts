@@ -18,6 +18,22 @@ export interface SlotCompetition {
   tableauMaxScore?: number;
 }
 
+/** Créneau d'arbitrage */
+export interface RefereeSlot {
+  matches: number;
+  kind: 'pool' | 'tableau';
+}
+
+/**
+ * Créneau d'une affectation automatique : la plus grande des poules à affecter (nombre de matchs
+ * de chacune) ; sans poule, un match de tableau. Commande `assignReferees` et écran
+ * (RefereeManager) : mêmes poules, même créneau, mêmes arbitres écartés.
+ */
+export function slotOfPools(poolMatchCounts: readonly number[]): RefereeSlot {
+  const matches = Math.max(0, ...poolMatchCounts);
+  return matches > 0 ? { matches, kind: 'pool' } : { matches: 1, kind: 'tableau' };
+}
+
 /**
  * Arbitres indisponibles sur [now, now + matchs × durée unitaire[ : pas encore arrivés, partis
  * avant la fin estimée, en pause pendant le créneau.
@@ -25,7 +41,7 @@ export interface SlotCompetition {
 export function absentForSlot(
   windowsByReferee: Readonly<Record<string, readonly WindowLike[]>>,
   comp: SlotCompetition,
-  slot: { matches: number; kind: 'pool' | 'tableau' },
+  slot: RefereeSlot,
   now: number,
   durations?: DurationSources
 ): Set<string> {

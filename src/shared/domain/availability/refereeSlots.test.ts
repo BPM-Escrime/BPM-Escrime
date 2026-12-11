@@ -3,7 +3,7 @@
  * durées de référence (#1965), même règle pour le moteur et l'écran.
  */
 import { describe, expect, it } from 'vitest';
-import { absentForSlot } from './refereeSlots';
+import { absentForSlot, slotOfPools } from './refereeSlots';
 import { presenceWindows } from './availability';
 
 const MIN = 60_000;
@@ -38,5 +38,13 @@ describe('absentForSlot', () => {
     expect(absentForSlot(byRef, epee, { matches: 21, kind: 'pool' }, NOW, slow as never).size).toBe(
       1
     );
+  });
+});
+
+describe('slotOfPools', () => {
+  it('la plus grande des poules à affecter ; sans poule, un match de tableau', () => {
+    expect(slotOfPools([6, 21, 15])).toEqual({ matches: 21, kind: 'pool' });
+    expect(slotOfPools([])).toEqual({ matches: 1, kind: 'tableau' });
+    expect(slotOfPools([0])).toEqual({ matches: 1, kind: 'tableau' });
   });
 });

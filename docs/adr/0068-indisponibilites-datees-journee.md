@@ -1,7 +1,9 @@
 # ADR-0068 — Indisponibilités datées des arbitres et des pistes d'une journée (`event_day_unavailability`, migration 59)
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-11, avant le code : principes, schéma,
-  contrat et outils MCP en écriture) ; revue du mainteneur à la PR de #2700, sans auto-merge
+  contrat et outils MCP en écriture) ; revue du mainteneur à la PR de #2700, sans auto-merge.
+  _(Amendé le 2026-12-11, avant le merge : requête `listRefereeAbsences`, réponse 6 ; d'où
+  « cinq opérations » dans les conséquences.)_
 - **Date** : 2026-12-11
 - **Tickets** : #2700 ; prérequis de #1958, #2427, #2474, #2497, #2498 ; lié à #2535. S'appuie sur
   l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) (fin estimée) et
@@ -109,7 +111,7 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 
 ## Conséquences
 
-- Migration 59, un dépôt (`DayUnavailabilityRepo`), cinq opérations, quatre outils MCP
+- Migration 59, un dépôt (`DayUnavailabilityRepo`), cinq opérations _(amendé le 2026-12-11)_, quatre outils MCP
   (`npm run docs:mcp`), `docs/API_CONTRACT.md`, `docs/JOURNEE_MULTI_EPREUVES.md`.
 - La fin estimée de l'onglet Salle (ADR-0067) et la future vue Plan (#1958) tiennent compte des
   présences ; l'alerte `referees_short` peut apparaître en début ou en fin de journée.
@@ -142,7 +144,7 @@ pas de journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
 - Écran : colonne Présence et « Indisponibilités prévues des pistes » de la fenêtre Journées
   (`DayUnavailabilityPanel.tsx`) ; mention « Arrive à 12:00 » dans `RefereeManager` et la
   préparation des poules, exclusion à l'affectation automatique de `RefereeManager`
-  (`useRefereeAbsences`, `absentForSlot`).
+  (`useRefereeAbsences`, `absentForSlot`, créneau `slotOfPools` commun avec la commande).
 
 ## Réponses du mainteneur (2026-12-11, avant le code)
 

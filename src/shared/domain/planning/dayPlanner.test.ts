@@ -263,6 +263,26 @@ describe('planDay : indisponibilités datées (#2700, docs/adr/0068)', () => {
       expect(b.strips.some(n => p1.strips.includes(n))).toBe(false);
   });
 
+  it('piste mise hors service pendant un bloc (setStripAvailability) : le bloc commencé reste figé', () => {
+    const base = day();
+    const p1 = planDay(base).blocks.find(b => b.id === 'm15h:pool:1')!;
+    const now = p1.start + 10 * MIN;
+    const plan = planDay({
+      ...base,
+      now,
+      fixed: [{ id: p1.id, strips: p1.strips, start: p1.start, end: p1.end }],
+      events: base.events.map(e => (e.id === 'm15h' ? { ...e, closedStrips: p1.strips } : e)),
+    });
+    expect(plan.blocks.find(b => b.id === p1.id)).toMatchObject({
+      strips: p1.strips,
+      start: p1.start,
+      end: p1.end,
+      fixed: true,
+    });
+    for (const b of plan.blocks.filter(x => x.eventId === 'm15h' && !x.fixed))
+      expect(b.strips.some(n => p1.strips.includes(n))).toBe(false);
+  });
+
   it('absence d’une autre arme : sans effet', () => {
     const away = { weapon: 'S', start: -Infinity, end: Infinity };
     expect(planDay(day({ referees: { E: 4 }, refereeAbsences: [away] }))).toEqual(

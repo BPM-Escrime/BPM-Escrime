@@ -12,7 +12,7 @@ import type { PoolCompositionInput } from '../../../shared/domain/pools/poolComp
 import { resolveRefereeing } from '../../../shared/domain/referees/refereeingSettings';
 import { busyElsewhere } from '../../../shared/utils/eventDay';
 import { durationSources } from '../../../shared/domain/durations/matchDurations';
-import { absentForSlot } from '../../../shared/domain/availability/refereeSlots';
+import { absentForSlot, type RefereeSlot } from '../../../shared/domain/availability/refereeSlots';
 import { CommandError, type CommandContext } from './context';
 import { refereeAbsences } from './dayUnavailability';
 
@@ -41,8 +41,7 @@ export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string
 export function refereesAbsent(
   ctx: CommandContext,
   comp: Competition,
-  matches: number,
-  kind: 'pool' | 'tableau' = 'pool',
+  slot: RefereeSlot,
   now: number = Date.now()
 ): Set<string> {
   const windows = refereeAbsences(ctx.db, comp.id);
@@ -63,7 +62,7 @@ export function refereesAbsent(
       poolMaxScore: comp.settings?.defaultPoolMaxScore,
       tableauMaxScore: comp.settings?.defaultTableMaxScore,
     },
-    { matches, kind },
+    slot,
     now,
     durations
   );

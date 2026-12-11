@@ -58,7 +58,7 @@ import NationalityPicker from './common/NationalityPicker';
 import { useBusyElsewhere } from '../hooks/useBusyElsewhere';
 import { useRefereeAbsences } from '../hooks/useRefereeAbsences';
 import { useDurationSources } from '../hooks/useDurationSources';
-import { absentForSlot } from '../../shared/domain/availability/refereeSlots';
+import { absentForSlot, slotOfPools } from '../../shared/domain/availability/refereeSlots';
 import { presenceText } from './DayUnavailabilityPanel';
 import { formatAssignment } from './eventDayFormat';
 import { exportFileName } from '../../shared/utils/fileNames';
@@ -208,9 +208,10 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
     );
   }, [referees, config]);
 
-  /** Arbitres absents sur le prochain créneau : la plus grande poule, sinon un match de tableau */
+  /** Arbitres absents sur le créneau : poules à affecter, même règle que la commande */
   const absentNow = () => {
-    const poolMatches = Math.max(0, ...pools.map(p => p.matches?.length ?? 0));
+    const pending = new Set(pendingMatches.map(m => m.id));
+    const targets = pools.filter(p => p.matches?.some(m => pending.has(m.id)));
     return absentForSlot(
       absences,
       {
@@ -221,7 +222,7 @@ export const RefereeManagerComponent: React.FC<RefereeManagerProps> = ({
         poolMaxScore: competition.settings?.defaultPoolMaxScore,
         tableauMaxScore: competition.settings?.defaultTableMaxScore,
       },
-      poolMatches > 0 ? { matches: poolMatches, kind: 'pool' } : { matches: 1, kind: 'tableau' },
+      slotOfPools(targets.map(p => p.matches?.length ?? 0)),
       Date.now(),
       durations
     );

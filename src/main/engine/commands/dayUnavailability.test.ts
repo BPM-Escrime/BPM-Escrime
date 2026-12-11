@@ -212,6 +212,30 @@ d('opérations du contrat (station:admin, sans journal)', () => {
     db.eventDays.deleteDay(dd.id);
     expect(db.dayUnavailability.list(dd.id)).toEqual([]);
   });
+
+  it('base sans clés étrangères : le dépôt supprime lui-même les fenêtres (docs/adr/0068 §2)', async () => {
+    (db as unknown as { db: { pragma(s: string): unknown } }).db.pragma('foreign_keys = OFF');
+    const dd = day();
+    const ref = db.eventDays.createReferee(dd.id, { firstName: 'A', lastName: 'B' });
+    await call('setDayRefereePresence', {
+      dayId: dd.id,
+      dayRefereeId: ref.id,
+      arrival: at(12),
+      departure: at(17),
+    });
+    await call('addDayUnavailability', {
+      dayId: dd.id,
+      resource: 'strip',
+      strip: 1,
+      start: null,
+      end: at(9),
+      reason: 'warmup',
+    });
+    db.eventDays.deleteReferee(ref.id);
+    expect(db.dayUnavailability.list(dd.id).map(w => w.resource)).toEqual(['strip']);
+    db.eventDays.deleteDay(dd.id);
+    expect(db.dayUnavailability.list(dd.id)).toEqual([]);
+  });
 });
 
 d('lecture par l’épreuve (listRefereeAbsences)', () => {
