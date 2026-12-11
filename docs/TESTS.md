@@ -121,7 +121,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 210 | 1942 |
 | `src/renderer/services/` | 13 | 58 |
 | `src/renderer/hooks/` | 55 | 306 |
-| `src/renderer/components/` | 192 | 1231 |
+| `src/renderer/components/` | 193 | 1242 |
 | E2E Playwright (`e2e/`) | 28 | 68 |
 | `src/remote/` | 68 | 523 |
 | `src/renderer/api/` | 10 | 46 |
@@ -135,9 +135,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/domain/` | 113 | 1434 |
 | `src/shared/platform/` | 3 | 32 |
 | `src/shared/types/` | 1 | 1 |
-| **Total** | **854** | **7117** |
+| **Total** | **855** | **7128** |
 
-Unitaires : 826 fichiers, 7049 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 827 fichiers, 7060 tests. E2E : 28 fichiers, 68 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7376,7 +7376,7 @@ Unitaires : 826 fichiers, 7049 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/CompetitionList.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/CompetitionList.test.tsx</code> — 10 tests</summary>
 
 - **CompetitionList (accueil vide)**
   - propose de créer une compétition avec le parcours guidé
@@ -7389,6 +7389,10 @@ Unitaires : 826 fichiers, 7049 tests. E2E : 28 fichiers, 68 tests (comptage stat
 - **CompetitionList (récentes #1534)**
   - affiche la section après une ouverture, et mémorise l’identifiant
   - épingler une carte la place dans la section
+- **CompetitionList (journées, horaires, arme #2699)**
+  - regroupe par journée, puis « Hors journée », et mémorise le choix
+  - sans journée contenant une épreuve affichée : pas de bascule
+  - carte : couleur et nom de l’arme, horaires de l’épreuve
 
 </details>
 
@@ -8860,13 +8864,29 @@ Unitaires : 826 fichiers, 7049 tests. E2E : 28 fichiers, 68 tests (comptage stat
 </details>
 
 <details>
-<summary><code>src/renderer/components/competitionListFilters.test.ts</code> — 4 tests</summary>
+<summary><code>src/renderer/components/competitionListFilters.test.ts</code> — 7 tests</summary>
 
 - **competitionListFilters**
   - filtre en ET entre groupes et OU dans un groupe
   - liste les valeurs présentes
   - trie par date et par nom sans muter la liste
   - mémorise le tri
+- **tri « Heure de début » (#2699)**
+  - trie par jour, puis heure (début, sinon scratch, sinon appel), sans horaire ensuite
+  - heure illisible = sans horaire ; égalité départagée par le nom
+  - mémorise le tri « Heure de début »
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/competitionListGroups.test.ts</code> — 5 tests</summary>
+
+- **competitionListGroups (#2699)**
+  - regroupe possible dès qu’une journée contient une épreuve affichée
+  - groupes par date décroissante, ordre du tri gardé, « Hors journée » en dernier
+  - dates croissantes pour les tris « anciennes d’abord » et « heure de début »
+  - pas de groupe vide, ni « Hors journée » sans épreuve
+  - mémorise la préférence (désactivée par défaut)
 
 </details>
 
