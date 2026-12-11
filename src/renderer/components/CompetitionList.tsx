@@ -58,6 +58,8 @@ import { EventDayModal } from './EventDayModal';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { stationAvailable } from '../api/stationApi';
+import { useCompetitionProgress } from '../hooks/useCompetitionProgress';
+import { CompetitionProgressLine } from './CompetitionProgressLine';
 
 interface CompetitionListProps {
   competitions: Competition[];
@@ -88,6 +90,8 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const [showEventDays, setShowEventDays] = React.useState(false);
+  // Avancement de chaque épreuve (#2533) : une requête pour toutes les cartes
+  const progressById = useCompetitionProgress(competitions.length > 0, competitions.length);
 
   const handleDelete = async (competition: Competition) => {
     const ok = await confirm({
@@ -534,6 +538,8 @@ const CompetitionListComponent: React.FC<CompetitionListProps> = ({
                   </span>
                 )}
               </div>
+
+              <CompetitionProgressLine progress={progressById.get(competition.id) ?? null} />
 
               <div className="comp-card-footer">
                 <span className="comp-card-fencers">

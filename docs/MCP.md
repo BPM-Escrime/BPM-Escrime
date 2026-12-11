@@ -219,11 +219,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (80)
+## Référence des outils (81)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (23)
+### En lecture (24)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -367,6 +367,12 @@ Aucun argument.
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `since` | integer |  | Dernière révision connue (0 : tout) |
 | `limit` | integer |  | Nombre maximum (1000) |
+
+### `list_competition_progress` — Avancement des épreuves
+
+*lecture.* Avancement de chaque épreuve du poste (docs/adr/0062, #2533) : phase en cours (la première non terminée : poules, barrages, tableau…) et matchs saisis / total de cette phase, pour la carte d’accueil. Une ligne par épreuve, une seule requête.
+
+Aucun argument.
 
 ### `get_competition_formula` — Lire la formule d’une épreuve
 

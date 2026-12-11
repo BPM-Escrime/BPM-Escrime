@@ -1,6 +1,6 @@
 # ADR-0062 — Avancement de chaque épreuve sur sa carte d'accueil : requête de synthèse du contrat
 
-- **Statut** : Proposée (en attente de la validation du mainteneur avant tout code) ; acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
+- **Statut** : Proposée. Réponses du mainteneur consignées ci-dessous ; code livré sur la branche de #2533, acceptée au merge de sa PR (revue du mainteneur, sans auto-merge)
 - **Date** : 2026-12-09
 - **Tickets** : #2533 ; liens #2479, #2496, #2474, #2534, #2535. Dépend de l'[ADR-0059](0059-appels-dt-multi-poste.md) pour le badge « Appel DT » (partie non décidée ici)
 
@@ -26,12 +26,12 @@
 ### 2. Règle de calcul dans le domaine
 
 - Fonction pure dans `src/shared/domain/progress/` (heure et hasard injectés, ADR-0002) : `phaseOfCompetition(state)` et `phaseMatchCount(state, phase)`.
-- Réutilise l'avancement par tour de #2479 quand il est livré ; à défaut, compte les matchs `FINISHED` / total de la phase en cours.
+- Réutilise l'avancement par tour de #2479 (`countRoundProgress`) pour les tableaux. Pour les poules, un match est saisi s'il est réglé comme pour la fin de poule (terminé, ou un tireur retiré : abandon, forfait, exclusion), pour que la barre atteigne 100 % quand la poule est close (amendement, voir « Amendements »).
 - Pas de règle dans le moteur ni dans l'écran.
 
 ### 3. Affichage
 
-- La carte lit `listCompetitionProgress` une fois (montage, puis à chaque `journal:appended` ou changement de révision), pas une requête par carte.
+- La carte lit `listCompetitionProgress` une fois par rafraîchissement : toutes les 5 s et au retour sur la fenêtre (amendement, voir « Amendements »). Une seule requête pour toutes les cartes, pas une par carte.
 - Libellés en i18n (10 langues), badge et barre de progression annoncés (RGAA : texte, pas seulement couleur).
 - Épreuve sans état : « Non commencée ».
 
@@ -46,12 +46,24 @@
 - Tests : domaine (phase par état, compte par phase, « non commencée », tableau sans matchs) ; `contractNaming.test.ts` ; composant (libellés, barre, badge annoncé).
 - Coût : une lecture de l'état de chaque épreuve par rafraîchissement, bornée par la révision ; pas de stockage.
 
-## Questions ouvertes pour le mainteneur (avant acceptation)
+## Réponses du mainteneur (reçues le 2026-12-10, avant le code)
 
-1. Phase « en cours » quand une épreuve est en poules **et** a déjà un tableau préparé : compter la phase la plus avancée, ou la première non terminée ?
-2. Le compte « matchs » inclut-il les matchs de barrage et de classement (placement) ?
-3. Accepte-t-on une requête dédiée (cette ADR) plutôt qu'un champ optionnel dans `listCompetitions` ?
-4. Le badge « Appel DT » attend-il l'acceptation de l'ADR-0059, ou un compte de `dtCalls` provisoire est-il souhaité ?
+1. **Phase en cours** : la première non terminée (poules, puis barrages, puis tableau). Une épreuve en poules avec un tableau déjà préparé affiche les poules.
+2. **Barrages et classement inclus** dans le compte « matchs » : les matchs de barrage forment la phase « Classement » ; les matchs des tableaux de classement (consolante) sont décomptés avec la phase « Tableau ».
+3. **Requête dédiée** `listCompetitionProgress` : `CompetitionSchema` inchangé.
+4. **Badge « Appel DT » : attend l'ADR-0059**. Aucun compte provisoire.
+
+## Amendements (revue /adr-check, validés par le mainteneur le 2026-12-10)
+
+- **§2, compte des poules** : règle de fin de poule (match terminé, ou tireur retiré), et non « FINISHED » strict. Sans cela, une poule close avec un retrait resterait à moins de 100 %.
+- **§3, rafraîchissement** : interrogation toutes les 5 s et au retour sur la fenêtre, faute de signal global par épreuve sur l'accueil. L'abonnement global au journal (nouvelle souscription du contrat, ADR-0022) reste l'étape suivante.
+
+## Mise en œuvre (#2533)
+
+- Règle pure : `src/shared/domain/progress/competitionProgress.ts`. Calcul moteur : `src/main/engine/commands/competitionProgress.ts`.
+- Lecture : une requête pour toutes les épreuves ; relecture côté accueil toutes les 5 s et au retour sur la fenêtre (pas de signal par épreuve sur l'accueil). Un abonnement global au journal serait l'étape suivante.
+- Épreuves par équipes : phase déduite de l'état des équipes ; rencontres de poule et de tableau comptées (réglées : statut « finished »).
+- Libellés : clés `competitionList.progress_*` ; phases réutilisant `phases.*`.
 
 ## Alternatives écartées
 

@@ -46,6 +46,7 @@ import { SplitHistorySchema, splitOperations } from './contractSplit';
 import { poolRoundOperations } from './contractPoolRound';
 import { poolWavesOperations } from './contractPoolWaves';
 import { teamOperations, TeamsStateSchema } from './contractTeams';
+import { progressOperations } from './contractProgress';
 import { stripOperations } from './contractStrips';
 import { printOperations } from './contractPrints';
 import { JournalEventSchema } from './events';
@@ -1454,6 +1455,8 @@ export const contract = {
     }),
     permission: 'competition:read',
   }),
+  // Avancement des épreuves sur la carte d'accueil (docs/adr/0062, #2533)
+  ...progressOperations,
   // Espace « Vue DT » du serveur distant (docs/adr/0020)
   ...dtViewOperations,
   // Relevés : historique des scores, commentaires, signatures du tableau, chiffres de l'épreuve
