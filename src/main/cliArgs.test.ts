@@ -12,7 +12,25 @@ describe('parseCliArgs', () => {
       mcpWrite: false,
       mcpPrintConfig: false,
       mcpNewToken: false,
+      remote: false,
+      remoteCompetition: null,
+      remotePort: null,
     });
+  });
+
+  it('--remote : serveur distant au lancement, implique --headless', () => {
+    expect(parseCliArgs(['app', '--remote'])).toMatchObject({
+      headless: true,
+      remote: true,
+      remoteCompetition: null,
+      remotePort: null,
+    });
+    expect(
+      parseCliArgs(['app', '--remote', '--remote-competition', 'abc', '--remote-port=8070'])
+    ).toMatchObject({ remote: true, remoteCompetition: 'abc', remotePort: 8070 });
+    // Port hors bornes : ignoré
+    expect(parseCliArgs(['app', '--remote', '--remote-port=80']).remotePort).toBeNull();
+    expect(parseCliArgs(['app', '--remote-competition']).remoteCompetition).toBeNull();
   });
 
   it('--headless', () => {
