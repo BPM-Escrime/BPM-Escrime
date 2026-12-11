@@ -60,3 +60,18 @@ const splitDay = (day: string): [number, number, number] => {
   const [y, m, d] = day.split('-').map(Number);
   return [y, m, d];
 };
+
+/**
+ * Prénoms et noms des membres à ± 3 jours, depuis des lignes « AAAA-MM-JJ|prénom|nom »
+ * (une par membre actif, séparées par un saut de ligne, telles que les rend la base).
+ */
+export const birthdaysSoonFromRows = (rows: string | null | undefined, today: string): string[] => {
+  const members = (rows ?? '')
+    .split('\n')
+    .filter(Boolean)
+    .map(line => {
+      const [birthDate = '', firstName = '', lastName = ''] = line.split('|');
+      return { birthDate, firstName, lastName, active: true };
+    });
+  return membersWithBirthdaySoon(members, today).map(m => `${m.firstName} ${m.lastName}`);
+};

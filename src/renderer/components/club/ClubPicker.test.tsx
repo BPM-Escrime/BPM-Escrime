@@ -20,6 +20,7 @@ const club = (id: string, name: string, extra = {}) => ({
   openSessionDate: null,
   openSessionCount: 0,
   loanAlerts: 0,
+  birthdaysSoon: [] as string[],
   ...extra,
 });
 
@@ -49,6 +50,18 @@ describe('ClubsHomeSection (Général)', () => {
     expect(onOpen).toHaveBeenCalledWith('c2');
     fireEvent.click(screen.getByRole('button', { name: 'Créer le club' }));
     expect(onOpen).toHaveBeenCalledWith(null);
+  });
+
+  it('gâteau sur la carte du club dont un membre a son anniversaire proche (#2681)', async () => {
+    api.listClubs.mockResolvedValue([
+      club('c1', 'Cercle Nord', { birthdaysSoon: ['Paul Durand'] }),
+      club('c2', 'Salle Sud'),
+    ]);
+    const { container } = render(<ClubsHomeSection onOpenClub={vi.fn()} />);
+    expect(await screen.findByText('Cercle Nord')).toBeInTheDocument();
+    const cakes = container.querySelectorAll('.club-birthday-cake');
+    expect(cakes).toHaveLength(1);
+    expect(cakes[0].closest('button')).toHaveTextContent('Cercle Nord');
   });
 
   it('aucun club : rien n’est affiché', async () => {
