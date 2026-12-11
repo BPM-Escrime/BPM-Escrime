@@ -3378,6 +3378,7 @@
     "photo": "Foto",
     "birth_date_of": "Geburtsdatum von {{name}}",
     "birthday_soon": "Bald Geburtstag: {{names}}",
+    "birthday_soon_age": "{{names}} — wird {{age}}",
     "sort_by": "Sortieren nach",
     "sort_name": "Name",
     "sort_category": "Altersklasse",

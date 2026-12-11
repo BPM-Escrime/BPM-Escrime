@@ -3378,6 +3378,7 @@
     "photo": "Luc'hskeudenn",
     "birth_date_of": "Deiziad ganedigezh {{name}}",
     "birthday_soon": "Deiziad tost: {{names}}",
+    "birthday_soon_age": "{{names}} — a vo {{age}} vloaz",
     "sort_by": "Rummañ dre",
     "sort_name": "Anv",
     "sort_category": "Rummad oad",
