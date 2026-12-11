@@ -3019,7 +3019,7 @@
 
 <h1 id="adr-0043--tournoi-des-rapières-en-briques-génériques-de-la-formule-fin-du-mode-spécial">ADR-0043 — Tournoi des rapières en briques génériques de la formule, fin du mode spécial<a class="headerlink" href="#adr-0043--tournoi-des-rapières-en-briques-génériques-de-la-formule-fin-du-mode-spécial" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (poules de 2 à 15 en vagues classiques ; ordre d'entrée des têtes de poule ; niveaux de la liste des rapières, du plus faible au plus fort ; exports des membres ; classement final générique (non-qualifiés, exclus et carton noir sans rang) et périmètre des filtres ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : réglage général <code>tieBreakByVictory</code> ajouté ; mode de tableau hérité et règle des demi-finales d'une ancienne épreuve ; ordre classique réglé par <code>waves_classic</code> ; alias retirés ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-11-26) ; amendée le 2026-11-27 (poules de 2 à 15 en vagues classiques ; ordre d'entrée des têtes de poule ; niveaux de la liste des rapières, du plus faible au plus fort ; exports des membres ; classement final générique (non-qualifiés, exclus et carton noir sans rang) et périmètre des filtres ; validé par le mainteneur) ; amendée le 2026-11-27 (F4e : réglage général <code>tieBreakByVictory</code> ajouté ; mode de tableau hérité et règle des demi-finales d'une ancienne épreuve ; ordre classique réglé par <code>waves_classic</code> ; alias retirés ; validé par le mainteneur) ; amendée le 2026-12-11 (F4c : catégorie d'équipe sur l'âge atteint l'année de fin de saison, table FFE, #2665 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-11-26</li>
 <li><strong>Tickets</strong> : #2013 (étape F, lot F4, décision D8), #1948, #1441, #1118 ; précise <a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a> (phases), <a href="../0040-ex-aequo-a-la-barre/">ADR-0040</a> (qualification), <a href="../0039-scission-competitions-filles/">ADR-0039</a> (catégorie du tireur), s'appuie sur <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0008-nommage-contrat/">ADR-0008</a>, <a href="../0011-migrations-schema-3-0/">ADR-0011</a>, <a href="../0017-projections-etat-epreuve/">ADR-0017</a></li>
 </ul>
@@ -3104,9 +3104,12 @@ birthDate? }]</code>), <code>fencers.level</code> (<code>INTEGER NULL</code>, in
   <code>handicap</code> optionnels (ADR-0018). <code>setRapieresTeams</code> est retiré à F4e. <em>(Amendé
   le 2026-11-27 : remplace « <code>setRapieresTeams</code> devient un alias jusqu'à F4e. »)</em></li>
 <li>Catégorie d'une équipe = moyenne des années de naissance des membres, arrondie au-dessus,
-  saison au 1ᵉʳ septembre (règle actuelle, domaine pur, date injectée), écrite dans
-  <code>fencers.category</code> (ADR-0039) et modifiable à la main. Sexe de l'équipe : celui des membres
-  s'il est commun, sinon mixte.</li>
+  saison au 1ᵉʳ septembre, âge atteint l'année de fin de saison, comme la table FFE des
+  catégories (domaine pur, date injectée), écrite dans <code>fencers.category</code> (ADR-0039) et
+  modifiable à la main. Sexe de l'équipe : celui des membres s'il est commun, sinon mixte.
+  <em>(Amendé le 2026-12-11 : remplace « saison au 1ᵉʳ septembre (règle actuelle, domaine pur, date
+  injectée) » ; vétérans sur l'année de fin de saison, table FFE, #2665 ; une épreuve rapières
+  enregistrée garde l'ancienne règle à la lecture, F4e ; validé par le mainteneur)</em></li>
 <li>Tour de poules ▸ réglage <code>distribution: 'serpentine' | 'byLevel'</code> (défaut serpentin) :
   <code>'byLevel'</code> passe <code>levelRankOf</code> au tirage (<code>drawPools</code>, existant). <code>distributeByLevel</code> (sans
   appelant) est supprimé.</li>
