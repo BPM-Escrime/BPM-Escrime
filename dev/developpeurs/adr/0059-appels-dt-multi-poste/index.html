@@ -3037,10 +3037,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" class="md-nav__link">
+  <a href="#réponses-du-mainteneur-2026-12-11--valide-tout-avec-vos-recommandations-" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Questions ouvertes pour le mainteneur (avant acceptation)
+        Réponses du mainteneur (2026-12-11, « valide tout avec vos recommandations »)
       </span>
     </span>
   </a>
@@ -3162,13 +3162,13 @@
 <li><code>npm run docs:mcp</code> (deux outils), <code>docs/API_CONTRACT.md</code>, <code>docs/ARBITRAGE.md</code>.</li>
 <li>Coût : un registre de plus en mémoire du moteur ; <code>fencerName</code> à résoudre dans l'écran.</li>
 </ul>
-<h2 id="questions-ouvertes-pour-le-mainteneur-avant-acceptation">Questions ouvertes pour le mainteneur (avant acceptation)<a class="headerlink" href="#questions-ouvertes-pour-le-mainteneur-avant-acceptation" title="Permanent link">&para;</a></h2>
+<h2 id="réponses-du-mainteneur-2026-12-11--valide-tout-avec-vos-recommandations-">Réponses du mainteneur (2026-12-11, « valide tout avec vos recommandations »)<a class="headerlink" href="#réponses-du-mainteneur-2026-12-11--valide-tout-avec-vos-recommandations-" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Droit de <code>listDtCalls</code> / <code>onDtCalls</code> / <code>acknowledgeDtCall</code> : <code>score:write</code> (cette ADR) ou un
-   droit dédié (ex. <code>calls:write</code>), à placer dans le catalogue de l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> encore proposée ?</li>
-<li>Un <code>checkIn</code> (pointage) doit-il voir les appels sans pouvoir les acquitter ?</li>
-<li>Garder <code>fencerName</code> dans l'avis (plus simple) ou identifiants seulement (cette ADR) ?</li>
+<li><strong>Droit</strong> : <code>score:write</code> (cette ADR). Pas de droit dédié : l'<a href="../0054-amendement-0029-rbac-granulaire/">ADR-0054</a> reste proposée et n'est pas un prérequis.</li>
+<li><strong>Pointage</strong> : <code>checkIn</code> ne voit pas les appels. Ajouter une lecture plus tard seulement si un besoin apparaît.</li>
+<li><strong><code>fencerName</code></strong> : identifiants seulement dans l'avis ; l'écran résout le nom dans l'épreuve qu'il a déjà.</li>
 </ol>
+<p>Ces réponses lèvent les questions ouvertes ; l'ADR s'accepte au merge de sa PR.</p>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Relayer <code>onRemoteActivity</code> tel quel</strong> : il est en <code>remote:admin</code> et porte des avis du poste
